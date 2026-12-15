@@ -1,5 +1,7 @@
 package com.aetherai.app
 
+import com.aetherai.app.data.HeartbeatOccurrenceStore
+import com.aetherai.app.data.NousTriggerEngine
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Base64
@@ -1274,6 +1276,7 @@ object SecureKeyVault {
         "nous_assistant_persona",
         "nous_persistent_memory",
         "nous_triggers_v1",
+        "nous_heartbeat_occurrences_v1",
         "nous_research_workspace"
     )
 
@@ -1480,6 +1483,8 @@ object SecureKeyVault {
             val terminalState = if (marker.exists()) runCatching { marker.readText() }.getOrNull() else null
             if (terminalState in setOf("COMMITTED", "ROLLED_BACK")) {
                 clearSystemRestoreRollbackSnapshot(context)
+                NousTriggerEngine.reloadConfirmedSnapshotsFromStorage(context)
+                HeartbeatOccurrenceStore.reloadConfirmedStateFromStorage(context)
                 return@synchronized null
             }
             if (!journal.exists()) return@synchronized null
@@ -1492,6 +1497,8 @@ object SecureKeyVault {
                 // write a second marker after it has safely finalized and removed the journal.
                 val failures = rollbackSystemRestore(context, store, snapshot)
                 if (failures.isEmpty()) {
+                    NousTriggerEngine.reloadConfirmedSnapshotsFromStorage(context)
+                    HeartbeatOccurrenceStore.reloadConfirmedStateFromStorage(context)
                     "An interrupted system restore was safely rolled back to the previous data."
                 } else {
                     "An interrupted system restore could not be fully rolled back: " + failures.joinToString(", ") + "."

@@ -111,3 +111,17 @@ The latest branch head is `9c9d90acfd7a07ca6479ddc930105182d1c86adc` before this
 ## Exact-head Kotlin test compile repair — 2026-12-15
 
 The latest Full/Lite compile identified two test-source defects on exact head `c9bb03f7b3c5100c41663e7d2010889821982917`: `NousDeepControlGuardDurabilityTest` used `assertNotNull` without importing it, and five `SmsComposerGateway.createComposerIntent` test calls omitted the now-required trusted default SMS package argument. The tests now import the assertion and explicitly supply a test package; production behavior and the package-pinning security requirement are unchanged. Fresh exact-head Full/Lite CI and process-death validation are required; no pass is claimed.
+
+## Heartbeat occurrence and restore rollback atomicity — 2026-12-15
+
+A forensic review identified a cross-file transaction race: the heartbeat worker can commit a pending trigger action/tombstone in `nous_triggers_v1` and acknowledge the same occurrence in `nous_heartbeat_occurrences_v1`. If a restore snapshot is captured between those commits, rollback previously restored only the trigger file. The acknowledgement could survive while its approval draft was removed, suppressing regeneration.
+
+The repair now:
+- Includes `nous_heartbeat_occurrences_v1` in the encrypted restore rollback snapshot.
+- Loads policy, trigger rules and occurrence state under the shared restore lock before a worker begins processing.
+- Serializes the final trigger-queue/tombstone write and heartbeat acknowledgement under that same restore lock.
+- Defers a worker with `Result.retry()` while a restore journal is unresolved; before publication it reloads durable caches, revalidates the rule and owner session, and confirms the occurrence reservation still exists.
+- Reloads trigger and heartbeat caches after startup recovery finalizes a committed or rolled-back journal.
+- Adds regression coverage proving an unresolved restore blocks heartbeat publication and rollback restores the occurrence ledger together with its trigger approval queue.
+
+The UI does not wait for WorkManager to finish. Instead, the worker cooperates with the durable restore journal and retries after the transaction resolves. Exact-head Full/Lite, process-death/no-replay, docs hygiene, continuity and fresh review remain required; no pass is claimed until those runs complete.

@@ -2,6 +2,7 @@ package com.aetherai.app.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.aetherai.app.SecureKeyVault
 import org.json.JSONObject
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -21,7 +22,19 @@ class NousHeartbeatWorker(
     override suspend fun doWork(): Result {
         val manualRunId = inputData.getString(KEY_MANUAL_RUN_ID)
             ?.takeIf { it.matches(Regex("[0-9a-fA-F-]{36}")) }
-        val policy = NousDeepControlGuard.loadPolicy(applicationContext)
+        // Load policy, trigger rules and occurrence state from one restore-consistent view.
+        // If a restore journal is active, defer instead of treating its locked policy as disabled.
+        val startupState = SecureKeyVault.withSystemRestoreLock {
+            if (SecureKeyVault.hasUnresolvedSystemRestoreRollback(applicationContext)) {
+                null
+            } else {
+                val currentPolicy = NousDeepControlGuard.reloadConfirmedPolicyFromStorage(applicationContext)
+                NousTriggerEngine.reloadConfirmedSnapshotsFromStorage(applicationContext)
+                HeartbeatOccurrenceStore.reloadConfirmedStateFromStorage(applicationContext)
+                currentPolicy to NousTriggerEngine.loadRules(applicationContext)
+            }
+        } ?: return Result.retry()
+        val policy = startupState.first
         if (!policy.scheduledHeartbeatEnabled && manualRunId == null) {
             return Result.success()
         }
@@ -37,7 +50,7 @@ class NousHeartbeatWorker(
             )
             return Result.success()
         }
-        val rules = NousTriggerEngine.loadRules(applicationContext)
+        val rules = startupState.second
             .filter { it.enabled && it.triggerType.equals("schedule", ignoreCase = true) }
 
         if (rules.isEmpty()) {
@@ -128,8 +141,11 @@ class NousHeartbeatWorker(
                 append("\nContext: ")
                 append(alertDigest)
             }
-            val persisted = NousTriggerEngine.enqueuePendingActionForOccurrence(
+            val commitResult = HeartbeatOccurrenceCommitCoordinator.commit(
                 context = applicationContext,
+                expectedRule = rule,
+                occurrenceRuleId = occurrenceRuleId,
+                occurrenceId = occurrenceId,
                 action = PendingTriggerAction(
                     id = occurrenceId,
                     ruleName = if (manualRunId != null) "Manual: " + rule.name else "Scheduled: " + rule.name,
@@ -140,47 +156,63 @@ class NousHeartbeatWorker(
                     },
                     draftReply = draft
                 ),
-                occurrenceId = occurrenceId
+                manualRun = manualRunId != null
             )
-            if (!persisted) {
-                val queueFull = NousTriggerEngine.loadPendingActions(applicationContext).size >=
-                    NousTriggerEngine.MAX_PENDING_ACTIONS
-                NousDeepControlGuard.recordAudit(
-                    applicationContext,
-                    "HEARTBEAT_CRON",
-                    if (queueFull) {
-                        "Approval queue is full; existing owner approvals were preserved and this occurrence will retry"
-                    } else {
-                        "Approval draft could not be durably persisted"
-                    },
-                    if (queueFull) "QUEUE_FULL" else "SAVE_FAILED"
-                )
-                return Result.retry()
+            when (commitResult.status) {
+                HeartbeatOccurrenceCommitStatus.RESTORE_PENDING,
+                HeartbeatOccurrenceCommitStatus.RULE_CHANGED,
+                HeartbeatOccurrenceCommitStatus.RESERVATION_STALE -> return Result.retry()
+
+                HeartbeatOccurrenceCommitStatus.OWNER_SESSION_EXPIRED -> {
+                    NousDeepControlGuard.recordAudit(
+                        applicationContext,
+                        "HEARTBEAT_CRON",
+                        "Scheduled check stopped because the owner session expired before durable approval publication",
+                        "SKIPPED"
+                    )
+                    return Result.success()
+                }
+
+                HeartbeatOccurrenceCommitStatus.POLICY_DISABLED -> return Result.success()
+
+                HeartbeatOccurrenceCommitStatus.QUEUE_FAILED -> {
+                    NousDeepControlGuard.recordAudit(
+                        applicationContext,
+                        "HEARTBEAT_CRON",
+                        if (commitResult.queueFull) {
+                            "Approval queue is full; existing owner approvals were preserved and this occurrence will retry"
+                        } else {
+                            "Approval draft could not be durably persisted"
+                        },
+                        if (commitResult.queueFull) "QUEUE_FULL" else "SAVE_FAILED"
+                    )
+                    return Result.retry()
+                }
+
+                HeartbeatOccurrenceCommitStatus.ACKNOWLEDGEMENT_FAILED -> {
+                    NousDeepControlGuard.recordAudit(
+                        applicationContext,
+                        "HEARTBEAT_CRON",
+                        "Approval draft was queued or already handled but its occurrence acknowledgement could not be committed",
+                        "SAVE_FAILED"
+                    )
+                    return Result.retry()
+                }
+
+                HeartbeatOccurrenceCommitStatus.COMMITTED -> {
+                    NousDeepControlGuard.recordAudit(
+                        applicationContext,
+                        "HEARTBEAT_CRON",
+                        if (commitResult.actionStillPending) {
+                            if (manualRunId != null) "Queued owner-requested Run Now approval draft"
+                            else "Queued approval draft for a scheduled rule"
+                        } else {
+                            "Occurrence was already handled; no duplicate approval was recreated"
+                        },
+                        if (commitResult.actionStillPending) "QUEUED_FOR_APPROVAL" else "ALREADY_HANDLED"
+                    )
+                }
             }
-            val actionStillPending = NousTriggerEngine.loadPendingActions(applicationContext)
-                .any { it.id == occurrenceId }
-            if (manualRunId == null &&
-                !HeartbeatOccurrenceStore.markCompleted(applicationContext, occurrenceRuleId, occurrenceId)
-            ) {
-                NousDeepControlGuard.recordAudit(
-                    applicationContext,
-                    "HEARTBEAT_CRON",
-                    "Approval draft was queued or already handled but its occurrence acknowledgement could not be committed",
-                    "SAVE_FAILED"
-                )
-                return Result.retry()
-            }
-            NousDeepControlGuard.recordAudit(
-                applicationContext,
-                "HEARTBEAT_CRON",
-                if (actionStillPending) {
-                    if (manualRunId != null) "Queued owner-requested Run Now approval draft"
-                    else "Queued approval draft for a scheduled rule"
-                } else {
-                    "Occurrence was already handled; no duplicate approval was recreated"
-                },
-                if (actionStillPending) "QUEUED_FOR_APPROVAL" else "ALREADY_HANDLED"
-            )
         }
         return Result.success()
     }
@@ -362,6 +394,15 @@ internal object HeartbeatOccurrenceStore {
         }
     }
 
+    fun isCurrentOccurrence(context: Context, ruleId: String, expectedOccurrenceId: String): Boolean =
+        synchronized(lock) {
+            val boundedRuleId = boundedRuleIdentity(ruleId, 200) ?: return@synchronized false
+            val states = load(context)
+            if (storageUnreadable) return@synchronized false
+            val current = states[boundedRuleId] ?: return@synchronized false
+            occurrenceId(boundedRuleId, current) == expectedOccurrenceId
+        }
+
     fun markCompleted(context: Context, ruleId: String, expectedOccurrenceId: String): Boolean =
         synchronized(lock) {
             val boundedRuleId = boundedRuleIdentity(ruleId, 200) ?: return@synchronized false
@@ -377,3 +418,108 @@ internal object HeartbeatOccurrenceStore {
             committed
         }
 }
+
+
+internal enum class HeartbeatOccurrenceCommitStatus {
+    COMMITTED,
+    RESTORE_PENDING,
+    OWNER_SESSION_EXPIRED,
+    POLICY_DISABLED,
+    RULE_CHANGED,
+    RESERVATION_STALE,
+    QUEUE_FAILED,
+    ACKNOWLEDGEMENT_FAILED
+}
+
+internal data class HeartbeatOccurrenceCommitResult(
+    val status: HeartbeatOccurrenceCommitStatus,
+    val actionStillPending: Boolean = false,
+    val queueFull: Boolean = false
+)
+
+/**
+ * Serializes the two durable writes that form a heartbeat delivery with restore rollback.
+ * The restore snapshot contains both preference files; this shared lock prevents a rollback
+ * from landing between the trigger queue/tombstone commit and the occurrence acknowledgement.
+ */
+internal object HeartbeatOccurrenceCommitCoordinator {
+    fun commit(
+        context: Context,
+        expectedRule: NousTriggerRule,
+        occurrenceRuleId: String,
+        occurrenceId: String,
+        action: PendingTriggerAction,
+        manualRun: Boolean
+    ): HeartbeatOccurrenceCommitResult = SecureKeyVault.withSystemRestoreLock {
+        if (SecureKeyVault.hasUnresolvedSystemRestoreRollback(context)) {
+            return@withSystemRestoreLock HeartbeatOccurrenceCommitResult(
+                HeartbeatOccurrenceCommitStatus.RESTORE_PENDING
+            )
+        }
+        if (HeartbeatOwnerSessionPolicy.shouldSkip(OwnerAccessController.isOwnerSessionActive(context))) {
+            return@withSystemRestoreLock HeartbeatOccurrenceCommitResult(
+                HeartbeatOccurrenceCommitStatus.OWNER_SESSION_EXPIRED
+            )
+        }
+
+        // Recovery may have replaced either preference file while this worker was preparing a draft.
+        NousTriggerEngine.reloadConfirmedSnapshotsFromStorage(context)
+        HeartbeatOccurrenceStore.reloadConfirmedStateFromStorage(context)
+        val currentPolicy = NousDeepControlGuard.reloadConfirmedPolicyFromStorage(context)
+        val currentRule = NousTriggerEngine.loadRules(context).firstOrNull { it.id == expectedRule.id }
+        if (currentRule != expectedRule || !currentRule.enabled ||
+            !currentRule.triggerType.equals("schedule", ignoreCase = true)
+        ) {
+            return@withSystemRestoreLock HeartbeatOccurrenceCommitResult(
+                HeartbeatOccurrenceCommitStatus.RULE_CHANGED
+            )
+        }
+        if (!manualRun && !currentPolicy.scheduledHeartbeatEnabled) {
+            return@withSystemRestoreLock HeartbeatOccurrenceCommitResult(
+                HeartbeatOccurrenceCommitStatus.POLICY_DISABLED
+            )
+        }
+        if (!manualRun && !HeartbeatOccurrenceStore.isCurrentOccurrence(
+                context,
+                occurrenceRuleId,
+                occurrenceId
+            )
+        ) {
+            return@withSystemRestoreLock HeartbeatOccurrenceCommitResult(
+                HeartbeatOccurrenceCommitStatus.RESERVATION_STALE
+            )
+        }
+
+        val persisted = NousTriggerEngine.enqueuePendingActionForOccurrence(
+            context = context,
+            action = action,
+            occurrenceId = occurrenceId
+        )
+        if (!persisted) {
+            val queueFull = NousTriggerEngine.loadPendingActions(context).size >=
+                NousTriggerEngine.MAX_PENDING_ACTIONS
+            return@withSystemRestoreLock HeartbeatOccurrenceCommitResult(
+                HeartbeatOccurrenceCommitStatus.QUEUE_FAILED,
+                queueFull = queueFull
+            )
+        }
+        val actionStillPending = NousTriggerEngine.loadPendingActions(context)
+            .any { it.id == occurrenceId }
+        if (!manualRun && !HeartbeatOccurrenceStore.markCompleted(
+                context,
+                occurrenceRuleId,
+                occurrenceId
+            )
+        ) {
+            return@withSystemRestoreLock HeartbeatOccurrenceCommitResult(
+                HeartbeatOccurrenceCommitStatus.ACKNOWLEDGEMENT_FAILED,
+                actionStillPending = actionStillPending
+            )
+        }
+        HeartbeatOccurrenceCommitResult(
+            HeartbeatOccurrenceCommitStatus.COMMITTED,
+            actionStillPending = actionStillPending
+        )
+    }
+}
+

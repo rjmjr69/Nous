@@ -3,7 +3,12 @@ package com.aetherai.app
 import android.content.Context
 import com.google.crypto.tink.Aead
 import com.aetherai.app.data.ChatMessage
+import com.aetherai.app.data.HeartbeatOccurrenceCommitCoordinator
+import com.aetherai.app.data.HeartbeatOccurrenceCommitStatus
+import com.aetherai.app.data.HeartbeatOccurrenceStore
 import com.aetherai.app.data.NousDeepControlGuard
+import com.aetherai.app.data.NousTriggerRule
+import com.aetherai.app.data.PendingTriggerAction
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Rule
@@ -44,6 +49,7 @@ class SystemRestoreTransactionTest {
         context.getSharedPreferences("nous_deep_control_guard_v1", Context.MODE_PRIVATE)
             .edit().clear().commit()
         NousDeepControlGuard.resetPolicySnapshotForTests()
+        HeartbeatOccurrenceStore.resetForTests()
     }
 
     @Test fun topLevelSettingsRestoreWritesOnlyAllowedValuesAndVerifiesReadBack() {
@@ -117,6 +123,71 @@ class SystemRestoreTransactionTest {
         assertEquals("Existing owner conversation", store.load(existingId).single().text)
         assertEquals("Concurrent owner conversation", store.load(concurrentId).single().text)
         assertTrue(store.load(addedId).isEmpty())
+    }
+
+    @Test fun heartbeatCommitDefersWhileRestoreJournalIsUnresolved() {
+        val context = RuntimeEnvironment.getApplication() as Context
+        val store = ConversationStore(tmp.newFolder("heartbeat-restore-defer"), { true }, TestConversationCipher())
+        val snapshot = SecureKeyVault.captureSystemRestoreRollbackSnapshot(context, store)
+        val rule = NousTriggerRule(
+            id = "restore-race-rule",
+            name = "Restore race",
+            triggerType = "schedule",
+            matchPattern = "",
+            promptOrReplyTemplate = "Create a scheduled approval"
+        )
+        val occurrenceId = "manual_restore_race_00000000-0000-0000-0000-000000000001"
+        val result = HeartbeatOccurrenceCommitCoordinator.commit(
+            context = context,
+            expectedRule = rule,
+            occurrenceRuleId = rule.id,
+            occurrenceId = occurrenceId,
+            action = PendingTriggerAction(
+                id = occurrenceId,
+                ruleName = "Manual: Restore race",
+                summary = "Owner-requested Run Now check",
+                draftReply = "Do not publish while restore is unresolved"
+            ),
+            manualRun = true
+        )
+        assertEquals(HeartbeatOccurrenceCommitStatus.RESTORE_PENDING, result.status)
+        assertFalse(NousTriggerEngine.loadPendingActions(context).any { it.id == occurrenceId })
+        assertTrue(SecureKeyVault.rollbackSystemRestore(context, store, snapshot).isEmpty())
+    }
+
+    @Test fun rollbackRestoresHeartbeatOccurrenceLedgerWithTriggerApprovalQueue() {
+        val context = RuntimeEnvironment.getApplication() as Context
+        HeartbeatOccurrenceStore.resetForTests()
+        NousTriggerEngine.reloadConfirmedSnapshotsFromStorage(context)
+        val store = ConversationStore(tmp.newFolder("heartbeat-restore-rollback"), { true }, TestConversationCipher())
+        val ruleId = "restore-race-" + java.util.UUID.randomUUID().toString()
+        val intervalMillis = 60_000L
+        val nowMillis = intervalMillis * 100L
+        val reservation = HeartbeatOccurrenceStore.reserve(context, ruleId, intervalMillis, nowMillis)
+        assertTrue(reservation.persistenceSucceeded)
+        val occurrenceId = requireNotNull(reservation.occurrenceId)
+        val snapshot = SecureKeyVault.captureSystemRestoreRollbackSnapshot(context, store)
+
+        // Simulate a legacy in-flight writer that committed after the restore snapshot.
+        val action = PendingTriggerAction(
+            id = occurrenceId,
+            ruleName = "Scheduled: Restore race",
+            summary = "Cron heartbeat triggered",
+            draftReply = "A durable owner approval"
+        )
+        assertTrue(NousTriggerEngine.enqueuePendingActionForOccurrence(context, action, occurrenceId))
+        assertTrue(HeartbeatOccurrenceStore.markCompleted(context, ruleId, occurrenceId))
+        assertTrue(NousTriggerEngine.loadPendingActions(context).any { it.id == occurrenceId })
+
+        val failures = SecureKeyVault.rollbackSystemRestore(context, store, snapshot)
+        assertTrue("Rollback failures: $failures", failures.isEmpty())
+        NousTriggerEngine.reloadConfirmedSnapshotsFromStorage(context)
+        HeartbeatOccurrenceStore.reloadConfirmedStateFromStorage(context)
+
+        assertFalse(NousTriggerEngine.loadPendingActions(context).any { it.id == occurrenceId })
+        val retry = HeartbeatOccurrenceStore.reserve(context, ruleId, intervalMillis, nowMillis)
+        assertTrue(retry.persistenceSucceeded)
+        assertEquals(occurrenceId, retry.occurrenceId)
     }
 
     @Test fun unresolvedRestoreNeverPublishesImportedDeepControlPolicy() {
