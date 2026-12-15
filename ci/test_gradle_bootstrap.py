@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Guard the repository's self-contained Gradle bootstrap security invariants."""
 from pathlib import Path
+import os
 import http.server
 import re
 import subprocess
