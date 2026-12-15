@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T01:35:00Z",
+  "updated_at_utc": "2026-12-15T01:44:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,52 +37,52 @@
     "pr": 195,
     "url": "https://github.com/rjmjr69/Nous/pull/195",
     "branch": "feature/background-scheduler-reconciliation-current-mainline",
-    "code_head_before_ledger_commit": "ab52a58b45276d22a32f9c26cf42cf104abbb023",
+    "code_head_before_ledger_commit": "73d1df96f2058becf2c8cfbb8e2527a6ba8cc6f9",
     "base": "main",
-    "main_is_ancestor": false,
-    "mergeable_at_last_check": false,
+    "main_is_ancestor": true,
+    "mergeable_at_last_check": true,
     "purpose": "Complete scheduler durability, trigger persistence, phone/SMS authorization, updater integrity, camera FileProvider and process-death recovery repairs. Reconcile with the merged #198 scheduler serialization fix without regressing its race protection.",
-    "status": "BLOCKED",
-    "head_sha": "0f6c6889b6eba1551a85aafd2f3bf61885d7898a",
-    "base_sha": "cb8b16b155020716c270a409c93c467254fc6ed3",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
+    "head_sha": "73d1df96f2058becf2c8cfbb8e2527a6ba8cc6f9",
+    "base_sha": "6392472dad5014054ba5ae73e6e095a764819c96",
     "ahead_behind": {
-      "ahead": 309,
-      "behind": 2
+      "ahead": 382,
+      "behind": 0
     },
     "checks": [
       {
         "name": "Android Full/Lite CI",
-        "status": "unverified",
-        "head_sha": "0f6c6889b6eba1551a85aafd2f3bf61885d7898a",
-        "run_id": "49402955546",
-        "note": "Latest PR #195 repairs are committed; fresh exact-head CI/review evidence is not yet available."
+        "status": "in_progress",
+        "head_sha": "73d1df96f2058becf2c8cfbb8e2527a6ba8cc6f9",
+        "run_id": "49438794690",
+        "note": "Exact current head Full/Lite CI is running."
       },
       {
         "name": "Process-death/no-replay",
-        "status": "unverified",
-        "head_sha": "0f6c6889b6eba1551a85aafd2f3bf61885d7898a",
-        "run_id": "49402955667",
-        "note": "Latest PR #195 repairs are committed; fresh exact-head CI/review evidence is not yet available."
+        "status": "in_progress",
+        "head_sha": "73d1df96f2058becf2c8cfbb8e2527a6ba8cc6f9",
+        "run_id": "49438794206",
+        "note": "Exact current head process-death validation is running."
       },
       {
         "name": "Docs hygiene",
-        "status": "unverified",
-        "head_sha": "0f6c6889b6eba1551a85aafd2f3bf61885d7898a",
-        "run_id": "49402955527",
-        "note": "Latest PR #195 repairs are committed; fresh exact-head CI/review evidence is not yet available."
+        "status": "success",
+        "head_sha": "73d1df96f2058becf2c8cfbb8e2527a6ba8cc6f9",
+        "run_id": "49438794121",
+        "note": "Exact current head docs hygiene passed."
       },
       {
-        "name": "Agent continuity",
-        "status": "unverified",
-        "head_sha": "0f6c6889b6eba1551a85aafd2f3bf61885d7898a",
-        "run_id": "49402955703",
-        "note": "Latest PR #195 repairs are committed; fresh exact-head CI/review evidence is not yet available."
+        "name": "Agent Continuity",
+        "status": "success",
+        "head_sha": "73d1df96f2058becf2c8cfbb8e2527a6ba8cc6f9",
+        "run_id": "49438794165",
+        "note": "Exact current head continuity passed."
       },
       {
         "name": "CodeRabbit",
-        "status": "unverified",
-        "head_sha": "0f6c6889b6eba1551a85aafd2f3bf61885d7898a",
-        "note": "Latest PR #195 repairs are committed; fresh exact-head CI/review evidence is not yet available."
+        "status": "pending",
+        "head_sha": "73d1df96f2058becf2c8cfbb8e2527a6ba8cc6f9",
+        "note": "All 45 prior review threads are resolved; fresh review after current head updates is required."
       }
     ],
     "owner_gates": [
@@ -91,7 +91,7 @@
       "Fresh exact-head Full/Lite, process-death/no-replay, docs hygiene, continuity and CodeRabbit review must pass.",
       "Physical ARM64 owner-device acceptance and Dropbox artifact archive remain separate gates."
     ],
-    "next": "Obtain exact-head Full/Lite, process-death/no-replay, docs hygiene, continuity and CodeRabbit checks on 0f6c688. Resolve the two-commit divergence and dirty merge state without dropping PR #198 scheduler/emulator fixes. Do not merge until all gates pass."
+    "next": "Verify exact-head Full/Lite and process-death results; obtain fresh review and merge only after every acceptance gate passes."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -704,44 +704,48 @@
     {
       "pr": 200,
       "branch": "security/credential-commit-durability-20261214",
-      "head": "bad66364b24b2a7ae1327c51a6abc26ed165154e",
+      "head": "32f3491d3d6c6b6f46e6806980c164629c0a34ca",
       "base_sha": "6392472dad5014054ba5ae73e6e095a764819c96",
-      "status": "quota_writer_lock_integration_exact_head_validation_pending",
-      "next": "Run exact-head Full/Lite, process-death, docs and continuity after the quota writer integration. Request fresh review of the shared lock coverage. Keep the service-level consent-callsite test limitation explicit.",
+      "status": "exact_head_validation_running",
+      "next": "Verify the API 30 AOSP ATD process-death run and Full/Lite run on the current head; obtain fresh review and do not merge until all exact-head gates pass.",
       "ahead_behind": {
-        "ahead": 61,
+        "ahead": 65,
         "behind": 0
       },
       "checks": [
         {
           "name": "Android Full/Lite CI",
-          "status": "unverified",
-          "head_sha": "bad66364b24b2a7ae1327c51a6abc26ed165154e",
-          "note": "Run 49431737747 passed on older head 33939ae; quota-writer lock integration and tests require a fresh exact-head build."
+          "status": "in_progress",
+          "head_sha": "32f3491d3d6c6b6f46e6806980c164629c0a34ca",
+          "run_id": "49439464587",
+          "note": "Exact current head build/test/lint/Full/Lite workflow is running."
         },
         {
           "name": "Process-death/no-replay",
-          "status": "unverified",
-          "head_sha": "bad66364b24b2a7ae1327c51a6abc26ed165154e",
-          "note": "Run 49431737689 was a retry on older head 33939; exact-head validation required after quota writer changes."
+          "status": "in_progress",
+          "head_sha": "32f3491d3d6c6b6f46e6806980c164629c0a34ca",
+          "run_id": "49439464474",
+          "note": "API 30 AOSP ATD process-death workflow is running; previous API 35 failure was emulator/system startup ANR before the NOUS replay assertion."
         },
         {
           "name": "Docs hygiene",
-          "status": "unverified",
-          "head_sha": "bad66364b24b2a7ae1327c51a6abc26ed165154e",
-          "note": "Run 49431737717 passed on older head; diagnostics claim and service-callsite coverage limitation corrected in this doc update."
+          "status": "success",
+          "head_sha": "32f3491d3d6c6b6f46e6806980c164629c0a34ca",
+          "run_id": "49439464531",
+          "note": "Exact current head docs hygiene passed."
         },
         {
-          "name": "Agent continuity",
-          "status": "unverified",
-          "head_sha": "bad66364b24b2a7ae1327c51a6abc26ed165154e",
-          "note": "Run 49431737677 passed on older head; exact-head continuity required."
+          "name": "Agent Continuity",
+          "status": "success",
+          "head_sha": "32f3491d3d6c6b6f46e6806980c164629c0a34ca",
+          "run_id": "49439464402",
+          "note": "Exact current head continuity passed."
         },
         {
           "name": "CodeRabbit",
-          "status": "unverified",
-          "head_sha": "bad66364b24b2a7ae1327c51a6abc26ed165154e",
-          "note": "Major finding about quota writes bypassing credential rollback lock is addressed by routing quota persist/clear commits through AetherSettingsPreferenceWriteLock. Three documentation/coverage findings corrected; fresh review required."
+          "status": "pending",
+          "head_sha": "32f3491d3d6c6b6f46e6806980c164629c0a34ca",
+          "note": "One prior outdated ledger checkpoint thread is now addressed by this current-state reconciliation; fresh review required."
         }
       ],
       "owner_gates": [
