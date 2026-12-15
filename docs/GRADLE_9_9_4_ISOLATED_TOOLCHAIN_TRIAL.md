@@ -93,7 +93,7 @@ References:
 
 ## Portable Gradle bootstrap hardening — 2026-12-15
 
-The security-only branch's bounded downloader was ported into this isolated trial. It uses Python's monotonic deadline and bounded subprocess timeouts, supports curl/wget/urllib without requiring GNU coreutils `timeout`, verifies the archive checksum before atomic promotion, and rejects unsafe ZIP paths, symlinks, excessive entry counts and expanded size. `ci/test_gradle_bootstrap.py` is now run before Gradle in the build workflow. This preserves cold-cache behavior on macOS/BSD shells as well as Ubuntu CI; exact-head contract and Full/Lite validation are required.
+The security-only branch's bounded downloader was ported into this isolated trial. It uses Python's monotonic deadline and bounded subprocess timeouts, supports curl/wget/urllib without requiring GNU coreutils `timeout`, verifies the archive checksum before atomic promotion, and rejects unsafe ZIP paths, symlinks, excessive entry counts and expanded size. The urllib fallback runs in a child process so the parent can terminate a blocked read at the absolute deadline even when a server slowly trickles data; a local slow-trickle HTTP regression test exercises this behavior. `ci/test_gradle_bootstrap.py` is run before Gradle in the build workflow. This preserves cold-cache behavior on macOS/BSD shells as well as Ubuntu CI; exact-head contract and Full/Lite validation are required.
 
 
 ## KSP compatibility documentation reconciliation — 2026-12-15
