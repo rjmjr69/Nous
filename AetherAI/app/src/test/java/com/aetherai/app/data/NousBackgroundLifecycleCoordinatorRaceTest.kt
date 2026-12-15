@@ -96,7 +96,12 @@ class NousBackgroundLifecycleCoordinatorRaceTest {
 
         assertFalse("Startup thread did not finish.", startup.isAlive)
         assertFalse("Policy-save thread did not finish.", save.isAlive)
-        assertNull(failure.get())
+        failure.get()?.let { error ->
+            throw AssertionError(
+                "Background reconciliation worker failed: ${error.javaClass.name}: ${error.message}",
+                error
+            )
+        }
         assertEquals(0L, saveFinished.count)
         assertTrue(
             "The latest enabled policy was not reconciled asynchronously.",
