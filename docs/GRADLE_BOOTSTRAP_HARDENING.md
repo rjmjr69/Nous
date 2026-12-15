@@ -44,3 +44,5 @@ The bootstrap no longer requires the GNU `timeout` executable. This matters on m
 - `ci/test_gradle_bootstrap.py` asserts the portable deadline/retry contract and rejects a GNU `timeout --signal` dependency.
 
 This change affects only the wrapper's cold-cache download path. It does not change Gradle, AGP, Kotlin, KSP, application dependencies, version identity or the Lite APK budget. Exact-head CI and host validation remain required.
+
+- The Full/Lite workflow now passes `--warning-mode=all` and writes a compatibility-warning summary from `diagnostics/gradle-build.log`, so Gradle/KGP/AGP deprecation and supported-version warnings can be compared against the isolated toolchain trial.
