@@ -104,6 +104,32 @@ def verify_retry_count_with_controlled_clock_and_process_responses():
             raise SystemExit("Failed mocked Gradle attempts left a partial destination behind.")
 
 
+def verify_empty_download_retries_before_failing():
+    attempts = []
+
+    def empty_then_valid_process(command, *, check, timeout):
+        destination = command[-1]
+        attempts.append(destination)
+        with open(destination, "wb") as output:
+            if len(attempts) > 1:
+                output.write(b"verified-test-payload")
+
+    with tempfile.TemporaryDirectory() as directory:
+        destination = str(Path(directory) / "gradle.zip.part")
+        with patch("gradle_download_driver.subprocess.run", side_effect=empty_then_valid_process):
+            download(
+                "https://services.gradle.org/distributions/gradle-test-bin.zip",
+                destination,
+                deadline_seconds=2.0,
+                retry_delay_seconds=0.0,
+                transport="urllib",
+            )
+        if len(attempts) != 2:
+            raise SystemExit("Gradle driver did not retry an empty HTTP-200 download.")
+        if Path(destination).read_bytes() != b"verified-test-payload":
+            raise SystemExit("Gradle driver did not preserve the successful retry payload.")
+
+
 def verify_production_driver_uses_one_deadline_across_retries():
     class SlowStatusHandler(http.server.BaseHTTPRequestHandler):
         def do_GET(self):
@@ -155,5 +181,6 @@ def verify_production_driver_uses_one_deadline_across_retries():
 
 
 verify_retry_count_with_controlled_clock_and_process_responses()
+verify_empty_download_retries_before_failing()
 verify_production_driver_uses_one_deadline_across_retries()
 print("Gradle bootstrap portable deadline/retries, interruptible urllib fallback, checksum, atomic promotion and extraction safety verified.")
