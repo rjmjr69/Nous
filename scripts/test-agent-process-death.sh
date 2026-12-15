@@ -79,11 +79,16 @@ start_probe() {
 }
 wait_for_result() {
   local file="$1"
-  local attempt
-  for attempt in $(seq 1 120); do
-    if adb shell run-as "$PKG" /system/bin/ls "$NO_BACKUP/$file" >/dev/null 2>&1; then
-      adb shell run-as "$PKG" /system/bin/cat "$NO_BACKUP/$file"
-      return 0
+  local deadline=$((SECONDS + 120))
+  while (( SECONDS < deadline )); do
+    if ADB_TIMEOUT_SECONDS=5 adb shell run-as "$PKG" /system/bin/ls "$NO_BACKUP/$file" >/dev/null 2>&1; then
+      local result=""
+      # A result-file read can time out after the existence probe succeeds. Do not
+      # turn a failed cat into an empty successful command-substitution result.
+      if result="$(ADB_TIMEOUT_SECONDS=5 adb shell run-as "$PKG" /system/bin/cat "$NO_BACKUP/$file" 2>/dev/null)" && [[ -n "$result" ]]; then
+        printf '%s\n' "$result"
+        return 0
+      fi
     fi
     sleep 1
   done
@@ -91,7 +96,6 @@ wait_for_result() {
   capture_diagnostics
   return 1
 }
-
 assert_line() {
   local result="$1"
   local expected="$2"
