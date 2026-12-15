@@ -125,3 +125,8 @@ The repair now:
 - Adds regression coverage proving an unresolved restore blocks heartbeat publication and rollback restores the occurrence ledger together with its trigger approval queue.
 
 The UI does not wait for WorkManager to finish. Instead, the worker cooperates with the durable restore journal and retries after the transaction resolves. Exact-head Full/Lite, process-death/no-replay, docs hygiene, continuity and fresh review remain required; no pass is claimed until those runs complete.
+
+
+## Parallel-test isolation correction — 2026-12-15
+
+The restore/heartbeat regression test now holds SecureKeyVault.withSystemRestoreLock across journal capture, the heartbeat commit probe and rollback. Robolectric test classes share the application noBackupFilesDir; without the outer test transaction, another test could finalize/clear the journal between capture and the probe, causing the test to observe OWNER_SESSION_EXPIRED instead of RESTORE_PENDING. The production transaction lock already serializes these operations; this change makes the test deterministic and asserts the unresolved journal is present before probing.
