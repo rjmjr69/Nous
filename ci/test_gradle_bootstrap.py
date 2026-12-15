@@ -168,10 +168,14 @@ def verify_production_driver_uses_one_deadline_across_retries():
     class SlowStatusHandler(http.server.BaseHTTPRequestHandler):
         def do_GET(self):
             # Delay response headers so urllib cannot fail fast and consume a
-            # fresh full timeout on each retry.
-            time.sleep(0.40)
-            self.send_response(503)
-            self.end_headers()
+            # fresh full timeout on each retry. A client that enforces its
+            # deadline may close the socket while this handler is waiting.
+            try:
+                time.sleep(0.40)
+                self.send_response(503)
+                self.end_headers()
+            except (BrokenPipeError, ConnectionResetError):
+                pass
 
         def log_message(self, *_args):
             pass
