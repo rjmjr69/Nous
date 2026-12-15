@@ -1,9 +1,11 @@
 # NOUS Project Map
 
-**Structure review:** 2026-12-12  
+**Structure review:** 2026-12-15  
 **Repository:** rjmjr69/Nous  
 **Default branch:** main  
 **Status source:** live GitHub refs, pull requests, workflow runs and artifacts. This map describes code ownership and architecture; it is not a live build dashboard.
+
+**Current baseline:** Build378 / Android 1.10.324 / versionCode 378 / source `b3f969c62f8faea92257b52856cb43a7dbda673f`. Current open integration candidates and exact-head evidence are tracked in `docs/ACTIVE_HANDOFF.md`; forensic findings are in `docs/FORENSIC_AUDIT_2026-12-15.md`. Five PRs remain branch-only; none is currently merge-ready. Re-fetch live GitHub before acting.
 
 ## Repository layout
 
