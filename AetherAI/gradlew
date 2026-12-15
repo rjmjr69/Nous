@@ -64,17 +64,21 @@ for attempt in range(3):
             ]
             subprocess.run(command, check=True, timeout=remaining)
         else:
-            with urllib.request.urlopen(url, timeout=min(30.0, remaining)) as response:
-                with open(destination, "wb") as output:
-                    while True:
-                        if time.monotonic() >= deadline:
-                            raise TimeoutError("Gradle download exceeded its total deadline.")
-                        chunk = response.read(1024 * 1024)
-                        if time.monotonic() >= deadline:
-                            raise TimeoutError("Gradle download exceeded its total deadline.")
-                        if not chunk:
-                            break
-                        output.write(chunk)
+            # A socket timeout bounds inactivity, not a slow trickle of bytes.
+            # Isolate urllib.read in a child so the parent can enforce the
+            # absolute deadline by terminating the blocked transfer.
+            urllib_download = (
+                "import sys, urllib.request; "
+                "response = urllib.request.urlopen(sys.argv[1], timeout=30); "
+                "output = open(sys.argv[2], 'wb'); "
+                "exec(\"while True:\\n chunk = response.read(1048576)\\n if not chunk: break\\n output.write(chunk)\"); "
+                "output.close(); response.close()"
+            )
+            subprocess.run(
+                [sys.executable, "-c", urllib_download, url, destination],
+                check=True,
+                timeout=remaining,
+            )
 
         if not os.path.isfile(destination) or os.path.getsize(destination) == 0:
             raise RuntimeError("Gradle download produced an empty archive.")
