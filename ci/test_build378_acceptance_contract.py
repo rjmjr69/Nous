@@ -62,5 +62,20 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         self.assertIn('versionName = "1.10.324"', gradle)
 
 
+    def test_aether_settings_writers_share_one_commit_apply_lock(self):
+        main = source("AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt")
+        self.assertIn('AetherSettingsPreferenceWriteLock.wrap(getSharedPreferences("aether_settings"', main)
+        self.assertGreaterEqual(
+            main.count('AetherSettingsPreferenceWriteLock.wrap(context.getSharedPreferences("aether_settings"'),
+            2
+        )
+        vault = source("AetherAI/app/src/main/java/com/aetherai/app/SecureKeyVault.kt")
+        self.assertIn('if (fileName == "aether_settings") AetherSettingsPreferenceWriteLock.wrap', vault)
+        service = source("AetherAI/app/src/main/java/com/aetherai/app/agent/NousAppFunctionService.kt")
+        self.assertIn("AetherSettingsPreferenceWriteLock.commitBoolean", service)
+        quota = source("AetherAI/app/src/main/java/com/aetherai/app/data/OpenRouterFreeQuotaManager.kt")
+        self.assertIn("AetherSettingsPreferenceWriteLock.commit", quota)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
