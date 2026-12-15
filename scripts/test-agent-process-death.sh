@@ -143,13 +143,28 @@ echo "First app process PID: $FIRST_PID"
 echo "[2/5] Force-stopping the complete app package from the host."
 adb shell am force-stop "$PKG"
 stop_deadline=$((SECONDS + 30))
+process_state="PRESENT"
+last_process_observation="not observed"
 while (( SECONDS < stop_deadline )); do
-  if ! ADB_TIMEOUT_SECONDS=3 adb shell pidof "$PKG" >/dev/null 2>&1; then    break
-  fi
+  process_state="$(observe_app_process_state "$PKG")"
+  case "$process_state" in
+    ABSENT) break ;;
+    PRESENT) last_process_observation="process is still present" ;;
+    *) last_process_observation="$process_state" ;;
+  esac
   sleep 1
 done
-if adb shell pidof "$PKG" >/dev/null 2>&1; then
-  echo "The app process survived force-stop." >&2
+if [[ "$process_state" != "ABSENT" ]]; then
+  echo "Could not confirm that the app process stopped after force-stop: $last_process_observation" >&2
+  capture_diagnostics
+  exit 1
+fi
+# Confirm absence again after the polling loop; an ADB timeout or transport error is
+# an observation failure, never a successful process-death assertion.
+process_state="$(observe_app_process_state "$PKG")"
+if [[ "$process_state" != "ABSENT" ]]; then
+  echo "The app process absence could not be independently confirmed: $process_state" >&2
+  capture_diagnostics
   exit 1
 fi
 
@@ -172,13 +187,13 @@ echo "Restarted app process PID: $SECOND_PID"
 echo "[4/5] Stopping the probe process and cleaning only this isolated host-test run."
 adb shell am force-stop "$PKG"
 adb shell run-as "$PKG" rm -f "$NO_BACKUP/$FIRST_FILE" "$NO_BACKUP/$REPLAY_FILE" "$NO_BACKUP/$CLEANUP_FILE" "$NO_BACKUP/$LAUNCH_FILE" 
-if adb shell run-as "$PKG" /system/bin/ls "$NO_BACKUP/$FIRST_FILE" >/dev/null 2>&1; then
-  echo "The isolated first-result file was not removed." >&2
-  exit 1
-fi
-if adb shell run-as "$PKG" /system/bin/ls "$NO_BACKUP/$REPLAY_FILE" >/dev/null 2>&1; then
-  echo "The isolated replay-result file was not removed." >&2
-  exit 1
-fi
+for result_file in "$FIRST_FILE" "$REPLAY_FILE" "$CLEANUP_FILE" "$LAUNCH_FILE"; do
+  file_state="$(observe_result_file_state "$PKG" "$NO_BACKUP" "$result_file")"
+  if [[ "$file_state" != "ABSENT" ]]; then
+    echo "Could not confirm removal of isolated result file $result_file: $file_state" >&2
+    capture_diagnostics
+    exit 1
+  fi
+done
 
 echo "[5/5] Process-death replay protection verified."
