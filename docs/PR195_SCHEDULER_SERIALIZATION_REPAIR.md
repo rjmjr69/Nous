@@ -173,3 +173,8 @@ The latest independent review identified restore, credential, audit, heartbeat-l
 - Exact-head Android Full/Lite, process-death/no-replay, docs hygiene, continuity and fresh independent review must all pass on the final head.
 - The process-death test remains separate from the Robolectric race tests and physical ARM64 owner-device acceptance remains pending.
 - The previous APK cannot safely take over a nonterminal restore journal containing the newer occurrence-ledger rollback entry. If a rollback is pending, finish recovery in the newer app build before downgrading; this is a local in-progress journal compatibility constraint, not a portable-backup format change.
+
+
+## Host harness follow-up — December 15, 2026
+
+The process-death runner now retries transient result-file reads inside its existing wall-clock deadlines. A file appearing in `ls` is not sufficient: a successful non-empty `cat` is required before interpreting launcher or probe status. The first retry of the API 30 AOSP ATD job on this workstream failed before probe execution because the emulator remained offline during boot and later reported repeated `com.android.phone` startup ANRs; this is recorded as an infrastructure failure, not a replay-protection pass or an application assertion failure. The failed job was requeued for a fresh attempt. Exact-head CI remains required after this harness change.
