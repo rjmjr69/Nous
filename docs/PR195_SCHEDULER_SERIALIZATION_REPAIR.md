@@ -135,3 +135,13 @@ The restore/heartbeat regression test now holds SecureKeyVault.withSystemRestore
 ## Full restore transaction exclusion — 2026-12-15
 
 A second race remained possible even though snapshot capture and heartbeat's two-write delivery were individually protected: a heartbeat delivery could occur after snapshot capture but while the restore was applying selected data. The owner restore callback now holds `SecureKeyVault.withSystemRestoreLock` continuously from rollback snapshot capture through the terminal COMMITTED or ROLLED_BACK marker and post-commit publication. Heartbeat delivery uses the same monitor, so it cannot publish an approval or acknowledge an occurrence in the middle of the restore transaction. The lock is reentrant for SecureKeyVault/DeepControl operations called by the restore path. This is a deliberate transaction boundary; no WorkManager Operation wait is performed while holding the scheduler policy lock. CI source-contract coverage guards the shared lock boundary, while exact-head Full/Lite and process-death tests validate compilation and behavior.
+
+
+## Nested restore failure-return compile repair — 2026-12-15
+
+The latest Full/Lite diagnostics on the preceding branch head failed Kotlin compilation in `MainActivity.kt:9407`: a non-local `return@Button` attempted to cross the non-inline `withSystemRestoreLock` lambda from the rollback-snapshot `getOrElse` callback. The failure occurred before unit tests or APK assembly; it was a source compile error, not a scheduler/process-death assertion.
+
+- Changed only that inner exit to `return@withSystemRestoreLock`, keeping the user-facing error message and early exit semantics intact.
+- Preserved the direct outer `return@Button` guard for the busy/active-reply check and the existing rollback behavior.
+- Repair commit: `c0582d24be8d6fe3226b2484735b858ebafb08b0`.
+- Fresh exact-head Full/Lite and process-death checks are required; no pass is claimed until the new head's runs complete.
