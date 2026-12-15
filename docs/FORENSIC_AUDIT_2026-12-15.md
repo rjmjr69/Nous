@@ -1,12 +1,12 @@
 # NOUS Forensic Audit — 2026-12-15
 
-**Audit scope:** live GitHub main, open PR heads, merge-base divergence, unresolved inline review threads, current branch source for selected high-risk findings, workflow runs, release baseline and documentation consistency.
+**Audit scope:** live GitHub main, open PR heads, merge-base divergence, inline review-thread resolution and review submissions, current branch source for selected high-risk findings, workflow runs, release baseline and documentation consistency.
 
 **Evidence rule:** a workflow on an ancestor commit is historical evidence only. It does not validate the current PR head. A review thread remaining unresolved is not proof the code remains defective; inspect the current source and tests before disposition.
 
 ## Executive result
 
-- Verified GitHub `main` before this documentation synchronization: `1581f4a729154e373353f99d5e85ad1f86a67830`.
+- Verified GitHub `main` before this documentation synchronization: `82c78f710c3d79d889e1d040997b108874de3394`.
 - Latest verified integrated application baseline remains Build378, version 1.10.324, versionCode 378, app source `b3f969c62f8faea92257b52856cb43a7dbda673f`. No Build379 APK is verified.
 - Five PRs remain open: #195, #199, #200, #201 and #203. PR #202 is closed/superseded.
 - No current PR head has matching exact-head workflow evidence in the live run inventory. Previous successful checks are on ancestor SHAs and are stale for merge acceptance.
@@ -16,15 +16,15 @@
 
 ## Live integration inventory
 
-| PR | Branch | Current head | Ahead | Behind | Unresolved current review threads |
+| PR | Branch | Current head | Ahead | Behind | Resolved / unresolved inline threads |
 |---|---|---:|---:|---:|---:|
-| #195 | `feature/background-scheduler-reconciliation-current-mainline` | `9001688dd5adae3a5642bdadd53065141506a6c6` | 521 | 32 | 87 |
-| #199 | `security/html-cdata-linear-parser-20261214` | `d1b253819c35540efc816d875345f0b71b4eddf3` | 115 | 23 | 17 |
-| #200 | `security/credential-commit-durability-20261214` | `af6290d8afa074a16624424ff9d63bc6a039cb78` | 121 | 23 | 19 |
-| #201 | `deps/gradle-9-9-4-security-only` | `e81994656e87261493acf7cc022f08bb3c1f1000` | 72 | 23 | 26 |
-| #203 | `ui/message-metadata-progressive-disclosure-20261215` | `72ffe74d756400be1809b10dc5f09364a4044ea8` | 58 | 23 | 9 |
+| #195 | `feature/background-scheduler-reconciliation-current-mainline` | `9001688dd5adae3a5642bdadd53065141506a6c6` | 521 | 34 | 87 / 0 |
+| #199 | `security/html-cdata-linear-parser-20261214` | `4a9864b145fe123b495cd588eeafb31f610d899f` | 117 | 41 | 17 / 0 |
+| #200 | `security/credential-commit-durability-20261214` | `bf3d0948b17a0a4dd6c2b7feeba1bd857fa20d39` | 122 | 41 | 19 / 0 |
+| #201 | `deps/gradle-9-9-4-security-only` | `abb854597d90bf69a68b35441a83efe04c9d6d27` | 74 | 41 | 26 / 0 |
+| #203 | `ui/message-metadata-progressive-disclosure-20261215` | `e465e2a9f891b7c57738e41dd5f8bcef9773afa2` | 63 | 41 | 9 / 0 |
 
-The divergence counts are against the observed main ref above and are not merge estimates. The branches share different merge bases; overlapping work must be reviewed by file and commit, not merged wholesale. All 158 unresolved threads are current according to GitHub's thread metadata. The current source must still be checked before deciding whether each finding is fixed, invalid, duplicated or outstanding.
+The divergence counts are against the observed main ref above and are not merge estimates. The branches share different merge bases; overlapping work must be reviewed by file and commit, not merged wholesale. GitHub currently reports all 158 inline review threads resolved (87 on #195, 17 on #199, 19 on #200, 26 on #201 and 9 on #203); zero remain unresolved. This is not equivalent to approval of the latest branch heads. All latest review submissions are `COMMENTED`, with zero `APPROVED` and zero `CHANGES_REQUESTED` reviews. The latest review commits predate the current code/doc heads. The branch-protection endpoint returned 403 to this integration, so the required-approval rule cannot be independently confirmed here. Obtain a fresh independent review on the updated heads and verify branch protection in repository settings before merging.
 
 ## Exact-head workflow evidence
 
@@ -53,7 +53,7 @@ Current branch source inspection confirms that several formerly reported finding
 - Restore and policy access are serialized with the system restore lock; the heartbeat commit coordinator revalidates owner session, policy and rule state before durable enqueue.
 - The inspected process-death runner builds via the wrapper from the `AetherAI` working directory and does not add a duplicate project `-p` argument.
 
-**Disposition:** these are source-confirmed remediation candidates, not yet accepted fixes. Their review threads remain unresolved and the latest branch head has no matching passing CI. Keep each thread open until the exact-head tests and independent review verify the behavior.
+**Disposition:** these are source-confirmed remediation candidates, not yet accepted fixes. Their inline threads are resolved, but the latest branch head has no matching passing CI and the latest review submissions predate the current head. Re-review the updated source and tests before integration; do not equate resolved threads with approval.
 
 Additional current review areas requiring individual disposition include lifecycle completion acknowledgement, scheduler retry occurrence identity, process-death test cleanup/restoration, updater atomic replacement and concurrent partial-download isolation, restore rollback snapshot reload, SMS package visibility, and policy/trigger state after failed persistence.
 
@@ -86,7 +86,7 @@ Historical records and archived reports are retained for traceability; they are 
 ## Repair and continuation queue
 
 1. Refresh exact-head CI for all five current PR heads; prioritize #200 and #195 because their credential/restore state overlaps. Do not start duplicate jobs while matching jobs are active.
-2. For #195, map every unresolved thread to current source/tests. Close only findings proven fixed, with test references; repair any remaining confirmed defect and rerun targeted tests.
+2. For #195, verify that the resolved findings remain fixed against the current source; request fresh review on the updated head, repair any remaining confirmed defect and rerun targeted tests.
 3. Review #200's shared writer fence against #195 before merging either. Merge #200 only after fresh exact-head CI, independent review, and conflict-free integration; then rebase/reconcile #195 and rerun all gates.
 4. Validate #199 parser independently while credential/scheduler work proceeds.
 5. Reconcile #203's GUI diff and provenance display; retain minimal chat-first design.
@@ -120,7 +120,7 @@ Additional source/test verification:
 - PR #201 currently avoids a GNU `timeout` prerequisite in `AetherAI/gradlew`; the Python driver uses a single monotonic total deadline for retries and child-process transfers. The retry-count test uses a controlled clock/process mock, separate from the real-child deadline test. The snapshot collector recognizes queued, pending, requested, in-progress and waiting states and has dedicated regression tests.
 - PR #203's visible message metadata already displayed missing upstream provider as “not reported”; the forensic pass found the copied-diagnostics path still fell back to the configured provider. The new formatter closes that inconsistency and has direct unit tests.
 
-These repairs do not make the PRs merge-ready. Their branches remain behind main, current review threads remain unresolved, and no current-head workflow runs were found. Keep prior ancestor-SHA workflow results historical. Reconcile the latest branch heads with main and run exact-head CI before resolving the related review threads or merging.
+These repairs do not make the PRs merge-ready. Their branches remain behind main, all inline threads are resolved but latest reviews are stale/COMMENTED (zero approvals), and no current-head workflow runs were found. Keep prior ancestor-SHA workflow results historical. Reconcile the latest branch heads with main and run exact-head CI before resolving the related review threads or merging.
 
 
 ## Branch-local documentation synchronization — 2026-12-15
@@ -138,6 +138,13 @@ These documentation commits do not create validation evidence. No exact-head wor
 
 The current #195 source review found that `restoreAssistantDataWereSelected` (and the sibling selection snapshots) were declared inside the `runCatching` transaction body but referenced from its separate `onFailure` lambda. Kotlin lexical scope made the rollback references unresolved, so the current branch could fail compilation. Fixed on the existing branch in commit `9001688dd5adae3a5642bdadd53065141506a6c6` by capturing the original owner restore selections immediately before `runCatching`, inside the enclosing restore transaction, and removing the inner declarations. Both the transaction and its failure/rollback handler now share the same immutable selection snapshot.
 
-The latest #195 head is `9001688dd5adae3a5642bdadd53065141506a6c6`, 521 ahead / 32 behind current main at the audit refresh, still dirty/non-mergeable, with 87 unresolved current review threads. No workflow run was found for this exact head. This is a source-level compile repair; exact-head Full/Lite CI is still required.
+The latest #195 head is `9001688dd5adae3a5642bdadd53065141506a6c6`, 521 ahead / 32 behind current main at the audit refresh, still dirty/non-mergeable, with 87 resolved inline review threads and zero unresolved. No workflow run was found for this exact head. This is a source-level compile repair; exact-head Full/Lite CI is still required.
 
 The same current-source review verified that several older major review findings are already addressed in this branch: camera capture now uses the declared `cache/nous-captures/` FileProvider path; SMS composer drafts are package-pinned to the default SMS app and the `SMS_DELIVER` visibility query is declared; audit writes require checked `commit()` and fail closed before SMS/connector dispatch; screen approvals recheck live owner session and retire from the live queue; heartbeat occurrence reservation and durable enqueue carry the owner session and use the restore/queue locks; scheduler marker keys are excluded from backup restore; WorkManager completion waits occur outside the owner-policy lock; and the restore rollback reloads confirmed snapshots. These are source-verified, but exact-head CI and review disposition remain outstanding.
+
+
+## Review metadata correction — 2026-12-15
+
+An earlier audit iteration incorrectly reported all 158 inline review threads as unresolved because it read the connector's snake_case `is_resolved` field using a camelCase property. The live GitHub response uses `is_resolved`; rechecking that exact field shows **158 resolved, 0 unresolved** across the five open PRs. This correction supersedes every earlier unresolved-thread count in this report.
+
+Resolved inline threads do not equal approval of the current PR heads. The latest review submissions for #195/#199/#200/#201/#203 are all `COMMENTED`; the API shows zero `APPROVED` and zero `CHANGES_REQUESTED` reviews. Their latest review commit SHAs predate the current branch heads. The branch-protection API returned 403 (resource not accessible by integration), so the current approval requirement must be checked in GitHub repository settings. All five branches remain behind main, dirty/non-mergeable, and without exact-current-head CI; no PR is merge-ready.

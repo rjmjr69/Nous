@@ -41,7 +41,7 @@ Google's current Android guidance recommends familiar navigation/layout pairings
 
 ## Existing implementation and current integration candidate
 
-The integrated application baseline is Build378 / version 1.10.324 / versionCode 378. The active GUI candidate is PR #203, branch `ui/message-metadata-progressive-disclosure-20261215`, current head `72ffe74d756400be1809b10dc5f09364a4044ea8`. It is **branch-only** and is not included in the Build378 APKs.
+The integrated application baseline is Build378 / version 1.10.324 / versionCode 378. The active GUI candidate is PR #203, branch `ui/message-metadata-progressive-disclosure-20261215`, current head `e465e2a9f891b7c57738e41dd5f8bcef9773afa2`. It is **branch-only** and is not included in the Build378 APKs.
 
 The PR progressively discloses verbose route-planning and attempt traces while retaining safety- and trust-relevant execution metadata in the conversation. Provider provenance must distinguish:
 - requested model;
@@ -51,7 +51,7 @@ The PR progressively discloses verbose route-planning and attempt traces while r
 
 Never infer the upstream serving provider from the configured route. When the upstream response omits provider identity, display “not reported” and show the configured provider separately. Do not silently present “OpenRouter” as the actual serving provider when the response did not identify it.
 
-Previous Full/Lite, process-death, docs and continuity checks passed on ancestor `cda7393b91b2accd6f5862ea2e97bce9ef326349`; current head `72ffe74...` has no matching exact-head workflow evidence and must be revalidated. All nine current PR #203 review threads remain unresolved. The current branch is behind main and has dirty mergeability; reconcile before integration.
+Previous Full/Lite, process-death, docs and continuity checks passed on ancestor `cda7393b91b2accd6f5862ea2e97bce9ef326349`; current head `72ffe74...` has no matching exact-head workflow evidence and must be revalidated. All nine PR #203 inline review threads are resolved, but the latest review submission is COMMENTED on an older commit and no approval is recorded; request fresh review on the current head. The current branch is behind main and has dirty mergeability; reconcile before integration.
 
 Acceptance for the candidate:
 - Main chat remains the primary screen; secondary controls are contextual and progressively disclosed.

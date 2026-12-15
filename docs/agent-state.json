@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T18:59:05.622Z",
+  "updated_at_utc": "2026-12-15T19:01:18.954Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "fe5602e1a989484564e87e95fa75ec3ade114c3f",
+    "latest_observed_main_sha": "82c78f710c3d79d889e1d040997b108874de3394",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -31,7 +31,7 @@
       "conclusion": "success",
       "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "Observed main before synchronized handoff/ledger commit: fe5602e1a989484564e87e95fa75ec3ade114c3f. Build378 remains the latest verified integrated app source b3f969c62f8faea92257b52856cb43a7dbda673f (1.10.324, versionCode 378), Android CI 49412900410. No Build379 APK is verified. Last successful process-death/no-replay pass remains on cb82bdb343488f97c329a5cf49917a461e891f6c, not Build378. Physical ARM64 owner-device acceptance remains pending. Main docs hygiene and continuity passed on prior docs checkpoint 2963d0a07138ba36c749b9542623b7de7a49e63e; re-fetch main after this documentation commit."
+    "note": "Observed main before synchronized review-state documentation commit: 82c78f710c3d79d889e1d040997b108874de3394. Build378 remains latest verified integrated app source b3f969c62f8faea92257b52856cb43a7dbda673f (1.10.324, versionCode 378), Android CI 49412900410. No Build379 APK is verified. Last successful process-death/no-replay pass remains on cb82bdb343488f97c329a5cf49917a461e891f6c, not Build378. Main docs hygiene/continuity/recovery snapshot passed on 82c78f710c3d79d889e1d040997b108874de3394. Physical ARM64 acceptance pending. Re-fetch main after this documentation commit."
   },
   "active_integration_candidate": {
     "pr": 200,
@@ -44,10 +44,10 @@
     "purpose": "Credential durability, SharedPreferences rollback integrity, shared writer serialization and an AOSP ATD process-death CI profile.",
     "status": "BLOCKED",
     "head_sha": "bf3d0948b17a0a4dd6c2b7feeba1bd857fa20d39",
-    "base_sha": "fe5602e1a989484564e87e95fa75ec3ade114c3f",
+    "base_sha": "82c78f710c3d79d889e1d040997b108874de3394",
     "ahead_behind": {
       "ahead": 122,
-      "behind": 40
+      "behind": 41
     },
     "checks": [
       {
@@ -93,12 +93,12 @@
     ],
     "owner_gates": [
       "Current PR head bf3d094 is a documentation-only successor to code checkpoint af6290d; no exact-head CI found.",
+      "All 19 inline review threads are resolved; latest review submission is COMMENTED on an older commit and no approval is recorded. Re-review current code and verify required approval in repository settings.",
       "Reconcile all credential-bearing aether_settings writers, restore rollback and snapshot publication against #195 before merge.",
-      "All 19 current review threads require source/test-based disposition.",
-      "Resolve main divergence and require exact-head Full/Lite, process-death/no-replay, docs hygiene, continuity and fresh independent review.",
+      "Require exact-head Full/Lite, process-death/no-replay, docs hygiene, continuity and fresh independent review.",
       "Physical ARM64 acceptance and Dropbox archive verification remain separate release gates."
     ],
-    "next": "Review code checkpoint af6290d and current docs head bf3d094; triage 19 review threads and run exact-head gates after branch/main reconciliation. Review #195 overlap before merge.",
+    "next": "Review code checkpoint af6290d and current docs head bf3d094; verify resolved review findings against latest source, request fresh approval and run exact-head gates after branch/main reconciliation. Review #195 overlap before merge.",
     "code_head_before_doc_sync": "af6290d8afa074a16624424ff9d63bc6a039cb78"
   },
   "component_branch_evidence": {
@@ -181,13 +181,18 @@
       "head": "9001688dd5adae3a5642bdadd53065141506a6c6",
       "code_head_before_doc_sync": "9001688dd5adae3a5642bdadd53065141506a6c6",
       "base": "main",
-      "base_sha": "fe5602e1a989484564e87e95fa75ec3ade114c3f",
-      "status": "blocked_pending_exact_head_ci",
+      "base_sha": "82c78f710c3d79d889e1d040997b108874de3394",
+      "status": "blocked_pending_exact_head_ci_and_fresh_review",
       "ahead_behind": {
         "ahead": 521,
-        "behind": 33
+        "behind": 34
       },
-      "unresolved_current_review_threads": 87,
+      "resolved_review_threads": 87,
+      "unresolved_current_review_threads": 0,
+      "latest_review_commit": "10ed80503cac72faef9af32ddafbbec31d06a131",
+      "latest_review_state": "COMMENTED",
+      "approvals": 0,
+      "changes_requested": 0,
       "checks": [
         {
           "name": "Android Full/Lite",
@@ -231,11 +236,11 @@
         }
       ],
       "owner_gates": [
+        "All inline review threads are resolved; verify the resolution still matches current code and obtain fresh independent review/approval on current head.",
         "Current PR head has no matching workflow evidence; ancestor-SHA results are historical.",
-        "Reconcile branch with current main and resolve every blocking review finding with source/test evidence.",
-        "Do not merge until exact-head CI, independent review and conflict checks pass."
+        "Reconcile branch with current main; do not merge until exact-head CI, review and conflict checks pass."
       ],
-      "next": "Compile repair committed at 9001688. Run exact-head Full/Lite; continue scheduler/restore security triage and inspect process-death failure logs."
+      "next": "Compile repair committed at 9001688. Run exact-head Full/Lite; verify resolved scheduler/restore findings against current source, request fresh review and inspect process-death failure logs."
     },
     {
       "pr": 199,
@@ -243,13 +248,18 @@
       "head": "4a9864b145fe123b495cd588eeafb31f610d899f",
       "code_head_before_doc_sync": "9c639130ce4a5447c1a87c55ff522d214d41c84f",
       "base": "main",
-      "base_sha": "fe5602e1a989484564e87e95fa75ec3ade114c3f",
-      "status": "blocked_pending_exact_head_ci",
+      "base_sha": "82c78f710c3d79d889e1d040997b108874de3394",
+      "status": "blocked_pending_exact_head_ci_and_fresh_review",
       "ahead_behind": {
         "ahead": 117,
-        "behind": 40
+        "behind": 41
       },
-      "unresolved_current_review_threads": 17,
+      "resolved_review_threads": 17,
+      "unresolved_current_review_threads": 0,
+      "latest_review_commit": "970b219482e1054b75175da2ffc2a723d18e8024",
+      "latest_review_state": "COMMENTED",
+      "approvals": 0,
+      "changes_requested": 0,
       "checks": [
         {
           "name": "Android Full/Lite",
@@ -293,11 +303,11 @@
         }
       ],
       "owner_gates": [
+        "All inline review threads are resolved; verify the resolution still matches current code and obtain fresh independent review/approval on current head.",
         "Current PR head has no matching workflow evidence; ancestor-SHA results are historical.",
-        "Reconcile branch with current main and resolve every blocking review finding with source/test evidence.",
-        "Do not merge until exact-head CI, independent review and conflict checks pass."
+        "Reconcile branch with current main; do not merge until exact-head CI, review and conflict checks pass."
       ],
-      "next": "Validate parser/CDATAs and process-death result-read fix on code checkpoint 9c639 and current docs head 4a986; reconcile with main."
+      "next": "Validate parser/CDATAs and process-death result-read fix on code checkpoint 9c639 and current docs head 4a986; obtain fresh review and reconcile with main."
     },
     {
       "pr": 203,
@@ -305,13 +315,18 @@
       "head": "e465e2a9f891b7c57738e41dd5f8bcef9773afa2",
       "code_head_before_doc_sync": "e465e2a9f891b7c57738e41dd5f8bcef9773afa2",
       "base": "main",
-      "base_sha": "fe5602e1a989484564e87e95fa75ec3ade114c3f",
-      "status": "blocked_pending_exact_head_ci",
+      "base_sha": "82c78f710c3d79d889e1d040997b108874de3394",
+      "status": "blocked_pending_exact_head_ci_and_fresh_review",
       "ahead_behind": {
         "ahead": 63,
-        "behind": 40
+        "behind": 41
       },
-      "unresolved_current_review_threads": 9,
+      "resolved_review_threads": 9,
+      "unresolved_current_review_threads": 0,
+      "latest_review_commit": "7cc9385bd203aa5b58f7973cf39c656829deaaad",
+      "latest_review_state": "COMMENTED",
+      "approvals": 0,
+      "changes_requested": 0,
       "checks": [
         {
           "name": "Android Full/Lite",
@@ -355,11 +370,11 @@
         }
       ],
       "owner_gates": [
+        "All inline review threads are resolved; verify the resolution still matches current code and obtain fresh independent review/approval on current head.",
         "Current PR head has no matching workflow evidence; ancestor-SHA results are historical.",
-        "Reconcile branch with current main and resolve every blocking review finding with source/test evidence.",
-        "Do not merge until exact-head CI, independent review and conflict checks pass."
+        "Reconcile branch with current main; do not merge until exact-head CI, review and conflict checks pass."
       ],
-      "next": "Validate provider attribution formatter/UI and process-death result-read fix on exact head e465e2; preserve minimal chat-first UX."
+      "next": "Validate provider attribution formatter/UI and process-death result-read fix on exact head e465e2; obtain fresh review and preserve minimal chat-first UX."
     },
     {
       "pr": 201,
@@ -367,13 +382,18 @@
       "head": "abb854597d90bf69a68b35441a83efe04c9d6d27",
       "code_head_before_doc_sync": "03b9c887143a8d8313293f90617d513cf39a9a89",
       "base": "main",
-      "base_sha": "fe5602e1a989484564e87e95fa75ec3ade114c3f",
-      "status": "blocked_pending_exact_head_ci",
+      "base_sha": "82c78f710c3d79d889e1d040997b108874de3394",
+      "status": "blocked_pending_exact_head_ci_and_fresh_review",
       "ahead_behind": {
         "ahead": 74,
-        "behind": 40
+        "behind": 41
       },
-      "unresolved_current_review_threads": 26,
+      "resolved_review_threads": 26,
+      "unresolved_current_review_threads": 0,
+      "latest_review_commit": "e81994656e87261493acf7cc022f08bb3c1f1000",
+      "latest_review_state": "COMMENTED",
+      "approvals": 0,
+      "changes_requested": 0,
       "checks": [
         {
           "name": "Android Full/Lite",
@@ -417,11 +437,11 @@
         }
       ],
       "owner_gates": [
+        "All inline review threads are resolved; verify the resolution still matches current code and obtain fresh independent review/approval on current head.",
         "Current PR head has no matching workflow evidence; ancestor-SHA results are historical.",
-        "Reconcile branch with current main and resolve every blocking review finding with source/test evidence.",
-        "Do not merge until exact-head CI, independent review and conflict checks pass."
+        "Reconcile branch with current main; do not merge until exact-head CI, review and conflict checks pass."
       ],
-      "next": "Validate portable Gradle bootstrap, shared deadline, process-death result-read fix on code checkpoint 03b9c and current docs head abb854; validate paginated run-attempt-bound recovery snapshots."
+      "next": "Validate portable Gradle bootstrap, shared deadline, process-death result-read fix on code checkpoint 03b9c and current docs head abb854; validate recovery snapshots and obtain fresh review."
     }
   ],
   "dropbox": {
@@ -457,7 +477,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "1) Re-fetch main and all branch heads. 2) Run exact-head Full/Lite and process-death on #195 commit 9001688 and all current PR heads; do not reuse ancestor runs. 3) Inspect #200 credential writer fence and #195 overlapping restore/scheduler changes together; triage current review threads against source/tests. 4) Continue #199 parser and #203 GUI validation independently. 5) Continue #201 Gradle/recovery validation; keep #202 closed. 6) After each verified merge, validate exact main SHA; only then create/verify next Full/Lite APK. 7) Reconcile Dropbox artifacts and current docs.",
+  "next_action": "1) Re-fetch main and all branch heads. 2) Run exact-head Full/Lite and process-death on #195 9001688 and all current PR heads; do not reuse ancestor runs. 3) Verify resolved #200/#195 credential/restore findings against current code and test the shared writer fence. 4) Continue #199 parser and #203 GUI validation independently. 5) Continue #201 Gradle/recovery validation; keep #202 closed. 6) Obtain fresh independent review on the updated heads and verify branch protection in GitHub settings. 7) After each verified merge, validate exact main SHA; only then create/verify next Full/Lite APK. 8) Reconcile Dropbox artifacts and current docs.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -515,11 +535,12 @@
     }
   },
   "last_completed": {
-    "action": "Refreshed canonical NOUS documentation, performed current-source forensic review, repaired process-death result-read handling and provider provenance on existing branches, and fixed PR195 restore-selection scope compile defect.",
+    "action": "Refreshed canonical NOUS documentation and performed forensic code review; repaired process-death result-read handling, provider provenance and a critical PR195 restore-selection compile scope defect. Corrected review-thread status interpretation: 158 resolved, zero open.",
     "evidence": [
       "main audit commit fe5602e1a989484564e87e95fa75ec3ade114c3f",
-      "main continuity gate 49620977100 passed on prior main checkpoint 2963d0a07138ba36c749b9542623b7de7a49e63e",
-      "main docs hygiene 49620977212 passed on prior main checkpoint 2963d0a07138ba36c749b9542623b7de7a49e63e",
+      "main docs hygiene 49621591731 passed on main 82c78f710c3d79d889e1d040997b108874de3394",
+      "main continuity gate 49621591828 passed on main 82c78f710c3d79d889e1d040997b108874de3394",
+      "main recovery snapshot 49621591612 passed on main 82c78f710c3d79d889e1d040997b108874de3394",
       "PR195 compile repair commit 9001688dd5adae3a5642bdadd53065141506a6c6",
       "PR199 process-death read repair 9c639130ce4a5447c1a87c55ff522d214d41c84f",
       "PR201 process-death read repair 03b9c887143a8d8313293f90617d513cf39a9a89",
@@ -615,7 +636,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "Continue parallel forensic review and repair on #200/#195, #199, #203 and #201. Do not wait idle. Do not merge until branches are reconciled, current exact-head checks pass and all blocking review findings are dispositioned.",
+  "next": "Continue parallel forensic review and repair on #200/#195, #199, #203 and #201. Do not wait idle. Do not merge until branches are reconciled, exact-head checks pass and fresh approval requirements are satisfied.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -648,7 +669,7 @@
       "status": "superseded_by_docs_sync",
       "conclusion": null,
       "last_checked_at": "2026-12-15T03:55:00Z",
-      "next_action": "Historical run on 5b751316f2e50a4f0fbae9e6455554e50a8d4b7c; it does not validate current PR head 9001688dd5adae3a5642bdadd53065141506a6c6. Keep its run/job IDs as historical evidence; run fresh checks on the current head.",
+      "next_action": "Historical run on 5b751316f2e50a4f0fbae9e6455554e50a8d4b7c; it does not validate current PR head 9001688dd5adae3a5642bdadd53065141506a6c6. Keep run/job IDs as historical evidence; run fresh checks on current head.",
       "evidence_current_for_pr_head": false
     },
     {
@@ -664,7 +685,7 @@
       "status": "superseded_by_docs_sync",
       "conclusion": null,
       "last_checked_at": "2026-12-15T03:55:00Z",
-      "next_action": "Historical run on 5b751316f2e50a4f0fbae9e6455554e50a8d4b7c; it does not validate current PR head 9001688dd5adae3a5642bdadd53065141506a6c6. Keep its run/job IDs as historical evidence; run fresh checks on the current head.",
+      "next_action": "Historical run on 5b751316f2e50a4f0fbae9e6455554e50a8d4b7c; it does not validate current PR head 9001688dd5adae3a5642bdadd53065141506a6c6. Keep run/job IDs as historical evidence; run fresh checks on current head.",
       "evidence_current_for_pr_head": false
     },
     {
@@ -680,7 +701,7 @@
       "status": "superseded_by_docs_sync",
       "conclusion": null,
       "last_checked_at": "2026-12-15T03:55:00Z",
-      "next_action": "Historical run on 3fc9a9c2479ad65fce8686ec0ac03f46c7532674; it does not validate current PR head 4a9864b145fe123b495cd588eeafb31f610d899f. Keep its run/job IDs as historical evidence; run fresh checks on the current head.",
+      "next_action": "Historical run on 3fc9a9c2479ad65fce8686ec0ac03f46c7532674; it does not validate current PR head 4a9864b145fe123b495cd588eeafb31f610d899f. Keep run/job IDs as historical evidence; run fresh checks on current head.",
       "evidence_current_for_pr_head": false
     },
     {
@@ -696,7 +717,7 @@
       "status": "superseded_by_docs_sync",
       "conclusion": null,
       "last_checked_at": "2026-12-15T03:55:00Z",
-      "next_action": "Historical run on 3fc9a9c2479ad65fce8686ec0ac03f46c7532674; it does not validate current PR head 4a9864b145fe123b495cd588eeafb31f610d899f. Keep its run/job IDs as historical evidence; run fresh checks on the current head.",
+      "next_action": "Historical run on 3fc9a9c2479ad65fce8686ec0ac03f46c7532674; it does not validate current PR head 4a9864b145fe123b495cd588eeafb31f610d899f. Keep run/job IDs as historical evidence; run fresh checks on current head.",
       "evidence_current_for_pr_head": false
     },
     {
@@ -712,7 +733,7 @@
       "status": "superseded_by_docs_sync",
       "conclusion": null,
       "last_checked_at": "2026-12-15T03:55:00Z",
-      "next_action": "Historical run on 36e3ccd7501147b8e3105d5a5546822370ed8bbb; it does not validate current PR head bf3d0948b17a0a4dd6c2b7feeba1bd857fa20d39. Keep its run/job IDs as historical evidence; run fresh checks on the current head.",
+      "next_action": "Historical run on 36e3ccd7501147b8e3105d5a5546822370ed8bbb; it does not validate current PR head bf3d0948b17a0a4dd6c2b7feeba1bd857fa20d39. Keep run/job IDs as historical evidence; run fresh checks on current head.",
       "evidence_current_for_pr_head": false
     },
     {
@@ -728,7 +749,7 @@
       "status": "superseded_by_docs_sync",
       "conclusion": null,
       "last_checked_at": "2026-12-15T03:55:00Z",
-      "next_action": "Historical run on 36e3ccd7501147b8e3105d5a5546822370ed8bbb; it does not validate current PR head bf3d0948b17a0a4dd6c2b7feeba1bd857fa20d39. Keep its run/job IDs as historical evidence; run fresh checks on the current head.",
+      "next_action": "Historical run on 36e3ccd7501147b8e3105d5a5546822370ed8bbb; it does not validate current PR head bf3d0948b17a0a4dd6c2b7feeba1bd857fa20d39. Keep run/job IDs as historical evidence; run fresh checks on current head.",
       "evidence_current_for_pr_head": false
     },
     {
@@ -744,7 +765,7 @@
       "status": "superseded_by_docs_sync",
       "conclusion": null,
       "last_checked_at": "2026-12-15T03:55:00Z",
-      "next_action": "Historical run on 32b1e9944aa6225fce714f95f8865b5401a774b7; it does not validate current PR head abb854597d90bf69a68b35441a83efe04c9d6d27. Keep its run/job IDs as historical evidence; run fresh checks on the current head.",
+      "next_action": "Historical run on 32b1e9944aa6225fce714f95f8865b5401a774b7; it does not validate current PR head abb854597d90bf69a68b35441a83efe04c9d6d27. Keep run/job IDs as historical evidence; run fresh checks on current head.",
       "evidence_current_for_pr_head": false
     },
     {
@@ -760,7 +781,7 @@
       "status": "superseded_by_docs_sync",
       "conclusion": null,
       "last_checked_at": "2026-12-15T03:55:00Z",
-      "next_action": "Historical run on 32b1e9944aa6225fce714f95f8865b5401a774b7; it does not validate current PR head abb854597d90bf69a68b35441a83efe04c9d6d27. Keep its run/job IDs as historical evidence; run fresh checks on the current head.",
+      "next_action": "Historical run on 32b1e9944aa6225fce714f95f8865b5401a774b7; it does not validate current PR head abb854597d90bf69a68b35441a83efe04c9d6d27. Keep run/job IDs as historical evidence; run fresh checks on current head.",
       "evidence_current_for_pr_head": false
     },
     {
@@ -806,7 +827,7 @@
       "status": "superseded_by_docs_sync",
       "conclusion": null,
       "last_checked_at": "2026-12-15T03:55:00Z",
-      "next_action": "Historical run on b104692e605aa9ce3859f5530db2781c7b087cac; it does not validate current PR head e465e2a9f891b7c57738e41dd5f8bcef9773afa2. Keep its run/job IDs as historical evidence; run fresh checks on the current head.",
+      "next_action": "Historical run on b104692e605aa9ce3859f5530db2781c7b087cac; it does not validate current PR head e465e2a9f891b7c57738e41dd5f8bcef9773afa2. Keep run/job IDs as historical evidence; run fresh checks on current head.",
       "evidence_current_for_pr_head": false
     },
     {
@@ -822,7 +843,7 @@
       "status": "superseded_by_docs_sync",
       "conclusion": null,
       "last_checked_at": "2026-12-15T03:55:00Z",
-      "next_action": "Historical run on b104692e605aa9ce3859f5530db2781c7b087cac; it does not validate current PR head e465e2a9f891b7c57738e41dd5f8bcef9773afa2. Keep its run/job IDs as historical evidence; run fresh checks on the current head.",
+      "next_action": "Historical run on b104692e605aa9ce3859f5530db2781c7b087cac; it does not validate current PR head e465e2a9f891b7c57738e41dd5f8bcef9773afa2. Keep run/job IDs as historical evidence; run fresh checks on current head.",
       "evidence_current_for_pr_head": false
     },
     {
@@ -837,7 +858,7 @@
       "status": "superseded_by_docs_sync",
       "conclusion": null,
       "last_checked_at": "2026-12-15T02:40:34.431Z",
-      "next_action": "Historical run on fa0f0e61a4d8432562a1e56ef7af2b1ef97e3b6e; it does not validate current PR head 9001688dd5adae3a5642bdadd53065141506a6c6. Keep its run/job IDs as historical evidence; run fresh checks on the current head.",
+      "next_action": "Historical run on fa0f0e61a4d8432562a1e56ef7af2b1ef97e3b6e; it does not validate current PR head 9001688dd5adae3a5642bdadd53065141506a6c6. Keep run/job IDs as historical evidence; run fresh checks on current head.",
       "evidence_current_for_pr_head": false
     },
     {
@@ -852,7 +873,7 @@
       "status": "superseded_by_docs_sync",
       "conclusion": null,
       "last_checked_at": "2026-12-15T02:40:34.431Z",
-      "next_action": "Historical run on fa0f0e61a4d8432562a1e56ef7af2b1ef97e3b6e; it does not validate current PR head 9001688dd5adae3a5642bdadd53065141506a6c6. Keep its run/job IDs as historical evidence; run fresh checks on the current head.",
+      "next_action": "Historical run on fa0f0e61a4d8432562a1e56ef7af2b1ef97e3b6e; it does not validate current PR head 9001688dd5adae3a5642bdadd53065141506a6c6. Keep run/job IDs as historical evidence; run fresh checks on current head.",
       "evidence_current_for_pr_head": false
     },
     {
@@ -867,7 +888,7 @@
       "status": "superseded_by_docs_sync",
       "conclusion": null,
       "last_checked_at": "2026-12-15T02:40:34.431Z",
-      "next_action": "Historical run on f377b9cc8e2be84261dc211290b2106413eabc88; it does not validate current PR head 4a9864b145fe123b495cd588eeafb31f610d899f. Keep its run/job IDs as historical evidence; run fresh checks on the current head.",
+      "next_action": "Historical run on f377b9cc8e2be84261dc211290b2106413eabc88; it does not validate current PR head 4a9864b145fe123b495cd588eeafb31f610d899f. Keep run/job IDs as historical evidence; run fresh checks on current head.",
       "evidence_current_for_pr_head": false
     },
     {
@@ -882,7 +903,7 @@
       "status": "superseded_by_docs_sync",
       "conclusion": null,
       "last_checked_at": "2026-12-15T02:40:34.431Z",
-      "next_action": "Historical run on f377b9cc8e2be84261dc211290b2106413eabc88; it does not validate current PR head 4a9864b145fe123b495cd588eeafb31f610d899f. Keep its run/job IDs as historical evidence; run fresh checks on the current head.",
+      "next_action": "Historical run on f377b9cc8e2be84261dc211290b2106413eabc88; it does not validate current PR head 4a9864b145fe123b495cd588eeafb31f610d899f. Keep run/job IDs as historical evidence; run fresh checks on current head.",
       "evidence_current_for_pr_head": false
     },
     {
@@ -897,7 +918,7 @@
       "status": "superseded_by_docs_sync",
       "conclusion": null,
       "last_checked_at": "2026-12-15T02:40:34.431Z",
-      "next_action": "Historical run on c0fe6af79909393c65295a65efd6ae499e3888e1; it does not validate current PR head bf3d0948b17a0a4dd6c2b7feeba1bd857fa20d39. Keep its run/job IDs as historical evidence; run fresh checks on the current head.",
+      "next_action": "Historical run on c0fe6af79909393c65295a65efd6ae499e3888e1; it does not validate current PR head bf3d0948b17a0a4dd6c2b7feeba1bd857fa20d39. Keep run/job IDs as historical evidence; run fresh checks on current head.",
       "evidence_current_for_pr_head": false
     },
     {
@@ -912,7 +933,7 @@
       "status": "superseded_by_docs_sync",
       "conclusion": null,
       "last_checked_at": "2026-12-15T02:40:34.431Z",
-      "next_action": "Historical run on c0fe6af79909393c65295a65efd6ae499e3888e1; it does not validate current PR head bf3d0948b17a0a4dd6c2b7feeba1bd857fa20d39. Keep its run/job IDs as historical evidence; run fresh checks on the current head.",
+      "next_action": "Historical run on c0fe6af79909393c65295a65efd6ae499e3888e1; it does not validate current PR head bf3d0948b17a0a4dd6c2b7feeba1bd857fa20d39. Keep run/job IDs as historical evidence; run fresh checks on current head.",
       "evidence_current_for_pr_head": false
     },
     {
@@ -927,7 +948,7 @@
       "status": "superseded_by_docs_sync",
       "conclusion": null,
       "last_checked_at": "2026-12-15T02:40:34.431Z",
-      "next_action": "Historical run on f8b25af094c3528a13e7d1ad22416db7ad7f41d9; it does not validate current PR head abb854597d90bf69a68b35441a83efe04c9d6d27. Keep its run/job IDs as historical evidence; run fresh checks on the current head.",
+      "next_action": "Historical run on f8b25af094c3528a13e7d1ad22416db7ad7f41d9; it does not validate current PR head abb854597d90bf69a68b35441a83efe04c9d6d27. Keep run/job IDs as historical evidence; run fresh checks on current head.",
       "evidence_current_for_pr_head": false
     },
     {
@@ -942,7 +963,7 @@
       "status": "superseded_by_docs_sync",
       "conclusion": null,
       "last_checked_at": "2026-12-15T02:40:34.431Z",
-      "next_action": "Historical run on f8b25af094c3528a13e7d1ad22416db7ad7f41d9; it does not validate current PR head abb854597d90bf69a68b35441a83efe04c9d6d27. Keep its run/job IDs as historical evidence; run fresh checks on the current head.",
+      "next_action": "Historical run on f8b25af094c3528a13e7d1ad22416db7ad7f41d9; it does not validate current PR head abb854597d90bf69a68b35441a83efe04c9d6d27. Keep run/job IDs as historical evidence; run fresh checks on current head.",
       "evidence_current_for_pr_head": false
     },
     {
@@ -985,7 +1006,7 @@
       "status": "superseded_by_docs_sync",
       "conclusion": null,
       "last_checked_at": "2026-12-15T02:40:34.431Z",
-      "next_action": "Historical run on 4cf2a0de6c34925912e278a0337a5e707c600428; it does not validate current PR head e465e2a9f891b7c57738e41dd5f8bcef9773afa2. Keep its run/job IDs as historical evidence; run fresh checks on the current head.",
+      "next_action": "Historical run on 4cf2a0de6c34925912e278a0337a5e707c600428; it does not validate current PR head e465e2a9f891b7c57738e41dd5f8bcef9773afa2. Keep run/job IDs as historical evidence; run fresh checks on current head.",
       "evidence_current_for_pr_head": false
     },
     {
@@ -1000,7 +1021,7 @@
       "status": "superseded_by_docs_sync",
       "conclusion": null,
       "last_checked_at": "2026-12-15T02:40:34.431Z",
-      "next_action": "Historical run on 4cf2a0de6c34925912e278a0337a5e707c600428; it does not validate current PR head e465e2a9f891b7c57738e41dd5f8bcef9773afa2. Keep its run/job IDs as historical evidence; run fresh checks on the current head.",
+      "next_action": "Historical run on 4cf2a0de6c34925912e278a0337a5e707c600428; it does not validate current PR head e465e2a9f891b7c57738e41dd5f8bcef9773afa2. Keep run/job IDs as historical evidence; run fresh checks on current head.",
       "evidence_current_for_pr_head": false
     }
   ],
@@ -1063,8 +1084,8 @@
     "note": "Snapshot workflow reads live open PR refs and Actions runs/jobs and uploads a 30-day artifact; it does not mutate main. Continuity ledger validator now checks process registry identity, status, exact SHA shape, job identifiers and next actions."
   },
   "live_observation": {
-    "observed_at_utc": "2026-12-15T18:59:05.622Z",
-    "main_sha_before_ledger_commit": "fe5602e1a989484564e87e95fa75ec3ade114c3f",
+    "observed_at_utc": "2026-12-15T19:01:18.954Z",
+    "main_sha_before_ledger_commit": "82c78f710c3d79d889e1d040997b108874de3394",
     "open_prs": [
       {
         "pr": 195,
@@ -1072,9 +1093,12 @@
         "head_sha": "9001688dd5adae3a5642bdadd53065141506a6c6",
         "code_head_before_doc_sync": "9001688dd5adae3a5642bdadd53065141506a6c6",
         "ahead": 521,
-        "behind": 33,
+        "behind": 34,
         "mergeable": "dirty_or_unknown",
-        "unresolved_current_review_threads": 87,
+        "resolved_review_threads": 87,
+        "unresolved_review_threads": 0,
+        "latest_review_state": "COMMENTED",
+        "approvals": 0,
         "exact_head_ci": "not_found"
       },
       {
@@ -1083,9 +1107,12 @@
         "head_sha": "4a9864b145fe123b495cd588eeafb31f610d899f",
         "code_head_before_doc_sync": "9c639130ce4a5447c1a87c55ff522d214d41c84f",
         "ahead": 117,
-        "behind": 40,
+        "behind": 41,
         "mergeable": "dirty_or_unknown",
-        "unresolved_current_review_threads": 17,
+        "resolved_review_threads": 17,
+        "unresolved_review_threads": 0,
+        "latest_review_state": "COMMENTED",
+        "approvals": 0,
         "exact_head_ci": "not_found"
       },
       {
@@ -1094,9 +1121,12 @@
         "head_sha": "bf3d0948b17a0a4dd6c2b7feeba1bd857fa20d39",
         "code_head_before_doc_sync": "af6290d8afa074a16624424ff9d63bc6a039cb78",
         "ahead": 122,
-        "behind": 40,
+        "behind": 41,
         "mergeable": "dirty_or_unknown",
-        "unresolved_current_review_threads": 19,
+        "resolved_review_threads": 19,
+        "unresolved_review_threads": 0,
+        "latest_review_state": "COMMENTED",
+        "approvals": 0,
         "exact_head_ci": "not_found"
       },
       {
@@ -1105,9 +1135,12 @@
         "head_sha": "abb854597d90bf69a68b35441a83efe04c9d6d27",
         "code_head_before_doc_sync": "03b9c887143a8d8313293f90617d513cf39a9a89",
         "ahead": 74,
-        "behind": 40,
+        "behind": 41,
         "mergeable": "dirty_or_unknown",
-        "unresolved_current_review_threads": 26,
+        "resolved_review_threads": 26,
+        "unresolved_review_threads": 0,
+        "latest_review_state": "COMMENTED",
+        "approvals": 0,
         "exact_head_ci": "not_found"
       },
       {
@@ -1116,14 +1149,67 @@
         "head_sha": "e465e2a9f891b7c57738e41dd5f8bcef9773afa2",
         "code_head_before_doc_sync": "e465e2a9f891b7c57738e41dd5f8bcef9773afa2",
         "ahead": 63,
-        "behind": 40,
+        "behind": 41,
         "mergeable": "dirty_or_unknown",
-        "unresolved_current_review_threads": 9,
+        "resolved_review_threads": 9,
+        "unresolved_review_threads": 0,
+        "latest_review_state": "COMMENTED",
+        "approvals": 0,
         "exact_head_ci": "not_found"
       }
     ],
-    "integration_status": "NO PR MERGE READY: all five open PR heads are behind main and dirty/non-mergeable/unknown; exact-head workflows are absent; review threads unresolved.",
+    "integration_status": "NO PR MERGE READY: all five open PR heads are behind main and dirty/non-mergeable/unknown; exact-head workflows are absent; inline threads are resolved but current approvals are absent and branch-protection requirement could not be read.",
     "forensic_report": "docs/FORENSIC_AUDIT_2026-12-15.md",
     "dropbox_mirror": "Build378 artifact archives were previously verified; current source/docs mirror is not verified against latest main."
+  },
+  "review_summary": {
+    "inline_threads_total": 158,
+    "resolved": 158,
+    "unresolved": 0,
+    "per_pr": {
+      "195": {
+        "resolved": 87,
+        "unresolved": 0
+      },
+      "199": {
+        "resolved": 17,
+        "unresolved": 0
+      },
+      "200": {
+        "resolved": 19,
+        "unresolved": 0
+      },
+      "201": {
+        "resolved": 26,
+        "unresolved": 0
+      },
+      "203": {
+        "resolved": 9,
+        "unresolved": 0
+      }
+    },
+    "latest_review_state_by_pr": {
+      "195": "COMMENTED",
+      "199": "COMMENTED",
+      "200": "COMMENTED",
+      "201": "COMMENTED",
+      "203": "COMMENTED"
+    },
+    "approvals_by_pr": {
+      "195": 0,
+      "199": 0,
+      "200": 0,
+      "201": 0,
+      "203": 0
+    },
+    "changes_requested_by_pr": {
+      "195": 0,
+      "199": 0,
+      "200": 0,
+      "201": 0,
+      "203": 0
+    },
+    "branch_protection_read": "403 resource not accessible by integration; verify approval requirement in GitHub repository settings",
+    "interpretation": "Resolved inline threads are not equivalent to an approval of the current head. Latest review commits predate current heads."
   }
 }

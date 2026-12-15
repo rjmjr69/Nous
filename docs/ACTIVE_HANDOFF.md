@@ -1,7 +1,7 @@
 # Active NOUS Agent Handoff
 
 **Live checkpoint:** 2026-12-15, synchronized after forensic audit and canonical documentation refresh.  
-**Observed main before this synchronized handoff/ledger update:** `fe5602e1a989484564e87e95fa75ec3ade114c3f`. Re-fetch main after this commit before further mutations.  
+**Observed main before this synchronized handoff/ledger update:** `82c78f710c3d79d889e1d040997b108874de3394`. Re-fetch main after this commit before further mutations.  
 **Owner direction:** update project records to current versions, perform forensic code review, repair confirmed defects, keep multiple independent workstreams moving, and do not wait idle on one CI/review process. Finish validated work into main; do not leave new branches parked.  
 **Authority:** live GitHub refs, current source, exact-SHA workflow evidence and owner instructions. Dropbox is an archive/mirror layer and is **not currently verified against the latest source/artifact state**.
 
@@ -15,16 +15,16 @@
 
 ## Live PR queue — current heads
 
-| PR | Workstream | Branch head | Ahead / behind main | Unresolved current review threads | Latest exact-head evidence |
+| PR | Workstream | Branch head | Ahead / behind main | Resolved / unresolved inline threads | Latest exact-head evidence |
 |---|---|---|---:|---:|---|
-| #200 | Credential durability | `bf3d0948b17a0a4dd6c2b7feeba1bd857fa20d39` | 122 / 40 | 19 | No workflow on current head; prior all-green checks are on `35cbcf8` and stale |
-| #195 | Scheduler, restore, owner actions | `9001688dd5adae3a5642bdadd53065141506a6c6` | 521 / 33 | 87 | No workflow on current head; prior Full/Lite/docs/continuity passed on `0184a1f`; process-death failed before NOUS assertion |
-| #199 | HTML/parser/research | `d1b253819c35540efc816d875345f0b71b4eddf3` | 115 / 30 | 17 | No workflow on current head; prior all-green checks are on `970b219` and stale |
-| #203 | GUI progressive disclosure | `72ffe74d756400be1809b10dc5f09364a4044ea8` | 58 / 30 | 9 | No workflow on current head; prior all-green checks are on `cda7393` and stale |
-| #201 | Gradle/recovery infrastructure | `e81994656e87261493acf7cc022f08bb3c1f1000` | 72 / 30 | 26 | No workflow on current head; prior Android CI passed and process-death failed on `7058f0f` |
+| #200 | Credential durability | `bf3d0948b17a0a4dd6c2b7feeba1bd857fa20d39` | 122 / 41 | 19 resolved / 0 open | No workflow on current head; prior all-green checks are on `35cbcf8` and stale |
+| #195 | Scheduler, restore, owner actions | `9001688dd5adae3a5642bdadd53065141506a6c6` | 521 / 34 | 87 resolved / 0 open | No workflow on current head; prior Full/Lite/docs/continuity passed on `0184a1f`; process-death failed before NOUS assertion |
+| #199 | HTML/parser/research | `4a9864b145fe123b495cd588eeafb31f610d899f` | 117 / 41 | 17 resolved / 0 open | No workflow on current head; prior all-green checks are on `970b219` and stale |
+| #203 | GUI progressive disclosure | `e465e2a9f891b7c57738e41dd5f8bcef9773afa2` | 63 / 41 | 9 resolved / 0 open | No workflow on current head; prior all-green checks are on `cda7393` and stale |
+| #201 | Gradle/recovery infrastructure | `abb854597d90bf69a68b35441a83efe04c9d6d27` | 74 / 41 | 26 resolved / 0 open | No workflow on current head; prior Android CI passed and process-death failed on `7058f0f` |
 | #202 | Isolated AGP/Kotlin trial | closed | — | — | Superseded by #201; do not merge |
 
-Divergence is measured against the observed main immediately before this handoff refresh. The five open PRs are all behind main, GitHub reports dirty/non-mergeable state, and all 158 inline review threads remain unresolved/current. These counts are review conversations, not necessarily distinct outstanding defects. Inspect source and tests before disposition. No PR is merge-ready.
+Divergence is measured against the observed main immediately before this handoff refresh. The five open PRs are all behind main, GitHub reports dirty/non-mergeable state, and all 158 inline review threads are resolved (zero open). The latest review submissions are COMMENTED, with zero approvals, and predate the current heads. Branch-protection approval requirements could not be read through this integration. Obtain fresh independent review and verify repository settings before merging. No PR is merge-ready because branches remain behind/dirty and exact-head CI is absent.
 
 ## Forensic review — confirmed source observations
 
@@ -51,7 +51,7 @@ Continue review of #195 lifecycle acknowledgement, occurrence retry identity, pr
 
 ## Workflow rules
 
-- No current PR head has exact-head CI evidence. Never reuse a green run from an ancestor SHA.
+- No current PR head has exact-head CI evidence. Never reuse a green run from an ancestor SHA. All inline review threads are resolved, but current heads have no fresh approval; request a new review after exact-head validation.
 - If a branch changes after CI starts, mark those results historical for the new head.
 - Inspect failed job logs and classify app assertion failures separately from emulator/system infrastructure failures.
 - Do not resolve review threads merely to reduce the count. Resolve only after the current source and regression test prove the finding is fixed, invalid or superseded; leave a concise rationale.
@@ -63,7 +63,7 @@ Continue review of #195 lifecycle acknowledgement, occurrence retry identity, pr
 ## Next exact actions
 
 1. Start exact-head validation for the current heads only when no matching run is active; inspect workflow failures and record run IDs in the ledger.
-2. Triage #200 and #195 overlapping credential/restore findings together; fix any remaining confirmed defects and add regression tests.
+2. Revalidate the resolved #200 and #195 credential/restore findings against current source; fix any remaining confirmed defects, add regression tests and request fresh review.
 3. Continue #199 parser and #203 GUI validation independently; keep #201 wrapper/recovery review active.
 4. Reconcile current docs and Dropbox after GitHub commits; do not claim a new APK until exact-main build and artifact verification complete.
 

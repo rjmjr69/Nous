@@ -9,7 +9,7 @@
 
 The current integrated app baseline is Build378 / 1.10.324 / versionCode 378 / source `b3f969c62f8faea92257b52856cb43a7dbda673f`. Five PRs remain open (#195, #199, #200, #201, #203); #202 is closed/superseded. Their live heads, divergence, review counts and latest workflow evidence are recorded in `docs/ACTIVE_HANDOFF.md` and `docs/FORENSIC_AUDIT_2026-12-15.md`.
 
-At the audit checkpoint all five branches were behind main, GitHub reported dirty/non-mergeable state, 158 current inline review threads were unresolved, and none of the five current heads had matching exact-head CI. Successful ancestor-SHA workflows are historical only. Do not merge or claim a PR is ready based on those results. Re-fetch current refs and workflows before every integration action.
+At the audit checkpoint all five branches were behind main, GitHub reported dirty/non-mergeable state, 158 inline review threads are resolved (zero open), but the latest review submissions are COMMENTED with zero approvals and predate current heads; none of the five current heads had matching exact-head CI. The branch-protection API is not accessible to this integration, so verify required approval settings in GitHub before merge. Successful ancestor-SHA workflows are historical only. Do not merge or claim a PR is ready based on those results. Re-fetch current refs and workflows before every integration action.
 
 The owner requires parallel progress: while CI/review is running, continue independent code review, repairs, regression coverage and documentation. Do not wait idle, start duplicate matching jobs, weaken gates, or resolve review conversations without source/test evidence. Dropbox is not considered current until its contents and artifact hashes are independently verified.
 
