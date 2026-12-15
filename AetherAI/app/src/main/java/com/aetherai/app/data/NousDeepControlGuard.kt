@@ -112,7 +112,8 @@ object NousDeepControlGuard {
         "capitalone", "citibank", "usaa", "fidelity", "schwab"
     )
 
-    fun loadPolicy(context: Context): DeepControlPolicy = synchronized(reconciliationLock) {
+    fun loadPolicy(context: Context): DeepControlPolicy = SecureKeyVault.withSystemRestoreLock {
+        synchronized(reconciliationLock) {
         // A partially imported policy is not authoritative until the restore journal is
         // committed or rolled back. Fail closed without caching that temporary state.
         if (SecureKeyVault.hasUnresolvedSystemRestoreRollback(context)) {
@@ -153,6 +154,7 @@ object NousDeepControlGuard {
         }
         confirmedPolicySnapshot = parsed
         parsed
+        }
     }
 
     private fun serializePolicy(policy: DeepControlPolicy): String = JSONObject().apply {
@@ -169,6 +171,7 @@ object NousDeepControlGuard {
 
     /** Persist policy and a crash-recoverable scheduler handoff in one preferences commit. */
     internal fun persistPolicyForReconciliation(context: Context, policy: DeepControlPolicy): Long? =
+        SecureKeyVault.withSystemRestoreLock {
         NousBackgroundLifecycleCoordinator.withPolicySyncLock {
             synchronized(reconciliationLock) {
             if (SecureKeyVault.hasUnresolvedSystemRestoreRollback(context)) return@synchronized null
@@ -206,6 +209,7 @@ object NousDeepControlGuard {
                 null
             }
         }
+        }
     }
 
     /**
@@ -230,10 +234,13 @@ object NousDeepControlGuard {
     }
 
     internal fun ensureReconciliationMarkerTypes(context: Context): Boolean =
-        NousBackgroundLifecycleCoordinator.withPolicySyncLock {
-            synchronized(reconciliationLock) {
-                val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                repairReconciliationMarkerTypesLocked(prefs)
+        SecureKeyVault.withSystemRestoreLock {
+            if (SecureKeyVault.hasUnresolvedSystemRestoreRollback(context)) return@withSystemRestoreLock false
+            NousBackgroundLifecycleCoordinator.withPolicySyncLock {
+                synchronized(reconciliationLock) {
+                    val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                    repairReconciliationMarkerTypesLocked(prefs)
+                }
             }
         }
 
