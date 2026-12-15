@@ -10785,6 +10785,8 @@ private fun MessageBubble(
                 }
                 if (!message.fromUser && (
                         message.routingModeLabel.isNotBlank() ||
+                            message.modelId.isNotBlank() ||
+                            message.providerName.isNotBlank() ||
                             message.fallbackReason.isNotBlank() ||
                             message.costCredits.isNotBlank() ||
                             message.actualModelId.isNotBlank() ||
