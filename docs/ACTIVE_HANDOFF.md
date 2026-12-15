@@ -524,7 +524,7 @@ These fixes are committed on the PR #195 branch. A fresh exact-head Full/Lite ru
 - Exact-head CI is required again after these integration updates; earlier test compilation failures are repaired but not yet revalidated.
 
 
-## PR #195 exact-head repair and mainline ancestry update — 2026-12-15 00:20 UTC
+## PR #195 exact-head repair and mainline ancestry update — 2026-12-15 00:12 UTC
 
 - Exact-head Full unit tests on `ffa51c35...` exposed two test-only failures: a plain JVM test invoked Android `Uri.fromParts` without Robolectric, and a scheduler race assertion required exactly two enqueue callbacks even though duplicate idempotent latest-generation enqueue was observed. The SMS test class now runs under Robolectric. The scheduler assertion now checks the actual safety invariant: disabled initial policy first, latest enabled policy subsequently, and no stale disabled policy after the newer generation; callback success and durable enabled state remain asserted.
 - Added these focused repairs in commits `e0226e25...` and `f78c6743...`. Updated `docs/PR195_SCHEDULER_SERIALIZATION_REPAIR.md` with exact failure evidence and the rationale. These changes still need fresh exact-head Android CI.
