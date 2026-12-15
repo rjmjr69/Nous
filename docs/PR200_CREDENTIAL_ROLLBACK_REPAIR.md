@@ -61,3 +61,22 @@ The concurrent-writer regression directly invokes the production `AetherSettings
 - A quota refresh or 429 update can no longer commit to `aether_settings` while a credential candidate is exposed in the SharedPreferences process cache awaiting rollback.
 - Added a latch-based regression test that holds the coordinator lock, starts a quota write on another thread, verifies no quota value is committed while the lock is held, and confirms the write resumes after release.
 - The test establishes lock participation; it does not yet simulate a failed credential disk commit and quota writer in one end-to-end transaction. Exact-head CI and review remain required.
+
+
+## Emulator CI research and profile adjustment — 2026-12-15
+
+The process-death run `49435747215` failed before the replay assertion: emulator logs show repeated startup ANRs in `com.android.phone` and NOUS while the virtual device was under severe CPU/kernel pressure. This is not evidence that the durable replay guard failed, but it remains a failed acceptance gate.
+
+The host-side process-death check does not need Google Play, telephony, SystemUI, Messages, or screenshot rendering. Android's official Automated Test Device (ATD) guidance says AOSP ATD images remove preinstalled apps and background services not needed for app logic tests, including Dialer, SystemUI, Settings and telephony-related services, and reduce CPU/memory consumption. The official guidance currently documents AOSP ATD at API 30. The app's declared minimum SDK is 26, so API 30 is a supported execution target for this specific persistence/idempotency probe.
+
+Change:
+- Use API 30 + `aosp_atd` for the isolated process-death CI probe.
+- Disable animations.
+- Keep the test's exact first-dispatch, full force-stop, fresh-process replay and side-effect-count assertions unchanged.
+
+This is a CI reliability optimization only. It does not replace API 35+ compatibility tests or physical ARM64 owner-device acceptance. A successful ATD run proves the durable replay invariant on the tested API 30 environment only.
+
+Research:
+- Android ATD resource/removed-component guidance: https://developer.android.com/studio/test/managed-devices
+- Emulator runner supported target options: https://github.com/ReactiveCircus/android-emulator-runner
+
