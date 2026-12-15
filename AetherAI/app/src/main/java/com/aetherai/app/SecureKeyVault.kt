@@ -126,9 +126,35 @@ class SecureVaultReadException(message: String, cause: Throwable? = null) : Ille
 class CredentialCommitNotDurableException(message: String, val rollbackDiskCommitSucceeded: Boolean) : IllegalStateException(message)
 
 object SecureKeyVault {
+    private fun backupPreferenceFile(context: Context, fileName: String): SharedPreferences {
+        val preferences = context.getSharedPreferences(fileName, Context.MODE_PRIVATE)
+        return if (fileName == "aether_settings") AetherSettingsPreferenceWriteLock.wrap(preferences) else preferences
+    }
+
+    /** Snapshot aether_settings under the same fence as credential commits and rollback. */
+    internal fun snapshotBackupPreferenceFile(context: Context, fileName: String): Map<String, *> {
+        val source = backupPreferenceFile(context, fileName)
+        return if (fileName == "aether_settings") {
+            AetherSettingsPreferenceWriteLock.withLock { source.all }
+        } else {
+            source.all
+        }
+    }
+
     @Volatile internal var aeadForTests: Aead? = null
+    @Volatile internal var credentialBlobCommitForTests: ((SharedPreferences.Editor) -> Boolean)? = null
+    @Volatile internal var credentialBlobRollbackForTests: ((SharedPreferences.Editor) -> Boolean)? = null
 
     internal class CredentialCleanupException(message: String) : IllegalStateException(message)
+
+    fun shouldRefreshCredentialSnapshotAfterWriteFailure(error: Throwable): Boolean =
+        error !is CredentialCommitNotDurableException
+
+    internal fun credentialCommitFailureRequiresRecovery(error: Throwable): Boolean =
+        error is CredentialCommitNotDurableException && !error.rollbackDiskCommitSucceeded
+
+    private fun commitCredentialBlob(editor: SharedPreferences.Editor): Boolean =
+        credentialBlobCommitForTests?.invoke(editor) ?: AetherSettingsPreferenceWriteLock.commit(editor)
 
     internal fun isDurableCredentialCleanupFailure(error: Throwable): Boolean =
         error is CredentialCleanupException
@@ -140,18 +166,68 @@ object SecureKeyVault {
         previousBlob: String?,
         authoritativeKey: String,
         previousAuthoritativePresent: Boolean,
-        previousAuthoritative: Boolean
-    ) {
+        previousAuthoritativeValue: Any?
+    ): Boolean {
         val rollback = prefs.edit()
         if (previousBlobPresent) rollback.putString(blobKey, previousBlob.orEmpty()) else rollback.remove(blobKey)
         if (previousAuthoritativePresent) {
-            rollback.putBoolean(authoritativeKey, previousAuthoritative)
+            restoreRawPreferenceValue(rollback, authoritativeKey, previousAuthoritativeValue)
         } else {
             rollback.remove(authoritativeKey)
         }
-        // Even when disk I/O still fails, Android updates its in-memory preference map
-        // before returning from commit(). This keeps subsequent writes from flushing the rejected value.
-        runCatching { rollback.commit() }
+        return runCatching {
+            credentialBlobRollbackForTests?.invoke(rollback) ?: AetherSettingsPreferenceWriteLock.commit(rollback)
+        }.getOrDefault(false)
+    }
+
+    private fun restoreRawPreferenceValue(editor: SharedPreferences.Editor, key: String, value: Any?) {
+        when (value) {
+            is Boolean -> editor.putBoolean(key, value)
+            is String -> editor.putString(key, value)
+            is Int -> editor.putInt(key, value)
+            is Long -> editor.putLong(key, value)
+            is Float -> editor.putFloat(key, value)
+            is Set<*> -> editor.putStringSet(key, value.filterIsInstance<String>().toSet())
+            null -> editor.remove(key)
+            else -> throw IllegalStateException("Unsupported SharedPreferences value type for credential authority marker.")
+        }
+    }
+
+    private fun readAuthoritativeMarker(prefs: SharedPreferences, key: String, credentialLabel: String): Boolean {
+        val raw = prefs.all[key] ?: return false
+        return raw as? Boolean ?: throw SecureVaultReadException(
+            "The $credentialLabel credential authority marker is malformed. Authenticate an owner-selected backup to repair this credential domain."
+        )
+    }
+
+    private fun persistCredentialBlob(
+        prefs: SharedPreferences,
+        blobKey: String,
+        authoritativeKey: String,
+        encryptedBlob: String,
+        credentialLabel: String
+    ) = AetherSettingsPreferenceWriteLock.withLock {
+        val previousBlobPresent = prefs.contains(blobKey)
+        val previousBlob = prefs.getString(blobKey, null)
+        val previousAuthoritativePresent = prefs.contains(authoritativeKey)
+        val previousAuthoritative = prefs.all[authoritativeKey]
+        val committed = commitCredentialBlob(
+            prefs.edit().putString(blobKey, encryptedBlob).putBoolean(authoritativeKey, true)
+        )
+        if (committed) return@withLock
+        val rollbackCommitted = restoreFailedCredentialBlobCache(
+            prefs, blobKey, previousBlobPresent, previousBlob,
+            authoritativeKey, previousAuthoritativePresent, previousAuthoritative
+        )
+        val recovery = if (rollbackCommitted) {
+            "The previous encrypted value and authority marker were restored."
+        } else {
+            "The in-memory preference cache was restored, but the disk rollback could not be confirmed; no further preference writes will be attempted in this save operation."
+        }
+        throw CredentialCommitNotDurableException(
+            "Android could not durably persist encrypted $credentialLabel credentials. $recovery",
+            rollbackDiskCommitSucceeded = rollbackCommitted
+        )
     }
 
     private const val KEYSET_NAME = "aether_api_keys_keyset"
