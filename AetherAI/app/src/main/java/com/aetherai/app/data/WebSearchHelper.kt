@@ -246,19 +246,21 @@ $sourceLines
         var index = fromIndex.coerceAtLeast(0)
         var cdataSearchIndex = index
         val lastStart = html.length - token.length
-        while (index <= lastStart) {
-            val candidate = html.indexOf(token, index, ignoreCase = true)
-            if (candidate < 0 || candidate > lastStart) return -1
-
-            // Search only the range before this candidate. Searching the entire remaining
-            // suffix for an absent CDATA opener once per raw-text element makes pages with
-            // thousands of ordinary script/style blocks quadratic.
+        // Keep the closing-tag candidate across complete CDATA sections. Re-running indexOf
+        // from each CDATA end would repeatedly scan the same distant suffix for the same tag.
+        var candidate = html.indexOf(token, index, ignoreCase = true)
+        while (candidate >= 0 && candidate <= lastStart) {
+            // Search only the not-yet-scanned range before this candidate. The candidate is
+            // reusable unless the CDATA section actually contains it.
             val cdataStart = findCdataOpenerBefore(html, cdataSearchIndex, candidate)
             if (cdataStart >= 0) {
                 val cdataEnd = html.indexOf("]]>", cdataStart + 9)
                 if (cdataEnd < 0) return -1
-                index = cdataEnd + 3
-                cdataSearchIndex = index
+                cdataSearchIndex = cdataEnd + 3
+                if (candidate < cdataSearchIndex) {
+                    index = cdataSearchIndex
+                    candidate = html.indexOf(token, index, ignoreCase = true)
+                }
                 continue
             }
 
@@ -266,6 +268,7 @@ $sourceLines
             if (boundary == null || boundary == '>' || boundary == '/' || boundary.isWhitespace()) return candidate
             index = candidate + token.length
             cdataSearchIndex = index
+            candidate = html.indexOf(token, index, ignoreCase = true)
         }
         return -1
     }
