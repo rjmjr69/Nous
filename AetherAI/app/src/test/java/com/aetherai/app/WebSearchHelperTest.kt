@@ -230,6 +230,14 @@ class WebSearchHelperTest {
     }
 
     @Test
+    fun rawTextClosingTagCandidateIsReusedAcrossManyCompleteCdataSections() {
+        val repeatedSections = "<![CDATA[x]]>".repeat(50_000)
+        val html = "<script>$repeatedSections</script><p>visible after raw text</p>"
+
+        assertEquals("visible after raw text", WebSearchHelper.htmlToReadableText(html))
+    }
+
+    @Test
     fun cdataClosingTagsInsideExcludedScriptAndStyleBodiesDoNotLeakOrHideFollowingText() {
         val html = "<root><script><![CDATA[</script><p>script-secret</p>]]>still-secret()</script>" +
             "<style><![CDATA[</style><p>style-secret</p>]]>.secret { display:none }</style>" +
