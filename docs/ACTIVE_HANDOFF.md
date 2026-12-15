@@ -1,7 +1,7 @@
 # Active NOUS Agent Handoff
 
 **Live checkpoint:** refreshed December 15, 2026 against live GitHub refs.  
-**Observed main immediately before this documentation refresh:** `0fffd52635639bd27f6bbe10a459f2f6cb616dbe`; re-fetch main after this checkpoint commit.  
+**Observed main immediately before this documentation refresh:** `2a0c4259feba7c9d14fe3f0b1c41c38ce816b611`; re-fetch main after this checkpoint commit.  
 **Owner direction:** continue forensic review, repair confirmed defects, keep independent workstreams moving, and finish validated work into main. Do not wait idle for CI, do not leave new branches parked, and do not claim branch-only work integrated.  
 **Authority:** live GitHub refs, current source, exact-SHA workflow evidence and owner instructions. Dropbox is an archive/mirror layer; the current source/documentation mirror is not yet verified against the live main SHA.
 
@@ -20,11 +20,11 @@
 
 | PR | Workstream | Exact head | Ahead / behind main | Review threads resolved / open | Exact-head CI | State |
 |---|---|---|---:|---:|---|---|
-| #195 | Scheduler, restore and owner actions | `7faab865d9f26de0ada3f9d2e405ab8ca82b5af5` | 555 / 59 | 87 / 0 | Not found | Blocked; must inherit #200 credential fence |
-| #199 | HTML/CDATA parser security | `ba8c9f0dfc4c348ffefd1f0f7ad43a4ea731e6a9` | 114 / 66 | 17 / 0 | Not found | Blocked pending validation/reconciliation |
-| #200 | Credential durability | `5c42af63696be24648852a03895c764683cd58c3` | 147 / 66 | 19 / 0 | Not found | First security integration candidate |
-| #201 | Gradle/recovery infrastructure | `7f99e3686626e800427afc4924feca4878f18e9f` | 92 / 66 | 26 / 0 | Not found | Blocked pending validation/reconciliation |
-| #203 | Minimal chat/progressive route details | `e7384b85502169d70acc36fd4b76e1e164d31f96` | 55 / 66 | 9 / 0 | Not found | Blocked pending validation/reconciliation |
+| #195 | Scheduler, restore and owner actions | `7faab865d9f26de0ada3f9d2e405ab8ca82b5af5` | 555 / 61 | 87 / 0 | Not found | Blocked; must inherit #200 credential fence |
+| #199 | HTML/CDATA parser security | `ba8c9f0dfc4c348ffefd1f0f7ad43a4ea731e6a9` | 114 / 68 | 17 / 0 | Not found | Blocked pending validation/reconciliation |
+| #200 | Credential durability | `5c42af63696be24648852a03895c764683cd58c3` | 147 / 68 | 19 / 0 | Not found | First security integration candidate |
+| #201 | Gradle/recovery infrastructure | `7f99e3686626e800427afc4924feca4878f18e9f` | 92 / 68 | 26 / 0 | Not found | Blocked pending validation/reconciliation |
+| #203 | Minimal chat/progressive route details | `e7384b85502169d70acc36fd4b76e1e164d31f96` | 55 / 68 | 9 / 0 | Not found | Blocked pending validation/reconciliation |
 
 All five PRs remain open, diverged from main and reported non-mergeable. All **158/158** inline review threads are resolved. Latest review submissions are COMMENTED, with zero approvals on the current heads. Branch-protection settings could not be read through this integration (403); verify the approval requirement in GitHub before merging. PR #202 remains closed/superseded.
 
@@ -520,3 +520,10 @@ This is not yet integrated or validated on the updated PR head. A focused Compos
 - The API-key-specific diagnostic is emitted only when a Gemini API key is configured. Linked-account-only Gemini sessions remain blocked by Free-Only and are not directed to an API-key confirmation control they cannot use.
 - Comparison against main `0fffd52635639bd27f6bbe10a459f2f6cb616dbe`: #195 555/59, #199 114/66, #200 147/66, #201 92/66, #203 55/66 (ahead/behind). All remain diverged. No exact-head Android CI/status checks were found for current PR heads.
 - Mainline docs/continuity/recovery last passed on `c4bc62519d1bfead5692e2de2412ed40089e5665`; subsequent main commits were documentation-only. No Build379 APK is verified.
+
+
+## Dropbox sync and exact-main validation — December 15, 2026 (22:30 UTC)
+
+- Dropbox Paper continuation handoff revision 105, Project Control Center revision 278, Universal Assistant Roadmap revision 205, and Build/Integration History revision 205 now carry the December 15 live status. Build378 installer/source/diagnostics/supply-chain archive metadata remains verified; current PR #195 source archive is not uploaded.
+- Current main before this refresh: `2a0c4259feba7c9d14fe3f0b1c41c38ce816b611`. Docs hygiene run `49655300814`, Continuity Gate `49655302396`, and Recovery Snapshot `49655300829` all passed on that exact SHA. Recovery artifact `16934256463` (`nous-agent-recovery-snapshot-70`) is available and not expired.
+- Current PR heads against this main: #195 `7faab865d9f26de0ada3f9d2e405ab8ca82b5af5` (555/61); #199 `ba8c9f0dfc4c348ffefd1f0f7ad43a4ea731e6a9` (114/68); #200 `5c42af63696be24648852a03895c764683cd58c3` (147/68); #201 `7f99e3686626e800427afc4924feca4878f18e9f` (92/68); #203 `e7384b85502169d70acc36fd4b76e1e164d31f96` (55/68). All remain diverged; no exact-head Android CI/status checks found.
