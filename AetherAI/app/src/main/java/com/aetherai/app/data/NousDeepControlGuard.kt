@@ -391,7 +391,11 @@ object NousDeepControlGuard {
                 }
             )
             for (i in 0 until minOf(existing.length(), 49)) {
-                updated.put(existing.getJSONObject(i))
+                // A syntactically valid array may still contain nulls or primitive entries.
+                // Preserve that unreadable history and fail closed rather than throwing or
+                // silently discarding evidence during an authorization write.
+                val entry = existing.optJSONObject(i) ?: return@synchronized false
+                updated.put(entry)
             }
             val previousAuditPresent = prefs.contains(KEY_AUDIT_JSON)
             val previousAuditValue = prefs.all[KEY_AUDIT_JSON]
