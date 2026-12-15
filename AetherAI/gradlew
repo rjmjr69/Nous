@@ -20,7 +20,8 @@ case "$DIST_URL" in
     ;;
 esac
 
-DIST_DIR="$HOME/.gradle/wrapper/dists/gradle-${GRADLE_VER}-bin"
+GRADLE_USER_HOME="${GRADLE_USER_HOME:-$HOME/.gradle}"
+DIST_DIR="$GRADLE_USER_HOME/wrapper/dists/gradle-${GRADLE_VER}-bin"
 GRADLE_HOME="$DIST_DIR/gradle-${GRADLE_VER}"
 GRADLE_BIN="$GRADLE_HOME/bin/gradle"
 GRADLE_LAUNCHER_JAR="$GRADLE_HOME/lib/gradle-launcher-${GRADLE_VER}.jar"
