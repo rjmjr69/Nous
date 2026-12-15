@@ -9,6 +9,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 
 @RunWith(RobolectricTestRunner::class)
 class NousTriggerEngineDurabilityTest {
@@ -116,6 +119,49 @@ class NousTriggerEngineDurabilityTest {
         assertTrue(afterManyNewOccurrences.size <= 513)
         assertFalse("Old completed history should still be bounded.",
             "completed-0" in afterManyNewOccurrences)
+    }
+
+
+
+    @Test
+    fun ruleMutationWaitsUntilHeartbeatPublicationReleasesTheSharedRuleLock() {
+        val context = context()
+        val rule = requireNotNull(
+            NousTriggerEngine.addRuleDurably(
+                context, "Lock Rule", "schedule", "cron", "Prepare a draft.", false
+            )
+        )
+        val publicationEntered = CountDownLatch(1)
+        val allowPublicationToFinish = CountDownLatch(1)
+        val mutationFinished = CountDownLatch(1)
+        val ruleWasEnabledDuringPublication = AtomicBoolean(false)
+
+        val publication = Thread {
+            NousTriggerEngine.withRulesLock {
+                publicationEntered.countDown()
+                allowPublicationToFinish.await(5, TimeUnit.SECONDS)
+                ruleWasEnabledDuringPublication.set(
+                    NousTriggerEngine.loadRules(context).first { it.id == rule.id }.enabled
+                )
+            }
+        }
+        publication.start()
+        assertTrue(publicationEntered.await(5, TimeUnit.SECONDS))
+
+        val mutation = Thread {
+            NousTriggerEngine.toggleRuleEnabled(context, rule.id)
+            mutationFinished.countDown()
+        }
+        mutation.start()
+
+        assertFalse("Rule mutation must wait while an approval is being published.",
+            mutationFinished.await(100, TimeUnit.MILLISECONDS))
+        allowPublicationToFinish.countDown()
+        assertTrue(mutationFinished.await(5, TimeUnit.SECONDS))
+        publication.join(5_000L)
+
+        assertTrue(ruleWasEnabledDuringPublication.get())
+        assertFalse(NousTriggerEngine.loadRules(context).first { it.id == rule.id }.enabled)
     }
 
 
