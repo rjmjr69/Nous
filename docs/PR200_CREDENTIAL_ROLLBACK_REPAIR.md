@@ -89,3 +89,11 @@ A follow-up forensic pass found that MainActivity still had many direct SharedPr
 The fix now wraps every MainActivity `aether_settings` SharedPreferences instance in `AetherSettingsPreferenceWriteLock`. Its SharedPreferences proxy returns an Editor proxy that serializes both chained `commit()` and `apply()` calls on the same monitor and returns itself from every mutator so chaining cannot escape the lock. SecureKeyVault backup/restore paths wrap the dynamic `aether_settings` file as well. NousAppFunctionService and OpenRouterFreeQuotaManager continue to use the same commit helper.
 
 Regression coverage includes a Robolectric test proving chained commit/apply execute while the shared monitor is held, a raw-editor helper test, and a CI source-contract check that verifies the MainActivity, backup/restore, app-function and quota writer paths all use the shared boundary. This closes the unrelated-writer flush path that the first credential-only lock would have left open.
+
+
+## Shared writer fence completion — 2026-12-15
+
+- `OpenRouterFreeQuotaManager` routes quota snapshot/attempt/block/clear commits through `AetherSettingsPreferenceWriteLock.commit`, so background quota refreshes serialize with credential snapshot, commit and compensating rollback.
+- `SecureKeyVault.restoreWorkspaceData` and `rollbackSystemRestore` now obtain the `aether_settings` editor through `backupPreferenceFile(context, fileName)`. This wraps only the credential-bearing preference file and leaves unrelated preference files unchanged.
+- The Build378 acceptance contract now asserts both restore writer call sites use the shared helper, rather than merely checking that the helper exists. This closes a review gap where the helper had been introduced but the restore paths still bypassed it.
+- Fresh exact-head Full/Lite, process-death/no-replay and independent review are required after these changes. The previous review's quota/restore writer findings are addressed in source; no validation pass is claimed until CI completes.
