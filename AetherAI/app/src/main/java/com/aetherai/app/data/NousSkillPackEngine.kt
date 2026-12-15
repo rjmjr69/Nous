@@ -661,6 +661,14 @@ object NousSkillPackEngine {
         }
     }
 
+    /** Stable, bounded audit identity for the exact preview/payload approved for dispatch. */
+    internal fun connectorDispatchAuditTarget(connector: NousRemoteConnector, preview: String): String {
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(preview.toByteArray(Charsets.UTF_8))
+            .joinToString("") { byte -> (byte.toInt() and 0xff).toString(16).padStart(2, '0') }
+        return "connector=${connector.id.take(48)};request_sha256=$digest"
+    }
+
     /** Require a durable, action-specific audit record before any connector request is sent. */
     internal fun requireDurableConnectorDispatchAudit(
         context: Context,
@@ -671,7 +679,7 @@ object NousSkillPackEngine {
             NousDeepControlGuard.recordAudit(
                 context,
                 "CONNECTOR_EXEC",
-                "${connector.name}: ${preview.replace('\n', ' ')}",
+                connectorDispatchAuditTarget(connector, preview),
                 "DISPATCH_AUTHORIZED"
             )
         ) {
