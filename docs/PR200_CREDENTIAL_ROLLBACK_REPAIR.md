@@ -80,3 +80,12 @@ Research:
 - Android ATD resource/removed-component guidance: https://developer.android.com/studio/test/managed-devices
 - Emulator runner supported target options: https://github.com/ReactiveCircus/android-emulator-runner
 
+
+
+## Shared settings-writer audit — 2026-12-15
+
+A follow-up forensic pass found that MainActivity still had many direct SharedPreferences.Editor.apply()/commit() calls against the shared `aether_settings` file. Locking only credential and quota-specific methods was insufficient: a later unrelated editor write could persist the entire in-memory preference map after a failed credential commit.
+
+The fix now wraps every MainActivity `aether_settings` SharedPreferences instance in `AetherSettingsPreferenceWriteLock`. Its SharedPreferences proxy returns an Editor proxy that serializes both chained `commit()` and `apply()` calls on the same monitor and returns itself from every mutator so chaining cannot escape the lock. SecureKeyVault backup/restore paths wrap the dynamic `aether_settings` file as well. NousAppFunctionService and OpenRouterFreeQuotaManager continue to use the same commit helper.
+
+Regression coverage includes a Robolectric test proving chained commit/apply execute while the shared monitor is held, a raw-editor helper test, and a CI source-contract check that verifies the MainActivity, backup/restore, app-function and quota writer paths all use the shared boundary. This closes the unrelated-writer flush path that the first credential-only lock would have left open.
