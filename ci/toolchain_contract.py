@@ -124,11 +124,11 @@ def extract_toolchain_versions(root_gradle: str, wrapper_properties: str) -> tup
         raise ValueError("Gradle plugin declarations must use literal versions, not string templates.")
     active_gradle = strip_kotlin_comments(root_gradle)
     agp_matches = re.findall(
-        r'(?m)^\\s*id\\("com\\.android\\.application"\\) version "([^"]+)" apply false\\s*$',
+        r'(?m)^\s*id\("com\.android\.application"\) version "([^"]+)" apply false\s*$',
         active_gradle,
     )
     kotlin_matches = re.findall(
-        r'(?m)^\\s*id\\("org\\.jetbrains\\.kotlin\\.plugin\\.compose"\\) version "([^"]+)" apply false\\s*$',
+        r'(?m)^\s*id\("org\.jetbrains\.kotlin\.plugin\.compose"\) version "([^"]+)" apply false\s*$',
         active_gradle,
     )
     if len(agp_matches) != 1 or len(kotlin_matches) != 1:
@@ -136,7 +136,7 @@ def extract_toolchain_versions(root_gradle: str, wrapper_properties: str) -> tup
     distribution_url = _single_property(wrapper_properties, "distributionUrl")
     checksum = _single_property(wrapper_properties, "distributionSha256Sum")
     url_match = re.fullmatch(
-        r"https\\\\://services\\.gradle\\.org/distributions/gradle-([0-9][0-9A-Za-z.+-]*)-bin\\.zip",
+        r"https\\\\://services\.gradle\.org/distributions/gradle-([0-9][0-9A-Za-z.+-]*)-bin\.zip",
         distribution_url,
     )
     if not url_match:
