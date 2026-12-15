@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T18:49:05.863Z",
+  "updated_at_utc": "2026-12-15T18:49:24.949Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "f257ab2796af416afa270f484e4ece64d5616089",
+    "latest_observed_main_sha": "80e24c9ed00eaf1daf871e2602a089660495ac8f",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -31,7 +31,7 @@
       "conclusion": "success",
       "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "Observed main before this ledger synchronization: f257ab2796af416afa270f484e4ece64d5616089. Build378 remains the latest verified integrated app source b3f969c62f8faea92257b52856cb43a7dbda673f (1.10.324, versionCode 378), Android CI 49412900410. No Build379 APK is verified. Last successful process-death/no-replay pass remains on cb82bdb343488f97c329a5cf49917a461e891f6c, not Build378. Later harness run 49400529060 failed due emulator/system startup instability and is not a pass. Physical ARM64 owner-device acceptance remains pending. Re-fetch main after this documentation commit."
+    "note": "Observed main before synchronized documentation commit: 80e24c9ed00eaf1daf871e2602a089660495ac8f. Build378 remains the latest verified integrated app source b3f969c62f8faea92257b52856cb43a7dbda673f (1.10.324, versionCode 378), Android CI 49412900410. No Build379 APK is verified. Last successful process-death/no-replay pass remains on cb82bdb343488f97c329a5cf49917a461e891f6c, not Build378. Physical ARM64 owner-device acceptance remains pending. Re-fetch main after this documentation commit."
   },
   "active_integration_candidate": {
     "pr": 200,
@@ -47,7 +47,7 @@
     "base_sha": "e14819b1d8653ac33ceeee6e49181781659feefc",
     "ahead_behind": {
       "ahead": 121,
-      "behind": 36
+      "behind": 30
     },
     "checks": [
       {
@@ -169,7 +169,7 @@
       "status": "EXACT_HEAD_VALIDATION_REQUIRED",
       "ahead_behind": {
         "ahead": 520,
-        "behind": 29
+        "behind": 23
       },
       "unresolved_current_review_threads": 87,
       "checks": [
@@ -211,7 +211,7 @@
       "status": "EXACT_HEAD_VALIDATION_REQUIRED",
       "ahead_behind": {
         "ahead": 115,
-        "behind": 36
+        "behind": 30
       },
       "unresolved_current_review_threads": 17,
       "checks": [
@@ -253,7 +253,7 @@
       "status": "EXACT_HEAD_VALIDATION_REQUIRED",
       "ahead_behind": {
         "ahead": 58,
-        "behind": 36
+        "behind": 30
       },
       "unresolved_current_review_threads": 9,
       "checks": [
@@ -295,7 +295,7 @@
       "status": "EXACT_HEAD_VALIDATION_REQUIRED",
       "ahead_behind": {
         "ahead": 72,
-        "behind": 36
+        "behind": 30
       },
       "unresolved_current_review_threads": 26,
       "checks": [
@@ -950,14 +950,14 @@
   },
   "live_observation": {
     "observed_at_utc": "2026-12-15T18:49:05.863Z",
-    "main_sha_before_ledger_commit": "f257ab2796af416afa270f484e4ece64d5616089",
+    "main_sha_before_ledger_commit": "80e24c9ed00eaf1daf871e2602a089660495ac8f",
     "open_prs": [
       {
         "pr": 195,
         "branch": "feature/background-scheduler-reconciliation-current-mainline",
         "head_sha": "2b2470e6b0ac99622edb43931c6a4d7caa2c256f",
         "ahead": 520,
-        "behind": 29,
+        "behind": 23,
         "mergeable": false,
         "unresolved_current_review_threads": 87,
         "exact_head_ci": "not_found"
@@ -967,7 +967,7 @@
         "branch": "security/html-cdata-linear-parser-20261214",
         "head_sha": "d1b253819c35540efc816d875345f0b71b4eddf3",
         "ahead": 115,
-        "behind": 36,
+        "behind": 30,
         "mergeable": false,
         "unresolved_current_review_threads": 17,
         "exact_head_ci": "not_found"
@@ -977,7 +977,7 @@
         "branch": "security/credential-commit-durability-20261214",
         "head_sha": "af6290d8afa074a16624424ff9d63bc6a039cb78",
         "ahead": 121,
-        "behind": 36,
+        "behind": 30,
         "mergeable": false,
         "unresolved_current_review_threads": 19,
         "exact_head_ci": "not_found"
@@ -987,7 +987,7 @@
         "branch": "deps/gradle-9-9-4-security-only",
         "head_sha": "e81994656e87261493acf7cc022f08bb3c1f1000",
         "ahead": 72,
-        "behind": 36,
+        "behind": 30,
         "mergeable": false,
         "unresolved_current_review_threads": 26,
         "exact_head_ci": "not_found"
@@ -997,7 +997,7 @@
         "branch": "ui/message-metadata-progressive-disclosure-20261215",
         "head_sha": "72ffe74d756400be1809b10dc5f09364a4044ea8",
         "ahead": 58,
-        "behind": 36,
+        "behind": 30,
         "mergeable": false,
         "unresolved_current_review_threads": 9,
         "exact_head_ci": "not_found"

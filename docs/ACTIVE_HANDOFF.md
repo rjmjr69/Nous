@@ -1,7 +1,7 @@
 # Active NOUS Agent Handoff
 
-**Live checkpoint:** 2026-12-15, after forensic audit commit `3b9f74e4f9c2e9af13964c2bb06aaa8a8bff43c6`.  
-**Observed main before this handoff refresh:** `3b9f74e4f9c2e9af13964c2bb06aaa8a8bff43c6`. Re-fetch main after this documentation commit before further mutations.  
+**Live checkpoint:** 2026-12-15, synchronized after forensic audit and canonical documentation refresh.  
+**Observed main before this synchronized documentation commit:** `80e24c9ed00eaf1daf871e2602a089660495ac8f`. Re-fetch main after this commit before further mutations.  
 **Owner direction:** update project records to current versions, perform forensic code review, repair confirmed defects, keep multiple independent workstreams moving, and do not wait idle on one CI/review process. Finish validated work into main; do not leave new branches parked.  
 **Authority:** live GitHub refs, current source, exact-SHA workflow evidence and owner instructions. Dropbox is an archive/mirror layer and is **not currently verified against the latest source/artifact state**.
 
@@ -17,11 +17,11 @@
 
 | PR | Workstream | Branch head | Ahead / behind main | Unresolved current review threads | Latest exact-head evidence |
 |---|---|---|---:|---:|---|
-| #200 | Credential durability | `af6290d8afa074a16624424ff9d63bc6a039cb78` | 121 / 24 | 19 | No workflow on current head; prior all-green checks are on `35cbcf8` and stale |
-| #195 | Scheduler, restore, owner actions | `2b2470e6b0ac99622edb43931c6a4d7caa2c256f` | 520 / 17 | 87 | No workflow on current head; prior Full/Lite/docs/continuity passed on `0184a1f`; process-death failed before NOUS assertion |
-| #199 | HTML/parser/research | `d1b253819c35540efc816d875345f0b71b4eddf3` | 115 / 24 | 17 | No workflow on current head; prior all-green checks are on `970b219` and stale |
-| #203 | GUI progressive disclosure | `72ffe74d756400be1809b10dc5f09364a4044ea8` | 58 / 24 | 9 | No workflow on current head; prior all-green checks are on `cda7393` and stale |
-| #201 | Gradle/recovery infrastructure | `e81994656e87261493acf7cc022f08bb3c1f1000` | 72 / 24 | 26 | No workflow on current head; prior Android CI passed and process-death failed on `7058f0f` |
+| #200 | Credential durability | `af6290d8afa074a16624424ff9d63bc6a039cb78` | 121 / 30 | 19 | No workflow on current head; prior all-green checks are on `35cbcf8` and stale |
+| #195 | Scheduler, restore, owner actions | `2b2470e6b0ac99622edb43931c6a4d7caa2c256f` | 520 / 23 | 87 | No workflow on current head; prior Full/Lite/docs/continuity passed on `0184a1f`; process-death failed before NOUS assertion |
+| #199 | HTML/parser/research | `d1b253819c35540efc816d875345f0b71b4eddf3` | 115 / 30 | 17 | No workflow on current head; prior all-green checks are on `970b219` and stale |
+| #203 | GUI progressive disclosure | `72ffe74d756400be1809b10dc5f09364a4044ea8` | 58 / 30 | 9 | No workflow on current head; prior all-green checks are on `cda7393` and stale |
+| #201 | Gradle/recovery infrastructure | `e81994656e87261493acf7cc022f08bb3c1f1000` | 72 / 30 | 26 | No workflow on current head; prior Android CI passed and process-death failed on `7058f0f` |
 | #202 | Isolated AGP/Kotlin trial | closed | — | — | Superseded by #201; do not merge |
 
 Divergence is measured against the observed main immediately before this handoff refresh. The five open PRs are all behind main, GitHub reports dirty/non-mergeable state, and all 158 inline review threads remain unresolved/current. These counts are review conversations, not necessarily distinct outstanding defects. Inspect source and tests before disposition. No PR is merge-ready.
