@@ -798,7 +798,7 @@ object SecureKeyVault {
                     }
                     return@forEach
                 }
-                val editor = context.getSharedPreferences(fileName, Context.MODE_PRIVATE).edit()
+                val editor = backupPreferenceFile(context, fileName).edit()
                 values.keys().forEach { key ->
                     if (!isRestorableBackupPreferenceKey(key)) return@forEach
                     when (val value = values.opt(key)) {
@@ -1533,7 +1533,7 @@ object SecureKeyVault {
         val failures = mutableListOf<String>()
         for ((fileName, values) in snapshot.preferenceFiles) {
             runCatching {
-                val editor = context.getSharedPreferences(fileName, Context.MODE_PRIVATE).edit().clear()
+                val editor = backupPreferenceFile(context, fileName).edit().clear()
                 values.forEach { (key, value) ->
                     when (value) {
                         is String -> editor.putString(key, value)
