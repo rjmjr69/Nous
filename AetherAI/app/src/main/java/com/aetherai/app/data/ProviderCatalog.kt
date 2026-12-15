@@ -42,11 +42,10 @@ object ProviderCatalog {
             id = "gemini",
             displayName = "Google Gemini",
             chatCompletionsUrl = "",
-            defaultModel = "gemini-3.5-flash",
+            defaultModel = "gemini-3.8-flash",
             presetModels = listOf(
-                ModelPreset("gemini-3.5-flash", "Gemini 3.5 Flash (Google model catalog)", isFreeTier = true),
-                ModelPreset("gemini-3.5-flash-lite", "Gemini 3.5 Flash-Lite (Google model catalog)", isFreeTier = true),
-                ModelPreset("gemini-2.5-flash", "Gemini 2.5 Flash", isFreeTier = true),
+                ModelPreset("gemini-3.8-flash", "Gemini 3.8 Flash (Free Tier model)", isFreeTier = true),
+                ModelPreset("gemini-3.5-flash-lite", "Gemini 3.5 Flash-Lite (Free Tier model)", isFreeTier = true)
             ),
             isFreeTierDefault = true,
             supportsImages = true,
@@ -230,7 +229,35 @@ object ProviderCatalog {
     fun byId(id: String): ProviderSpec =
         builtIn.firstOrNull { it.id == id } ?: builtIn.first()
 
-    fun isModelFreeTier(providerId: String, modelId: String): Boolean {
+    /**
+     * Gemini's published model price can be free while a particular API project is not
+     * eligible for the Free Tier. Keep the provider UNKNOWN by default; only the owner may
+     * attest to a verified Free-Tier project, and only for models currently listed as free.
+     */
+    fun isKnownGeminiFreeTierModel(modelId: String): Boolean =
+        modelId.trim().lowercase(java.util.Locale.ROOT) in setOf(
+            "gemini-3.8-flash",
+            "gemini-3.5-flash-lite"
+        )
+
+    /** Migrate persisted model IDs that are no longer current Gemini Developer API choices. */
+    fun normalizeModelId(providerId: String, modelId: String): String {
+        if (!providerId.equals("gemini", ignoreCase = true)) return modelId
+        return when (modelId.trim().lowercase(java.util.Locale.ROOT)) {
+            "gemini-2.5-flash" -> "gemini-3.5-flash-lite"
+            "gemini-3.5-flash" -> "gemini-3.8-flash"
+            else -> modelId
+        }
+    }
+
+    fun isModelFreeTier(
+        providerId: String,
+        modelId: String,
+        geminiFreeTierVerified: Boolean = false
+    ): Boolean {
+        if (providerId.equals("gemini", ignoreCase = true)) {
+            return geminiFreeTierVerified && isKnownGeminiFreeTierModel(modelId)
+        }
         return NousSecurityHardening.isAllowedInFreeOnlyMode(providerId, modelId)
     }
 }
