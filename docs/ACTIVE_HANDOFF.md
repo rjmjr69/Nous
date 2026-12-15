@@ -19,7 +19,7 @@ All six active PR branches now contain current main as an ancestor. Each compare
 
 | PR | Workstream | Exact head | Full/Lite | Process-death | Docs / continuity |
 |---|---|---|---|---|---|
-| #200 | Credential durability and shared settings writer lock | `17d4328aac4a563db25bf25a3af7fb3b4b7ef156` | `49445812671` in progress | `49445812770` in progress | Both passed |
+| #200 | Credential durability | `5dba8c38d78c271ea6df8821801cb428ae6f1716` | 115 ahead / 23 behind live main `1581f4a729154e373353f99d5e85ad1f86a67830` | Current source includes credential rollback serialization, exact raw authority-marker rollback, writer-lock coverage and regression tests. Historical CI on `72f52d2` is not current-head evidence; exact-head checks and fresh review pending. |
 | #195 | Scheduler, owner actions, SMS, restore and updater | `6e91f316e6fe3af6fd90cb3f94d41cc16c239485` | `49445631724` in progress | `49445631732` in progress | Both passed |
 | #199 | Linear HTML/CDATA parser | `e13684af7762577d2ad5cb5daed2d34700fee7cd` | `49445648289` in progress | `49445648352` in progress | Both passed |
 | #201 | Gradle wrapper-only security update | `dcfc56a6cff62237675c3a983fd229150c0744d8` | `49445788913` in progress | `49445788907` in progress | Both passed |
@@ -377,3 +377,11 @@ Do not ask the owner to repeat this operating directive. It is persistent projec
 - Uploaded build diagnostics at `/NOUS/Builds/Diagnostics/NOUS-Build378-diagnostics-run3554.zip` (86,297,085 bytes).
 - Uploaded supply-chain evidence at `/NOUS/Builds/Diagnostics/NOUS-Build378-supply-chain-evidence-run3554.zip` (67,012,076 bytes).
 - All four Dropbox uploads returned `completed`; the existing archive folders were used, and no new folder structure was created.
+
+
+## PR #200 live resume-pointer correction — 2026-12-15 17:05 UTC
+
+- Exact current PR head: `5dba8c38d78c271ea6df8821801cb428ae6f1716`.
+- Live main comparison: `1581f4a729154e373353f99d5e85ad1f86a67830`; 115 ahead / 23 behind, diverged.
+- Prior Full/Lite, process-death, docs and continuity runs on `72f52d2` are historical. Current-head checks remain unverified; no old run IDs are assigned to this head.
+- Latest CodeRabbit review identified a stale resume pointer. This correction updates the handoff and ledger together; the previous run evidence remains preserved as historical.
