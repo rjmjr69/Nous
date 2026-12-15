@@ -2,6 +2,7 @@ package com.aetherai.app.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.aetherai.app.SecureKeyVault
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -112,6 +113,11 @@ object NousDeepControlGuard {
     )
 
     fun loadPolicy(context: Context): DeepControlPolicy = synchronized(reconciliationLock) {
+        // A partially imported policy is not authoritative until the restore journal is
+        // committed or rolled back. Fail closed without caching that temporary state.
+        if (SecureKeyVault.hasUnresolvedSystemRestoreRollback(context)) {
+            return@synchronized DeepControlPolicy()
+        }
         confirmedPolicySnapshot?.let { return@synchronized it }
         val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getString(KEY_POLICY_JSON, "").orEmpty()
@@ -165,6 +171,7 @@ object NousDeepControlGuard {
     internal fun persistPolicyForReconciliation(context: Context, policy: DeepControlPolicy): Long? =
         NousBackgroundLifecycleCoordinator.withPolicySyncLock {
             synchronized(reconciliationLock) {
+            if (SecureKeyVault.hasUnresolvedSystemRestoreRollback(context)) return@synchronized null
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             if (!repairReconciliationMarkerTypesLocked(prefs)) return@synchronized null
             // Seed the last confirmed snapshot before SharedPreferences can expose a failed
