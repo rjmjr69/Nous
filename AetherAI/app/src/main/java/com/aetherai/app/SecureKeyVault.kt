@@ -716,10 +716,17 @@ object SecureKeyVault {
                     createdAtMillis = a.optLong("createdAtMillis", System.currentTimeMillis())
                 )
             }
-            com.aetherai.app.data.NousTriggerEngine.savePendingActions(context, pending)
-            check(com.aetherai.app.data.NousTriggerEngine.loadPendingActions(context) == pending.takeLast(25)) { "Restored pending trigger actions could not be verified." }
+            // Workspace restore is an import boundary: retain the newest bounded approvals.
+            // Live queue writes still reject overflow so a new draft cannot evict an existing one.
+            val retainedPending = pending.takeLast(com.aetherai.app.data.NousTriggerEngine.MAX_PENDING_ACTIONS)
+            check(com.aetherai.app.data.NousTriggerEngine.savePendingActions(context, retainedPending)) {
+                "Restored pending trigger actions could not be durably saved."
+            }
+            check(com.aetherai.app.data.NousTriggerEngine.loadPendingActions(context) == retainedPending) {
+                "Restored pending trigger actions could not be verified."
+            }
             rulesCount = rules.size
-            pendingCount = pending.size
+            pendingCount = retainedPending.size
         }
         val prefFiles = workspace.optJSONObject("preferenceFiles")
         if (prefFiles != null && (restoreSettings || restoreAssistantData)) {
