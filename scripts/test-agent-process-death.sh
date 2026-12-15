@@ -12,6 +12,8 @@ PKG="${1:-com.aetherai.app}"
 COMPONENT="$PKG/.agent.AgentCrashProbeService"
 RUN_ID="$(python3 -c 'import uuid; print(uuid.uuid4())')"
 NO_BACKUP="no_backup"
+# ADB exit failures are not evidence that a process or file is absent.
+source "$(dirname "${BASH_SOURCE[0]}")/agent-process-death-observations.sh"
 FIRST_FILE="agent_process_death_probe_${RUN_ID}_first.result"
 REPLAY_FILE="agent_process_death_probe_${RUN_ID}_replay.result"
 CLEANUP_FILE="agent_process_death_probe_${RUN_ID}_cleanup.result"
