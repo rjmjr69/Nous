@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T23:02:00Z",
+  "updated_at_utc": "2026-12-15T00:22:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,18 +20,18 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "cb8b16b155020716c270a409c93c467254fc6ed3",
+    "latest_observed_main_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
     "version_name": "1.10.324",
     "version_code": 378,
     "latest_successful_android_ci": {
-      "run_id": "49373621541",
-      "source_sha": "cb82bdb343488f97c329a5cf49917a461e891f6c",
+      "run_id": "49412900410",
+      "source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
       "conclusion": "success",
-      "note": "Latest successful integrated Android CI on main: Full/Lite tests, lint, APK assembly and release checks passed on cb82bdb. Build378 remains the last verified integrated app build until artifact verification completes."
+      "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "Mainline app checkpoint cb82bdb passed Full/Lite, process-death/no-replay, docs hygiene and continuity. Current main cb8b16b contains later docs/ledger updates; Build378 / 1.10.324 / versionCode 378 remains the last verified integrated app build. No newer installable artifact is verified."
+    "note": "Mainline b3f969c Full/Lite CI passed. Build378 / 1.10.324 / versionCode 378 APKs were retrieved from artifact 16819738839 and independently checked for exact size and SHA-256. Process-death/no-replay passed previously on cb82bdb; no app source changes occurred in the later Gradle checksum-test commits. Dropbox archive remains pending."
   },
   "active_integration_candidate": {
     "pr": 195,
@@ -549,8 +549,8 @@
       "branch": "deps/gradle-wrapper-9-9-4-hardened-bootstrap",
       "head": "ce8f503a3ee14e3f6b63ef80021510a87a545f7f",
       "base_sha": "e7e5a30a68e43905a20ce7b09fcfb7a923f844ca",
-      "status": "superseded_by_isolated_pr202_trial",
-      "next": "Broad toolchain/runtime branch is superseded by isolated PR #202 for wrapper/AGP/KGP and by #199/#200 for parser/credential fixes. Keep as fallback only; close after those independent PRs validate.",
+      "status": "closed_superseded_by_pr195_pr199_pr200_pr202",
+      "next": "Closed after splitting the mixed branch into focused PRs: scheduler/restore/updater/SMS work in #195, parser in #199, credential durability in #200, and isolated toolchain trial in #202. The expanded SecureKeyVaultMigrationValidationTest coverage has been ported to #200. App build config and process-death runner are already in main. Do not merge this branch wholesale.",
       "ahead_behind": null,
       "checks": [
         {
@@ -575,17 +575,15 @@
           "head_sha": "ce8f503a3ee14e3f6b63ef80021510a87a545f7f"
         }
       ],
-      "owner_gates": [
-        "Do not merge the broad Compose/runtime update; preserve the 28 MiB Lite cap."
-      ]
+      "owner_gates": []
     },
     {
       "pr": 197,
       "branch": "fix/backup-restore-refresh-active-ui",
       "head": "d7ac63c73eff8ba50e195d09e813f1d70d0b9570",
       "base_sha": "e7e5a30a68e43905a20ce7b09fcfb7a923f844ca",
-      "status": "restore_finality_ported_review_pending",
-      "next": "Draft reference branch. Its durable COMMITTED finality and UI refresh protections have been ported into PR #195. Reconcile any remaining unique UI work after #195; do not merge wholesale.",
+      "status": "closed_superseded_by_pr195_and_main",
+      "next": "Closed after file-by-file verification: restore COMMITTED finality and cache-reload protections are in PR #195; CredentialDraftMergePolicy and ResearchSourceIntelligence tests plus continuity validator hardening are already in main; newer parser work is tracked in PR #199. Do not reopen or merge this stale branch wholesale.",
       "ahead_behind": null,
       "checks": [
         {
@@ -609,9 +607,7 @@
           "head_sha": "d7ac63c73eff8ba50e195d09e813f1d70d0b9570"
         }
       ],
-      "owner_gates": [
-        "Do not overwrite PR #195's MainActivity/SecureKeyVault changes."
-      ]
+      "owner_gates": []
     },
     {
       "pr": 199,
@@ -708,42 +704,38 @@
     {
       "pr": 202,
       "branch": "deps/gradle-9-9-4-isolated-toolchain-trial",
-      "head": "e68be974ef2d0fddc7563e4805193a3eca3b2333",
-      "base_sha": "159e88e92e689749839cbd2ec81bae9de85f53fe",
-      "status": "exact_head_validation_running",
-      "next": "Toolchain allowlist now ignores commented declarations and has spoof regression; child ADB timeout fixed. Fresh exact-head Full/Lite/process-death/docs/continuity required. Do not merge before exact-head checks and fresh review.",
+      "head": "1c8e083244ec26362fa29812ffe2502a3f080552",
+      "base_sha": "0fa02b9322c99e2c834230954f51a3be6d5779fc",
+      "status": "isolated_toolchain_trial_exact_head_validation_pending",
+      "next": "Gradle 9.9.4 / AGP 9.4.1 / Kotlin Compose 2.5.0 remains an isolated compatibility trial. Current main is merged as an ancestor; exact-head Full/Lite, size headroom, process-death/no-replay, docs hygiene, continuity and review are required.",
       "ahead_behind": {
-        "ahead": 10,
+        "ahead": 33,
         "behind": 0
       },
       "checks": [
         {
           "name": "Android Full/Lite CI",
           "status": "unverified",
-          "head_sha": "e68be974ef2d0fddc7563e4805193a3eca3b2333",
-          "run_id": "49401236465",
-          "note": "Toolchain allowlist now ignores commented declarations and has spoof regression; child ADB timeout fixed. Fresh exact-head Full/Lite/process-death/docs/continuity required."
+          "head_sha": "1c8e083244ec26362fa29812ffe2502a3f080552",
+          "note": "Main ancestry and evidence sync; exact-head build/size validation required."
         },
         {
           "name": "Process-death/no-replay",
           "status": "unverified",
-          "head_sha": "e68be974ef2d0fddc7563e4805193a3eca3b2333",
-          "run_id": "49401236419",
-          "note": "Toolchain allowlist now ignores commented declarations and has spoof regression; child ADB timeout fixed. Fresh exact-head Full/Lite/process-death/docs/continuity required."
+          "head_sha": "1c8e083244ec26362fa29812ffe2502a3f080552",
+          "note": "Prior exact-head run failed before replay assertions due emulator startup ANRs; fresh exact-head pass required."
         },
         {
           "name": "Docs hygiene",
           "status": "unverified",
-          "head_sha": "e68be974ef2d0fddc7563e4805193a3eca3b2333",
-          "run_id": "49401236510",
-          "note": "Toolchain allowlist now ignores commented declarations and has spoof regression; child ADB timeout fixed. Fresh exact-head Full/Lite/process-death/docs/continuity required."
+          "head_sha": "1c8e083244ec26362fa29812ffe2502a3f080552",
+          "note": "Build evidence and superseded-PR state synced."
         },
         {
           "name": "Agent continuity",
           "status": "unverified",
-          "head_sha": "e68be974ef2d0fddc7563e4805193a3eca3b2333",
-          "run_id": "49401236393",
-          "note": "Toolchain allowlist now ignores commented declarations and has spoof regression; child ADB timeout fixed. Fresh exact-head Full/Lite/process-death/docs/continuity required."
+          "head_sha": "1c8e083244ec26362fa29812ffe2502a3f080552",
+          "note": "Exact-head continuity check required."
         }
       ],
       "owner_gates": [
@@ -788,36 +780,34 @@
   "next_action": "Continue repairs in parallel. PR #195's latest source compiler defects and process-death runner drift are repaired but need exact-head validation. Correct this main ledger's active candidate to the latest PR #195 head; then rerun PR #199/#202 continuity and inspect current Full/Lite/process-death runs. Keep PR #200 credential branch isolated until process-death and review gates pass.",
   "mainline_artifacts": {
     "build": "Build378",
-    "source_commit": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
-    "workflow_run_id": "49183136360",
+    "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
+    "workflow_run_id": "49412900410",
     "artifact_ids": {
-      "full_lite_apk_archive": "16705501427",
-      "source_archive": "16705662152",
-      "diagnostics": "16705721937",
-      "supply_chain_evidence": "16705128529"
+      "full_lite_apk_archive": "16819738839",
+      "source_archive": "16821117504",
+      "diagnostics": "16821312262",
+      "supply_chain_evidence": "16820982845"
     },
-    "artifact_archive_sha256": "e0db576a86b64c703b98cb2a0d0878e65115b9158981396c009e4a51e571ac57",
+    "artifact_archive_sha256": "421e342a6f679d4de07c01747c031b640b5cad6e78c84feffdd02d20c172feb4",
     "apk_sha256": {
-      "full": "205d32f91f1e48b29f36a400d0f6e815ed2105583bd7e830c5ea380fe1d852e3",
-      "lite": "825fcaa138dddc2225ca6e3d2a4de2bb971f8cf9ac51b940585e439cef693b7e"
+      "full": "afbd0068f312bb5ee1882f7971ea5aa7f9a7d21e688f1b367323d7357a7aa770",
+      "lite": "9f1fba0b2ecd89991b1de9c6985fa1d5de84f75c4b660b7efa425a6282f8e0a8"
     },
     "apk_size_bytes": {
-      "full": 51749938,
-      "lite": 28919948
+      "full": 49988742,
+      "lite": 28936332
     },
     "package_identity": {
       "full": "com.aetherai.app",
       "lite": "com.aetherai.app.lite"
     },
-    "note": "Full/Lite debug APKs were downloaded from the mainline Android CI artifact for the exact merge SHA 186d407fd4a24458b1f9cadb58fdb7493cd984c2. Lite is 28,919,948 bytes, 440,180 bytes below the 29,360,128-byte 28 MiB budget. These are mainline debug artifacts; release publication, owner-device acceptance and Dropbox archive remain separate."
+    "note": "Build378 / 1.10.324 debug APKs from exact main CI run 49412900410 at b3f969c. Full=49,988,742 bytes, SHA-256 afbd0068...a7aa770. Lite=28,936,332 bytes, SHA-256 9f1fba0b...f2e0a8. Lite remains 423,796 bytes below the 29,360,128-byte (28 MiB) ceiling, exceeding the required 100 KB headroom. ZIP archive=66,905,180 bytes, SHA-256 421e342a...172feb4. GitHub artifact is verified; Dropbox transfer to /NOUS/Builds/APK/ is not yet confirmed."
   },
   "last_completed": {
-    "action": "Added a bounded Unicode-digit canonicalization repair to PR #195; fixed a quadratic raw-text CDATA scan in PR #199 with a stress regression; corrected PR #200's malformed-marker test to assert fail-closed behavior; created isolated PR #202 to validate the security-patched Gradle toolchain without app dependency changes.",
+    "action": "Synced current main documentation and Build378 evidence into isolated PR #202 toolchain branch.",
     "evidence": [
-      "PR #195 SMS code/test commits: 24dbd2ad9ae286f418899ff4ea6a3d0d9953241b and 505a9a2cd5841b6a66ccf8a27a47a0053e34bd3b; handoff update 094afb56908af2be8df4976b89e1909fca466de8.",
-      "PR #199 linear CDATA scan and regression test commits: 9f06d801a338ebbb0411ac0c5617a206247b4ef8 and 1a32fd9ff4fb58522015cc34a229072cb5d6f7c0.",
-      "PR #200 malformed-marker rollback test correction is included in exact head 7a808272fb1aad31440c975584fcce1e6e9bd61f.",
-      "PR #202 isolated toolchain branch head 7e598ba5aacace811557a20ae9031e958481d133; initial CI run 49397282795 rerun after plugin resolution failure."
+      "main:0fa02b9322c99e2c834230954f51a3be6d5779fc",
+      "branch-before-merge:1c8e083244ec26362fa29812ffe2502a3f080552"
     ]
   },
   "mainline_validation": {
@@ -908,5 +898,6 @@
       "docs/AGENT_CONTINUITY_PROTOCOL.md",
       "docs/ACTIVE_HANDOFF.md"
     ]
-  }
+  },
+  "next": "Validate PR #202 exact-head Full/Lite and the 28 MiB Lite size gate with required headroom; process-death/no-replay, docs hygiene, continuity and review must also pass."
 }
