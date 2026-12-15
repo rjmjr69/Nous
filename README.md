@@ -16,7 +16,7 @@ Every human and AI agent must read these files before editing:
 8. [GUI research and product direction](docs/GUI_RESEARCH_AND_DIRECTION.md)
 9. [Historical archive index](docs/archive/README.md)
 
-`docs/agent-state.json` is the compact resume pointer. Reconcile it against live GitHub branches, pull requests, checks and artifacts before acting. Dropbox is a verified backup/mirror, not a substitute for source-of-truth repository state.
+`docs/agent-state.json` is the compact resume pointer. Reconcile it against live GitHub branches, pull requests, checks and artifacts before acting. Dropbox is an archive and handoff mirror, not proof of current source or artifact state. Build378 artifact archives were previously verified, but the current documentation/source mirror has not been reconciled against the latest main SHA; verify contents and hashes before calling it current.
 
 ## Delivery definition
 
