@@ -20,7 +20,7 @@
 | #200 | Credential durability | `5dba8c38d78c271ea6df8821801cb428ae6f1716` | 115 ahead / 23 behind | Full/Lite and process-death passed on prior head `35cbcf8`; current head adds quota lock contention and retry-safe process-death harness changes. Exact-current-head gates and fresh review pending. |
 | #195 | Scheduler / restore | `a9a71985686faa8ecf3eb97336dfb62ed89aee49` | 451 ahead / 16 behind | Full/Lite and docs/continuity passed on prior head `0184a1f`. Process-death retry attempt 2 is running on that prior head; current harness-updated head still needs fresh exact-head gates/review. |
 | #199 | Parser / research integrity | `970b219482e1054b75175da2ffc2a723d18e8024` | 105 ahead / 23 behind | Full/Lite `49464094109`, process-death `49464094173`, docs `49464094095`, continuity `49464094096` all passed on this exact head. Fresh independent review pending. |
-| #201 | Gradle bootstrap / recovery collector | `f1d6ab026fecc7e69a7eb247774706208707a877` | 59 ahead / 23 behind | Fixed active-run truncation and extracted the production Gradle downloader for a shared-deadline retry test. Exact-head CI/review pending. |
+| #201 | Gradle bootstrap / recovery collector | `2f64b8e3b45c861f4f2477cb01ef1118b5c1ceed` (code head; later ledger-only sync) | 62 ahead / 23 behind | Fixed active-run truncation and extracted the production Gradle downloader for a shared-deadline retry test. Exact-head CI/review pending. |
 | #203 | GUI progressive disclosure | `060fa909b3215d2664b8cb09250378ae616e0121` | 53 ahead / 23 behind | Still dirty/conflicted with main. Original code head `cda7393` passed earlier; later docs-only commits remain unverified. Resolve conflict before new checks. |
 
 ### Integration order
