@@ -133,6 +133,7 @@ def validate_state(state: dict[str, Any], repo_root: Path | None = None) -> list
         errors.append("active_integration_candidate.base must be main")
     if candidate.get("status") not in {
         "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
+        "exact_head_full_lite_and_process_death_running",
         "INTEGRATION_CANDIDATE_CHECKS_PASSED",
         "BLOCKED",
         "MERGED_MAINLINE_VERIFICATION_PENDING",
