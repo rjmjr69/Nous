@@ -7,6 +7,7 @@ from snapshot_agent_processes import (
     summarize_job,
     summarize_run,
     select_runs_for_snapshot,
+    select_latest_runs_per_workflow,
 )
 
 
@@ -71,6 +72,21 @@ class AgentRecoverySnapshotTests(unittest.TestCase):
         ]
         selected = select_runs_for_snapshot(runs, historical_limit=0)
         self.assertEqual([run["id"] for run in selected], [1, 2])
+
+    def test_workflow_deduplication_never_drops_pending_or_requested_runs(self):
+        runs = [
+            {"id": 1, "workflow_id": 7, "name": "Android CI", "status": "pending", "created_at": "2026-12-15T01:00:00Z"},
+            {"id": 2, "workflow_id": 7, "name": "Android CI", "status": "completed", "created_at": "2026-12-15T02:00:00Z"},
+            {"id": 3, "workflow_id": 7, "name": "Android CI", "status": "requested", "created_at": "2026-12-15T00:30:00Z"},
+            {"id": 4, "workflow_id": 7, "name": "Android CI", "status": "completed", "created_at": "2026-12-14T23:00:00Z"},
+            {"id": 5, "workflow_id": 8, "name": "Process death", "status": "in_progress", "created_at": "2026-12-15T01:30:00Z"},
+            {"id": 6, "workflow_id": 8, "name": "Process death", "status": "completed", "created_at": "2026-12-15T02:30:00Z"},
+        ]
+
+        selected = select_latest_runs_per_workflow(runs)
+
+        self.assertEqual({run["id"] for run in selected}, {1, 2, 3, 5, 6})
+        self.assertNotIn(4, {run["id"] for run in selected})
 
     def test_next_page_url_uses_the_rel_next_link(self):
         header = (
