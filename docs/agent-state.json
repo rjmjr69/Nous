@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T01:40:00Z",
+  "updated_at_utc": "2026-12-15T01:54:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,79 +20,79 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "6392472dad5014054ba5ae73e6e095a764819c96",
+    "latest_observed_main_sha": "4f3bc7b6d1c72ffb45903aebd0418a6d042d40ca",
     "latest_integrated_app_build": "Build378",
-    "app_source_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
+    "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
     "version_code": 378,
     "latest_successful_android_ci": {
       "run_id": "49412900410",
       "source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
       "conclusion": "success",
-      "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite tests, lint, release minification, APK assembly, size checks and SBOM generation. Both APKs were retrieved and independently hashed. The later main commit 6392472 is documentation-only. Process-death/no-replay last passed on cb82bdb; no new pass is claimed for 6392472."
+      "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "Main SHA 6392472 is documentation-only after the Build378 source checkpoint b3f969c. Exact-main Full/Lite CI run 49412900410 passed and APK metadata, package identities, sizes and SHA-256 values were verified. Four Dropbox uploads completed; current Dropbox metadata sizes and content_hash values were re-read. No new process-death pass on 6392472; last pass remains cb82bdb. Physical ARM64 owner-device acceptance is pending."
+    "note": "Live main is 6392472dad5014054ba5ae73e6e095a764819c96. The application source checkpoint remains b3f969c62f8faea92257b52856cb43a7dbda673f, Build378 / 1.10.324 / versionCode 378. Exact-main CI 49412900410 passed Full/Lite tests, lint, release minification, APK assembly, size checks and SBOM. Process-death/no-replay last passed on cb82bdb343488f97c329a5cf49917a461e891f6c; no new process-death pass is claimed for 6392472. Build378 Full/Lite APK hashes, package identities, sizes and GitHub archive SHA-256 are verified. Four Dropbox archives are uploaded; file IDs, sizes and Dropbox content_hash values are recorded separately from SHA-256. Physical ARM64 owner-device acceptance remains pending. The current handoff and ledger are being reconciled through docs-only commits; Build378 application source and verified artifacts are unchanged."
   },
   "active_integration_candidate": {
-    "pr": 199,
-    "url": "https://github.com/rjmjr69/Nous/pull/199",
-    "branch": "security/html-cdata-linear-parser-20261214",
-    "code_head_before_ledger_commit": "0be72094a7c6552fe445e556cb8345f77eb2f648",
+    "pr": 200,
+    "url": "https://github.com/rjmjr69/Nous/pull/200",
+    "branch": "security/credential-commit-durability-20261214",
+    "code_head_before_ledger_commit": "cf07a63ec357e57208afcabe0797e3544666e22e",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
-    "purpose": "Harden external HTML/CDATA parsing and extraction; bound child-process ADB calls in the process-death harness.",
+    "purpose": "Credential durability, SharedPreferences rollback integrity, shared writer serialization and an AOSP ATD process-death CI profile.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "head_sha": "0be72094a7c6552fe445e556cb8345f77eb2f648",
+    "head_sha": "cf07a63ec357e57208afcabe0797e3544666e22e",
     "base_sha": "6392472dad5014054ba5ae73e6e095a764819c96",
     "ahead_behind": {
-      "ahead": 57,
+      "ahead": 65,
       "behind": 0
     },
     "checks": [
       {
         "name": "Android Full/Lite CI",
         "status": "pending",
-        "head_sha": "0be72094a7c6552fe445e556cb8345f77eb2f648",
+        "head_sha": "cf07a63ec357e57208afcabe0797e3544666e22e",
         "run_id": null,
-        "note": "Re-run on this exact ledger-reconciled head; previous head failed continuity validation due stale evidence."
+        "note": "Branch ledger synchronized with main; exact latest-head Full/Lite, process-death, docs hygiene, continuity and review checks must be rerun."
       },
       {
         "name": "Process-death/no-replay",
         "status": "pending",
-        "head_sha": "0be72094a7c6552fe445e556cb8345f77eb2f648",
+        "head_sha": "cf07a63ec357e57208afcabe0797e3544666e22e",
         "run_id": null,
-        "note": "Re-run on this exact ledger-reconciled head; previous head failed continuity validation due stale evidence."
+        "note": "Branch ledger synchronized with main; exact latest-head Full/Lite, process-death, docs hygiene, continuity and review checks must be rerun."
       },
       {
         "name": "Docs hygiene",
         "status": "pending",
-        "head_sha": "0be72094a7c6552fe445e556cb8345f77eb2f648",
+        "head_sha": "cf07a63ec357e57208afcabe0797e3544666e22e",
         "run_id": null,
-        "note": "Re-run on this exact ledger-reconciled head; previous head failed continuity validation due stale evidence."
+        "note": "Branch ledger synchronized with main; exact latest-head Full/Lite, process-death, docs hygiene, continuity and review checks must be rerun."
       },
       {
         "name": "Agent Continuity",
         "status": "pending",
-        "head_sha": "0be72094a7c6552fe445e556cb8345f77eb2f648",
+        "head_sha": "cf07a63ec357e57208afcabe0797e3544666e22e",
         "run_id": null,
-        "note": "Re-run on this exact ledger-reconciled head; previous head failed continuity validation due stale evidence."
+        "note": "Branch ledger synchronized with main; exact latest-head Full/Lite, process-death, docs hygiene, continuity and review checks must be rerun."
       },
       {
         "name": "CodeRabbit",
         "status": "pending",
-        "head_sha": "0be72094a7c6552fe445e556cb8345f77eb2f648",
-        "run_id": null,
-        "note": "Re-run on this exact ledger-reconciled head; previous head failed continuity validation due stale evidence."
+        "head_sha": "cf07a63ec357e57208afcabe0797e3544666e22e",
+        "note": "Branch ledger synchronized with main; exact latest-head Full/Lite, process-death, docs hygiene, continuity and review checks must be rerun.",
+        "run_id": null
       }
     ],
     "owner_gates": [
-      "Exact-head Full/Lite CI, docs hygiene and Agent Continuity must pass.",
-      "Process-death/no-replay must pass on a stable emulator; infrastructure startup failure is not a pass.",
-      "Fresh review must confirm parser bounds, quoted-attribute/raw-text handling and child-shell timeout behavior.",
-      "Physical ARM64 acceptance remains a separate owner gate."
+      "Exact-head Full/Lite, process-death/no-replay, docs hygiene and continuity must pass.",
+      "Fresh review must confirm the credential/consent/quota shared lock covers all aether_settings writers and no non-durable candidate can be flushed.",
+      "Resolve integration overlap with PR #195 in SecureKeyVault.kt, MainActivity.kt, handoff and process-death scripts before merging both workstreams.",
+      "Physical ARM64 owner-device acceptance and Dropbox artifact archive are separate release gates."
     ],
-    "next": "Verify the fresh exact-head Full/Lite, process-death, docs hygiene, continuity and review results; resolve parser review findings before merge."
+    "next": "Exact-head checks are pending after synchronization with current main docs; verify Full/Lite, AOSP ATD process-death, docs hygiene, continuity and fresh review before merge."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -169,718 +169,276 @@
   },
   "other_workstreams": [
     {
-      "pr": 160,
-      "status": "closed_unmerged_superseded",
-      "branch": "chore/archive-legacy-docs",
-      "head": "bb60c6c227a4ae764760ea60ee268811d25ed0d2",
-      "next": "Do not reopen/merge; PR #164 also closed unmerged; retain unique archive/hygiene work only if revalidated.",
-      "base_sha": null,
-      "ahead_behind": null,
-      "checks": [],
-      "owner_gates": []
-    },
-    {
-      "pr": 161,
-      "status": "closed_unmerged_superseded",
-      "branch": "docs/roadmap-phase0-current-security-stream",
-      "head": "b78167c9788258a9aef81b95312cec14632a00da",
-      "next": "Closed to avoid a second stale competing roadmap; durable rules are in canonical roadmap/policy/ledger. Branch ref retained; no deletion.",
-      "base_sha": null,
-      "ahead_behind": null,
-      "checks": [],
-      "owner_gates": []
-    },
-    {
-      "pr": 162,
-      "status": "closed_unmerged_superseded",
-      "branch": "governance/verified-integration-agent-rules-20261212",
-      "head": "790c1df639224fbe745b211d9ea2828aaf3eb981",
-      "next": "Core continuity and GUI research are already committed on main; do not duplicate.",
-      "base_sha": null,
-      "ahead_behind": null,
-      "checks": [],
-      "owner_gates": []
-    },
-    {
-      "pr": 164,
-      "status": "closed_unmerged_superseded",
-      "branch": "chore/archive-legacy-docs-verified",
-      "head": "79711af857c48fb85c9fbf770d925840a9501d09",
-      "next": "No merge; re-evaluate unique docs hygiene changes only after current app integration.",
-      "base_sha": null,
-      "ahead_behind": null,
-      "checks": [],
-      "owner_gates": []
-    },
-    {
-      "pr": 166,
-      "status": "closed_unmerged_superseded",
-      "branch": "integration/build377-security-p0",
-      "head": "abf8c58dfce2b9860622bba4ca232f30356ad510",
-      "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
-      "ahead_behind": {
-        "ahead": 108,
-        "behind": 0
-      },
-      "checks": [
-        {
-          "name": "Android CI #2956 / 49040591064",
-          "status": "failure",
-          "head_sha": "dd901542205d1d61d7736d77dd08c9f67712fdd4",
-          "note": "Single test failure; alias normalization and retry draft-preservation fixes ported to PR #171."
-        }
-      ],
-      "owner_gates": [
-        "Do not merge separately; PR #171 is the combined candidate."
-      ],
-      "next": "Draft/restore fixes ported into newer #171 vault state machine. Branch ref retained; no deletion."
-    },
-    {
-      "pr": 169,
-      "status": "closed_unmerged_superseded",
-      "branch": "feature/android-agent-bridge-20261212",
-      "head": "eff34a4b3e2d61c3f4fb58724df340e3779c90e7",
-      "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
-      "ahead_behind": null,
-      "checks": [
-        {
-          "name": "PR #171 combined Android CI #2965",
-          "status": "in_progress",
-          "head_sha": "7653c410b6e424a88ce6ddeed58373b7a2f3f69a"
-        }
-      ],
-      "owner_gates": [
-        "Do not merge separately; verify AppFunctions lock, revocation and process-death in combined candidate."
-      ],
-      "next": "AppFunctions runtime, research doc and tests consolidated into #171. Branch ref retained; no deletion."
-    },
-    {
-      "pr": 170,
-      "status": "closed_unmerged_superseded",
-      "branch": "feature/mcp-tool-trust-registry-20261212",
-      "head": "23004d07ed590be49ec82c4c4ee01fd8e0b39b1b",
-      "base_sha": "eff34a4b3e2d61c3f4fb58724df340e3779c90e7",
-      "ahead_behind": {
-        "ahead": 15,
-        "behind": 0
-      },
-      "checks": [
-        {
-          "name": "PR #171 combined Android CI #2965",
-          "status": "in_progress",
-          "head_sha": "7653c410b6e424a88ce6ddeed58373b7a2f3f69a"
-        }
-      ],
-      "owner_gates": [
-        "Do not merge separately; MCP approval registry and tests are included in PR #171."
-      ],
-      "next": "MCP trust registry and tests consolidated into #171. Branch ref retained; no deletion."
-    },
-    {
-      "pr": 172,
-      "status": "closed_unmerged_superseded",
-      "branch": "feature/gui-fluid-transitions-build378",
-      "head": "279a3626f2589d9b21bdb2cbc0c085995e53b713",
-      "base_sha": "1f0f3eaa85e3386ce8c8dac6a1be33f97338c30d",
-      "ahead_behind": {
-        "ahead": 4,
-        "behind": 1
-      },
-      "checks": [],
-      "owner_gates": [
-        "170ms primary-destination Crossfade and truthful Connected Assistants copy were ported to PR #171; validate exact combined source and accessibility before closing PR #172."
-      ],
-      "next": "170ms reduced-motion-aware navigation transition and truthful assistant compatibility copy verified in #171. Branch ref retained; no deletion."
-    },
-    {
-      "pr": 165,
-      "branch": "chore/archive-legacy-docs-final",
-      "head": "5ff1ae5041dde933cf13c23ed9b38725140a2e96",
-      "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
-      "ahead_behind": null,
-      "checks": [],
-      "owner_gates": [],
-      "status": "closed_unmerged_superseded",
-      "next": "Closed after #168 proven direct descendant. Branch ref retained; no deletion."
-    },
-    {
-      "pr": 167,
-      "branch": "integration/build377-security-final-validation",
-      "head": "d516e9edd51fa0cc83d25016f9d079bca8d25470",
-      "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
-      "ahead_behind": null,
-      "checks": [],
-      "owner_gates": [],
-      "status": "closed_unmerged_superseded",
-      "next": "Closed because #167 head is an ancestor of #171. Branch ref retained; no deletion."
-    },
-    {
-      "pr": 174,
-      "status": "closed_unmerged_superseded",
-      "branch": "fix/build378-appfunctions-contracts",
-      "head": "62894c8ac3762cc244ccdee57004605ec8470615",
-      "base_sha": "4f7b78f7a687bd5fbc2835568c19f8ef4c29f2f3",
-      "ahead_behind": {
-        "ahead": 2,
-        "behind": 0
-      },
-      "checks": [
-        {
-          "name": "Android CI #3036 / 49062589927",
-          "status": "in_progress",
-          "head_sha": "62894c8ac3762cc244ccdee57004605ec8470615"
-        },
-        {
-          "name": "Agent Continuity #111 / 49062589935",
-          "status": "success",
-          "head_sha": "62894c8ac3762cc244ccdee57004605ec8470615"
-        },
-        {
-          "name": "Penpot #212 / 49062589910",
-          "status": "success",
-          "head_sha": "62894c8ac3762cc244ccdee57004605"
-        },
-        {
-          "name": "Process-death #319 / 49062589917",
-          "status": "in_progress",
-          "head_sha": "62894c8ac3762cc244ccdee57004605"
-        },
-        {
-          "name": "Release validation #46 / 49062589886",
-          "status": "success",
-          "head_sha": "62894c8ac3762cc244ccdee57004605"
-        }
-      ],
-      "owner_gates": [
-        "PR #174 targets PR #171 integration branch and must not be merged independently to main.",
-        "Review the exact two-file diff and exact-head CI before integrating into PR #171."
-      ],
-      "next": "Focused AppFunctions/search fixes ported into #171; no independent merge. Branch ref retained; no deletion."
-    },
-    {
-      "pr": 128,
-      "branch": "security/build356-tink-r8-narrowing-clean-mainline",
-      "head": "605a3e8956f12cb571695541e43429eb8de4ca22",
-      "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
-      "ahead_behind": null,
-      "checks": [],
-      "owner_gates": [],
-      "status": "closed_unmerged_superseded",
-      "next": "Ported Tink keep-rule narrowing into #171; R8 validation pending. Branch ref retained; no deletion."
-    },
-    {
-      "pr": 129,
-      "branch": "ui/build357-minimal-gui-clean-mainline",
-      "head": "64a9412dba45680de998b1e0e403d738cd0a03f0",
-      "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
-      "ahead_behind": null,
-      "checks": [],
-      "owner_gates": [],
-      "status": "closed_unmerged_superseded",
-      "next": "Superseded by Build378 conversation-first GUI and reduced-motion destination transitions in #171. Branch ref retained; no deletion."
-    },
-    {
-      "pr": 146,
-      "branch": "security/build370-fail-closed-vault",
-      "head": "0ad296480c549809bf7fabd6f30381140ac9ee0e",
-      "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
-      "ahead_behind": null,
-      "checks": [],
-      "owner_gates": [],
-      "status": "closed_unmerged_superseded",
-      "next": "Direct ancestor of #150; closed in favor of newer #150 OAuth/vault work. Branch ref retained; no deletion."
-    },
-    {
-      "pr": 148,
-      "branch": "deps/build372-activity-core-stable-refresh",
-      "head": "9fcaab37678ca2c0f694b5e2c85e048f2352c188",
-      "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
-      "ahead_behind": null,
-      "checks": [],
-      "owner_gates": [],
-      "status": "closed_unmerged_superseded",
-      "next": "Activity Compose 1.13.0 and AndroidX Core 1.19.1 ported into #171. Branch ref retained; no deletion."
-    },
-    {
-      "pr": 149,
-      "branch": "security/build373-credential-snapshot-recovery",
-      "head": "6555e079a5d87c406acce8316438a6377c24b2f2",
-      "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
-      "ahead_behind": null,
-      "checks": [],
-      "owner_gates": [],
-      "status": "closed_unmerged_superseded",
-      "next": "Direct ancestor of #150; closed in favor of newer #150 OAuth/vault work. Branch ref retained; no deletion."
-    },
-    {
-      "pr": 150,
-      "branch": "security/build374-vault-recovery-atomicity",
-      "head": "23caa29509cda7bb23f5935bfdbbfe9952e35ced",
-      "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
-      "ahead_behind": null,
-      "checks": [],
-      "owner_gates": [],
-      "status": "closed_unmerged_superseded",
-      "next": "OAuth transaction implementation is superseded by strict-superset #163; newer restore baseline in #171. Branch ref retained; no deletion."
-    },
-    {
-      "pr": 156,
-      "branch": "security/audit-remediation-p0",
-      "head": "b2930e3e0df6dc5605b495aacf7f6010f3420ce8",
-      "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
-      "ahead_behind": null,
-      "checks": [],
-      "owner_gates": [],
-      "status": "closed_unmerged_superseded",
-      "next": "Superseded by newer vault/updater/restore implementation in #171; only redundant linked-account equality helper remained. Branch ref retained; no deletion."
-    },
-    {
-      "pr": 173,
-      "branch": "fix/reliable-main-release-delivery-20261212",
-      "head": "f3316f28ceafe32315ed37a97dec0d48e8d84b88",
-      "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
-      "ahead_behind": null,
-      "checks": [],
-      "owner_gates": [],
-      "status": "closed_unmerged_superseded",
-      "next": "Automatic preview publisher rejected; safer manual signed-tag release flow and delivery documentation now in #171. Branch ref retained; no deletion."
-    },
-    {
-      "pr": 168,
-      "status": "merged_mainline",
-      "branch": "chore/archive-legacy-docs-merge-ready",
-      "head": "99dd74fa6fdde1a0c5d70d6a22ff06e2d901210d",
-      "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
-      "ahead_behind": {
-        "ahead": 28,
-        "behind": 187
-      },
-      "checks": [],
-      "owner_gates": [
-        "Rebase/reconcile docs and archive paths against #171's updated canonical docs and current agent-state before merge."
-      ],
-      "next": "Merged as PR #168 at 4c2df125f0e1ed56094f3d02ac27bb633f311ec5. Do not reopen or merge; retain as historical evidence."
-    },
-    {
-      "pr": 151,
-      "status": "closed_superseded_by_pr_187",
-      "branch": "security/build369-process-death-mainline-sync",
-      "head": "7816241e9eb30b1c8960ae32bc35d0f76f1a9103",
-      "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
-      "ahead_behind": {
-        "ahead": 20,
-        "behind": 205
-      },
-      "checks": [],
-      "owner_gates": [
-        "Unique background lifecycle/heartbeat/trigger changes are not included in #171; inspect before any integration."
-      ],
-      "next": "Closed as stale-base after unique scheduler/lifecycle behavior was ported into PR #187. Branch retained for historical reference; do not reopen or merge wholesale."
-    },
-    {
-      "pr": 159,
-      "status": "closed_unmerged_phase0_refresh_pending",
-      "branch": "docs/phase-0-plans",
-      "head": "b57bfdbd7a905b9051caf0e558de58144c3133f8",
-      "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
-      "ahead_behind": {
-        "ahead": 8,
-        "behind": 204
-      },
-      "checks": [],
-      "owner_gates": [
-        "Plan 002 remains blocked until always-running integration gate is implemented and proven; owner-only repo settings cannot be changed through current connection."
-      ],
-      "next": "PR #159 is closed unmerged. Five Phase 0 plans still require a refresh against Build378/current main; retain owner-only repo-setting steps and do not claim the plan work is integrated."
-    },
-    {
-      "pr": 163,
-      "status": "closed_unmerged_oauth_atomicity_port_pending",
-      "branch": "security/openrouter-oauth-atomic-persistence",
-      "head": "e0fb1278956a8cefdc26afcf0e015d1ba6747d38",
-      "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
-      "ahead_behind": {
-        "ahead": 23,
-        "behind": 173
-      },
-      "checks": [],
-      "owner_gates": [
-        "Do not merge the old SecureKeyVault wholesale; selectively port its stricter bounded AtomicFile OAuth journal onto the #171 vault baseline after #171 stabilizes."
-      ],
-      "next": "PR #163 is closed unmerged and based on a superseded vault branch. OAuth atomicity is not integrated; port the bounded AtomicFile OAuth transaction journal, PKCE account validation and read-back/rollback tests onto the current vault only after PR #193 stabilizes."
-    },
-    {
-      "pr": 187,
-      "branch": "feature/background-lifecycle-reconciliation-mainline-20261214",
-      "head": "12cf19d8dcbeafe1a1d3f772e76aead6a7436349",
-      "base_sha": "d6cdb76ea841139c5bd3018f0869bd7183db4de2",
-      "ahead_behind": {
-        "ahead": 9,
-        "behind": 0
-      },
-      "checks": [],
-      "owner_gates": [],
-      "status": "closed_unmerged_superseded_validation_failed",
-      "next": "PR #187 is closed unmerged. Its later exact head 1e549269653c12c5b10ae2ac09022f62a8342321 failed Android CI; process-death was cancelled and continuity failed. The earlier 12cf19d8 head had Android CI success but process-death remained in progress. Do not report the scheduler feature as integrated; preserve its branch and re-port unique lifecycle behavior onto latest main after PR #193."
-    },
-    {
-      "pr": 182,
-      "branch": "dependabot/gradle-wrapper-9.9.4",
-      "head": "10b624aad475d78d64753c8176d62b3ca3c1cee6",
-      "base_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
-      "ahead_behind": {
-        "ahead": 1,
-        "behind": 18
-      },
-      "status": "open_held_build_guard_failure",
-      "checks": [
-        {
-          "name": "Android Full/Lite CI",
-          "status": "failure",
-          "head_sha": "10b624aad475d78d64753c8176d62b3ca3c1cee6",
-          "run_id": "49183252433",
-          "note": "Committed-source guard rejects wrapper 9.9.4 because it still requires 9.3.1; Gradle build never started."
-        }
-      ],
-      "owner_gates": [],
-      "next": "Do not merge until wrapper version policy and verification guard are updated deliberately and exact-current-main Full/Lite build passes. PR #182 remains open as a tracked blocker."
-    },
-    {
-      "pr": 194,
-      "branch": "deps/gradle-wrapper-9-9-4-hardened-bootstrap",
-      "head": "ce8f503a3ee14e3f6b63ef80021510a87a545f7f",
-      "base_sha": "e7e5a30a68e43905a20ce7b09fcfb7a923f844ca",
-      "status": "closed_superseded_by_pr195_pr199_pr200_pr202",
-      "next": "Closed after splitting the mixed branch into focused PRs: scheduler/restore/updater/SMS work in #195, parser in #199, credential durability in #200, and isolated toolchain trial in #202. The expanded SecureKeyVaultMigrationValidationTest coverage has been ported to #200. App build config and process-death runner are already in main. Do not merge this branch wholesale.",
-      "ahead_behind": null,
-      "checks": [
-        {
-          "name": "Android Full/Lite CI",
-          "status": "unverified",
-          "head_sha": "ce8f503a3ee14e3f6b63ef80021510a87a545f7f",
-          "note": "Earlier e7767bd failed the Lite 28 MiB size gate; latest Compose BOM revert was not built."
-        },
-        {
-          "name": "Process-death/no-replay",
-          "status": "unverified",
-          "head_sha": "ce8f503a3ee14e3f6b63ef80021510a87a545f7f"
-        },
-        {
-          "name": "Docs hygiene",
-          "status": "unverified",
-          "head_sha": "ce8f503a3ee14e3f6b63ef80021510a87a545f7f"
-        },
-        {
-          "name": "Agent continuity",
-          "status": "unverified",
-          "head_sha": "ce8f503a3ee14e3f6b63ef80021510a87a545f7f"
-        }
-      ],
-      "owner_gates": []
-    },
-    {
-      "pr": 197,
-      "branch": "fix/backup-restore-refresh-active-ui",
-      "head": "d7ac63c73eff8ba50e195d09e813f1d70d0b9570",
-      "base_sha": "e7e5a30a68e43905a20ce7b09fcfb7a923f844ca",
-      "status": "closed_superseded_by_pr195_and_main",
-      "next": "Closed after file-by-file verification: restore COMMITTED finality and cache-reload protections are in PR #195; CredentialDraftMergePolicy and ResearchSourceIntelligence tests plus continuity validator hardening are already in main; newer parser work is tracked in PR #199. Do not reopen or merge this stale branch wholesale.",
-      "ahead_behind": null,
-      "checks": [
-        {
-          "name": "Android Full/Lite CI",
-          "status": "unverified",
-          "head_sha": "d7ac63c73eff8ba50e195d09e813f1d70d0b9570"
-        },
-        {
-          "name": "Process-death/no-replay",
-          "status": "unverified",
-          "head_sha": "d7ac63c73eff8ba50e195d09e813f1d70d0b9570"
-        },
-        {
-          "name": "Docs hygiene",
-          "status": "unverified",
-          "head_sha": "d7ac63c73eff8ba50e195d09e813f1d70d0b9570"
-        },
-        {
-          "name": "Agent continuity",
-          "status": "unverified",
-          "head_sha": "d7ac63c73eff8ba50e195d09e813f1d70d0b9570"
-        }
-      ],
-      "owner_gates": []
-    },
-    {
       "pr": 195,
       "branch": "feature/background-scheduler-reconciliation-current-mainline",
       "head": "73d1df96f2058becf2c8cfbb8e2527a6ba8cc6f9",
       "base_sha": "6392472dad5014054ba5ae73e6e095a764819c96",
+      "status": "security_workstream",
+      "next": "Port unique scheduler, SMS and backup/restore work after credential PR #200; merge order must preserve #200's stronger SharedPreferences writer lock and rollback state machine.",
       "ahead_behind": {
         "ahead": 382,
         "behind": 0
       },
-      "status": "exact_head_validation_running",
       "checks": [
         {
           "name": "Android Full/Lite CI",
           "status": "in_progress",
           "head_sha": "73d1df96f2058becf2c8cfbb8e2527a6ba8cc6f9",
-          "run_id": 49438794690,
-          "note": "Exact-head build/test run 49438794690 is running."
+          "run_id": "49438794690",
+          "note": "Exact current head Full/Lite CI running."
         },
         {
           "name": "Process-death/no-replay",
           "status": "in_progress",
           "head_sha": "73d1df96f2058becf2c8cfbb8e2527a6ba8cc6f9",
-          "run_id": 49438794206,
-          "note": "Exact-head recovery run 49438794206 is running."
+          "run_id": "49438794206",
+          "note": "Exact current head process-death run running on API 35 default emulator; inspect startup ANR logs if it fails."
         },
         {
           "name": "Docs hygiene",
           "status": "success",
           "head_sha": "73d1df96f2058becf2c8cfbb8e2527a6ba8cc6f9",
-          "run_id": 49438794121,
-          "note": "Exact-head docs hygiene passed."
+          "run_id": "49438794121",
+          "note": "Exact current head docs hygiene passed."
         },
         {
           "name": "Agent Continuity",
           "status": "success",
           "head_sha": "73d1df96f2058becf2c8cfbb8e2527a6ba8cc6f9",
-          "run_id": 49438794165,
-          "note": "Exact-head continuity passed."
+          "run_id": "49438794165",
+          "note": "Exact current head continuity passed."
         },
         {
           "name": "CodeRabbit",
-          "status": "unverified",
+          "status": "pending",
           "head_sha": "73d1df96f2058becf2c8cfbb8e2527a6ba8cc6f9",
           "run_id": null,
-          "note": "Two previously open major findings were verified as addressed in current code and their threads resolved; fresh review still required."
+          "note": "All 45 prior review threads resolved; fresh review requested."
         }
       ],
       "owner_gates": [
-        "Resolve all eight actionable security/data-integrity review findings.",
-        "Process-death/no-replay must pass on the exact head.",
-        "Keep owner/device acceptance separate."
-      ],
-      "next": "Wait for current exact-head Full/Lite and process-death jobs. Inspect their logs and resolve any remaining findings before merge."
+        "Exact-head Full/Lite, process-death/no-replay, docs hygiene and continuity must pass.",
+        "Fresh CodeRabbit review requested; no unresolved blocking findings at last check."
+      ]
     },
     {
-      "pr": 200,
-      "branch": "security/credential-commit-durability-20261214",
-      "head": "182906dab47d9998ff31982b93e7da4b838b35b1",
+      "pr": 199,
+      "branch": "security/html-cdata-linear-parser-20261214",
+      "head": "6961e66577cb2f7af5bbb77e379195eff5863e2f",
       "base_sha": "6392472dad5014054ba5ae73e6e095a764819c96",
+      "status": "exact_head_validation_running",
+      "next": "Verify parser Full/Lite and process-death; all prior review threads resolved. Consider rerunning process-death after PR #200's AOSP ATD workflow is integrated.",
       "ahead_behind": {
-        "ahead": 63,
+        "ahead": 62,
         "behind": 0
       },
-      "status": "exact_head_validation_running",
       "checks": [
         {
           "name": "Android Full/Lite CI",
           "status": "in_progress",
-          "head_sha": "182906dab47d9998ff31982b93e7da4b838b35b1",
-          "run_id": 49435747210,
-          "note": "Exact-head build/test run 49435747210 is running."
+          "head_sha": "6961e66577cb2f7af5bbb77e379195eff5863e2f",
+          "run_id": "49439666480",
+          "note": "Exact current head source build and Full/Lite tests running."
         },
         {
           "name": "Process-death/no-replay",
-          "status": "failure",
-          "head_sha": "182906dab47d9998ff31982b93e7da4b838b35b1",
-          "run_id": 49435747215,
-          "note": "Run 49435747215 failed during emulator startup/foreground launcher; no replay assertion pass."
+          "status": "in_progress",
+          "head_sha": "6961e66577cb2f7af5bbb77e379195eff5863e2f",
+          "run_id": "49439666409",
+          "note": "Exact current head process-death run running; prior API 35 emulator startup failure was before NOUS assertions."
         },
         {
           "name": "Docs hygiene",
           "status": "success",
-          "head_sha": "182906dab47d9998ff31982b93e7da4b838b35b1",
-          "run_id": 49435747205,
-          "note": "Exact-head docs hygiene passed."
+          "head_sha": "6961e66577cb2f7af5bbb77e379195eff5863e2f",
+          "run_id": "49439666638",
+          "note": "Exact current head docs hygiene passed."
         },
         {
           "name": "Agent Continuity",
           "status": "success",
-          "head_sha": "182906dab47d9998ff31982b93e7da4b838b35b1",
-          "run_id": 49435747203,
-          "note": "Exact-head continuity passed."
+          "head_sha": "6961e66577cb2f7af5bbb77e379195eff5863e2f",
+          "run_id": "49439666429",
+          "note": "Exact current head continuity passed."
         },
         {
           "name": "CodeRabbit",
-          "status": "unverified",
-          "head_sha": "182906dab47d9998ff31982b93e7da4b838b35b1",
+          "status": "pending",
+          "head_sha": "6961e66577cb2f7af5bbb77e379195eff5863e2f",
           "run_id": null,
-          "note": "Quota persistence and clear/reset writes now use AetherSettingsPreferenceWriteLock; major finding verified and resolved. Minor ledger checkpoint still needs synchronization."
+          "note": "All 12 prior review threads resolved; fresh review requested."
         }
       ],
       "owner_gates": [
-        "Fresh independent review and resolution of restore/heartbeat concurrency findings.",
-        "Exact-head Full/Lite and process-death pass."
-      ],
-      "next": "Finish exact-head Full/Lite, correct the PR200 ledger checkpoint, then retry process-death on a stable emulator and request fresh review."
+        "Exact-head Full/Lite, process-death/no-replay, docs hygiene and continuity must pass.",
+        "Fresh CodeRabbit review requested; no unresolved blocking findings at last check."
+      ]
     },
     {
       "pr": 201,
       "branch": "deps/gradle-9-9-4-security-only",
-      "head": "0edad15e4301d147f56b6e8113279498bcf357ca",
+      "head": "10d49aad7ba5c6bbde974caf66407c30441320ce",
       "base_sha": "6392472dad5014054ba5ae73e6e095a764819c96",
+      "status": "toolchain_alternative",
+      "next": "Narrow Gradle 9.9.4 wrapper security alternative; bootstrap portability and regression test were ported to PR #202. Do not merge both toolchain candidates; compare official KGP support and exact warning evidence.",
       "ahead_behind": {
-        "ahead": 12,
+        "ahead": 21,
         "behind": 0
       },
-      "status": "blocked_review_and_process_death",
       "checks": [
         {
           "name": "Android Full/Lite CI",
-          "status": "success",
-          "head_sha": "0edad15e4301d147f56b6e8113279498bcf357ca",
-          "run_id": 49433923300,
-          "note": "Run 49433923300 passed on this exact head."
+          "status": "in_progress",
+          "head_sha": "10d49aad7ba5c6bbde974caf66407c30441320ce",
+          "run_id": "49440246959",
+          "note": "Exact current head wrapper-only build running."
         },
         {
           "name": "Process-death/no-replay",
-          "status": "failure",
-          "head_sha": "0edad15e4301d147f56b6e8113279498bcf357ca",
-          "run_id": 49433923353,
-          "note": "Run 49433923353 failed during emulator startup/foreground launch; no replay assertion pass."
+          "status": "in_progress",
+          "head_sha": "10d49aad7ba5c6bbde974caf66407c30441320ce",
+          "run_id": "49440247435",
+          "note": "Exact current head process-death run running."
         },
         {
           "name": "Docs hygiene",
           "status": "success",
-          "head_sha": "0edad15e4301d147f56b6e8113279498bcf357ca",
-          "run_id": 49433923352,
-          "note": "Run 49433923352 passed on this exact head."
+          "head_sha": "10d49aad7ba5c6bbde974caf66407c30441320ce",
+          "run_id": "49440247602",
+          "note": "Exact current head docs hygiene passed."
         },
         {
           "name": "Agent Continuity",
           "status": "success",
-          "head_sha": "0edad15e4301d147f56b6e8113279498bcf357ca",
-          "run_id": 49433923304,
-          "note": "Run 49433923304 passed on this exact head."
+          "head_sha": "10d49aad7ba5c6bbde974caf66407c30441320ce",
+          "run_id": "49440247115",
+          "note": "Exact current head continuity passed."
         },
         {
           "name": "CodeRabbit",
-          "status": "unverified",
-          "head_sha": "0edad15e4301d147f56b6e8113279498bcf357ca",
+          "status": "pending",
+          "head_sha": "10d49aad7ba5c6bbde974caf66407c30441320ce",
           "run_id": null,
-          "note": "Outstanding wrapper portability and documentation findings remain; fresh review required after fixes."
+          "note": "All prior review threads resolved; fresh review requested."
         }
       ],
       "owner_gates": [
-        "Reconcile stale PR body and ledger/handoff records.",
-        "Obtain fresh review and exact-head CI/process-death passes.",
-        "Preserve the no-app-runtime-change scope."
-      ],
-      "next": "Fix the cold-cache Gradle bootstrap's dependency on GNU timeout, correct handoff/ledger evidence, then rerun Full/Lite and process-death. Prefer this narrow Gradle-only candidate over the combined AGP/Kotlin trial if compatibility remains unproven."
+        "Exact-head Full/Lite, process-death/no-replay, docs hygiene and continuity must pass.",
+        "Fresh CodeRabbit review requested; no unresolved blocking findings at last check."
+      ]
     },
     {
       "pr": 202,
       "branch": "deps/gradle-9-9-4-isolated-toolchain-trial",
-      "head": "2661df48d0963a99872e48490c1d4080cdfe9f95",
+      "head": "5deac26d6513e2023f717ca11b0bf20ad2a63c7c",
       "base_sha": "6392472dad5014054ba5ae73e6e095a764819c96",
+      "status": "toolchain_trial",
+      "next": "Validate the isolated Gradle 9.9.4 / AGP 9.4.1 / KGP 2.5.0 trial, warning output, KSP behavior, Lite budget and process-death. Keep isolated until exact gates and compatibility risk are accepted.",
       "ahead_behind": {
-        "ahead": 47,
+        "ahead": 56,
         "behind": 0
       },
-      "status": "blocked_toolchain_contract_tests",
       "checks": [
         {
           "name": "Android Full/Lite CI",
-          "status": "failure",
-          "head_sha": "2661df48d0963a99872e48490c1d4080cdfe9f95",
-          "run_id": 49439247832,
-          "note": "Run 49439247832 failed three toolchain-contract tests because expected exception-message regexes no longer match the scanner's actual validation errors."
+          "status": "pending",
+          "head_sha": "5deac26d6513e2023f717ca11b0bf20ad2a63c7c",
+          "run_id": "49440251462",
+          "note": "Exact current head Full/Lite queued after parser, portable bootstrap and compatibility-doc updates."
         },
         {
           "name": "Process-death/no-replay",
           "status": "in_progress",
-          "head_sha": "2661df48d0963a99872e48490c1d4080cdfe9f95",
-          "run_id": 49439248050,
-          "note": "Exact-head process-death run 49439248050 is in progress."
+          "head_sha": "5deac26d6513e2023f717ca11b0bf20ad2a63c7c",
+          "run_id": "49440251437",
+          "note": "Exact current head process-death running."
         },
         {
           "name": "Docs hygiene",
-          "status": "success",
-          "head_sha": "2661df48d0963a99872e48490c1d4080cdfe9f95",
-          "run_id": 49439247783,
-          "note": "Run 49439247783 passed on this exact head."
+          "status": "in_progress",
+          "head_sha": "5deac26d6513e2023f717ca11b0bf20ad2a63c7c",
+          "run_id": "49440251459",
+          "note": "Exact current head docs hygiene running."
         },
         {
           "name": "Agent Continuity",
           "status": "success",
-          "head_sha": "2661df48d0963a99872e48490c1d4080cdfe9f95",
-          "run_id": 49439247798,
-          "note": "Run 49439247798 passed on this exact head."
+          "head_sha": "5deac26d6513e2023f717ca11b0bf20ad2a63c7c",
+          "run_id": "49440251501",
+          "note": "Exact current head continuity passed."
         },
         {
           "name": "CodeRabbit",
-          "status": "unverified",
-          "head_sha": "2661df48d0963a99872e48490c1d4080cdfe9f95",
+          "status": "pending",
+          "head_sha": "5deac26d6513e2023f717ca11b0bf20ad2a63c7c",
           "run_id": null,
-          "note": "Two Dropbox archive/ledger findings remain; combined AGP/Kotlin/Gradle profile remains a compatibility trial, not preferred over the narrower Gradle-only option."
+          "note": "All prior inline threads resolved; fresh review requested."
         }
       ],
       "owner_gates": [
-        "Resolve scanner false-positive and string-template lexical findings.",
-        "Validate KSP compatibility and inspect --warning-mode all.",
-        "Compare against narrower PR #201; do not merge both toolchain candidates."
-      ],
-      "next": "Repair toolchain-contract test expectations and remaining ledger evidence. Do not merge the combined profile until KGP/Gradle/KSP compatibility and --warning-mode all are demonstrated."
+        "Exact-head Full/Lite, process-death/no-replay, docs hygiene and continuity must pass.",
+        "Fresh CodeRabbit review requested; no unresolved blocking findings at last check."
+      ]
     },
     {
       "pr": 203,
       "branch": "ui/message-metadata-progressive-disclosure-20261215",
-      "head": "31258cfcf4c4bd20adc43d50b3ce1950f96741b1",
+      "head": "83438d6746986813cc4fde0f46491f37a3a38461",
       "base_sha": "6392472dad5014054ba5ae73e6e095a764819c96",
+      "status": "gui_workstream",
+      "next": "Complete Build379 / 1.10.325 progressive route-details GUI; verify animated disclosure, button semantics, Full/Lite size and physical ARM64 appearance.",
       "ahead_behind": {
-        "ahead": 3,
+        "ahead": 10,
         "behind": 0
       },
-      "status": "exact_head_validation_running",
       "checks": [
         {
           "name": "Android Full/Lite CI",
           "status": "in_progress",
-          "head_sha": "31258cfcf4c4bd20adc43d50b3ce1950f96741b1",
-          "run_id": 49439146215,
-          "note": "Exact-head GUI refinement build/test run 49439146215 is running."
+          "head_sha": "83438d6746986813cc4fde0f46491f37a3a38461",
+          "run_id": "49440192059",
+          "note": "Exact Build379 Full/Lite build/test/lint/size run running."
         },
         {
           "name": "Process-death/no-replay",
           "status": "in_progress",
-          "head_sha": "31258cfcf4c4bd20adc43d50b3ce1950f96741b1",
-          "run_id": 49439146008,
-          "note": "Exact-head process-death run 49439146008 is running."
+          "head_sha": "83438d6746986813cc4fde0f46491f37a3a38461",
+          "run_id": "49440192052",
+          "note": "Exact Build379 process-death run running."
         },
         {
           "name": "Docs hygiene",
           "status": "success",
-          "head_sha": "31258cfcf4c4bd20adc43d50b3ce1950f96741b1",
-          "run_id": 49439146298,
-          "note": "Exact-head docs hygiene passed."
+          "head_sha": "83438d6746986813cc4fde0f46491f37a3a38461",
+          "run_id": "49440192062",
+          "note": "Exact current head docs hygiene passed."
         },
         {
           "name": "Agent Continuity",
           "status": "success",
-          "head_sha": "31258cfcf4c4bd20adc43d50b3ce1950f96741b1",
-          "run_id": 49439146026,
-          "note": "Exact-head continuity passed."
+          "head_sha": "83438d6746986813cc4fde0f46491f37a3a38461",
+          "run_id": "49440192058",
+          "note": "Exact current head continuity passed."
         },
         {
           "name": "CodeRabbit",
-          "status": "unverified",
-          "head_sha": "31258cfcf4c4bd20adc43d50b3ce1950f96741b1",
+          "status": "pending",
+          "head_sha": "83438d6746986813cc4fde0f46491f37a3a38461",
           "run_id": null,
-          "note": "Fresh review requested after exact-head checks."
+          "note": "Fresh review requested."
         }
       ],
-      "owner_gates": [],
-      "next": "Wait for exact-head Full/Lite and process-death. Review the installed chat presentation, accessibility and response metadata before merging."
+      "owner_gates": [
+        "Exact-head Full/Lite, process-death/no-replay, docs hygiene and continuity must pass.",
+        "Fresh CodeRabbit review requested; no unresolved blocking findings at last check."
+      ]
     }
   ],
   "dropbox": {
-    "latest_archived_apk_set": "Build378 — main source b3f969c62f8faea92257b52856cb43a7dbda673f; CI run 49412900410",
+    "latest_archived_apk_set": "Build378 exact-main APK archive from workflow 49412900410; four canonical Dropbox archive files confirmed by metadata and content_hash.",
     "build377_gui_run_2810_archived": false,
     "combined_pr166_artifacts_archived": false,
-    "status": "UPLOADS_COMPLETED; Dropbox metadata, exact byte sizes and content_hash values rechecked. Source-to-Dropbox byte-for-byte SHA-256 equivalence is not claimed."
+    "status": "CURRENT: Build378 installer, source, diagnostics and supply-chain archives are present in canonical NOUS folders. File IDs, sizes and Dropbox content_hash values verified; exact-main Full/Lite APK SHA-256 and GitHub archive SHA-256 recorded separately."
   },
   "known_diagnoses_do_not_repeat": [
     "Build376 changed idle welcome/navigation but not active-chat header; owner correctly reported installed GUI looked unchanged.",
@@ -905,10 +463,11 @@
     "PR #166 updater Install Upgrade was enabled solely by a nonblank URL. Commit 5c86e2dc2e70ff15ca8afb6236631355e046099b now requires a newer update plus a trusted cached SHA-256 and clears eligibility when the URL changes."
   ],
   "owner_gates": [
-    "Physical ARM64 owner-device acceptance is pending; CI is not device acceptance.",
-    "After any code merge, run exact-main Full/Lite CI and process-death as applicable; verify source SHA, artifact IDs, package/versionCode, size and SHA-256."
+    "Install the exact PR #171 integrated mainline Full/Lite APK after merge; verify active-chat header, Chat/Tasks/More destinations, routing dropdown, backup/restore, keyboard/landscape/resizing and accessibility.",
+    "Physical ARM64 acceptance is pending; CI is not device acceptance.",
+    "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Recheck current exact-head PR #199 validation after the ledger repair; continue PR #195/#200/#202 and GUI PR #203 in parallel, resolving review findings before any merge and preserving the Build378 APK evidence.",
+  "next_action": "Finish PR #200 branch synchronization with current main handoff/ledger, rerun exact-head Full/Lite and AOSP ATD process-death, then merge if clean. Continue PR #195 conflict reconciliation and #199/#202/#203 independent checks.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -932,7 +491,7 @@
       "full": "com.aetherai.app",
       "lite": "com.aetherai.app.lite"
     },
-    "note": "Build378 / 1.10.324 debug APKs from exact main CI run 49412900410 at b3f969c. Full=49,988,742 bytes, SHA-256 afbd0068...a7aa770. Lite=28,936,332 bytes, SHA-256 9f1fba0b...f2e0a8. Lite remains 423,796 bytes below the 29,360,128-byte (28 MiB) ceiling. Installer bundle, source archive, diagnostics and supply-chain evidence were uploaded to Dropbox; Dropbox file metadata confirms uploaded paths, byte sizes and content_hash values. Dropbox content_hash is not the GitHub archive SHA-256. Physical device acceptance remains pending.",
+    "note": "Build378 / 1.10.324 debug APKs from exact main CI run 49412900410 at source SHA b3f969c62f8faea92257b52856cb43a7dbda673f. Full=49,988,742 bytes, SHA-256 afbd0068f312bb5ee1882f7971ea5aa7f9a7d21e688f1b367323d7357a7aa770, package com.aetherai.app. Lite=28,936,332 bytes, SHA-256 9f1fba0b2ecd89991b1de9c6985fa1d5de84f75c4b660b7efa425a6282f8e0a8, package com.aetherai.app.lite. Lite remains 423,796 bytes below 29,360,128-byte ceiling. GitHub archive SHA-256=421e342a6f679d4de07c01747c031b640b5cad6e78c84feffdd02d20c172feb4. Dropbox upload completion and per-file Dropbox content_hash values are verified; content_hash is not SHA-256.",
     "dropbox_archive": {
       "status": "completed",
       "uploaded_at_utc": "2026-12-15T00:29:51Z",
@@ -940,68 +499,39 @@
         {
           "path": "/NOUS/Builds/APK/NOUS-Build378-Installers-and-Verification.zip",
           "file_id": "id:neeG4a7ngUAAAAAAAAAAYw",
-          "size_bytes": 66198688
+          "size_bytes": 66198688,
+          "dropbox_content_hash": "c76dc041323d38c17fb18707c2956713874bc0145c5548713f6921585dfb55ce"
         },
         {
           "path": "/NOUS/Builds/Source-Archives/NOUS-Build378-source-archive-run3554.zip",
           "file_id": "id:neeG4a7ngUAAAAAAAAAAZA",
-          "size_bytes": 2809612
+          "size_bytes": 2809612,
+          "dropbox_content_hash": "434bfe3913e16d4ba3270e18ffae0ff3e4a6b1438c4b24d59d21d2972970e906"
         },
         {
           "path": "/NOUS/Builds/Diagnostics/NOUS-Build378-diagnostics-run3554.zip",
           "file_id": "id:neeG4a7ngUAAAAAAAAAAZg",
-          "size_bytes": 86297085
+          "size_bytes": 86297085,
+          "dropbox_content_hash": "0ef409a8851b713049f67f493280de66831ea97ce20eaafae548fa525d14896c"
         },
         {
           "path": "/NOUS/Builds/Diagnostics/NOUS-Build378-supply-chain-evidence-run3554.zip",
           "file_id": "id:neeG4a7ngUAAAAAAAAAAZQ",
-          "size_bytes": 67012076
+          "size_bytes": 67012076,
+          "dropbox_content_hash": "2e7e3b59ab69e80667a4a117dc032e746dbd6cb596d8c64f544c927daacc4ac7"
         }
       ],
-      "note": "All four files uploaded to the existing NOUS Build archive folders and confirmed completed by Dropbox.",
-      "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
-      "verification": {
-        "status": "metadata_verified_content_hash_recorded",
-        "note": "Dropbox download-link metadata was re-read for all four uploaded files. Exact path, file ID, size and Dropbox content_hash were recorded. No source-side Dropbox content_hash was available for byte-for-byte comparison.",
-        "files": [
-          {
-            "path": "/NOUS/Builds/APK/NOUS-Build378-Installers-and-Verification.zip",
-            "file_id": "id:neeG4a7ngUAAAAAAAAAAYw",
-            "size_bytes": 66198688,
-            "dropbox_content_hash": "c76dc041323d38c17fb18707c2956713874bc0145c5548713f6921585dfb55ce"
-          },
-          {
-            "path": "/NOUS/Builds/Source-Archives/NOUS-Build378-source-archive-run3554.zip",
-            "file_id": "id:neeG4a7ngUAAAAAAAAAAZA",
-            "size_bytes": 2809612,
-            "dropbox_content_hash": "434bfe3913e16d4ba3270e18ffae0ff3e4a6b1438c4b24d59d21d2972970e906"
-          },
-          {
-            "path": "/NOUS/Builds/Diagnostics/NOUS-Build378-diagnostics-run3554.zip",
-            "file_id": "id:neeG4a7ngUAAAAAAAAAAZg",
-            "size_bytes": 86297085,
-            "dropbox_content_hash": "0ef409a8851b713049f67f493280de66831ea97ce20eaafae548fa525d14896c"
-          },
-          {
-            "path": "/NOUS/Builds/Diagnostics/NOUS-Build378-supply-chain-evidence-run3554.zip",
-            "file_id": "id:neeG4a7ngUAAAAAAAAAAZQ",
-            "size_bytes": 67012076,
-            "dropbox_content_hash": "2e7e3b59ab69e80667a4a117dc032e746dbd6cb596d8c64f544c927daacc4ac7"
-          }
-        ]
-      }
+      "note": "All four Build378 archives uploaded and confirmed by Dropbox metadata. File IDs, byte sizes and Dropbox content_hash values are recorded per file; these values use Dropbox's block-hash scheme and are not SHA-256. The exact-main APK Full/Lite SHA-256 values and GitHub archive SHA-256 are recorded separately."
     }
   },
   "last_completed": {
-    "action": "Audited live GitHub PR heads, exact-head workflow runs, review threads, current chat GUI, Build378 artifact records and Dropbox handoff documents; repaired the PR199 agent-state schema and refreshed active workstream evidence.",
+    "action": "Verified Build378 mainline artifact metadata and Dropbox archive content hashes; committed current GUI, toolchain and credential-branch repairs and reconciled exact-head workstream evidence.",
     "evidence": [
       "main:6392472dad5014054ba5ae73e6e095a764819c96",
-      "PR195:73d1df96f2058becf2c8cfbb8e2527a6ba8cc6f9",
-      "PR199:0be72094a7c6552fe445e556cb8345f77eb2f648",
-      "PR200:182906dab47d9998ff31982b93e7da4b838b35b1",
-      "PR201:0edad15e4301d147f56b6e8113279498bcf357ca",
-      "PR202:2661df48d0963a99872e48490c1d4080cdfe9f95",
-      "PR203:31258cfcf4c4bd20adc43d50b3ce1950f96741b1"
+      "android-ci:49412900410",
+      "dropbox-installer-content_hash:c76dc041323d38c17fb18707c2956713874bc0145c5548713f6921585dfb55ce",
+      "pr200-head:cf07a63ec357e57208afcabe0797e3544666e22e",
+      "pr203-head:83438d6746986813cc4fde0f46491f37a3a38461"
     ]
   },
   "mainline_validation": {
@@ -1092,5 +622,6 @@
       "docs/AGENT_CONTINUITY_PROTOCOL.md",
       "docs/ACTIVE_HANDOFF.md"
     ]
-  }
+  },
+  "next": "Continue PR #195 exact-head Full/Lite and process-death validation; complete exact-head PR #199/#200/#202 gates and merge only when all required checks/review pass. Keep Build378 archive as the current verified installable baseline."
 }
