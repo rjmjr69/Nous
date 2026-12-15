@@ -33,6 +33,7 @@ if expected_checksum is None or checksum_match.group(1).lower() != expected_chec
     raise SystemExit("Gradle wrapper distribution version/checksum is not in the independently reviewed official allowlist.")
 required = {
     "unique temporary archive": 'mktemp "$DIST_DIR/gradle-${GRADLE_VER}-bin.zip.part.XXXXXX"',
+    "standard GRADLE_USER_HOME": 'GRADLE_USER_HOME="${GRADLE_USER_HOME:-$HOME/.gradle}"',
     "repository-local Python download driver": 'python3 "$APP_HOME/../ci/gradle_download_driver.py"',
     "distribution checksum": ' "$TMP_ZIP")"',
     "atomic verified archive promotion": 'mv -f "$TMP_ZIP" "$ZIP_FILE"',
