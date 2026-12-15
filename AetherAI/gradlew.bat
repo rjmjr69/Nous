@@ -29,9 +29,13 @@ set "GRADLE_HOME=%DIST_CACHE%\%GRADLE_HOME_NAME%"
 set "GRADLE_BIN=%GRADLE_HOME%\bin\gradle.bat"
 
 if not exist "%GRADLE_BIN%" (
-    set "NOUS_GRADLE_CACHE=%DIST_CACHE%"
-    powershell -NoProfile -ExecutionPolicy Bypass -Command ^
-      "$ErrorActionPreference='Stop'; $props=$env:NOUS_WRAPPER_PROPERTIES; $cache=$env:NOUS_GRADLE_CACHE; $url=$env:NOUS_GRADLE_URL; New-Item -ItemType Directory -Force -Path $cache | Out-Null; $zip=Join-Path $cache ('distribution-' + [guid]::NewGuid().ToString('N') + '.zip'); try { Invoke-WebRequest -Uri $url -OutFile $zip; $sumLine=Get-Content -LiteralPath $props | Where-Object { $_ -match '^distributionSha256Sum=' } | Select-Object -First 1; if (-not $sumLine) { throw 'distributionSha256Sum is required' }; $expected=($sumLine -split '=',2)[1].Trim().ToLowerInvariant(); $actual=(Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant(); if ($actual -ne $expected) { throw 'Gradle distribution SHA-256 mismatch' }; Expand-Archive -LiteralPath $zip -DestinationPath $cache -Force } finally { if (Test-Path $zip) { Remove-Item -LiteralPath $zip -Force } }"
+    powershell -NoProfile -ExecutionPolicy Bypass -File "%APP_HOME%ci\gradle_download_bootstrap.ps1" ^
+      -DistributionUrl "%NOUS_GRADLE_URL%" ^
+      -PropertiesPath "%WRAPPER_PROPERTIES%" ^
+      -CacheRoot "%DIST_CACHE%" ^
+      -GradleHomeName "%GRADLE_HOME_NAME%" ^
+      -TimeoutSeconds 300 ^
+      -MaxDownloadBytes 268435456
     if errorlevel 1 (
         echo ERROR: Could not download, verify or extract the pinned Gradle distribution.
         exit /b 1
