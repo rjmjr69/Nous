@@ -46,3 +46,8 @@ The exact-head API 30 AOSP ATD run exposed a harness defect before it could esta
 
 
 The committed-source acceptance contract also asserts the explicit `ERROR: unexpected probe response` diagnostic. The corrected error branch retains that required diagnostic prefix while reporting the ADB failure detail, so the test remains strict about distinguishing absent files from failed probes.
+
+
+## Direct process-death probe prerequisites
+
+Direct invocation requires GNU coreutils timeout or gtimeout with --signal and --kill-after support. The child script checks that capability before issuing ADB commands and exits with a clear prerequisite error if it is unavailable. Each ADB call then has its own deadline. Marker probes treat only an explicit ls 'No such file or directory' result as confirmed absence; timeout, transport and permission errors remain ERROR and cannot satisfy post-removal checks.
