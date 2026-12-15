@@ -1,7 +1,14 @@
 #!/usr/bin/env python3
 """Guard the repository's self-contained Gradle bootstrap security invariants."""
 from pathlib import Path
+import ast
+import http.server
 import re
+import subprocess
+import sys
+import tempfile
+import threading
+import time
 
 script = Path("AetherAI/gradlew").read_text(encoding="utf-8")
 wrapper = Path("AetherAI/gradle/wrapper/gradle-wrapper.properties").read_text(encoding="utf-8")
@@ -46,4 +53,62 @@ promotion_index = script.index('mv -f "$TMP_ZIP" "$ZIP_FILE"')
 if checksum_index > promotion_index:
     raise SystemExit("Gradle archive is promoted before checksum verification.")
 
-print("Gradle bootstrap portable deadline/retries, checksum, atomic promotion and extraction safety verified.")
+def verify_urllib_fallback_deadline():
+    marker = 'python3 - "$DIST_URL" "$TMP_ZIP" <<\'PY\'\n'
+    if marker not in script:
+        raise SystemExit("Gradle urllib driver heredoc is missing.")
+    driver = script.split(marker, 1)[1].split("\\nPY\\n", 1)[0]
+    module = ast.parse(driver)
+    child_source = None
+    for node in ast.walk(module):
+        if isinstance(node, ast.Assign) and any(
+            isinstance(target, ast.Name) and target.id == "urllib_download"
+            for target in node.targets
+        ):
+            child_source = ast.literal_eval(node.value)
+            break
+    if not child_source:
+        raise SystemExit("Gradle urllib fallback child program is missing.")
+
+    class SlowTrickleHandler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(200)
+            self.end_headers()
+            end = time.monotonic() + 3.0
+            while time.monotonic() < end:
+                try:
+                    self.wfile.write(b"x")
+                    self.wfile.flush()
+                except OSError:
+                    break
+                time.sleep(0.03)
+
+        def log_message(self, *_args):
+            pass
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), SlowTrickleHandler)
+    server.daemon_threads = True
+    server_thread = threading.Thread(target=server.serve_forever, daemon=True)
+    server_thread.start()
+    url = "http://127.0.0.1:%d/slow" % server.server_address[1]
+    try:
+        with tempfile.TemporaryDirectory() as directory:
+            destination = str(Path(directory) / "gradle.zip.part")
+            try:
+                subprocess.run(
+                    [sys.executable, "-c", child_source, url, destination],
+                    check=True,
+                    timeout=0.35,
+                )
+            except subprocess.TimeoutExpired:
+                pass
+            else:
+                raise SystemExit("Gradle urllib child escaped the parent's total transfer deadline.")
+    finally:
+        server.shutdown()
+        server.server_close()
+        server_thread.join(timeout=1.0)
+
+
+verify_urllib_fallback_deadline()
+print("Gradle bootstrap portable deadline/retries, interruptible urllib fallback, checksum, atomic promotion and extraction safety verified.")
