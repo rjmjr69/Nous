@@ -119,3 +119,18 @@ The isolated process-death/no-replay logic probe now uses Android API 30 AOSP AT
 - Compose guidance recommends AnimatedVisibility for content that should be removed from composition/accessibility when hidden, rather than leaving alpha-zero content present. The current route details use AnimatedVisibility, and the saved per-message state defaults to collapsed. Avoid always-running animations; short transitions only on explicit interaction.
 - Reference: Android Developers, [Quick guide to Animations in Compose](https://developer.android.com/develop/ui/compose/animation/quick-guide) and [Compose accessibility API defaults](https://developer.android.com/develop/ui/compose/accessibility/api-defaults).
 - Acceptance: source-contract test guards 11sp metadata and 15sp line-height; Full/Lite CI and physical ARM64 visual/TalkBack acceptance remain required.
+
+
+## Build379 route metadata disclosure — 2026-12-15
+
+The message surface should expose high-signal execution provenance without forcing verbose routing diagnostics into every answer. The current progressive-disclosure contract is:
+
+- Keep requested model, actual model, actual serving provider, token usage and reported credit cost visible when those fields are available, regardless of provider (not OpenRouter-only).
+- Keep fallback state and its reason visible because they explain a material change in execution path.
+- Keep planned route order and per-attempt execution trace collapsed by default behind a clearly labeled Show route details control.
+- Animate disclosure with a short fade/vertical expansion; preserve the expanded state per message ID with saveable state so list recomposition does not unexpectedly reset the user choice.
+- Bound verbose trace text and retain Copy diagnostics so troubleshooting remains available without permanently consuming chat space.
+- Keep controls text-labeled and keyboard/screen-reader discoverable; do not rely on color alone to convey fallback or error state. Verify actual TalkBack touch-target behavior on device before release.
+- The source-contract test checks provider-agnostic provenance, usage and route disclosure conditions. It is not a substitute for a Compose interaction/accessibility test or physical-device review.
+
+This is intentionally a refinement of the existing chat surface, not a new dashboard or a return to the crowded multi-panel GUI. Maintain the minimal conversation-first layout and the Full/Lite APK size budget.
