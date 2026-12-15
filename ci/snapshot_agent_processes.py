@@ -116,6 +116,27 @@ def select_runs_for_snapshot(
     return active + historical[:max(0, historical_limit)]
 
 
+def select_latest_runs_per_workflow(runs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Keep every active attempt and only the newest historical run per workflow."""
+    selected: list[dict[str, Any]] = []
+    seen_historical_workflows: set[tuple[Any, Any]] = set()
+    ordered = sorted(
+        runs,
+        key=lambda item: (item.get("created_at") or "", item.get("run_attempt") or 0),
+        reverse=True,
+    )
+    for run in ordered:
+        key = (run.get("workflow_id"), run.get("name"))
+        if run.get("status") in ACTIVE_RUN_STATUSES:
+            # Pending/requested are active too; never let a newer completed attempt
+            # hide a still-live run from the recovery snapshot.
+            selected.append(run)
+        elif key not in seen_historical_workflows:
+            selected.append(run)
+            seen_historical_workflows.add(key)
+    return selected
+
+
 def summarize_run(run: dict[str, Any], jobs: list[dict[str, Any]]) -> dict[str, Any]:
     return {
         "id": run.get("id"),
@@ -152,15 +173,7 @@ def main() -> int:
             f"/repos/{repository}/actions/runs?head_sha={head_sha}&per_page=100",
             collection_key="workflow_runs",
         )
-        # Keep the newest attempt for each workflow; preserve concurrent runs too.
-        selected: list[dict[str, Any]] = []
-        seen_workflows: set[tuple[Any, Any]] = set()
-        for run in sorted(runs, key=lambda item: (item.get("created_at") or "", item.get("run_attempt") or 0), reverse=True):
-            key = (run.get("workflow_id"), run.get("name"))
-            if key not in seen_workflows or run.get("status") in {"queued", "in_progress", "waiting"}:
-                selected.append(run)
-                if run.get("status") == "completed":
-                    seen_workflows.add(key)
+        selected = select_latest_runs_per_workflow(runs)
         run_snapshots = []
         # Never truncate active runs: each can own jobs that must remain visible in the process registry.
         for run in select_runs_for_snapshot(selected):
