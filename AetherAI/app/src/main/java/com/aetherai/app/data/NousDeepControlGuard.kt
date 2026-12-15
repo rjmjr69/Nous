@@ -93,14 +93,14 @@ object NousDeepControlGuard {
     private fun restorePolicyPreferenceCache(
         prefs: SharedPreferences,
         policyPresent: Boolean,
-        policyJson: String?,
+        policyJson: Any?,
         generationPresent: Boolean,
         generation: Long,
         pendingPresent: Boolean,
         pending: Boolean
     ) {
         val rollback = prefs.edit()
-        if (policyPresent) rollback.putString(KEY_POLICY_JSON, policyJson.orEmpty()) else rollback.remove(KEY_POLICY_JSON)
+        if (policyPresent) restorePreferenceValue(rollback, KEY_POLICY_JSON, policyJson) else rollback.remove(KEY_POLICY_JSON)
         if (generationPresent) rollback.putLong(KEY_RECONCILIATION_GENERATION, generation) else rollback.remove(KEY_RECONCILIATION_GENERATION)
         if (pendingPresent) rollback.putBoolean(KEY_RECONCILIATION_PENDING, pending) else rollback.remove(KEY_RECONCILIATION_PENDING)
         // SharedPreferences updates its memory map before disk I/O; the cache rollback
@@ -203,11 +203,11 @@ object NousDeepControlGuard {
             // editor's in-memory values through getString().
             loadPolicy(context)
             val previousPolicyPresent = prefs.contains(KEY_POLICY_JSON)
-            val previousPolicyJson = prefs.getString(KEY_POLICY_JSON, null)
+            val previousPolicyJson = prefs.all[KEY_POLICY_JSON]
             val previousGenerationPresent = prefs.contains(KEY_RECONCILIATION_GENERATION)
             val previousGeneration = prefs.getLong(KEY_RECONCILIATION_GENERATION, 0L)
             val previousPendingPresent = prefs.contains(KEY_RECONCILIATION_PENDING)
-            val previousPending = prefs.getBoolean(KEY_RECONCILIATION_PENDING, false)
+            val previousPending = prefs.all[KEY_RECONCILIATION_PENDING] as? Boolean ?: true
             val generation = if (previousGeneration == Long.MAX_VALUE) 1L else previousGeneration + 1L
             val committed = commitPolicy(
                 prefs.edit()
@@ -273,28 +273,28 @@ object NousDeepControlGuard {
         }
 
     internal fun reconciliationGeneration(context: Context): Long = synchronized(reconciliationLock) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getLong(KEY_RECONCILIATION_GENERATION, 0L)
+        (context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).all[KEY_RECONCILIATION_GENERATION] as? Long)
+            ?: 0L
     }
 
     fun isReconciliationPending(context: Context): Boolean = synchronized(reconciliationLock) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getBoolean(KEY_RECONCILIATION_PENDING, false)
+        (context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).all[KEY_RECONCILIATION_PENDING] as? Boolean)
+            ?: true
     }
 
     /** A stale reconciliation may never clear a newer policy's pending marker. */
     internal fun markReconciliationComplete(context: Context, generation: Long): Boolean {
         synchronized(reconciliationLock) {
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            if (prefs.getLong(KEY_RECONCILIATION_GENERATION, 0L) != generation) return false
+            if ((prefs.all[KEY_RECONCILIATION_GENERATION] as? Long ?: 0L) != generation) return false
             val previousPendingPresent = prefs.contains(KEY_RECONCILIATION_PENDING)
             val previousPending = prefs.getBoolean(KEY_RECONCILIATION_PENDING, false)
             val committed = commitPolicy(prefs.edit().putBoolean(KEY_RECONCILIATION_PENDING, false))
             if (!committed) {
                 restorePolicyPreferenceCache(
                     prefs,
-                    prefs.contains(KEY_POLICY_JSON), prefs.getString(KEY_POLICY_JSON, null),
-                    prefs.contains(KEY_RECONCILIATION_GENERATION), prefs.getLong(KEY_RECONCILIATION_GENERATION, 0L),
+                    prefs.contains(KEY_POLICY_JSON), prefs.all[KEY_POLICY_JSON],
+                    prefs.contains(KEY_RECONCILIATION_GENERATION), prefs.all[KEY_RECONCILIATION_GENERATION] as? Long ?: 0L,
                     previousPendingPresent, previousPending
                 )
             }
