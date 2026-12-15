@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T02:42:00Z",
+  "updated_at_utc": "2026-12-15T03:05:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "bd006ad305c226144b4d28d4eece21965c2cc298",
+    "latest_observed_main_sha": "99b1e0e6afe5addc07a696feed5f23e71d2b45f4",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -31,7 +31,7 @@
       "conclusion": "success",
       "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "Live main is 0e99e618c84590c15c9493e429effafd74c9368c. The application source checkpoint remains b3f969c62f8faea92257b52856cb43a7dbda673f, Build378 / 1.10.324 / versionCode 378. Exact-main CI 49412900410 passed Full/Lite tests, lint, release minification, APK assembly, size checks and SBOM. Process-death/no-replay last passed on cb82bdb343488f97c329a5cf49917a461e891f6c; no new process-death pass is claimed for 6392472. Build378 Full/Lite APK hashes, package identities, sizes and GitHub archive SHA-256 are verified. Four Dropbox archives are uploaded; file IDs, sizes and Dropbox content_hash values are recorded separately from SHA-256. Physical ARM64 owner-device acceptance remains pending. The current handoff and ledger are being reconciled through docs-only commits; Build378 application source and verified artifacts are unchanged. docs/CONTINUITY_RECOVERY_PROTOCOL.md committed at 0e99e618c84590c15c9493e429effafd74c9368c; no application source change."
+    "note": "Default branch: main. The single authoritative observed checkpoint is main_checkpoint.latest_observed_main_sha (99b1e0e6afe5addc07a696feed5f23e71d2b45f4) and is refreshed at each ledger checkpoint. Build378 application source remains b3f969c62f8faea92257b52856cb43a7dbda673f, version 1.10.324, versionCode 378; exact-main CI 49412900410 passed Full/Lite, lint, R8, APK assembly, size checks and SBOM. Process-death/no-replay last passed on cb82bdb343488f97c329a5cf49917a461e891f6c; no later main process-death pass is claimed. Build378 Full/Lite APK hashes, package identities, sizes, GitHub archive SHA-256 and Dropbox archive metadata remain recorded below. Physical ARM64 owner-device acceptance remains pending. The continuity protocol is docs/CONTINUITY_RECOVERY_PROTOCOL.md. This ledger checkpoint does not alter Build378 application source or verified APK artifacts."
   },
   "active_integration_candidate": {
     "pr": 200,
@@ -42,43 +42,37 @@
     "main_is_ancestor": false,
     "mergeable_at_last_check": true,
     "purpose": "Credential durability, SharedPreferences rollback integrity, shared writer serialization and an AOSP ATD process-death CI profile.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "head_sha": "56386e1ad5077059011e4aeb5c013267c3618812",
-    "base_sha": "bd006ad305c226144b4d28d4eece21965c2cc298",
+    "status": "exact_head_full_lite_and_process_death_running",
+    "head_sha": "2b86602a83dc0675e01533d845c2cdb5fff08fed",
+    "base_sha": "99b1e0e6afe5addc07a696feed5f23e71d2b45f4",
     "ahead_behind": {
       "ahead": 80,
       "behind": 8
     },
     "checks": [
       {
-        "name": "Android Full/Lite CI",
-        "status": "failure",
-        "head_sha": "56386e1ad5077059011e4aeb5c013267c3618812",
-        "run_id": "49442852247"
+        "name": "Agent Continuity",
+        "status": "success",
+        "head_sha": "2b86602a83dc0675e01533d845c2cdb5fff08fed",
+        "run_id": "49444188907"
       },
       {
         "name": "Process-death/no-replay",
         "status": "in_progress",
-        "head_sha": "56386e1ad5077059011e4aeb5c013267c3618812",
-        "run_id": "49441884123"
+        "head_sha": "2b86602a83dc0675e01533d845c2cdb5fff08fed",
+        "run_id": "49444189023"
       },
       {
         "name": "Docs hygiene",
         "status": "success",
-        "head_sha": "56386e1ad5077059011e4aeb5c013267c3618812",
-        "run_id": "49442852280"
+        "head_sha": "2b86602a83dc0675e01533d845c2cdb5fff08fed",
+        "run_id": "49444188962"
       },
       {
-        "name": "Agent Continuity",
-        "status": "failure",
-        "head_sha": "56386e1ad5077059011e4aeb5c013267c3618812",
-        "run_id": "49442852320"
-      },
-      {
-        "name": "CodeRabbit",
-        "status": "pending",
-        "head_sha": "56386e1ad5077059011e4aeb5c013267c3618812",
-        "run_id": null
+        "name": "Android Full/Lite CI",
+        "status": "in_progress",
+        "head_sha": "2b86602a83dc0675e01533d845c2cdb5fff08fed",
+        "run_id": "49444188957"
       }
     ],
     "owner_gates": [
@@ -87,7 +81,7 @@
       "Resolve integration overlap with PR #195 in SecureKeyVault.kt, MainActivity.kt, handoff and process-death scripts before merging both workstreams.",
       "Physical ARM64 owner-device acceptance and Dropbox artifact archive are separate release gates."
     ],
-    "next": "Repair continuity-ledger exact-head fields on each PR branch, rerun Agent Continuity and Full/Lite. Keep #200 first; wait for API 30 process-death and fresh review before merge."
+    "next": "Keep #200 first integration candidate. Wait for exact-head Full/Lite, API 30 AOSP ATD process-death/no-replay and independent review; reconcile overlap with #195 before either merge."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -166,9 +160,9 @@
     {
       "pr": 195,
       "branch": "feature/background-scheduler-reconciliation-current-mainline",
-      "head": "e573f0bc7067fff971183cc2eedc268276539d1d",
-      "base_sha": "bd006ad305c226144b4d28d4eece21965c2cc298",
-      "status": "scheduler_restore_compile_fix_validation_pending",
+      "head": "82a13d7a2be619a500fee0928df6363a5fd2a0bb",
+      "base_sha": "99b1e0e6afe5addc07a696feed5f23e71d2b45f4",
+      "status": "exact_head_full_lite_and_process_death_running",
       "next": "Validate the newly fixed NousTriggerEngine import in Full/Lite tests and process-death/no-replay on the exact updated head; inspect any subsequent compiler or behavioral failures.",
       "ahead_behind": {
         "ahead": 395,
@@ -176,34 +170,28 @@
       },
       "checks": [
         {
-          "name": "Android Full/Lite CI",
-          "status": "unverified",
-          "head_sha": null,
-          "run_id": null
-        },
-        {
-          "name": "Process-death/no-replay",
-          "status": "unverified",
-          "head_sha": null,
-          "run_id": null
-        },
-        {
           "name": "Docs hygiene",
-          "status": "unverified",
-          "head_sha": null,
-          "run_id": null
+          "status": "success",
+          "head_sha": "82a13d7a2be619a500fee0928df6363a5fd2a0bb",
+          "run_id": "49444154946"
         },
         {
           "name": "Agent Continuity",
-          "status": "unverified",
-          "head_sha": null,
-          "run_id": null
+          "status": "success",
+          "head_sha": "82a13d7a2be619a500fee0928df6363a5fd2a0bb",
+          "run_id": "49444154936"
         },
         {
-          "name": "CodeRabbit",
-          "status": "unverified",
-          "head_sha": null,
-          "run_id": null
+          "name": "Process-death/no-replay",
+          "status": "in_progress",
+          "head_sha": "82a13d7a2be619a500fee0928df6363a5fd2a0bb",
+          "run_id": "49444154951"
+        },
+        {
+          "name": "Android Full/Lite CI",
+          "status": "in_progress",
+          "head_sha": "82a13d7a2be619a500fee0928df6363a5fd2a0bb",
+          "run_id": "49444154952"
         }
       ],
       "owner_gates": [
@@ -215,9 +203,9 @@
     {
       "pr": 199,
       "branch": "security/html-cdata-linear-parser-20261214",
-      "head": "a8dcd8bde05a890d2b5fa1280dc88c4260c35620",
-      "base_sha": "bd006ad305c226144b4d28d4eece21965c2cc298",
-      "status": "exact_head_validation_pending",
+      "head": "82e85ea92561d26123f56d876b32de3f28d2d0d1",
+      "base_sha": "99b1e0e6afe5addc07a696feed5f23e71d2b45f4",
+      "status": "exact_head_full_lite_and_process_death_running",
       "next": "Verify parser Full/Lite and process-death; all prior review threads resolved. Consider rerunning process-death after PR #200's AOSP ATD workflow is integrated.",
       "ahead_behind": {
         "ahead": 72,
@@ -225,34 +213,28 @@
       },
       "checks": [
         {
-          "name": "Android Full/Lite CI",
-          "status": "pending",
-          "head_sha": "a8dcd8bde05a890d2b5fa1280dc88c4260c35620",
-          "run_id": null
-        },
-        {
           "name": "Process-death/no-replay",
-          "status": "pending",
-          "head_sha": "a8dcd8bde05a890d2b5fa1280dc88c4260c35620",
-          "run_id": null
-        },
-        {
-          "name": "Docs hygiene",
-          "status": "pending",
-          "head_sha": "a8dcd8bde05a890d2b5fa1280dc88c4260c35620",
-          "run_id": null
+          "status": "in_progress",
+          "head_sha": "82e85ea92561d26123f56d876b32de3f28d2d0d1",
+          "run_id": "49444179119"
         },
         {
           "name": "Agent Continuity",
-          "status": "pending",
-          "head_sha": "a8dcd8bde05a890d2b5fa1280dc88c4260c35620",
-          "run_id": null
+          "status": "success",
+          "head_sha": "82e85ea92561d26123f56d876b32de3f28d2d0d1",
+          "run_id": "49444179090"
         },
         {
-          "name": "CodeRabbit",
-          "status": "pending",
-          "head_sha": "a8dcd8bde05a890d2b5fa1280dc88c4260c35620",
-          "run_id": null
+          "name": "Docs hygiene",
+          "status": "success",
+          "head_sha": "82e85ea92561d26123f56d876b32de3f28d2d0d1",
+          "run_id": "49444179280"
+        },
+        {
+          "name": "Android Full/Lite CI",
+          "status": "in_progress",
+          "head_sha": "82e85ea92561d26123f56d876b32de3f28d2d0d1",
+          "run_id": "49444179117"
         }
       ],
       "owner_gates": [
@@ -263,9 +245,9 @@
     {
       "pr": 201,
       "branch": "deps/gradle-9-9-4-security-only",
-      "head": "7a19f6890813ac6ee453ca20be8dc928f63140eb",
-      "base_sha": "bd006ad305c226144b4d28d4eece21965c2cc298",
-      "status": "gradle_urllib_deadline_regression_validation_pending",
+      "head": "23b3308d9b3f8dcf33b4360bd4a767158e4b5ed4",
+      "base_sha": "99b1e0e6afe5addc07a696feed5f23e71d2b45f4",
+      "status": "exact_head_full_lite_and_process_death_running_review_remediation",
       "next": "Validate the interruptible urllib slow-trickle regression test, Gradle bootstrap contract, Full/Lite APK assembly and API 30 process-death on the refreshed exact head.",
       "ahead_behind": {
         "ahead": 27,
@@ -273,34 +255,28 @@
       },
       "checks": [
         {
-          "name": "Android Full/Lite CI",
-          "status": "unverified",
-          "head_sha": null,
-          "run_id": null
+          "name": "Docs hygiene",
+          "status": "success",
+          "head_sha": "23b3308d9b3f8dcf33b4360bd4a767158e4b5ed4",
+          "run_id": "49444206334"
         },
         {
           "name": "Process-death/no-replay",
-          "status": "unverified",
-          "head_sha": null,
-          "run_id": null
-        },
-        {
-          "name": "Docs hygiene",
-          "status": "unverified",
-          "head_sha": null,
-          "run_id": null
+          "status": "in_progress",
+          "head_sha": "23b3308d9b3f8dcf33b4360bd4a767158e4b5ed4",
+          "run_id": "49444206567"
         },
         {
           "name": "Agent Continuity",
-          "status": "unverified",
-          "head_sha": null,
-          "run_id": null
+          "status": "success",
+          "head_sha": "23b3308d9b3f8dcf33b4360bd4a767158e4b5ed4",
+          "run_id": "49444206491"
         },
         {
-          "name": "CodeRabbit",
-          "status": "unverified",
-          "head_sha": null,
-          "run_id": null
+          "name": "Android Full/Lite CI",
+          "status": "in_progress",
+          "head_sha": "23b3308d9b3f8dcf33b4360bd4a767158e4b5ed4",
+          "run_id": "49444206453"
         }
       ],
       "owner_gates": [
@@ -312,9 +288,9 @@
     {
       "pr": 202,
       "branch": "deps/gradle-9-9-4-isolated-toolchain-trial",
-      "head": "5028bd67507da9842806f4cd979a8f8ae3c223bb",
-      "base_sha": "bd006ad305c226144b4d28d4eece21965c2cc298",
-      "status": "toolchain_trial_continuity_repair",
+      "head": "49b913783a24604605e24495db40ed13d9705271",
+      "base_sha": "99b1e0e6afe5addc07a696feed5f23e71d2b45f4",
+      "status": "exact_head_full_lite_and_process_death_running_toolchain_trial",
       "next": "Validate the isolated Gradle 9.9.4 / AGP 9.4.1 / KGP 2.5.0 trial, warning output, KSP behavior, Lite budget and process-death. Keep isolated until exact gates and compatibility risk are accepted.",
       "ahead_behind": {
         "ahead": 65,
@@ -323,33 +299,27 @@
       "checks": [
         {
           "name": "Android Full/Lite CI",
-          "status": "failure",
-          "head_sha": "5028bd67507da9842806f4cd979a8f8ae3c223bb",
-          "run_id": "49442989665"
+          "status": "in_progress",
+          "head_sha": "49b913783a24604605e24495db40ed13d9705271",
+          "run_id": "49444244105"
         },
         {
           "name": "Process-death/no-replay",
           "status": "in_progress",
-          "head_sha": "5028bd67507da9842806f4cd979a8f8ae3c223bb",
-          "run_id": "49442989714"
+          "head_sha": "49b913783a24604605e24495db40ed13d9705271",
+          "run_id": "49444242429"
         },
         {
           "name": "Docs hygiene",
           "status": "success",
-          "head_sha": "5028bd67507da9842806f4cd979a8f8ae3c223bb",
-          "run_id": "49442989657"
+          "head_sha": "49b913783a24604605e24495db40ed13d9705271",
+          "run_id": "49444242430"
         },
         {
           "name": "Agent Continuity",
-          "status": "failure",
-          "head_sha": "5028bd67507da9842806f4cd979a8f8ae3c223bb",
-          "run_id": "49442989658"
-        },
-        {
-          "name": "CodeRabbit",
-          "status": "pending",
-          "head_sha": "5028bd67507da9842806f4cd979a8f8ae3c223bb",
-          "run_id": null
+          "status": "success",
+          "head_sha": "49b913783a24604605e24495db40ed13d9705271",
+          "run_id": "49444242366"
         }
       ],
       "owner_gates": [
@@ -360,9 +330,9 @@
     {
       "pr": 203,
       "branch": "ui/message-metadata-progressive-disclosure-20261215",
-      "head": "94aac7602e55f3fcad2dade4b89b2381da4d0da5",
-      "base_sha": "bd006ad305c226144b4d28d4eece21965c2cc298",
-      "status": "gui_legibility_refinement_exact_head_validation_pending",
+      "head": "9e236682eab6b77b729c8e2933dfc11c9a3e7d9e",
+      "base_sha": "99b1e0e6afe5addc07a696feed5f23e71d2b45f4",
+      "status": "gui_exact_head_full_lite_and_process_death_running",
       "next": "Validate latest GUI source and 11sp metadata legibility refinement on a fresh exact-head Full/Lite build and API 30 AOSP ATD process-death run; verify state restoration, TalkBack and physical ARM64 appearance before merge.",
       "ahead_behind": {
         "ahead": 19,
@@ -370,34 +340,28 @@
       },
       "checks": [
         {
-          "name": "Android Full/Lite CI",
-          "status": "unverified",
-          "head_sha": null,
-          "run_id": null
-        },
-        {
           "name": "Process-death/no-replay",
-          "status": "unverified",
-          "head_sha": null,
-          "run_id": null
+          "status": "in_progress",
+          "head_sha": "9e236682eab6b77b729c8e2933dfc11c9a3e7d9e",
+          "run_id": "49444264897"
         },
         {
           "name": "Docs hygiene",
-          "status": "unverified",
-          "head_sha": null,
-          "run_id": null
+          "status": "success",
+          "head_sha": "9e236682eab6b77b729c8e2933dfc11c9a3e7d9e",
+          "run_id": "49444264754"
         },
         {
           "name": "Agent Continuity",
-          "status": "unverified",
-          "head_sha": null,
-          "run_id": null
+          "status": "success",
+          "head_sha": "9e236682eab6b77b729c8e2933dfc11c9a3e7d9e",
+          "run_id": "49444264732"
         },
         {
-          "name": "CodeRabbit",
-          "status": "unverified",
-          "head_sha": null,
-          "run_id": null
+          "name": "Android Full/Lite CI",
+          "status": "in_progress",
+          "head_sha": "9e236682eab6b77b729c8e2933dfc11c9a3e7d9e",
+          "run_id": "49444264750"
         }
       ],
       "owner_gates": [
@@ -440,7 +404,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Run exact-head validation for #195 after the NousTriggerEngine test import fix, #201 after the interruptible urllib regression test, and #203 after GUI legibility refinement. Continue polling #199/#200/#202 existing CI. Resolve branch/main synchronization and review blockers before merging; build and verify a new Full/Lite APK from the resulting main.",
+  "next_action": "Poll exact-head runs 49444154951/54952 (#195), 49444179119/79117 (#199), 49444189023/88957 (#200), 49444206567/06453 (#201), 49444242429/44105 (#202), 49444264897/64750 (#203). Continue GUI and parser work while jobs run. Fix outstanding CodeRabbit comments on #201 and #203. Merge #200 then #195 only after all exact-head gates and review pass; keep #201/#202 as mutually exclusive toolchain options.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -498,12 +462,14 @@
     }
   },
   "last_completed": {
-    "action": "Implemented the cross-chat recovery protocol and repaired GUI branch continuity. Refined progressive route metadata legibility to 11sp/15sp and added a source-contract regression test, with Compose animation/accessibility research documented.",
+    "action": "Synchronized all six active PR branches with current main as first parent, clearing 12 commits of mainline divergence and making each PR mergeable; fixed scheduler test compilation, added interruptible Gradle urllib deadline regression, and refined Build379 GUI metadata legibility. Deferred PR #159/#163 work is explicitly retained.",
     "evidence": [
-      "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
-      "94aac7602e55f3fcad2dade4b89b2381da4d0da5",
-      "a1d3c7247bac851a102455afa03f6e45ff3c8fb7",
-      "5a06243f3b95074226b16771bb250de929cdc832"
+      "82a13d7a2be619a500fee0928df6363a5fd2a0bb",
+      "82e85ea92561d26123f56d876b32de3f28d2d0d1",
+      "2b86602a83dc0675e01533d845c2cdb5fff08fed",
+      "23b3308d9b3f8dcf33b4360bd4a767158e4b5ed4",
+      "49b913783a24604605e24495db40ed13d9705271",
+      "9e236682eab6b77b729c8e2933dfc11c9a3e7d9e"
     ]
   },
   "mainline_validation": {
@@ -843,6 +809,340 @@
       "conclusion": "failure",
       "last_checked_at": "2026-12-15T02:14:00Z",
       "next_action": "Repair ledger workstream check head_sha values; rerun."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49444154946",
+      "pr": 195,
+      "branch": "feature/background-scheduler-reconciliation-current-mainline",
+      "head_sha": "82a13d7a2be619a500fee0928df6363a5fd2a0bb",
+      "workflow": "Docs hygiene",
+      "job_ids": [],
+      "status": "success",
+      "conclusion": "success",
+      "last_checked_at": "2026-12-15T03:05:00Z",
+      "next_action": "No action; exact-head gate passed."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49444154936",
+      "pr": 195,
+      "branch": "feature/background-scheduler-reconciliation-current-mainline",
+      "head_sha": "82a13d7a2be619a500fee0928df6363a5fd2a0bb",
+      "workflow": "Agent Continuity",
+      "job_ids": [],
+      "status": "success",
+      "conclusion": "success",
+      "last_checked_at": "2026-12-15T03:05:00Z",
+      "next_action": "No action; exact-head gate passed."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49444154951",
+      "pr": 195,
+      "branch": "feature/background-scheduler-reconciliation-current-mainline",
+      "head_sha": "82a13d7a2be619a500fee0928df6363a5fd2a0bb",
+      "workflow": "Process-death/no-replay",
+      "job_ids": [],
+      "status": "in_progress",
+      "conclusion": null,
+      "last_checked_at": "2026-12-15T03:05:00Z",
+      "next_action": "Poll exact-head Process-death/no-replay; inspect logs if failure."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49444154952",
+      "pr": 195,
+      "branch": "feature/background-scheduler-reconciliation-current-mainline",
+      "head_sha": "82a13d7a2be619a500fee0928df6363a5fd2a0bb",
+      "workflow": "Android Full/Lite CI",
+      "job_ids": [],
+      "status": "in_progress",
+      "conclusion": null,
+      "last_checked_at": "2026-12-15T03:05:00Z",
+      "next_action": "Poll exact-head Android Full/Lite CI; inspect logs if failure."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49444179119",
+      "pr": 199,
+      "branch": "security/html-cdata-linear-parser-20261214",
+      "head_sha": "82e85ea92561d26123f56d876b32de3f28d2d0d1",
+      "workflow": "Process-death/no-replay",
+      "job_ids": [],
+      "status": "in_progress",
+      "conclusion": null,
+      "last_checked_at": "2026-12-15T03:05:00Z",
+      "next_action": "Poll exact-head Process-death/no-replay; inspect logs if failure."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49444179090",
+      "pr": 199,
+      "branch": "security/html-cdata-linear-parser-20261214",
+      "head_sha": "82e85ea92561d26123f56d876b32de3f28d2d0d1",
+      "workflow": "Agent Continuity",
+      "job_ids": [],
+      "status": "success",
+      "conclusion": "success",
+      "last_checked_at": "2026-12-15T03:05:00Z",
+      "next_action": "No action; exact-head gate passed."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49444179280",
+      "pr": 199,
+      "branch": "security/html-cdata-linear-parser-20261214",
+      "head_sha": "82e85ea92561d26123f56d876b32de3f28d2d0d1",
+      "workflow": "Docs hygiene",
+      "job_ids": [],
+      "status": "success",
+      "conclusion": "success",
+      "last_checked_at": "2026-12-15T03:05:00Z",
+      "next_action": "No action; exact-head gate passed."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49444179117",
+      "pr": 199,
+      "branch": "security/html-cdata-linear-parser-20261214",
+      "head_sha": "82e85ea92561d26123f56d876b32de3f28d2d0d1",
+      "workflow": "Android Full/Lite CI",
+      "job_ids": [],
+      "status": "in_progress",
+      "conclusion": null,
+      "last_checked_at": "2026-12-15T03:05:00Z",
+      "next_action": "Poll exact-head Android Full/Lite CI; inspect logs if failure."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49444188907",
+      "pr": 200,
+      "branch": "security/credential-commit-durability-20261214",
+      "head_sha": "2b86602a83dc0675e01533d845c2cdb5fff08fed",
+      "workflow": "Agent Continuity",
+      "job_ids": [],
+      "status": "success",
+      "conclusion": "success",
+      "last_checked_at": "2026-12-15T03:05:00Z",
+      "next_action": "No action; exact-head gate passed."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49444189023",
+      "pr": 200,
+      "branch": "security/credential-commit-durability-20261214",
+      "head_sha": "2b86602a83dc0675e01533d845c2cdb5fff08fed",
+      "workflow": "Process-death/no-replay",
+      "job_ids": [],
+      "status": "in_progress",
+      "conclusion": null,
+      "last_checked_at": "2026-12-15T03:05:00Z",
+      "next_action": "Poll exact-head Process-death/no-replay; inspect logs if failure."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49444188962",
+      "pr": 200,
+      "branch": "security/credential-commit-durability-20261214",
+      "head_sha": "2b86602a83dc0675e01533d845c2cdb5fff08fed",
+      "workflow": "Docs hygiene",
+      "job_ids": [],
+      "status": "success",
+      "conclusion": "success",
+      "last_checked_at": "2026-12-15T03:05:00Z",
+      "next_action": "No action; exact-head gate passed."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49444188957",
+      "pr": 200,
+      "branch": "security/credential-commit-durability-20261214",
+      "head_sha": "2b86602a83dc0675e01533d845c2cdb5fff08fed",
+      "workflow": "Android Full/Lite CI",
+      "job_ids": [],
+      "status": "in_progress",
+      "conclusion": null,
+      "last_checked_at": "2026-12-15T03:05:00Z",
+      "next_action": "Poll exact-head Android Full/Lite CI; inspect logs if failure."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49444206334",
+      "pr": 201,
+      "branch": "deps/gradle-9-9-4-security-only",
+      "head_sha": "23b3308d9b3f8dcf33b4360bd4a767158e4b5ed4",
+      "workflow": "Docs hygiene",
+      "job_ids": [],
+      "status": "success",
+      "conclusion": "success",
+      "last_checked_at": "2026-12-15T03:05:00Z",
+      "next_action": "No action; exact-head gate passed."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49444206567",
+      "pr": 201,
+      "branch": "deps/gradle-9-9-4-security-only",
+      "head_sha": "23b3308d9b3f8dcf33b4360bd4a767158e4b5ed4",
+      "workflow": "Process-death/no-replay",
+      "job_ids": [],
+      "status": "in_progress",
+      "conclusion": null,
+      "last_checked_at": "2026-12-15T03:05:00Z",
+      "next_action": "Poll exact-head Process-death/no-replay; inspect logs if failure."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49444206491",
+      "pr": 201,
+      "branch": "deps/gradle-9-9-4-security-only",
+      "head_sha": "23b3308d9b3f8dcf33b4360bd4a767158e4b5ed4",
+      "workflow": "Agent Continuity",
+      "job_ids": [],
+      "status": "success",
+      "conclusion": "success",
+      "last_checked_at": "2026-12-15T03:05:00Z",
+      "next_action": "No action; exact-head gate passed."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49444206453",
+      "pr": 201,
+      "branch": "deps/gradle-9-9-4-security-only",
+      "head_sha": "23b3308d9b3f8dcf33b4360bd4a767158e4b5ed4",
+      "workflow": "Android Full/Lite CI",
+      "job_ids": [],
+      "status": "in_progress",
+      "conclusion": null,
+      "last_checked_at": "2026-12-15T03:05:00Z",
+      "next_action": "Poll exact-head Android Full/Lite CI; inspect logs if failure."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49444244105",
+      "pr": 202,
+      "branch": "deps/gradle-9-9-4-isolated-toolchain-trial",
+      "head_sha": "49b913783a24604605e24495db40ed13d9705271",
+      "workflow": "Android Full/Lite CI",
+      "job_ids": [],
+      "status": "in_progress",
+      "conclusion": null,
+      "last_checked_at": "2026-12-15T03:05:00Z",
+      "next_action": "Poll exact-head Android Full/Lite CI; inspect logs if failure."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49444242429",
+      "pr": 202,
+      "branch": "deps/gradle-9-9-4-isolated-toolchain-trial",
+      "head_sha": "49b913783a24604605e24495db40ed13d9705271",
+      "workflow": "Process-death/no-replay",
+      "job_ids": [],
+      "status": "in_progress",
+      "conclusion": null,
+      "last_checked_at": "2026-12-15T03:05:00Z",
+      "next_action": "Poll exact-head Process-death/no-replay; inspect logs if failure."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49444242430",
+      "pr": 202,
+      "branch": "deps/gradle-9-9-4-isolated-toolchain-trial",
+      "head_sha": "49b913783a24604605e24495db40ed13d9705271",
+      "workflow": "Docs hygiene",
+      "job_ids": [],
+      "status": "success",
+      "conclusion": "success",
+      "last_checked_at": "2026-12-15T03:05:00Z",
+      "next_action": "No action; exact-head gate passed."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49444242366",
+      "pr": 202,
+      "branch": "deps/gradle-9-9-4-isolated-toolchain-trial",
+      "head_sha": "49b913783a24604605e24495db40ed13d9705271",
+      "workflow": "Agent Continuity",
+      "job_ids": [],
+      "status": "success",
+      "conclusion": "success",
+      "last_checked_at": "2026-12-15T03:05:00Z",
+      "next_action": "No action; exact-head gate passed."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49444264897",
+      "pr": 203,
+      "branch": "ui/message-metadata-progressive-disclosure-20261215",
+      "head_sha": "9e236682eab6b77b729c8e2933dfc11c9a3e7d9e",
+      "workflow": "Process-death/no-replay",
+      "job_ids": [],
+      "status": "in_progress",
+      "conclusion": null,
+      "last_checked_at": "2026-12-15T03:05:00Z",
+      "next_action": "Poll exact-head Process-death/no-replay; inspect logs if failure."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49444264754",
+      "pr": 203,
+      "branch": "ui/message-metadata-progressive-disclosure-20261215",
+      "head_sha": "9e236682eab6b77b729c8e2933dfc11c9a3e7d9e",
+      "workflow": "Docs hygiene",
+      "job_ids": [],
+      "status": "success",
+      "conclusion": "success",
+      "last_checked_at": "2026-12-15T03:05:00Z",
+      "next_action": "No action; exact-head gate passed."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49444264732",
+      "pr": 203,
+      "branch": "ui/message-metadata-progressive-disclosure-20261215",
+      "head_sha": "9e236682eab6b77b729c8e2933dfc11c9a3e7d9e",
+      "workflow": "Agent Continuity",
+      "job_ids": [],
+      "status": "success",
+      "conclusion": "success",
+      "last_checked_at": "2026-12-15T03:05:00Z",
+      "next_action": "No action; exact-head gate passed."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49444264750",
+      "pr": 203,
+      "branch": "ui/message-metadata-progressive-disclosure-20261215",
+      "head_sha": "9e236682eab6b77b729c8e2933dfc11c9a3e7d9e",
+      "workflow": "Android Full/Lite CI",
+      "job_ids": [],
+      "status": "in_progress",
+      "conclusion": null,
+      "last_checked_at": "2026-12-15T03:05:00Z",
+      "next_action": "Poll exact-head Android Full/Lite CI; inspect logs if failure."
+    }
+  ],
+  "deferred_workstreams": [
+    {
+      "pr": 159,
+      "workstream": "Phase 0 plans refresh",
+      "status": "deferred_closed_unmerged",
+      "source_branch": "phase-0-plans",
+      "completion_claimed": false,
+      "remaining": "Refresh all five plans against current Build378/mainline architecture, owner settings, free-first provider policy, permission model and actual shipped capabilities; update stale references and link each plan to current implementation.",
+      "blocked_by": "Complete #195/#200 security and restore integration first.",
+      "next_action": "After #195/#200 merge, inspect all five original plans, preserve unique requirements, update scope and acceptance criteria, then record replacement commit/PR."
+    },
+    {
+      "pr": 163,
+      "workstream": "OpenRouter OAuth atomicity",
+      "status": "deferred_closed_unmerged",
+      "source_branch": "openrouter-oauth-atomicity",
+      "completion_claimed": false,
+      "remaining": "Port bounded AtomicFile OAuth transaction journal, PKCE/account validation, credential write read-back and rollback tests onto the current integrated credential-vault design.",
+      "blocked_by": "Old branch is based on superseded vault; #200 credential durability integration must land first.",
+      "next_action": "After #200 merge, inspect original #163 diff and current OAuth/token persistence paths; port only unique atomicity protections and add current-vault regression tests."
     }
   ]
 }
