@@ -57,7 +57,7 @@ def verify_urllib_fallback_deadline():
     marker = 'python3 - "$DIST_URL" "$TMP_ZIP" <<\'PY\'\n'
     if marker not in script:
         raise SystemExit("Gradle urllib driver heredoc is missing.")
-    driver = script.split(marker, 1)[1].split("\\nPY\\n", 1)[0]
+    driver = script.split(marker, 1)[1].split("\nPY\n", 1)[0]
     module = ast.parse(driver)
     child_source = None
     for node in ast.walk(module):
