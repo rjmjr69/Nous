@@ -46,3 +46,16 @@ The bootstrap no longer requires the GNU `timeout` executable. This matters on m
 This change affects only the wrapper's cold-cache download path. It does not change Gradle, AGP, Kotlin, KSP, application dependencies, version identity or the Lite APK budget. Exact-head CI and host validation remain required.
 
 - The Full/Lite workflow now passes `--warning-mode=all` and writes a compatibility-warning summary from `diagnostics/gradle-build.log`, so Gradle/KGP/AGP deprecation and supported-version warnings can be compared against the isolated toolchain trial.
+
+
+## Production-driver extraction and retry-loop test — 2026-12-15
+
+The bounded downloader is now isolated in `ci/gradle_download_driver.py`; `AetherAI/gradlew` invokes this same production driver after creating its unique temporary ZIP. This makes the full retry policy directly testable without duplicating or reconstructing a nested heredoc in the test.
+
+- The driver computes one monotonic deadline before the retry loop and recomputes remaining time before every child process and retry delay.
+- Curl, wget and urllib are selected explicitly; tests can force urllib without changing production selection.
+- The regression test starts a local delayed HTTP server and exercises the production `download()` retry loop with a short shared deadline. It verifies more than one attempt is reached, the overall elapsed time stays bounded, and failed partial output is removed.
+- The previous test timed only an isolated urllib child process. That proved child termination but did not protect against a future regression that reset the full deadline for every retry. The extracted-driver test now covers that policy boundary.
+- Test-only environment overrides are limited to deadline, retry delay and forced transport; production defaults remain 330 seconds and two-second retry spacing.
+
+No app runtime code, APK dependency, version identity, network endpoint or installed-app behavior changes.
