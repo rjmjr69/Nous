@@ -1,5 +1,15 @@
 # Active NOUS Agent Handoff
 
+**Live recovery checkpoint — 2026-12-15 16:45 UTC**
+- Live main comparison SHA: `1581f4a729154e373353f99d5e85ad1f86a67830`. Build378 (1.10.324 / versionCode 378) remains the last verified integrated APK baseline; do not imply the new branch repairs are in that build.
+- PR #195 current head: `c2e9c006f29053f977eb67470e568e79ece138a5`, 467 ahead / 16 behind main, diverged and draft. Recent source repairs cover credential-read barriers and draft preservation after restore, scheduler resume after recovery, connector audit/session TOCTOU, screen approval session checks, audit/marker commit rollback, malformed policy import/read handling, heartbeat private-data session gating, single-pass long rule identity, restore-first occurrence reservation, chat-only restore generation preservation, and cache reload after terminal rollback cleanup.
+- PR #195 has **no exact-head workflow runs or fresh review** on `c2e9c00`. Earlier CI/review evidence belongs to older heads only. Re-run Full/Lite, lint, size, process-death/no-replay, docs hygiene, continuity and CodeRabbit after final source/doc sync.
+- Other open PRs: #199 `970b219` (105 ahead / 23 behind); #200 `5dba8c3` (115 / 23); #201 `abd5fb1` (64 / 23); #203 `060fa90` (53 / 23). Each is diverged from live main. Their previously recorded CI runs are on older heads and must not be attributed to these current heads.
+- PR #202 is closed unmerged as superseded by #201. Its remote branch remains; the connected GitHub operations expose no branch-delete action. Do not claim remote branch pruning.
+- No PR has been merged. No new APK has been built or delivered from these repair commits. Preserve Build378 as the last verified installable baseline.
+- Next: continue parallel repairs/review on #195 and independent #199 parser stream; reconcile branches against current main only with conflict-safe commits, then run exact-head gates. Never stall waiting on one CI job.
+
+
 **Updated:** 2026-12-14 16:27 UTC  
 **Authority:** Owner direction is to finish verified work into `main`, continue parallel workstreams, and never report branch-only work as integrated.  
 **Source of truth:** GitHub `main`. Dropbox mirror is **not verified current**.  
