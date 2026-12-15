@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T19:03:33.874Z",
+  "updated_at_utc": "2026-12-15T19:05:42.906Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "c0ad5c551d3844bed4e0116bdf4edca387dd3bbc",
+    "latest_observed_main_sha": "7a3e12664d9e6294de1cc3989cc8f7470dcb20b8",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -31,7 +31,7 @@
       "conclusion": "success",
       "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "Observed main before synchronized credential-dependency documentation commit: c0ad5c551d3844bed4e0116bdf4edca387dd3bbc. Build378 remains latest verified integrated app source b3f969c62f8faea92257b52856cb43a7dbda673f (1.10.324, versionCode 378), Android CI 49412900410. No Build379 APK is verified. Last successful process-death/no-replay pass remains on cb82bdb343488f97c329a5cf49917a461e891f6c, not Build378. Main docs hygiene/continuity/recovery snapshot passed on c0ad5c551d3844bed4e0116bdf4edca387dd3bbc. Physical ARM64 acceptance pending. Re-fetch main after this documentation commit."
+    "note": "Observed main before final handoff/ledger synchronization: 7a3e12664d9e6294de1cc3989cc8f7470dcb20b8. Build378 remains latest verified integrated app source b3f969c62f8faea92257b52856cb43a7dbda673f (1.10.324, versionCode 378), Android CI 49412900410. No Build379 APK is verified. Last successful process-death/no-replay pass remains on cb82bdb343488f97c329a5cf49917a461e891f6c, not Build378. Main docs hygiene/continuity/recovery snapshot passed on c0ad5c551d3844bed4e0116bdf4edca387dd3bbc; latest README correction commit 7a3e126 has continuity success and docs hygiene in progress. Physical ARM64 acceptance pending. Re-fetch main after this documentation commit."
   },
   "active_integration_candidate": {
     "pr": 200,
@@ -44,10 +44,10 @@
     "purpose": "Credential durability, SharedPreferences rollback integrity, shared writer serialization and an AOSP ATD process-death CI profile.",
     "status": "BLOCKED",
     "head_sha": "bf3d0948b17a0a4dd6c2b7feeba1bd857fa20d39",
-    "base_sha": "c0ad5c551d3844bed4e0116bdf4edca387dd3bbc",
+    "base_sha": "7a3e12664d9e6294de1cc3989cc8f7470dcb20b8",
     "ahead_behind": {
       "ahead": 122,
-      "behind": 43
+      "behind": 45
     },
     "checks": [
       {
@@ -182,11 +182,11 @@
       "head": "9001688dd5adae3a5642bdadd53065141506a6c6",
       "code_head_before_doc_sync": "9001688dd5adae3a5642bdadd53065141506a6c6",
       "base": "main",
-      "base_sha": "c0ad5c551d3844bed4e0116bdf4edca387dd3bbc",
+      "base_sha": "7a3e12664d9e6294de1cc3989cc8f7470dcb20b8",
       "status": "blocked_pending_exact_head_ci_and_fresh_review",
       "ahead_behind": {
         "ahead": 521,
-        "behind": 36
+        "behind": 38
       },
       "resolved_review_threads": 87,
       "unresolved_current_review_threads": 0,
@@ -250,11 +250,11 @@
       "head": "4a9864b145fe123b495cd588eeafb31f610d899f",
       "code_head_before_doc_sync": "9c639130ce4a5447c1a87c55ff522d214d41c84f",
       "base": "main",
-      "base_sha": "c0ad5c551d3844bed4e0116bdf4edca387dd3bbc",
+      "base_sha": "7a3e12664d9e6294de1cc3989cc8f7470dcb20b8",
       "status": "blocked_pending_exact_head_ci_and_fresh_review",
       "ahead_behind": {
         "ahead": 117,
-        "behind": 43
+        "behind": 45
       },
       "resolved_review_threads": 17,
       "unresolved_current_review_threads": 0,
@@ -317,11 +317,11 @@
       "head": "e465e2a9f891b7c57738e41dd5f8bcef9773afa2",
       "code_head_before_doc_sync": "e465e2a9f891b7c57738e41dd5f8bcef9773afa2",
       "base": "main",
-      "base_sha": "c0ad5c551d3844bed4e0116bdf4edca387dd3bbc",
+      "base_sha": "7a3e12664d9e6294de1cc3989cc8f7470dcb20b8",
       "status": "blocked_pending_exact_head_ci_and_fresh_review",
       "ahead_behind": {
         "ahead": 63,
-        "behind": 43
+        "behind": 45
       },
       "resolved_review_threads": 9,
       "unresolved_current_review_threads": 0,
@@ -384,11 +384,11 @@
       "head": "abb854597d90bf69a68b35441a83efe04c9d6d27",
       "code_head_before_doc_sync": "03b9c887143a8d8313293f90617d513cf39a9a89",
       "base": "main",
-      "base_sha": "c0ad5c551d3844bed4e0116bdf4edca387dd3bbc",
+      "base_sha": "7a3e12664d9e6294de1cc3989cc8f7470dcb20b8",
       "status": "blocked_pending_exact_head_ci_and_fresh_review",
       "ahead_behind": {
         "ahead": 74,
-        "behind": 43
+        "behind": 45
       },
       "resolved_review_threads": 26,
       "unresolved_current_review_threads": 0,
@@ -546,7 +546,9 @@
       "PR195 compile repair commit 9001688dd5adae3a5642bdadd53065141506a6c6",
       "PR199 process-death read repair 9c639130ce4a5447c1a87c55ff522d214d41c84f",
       "PR201 process-death read repair 03b9c887143a8d8313293f90617d513cf39a9a89",
-      "PR203 provider provenance and process-death repairs e465e2a9f891b7c57738e41dd5f8bcef9773afa2"
+      "PR203 provider provenance and process-death repairs e465e2a9f891b7c57738e41dd5f8bcef9773afa2",
+      "README Dropbox verification correction commit 7a3e12664d9e6294de1cc3989cc8f7470dcb20b8",
+      "main continuity gate 49622865292 passed on 7a3e12664d9e6294de1cc3989cc8f7470dcb20b8"
     ]
   },
   "mainline_validation": {
@@ -1087,7 +1089,7 @@
   },
   "live_observation": {
     "observed_at_utc": "2026-12-15T19:01:18.954Z",
-    "main_sha_before_ledger_commit": "c0ad5c551d3844bed4e0116bdf4edca387dd3bbc",
+    "main_sha_before_ledger_commit": "7a3e12664d9e6294de1cc3989cc8f7470dcb20b8",
     "open_prs": [
       {
         "pr": 195,
@@ -1095,7 +1097,7 @@
         "head_sha": "9001688dd5adae3a5642bdadd53065141506a6c6",
         "code_head_before_doc_sync": "9001688dd5adae3a5642bdadd53065141506a6c6",
         "ahead": 521,
-        "behind": 36,
+        "behind": 38,
         "mergeable": "dirty_or_unknown",
         "resolved_review_threads": 87,
         "unresolved_review_threads": 0,
@@ -1109,7 +1111,7 @@
         "head_sha": "4a9864b145fe123b495cd588eeafb31f610d899f",
         "code_head_before_doc_sync": "9c639130ce4a5447c1a87c55ff522d214d41c84f",
         "ahead": 117,
-        "behind": 43,
+        "behind": 45,
         "mergeable": "dirty_or_unknown",
         "resolved_review_threads": 17,
         "unresolved_review_threads": 0,
@@ -1123,7 +1125,7 @@
         "head_sha": "bf3d0948b17a0a4dd6c2b7feeba1bd857fa20d39",
         "code_head_before_doc_sync": "af6290d8afa074a16624424ff9d63bc6a039cb78",
         "ahead": 122,
-        "behind": 43,
+        "behind": 45,
         "mergeable": "dirty_or_unknown",
         "resolved_review_threads": 19,
         "unresolved_review_threads": 0,
@@ -1137,7 +1139,7 @@
         "head_sha": "abb854597d90bf69a68b35441a83efe04c9d6d27",
         "code_head_before_doc_sync": "03b9c887143a8d8313293f90617d513cf39a9a89",
         "ahead": 74,
-        "behind": 43,
+        "behind": 45,
         "mergeable": "dirty_or_unknown",
         "resolved_review_threads": 26,
         "unresolved_review_threads": 0,
@@ -1151,7 +1153,7 @@
         "head_sha": "e465e2a9f891b7c57738e41dd5f8bcef9773afa2",
         "code_head_before_doc_sync": "e465e2a9f891b7c57738e41dd5f8bcef9773afa2",
         "ahead": 63,
-        "behind": 43,
+        "behind": 45,
         "mergeable": "dirty_or_unknown",
         "resolved_review_threads": 9,
         "unresolved_review_threads": 0,
