@@ -1,5 +1,12 @@
 # PR #200 credential durability repair — 2026-12-14
 
+## Live branch checkpoint — 2026-12-15
+
+**Current code checkpoint inspected:** `af6290d8afa074a16624424ff9d63bc6a039cb78`.  
+**Exact-head CI:** no workflow run found for this SHA. Earlier all-green Full/Lite, process-death, docs and continuity runs on `35cbcf88018ca7d9d1fb8f437e6a854bcf4f56b4` are historical, not current-head validation.  
+**Review:** 19 current inline review threads remain unresolved. Source inspection confirms the malformed-marker authenticated replacement path, raw-type rollback, credential/consent/quota shared lock, valid pass-through AEAD fixtures, and verified-restore entry points are present in the current code/tests. The consent test's documented limitation remains: it exercises the shared production lock helper rather than every service call site; the current AppFunctions service call site routes through that helper.  
+**Integration:** branch is behind main and not merge-ready. Review overlap with #195 before merge. See the main active handoff and forensic audit for authoritative live status.
+
 Current code head before this note: `cba975fce7e71bc36f9b74e3115e9a0872c85ab4`.
 
 - A credential write now snapshots the previous encrypted blob and its authoritative marker before attempting the new SharedPreferences commit.
