@@ -43,3 +43,6 @@ Validation note: the API 30 AOSP ATD change must produce a new process-death wor
 ## CI process-death harness correction — 2026-12-15
 
 The exact-head API 30 AOSP ATD run exposed a harness defect before it could establish application no-replay behavior. The marker probe passed an `if … then … fi` program through `adb shell run-as … /system/bin/sh -c`, and Android's shell reported `syntax error: unexpected 'then'`. This was a shell-argument/quoting failure in the host probe, not an application parser assertion. The probe now uses `run-as … /system/bin/ls` to detect the marker file, classifies only `No such file or directory` as absent, and reports transport/permission/other failures explicitly. The process-death test must pass again on the new exact PR head before merge; this correction does not count as process-death acceptance by itself.
+
+
+The committed-source acceptance contract also asserts the explicit `ERROR: unexpected probe response` diagnostic. The corrected error branch retains that required diagnostic prefix while reporting the ADB failure detail, so the test remains strict about distinguishing absent files from failed probes.
