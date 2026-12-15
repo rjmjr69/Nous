@@ -14,6 +14,7 @@ import java.net.URLDecoder
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 import java.util.Locale
+import java.util.UUID
 import java.util.concurrent.TimeUnit
 
 data class SearchCitation(
@@ -65,6 +66,8 @@ data class WebLookupResult(
 )
 
 object WebSearchHelper {
+    private const val MAX_EXTERNAL_HTML_CHARS = 1_000_000
+
 
 fun filterCitationsByDomain(citations: List<SearchCitation>, domainFilter: String): List<SearchCitation> {
     val cleanFilter = domainFilter.trim().removePrefix("www.").lowercase(Locale.ROOT)
@@ -110,37 +113,119 @@ $sourceLines
             .toList()
 
     fun extractMetaDescription(html: String): String {
-        val patterns = listOf(
-            Regex("(?is)<meta[^>]+(?:property|name)=['\"](?:og:description|twitter:description|description)['\"][^>]+content=['\"](.*?)['\"]"),
-            Regex("(?is)<meta[^>]+content=['\"](.*?)['\"][^>]+(?:property|name)=['\"](?:og:description|twitter:description|description)['\"]")
-        )
-        for (pattern in patterns) {
-            val match = pattern.find(html)?.groupValues?.get(1)?.trim()
-            if (!match.isNullOrBlank()) {
-                return match
-                    .replace("&amp;", "&")
-                    .replace("&quot;", "\"")
-                    .replace("&#39;", "'")
-                    .replace("&apos;", "'")
-                    .replace("&lt;", "<")
-                    .replace("&gt;", ">")
-                    .replace(Regex("\\s+"), " ")
-                    .trim()
+        val boundedHtml = html.take(MAX_EXTERNAL_HTML_CHARS)
+        var index = 0
+        while (index < boundedHtml.length) {
+            if (boundedHtml.startsWith("<!--", index)) {
+                val commentEnd = boundedHtml.indexOf("-->", index + 4)
+                if (commentEnd < 0) break
+                index = commentEnd + 3
+                continue
+            }
+            if (boundedHtml.startsWith("<![CDATA[", index, ignoreCase = true)) {
+                val cdataEnd = boundedHtml.indexOf("]]>", index + 9)
+                if (cdataEnd < 0) break
+                index = cdataEnd + 3
+                continue
+            }
+            if (!isMarkupTagOpener(boundedHtml, index)) {
+                index++
+                continue
+            }
+            val tagEnd = findMarkupTagEnd(boundedHtml, index + 1)
+            if (tagEnd < 0) break
+            var nameStart = index + 1
+            val closingTag = boundedHtml.getOrNull(nameStart) == '/'
+            if (closingTag) nameStart++
+            var nameEnd = nameStart
+            while (nameEnd < tagEnd && isMarkupNameChar(boundedHtml[nameEnd])) nameEnd++
+            val tagName = boundedHtml.substring(nameStart, nameEnd).lowercase(Locale.ROOT)
+            val selfClosing = boundedHtml.substring(index, tagEnd).trimEnd().endsWith("/")
+            if (!closingTag && tagName == "meta") {
+                val attributes = parseMarkupAttributes(boundedHtml, nameEnd, tagEnd)
+                val supportedDescriptions = setOf("description", "og:description", "twitter:description")
+                val descriptor = sequenceOf(attributes["property"], attributes["name"])
+                    .map { it.orEmpty().trim().lowercase(Locale.ROOT) }
+                    .firstOrNull { it in supportedDescriptions }
+                    .orEmpty()
+                val content = attributes["content"].orEmpty().trim()
+                if (descriptor.isNotBlank() && content.isNotBlank()) {
+                    return content
+                        .replace("&amp;", "&")
+                        .replace("&quot;", "\"")
+                        .replace("&#39;", "'")
+                        .replace("&apos;", "'")
+                        .replace("&lt;", "<")
+                        .replace("&gt;", ">")
+                        .replace(Regex("\\s+"), " ")
+                        .trim()
+                        .take(500)
+                }
+            }
+            if (!closingTag && !selfClosing && tagName in rawTextElementNames) {
+                val closing = findRawTextClosingTag(boundedHtml, "</$tagName", tagEnd + 1)
+                if (closing < 0) break
+                val closingEnd = findMarkupTagEnd(boundedHtml, closing + 1)
+                if (closingEnd < 0) break
+                index = closingEnd + 1
+            } else {
+                index = tagEnd + 1
             }
         }
         return ""
     }
 
+    private fun parseMarkupAttributes(html: String, fromIndex: Int, tagEnd: Int): Map<String, String> {
+        val attributes = linkedMapOf<String, String>()
+        var index = fromIndex
+        while (index < tagEnd) {
+            while (index < tagEnd && (html[index].isWhitespace() || html[index] == '/')) index++
+            if (index >= tagEnd) break
+            val nameStart = index
+            while (index < tagEnd && isMarkupNameChar(html[index])) index++
+            if (index == nameStart) {
+                index++
+                continue
+            }
+            val name = html.substring(nameStart, index).lowercase(Locale.ROOT)
+            while (index < tagEnd && html[index].isWhitespace()) index++
+            var value = ""
+            if (index < tagEnd && html[index] == '=') {
+                index++
+                while (index < tagEnd && html[index].isWhitespace()) index++
+                if (index < tagEnd && (html[index] == '"' || html[index] == '\'')) {
+                    val quote = html[index++]
+                    val valueStart = index
+                    while (index < tagEnd && html[index] != quote) index++
+                    value = html.substring(valueStart, index)
+                    if (index < tagEnd) index++
+                } else {
+                    val valueStart = index
+                    while (index < tagEnd && !html[index].isWhitespace() && html[index] != '>') index++
+                    value = html.substring(valueStart, index)
+                }
+            }
+            if (!attributes.containsKey(name)) attributes[name] = value
+        }
+        return attributes
+    }
+
+    private fun isMarkupNameStartChar(char: Char): Boolean =
+        char.isLetter() || char == '_' || char == ':'
+
+    private fun isMarkupNameChar(char: Char): Boolean =
+        char.isLetterOrDigit() || char == '_' || char == ':' || char == '-' || char == '.'
+
     private fun isMarkupTagOpener(html: String, index: Int): Boolean {
         if (html.getOrNull(index) != '<') return false
         val next = html.getOrNull(index + 1) ?: return false
         return when {
-            next == '/' -> html.getOrNull(index + 2)?.isLetter() == true
+            next == '/' -> html.getOrNull(index + 2)?.let(::isMarkupNameStartChar) == true
             next == '!' -> html.startsWith("<!--", index) ||
                 html.startsWith("<!doctype", index, ignoreCase = true) ||
                 html.startsWith("<![CDATA[", index, ignoreCase = true)
             next == '?' -> true
-            else -> next.isLetter()
+            else -> isMarkupNameStartChar(next)
         }
     }
 
@@ -202,7 +287,7 @@ $sourceLines
             val closingTag = html.getOrNull(nameStart) == '/'
             if (closingTag) nameStart++
             var nameEnd = nameStart
-            while (nameEnd < tagEnd && (html[nameEnd].isLetterOrDigit() || html[nameEnd] == '-' || html[nameEnd] == ':')) nameEnd++
+            while (nameEnd < tagEnd && isMarkupNameChar(html[nameEnd])) nameEnd++
             val tagName = html.substring(nameStart, nameEnd).lowercase()
             val selfClosing = html.substring(tokenStart, tagEnd).trimEnd().endsWith("/")
             if (!closingTag && !selfClosing && tagName in rawTextElementNames && tagName != targetName) {
@@ -289,7 +374,7 @@ $sourceLines
                 val closingTag = html.getOrNull(nameStart) == '/'
                 if (closingTag) nameStart++
                 var nameEnd = nameStart
-                while (nameEnd < end && (html[nameEnd].isLetterOrDigit() || html[nameEnd] == '-' || html[nameEnd] == ':')) nameEnd++
+                while (nameEnd < end && isMarkupNameChar(html[nameEnd])) nameEnd++
                 val tagName = html.substring(nameStart, nameEnd).lowercase()
                 val selfClosing = html.substring(index, end).trimEnd().endsWith("/")
                 if (!closingTag && !selfClosing && tagName in setOf("textarea", "title")) {
@@ -333,7 +418,7 @@ $sourceLines
                 var nameStart = index + 1
                 if (html.getOrNull(nameStart) == '/') nameStart++
                 var nameEnd = nameStart
-                while (nameEnd < end && html[nameEnd].isLetterOrDigit()) nameEnd++
+                while (nameEnd < end && isMarkupNameChar(html[nameEnd])) nameEnd++
                 val name = html.substring(nameStart, nameEnd).lowercase()
                 output.append(if (name in blockTags) '\n' else ' ')
                 index = end + 1
@@ -345,22 +430,129 @@ $sourceLines
         return output.toString()
     }
 
-    fun htmlToReadableText(html: String, maxChars: Int = 2800): String {
-        val metaDesc = extractMetaDescription(html)
-        val cdataSegments = mutableListOf<String>()
-        val cdataProtectedHtml = Regex(
-            """<!\[CDATA\[(.*?)\]\]>""",
-            setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL)
-        ).replace(html) { match ->
-            val index = cdataSegments.size
-            cdataSegments += match.groupValues[1]
-            "\uE000NOUSCDATA${index}\uE001"
+    private data class ProtectedCdataHtml(
+        val html: String,
+        val markerPrefix: String,
+        val segments: List<String>
+    )
+
+    /**
+     * Protect only actual CDATA sections in text context. Comments, quoted attributes,
+     * and raw-text elements are copied as opaque spans so attacker-controlled markup
+     * cannot make a comment or script body swallow later visible page text.
+     */
+    private fun protectCdataSections(html: String): ProtectedCdataHtml {
+        var markerPrefix = "\uE000NOUSCDATA_${UUID.randomUUID().toString().replace("-", "")}_"
+        while (html.contains(markerPrefix)) {
+            markerPrefix = "\uE000NOUSCDATA_${UUID.randomUUID().toString().replace("-", "")}_"
         }
+        val segments = mutableListOf<String>()
+        val output = StringBuilder(html.length)
+        var index = 0
+        while (index < html.length) {
+            if (html.startsWith("<!--", index)) {
+                val commentEnd = html.indexOf("-->", index + 4)
+                if (commentEnd < 0) {
+                    output.append(html, index, html.length)
+                    break
+                }
+                output.append(html, index, commentEnd + 3)
+                index = commentEnd + 3
+                continue
+            }
+            if (html.startsWith("<![CDATA[", index, ignoreCase = true)) {
+                val cdataEnd = html.indexOf("]]>", index + 9)
+                if (cdataEnd < 0) {
+                    output.append(html, index, html.length)
+                    break
+                }
+                val segmentIndex = segments.size
+                segments += html.substring(index + 9, cdataEnd)
+                output.append(markerPrefix).append(segmentIndex).append('\uE001')
+                index = cdataEnd + 3
+                continue
+            }
+            if (isMarkupTagOpener(html, index)) {
+                val tagEnd = findMarkupTagEnd(html, index + 1)
+                if (tagEnd < 0) {
+                    output.append(html, index, html.length)
+                    break
+                }
+                var nameStart = index + 1
+                val closingTag = html.getOrNull(nameStart) == '/'
+                if (closingTag) nameStart++
+                var nameEnd = nameStart
+                while (nameEnd < tagEnd && isMarkupNameChar(html[nameEnd])) nameEnd++
+                val tagName = html.substring(nameStart, nameEnd).lowercase(Locale.ROOT)
+                val selfClosing = html.substring(index, tagEnd).trimEnd().endsWith("/")
+                output.append(html, index, tagEnd + 1)
+                if (!closingTag && !selfClosing && tagName in rawTextElementNames) {
+                    val closing = findRawTextClosingTag(html, "</$tagName", tagEnd + 1)
+                    if (closing < 0) {
+                        output.append(html, tagEnd + 1, html.length)
+                        break
+                    }
+                    val closingEnd = findMarkupTagEnd(html, closing + 1)
+                    if (closingEnd < 0) {
+                        output.append(html, tagEnd + 1, html.length)
+                        break
+                    }
+                    output.append(html, tagEnd + 1, closingEnd + 1)
+                    index = closingEnd + 1
+                } else {
+                    index = tagEnd + 1
+                }
+                continue
+            }
+            output.append(html[index])
+            index++
+        }
+        return ProtectedCdataHtml(output.toString(), markerPrefix, segments)
+    }
+
+    /** Restore markers in one forward pass; inserted CDATA is never rescanned. */
+    private fun restoreCdataSections(
+        text: String,
+        markerPrefix: String,
+        segments: List<String>
+    ): String {
+        if (segments.isEmpty()) return text
+        val output = StringBuilder(text.length)
+        var cursor = 0
+        while (cursor < text.length) {
+            val markerStart = text.indexOf(markerPrefix, cursor)
+            if (markerStart < 0) {
+                output.append(text, cursor, text.length)
+                break
+            }
+            output.append(text, cursor, markerStart)
+            val indexStart = markerStart + markerPrefix.length
+            val markerEnd = text.indexOf('\uE001', indexStart)
+            if (markerEnd < 0) {
+                output.append(text, markerStart, text.length)
+                break
+            }
+            val segmentIndex = text.substring(indexStart, markerEnd).toIntOrNull()
+            if (segmentIndex != null && segmentIndex in segments.indices) {
+                output.append(segments[segmentIndex])
+            } else {
+                output.append(text, markerStart, markerEnd + 1)
+            }
+            cursor = markerEnd + 1
+        }
+        return output.toString()
+    }
+
+    fun htmlToReadableText(html: String, maxChars: Int = 2800): String {
+        // Bound parser work and intermediate allocations for untrusted public pages.
+        val boundedHtml = html.take(MAX_EXTERNAL_HTML_CHARS)
+        val metaDesc = extractMetaDescription(boundedHtml)
+        val protected = protectCdataSections(boundedHtml)
         val normalizedWithoutCdata = stripMarkupTagsToReadableText(
             stripHtmlCommentsOutsideTags(
                 stripElementContents(
                     stripElementContents(
-                        stripElementContents(cdataProtectedHtml, "script"),
+                        stripElementContents(protected.html, "script"),
                         "style"
                     ),
                     "noscript"
@@ -378,17 +570,18 @@ $sourceLines
             .replace(Regex("\\n[ \\t]*\\n+"), "\n")
             .trim()
 
-        // Restore CDATA only after all HTML entity decoding and markup removal.
-        // CDATA is literal character data, so entity-like text inside it must not decode.
-        val withoutScripts = cdataSegments.indices.fold(normalizedWithoutCdata) { text, index ->
-            text.replace("\uE000NOUSCDATA${index}\uE001", cdataSegments[index])
-        }
-
+        val withoutScripts = restoreCdataSections(
+            normalizedWithoutCdata,
+            protected.markerPrefix,
+            protected.segments
+        )
         val combined = buildString {
             if (metaDesc.isNotBlank() && !withoutScripts.contains(metaDesc.take(80))) appendLine("Summary: $metaDesc")
             append(withoutScripts)
         }.trim()
-        return if (combined.length <= maxChars) combined else combined.take(maxChars).trimEnd() + "…"
+        val limit = maxChars.coerceAtLeast(0)
+        if (limit == 0) return ""
+        return if (combined.length <= limit) combined else combined.take(limit).trimEnd() + "…"
     }
 
     fun normalizeTargetUrl(rawUrl: String): String {
@@ -404,10 +597,11 @@ $sourceLines
     }
 
     fun extractDuckDuckGoResultLinks(html: String, maxLinks: Int = 3): List<String> {
+        val boundedHtml = html.take(MAX_EXTERNAL_HTML_CHARS)
         val linkRegex = Regex("<a[^>]+class=['\"][^'\"]*result-link[^'\"]*['\"][^>]+href=['\"](.*?)['\"]", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
         val altLinkRegex = Regex("<a[^>]+href=['\"](.*?)['\"][^>]+class=['\"][^'\"]*result-link[^'\"]*['\"]", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
-        return (linkRegex.findAll(html).map { it.groupValues[1] } +
-            altLinkRegex.findAll(html).map { it.groupValues[1] })
+        return (linkRegex.findAll(boundedHtml).map { it.groupValues[1] } +
+            altLinkRegex.findAll(boundedHtml).map { it.groupValues[1] })
             .map { normalizeTargetUrl(it.replace("&amp;", "&")) }
             .filter { it.startsWith("http://") || it.startsWith("https://") }
             .filterNot { it.contains("duckduckgo.com") }

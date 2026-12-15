@@ -12,7 +12,6 @@ import android.hardware.camera2.CameraManager
 import android.location.Location
 import android.location.LocationManager
 import android.provider.Telephony
-import android.telephony.SmsManager
 import android.media.AudioManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
@@ -115,17 +114,11 @@ object DeviceCapabilities {
         return ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED
     }
 
-    val smsReadSendPermissions: Array<String> = arrayOf(
-        Manifest.permission.READ_SMS,
-        Manifest.permission.RECEIVE_SMS,
-        Manifest.permission.SEND_SMS
-    )
+    /** Read permission is separate; direct sending requires its own permission and explicit confirmation. */
+    val smsReadPermission: String = Manifest.permission.READ_SMS
 
     fun hasReadSmsPermission(context: Context): Boolean =
         ContextCompat.checkSelfPermission(context, Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED
-
-    fun hasSendSmsPermission(context: Context): Boolean =
-        ContextCompat.checkSelfPermission(context, Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED
 
     fun formatCurrentClock(now: ZonedDateTime = ZonedDateTime.now(ZoneId.systemDefault())): String {
         val formatter = DateTimeFormatter.ofPattern("EEEE, MMMM d, yyyy 'at' hh:mm:ss a z", Locale.getDefault())
@@ -486,39 +479,17 @@ object DeviceCapabilities {
         return results
     }
 
-    /** Sends a direct SMS via SmsManager. Caller must obtain explicit user confirmation first. */
-    fun sendDirectSms(context: Context, phoneNumber: String, messageBody: String): Result<String> {
-        val cleaned = phoneNumber.filter { it.isDigit() || it == '+' }
-        if (cleaned.length < 3) {
-            return Result.failure(IllegalArgumentException("Enter a valid recipient phone number."))
-        }
-        if (messageBody.isBlank()) {
-            return Result.failure(IllegalArgumentException("Message text cannot be empty."))
-        }
-        if (!hasSendSmsPermission(context)) {
-            return Result.failure(SecurityException("SEND_SMS permission is not granted (check App info → Allow restricted settings on sideloaded builds)."))
-        }
-        return runCatching {
-            val smsManager: SmsManager? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                context.getSystemService(SmsManager::class.java)
-            } else {
-                @Suppress("DEPRECATION")
-                SmsManager.getDefault()
-            }
-            requireNotNull(smsManager) { "SMS service unavailable on this device." }
-            val parts = smsManager.divideMessage(messageBody)
-            if (parts.size > 1) {
-                smsManager.sendMultipartTextMessage(cleaned, null, parts, null, null)
-            } else {
-                smsManager.sendTextMessage(cleaned, null, messageBody, null, null)
-            }
-            "Sent SMS to $cleaned."
-        }
-    }
-
     fun openSmsComposer(context: Context, phoneNumber: String = "", body: String = ""): Boolean {
+        // Keep the empty composer entry point, but never sanitize a malformed supplied
+        // recipient into a different number. Validate before constructing the smsto URI.
+        val normalized = if (phoneNumber.isBlank()) {
+            null
+        } else {
+            SmsComposerGateway.normalizedRecipient(phoneNumber) ?: return false
+        }
+        if (body.length > 10_000) return false
         return runCatching {
-            val uri = Uri.parse("smsto:${phoneNumber.filter { it.isDigit() || it == '+' }}")
+            val uri = normalized?.let { Uri.fromParts("smsto", it, null) } ?: Uri.parse("smsto:")
             val intent = Intent(Intent.ACTION_SENDTO, uri).apply {
                 if (body.isNotBlank()) putExtra("sms_body", body)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

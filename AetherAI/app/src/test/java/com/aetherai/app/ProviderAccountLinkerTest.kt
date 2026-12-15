@@ -116,5 +116,8 @@ class ProviderAccountLinkerTest {
         assertFalse(ProviderAccountLinker.validateOAuthState(null, session))
         assertFalse(ProviderAccountLinker.validateOAuthState("expected-state-token", null))
         assertFalse(ProviderAccountLinker.validateOAuthState("unexpected", session.copy(state = "")))
+        assertFalse(ProviderAccountLinker.validateOAuthState(" expected-state-token", session))
+        assertFalse(ProviderAccountLinker.validateOAuthState("expected-state-token ", session))
+        assertFalse(ProviderAccountLinker.validateOAuthState("expected-state-token", session.copy(state = " expected-state-token")))
     }
 }

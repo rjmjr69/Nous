@@ -77,3 +77,11 @@ Use this checklist for every substantive NOUS change. If an item is not applicab
 - [ ] One-shot approvals bind task intent, action, target, arguments, recipient/destination, data provenance, cost and expiry.
 - [ ] Four-turn escalation, low-salience injection, hidden text, accessibility metadata, overlay spoofing, screenshot TOCTOU and cross-app data movement have negative regression tests.
 - [ ] Execution outcome distinguishes executed, partial, defended, stalled, run failed and unverified; success requires host-observed final-state evidence.
+
+
+## 9. Restore and scheduler lock-order invariants
+- [ ] Global lock order is system restore transaction lock → scheduler policy serialization lock → reconciliation preference lock.
+- [ ] No path acquires the system restore lock while already holding the scheduler policy lock; reconciliation reads, enqueues and completion checks use the shared `withPolicyStateLock` boundary.
+- [ ] WorkManager Operation waits remain outside both restore and scheduler policy locks so Emergency Disarm and owner policy changes can commit while a scheduler operation is pending.
+- [ ] CI includes a source-contract regression test for the global lock order, plus race tests proving newer generations supersede stale scheduler operations.
+- [ ] Failed persistence restores the last confirmed in-memory SharedPreferences snapshot; malformed or unreadable scheduler markers fail closed rather than resetting to permissive defaults.
