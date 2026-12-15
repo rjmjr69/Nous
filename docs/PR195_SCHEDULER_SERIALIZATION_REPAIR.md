@@ -145,3 +145,8 @@ The latest Full/Lite diagnostics on the preceding branch head failed Kotlin comp
 - Preserved the direct outer `return@Button` guard for the busy/active-reply check and the existing rollback behavior.
 - Repair commit: `c0582d24be8d6fe3226b2484735b858ebafb08b0`.
 - Fresh exact-head Full/Lite and process-death checks are required; no pass is claimed until the new head's runs complete.
+
+
+## Robolectric restore-journal isolation correction — 2026-12-15
+
+The current Lite CI run failed in `SystemRestoreTransactionTest.committedRestoreKeepsCommitMarkerWhenJournalCleanupFails` while publishing its terminal marker. The failure is a test-fixture race, not a restore assertion: Robolectric test classes share the application `noBackupFilesDir`, and the test previously released the shared restore monitor between journal capture and marker publication. A concurrent restore test or its cleanup could therefore clear or replace the same journal. The test now holds `SecureKeyVault.withSystemRestoreLock` across capture, marker publication, forced cleanup failure and recovery; class cleanup uses the same monitor for its entire journal/prefs cleanup. The test must pass on the new exact PR head before integration. This does not weaken or skip the production restore assertions.
