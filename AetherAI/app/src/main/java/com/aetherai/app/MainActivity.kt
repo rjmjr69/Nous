@@ -7899,7 +7899,18 @@ private fun NousApp(
                         ) { Text("Add Cron Rule", fontSize = 11.sp) }
                         OutlinedButton(
                             onClick = {
-                                NousHeartbeatWorker.runImmediateCheck(context)
+                                when (NousHeartbeatWorker.runImmediateCheck(context)) {
+                                    com.aetherai.app.data.HeartbeatRunNowSubmissionResult.QUEUED ->
+                                        error = "Run Now was submitted for the enabled schedule rules."
+                                    com.aetherai.app.data.HeartbeatRunNowSubmissionResult.RESTORE_PENDING ->
+                                        error = "Run Now was not submitted because backup restore recovery is still pending. Retry restore recovery, then try again."
+                                    com.aetherai.app.data.HeartbeatRunNowSubmissionResult.NO_ENABLED_RULES ->
+                                        error = "Run Now needs at least one enabled schedule rule."
+                                    com.aetherai.app.data.HeartbeatRunNowSubmissionResult.OWNER_SESSION_REQUIRED ->
+                                        error = "Unlock the owner session before starting Run Now."
+                                    com.aetherai.app.data.HeartbeatRunNowSubmissionResult.ENQUEUE_FAILED ->
+                                        error = "Run Now could not be queued. Check WorkManager and try again."
+                                }
                                 pendingTriggerActions = NousTriggerEngine.loadPendingActions(context)
                             },
                             modifier = Modifier.weight(1f)
