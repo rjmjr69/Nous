@@ -1,4 +1,17 @@
-> **Authoritative mainline checkpoint — December 11, 2026:** Main is Build320 at `dc98a7a182404c6881b7bb6b65135041c8b17fd0`. Pre-integration backup: `archive/main-pre-integration-2026-12-11` → `3a0ebf814a9b633072a39132e47e5adbdfaa4eda`. PR #69 Build318 and PR #85 Builds319–320 are merged; PR #85 exact-head CI #2403 passed Full/Lite, Lint, debug APK assembly and artifact uploads. Cumulative PR #89 / Builds322–326 is at head `eb68c5d97d916f5867dd0b39542671f1c57f7f36`; CI #2413 exposed a callback-signature mismatch, corrected with a Boolean-preserving adapter and Compose regression test; fresh CI #2414 is in progress. Provider-only PR #86 CI #2409 passed and is included in #89. Build321 PR #74 Android CI #2407 passed; host push #79 and PR #80 remain in progress. No process-death pass, signing, distribution or device acceptance is claimed.
+> **Current integrated application — 2026-12-15:** Mainline app identity is Build378 / Android 1.10.324 / versionCode 378, built from application source `b3f969c62f8faea92257b52856cb43a7dbda673f` by Android CI run `49412900410`. The live main documentation checkpoint was `83d140504d57fe0328807e49b379a0351e5aaac2` before the current handoff refresh; later commits in this refresh are documentation/governance updates and do not change the verified Build378 app source. Full APK: 49,988,742 bytes, SHA-256 `afbd0068f312bb5ee1882f7971ea5aa7f9a7d21e688f1b367323d7357a7aa770`, package `com.aetherai.app`. Lite APK: 28,936,332 bytes, SHA-256 `9f1fba0b2ecd89991b1de9c6985fa1d5de84f75c4b660b7efa425a6282f8e0a8`, package `com.aetherai.app.lite`; Lite is below the 28 MiB budget. Exact artifacts and supply-chain evidence are archived in Dropbox under `/NOUS/Builds`. Physical ARM64 owner-device acceptance remains pending.
+
+## Active branch candidates — not integrated
+
+- **PR #200:** credential snapshot/rollback and shared preference read/write durability fence.
+- **PR #195:** scheduler/restore, owner-action audit, heartbeat occurrence durability and Run Now approval-scope binding; depends on reconciling the #200 credential fence.
+- **PR #199:** bounded HTML/raw-text parser and research excerpt/hash integrity.
+- **PR #203:** GUI progressive disclosure; merge conflict and physical-device acceptance remain open.
+- **PR #201:** Gradle bootstrap and recovery snapshot collector pagination/attempt binding.
+- **PR #202:** closed unmerged as superseded by #201.
+
+No Build379 APK is claimed. Branch-only candidate code is not included in the Build378 APKs above. Re-fetch `main`, exact PR heads and CI before treating this checkpoint as current.
+
+---
 
 # NOUS 1.10.132 — Build 178 (security and reliability hardening)
 
