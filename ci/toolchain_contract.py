@@ -16,11 +16,80 @@ ALLOWED_DISTRIBUTION_SHA256 = {
 }
 
 
+def strip_kotlin_comments(source: str) -> str:
+    """Remove Kotlin comments without interpreting delimiters inside strings or line comments."""
+    output: list[str] = []
+    index = 0
+    block_depth = 0
+    state = "code"
+
+    while index < len(source):
+        if state == "code":
+            if source.startswith("//", index):
+                state = "line"
+                index += 2
+            elif source.startswith("/*", index):
+                state = "block"
+                block_depth = 1
+                index += 2
+            elif source.startswith('"""', index):
+                output.append('"""')
+                state = "triple"
+                index += 3
+            elif source[index] == '"':
+                output.append(source[index])
+                state = "string"
+                index += 1
+            elif source[index] == "'":
+                output.append(source[index])
+                state = "char"
+                index += 1
+            else:
+                output.append(source[index])
+                index += 1
+        elif state == "line":
+            if source[index] == "\n":
+                output.append("\n")
+                state = "code"
+            index += 1
+        elif state == "block":
+            if source.startswith("/*", index):
+                block_depth += 1
+                index += 2
+            elif source.startswith("*/", index):
+                block_depth -= 1
+                index += 2
+                if block_depth == 0:
+                    state = "code"
+            else:
+                if source[index] == "\n":
+                    output.append("\n")
+                index += 1
+        elif state in ("string", "char"):
+            char = source[index]
+            output.append(char)
+            index += 1
+            if char == "\\" and index < len(source):
+                output.append(source[index])
+                index += 1
+            elif (state == "string" and char == '"') or (state == "char" and char == "'"):
+                state = "code"
+        else:  # triple-quoted string
+            if source.startswith('"""', index):
+                output.append('"""')
+                index += 3
+                state = "code"
+            else:
+                output.append(source[index])
+                index += 1
+
+    return "".join(output)
+
+
 def extract_toolchain_versions(root_gradle: str, wrapper_properties: str) -> tuple[str, str, str]:
-    # Inspect active Kotlin DSL lines only. A commented example must never authorize a
-    # different active plugin version in the reviewed toolchain allowlist.
-    active_gradle = re.sub(r"/\*.*?\*/", "", root_gradle, flags=re.DOTALL)
-    active_gradle = re.sub(r"(?m)^\s*//.*$", "", active_gradle)
+    # Inspect active Kotlin DSL declarations only. The scanner recognizes line comments
+    # before block comments, preserves string literals, and supports nested block comments.
+    active_gradle = strip_kotlin_comments(root_gradle)
     agp = re.search(r'(?m)^\s*id\("com\.android\.application"\) version "([^"]+)" apply false', active_gradle)
     kotlin = re.search(r'(?m)^\s*id\("org\.jetbrains\.kotlin\.plugin\.compose"\) version "([^"]+)" apply false', active_gradle)
     gradle = re.search(r"^distributionUrl=.*?/gradle-([0-9][0-9A-Za-z.+-]*)-bin\.zip$", wrapper_properties, re.MULTILINE)
