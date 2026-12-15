@@ -139,7 +139,22 @@ try {
     if (-not $downloaded -or -not (Test-Path -LiteralPath $zipPath -PathType Leaf)) {
         throw 'Gradle distribution download did not produce a complete archive.'
     }
-    $actualHash = (Get-FileHash -LiteralPath $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
+    # Use the .NET cryptography API directly; do not depend on optional
+    # PowerShell utility modules being imported by the host runner.
+    $sha256 = [System.Security.Cryptography.SHA256]::Create()
+    try {
+        $hashStream = [System.IO.File]::OpenRead($zipPath)
+        try {
+            $hashBytes = $sha256.ComputeHash($hashStream)
+        }
+        finally {
+            $hashStream.Dispose()
+        }
+    }
+    finally {
+        $sha256.Dispose()
+    }
+    $actualHash = ([BitConverter]::ToString($hashBytes)).Replace('-', '').ToLowerInvariant()
     if ($actualHash -ne $expectedHash) {
         throw 'Gradle distribution SHA-256 mismatch.'
     }
