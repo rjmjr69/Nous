@@ -2,7 +2,7 @@
 
 ## Live branch checkpoint — 2026-12-15
 
-**Current code checkpoint inspected:** `af6290d8afa074a16624424ff9d63bc6a039cb78`.  
+**Current code checkpoint inspected:** `047f57d8dce3681347d15321ace46e5c83fb364a`.  
 **Exact-head CI:** no workflow run found for this SHA. Earlier all-green Full/Lite, process-death, docs and continuity runs on `35cbcf88018ca7d9d1fb8f437e6a854bcf4f56b4` are historical, not current-head validation.  
 **Review:** 19 current inline review threads remain unresolved. Source inspection confirms the malformed-marker authenticated replacement path, raw-type rollback, credential/consent/quota shared lock, valid pass-through AEAD fixtures, and verified-restore entry points are present in the current code/tests. The consent test's documented limitation remains: it exercises the shared production lock helper rather than every service call site; the current AppFunctions service call site routes through that helper.  
 **Integration:** branch is behind main and not merge-ready. Review overlap with #195 before merge. See the main active handoff and forensic audit for authoritative live status.
@@ -136,3 +136,17 @@ The Build378 source-contract test now asserts that provider reads, linked-accoun
 - The process-death host harness now retries transient result-file `cat` failures inside its existing polling deadline. A visible file whose read times out is not treated as an empty result and cannot terminate polling through Bash `set -e`.
 - The OpenRouter quota writer contention test now uses `AetherSettingsPreferenceWriteLock.beforeLockAttemptForTests` and confirms the worker reaches `Thread.State.BLOCKED` while the exact shared monitor is held. It no longer relies on a short timeout proving only that the worker did not finish.
 - These are regression-test/harness hardening changes; they do not change credential formats, quota semantics, provider routing or production permissions. Re-run exact-head Full/Lite and process-death workflows before integration.
+
+### Follow-up forensic repair — backup and restore snapshot fencing
+
+The follow-up review found that credential blob commits were fenced, but two read paths still copied `aether_settings` directly from `SharedPreferences.all`: portable backup serialization and restore rollback snapshot capture. A failed `commit()` can leave a candidate visible in the process cache before rollback completes, so either snapshot could have captured a non-durable candidate. In addition, the credential save functions performed validation/read-back/legacy cleanup outside one encompassing writer lock.
+
+The current code checkpoint now:
+- Holds the shared writer fence across the complete provider-key and linked-account save/validate/read-back/legacy-cleanup operations (nested commits remain safe because the monitor is reentrant).
+- Uses `snapshotBackupPreferenceFile` to copy `aether_settings` only while holding the same preference fence; both backup export and restore rollback snapshot capture use this helper.
+- Holds the preference fence through restore rollback snapshot creation and durable journal publication, preventing a credential writer from slipping between snapshot capture and the unresolved-restore marker.
+- Adds a concurrency regression test proving a backup preference snapshot blocks while the credential writer fence is held.
+
+Commits: `e606e511def779d6b3b99d3ca41094b0166ddf0b`, `06b5a5e2f38b59864fd8c6b1843ec07c3cf24053`, `76cc0ae38421fa3696b8c1b4615939b1b2f7df47`, `974afe14de39ed9a6fbd7dddd53f51800f96a49f`, `53747d7275eb91503f5688edadff5892261a9086`, `047f57d8dce3681347d15321ace46e5c83fb364a`.
+
+These are source/test changes only; no workflow run was found for the updated branch head. Run exact-head Full/Lite, process-death, docs hygiene and continuity before considering the repair validated.
