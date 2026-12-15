@@ -38,7 +38,8 @@ The bootstrap no longer requires the GNU `timeout` executable. This matters on m
 - Python owns one 330-second monotonic deadline across all download attempts.
 - curl and wget are launched with argument arrays (no shell interpolation), bounded transfer/connect timeouts, and one attempt per subprocess.
 - `subprocess.run(..., timeout=remaining)` terminates a stalled downloader; the outer loop performs at most three attempts within the same deadline.
-- The urllib fallback uses a bounded socket timeout and checks the total deadline before and after each chunk read.
+- The urllib fallback runs in an isolated child Python process. The parent uses `subprocess.run(..., timeout=remaining)`, so it can terminate a blocked `response.read()` even when a server keeps trickling bytes and never trips the socket inactivity timeout.
+- `ci/test_gradle_bootstrap.py` starts a local slow-trickle HTTP server and verifies that the child transfer is terminated by the absolute deadline; this is a behavioral regression test, not only a source-string assertion.
 - Partial files are removed before retry; the existing SHA-256 verification, atomic promotion, archive traversal/symlink checks and extraction limits remain unchanged.
 - `ci/test_gradle_bootstrap.py` asserts the portable deadline/retry contract and rejects a GNU `timeout --signal` dependency.
 
