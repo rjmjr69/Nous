@@ -5,47 +5,57 @@
 **Source of truth:** GitHub `main`. Dropbox mirror is **not verified current**.  
 **Resume rule:** Read `AGENTS.md`, `docs/AGENT_CONTINUITY_PROTOCOL.md`, `docs/INTEGRATION_ACCEPTANCE_POLICY.md`, `docs/GUI_RESEARCH_AND_DIRECTION.md`, `docs/ROADMAP.md`, this handoff and `docs/agent-state.json`; then verify live refs and exact-head checks.
 
-## Current live status — 2026-12-15 04:38:12 UTC (authoritative; read this first)
+## Current live status — 2026-12-15 13:55 UTC (authoritative; read this first)
 
-- Live GitHub `main` SHA: `83d140504d57fe0328807e49b379a0351e5aaac2`. Re-fetch the branch ref before any mutation; older handoff and ledger SHAs are historical.
-- Owner direction remains: finish verified work into `main`, keep independent work moving, do not leave new branches idle, and never claim branch-only work is integrated.
-- Five PRs are open: #195, #199, #200, #201 and #203. PR #202 is closed unmerged as superseded by #201. No PR has been merged in this checkpoint.
-- Branch inventory last counted 306 refs. The connected GitHub actions expose no remote branch-delete operation; #202's source ref and other stale refs remain until deletion is performed through a supported GitHub interface. Do not claim branch deletion.
-- Build378 is still the latest verified integrated APK baseline: version 1.10.324 / versionCode 378 / source `b3f969c62f8faea92257b52856cb43a7dbda673f`. Full: 49,988,742 bytes, SHA-256 `afbd0068f312bb5ee1882f7971ea5aa7f9a7d21e688f1b367323d7357a7aa770`. Lite: 28,936,332 bytes, SHA-256 `9f1fba0b2ecd89991b1de9c6985fa1d5de84f75c4b660b7efa425a6282f8e0a8`. Physical ARM64 owner-device acceptance remains pending.
+- Live GitHub `main` SHA: `1581f4a729154e373353f99d5e85ad1f86a67830`. Build378 remains the latest verified integrated app source `b3f969c62f8faea92257b52856cb43a7dbda673f`, version 1.10.324 / versionCode 378. Later main commits are governance/documentation updates; no newer app build or APK is claimed.
+- Owner direction: finish verified work into `main`, continue parallel streams, do not leave new branches idle, and never report branch-only work as integrated.
+- Five PRs remain open: #195, #199, #200, #201 and #203. PR #202 remains closed unmerged as superseded by #201. No PR has been merged in this checkpoint.
+- Branch inventory last counted 306 refs; not re-counted in this checkpoint. The connected GitHub integration still exposes no remote branch-delete operation. Do not claim stale refs have been deleted.
+- The Build378 Full/Lite APKs remain the latest verified release baseline; physical ARM64 owner-device acceptance remains pending.
 
-### Live integration queue
+### Current integration queue
 
-| PR | Workstream / branch | Exact head | Main divergence | Exact-head checks |
+| PR | Workstream | Exact head | Main divergence | Current evidence |
 |---|---|---|---|---|
-| #200 | Credential durability / `security/credential-commit-durability-20261214` | `35cbcf88018ca7d9d1fb8f437e6a854bcf4f56b4` | 110 ahead / 20 behind; mergeable | Full/Lite `49464197785` running; process-death `49464197786` running; docs `49464197809` pass; continuity `49464197799` pass |
-| #195 | Scheduler/restore / `feature/background-scheduler-reconciliation-current-mainline` | `0184a1f102e059a2e13c07553299d70a5fc5e458` | 448 ahead / 13 behind; mergeable | Full/Lite `49462671485` running; process-death `49462671206` running; docs `49462671169` pass; continuity `49462671185` pass |
-| #199 | Parser/research integrity / `security/html-cdata-linear-parser-20261214` | `970b219482e1054b75175da2ffc2a723d18e8024` | 105 ahead / 20 behind; mergeable | Full/Lite `49464094109` queued; process-death `49464094173` running; docs `49464094095` pass; continuity `49464094096` pass |
-| #201 | Gradle wrapper + recovery collector / `deps/gradle-9-9-4-security-only` | `69a943245f64574ac7fdcda1bc1832352bc51ebb` before this handoff sync | 49 ahead / 20 behind; not mergeable/currently behind | Collector pagination and attempt-bound job retrieval were just fixed; exact-head CI and fresh review pending |
-| #203 | GUI progressive disclosure / `ui/message-metadata-progressive-disclosure-20261215` | `060fa909b3215d2664b8cb09250378ae616e0121` | 53 ahead / 20 behind; dirty merge conflict | Code head `cda7393` passed earlier; later docs-only commits have no exact-head checks; reconcile conflict before revalidation |
+| #200 | Credential durability | `5dba8c38d78c271ea6df8821801cb428ae6f1716` | 115 ahead / 23 behind | Full/Lite and process-death passed on prior head `35cbcf8`; current head adds quota lock contention and retry-safe process-death harness changes. Exact-current-head gates and fresh review pending. |
+| #195 | Scheduler / restore | `a9a71985686faa8ecf3eb97336dfb62ed89aee49` | 451 ahead / 16 behind | Full/Lite and docs/continuity passed on prior head `0184a1f`. Process-death retry attempt 2 is running on that prior head; current harness-updated head still needs fresh exact-head gates/review. |
+| #199 | Parser / research integrity | `970b219482e1054b75175da2ffc2a723d18e8024` | 105 ahead / 23 behind | Full/Lite `49464094109`, process-death `49464094173`, docs `49464094095`, continuity `49464094096` all passed on this exact head. Fresh independent review pending. |
+| #201 | Gradle bootstrap / recovery collector | `f1d6ab026fecc7e69a7eb247774706208707a877` | 59 ahead / 23 behind | Fixed active-run truncation and extracted the production Gradle downloader for a shared-deadline retry test. Exact-head CI/review pending. |
+| #203 | GUI progressive disclosure | `060fa909b3215d2664b8cb09250378ae616e0121` | 53 ahead / 23 behind | Still dirty/conflicted with main. Original code head `cda7393` passed earlier; later docs-only commits remain unverified. Resolve conflict before new checks. |
 
-### Required integration order
+### Integration order
 
-1. **PR #200 first.** Its shared credential read/write monitor, rollback and durability fence is the prerequisite for the overlapping restore work.
-2. **PR #195 second.** Reconcile it against the merged #200 fence; then re-run exact-head Full/Lite, process-death/no-replay, docs, continuity and independent review. Recent fixes include deferred credential reads after interrupted restore, durable audit-before-connector-dispatch, restore-gated reconciliation, occurrence-ledger rollback, exact rule IDs, Run Now scope fingerprints, bounded restored approvals, SMS package visibility and deterministic Robolectric lock tests.
-3. **PR #199 next.** Its parser candidate caching across CDATA, exact research excerpt/hash integrity and timeout/gtimeout capability probing are implemented; exact-head CI is running and must be green.
-4. **PR #203 GUI.** Resolve its dirty conflict with live main, rerun gates and complete TalkBack/physical ARM64 visual acceptance. Keep the minimal polished chat-first GUI direction; do not expand the screen into a dashboard.
-5. **PR #201 build/recovery infrastructure.** The collector now paginates every open PR and run/job page and queries jobs by recorded `run_attempt`. Validate it on exact head and reconcile the 20-commit main divergence. PR #202 remains closed and must not be merged.
+1. **#200 first:** credential rollback/read/write fence. Do not merge until exact-current-head CI and fresh review pass, then reconcile its overlap with #195.
+2. **#195 second:** reconcile scheduler/restore changes against the merged #200 fence; require new exact-head Full/Lite, process-death, docs, continuity and review gates.
+3. **#199 next:** independent parser/research changes; exact-head automated gates currently pass, fresh review remains pending.
+4. **#203 GUI:** resolve dirty conflict, rerun gates and complete TalkBack/physical ARM64 acceptance. Preserve the minimal, polished, chat-first direction.
+5. **#201 infrastructure:** validate the active-run collector and production Gradle downloader on exact head; reconcile 23 commits behind main before merge. #202 remains closed and must not be merged.
 
-### Recovery snapshot and process-death evidence
+### Active process / retry
 
-- Recovery snapshot run `49446993011` produced artifact `16836961223`, name `nous-agent-recovery-snapshot-2`, SHA-256 `1fdc683fb6049877b866a43ae03b5645ecd6dcc0a8e5bb4267011ccbf3a43ff3`, on snapshot main SHA `f175e81092d4b95768614cf435a04ad0baf5b740`. It captured six open PRs and twelve active jobs at that historical point. The 15-minute schedule is configured, but a scheduled-event run has not been separately confirmed; re-query live state.
-- The recovery collector in PR #201 now paginates open PRs, workflow runs and jobs, and uses `/actions/runs/{run_id}/attempts/{run_attempt}/jobs` so a retry cannot be mistaken for a different attempt. Tests cover multiple pages and attempt-specific paths.
-- Last successful process-death/no-replay pass: run `49373621544` on source `cb82bdb343488f97c329a5cf49917a461e891f6c`. Do not attribute that pass to Build378 source `b3f969c` or current main.
-- Changes from `cb82bdb` through `b3f969c`: `AetherAI/gradlew` gained bounded download timeouts, temporary archive handling, checksum validation before promotion and atomic promotion; `.github/workflows/build.yml` added wrapper syntax and bootstrap behavior tests before build; `scripts/test-agent-process-death.sh` increased launcher wait bounds, uses `am start -W`, and bounds PID readiness.
-- Later process-death run `49400529060` failed when `com.android.phone` reported an ANR and `am start -W` timed out. It is not a pass. A fresh successful process-death run on the newer harness/main source is still required.
+- PR #195 process-death run `49462671206`, attempt 2, job `152582071654`, started `2026-12-15T13:52:26Z`; currently in progress. This retry tests source head `0184a1f102e059a2e13c07553299d70a5fc5e458`, not current PR head `a9a7198`.
+- Attempt 1 failed before probe execution because the emulator stayed offline during boot and Android reported repeated `com.android.phone` startup ANRs. It was an emulator infrastructure failure, not a NOUS replay assertion.
+- Current host harness retries transient result-file reads inside the overall deadline and requires a successful non-empty read before interpreting a result.
 
-### Immediate work
+### PR #201 forensic fixes in this checkpoint
 
-- Poll #200, #195 and #199 exact-head runs; inspect any failures rather than retrying blindly.
-- Re-fetch #201 after this handoff/ledger commit, then verify collector pagination tests and exact-head CI; do not merge while 20 commits behind main.
-- Reconcile #203's dirty merge conflict and revalidate only after the conflict resolution.
-- Update the mainline handoff/ledger and Dropbox mirror from live refs. Dropbox's last continuation paper still points to older main SHA `6392472`; it is not authoritative until synchronized.
-- Preserve deferred #159 Phase 0 plan refresh and #163 OAuth AtomicFile/PKCE transaction port. Do not wholesale merge obsolete branches.
+- Recovery collector now preserves **every active workflow run** independently of the 20-entry completed-history cap; a regression test covers 25 active runs plus historical runs.
+- Gradle downloader moved from an embedded shell heredoc into `ci/gradle_download_driver.py`. The wrapper calls that production driver; its behavioral test now exercises the actual retry loop using forced urllib transport and one shared deadline, rather than timing only an isolated child process.
+- The driver still uses bounded subprocess execution, chunked urllib reads, checksum-before-promotion, atomic ZIP promotion and path/symlink/expanded-size extraction guards.
+- Agent-state validator status corrected; stale "all branches synchronized and mergeable" completion claim replaced with the latest verified action. Current main and branch divergence records refreshed. Process registry now tracks only the active retry and records its provider-observed `started_at`.
+
+### Build378 release baseline
+
+Build378 remains the latest verified integrated app source: version 1.10.324 / versionCode 378 / source `b3f969c62f8faea92257b52856cb43a7dbda673f`. Full APK: 49,988,742 bytes, SHA-256 `afbd0068f312bb5ee1882f7971ea5aa7f9a7d21e688f1b367323d7357a7aa770`. Lite APK: 28,936,332 bytes, SHA-256 `9f1fba0b2ecd89991b1de9c6985fa1d5de84f75c4b660b7efa425a6282f8e0a8`. The Dropbox archive is recorded as verified in the ledger. No Build379 APK is claimed. Physical ARM64 acceptance remains pending.
+
+### Immediate next actions
+
+- Poll PR #195 retry attempt 2; once complete, record its actual conclusion and keep it attributed to `0184a1f`.
+- Re-run exact-head CI for current #200 and #195 heads; current branch commits were created through the GitHub file API and no fresh exact-head runs have yet been recorded.
+- Validate PR #201 collector/downloader tests and request fresh review on `f1d6ab0`.
+- Keep PR #199's exact-head passes intact while fresh review runs.
+- Reconcile PR #203 against live main before any merge attempt.
+- Keep Dropbox mirror synchronized only after verifying the latest artifact/source metadata; no new APK artifacts were created in this checkpoint.
 
 ---
 
