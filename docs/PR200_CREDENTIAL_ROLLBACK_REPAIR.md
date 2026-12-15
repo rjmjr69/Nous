@@ -30,3 +30,9 @@ The harness now captures `dumpsys activity lastanr`, CPU pressure, `dumpsys cpui
 - Added tests proving ordinary credential writes are rejected while a restore journal can still replay, while an authenticated owner restore may write inside its own transaction and ordinary writes resume after the journal reaches a terminal state.
 - Retained migration checks for malformed legacy roots, mismatched provider identifiers, malformed residue, authenticated-record precedence and absent-vs-present-blank ciphertext distinction.
 - These tests are now part of PR #200's exact source; fresh Full/Lite and process-death CI are required on the new head. No pass is claimed yet.
+
+
+## Credential migration test compile correction — 2026-12-15 00:33 UTC
+
+- The first PR #200 exact-head Full/Lite run compiled production sources but failed test compilation: `SecureKeyVaultMigrationValidationTest` passed `previousAuthoritative`, while the current helper signature is `previousAuthoritativeValue`.
+- Corrected both call sites in commit `91e69a0d38a1959cb4e3beaad29d960f17ab07af`. This is a test fixture/API-name mismatch, not a production credential durability failure. Fresh exact-head Full/Lite CI is required; no pass is claimed.

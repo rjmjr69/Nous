@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T00:22:00Z",
+  "updated_at_utc": "2026-12-15T00:33:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -31,7 +31,7 @@
       "conclusion": "success",
       "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "Mainline b3f969c Full/Lite CI passed. Build378 / 1.10.324 / versionCode 378 APKs were retrieved from artifact 16819738839 and independently checked for exact size and SHA-256. Process-death/no-replay passed previously on cb82bdb; no app source changes occurred in the later Gradle checksum-test commits. Dropbox archive remains pending."
+    "note": "Mainline b3f969c Full/Lite CI passed. Build378 / 1.10.324 debug APKs were retrieved, manifest metadata verified, and SHA-256/size checks recorded. APK installer bundle, source archive, build diagnostics and supply-chain evidence are now uploaded to Dropbox and confirmed. Process-death/no-replay last passed on cb82bdb; later main commits changed only CI/docs."
   },
   "active_integration_candidate": {
     "pr": 195,
@@ -704,38 +704,38 @@
     {
       "pr": 200,
       "branch": "security/credential-commit-durability-20261214",
-      "head": "5cda962735870be34744576e061f80d5ba2754cd",
-      "base_sha": "0fa02b9322c99e2c834230954f51a3be6d5779fc",
-      "status": "credential_migration_regressions_added_exact_head_validation_pending",
-      "next": "Expanded SecureKeyVaultMigrationValidationTest coverage has been ported from the broad PR #194. Run exact-head Full/Lite, process-death/no-replay, docs hygiene, continuity and fresh review. Do not merge until all pass.",
+      "head": "91e69a0d38a1959cb4e3beaad29d960f17ab07af",
+      "base_sha": "6392472dad5014054ba5ae73e6e095a764819c96",
+      "status": "credential_migration_regression_parameter_fix_exact_head_validation_pending",
+      "next": "Corrected the copied rollback fixture's named argument to `previousAuthoritativeValue`, matching the current SecureKeyVault helper signature. Run exact-head Full/Lite and process-death/no-replay, docs hygiene, continuity and fresh review; do not merge until all pass.",
       "ahead_behind": {
-        "ahead": 47,
+        "ahead": 49,
         "behind": 0
       },
       "checks": [
         {
           "name": "Android Full/Lite CI",
           "status": "unverified",
-          "head_sha": "5cda962735870be34744576e061f80d5ba2754cd",
-          "note": "New migration/rollback and restore-journal boundary tests added in commit 123405aa33aab62ddd0f24b417946788f4303fdd; exact-head run pending."
+          "head_sha": "91e69a0d38a1959cb4e3beaad29d960f17ab07af",
+          "note": "Previous exact-head compile failed because two tests used stale named argument `previousAuthoritative`; both now use `previousAuthoritativeValue` in commit 91e69a0d. Exact-head run required."
         },
         {
           "name": "Process-death/no-replay",
           "status": "unverified",
-          "head_sha": "5cda962735870be34744576e061f80d5ba2754cd",
-          "note": "Prior run failed before replay assertions due emulator system-service startup instability; fresh exact-head pass required."
+          "head_sha": "91e69a0d38a1959cb4e3beaad29d960f17ab07af",
+          "note": "Prior process-death runs failed before replay assertions due app/emulator startup ANR and severe guest CPU pressure; exact-head diagnostic run required."
         },
         {
           "name": "Docs hygiene",
           "status": "unverified",
-          "head_sha": "5cda962735870be34744576e061f80d5ba2754cd",
-          "note": "Credential repair handoff updated; exact-head docs check pending."
+          "head_sha": "91e69a0d38a1959cb4e3beaad29d960f17ab07af",
+          "note": "Credential migration and rollback parameter correction recorded."
         },
         {
           "name": "Agent continuity",
           "status": "unverified",
-          "head_sha": "5cda962735870be34744576e061f80d5ba2754cd",
-          "note": "Exact-head continuity check pending."
+          "head_sha": "91e69a0d38a1959cb4e3beaad29d960f17ab07af",
+          "note": "Exact-head continuity run required."
         }
       ],
       "owner_gates": [
@@ -801,15 +801,40 @@
       "full": "com.aetherai.app",
       "lite": "com.aetherai.app.lite"
     },
-    "note": "Build378 / 1.10.324 debug APKs from exact main CI run 49412900410 at b3f969c. Full=49,988,742 bytes, SHA-256 afbd0068...a7aa770. Lite=28,936,332 bytes, SHA-256 9f1fba0b...f2e0a8. Lite remains 423,796 bytes below the 29,360,128-byte (28 MiB) ceiling, exceeding the required 100 KB headroom. ZIP archive=66,905,180 bytes, SHA-256 421e342a...172feb4. GitHub artifact is verified; Dropbox transfer to /NOUS/Builds/APK/ is not yet confirmed."
+    "note": "Build378 / 1.10.324 debug APKs from exact main CI run 49412900410 at b3f969c. Full=49,988,742 bytes, SHA-256 afbd0068...a7aa770. Lite=28,936,332 bytes, SHA-256 9f1fba0b...f2e0a8. Lite remains 423,796 bytes below the 29,360,128-byte (28 MiB) ceiling, exceeding the required 100 KB headroom. ZIP archive=66,905,180 bytes, SHA-256 421e342a...172feb4. GitHub artifact is verified; Dropbox transfer to /NOUS/Builds/APK/ is not yet confirmed.",
+    "dropbox_archive": {
+      "status": "completed",
+      "uploaded_at_utc": "2026-12-15T00:29:51Z",
+      "files": [
+        {
+          "path": "/NOUS/Builds/APK/NOUS-Build378-Installers-and-Verification.zip",
+          "file_id": "id:neeG4a7ngUAAAAAAAAAAYw",
+          "size_bytes": 66198688
+        },
+        {
+          "path": "/NOUS/Builds/Source-Archives/NOUS-Build378-source-archive-run3554.zip",
+          "file_id": "id:neeG4a7ngUAAAAAAAAAAZA",
+          "size_bytes": 2809612
+        },
+        {
+          "path": "/NOUS/Builds/Diagnostics/NOUS-Build378-diagnostics-run3554.zip",
+          "file_id": "id:neeG4a7ngUAAAAAAAAAAZg",
+          "size_bytes": 86297085
+        },
+        {
+          "path": "/NOUS/Builds/Diagnostics/NOUS-Build378-supply-chain-evidence-run3554.zip",
+          "file_id": "id:neeG4a7ngUAAAAAAAAAAZQ",
+          "size_bytes": 67012076
+        }
+      ],
+      "note": "All four files uploaded to the existing NOUS Build archive folders and confirmed completed by Dropbox."
+    }
   },
   "last_completed": {
-    "action": "Closed superseded broad PRs #194 and #197; ported additional credential migration, failed-cache rollback and restore-journal write-boundary tests into PR #200; integrated current main documentation.",
+    "action": "Fixed the credential migration regression fixture's named parameter mismatch after exact-head Kotlin compilation identified it.",
     "evidence": [
-      "PR #194 closed",
-      "PR #197 closed",
-      "PR #200 test commit:123405aa33aab62ddd0f24b417946788f4303fdd",
-      "PR #200 documentation commit:5cda962735870be34744576e061f80d5ba2754cd"
+      "PR200 fix commit:91e69a0d38a1959cb4e3beaad29d960f17ab07af",
+      "SecureKeyVault helper signature:previousAuthoritativeValue"
     ]
   },
   "mainline_validation": {
@@ -901,5 +926,5 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "Validate PR #200's new exact-head credential migration tests and process-death gate; continue PR #195 scheduler/SMS repair validation and PR #199/#202 focused gates. Keep Build378 artifact hashes and Lite 28 MiB ceiling intact."
+  "next": "Validate PR #200's expanded credential migration and failed-write rollback tests on the corrected exact head. Investigate process-death startup ANR separately; do not merge before all gates and review pass."
 }

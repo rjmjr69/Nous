@@ -244,3 +244,9 @@ Do not ask the owner to repeat this operating directive. It is persistent projec
 - Closed PR #194 without merging its mixed branch. Its changes were split across focused candidates: scheduler/restore/updater/SMS in PR #195; HTML parser in PR #199; credential durability in PR #200; isolated Gradle/AGP/Kotlin toolchain trial in PR #202.
 - Ported the remaining unique `SecureKeyVaultMigrationValidationTest` cases from #194 to PR #200, including failed SharedPreferences cache rollback and restore-journal write-boundary tests.
 - Confirmed the app build configuration and process-death runner from #194 are already present in current main. Do not merge the broad branch wholesale; exact-head validation remains required on the focused PRs.
+
+
+## Credential migration test compile correction — 2026-12-15 00:33 UTC
+
+- The first PR #200 exact-head Full/Lite run compiled production sources but failed test compilation: `SecureKeyVaultMigrationValidationTest` passed `previousAuthoritative`, while the current helper signature is `previousAuthoritativeValue`.
+- Corrected both call sites in commit `91e69a0d38a1959cb4e3beaad29d960f17ab07af`. This is a test fixture/API-name mismatch, not a production credential durability failure. Fresh exact-head Full/Lite CI is required; no pass is claimed.
