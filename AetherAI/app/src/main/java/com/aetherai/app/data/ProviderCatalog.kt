@@ -45,6 +45,7 @@ object ProviderCatalog {
             defaultModel = "gemini-3.8-flash",
             presetModels = listOf(
                 ModelPreset("gemini-3.8-flash", "Gemini 3.8 Flash (Free Tier model)", isFreeTier = true),
+                ModelPreset("gemini-3.6-flash", "Gemini 3.6 Flash (Free Tier model)", isFreeTier = true),
                 ModelPreset("gemini-3.5-flash-lite", "Gemini 3.5 Flash-Lite (Free Tier model)", isFreeTier = true)
             ),
             isFreeTierDefault = true,
@@ -237,6 +238,7 @@ object ProviderCatalog {
     fun isKnownGeminiFreeTierModel(modelId: String): Boolean =
         modelId.trim().lowercase(java.util.Locale.ROOT) in setOf(
             "gemini-3.8-flash",
+            "gemini-3.6-flash",
             "gemini-3.5-flash-lite"
         )
 
@@ -245,7 +247,7 @@ object ProviderCatalog {
         if (!providerId.equals("gemini", ignoreCase = true)) return modelId
         return when (modelId.trim().lowercase(java.util.Locale.ROOT)) {
             "gemini-2.5-flash" -> "gemini-3.5-flash-lite"
-            "gemini-3.5-flash" -> "gemini-3.8-flash"
+            "gemini-3.5-flash" -> "gemini-3.6-flash"
             else -> modelId
         }
     }
