@@ -42,11 +42,12 @@ required = {
 driver_required = {
     "single monotonic deadline": "deadline = monotonic() + total_budget",
     "three bounded attempts": "for attempt in range(3)",
-    "curl connect timeout": '"--connect-timeout", "15"',
-    "bounded curl transfer": '"--max-time", str(max(1, min(300, int(remaining))))',
     "shared child-process deadline": "subprocess.run(command, check=True, timeout=remaining)",
-    "urllib fallback isolated in child": "def _urllib_child()",
-    "urllib child reads in chunks": "response.read(1048576)",
+    "streaming urllib transport isolated in child": "def _urllib_child()",
+    "streaming response chunks": "response.read(1048576)",
+    "streaming byte ceiling": "downloaded_bytes > max_bytes",
+    "default 256 MiB download ceiling": "DEFAULT_MAX_DOWNLOAD_BYTES = 268435456",
+    "environment-configurable size ceiling": "NOUS_GRADLE_DOWNLOAD_MAX_BYTES",
     "shared retry delay budget": "sleep(min(retry_delay, remaining))",
     "finite deadline validation": "math.isfinite(total_budget)",
     "finite retry delay validation": "math.isfinite(retry_delay)",
@@ -139,7 +140,7 @@ def verify_empty_download_retries_before_failing():
     attempts = []
 
     def empty_then_valid_process(command, *, check, timeout):
-        destination = command[-1]
+        destination = command[-2]
         attempts.append(destination)
         with open(destination, "wb") as output:
             if len(attempts) > 1:
@@ -212,6 +213,49 @@ def verify_production_driver_uses_one_deadline_across_retries():
 
 
 
+def verify_streaming_download_size_limit_is_enforced():
+    class OversizedHandler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(200)
+            self.end_headers()
+            try:
+                self.wfile.write(b"x" * 8192)
+            except BrokenPipeError:
+                pass
+
+        def log_message(self, *_args):
+            pass
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), OversizedHandler)
+    server.daemon_threads = True
+    server_thread = threading.Thread(target=server.serve_forever, daemon=True)
+    server_thread.start()
+    url = "http://127.0.0.1:%d/oversized" % server.server_address[1]
+    try:
+        with tempfile.TemporaryDirectory() as directory:
+            destination = str(Path(directory) / "gradle.zip.part")
+            try:
+                download(
+                    url,
+                    destination,
+                    deadline_seconds=5.0,
+                    retry_delay_seconds=0.0,
+                    max_download_bytes=1024,
+                    transport="urllib",
+                )
+            except RuntimeError as error:
+                if "size limit" not in str(error):
+                    raise
+            else:
+                raise SystemExit("Gradle downloader accepted an oversized response.")
+            if os.path.exists(destination):
+                raise SystemExit("Oversized Gradle response left a partial archive behind.")
+    finally:
+        server.shutdown()
+        server.server_close()
+        server_thread.join(timeout=1.0)
+
+
 def verify_non_finite_download_budgets_are_rejected():
     url = "https://services.gradle.org/distributions/gradle-test-bin.zip"
     for raw in ("nan", "inf", "-inf"):
@@ -255,5 +299,6 @@ def verify_non_finite_download_budgets_are_rejected():
 verify_retry_count_with_controlled_clock_and_process_responses()
 verify_empty_download_retries_before_failing()
 verify_non_finite_download_budgets_are_rejected()
+verify_streaming_download_size_limit_is_enforced()
 verify_production_driver_uses_one_deadline_across_retries()
-print("Gradle bootstrap portable deadline/retries, interruptible urllib fallback, checksum, atomic promotion and extraction safety verified.")
+print("Gradle bootstrap portable deadline/retries, streaming byte cap, checksum, atomic promotion and extraction safety verified.")
