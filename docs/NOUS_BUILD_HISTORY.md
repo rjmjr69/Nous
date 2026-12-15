@@ -1,11 +1,15 @@
-## Current integrated and preview evidence — 2026-12-12
+## Current integrated and preview evidence — 2026-12-15
 
-- **Integrated main:** Build376, Android 1.10.322 / versionCode 335. Latest successful mainline Android CI #2742 validates app source SHA `8e55ac3ed4d22be073891e35b7aa8b18297fa292`; current main docs head `d4e5adbcf14ac20e2be0045ac2134fd35b4acea0` has no Android build. No Build378 feature is merged yet.
-- **Build377 standalone GUI preview:** PR #155 run #2817 passed on branch head `6110dd642a6289a95e331e9ec5203b5b7f530a50` (run ID `49022136245`). Full/Lite APK archive artifact #16637428808; source archive #16637034427; diagnostics #16638145424; supply-chain evidence #16638175264. Full APK 51,989,024 bytes, SHA-256 `f6ac2262d37b7639d57fe32aa0b40d45b705e542faf412abf04582e673b35318`; Lite APK 29,142,650 bytes, SHA-256 `25ae8373a96a27b3113381f257fc0e33c47d6f2fe618f9a14c9e118833bc73bc`. VersionCode 377 / versionName 1.10.323; debug/test-only, not production-signed. This is a branch preview, not mainline.
-- **Build378 combined candidate:** PR #171, branch `integration/build377-appfunctions-mcp`, source head `e47ddea23d6b7c8ec7ef69bddb77751c6ed468b9`, 116 ahead / 0 behind main at last compare. Android CI #2970 is in progress; process-death #269 is pending; continuity #61 and Penpot #162 passed on that exact head. The candidate includes Build377 GUI, restore/vault fixes, Android AppFunctions bridge, MCP tool trust registry, backup policy fixes and reduced-motion-aware navigation transition. No Build378 APK is validated yet.
-- **Device acceptance:** Build377 preview has not been confirmed installed/accepted by the owner. Build378 acceptance must be repeated on the exact merged-main Full/Lite artifacts; CI is not physical-device acceptance.
+- **Integrated main application:** Build378, Android 1.10.324 / versionCode 378, source SHA `b3f969c62f8faea92257b52856cb43a7dbda673f`. Android CI run `49412900410` passed Full/Lite tests, lint, release minification, APK assembly, size checks and SBOM generation. The application source is unchanged by subsequent documentation-only main commits.
+- **Full APK:** 49,988,742 bytes; SHA-256 `afbd0068f312bb5ee1882f7971ea5aa7f9a7d21e688f1b367323d7357a7aa770`; package `com.aetherai.app`.
+- **Lite APK:** 28,936,332 bytes; SHA-256 `9f1fba0b2ecd89991b1de9c6985fa1d5de84f75c4b660b7efa425a6282f8e0a8`; package `com.aetherai.app.lite`. Lite is 423,796 bytes below the 29,360,128-byte budget.
+- **Process-death:** latest successful no-replay evidence remains on older source `cb82bdb343488f97c329a5cf49917a461e891f6c`; it is not attributed to Build378. Later harness run `49400529060` failed due emulator/system startup instability and is not a pass.
+- **Build379 candidate:** PR #203, current head `72ffe74d756400be1809b10dc5f09364a4044ea8`. Prior Full/Lite, process-death, docs and continuity checks passed on ancestor `cda7393b91b2accd6f5862ea2e97bce9ef326349`; current head has no matching exact-head workflow evidence. No Build379 APK is verified.
+- **Other open integration candidates:** #195, #199, #200 and #201. Current heads, divergence, unresolved reviews and stale workflow evidence are in `docs/ACTIVE_HANDOFF.md` and `docs/FORENSIC_AUDIT_2026-12-15.md`. PR #202 is closed/superseded by #201.
+- **Dropbox:** Build378 APK/source/diagnostics/supply-chain archive metadata and Dropbox content_hash values were previously verified. This confirms those Build378 archives only; it does not verify that the Dropbox documentation/source mirror matches the latest main.
+- **Device acceptance:** physical ARM64 owner-device acceptance remains pending. CI success is not device acceptance.
 
-
+Historical Build376/377 and earlier checkpoints below are retained for traceability. They are not the current release baseline.
 ---
 
 # CURRENT CHECKPOINT — December 12, 2026 (Build368 workflow cleanup; Build367 merged)
