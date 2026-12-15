@@ -128,6 +128,20 @@ object SecureKeyVault {
         return if (fileName == "aether_settings") AetherSettingsPreferenceWriteLock.wrap(preferences) else preferences
     }
 
+    /**
+     * A failed SharedPreferences commit can leave a candidate visible in the process cache
+     * until rollback finishes. Backup export and restore rollback snapshots must therefore
+     * take their aether_settings read snapshot under the same writer fence as credential writes.
+     */
+    private fun snapshotBackupPreferenceFile(context: Context, fileName: String): Map<String, *> {
+        val source = backupPreferenceFile(context, fileName)
+        return if (fileName == "aether_settings") {
+            AetherSettingsPreferenceWriteLock.withLock { source.all }
+        } else {
+            source.all
+        }
+    }
+
     @Volatile internal var aeadForTests: Aead? = null
     @Volatile internal var credentialBlobCommitForTests: ((SharedPreferences.Editor) -> Boolean)? = null
     @Volatile internal var credentialBlobRollbackForTests: ((SharedPreferences.Editor) -> Boolean)? = null
@@ -576,7 +590,7 @@ object SecureKeyVault {
         allowUnreadableExisting: Boolean,
         startupReadFailureActive: Boolean,
         allowAuthenticatedRestoreTransaction: Boolean = false
-    ) {
+    ) = AetherSettingsPreferenceWriteLock.withLock {
         requireProviderKeyWriteAllowed(startupReadFailureActive, allowUnreadableExisting)
         requireCredentialWriteAllowedDuringRestore(
             allowAuthenticatedRestoreTransaction = allowAuthenticatedRestoreTransaction,
@@ -675,7 +689,7 @@ object SecureKeyVault {
         allowUnreadableExisting: Boolean,
         startupReadFailureActive: Boolean,
         allowAuthenticatedRestoreTransaction: Boolean = false
-    ) {
+    ) = AetherSettingsPreferenceWriteLock.withLock {
         requireProviderKeyWriteAllowed(startupReadFailureActive, allowUnreadableExisting)
         requireCredentialWriteAllowedDuringRestore(
             allowAuthenticatedRestoreTransaction = allowAuthenticatedRestoreTransaction,
@@ -738,9 +752,9 @@ object SecureKeyVault {
         put("preferenceFiles", JSONObject().apply {
             listOf("aether_settings", "nous_skill_packs_v1", "nous_deep_control_guard_v1",
                 "nous_assistant_persona").forEach { fileName ->
-                val source = context.getSharedPreferences(fileName, Context.MODE_PRIVATE)
+                val snapshot = snapshotBackupPreferenceFile(context, fileName)
                 val safe = JSONObject()
-                source.all.forEach { (key, value) ->
+                snapshot.forEach { (key, value) ->
                     if (isRestorableBackupPreferenceKey(key)) when (value) {
                         is String, is Boolean, is Int, is Long, is Float -> safe.put(key, value)
                         is Set<*> -> safe.put(key, JSONArray(value.filterIsInstance<String>()))
@@ -1457,7 +1471,7 @@ object SecureKeyVault {
             "An earlier restore transaction still needs recovery before another restore can start."
         }
         val snapshots = RESTORE_ROLLBACK_PREFERENCE_FILES.associateWith { fileName ->
-            context.getSharedPreferences(fileName, Context.MODE_PRIVATE).all.mapValues { (_, value) ->
+            snapshotBackupPreferenceFile(context, fileName).mapValues { (_, value) ->
                 if (value is Set<*>) value.filterIsInstance<String>().toSet() else value
             }
         }
