@@ -672,7 +672,7 @@ object NousSkillPackEngine {
                 context,
                 "CONNECTOR_EXEC",
                 "${connector.name}: ${preview.replace('\n', ' ')}",
-                "DISPATCHED"
+                "DISPATCH_AUTHORIZED"
             )
         ) {
             "The security audit could not be durably persisted; no connector request was sent. Approve the action again."
