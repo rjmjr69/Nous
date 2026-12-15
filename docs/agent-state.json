@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T01:34:48Z",
+  "updated_at_utc": "2026-12-15T01:40:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -52,38 +52,38 @@
     "checks": [
       {
         "name": "Android Full/Lite CI",
-        "status": "unverified",
+        "status": "pending",
         "head_sha": "0be72094a7c6552fe445e556cb8345f77eb2f648",
         "run_id": null,
-        "note": "Previous run 49434361128 failed in the continuity validation preflight before Gradle; fresh exact-head run required after ledger repair."
+        "note": "Re-run on this exact ledger-reconciled head; previous head failed continuity validation due stale evidence."
       },
       {
         "name": "Process-death/no-replay",
-        "status": "unverified",
+        "status": "pending",
         "head_sha": "0be72094a7c6552fe445e556cb8345f77eb2f648",
         "run_id": null,
-        "note": "Previous run 49434361203 failed before replay assertions because the emulator/system processes stalled during foreground launch; fresh exact-head retry required."
+        "note": "Re-run on this exact ledger-reconciled head; previous head failed continuity validation due stale evidence."
       },
       {
         "name": "Docs hygiene",
-        "status": "unverified",
+        "status": "pending",
         "head_sha": "0be72094a7c6552fe445e556cb8345f77eb2f648",
         "run_id": null,
-        "note": "Previous run 49434361214 passed on the prior ledger revision; rerun after this ledger update."
+        "note": "Re-run on this exact ledger-reconciled head; previous head failed continuity validation due stale evidence."
       },
       {
         "name": "Agent Continuity",
-        "status": "unverified",
+        "status": "pending",
         "head_sha": "0be72094a7c6552fe445e556cb8345f77eb2f648",
         "run_id": null,
-        "note": "Previous run 49434361254 failed because candidate status and workstream check records violated the validated schema; this update repairs those records."
+        "note": "Re-run on this exact ledger-reconciled head; previous head failed continuity validation due stale evidence."
       },
       {
         "name": "CodeRabbit",
-        "status": "unverified",
+        "status": "pending",
         "head_sha": "0be72094a7c6552fe445e556cb8345f77eb2f648",
         "run_id": null,
-        "note": "All prior inline review threads are resolved; fresh review is required on the updated exact head."
+        "note": "Re-run on this exact ledger-reconciled head; previous head failed continuity validation due stale evidence."
       }
     ],
     "owner_gates": [
@@ -92,7 +92,7 @@
       "Fresh review must confirm parser bounds, quoted-attribute/raw-text handling and child-shell timeout behavior.",
       "Physical ARM64 acceptance remains a separate owner gate."
     ],
-    "next": "Rerun exact-head CI and process-death after this ledger repair. Inspect any remaining parser/test failures, request fresh review, then merge only after all gates pass."
+    "next": "Verify the fresh exact-head Full/Lite, process-death, docs hygiene, continuity and review results; resolve parser review findings before merge."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -908,7 +908,7 @@
     "Physical ARM64 owner-device acceptance is pending; CI is not device acceptance.",
     "After any code merge, run exact-main Full/Lite CI and process-death as applicable; verify source SHA, artifact IDs, package/versionCode, size and SHA-256."
   ],
-  "next_action": "Continue the live integration queue without waiting idle: finish PR #195 security/scheduler validation, complete PR #200 credential durability, repair PR #199 continuity and rerun its parser gates, fix PR #201's portable Gradle bootstrap, keep PR #202 isolated until toolchain compatibility is proven, and validate GUI PR #203. Do not merge any candidate with failed or unverified exact-head gates. After the first successful integration, verify resulting main SHA, Full/Lite APKs, version/package metadata, sizes and SHA-256, then archive the exact artifacts.",
+  "next_action": "Recheck current exact-head PR #199 validation after the ledger repair; continue PR #195/#200/#202 and GUI PR #203 in parallel, resolving review findings before any merge and preserving the Build378 APK evidence.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
