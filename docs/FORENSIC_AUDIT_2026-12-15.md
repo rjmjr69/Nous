@@ -103,3 +103,21 @@ Build378 / version 1.10.324 / versionCode 378 / app source `b3f969c62f8faea92257
 - Lite APK: 28,936,332 bytes; SHA-256 `9f1fba0b2ecd89991b1de9c6985fa1d5de84f75c4b660b7efa425a6282f8e0a8`; package `com.aetherai.app.lite`.
 - Android CI run `49412900410` verified the Build378 source/artifacts. Process-death/no-replay last passed on earlier source `cb82bdb343488f97c329a5cf49917a461e891f6c`, not Build378.
 - No Build379 artifact is claimed. Physical ARM64 acceptance and Dropbox re-verification remain pending.
+
+
+## Follow-up repairs after the initial audit — 2026-12-15
+
+The following confirmed issues were repaired on their existing PR branches (no new branch was created):
+
+| PR | Repair commit | Change | Current-head CI |
+|---|---|---|---|
+| #199 | `9c639130ce4a5447c1a87c55ff522d214d41c84f` | Process-death result-file reads now check the ADB `cat` result explicitly, retry only within the bounded deadline, and fail with diagnostics instead of returning false success after a command-substitution read failure. | No workflow run found for this exact head |
+| #201 | `03b9c887143a8d8313293f90617d513cf39a9a89` | Same process-death result-read hardening. The current Gradle bootstrap also uses the repository-local Python download driver with a shared monotonic deadline, bounded child processes, interruptible urllib fallback, checksum-before-promotion and extraction safety. Snapshot collector includes `pending`/`requested` active states and tests. | No workflow run found for this exact head |
+| #203 | `a679a35dd634155f743bbef542818c0f448ad1de` and `e465e2a9f891b7c57738e41dd5f8bcef9773afa2` | Same process-death result-read hardening. Added `ProviderAttributionFormatter` and tests; chat UI and copied diagnostics now distinguish configured provider from actual upstream serving provider and never infer actual provider when it is absent. | No workflow run found for final exact head |
+
+Additional source/test verification:
+- PR #199 currently has regression coverage for literal CDATA entity references, exact CDATA whitespace, adjacent paragraph newlines, CDATA inside title/textarea, repeated CDATA closing-tag candidate reuse, and input-bound enforcement for alternate result-link ordering. Current source uses bounded HTML for both link regex branches and preserves CDATA as structural literal segments. These are source/test-confirmed fixes but remain unverified by fresh CI on `9c63913`.
+- PR #201 currently avoids a GNU `timeout` prerequisite in `AetherAI/gradlew`; the Python driver uses a single monotonic total deadline for retries and child-process transfers. The retry-count test uses a controlled clock/process mock, separate from the real-child deadline test. The snapshot collector recognizes queued, pending, requested, in-progress and waiting states and has dedicated regression tests.
+- PR #203's visible message metadata already displayed missing upstream provider as “not reported”; the forensic pass found the copied-diagnostics path still fell back to the configured provider. The new formatter closes that inconsistency and has direct unit tests.
+
+These repairs do not make the PRs merge-ready. Their branches remain behind main, current review threads remain unresolved, and no current-head workflow runs were found. Keep prior ancestor-SHA workflow results historical. Reconcile the latest branch heads with main and run exact-head CI before resolving the related review threads or merging.
