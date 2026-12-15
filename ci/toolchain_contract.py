@@ -33,7 +33,9 @@ def strip_kotlin_comments(source: str) -> str:
                 block_depth = 1
                 index += 2
             elif source.startswith('"""', index):
-                output.append('"""')
+                # Raw strings may contain arbitrary declarations/comments. Mask their
+                # contents so they can never satisfy the active plugin allowlist regex.
+                output.append("   ")
                 state = "triple"
                 index += 3
             elif source[index] == '"':
@@ -66,6 +68,18 @@ def strip_kotlin_comments(source: str) -> str:
                     output.append("\n")
                 index += 1
         elif state in ("string", "char"):
+            # Ordinary Kotlin strings cannot contain literal newlines. If a template
+            # expression starts, mask the rest of this physical line as opaque syntax;
+            # nested quotes/comment markers inside ${...} must not alter scanner state.
+            if state == "string" and source.startswith("${", index):
+                while index < len(source) and source[index] != "\n":
+                    output.append(" ")
+                    index += 1
+                if index < len(source):
+                    output.append("\n")
+                    index += 1
+                state = "code"
+                continue
             char = source[index]
             output.append(char)
             index += 1
@@ -74,13 +88,19 @@ def strip_kotlin_comments(source: str) -> str:
                 index += 1
             elif (state == "string" and char == '"') or (state == "char" and char == "'"):
                 state = "code"
-        else:  # triple-quoted string
-            if source.startswith('"""', index):
-                output.append('"""')
-                index += 3
+        else:  # triple-quoted string; preserve line structure but mask all contents
+            if source[index] == '"':
+                # A content quote can immediately precede the three-quote delimiter.
+                # Consume the complete contiguous run so no trailing quote reopens a
+                # normal string and changes how following comments are interpreted.
+                quote_end = index
+                while quote_end < len(source) and source[quote_end] == '"':
+                    quote_end += 1
+                output.append(" " * (quote_end - index))
+                index = quote_end
                 state = "code"
             else:
-                output.append(source[index])
+                output.append("\n" if source[index] == "\n" else " ")
                 index += 1
 
     return "".join(output)
