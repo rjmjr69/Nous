@@ -6,6 +6,8 @@ import com.aetherai.app.data.NousSkillPackEngine
 import com.aetherai.app.data.NousUiPlaybook
 import com.aetherai.app.data.McpSdkConnectorPolicy
 import com.aetherai.app.data.NousDeepControlGuard
+import com.aetherai.app.data.NoBackgroundStartupApplication
+import org.robolectric.annotation.Config
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import org.junit.After
@@ -18,6 +20,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 @RunWith(RobolectricTestRunner::class)
+@Config(application = NoBackgroundStartupApplication::class)
 class NousSkillPackEngineTest {
 
     @After
