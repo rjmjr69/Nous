@@ -18,10 +18,13 @@ if expected_checksum is None or checksum_match.group(1).lower() != expected_chec
     raise SystemExit("Gradle wrapper distribution version/checksum is not in the independently reviewed official allowlist.")
 required = {
     "unique temporary archive": 'mktemp "$DIST_DIR/gradle-${GRADLE_VER}-bin.zip.part.XXXXXX"',
-    "curl connect timeout": "--connect-timeout 15",
-    "curl total timeout": "--max-time 300",
-    "bounded wget fallback": "timeout --signal=TERM --kill-after=5s 300s wget",
-    "bounded Python fallback": "timeout --signal=TERM --kill-after=5s 300s python3",
+    "portable Python download driver": 'python3 - "$DIST_URL" "$TMP_ZIP" <<\'PY\'',
+    "overall download deadline": "deadline = time.monotonic() + 330.0",
+    "bounded retries": "for attempt in range(3)",
+    "curl connect timeout": '"--connect-timeout", "15"',
+    "bounded curl transfer": '"--max-time", str(max(1, min(300, int(remaining))))',
+    "bounded child process": "subprocess.run(command, check=True, timeout=remaining)",
+    "bounded urllib fallback": "urlopen(url, timeout=min(30.0, remaining))",
     "distribution checksum": ' "$TMP_ZIP")"',
     "atomic verified archive promotion": 'mv -f "$TMP_ZIP" "$ZIP_FILE"',
     "zip entry count limit": "len(members) > 10000",
@@ -29,6 +32,9 @@ required = {
     "zip traversal rejection": '".." in name.parts',
     "zip symlink rejection": "stat.S_ISLNK(mode)",
 }
+if "timeout --signal=" in script:
+    raise SystemExit("Gradle bootstrap must not require GNU timeout on supported macOS/BSD hosts.")
+
 missing = [name for name, token in required.items() if token not in script]
 if missing:
     raise SystemExit("Gradle bootstrap is missing security invariants: " + ", ".join(missing))
@@ -38,4 +44,4 @@ promotion_index = script.index('mv -f "$TMP_ZIP" "$ZIP_FILE"')
 if checksum_index > promotion_index:
     raise SystemExit("Gradle archive is promoted before checksum verification.")
 
-print("Gradle bootstrap timeout, checksum, atomic promotion and extraction safety verified.")
+print("Gradle bootstrap portable deadline/retries, checksum, atomic promotion and extraction safety verified.")
