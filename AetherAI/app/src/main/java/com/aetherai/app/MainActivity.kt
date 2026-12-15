@@ -2839,6 +2839,16 @@ private fun BehaviorSettingsSection(bindings: BehaviorSettingsBindings) {
             Switch(checked = freeOnlyMode, onCheckedChange = { freeOnlyMode = it })
         }
 
+        val geminiTierAttestationPrefs = remember {
+            context.getSharedPreferences("nous_provider_tier_attestations", Context.MODE_PRIVATE)
+        }
+        val geminiTierKeyFingerprint = apiKeyFingerprint(providerKeys["gemini"].orEmpty())
+        var geminiTierConfirmed by remember(geminiTierKeyFingerprint) {
+            mutableStateOf(
+                geminiTierKeyFingerprint.isNotBlank() &&
+                    geminiTierAttestationPrefs.getString("gemini_key_sha256", "") == geminiTierKeyFingerprint
+            )
+        }
         if (selectedProvider == "gemini" && ownerUnlocked && !guestMode) {
             HorizontalDivider(color = Color(0xFF202B43))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -2851,19 +2861,19 @@ private fun BehaviorSettingsSection(bindings: BehaviorSettingsBindings) {
                     )
                 }
                 Switch(
-                    checked = geminiFreeTierVerified,
+                    checked = geminiTierConfirmed,
                     enabled = providerKeys["gemini"].orEmpty().isNotBlank(),
                     onCheckedChange = { confirmed ->
                         if (confirmed) {
-                            if (geminiKeyFingerprint.isBlank()) {
+                            if (geminiTierKeyFingerprint.isBlank()) {
                                 android.widget.Toast.makeText(context, "Add a Gemini API key before confirming its Free Tier.", android.widget.Toast.LENGTH_LONG).show()
                             } else {
-                                tierAttestationPrefs.edit().putString("gemini_key_sha256", geminiKeyFingerprint).apply()
-                                geminiFreeTierVerified = true
+                                geminiTierAttestationPrefs.edit().putString("gemini_key_sha256", geminiTierKeyFingerprint).apply()
+                                geminiTierConfirmed = true
                             }
                         } else {
-                            tierAttestationPrefs.edit().remove("gemini_key_sha256").apply()
-                            geminiFreeTierVerified = false
+                            geminiTierAttestationPrefs.edit().remove("gemini_key_sha256").apply()
+                            geminiTierConfirmed = false
                         }
                     }
                 )
@@ -3575,6 +3585,17 @@ private fun NousApp(
         )
     }
     val geminiFreeTierVerifiedForSession = geminiFreeTierVerified && ownerUnlocked && !guestMode
+    DisposableEffect(tierAttestationPrefs, geminiKeyFingerprint) {
+        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, changedKey ->
+            if (changedKey == "gemini_key_sha256") {
+                geminiFreeTierVerified =
+                    geminiKeyFingerprint.isNotBlank() &&
+                    tierAttestationPrefs.getString("gemini_key_sha256", "") == geminiKeyFingerprint
+            }
+        }
+        tierAttestationPrefs.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { tierAttestationPrefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
     val ownerLifecycle = context as? androidx.lifecycle.LifecycleOwner
     // Activity ON_STOP also fires when Android opens the document picker, permission UI,
     // or another app. Those transitions must never be treated as a phone lock.
