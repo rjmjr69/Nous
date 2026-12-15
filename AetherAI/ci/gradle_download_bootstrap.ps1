@@ -56,7 +56,15 @@ try {
         }
     }
 
-    if (Test-Path -LiteralPath $finalBin -PathType Leaf) {
+    # A launchable script alone is not a valid cache: a partial extraction
+    # can leave gradle.bat present while the launcher JAR is missing.
+    $launcherDirectory = Join-Path $finalHome 'lib'
+    $launcherJar = $null
+    if (Test-Path -LiteralPath $launcherDirectory -PathType Container) {
+        $launcherJar = Get-ChildItem -LiteralPath $launcherDirectory -Filter 'gradle-launcher-*.jar' -File -ErrorAction SilentlyContinue |
+            Select-Object -First 1
+    }
+    if ((Test-Path -LiteralPath $finalBin -PathType Leaf) -and $null -ne $launcherJar -and $launcherJar.Length -gt 0) {
         return
     }
 
@@ -205,8 +213,11 @@ try {
     [System.IO.Compression.ZipFile]::ExtractToDirectory($zipPath, $extractRoot)
     $stageHome = Join-Path $extractRoot $GradleHomeName
     $stageBin = Join-Path $stageHome 'bin\gradle.bat'
-    if (-not (Test-Path -LiteralPath $stageBin -PathType Leaf)) {
-        throw 'Verified Gradle archive does not contain bin\gradle.bat.'
+    $stageLauncherDirectory = Join-Path $stageHome 'lib'
+    $stageLauncherJar = Get-ChildItem -LiteralPath $stageLauncherDirectory -Filter 'gradle-launcher-*.jar' -File -ErrorAction SilentlyContinue |
+        Select-Object -First 1
+    if (-not (Test-Path -LiteralPath $stageBin -PathType Leaf) -or $null -eq $stageLauncherJar -or $stageLauncherJar.Length -le 0) {
+        throw 'Verified Gradle archive does not contain a complete launcher (gradle.bat and launcher JAR).'
     }
 
     # Promote only a complete, checksum-verified extraction. Keep the previous
