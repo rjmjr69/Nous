@@ -42,7 +42,29 @@ capture_diagnostics() {
   echo "--- last Android ANR trace (including app main-thread stack) ---" >&2
   ADB_TIMEOUT_SECONDS=20 adb shell dumpsys activity lastanr 2>&1 | tail -n 500 >&2 || true
   echo "--- app process exit history ---" >&2
-  ADB_TIMEOUT_SECONDS=20 adb shell dumpsys activity exit-info "$PKG" 2>&1 | tail -n 160 >&2 || true
+  local exit_info
+  exit_info="$(ADB_TIMEOUT_SECONDS=20 adb shell dumpsys activity exit-info "$PKG" 2>&1 || true)"
+  printf '%s\\n' "$exit_info" | tail -n 160 >&2
+  # ApplicationExitInfo may retain a compressed process-start ANR trace even when
+  # dumpsys activity lastanr reports no foreground ANR. Try to pull only the
+  # Android-owned trace path reported for this package; failure is diagnostic-only.
+  local trace_path
+  trace_path="$(sed -n 's/.*trace=\\([^[:space:]]*\\.gz\\).*/\\1/p' <<< "$exit_info" | head -n 1)"
+  if [[ "$trace_path" == /data/system/procexitstore/anr_*.gz ]]; then
+    local trace_file="${TMPDIR:-/tmp}/nous-process-exit-${RUN_ID}.gz"
+    echo "--- retained app process ANR trace: $trace_path ---" >&2
+    if ADB_TIMEOUT_SECONDS=20 adb pull "$trace_path" "$trace_file" >&2; then
+      if gzip -t "$trace_file" >/dev/null 2>&1; then
+        echo "--- app process ANR stack (bounded excerpt) ---" >&2
+        gzip -cd "$trace_file" | head -c 262144 | strings | head -n 240 >&2 || true
+      else
+        echo "Retrieved process-exit trace was not a valid gzip stream." >&2
+      fi
+    else
+      echo "Process-exit ANR trace was not readable through adb; its path is retained above." >&2
+    fi
+    rm -f "$trace_file"
+  fi
   echo "--- guest CPU and memory pressure ---" >&2
   adb shell cat /proc/pressure/cpu /proc/pressure/memory /proc/pressure/io 2>&1 | tail -n 80 >&2 || true
   echo "--- service state ---" >&2
