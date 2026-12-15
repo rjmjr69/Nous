@@ -13,7 +13,7 @@ Current code head before this note: `cba975fce7e71bc36f9b74e3115e9a0872c85ab4`.
 
 The prior process-death run `49379464152` did not reach the force-stop/no-replay assertion. The host probe timed out waiting for the foreground launcher result. Captured emulator logs show the NOUS process failed to complete startup while `system_server`, Launcher, SystemUI and the Phone process also experienced startup ANRs; CPU pressure was approximately 94–98% with heavy kernel time. This is inconclusive infrastructure/emulator overload evidence, not a passing process-death test and not an app assertion failure.
 
-The harness now captures `dumpsys activity lastanr`, CPU pressure, `dumpsys cpuinfo`, and ActivityManager process summaries when the probe fails. A fresh exact-head run is required before the process-death gate can be marked successful.
+The current host probe captures service state, resumed activity and filtered logcat. It does **not** capture `dumpsys activity lastanr`, CPU pressure, `dumpsys cpuinfo` or ActivityManager process summaries; do not rely on those diagnostics until the harness is extended. A fresh exact-head run is required before the process-death gate can be marked successful.
 
 ## Malformed authority-marker recovery
 
@@ -53,4 +53,11 @@ Security invariant: no cooperating writer to `aether_settings` may commit betwee
 Verification: exact-head Full/Lite CI, lint, and process-death/no-replay are pending for the new commits. Do not merge until those checks pass and the fresh review confirms the lock coverage.
 
 
-The concurrent-writer regression now invokes the same production `AetherSettingsPreferenceWriteLock.commitBoolean` helper used by the Connected Assistants service. It no longer duplicates the synchronization in test code, so the test fails if the real consent writer stops honoring the shared lock.
+The concurrent-writer regression directly invokes the production `AetherSettingsPreferenceWriteLock.commitBoolean` helper. **Coverage limitation:** it proves the helper serializes writes, but does not independently prove that every Connected Assistants service call site continues to use the helper. Current production call sites were inspected and route enable/disable/failure/retry commits through it; a future service-level test should exercise the service path through an injectable persistence seam rather than calling the helper directly.
+
+## OpenRouter quota writer integration — 2026-12-15
+
+- OpenRouter free-quota snapshots, attempt windows, block markers and clear/reset commits share the same `AetherSettingsPreferenceWriteLock` used by encrypted credential snapshot/commit/rollback and Connected Assistants consent.
+- A quota refresh or 429 update can no longer commit to `aether_settings` while a credential candidate is exposed in the SharedPreferences process cache awaiting rollback.
+- Added a latch-based regression test that holds the coordinator lock, starts a quota write on another thread, verifies no quota value is committed while the lock is held, and confirms the write resumes after release.
+- The test establishes lock participation; it does not yet simulate a failed credential disk commit and quota writer in one end-to-end transaction. Exact-head CI and review remain required.
