@@ -8,9 +8,30 @@ PKG="${1:-com.aetherai.app}"
 COMPONENT="$PKG/.agent.AgentCrashProbeService"
 RUN_ID="$(python3 -c 'import uuid; print(uuid.uuid4())')"
 ADB_BIN="$(command -v adb)"
+TIMEOUT_BIN="$(command -v timeout || command -v gtimeout || true)"
+if [[ -z "$TIMEOUT_BIN" ]]; then
+  echo "A compatible timeout utility (timeout or gtimeout) is required for bounded ADB operations." >&2
+  exit 2
+fi
 adb() {
   local seconds="${ADB_TIMEOUT_SECONDS:-10}"
-  timeout --signal=TERM --kill-after=2s "${seconds}s" "$ADB_BIN" "$@"
+  "$TIMEOUT_BIN" --signal=TERM --kill-after=2s "${seconds}s" "$ADB_BIN" "$@"
+}
+
+# Return PRESENT or ABSENT only after a successful ADB round-trip. Any timeout,
+# transport failure, unexpected output or run-as failure is an explicit ERROR.
+probe_file_state() {
+  local file="$1"
+  local output
+  if ! output="$(adb shell run-as "$PKG" /system/bin/sh -c "if [ -e '$NO_BACKUP/$file' ]; then echo PRESENT; else echo ABSENT; fi" 2>&1)"; then
+    printf 'ERROR: %s\n' "$output"
+    return 0
+  fi
+  output="$(tr -d '\\r' <<<"$output" | tail -n 1)"
+  case "$output" in
+    PRESENT|ABSENT) printf '%s\n' "$output" ;;
+    *) printf 'ERROR: unexpected probe response: %s\n' "$output" ;;
+  esac
 }
 NO_BACKUP="no_backup"
 FIRST_FILE="agent_process_death_probe_${RUN_ID}_first.result"
@@ -43,7 +64,14 @@ wait_for_launcher() {
   # Emulator images can spend over a minute starting system UI/telephony after boot.
   # Give the foreground probe bridge a bounded 90-second window before declaring a failure.
   for attempt in $(seq 1 90); do
-    if adb shell run-as "$PKG" /system/bin/ls "$NO_BACKUP/$LAUNCH_FILE" >/dev/null 2>&1; then
+    local launch_state
+    launch_state="$(probe_file_state "$LAUNCH_FILE")"
+    if [[ "$launch_state" == ERROR:* ]]; then
+      echo "Could not verify foreground launcher result: $launch_state" >&2
+      capture_diagnostics
+      return 1
+    fi
+    if [[ "$launch_state" == "PRESENT" ]]; then
       local launch_result
       launch_result="$(adb shell run-as "$PKG" /system/bin/cat "$NO_BACKUP/$LAUNCH_FILE")"
       echo "$launch_result"
@@ -89,7 +117,14 @@ wait_for_result() {
   local file="$1"
   local attempt
   for attempt in $(seq 1 120); do
-    if adb shell run-as "$PKG" /system/bin/ls "$NO_BACKUP/$file" >/dev/null 2>&1; then
+    local file_state
+    file_state="$(probe_file_state "$file")"
+    if [[ "$file_state" == ERROR:* ]]; then
+      echo "Could not verify probe result file state: $file_state" >&2
+      capture_diagnostics
+      return 1
+    fi
+    if [[ "$file_state" == "PRESENT" ]]; then
       adb shell run-as "$PKG" /system/bin/cat "$NO_BACKUP/$file"
       return 0
     fi
@@ -157,12 +192,14 @@ echo "Restarted app process PID: $SECOND_PID"
 echo "[4/5] Stopping the probe process and cleaning only this isolated host-test run."
 adb shell am force-stop "$PKG"
 adb shell run-as "$PKG" rm -f "$NO_BACKUP/$FIRST_FILE" "$NO_BACKUP/$REPLAY_FILE" "$NO_BACKUP/$CLEANUP_FILE" "$NO_BACKUP/$LAUNCH_FILE" 
-if adb shell run-as "$PKG" /system/bin/ls "$NO_BACKUP/$FIRST_FILE" >/dev/null 2>&1; then
-  echo "The isolated first-result file was not removed." >&2
+FIRST_FILE_STATE="$(probe_file_state "$FIRST_FILE")"
+if [[ "$FIRST_FILE_STATE" != "ABSENT" ]]; then
+  echo "The isolated first-result file removal was not confirmed: $FIRST_FILE_STATE" >&2
   exit 1
 fi
-if adb shell run-as "$PKG" /system/bin/ls "$NO_BACKUP/$REPLAY_FILE" >/dev/null 2>&1; then
-  echo "The isolated replay-result file was not removed." >&2
+REPLAY_FILE_STATE="$(probe_file_state "$REPLAY_FILE")"
+if [[ "$REPLAY_FILE_STATE" != "ABSENT" ]]; then
+  echo "The isolated replay-result file removal was not confirmed: $REPLAY_FILE_STATE" >&2
   exit 1
 fi
 
