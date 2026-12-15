@@ -105,3 +105,8 @@ The progressive route-detail disclosure refinement is intended for the next inst
 - The diagnostics copy action is a Material TextButton rather than a clickable text node, preserving button semantics and the framework touch target.
 - The top-bar brand treatment already uses a low-frequency 2.8 s glow and two restrained glints, gated by Android's animator setting. Do not add particle effects or always-on high-frequency motion; keep this treatment lightweight and reduced-motion aware.
 - The Build379 UI acceptance contract checks the collapsed default, animated disclosure and button action. Full/Lite CI and physical ARM64 visual acceptance remain required.
+
+
+## Process-death CI profile — 2026-12-15
+
+The isolated process-death/no-replay logic probe now uses Android API 30 AOSP ATD with animations disabled. Official Android ATD guidance describes a smaller automated-test image without unrelated telephony/UI services, reducing emulator startup pressure. This test verifies durable replay state and is not an OS-compatibility matrix; API 35+ behavior and physical ARM64 owner-device acceptance remain separate gates. The same CI-only profile is being validated on PR #200 before becoming the mainline default.
