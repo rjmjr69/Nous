@@ -36,7 +36,11 @@ class NousApplication : Application() {
                         Log.w(TAG, recoveryNotice)
                     }
 
-                    if (NousDeepControlGuard.ensureReconciliationMarkerTypes(this)) {
+                    if (SecureKeyVault.hasUnresolvedSystemRestoreRollback(this)) {
+                        // Never schedule work from a partially restored policy. The next startup
+                        // retries journal recovery before the scheduler may read confirmed policy.
+                        Log.w(TAG, "System restore rollback remains unresolved; scheduler reconciliation is deferred.")
+                    } else if (NousDeepControlGuard.ensureReconciliationMarkerTypes(this)) {
                         // Invalidate any policy snapshot that could have been populated during
                         // recovery and reconcile only the post-recovery durable policy.
                         NousDeepControlGuard.reloadConfirmedPolicyFromStorage(this)
