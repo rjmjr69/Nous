@@ -73,6 +73,67 @@ class SecureKeyVaultReadPolicyTest {
     }
 
     @Test
+    fun concurrentCredentialReadWaitsUntilFailedCommitRollbackCompletes() {
+        val context = RuntimeEnvironment.getApplication()
+        val prefs = context.getSharedPreferences("provider-read-fence-test", 0)
+        val previousJson = """{"gemini":"previous-secret"}"""
+        val previousBlob = Base64.encodeToString(previousJson.toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
+        prefs.edit().clear()
+            .putString("encrypted_provider_keys_b64", previousBlob)
+            .putBoolean("provider_replacement_authoritative_v1", true)
+            .commit()
+        SecureKeyVault.aeadForTests = PassThroughAead()
+
+        val candidateCommitted = CountDownLatch(1)
+        val releaseCommit = CountDownLatch(1)
+        val saveFailure = AtomicReference<Throwable?>(null)
+        val readFailure = AtomicReference<Throwable?>(null)
+        val readResult = AtomicReference<Map<String, String>?>(null)
+        val readFinished = CountDownLatch(1)
+        SecureKeyVault.credentialBlobCommitForTests = { editor ->
+            editor.commit()
+            candidateCommitted.countDown()
+            check(releaseCommit.await(5, TimeUnit.SECONDS)) { "Test did not release credential commit." }
+            false
+        }
+
+        val saveThread = Thread {
+            runCatching {
+                SecureKeyVault.saveProviderKeys(context, prefs, mapOf("gemini" to "rejected-candidate"))
+            }.onFailure { saveFailure.set(it) }
+        }
+        val readThread = Thread {
+            runCatching { SecureKeyVault.loadProviderKeys(context, prefs) }
+                .onSuccess { readResult.set(it) }
+                .onFailure { readFailure.set(it) }
+            readFinished.countDown()
+        }
+
+        try {
+            saveThread.start()
+            assertTrue(candidateCommitted.await(5, TimeUnit.SECONDS))
+            readThread.start()
+            assertFalse(
+                "A concurrent vault read observed the unverified SharedPreferences candidate.",
+                readFinished.await(150, TimeUnit.MILLISECONDS)
+            )
+            releaseCommit.countDown()
+            saveThread.join(5_000L)
+            readThread.join(5_000L)
+
+            assertFalse(saveThread.isAlive)
+            assertFalse(readThread.isAlive)
+            assertTrue(saveFailure.get() is CredentialCommitNotDurableException)
+            assertEquals(null, readFailure.get())
+            assertEquals(mapOf("gemini" to "previous-secret"), readResult.get())
+        } finally {
+            releaseCommit.countDown()
+            SecureKeyVault.credentialBlobCommitForTests = null
+            SecureKeyVault.aeadForTests = null
+        }
+    }
+
+    @Test
     fun failedLinkedAccountBlobCommitDoesNotAuthorizeCachedReadbackPublication() {
         val context = RuntimeEnvironment.getApplication()
         val prefs = context.getSharedPreferences("linked-nondurable-commit-test", 0)
