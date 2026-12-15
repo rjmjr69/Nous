@@ -215,6 +215,51 @@ def validate_state(state: dict[str, Any], repo_root: Path | None = None) -> list
                                 f"other_workstreams[{index}].checks[{check_index}] must identify the exact workstream head SHA"
                             )
 
+    registry = state.get("process_registry")
+    if not isinstance(registry, list):
+        errors.append("process_registry must be a list of recoverable external process records")
+    else:
+        seen_processes: set[tuple[str, str]] = set()
+        allowed_process_statuses = {
+            "queued", "waiting", "in_progress", "completed", "success",
+            "failure", "cancelled", "superseded_by_docs_sync", "expired",
+        }
+        for index, process in enumerate(registry):
+            if not isinstance(process, dict):
+                errors.append(f"process_registry[{index}] must be an object")
+                continue
+            kind = process.get("kind")
+            if not isinstance(kind, str) or not kind.strip():
+                errors.append(f"process_registry[{index}].kind is required")
+            identifier = process.get("id", process.get("run_id"))
+            if identifier is None or not str(identifier).strip():
+                errors.append(f"process_registry[{index}] needs a stable run/task identifier")
+            else:
+                identity = (str(kind), str(identifier))
+                if identity in seen_processes:
+                    errors.append(f"process_registry[{index}] duplicates process identifier {identity[1]}")
+                seen_processes.add(identity)
+            status = process.get("status")
+            if status not in allowed_process_statuses:
+                errors.append(f"process_registry[{index}].status is not a recognized recoverable state")
+            head_sha = process.get("head_sha")
+            if head_sha is not None and not SHA40.fullmatch(str(head_sha)):
+                errors.append(f"process_registry[{index}].head_sha must be a 40-character SHA or null")
+            job_ids = process.get("job_ids")
+            job_id = process.get("job_id")
+            if job_ids is not None and (
+                not isinstance(job_ids, list)
+                or any(item is None or not str(item).strip() for item in job_ids)
+            ):
+                errors.append(f"process_registry[{index}].job_ids must be a list of stable job identifiers")
+            if process.get("kind") in {"github_actions", "github_actions_job"}:
+                if job_id is None and not job_ids:
+                    errors.append(f"process_registry[{index}] GitHub Actions record needs a job identifier")
+                if not process.get("branch"):
+                    errors.append(f"process_registry[{index}] GitHub Actions record needs its branch")
+            if not isinstance(process.get("next_action"), str) or not process["next_action"].strip():
+                errors.append(f"process_registry[{index}].next_action is required")
+
     completed = state.get("last_completed")
     if not isinstance(completed, dict) or not isinstance(completed.get("action"), str) or not completed["action"].strip():
         errors.append("last_completed.action is required")
