@@ -15,7 +15,7 @@
 **Source of truth:** GitHub `main`. Dropbox mirror is **not verified current**.  
 **Resume rule:** Read `AGENTS.md`, `docs/AGENT_CONTINUITY_PROTOCOL.md`, `docs/INTEGRATION_ACCEPTANCE_POLICY.md`, `docs/GUI_RESEARCH_AND_DIRECTION.md`, `docs/ROADMAP.md`, this handoff and `docs/agent-state.json`; then verify live refs and exact-head checks.
 
-## Current live status — 2026-12-15 03:55 UTC (authoritative; re-fetch live refs before acting)
+## Historical checkpoint — 2026-12-15 03:55 UTC (superseded; re-fetch live refs before acting)
 
 - Main checkpoint observed before this handoff update: `3f0d164df1299e37ae9ae1a48386959dd849da61`. The ledger and this handoff update create newer documentation commits; always fetch the live main ref at the start of the next session.
 - Cross-chat recovery protocol: `docs/CONTINUITY_RECOVERY_PROTOCOL.md`.
@@ -398,3 +398,41 @@ Do not ask the owner to repeat this operating directive. It is persistent projec
 
 - Exact run `49462671206` / job `152582071654` failed on old source head `0184a1f`; logs show repeated `com.android.phone` startup ANRs under API 35 `target: default`, before the NOUS replay assertion. Treat as infrastructure failure only.
 - The PR #195 workflow now uses API 30 `aosp_atd` with animations disabled, matching successful process-death runs on PR #199/#200. New exact-head process-death validation remains pending.
+
+
+## Live continuation report — 2026-12-15 (revalidated)
+
+### Authoritative repository state
+- Live main: `1581f4a729154e373353f99d5e85ad1f86a67830`. Build378 (1.10.324 / versionCode 378) remains the last verified integrated application release.
+- Open PR heads and divergence from live main:
+  - #195 `10ed80503cac72faef9af32ddafbbec31d06a131` — 473 ahead / 16 behind.
+  - #199 `d1b253819c35540efc816d875345f0b71b4eddf3` — 115 ahead / 23 behind.
+  - #200 `168fdbcb5127fa6022508b3e041fbcce59dbca90` — 117 ahead / 23 behind.
+  - #201 `e81994656e87261493acf7cc022f08bb3c1f1000` — 72 ahead / 23 behind.
+  - #203 `72ffe74d756400be1809b10dc5f09364a4044ea8` — 58 ahead / 23 behind.
+- All five PRs remain open and GitHub reports them not mergeable. No merge or new APK release is claimed.
+
+### Exact-head CI evidence
+- #195: Full/Lite, docs hygiene and continuity passed on `0184a1f`; process-death failed on that SHA. None of those runs validates current head `10ed805`. The failure must not be described as a no-replay assertion failure: prior diagnostics identify app startup ANR / emulator execution failure.
+- #199: Full/Lite, process-death, docs hygiene and continuity passed on `970b219`; current `d1b2538` is a later documentation/ledger head and has no exact-head evidence.
+- #200: Full/Lite, process-death, docs hygiene and continuity passed on `35cbcf8`; current `168fdbb` is later and has no exact-head evidence.
+- #201: Full/Lite passed on `7058f0f`, while process-death failed on that older SHA; current `e819946` has no exact-head evidence.
+- #203: Full/Lite and process-death passed on GUI code head `cda7393`; current `72ffe74` is a later documentation-only head and has no exact-head evidence.
+- Do not attribute any historical result to a newer SHA.
+
+### Review and code inspection
+- PR #195 currently has 87 unresolved inline review threads. This includes findings that are already visibly repaired in current source (examples: atomic APK promotion with unique locked staging files; camera FileProvider path alignment; durable reconciliation completion result; stable occurrence tombstones; confirmed trigger-queue snapshots; moving restore-selection values outside the rollback try boundary). The count is not a count of 87 still-open defects. Verify each thread against the latest source and resolve only when the fix and appropriate regression test are present.
+- Additional potentially material findings still require focused inspection and regression coverage, especially authorization/audit failure boundaries, heartbeat policy-generation changes during dispatch, connector request digest binding, restored occurrence identity, and SMS sender matching.
+- Current source shows `NousDeepControlGuard` rollback of malformed reconciliation markers and `NousHeartbeatWorker` owner-session checks before reading private trigger data. Validate edge cases with targeted tests rather than relying on comments alone.
+
+### Continuity ledger repair
+- `docs/agent-state.json` has been synchronized to the live main SHA and all five current PR heads/divergence counts. Invalid free-form candidate status was replaced with the validator-supported `BLOCKED` evidence state. Current-head checks are explicitly marked unverified; historical check SHAs are preserved in explanatory notes.
+- The current handoff supersedes the older 03:55 UTC status heading above.
+
+### Next actions
+1. Continue PR #195 review triage in batches: confirm source and tests, fix genuinely live defects on the existing branch, and resolve only proven stale/fixed threads.
+2. Inspect and repair remaining authorization/audit, heartbeat race, restore, SMS and connector integrity findings.
+3. Keep #199 parser and #201 Gradle/recovery work progressing independently; do not wait on scheduler emulator diagnosis.
+4. Reconcile shared changes from #195/#200 before merging either; bring #203 forward only after MainActivity conflicts are understood.
+5. Run exact-head gates after final source/document updates, then merge only when GitHub confirms mergeability and all required checks pass.
+6. Preserve Build378 as baseline until resulting main SHA, APK metadata, sizes, SHA-256, artifact provenance and owner-device acceptance are independently verified.
