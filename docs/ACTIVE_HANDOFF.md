@@ -5,50 +5,55 @@
 **Source of truth:** GitHub `main`. Dropbox mirror is **not verified current**.  
 **Resume rule:** Read `AGENTS.md`, `docs/AGENT_CONTINUITY_PROTOCOL.md`, `docs/INTEGRATION_ACCEPTANCE_POLICY.md`, `docs/GUI_RESEARCH_AND_DIRECTION.md`, `docs/ROADMAP.md`, this handoff and `docs/agent-state.json`; then verify live refs and exact-head checks.
 
-## Current live status — 2026-12-15 03:50 UTC (authoritative; read this first)
+## Current live status — 2026-12-15 03:55 UTC (authoritative; re-fetch live refs before acting)
 
-- Verified main checkpoint at start of this update: `faf468e31b9763d60631ae0ad5abde201049cf3e`; re-fetch main before any mutation. The ledger records this timestamped observation.
+- Main checkpoint observed before this handoff update: `3f0d164df1299e37ae9ae1a48386959dd849da61`. The ledger and this handoff update create newer documentation commits; always fetch the live main ref at the start of the next session.
 - Cross-chat recovery protocol: `docs/CONTINUITY_RECOVERY_PROTOCOL.md`.
-- Automated recovery monitor: `.github/workflows/agent-recovery-snapshot.yml`, every 15 minutes plus manual dispatch. It is read-only and uploads a JSON snapshot artifact for 30 days.
-- First automated snapshot succeeded: run `49444960865`, artifact `16835535156`, SHA-256 `93b8f56212abe695c4775b5634a3703aa034ea07f3ad15292384fa549dfe5e89`. It captured six open PRs and eleven active jobs. Snapshot main SHA: `4b04668ae2f5f2b70535350beec3c5b045b827f8`.
-- Collector/tests: `ci/snapshot_agent_processes.py`, `ci/test_snapshot_agent_processes.py`. The monitor does not preserve uncommitted workspace changes or guarantee recovery of a lost interactive session.
+- Automated recovery monitor: `.github/workflows/agent-recovery-snapshot.yml`, scheduled every 15 minutes and manually dispatchable. It is read-only and uploads a JSON snapshot artifact for 30 days.
+- First automated snapshot succeeded: run `49444960865`, artifact `16835535156`, SHA-256 `93b8f56212abe695c4775b5634a3703aa034ea07f3ad15292384fa549dfe5e89`. It captured six open PRs and eleven active jobs; snapshot main SHA was `4b04668ae2f5f2b70535350beec3c5b045b827f8`. Prefer any newer scheduled snapshot when available.
+- Collector/tests: `ci/snapshot_agent_processes.py`, `ci/test_snapshot_agent_processes.py`. The monitor cannot preserve uncommitted local workspace changes or resurrect a lost interactive session.
 
-### Current branch integration state
+### Active PRs and exact current heads
 
-All six active PR branches now contain current main as an ancestor. Each compares as ahead with zero commits behind, and GitHub reports mergeable=true.
+| PR | Workstream | Exact head | Current exact-head checks |
+|---|---|---|---|
+| #200 | Credential rollback integrity and shared settings writer lock | `36e3ccd7501147b8e3105d5a5546822370ed8bbb` | Full/Lite `49446926183` and API 30 process-death `49446926152` in progress; docs `49446926252` and continuity `49446926154` passed. Earlier `847f82` runs were cancelled after the branch advanced; do not attribute them to this head. |
+| #195 | Scheduler, owner actions, SMS, restore, updater and durable policy | `5b751316f2e50a4f0fbae9e6455554e50a8d4b7c` | Full/Lite `49446399921` and process-death `49446399906` in progress; docs `49446399893` and continuity `49446399898` passed. Race tests assert only the first startup read, preserve the async supersession test and surface worker exceptions. |
+| #199 | Linear HTML/CDATA parser | `3fc9a9c2479ad65fce8686ec0ac03f46c7532674` | Full/Lite `49446921166` and process-death `49446921257` in progress; docs `49446921237` and continuity `49446921098` passed. |
+| #201 | Gradle wrapper-only security update | `32b1e9944aa6225fce714f95f8865b5401a774b7` | Full/Lite `49447080554` and process-death `49447080549` in progress; docs `49447080653` and continuity `49447080648` passed. Includes interruptible urllib child transfer, slow-trickle deadline regression and `--warning-mode=all` warning summary. |
+| #202 | Isolated Gradle/AGP/Kotlin toolchain trial | `d1b42a7da3f08d7f070ef700fb3c50fc13bdffad` | Full/Lite `49447170073` and process-death `49447169996` in progress; docs `49447170010` and continuity `49447170133` passed. The child-process urllib fallback and slow-trickle regression are now ported here too. Keep isolated; do not merge alongside #201. |
+| #203 | Build379 progressive route-details GUI | `b104692e605aa9ce3859f5530db2781c7b087cac` | Full/Lite `49446935287` and process-death `49446935259` in progress; docs `49446935266` and continuity `49446935286` passed. Includes provider-agnostic execution provenance, 11sp route metadata legibility and regression coverage. |
 
-| PR | Workstream | Exact head | Full/Lite | Process-death | Docs / continuity |
-|---|---|---|---|---|---|
-| #200 | Credential durability and shared settings writer lock | `17d4328aac4a563db25bf25a3af7fb3b4b7ef156` | `49445812671` in progress | `49445812770` in progress | Both passed |
-| #195 | Scheduler, owner actions, SMS, restore and updater | `6e91f316e6fe3af6fd90cb3f94d41cc16c239485` | `49445631724` in progress | `49445631732` in progress | Both passed |
-| #199 | Linear HTML/CDATA parser | `e13684af7762577d2ad5cb5daed2d34700fee7cd` | `49445648289` in progress | `49445648352` in progress | Both passed |
-| #201 | Gradle wrapper-only security update | `dcfc56a6cff62237675c3a983fd229150c0744d8` | `49445788913` in progress | `49445788907` in progress | Both passed |
-| #202 | Isolated Gradle/AGP/Kotlin trial | `17f48143821e17891d26dc738cecb51b6683ff9c` | `49445669444` in progress | `49445669518` in progress | Both passed |
-| #203 | Build379 progressive route-details GUI | `f8e3af6762c44c0f8a54c359ca8b0ba77d92ae57` | `49445698983` in progress | `49445698957` in progress | Both passed |
+### Integration and review state
 
-### Merge order and outstanding work
+- All six PRs reported mergeable=true at the last live inspection. Re-fetch current PR heads and mergeability before merging because main and branch heads continue to advance.
+- PR #200 remains first integration target. The quota manager routes quota commits through `AetherSettingsPreferenceWriteLock.commit`; `restoreWorkspaceData` and `rollbackSystemRestore` use `backupPreferenceFile(context, fileName)` so credential-bearing `aether_settings` restore writes share the same commit fence. The acceptance contract verifies both restore call sites.
+- #200 CodeRabbit comments on stale handoff/ledger and old run attribution were resolved. The most recent CodeRabbit review is still on older commit `2b86602`; a fresh review was requested on the current PR but has not yet been returned.
+- PR #195 follows #200 because the branches overlap in vault, MainActivity and process-death infrastructure. The scheduler test's failure came from asserting the startup-disabled state on a later legitimate async read; the hook now asserts only the first callback. Preserve both scheduler race tests.
+- #199 parser and #203 GUI continue independently. GUI remains a priority: minimal, polished, adaptive and fluid; readable metadata; accessible controls; reduced-motion support; no always-running expensive effects.
+- #201 and #202 are mutually exclusive toolchain paths. Keep #202 isolated; compare actual warning output, KSP compatibility, Full/Lite sizes and process-death results before choosing either.
 
-- **#200 first:** credential durability, SharedPreferences rollback integrity, quota/restore writer serialization. Wait for exact-head Full/Lite, API 30 AOSP ATD process-death/no-replay and fresh independent review.
-- **#195 second:** reconcile its scheduler, owner-action, SMS, restore and updater changes with merged #200; preserve the restore-before-policy lock ordering. A prior Full/Lite failure occurred on superseded head `82a13d7`; main's race-test refinement is now included in the latest PR head and exact-head validation is running.
-- **#199 parser** and **#203 GUI** continue independently. GUI remains a priority: keep the conversation UI minimal, polished, fluid and adaptive; preserve visible provider/model, usage/cost and fallback information; keep verbose route attempts collapsed behind accessible animated disclosure; maintain Lite size limits.
-- **#201/#202 are mutually exclusive toolchain choices.** #201 contains the wrapper-only security path and interruptible slow-trickle download regression; #202 remains an isolated Gradle/AGP/Kotlin trial. Do not merge both.
-- Deferred work remains active: **#159** refresh all five Phase 0 plans against current architecture/owner settings; **#163** port the bounded AtomicFile OAuth transaction journal, PKCE validation and rollback tests onto the integrated vault after #200/#195. Do not merge the obsolete source branches wholesale.
+### Deferred work — retain in active queue
+
+- **PR #159 Phase 0 plan refresh:** refresh all five original plans against current Build378/main architecture, owner settings and authorization boundaries; remove stale API/library references; preserve owner-only settings gates. Record destination and verification for each plan.
+- **PR #163 OpenRouter OAuth atomicity port:** after credential-vault integration (#200/#195), port the bounded AtomicFile OAuth transaction journal, PKCE account validation, read-back verification and rollback/recovery tests onto the current vault. Do not merge the obsolete branch wholesale.
+- These remain deferred until a successor PR or verified completion is recorded in `docs/agent-state.json`.
 
 ### Current release baseline
 
 - Build378 remains the latest verified mainline APK baseline: version 1.10.324, versionCode 378, source `b3f969c62f8faea92257b52856cb43a7dbda673f`.
 - Full APK: 49,988,742 bytes; SHA-256 `afbd0068f312bb5ee1882f7971ea5aa7f9a7d21e688f1b367323d7357a7aa770`.
 - Lite APK: 28,936,332 bytes; SHA-256 `9f1fba0b2ecd89991b1de9c6985fa1d5de84f75c4b660b7efa425a6282f8e0a8`. Four Build378 archives remain verified in Dropbox.
-- Build379 is still a PR #203 candidate; no Build379 APK is claimed as verified on the latest branch head or integrated main. Physical ARM64 owner-device acceptance remains pending.
+- Build379 remains a PR #203 candidate. No Build379 APK is yet claimed as a current-head verified mainline artifact. Physical ARM64 owner-device acceptance remains pending.
 
 ### Immediate continuation
 
-1. Poll the twelve exact-head Android jobs; inspect failures and emulator reports.
-2. Merge #200 only after all required exact-head gates and fresh review pass.
-3. Reconcile and validate #195 after #200; do not merge overlapping work independently.
-4. Continue #199 parser and #203 GUI while tests run; validate TalkBack, state restoration, route disclosure, provider metadata and Lite size.
-5. Keep #201/#202 isolated until compatibility evidence selects one path.
-6. Build and verify new Full/Lite APKs from resulting main after integration; archive APKs, source, diagnostics and SBOM in Dropbox.
+1. Poll the 12 exact-head Full/Lite and process-death jobs in `docs/agent-state.json`; inspect failed test XML and emulator diagnostics, not just summary conclusions.
+2. PR #200 first: wait for exact-head Full/Lite and process-death, then fresh independent review; merge only if all gates pass.
+3. Diagnose PR #195 with the first-callback-only startup hook and preserved async supersession test; reconcile it after #200.
+4. Keep #199 parser and #203 GUI moving while builds run; validate #201 slow-trickle fallback and compare #202 only as an alternative.
+5. After validated merges, build a new Full/Lite APK from exact main, verify package/version/size/signer/SHA-256, and archive APKs, source, diagnostics and SBOM in Dropbox.
+
 
 ## Current live status — 2026-12-15 02:08 UTC (authoritative; read this first)
 
