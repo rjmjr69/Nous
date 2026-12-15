@@ -159,16 +159,16 @@ object DocumentExtractor {
             if (extracted.extractedText.isBlank()) {
                 when {
                     extracted.formatLabel == "PDF" ->
-                        "Document: ${extracted.fileName} [PDF — binary/scanned PDF attached inline for multimodal providers]"
+                        "Document: ${extracted.fileName} [PDF text was not extracted; paste the relevant text or attach page images for visual analysis]"
                     extracted.wasTruncated ->
-                        "Document: ${extracted.fileName} [partial extraction: ${extracted.truncationReason ?: "content could not be fully parsed"}; original attachment remains available]"
+                        "Document: ${extracted.fileName} [partial extraction: ${extracted.truncationReason ?: "content could not be fully parsed"}; only the extracted text is included here. Paste any missing section as text or attach page images for visual analysis]"
                     else -> null
                 }
             } else {
                 buildString {
                     appendLine("=== Attached Document: ${extracted.fileName} (${extracted.formatLabel}) ===")
                     if (extracted.wasTruncated) {
-                        appendLine("[Extraction warning: ${extracted.truncationReason ?: "document text was truncated"}; original attachment remains available.]")
+                        appendLine("[Extraction warning: ${extracted.truncationReason ?: "document text was truncated"}; only extracted text is included in this message. Paste missing text or attach page images for visual analysis.]")
                     }
                     append(extracted.extractedText)
                 }
