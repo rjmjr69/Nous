@@ -64,7 +64,8 @@ class Build378AcceptanceContractTest(unittest.TestCase):
 
     def test_process_death_probe_distinguishes_absence_from_adb_failure(self):
         script = source("scripts/test-agent-process-death.sh")
-        self.assertIn('TIMEOUT_BIN="$(command -v timeout || command -v gtimeout || true)"', script)
+        self.assertIn('for candidate in "$(command -v timeout || true)" "$(command -v gtimeout || true)"', script)
+        self.assertIn('TIMEOUT_BIN="$candidate"', script)
         self.assertIn("--signal=TERM --kill-after=2s 1s true", script)
         self.assertIn("No such file or directory", script)
         self.assertIn("probe_file_state()", script)
