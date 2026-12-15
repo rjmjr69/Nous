@@ -586,6 +586,10 @@ class MainActivity : ComponentActivity() {
                         check(!SecureKeyVault.hasUnresolvedSystemRestoreRollback(this)) {
                             "A previous backup restore still has an unresolved rollback. Credential writes remain disabled until rollback is durably finalized."
                         }
+                        // Startup deliberately defers scheduler work while a restore journal
+                        // is unresolved. Once recovery is terminal, reconcile the confirmed policy.
+                        NousDeepControlGuard.reloadConfirmedPolicyFromStorage(this)
+                        NousBackgroundLifecycleCoordinator.reconcileAsync(this)
                         val freshKeys = try {
                             SecureKeyVault.loadProviderKeys(this, prefs).toMap().also {
                                 providerKeysReadFailure = null
@@ -10734,12 +10738,26 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                         if (recoveredCredentialMaps.isSuccess) {
                             val refreshed = recoveredCredentialMaps.getOrThrow()
                             if (isProviderKeysVaultReadable()) {
-                                providerKeys = refreshed.first.toMap()
+                                val mergedProviderDraft = com.aetherai.app.data.CredentialDraftMergePolicy.merge(
+                                    verifiedProviderKeysSnapshot.value,
+                                    providerKeys,
+                                    refreshed.first
+                                )
+                                val mergedWithFactoryDraft = com.aetherai.app.data.CredentialDraftMergePolicy.includePendingFactoryTokenDraft(
+                                    currentProviderKeys = mergedProviderDraft,
+                                    verifiedProviderKeys = verifiedProviderKeysSnapshot.value,
+                                    factoryTokenDraft = ghFactoryToken
+                                )
+                                providerKeys = mergedWithFactoryDraft
                                 verifiedProviderKeysSnapshot.value = refreshed.first.toMap()
-                                ghFactoryToken = refreshed.first["github_factory"].orEmpty()
+                                ghFactoryToken = mergedWithFactoryDraft["github_factory"].orEmpty()
                             }
                             if (isLinkedAccountsVaultReadable()) {
-                                linkedAccounts = refreshed.second.toMap()
+                                linkedAccounts = com.aetherai.app.data.CredentialDraftMergePolicy.merge(
+                                    verifiedLinkedAccountsSnapshot.value,
+                                    linkedAccounts,
+                                    refreshed.second
+                                )
                                 verifiedLinkedAccountsSnapshot.value = refreshed.second.toMap()
                             }
                             if (!isCredentialVaultHealthy()) {
