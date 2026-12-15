@@ -1,5 +1,7 @@
 package com.aetherai.app.agent
 
+import com.aetherai.app.AetherSettingsPreferenceWriteLock
+
 import android.content.Context
 import android.os.Build
 import androidx.appfunctions.AppFunctionManager
@@ -186,6 +188,13 @@ internal object NousAppFunctionRuntimeBridge {
         durableDisableMarkerExists = disabledMarker(context).exists()
     )
 
+    private fun commitAssistantConsent(
+        preferences: android.content.SharedPreferences,
+        enabled: Boolean
+    ): Boolean = synchronized(AetherSettingsPreferenceWriteLock.monitor) {
+        preferences.edit().putBoolean(PREF_ENABLED, enabled).commit()
+    }
+
     suspend fun beginAvailabilityRequest(context: Context, enabled: Boolean): Long? {
         val preferences = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         // Serialize the generation transition, durable revocation marker, and consent clear
@@ -195,7 +204,7 @@ internal object NousAppFunctionRuntimeBridge {
             availabilityRequests.beginWithPersistence {
                 persistDisabledMarker(context)
                 if (!enabled) {
-                    preferences.edit().putBoolean(PREF_ENABLED, false).commit()
+                    commitAssistantConsent(preferences, false)
                 }
             }
         }
@@ -229,7 +238,7 @@ internal object NousAppFunctionRuntimeBridge {
             if (isCurrentAvailabilityRequest(generation)) {
                 withContext(Dispatchers.IO) {
                     persistDisabledMarker(appContext)
-                    preferences.edit().putBoolean(PREF_ENABLED, false).commit()
+                    commitAssistantConsent(preferences, false)
                 }
                 availabilityRequests.denyIfCurrent(generation)
             }
@@ -242,7 +251,7 @@ internal object NousAppFunctionRuntimeBridge {
                 disabledMarker(appContext).exists() || persistDisabledMarker(appContext)
             }
             if (!markerReady) {
-                withContext(Dispatchers.IO) { preferences.edit().putBoolean(PREF_ENABLED, false).commit() }
+                withContext(Dispatchers.IO) { commitAssistantConsent(preferences, false) }
                 availabilityRequests.denyIfCurrent(generation)
                 disableAllFunctions(manager)
                 return@withLock false
@@ -257,7 +266,7 @@ internal object NousAppFunctionRuntimeBridge {
                     if (isCurrentAvailabilityRequest(generation)) {
                         withContext(Dispatchers.IO) {
                             persistDisabledMarker(appContext)
-                            preferences.edit().putBoolean(PREF_ENABLED, false).commit()
+                            commitAssistantConsent(preferences, false)
                         }
                         disableAllFunctions(manager)
                     }
@@ -266,7 +275,7 @@ internal object NousAppFunctionRuntimeBridge {
                 true
             } else {
                 val (consentCleared, markerPresent) = withContext(Dispatchers.IO) {
-                    val cleared = preferences.edit().putBoolean(PREF_ENABLED, false).commit()
+                    val cleared = commitAssistantConsent(preferences, false)
                     val present = disabledMarker(appContext).exists() || persistDisabledMarker(appContext)
                     cleared to present
                 }
@@ -279,7 +288,7 @@ internal object NousAppFunctionRuntimeBridge {
             if (isCurrentAvailabilityRequest(generation)) {
                 withContext(Dispatchers.IO) {
                     persistDisabledMarker(appContext)
-                    preferences.edit().putBoolean(PREF_ENABLED, false).commit()
+                    commitAssistantConsent(preferences, false)
                 }
                 availabilityRequests.denyIfCurrent(generation)
                 disableAllFunctions(manager)
@@ -294,11 +303,11 @@ internal object NousAppFunctionRuntimeBridge {
         generation: Long
     ): Boolean = withContext(Dispatchers.IO) {
         availabilityRequests.enableIfCurrent(generation) {
-            val committed = preferences.edit().putBoolean(PREF_ENABLED, true).commit()
+            val committed = commitAssistantConsent(preferences, true)
             if (!committed) {
                 false
             } else if (!clearDisabledMarker(context)) {
-                preferences.edit().putBoolean(PREF_ENABLED, false).commit()
+                commitAssistantConsent(preferences, false)
                 false
             } else {
                 true
