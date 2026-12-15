@@ -29,7 +29,7 @@ class OpenRouterAccountQuotaFallbackTest {
     private fun routes() = listOf(
         ProviderRoute("openrouter", "test/model-a:free", isFreeTier = true),
         ProviderRoute("openrouter", "test/model-b:free", isFreeTier = true),
-        ProviderRoute("gemini", "gemini-2.5-flash", isFreeTier = true)
+        ProviderRoute("gemini", "gemini-3.8-flash", isFreeTier = true)
     )
 
     private fun options() = ChatOptions(
