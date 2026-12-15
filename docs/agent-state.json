@@ -31,22 +31,22 @@
       "conclusion": "success",
       "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "Default branch: main. latest_observed_main_sha is the single authoritative main checkpoint (faf468e31b9763d60631ae0ad5abde201049cf3e) as of this observation. Build378 application source remains b3f969c62f8faea92257b52856cb43a7dbda673f, 1.10.324, versionCode 378; exact-main CI 49412900410 passed Full/Lite, lint, R8, APK assembly, size checks and SBOM. Process-death/no-replay last passed on cb82bdb343488f97c329a5cf49917a461e891f6c; no later main process-death pass is claimed. Build378 Full/Lite APK SHA-256, package identities, sizes, GitHub archive SHA-256 and Dropbox metadata remain recorded below. Physical ARM64 owner-device acceptance remains pending. Continuity protocol and read-only recovery snapshot automation are committed and the first artifact is verified; neither changes Build378 application source or verified APKs. Live main comparison checkpoint re-verified at 1581f4a729154e373353f99d5e85ad1f86a67830 on 2026-12-15 16:45 UTC. Build378 remains the last verified integrated APK baseline; all open PR heads below are diverged and require fresh exact-head validation."
+    "note": "Default branch: main. latest_observed_main_sha is 1581f4a729154e373353f99d5e85ad1f86a67830 as re-verified in this continuation. Build378 application source remains b3f969c62f8faea92257b52856cb43a7dbda673f, 1.10.324, versionCode 378; exact-main CI 49412900410 passed Full/Lite, lint, R8, APK assembly, size checks and SBOM. Process-death/no-replay last passed on cb82bdb343488f97c329a5cf49917a461e891f6c; no later main process-death pass is claimed. Build378 Full/Lite APK SHA-256, package identities, sizes, GitHub archive SHA-256 and Dropbox metadata remain recorded below. Physical ARM64 owner-device acceptance remains pending. Continuity protocol and read-only recovery snapshot automation are committed and the first artifact is verified; neither changes Build378 application source or verified APKs. Live main comparison checkpoint re-verified at 1581f4a729154e373353f99d5e85ad1f86a67830. Build378 remains the last verified integrated APK baseline; all five open PR heads are diverged and require exact-head validation after their latest documentation/source commits."
   },
   "active_integration_candidate": {
     "pr": 200,
     "url": "https://github.com/rjmjr69/Nous/pull/200",
     "branch": "security/credential-commit-durability-20261214",
-    "code_head_before_ledger_commit": "8b9abad275f8a211ca8d05fba4c4ebed101d3a46",
+    "code_head_before_ledger_commit": "5dba8c38d78c271ea6df8821801cb428ae6f1716",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": false,
     "purpose": "Credential durability, SharedPreferences rollback integrity, shared writer serialization and an AOSP ATD process-death CI profile.",
-    "status": "BLOCKED_DIVERGED_EXACT_HEAD_VALIDATION_REQUIRED",
-    "head_sha": "5dba8c38d78c271ea6df8821801cb428ae6f1716",
+    "status": "BLOCKED",
+    "head_sha": "168fdbcb5127fa6022508b3e041fbcce59dbca90",
     "base_sha": "1581f4a729154e373353f99d5e85ad1f86a67830",
     "ahead_behind": {
-      "ahead": 115,
+      "ahead": 117,
       "behind": 23
     },
     "checks": [
@@ -55,33 +55,35 @@
         "status": "unverified",
         "head_sha": null,
         "run_id": null,
-        "note": "Historical run 49450584155 belongs to 72f52d2, not current head 5dba8c3."
+        "note": "No exact-current-head evidence for 168fdbc; historical results belong to older commits."
       },
       {
         "name": "Process-death/no-replay",
         "status": "unverified",
         "head_sha": null,
         "run_id": null,
-        "note": "Historical run 49450584200 belongs to 72f52d2, not current head 5dba8c3."
+        "note": "No exact-current-head evidence for 168fdbc; historical results belong to older commits."
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
         "head_sha": null,
-        "run_id": null
+        "run_id": null,
+        "note": "No exact-current-head evidence for 168fdbc; historical results belong to older commits."
       },
       {
         "name": "Agent Continuity",
         "status": "unverified",
         "head_sha": null,
-        "run_id": null
+        "run_id": null,
+        "note": "No exact-current-head evidence for 168fdbc; historical results belong to older commits."
       },
       {
         "name": "CodeRabbit",
         "status": "unverified",
         "head_sha": null,
         "run_id": null,
-        "note": "Fresh review requested after description update; exact current head still needs review."
+        "note": "No exact-current-head evidence for 168fdbc; historical results belong to older commits."
       }
     ],
     "owner_gates": [
@@ -90,7 +92,7 @@
       "Resolve integration overlap with PR #195 in SecureKeyVault.kt, MainActivity.kt, handoff and process-death scripts before merging both workstreams.",
       "Physical ARM64 owner-device acceptance and Dropbox artifact archive are separate release gates."
     ],
-    "next": "Exact current head is 36e3ccd. Historical run 49444822171/49444822237 on 847f82 was cancelled after the branch advanced and must not be attributed to 36e3ccd. Current Full/Lite 49446926183 and process-death 49446926152 are the only exact-head validation runs. Current source fixes OpenRouter quota writes and both restore writers through the shared aether_settings lock."
+    "next": "Current PR #200 head 168fdbcb is documentation-only after its last code/harness change 5dba8c3. Exact-head Android Full/Lite, process-death, docs hygiene, continuity and review evidence is not available for 168fdbcb. Prior Full/Lite and process-death success belongs to 35cbcf8; do not attribute it to this head. Reconcile shared credential/restore files with PR #195 before merge."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -169,12 +171,12 @@
     {
       "pr": 195,
       "branch": "feature/background-scheduler-reconciliation-current-mainline",
-      "head": "ab571e186726c4c3e55fa07f041ec64fc2b000ec",
+      "head": "10ed80503cac72faef9af32ddafbbec31d06a131",
       "base_sha": "1581f4a729154e373353f99d5e85ad1f86a67830",
-      "status": "emulator_profile_stabilization_committed_validation_pending",
-      "next": "Latest process-death retry failed before assertion due API35 default image startup ANRs. Workflow now uses previously successful API30 aosp_atd with animations disabled. Run exact-head CI/review after this infra repair; reconcile main divergence.",
+      "status": "BLOCKED",
+      "next": "Current PR #195 head 10ed8050 contains scheduler/restore/owner-security repairs and process-death emulator profile changes. Android Full/Lite and continuity passed on older head 0184a1f; process-death failed on that same head before reaching the no-replay assertion. No exact-head validation exists. Verify the 87 review threads against current code, resolve only demonstrably fixed findings, and diagnose process-death failure before merge.",
       "ahead_behind": {
-        "ahead": 467,
+        "ahead": 473,
         "behind": 16
       },
       "checks": [
@@ -183,52 +185,52 @@
           "status": "unverified",
           "head_sha": null,
           "run_id": null,
-          "note": "Historical runs do not validate latest repair."
+          "note": "Latest recorded run is on an earlier SHA; no exact-head evidence for 10ed805."
         },
         {
           "name": "Process-death/no-replay",
           "status": "unverified",
           "head_sha": null,
           "run_id": null,
-          "note": "Historical runs do not validate latest repair."
+          "note": "Latest recorded run is on an earlier SHA; no exact-head evidence for 10ed805."
         },
         {
           "name": "Docs hygiene",
           "status": "unverified",
           "head_sha": null,
           "run_id": null,
-          "note": "Historical runs do not validate latest repair."
+          "note": "Latest recorded run is on an earlier SHA; no exact-head evidence for 10ed805."
         },
         {
           "name": "Agent Continuity",
           "status": "unverified",
           "head_sha": null,
           "run_id": null,
-          "note": "Historical runs do not validate latest repair."
+          "note": "Latest recorded run is on an earlier SHA; no exact-head evidence for 10ed805."
         },
         {
           "name": "CodeRabbit",
           "status": "unverified",
           "head_sha": null,
           "run_id": null,
-          "note": "Historical runs do not validate latest repair."
+          "note": "Latest recorded run is on an earlier SHA; no exact-head evidence for 10ed805."
         }
       ],
       "owner_gates": [
         "Exact-head Full/Lite, process-death/no-replay, docs hygiene and continuity must pass.",
         "Fresh CodeRabbit review requested; no unresolved blocking findings at last check."
       ],
-      "code_head_before_ledger_commit": "e573f0bc7067fff971183cc2eedc268276539d1d"
+      "code_head_before_ledger_commit": "0184a1f102e059a2e13c07553299d70a5fc5e458"
     },
     {
       "pr": 199,
       "branch": "security/html-cdata-linear-parser-20261214",
-      "head": "970b219482e1054b75175da2ffc2a723d18e8024",
+      "head": "d1b253819c35540efc816d875345f0b71b4eddf3",
       "base_sha": "1581f4a729154e373353f99d5e85ad1f86a67830",
       "status": "diverged_exact_head_validation_required",
-      "next": "Refresh exact-head CI, review and compare against live main. Resolve divergence without force-pushing or dropping unique commits.",
+      "next": "Current PR #199 head d1b25381 includes parser/document/research fixes plus continuity docs. Full/Lite, process-death, docs hygiene and continuity passed on prior code head 970b219; current docs-only head still requires exact-head validation and mainline reconciliation.",
       "ahead_behind": {
-        "ahead": 105,
+        "ahead": 115,
         "behind": 23
       },
       "checks": [
@@ -237,51 +239,52 @@
           "status": "unverified",
           "head_sha": null,
           "run_id": null,
-          "note": "Previous run belongs to an older branch head; not current-head evidence."
+          "note": "Latest recorded run is on an earlier SHA; no exact-head evidence for d1b2538."
         },
         {
           "name": "Process-death/no-replay",
           "status": "unverified",
           "head_sha": null,
           "run_id": null,
-          "note": "Previous run belongs to an older branch head; not current-head evidence."
+          "note": "Latest recorded run is on an earlier SHA; no exact-head evidence for d1b2538."
         },
         {
           "name": "Docs hygiene",
           "status": "unverified",
           "head_sha": null,
           "run_id": null,
-          "note": "Previous run belongs to an older branch head; not current-head evidence."
+          "note": "Latest recorded run is on an earlier SHA; no exact-head evidence for d1b2538."
         },
         {
           "name": "Agent Continuity",
           "status": "unverified",
           "head_sha": null,
           "run_id": null,
-          "note": "Previous run belongs to an older branch head; not current-head evidence."
+          "note": "Latest recorded run is on an earlier SHA; no exact-head evidence for d1b2538."
         },
         {
           "name": "CodeRabbit",
           "status": "unverified",
           "head_sha": null,
           "run_id": null,
-          "note": "Previous run belongs to an older branch head; not current-head evidence."
+          "note": "Latest recorded run is on an earlier SHA; no exact-head evidence for d1b2538."
         }
       ],
       "owner_gates": [
         "Exact-head Full/Lite, process-death/no-replay, docs hygiene and continuity must pass.",
         "Fresh CodeRabbit review requested; no unresolved blocking findings at last check."
-      ]
+      ],
+      "code_head_before_ledger_commit": "970b219482e1054b75175da2ffc2a723d18e8024"
     },
     {
       "pr": 201,
       "branch": "deps/gradle-9-9-4-security-only",
-      "head": "abd5fb14a9117531606092b169608e9eca4be391",
+      "head": "e81994656e87261493acf7cc022f08bb3c1f1000",
       "base_sha": "1581f4a729154e373353f99d5e85ad1f86a67830",
       "status": "diverged_exact_head_validation_required",
-      "next": "Refresh exact-head CI, review and compare against live main. Resolve divergence without force-pushing or dropping unique commits.",
+      "next": "Current PR #201 head e8199465 includes Gradle retry and recovery collector repairs. Full/Lite passed on older head 7058f0f; process-death failed on that older head. No exact-head evidence exists for e8199465. Reconcile shared CI/test files and rerun exact-head gates.",
       "ahead_behind": {
-        "ahead": 64,
+        "ahead": 72,
         "behind": 23
       },
       "checks": [
@@ -290,42 +293,42 @@
           "status": "unverified",
           "head_sha": null,
           "run_id": null,
-          "note": "Previous run belongs to an older branch head; not current-head evidence."
+          "note": "Latest recorded run is on an earlier SHA; no exact-head evidence for e819946."
         },
         {
           "name": "Process-death/no-replay",
           "status": "unverified",
           "head_sha": null,
           "run_id": null,
-          "note": "Previous run belongs to an older branch head; not current-head evidence."
+          "note": "Latest recorded run is on an earlier SHA; no exact-head evidence for e819946."
         },
         {
           "name": "Docs hygiene",
           "status": "unverified",
           "head_sha": null,
           "run_id": null,
-          "note": "Previous run belongs to an older branch head; not current-head evidence."
+          "note": "Latest recorded run is on an earlier SHA; no exact-head evidence for e819946."
         },
         {
           "name": "Agent Continuity",
           "status": "unverified",
           "head_sha": null,
           "run_id": null,
-          "note": "Previous run belongs to an older branch head; not current-head evidence."
+          "note": "Latest recorded run is on an earlier SHA; no exact-head evidence for e819946."
         },
         {
           "name": "CodeRabbit",
           "status": "unverified",
           "head_sha": null,
           "run_id": null,
-          "note": "Previous run belongs to an older branch head; not current-head evidence."
+          "note": "Latest recorded run is on an earlier SHA; no exact-head evidence for e819946."
         }
       ],
       "owner_gates": [
         "Exact-head Full/Lite, process-death/no-replay, docs hygiene and continuity must pass.",
         "Fresh CodeRabbit review requested; no unresolved blocking findings at last check."
       ],
-      "code_head_before_ledger_commit": "7a19f6890813ac6ee453ca20be8dc928f63140eb"
+      "code_head_before_ledger_commit": "7058f0fa338a6c8a9aeb749a3c0e0ae7611fa31f"
     },
     {
       "pr": 202,
@@ -378,12 +381,12 @@
     {
       "pr": 203,
       "branch": "ui/message-metadata-progressive-disclosure-20261215",
-      "head": "060fa909b3215d2664b8cb09250378ae616e0121",
+      "head": "72ffe74d756400be1809b10dc5f09364a4044ea8",
       "base_sha": "1581f4a729154e373353f99d5e85ad1f86a67830",
       "status": "docs_only_head_unverified_gui_code_head_previously_passed",
-      "next": "Refresh exact-head CI, review and compare against live main. Resolve divergence without force-pushing or dropping unique commits.",
+      "next": "Current PR #203 head 72ffe74d is continuity/handoff documentation after GUI code head cda7393. Full/Lite and process-death passed on cda7393, not the latest docs-only head. Verify exact-head docs/continuity checks and reconcile MainActivity with PR #195 before merge.",
       "ahead_behind": {
-        "ahead": 53,
+        "ahead": 58,
         "behind": 23
       },
       "checks": [
@@ -392,42 +395,42 @@
           "status": "unverified",
           "head_sha": null,
           "run_id": null,
-          "note": "Previous run belongs to an older branch head; not current-head evidence."
+          "note": "Latest recorded run is on an earlier SHA; no exact-head evidence for 72ffe74."
         },
         {
           "name": "Process-death/no-replay",
           "status": "unverified",
           "head_sha": null,
           "run_id": null,
-          "note": "Previous run belongs to an older branch head; not current-head evidence."
+          "note": "Latest recorded run is on an earlier SHA; no exact-head evidence for 72ffe74."
         },
         {
           "name": "Docs hygiene",
           "status": "unverified",
           "head_sha": null,
           "run_id": null,
-          "note": "Previous run belongs to an older branch head; not current-head evidence."
+          "note": "Latest recorded run is on an earlier SHA; no exact-head evidence for 72ffe74."
         },
         {
           "name": "Agent Continuity",
           "status": "unverified",
           "head_sha": null,
           "run_id": null,
-          "note": "Previous run belongs to an older branch head; not current-head evidence."
+          "note": "Latest recorded run is on an earlier SHA; no exact-head evidence for 72ffe74."
         },
         {
           "name": "CodeRabbit",
           "status": "unverified",
           "head_sha": null,
           "run_id": null,
-          "note": "Previous run belongs to an older branch head; not current-head evidence."
+          "note": "Latest recorded run is on an earlier SHA; no exact-head evidence for 72ffe74."
         }
       ],
       "owner_gates": [
         "Exact-head Full/Lite, process-death/no-replay, docs hygiene and continuity must pass.",
         "Fresh CodeRabbit review requested; no unresolved blocking findings at last check."
       ],
-      "code_head_before_ledger_commit": "94aac7602e55f3fcad2dade4b89b2381da4d0da5"
+      "code_head_before_ledger_commit": "cda7393b91b2accd6f5862ea2e97bce9ef326349"
     }
   ],
   "dropbox": {
