@@ -63,6 +63,8 @@ The current Build378 interface already has the conversation-first chat surface, 
 
 Do not wait idle for any workflow or review. Continue independent repairs while jobs run. First finish PR #199's handoff/ledger reconciliation and process-death retry; merge only after exact-head validation and fresh review. Continue #195 security remediation independently. Keep #200 isolated for credential/restore review. Compare #201's wrapper-only security update with #202's broader toolchain trial; do not merge both. After each merge, verify the exact main SHA, run mainline CI, and update artifact provenance. Dropbox upload is complete; checksum equivalence and physical-device acceptance remain separate verification gates.
 
+> **Historical material follows:** sections below are retained for traceability and prior decisions. Their old current-status claims are superseded by the live status table above and `docs/agent-state.json`.
+
 ## Mainline checkpoint
 
 - Latest observed main before PR #193: `eef80769a724874aa17d090d006a8c51e9b85cc9`.
