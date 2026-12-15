@@ -191,9 +191,7 @@ internal object NousAppFunctionRuntimeBridge {
     private fun commitAssistantConsent(
         preferences: android.content.SharedPreferences,
         enabled: Boolean
-    ): Boolean = synchronized(AetherSettingsPreferenceWriteLock.monitor) {
-        preferences.edit().putBoolean(PREF_ENABLED, enabled).commit()
-    }
+    ): Boolean = AetherSettingsPreferenceWriteLock.commitBoolean(preferences, PREF_ENABLED, enabled)
 
     suspend fun beginAvailabilityRequest(context: Context, enabled: Boolean): Long? {
         val preferences = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
