@@ -1,6 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+ADB_BIN="$(command -v adb)"
+adb() {
+  local seconds="${ADB_TIMEOUT_SECONDS:-10}"
+  timeout --signal=TERM --kill-after=2s "${seconds}s" "$ADB_BIN" "$@"
+}
+# Polls use elapsed-time deadlines and each adb call has its own timeout in this child process.
+
 PKG="${1:-com.aetherai.app}"
 COMPONENT="$PKG/.agent.AgentCrashProbeService"
 RUN_ID="$(python3 -c 'import uuid; print(uuid.uuid4())')"
@@ -31,13 +38,12 @@ capture_diagnostics() {
 }
 
 wait_for_launcher() {
-  local attempt
-  # Emulator images can spend over a minute starting system UI/telephony after boot.
-  # Give the foreground probe bridge a bounded 90-second window before declaring a failure.
-  for attempt in $(seq 1 90); do
-    if adb shell run-as "$PKG" /system/bin/ls "$NO_BACKUP/$LAUNCH_FILE" >/dev/null 2>&1; then
+  local deadline=$((SECONDS + 90))
+  # Use a wall-clock deadline so per-command ADB timeouts cannot multiply the poll window.
+  while (( SECONDS < deadline )); do
+    if ADB_TIMEOUT_SECONDS=5 adb shell run-as "$PKG" /system/bin/ls "$NO_BACKUP/$LAUNCH_FILE" >/dev/null 2>&1; then
       local launch_result
-      launch_result="$(adb shell run-as "$PKG" /system/bin/cat "$NO_BACKUP/$LAUNCH_FILE")"
+      launch_result="$(ADB_TIMEOUT_SECONDS=5 adb shell run-as "$PKG" /system/bin/cat "$NO_BACKUP/$LAUNCH_FILE")"
       echo "$launch_result"
       if ! grep -qx "status=STARTED" <<<"$launch_result"; then
         echo "The foreground launcher could not start the probe service." >&2
@@ -63,10 +69,10 @@ start_probe() {
   fi
   echo "$activity_output"
   wait_for_launcher
-  local attempt
+  local deadline=$((SECONDS + 60))
   local probe_pid=""
-  for attempt in $(seq 1 60); do
-    probe_pid="$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\\r' || true)"
+  while (( SECONDS < deadline )); do
+    probe_pid="$(ADB_TIMEOUT_SECONDS=5 adb shell pidof "$PKG" 2>/dev/null | tr -d '\r' || true)"
     if [[ -n "$probe_pid" ]]; then break; fi
     sleep 1
   done
@@ -79,10 +85,10 @@ start_probe() {
 }
 wait_for_result() {
   local file="$1"
-  local attempt
-  for attempt in $(seq 1 120); do
-    if adb shell run-as "$PKG" /system/bin/ls "$NO_BACKUP/$file" >/dev/null 2>&1; then
-      adb shell run-as "$PKG" /system/bin/cat "$NO_BACKUP/$file"
+  local deadline=$((SECONDS + 120))
+  while (( SECONDS < deadline )); do
+    if ADB_TIMEOUT_SECONDS=5 adb shell run-as "$PKG" /system/bin/ls "$NO_BACKUP/$file" >/dev/null 2>&1; then
+      ADB_TIMEOUT_SECONDS=5 adb shell run-as "$PKG" /system/bin/cat "$NO_BACKUP/$file"
       return 0
     fi
     sleep 1
@@ -110,7 +116,7 @@ assert_line "$first_result" "status=SUCCEEDED"
 assert_line "$first_result" "state=DISPATCH_STARTED"
 assert_line "$first_result" "handler_count=1"
 assert_line "$first_result" "review_count=1"
-FIRST_PID="$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\\r' || true)"
+FIRST_PID="$(ADB_TIMEOUT_SECONDS=5 adb shell pidof "$PKG" 2>/dev/null | tr -d '\r' || true)"
 if [[ -z "$FIRST_PID" ]]; then
   echo "The first app process exited before the host force-stop." >&2
   exit 1
@@ -119,9 +125,9 @@ echo "First app process PID: $FIRST_PID"
 
 echo "[2/5] Force-stopping the complete app package from the host."
 adb shell am force-stop "$PKG"
-for attempt in $(seq 1 30); do
-  if ! adb shell pidof "$PKG" >/dev/null 2>&1; then
-    break
+stop_deadline=$((SECONDS + 30))
+while (( SECONDS < stop_deadline )); do
+  if ! ADB_TIMEOUT_SECONDS=3 adb shell pidof "$PKG" >/dev/null 2>&1; then    break
   fi
   sleep 1
 done
@@ -139,7 +145,7 @@ assert_line "$replay_result" "state=DISPATCH_STARTED"
 assert_line "$replay_result" "handler_count=1"
 assert_line "$replay_result" "review_count=1"
 assert_line "$replay_result" "replay=true"
-SECOND_PID="$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\\r' || true)"
+SECOND_PID="$(ADB_TIMEOUT_SECONDS=5 adb shell pidof "$PKG" 2>/dev/null | tr -d '\r' || true)"
 if [[ -z "$SECOND_PID" || "$SECOND_PID" == "$FIRST_PID" ]]; then
   echo "The replay probe did not run in a newly created app process." >&2
   exit 1

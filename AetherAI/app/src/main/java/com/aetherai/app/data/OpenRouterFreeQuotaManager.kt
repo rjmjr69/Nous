@@ -1,6 +1,7 @@
 package com.aetherai.app.data
 
 import android.content.SharedPreferences
+import com.aetherai.app.AetherSettingsPreferenceWriteLock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -354,7 +355,7 @@ object OpenRouterFreeQuotaManager {
     fun clearQuotaSnapshot() {
         synchronized(lock) {
             snapshot = null
-            preferences?.edit()?.remove(PREF_SNAPSHOT)?.commit()
+            preferences?.let { AetherSettingsPreferenceWriteLock.commit(it.edit().remove(PREF_SNAPSHOT)) }
         }
     }
 
@@ -364,8 +365,12 @@ object OpenRouterFreeQuotaManager {
             recentAttempts = emptyList()
             blockedUntilMillis = 0L
             keyFingerprint = ""
-            preferences?.edit()?.remove(PREF_SNAPSHOT)?.remove(PREF_ATTEMPTS)
-                ?.remove(PREF_BLOCKED_UNTIL)?.remove(PREF_KEY_FINGERPRINT)?.commit()
+            preferences?.let { prefs ->
+                AetherSettingsPreferenceWriteLock.commit(
+                    prefs.edit().remove(PREF_SNAPSHOT).remove(PREF_ATTEMPTS)
+                        .remove(PREF_BLOCKED_UNTIL).remove(PREF_KEY_FINGERPRINT)
+                )
+            }
         }
     }
 
@@ -376,8 +381,10 @@ object OpenRouterFreeQuotaManager {
             recentAttempts = emptyList()
             blockedUntilMillis = 0L
             keyFingerprint = ""
-            prefs.edit().remove(PREF_SNAPSHOT).remove(PREF_ATTEMPTS).remove(PREF_BLOCKED_UNTIL)
-                .remove(PREF_KEY_FINGERPRINT).commit()
+            AetherSettingsPreferenceWriteLock.commit(
+                prefs.edit().remove(PREF_SNAPSHOT).remove(PREF_ATTEMPTS).remove(PREF_BLOCKED_UNTIL)
+                    .remove(PREF_KEY_FINGERPRINT)
+            )
         }
     }
 
@@ -397,7 +404,7 @@ object OpenRouterFreeQuotaManager {
         editor.putLong(PREF_BLOCKED_UNTIL, blockedUntilMillis)
         if (keyFingerprint.isNotBlank()) editor.putString(PREF_KEY_FINGERPRINT, keyFingerprint)
         else editor.remove(PREF_KEY_FINGERPRINT)
-        editor.commit()
+        AetherSettingsPreferenceWriteLock.commit(editor)
     }
 
     private fun fingerprint(apiKey: String): String =

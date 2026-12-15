@@ -80,6 +80,11 @@ jobs:
       - name: Set up Gradle wrapper cache
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
+      - name: Validate process-death host scripts
+        run: |
+          bash -n scripts/run-agent-process-death-ci.sh
+          bash -n scripts/test-agent-process-death.sh
+
       - name: Prepare host process-death report
         run: |
           mkdir -p AetherAI/app/build/reports
@@ -91,14 +96,14 @@ jobs:
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
         with:
-          api-level: 35
-          target: default
+          api-level: 30
+          target: aosp_atd
           arch: x86_64
           cores: 4
           profile: pixel_2
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-audio -no-boot-anim -memory 4096 -cores 4 -no-skin -camera-back none -camera-front none
           emulator-boot-timeout: 900
-          disable-animations: false
+          disable-animations: true
           script: bash "$GITHUB_WORKSPACE/scripts/run-agent-process-death-ci.sh"
 
       - name: Upload host process-death test report
