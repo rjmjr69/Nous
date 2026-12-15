@@ -121,7 +121,7 @@ wait_for_result() {
       # A transient read timeout must not become a false empty result or terminate
       # the caller through set -e. Keep retrying only until the existing deadline.
       if result="$(ADB_TIMEOUT_SECONDS=5 adb shell run-as "$PKG" /system/bin/cat "$NO_BACKUP/$file" 2>/dev/null)" && [[ -n "$result" ]]; then
-        printf '%s\\n' "$result"
+        printf '%s\n' "$result"
         return 0
       fi
     fi
