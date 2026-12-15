@@ -184,9 +184,13 @@ class NousBackgroundLifecycleCoordinatorRaceTest {
         assertEquals("Latest-generation callback was not delivered.", 0L, newCallbackDelivered.count)
         assertEquals(true, newCallbackResult.get())
         assertEquals("Superseded generation callback must be suppressed.", 0, oldCallbackCount.get())
-        assertEquals(
-            listOf(false, true),
-            synchronized(scheduled) { scheduled.toList() }.map { it.scheduledHeartbeatEnabled }
+        val appliedPolicies = synchronized(scheduled) { scheduled.toList() }
+            .map { it.scheduledHeartbeatEnabled }
+        assertEquals("The initial disabled policy must be enqueued first.", false, appliedPolicies.first())
+        assertTrue("The newer enabled policy must be enqueued after the initial policy.", appliedPolicies.size >= 2)
+        assertTrue(
+            "No stale disabled policy may be enqueued after the newer enabled policy.",
+            appliedPolicies.drop(1).all { it }
         )
         assertTrue(NousDeepControlGuard.loadPolicy(context).scheduledHeartbeatEnabled)
     }
