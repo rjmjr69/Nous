@@ -51,3 +51,31 @@ The committed-source acceptance contract also asserts the explicit `ERROR: unexp
 ## Direct process-death probe prerequisites
 
 Direct invocation requires GNU coreutils timeout or gtimeout with --signal and --kill-after support. The child script checks that capability before issuing ADB commands and exits with a clear prerequisite error if it is unavailable. Each ADB call then has its own deadline. Marker probes treat only an explicit ls 'No such file or directory' result as confirmed absence; timeout, transport and permission errors remain ERROR and cannot satisfy post-removal checks.
+
+
+## Exact-head forensic follow-up — 2026-12-15
+
+The fresh review of the previous parser head found one additional complexity defect and two adjacent data/CI issues. Repairs now committed on this branch:
+
+- **CDATA raw-text scan:** `findRawTextClosingTag` retains the current closing-tag candidate while advancing through complete CDATA sections. It only searches for a new candidate when the current candidate is inside a CDATA section or is an invalid near-match. This prevents repeated searches for the same distant `</script>`/`</style>` candidate. A regression test processes 50,000 complete CDATA sections before the closing tag and verifies following visible text is preserved.
+- **Excerpt integrity:** Research Workspace normalization now preserves excerpt boundary whitespace, removes only unsafe control characters, applies the storage length bound, and recomputes SHA-256 over the exact excerpt bytes that are stored and shown. The new regression test uses `" x "` and verifies both exact whitespace and digest consistency.
+- **Timeout fallback:** the process-death host script probes both `timeout` and `gtimeout` for required option support before selecting one. An incompatible first executable no longer masks a compatible second executable.
+- **Integration sequence:** the roadmap now requires PR #200 credential durability first, then reconciliation and exact-head revalidation of PR #195 against the merged credential writer/read fence, then parser/GUI/build work.
+
+### Security and privacy invariants
+
+- Malformed/unclosed markup fails closed without exposing active script/style content.
+- Raw-text closing tags inside CDATA are not treated as element terminators; repeated sections are scanned without quadratic candidate re-search.
+- URL retrieval remains HTTPS-only, DNS-pinned to public addresses, redirect-bounded, response-size-bounded and time-bounded; this parser work adds no network endpoint or permission.
+- Stored excerpt text and its SHA-256 always describe the same exact bounded UTF-8 bytes. The digest is a content-integrity value, not a claim that the source is independently verified.
+- Process-death child ADB operations remain individually bounded and transport errors are not treated as proof of marker absence.
+
+### Exact-head verification
+
+- Current parser branch head at the time of this note: `ffff7efcc5cde90c72f6323be3f8fca462246e7e`.
+- Android Full/Lite: run `49462510857`, job `152262836962` — in progress.
+- API 30 AOSP ATD process-death/no-replay: run `49462510864`, job `152262851747` — in progress.
+- Docs hygiene: run `49462510916`, job `152262831261` — success.
+- Agent Continuity: run `49462510827`, job `152262809596` — success.
+- The latest independent review was on the previous head `10aace3a47c9400173f265f72378ca2180a76af2`; request a fresh review on the final head before integration.
+- Comparison against live main `83d140504d57fe0328807e49b379a0351e5aaac2`: 100 commits ahead / 20 behind. No history rewrite or merge has been performed.
