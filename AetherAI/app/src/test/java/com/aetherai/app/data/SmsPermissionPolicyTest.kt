@@ -1,5 +1,7 @@
 package com.aetherai.app.data
 
+import org.robolectric.RobolectricTestRunner
+import org.junit.runner.RunWith
 import android.Manifest
 import android.content.Intent
 import org.junit.Assert.assertEquals
@@ -12,6 +14,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.RobolectricTestRunner
 
+@RunWith(RobolectricTestRunner::class)
 class SmsPermissionPolicyTest {
     @Test
     fun contactsAndSmsReadPermissionCallbacksAreDispatchedIndependently() {
