@@ -407,6 +407,22 @@ object NousTriggerEngine {
      * the same preferences commit. The tombstone survives owner dismissal, so a retry after a
      * failed occurrence acknowledgement cannot recreate the dismissed approval.
      */
+    internal fun boundedOccurrenceTombstones(
+        existing: Set<String>,
+        newOccurrenceId: String,
+        protectedOccurrenceIds: Set<String>,
+        maxRecent: Int = MAX_COMPLETED_OCCURRENCE_IDS
+    ): Set<String> {
+        val combined = LinkedHashSet(existing)
+        combined.add(newOccurrenceId)
+        val protected = combined.filter { it in protectedOccurrenceIds }
+        val recent = combined.filterNot { it in protectedOccurrenceIds }.takeLast(maxRecent.coerceAtLeast(0))
+        return LinkedHashSet<String>().apply {
+            addAll(recent)
+            addAll(protected)
+        }
+    }
+
     fun enqueuePendingActionForOccurrence(
         context: Context,
         action: PendingTriggerAction,
@@ -425,10 +441,15 @@ object NousTriggerEngine {
         val alreadyQueued = current.any { it.id == occurrenceId }
         if (!alreadyQueued && current.size >= MAX_PENDING_ACTIONS) return@synchronized false
         val updatedActions = if (alreadyQueued) current else current + action
-        val updatedOccurrences = (completedIds + occurrenceId)
-            .toList()
-            .takeLast(MAX_COMPLETED_OCCURRENCE_IDS)
-            .toCollection(LinkedHashSet())
+        // A dismissed approval can still be retried when its occurrence acknowledgement failed.
+        // Never evict that tombstone merely because many newer schedules completed.
+        val protectedOccurrences = HeartbeatOccurrenceStore.incompleteOccurrenceIds(context)
+            ?: return@synchronized false
+        val updatedOccurrences = boundedOccurrenceTombstones(
+            existing = completedIds,
+            newOccurrenceId = occurrenceId,
+            protectedOccurrenceIds = protectedOccurrences
+        )
         val editor = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
             .putString(KEY_PENDING_JSON, serializePendingActions(updatedActions))
