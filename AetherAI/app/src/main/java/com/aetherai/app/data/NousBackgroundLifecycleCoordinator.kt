@@ -70,6 +70,16 @@ object NousBackgroundLifecycleCoordinator {
         reconciliationExecutor.execute {
             val (completed, synchronizedResult) = try {
                 val queued = withPolicyStateLock {
+                    // Never enqueue from a fail-closed policy snapshot while a restore journal
+                    // is unresolved. Keep the durable generation/pending marker for a later retry.
+                    if (SecureKeyVault.hasUnresolvedSystemRestoreRollback(appContext)) {
+                        return@withPolicyStateLock EnqueuedReconciliation(
+                            targetGeneration = -1L,
+                            requestedGeneration = generation,
+                            operation = null,
+                            enqueueSucceeded = false
+                        )
+                    }
                     val currentGeneration = NousDeepControlGuard.reconciliationGeneration(appContext)
                     val requestIsCurrent = generation == null || generation == currentGeneration
                     val mustReadLatest = policy == null || !requestIsCurrent
@@ -94,6 +104,11 @@ object NousBackgroundLifecycleCoordinator {
 
                 val operationSucceeded = queued.enqueueSucceeded && awaitEnqueuedOperation(queued.operation)
                 val result = withPolicyStateLock {
+                    // A restore may begin while WorkManager is running. Do not clear the
+                    // scheduler handoff marker or report success until rollback is resolved.
+                    if (SecureKeyVault.hasUnresolvedSystemRestoreRollback(appContext)) {
+                        return@withPolicyStateLock false
+                    }
                     val currentGeneration = NousDeepControlGuard.reconciliationGeneration(appContext)
                     // A newer owner commit supersedes this operation. Leave its durable pending
                     // marker untouched; the newer queued request will reconcile and complete it.
@@ -138,6 +153,14 @@ object NousBackgroundLifecycleCoordinator {
         val appContext = context.applicationContext
         val enqueued = try {
             withPolicyStateLock {
+                if (SecureKeyVault.hasUnresolvedSystemRestoreRollback(appContext)) {
+                    return@withPolicyStateLock EnqueuedReconciliation(
+                        targetGeneration = -1L,
+                        requestedGeneration = null,
+                        operation = null,
+                        enqueueSucceeded = false
+                    )
+                }
                 val currentGeneration = NousDeepControlGuard.reconciliationGeneration(appContext)
                 val resolvedPolicy = (policy ?: NousDeepControlGuard.loadPolicy(appContext)).also {
                     if (policy == null) afterStartupPolicyReadForTests?.invoke(it)
@@ -155,6 +178,7 @@ object NousBackgroundLifecycleCoordinator {
         }
         val operationSucceeded = awaitEnqueuedOperation(enqueued.operation)
         return withPolicyStateLock {
+            if (SecureKeyVault.hasUnresolvedSystemRestoreRollback(appContext)) return@withPolicyStateLock false
             val stillCurrent = NousDeepControlGuard.reconciliationGeneration(appContext) == enqueued.targetGeneration
             val completionCommitted = operationSucceeded && stillCurrent &&
                 NousDeepControlGuard.markReconciliationComplete(appContext, enqueued.targetGeneration)
