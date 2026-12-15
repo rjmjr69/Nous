@@ -7,6 +7,7 @@ import com.aetherai.app.data.HeartbeatOccurrenceCommitCoordinator
 import com.aetherai.app.data.HeartbeatOccurrenceCommitStatus
 import com.aetherai.app.data.HeartbeatOccurrenceStore
 import com.aetherai.app.data.NousDeepControlGuard
+import com.aetherai.app.data.NousTriggerEngine
 import com.aetherai.app.data.NousTriggerRule
 import com.aetherai.app.data.PendingTriggerAction
 import org.junit.After
