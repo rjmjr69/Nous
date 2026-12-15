@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T22:25:00Z",
+  "updated_at_utc": "2026-12-15T22:30:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "0fffd52635639bd27f6bbe10a459f2f6cb616dbe",
+    "latest_observed_main_sha": "2a0c4259feba7c9d14fe3f0b1c41c38ce816b611",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -31,7 +31,7 @@
       "conclusion": "success",
       "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "Observed main immediately before this ledger refresh: 0fffd52635639bd27f6bbe10a459f2f6cb616dbe. Active handoff refresh commit afae7b1e8c22340d9bd98b3c809aeb95e4004926; re-fetch main after this ledger commit. Build378 remains latest verified integrated app source b3f969c62f8faea92257b52856cb43a7dbda673f (1.10.324, versionCode 378), Android CI 49412900410; Full/Lite APK sizes and SHA-256 remain verified. No Build379 APK is verified. Latest successful process-death/no-replay remains 49373621544 on cb82bdb343488f97c329a5cf49917a461e891f6c, not Build378. Docs hygiene 49654140145 and continuity 49654140194 passed on ancestor main c4bc62519d1bfead5692e2de2412ed40089e5665; subsequent main commits are documentation-only. Recovery snapshot 49654140072 uploaded artifact 16931604586. Dropbox Paper documents currently synced to c4bc625; refresh after this checkpoint. Physical ARM64 acceptance pending."
+    "note": "Observed main immediately before this ledger refresh: 2a0c4259feba7c9d14fe3f0b1c41c38ce816b611. Active handoff sync commit 666b4305d2af634bfe0011e71217ad421d532bd1; re-fetch main after this ledger commit. Build378 remains latest verified integrated app source b3f969c62f8faea92257b52856cb43a7dbda673f (1.10.324, versionCode 378), Android CI 49412900410; Full/Lite APK sizes and SHA-256 remain verified. No Build379 APK is verified. Latest successful process-death/no-replay remains 49373621544 on cb82bdb343488f97c329a5cf49917a461e891f6c, not Build378. Docs hygiene 49655300814, continuity 49655302396 and recovery snapshot 49655300829 all passed on 2a0c4259feba7c9d14fe3f0b1c41c38ce816b611; artifact 16934256463 is available. Dropbox Paper handoff/control-center/roadmap/build-history revisions 105/278/205/205; Build378 archive metadata verified. Current PR #195 source archive not uploaded. Physical ARM64 acceptance pending."
   },
   "active_integration_candidate": {
     "pr": 200,
@@ -44,10 +44,10 @@
     "purpose": "Credential durability, SharedPreferences rollback integrity, shared writer serialization and an AOSP ATD process-death CI profile.",
     "status": "BLOCKED",
     "head_sha": "5c42af63696be24648852a03895c764683cd58c3",
-    "base_sha": "0fffd52635639bd27f6bbe10a459f2f6cb616dbe",
+    "base_sha": "2a0c4259feba7c9d14fe3f0b1c41c38ce816b611",
     "ahead_behind": {
       "ahead": 147,
-      "behind": 66
+      "behind": 68
     },
     "checks": [
       {
@@ -451,22 +451,22 @@
     "latest_archived_apk_set": "Build378 exact-main APK archive from workflow 49412900410; four canonical Dropbox archive files confirmed by metadata and content_hash.",
     "build377_gui_run_2810_archived": false,
     "combined_pr166_artifacts_archived": false,
-    "status": "Dropbox Paper continuation handoff, Project Control Center, Universal Assistant Roadmap and Build/Integration History are synchronized to main c4bc62519d1bfead5692e2de2412ed40089e5665 (revisions 104/277/204/205). Build378 installer/source/diagnostics/supply-chain files were found and metadata-verified. Latest PR #195 branch source archive is not uploaded; Build379 does not exist.",
+    "status": "Dropbox Paper continuation handoff, Project Control Center, Universal Assistant Roadmap and Build/Integration History synchronized to main 2a0c4259feba7c9d14fe3f0b1c41c38ce816b611 (revisions 105/278/205/205). Build378 installer/source/diagnostics/supply-chain files found and metadata-verified. Current PR #195 branch source archive not uploaded; Build379 does not exist.",
     "document_sync": {
-      "checked_at_utc": "2026-12-15T22:15:00Z",
+      "checked_at_utc": "2026-12-15T22:30:00Z",
       "handoff": {
         "title": "NOUS CONTINUATION HANDOFF — December 15, 2026",
-        "revision": "104",
+        "revision": "105",
         "file_id": "id:neeG4a7ngUAAAAAAAAAAXQ"
       },
       "control_center": {
         "title": "NOUS Project Control Center — Must-Do, Must-Read & Progress Log",
-        "revision": "277",
+        "revision": "278",
         "file_id": "id:neeG4a7ngUAAAAAAAAAAUw"
       },
       "roadmap": {
         "title": "NOUS CURRENT UNIVERSAL ASSISTANT ROADMAP — December 15, 2026",
-        "revision": "204",
+        "revision": "205",
         "file_id": "id:neeG4a7ngUAAAAAAAAAAWQ"
       },
       "build_history": {
@@ -474,7 +474,7 @@
         "revision": "205",
         "file_id": "id:neeG4a7ngUAAAAAAAAAAWw"
       },
-      "main_sha": "c4bc62519d1bfead5692e2de2412ed40089e5665"
+      "main_sha": "2a0c4259feba7c9d14fe3f0b1c41c38ce816b611"
     },
     "build378_artifacts": [
       {
@@ -522,7 +522,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "1) Re-fetch main after handoff commit afae7b1e8c22340d9bd98b3c809aeb95e4004926 and this ledger commit. 2) PR #195 current head 7faab865d9f26de0ada3f9d2e405ab8ca82b5af5 contains restore UI publication and Gemini Free-Only attestation/model migration; obtain exact-head Full/Lite, lint/R8/size, process-death/no-replay and independent review. 3) Add a focused Compose regression for visible restored settings and complete key-bound attestation tests. 4) Keep #200 credential durability ahead of #195 and reconcile overlapping shared preference/restore writes. 5) Review #199 parser, #201 Gradle bootstrap and #203 GUI independently. 6) Refresh Dropbox docs to main 0fffd; Build378 artifacts remain verified. 7) Merge sequentially after all gates, then verify Build379 Full/Lite and archive.",
+  "next_action": "1) Re-fetch main after handoff commit 666b4305d2af634bfe0011e71217ad421d532bd1 and this ledger commit. 2) PR #195 current head 7faab865d9f26de0ada3f9d2e405ab8ca82b5af5 contains restore UI publication and Gemini Free-Only attestation/model migration; obtain exact-head Full/Lite, lint/R8/size, process-death/no-replay and independent review. 3) Add a focused Compose regression for visible restored settings. 4) Keep #200 credential durability ahead of #195; reconcile shared preference/restore overlap. 5) Review #199 parser, #201 Gradle bootstrap and #203 GUI independently. 6) Dropbox Paper docs synchronized to revisions 105/278/205/205; Build378 archives verified, current PR branch source not archived. 7) Merge sequentially after all gates, then verify Build379 Full/Lite and archive.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -580,7 +580,7 @@
     }
   },
   "last_completed": {
-    "action": "Forensically repaired the production Free-Only Gemini route failure on PR195 with key-bound owner attestation, current model migration, actionable diagnostics, synchronized UI eligibility, and regression tests; refreshed handoff/agent-state and Dropbox checkpoint pending sync.",
+    "action": "Refreshed GitHub handoff/agent-state and Dropbox Paper docs to main 2a0c425; main docs hygiene, continuity and recovery snapshot passed. Completed PR195 Gemini route policy and tests, updated Dropbox roadmap/control center/handoff, verified Build378 archive metadata.",
     "evidence": [
       "main audit commit fe5602e1a989484564e87e95fa75ec3ade114c3f",
       "main docs hygiene 49621591731 passed on main 82c78f710c3d79d889e1d040997b108874de3394",
@@ -622,7 +622,12 @@
       "main recovery snapshot 49654140072 artifact 16931604586",
       "PR195 latest branch head 7faab865d9f26de0ada3f9d2e405ab8ca82b5af5; no exact-head CI",
       "PR195 tests added for owner-only attestation session policy, model migration, route block diagnostics and catalog allowlist",
-      "main docs hygiene/continuity/recovery last passed on c4bc625; main 0fffd contains documentation-only commits"
+      "main docs hygiene/continuity/recovery last passed on c4bc625; main 0fffd contains documentation-only commits",
+      "Dropbox Paper revisions: handoff 105, control center 278, roadmap 205, build history 205",
+      "main docs hygiene 49655300814 passed on 2a0c4259feba7c9d14fe3f0b1c41c38ce816b611",
+      "main continuity 49655302396 passed on 2a0c4259feba7c9d14fe3f0b1c41c38ce816b611",
+      "main recovery snapshot 49655300829 artifact 16934256463",
+      "PR195 current branch head 7faab865d9f26de0ada3f9d2e405ab8ca82b5af5; no exact-head CI"
     ]
   },
   "mainline_validation": {
@@ -714,7 +719,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "1) Re-fetch main after handoff commit afae7b1e8c22340d9bd98b3c809aeb95e4004926 and this ledger commit. 2) PR #195 current head 7faab865d9f26de0ada3f9d2e405ab8ca82b5af5 contains restore UI publication and Gemini Free-Only attestation/model migration; obtain exact-head Full/Lite, lint/R8/size, process-death/no-replay and independent review. 3) Add a focused Compose regression for visible restored settings and complete key-bound attestation tests. 4) Keep #200 credential durability ahead of #195 and reconcile overlapping shared preference/restore writes. 5) Review #199 parser, #201 Gradle bootstrap and #203 GUI independently. 6) Refresh Dropbox docs to main 0fffd; Build378 artifacts remain verified. 7) Merge sequentially after all gates, then verify Build379 Full/Lite and archive.",
+  "next": "1) Re-fetch main after handoff commit 666b4305d2af634bfe0011e71217ad421d532bd1 and this ledger commit. 2) PR #195 current head 7faab865d9f26de0ada3f9d2e405ab8ca82b5af5 contains restore UI publication and Gemini Free-Only attestation/model migration; obtain exact-head Full/Lite, lint/R8/size, process-death/no-replay and independent review. 3) Add a focused Compose regression for visible restored settings. 4) Keep #200 credential durability ahead of #195; reconcile shared preference/restore overlap. 5) Review #199 parser, #201 Gradle bootstrap and #203 GUI independently. 6) Dropbox Paper docs synchronized to revisions 105/278/205/205; Build378 archives verified, current PR branch source not archived. 7) Merge sequentially after all gates, then verify Build379 Full/Lite and archive.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -736,48 +741,48 @@
   "process_registry": [
     {
       "kind": "github_actions",
-      "id": "49654140145",
+      "id": "49655300814",
       "branch": "main",
-      "head_sha": "c4bc62519d1bfead5692e2de2412ed40089e5665",
+      "head_sha": "2a0c4259feba7c9d14fe3f0b1c41c38ce816b611",
       "workflow": "Docs hygiene",
       "job_ids": [
-        "152934712238"
+        "152938888923"
       ],
       "status": "completed",
       "conclusion": "success",
-      "last_checked_at": "2026-12-15T22:15:00Z",
-      "next_action": "Docs hygiene passed on exact main SHA c4bc625."
+      "last_checked_at": "2026-12-15T22:30:00Z",
+      "next_action": "Docs hygiene passed on exact main SHA 2a0c425."
     },
     {
       "kind": "github_actions",
-      "id": "49654140194",
+      "id": "49655302396",
       "branch": "main",
-      "head_sha": "c4bc62519d1bfead5692e2de2412ed40089e5665",
+      "head_sha": "2a0c4259feba7c9d14fe3f0b1c41c38ce816b611",
       "workflow": "NOUS Agent Continuity Gate",
       "job_ids": [
-        "152934710657"
+        "152938895209"
       ],
       "status": "completed",
       "conclusion": "success",
-      "last_checked_at": "2026-12-15T22:15:00Z",
-      "next_action": "Continuity gate passed on exact main SHA c4bc625."
+      "last_checked_at": "2026-12-15T22:30:00Z",
+      "next_action": "Continuity gate passed on exact main SHA 2a0c425."
     },
     {
       "kind": "github_actions",
-      "id": "49654140072",
+      "id": "49655300829",
       "branch": "main",
-      "head_sha": "c4bc62519d1bfead5692e2de2412ed40089e5665",
+      "head_sha": "2a0c4259feba7c9d14fe3f0b1c41c38ce816b611",
       "workflow": "NOUS Agent Recovery Snapshot",
       "job_ids": [
-        "152934858435"
+        "152938992366"
       ],
       "status": "completed",
       "conclusion": "success",
-      "last_checked_at": "2026-12-15T22:15:00Z",
+      "last_checked_at": "2026-12-15T22:30:00Z",
       "artifact_ids": [
-        "16931604586"
+        "16934256463"
       ],
-      "next_action": "Recovery snapshot uploaded successfully; artifact 16931604586."
+      "next_action": "Recovery snapshot uploaded successfully; artifact 16934256463."
     },
     {
       "kind": "github_actions",
@@ -840,12 +845,12 @@
     "permissions": "Read-only: actions, contents, pull-requests",
     "status": "two push-triggered snapshots succeeded; every main push and manual dispatch are active; 15-minute schedule configured but scheduled event not yet observed",
     "note": "Snapshot artifacts capture main, open PR heads, recent workflow runs and active job IDs. They do not mutate source or recover uncommitted workspaces.",
-    "latest_successful_run_id": "49654140072",
-    "latest_artifact_id": "16931604586",
-    "latest_artifact_name": "nous-agent-recovery-snapshot-66",
+    "latest_successful_run_id": "49655300829",
+    "latest_artifact_id": "16934256463",
+    "latest_artifact_name": "nous-agent-recovery-snapshot-70",
     "latest_artifact_sha256": "c5f942a1bc8e12acb7411849f55ac886f3b9471bf3bbdaac75b02fef2ad80ab5",
-    "latest_snapshot_at_utc": "2026-12-15T22:10:00Z",
-    "snapshot_main_sha": "c4bc62519d1bfead5692e2de2412ed40089e5665",
+    "latest_snapshot_at_utc": "2026-12-15T22:25:00Z",
+    "snapshot_main_sha": "2a0c4259feba7c9d14fe3f0b1c41c38ce816b611",
     "open_prs": 5,
     "active_jobs_at_snapshot": 0,
     "artifact_retention_expires_at": "2027-01-14T21:19:41Z"
@@ -867,15 +872,15 @@
     "note": "Snapshot workflow reads live open PR refs and Actions runs/jobs and uploads a 30-day artifact; it does not mutate main. Continuity ledger validator now checks process registry identity, status, exact SHA shape, job identifiers and next actions."
   },
   "live_observation": {
-    "observed_at_utc": "2026-12-15T22:25:00Z",
-    "main_sha_before_ledger_commit": "0fffd52635639bd27f6bbe10a459f2f6cb616dbe",
+    "observed_at_utc": "2026-12-15T22:30:00Z",
+    "main_sha_before_ledger_commit": "2a0c4259feba7c9d14fe3f0b1c41c38ce816b611",
     "open_prs": [
       {
         "pr": 195,
         "branch": "feature/background-scheduler-reconciliation-current-mainline",
         "head_sha": "7faab865d9f26de0ada3f9d2e405ab8ca82b5af5",
         "ahead": 555,
-        "behind": 59,
+        "behind": 61,
         "mergeable": "false/non-mergeable",
         "resolved_review_threads": 87,
         "unresolved_review_threads": 0,
@@ -888,7 +893,7 @@
         "branch": "security/html-cdata-linear-parser-20261214",
         "head_sha": "ba8c9f0dfc4c348ffefd1f0f7ad43a4ea731e6a9",
         "ahead": 114,
-        "behind": 66,
+        "behind": 68,
         "mergeable": "false/non-mergeable",
         "resolved_review_threads": 17,
         "unresolved_review_threads": 0,
@@ -901,7 +906,7 @@
         "branch": "security/credential-commit-durability-20261214",
         "head_sha": "5c42af63696be24648852a03895c764683cd58c3",
         "ahead": 147,
-        "behind": 66,
+        "behind": 68,
         "mergeable": "false/non-mergeable",
         "resolved_review_threads": 19,
         "unresolved_review_threads": 0,
@@ -914,7 +919,7 @@
         "branch": "deps/gradle-9-9-4-security-only",
         "head_sha": "7f99e3686626e800427afc4924feca4878f18e9f",
         "ahead": 92,
-        "behind": 66,
+        "behind": 68,
         "mergeable": "false/non-mergeable",
         "resolved_review_threads": 26,
         "unresolved_review_threads": 0,
@@ -927,7 +932,7 @@
         "branch": "ui/message-metadata-progressive-disclosure-20261215",
         "head_sha": "e7384b85502169d70acc36fd4b76e1e164d31f96",
         "ahead": 55,
-        "behind": 66,
+        "behind": 68,
         "mergeable": "false/non-mergeable",
         "resolved_review_threads": 9,
         "unresolved_review_threads": 0,
