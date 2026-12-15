@@ -620,7 +620,8 @@
       "status": "in_progress",
       "conclusion": null,
       "last_checked_at": "2026-12-15T03:50:00Z",
-      "next_action": "Poll exact-head Android Full/Lite CI; inspect logs on failure and do not restart while active."
+      "next_action": "Poll exact-head Android Full/Lite CI; inspect logs on failure and do not restart while active.",
+      "started_at": "2026-12-15T02:18:28Z"
     },
     {
       "kind": "github_actions",
@@ -635,7 +636,8 @@
       "status": "in_progress",
       "conclusion": null,
       "last_checked_at": "2026-12-15T03:50:00Z",
-      "next_action": "Poll exact-head Process-death/no-replay; inspect logs on failure and do not restart while active."
+      "next_action": "Poll exact-head Process-death/no-replay; inspect logs on failure and do not restart while active.",
+      "started_at": "2026-12-15T02:18:28Z"
     },
     {
       "kind": "github_actions",
@@ -648,7 +650,8 @@
       "status": "success",
       "conclusion": "success",
       "last_checked_at": "2026-12-15T03:50:00Z",
-      "next_action": "Exact-head check passed."
+      "next_action": "Exact-head check passed.",
+      "started_at": "2026-12-15T02:18:28Z"
     },
     {
       "kind": "github_actions",
@@ -661,7 +664,8 @@
       "status": "success",
       "conclusion": "success",
       "last_checked_at": "2026-12-15T03:50:00Z",
-      "next_action": "Exact-head check passed."
+      "next_action": "Exact-head check passed.",
+      "started_at": "2026-12-15T02:18:28Z"
     },
     {
       "kind": "github_actions",
@@ -676,7 +680,8 @@
       "status": "in_progress",
       "conclusion": null,
       "last_checked_at": "2026-12-15T03:50:00Z",
-      "next_action": "Poll exact-head Android Full/Lite CI; inspect logs on failure and do not restart while active."
+      "next_action": "Poll exact-head Android Full/Lite CI; inspect logs on failure and do not restart while active.",
+      "started_at": "2026-12-15T02:18:35Z"
     },
     {
       "kind": "github_actions",
@@ -691,7 +696,8 @@
       "status": "in_progress",
       "conclusion": null,
       "last_checked_at": "2026-12-15T03:50:00Z",
-      "next_action": "Poll exact-head Process-death/no-replay; inspect logs on failure and do not restart while active."
+      "next_action": "Poll exact-head Process-death/no-replay; inspect logs on failure and do not restart while active.",
+      "started_at": "2026-12-15T02:18:35Z"
     },
     {
       "kind": "github_actions",
@@ -704,7 +710,8 @@
       "status": "success",
       "conclusion": "success",
       "last_checked_at": "2026-12-15T03:50:00Z",
-      "next_action": "Exact-head check passed."
+      "next_action": "Exact-head check passed.",
+      "started_at": "2026-12-15T02:18:35Z"
     },
     {
       "kind": "github_actions",
@@ -717,7 +724,8 @@
       "status": "success",
       "conclusion": "success",
       "last_checked_at": "2026-12-15T03:50:00Z",
-      "next_action": "Exact-head check passed."
+      "next_action": "Exact-head check passed.",
+      "started_at": "2026-12-15T02:18:35Z"
     },
     {
       "kind": "github_actions",
@@ -732,7 +740,8 @@
       "status": "in_progress",
       "conclusion": null,
       "last_checked_at": "2026-12-15T03:50:00Z",
-      "next_action": "Poll exact-head Android Full/Lite CI; inspect logs on failure and do not restart while active."
+      "next_action": "Poll exact-head Android Full/Lite CI; inspect logs on failure and do not restart while active.",
+      "started_at": "2026-12-15T02:19:48Z"
     },
     {
       "kind": "github_actions",
@@ -747,7 +756,8 @@
       "status": "in_progress",
       "conclusion": null,
       "last_checked_at": "2026-12-15T03:50:00Z",
-      "next_action": "Poll exact-head Process-death/no-replay; inspect logs on failure and do not restart while active."
+      "next_action": "Poll exact-head Process-death/no-replay; inspect logs on failure and do not restart while active.",
+      "started_at": "2026-12-15T02:19:48Z"
     },
     {
       "kind": "github_actions",
@@ -760,7 +770,8 @@
       "status": "success",
       "conclusion": "success",
       "last_checked_at": "2026-12-15T03:50:00Z",
-      "next_action": "Exact-head check passed."
+      "next_action": "Exact-head check passed.",
+      "started_at": "2026-12-15T02:19:48Z"
     },
     {
       "kind": "github_actions",
@@ -773,7 +784,8 @@
       "status": "success",
       "conclusion": "success",
       "last_checked_at": "2026-12-15T03:50:00Z",
-      "next_action": "Exact-head check passed."
+      "next_action": "Exact-head check passed.",
+      "started_at": "2026-12-15T02:19:48Z"
     },
     {
       "kind": "github_actions",
@@ -788,7 +800,8 @@
       "status": "in_progress",
       "conclusion": null,
       "last_checked_at": "2026-12-15T03:50:00Z",
-      "next_action": "Poll exact-head Android Full/Lite CI; inspect logs on failure and do not restart while active."
+      "next_action": "Poll exact-head Android Full/Lite CI; inspect logs on failure and do not restart while active.",
+      "started_at": "2026-12-15T02:19:38Z"
     },
     {
       "kind": "github_actions",
@@ -803,7 +816,8 @@
       "status": "in_progress",
       "conclusion": null,
       "last_checked_at": "2026-12-15T03:50:00Z",
-      "next_action": "Poll exact-head Process-death/no-replay; inspect logs on failure and do not restart while active."
+      "next_action": "Poll exact-head Process-death/no-replay; inspect logs on failure and do not restart while active.",
+      "started_at": "2026-12-15T02:19:38Z"
     },
     {
       "kind": "github_actions",
@@ -816,7 +830,8 @@
       "status": "success",
       "conclusion": "success",
       "last_checked_at": "2026-12-15T03:50:00Z",
-      "next_action": "Exact-head check passed."
+      "next_action": "Exact-head check passed.",
+      "started_at": "2026-12-15T02:19:38Z"
     },
     {
       "kind": "github_actions",
@@ -829,7 +844,8 @@
       "status": "success",
       "conclusion": "success",
       "last_checked_at": "2026-12-15T03:50:00Z",
-      "next_action": "Exact-head check passed."
+      "next_action": "Exact-head check passed.",
+      "started_at": "2026-12-15T02:19:38Z"
     },
     {
       "kind": "github_actions",
@@ -844,7 +860,8 @@
       "status": "in_progress",
       "conclusion": null,
       "last_checked_at": "2026-12-15T03:50:00Z",
-      "next_action": "Poll exact-head Android Full/Lite CI; inspect logs on failure and do not restart while active."
+      "next_action": "Poll exact-head Android Full/Lite CI; inspect logs on failure and do not restart while active.",
+      "started_at": "2026-12-15T02:18:45Z"
     },
     {
       "kind": "github_actions",
@@ -859,7 +876,8 @@
       "status": "in_progress",
       "conclusion": null,
       "last_checked_at": "2026-12-15T03:50:00Z",
-      "next_action": "Poll exact-head Process-death/no-replay; inspect logs on failure and do not restart while active."
+      "next_action": "Poll exact-head Process-death/no-replay; inspect logs on failure and do not restart while active.",
+      "started_at": "2026-12-15T02:18:45Z"
     },
     {
       "kind": "github_actions",
@@ -872,7 +890,8 @@
       "status": "success",
       "conclusion": "success",
       "last_checked_at": "2026-12-15T03:50:00Z",
-      "next_action": "Exact-head check passed."
+      "next_action": "Exact-head check passed.",
+      "started_at": "2026-12-15T02:18:45Z"
     },
     {
       "kind": "github_actions",
@@ -885,7 +904,8 @@
       "status": "success",
       "conclusion": "success",
       "last_checked_at": "2026-12-15T03:50:00Z",
-      "next_action": "Exact-head check passed."
+      "next_action": "Exact-head check passed.",
+      "started_at": "2026-12-15T02:18:45Z"
     },
     {
       "kind": "github_actions",
@@ -900,7 +920,8 @@
       "status": "in_progress",
       "conclusion": null,
       "last_checked_at": "2026-12-15T03:50:00Z",
-      "next_action": "Poll exact-head Android Full/Lite CI; inspect logs on failure and do not restart while active."
+      "next_action": "Poll exact-head Android Full/Lite CI; inspect logs on failure and do not restart while active.",
+      "started_at": "2026-12-15T02:18:58Z"
     },
     {
       "kind": "github_actions",
@@ -915,7 +936,8 @@
       "status": "in_progress",
       "conclusion": null,
       "last_checked_at": "2026-12-15T03:50:00Z",
-      "next_action": "Poll exact-head Process-death/no-replay; inspect logs on failure and do not restart while active."
+      "next_action": "Poll exact-head Process-death/no-replay; inspect logs on failure and do not restart while active.",
+      "started_at": "2026-12-15T02:18:58Z"
     },
     {
       "kind": "github_actions",
@@ -928,7 +950,8 @@
       "status": "success",
       "conclusion": "success",
       "last_checked_at": "2026-12-15T03:50:00Z",
-      "next_action": "Exact-head check passed."
+      "next_action": "Exact-head check passed.",
+      "started_at": "2026-12-15T02:18:58Z"
     },
     {
       "kind": "github_actions",
@@ -941,7 +964,8 @@
       "status": "success",
       "conclusion": "success",
       "last_checked_at": "2026-12-15T03:50:00Z",
-      "next_action": "Exact-head check passed."
+      "next_action": "Exact-head check passed.",
+      "started_at": "2026-12-15T02:18:58Z"
     },
     {
       "kind": "github_actions",
@@ -956,7 +980,8 @@
       "conclusion": "success",
       "artifact_id": "16835535156",
       "last_checked_at": "2026-12-15T03:50:00Z",
-      "next_action": "Use latest snapshot artifact as recovery aid; re-query live state before action."
+      "next_action": "Use latest snapshot artifact as recovery aid; re-query live state before action.",
+      "started_at": "2026-12-15T02:13:39Z"
     }
   ],
   "deferred_workstreams": [
