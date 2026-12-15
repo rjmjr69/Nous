@@ -705,8 +705,12 @@ object SecureKeyVault {
                     enabled = r.optBoolean("enabled", true)
                 )
             }
-            com.aetherai.app.data.NousTriggerEngine.saveRules(context, rules)
-            check(com.aetherai.app.data.NousTriggerEngine.loadRules(context) == rules) { "Restored trigger rules could not be verified." }
+            check(com.aetherai.app.data.NousTriggerEngine.saveRules(context, rules)) {
+                "Restored trigger rules could not be durably saved."
+            }
+            check(com.aetherai.app.data.NousTriggerEngine.loadRules(context) == rules) {
+                "Restored trigger rules could not be verified."
+            }
             val pendingArray = workspace.optJSONArray("pendingTriggerActions") ?: JSONArray()
             val pending = (0 until pendingArray.length()).mapNotNull { i ->
                 val a = pendingArray.optJSONObject(i) ?: return@mapNotNull null
