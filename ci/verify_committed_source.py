@@ -5,6 +5,7 @@ import re
 import sys
 
 from chat_compose_contract import has_chat_content_invocation
+from toolchain_contract import validate_toolchain
 
 root = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path("AetherAI").resolve()
 required = [
@@ -83,12 +84,10 @@ for marker in ("explicitLimitSourceOverridesLegacyProviderCode", "unknownLimitSo
     if marker not in tests:
         raise SystemExit(f"OpenRouter limit_source regression coverage missing: {marker}")
 
-if 'id("com.android.application") version "9.1.1" apply false' not in root_gradle:
-    raise SystemExit("Android Gradle Plugin version is not the reviewed 9.1.1 baseline.")
-if 'id("org.jetbrains.kotlin.plugin.compose") version "2.4.21" apply false' not in root_gradle:
-    raise SystemExit("Kotlin Compose plugin version is not the reviewed 2.4.21 baseline.")
-if "gradle-9.3.1-bin.zip" not in wrapper:
-    raise SystemExit("Gradle wrapper is not pinned to 9.3.1.")
+try:
+    agp_version, kotlin_compose_version, gradle_version = validate_toolchain(root_gradle, wrapper)
+except ValueError as error:
+    raise SystemExit(str(error)) from error
 
 print("Committed NOUS source tree verified; legacy root ZIP and patcher build path are absent.")
 print(f"Application: {application_id.group(1)}")
@@ -97,4 +96,4 @@ print("Full/Lite flavors: present")
 print("Compose ChatTabContent extraction and Crossfade height contract: present")
 print("OpenRouter limit_source classification and regression tests: present")
 print("Legacy root ZIP inputs and ZIP/patcher workflows: absent")
-print("AGP 9.1.1 / Compose plugin 2.4.21 / Gradle 9.3.1: pinned")
+print(f"Toolchain profile verified: AGP {agp_version} / Compose plugin {kotlin_compose_version} / Gradle {gradle_version}")
