@@ -186,7 +186,7 @@ The process-death runner now retries transient result-file reads inside its exis
 - Once the shared restore-recovery callback reaches a terminal state, it reloads the confirmed Deep Control policy and queues scheduler reconciliation through the serialized coordinator. An unresolved journal continues to block scheduling.
 - Approved connector execution requires the durable action-specific audit commit to succeed and rechecks the exact owner session immediately before the HTTP request is dispatched, closing the audit-commit TOCTOU window.
 - The scheduler policy persistence Robolectric test uses `NoBackgroundStartupApplication` so automatic application startup reconciliation cannot race its pending-marker assertions.
-- The callback documentation now accurately states that enqueue exceptions leave the pending marker for retry and do not invoke a completion callback when no request record exists.
+- The callback documentation distinguishes caught enqueue failures (current-generation callbacks receive `false`) from exceptions escaping the outer handler (no callback); the durable pending marker remains available for retry in either case.
 - These are new branch edits; no test pass is claimed until fresh exact-head CI completes.
 
 
