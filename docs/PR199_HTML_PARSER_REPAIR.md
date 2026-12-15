@@ -1,3 +1,11 @@
+# Live branch checkpoint — 2026-12-15
+
+**Branch:** `security/html-cdata-linear-parser-20261214`  
+**Code checkpoint inspected:** `9c639130ce4a5447c1a87c55ff522d214d41c84f` (process-death result-read hardening).  
+**Exact-head CI:** no workflow run found for this SHA. Earlier green checks on `970b219482e1054b75175da2ffc2a723d18e8024` are historical and do not validate this checkpoint.  
+**Review:** 17 current inline review threads remain unresolved. The source/tests contain fixes for literal CDATA entity references, exact CDATA whitespace, paragraph newlines, title/textarea CDATA, repeated closing-tag candidate reuse and bounded alternate-link extraction. Verify those tests on a fresh current head before resolving the related threads.  
+**Integration:** branch remains behind main and is not merge-ready. The main handoff and forensic audit are authoritative for current queue and divergence.
+
 # PR #199 HTML parser repair — 2026-12-14
 
 Current parser code head before the emulator-profile update: `6961e66577cb2f7af5bbb77e379195eff5863e2f`.
