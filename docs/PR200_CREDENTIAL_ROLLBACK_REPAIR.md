@@ -154,3 +154,16 @@ These are source/test changes only; no workflow run was found for the updated br
 The snapshot fence received a second, targeted crash-window regression test. A test-only hook pauses restore rollback snapshot publication while the shared writer monitor is held; a competing credential writer is proven BLOCKED until the journal is published, then rejected because restore is unresolved. The hook is reset after each test and has no production behavior when unset. Additional commits: `ee0c942ffccac6e0be806ea8caf3849b66a26d55` and `0832dbeea2d04ab24bc66a293f10c8f464a1b628`. This test still requires exact-head CI.
 
 The snapshot-publication race test cleanup now always releases the pause, joins both worker threads, then resets hooks and clears the rollback journal, preventing test cleanup from racing a still-running capture/write thread. Commit: `59715a08bf02eeda493632e59a2e3263b5865c92`. Exact-head CI remains required.
+
+
+## Unconfirmed rollback durability — 2026-12-15
+
+A further failure-path review found that when the primary encrypted credential commit returned false and the compensating rollback commit also returned false, the process cache was restored but the disk state remained uncertain. The settings callback previously suppressed subsequent writes in the same transaction, but did not mark both credential domains as unverified for the remainder of the process.
+
+Repair on the current branch:
+- Added `SecureKeyVault.credentialCommitFailureRequiresRecovery`, true only when a credential commit failed and the compensating rollback was not confirmed.
+- Both provider-key and linked-account save error handlers now mark provider credentials, linked accounts and the shared vault state unverified in that case.
+- Ordinary credential writes are consequently blocked by the existing startup-read-failure guard; an authenticated owner-selected backup remains the only recovery override. The UI message directs the owner to restart NOUS before another save, allowing the next process to re-read whichever durable state survived.
+- Added a regression test for both rollback outcomes and non-credential errors.
+
+Code commits: `6dd997b3d40c3fa35586c2131fa09d7b88e85046`, `172a73de34bf148371d92ad0baad1a231321ba9c`, `16b4d2336350065b9d21c4c0bd8bfe7622f04c99`. Current branch head must be re-fetched after any later documentation update. Exact-head Full/Lite, process-death/no-replay, docs hygiene, continuity and fresh independent review remain required; no validation is claimed yet.
