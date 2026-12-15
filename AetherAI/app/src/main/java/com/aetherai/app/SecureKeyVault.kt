@@ -133,7 +133,7 @@ object SecureKeyVault {
      * until rollback finishes. Backup export and restore rollback snapshots must therefore
      * take their aether_settings read snapshot under the same writer fence as credential writes.
      */
-    private fun snapshotBackupPreferenceFile(context: Context, fileName: String): Map<String, *> {
+    internal fun snapshotBackupPreferenceFile(context: Context, fileName: String): Map<String, *> {
         val source = backupPreferenceFile(context, fileName)
         return if (fileName == "aether_settings") {
             AetherSettingsPreferenceWriteLock.withLock { source.all }
