@@ -62,5 +62,17 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         self.assertIn('versionName = "1.10.324"', gradle)
 
 
+    def test_process_death_probe_distinguishes_absence_from_adb_failure(self):
+        script = source("scripts/test-agent-process-death.sh")
+        self.assertIn('for candidate in "$(command -v timeout || true)" "$(command -v gtimeout || true)"', script)
+        self.assertIn('TIMEOUT_BIN="$candidate"', script)
+        self.assertIn("--signal=TERM --kill-after=2s 1s true", script)
+        self.assertIn("No such file or directory", script)
+        self.assertIn("probe_file_state()", script)
+        self.assertIn("ERROR: unexpected probe response", script)
+        self.assertIn('!= "ABSENT"', script)
+        self.assertNotIn('if adb shell run-as "$PKG" /system/bin/ls "$NO_BACKUP/$FIRST_FILE"', script)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
