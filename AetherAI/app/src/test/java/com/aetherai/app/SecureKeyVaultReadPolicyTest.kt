@@ -180,7 +180,7 @@ class SecureKeyVaultReadPolicyTest {
             }
         }, "credential-writer-fence-test")
         val exportThread = Thread({
-            runCatching { SecureKeyVault.serializeWorkspaceData(context) }
+            runCatching { SecureKeyVault.snapshotBackupPreferenceFile(context, "aether_settings") }
                 .onFailure { exportFailure.set(it) }
             exportFinished.countDown()
         }, "backup-export-fence-test")
