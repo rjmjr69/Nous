@@ -81,7 +81,7 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         lock_marker = "SecureKeyVault.withSystemRestoreLock {"
         lock_start = activity.index(lock_marker)
         lock_body_start = lock_start + len(lock_marker)
-        lock_end = activity.index("\\n                                }\\n                            },", lock_body_start)
+        lock_end = activity.index("\n                                }\n                            },", lock_body_start)
         restore = activity[lock_body_start:lock_end]
         self.assertIn("captureSystemRestoreRollbackSnapshot", restore)
         self.assertIn("markSystemRestoreCommitted", restore)
