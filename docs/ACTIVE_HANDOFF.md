@@ -1,73 +1,76 @@
 # Active NOUS Agent Handoff
 
-**Live checkpoint:** 2026-12-15, synchronized after forensic audit and canonical documentation refresh.  
-**Observed main before this synchronized handoff/ledger update:** `7a3e12664d9e6294de1cc3989cc8f7470dcb20b8`. Re-fetch main after this commit before further mutations.  
-**Owner direction:** update project records to current versions, perform forensic code review, repair confirmed defects, keep multiple independent workstreams moving, and do not wait idle on one CI/review process. Finish validated work into main; do not leave new branches parked.  
-**Authority:** live GitHub refs, current source, exact-SHA workflow evidence and owner instructions. Dropbox is an archive/mirror layer and is **not currently verified against the latest source/artifact state**.
+**Live checkpoint:** 2026-12-15 21:18 UTC.  
+**Observed main before this documentation checkpoint:** `647042ba21ea3ac9d5f3bc1a5f67edbd8bc992fb`; re-fetch main after this checkpoint commit.  
+**Owner direction:** continue forensic review, repair confirmed defects, keep independent workstreams moving, and finish validated work into main. Do not wait idle for CI, do not leave new branches parked, and do not claim branch-only work integrated.  
+**Authority:** live GitHub refs, current source, exact-SHA workflow evidence and owner instructions. Dropbox is an archive/mirror layer; the current source/documentation mirror is not yet verified against the live main SHA.
 
-## Current verified baseline
+## Current verified release baseline
 
-- Integrated app baseline: Build378, Android version 1.10.324, versionCode 378, app source `b3f969c62f8faea92257b52856cb43a7dbda673f`.
-- Full APK: 49,988,742 bytes; SHA-256 `afbd0068f312bb5ee1882f7971ea5aa7f9a7d21e688f1b367323d7357a7aa770`; package `com.aetherai.app`.
-- Lite APK: 28,936,332 bytes; SHA-256 `9f1fba0b2ecd89991b1de9c6985fa1d5de84f75c4b660b7efa425a6282f8e0a8`; package `com.aetherai.app.lite`.
-- Build378 Android CI: run `49412900410`. Last successful process-death/no-replay evidence is on older source `cb82bdb343488f97c329a5cf49917a461e891f6c`, not Build378.
-- No Build379 APK is verified. Physical ARM64 owner-device acceptance is pending.
+- Latest integrated app: **Build378**, version **1.10.324**, versionCode **378**, app source `b3f969c62f8faea92257b52856cb43a7dbda673f`.
+- Full APK: **49,988,742 bytes**, SHA-256 `afbd0068f312bb5ee1882f7971ea5aa7f9a7d21e688f1b367323d7357a7aa770`, package `com.aetherai.app`.
+- Lite APK: **28,936,332 bytes**, SHA-256 `9f1fba0b2ecd89991b1de9c6985fa1d5de84f75c4b660b7efa425a6282f8e0a8`, package `com.aetherai.app.lite`.
+- Build378 Full/Lite Android CI: run `49412900410`; APK sizes and hashes were independently verified. **No Build379 APK is verified.**
+- Latest successful process-death/no-replay evidence remains run `49373621544` on older source `cb82bdb343488f97c329a5cf49917a461e891f6c`, not Build378 or current main.
+- On main `647042ba21ea3ac9d5f3bc1a5f67edbd8bc992fb`, Docs hygiene run `49625329901`, Continuity Gate run `49625329868`, and Recovery Snapshot run `49625329867` all passed. Snapshot artifact `16919132913`, SHA-256 `b7b96039c8c86b4fb10655e561ec43bdee4ef118b9a18c37a4697279e6e8169b`, expires 2027-01-14.
+- Physical ARM64 owner-device acceptance remains pending.
 
-## Live PR queue — current heads
+## Live integration queue — observed 2026-12-15 21:18 UTC
 
-| PR | Workstream | Branch head | Ahead / behind main | Resolved / unresolved inline threads | Latest exact-head evidence |
-|---|---|---|---:|---:|---|
-| #200 | Credential durability | `bf3d0948b17a0a4dd6c2b7feeba1bd857fa20d39` | 122 / 42 | 19 resolved / 0 open | No workflow on current head; prior all-green checks are on `35cbcf8` and stale |
-| #195 | Scheduler, restore, owner actions | `9001688dd5adae3a5642bdadd53065141506a6c6` | 521 / 35 | 87 resolved / 0 open | No workflow on current head; prior Full/Lite/docs/continuity passed on `0184a1f`; process-death failed before NOUS assertion |
-| #199 | HTML/parser/research | `4a9864b145fe123b495cd588eeafb31f610d899f` | 117 / 42 | 17 resolved / 0 open | No workflow on current head; prior all-green checks are on `970b219` and stale |
-| #203 | GUI progressive disclosure | `e465e2a9f891b7c57738e41dd5f8bcef9773afa2` | 63 / 42 | 9 resolved / 0 open | No workflow on current head; prior all-green checks are on `cda7393` and stale |
-| #201 | Gradle/recovery infrastructure | `abb854597d90bf69a68b35441a83efe04c9d6d27` | 74 / 42 | 26 resolved / 0 open | No workflow on current head; prior Android CI passed and process-death failed on `7058f0f` |
-| #202 | Isolated AGP/Kotlin trial | closed | — | — | Superseded by #201; do not merge |
+| PR | Workstream | Exact head | Ahead / behind main | Review threads resolved / open | Exact-head CI | State |
+|---|---|---|---:|---:|---|---|
+| #195 | Scheduler, restore and owner actions | `9001688dd5adae3a5642bdadd53065141506a6c6` | 521 / 44 | 87 / 0 | Not found | Blocked; must inherit #200 credential fence |
+| #199 | HTML/CDATA parser security | `4a9864b145fe123b495cd588eeafb31f610d899f` | 117 / 51 | 17 / 0 | Not found | Blocked pending validation/reconciliation |
+| #200 | Credential durability | `5c42af63696be24648852a03895c764683cd58c3` | 147 / 51 | 19 / 0 | Not found | First security integration candidate |
+| #201 | Gradle/recovery infrastructure | `7f99e3686626e800427afc4924feca4878f18e9f` | 92 / 51 | 26 / 0 | Not found | Blocked pending validation/reconciliation |
+| #203 | Minimal chat/progressive route details | `e465e2a9f891b7c57738e41dd5f8bcef9773afa2` | 63 / 51 | 9 / 0 | Not found | Blocked pending validation/reconciliation |
 
-Divergence is measured against the observed main immediately before this handoff refresh. The five open PRs are all behind main, GitHub reports dirty/non-mergeable state, and all 158 inline review threads are resolved (zero open). The latest review submissions are COMMENTED, with zero approvals, and predate the current heads. Branch-protection approval requirements could not be read through this integration. Obtain fresh independent review and verify repository settings before merging. No PR is merge-ready because branches remain behind/dirty and exact-head CI is absent.
+All five PRs remain open, diverged from main and reported non-mergeable. All **158/158** inline review threads are resolved. Latest review submissions are COMMENTED, with zero approvals on the current heads. Branch-protection settings could not be read through this integration (403); verify the approval requirement in GitHub before merging. PR #202 remains closed/superseded.
 
-## Forensic review — confirmed source observations
+## New forensic repairs committed
 
-The current #195 branch already contains several fixes previously raised in review: rollback of SharedPreferences cache after failed policy/rule/queue commits; durable occurrence queue+tombstone publication; custom-rule identity independent of display name; retry-safe occurrence completion; restore-lock serialization; and process-death runner invocation without the historical duplicate `-p` argument. These are **source-confirmed candidates, not accepted fixes** until exact-head tests and independent review pass.
+### PR #200 — credential durability
 
-Remaining #195 validation focuses on lifecycle acknowledgement, occurrence retry identity, probe cleanup/restoration, updater atomic replacement/concurrent staging and failure injection across durable writes. SMS package visibility, camera FileProvider paths, audit-write gating, live owner-session checks and restore snapshot reload are source-verified fixes; retain regression coverage. The full issue-by-issue record is `docs/FORENSIC_AUDIT_2026-12-15.md`.
+Current branch head: `5c42af63696be24648852a03895c764683cd58c3`.
 
-## Integration order and parallel execution
+- The shared preference writer fence covers credential save/read-back/cleanup and backup/restore snapshot publication.
+- Added a fail-closed recovery gate for the case where both the primary credential commit and compensating rollback fail. Both credential domains and the shared vault state are marked unverified; ordinary writes are blocked until restart/re-read, and authenticated owner-selected backup restore remains the recovery override.
+- Added regression coverage for confirmed versus unconfirmed rollback and unrelated exceptions.
+- Code commits: `6dd997b3d40c3fa35586c2131fa09d7b88e85046`, `172a73de34bf148371d92ad0baad1a231321ba9c`, `16b4d2336350065b9d21c4c0bd8bfe7622f04c99`. Workstream repair documentation and PR description were synchronized.
+- Exact-head Full/Lite, process-death/no-replay, docs hygiene, continuity and fresh independent review are still required.
 
-1. **#200 credential durability:** inspect every credential-bearing `aether_settings` writer, restore rollback and shared read/write fence. Get exact-head Full/Lite, process-death, docs, continuity and fresh independent review. Review overlap with #195 before merging.
-2. **#195 scheduler/restore:** continue targeted review/test fixes while #200 runs. Reconcile against merged #200 only after #200 passes; preserve restore-before-policy lock ordering and rerun all gates.
-3. **#199 parser/research:** independently validate repeated CDATA, malformed markup, hostile raw-text, bounded-time behavior and excerpt bytes/hash.
-4. **#203 GUI:** preserve minimal chat-first progressive disclosure. Verify actual upstream provider provenance is shown as “not reported” when absent; keep configured provider separately labelled. Validate accessibility, state restoration, Full/Lite and physical ARM64.
-5. **#201 Gradle/recovery:** independently validate bounded/checksummed/atomic Gradle distribution bootstrap, interruption/slow-trickle behavior, snapshot pagination and run-attempt-bound jobs. Keep #202 closed.
-6. **Deferred work:** retain #159 Phase 0 plan refresh and #163 OpenRouter OAuth AtomicFile/PKCE transaction port. Do not drop them when replacing old queues.
+### PR #201 — bounded Gradle bootstrap
 
-## Follow-up branch repairs
+Current branch head: `7f99e3686626e800427afc4924feca4878f18e9f`.
 
-- PR #201 Windows parity repair: the old `gradlew.bat` unbounded `Invoke-WebRequest` path was replaced with a bounded PowerShell/HttpClient downloader, exclusive cache lock, checksum/path-safe staging and rollback promotion. Static checks and a Windows runtime workflow were added. Code checkpoint `f9bca0c94a6b6904ca998bf5c487c41e3e137830`; current docs head `040a6083eaca75c58eb8acbb9d65ae06f6029d3b`. Windows workflow has not yet run on this PR head.
-- PR #200 code repair now also fences backup export and restore rollback snapshots against credential writes, holds the fence through journal publication, and wraps full credential save/read-back/cleanup operations. Code fix culminates at `59715a08bf02eeda493632e59a2e3263b5865c92`; branch documentation head is `3ba57c13e30ea26aaf64ace16fcc7ffb5e295460`. A concurrency regression test was added; no exact-head CI run exists.
-- PR #195 current head `9001688dd5adae3a5642bdadd53065141506a6c6`: fixed a critical Kotlin scope/compile defect by moving the restore-selection snapshot outside the `runCatching` lambda so its `onFailure` rollback handler can access it. Exact-head CI has not run; do not treat this source repair as validated.
-- PR #199 code repair commit `9c639130ce4a5447c1a87c55ff522d214d41c84f` (latest branch documentation head `4a9864b145fe123b495cd588eeafb31f610d899f`): process-death result reads now fail closed if ADB `cat` times out or fails; the result reader retries only within its bounded deadline.
-- PR #201 code repair commit `03b9c887143a8d8313293f90617d513cf39a9a89` (latest branch documentation head `abb854597d90bf69a68b35441a83efe04c9d6d27`): same process-death result-read fix. Current wrapper/driver source also has portable Python bootstrap, one monotonic total download deadline, interruptible urllib fallback and checksum-before-promotion; collector includes pending/requested active states and regression tests.
-- PR #203 code repair head `e465e2a9f891b7c57738e41dd5f8bcef9773afa2`: same process-death result-read fix; new provider-attribution formatter and tests ensure copied diagnostics and UI never infer the actual serving provider from the configured route.
-- No workflow run was found for any of these three new heads. These are implemented branch repairs, not validated/merged fixes. Full details: `docs/FORENSIC_AUDIT_2026-12-15.md`.
+- The production downloader now rejects NaN/infinite environment timeout and retry values, non-finite explicit deadlines, and negative/non-finite explicit retry delays. Zero retry delay remains supported for deterministic tests.
+- Added regression coverage for NaN, positive/negative infinity and invalid retry delays.
+- Code commits: `95b454105ee568a1482277cc24f8ac954003331f`, `ab7f8c7b98c1920d7beb7df3476ac083c890e015`, `873ac3989f13c6f2be9545258c28d8c7f1af4424`. Workstream hardening documentation and PR description were synchronized.
+- Exact-head Full/Lite, process-death/no-replay, docs hygiene, continuity, Windows runtime and fresh independent review are still required.
 
-## Workflow rules
+### Independent source reviews
 
-- No current PR head has exact-head CI evidence. Never reuse a green run from an ancestor SHA. All inline review threads are resolved, but current heads have no fresh approval; request a new review after exact-head validation.
-- If a branch changes after CI starts, mark those results historical for the new head.
-- Inspect failed job logs and classify app assertion failures separately from emulator/system infrastructure failures.
-- Do not resolve review threads merely to reduce the count. Resolve only after the current source and regression test prove the finding is fixed, invalid or superseded; leave a concise rationale.
-- Do not merge dirty branches or bypass required checks. After each merge, run the applicable gates on the exact resulting main SHA.
-- Do not create duplicate branches or leave work parked. Continue independent analysis, repair, documentation and tests while a workflow/review is running.
-- Update the ledger and this handoff before stopping; keep exact SHA, run ID, test conclusion, blockers and one executable next action aligned.
-- Verify Dropbox file hashes and source/artifact provenance before calling the mirror current.
+- #199 parser implementation and regression tests were inspected. The parser uses bounded input, safe-prefix behavior, explicit CDATA segments, raw-text handling and monotonic scanning; no additional confirmed defect was established in this pass. Exact-head CI remains absent.
+- #203 GUI source was inspected. Fallback reason remains visible, verbose route order/attempt trace is collapsed behind progressive disclosure, and actual serving-provider attribution is not inferred from the configured provider. Physical accessibility/device acceptance and exact-head CI remain pending.
+- Historical #201 process-death run `49463681995` failed at the foreground probe launcher timeout after emulator boot/system instability. It did not report a NOUS replay assertion failure; it remains a failed infrastructure-sensitive gate, not a pass.
 
-## Next exact actions
+## Integration order and execution rules
 
-1. Start exact-head validation for the current heads only when no matching run is active; inspect workflow failures and record run IDs in the ledger.
-2. Revalidate the resolved #200 and #195 credential/restore findings against current source; fix any remaining confirmed defects, add regression tests and request fresh review.
-3. Continue #199 parser and #203 GUI validation independently; keep #201 wrapper/recovery review active.
-4. Reconcile current docs and Dropbox after GitHub commits; do not claim a new APK until exact-main build and artifact verification complete.
+1. Validate #200 on its exact current head, obtain fresh independent review, then reconcile it against live main.
+2. Integrate the complete #200 credential fence before reconciling #195. Preserve scheduler/restore behavior and the restore-lock ordering; never accept either overlapping file wholesale.
+3. Continue #199 parser review and #203 GUI validation independently while #200/#201 checks run.
+4. Continue #201 Linux/Windows bootstrap and recovery-snapshot validation independently; keep #202 closed.
+5. Reconcile each PR against the latest main SHA. No merge until exact-head gates, review, conflicts and branch-protection requirements pass.
+6. After every merge, verify the resulting main SHA and run applicable mainline checks. Build and verify a new Full/Lite release only from validated main.
+7. Reconcile Dropbox source/docs and archive artifacts by exact SHA/hash. Physical ARM64 acceptance remains a separate gate.
+
+## Exact next actions
+
+- Start or request fresh exact-head Full/Lite, process-death/no-replay, docs hygiene and continuity validation for #200 and #201; inspect logs and distinguish app assertions from emulator/system failures.
+- Continue forensic review and targeted repairs on #195, #199 and #203 without waiting on those workflows.
+- Reconcile the current branch heads with live main and request fresh review on updated code.
+- Keep the Build378 artifact baseline intact until a later mainline build is verified. Do not claim Build379 or Dropbox-current status prematurely.
+- Update this handoff and `docs/agent-state.json` after each meaningful milestone.
 
 ---
 

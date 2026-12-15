@@ -5,13 +5,13 @@
 **Authority:** root `AGENTS.md`, the Agent Continuity Protocol, this policy and live GitHub evidence.
 
 
-## Current forensic checkpoint — 2026-12-15
+## Current forensic checkpoint — 2026-12-15 21:18 UTC
 
-The current integrated app baseline is Build378 / 1.10.324 / versionCode 378 / source `b3f969c62f8faea92257b52856cb43a7dbda673f`. Five PRs remain open (#195, #199, #200, #201, #203); #202 is closed/superseded. Their live heads, divergence, review counts and latest workflow evidence are recorded in `docs/ACTIVE_HANDOFF.md` and `docs/FORENSIC_AUDIT_2026-12-15.md`.
+Live main observed: `647042ba21ea3ac9d5f3bc1a5f67edbd8bc992fb`. Main Docs hygiene `49625329901`, Continuity Gate `49625329868` and Recovery Snapshot `49625329867` passed. Build378 / 1.10.324 / versionCode 378 / source `b3f969c62f8faea92257b52856cb43a7dbda673f` remains the latest verified integrated app build; no Build379 APK is verified. Full/Lite APK metadata and SHA-256 are recorded in `docs/ACTIVE_HANDOFF.md`.
 
-At the audit checkpoint all five branches were behind main, GitHub reported dirty/non-mergeable state, 158 inline review threads are resolved (zero open), but the latest review submissions are COMMENTED with zero approvals and predate current heads; none of the five current heads had matching exact-head CI. The branch-protection API is not accessible to this integration, so verify required approval settings in GitHub before merge. Successful ancestor-SHA workflows are historical only. Do not merge or claim a PR is ready based on those results. Re-fetch current refs and workflows before every integration action.
+Five PRs remain open: #195, #199, #200, #201 and #203; #202 is closed/superseded. Their current heads are recorded in the active handoff. All five are diverged and behind main: #195 521/44, #199 117/51, #200 147/51, #201 92/51, #203 63/51 (ahead/behind). All 158 inline review threads are resolved, but latest review submissions are COMMENTED with zero approvals on the current heads. Branch-protection settings could not be read through this integration (403); verify required approvals in GitHub before merge. No current PR head has matching exact-head CI; ancestor-SHA results are historical only. No PR is merge-ready.
 
-The owner requires parallel progress: while CI/review is running, continue independent code review, repairs, regression coverage and documentation. Do not wait idle, start duplicate matching jobs, weaken gates, or resolve review conversations without source/test evidence. Dropbox is not considered current until its contents and artifact hashes are independently verified.
+PR #200 remains the first integration candidate because #195 lacks its shared credential writer fence. A new #200 repair marks both credential domains unverified when the primary encrypted commit and compensating rollback both fail; exact-head validation is pending. PR #201 also has a new finite-timeout validation repair; exact-head CI and Windows runtime validation are pending. Continue independent review/repairs on #199 and #203 while builds run. Dropbox's current source/documentation mirror and physical ARM64 acceptance remain separate release gates.
 
 ## The non-negotiable definition
 

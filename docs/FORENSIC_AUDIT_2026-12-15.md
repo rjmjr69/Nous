@@ -6,7 +6,7 @@
 
 ## Executive result
 
-- Verified GitHub `main` before this documentation synchronization: `7a3e12664d9e6294de1cc3989cc8f7470dcb20b8`.
+- Verified GitHub `main` before this documentation synchronization: `647042ba21ea3ac9d5f3bc1a5f67edbd8bc992fb`.
 - Latest verified integrated application baseline remains Build378, version 1.10.324, versionCode 378, app source `b3f969c62f8faea92257b52856cb43a7dbda673f`. No Build379 APK is verified.
 - Five PRs remain open: #195, #199, #200, #201 and #203. PR #202 is closed/superseded.
 - No current PR head has matching exact-head workflow evidence in the live run inventory. Previous successful checks are on ancestor SHAs and are stale for merge acceptance.
@@ -18,11 +18,11 @@
 
 | PR | Branch | Current head | Ahead | Behind | Resolved / unresolved inline threads |
 |---|---|---:|---:|---:|---:|
-| #195 | `feature/background-scheduler-reconciliation-current-mainline` | `9001688dd5adae3a5642bdadd53065141506a6c6` | 521 | 43 | 87 / 0 |
+| #195 | `feature/background-scheduler-reconciliation-current-mainline` | `9001688dd5adae3a5642bdadd53065141506a6c6` | 521 | 44 | 87 / 0 |
 | #199 | `security/html-cdata-linear-parser-20261214` | `4a9864b145fe123b495cd588eeafb31f610d899f` | 117 | 50 | 17 / 0 |
-| #200 | `security/credential-commit-durability-20261214` | `3ba57c13e30ea26aaf64ace16fcc7ffb5e295460` | 134 | 50 | 19 / 0 |
-| #201 | `deps/gradle-9-9-4-security-only` | `040a6083eaca75c58eb8acbb9d65ae06f6029d3b` | 86 | 50 | 26 / 0 |
-| #203 | `ui/message-metadata-progressive-disclosure-20261215` | `e465e2a9f891b7c57738e41dd5f8bcef9773afa2` | 63 | 47 | 9 / 0 |
+| #200 | `security/credential-commit-durability-20261214` | `5c42af63696be24648852a03895c764683cd58c3` | 147 | 51 | 19 / 0 |
+| #201 | `deps/gradle-9-9-4-security-only` | `7f99e3686626e800427afc4924feca4878f18e9f` | 92 | 51 | 26 / 0 |
+| #203 | `ui/message-metadata-progressive-disclosure-20261215` | `e465e2a9f891b7c57738e41dd5f8bcef9773afa2` | 63 | 51 | 9 / 0 |
 
 The divergence counts are against the observed main ref above and are not merge estimates. The branches share different merge bases; overlapping work must be reviewed by file and commit, not merged wholesale. GitHub currently reports all 158 inline review threads resolved (87 on #195, 17 on #199, 19 on #200, 26 on #201 and 9 on #203); zero remain unresolved. This is not equivalent to approval of the latest branch heads. All latest review submissions are `COMMENTED`, with zero `APPROVED` and zero `CHANGES_REQUESTED` reviews. The latest review commits predate the current code/doc heads. The branch-protection endpoint returned 403 to this integration, so the required-approval rule cannot be independently confirmed here. Obtain a fresh independent review on the updated heads and verify branch protection in repository settings before merging.
 
@@ -193,3 +193,16 @@ Fixed on the existing #201 branch:
 - Extended `ci/test_gradle_bootstrap.py` to assert Windows security invariants and added `.github/workflows/windows-gradle-bootstrap.yml`, which runs the contract tests and two concurrent `gradlew.bat --version` launches on Windows with Java 17.
 
 Code checkpoint: `f9bca0c94a6b6904ca998bf5c487c41e3e137830`; current branch documentation head: `040a6083eaca75c58eb8acbb9d65ae06f6029d3b`. No workflow run has yet been observed for the current PR head. The Windows runtime gate must execute on a Windows runner before this work is accepted; Linux static checks alone are insufficient.
+
+
+## Live refresh — 2026-12-15 21:18 UTC
+
+Observed main is `647042ba21ea3ac9d5f3bc1a5f67edbd8bc992fb`. On this SHA, Docs hygiene run `49625329901`, Continuity Gate run `49625329868` and Recovery Snapshot run `49625329867` passed. Snapshot artifact `16919132913` has SHA-256 `b7b96039c8c86b4fb10655e561ec43bdee4ef118b9a18c37a4697279e6e8169b`. Build378 remains the latest verified app build; no Build379 APK is verified. Full/Lite sizes and hashes remain those recorded in the active handoff.
+
+PR #200 has advanced to `5c42af63696be24648852a03895c764683cd58c3`. The newest repair handles the case where both the primary credential commit and rollback commit fail: the UI marks both credential domains unverified, blocks ordinary writes until restart/re-read and requires authenticated owner-selected backup recovery if startup cannot verify the vault. Regression coverage was added; exact-head CI remains absent.
+
+PR #201 has advanced to `7f99e3686626e800427afc4924feca4878f18e9f`. The production Gradle downloader now rejects NaN/infinite timeout and retry settings and invalid explicit budgets, with regression tests. Exact-head CI and Windows runtime validation remain absent.
+
+Current comparison against main: #195 521/44, #199 117/51, #200 147/51, #201 92/51, #203 63/51 (ahead/behind). All 158 inline review threads are resolved (zero open), but latest review submissions are COMMENTED with zero approvals on the current heads. No exact-head workflow run is recorded for any current PR head; no PR is merge-ready. Branch-protection settings remain unreadable through the integration (403).
+
+The historical #201 process-death run `49463681995` failed at the foreground probe launcher timeout after emulator/system instability; the log did not show a NOUS replay assertion failure. This remains a failed infrastructure-sensitive gate, not a pass. The latest successful process-death/no-replay pass is still run `49373621544` on older source `cb82bdb343488f97c329a5cf49917a461e891f6c`.
