@@ -7,6 +7,23 @@ import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class SecureKeyVaultMigrationValidationTest {
+    @Test
+    fun uncertainCredentialRollbackRequiresOwnerRecoveryBeforeFurtherWrites() {
+        assertEquals(
+            true,
+            SecureKeyVault.credentialCommitFailureRequiresRecovery(
+                CredentialCommitNotDurableException("rollback not confirmed", rollbackDiskCommitSucceeded = false)
+            )
+        )
+        assertEquals(
+            false,
+            SecureKeyVault.credentialCommitFailureRequiresRecovery(
+                CredentialCommitNotDurableException("rollback confirmed", rollbackDiskCommitSucceeded = true)
+            )
+        )
+        assertEquals(false, SecureKeyVault.credentialCommitFailureRequiresRecovery(IllegalStateException("other failure")))
+    }
+
     private fun account(providerId: String = "google", label: String = "Personal") = JSONObject()
         .put("providerId", providerId)
         .put("accountLabel", label)
