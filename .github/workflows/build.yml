@@ -123,7 +123,7 @@ jobs:
           set -euo pipefail
           if [[ -f diagnostics/gradle-build.log ]]; then
             grep -Ein 'deprecated|unsupported|not supported|maximum supported|minimum supported|will be removed' diagnostics/gradle-build.log > diagnostics/gradle-warnings.txt || true
-            printf 'warning_lines=%s\\n' "$(wc -l < diagnostics/gradle-warnings.txt)" > diagnostics/gradle-warning-summary.txt
+            printf 'warning_lines=%s\n' "$(wc -l < diagnostics/gradle-warnings.txt)" > diagnostics/gradle-warning-summary.txt
           fi
 
       - name: Record APK metadata
