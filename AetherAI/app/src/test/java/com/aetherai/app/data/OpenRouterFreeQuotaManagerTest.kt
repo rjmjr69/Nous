@@ -1,6 +1,7 @@
 package com.aetherai.app.data
 
 import android.content.Context
+import com.aetherai.app.AetherSettingsPreferenceWriteLock
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Test
@@ -9,6 +10,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.json.JSONObject
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -32,6 +35,31 @@ class OpenRouterFreeQuotaManagerTest {
     @Test fun malformedOrMissingQuotaFailsClosed() {
         assertNull(OpenRouterFreeQuotaManager.parseSnapshot("""{"data":{"is_free_tier":false}}""", 1_000L))
         assertNull(OpenRouterFreeQuotaManager.parseSnapshot("""{"data":{"free_model_daily_requests":{"used":2,"limit":50,"remaining":80}}}""", 1_000L))
+    }
+
+    @Test fun quotaWritesWaitForCredentialRollbackCoordinator() {
+        OpenRouterFreeQuotaManager.clearForTest(prefs)
+        val started = CountDownLatch(1)
+        val finished = CountDownLatch(1)
+        val thread = Thread {
+            started.countDown()
+            OpenRouterFreeQuotaManager.storeSnapshotForTest(
+                prefs,
+                OpenRouterFreeQuotaSnapshot(1, 50, 49, 1_000L, "1970-01-01")
+            )
+            finished.countDown()
+        }
+
+        synchronized(AetherSettingsPreferenceWriteLock.monitor) {
+            thread.start()
+            assertTrue(started.await(2, TimeUnit.SECONDS))
+            assertFalse("Quota persistence bypassed the credential rollback lock.", finished.await(100, TimeUnit.MILLISECONDS))
+            assertNull(prefs.getString(OpenRouterFreeQuotaManager.PREF_SNAPSHOT, null))
+        }
+
+        assertTrue("Quota persistence did not resume after the shared lock was released.", finished.await(3, TimeUnit.SECONDS))
+        assertNotNull(prefs.getString(OpenRouterFreeQuotaManager.PREF_SNAPSHOT, null))
+        thread.join(3_000L)
     }
 
     @Test fun dailyExhaustionBlocksEveryFreeVariant() {
