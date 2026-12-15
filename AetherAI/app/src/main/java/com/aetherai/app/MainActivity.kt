@@ -5903,6 +5903,7 @@ private fun NousApp(
                                         } else {
                                             val remaining = NousTriggerEngine.dismissPendingAction(context, nextPendingAction.id)
                                             if (remaining == null) {
+                                                pendingTriggerActions = NousTriggerEngine.loadPendingActions(context)
                                                 error = "The approval is no longer in the live queue or could not be durably retired; connector action was not executed."
                                             } else {
                                                 pendingTriggerActions = remaining
@@ -5934,6 +5935,7 @@ private fun NousApp(
                                             val expectedOwnerSessionId = com.aetherai.app.data.OwnerAccessController.currentOwnerSessionId(context)
                                             val remaining = NousTriggerEngine.dismissPendingAction(context, nextPendingAction.id)
                                             if (remaining == null) {
+                                                pendingTriggerActions = NousTriggerEngine.loadPendingActions(context)
                                                 error = "The approval is no longer in the live queue or could not be durably retired; no screen action was executed."
                                             } else {
                                                 pendingTriggerActions = remaining
@@ -5991,6 +5993,7 @@ private fun NousApp(
                                         pendingTriggerActions = remaining
                                         draft = nextPendingAction.draftReply.ifBlank { nextPendingAction.summary }
                                     } else {
+                                        pendingTriggerActions = NousTriggerEngine.loadPendingActions(context)
                                         error = "The approval is no longer in the live queue or could not be durably retired."
                                     }
                                 }
@@ -6008,6 +6011,7 @@ private fun NousApp(
                                     if (remaining != null) {
                                         pendingTriggerActions = remaining
                                     } else {
+                                        pendingTriggerActions = NousTriggerEngine.loadPendingActions(context)
                                         error = "The approval is no longer in the live queue or could not be durably dismissed."
                                     }
                                 }
@@ -8974,6 +8978,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             onClick = {
                                 try {
                                     val reloaded = onReloadCredentialVault()
+                                    pendingTriggerActions = NousTriggerEngine.loadPendingActions(context)
                                     // Keep the separate App Factory field draft when it differs from
                                     // the last authenticated provider snapshot. A failed save can leave
                                     // that explicit edit outside providerKeys.
@@ -10765,6 +10770,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                         val recoveredCredentialMaps = runCatching { onReloadCredentialVault() }
                         if (recoveredCredentialMaps.isSuccess) {
                             val refreshed = recoveredCredentialMaps.getOrThrow()
+                            pendingTriggerActions = NousTriggerEngine.loadPendingActions(context)
                             if (isProviderKeysVaultReadable()) {
                                 val mergedProviderDraft = com.aetherai.app.data.CredentialDraftMergePolicy.merge(
                                     verifiedProviderKeysSnapshot.value,
