@@ -67,6 +67,7 @@ class SmsComposerGatewayTest {
     fun recipientValidationRejectsAlphanumericInboxAddressesAndCanonicalizesUnicodeDigits() {
         assertEquals("+15551234567", SmsComposerGateway.normalizedRecipient(" +1 (555) 123-4567 "))
         assertEquals("+15551234567", SmsComposerGateway.normalizedRecipient("+١٥٥٥١٢٣٤٥٦٧"))
+        assertEquals("+15551234567", SmsComposerGateway.normalizedRecipient("+１ (５５５) １２３-４５６７"))
         assertNull(SmsComposerGateway.normalizedRecipient("Customer 555 1234"))
         assertNull(SmsComposerGateway.normalizedRecipient("++15551234567"))
     }
