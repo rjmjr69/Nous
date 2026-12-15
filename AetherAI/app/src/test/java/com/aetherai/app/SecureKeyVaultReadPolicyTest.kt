@@ -163,6 +163,15 @@ class SecureKeyVaultReadPolicyTest {
             assertEquals(emptyMap<String, String>(), SecureKeyVault.loadProviderKeys(context, prefs))
             assertFalse(prefs.contains("encrypted_provider_keys_b64"))
             assertFalse(prefs.getBoolean("provider_replacement_authoritative_v1", false))
+            // A later unrelated writer may flush the in-memory preference map. It must
+            // flush the restored snapshot, never the rejected credential candidate.
+            assertTrue(
+                AetherSettingsPreferenceWriteLock.commit(
+                    prefs.edit().putBoolean("unrelated_setting", true)
+                )
+            )
+            assertFalse(prefs.contains("encrypted_provider_keys_b64"))
+            assertFalse(prefs.getBoolean("provider_replacement_authoritative_v1", false))
         } finally {
             SecureKeyVault.credentialBlobCommitForTests = null
             SecureKeyVault.credentialBlobRollbackForTests = null
