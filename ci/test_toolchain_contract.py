@@ -60,6 +60,7 @@ class ToolchainContractTest(unittest.TestCase):
     def test_nested_block_comments_and_comment_markers_in_strings_are_safe(self):
         gradle = (
             'val marker = "/* not a comment */ // still a string"\n'
+            + 'val rawMarker = """/* raw comment markers */"""\n'
             + "/* outer /* nested */ end */\n"
             + root_gradle("9.4.1", "2.5.0")
         )
