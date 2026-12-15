@@ -119,8 +119,8 @@ object NousBackgroundLifecycleCoordinator {
                     // A generation can become obsolete after Operation completion but before
                     // this main-thread callback runs. Never acknowledge a superseded request.
                     val stillCurrent = withPolicyStateLock {
-                    NousDeepControlGuard.reconciliationGeneration(appContext) == completed.targetGeneration
-                }
+                        NousDeepControlGuard.reconciliationGeneration(appContext) == completed.targetGeneration
+                    }
                     if (stillCurrent) callback(synchronizedResult)
                 }
             }
@@ -145,6 +145,7 @@ object NousBackgroundLifecycleCoordinator {
                     requestedGeneration = null,
                     operation = enqueueLocked(appContext, resolvedPolicy),
                     enqueueSucceeded = true
+                )
             }
         } catch (error: Exception) {
             Log.w(TAG, "Background scheduler policy could not be enqueued; durable retry remains pending.", error)
