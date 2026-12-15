@@ -36,3 +36,18 @@ The harness now captures `dumpsys activity lastanr`, CPU pressure, `dumpsys cpui
 
 - The first PR #200 exact-head Full/Lite run compiled production sources but failed test compilation: `SecureKeyVaultMigrationValidationTest` passed `previousAuthoritative`, while the current helper signature is `previousAuthoritativeValue`.
 - Corrected both call sites in commit `91e69a0d38a1959cb4e3beaad29d960f17ab07af`. This is a test fixture/API-name mismatch, not a production credential durability failure. Fresh exact-head Full/Lite CI is required; no pass is claimed.
+
+
+## Concurrent preference-writer containment — 2026-12-14
+
+A fresh architecture review found that Android Connected Assistants consent and encrypted credential state share the `aether_settings` SharedPreferences file. A failed credential commit can mutate the in-process preference cache before returning false; an independent consent write could otherwise persist that candidate before rollback completes.
+
+Repair:
+- Added one process-wide `AetherSettingsPreferenceWriteLock` for the shared preference file.
+- Credential blob snapshot, primary commit, and compensating rollback now execute inside that lock as one critical section.
+- Every Connected Assistants consent commit uses the same lock, including enable, disable, failure fallback, and retry paths.
+- Added a concurrent-writer regression test that blocks the consent writer while a deliberately failed credential commit is rolled back, then verifies that the later consent write cannot persist the rejected credential candidate.
+
+Security invariant: no cooperating writer to `aether_settings` may commit between the credential primary commit and its compensating rollback. Existing consent values, credential formats, and backup formats are unchanged.
+
+Verification: exact-head Full/Lite CI, lint, and process-death/no-replay are pending for the new commits. Do not merge until those checks pass and the fresh review confirms the lock coverage.
