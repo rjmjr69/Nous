@@ -6,6 +6,7 @@ from snapshot_agent_processes import (
     next_page_url,
     summarize_job,
     summarize_run,
+    select_runs_for_snapshot,
 )
 
 
@@ -47,6 +48,20 @@ class AgentRecoverySnapshotTests(unittest.TestCase):
             attempt_jobs_path("rjmjr69/Nous", 456, 2),
             "/repos/rjmjr69/Nous/actions/runs/456/attempts/2/jobs?per_page=100",
         )
+
+    def test_snapshot_selection_keeps_all_active_runs_beyond_history_limit(self):
+        runs = [
+            {"id": index, "status": "in_progress" if index <= 25 else "completed"}
+            for index in range(1, 51)
+        ]
+
+        selected = select_runs_for_snapshot(runs, historical_limit=20)
+
+        active_ids = {run["id"] for run in selected if run["status"] == "in_progress"}
+        historical_ids = {run["id"] for run in selected if run["status"] == "completed"}
+        self.assertEqual(active_ids, set(range(1, 26)))
+        self.assertEqual(historical_ids, set(range(26, 46)))
+        self.assertEqual(len(selected), 45)
 
     def test_next_page_url_uses_the_rel_next_link(self):
         header = (
