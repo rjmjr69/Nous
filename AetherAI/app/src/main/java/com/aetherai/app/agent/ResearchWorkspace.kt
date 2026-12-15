@@ -16,7 +16,7 @@ enum class ResearchProjectStatus { ACTIVE, PAUSED, COMPLETED }
 enum class ResearchTaskStatus { BACKLOG, READY, IN_PROGRESS, BLOCKED, COMPLETED, CANCELLED }
 enum class ResearchEvidenceKind { OFFICIAL_DOCUMENTATION, OPEN_SOURCE_PROJECT, ARTICLE, API_REFERENCE, OTHER }
 enum class ResearchEvidenceStatus { UNREVIEWED, REVIEWED, CONFLICTED, OUTDATED }
-enum class ResearchRetrievalState { NOT_FETCHED, SUCCEEDED, FAILED }
+enum class ResearchRetrievalState { NOT_FETCHED, SUCCEEDED, PARTIAL, FAILED }
 
 data class ResearchProject(
     val id: String,

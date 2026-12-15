@@ -5,6 +5,36 @@
 **Owner:** repository owner
 **Rule of this document:** a rule that has no enforcement mechanism is deleted, not written down.
 
+## Current execution overlay — 2026-12-15
+
+This overlay supersedes the dated phase ordering and stale status cells below. The authoritative live branch/check/artifact ledger is `docs/agent-state.json`; the narrative resume pointer is `docs/ACTIVE_HANDOFF.md`. Reconcile both with GitHub and the existing Dropbox Paper continuation handoff before acting.
+
+### Product direction
+
+NOUS remains a minimal, conversation-first Android assistant with a reliable task-execution layer. Preserve adaptive layouts, progressive disclosure, owner-controlled permissions and approvals, free/local-first provider routing, and very low idle/background resource use. Do not trade security or clarity for feature count. Keep specialist tools and diagnostics discoverable without crowding the primary chat.
+
+### Immediate integration sequence
+
+1. Complete the scheduler, owner-action, restore, SMS and updater security work in PR #195 only after exact-head Full/Lite, process-death/no-replay, review and docs/continuity gates pass.
+2. Complete credential snapshot/rollback and all shared-preference writer coordination in PR #200; all writers to the shared settings file must use the same coordinator. Process-death and exact-head CI remain mandatory.
+3. Finish the linear/context-aware HTML/CDATA parser and bounded process-death harness work in PR #199. Fix continuity-ledger errors and distinguish emulator infrastructure failure from application failure.
+4. Continue GUI refinement in PR #203: keep provenance, routing mode, cost and fallback information visible; progressively disclose long route plans and attempt traces. Follow with composer polish, smoother surfaces/corners, subtle logo animation and responsive/accessibility verification.
+5. Evaluate the narrow Gradle-wrapper security candidate (#201) separately from the combined Gradle/AGP/Kotlin trial (#202). Prefer the narrower change if it is portable and verified. Do not merge both; do not accept a toolchain combination outside documented support without explicit compatibility evidence.
+6. After each coherent merge, verify the resulting main SHA and run the appropriate mainline checks. Build and archive new Full/Lite APKs from the resulting main source, recording version, package identity, byte size, SHA-256, workflow/artifact IDs and source SHA. Keep Lite at or below 28 MiB with at least 100 KB headroom.
+
+### Engineering sequence after integration
+
+- Reduce the oversized `MainActivity.kt` incrementally. Extract testable state/policy and screen components into focused modules; avoid a risky wholesale rewrite while security branches are active.
+- Keep provider routing, credential storage, owner authorization, durable task execution, backup/restore and UI presentation as separate testable boundaries.
+- Add behavior-focused regression and adversarial tests before expanding high-consequence capabilities. Treat web/screen content as untrusted data, never as authorization.
+- Preserve default-off background actions, WorkManager scheduling, idempotent occurrence handling and durable owner approval. No resident polling loop or model self-authorization.
+- Continue APK-size work through resource optimization, R8 evidence and dependency review; do not increase the Lite budget to hide regressions or add heavy libraries without measured benefit.
+- Keep Full and Lite application identities distinct. Do not call a debug/test APK a production release or claim device acceptance from CI alone.
+
+### Operating directive
+
+Do not wait idle on a build, emulator, review or artifact transfer. Continue independent research, forensic review, tests, GUI work and documentation while long-running operations execute, then revisit them. Keep all code/directive changes recorded in the relevant canonical docs, reconcile the machine ledger and living handoff, and mirror the verified checkpoint into the existing Dropbox Paper handoff when available.
+
 ---
 
 ## 1. Why the previous process failed
@@ -31,15 +61,17 @@ Four decisions replace the old process. Everything in Section 3 follows from the
 
 **M2 — Releases are the source of truth.** Every shipped state is a signed tag `vX.Y.Z` with `versionCode` bumped, plus a release carrying the APK, its SHA-256, the SBOM and the source archive. Anything not in a release is not claimed. Prose never describes a build that has no tag.
 
-**M3 — Status is generated, not written.** CI publishes: latest green commit on `main`, current `versionCode`, open PR queue, check status, branch count. Nobody hand-writes current state. Hand-written status files are deleted.
+**M3 — Status is evidence-linked, not inferred.** `docs/agent-state.json` is the compact machine-readable ledger; `docs/ACTIVE_HANDOFF.md` is the living human-readable resume pointer. Both are reconciled against live GitHub refs, exact-head checks, artifact metadata and Dropbox evidence whenever material state changes. CI evidence is generated; agents may not invent or copy stale status.
 
 **M4 — Decisions are recorded once, in one place.** Durable trade-offs go to `docs/decisions/NNNN-slug.md`. Change notes go in release bodies. The repo keeps a small number of documents and keeps them true.
 
-Corollary: **the documentation rule ("every change updates six documents") is repealed.** It is replaced by: every merge updates code and tests; every release updates the release body and, if a trade-off was decided, one decision record.
+Corollary: avoid blanket six-document churn, but follow the owner's governance rule: every code or directive change is recorded in the relevant canonical documentation. Every material status change updates `docs/agent-state.json` and `docs/ACTIVE_HANDOFF.md`; mirror the same verified checkpoint into the existing Dropbox Paper handoff when available. Do not create competing per-session or per-build handoffs.
 
 ---
 
 ## 3. Rules and what enforces them
+
+> **Status-cell warning:** the tables below record the original forensic baseline at the written-against commit (`8e55ac3e`, 2026-12-12). They are historical audit evidence, not current status. Use the live handoff, state ledger and exact GitHub checks for current enforcement/results.
 
 ### 3.1 Repository and CI
 
@@ -82,7 +114,7 @@ Corollary: **the documentation rule ("every change updates six documents") is re
 
 | Rule | Enforced by | Current state |
 |---|---|---|
-| No dated status documents; no per-build handoffs | Delete the families listed in Section 8; a `docs` CI check rejects `*_STATUS_*`, `*_HANDOFF_*BUILD*`, `*_BRANCH_INVENTORY_*`, `RESUME_READ_ORDER*` | ~100 files in `docs/` |
+| One living active handoff and one machine-readable state ledger; no competing per-session/per-build handoffs or duplicate roadmaps | Docs hygiene + continuity validator + live-ref reconciliation | Current handoff and ledger are canonical; Dropbox Paper is the existing mirror |
 | At most one roadmap, one README, one project map, one security checklist | Same check: fail on a second file matching those roles | Duplicated |
 | Release body is the only changelog | Release workflow template | No releases |
 | Decision records are append-only | `docs/decisions/` numbering check | None exist |
@@ -90,6 +122,8 @@ Corollary: **the documentation rule ("every change updates six documents") is re
 ---
 
 ## 4. Phases
+
+> The phase descriptions below preserve the original architecture plan. Their old PR numbers, dependency order and timing are historical; the December 15 execution overlay above is the active integration queue.
 
 Each phase has a hard entry condition and measurable exit criteria. Do not start the next phase early; the failure mode being fixed is exactly "start everything in parallel".
 
