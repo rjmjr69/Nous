@@ -310,14 +310,15 @@ class NousHeartbeatWorker(
             // owner approved. A delayed retry must not inherit successor rules or policy changes.
             val requestedOwnerSessionId = OwnerAccessController.currentOwnerSessionId(context)
             val approvedScope = SecureKeyVault.withSystemRestoreLock {
-                if (SecureKeyVault.hasUnresolvedSystemRestoreRollback(context) ||
-                    !HeartbeatOwnerSessionPolicy.isExpectedSessionActive(
+                if (SecureKeyVault.hasUnresolvedSystemRestoreRollback(context)) {
+                    null
+                } else if (!HeartbeatOwnerSessionPolicy.isExpectedSessionActive(
                         ownerSessionActive = OwnerAccessController.isOwnerSessionActive(context),
                         currentSessionId = OwnerAccessController.currentOwnerSessionId(context),
                         expectedSessionId = requestedOwnerSessionId
                     )
                 ) {
-                    null
+                    HeartbeatRunNowScopeResult.OWNER_SESSION_REQUIRED
                 } else {
                     NousTriggerEngine.reloadConfirmedSnapshotsFromStorage(context)
                     val rules = NousTriggerEngine.loadRules(context)
@@ -333,6 +334,9 @@ class NousHeartbeatWorker(
             } ?: return HeartbeatRunNowSubmissionResult.RESTORE_PENDING
             if (approvedScope == HeartbeatRunNowScopeResult.NO_ENABLED_RULES) {
                 return HeartbeatRunNowSubmissionResult.NO_ENABLED_RULES
+            }
+            if (approvedScope == HeartbeatRunNowScopeResult.OWNER_SESSION_REQUIRED) {
+                return HeartbeatRunNowSubmissionResult.OWNER_SESSION_REQUIRED
             }
             val ready = approvedScope as HeartbeatRunNowScopeResult.READY
             return runCatching {
@@ -378,6 +382,7 @@ internal enum class HeartbeatRunNowSubmissionResult {
 private sealed class HeartbeatRunNowScopeResult {
     data class READY(val fingerprint: String, val generation: Long) : HeartbeatRunNowScopeResult()
     data object NO_ENABLED_RULES : HeartbeatRunNowScopeResult()
+    data object OWNER_SESSION_REQUIRED : HeartbeatRunNowScopeResult()
 }
 
 internal data class HeartbeatOccurrenceReservation(
