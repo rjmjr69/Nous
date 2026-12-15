@@ -326,7 +326,7 @@ class MainActivity : ComponentActivity() {
             incomingOAuthUriState.value = uri
         }
         extractIncomingShare(intent)
-        val prefs = getSharedPreferences("aether_settings", MODE_PRIVATE)
+        val prefs = AetherSettingsPreferenceWriteLock.wrap(getSharedPreferences("aether_settings", MODE_PRIVATE))
         OpenRouterModelCatalog.restore(prefs)
         OpenRouterEndpointCatalog.restore(prefs)
         com.aetherai.app.data.OpenRouterFreeQuotaManager.restore(prefs)
@@ -3411,7 +3411,7 @@ private fun NousApp(
     agentToolRuntime: com.aetherai.app.agent.NousAgentToolRuntime?
 ) {
     val context = LocalContext.current
-    val ownerPrefs = remember { context.getSharedPreferences("aether_settings", Context.MODE_PRIVATE) }
+    val ownerPrefs = remember { AetherSettingsPreferenceWriteLock.wrap(context.getSharedPreferences("aether_settings", Context.MODE_PRIVATE)) }
     val ownerAppLockEnabledState = remember {
         mutableStateOf(ownerPrefs.getBoolean("owner_app_lock_enabled", com.aetherai.app.data.OwnerAppLockPolicy.defaultEnabled(com.aetherai.app.data.OwnerAccessController.isConfigured(context))))
     }
@@ -3514,7 +3514,7 @@ private fun NousApp(
 
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
-    val prefs = remember { context.getSharedPreferences("aether_settings", Context.MODE_PRIVATE) }
+    val prefs = remember { AetherSettingsPreferenceWriteLock.wrap(context.getSharedPreferences("aether_settings", Context.MODE_PRIVATE)) }
     val ownerLifecycle = context as? androidx.lifecycle.LifecycleOwner
     // Activity ON_STOP also fires when Android opens the document picker, permission UI,
     // or another app. Those transitions must never be treated as a phone lock.
