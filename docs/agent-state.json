@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T03:50:00Z",
+  "updated_at_utc": "2026-12-15T16:50:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "faf468e31b9763d60631ae0ad5abde201049cf3e",
+    "latest_observed_main_sha": "1581f4a729154e373353f99d5e85ad1f86a67830",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -203,38 +203,42 @@
     {
       "pr": 199,
       "branch": "security/html-cdata-linear-parser-20261214",
-      "head": "e13684af7762577d2ad5cb5daed2d34700fee7cd",
-      "base_sha": "faf468e31b9763d60631ae0ad5abde201049cf3e",
-      "status": "exact_head_full_lite_and_process_death_running",
-      "next": "Verify parser Full/Lite and process-death; all prior review threads resolved. Consider rerunning process-death after PR #200's AOSP ATD workflow is integrated.",
+      "head": "0348c9b0f05d675d85bc30616229ebe453709d61",
+      "base_sha": "1581f4a729154e373353f99d5e85ad1f86a67830",
+      "status": "new_parser_and_document_fixes_validation_pending",
+      "next": "Run exact-head Full/Lite, lint, size, process-death/no-replay, docs hygiene and continuity; review metadata scan, warning-only capture and partial-document context findings on this exact head.",
       "ahead_behind": {
-        "ahead": 76,
-        "behind": 0
+        "ahead": 111,
+        "behind": 23
       },
       "checks": [
         {
           "name": "Android Full/Lite CI",
-          "status": "in_progress",
-          "head_sha": "e13684af7762577d2ad5cb5daed2d34700fee7cd",
-          "run_id": "49445648289"
+          "status": "unverified",
+          "head_sha": null,
+          "run_id": null,
+          "note": "Previous runs on 970b219 are historical; latest source/document commits are not validated."
         },
         {
           "name": "Process-death/no-replay",
-          "status": "in_progress",
-          "head_sha": "e13684af7762577d2ad5cb5daed2d34700fee7cd",
-          "run_id": "49445648352"
+          "status": "unverified",
+          "head_sha": null,
+          "run_id": null,
+          "note": "Previous runs on 970b219 are historical; latest source/document commits are not validated."
         },
         {
           "name": "Docs hygiene",
-          "status": "success",
-          "head_sha": "e13684af7762577d2ad5cb5daed2d34700fee7cd",
-          "run_id": "49445648425"
+          "status": "unverified",
+          "head_sha": null,
+          "run_id": null,
+          "note": "Previous runs on 970b219 are historical; latest source/document commits are not validated."
         },
         {
           "name": "Agent Continuity",
-          "status": "success",
-          "head_sha": "e13684af7762577d2ad5cb5daed2d34700fee7cd",
-          "run_id": "49445648287"
+          "status": "unverified",
+          "head_sha": null,
+          "run_id": null,
+          "note": "Previous runs on 970b219 are historical; latest source/document commits are not validated."
         }
       ],
       "owner_gates": [
@@ -404,7 +408,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Poll exact-head runs listed in each workstream. PR #200 first, #195 second after reconciling credential/scheduler overlap. PR #199 parser and #203 GUI remain independent active workstreams. #201/#202 are mutually exclusive toolchain options; evaluate evidence before choosing. Build and verify Full/Lite APKs from resulting main after merges.",
+  "next_action": "Continue independent PR workstreams. PR #199 head 0348c9b0f05d675d85bc30616229ebe453709d61 contains parser metadata and document-context repairs but has no exact-head CI evidence. All PRs remain diverged from live main 1581f4a; reconcile only with conflict-safe integration and exact-head checks.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -561,7 +565,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "Continue PR #195 exact-head Full/Lite and process-death validation; complete exact-head PR #199/#200/#202 gates and merge only when all required checks/review pass. Keep Build378 archive as the current verified installable baseline.",
+  "next": "Continue #195 security/restore fixes and PR #199 parser verification in parallel; no merges until exact-head gates and divergence resolution.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
