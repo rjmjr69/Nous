@@ -1570,7 +1570,8 @@ object SecureKeyVault {
         context: Context,
         snapshot: SystemRestoreRollbackSnapshot,
         conversationId: String
-    ): SystemRestoreRollbackSnapshot = synchronized(systemRestoreLock) {
+    ): SystemRestoreRollbackSnapshot = AetherSettingsPreferenceWriteLock.withLock {
+        synchronized(systemRestoreLock) {
         require(com.aetherai.app.data.NousSecurityHardening.isValidConversationId(conversationId)) {
             "Restore attempted to register an invalid conversation identifier."
         }
@@ -1609,6 +1610,7 @@ object SecureKeyVault {
         beforeRestoreRollbackSnapshotPersistForTests?.invoke()
         persistRestoreRollbackSnapshot(context, snapshot)
         snapshot
+        }
     }
 
     private fun markSystemRestoreTerminal(context: Context, state: String): Boolean =
