@@ -3,6 +3,7 @@ package com.aetherai.app
 import com.aetherai.app.data.ModelBillingTier
 import com.aetherai.app.data.NousSecurityHardening
 import com.aetherai.app.data.OpenRouterModelCatalog
+import com.aetherai.app.data.ProviderCatalog
 import com.aetherai.app.data.OpenRouterModelInfo
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -51,5 +52,22 @@ class NousSecurityHardeningTest {
         val redacted = NousSecurityHardening.redactPersonalData("Call 352-555-0199 or email test@example.com")
         assertFalse(redacted.contains("352-555-0199"))
         assertFalse(redacted.contains("test@example.com"))
+    }
+
+    @Test
+    fun geminiFreeTierRequiresOwnerVerificationAndCurrentFreeModelAllowlist() {
+        assertFalse(ProviderCatalog.isModelFreeTier("gemini", "gemini-3.8-flash"))
+        assertFalse(ProviderCatalog.isModelFreeTier("gemini", "gemini-3.5-flash-lite"))
+        assertTrue(ProviderCatalog.isModelFreeTier("gemini", "gemini-3.8-flash", geminiFreeTierVerified = true))
+        assertTrue(ProviderCatalog.isModelFreeTier("gemini", "gemini-3.5-flash-lite", geminiFreeTierVerified = true))
+        assertFalse(ProviderCatalog.isModelFreeTier("gemini", "gemini-2.5-flash", geminiFreeTierVerified = true))
+        assertFalse(ProviderCatalog.isModelFreeTier("gemini", "unknown-model", geminiFreeTierVerified = true))
+    }
+
+    @Test
+    fun migratesRetiredGeminiModelSelectionsToCurrentModels() {
+        assertEquals("gemini-3.5-flash-lite", ProviderCatalog.normalizeModelId("gemini", "gemini-2.5-flash"))
+        assertEquals("gemini-3.8-flash", ProviderCatalog.normalizeModelId("gemini", "gemini-3.5-flash"))
+        assertEquals("llama-3.3-70b-versatile", ProviderCatalog.normalizeModelId("groq", "llama-3.3-70b-versatile"))
     }
 }
