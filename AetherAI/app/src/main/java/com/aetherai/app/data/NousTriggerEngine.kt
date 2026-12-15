@@ -427,8 +427,15 @@ object NousTriggerEngine {
     fun enqueuePendingActionForOccurrence(
         context: Context,
         action: PendingTriggerAction,
-        occurrenceId: String
+        occurrenceId: String,
+        expectedOwnerSessionId: String? = null
     ): Boolean = synchronized(pendingActionsLock) {
+        // Revalidate after acquiring the queue lock: a slow restore/read or lock wait must not
+        // allow a draft captured by an expired owner session to be durably published.
+        if (expectedOwnerSessionId != null &&
+            (!OwnerAccessController.isOwnerSessionActive(context) ||
+                OwnerAccessController.currentOwnerSessionId(context) != expectedOwnerSessionId)
+        ) return@synchronized false
         if (occurrenceId.isBlank() || occurrenceId.length > 256 || action.id != occurrenceId) {
             return@synchronized false
         }
