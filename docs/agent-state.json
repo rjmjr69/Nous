@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T03:50:00Z",
+  "updated_at_utc": "2026-12-15T03:45:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -160,45 +160,45 @@
     {
       "pr": 195,
       "branch": "feature/background-scheduler-reconciliation-current-mainline",
-      "head": "6e91f316e6fe3af6fd90cb3f94d41cc16c239485",
-      "base_sha": "faf468e31b9763d60631ae0ad5abde201049cf3e",
-      "status": "exact_head_full_lite_and_process_death_running",
-      "next": "Validate the newly fixed NousTriggerEngine import in Full/Lite tests and process-death/no-replay on the exact updated head; inspect any subsequent compiler or behavioral failures.",
+      "head": "fba73693c1e3cc9f3110f8e8eacebfa2ce991088",
+      "base_sha": "b39aa16a9482e73af06312e69c2fd7de450f4b6c",
+      "status": "scheduler_race_test_isolation_and_async_regression_validation_pending",
+      "next": "Preserve both scheduler race tests; clear disk and process-wide confirmed policy snapshot before and after tests; inspect the next exact-head Full/Lite failure stack and process-death result.",
       "ahead_behind": {
-        "ahead": 402,
+        "ahead": 404,
         "behind": 0
       },
       "checks": [
         {
           "name": "Android Full/Lite CI",
-          "status": "in_progress",
-          "head_sha": "6e91f316e6fe3af6fd90cb3f94d41cc16c239485",
-          "run_id": "49445631724"
+          "status": "unverified",
+          "head_sha": null,
+          "run_id": null
         },
         {
           "name": "Process-death/no-replay",
-          "status": "in_progress",
-          "head_sha": "6e91f316e6fe3af6fd90cb3f94d41cc16c239485",
-          "run_id": "49445631732"
+          "status": "unverified",
+          "head_sha": null,
+          "run_id": null
         },
         {
           "name": "Docs hygiene",
-          "status": "success",
-          "head_sha": "6e91f316e6fe3af6fd90cb3f94d41cc16c239485",
-          "run_id": "49445631640"
+          "status": "unverified",
+          "head_sha": null,
+          "run_id": null
         },
         {
           "name": "Agent Continuity",
-          "status": "success",
-          "head_sha": "6e91f316e6fe3af6fd90cb3f94d41cc16c239485",
-          "run_id": "49445631649"
+          "status": "unverified",
+          "head_sha": null,
+          "run_id": null
         }
       ],
       "owner_gates": [
         "Exact-head Full/Lite, process-death/no-replay, docs hygiene and continuity must pass.",
         "Fresh CodeRabbit review requested; no unresolved blocking findings at last check."
       ],
-      "code_head_before_ledger_commit": "e573f0bc7067fff971183cc2eedc268276539d1d"
+      "code_head_before_ledger_commit": "7c7507d5c02c5d1a76c0019a0510cd55162c373a"
     },
     {
       "pr": 199,
