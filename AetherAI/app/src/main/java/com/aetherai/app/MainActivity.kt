@@ -15,6 +15,11 @@ import android.animation.ValueAnimator
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -10838,30 +10843,40 @@ private fun MessageBubble(
                                 fontWeight = FontWeight.SemiBold
                             )
                         }
-                        if (showRouteDetails) {
-                            if (message.plannedRouteOrder.isNotBlank()) {
-                                Text(
-                                    "Planned order: ${message.plannedRouteOrder}",
-                                    color = Muted.copy(alpha = 0.82f),
-                                    fontSize = 10.sp,
-                                    maxLines = 2
-                                )
-                            }
-                            if (message.routeExecutionTrace.isNotBlank()) {
-                                Text(
-                                    "Actual attempts:\n${message.routeExecutionTrace}",
-                                    color = if (message.didFailOver) Color(0xFFFFC078) else Muted,
-                                    fontSize = 10.sp,
-                                    lineHeight = 14.sp,
-                                    maxLines = 7
-                                )
-                                Text(
-                                    "Copy diagnostics",
-                                    color = Cyan,
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    modifier = Modifier.clickable { onCopyDiagnostics() }.padding(top = 3.dp)
-                                )
+                        AnimatedVisibility(
+                            visible = showRouteDetails,
+                            enter = fadeIn(animationSpec = tween(180)) + expandVertically(animationSpec = tween(180)),
+                            exit = fadeOut(animationSpec = tween(120)) + shrinkVertically(animationSpec = tween(140))
+                        ) {
+                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                if (message.plannedRouteOrder.isNotBlank()) {
+                                    Text(
+                                        "Planned order: ${message.plannedRouteOrder}",
+                                        color = Muted.copy(alpha = 0.82f),
+                                        fontSize = 10.sp,
+                                        maxLines = 2
+                                    )
+                                }
+                                if (message.routeExecutionTrace.isNotBlank()) {
+                                    Text(
+                                        "Actual attempts:\n${message.routeExecutionTrace}",
+                                        color = if (message.didFailOver) Color(0xFFFFC078) else Muted,
+                                        fontSize = 10.sp,
+                                        lineHeight = 14.sp,
+                                        maxLines = 7
+                                    )
+                                    TextButton(
+                                        onClick = onCopyDiagnostics,
+                                        contentPadding = PaddingValues(horizontal = 2.dp, vertical = 0.dp)
+                                    ) {
+                                        Text(
+                                            "Copy diagnostics",
+                                            color = Cyan,
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
