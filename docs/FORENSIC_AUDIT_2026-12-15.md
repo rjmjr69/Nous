@@ -18,7 +18,7 @@
 
 | PR | Branch | Current head | Ahead | Behind | Unresolved current review threads |
 |---|---|---:|---:|---:|---:|
-| #195 | `feature/background-scheduler-reconciliation-current-mainline` | `2b2470e6b0ac99622edb43931c6a4d7caa2c256f` | 520 | 16 | 87 |
+| #195 | `feature/background-scheduler-reconciliation-current-mainline` | `9001688dd5adae3a5642bdadd53065141506a6c6` | 521 | 32 | 87 |
 | #199 | `security/html-cdata-linear-parser-20261214` | `d1b253819c35540efc816d875345f0b71b4eddf3` | 115 | 23 | 17 |
 | #200 | `security/credential-commit-durability-20261214` | `af6290d8afa074a16624424ff9d63bc6a039cb78` | 121 | 23 | 19 |
 | #201 | `deps/gradle-9-9-4-security-only` | `e81994656e87261493acf7cc022f08bb3c1f1000` | 72 | 23 | 26 |
@@ -132,3 +132,12 @@ To prevent the focused workstream notes from continuing to describe older code c
 - PR #203 remains at code head `e465e2a9f891b7c57738e41dd5f8bcef9773afa2`.
 
 These documentation commits do not create validation evidence. No exact-head workflow run was found for the current branch heads listed in the active handoff. The code repair commits are still pending exact-head Full/Lite and process-death validation after mainline reconciliation.
+
+
+## PR #195 critical compile repair — 2026-12-15
+
+The current #195 source review found that `restoreAssistantDataWereSelected` (and the sibling selection snapshots) were declared inside the `runCatching` transaction body but referenced from its separate `onFailure` lambda. Kotlin lexical scope made the rollback references unresolved, so the current branch could fail compilation. Fixed on the existing branch in commit `9001688dd5adae3a5642bdadd53065141506a6c6` by capturing the original owner restore selections immediately before `runCatching`, inside the enclosing restore transaction, and removing the inner declarations. Both the transaction and its failure/rollback handler now share the same immutable selection snapshot.
+
+The latest #195 head is `9001688dd5adae3a5642bdadd53065141506a6c6`, 521 ahead / 32 behind current main at the audit refresh, still dirty/non-mergeable, with 87 unresolved current review threads. No workflow run was found for this exact head. This is a source-level compile repair; exact-head Full/Lite CI is still required.
+
+The same current-source review verified that several older major review findings are already addressed in this branch: camera capture now uses the declared `cache/nous-captures/` FileProvider path; SMS composer drafts are package-pinned to the default SMS app and the `SMS_DELIVER` visibility query is declared; audit writes require checked `commit()` and fail closed before SMS/connector dispatch; screen approvals recheck live owner session and retire from the live queue; heartbeat occurrence reservation and durable enqueue carry the owner session and use the restore/queue locks; scheduler marker keys are excluded from backup restore; WorkManager completion waits occur outside the owner-policy lock; and the restore rollback reloads confirmed snapshots. These are source-verified, but exact-head CI and review disposition remain outstanding.
