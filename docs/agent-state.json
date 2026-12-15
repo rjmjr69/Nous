@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T22:30:00Z",
+  "updated_at_utc": "2026-12-15T22:40:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "2a0c4259feba7c9d14fe3f0b1c41c38ce816b611",
+    "latest_observed_main_sha": "239ffbb8bcb7782a8157063c0ae8e25ad61e13e1",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -31,7 +31,7 @@
       "conclusion": "success",
       "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "Observed main immediately before this ledger refresh: 2a0c4259feba7c9d14fe3f0b1c41c38ce816b611. Active handoff sync commit 666b4305d2af634bfe0011e71217ad421d532bd1; re-fetch main after this ledger commit. Build378 remains latest verified integrated app source b3f969c62f8faea92257b52856cb43a7dbda673f (1.10.324, versionCode 378), Android CI 49412900410; Full/Lite APK sizes and SHA-256 remain verified. No Build379 APK is verified. Latest successful process-death/no-replay remains 49373621544 on cb82bdb343488f97c329a5cf49917a461e891f6c, not Build378. Docs hygiene 49655300814, continuity 49655302396 and recovery snapshot 49655300829 all passed on 2a0c4259feba7c9d14fe3f0b1c41c38ce816b611; artifact 16934256463 is available. Dropbox Paper handoff/control-center/roadmap/build-history revisions 105/278/205/205; Build378 archive metadata verified. Current PR #195 source archive not uploaded. Physical ARM64 acceptance pending."
+    "note": "Observed main immediately before this ledger refresh: 239ffbb8bcb7782a8157063c0ae8e25ad61e13e1. Active handoff update commit 6cc24d2123fe25319c7c33c59e1abf8ed7d4e21e; re-fetch main after this ledger commit. Build378 remains latest verified integrated app source b3f969c62f8faea92257b52856cb43a7dbda673f (1.10.324, versionCode 378), Android CI 49412900410; Full/Lite APK sizes and SHA-256 remain verified. No Build379 APK is verified. Latest Docs hygiene, Continuity Gate and Recovery Snapshot passed on ancestor main 2a0c4259feba7c9d14fe3f0b1c41c38ce816b611 (runs 49655300814, 49655302396, 49655300829; artifact 16934256463); subsequent commits are documentation-only. Dropbox Paper docs last synchronized to 2a0c425; refresh after this checkpoint."
   },
   "active_integration_candidate": {
     "pr": 200,
@@ -44,10 +44,10 @@
     "purpose": "Credential durability, SharedPreferences rollback integrity, shared writer serialization and an AOSP ATD process-death CI profile.",
     "status": "BLOCKED",
     "head_sha": "5c42af63696be24648852a03895c764683cd58c3",
-    "base_sha": "2a0c4259feba7c9d14fe3f0b1c41c38ce816b611",
+    "base_sha": "239ffbb8bcb7782a8157063c0ae8e25ad61e13e1",
     "ahead_behind": {
       "ahead": 147,
-      "behind": 68
+      "behind": 70
     },
     "checks": [
       {
@@ -522,7 +522,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "1) Re-fetch main after handoff commit 666b4305d2af634bfe0011e71217ad421d532bd1 and this ledger commit. 2) PR #195 current head 7faab865d9f26de0ada3f9d2e405ab8ca82b5af5 contains restore UI publication and Gemini Free-Only attestation/model migration; obtain exact-head Full/Lite, lint/R8/size, process-death/no-replay and independent review. 3) Add a focused Compose regression for visible restored settings. 4) Keep #200 credential durability ahead of #195; reconcile shared preference/restore overlap. 5) Review #199 parser, #201 Gradle bootstrap and #203 GUI independently. 6) Dropbox Paper docs synchronized to revisions 105/278/205/205; Build378 archives verified, current PR branch source not archived. 7) Merge sequentially after all gates, then verify Build379 Full/Lite and archive.",
+  "next_action": "1) Re-fetch main after handoff commit 6cc24d2123fe25319c7c33c59e1abf8ed7d4e21e and this ledger commit. 2) PR #195 current head 27c8853841f7630be4a50726b20335660b4867e8 includes restore UI publication, normalized provider-model restore persistence, and safe Gemini Free-Only attestation; obtain exact-head Full/Lite, lint/R8/size, process-death/no-replay and device restore tests. 3) Keep #200 credential durability ahead of #195; reconcile shared preference and restore overlap. 4) Review #199 parser, #201 Gradle bootstrap and #203 GUI independently. 5) Dropbox docs need refresh to main 239ff; Build378 archive remains verified. 6) No merge until exact-head gates and independent review pass.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -580,7 +580,7 @@
     }
   },
   "last_completed": {
-    "action": "Refreshed GitHub handoff/agent-state and Dropbox Paper docs to main 2a0c425; main docs hygiene, continuity and recovery snapshot passed. Completed PR195 Gemini route policy and tests, updated Dropbox roadmap/control center/handoff, verified Build378 archive metadata.",
+    "action": "Extended PR195 backup restore repair to keep Compose state and persisted provider model preferences consistent, including modern/legacy Gemini model precedence; added pure and Robolectric persistence/read-back tests; updated handoff and agent ledger.",
     "evidence": [
       "main audit commit fe5602e1a989484564e87e95fa75ec3ade114c3f",
       "main docs hygiene 49621591731 passed on main 82c78f710c3d79d889e1d040997b108874de3394",
@@ -627,7 +627,10 @@
       "main docs hygiene 49655300814 passed on 2a0c4259feba7c9d14fe3f0b1c41c38ce816b611",
       "main continuity 49655302396 passed on 2a0c4259feba7c9d14fe3f0b1c41c38ce816b611",
       "main recovery snapshot 49655300829 artifact 16934256463",
-      "PR195 current branch head 7faab865d9f26de0ada3f9d2e405ab8ca82b5af5; no exact-head CI"
+      "PR195 current branch head 7faab865d9f26de0ada3f9d2e405ab8ca82b5af5; no exact-head CI",
+      "PR195 latest head 27c8853841f7630be4a50726b20335660b4867e8; exact-head CI not found",
+      "PR195 tests for restore provider-model merge/migration/malformed JSON and persistence/read-back",
+      "mainline docs/continuity/recovery last passed on 2a0c425; current main 239ff documentation-only after that"
     ]
   },
   "mainline_validation": {
@@ -719,7 +722,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "1) Re-fetch main after handoff commit 666b4305d2af634bfe0011e71217ad421d532bd1 and this ledger commit. 2) PR #195 current head 7faab865d9f26de0ada3f9d2e405ab8ca82b5af5 contains restore UI publication and Gemini Free-Only attestation/model migration; obtain exact-head Full/Lite, lint/R8/size, process-death/no-replay and independent review. 3) Add a focused Compose regression for visible restored settings. 4) Keep #200 credential durability ahead of #195; reconcile shared preference/restore overlap. 5) Review #199 parser, #201 Gradle bootstrap and #203 GUI independently. 6) Dropbox Paper docs synchronized to revisions 105/278/205/205; Build378 archives verified, current PR branch source not archived. 7) Merge sequentially after all gates, then verify Build379 Full/Lite and archive.",
+  "next": "1) Re-fetch main after handoff commit 6cc24d2123fe25319c7c33c59e1abf8ed7d4e21e and this ledger commit. 2) PR #195 current head 27c8853841f7630be4a50726b20335660b4867e8 includes restore UI publication, normalized provider-model restore persistence, and safe Gemini Free-Only attestation; obtain exact-head Full/Lite, lint/R8/size, process-death/no-replay and device restore tests. 3) Keep #200 credential durability ahead of #195; reconcile shared preference and restore overlap. 4) Review #199 parser, #201 Gradle bootstrap and #203 GUI independently. 5) Dropbox docs need refresh to main 239ff; Build378 archive remains verified. 6) No merge until exact-head gates and independent review pass.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -872,15 +875,15 @@
     "note": "Snapshot workflow reads live open PR refs and Actions runs/jobs and uploads a 30-day artifact; it does not mutate main. Continuity ledger validator now checks process registry identity, status, exact SHA shape, job identifiers and next actions."
   },
   "live_observation": {
-    "observed_at_utc": "2026-12-15T22:30:00Z",
-    "main_sha_before_ledger_commit": "2a0c4259feba7c9d14fe3f0b1c41c38ce816b611",
+    "observed_at_utc": "2026-12-15T22:40:00Z",
+    "main_sha_before_ledger_commit": "239ffbb8bcb7782a8157063c0ae8e25ad61e13e1",
     "open_prs": [
       {
         "pr": 195,
         "branch": "feature/background-scheduler-reconciliation-current-mainline",
-        "head_sha": "7faab865d9f26de0ada3f9d2e405ab8ca82b5af5",
-        "ahead": 555,
-        "behind": 61,
+        "head_sha": "27c8853841f7630be4a50726b20335660b4867e8",
+        "ahead": 563,
+        "behind": 63,
         "mergeable": "false/non-mergeable",
         "resolved_review_threads": 87,
         "unresolved_review_threads": 0,
@@ -893,7 +896,7 @@
         "branch": "security/html-cdata-linear-parser-20261214",
         "head_sha": "ba8c9f0dfc4c348ffefd1f0f7ad43a4ea731e6a9",
         "ahead": 114,
-        "behind": 68,
+        "behind": 70,
         "mergeable": "false/non-mergeable",
         "resolved_review_threads": 17,
         "unresolved_review_threads": 0,
@@ -906,7 +909,7 @@
         "branch": "security/credential-commit-durability-20261214",
         "head_sha": "5c42af63696be24648852a03895c764683cd58c3",
         "ahead": 147,
-        "behind": 68,
+        "behind": 70,
         "mergeable": "false/non-mergeable",
         "resolved_review_threads": 19,
         "unresolved_review_threads": 0,
@@ -919,7 +922,7 @@
         "branch": "deps/gradle-9-9-4-security-only",
         "head_sha": "7f99e3686626e800427afc4924feca4878f18e9f",
         "ahead": 92,
-        "behind": 68,
+        "behind": 70,
         "mergeable": "false/non-mergeable",
         "resolved_review_threads": 26,
         "unresolved_review_threads": 0,
@@ -932,7 +935,7 @@
         "branch": "ui/message-metadata-progressive-disclosure-20261215",
         "head_sha": "e7384b85502169d70acc36fd4b76e1e164d31f96",
         "ahead": 55,
-        "behind": 68,
+        "behind": 70,
         "mergeable": "false/non-mergeable",
         "resolved_review_threads": 9,
         "unresolved_review_threads": 0,
