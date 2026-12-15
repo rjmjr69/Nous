@@ -1,9 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# CI pins the process-death device to API 30 AOSP ATD. API 35 default images
+# repeatedly failed PackageManager install preflight before the app could run.
+
 PKG="${1:-com.aetherai.app}"
 COMPONENT="$PKG/.agent.AgentCrashProbeService"
 RUN_ID="$(python3 -c 'import uuid; print(uuid.uuid4())')"
+ADB_BIN="$(command -v adb)"
+adb() {
+  local seconds="${ADB_TIMEOUT_SECONDS:-10}"
+  timeout --signal=TERM --kill-after=2s "${seconds}s" "$ADB_BIN" "$@"
+}
 NO_BACKUP="no_backup"
 FIRST_FILE="agent_process_death_probe_${RUN_ID}_first.result"
 REPLAY_FILE="agent_process_death_probe_${RUN_ID}_replay.result"

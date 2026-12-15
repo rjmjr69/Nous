@@ -108,6 +108,45 @@ class WebSearchHelperTest {
     }
 
     @Test
+    fun oversizedExternalHtmlIsBoundedBeforeParsing() {
+        val html = "<p>before-input-limit</p>" + "x".repeat(1_048_576) +
+            "<p>after-input-limit</p>"
+        val readable = WebSearchHelper.htmlToReadableText(html, maxChars = 1_100_000)
+
+        assertTrue(readable.contains("before-input-limit"))
+        assertFalse(readable.contains("after-input-limit"))
+    }
+
+    @Test
+    fun cdataLikeTextInsideHtmlCommentsDoesNotHideVisibleParagraphs() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            "<!-- <![CDATA[ --><p>visible</p><!-- ]]> -->"
+        )
+
+        assertEquals("visible", readable)
+    }
+
+    @Test
+    fun cdataMarkerLikeContentIsPreservedWithoutRecursiveExpansion() {
+        val marker = "\uE000NOUSCDATA1\uE001"
+        val readable = WebSearchHelper.htmlToReadableText(
+            "<root><![CDATA[${marker}${marker}]]></root>"
+        )
+
+        assertEquals("${marker}${marker}", readable)
+    }
+
+    // Repeated malformed openers must be handled in one forward pass, not repeated suffix scans.
+    @Test
+    fun unterminatedCdataStopsAtTheFirstOpenerAndPreservesSafePrefix() {
+        val repeatedOpeners = "<![CDATA[".repeat(20_000)
+        val readable = WebSearchHelper.htmlToReadableText("safe-prefix$repeatedOpeners")
+
+        assertTrue(readable.startsWith("safe-prefix"))
+        assertFalse(readable.contains("<![CDATA["))
+    }
+
+    @Test
     fun cdataEntityReferencesRemainLiteral() {
         val readable = WebSearchHelper.htmlToReadableText(
             "<root><![CDATA[&lt;x&gt;]]></root>"
@@ -131,6 +170,95 @@ class WebSearchHelperTest {
             "<!-- <script>secret()</script> --><p>visible</p>"
         )
         assertEquals("visible", result)
+    }
+
+
+    @Test
+    fun alternateResultLinkPatternDoesNotScanPastHtmlInputLimit() {
+        val html = "x".repeat(1_048_576) +
+            "<a href=\"https://example.org/late\" class=\"result-link\">late</a>"
+
+        assertTrue(WebSearchHelper.extractDuckDuckGoResultLinks(html).isEmpty())
+    }
+
+
+    @Test
+    fun xmlElementNamesWithUnderscoresAndPeriodsAreNotMisclassifiedAsRawText() {
+        val html = "<root><title_card>Visible after underscore</title_card>" +
+            "<title.version>Visible after period</title.version></root>"
+
+        val readable = WebSearchHelper.htmlToReadableText(html)
+
+        assertTrue(readable.contains("Visible after underscore"))
+        assertTrue(readable.contains("Visible after period"))
+    }
+
+
+    @Test
+    fun cdataWhitespaceIsPreservedExactly() {
+        val html = "<root><![CDATA[a  b\tc\n d]]></root>"
+
+        assertEquals("a  b\tc\n d", WebSearchHelper.htmlToReadableText(html))
+    }
+
+    @Test
+    fun adjacentParagraphsKeepRealNewlineSeparators() {
+        val html = "<p>first</p><p>second</p>"
+
+        assertEquals("first\nsecond", WebSearchHelper.htmlToReadableText(html))
+    }
+
+    @Test
+    fun cdataInsideTitleAndTextareaRemainsLiteralAndPreservesWhitespace() {
+        assertEquals(
+            "a  b\\tc &lt;x&gt;",
+            WebSearchHelper.htmlToReadableText("<title><![CDATA[a  b\\tc &lt;x&gt;]]></title>")
+        )
+        assertEquals(
+            "d  e\\tf &amp;",
+            WebSearchHelper.htmlToReadableText("<textarea><![CDATA[d  e\\tf &amp;]]></textarea>")
+        )
+    }
+
+    @Test
+    fun rawTextClosingTagScanDoesNotRescanLargeCdataSuffixForEveryNearMatch() {
+        val nearMatches = "</scriptx>".repeat(15_000)
+        val html = "<script>$nearMatches<![CDATA[</script>literal]]>still hidden</script>" +
+            "<p>visible after raw text</p>"
+
+        assertEquals("visible after raw text", WebSearchHelper.htmlToReadableText(html))
+    }
+
+    @Test
+    fun cdataClosingTagsInsideExcludedScriptAndStyleBodiesDoNotLeakOrHideFollowingText() {
+        val html = "<root><script><![CDATA[</script><p>script-secret</p>]]>still-secret()</script>" +
+            "<style><![CDATA[</style><p>style-secret</p>]]>.secret { display:none }</style>" +
+            "<p>visible after excluded bodies</p></root>"
+
+        val readable = WebSearchHelper.htmlToReadableText(html)
+
+        assertFalse(readable.contains("script-secret"))
+        assertFalse(readable.contains("style-secret"))
+        assertTrue(readable.contains("visible after excluded bodies"))
+    }
+
+    @Test
+    fun cdataInsideXhtmlTitleAndTextareaDoesNotHideFollowingParagraphs() {
+        val html = "<root><title><![CDATA[</title> title literal]]></title>" +
+            "<p>visible after title</p><textarea><![CDATA[</textarea> textarea literal]]></textarea>" +
+            "<p>visible after textarea</p></root>"
+
+        val readable = WebSearchHelper.htmlToReadableText(html)
+
+        assertTrue(readable.contains("visible after title"))
+        assertTrue(readable.contains("visible after textarea"))
+    }
+
+    @Test
+    fun cdataMarkersInsideHtmlCommentsDoNotHideFollowingParagraphs() {
+        val html = "<root><!-- <![CDATA[ --> <p>visible after comment</p> <!-- ]]> --></root>"
+
+        assertTrue(WebSearchHelper.htmlToReadableText(html).contains("visible after comment"))
     }
 
 }
