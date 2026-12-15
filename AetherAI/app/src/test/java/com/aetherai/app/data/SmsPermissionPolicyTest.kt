@@ -51,7 +51,7 @@ class SmsPermissionPolicyTest {
         assertFalse(DeviceCapabilities::class.java.methods.any { it.name.startsWith("sendDirectSms") })
         assertFalse(DeviceCapabilities::class.java.methods.any { it.name == "hasSendSmsPermission" })
         assertFalse(SmsComposerGateway::class.java.declaredMethods.any { it.name == "sendDirectSms" })
-        assertNotNull(SmsComposerGateway.createComposerIntent("+15551234567", "confirmed draft"))
+        assertNotNull(SmsComposerGateway.createComposerIntent("+15551234567", "confirmed draft", "com.google.android.apps.messaging"))
     }
 }
 
@@ -85,7 +85,7 @@ class SmsComposerGatewayTest {
 
     @Test
     fun composerIntentTargetsSmsAppAndPrefillsTheConfirmedDraft() {
-        val intent = SmsComposerGateway.createComposerIntent("+1 (555) 123-4567", "Owner-confirmed message")
+        val intent = SmsComposerGateway.createComposerIntent("+1 (555) 123-4567", "Owner-confirmed message", "com.google.android.apps.messaging")
 
         assertNotNull(intent)
         assertEquals(Intent.ACTION_SENDTO, intent?.action)
@@ -96,8 +96,8 @@ class SmsComposerGatewayTest {
 
     @Test
     fun composerIntentRejectsInvalidRecipientOrBlankBody() {
-        assertNull(SmsComposerGateway.createComposerIntent("not a number", "message"))
-        assertNull(SmsComposerGateway.createComposerIntent("+15551234567", "   "))
-        assertNull(SmsComposerGateway.createComposerIntent("+15551234567", "x".repeat(10_001)))
+        assertNull(SmsComposerGateway.createComposerIntent("not a number", "message", "com.google.android.apps.messaging"))
+        assertNull(SmsComposerGateway.createComposerIntent("+15551234567", "   ", "com.google.android.apps.messaging"))
+        assertNull(SmsComposerGateway.createComposerIntent("+15551234567", "x".repeat(10_001), "com.google.android.apps.messaging"))
     }
 }
