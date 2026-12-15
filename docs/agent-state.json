@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T23:02:00Z",
+  "updated_at_utc": "2026-12-15T00:12:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -39,50 +39,50 @@
     "branch": "feature/background-scheduler-reconciliation-current-mainline",
     "code_head_before_ledger_commit": "ab52a58b45276d22a32f9c26cf42cf104abbb023",
     "base": "main",
-    "main_is_ancestor": false,
-    "mergeable_at_last_check": false,
+    "main_is_ancestor": true,
+    "mergeable_at_last_check": true,
     "purpose": "Complete scheduler durability, trigger persistence, phone/SMS authorization, updater integrity, camera FileProvider and process-death recovery repairs. Reconcile with the merged #198 scheduler serialization fix without regressing its race protection.",
-    "status": "BLOCKED",
-    "head_sha": "0f6c6889b6eba1551a85aafd2f3bf61885d7898a",
-    "base_sha": "cb8b16b155020716c270a409c93c467254fc6ed3",
+    "status": "EXACT_HEAD_VALIDATION_PENDING",
+    "head_sha": "9496fe9f981118dba6578541d58ce28aebdd2f88",
+    "base_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "ahead_behind": {
-      "ahead": 309,
-      "behind": 2
+      "ahead": 348,
+      "behind": 0
     },
     "checks": [
       {
         "name": "Android Full/Lite CI",
         "status": "unverified",
-        "head_sha": "0f6c6889b6eba1551a85aafd2f3bf61885d7898a",
-        "run_id": "49402955546",
-        "note": "Latest PR #195 repairs are committed; fresh exact-head CI/review evidence is not yet available."
+        "head_sha": "9496fe9f981118dba6578541d58ce28aebdd2f88",
+        "run_id": null,
+        "note": "Latest code repairs: Robolectric coverage for Uri.fromParts and relaxed scheduler assertion to verify generation ordering rather than enqueue count; latest main Gradle checksum test merged into branch. Await fresh exact-head CI."
       },
       {
         "name": "Process-death/no-replay",
         "status": "unverified",
-        "head_sha": "0f6c6889b6eba1551a85aafd2f3bf61885d7898a",
-        "run_id": "49402955667",
-        "note": "Latest PR #195 repairs are committed; fresh exact-head CI/review evidence is not yet available."
+        "head_sha": "9496fe9f981118dba6578541d58ce28aebdd2f88",
+        "run_id": null,
+        "note": "Prior runs failed before foreground probe launch due emulator OS services/binder instability. Must pass on this exact head; no replay assertion was reached."
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "head_sha": "0f6c6889b6eba1551a85aafd2f3bf61885d7898a",
-        "run_id": "49402955527",
-        "note": "Latest PR #195 repairs are committed; fresh exact-head CI/review evidence is not yet available."
+        "head_sha": "9496fe9f981118dba6578541d58ce28aebdd2f88",
+        "run_id": null,
+        "note": "Documentation updated with failure analysis and repairs; exact-head workflow pending."
       },
       {
         "name": "Agent continuity",
         "status": "unverified",
-        "head_sha": "0f6c6889b6eba1551a85aafd2f3bf61885d7898a",
-        "run_id": "49402955703",
-        "note": "Latest PR #195 repairs are committed; fresh exact-head CI/review evidence is not yet available."
+        "head_sha": "9496fe9f981118dba6578541d58ce28aebdd2f88",
+        "run_id": null,
+        "note": "Exact-head continuity run pending."
       },
       {
         "name": "CodeRabbit",
         "status": "unverified",
-        "head_sha": "0f6c6889b6eba1551a85aafd2f3bf61885d7898a",
-        "note": "Latest PR #195 repairs are committed; fresh exact-head CI/review evidence is not yet available."
+        "head_sha": "9496fe9f981118dba6578541d58ce28aebdd2f88",
+        "note": "Fresh review required after exact-head source changes."
       }
     ],
     "owner_gates": [
@@ -91,7 +91,7 @@
       "Fresh exact-head Full/Lite, process-death/no-replay, docs hygiene, continuity and CodeRabbit review must pass.",
       "Physical ARM64 owner-device acceptance and Dropbox artifact archive remain separate gates."
     ],
-    "next": "Obtain exact-head Full/Lite, process-death/no-replay, docs hygiene, continuity and CodeRabbit checks on 0f6c688. Resolve the two-commit divergence and dirty merge state without dropping PR #198 scheduler/emulator fixes. Do not merge until all gates pass."
+    "next": "Check fresh exact-head CI for the updated branch. If Full/Lite passes, retain process-death gate open until emulator runner can launch the probe. Continue investigating emulator image stability in parallel; do not merge without all gates and review."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
