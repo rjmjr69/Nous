@@ -54,4 +54,20 @@ class AetherSettingsPreferenceWriteLockTest {
         assertTrue(lockHeld)
         assertEquals("confirmed", raw.getString("credential_marker", null))
     }
+
+    @Test
+    fun wrappingIsIdempotentAndBooleanCommitsUseTheSameFence() {
+        val raw = context.getSharedPreferences("aether_settings_write_lock_idempotence_test", Context.MODE_PRIVATE)
+        raw.edit().clear().commit()
+        val wrapped = AetherSettingsPreferenceWriteLock.wrap(raw)
+        assertTrue(wrapped === AetherSettingsPreferenceWriteLock.wrap(wrapped))
+
+        var lockHeld = false
+        AetherSettingsPreferenceWriteLock.beforeWriteForTests = {
+            lockHeld = Thread.holdsLock(AetherSettingsPreferenceWriteLock.monitor)
+        }
+        assertTrue(AetherSettingsPreferenceWriteLock.commitBoolean(raw, "owner_consent", true))
+        assertTrue(lockHeld)
+        assertTrue(raw.getBoolean("owner_consent", false))
+    }
 }
