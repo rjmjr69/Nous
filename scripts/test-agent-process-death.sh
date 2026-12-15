@@ -8,13 +8,16 @@ PKG="${1:-com.aetherai.app}"
 COMPONENT="$PKG/.agent.AgentCrashProbeService"
 RUN_ID="$(python3 -c 'import uuid; print(uuid.uuid4())')"
 ADB_BIN="$(command -v adb)"
-TIMEOUT_BIN="$(command -v timeout || command -v gtimeout || true)"
+TIMEOUT_BIN=""
+for candidate in "$(command -v timeout || true)" "$(command -v gtimeout || true)"; do
+  [[ -n "$candidate" ]] || continue
+  if "$candidate" --signal=TERM --kill-after=2s 1s true >/dev/null 2>&1; then
+    TIMEOUT_BIN="$candidate"
+    break
+  fi
+done
 if [[ -z "$TIMEOUT_BIN" ]]; then
-  echo "A compatible timeout utility (GNU timeout or gtimeout) is required for bounded ADB operations." >&2
-  exit 2
-fi
-if ! "$TIMEOUT_BIN" --signal=TERM --kill-after=2s 1s true >/dev/null 2>&1; then
-  echo "The timeout utility must support --signal and --kill-after (GNU coreutils timeout or gtimeout)." >&2
+  echo "A compatible timeout utility (GNU coreutils timeout or gtimeout) is required for bounded ADB operations." >&2
   exit 2
 fi
 adb() {
