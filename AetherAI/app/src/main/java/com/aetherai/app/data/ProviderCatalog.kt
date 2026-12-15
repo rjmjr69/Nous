@@ -1,5 +1,7 @@
 package com.aetherai.app.data
 
+import org.json.JSONObject
+
 data class ModelPreset(
     val id: String,
     val label: String,
@@ -18,6 +20,11 @@ data class ProviderSpec(
     val requiresApiKey: Boolean = true,
     val extraHeaders: Map<String, String> = emptyMap(),
     val isCustomEndpoint: Boolean = false
+)
+
+data class RestoredProviderModelSettings(
+    val providerModels: Map<String, String>,
+    val settings: Map<String, Any?>
 )
 
 object ProviderCatalog {
@@ -42,11 +49,11 @@ object ProviderCatalog {
             id = "gemini",
             displayName = "Google Gemini",
             chatCompletionsUrl = "",
-            defaultModel = "gemini-3.5-flash",
+            defaultModel = "gemini-3.8-flash",
             presetModels = listOf(
-                ModelPreset("gemini-3.5-flash", "Gemini 3.5 Flash (Google model catalog)", isFreeTier = true),
-                ModelPreset("gemini-3.5-flash-lite", "Gemini 3.5 Flash-Lite (Google model catalog)", isFreeTier = true),
-                ModelPreset("gemini-2.5-flash", "Gemini 2.5 Flash", isFreeTier = true),
+                ModelPreset("gemini-3.8-flash", "Gemini 3.8 Flash (Free Tier model)", isFreeTier = true),
+                ModelPreset("gemini-3.6-flash", "Gemini 3.6 Flash (Free Tier model)", isFreeTier = true),
+                ModelPreset("gemini-3.5-flash-lite", "Gemini 3.5 Flash-Lite (Free Tier model)", isFreeTier = true)
             ),
             isFreeTierDefault = true,
             supportsImages = true,
@@ -230,7 +237,94 @@ object ProviderCatalog {
     fun byId(id: String): ProviderSpec =
         builtIn.firstOrNull { it.id == id } ?: builtIn.first()
 
-    fun isModelFreeTier(providerId: String, modelId: String): Boolean {
+    /**
+     * Gemini's published model price can be free while a particular API project is not
+     * eligible for the Free Tier. Keep the provider UNKNOWN by default; only the owner may
+     * attest to a verified Free-Tier project, and only for models currently listed as free.
+     */
+    fun isKnownGeminiFreeTierModel(modelId: String): Boolean =
+        modelId.trim().lowercase(java.util.Locale.ROOT) in setOf(
+            "gemini-3.8-flash",
+            "gemini-3.6-flash",
+            "gemini-3.5-flash-lite"
+        )
+
+    /** Migrate persisted model IDs that are no longer current Gemini Developer API choices. */
+    fun normalizeModelId(providerId: String, modelId: String): String {
+        if (!providerId.equals("gemini", ignoreCase = true)) return modelId
+        return when (modelId.trim().lowercase(java.util.Locale.ROOT)) {
+            "gemini-2.5-flash",
+            "gemini-2.5-flash-lite",
+            "gemini-3.1-flash-lite" -> "gemini-3.5-flash-lite"
+            "gemini-3.5-flash",
+            "gemini-3-flash-preview" -> "gemini-3.6-flash"
+            "gemini-3.7-flash" -> "gemini-3.8-flash"
+            else -> modelId
+        }
+    }
+
+    fun isGeminiFreeTierVerifiedForSession(
+        attestationMatchesCurrentKey: Boolean,
+        ownerUnlocked: Boolean,
+        guestMode: Boolean
+    ): Boolean = attestationMatchesCurrentKey && ownerUnlocked && !guestMode
+
+    /**
+     * Merge restored model preferences into the live model map and normalize legacy Gemini IDs
+     * before persistence. Modern provider_models_json wins over the legacy gemini_model key.
+     */
+    fun normalizeRestoredProviderModelSettings(
+        currentModels: Map<String, String>,
+        restoredSettings: Map<String, Any?>
+    ): RestoredProviderModelSettings {
+        val merged = currentModels.toMutableMap()
+        val rawModelMap = restoredSettings["provider_models_json"] as? String
+        var restoredGeminiModel: String? = null
+        if (!rawModelMap.isNullOrBlank()) {
+            val json = try {
+                JSONObject(rawModelMap)
+            } catch (error: Exception) {
+                throw IllegalArgumentException("Restored provider model settings are malformed.", error)
+            }
+            json.keys().forEach { providerId ->
+                val modelId = json.optString(providerId, "")
+                if (modelId.isNotBlank()) {
+                    val normalized = normalizeModelId(providerId, modelId)
+                    merged[providerId] = normalized
+                    if (providerId.equals("gemini", ignoreCase = true)) restoredGeminiModel = normalized
+                }
+            }
+        }
+        val legacyGeminiModel = restoredSettings["gemini_model"] as? String
+        if (restoredGeminiModel.isNullOrBlank() && !legacyGeminiModel.isNullOrBlank()) {
+            // A legacy-only backup must restore its Gemini model over the current device value.
+            merged["gemini"] = normalizeModelId("gemini", legacyGeminiModel)
+        }
+
+        val normalizedSettings = restoredSettings.toMutableMap()
+        if (restoredSettings.containsKey("provider_models_json") ||
+            restoredSettings.containsKey("gemini_model")
+        ) {
+            val normalizedJson = JSONObject()
+            merged.forEach { (providerId, modelId) -> normalizedJson.put(providerId, modelId) }
+            normalizedSettings["provider_models_json"] = normalizedJson.toString()
+        }
+        if (restoredSettings.containsKey("gemini_model")) {
+            normalizedSettings["gemini_model"] = merged["gemini"]
+                ?: legacyGeminiModel?.let { normalizeModelId("gemini", it) }
+                ?: ""
+        }
+        return RestoredProviderModelSettings(merged, normalizedSettings)
+    }
+
+    fun isModelFreeTier(
+        providerId: String,
+        modelId: String,
+        geminiFreeTierVerified: Boolean = false
+    ): Boolean {
+        if (providerId.equals("gemini", ignoreCase = true)) {
+            return geminiFreeTierVerified && isKnownGeminiFreeTierModel(modelId)
+        }
         return NousSecurityHardening.isAllowedInFreeOnlyMode(providerId, modelId)
     }
 }
