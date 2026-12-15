@@ -1,13 +1,13 @@
 # Active NOUS Agent Handoff
 
-**Updated:** 2026-12-14 16:27 UTC  
+**Historical checkpoint created:** 2026-12-14 16:27 UTC; use the revalidated status below.  
 **Authority:** Owner direction is to finish verified work into `main`, continue parallel workstreams, and never report branch-only work as integrated.  
 **Source of truth:** GitHub `main`. Dropbox mirror is **not verified current**.  
 **Resume rule:** Read `AGENTS.md`, `docs/AGENT_CONTINUITY_PROTOCOL.md`, `docs/INTEGRATION_ACCEPTANCE_POLICY.md`, `docs/GUI_RESEARCH_AND_DIRECTION.md`, `docs/ROADMAP.md`, this handoff and `docs/agent-state.json`; then verify live refs and exact-head checks.
 
-## Current live status — 2026-12-15 03:50 UTC (authoritative; read this first)
+## Historical checkpoint — 2026-12-15 03:50 UTC (superseded; re-fetch live refs before acting)
 
-- Verified main checkpoint at start of this update: `faf468e31b9763d60631ae0ad5abde201049cf3e`; re-fetch main before any mutation. The ledger records this timestamped observation.
+- Historical main checkpoint at the start of this earlier update: `faf468e31b9763d60631ae0ad5abde201049cf3e`. It is superseded by live main `1581f4a729154e373353f99d5e85ad1f86a67830`, re-verified on 2026-12-15.
 - Cross-chat recovery protocol: `docs/CONTINUITY_RECOVERY_PROTOCOL.md`.
 - Automated recovery monitor: `.github/workflows/agent-recovery-snapshot.yml`, every 15 minutes plus manual dispatch. It is read-only and uploads a JSON snapshot artifact for 30 days.
 - First automated snapshot succeeded: run `49444960865`, artifact `16835535156`, SHA-256 `93b8f56212abe695c4775b5634a3703aa034ea07f3ad15292384fa549dfe5e89`. It captured six open PRs and eleven active jobs. Snapshot main SHA: `4b04668ae2f5f2b70535350beec3c5b045b827f8`.
@@ -15,11 +15,11 @@
 
 ### Current branch integration state
 
-All six active PR branches now contain current main as an ancestor. Each compares as ahead with zero commits behind, and GitHub reports mergeable=true.
+At the earlier 2026-12-14 checkpoint, six branches contained that checkpoint's main as an ancestor. This is historical only. Against live main `1581f4a729154e373353f99d5e85ad1f86a67830`, the current PRs are diverged; GitHub reports dirty/not mergeable. Do not reuse the earlier zero-behind statement.
 
 | PR | Workstream | Exact head | Full/Lite | Process-death | Docs / continuity |
 |---|---|---|---|---|---|
-| #200 | Credential durability | `5dba8c38d78c271ea6df8821801cb428ae6f1716` | 115 ahead / 23 behind live main `1581f4a729154e373353f99d5e85ad1f86a67830` | Current source includes credential rollback serialization, exact raw authority-marker rollback, writer-lock coverage and regression tests. Historical CI on `72f52d2` is not current-head evidence; exact-head checks and fresh review pending. |
+| #200 | Credential durability | `168fdbcb5127fa6022508b3e041fbcce59dbca90` | 117 ahead / 23 behind live main `1581f4a729154e373353f99d5e85ad1f86a67830` | Current source includes credential rollback serialization, exact raw authority-marker rollback, writer-lock coverage and regression tests. Historical CI on `72f52d2` is not current-head evidence; exact-head checks and fresh review pending. |
 | #195 | Scheduler, owner actions, SMS, restore and updater | `6e91f316e6fe3af6fd90cb3f94d41cc16c239485` | `49445631724` in progress | `49445631732` in progress | Both passed |
 | #199 | Linear HTML/CDATA parser | `e13684af7762577d2ad5cb5daed2d34700fee7cd` | `49445648289` in progress | `49445648352` in progress | Both passed |
 | #201 | Gradle wrapper-only security update | `dcfc56a6cff62237675c3a983fd229150c0744d8` | `49445788913` in progress | `49445788907` in progress | Both passed |
@@ -385,3 +385,13 @@ Do not ask the owner to repeat this operating directive. It is persistent projec
 - Live main comparison: `1581f4a729154e373353f99d5e85ad1f86a67830`; 115 ahead / 23 behind, diverged.
 - Prior Full/Lite, process-death, docs and continuity runs on `72f52d2` are historical. Current-head checks remain unverified; no old run IDs are assigned to this head.
 - Latest CodeRabbit review identified a stale resume pointer. This correction updates the handoff and ledger together; the previous run evidence remains preserved as historical.
+
+
+## Live continuation checkpoint — 2026-12-15
+
+- Live main remains `1581f4a729154e373353f99d5e85ad1f86a67830`, Build378 baseline.
+- PR #200 current head: `168fdbcb5127fa6022508b3e041fbcce59dbca90`, 117 ahead / 23 behind live main. GitHub reports the PR dirty/not mergeable.
+- PR #200 has three inline review threads at this checkpoint. They concern: (1) a stale ancestry summary that claims zero commits behind, (2) an outdated main SHA in the ledger note, and (3) a candidate status rejected by the continuity validator.
+- `docs/agent-state.json` has been corrected to use current main SHA `1581f4a`, PR #200 head `168fdbb`, divergence 117/23, and validator-supported `BLOCKED` status. Exact-head checks remain unverified.
+- Historical Full/Lite and process-death results are not attributed to `168fdbb`; the last code/harness head recorded before the documentation-only updates was `5dba8c3`.
+- PR #200 still overlaps PR #195 in credential and restore paths, shared CI scripts, handoff and state ledger. No merge is safe until that overlap is reconciled and exact-head validation passes.
