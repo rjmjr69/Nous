@@ -144,6 +144,7 @@ object SecureKeyVault {
     @Volatile internal var aeadForTests: Aead? = null
     @Volatile internal var credentialBlobCommitForTests: ((SharedPreferences.Editor) -> Boolean)? = null
     @Volatile internal var credentialBlobRollbackForTests: ((SharedPreferences.Editor) -> Boolean)? = null
+    @Volatile internal var beforeRestoreRollbackSnapshotPersistForTests: (() -> Unit)? = null
 
     internal class CredentialCleanupException(message: String) : IllegalStateException(message)
 
@@ -1605,6 +1606,7 @@ object SecureKeyVault {
             preferenceFiles = snapshots,
             conversationIds = existingConversations.map { it.id }.toSet()
         )
+        beforeRestoreRollbackSnapshotPersistForTests?.invoke()
         persistRestoreRollbackSnapshot(context, snapshot)
         snapshot
     }
