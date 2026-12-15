@@ -28,7 +28,7 @@ class SecureKeyVaultCredentialRollbackTest {
             previousBlob = "last-confirmed-provider-blob",
             authoritativeKey = "provider_authoritative",
             previousAuthoritativePresent = true,
-            previousAuthoritative = true
+            previousAuthoritativeValue = true
         )
 
         assertEquals("last-confirmed-provider-blob", prefs.getString("provider_blob", null))
@@ -52,7 +52,7 @@ class SecureKeyVaultCredentialRollbackTest {
             previousBlob = null,
             authoritativeKey = "accounts_authoritative",
             previousAuthoritativePresent = false,
-            previousAuthoritative = false
+            previousAuthoritativeValue = false
         )
 
         assertFalse(prefs.contains("accounts_blob"))
