@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T00:32:00Z",
+  "updated_at_utc": "2026-12-15T01:20:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
+    "latest_observed_main_sha": "6392472dad5014054ba5ae73e6e095a764819c96",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
     "version_name": "1.10.324",
@@ -31,63 +31,63 @@
       "conclusion": "success",
       "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "Mainline b3f969c Full/Lite CI passed. Build378 / 1.10.324 debug APKs were retrieved, manifest metadata verified, and SHA-256/size checks recorded. APK installer bundle, source archive, build diagnostics and supply-chain evidence are now uploaded to Dropbox and confirmed. Process-death/no-replay last passed on cb82bdb; later main commits changed only CI/docs."
+    "note": "Main SHA 6392472 is documentation-only after the Build378 source checkpoint b3f969c. Exact-main Full/Lite CI run 49412900410 passed and APK metadata, package identities, sizes and SHA-256 values were verified. Four Dropbox uploads completed; Dropbox metadata sizes and content_hash values were re-read. No new process-death pass on 6392472; last pass remains cb82bdb. Physical ARM64 owner-device acceptance is pending."
   },
   "active_integration_candidate": {
     "pr": 195,
     "url": "https://github.com/rjmjr69/Nous/pull/195",
     "branch": "feature/background-scheduler-reconciliation-current-mainline",
-    "code_head_before_ledger_commit": "ee3f960165bd30be1ef27dea38d706161e920263",
+    "code_head_before_ledger_commit": "9c9d90acfd7a07ca6479ddc930105182d1c86adc",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
-    "purpose": "Complete scheduler durability, trigger persistence, phone/SMS authorization, updater integrity, camera FileProvider and process-death recovery repairs. Reconcile with the merged #198 scheduler serialization fix without regressing its race protection.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "head_sha": "ee3f960165bd30be1ef27dea38d706161e920263",
+    "purpose": "Complete owner-authorized scheduler, trigger persistence, SMS routing, updater integrity, restore recovery and process-death repairs; preserve PR #198's shared scheduler serialization.",
+    "status": "BLOCKED",
+    "head_sha": "9c9d90acfd7a07ca6479ddc930105182d1c86adc",
     "base_sha": "6392472dad5014054ba5ae73e6e095a764819c96",
     "ahead_behind": {
-      "ahead": 356,
+      "ahead": 375,
       "behind": 0
     },
     "checks": [
       {
         "name": "Android Full/Lite CI",
         "status": "unverified",
-        "head_sha": "ee3f960165bd30be1ef27dea38d706161e920263",
-        "note": "SMS duplicate-import compile issue repaired; fullwidth Unicode decimal digit test added. Exact-head Full/Lite run required."
+        "head_sha": "9c9d90acfd7a07ca6479ddc930105182d1c86adc",
+        "note": "Earlier Full/Lite run 49429864720 passed on older head bc1faf; all subsequent security/restore fixes require a new exact-head build."
       },
       {
         "name": "Process-death/no-replay",
         "status": "unverified",
-        "head_sha": "ee3f960165bd30be1ef27dea38d706161e920263",
-        "note": "Process-death script now captures app ANR stack, exit history and guest pressure. Previous run showed app startup ANR under severe CPU pressure; inspect new trace."
+        "head_sha": "9c9d90acfd7a07ca6479ddc930105182d1c86adc",
+        "note": "Older emulator retry 49429864710 is not evidence for this head. New exact-head run required; capture app ANR stack if startup fails."
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "head_sha": "ee3f960165bd30be1ef27dea38d706161e920263",
-        "note": "Corrected process-death diagnosis, recorded diagnostic instrumentation and synced Build378 Dropbox archive."
+        "head_sha": "9c9d90acfd7a07ca6479ddc930105182d1c86adc",
+        "note": "PR195 forensic remediation note updated; exact-head docs gate required."
       },
       {
-        "name": "Agent continuity",
+        "name": "Agent Continuity",
         "status": "unverified",
-        "head_sha": "ee3f960165bd30be1ef27dea38d706161e920263",
-        "note": "Exact-head continuity check required after sync."
+        "head_sha": "9c9d90acfd7a07ca6479ddc930105182d1c86adc",
+        "note": "This ledger was refreshed for the code head; exact-head continuity gate required."
       },
       {
-        "name": "Code review",
+        "name": "CodeRabbit",
         "status": "unverified",
-        "head_sha": "ee3f960165bd30be1ef27dea38d706161e920263",
-        "note": "Fresh review required."
+        "head_sha": "9c9d90acfd7a07ca6479ddc930105182d1c86adc",
+        "note": "Eight earlier actionable threads require fresh review against the new security/restore fixes; do not infer resolution from code changes alone."
       }
     ],
     "owner_gates": [
-      "Reconcile 17 mainline commits without dropping unique PR #195 work or PR #198 scheduler serialization/emulator hardening.",
-      "Preserve durable occurrence tombstones, manual Run Now identity, restore commit finality, startup recovery ordering, SMS authorization and updater staging cleanup.",
-      "Fresh exact-head Full/Lite, process-death/no-replay, docs hygiene, continuity and CodeRabbit review must pass.",
-      "Physical ARM64 owner-device acceptance and Dropbox artifact archive remain separate gates."
+      "Resolve every actionable review finding, including remaining scheduler, updater and restore concerns.",
+      "Exact-head Full/Lite, process-death/no-replay, docs hygiene and continuity must pass.",
+      "Fresh independent review must confirm SMS routing, audit durability, restore locking, tombstone ordering and bounded IDs.",
+      "Physical ARM64 owner-device acceptance remains a separate gate."
     ],
-    "next": "Fresh exact-head Full/Lite and process-death runs are running; docs/continuity checks exposed and are repairing the machine-readable status enum. Once the state gate is repaired, re-run exact-head validation and investigate any remaining Android tests or emulator readiness failures."
+    "next": "Inspect fresh exact-head CI and process-death after this code/doc update. Resolve remaining review threads and do not merge until every gate passes."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -745,10 +745,10 @@
     }
   ],
   "dropbox": {
-    "latest_archived_apk_set": "Build376 through run #2724",
+    "latest_archived_apk_set": "Build378 — main source b3f969c62f8faea92257b52856cb43a7dbda673f; CI run 49412900410",
     "build377_gui_run_2810_archived": false,
     "combined_pr166_artifacts_archived": false,
-    "status": "NOT CURRENT; upload only exact merged-main artifacts and verify file metadata/checksums."
+    "status": "UPLOADS_COMPLETED; Dropbox metadata, exact byte sizes and content_hash values rechecked. Source-to-Dropbox byte-for-byte SHA-256 equivalence is not claimed."
   },
   "known_diagnoses_do_not_repeat": [
     "Build376 changed idle welcome/navigation but not active-chat header; owner correctly reported installed GUI looked unchanged.",
@@ -777,7 +777,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Continue repairs in parallel. PR #195's latest source compiler defects and process-death runner drift are repaired but need exact-head validation. Correct this main ledger's active candidate to the latest PR #195 head; then rerun PR #199/#202 continuity and inspect current Full/Lite/process-death runs. Keep PR #200 credential branch isolated until process-death and review gates pass.",
+  "next_action": "Run fresh exact-head PR195 Full/Lite, process-death, docs hygiene and continuity after the latest security/restore commits. Resolve remaining independent review findings. Continue the closest focused integration candidate PR199 in parallel; do not merge PR195 until every gate passes.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -801,7 +801,7 @@
       "full": "com.aetherai.app",
       "lite": "com.aetherai.app.lite"
     },
-    "note": "Build378 / 1.10.324 debug APKs from exact main CI run 49412900410 at b3f969c. Full=49,988,742 bytes, SHA-256 afbd0068...a7aa770. Lite=28,936,332 bytes, SHA-256 9f1fba0b...f2e0a8. Lite remains 423,796 bytes below the 29,360,128-byte (28 MiB) ceiling, exceeding the required 100 KB headroom. ZIP archive=66,905,180 bytes, SHA-256 421e342a...172feb4. GitHub artifact is verified; Dropbox transfer to /NOUS/Builds/APK/ is not yet confirmed.",
+    "note": "Build378 / 1.10.324 debug APKs from exact main CI run 49412900410 at b3f969c. Full=49,988,742 bytes, SHA-256 afbd0068...a7aa770. Lite=28,936,332 bytes, SHA-256 9f1fba0b...f2e0a8. Lite remains 423,796 bytes below the 29,360,128-byte (28 MiB) ceiling. Installer bundle, source archive, diagnostics and supply-chain evidence were uploaded to Dropbox; Dropbox file metadata confirms uploaded paths, byte sizes and content_hash values. Dropbox content_hash is not the GitHub archive SHA-256. Physical device acceptance remains pending.",
     "dropbox_archive": {
       "status": "completed",
       "uploaded_at_utc": "2026-12-15T00:29:51Z",
@@ -827,16 +827,45 @@
           "size_bytes": 67012076
         }
       ],
-      "note": "All four files uploaded to the existing NOUS Build archive folders and confirmed completed by Dropbox."
+      "note": "All four files uploaded to the existing NOUS Build archive folders and confirmed completed by Dropbox.",
+      "verification": {
+        "status": "metadata_verified_content_hash_recorded",
+        "note": "Dropbox metadata was re-read for all four uploaded files. Exact path, file ID, size and Dropbox content_hash were recorded. No source-side Dropbox content_hash was available for byte-for-byte comparison.",
+        "files": [
+          {
+            "path": "/NOUS/Builds/APK/NOUS-Build378-Installers-and-Verification.zip",
+            "file_id": "id:neeG4a7ngUAAAAAAAAAAYw",
+            "size_bytes": 66198688,
+            "dropbox_content_hash": "c76dc041323d38c17fb18707c2956713874bc0145c5548713f6921585dfb55ce"
+          },
+          {
+            "path": "/NOUS/Builds/Source-Archives/NOUS-Build378-source-archive-run3554.zip",
+            "file_id": "id:neeG4a7ngUAAAAAAAAAAZA",
+            "size_bytes": 2809612,
+            "dropbox_content_hash": "434bfe3913e16d4ba3270e18ffae0ff3e4a6b1438c4b24d59d21d2972970e906"
+          },
+          {
+            "path": "/NOUS/Builds/Diagnostics/NOUS-Build378-diagnostics-run3554.zip",
+            "file_id": "id:neeG4a7ngUAAAAAAAAAAZg",
+            "size_bytes": 86297085,
+            "dropbox_content_hash": "0ef409a8851b713049f67f493280de66831ea97ce20eaafae548fa525d14896c"
+          },
+          {
+            "path": "/NOUS/Builds/Diagnostics/NOUS-Build378-supply-chain-evidence-run3554.zip",
+            "file_id": "id:neeG4a7ngUAAAAAAAAAAZQ",
+            "size_bytes": 67012076,
+            "dropbox_content_hash": "2e7e3b59ab69e80667a4a117dc032e746dbd6cb596d8c64f544c927daacc4ac7"
+          }
+        ]
+      }
     }
   },
   "last_completed": {
-    "action": "Repaired SMS test compilation, expanded Unicode recipient tests, added process-death ANR stack/pressure diagnostics, and synced the verified Build378 Dropbox archive into the PR195 branch.",
+    "action": "Committed focused forensic repairs to PR195 for policy marker typing, fail-closed durable authorization audit, trusted SMS target, unique UI action IDs, bounded restored rule IDs, serialized tombstone snapshots and restore recovery/policy locking.",
     "evidence": [
-      "SMS test fix:bf5e56d70b0bfb50e6fa21746ec34b4b044ba456",
-      "Unicode test:60eecb8cb782c3a3fee7a8646722dbb98bf98efe",
-      "ANR diagnostics:ee3f960165bd30be1ef27dea38d706161e920263",
-      "main Dropbox archive commit:6392472dad5014054ba5ae73e6e095a764819c96"
+      "PR195 code head 9c9d90acfd7a07ca6479ddc930105182d1c86adc",
+      "PR195 repair note commit 8cf2d89531d0f0636ba627f84a9765ed4cc8c859",
+      "Regression tests added; exact-head CI pending"
     ]
   },
   "mainline_validation": {
