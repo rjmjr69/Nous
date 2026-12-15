@@ -106,3 +106,10 @@ A follow-up audit found four remaining aether_settings cleanup commits in Secure
 The source-contract test now asserts all four cleanup commits use the shared lock. The rollback-failure regression also performs a later unrelated preference write after the compensating commit reports uncertain disk durability, then verifies the rejected encrypted blob and authority marker are still absent from the in-memory preference map. This covers the later-flush scenario rather than stopping immediately after the rollback attempt.
 
 Exact-head CI must revalidate the new source and test changes. A passing result on the previous PR head does not apply to this update.
+
+
+## Read-side visibility fence — 2026-12-15
+
+A final concurrency audit identified that serializing writers alone still allowed a concurrent reader to observe SharedPreferences' in-memory candidate between a failed primary commit and its compensating rollback. Both SecureKeyVault.loadProviderKeys and loadLinkedAccountsJson now read the blob, authority marker, and any migration cleanup under the same AetherSettingsPreferenceWriteLock monitor. The monitor is reentrant, so authenticated migration cleanup can safely use the same commit helper while the read transaction is held.
+
+A deterministic concurrency test now commits an unverified candidate into the in-memory preference map, pauses before the simulated primary commit returns false, starts a concurrent vault read, verifies that read remains blocked, releases the failed commit, and proves the reader receives only the previously confirmed credential. This is the read-side complement to the later-unrelated-writer rollback regression.
