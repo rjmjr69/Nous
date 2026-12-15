@@ -126,7 +126,6 @@ try {
         }
         $expandedBytes = 0L
         $seen = @{}
-        $rootPrefix = $GradleHomeName + '/'
         foreach ($entry in $archive.Entries) {
             $entryName = $entry.FullName.Replace('\', '/')
             if ([string]::IsNullOrWhiteSpace($entryName)) { continue }
@@ -184,7 +183,10 @@ try {
         }
     }
     catch {
-        if ($hadPrevious -and (Test-Path -LiteralPath $backupHome) -and -not (Test-Path -LiteralPath $finalHome)) {
+        if (Test-Path -LiteralPath $finalHome) {
+            Remove-Item -LiteralPath $finalHome -Recurse -Force
+        }
+        if ($hadPrevious -and (Test-Path -LiteralPath $backupHome)) {
             Move-Item -LiteralPath $backupHome -Destination $finalHome
         }
         throw
