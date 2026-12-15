@@ -10,7 +10,7 @@
 - Verified main checkpoint at start of this handoff update: `58ad5d946d313877ce7ebc0bb7f68de1a7752815`. Always re-fetch main before acting; the ledger's `latest_observed_main_sha` is the timestamped observation.
 - Cross-chat recovery protocol: `docs/CONTINUITY_RECOVERY_PROTOCOL.md`.
 - Automated recovery monitor: `.github/workflows/agent-recovery-snapshot.yml`, every 15 minutes plus manual dispatch. It uploads `agent-recovery-snapshot.json` as `nous-agent-recovery-snapshot-<run_number>` for 30 days. The monitor is read-only and does not restart or mutate jobs.
-- Collector/tests: `ci/snapshot_agent_processes.py`, `ci/test_snapshot_agent_processes.py`. First scheduled/manual artifact run is pending.
+- Collector/tests: `ci/snapshot_agent_processes.py`, `ci/test_snapshot_agent_processes.py`. First automated snapshot succeeded: run `49444960865`, artifact `16835535156`, SHA-256 `93b8f56212abe695c4775b5634a3703aa034ea07f3ad15292384fa549dfe5e89`, snapshot main SHA `4b04668ae2f5f2b70535350beec3c5b045b827f8`. It captured six open PRs and eleven active jobs; artifact expires 2027-01-14.
 - The monitor plus process registry is the durable recovery layer; it does not preserve uncommitted local workspace changes or guarantee a lost interactive session can be resumed.
 
 ### Active PRs and latest observed heads
