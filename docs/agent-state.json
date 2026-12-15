@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T02:05:00Z",
+  "updated_at_utc": "2026-12-15T02:10:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "0e99e618c84590c15c9493e429effafd74c9368c",
+    "latest_observed_main_sha": "24158afcbaa0eda680d5834cc3f23edcc2cdaad3",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -463,7 +463,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Keep all recovered GitHub Actions runs alive and poll their exact-head jobs. PR #200 is still first integration target, but do not merge until Full/Lite, API 30 AOSP ATD process-death and fresh review pass. Reconcile PR #195 against #200, preserving scheduler/restore/SMS and credential-writer invariants. Continue #199 parser and #203 GUI in parallel; keep #201/#202 toolchain options isolated.",
+  "next_action": "Poll recovered exact-head runs. Sync latest continuity protocol, ACTIVE_HANDOFF and agent-state ledger to active PR branches; refresh exact-head CI/review. Merge #200 first only after its Full/Lite, API 30 AOSP ATD no-replay and review pass; then reconcile #195. Keep #199 parser and #203 GUI active in parallel.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -624,7 +624,8 @@
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
     "status": "committed",
-    "purpose": "Cross-chat recovery procedure for repo truth, process registry, branch/PR checks, artifact verification and new-chat handoff."
+    "purpose": "Cross-chat recovery procedure for repo truth, process registry, branch/PR checks, artifact verification and new-chat handoff.",
+    "handoff_commit": "24158afcbaa0eda680d5834cc3f23edcc2cdaad3"
   },
   "process_registry": [
     {
