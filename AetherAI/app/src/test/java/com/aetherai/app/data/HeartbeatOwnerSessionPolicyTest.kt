@@ -13,6 +13,39 @@ class HeartbeatOwnerSessionPolicyTest {
     @Test fun activeOwnerSessionMayRunScheduledBackgroundWork() {
         assertFalse(HeartbeatOwnerSessionPolicy.shouldSkip(ownerSessionActive = true))
     }
+
+    @Test fun heartbeatPublicationRequiresTheExactOwnerSessionThatReadPrivateContext() {
+        assertTrue(
+            HeartbeatOwnerSessionPolicy.isExpectedSessionActive(
+                ownerSessionActive = true,
+                currentSessionId = "owner-session-A",
+                expectedSessionId = "owner-session-A"
+            )
+        )
+        assertFalse(
+            HeartbeatOwnerSessionPolicy.isExpectedSessionActive(
+                ownerSessionActive = true,
+                currentSessionId = "owner-session-B",
+                expectedSessionId = "owner-session-A"
+            )
+        )
+        assertFalse(
+            HeartbeatOwnerSessionPolicy.isExpectedSessionActive(
+                ownerSessionActive = false,
+                currentSessionId = "owner-session-A",
+                expectedSessionId = "owner-session-A"
+            )
+        )
+        assertFalse(
+            HeartbeatOwnerSessionPolicy.isExpectedSessionActive(
+                ownerSessionActive = true,
+                currentSessionId = "owner-session-A",
+                expectedSessionId = ""
+            )
+        )
+    }
+
+
     @Test fun eachExplicitRunNowGetsANewStableOccurrenceAcrossRetries() {
         val ruleId = "schedule-rule-1"
         val firstRun = "11111111-1111-4111-8111-111111111111"
