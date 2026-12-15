@@ -19,7 +19,7 @@ observe_app_process_state() {
     return 0
   fi
 
-  observation="\${observation//$'\r'/}"
+  observation="${observation//$'\r'/}"
   case "$observation" in
     PRESENT|ABSENT) printf '%s\n' "$observation" ;;
     *) printf 'ERROR:unexpected process-state response: %s\n' "$observation" ;;
@@ -39,7 +39,7 @@ observe_result_file_state() {
     return 0
   fi
 
-  listing="\${listing//$'\r'/}"
+  listing="${listing//$'\r'/}"
   if grep -Fqx -- "$filename" <<<"$listing"; then
     printf 'PRESENT\n'
   else
