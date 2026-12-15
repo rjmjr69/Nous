@@ -1,5 +1,7 @@
 package com.aetherai.app.data
 
+import org.json.JSONObject
+
 data class ModelPreset(
     val id: String,
     val label: String,
@@ -18,6 +20,11 @@ data class ProviderSpec(
     val requiresApiKey: Boolean = true,
     val extraHeaders: Map<String, String> = emptyMap(),
     val isCustomEndpoint: Boolean = false
+)
+
+data class RestoredProviderModelSettings(
+    val providerModels: Map<String, String>,
+    val settings: Map<String, Any?>
 )
 
 object ProviderCatalog {
@@ -261,6 +268,48 @@ object ProviderCatalog {
         ownerUnlocked: Boolean,
         guestMode: Boolean
     ): Boolean = attestationMatchesCurrentKey && ownerUnlocked && !guestMode
+
+    /**
+     * Merge restored model preferences into the live model map and normalize legacy Gemini IDs
+     * before persistence. Modern provider_models_json wins over the legacy gemini_model key.
+     */
+    fun normalizeRestoredProviderModelSettings(
+        currentModels: Map<String, String>,
+        restoredSettings: Map<String, Any?>
+    ): RestoredProviderModelSettings {
+        val merged = currentModels.toMutableMap()
+        val rawModelMap = restoredSettings["provider_models_json"] as? String
+        if (!rawModelMap.isNullOrBlank()) {
+            val json = try {
+                JSONObject(rawModelMap)
+            } catch (error: Exception) {
+                throw IllegalArgumentException("Restored provider model settings are malformed.", error)
+            }
+            json.keys().forEach { providerId ->
+                val modelId = json.optString(providerId, "")
+                if (modelId.isNotBlank()) merged[providerId] = normalizeModelId(providerId, modelId)
+            }
+        }
+        val legacyGeminiModel = restoredSettings["gemini_model"] as? String
+        if (!legacyGeminiModel.isNullOrBlank() && merged["gemini"].isNullOrBlank()) {
+            merged["gemini"] = normalizeModelId("gemini", legacyGeminiModel)
+        }
+
+        val normalizedSettings = restoredSettings.toMutableMap()
+        if (restoredSettings.containsKey("provider_models_json") ||
+            restoredSettings.containsKey("gemini_model")
+        ) {
+            val normalizedJson = JSONObject()
+            merged.forEach { (providerId, modelId) -> normalizedJson.put(providerId, modelId) }
+            normalizedSettings["provider_models_json"] = normalizedJson.toString()
+        }
+        if (restoredSettings.containsKey("gemini_model")) {
+            normalizedSettings["gemini_model"] = merged["gemini"]
+                ?: legacyGeminiModel?.let { normalizeModelId("gemini", it) }
+                ?: ""
+        }
+        return RestoredProviderModelSettings(merged, normalizedSettings)
+    }
 
     fun isModelFreeTier(
         providerId: String,
