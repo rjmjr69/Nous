@@ -336,6 +336,46 @@ class RouterAndExportTest {
         assertTrue(result.isFailure);assertFalse(called)
     }
     @Test
+    fun verifiedGeminiFreeTierPassesFinalRouterWhileUnverifiedTierIsBlocked() = runBlocking {
+        var geminiCalls = 0
+        val gemini = FakeProvider("gemini", "Gemini", supportsImages = true) {
+            geminiCalls += 1
+            "Gemini reply"
+        }
+        val router = QuotaAwareRouter(mapOf("gemini" to gemini), mapOf("gemini" to "test-key"))
+        val history = listOf(ChatMessage(text = "Hello", fromUser = true))
+        val model = "gemini-3.8-flash"
+
+        val unverifiedRoute = ProviderRoute(
+            "gemini",
+            model,
+            isFreeTier = ProviderCatalog.isModelFreeTier("gemini", model, geminiFreeTierVerified = false)
+        )
+        val blocked = runCatching {
+            router.execute(
+                listOf(unverifiedRoute),
+                history,
+                ChatOptions(freeOnlyMode = true, allowPaidApi = false)
+            )
+        }
+        assertTrue(blocked.isFailure)
+        assertEquals(0, geminiCalls)
+
+        val verifiedRoute = ProviderRoute(
+            "gemini",
+            model,
+            isFreeTier = ProviderCatalog.isModelFreeTier("gemini", model, geminiFreeTierVerified = true)
+        )
+        val reply = router.execute(
+            listOf(verifiedRoute),
+            history,
+            ChatOptions(freeOnlyMode = true, allowPaidApi = false)
+        )
+        assertEquals("Gemini reply", reply)
+        assertEquals(1, geminiCalls)
+    }
+
+    @Test
     fun catalogIncludesBuiltInProvidersAndModelPresets() {
         val ids = ProviderCatalog.builtIn.map { it.id }
         assertTrue(ids.containsAll(listOf("gemini", "openrouter", "groq", "cerebras", "mistral", "deepseek", "openai", "custom")))
