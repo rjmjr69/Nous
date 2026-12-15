@@ -104,3 +104,10 @@ The KSP upstream documentation is not perfectly aligned:
 - The KSP 2.3.15 GitHub release README enforces a minimum KGP 2.2.10+ and does not state a maximum: https://github.com/google/ksp/releases/tag/2.3.15
 
 Therefore the compatibility table is narrower than the current quickstart example and plugin's minimum-version check. Treat KGP 2.5.0 + KSP 2.3.15 as a documented example but not a fully enumerated compatibility-table pair. The exact Build378 Full/Lite run must demonstrate the actual AppFunctions KSP processor completes, and the warning log must be inspected. Do not claim upstream full support beyond what the compatibility table states.
+
+
+## Security rationale and warning evidence — 2026-12-15
+
+Gradle 9.9.4 is not a cosmetic version bump. Its official release notes identify a Critical CVSS 9.3 Kotlin DSL plugin-accessor code-injection issue and a High CVSS 8.9 repository content-filter `includeModule` regular-expression issue, plus updates to vulnerable Apache Commons Codec, Apache MINA SSHD and dd-plist dependencies. This justifies an expedited isolated validation rather than leaving the wrapper on the older line. See https://docs.gradle.org/9.9.4/release-notes.html.
+
+The PR build now invokes Gradle with `--warning-mode=all` and writes a warning extract and count into the CI diagnostics artifact. Review the complete log and warning extract for unsupported KGP/AGP/KSP combinations, removed APIs and deprecations before production promotion. A green compile is necessary but not sufficient; preserve the isolated-trial label until the exact build, warning review, Lite-size gate and process-death test pass.
