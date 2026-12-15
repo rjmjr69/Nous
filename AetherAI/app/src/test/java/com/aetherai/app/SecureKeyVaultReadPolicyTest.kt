@@ -571,9 +571,11 @@ class SecureKeyVaultReadPolicyTest {
         val writerFinished = CountDownLatch(1)
         val assistantWriter = Thread {
             writerAttempted.countDown()
-            synchronized(AetherSettingsPreferenceWriteLock.monitor) {
-                prefs.edit().putBoolean("android_assistant_bridge_enabled", true).commit()
-            }
+            AetherSettingsPreferenceWriteLock.commitBoolean(
+                prefs,
+                "android_assistant_bridge_enabled",
+                true
+            )
             writerFinished.countDown()
         }
         assistantWriter.start()
