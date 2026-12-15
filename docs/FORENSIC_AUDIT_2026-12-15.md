@@ -20,7 +20,7 @@
 |---|---|---:|---:|---:|---:|
 | #195 | `feature/background-scheduler-reconciliation-current-mainline` | `9001688dd5adae3a5642bdadd53065141506a6c6` | 521 | 38 | 87 / 0 |
 | #199 | `security/html-cdata-linear-parser-20261214` | `4a9864b145fe123b495cd588eeafb31f610d899f` | 117 | 45 | 17 / 0 |
-| #200 | `security/credential-commit-durability-20261214` | `bf3d0948b17a0a4dd6c2b7feeba1bd857fa20d39` | 122 | 45 | 19 / 0 |
+| #200 | `security/credential-commit-durability-20261214` | `0ef127415393771f0561619cc97a479c5bcec1bb` | 129 | 46 | 19 / 0 |
 | #201 | `deps/gradle-9-9-4-security-only` | `abb854597d90bf69a68b35441a83efe04c9d6d27` | 74 | 45 | 26 / 0 |
 | #203 | `ui/message-metadata-progressive-disclosure-20261215` | `e465e2a9f891b7c57738e41dd5f8bcef9773afa2` | 63 | 45 | 9 / 0 |
 
@@ -155,3 +155,19 @@ Resolved inline threads do not equal approval of the current PR heads. The lates
 A direct branch-to-branch source comparison confirms that PR #195 does **not** contain the shared `AetherSettingsPreferenceWriteLock` introduced by PR #200. In #195, both MainActivity preference handles are created directly with `getSharedPreferences("aether_settings", MODE_PRIVATE)`; the #200 branch wraps those handles and routes the AppFunctions consent writer through the same reentrant lock. The lock serializes credential reads/snapshots, commit/apply and compensating rollback so a failed credential write cannot be flushed by an unrelated concurrent preference writer.
 
 Therefore #195 must not be merged independently of #200. Integrate and validate #200 first, then rebase/reconcile #195 on top of the integrated writer fence, preserving the scheduler/restore lock order and all restore-specific changes. Both PRs modify SecureKeyVault.kt and MainActivity.kt extensively, so resolve the overlap by behavior/tests rather than accepting either file wholesale. If #200 cannot pass exact-head gates, port the complete tested writer fence into #195 with the same concurrency regression coverage before either branch is considered safe to integrate.
+
+
+## PR #200 follow-up: backup and restore snapshot fencing — 2026-12-15
+
+The credential writer fence initially protected credential blob commit/rollback and the main app/service writers, but the forensic pass found two remaining read-side gaps: portable backup serialization and restore rollback snapshot capture copied `aether_settings` via `SharedPreferences.all` without acquiring the writer fence. A failed commit can expose a candidate in the in-memory cache before compensating rollback; those readers could have captured that candidate as backup/rollback state.
+
+Fixed on the existing #200 branch:
+- Added `snapshotBackupPreferenceFile`, which acquires the same reentrant writer monitor for `aether_settings` reads.
+- Routed portable backup export and restore rollback snapshots through that helper.
+- Held the writer monitor through rollback snapshot capture and durable restore-journal publication, closing the window for a concurrent credential write between snapshot and journal.
+- Wrapped provider-key and linked-account save, validation, read-back and legacy cleanup in the same writer monitor.
+- Added a concurrency test proving a backup preference snapshot blocks while the credential writer fence is held.
+
+Code repair commits: `e606e511def779d6b3b99d3ca41094b0166ddf0b`, `06b5a5e2f38b59864fd8c6b1843ec07c3cf24053`, `76cc0ae38421fa3696b8c1b4615939b1b2f7df47`, `974afe14de39ed9a6fbd7dddd53f51800f96a49f`, `53747d7275eb91503f5688edadff5892261a9086`, `047f57d8dce3681347d15321ace46e5c83fb364a`. Current branch documentation head: `0ef127415393771f0561619cc97a479c5bcec1bb`.
+
+No workflow run was found for the current #200 head. All 19 inline review threads are resolved, but the latest review submission is COMMENTED on an older commit and there are zero approvals. Re-review these snapshot/read-fence changes and run exact-head Full/Lite, process-death, docs and continuity before merge.

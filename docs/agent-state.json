@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T19:05:42.906Z",
+  "updated_at_utc": "2026-12-15T19:08:51.038Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "7a3e12664d9e6294de1cc3989cc8f7470dcb20b8",
+    "latest_observed_main_sha": "c373fc5a6d1548fcc986603a6be55a83719b3fc9",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -31,23 +31,23 @@
       "conclusion": "success",
       "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "Observed main before final handoff/ledger synchronization: 7a3e12664d9e6294de1cc3989cc8f7470dcb20b8. Build378 remains latest verified integrated app source b3f969c62f8faea92257b52856cb43a7dbda673f (1.10.324, versionCode 378), Android CI 49412900410. No Build379 APK is verified. Last successful process-death/no-replay pass remains on cb82bdb343488f97c329a5cf49917a461e891f6c, not Build378. Main docs hygiene/continuity/recovery snapshot passed on c0ad5c551d3844bed4e0116bdf4edca387dd3bbc; latest README correction commit 7a3e126 has continuity success and docs hygiene in progress. Physical ARM64 acceptance pending. Re-fetch main after this documentation commit."
+    "note": "Observed main before PR200 snapshot-fence documentation sync: c373fc5a6d1548fcc986603a6be55a83719b3fc9. Build378 remains latest verified integrated app source b3f969c62f8faea92257b52856cb43a7dbda673f (1.10.324, versionCode 378), Android CI 49412900410. No Build379 APK is verified. Last successful process-death/no-replay pass remains on cb82bdb343488f97c329a5cf49917a461e891f6c, not Build378. Main docs hygiene/continuity/recovery snapshot passed on prior main commit a8bcc6b8ba13bbb2b970621798801ec8c68f5b16. Physical ARM64 acceptance pending. Re-fetch main after this documentation commit."
   },
   "active_integration_candidate": {
     "pr": 200,
     "url": "https://github.com/rjmjr69/Nous/pull/200",
     "branch": "security/credential-commit-durability-20261214",
-    "code_head_before_ledger_commit": "af6290d8afa074a16624424ff9d63bc6a039cb78",
+    "code_head_before_ledger_commit": "047f57d8dce3681347d15321ace46e5c83fb364a",
     "base": "main",
     "main_is_ancestor": false,
     "mergeable_at_last_check": false,
     "purpose": "Credential durability, SharedPreferences rollback integrity, shared writer serialization and an AOSP ATD process-death CI profile.",
     "status": "BLOCKED",
-    "head_sha": "bf3d0948b17a0a4dd6c2b7feeba1bd857fa20d39",
-    "base_sha": "7a3e12664d9e6294de1cc3989cc8f7470dcb20b8",
+    "head_sha": "0ef127415393771f0561619cc97a479c5bcec1bb",
+    "base_sha": "c373fc5a6d1548fcc986603a6be55a83719b3fc9",
     "ahead_behind": {
-      "ahead": 122,
-      "behind": 45
+      "ahead": 129,
+      "behind": 46
     },
     "checks": [
       {
@@ -92,14 +92,15 @@
       }
     ],
     "owner_gates": [
-      "Current PR head bf3d094 is a documentation-only successor to code checkpoint af6290d; no exact-head CI found.",
+      "Current PR head 0ef1274 is a documentation successor to code checkpoint 047f57d; no exact-head CI found.",
       "All 19 inline review threads are resolved; latest review submission is COMMENTED on an older commit and no approval is recorded. Re-review current code and verify required approval in repository settings.",
       "Reconcile all credential-bearing aether_settings writers, restore rollback and snapshot publication against #195 before merge.",
       "Require exact-head Full/Lite, process-death/no-replay, docs hygiene, continuity and fresh independent review.",
       "Physical ARM64 acceptance and Dropbox archive verification remain separate release gates.",
-      "PR #195 lacks the AetherSettingsPreferenceWriteLock and uses unwrapped aether_settings preferences; #200 must be integrated first or its tested writer fence must be ported into #195."
+      "PR #195 lacks the AetherSettingsPreferenceWriteLock and uses unwrapped aether_settings preferences; #200 must be integrated first or its tested writer fence must be ported into #195.",
+      "Backup export and restore rollback snapshot reads were newly fenced at 047f57d; validate the concurrency regression test on exact head."
     ],
-    "next": "Review code checkpoint af6290d and current docs head bf3d094; verify resolved review findings against latest source, request fresh approval and run exact-head gates after branch/main reconciliation. Review #195 overlap before merge.",
+    "next": "Review code checkpoint 047f57d and current docs head 0ef1274; re-review snapshot/read-fence changes and concurrency test, then run exact-head gates after branch/main reconciliation. Review #195 overlap before merge.",
     "code_head_before_doc_sync": "af6290d8afa074a16624424ff9d63bc6a039cb78"
   },
   "component_branch_evidence": {
@@ -182,11 +183,11 @@
       "head": "9001688dd5adae3a5642bdadd53065141506a6c6",
       "code_head_before_doc_sync": "9001688dd5adae3a5642bdadd53065141506a6c6",
       "base": "main",
-      "base_sha": "7a3e12664d9e6294de1cc3989cc8f7470dcb20b8",
+      "base_sha": "c373fc5a6d1548fcc986603a6be55a83719b3fc9",
       "status": "blocked_pending_exact_head_ci_and_fresh_review",
       "ahead_behind": {
         "ahead": 521,
-        "behind": 38
+        "behind": 39
       },
       "resolved_review_threads": 87,
       "unresolved_current_review_threads": 0,
@@ -250,11 +251,11 @@
       "head": "4a9864b145fe123b495cd588eeafb31f610d899f",
       "code_head_before_doc_sync": "9c639130ce4a5447c1a87c55ff522d214d41c84f",
       "base": "main",
-      "base_sha": "7a3e12664d9e6294de1cc3989cc8f7470dcb20b8",
+      "base_sha": "c373fc5a6d1548fcc986603a6be55a83719b3fc9",
       "status": "blocked_pending_exact_head_ci_and_fresh_review",
       "ahead_behind": {
         "ahead": 117,
-        "behind": 45
+        "behind": 46
       },
       "resolved_review_threads": 17,
       "unresolved_current_review_threads": 0,
@@ -317,11 +318,11 @@
       "head": "e465e2a9f891b7c57738e41dd5f8bcef9773afa2",
       "code_head_before_doc_sync": "e465e2a9f891b7c57738e41dd5f8bcef9773afa2",
       "base": "main",
-      "base_sha": "7a3e12664d9e6294de1cc3989cc8f7470dcb20b8",
+      "base_sha": "c373fc5a6d1548fcc986603a6be55a83719b3fc9",
       "status": "blocked_pending_exact_head_ci_and_fresh_review",
       "ahead_behind": {
         "ahead": 63,
-        "behind": 45
+        "behind": 46
       },
       "resolved_review_threads": 9,
       "unresolved_current_review_threads": 0,
@@ -384,11 +385,11 @@
       "head": "abb854597d90bf69a68b35441a83efe04c9d6d27",
       "code_head_before_doc_sync": "03b9c887143a8d8313293f90617d513cf39a9a89",
       "base": "main",
-      "base_sha": "7a3e12664d9e6294de1cc3989cc8f7470dcb20b8",
+      "base_sha": "c373fc5a6d1548fcc986603a6be55a83719b3fc9",
       "status": "blocked_pending_exact_head_ci_and_fresh_review",
       "ahead_behind": {
         "ahead": 74,
-        "behind": 45
+        "behind": 46
       },
       "resolved_review_threads": 26,
       "unresolved_current_review_threads": 0,
@@ -479,7 +480,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "1) Re-fetch main and all branch heads. 2) Validate #200's shared credential writer fence and exact-head tests; it is a prerequisite for #195. 3) Reconcile #195 on top of #200, preserving scheduler/restore changes and moving restore-selection snapshot outside runCatching; run exact-head Full/Lite and process-death. 4) Continue #199 parser and #203 GUI validation independently. 5) Continue #201 Gradle/recovery validation; keep #202 closed. 6) Obtain fresh independent review on updated heads and verify branch protection. 7) After each verified merge, validate exact main SHA; only then create/verify next Full/Lite APK. 8) Reconcile Dropbox artifacts and current docs.",
+  "next_action": "1) Re-fetch main and all branch heads. 2) Validate PR200's shared credential writer fence, backup/restore snapshot read fence and new concurrency test on exact head; it is a prerequisite for #195. 3) Reconcile #195 on top of #200, preserving scheduler/restore changes and restore-selection scope fix; run exact-head Full/Lite and process-death. 4) Continue #199 parser and #203 GUI validation independently. 5) Continue #201 Gradle/recovery validation; keep #202 closed. 6) Obtain fresh independent review on updated heads and verify branch protection. 7) After each verified merge, validate exact main SHA; only then create/verify next Full/Lite APK. 8) Reconcile Dropbox artifacts and current docs.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -548,7 +549,9 @@
       "PR201 process-death read repair 03b9c887143a8d8313293f90617d513cf39a9a89",
       "PR203 provider provenance and process-death repairs e465e2a9f891b7c57738e41dd5f8bcef9773afa2",
       "README Dropbox verification correction commit 7a3e12664d9e6294de1cc3989cc8f7470dcb20b8",
-      "main continuity gate 49622865292 passed on 7a3e12664d9e6294de1cc3989cc8f7470dcb20b8"
+      "main continuity gate 49622865292 passed on 7a3e12664d9e6294de1cc3989cc8f7470dcb20b8",
+      "PR200 backup/restore snapshot fence code repair 047f57d8dce3681347d15321ace46e5c83fb364a",
+      "PR200 branch documentation successor 0ef127415393771f0561619cc97a479c5bcec1bb"
     ]
   },
   "mainline_validation": {
@@ -1089,7 +1092,7 @@
   },
   "live_observation": {
     "observed_at_utc": "2026-12-15T19:01:18.954Z",
-    "main_sha_before_ledger_commit": "7a3e12664d9e6294de1cc3989cc8f7470dcb20b8",
+    "main_sha_before_ledger_commit": "c373fc5a6d1548fcc986603a6be55a83719b3fc9",
     "open_prs": [
       {
         "pr": 195,
@@ -1097,7 +1100,7 @@
         "head_sha": "9001688dd5adae3a5642bdadd53065141506a6c6",
         "code_head_before_doc_sync": "9001688dd5adae3a5642bdadd53065141506a6c6",
         "ahead": 521,
-        "behind": 38,
+        "behind": 39,
         "mergeable": "dirty_or_unknown",
         "resolved_review_threads": 87,
         "unresolved_review_threads": 0,
@@ -1111,7 +1114,7 @@
         "head_sha": "4a9864b145fe123b495cd588eeafb31f610d899f",
         "code_head_before_doc_sync": "9c639130ce4a5447c1a87c55ff522d214d41c84f",
         "ahead": 117,
-        "behind": 45,
+        "behind": 46,
         "mergeable": "dirty_or_unknown",
         "resolved_review_threads": 17,
         "unresolved_review_threads": 0,
@@ -1122,10 +1125,10 @@
       {
         "pr": 200,
         "branch": "security/credential-commit-durability-20261214",
-        "head_sha": "bf3d0948b17a0a4dd6c2b7feeba1bd857fa20d39",
-        "code_head_before_doc_sync": "af6290d8afa074a16624424ff9d63bc6a039cb78",
-        "ahead": 122,
-        "behind": 45,
+        "head_sha": "0ef127415393771f0561619cc97a479c5bcec1bb",
+        "code_head_before_doc_sync": "047f57d8dce3681347d15321ace46e5c83fb364a",
+        "ahead": 129,
+        "behind": 46,
         "mergeable": "dirty_or_unknown",
         "resolved_review_threads": 19,
         "unresolved_review_threads": 0,
@@ -1139,7 +1142,7 @@
         "head_sha": "abb854597d90bf69a68b35441a83efe04c9d6d27",
         "code_head_before_doc_sync": "03b9c887143a8d8313293f90617d513cf39a9a89",
         "ahead": 74,
-        "behind": 45,
+        "behind": 46,
         "mergeable": "dirty_or_unknown",
         "resolved_review_threads": 26,
         "unresolved_review_threads": 0,
@@ -1153,7 +1156,7 @@
         "head_sha": "e465e2a9f891b7c57738e41dd5f8bcef9773afa2",
         "code_head_before_doc_sync": "e465e2a9f891b7c57738e41dd5f8bcef9773afa2",
         "ahead": 63,
-        "behind": 45,
+        "behind": 46,
         "mergeable": "dirty_or_unknown",
         "resolved_review_threads": 9,
         "unresolved_review_threads": 0,
