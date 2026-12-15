@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T00:30:00Z",
+  "updated_at_utc": "2026-12-15T01:42:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -749,10 +749,10 @@
     }
   ],
   "dropbox": {
-    "latest_archived_apk_set": "Build376 through run #2724",
+    "latest_archived_apk_set": "Build378 exact-main APK archive from workflow run 49412900410; file metadata and Dropbox content hashes verified.",
     "build377_gui_run_2810_archived": false,
     "combined_pr166_artifacts_archived": false,
-    "status": "NOT CURRENT; upload only exact merged-main artifacts and verify file metadata/checksums."
+    "status": "CURRENT: Build378 installer, source, diagnostics and supply-chain archives are present in their canonical folders; file IDs, sizes and Dropbox content_hash values verified. APK SHA-256 values are recorded separately from exact-main CI."
   },
   "known_diagnoses_do_not_repeat": [
     "Build376 changed idle welcome/navigation but not active-chat header; owner correctly reported installed GUI looked unchanged.",
@@ -805,7 +805,7 @@
       "full": "com.aetherai.app",
       "lite": "com.aetherai.app.lite"
     },
-    "note": "Build378 / 1.10.324 debug APKs from exact main CI run 49412900410 at b3f969c. Full=49,988,742 bytes, SHA-256 afbd0068...a7aa770. Lite=28,936,332 bytes, SHA-256 9f1fba0b...f2e0a8. Lite remains 423,796 bytes below the 29,360,128-byte (28 MiB) ceiling, exceeding the required 100 KB headroom. ZIP archive=66,905,180 bytes, SHA-256 421e342a...172feb4. GitHub artifact is verified; Dropbox transfer to /NOUS/Builds/APK/ is not yet confirmed.",
+    "note": "Build378 / 1.10.324 debug APKs from exact main CI run 49412900410 at b3f969c. Full=49,988,742 bytes, SHA-256 afbd0068f312bb5ee1882f7971ea5aa7f9a7d21e688f1b367323d7357a7aa770. Lite=28,936,332 bytes, SHA-256 9f1fba0b2ecd89991b1de9c6985fa1d5de84f75c4b660b7efa425a6282f8e0a8. Lite remains 423,796 bytes below the 29,360,128-byte ceiling. GitHub archive SHA-256=421e342a6f679d4de07c01747c031b640b5cad6e78c84feffdd02d20c172feb4. Dropbox upload completion and metadata/content_hash values are verified; Dropbox content_hash is not represented as a SHA-256.",
     "dropbox_archive": {
       "status": "completed",
       "uploaded_at_utc": "2026-12-15T00:29:51Z",
@@ -813,25 +813,29 @@
         {
           "path": "/NOUS/Builds/APK/NOUS-Build378-Installers-and-Verification.zip",
           "file_id": "id:neeG4a7ngUAAAAAAAAAAYw",
-          "size_bytes": 66198688
+          "size_bytes": 66198688,
+          "dropbox_content_hash": "c76dc041323d38c17fb18707c2956713874bc0145c5548713f6921585dfb55ce"
         },
         {
           "path": "/NOUS/Builds/Source-Archives/NOUS-Build378-source-archive-run3554.zip",
           "file_id": "id:neeG4a7ngUAAAAAAAAAAZA",
-          "size_bytes": 2809612
+          "size_bytes": 2809612,
+          "dropbox_content_hash": "434bfe3913e16d4ba3270e18ffae0ff3e4a6b1438c4b24d59d21d2972970e906"
         },
         {
           "path": "/NOUS/Builds/Diagnostics/NOUS-Build378-diagnostics-run3554.zip",
           "file_id": "id:neeG4a7ngUAAAAAAAAAAZg",
-          "size_bytes": 86297085
+          "size_bytes": 86297085,
+          "dropbox_content_hash": "0ef409a8851b713049f67f493280de66831ea97ce20eaafae548fa525d14896c"
         },
         {
           "path": "/NOUS/Builds/Diagnostics/NOUS-Build378-supply-chain-evidence-run3554.zip",
           "file_id": "id:neeG4a7ngUAAAAAAAAAAZQ",
-          "size_bytes": 67012076
+          "size_bytes": 67012076,
+          "dropbox_content_hash": "2e7e3b59ab69e80667a4a117dc032e746dbd6cb596d8c64f544c927daacc4ac7"
         }
       ],
-      "note": "All four files uploaded to the existing NOUS Build archive folders and confirmed completed by Dropbox."
+      "note": "All four Build378 archives uploaded and confirmed by Dropbox metadata. File IDs, byte sizes and Dropbox content_hash values are recorded per file; these content_hash values use Dropbox's block-hash scheme and are not SHA-256. The exact-main APK Full/Lite SHA-256 values and GitHub archive SHA-256 remain recorded above."
     }
   },
   "last_completed": {
