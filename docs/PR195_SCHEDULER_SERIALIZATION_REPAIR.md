@@ -152,7 +152,7 @@ The latest Full/Lite diagnostics on the preceding branch head failed Kotlin comp
 The current Lite CI run failed in `SystemRestoreTransactionTest.committedRestoreKeepsCommitMarkerWhenJournalCleanupFails` while publishing its terminal marker. The failure is a test-fixture race, not a restore assertion: Robolectric test classes share the application `noBackupFilesDir`, and the test previously released the shared restore monitor between journal capture and marker publication. A concurrent restore test or its cleanup could therefore clear or replace the same journal. The test now holds `SecureKeyVault.withSystemRestoreLock` across capture, marker publication, forced cleanup failure and recovery; class cleanup uses the same monitor for its entire journal/prefs cleanup. The test must pass on the new exact PR head before integration. This does not weaken or skip the production restore assertions.
 
 
-## Exact-head forensic remediation — 2026-12-15 04:xx UTC
+## Exact-head forensic remediation — 2026-12-15
 
 The latest independent review identified restore, credential, audit, heartbeat-ledger, SMS package-visibility and test-isolation defects. The following repairs are now on this branch; all prior CI evidence is superseded by the resulting source head and a fresh exact-head run is required.
 
