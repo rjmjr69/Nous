@@ -122,3 +122,10 @@ The previous concurrency tests used a thread-start latch followed by a short neg
 The shared `AetherSettingsPreferenceWriteLock.withLock` helper now exposes an internal, null-by-default test observation hook immediately before monitor acquisition. The reader and assistant-consent writer tests capture the actual competing thread and wait until its state is `Thread.State.BLOCKED` while the primary credential commit is paused inside the monitor. Only then do they release the failed primary commit and verify rollback/readback. The test hooks are cleared in teardown. This makes the contention assertion evidence of monitor acquisition, not merely thread scheduling.
 
 The Build378 source-contract test now asserts that provider reads, linked-account reads and all wrapped/raw commit/apply paths use the same helper, and that the concurrency tests explicitly observe `BLOCKED` before release. The current source head must pass a fresh Full/Lite run and process-death/no-replay run; previous green runs do not validate this test strengthening.
+
+
+## Review follow-up — December 15, 2026
+
+- The process-death host harness now retries transient result-file `cat` failures inside its existing polling deadline. A visible file whose read times out is not treated as an empty result and cannot terminate polling through Bash `set -e`.
+- The OpenRouter quota writer contention test now uses `AetherSettingsPreferenceWriteLock.beforeLockAttemptForTests` and confirms the worker reaches `Thread.State.BLOCKED` while the exact shared monitor is held. It no longer relies on a short timeout proving only that the worker did not finish.
+- These are regression-test/harness hardening changes; they do not change credential formats, quota semantics, provider routing or production permissions. Re-run exact-head Full/Lite and process-death workflows before integration.
