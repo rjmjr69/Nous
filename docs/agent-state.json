@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T02:42:00Z",
+  "updated_at_utc": "2026-12-15T02:50:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -440,7 +440,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Run exact-head validation for #195 after the NousTriggerEngine test import fix, #201 after the interruptible urllib regression test, and #203 after GUI legibility refinement. Continue polling #199/#200/#202 existing CI. Resolve branch/main synchronization and review blockers before merging; build and verify a new Full/Lite APK from the resulting main.",
+  "next_action": "Preserve deferred PR #159 plan refresh and PR #163 OAuth atomicity port in the durable ledger; finish exact-head CI/process-death and review on #195/#199/#200/#201/#202/#203; then merge validated work in dependency order and produce a verified Full/Lite APK.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -498,12 +498,14 @@
     }
   },
   "last_completed": {
-    "action": "Implemented the cross-chat recovery protocol and repaired GUI branch continuity. Refined progressive route metadata legibility to 11sp/15sp and added a source-contract regression test, with Compose animation/accessibility research documented.",
+    "action": "Synchronized all six active PR branches with current main as first parent, clearing 12 commits of mainline divergence and making each PR mergeable; fixed scheduler test compilation, added interruptible Gradle urllib deadline regression, and refined Build379 GUI metadata legibility. Deferred PR #159/#163 work is explicitly retained.",
     "evidence": [
-      "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
-      "94aac7602e55f3fcad2dade4b89b2381da4d0da5",
-      "a1d3c7247bac851a102455afa03f6e45ff3c8fb7",
-      "5a06243f3b95074226b16771bb250de929cdc832"
+      "82a13d7a2be619a500fee0928df6363a5fd2a0bb",
+      "82e85ea92561d26123f56d876b32de3f28d2d0d1",
+      "2b86602a83dc0675e01533d845c2cdb5fff08fed",
+      "23b3308d9b3f8dcf33b4360bd4a767158e4b5ed4",
+      "49b913783a24604605e24495db40ed13d9705271",
+      "9e236682eab6b77b729c8e2933dfc11c9a3e7d9e"
     ]
   },
   "mainline_validation": {
@@ -843,6 +845,28 @@
       "conclusion": "failure",
       "last_checked_at": "2026-12-15T02:14:00Z",
       "next_action": "Repair ledger workstream check head_sha values; rerun."
+    }
+  ],
+  "deferred_workstreams": [
+    {
+      "pr": 159,
+      "workstream": "Phase 0 plans refresh",
+      "status": "deferred_closed_unmerged",
+      "source_branch": "phase-0-plans",
+      "completion_claimed": false,
+      "remaining": "Refresh all five plans against current Build378/mainline architecture, owner settings, free-first provider policy, permission model and actual shipped capabilities; update stale references and link each plan to current implementation.",
+      "blocked_by": "Complete #195/#200 security and restore integration first.",
+      "next_action": "After #195/#200 merge, inspect all five original plans, preserve unique requirements, update scope and acceptance criteria, then record replacement commit/PR."
+    },
+    {
+      "pr": 163,
+      "workstream": "OpenRouter OAuth atomicity",
+      "status": "deferred_closed_unmerged",
+      "source_branch": "openrouter-oauth-atomicity",
+      "completion_claimed": false,
+      "remaining": "Port bounded AtomicFile OAuth transaction journal, PKCE/account validation, credential write read-back and rollback tests onto the current integrated credential-vault design.",
+      "blocked_by": "Old branch is based on superseded vault; #200 credential durability integration must land first.",
+      "next_action": "After #200 merge, inspect original #163 diff and current OAuth/token persistence paths; port only unique atomicity protections and add current-vault regression tests."
     }
   ]
 }
