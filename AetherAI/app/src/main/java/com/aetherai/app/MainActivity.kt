@@ -9395,8 +9395,12 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     vaultStatusMsg = "Wait for the current reply to finish before restoring a backup. Your active response has been left untouched."
                                     return@Button
                                 }
+                                // Hold the same transaction lock as heartbeat delivery from snapshot capture
+                                // through the durable COMMITTED/ROLLED_BACK marker. Otherwise a worker
+                                // could append and acknowledge a draft after the snapshot, then have
+                                // restore rollback rewind one side of that cross-file delivery.
                                 SecureKeyVault.withSystemRestoreLock {
-                                var rollbackStorageSnapshot = runCatching {
+                                    var rollbackStorageSnapshot = runCatching {
                                     SecureKeyVault.captureSystemRestoreRollbackSnapshot(context, store)
                                 }.getOrElse {
                                     vaultStatusMsg = "Restore was not started because a secure rollback journal could not be prepared: " + (it.message ?: "secure storage unavailable")
