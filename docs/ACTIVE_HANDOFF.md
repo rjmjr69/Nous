@@ -1,5 +1,14 @@
 # Active NOUS Agent Handoff
 
+## Live parser workstream checkpoint — 2026-12-15 16:50 UTC
+
+- PR #199 current head: `0348c9b0f05d675d85bc30616229ebe453709d61`; 111 commits ahead / 23 behind live main comparison SHA `1581f4a729154e373353f99d5e85ad1f86a67830`, merge base `522a537ae1b07fc3fdeae6fccbf0fa0d23c59bfa`. Branch is diverged; no merge or rebase is claimed.
+- New fixes: linear context-aware metadata scan with malformed-boundary safety; stress tests; warning-only source capture rejection; document context now accurately describes what text-only model routes receive.
+- Historical Full/Lite/process-death/docs/continuity runs on `970b219` passed, but do not validate the latest source/doc head. Fresh exact-head CI and CodeRabbit review are pending; a new review was requested on `0348c9b0f05d675d85bc30616229ebe453709d61`.
+- Build378 remains last verified mainline APK baseline. No new APK is claimed.
+- Next: wait for/review fresh exact-head results while continuing independent #195/#200/#201/#203 integration preparation; resolve mainline divergence without dropping unique commits.
+
+
 **Updated:** 2026-12-14 16:27 UTC  
 **Authority:** Owner direction is to finish verified work into `main`, continue parallel workstreams, and never report branch-only work as integrated.  
 **Source of truth:** GitHub `main`. Dropbox mirror is **not verified current**.  
