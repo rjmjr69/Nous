@@ -1,6 +1,6 @@
 # PR #199 HTML parser repair — 2026-12-14
 
-Current code head before this note: `c43f813b66f9864e5923112f88f62f6b2e405bfc`.
+Current parser code head before the emulator-profile update: `6961e66577cb2f7af5bbb77e379195eff5863e2f`.
 
 - Replaced marker-based CDATA restoration with explicit `HtmlTextSegment` chunks. Literal CDATA text bypasses tag stripping and entity decoding; normal HTML segments are tag-stripped and entity-decoded separately.
 - Malformed/unclosed CDATA and comments preserve only the safe prefix and terminate scanning.
@@ -21,3 +21,10 @@ Current code head before this note: `c43f813b66f9864e5923112f88f62f6b2e405bfc`.
 ## Host probe timeout hardening — 2026-12-14
 
 The process-death probe is launched by a child Bash process, so the timeout-aware `adb()` shell function in its parent CI runner is not inherited. Added a local wrapper in `scripts/test-agent-process-death.sh` that resolves the adb binary and enforces `ADB_TIMEOUT_SECONDS` (10 seconds by default, 60 seconds for the foreground `am start -W` launch). This keeps direct invocation safe and ensures a stalled adb command cannot bypass the probe's own timeout. The prior CodeRabbit timeout finding is now addressed; exact-head workflow validation remains required.
+
+
+## Process-death emulator profile correction — 2026-12-15
+
+Run `49439666409` failed before installing the app: the API 35 `default` emulator raised a `PackageManagerInternal.freeStorage(...)` NullPointerException, then zygote connection failures. No app-level process-death assertion executed, so this is not evidence of a parser or app regression.
+
+The workflow now uses the lower-overhead API 30 `aosp_atd` x86_64 image (Pixel 2 profile), copied from the credential-hardening candidate. The host probe remains API-agnostic and retains bounded ADB calls. Exact-head Full/Lite, process-death/no-replay, docs hygiene, continuity and review are required after this update.
