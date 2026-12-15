@@ -821,9 +821,9 @@ object SecureKeyVault {
         put("preferenceFiles", JSONObject().apply {
             listOf("aether_settings", "nous_skill_packs_v1", "nous_deep_control_guard_v1",
                 "nous_assistant_persona").forEach { fileName ->
-                val source = backupPreferenceFile(context, fileName)
+                val source = snapshotBackupPreferenceFile(context, fileName)
                 val safe = JSONObject()
-                source.all.forEach { (key, value) ->
+                source.forEach { (key, value) ->
                     if (isRestorableBackupPreferenceKey(key)) when (value) {
                         is String, is Boolean, is Int, is Long, is Float -> safe.put(key, value)
                         is Set<*> -> safe.put(key, JSONArray(value.filterIsInstance<String>()))
