@@ -28,6 +28,7 @@ class NousHeartbeatWorker(
         // Load policy, trigger rules and occurrence state from one restore-consistent view.
         // If a restore journal is active, defer instead of treating its locked policy as disabled.
         var ownerSessionActiveBeforePrivateRuleRead = false
+        var ownerSessionIdAtPrivateRuleRead = ""
         val startupState = SecureKeyVault.withSystemRestoreLock {
             if (SecureKeyVault.hasUnresolvedSystemRestoreRollback(applicationContext)) {
                 null
@@ -37,6 +38,11 @@ class NousHeartbeatWorker(
                 // refreshing or reading private trigger rules and pending approvals.
                 ownerSessionActiveBeforePrivateRuleRead =
                     OwnerAccessController.isOwnerSessionActive(applicationContext)
+                ownerSessionIdAtPrivateRuleRead = if (ownerSessionActiveBeforePrivateRuleRead) {
+                    OwnerAccessController.currentOwnerSessionId(applicationContext)
+                } else {
+                    ""
+                }
                 val currentRules = if (ownerSessionActiveBeforePrivateRuleRead) {
                     NousTriggerEngine.reloadConfirmedSnapshotsFromStorage(applicationContext)
                     HeartbeatOccurrenceStore.reloadConfirmedStateFromStorage(applicationContext)
@@ -55,8 +61,11 @@ class NousHeartbeatWorker(
         if (!policy.scheduledHeartbeatEnabled && manualRunId == null) {
             return Result.success()
         }
-        if (!ownerSessionActiveBeforePrivateRuleRead || HeartbeatOwnerSessionPolicy.shouldSkip(
-                OwnerAccessController.isOwnerSessionActive(applicationContext)
+        if (!ownerSessionActiveBeforePrivateRuleRead ||
+            !HeartbeatOwnerSessionPolicy.isExpectedSessionActive(
+                ownerSessionActive = OwnerAccessController.isOwnerSessionActive(applicationContext),
+                currentSessionId = OwnerAccessController.currentOwnerSessionId(applicationContext),
+                expectedSessionId = ownerSessionIdAtPrivateRuleRead
             )
         ) {
             NousDeepControlGuard.recordAudit(
@@ -96,8 +105,10 @@ class NousHeartbeatWorker(
         }
 
         // Recheck immediately before reading private notification previews.
-        if (HeartbeatOwnerSessionPolicy.shouldSkip(
-                OwnerAccessController.isOwnerSessionActive(applicationContext)
+        if (!HeartbeatOwnerSessionPolicy.isExpectedSessionActive(
+                ownerSessionActive = OwnerAccessController.isOwnerSessionActive(applicationContext),
+                currentSessionId = OwnerAccessController.currentOwnerSessionId(applicationContext),
+                expectedSessionId = ownerSessionIdAtPrivateRuleRead
             )
         ) {
             NousDeepControlGuard.recordAudit(
@@ -120,8 +131,10 @@ class NousHeartbeatWorker(
 
         for (rule in rules) {
             // Do not persist private notification context after the owner session expires.
-            if (HeartbeatOwnerSessionPolicy.shouldSkip(
-                    OwnerAccessController.isOwnerSessionActive(applicationContext)
+            if (!HeartbeatOwnerSessionPolicy.isExpectedSessionActive(
+                    ownerSessionActive = OwnerAccessController.isOwnerSessionActive(applicationContext),
+                    currentSessionId = OwnerAccessController.currentOwnerSessionId(applicationContext),
+                    expectedSessionId = ownerSessionIdAtPrivateRuleRead
                 )
             ) {
                 NousDeepControlGuard.recordAudit(
@@ -178,6 +191,7 @@ class NousHeartbeatWorker(
                 expectedRule = rule,
                 occurrenceRuleId = occurrenceRuleId,
                 occurrenceId = occurrenceId,
+                expectedOwnerSessionId = ownerSessionIdAtPrivateRuleRead,
                 expectedIntervalMillis = intervalMillis,
                 action = PendingTriggerAction(
                     id = occurrenceId,
@@ -329,6 +343,13 @@ class NousHeartbeatWorker(
 
 internal object HeartbeatOwnerSessionPolicy {
     fun shouldSkip(ownerSessionActive: Boolean): Boolean = !ownerSessionActive
+
+    fun isExpectedSessionActive(
+        ownerSessionActive: Boolean,
+        currentSessionId: String,
+        expectedSessionId: String
+    ): Boolean = ownerSessionActive && expectedSessionId.isNotBlank() &&
+        currentSessionId == expectedSessionId
 }
 
 internal enum class HeartbeatRunNowSubmissionResult {
@@ -583,6 +604,7 @@ internal object HeartbeatOccurrenceCommitCoordinator {
         expectedRule: NousTriggerRule,
         occurrenceRuleId: String,
         occurrenceId: String,
+        expectedOwnerSessionId: String,
         expectedIntervalMillis: Long,
         action: PendingTriggerAction,
         manualRun: Boolean,
@@ -594,7 +616,12 @@ internal object HeartbeatOccurrenceCommitCoordinator {
                 HeartbeatOccurrenceCommitStatus.RESTORE_PENDING
             )
         }
-        if (HeartbeatOwnerSessionPolicy.shouldSkip(OwnerAccessController.isOwnerSessionActive(context))) {
+        if (!HeartbeatOwnerSessionPolicy.isExpectedSessionActive(
+                ownerSessionActive = OwnerAccessController.isOwnerSessionActive(context),
+                currentSessionId = OwnerAccessController.currentOwnerSessionId(context),
+                expectedSessionId = expectedOwnerSessionId
+            )
+        ) {
             return@withSystemRestoreLock HeartbeatOccurrenceCommitResult(
                 HeartbeatOccurrenceCommitStatus.OWNER_SESSION_EXPIRED
             )
@@ -651,7 +678,8 @@ internal object HeartbeatOccurrenceCommitCoordinator {
             val persisted = NousTriggerEngine.enqueuePendingActionForOccurrence(
                 context = context,
                 action = action,
-                occurrenceId = occurrenceId
+                occurrenceId = occurrenceId,
+                expectedOwnerSessionId = expectedOwnerSessionId
             )
             if (!persisted) {
                 val queueFull = NousTriggerEngine.loadPendingActions(context).size >=
