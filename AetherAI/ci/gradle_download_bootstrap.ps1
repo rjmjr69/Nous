@@ -116,6 +116,10 @@ try {
             break
         }
         catch {
+            # Close the exclusive file handle before deleting a partial archive on Windows.
+            if ($outputStream) { $outputStream.Dispose(); $outputStream = $null }
+            if ($inputStream) { $inputStream.Dispose(); $inputStream = $null }
+            if ($response) { $response.Dispose(); $response = $null }
             if (Test-Path -LiteralPath $zipPath) {
                 Remove-Item -LiteralPath $zipPath -Force
             }
