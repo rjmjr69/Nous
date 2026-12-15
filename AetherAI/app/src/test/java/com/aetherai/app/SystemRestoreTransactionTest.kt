@@ -31,26 +31,30 @@ class SystemRestoreTransactionTest {
 
     @After fun cleanup() {
         val context = RuntimeEnvironment.getApplication()
-        SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
-        val journal = java.io.File(context.noBackupFilesDir, "nous_restore_transaction_v1.enc")
-        if (journal.isDirectory) journal.deleteRecursively() else journal.delete()
-        java.io.File(context.noBackupFilesDir, "nous_restore_transaction_v1.committed").delete()
-        java.io.File(context.noBackupFilesDir, "nous_restore_transaction_v1.committed.tmp").delete()
-        val prefs = context.getSharedPreferences("aether_settings", Context.MODE_PRIVATE)
-        prefs.edit().remove("build236_restore_rollback_test")
-            .remove("build236_restore_rollback_test_set")
-            .remove("build236_restore_crash_test")
-            .remove("build236_restore_commit_test")
-            .remove("build236_restore_rollback_terminal_test")
-            .remove("restore_test_theme_mode")
-            .remove("restore_test_top_level_setting")
-            .remove("provider_keys_json").commit()
-        context.getSharedPreferences("nous_assistant_persona", Context.MODE_PRIVATE)
-            .edit().remove("restore_test_assistant_name").commit()
-        context.getSharedPreferences("nous_deep_control_guard_v1", Context.MODE_PRIVATE)
-            .edit().clear().commit()
-        NousDeepControlGuard.resetPolicySnapshotForTests()
-        HeartbeatOccurrenceStore.resetForTests()
+        // Robolectric shares the application noBackupFilesDir across test classes.
+        // Keep journal cleanup atomic with any other test's restore transaction.
+        SecureKeyVault.withSystemRestoreLock {
+            SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
+            val journal = java.io.File(context.noBackupFilesDir, "nous_restore_transaction_v1.enc")
+            if (journal.isDirectory) journal.deleteRecursively() else journal.delete()
+            java.io.File(context.noBackupFilesDir, "nous_restore_transaction_v1.committed").delete()
+            java.io.File(context.noBackupFilesDir, "nous_restore_transaction_v1.committed.tmp").delete()
+            val prefs = context.getSharedPreferences("aether_settings", Context.MODE_PRIVATE)
+            prefs.edit().remove("build236_restore_rollback_test")
+                .remove("build236_restore_rollback_test_set")
+                .remove("build236_restore_crash_test")
+                .remove("build236_restore_commit_test")
+                .remove("build236_restore_rollback_terminal_test")
+                .remove("restore_test_theme_mode")
+                .remove("restore_test_top_level_setting")
+                .remove("provider_keys_json").commit()
+            context.getSharedPreferences("nous_assistant_persona", Context.MODE_PRIVATE)
+                .edit().remove("restore_test_assistant_name").commit()
+            context.getSharedPreferences("nous_deep_control_guard_v1", Context.MODE_PRIVATE)
+                .edit().clear().commit()
+            NousDeepControlGuard.resetPolicySnapshotForTests()
+            HeartbeatOccurrenceStore.resetForTests()
+        }
     }
 
     @Test fun topLevelSettingsRestoreWritesOnlyAllowedValuesAndVerifiesReadBack() {
@@ -310,22 +314,26 @@ class SystemRestoreTransactionTest {
     @Test fun committedRestoreKeepsCommitMarkerWhenJournalCleanupFails() {
         val context = RuntimeEnvironment.getApplication() as Context
         val store = ConversationStore(tmp.newFolder("committed-cleanup-failure"), { true }, TestConversationCipher())
-        SecureKeyVault.captureSystemRestoreRollbackSnapshot(context, store)
-        assertTrue(SecureKeyVault.markSystemRestoreCommitted(context))
-        val journal = java.io.File(context.noBackupFilesDir, "nous_restore_transaction_v1.enc")
-        val marker = java.io.File(context.noBackupFilesDir, "nous_restore_transaction_v1.committed")
-        assertTrue(journal.delete())
-        assertTrue(journal.mkdir())
-        val blocker = java.io.File(journal, "blocker")
-        blocker.writeText("keep journal undeletable")
-        assertFalse(SecureKeyVault.clearSystemRestoreRollbackSnapshot(context))
-        assertTrue(marker.exists())
-        assertNull(SecureKeyVault.recoverPendingSystemRestore(context, store))
-        assertTrue(marker.exists())
-        assertTrue(blocker.delete())
-        assertTrue(journal.delete())
-        assertNull(SecureKeyVault.recoverPendingSystemRestore(context, store))
-        assertFalse(marker.exists())
+        // Keep capture, commit-marker publication and forced cleanup failure in one
+        // transaction. Other Robolectric tests share this application's noBackupFilesDir.
+        SecureKeyVault.withSystemRestoreLock {
+            SecureKeyVault.captureSystemRestoreRollbackSnapshot(context, store)
+            assertTrue(SecureKeyVault.markSystemRestoreCommitted(context))
+            val journal = java.io.File(context.noBackupFilesDir, "nous_restore_transaction_v1.enc")
+            val marker = java.io.File(context.noBackupFilesDir, "nous_restore_transaction_v1.committed")
+            assertTrue(journal.delete())
+            assertTrue(journal.mkdir())
+            val blocker = java.io.File(journal, "blocker")
+            blocker.writeText("keep journal undeletable")
+            assertFalse(SecureKeyVault.clearSystemRestoreRollbackSnapshot(context))
+            assertTrue(marker.exists())
+            assertNull(SecureKeyVault.recoverPendingSystemRestore(context, store))
+            assertTrue(marker.exists())
+            assertTrue(blocker.delete())
+            assertTrue(journal.delete())
+            assertNull(SecureKeyVault.recoverPendingSystemRestore(context, store))
+            assertFalse(marker.exists())
+        }
     }
     @Test fun committedRestoreCannotBeRolledBackByLaterFailureHandler() {
         val context = RuntimeEnvironment.getApplication() as Context
