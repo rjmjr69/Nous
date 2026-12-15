@@ -5,6 +5,14 @@
 **Source of truth:** GitHub `main`. Dropbox mirror is **not verified current**.  
 **Resume rule:** Read `AGENTS.md`, `docs/AGENT_CONTINUITY_PROTOCOL.md`, `docs/INTEGRATION_ACCEPTANCE_POLICY.md`, `docs/GUI_RESEARCH_AND_DIRECTION.md`, `docs/ROADMAP.md`, this handoff and `docs/agent-state.json`; then verify live refs and exact-head checks.
 
+## Deferred work retained in the active queue
+
+These items are not completed and must not disappear when the current GUI/security queue is refreshed:
+
+- **PR #159 Phase 0 plan refresh:** refresh all five original plans against current Build378/main architecture, current owner settings and authorization boundaries; remove stale API/library references; preserve owner-only settings gates. Record each plan's destination and verification result.
+- **PR #163 OpenRouter OAuth atomicity port:** after the credential-vault integration work (#200/#195), port the bounded AtomicFile OAuth transaction journal, PKCE account validation, read-back verification and rollback/recovery tests onto the current vault. Do not merge the obsolete branch wholesale.
+- Keep both items explicitly deferred until a named successor PR or verified completion is recorded in `docs/agent-state.json`. The old source PRs remain closed/unmerged and are not evidence of completion.
+
 ## Current live status — 2026-12-15 02:08 UTC (authoritative; read this first)
 
 ### Continuity recovery is now implemented
