@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T16:45:00Z",
+  "updated_at_utc": "2026-12-15T17:00:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -169,10 +169,10 @@
     {
       "pr": 195,
       "branch": "feature/background-scheduler-reconciliation-current-mainline",
-      "head": "c2e9c006f29053f977eb67470e568e79ece138a5",
+      "head": "ab571e186726c4c3e55fa07f041ec64fc2b000ec",
       "base_sha": "1581f4a729154e373353f99d5e85ad1f86a67830",
-      "status": "new_repairs_validation_pending",
-      "next": "Complete remaining scheduler/restore security findings, run exact-head CI and fresh review, then reconcile the 467-ahead/16-behind branch with main.",
+      "status": "emulator_profile_stabilization_committed_validation_pending",
+      "next": "Latest process-death retry failed before assertion due API35 default image startup ANRs. Workflow now uses previously successful API30 aosp_atd with animations disabled. Run exact-head CI/review after this infra repair; reconcile main divergence.",
       "ahead_behind": {
         "ahead": 467,
         "behind": 16
@@ -183,35 +183,35 @@
           "status": "unverified",
           "head_sha": null,
           "run_id": null,
-          "note": "Previous run belongs to an older branch head; not current-head evidence."
+          "note": "Historical runs do not validate latest repair."
         },
         {
           "name": "Process-death/no-replay",
           "status": "unverified",
           "head_sha": null,
           "run_id": null,
-          "note": "Previous run belongs to an older branch head; not current-head evidence."
+          "note": "Historical runs do not validate latest repair."
         },
         {
           "name": "Docs hygiene",
           "status": "unverified",
           "head_sha": null,
           "run_id": null,
-          "note": "Previous run belongs to an older branch head; not current-head evidence."
+          "note": "Historical runs do not validate latest repair."
         },
         {
           "name": "Agent Continuity",
           "status": "unverified",
           "head_sha": null,
           "run_id": null,
-          "note": "Previous run belongs to an older branch head; not current-head evidence."
+          "note": "Historical runs do not validate latest repair."
         },
         {
           "name": "CodeRabbit",
           "status": "unverified",
           "head_sha": null,
           "run_id": null,
-          "note": "Previous run belongs to an older branch head; not current-head evidence."
+          "note": "Historical runs do not validate latest repair."
         }
       ],
       "owner_gates": [
@@ -463,7 +463,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Continue parallel repair and cleanup. PR #195 latest exact source/doc head is c2e9c00, with no exact-head workflow evidence; request/obtain Full/Lite, process-death/no-replay, docs hygiene, continuity and fresh review. PR #199/#200/#201/#203 are all diverged and historical CI is not current-head evidence. Do not merge any PR until conflict-safe reconciliation and exact-head gates pass. Preserve Build378 as the last verified APK baseline; branch deletion is not available through the connected GitHub operations.",
+  "next_action": "Continue parallel workstreams. PR #195's latest process-death failure was emulator infrastructure (API35 default com.android.phone ANRs); workflow now matches the API30 aosp_atd configuration that passed on PR #199/#200. Fresh exact-head process-death and all other CI gates pending.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -652,10 +652,11 @@
       "job_ids": [
         "152209724494"
       ],
-      "status": "in_progress",
-      "conclusion": null,
-      "last_checked_at": "2026-12-15T03:55:00Z",
-      "next_action": "Poll scheduler race Full/Lite tests; inspect captured worker exception stack if failure."
+      "status": "completed",
+      "conclusion": "failure",
+      "last_checked_at": "2026-12-15T16:59:00Z",
+      "next_action": "Failure was emulator infrastructure: API 35 default image repeatedly ANR'd com.android.phone and NOUS startup before replay assertion. Workflow now uses API 30 aosp_atd with animations disabled; obtain fresh exact-head run.",
+      "completed_at": "2026-12-15T14:15:45Z"
     },
     {
       "kind": "github_actions",
