@@ -9641,35 +9641,40 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     }
                                     val mergedKeys = providerKeys + cleanRestoredKeys
                                     val mergedLinked = linkedAccounts + restoredLinked
+                                    val modelRestore = if (restoreSettingsSelected) {
+                                        ProviderCatalog.normalizeRestoredProviderModelSettings(providerModels, restored.settings)
+                                    } else null
+                                    val settingsToRestore = modelRestore?.settings ?: restored.settings
                                     restoreMutationStarted = true
                                     providerKeys = mergedKeys
                                     linkedAccounts = mergedLinked
+                                    modelRestore?.let { providerModels = it.providerModels }
 
                                     if (restoreSettingsSelected) {
-                                        restored.settings["provider"]?.toString()?.takeIf { it.isNotBlank() }?.let { selectedProvider = it }
-                                        restored.settings["provider_models_json"]?.toString()?.takeIf { it.isNotBlank() }?.let {
-                                            providerModels = providerModels + parseStringMap(it)
+                                        settingsToRestore["provider"]?.toString()?.takeIf { it.isNotBlank() }?.let { selectedProvider = it }
+                                        settingsToRestore["provider_models_json"]?.toString()?.takeIf { it.isNotBlank() }?.let {
+                                            providerModels = parseStringMap(it)
                                         }
-                                        restored.settings["custom_endpoint_url"]?.toString()?.let { customEndpointUrl = it }
-                                        restored.settings["upgrade_service_url"]?.toString()?.let { upgradeServiceUrl = it }
-                                        restored.settings["system_prompt"]?.toString()?.let { instructions = it }
-                                        restored.settings["voice_style"]?.toString()?.let { voiceStyle = it }
-                                        restored.settings["attitude_style"]?.toString()?.let { attitudeStyle = it }
-                                        restored.settings["personality_preset"]?.toString()?.let { personalityPreset = it }
-                                        restored.settings["response_style"]?.toString()?.let { responseStyle = it }
-                                        (restored.settings["proactive_followups"] as? Boolean)?.let { proactiveFollowUps = it }
-                                        (restored.settings["allow_adult_content"] as? Boolean)?.let { allowAdultContent = it }
-                                        (restored.settings["show_chat_tips"] as? Boolean)?.let { tipsEnabled = it }
-                                        (restored.settings["web_search"] as? Boolean)?.let { webSearch = it }
-                                        (restored.settings["free_only_mode"] as? Boolean)?.let { freeOnlyMode = it }
-                                        (restored.settings["automatic_fallback"] as? Boolean)?.let { automaticFallback = it }
-                                        (restored.settings["allow_paid_api"] as? Boolean)?.let { allowPaidApi = it }
-                                        (restored.settings["fallback_priority_csv"] as? String)?.let { csv ->
+                                        settingsToRestore["custom_endpoint_url"]?.toString()?.let { customEndpointUrl = it }
+                                        settingsToRestore["upgrade_service_url"]?.toString()?.let { upgradeServiceUrl = it }
+                                        settingsToRestore["system_prompt"]?.toString()?.let { instructions = it }
+                                        settingsToRestore["voice_style"]?.toString()?.let { voiceStyle = it }
+                                        settingsToRestore["attitude_style"]?.toString()?.let { attitudeStyle = it }
+                                        settingsToRestore["personality_preset"]?.toString()?.let { personalityPreset = it }
+                                        settingsToRestore["response_style"]?.toString()?.let { responseStyle = it }
+                                        (settingsToRestore["proactive_followups"] as? Boolean)?.let { proactiveFollowUps = it }
+                                        (settingsToRestore["allow_adult_content"] as? Boolean)?.let { allowAdultContent = it }
+                                        (settingsToRestore["show_chat_tips"] as? Boolean)?.let { tipsEnabled = it }
+                                        (settingsToRestore["web_search"] as? Boolean)?.let { webSearch = it }
+                                        (settingsToRestore["free_only_mode"] as? Boolean)?.let { freeOnlyMode = it }
+                                        (settingsToRestore["automatic_fallback"] as? Boolean)?.let { automaticFallback = it }
+                                        (settingsToRestore["allow_paid_api"] as? Boolean)?.let { allowPaidApi = it }
+                                        (settingsToRestore["fallback_priority_csv"] as? String)?.let { csv ->
                                             fallbackOrder = csv.split(",").map { it.trim() }.filter { it.isNotBlank() }
                                         }
-                                        val rTheme = restored.settings["theme_mode"]?.toString()?.takeIf { it.isNotBlank() } ?: themeMode
-                                        val rScale = (restored.settings["text_scale"] as? Number)?.toFloat() ?: textScale
-                                        val rAccent = restored.settings["accent_color"]?.toString()?.takeIf { it.isNotBlank() } ?: accentColor
+                                        val rTheme = settingsToRestore["theme_mode"]?.toString()?.takeIf { it.isNotBlank() } ?: themeMode
+                                        val rScale = (settingsToRestore["text_scale"] as? Number)?.toFloat() ?: textScale
+                                        val rAccent = settingsToRestore["accent_color"]?.toString()?.takeIf { it.isNotBlank() } ?: accentColor
                                         themeMode = rTheme
                                         textScale = rScale
                                         accentColor = rAccent
@@ -9709,7 +9714,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         }
                                     }
                                     val restoredSettingsCount = if (restoreSettingsSelected) {
-                                        SecureKeyVault.restoreSettingsPreferenceValues(context, restored.settings)
+                                        SecureKeyVault.restoreSettingsPreferenceValues(context, settingsToRestore)
                                     } else 0
                                     val chatReport = if (restoreConversationsSelected) {
                                         SecureKeyVault.restoreAllConversationsDetailed(store, restored.conversationsJson) { importedId ->
