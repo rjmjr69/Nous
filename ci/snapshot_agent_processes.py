@@ -132,10 +132,43 @@ def main() -> int:
             "base_sha": (pull.get("base") or {}).get("sha"),
             "head_branch": head.get("ref"),
             "head_sha": head_sha,
+            "mergeable": pull.get("mergeable"),
+            "mergeable_state": pull.get("mergeable_state"),
+            "changed_files": pull.get("changed_files"),
             "updated_at": pull.get("updated_at"),
             "url": pull.get("html_url"),
             "workflow_runs": run_snapshots,
         })
+
+    # Mainline workflows matter too: a new conversation must recover an APK
+    # build or release validation even when it is not attached to an open PR.
+    main_runs_payload = api_get(
+        f"/repos/{repository}/actions/runs?branch=main&per_page=100"
+    )
+    main_run_snapshots = []
+    for run in main_runs_payload.get("workflow_runs", [])[:20]:
+        jobs_payload = api_get(
+            f"/repos/{repository}/actions/runs/{run['id']}/jobs?per_page=100"
+        )
+        snapshot = summarize_run(run, jobs_payload.get("jobs", []))
+        main_run_snapshots.append(snapshot)
+        for job in snapshot["jobs"]:
+            if job["status"] in {"queued", "in_progress", "waiting"}:
+                process_registry.append({
+                    "kind": "github_actions_job",
+                    "pr": None,
+                    "branch": "main",
+                    "head_sha": run.get("head_sha"),
+                    "run_id": run.get("id"),
+                    "run_name": run.get("name"),
+                    "job_id": job.get("id"),
+                    "job_name": job.get("name"),
+                    "status": job.get("status"),
+                    "started_at": job.get("started_at"),
+                    "last_observed_at": datetime.now(timezone.utc).isoformat(),
+                    "url": job.get("html_url") or run.get("html_url"),
+                    "next_action": "Poll this exact mainline job; inspect logs on failure; do not restart while active.",
+                })
 
     result = {
         "schema_version": 1,
@@ -145,6 +178,7 @@ def main() -> int:
         "main_sha": ((branch.get("commit") or {}).get("sha")),
         "open_pull_request_count": len(pull_snapshots),
         "pull_requests": pull_snapshots,
+        "main_workflow_runs": main_run_snapshots,
         "process_registry": process_registry,
         "recovery_note": (
             "This is a read-only point-in-time observation. GitHub Actions jobs continue independently "
