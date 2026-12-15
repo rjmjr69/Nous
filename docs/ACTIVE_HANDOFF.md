@@ -1,11 +1,49 @@
 # Active NOUS Agent Handoff
 
-**Updated:** 2026-12-14 16:27 UTC  
+**Updated:** 2026-12-15 01:40 UTC  
 **Authority:** Owner direction is to finish verified work into `main`, continue parallel workstreams, and never report branch-only work as integrated.  
 **Source of truth:** GitHub `main`. Dropbox mirror is **not verified current**.  
 **Resume rule:** Read `AGENTS.md`, `docs/AGENT_CONTINUITY_PROTOCOL.md`, `docs/INTEGRATION_ACCEPTANCE_POLICY.md`, `docs/GUI_RESEARCH_AND_DIRECTION.md`, `docs/ROADMAP.md`, this handoff and `docs/agent-state.json`; then verify live refs and exact-head checks.
 
-## Current live status — 2026-12-14 22:28 UTC (authoritative; supersedes historical sections below)
+## Current live status — 2026-12-15 01:40 UTC (authoritative)
+
+### Mainline and verified APK
+
+- Current main SHA: `6392472dad5014054ba5ae73e6e095a764819c96`. Application source remains Build378; the latest main commit is documentation-only.
+- Latest integrated app: Build378 / versionName `1.10.324` / versionCode `378`; exact-main Android CI run `49412900410` passed on source SHA `b3f969c62f8faea92257b52856cb43a7dbda673f`.
+- Full debug APK: 49,988,742 bytes; SHA-256 `afbd0068f312bb5ee1882f7971ea5aa7f9a7d21e688f1b367323d7357a7aa770`; package `com.aetherai.app`.
+- Lite debug APK: 28,936,332 bytes; SHA-256 `9f1fba0b2ecd89991b1de9c6985fa1d5de84f75c4b660b7efa425a6282f8e0a8`; package `com.aetherai.app.lite`. Lite is 423,796 bytes below the 29,360,128-byte (28 MiB) ceiling.
+- Dropbox Build378 installer bundle, source archive, diagnostics and supply-chain evidence uploads are complete. Metadata confirms exact paths, file IDs, sizes and Dropbox content_hash values; those values are not source-side SHA-256 equivalence proofs. See `docs/agent-state.json`.
+- Process-death/no-replay last passed on `cb82bdb343488f97c329a5cf49917a461e891f6c`; no new pass is recorded on main `6392472`. Physical ARM64 owner-device acceptance remains pending.
+
+### Active workstreams
+
+| PR | Current source head | Status |
+|---|---|---|
+| #195 scheduler/security/restore | `73d1df96f2058becf2c8cfbb8e2527a6ba8cc6f9` | Full/Lite and process-death running; docs and continuity passed. Two major review findings were verified fixed and resolved. |
+| #199 HTML/CDATA parser | `6961e66577cb2f7af5bbb77e379195eff5863e2f` | Full/Lite and process-death running; docs and continuity passed after the state-ledger repair. |
+| #200 credential durability | `cf07a63ec357e57208afcabe0797e3544666e22e` | Full/Lite and process-death running; docs and continuity passed. Shared quota writer now uses the same preference lock; major review finding resolved. |
+| #201 Gradle wrapper security | Code head `31354f6af5519200562a9b6e6860100f2b79d230` | GNU `timeout` dependency removed; portable Python deadline/retry implementation and static contract committed. Exact-head Full/Lite, process-death, docs and continuity are rerunning after test/ledger updates. |
+| #202 combined toolchain trial | `9efcc64736212b7fb1a4caaac7b35fb32276224c` | Full/Lite and process-death running; docs and continuity passed. Keep isolated pending Gradle/KGP/KSP compatibility evidence. |
+| #203 chat GUI progressive disclosure | `31258cfcf4c4bd20adc43d50b3ce1950f96741b1` | Full/Lite and process-death running; docs and continuity passed. |
+
+### PR #201 bootstrap repair
+
+The cold-cache Gradle bootstrap no longer requires GNU coreutils `timeout`, which is absent on stock macOS/BSD hosts. Python 3 now owns one 330-second monotonic deadline, at most three attempts, bounded curl/wget subprocesses and a bounded urllib fallback. Partial downloads are removed before retry. The existing SHA-256 verification still precedes archive promotion; ZIP traversal, symlink, entry-count and expanded-size checks remain in place. The first exact-head test run found only a test expectation mismatch for curl's split argv entries; that expectation was corrected. The new exact-head validation is pending.
+
+### GUI direction
+
+PR #203 reduces repeated transcript noise without hiding provider/model identity, routing mode, cost or fallback explanations. Long planned route sequences and attempt traces are collapsed behind an accessible per-message control. Continue the visual refinement separately: composer polish, smoother surface depth/corners, subtle logo treatment, responsive behavior and reduced-motion/accessibility checks. Do not add dependencies or restore a crowded dashboard.
+
+### Operating rules
+
+- Keep independent workstreams moving while CI, emulators, reviews and artifact operations run; never wait idle.
+- Do not merge failed/unverified exact-head gates or unresolved major security/data-integrity findings.
+- Treat emulator startup/ANR failures as failed acceptance gates, not app passes.
+- After each merge, verify the resulting main SHA, run mainline CI, inspect Full/Lite package/version/size/SHA-256, and archive exact artifacts in Dropbox.
+- Keep code/directive changes recorded in the relevant canonical documentation and reconcile the machine ledger and living handoff.
+
+## Previous live status snapshot — 2026-12-14 22:28 UTC (superseded by the 01:40 UTC refresh above)
 
 ### Mainline and release evidence
 
@@ -25,6 +63,8 @@
 ### Nonblocking operating rule and next actions
 
 Do not wait idle for any workflow, review or artifact operation. Keep independent research, code review, fixes, tests and documentation moving, then revisit in-flight results. Current order: (1) finish PR #195 exact-head Full/Lite and process-death; (2) finish PR #199 parser validation/review; (3) rerun PR #200 process-death on the updated harness; (4) finish PR #202 exact-head Full/Lite/process-death/review; (5) merge only after every gate passes. After merge, verify main SHA, APK metadata, size, signer and SHA-256; archive exact artifacts to Dropbox and obtain physical ARM64 acceptance.
+
+> **Historical material follows:** sections below are retained for traceability and prior decisions. Their old current-status claims are superseded by the live status table above and `docs/agent-state.json`.
 
 ## Mainline checkpoint
 
@@ -227,7 +267,7 @@ Do not ask the owner to repeat this operating directive. It is persistent projec
 - Full: `NOUS-v1.10.324-full-debug.apk`, 49,988,742 bytes, SHA-256 `afbd0068f312bb5ee1882f7971ea5aa7f9a7d21e688f1b367323d7357a7aa770`, package `com.aetherai.app`.
 - Lite: `NOUS-v1.10.324-lite-debug.apk`, 28,936,332 bytes, SHA-256 `9f1fba0b2ecd89991b1de9c6985fa1d5de84f75c4b660b7efa425a6282f8e0a8`, package `com.aetherai.app.lite`. Lite remains 423,796 bytes under the 29,360,128-byte (28 MiB) limit, comfortably above the required 100 KB headroom.
 - ZIP archive: 66,905,180 bytes, SHA-256 `421e342a6f679d4de07c01747c031b640b5cad6e78c84feffdd02d20c172feb4`.
-- The latest successful process-death/no-replay result remains run `49373621544` on `cb82bdb`; subsequent main commits changed only the Gradle bootstrap regression test. Do not claim a new process-death pass on `b3f969c`.
+- The latest successful process-death/no-replay result remains run `49373621544` on `cb82bdb`. The `cb82bdb..b3f969c` delta also changes `AetherAI/gradlew`, `.github/workflows/build.yml` and `scripts/test-agent-process-death.sh`, in addition to `ci/test_gradle_bootstrap.py`; the older process-death pass is therefore not exact evidence for the newer bootstrap/harness. No new process-death pass is recorded on `b3f969c` or current main `6392472`.
 - Dropbox `/NOUS/Builds/APK/` currently has Build376 but not Build378. The new Build378 artifact has been retrieved and verified locally; Dropbox transfer is still pending, so do not claim it is archived.
 
 

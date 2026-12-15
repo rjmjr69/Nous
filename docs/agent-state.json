@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T01:38:55Z",
+  "updated_at_utc": "2026-12-15T01:40:01Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -906,7 +906,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Continue independent lanes while workflows run. Validate PR #201's portable Gradle bootstrap without GNU timeout; finish PR #195 and #200 security acceptance; complete PR #199 parser validation; keep #202 isolated pending toolchain compatibility; and continue GUI PR #203. Do not merge failed or unverified candidates.",
+  "next_action": "Finish PR201 exact-head Full/Lite and process-death validation after the portable bootstrap/test/ledger updates. Continue independent PR195, PR199, PR200, PR202 and GUI PR203 workstreams; do not merge failed or unverified candidates.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -994,13 +994,16 @@
     }
   },
   "last_completed": {
-    "action": "Removed the GNU-timeout dependency from the Gradle cold-cache bootstrap using a Python-owned monotonic deadline, bounded retries and subprocess termination; added static regression checks and documented the behavior. Reconciled Build378 Dropbox metadata and active workstream pointers.",
+    "action": "Refreshed the live handoff and machine ledger; recorded Build378 Dropbox file IDs, sizes and per-file Dropbox content_hash values; documented the portable Gradle bootstrap and exact-head validation queue.",
     "evidence": [
       "PR201 code head before ledger update:31354f6af5519200562a9b6e6860100f2b79d230",
       "Portable download uses at most three attempts within 330 seconds",
       "Checksum verification and safe extraction remain mandatory",
       "Build378 Dropbox file IDs, sizes and content_hash values recorded",
-      "Exact-head PR201 checks require rerun after this ledger update"
+      "Exact-head PR201 checks require rerun after this ledger update",
+      "Handoff refresh and PR201 ledger checkpoint committed together",
+      "Dropbox content_hash values recorded for all four Build378 uploads",
+      "PR201 portable bootstrap source head:31354f6af5519200562a9b6e6860100f2b79d230"
     ]
   },
   "mainline_validation": {
