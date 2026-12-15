@@ -153,6 +153,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import com.aetherai.app.data.PhoneCommandExecutor
 import com.aetherai.app.data.PhoneCommandOutcome
+import com.aetherai.app.data.dispatchPhonePermissionRequests
 import com.aetherai.app.data.NousTriggerEngine
 import com.aetherai.app.data.PendingTriggerAction
 import com.aetherai.app.data.TextNotificationListenerService
@@ -361,13 +362,18 @@ class MainActivity : ComponentActivity() {
         var providerKeysReadFailure: String? = null
         var linkedAccountsReadFailure: String? = null
         var secureVaultReadFailure: String? = null
-        val savedKeys = try {
+        val restoreRecoveryBlocked = SecureKeyVault.hasUnresolvedSystemRestoreRollback(this)
+        val savedKeys = if (restoreRecoveryBlocked) {
+            mutableMapOf()
+        } else try {
             SecureKeyVault.loadProviderKeys(this, prefs)
         } catch (error: Exception) {
             providerKeysReadFailure = error.message ?: "Saved provider credentials could not be opened securely."
             mutableMapOf()
         }
-        val savedLinkedAccounts = try {
+        val savedLinkedAccounts = if (restoreRecoveryBlocked) {
+            mutableMapOf()
+        } else try {
             ProviderAccountLinker.parseLinkedAccountsJson(
                 SecureKeyVault.loadLinkedAccountsJson(this, prefs)
             ).toMutableMap()
@@ -375,7 +381,11 @@ class MainActivity : ComponentActivity() {
             linkedAccountsReadFailure = error.message ?: "Saved linked provider accounts could not be opened securely."
             mutableMapOf()
         }
-        secureVaultReadFailure = providerKeysReadFailure ?: linkedAccountsReadFailure
+        secureVaultReadFailure = if (restoreRecoveryBlocked) {
+            "An interrupted system restore remains unresolved; saved credentials and linked accounts are temporarily unavailable."
+        } else {
+            providerKeysReadFailure ?: linkedAccountsReadFailure
+        }
         if (secureVaultReadFailure != null) {
             android.widget.Toast.makeText(
                 this,
@@ -655,9 +665,11 @@ class MainActivity : ComponentActivity() {
                             refreshCommittedProviderKeys()
                         }.onFailure { err ->
                             credentialSaveErrors += err.message ?: "Provider credentials could not be saved."
-                            // The encrypted blob can commit before a later cleanup step fails.
-                            // Re-read the authoritative domain before any later full-map writer.
-                            refreshCommittedProviderKeys()
+                            // Read back only when ciphertext commit and verification succeeded;
+                            // a failed commit can still be visible through SharedPreferences' memory cache.
+                            if (SecureKeyVault.isDurableCredentialCleanupFailure(err)) {
+                                refreshCommittedProviderKeys()
+                            }
                         }
                         if (saveCredentials) runCatching {
                             val linkedJson = ProviderAccountLinker.serializeLinkedAccountsJson(linkedMap)
@@ -676,8 +688,11 @@ class MainActivity : ComponentActivity() {
                             refreshCommittedLinkedAccounts()
                         }.onFailure { err ->
                             credentialSaveErrors += err.message ?: "Linked provider accounts could not be saved."
-                            // Reconcile this domain independently if persistence committed before cleanup failed.
-                            refreshCommittedLinkedAccounts()
+                            // Do not treat same-instance SharedPreferences readback as durability after
+                            // a failed ciphertext commit. Cleanup failure is the only durable-write error.
+                            if (SecureKeyVault.isDurableCredentialCleanupFailure(err)) {
+                                refreshCommittedLinkedAccounts()
+                            }
                         }
                         if (credentialSaveErrors.isNotEmpty()) {
                             android.widget.Toast.makeText(
@@ -3956,21 +3971,57 @@ private fun NousApp(
     val messages = remember { mutableStateListOf<ChatMessage>().apply { addAll(initialMessages) } }
     var conversationId by remember { mutableStateOf(initialConversationId) }
     var pendingSmsConfirmation by remember { mutableStateOf<PhoneCommandOutcome?>(null) }
+    var pendingSmsOwnerSessionId by remember { mutableStateOf("") }
     var editableSmsBody by remember { mutableStateOf("") }
-    val smsPermissionsLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
-    ) { grantedMap ->
-        val anyGranted = grantedMap.values.any { it }
-        if (anyGranted) {
+        val smsReadPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
             val msgs = DeviceCapabilities.readSmsInbox(context, limit = 6)
             val summary = if (msgs.isNotEmpty()) {
-                "SMS access granted. Recent inbox messages:\n" + msgs.joinToString("\n") { "• ${'$'}{it.address}: ${'$'}{it.body}" }
+                "SMS read permission granted. Recent inbox messages:\n" + msgs.joinToString("\n") { "• ${it.address}: ${it.body}" }
             } else {
-                "SMS access granted. No inbox messages found."
+                "SMS read permission granted. No inbox messages found."
             }
             messages.add(ChatMessage(text = summary, fromUser = false, modelId = "sms"))
         } else {
-            error = "SMS permission was not granted. On sideloaded builds, open App info → ⋮ → Allow restricted settings, then enable SMS permission."
+            error = "SMS read permission was not granted. On sideloaded builds, open App info → ⋮ → Allow restricted settings, then enable SMS permission."
+        }
+    }
+
+    fun openPendingSmsComposer() {
+        val pending = pendingSmsConfirmation ?: return
+        val expectedOwnerSessionId = pendingSmsOwnerSessionId
+        val notificationId = pending.confirmSmsAlertId
+        val result = if (!notificationId.isNullOrBlank()) {
+            com.aetherai.app.data.TextNotificationListenerService.sendNotificationReply(
+                context = context,
+                alertId = notificationId,
+                replyText = editableSmsBody,
+                expectedOwnerSessionId = expectedOwnerSessionId
+            )
+        } else {
+            PhoneCommandExecutor.openConfirmedSmsComposer(
+                context = context,
+                phoneNumber = pending.confirmSmsNumber.orEmpty(),
+                messageBody = editableSmsBody,
+                expectedOwnerSessionId = expectedOwnerSessionId
+            )
+        }
+        result.onSuccess { sentMessage ->
+            messages.add(
+                ChatMessage(
+                    text = sentMessage,
+                    fromUser = false,
+                    providerName = "NOUS Voice & Phone Tool",
+                    modelId = "sms"
+                )
+            )
+            pendingSmsConfirmation = null
+            pendingSmsOwnerSessionId = ""
+            editableSmsBody = ""
+        }.onFailure { failure ->
+            error = failure.message ?: "The message was not sent. Review the permission and owner security state, then retry."
         }
     }
 
@@ -5356,16 +5407,23 @@ private fun NousApp(
         val phoneCmd = if (guestMode) null else DeviceCapabilities.parseVoiceOrTextPhoneCommand(userText)
         if (phoneCmd != null) {
             val outcome = PhoneCommandExecutor.execute(context, phoneCmd, flashlightEnabled)
+            // Phone commands may enqueue a per-action approval synchronously. Refresh the
+            // banner from the durable queue so scroll/navigation approvals are visible at once.
+            pendingTriggerActions = NousTriggerEngine.loadPendingActions(context)
             outcome.updatedFlashlightState?.let { flashlightEnabled = it }
-            if (outcome.requestContactsPermission) {
-                contactsPermissionLauncher.launch(PhoneCommandExecutor.contactsPermission)
-            if (outcome.requestSmsPermissions) {
-                smsPermissionsLauncher.launch(DeviceCapabilities.smsReadSendPermissions)
-            }
+            dispatchPhonePermissionRequests(
+                outcome,
+                requestContacts = {
+                    contactsPermissionLauncher.launch(PhoneCommandExecutor.contactsPermission)
+                },
+                requestSmsRead = {
+                    smsReadPermissionLauncher.launch(DeviceCapabilities.smsReadPermission)
+                }
+            )
             if (outcome.confirmSmsNumber != null || outcome.confirmSmsAlertId != null) {
                 editableSmsBody = outcome.confirmSmsBody
+                pendingSmsOwnerSessionId = com.aetherai.app.data.OwnerAccessController.currentOwnerSessionId(context)
                 pendingSmsConfirmation = outcome
-            }
             }
             if (outcome.requestLocationPermission) {
                 locationPermissionLauncher.launch(DeviceCapabilities.locationPermissions)
@@ -5443,6 +5501,58 @@ private fun NousApp(
         )
     }
 
+    pendingSmsConfirmation?.let { sms ->
+        AlertDialog(
+            onDismissRequest = {
+                pendingSmsConfirmation = null
+                pendingSmsOwnerSessionId = ""
+                editableSmsBody = ""
+            },
+            containerColor = Panel,
+            title = {
+                Text(
+                    if (sms.confirmSmsAlertId != null) "Review reply before sending" else "Review text before opening SMS app",
+                    color = OnInk,
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Column {
+                    Text(
+                        if (sms.confirmSmsAlertId != null) {
+                            "Reply to ${sms.confirmSmsLabel.ifBlank { "the selected notification" }} using its active notification reply action after you confirm."
+                        } else {
+                            "NOUS will open your messaging app with this draft. Review the recipient and message, then tap Send there.\nRecipient: ${sms.confirmSmsLabel.ifBlank { sms.confirmSmsNumber.orEmpty() }}\n${sms.confirmSmsNumber.orEmpty()}"
+                        },
+                        color = Muted
+                    )
+                    androidx.compose.material3.OutlinedTextField(
+                        value = editableSmsBody,
+                        onValueChange = { editableSmsBody = it },
+                        label = { Text("Message") },
+                        minLines = 2,
+                        maxLines = 5,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = editableSmsBody.isNotBlank() &&
+                        (sms.confirmSmsAlertId != null || !sms.confirmSmsNumber.isNullOrBlank()),
+                    onClick = { openPendingSmsComposer() }
+                ) { Text(if (sms.confirmSmsAlertId != null) "Send reply" else "Open SMS app", color = Cyan) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    pendingSmsConfirmation = null
+                    pendingSmsOwnerSessionId = ""
+                    editableSmsBody = ""
+                }) { Text("Cancel", color = Muted) }
+            }
+        )
+    }
+
     var showPhoneShortcuts by remember { mutableStateOf(false) }
     var showSystemShortcuts by remember { mutableStateOf(false) }
     LaunchedEffect(guestMode) {
@@ -5452,6 +5562,9 @@ private fun NousApp(
             showPhoneShortcuts = false
             showSystemShortcuts = false
             pendingCall = null
+            pendingSmsConfirmation = null
+            pendingSmsOwnerSessionId = ""
+            editableSmsBody = ""
             exportTarget = null
         }
     }
@@ -5460,6 +5573,11 @@ private fun NousApp(
     BackHandler(enabled = !showExitConfirmDialog) {
         when {
             guestMode -> endGuestSession()
+            pendingSmsConfirmation != null -> {
+                pendingSmsConfirmation = null
+                pendingSmsOwnerSessionId = ""
+                editableSmsBody = ""
+            }
             pendingCall != null -> pendingCall = null
             exportTarget != null -> exportTarget = null
             showAppFactoryDialog -> if (!appFactoryBusy) showAppFactoryDialog = false
@@ -5739,7 +5857,10 @@ private fun NousApp(
                                                 pendingTriggerActions = NousTriggerEngine.loadPendingActions(context)
                                                 messages.add(ChatMessage(text = msg, fromUser = false, providerName = "NOUS Trigger Engine", modelId = "trigger"))
                                             }
-                                            .onFailure { err -> error = err.message ?: "Could not send reply." }
+                                            .onFailure { err ->
+                                                pendingTriggerActions = NousTriggerEngine.loadPendingActions(context)
+                                                error = err.message ?: "Reply was not confirmed. Review the notification before creating another approval."
+                                            }
                                     }
                                 },
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
@@ -5751,6 +5872,8 @@ private fun NousApp(
                             nextPendingAction.draftReply.startsWith("UI_CLICK:") ||
                             nextPendingAction.draftReply.startsWith("UI_TYPE:") ||
                             nextPendingAction.draftReply.startsWith("UI_SEQ:") ||
+                            nextPendingAction.draftReply.startsWith("UI_SCROLL:") ||
+                            nextPendingAction.draftReply.startsWith("UI_GLOBAL_NAV:") ||
                             nextPendingAction.draftReply.startsWith("MCP_CALL:")
                         ) {
                             TextButton(
@@ -5762,42 +5885,74 @@ private fun NousApp(
                                         val connId = payload.substringBefore("|")
                                         val queryArg = payload.substringAfter("|", "")
                                         val conn = NousSkillPackEngine.loadConnectors(context).firstOrNull { it.id == connId }
-                                        val remaining = pendingTriggerActions.filterNot { it.id == nextPendingAction.id }
-                                        NousTriggerEngine.savePendingActions(context, remaining)
-                                        pendingTriggerActions = remaining
                                         if (conn == null) {
                                             error = "Connector not found."
                                         } else {
-                                            scope.launch {
-                                                NousDeepControlGuard.recordAudit(context, "CONNECTOR_APPROVED", "${conn.name} (${conn.method})", "EXECUTING")
-        NousSkillPackEngine.executeApprovedConnectorAction(context, conn, queryArg)
-                                                    .onSuccess { out ->
-                                                        messages.add(ChatMessage(text = "[${conn.name} Output]\n$out", fromUser = false, providerName = "NOUS Connector", modelId = "mcp"))
+                                            val remaining = NousTriggerEngine.dismissPendingAction(context, nextPendingAction.id)
+                                            if (remaining == null) {
+                                                error = "The approval is no longer in the live queue or could not be durably retired; connector action was not executed."
+                                            } else {
+                                                pendingTriggerActions = remaining
+                                                val expectedOwnerSessionId = com.aetherai.app.data.OwnerAccessController.currentOwnerSessionId(context)
+                                                if (guestMode || !ownerUnlocked || !ownerDataGate.canAccessOwnerData() ||
+                                                    !com.aetherai.app.data.OwnerAccessController.isOwnerSessionActive(context) ||
+                                                    expectedOwnerSessionId.isBlank()
+                                                ) {
+                                                    error = "Owner authorization changed after approval; no connector request was dispatched."
+                                                } else {
+                                                    scope.launch {
+                                                        NousDeepControlGuard.recordAudit(context, "CONNECTOR_APPROVED", conn.name + " (" + conn.method + ")", "EXECUTING")
+                                                        NousSkillPackEngine.executeApprovedConnectorAction(context, conn, queryArg, expectedOwnerSessionId)
+                                                            .onSuccess { out ->
+                                                                messages.add(ChatMessage(text = "[" + conn.name + " Output]\n" + out, fromUser = false, providerName = "NOUS Connector", modelId = "mcp"))
+                                                            }
+                                                            .onFailure { err ->
+                                                                error = err.message ?: "Connector execution failed."
+                                                            }
                                                     }
-                                                    .onFailure { err ->
-                                                        error = err.message ?: "Connector execution failed."
-                                                    }
+                                                }
                                             }
                                         }
                                     } else {
                                         val svc = NousAccessibilityControlService.instance
-                                        val execRes = if (svc == null) {
-                                            Result.failure(IllegalStateException("Accessibility UI service is not connected."))
-                                        } else if (nextPendingAction.draftReply.startsWith("UI_CLICK:")) {
-                                            svc.clickElementByLabel(nextPendingAction.draftReply.removePrefix("UI_CLICK:"))
-                                        } else if (nextPendingAction.draftReply.startsWith("UI_TYPE:")) {
-                                            svc.inputTextIntoFocusedField(nextPendingAction.draftReply.removePrefix("UI_TYPE:"))
+                                        if (svc == null) {
+                                            error = "Accessibility UI service is not connected."
                                         } else {
-                                            val seqSteps = nextPendingAction.draftReply.removePrefix("UI_SEQ:").split("->")
-                                            svc.executeBoundedSequence(seqSteps)
-                                        }
-                                        val remaining = pendingTriggerActions.filterNot { it.id == nextPendingAction.id }
-                                        NousTriggerEngine.savePendingActions(context, remaining)
-                                        pendingTriggerActions = remaining
-                                        execRes.onSuccess { msg ->
-                                            messages.add(ChatMessage(text = msg, fromUser = false, providerName = "NOUS Screen Control", modelId = "screen-ui"))
-                                        }.onFailure { err ->
-                                            error = err.message ?: "Screen action failed."
+                                            val remaining = NousTriggerEngine.dismissPendingAction(context, nextPendingAction.id)
+                                            if (remaining == null) {
+                                                error = "The approval is no longer in the live queue or could not be durably retired; no screen action was executed."
+                                            } else {
+                                                pendingTriggerActions = remaining
+                                                val execRes = if (nextPendingAction.draftReply.startsWith("UI_CLICK:")) {
+                                                    svc.clickElementByLabel(nextPendingAction.draftReply.removePrefix("UI_CLICK:"))
+                                                } else if (nextPendingAction.draftReply.startsWith("UI_TYPE:")) {
+                                                    svc.inputTextIntoFocusedField(nextPendingAction.draftReply.removePrefix("UI_TYPE:"))
+                                                } else if (nextPendingAction.draftReply.startsWith("UI_SCROLL:")) {
+                                                    val direction = nextPendingAction.draftReply.removePrefix("UI_SCROLL:")
+                                                    if (direction == "forward" || direction == "backward") {
+                                                        svc.scrollScreen(direction == "forward")
+                                                    } else {
+                                                        Result.failure(IllegalArgumentException("Invalid approved scroll direction."))
+                                                    }
+                                                } else if (nextPendingAction.draftReply.startsWith("UI_GLOBAL_NAV:")) {
+                                                    val payload = nextPendingAction.draftReply.removePrefix("UI_GLOBAL_NAV:")
+                                                    val actionId = payload.substringBefore("|").toIntOrNull()
+                                                    val label = payload.substringAfter("|", "")
+                                                    if (actionId != null && label.isNotBlank()) {
+                                                        svc.performGlobalNav(actionId, label)
+                                                    } else {
+                                                        Result.failure(IllegalArgumentException("Invalid approved system navigation action."))
+                                                    }
+                                                } else {
+                                                    val seqSteps = nextPendingAction.draftReply.removePrefix("UI_SEQ:").split("->")
+                                                    svc.executeBoundedSequence(seqSteps)
+                                                }
+                                                execRes.onSuccess { msg ->
+                                                    messages.add(ChatMessage(text = msg, fromUser = false, providerName = "NOUS Screen Control", modelId = "screen-ui"))
+                                                }.onFailure { err ->
+                                                    error = err.message ?: "Screen action failed. The approval was retired and will not replay."
+                                                }
+                                            }
                                         }
                                     }
                                 },
@@ -5811,10 +5966,13 @@ private fun NousApp(
                                 if (guestMode || !ownerUnlocked || !ownerDataGate.canAccessOwnerData()) {
                                     error = "Unlock owner mode before editing this pending action."
                                 } else {
-                                    draft = nextPendingAction.draftReply.ifBlank { nextPendingAction.summary }
-                                    val remaining = pendingTriggerActions.filterNot { it.id == nextPendingAction.id }
-                                    NousTriggerEngine.savePendingActions(context, remaining)
-                                    pendingTriggerActions = remaining
+                                    val remaining = NousTriggerEngine.dismissPendingAction(context, nextPendingAction.id)
+                                    if (remaining != null) {
+                                        pendingTriggerActions = remaining
+                                        draft = nextPendingAction.draftReply.ifBlank { nextPendingAction.summary }
+                                    } else {
+                                        error = "The approval is no longer in the live queue or could not be durably retired."
+                                    }
                                 }
                             },
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
@@ -5826,9 +5984,12 @@ private fun NousApp(
                                 if (guestMode || !ownerUnlocked || !ownerDataGate.canAccessOwnerData()) {
                                     error = "Unlock owner mode before dismissing this pending action."
                                 } else {
-                                    val remaining = pendingTriggerActions.filterNot { it.id == nextPendingAction.id }
-                                    NousTriggerEngine.savePendingActions(context, remaining)
-                                    pendingTriggerActions = remaining
+                                    val remaining = NousTriggerEngine.dismissPendingAction(context, nextPendingAction.id)
+                                    if (remaining != null) {
+                                        pendingTriggerActions = remaining
+                                    } else {
+                                        error = "The approval is no longer in the live queue or could not be durably dismissed."
+                                    }
                                 }
                             },
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
@@ -6074,7 +6235,9 @@ private fun NousApp(
                                 showPhoneShortcuts = false
                                 runCatching {
                                     context.cacheDir.listFiles { f -> f.name.startsWith("nous_capture_") || f.name.startsWith("aether_capture_") }?.forEach { it.delete() }
-                                    val file = File(context.cacheDir, "nous_capture_${System.currentTimeMillis()}.jpg")
+                                    val cameraCacheDir = File(context.cacheDir, "nous-captures").apply { mkdirs() }
+                                    cameraCacheDir.listFiles()?.forEach { it.delete() }
+                                    val file = File(cameraCacheDir, "nous_capture_${System.currentTimeMillis()}.jpg")
                                     val generatedUri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
                                     cameraUri = generatedUri
                                     cameraPrefs.edit().putString("pending_camera_uri", generatedUri.toString()).apply()
@@ -7316,8 +7479,19 @@ private fun NousApp(
                     // Emergency Kill Switch
                     Button(
                         onClick = {
-                            policy = NousDeepControlGuard.emergencyDisarmAll(context)
-                            NousHeartbeatWorker.syncSchedule(context, policy)
+                            val disarmed = NousDeepControlGuard.emergencyDisarmAll(context) { reconciled ->
+                                statusMsg = if (reconciled) {
+                                    "Emergency disarm complete; background schedule cancelled."
+                                } else {
+                                    "Emergency disarm is saved; scheduler cancellation is unconfirmed and remains pending."
+                                }
+                            }
+                            if (disarmed != null) {
+                                policy = disarmed
+                                statusMsg = "Emergency disarm saved; cancelling the background schedule..."
+                            } else {
+                                statusMsg = "Emergency disarm could not be persisted. The previous policy remains in effect."
+                            }
                             auditEntries = NousDeepControlGuard.loadAuditLog(context)
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB71C1C)),
@@ -7358,9 +7532,14 @@ private fun NousApp(
                                 } else {
                                     policy.copy(accessibilityUiEnabled = false, armedUntilMillis = 0L)
                                 }
-                                NousDeepControlGuard.savePolicy(context, updated)
-                                NousDeepControlGuard.recordAudit(context, "UI_OPT_IN", "Screen UI Control", if (checked) "ENABLED" else "LOCKED_OFF")
-                                policy = updated
+                                val saved = NousDeepControlGuard.savePolicy(context, updated)
+                                if (saved) {
+                                    policy = updated
+                                    NousDeepControlGuard.recordAudit(context, "UI_OPT_IN", "Screen UI Control", if (checked) "ENABLED" else "LOCKED_OFF")
+                                } else {
+                                    NousDeepControlGuard.recordAudit(context, "UI_OPT_IN", "Screen UI Control", "SAVE_FAILED")
+                                    android.widget.Toast.makeText(context, "Could not persist the Screen UI Control setting.", android.widget.Toast.LENGTH_LONG).show()
+                                }
                                 auditEntries = NousDeepControlGuard.loadAuditLog(context)
                             }
                         )
@@ -7375,8 +7554,11 @@ private fun NousApp(
                             checked = policy.requirePerActionConfirm,
                             onCheckedChange = { checked ->
                                 val updated = policy.copy(requirePerActionConfirm = checked)
-                                NousDeepControlGuard.savePolicy(context, updated)
-                                policy = updated
+                                if (NousDeepControlGuard.savePolicy(context, updated)) {
+                                    policy = updated
+                                } else {
+                                    android.widget.Toast.makeText(context, "Could not persist the confirmation setting.", android.widget.Toast.LENGTH_LONG).show()
+                                }
                             }
                         )
                     }
@@ -7385,7 +7567,19 @@ private fun NousApp(
                             listOf(15, 30, 60).forEach { mins ->
                                 OutlinedButton(
                                     onClick = {
-                                        policy = NousDeepControlGuard.armUiAutomationSession(context, mins)
+                                        val armed = NousDeepControlGuard.armUiAutomationSession(context, mins) { reconciled ->
+                                            statusMsg = if (reconciled) {
+                                                "Timed UI session armed; scheduler state reconciled."
+                                            } else {
+                                                "Timed UI session is saved; scheduler state is unconfirmed and remains pending."
+                                            }
+                                        }
+                                        if (armed != null) {
+                                            policy = armed
+                                            statusMsg = "Timed UI session saved; applying scheduler state..."
+                                        } else {
+                                            statusMsg = "Could not persist the timed UI session. The previous policy remains in effect."
+                                        }
                                         auditEntries = NousDeepControlGuard.loadAuditLog(context)
                                     },
                                     modifier = Modifier.weight(1f),
@@ -7413,9 +7607,12 @@ private fun NousApp(
                             val clean = newAllowedPkg.trim()
                             if (clean.isNotEmpty() && !policy.allowedPackages.contains(clean)) {
                                 val updated = policy.copy(allowedPackages = policy.allowedPackages + clean)
-                                NousDeepControlGuard.savePolicy(context, updated)
-                                policy = updated
-                                newAllowedPkg = ""
+                                if (NousDeepControlGuard.savePolicy(context, updated)) {
+                                    policy = updated
+                                    newAllowedPkg = ""
+                                } else {
+                                    android.widget.Toast.makeText(context, "Could not persist the app allowlist change.", android.widget.Toast.LENGTH_LONG).show()
+                                }
                             }
                         }) {
                             Text("Add", color = Cyan, fontSize = 11.sp)
@@ -7443,9 +7640,14 @@ private fun NousApp(
                             checked = policy.mediaControlEnabled,
                             onCheckedChange = { checked ->
                                 val updated = policy.copy(mediaControlEnabled = checked)
-                                NousDeepControlGuard.savePolicy(context, updated)
-                                NousDeepControlGuard.recordAudit(context, "MEDIA_OPT_IN", "Media Controls", if (checked) "ENABLED" else "LOCKED_OFF")
-                                policy = updated
+                                val saved = NousDeepControlGuard.savePolicy(context, updated)
+                                if (saved) {
+                                    policy = updated
+                                    NousDeepControlGuard.recordAudit(context, "MEDIA_OPT_IN", "Media Controls", if (checked) "ENABLED" else "LOCKED_OFF")
+                                } else {
+                                    NousDeepControlGuard.recordAudit(context, "MEDIA_OPT_IN", "Media Controls", "SAVE_FAILED")
+                                    android.widget.Toast.makeText(context, "Could not persist the media-control setting.", android.widget.Toast.LENGTH_LONG).show()
+                                }
                                 auditEntries = NousDeepControlGuard.loadAuditLog(context)
                             }
                         )
@@ -7504,10 +7706,20 @@ private fun NousApp(
                             checked = policy.scheduledHeartbeatEnabled,
                             onCheckedChange = { checked ->
                                 val updated = policy.copy(scheduledHeartbeatEnabled = checked)
-                                NousDeepControlGuard.savePolicy(context, updated)
-                                NousHeartbeatWorker.syncSchedule(context, updated)
-                                NousDeepControlGuard.recordAudit(context, "HEARTBEAT_OPT_IN", "Cron Worker (${updated.heartbeatIntervalMinutes}m)", if (checked) "ENABLED" else "LOCKED_OFF")
-                                policy = updated
+                                val saved = NousDeepControlGuard.savePolicy(context, updated) { reconciled ->
+                                    statusMsg = if (reconciled) {
+                                        "Background heartbeat schedule updated."
+                                    } else {
+                                        "Policy saved; scheduler state is unconfirmed and remains pending."
+                                    }
+                                }
+                                if (saved) {
+                                    policy = updated
+                                    statusMsg = if (checked) "Background heartbeat saved; applying schedule..." else "Background heartbeat disabled; cancellation queued..."
+                                } else {
+                                    statusMsg = "Could not securely save the heartbeat setting; the previous schedule remains unchanged."
+                                }
+                                NousDeepControlGuard.recordAudit(context, "HEARTBEAT_OPT_IN", "Cron Worker", if (saved && checked) "ENABLED" else if (saved) "LOCKED_OFF" else "SAVE_FAILED")
                                 auditEntries = NousDeepControlGuard.loadAuditLog(context)
                             }
                         )
@@ -7518,9 +7730,19 @@ private fun NousApp(
                             OutlinedButton(
                                 onClick = {
                                     val updated = policy.copy(heartbeatIntervalMinutes = intervalMins)
-                                    NousDeepControlGuard.savePolicy(context, updated)
-                                    NousHeartbeatWorker.syncSchedule(context, updated)
-                                    policy = updated
+                                    val saved = NousDeepControlGuard.savePolicy(context, updated) { reconciled ->
+                                        statusMsg = if (reconciled) {
+                                            "Heartbeat interval updated."
+                                        } else {
+                                            "Interval saved; scheduler state is unconfirmed and remains pending."
+                                        }
+                                    }
+                                    if (saved) {
+                                        policy = updated
+                                        statusMsg = "Heartbeat interval saved; applying schedule..."
+                                    } else {
+                                        statusMsg = "Could not save the heartbeat interval; the previous schedule remains unchanged."
+                                    }
                                 },
                                 modifier = Modifier.weight(1f),
                                 contentPadding = PaddingValues(4.dp)
@@ -7544,10 +7766,7 @@ private fun NousApp(
                             onClick = {
                                 scheduleRuleName = "Morning Brief"
                                 scheduleRulePrompt = "Give me a quick morning summary of priorities, alerts, and today's top tasks."
-                                val updated = policy.copy(scheduledHeartbeatEnabled = true, heartbeatIntervalMinutes = 240)
-                                NousDeepControlGuard.savePolicy(context, updated)
-                                NousHeartbeatWorker.syncSchedule(context, updated)
-                                NousTriggerEngine.addRule(
+                                val savedRule = NousTriggerEngine.addRuleDurably(
                                     context = context,
                                     name = scheduleRuleName,
                                     triggerType = "schedule",
@@ -7555,8 +7774,24 @@ private fun NousApp(
                                     promptOrReplyTemplate = scheduleRulePrompt,
                                     autoExecute = false
                                 )
-                                policy = updated
-                                statusMsg = "Hands-off Morning Brief enabled every 4h."
+                                if (savedRule == null) {
+                                    statusMsg = "Morning Brief could not be saved. The background schedule was not changed."
+                                } else {
+                                    val updated = policy.copy(scheduledHeartbeatEnabled = true, heartbeatIntervalMinutes = 240)
+                                    val savedPolicy = NousDeepControlGuard.savePolicy(context, updated) { reconciled ->
+                                        statusMsg = if (reconciled) {
+                                            "Morning Brief saved and the 4-hour schedule is active."
+                                        } else {
+                                            "Morning Brief saved; scheduler state is unconfirmed and remains pending."
+                                        }
+                                    }
+                                    if (savedPolicy) {
+                                        policy = updated
+                                        statusMsg = "Morning Brief saved; applying the 4-hour schedule..."
+                                    } else {
+                                        statusMsg = "Morning Brief rule saved, but the schedule setting could not be committed."
+                                    }
+                                }
                             },
                             modifier = Modifier.weight(1f),
                             contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
@@ -7567,10 +7802,7 @@ private fun NousApp(
                             onClick = {
                                 scheduleRuleName = "Alert Watch"
                                 scheduleRulePrompt = "Check recent notifications and flag anything needing my attention."
-                                val updated = policy.copy(scheduledHeartbeatEnabled = true, heartbeatIntervalMinutes = 60)
-                                NousDeepControlGuard.savePolicy(context, updated)
-                                NousHeartbeatWorker.syncSchedule(context, updated)
-                                NousTriggerEngine.addRule(
+                                val savedRule = NousTriggerEngine.addRuleDurably(
                                     context = context,
                                     name = scheduleRuleName,
                                     triggerType = "schedule",
@@ -7578,8 +7810,24 @@ private fun NousApp(
                                     promptOrReplyTemplate = scheduleRulePrompt,
                                     autoExecute = false
                                 )
-                                policy = updated
-                                statusMsg = "Hands-off Alert Watch enabled every 1h."
+                                if (savedRule == null) {
+                                    statusMsg = "Alert Watch could not be saved. The background schedule was not changed."
+                                } else {
+                                    val updated = policy.copy(scheduledHeartbeatEnabled = true, heartbeatIntervalMinutes = 60)
+                                    val savedPolicy = NousDeepControlGuard.savePolicy(context, updated) { reconciled ->
+                                        statusMsg = if (reconciled) {
+                                            "Alert Watch saved and the hourly schedule is active."
+                                        } else {
+                                            "Alert Watch saved; scheduler state is unconfirmed and remains pending."
+                                        }
+                                    }
+                                    if (savedPolicy) {
+                                        policy = updated
+                                        statusMsg = "Alert Watch saved; applying the hourly schedule..."
+                                    } else {
+                                        statusMsg = "Alert Watch rule saved, but the schedule setting could not be committed."
+                                    }
+                                }
                             },
                             modifier = Modifier.weight(1f),
                             contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
@@ -7610,7 +7858,7 @@ private fun NousApp(
                                 run {
                                     val resolvedTaskName = scheduleRuleName.ifBlank { "Morning Brief" }
                                     val resolvedPrompt = scheduleRulePrompt.ifBlank { "Summarize recent alerts and tasks." }
-                                    NousTriggerEngine.addRule(
+                                    val savedRule = NousTriggerEngine.addRuleDurably(
                                         context = context,
                                         name = resolvedTaskName,
                                         triggerType = "schedule",
@@ -7618,9 +7866,13 @@ private fun NousApp(
                                         promptOrReplyTemplate = resolvedPrompt,
                                         autoExecute = false
                                     )
-                                    statusMsg = "Saved '$resolvedTaskName' check-in rule." 
-                                    scheduleRuleName = ""
-                                    scheduleRulePrompt = ""
+                                    if (savedRule != null) {
+                                        statusMsg = "Saved '$resolvedTaskName' check-in rule."
+                                        scheduleRuleName = ""
+                                        scheduleRulePrompt = ""
+                                    } else {
+                                        statusMsg = "Could not persist the check-in rule. Please retry."
+                                    }
                                 }
                             },
                             modifier = Modifier.weight(1f)
@@ -7759,7 +8011,7 @@ private fun NousApp(
                     Button(
                         onClick = {
                             if (newRulePattern.isNotBlank() || newRuleName.isNotBlank()) {
-                                NousTriggerEngine.addRule(
+                                val savedRule = NousTriggerEngine.addRuleDurably(
                                     context = context,
                                     name = newRuleName.ifBlank { "Inbox Rule" },
                                     triggerType = "notification",
@@ -7767,10 +8019,15 @@ private fun NousApp(
                                     promptOrReplyTemplate = newRuleReply.ifBlank { "Got your message, will follow up shortly." },
                                     autoExecute = false
                                 )
-                                rulesList = NousTriggerEngine.loadRules(context)
-                                newRuleName = ""
-                                newRulePattern = ""
-                                newRuleReply = ""
+                                if (savedRule != null) {
+                                    rulesList = NousTriggerEngine.loadRules(context)
+                                    newRuleName = ""
+                                    newRulePattern = ""
+                                    newRuleReply = ""
+                                    android.widget.Toast.makeText(context, "Trigger rule saved.", android.widget.Toast.LENGTH_SHORT).show()
+                                } else {
+                                    android.widget.Toast.makeText(context, "Trigger rule could not be saved. Please retry.", android.widget.Toast.LENGTH_LONG).show()
+                                }
                             }
                         },
                         modifier = Modifier.fillMaxWidth()
@@ -7796,13 +8053,21 @@ private fun NousApp(
                                 Switch(
                                     checked = rule.enabled,
                                     onCheckedChange = {
-                                        rulesList = NousTriggerEngine.toggleRuleEnabled(context, rule.id)
+                                        val updated = NousTriggerEngine.toggleRuleEnabled(context, rule.id)
+                                        if (updated != null) {
+                                            rulesList = updated
+                                        } else {
+                                            android.widget.Toast.makeText(context, "Could not persist the trigger rule change.", android.widget.Toast.LENGTH_LONG).show()
+                                        }
                                     }
                                 )
                                 TextButton(onClick = {
                                     val updated = rulesList.filterNot { it.id == rule.id }
-                                    NousTriggerEngine.saveRules(context, updated)
-                                    rulesList = updated
+                                    if (NousTriggerEngine.saveRules(context, updated)) {
+                                        rulesList = updated
+                                    } else {
+                                        android.widget.Toast.makeText(context, "Could not persist the trigger rule removal.", android.widget.Toast.LENGTH_LONG).show()
+                                    }
                                 }) {
                                     Text("Remove", color = Color(0xFFFF8A80), fontSize = 11.sp)
                                 }
@@ -9126,6 +9391,10 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                         }
                         Button(
                             onClick = {
+                                if (busy || activeReplyJob?.isActive == true) {
+                                    vaultStatusMsg = "Wait for the current reply to finish before restoring a backup. Your active response has been left untouched."
+                                    return@Button
+                                }
                                 var rollbackStorageSnapshot = runCatching {
                                     SecureKeyVault.captureSystemRestoreRollbackSnapshot(context, store)
                                 }.getOrElse {
@@ -9143,13 +9412,17 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                 val providerReadFailureBeforeRestore = !isProviderKeysVaultReadable()
                                 val linkedReadFailureBeforeRestore = !isLinkedAccountsVaultReadable()
                                 var restoreMutationStarted = false
+                                var restoreCommitCompleted = false
+                                var restoreJournalCleanupPending = false
+                                var postCommitUiRefresh: (() -> Unit)? = null
                                 runCatching {
                                     val selectedRaw = vaultPendingRestoreJson.orEmpty()
                                     if (JSONObject(selectedRaw).optString("format") == "nous-workspace-bundle-v1") {
                                         val legacy = JSONObject(selectedRaw)
                                         if (!restoreConversationsSelected && !restoreTriggersSelected) throw IllegalArgumentException("Select conversations or triggers to restore from this legacy bundle.")
                                         restoreMutationStarted = true
-                                        val legacyChatReport = if (restoreConversationsSelected) {
+                                        val legacyRestoreConversationsSelected = restoreConversationsSelected
+                                        val legacyChatReport = if (legacyRestoreConversationsSelected) {
                                             SecureKeyVault.restoreAllConversationsDetailed(
                                                 store,
                                                 legacy.optJSONArray("conversations")?.toString().orEmpty()
@@ -9163,9 +9436,36 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         val legacyWorkspace = JSONObject().put("triggerRules", legacy.optJSONArray("triggerRules") ?: JSONArray())
                                             .put("pendingTriggerActions", JSONArray())
                                         val legacyRules = SecureKeyVault.restoreWorkspaceData(context, legacyWorkspace.toString(), restoreTriggers = restoreTriggersSelected, restoreSettings = false, restoreAssistantData = false, restoreConnectorTokens = false).first
-                                        chats = store.list()
+                                        val legacyChatsSnapshot = if (legacyRestoreConversationsSelected) {
+                                            store.list().also {
+                                                check(store.lastReadError == null) {
+                                                    "Legacy restore was not committed because the restored conversation index could not be read: " + store.lastReadError
+                                                }
+                                            }
+                                        } else null
+                                        val legacyActiveMessagesSnapshot = legacyChatsSnapshot
+                                            ?.firstOrNull { it.id == conversationId }
+                                            ?.let {
+                                                store.load(conversationId).also {
+                                                    check(store.lastReadError == null) {
+                                                        "Legacy restore was not committed because the restored active conversation could not be read: " + store.lastReadError
+                                                    }
+                                                }
+                                            }
                                         check(SecureKeyVault.markSystemRestoreCommitted(context)) { "Legacy restore could not be marked committed." }
-                                        SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
+                                        restoreCommitCompleted = true
+                                        restoreJournalCleanupPending = runCatching {
+                                            !SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
+                                        }.getOrDefault(true)
+                                        postCommitUiRefresh = {
+                                            NousTriggerEngine.reloadConfirmedSnapshotsFromStorage(context)
+                                            if (legacyRestoreConversationsSelected) {
+                                                chats = legacyChatsSnapshot.orEmpty()
+                                                messages.clear()
+                                                legacyActiveMessagesSnapshot?.let { messages.addAll(it) }
+                                            }
+                                            pendingTriggerActions = NousTriggerEngine.loadPendingActions(context)
+                                        }
                                         vaultPendingRestoreJson = null
                                         vaultPassphrase = ""
                                         restoreCredentialsSelected = true
@@ -9175,13 +9475,17 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         restoreTriggersSelected = true
                                         restoreResearchWorkspaceSelected = true
                                         restoreResearchWorkspaceReplaceConfirmed = false
-                                        vaultStatusMsg = "Legacy workspace bundle imported: " + legacyChats + " conversation(s), " + legacyRules + " trigger rule(s). This older format was not encrypted; new System Backups are encrypted."
+                                        vaultStatusMsg = "Legacy workspace bundle imported: " + legacyChats + " conversation(s), " + legacyRules + " trigger rule(s). This older format was not encrypted; new System Backups are encrypted." +
+                                            if (restoreJournalCleanupPending) " Secure restore-journal cleanup is pending; restart NOUS to retry before another restore." else ""
                                         return@runCatching
                                     }
                                     if (!(restoreCredentialsSelected || restoreSettingsSelected || restoreConversationsSelected || restoreAssistantDataSelected || restoreTriggersSelected || restoreResearchWorkspaceSelected)) {
                                         throw IllegalArgumentException("Choose at least one category to restore.")
                                     }
                                     val restoreSettingsWereSelected = restoreSettingsSelected
+                                    val restoreAssistantDataWereSelected = restoreAssistantDataSelected
+                                    val restoreCredentialsWereSelected = restoreCredentialsSelected
+                                    val restoreConversationsWereSelected = restoreConversationsSelected
                                     val enteredPass = vaultPassphrase.trim()
                                     if (enteredPass.isBlank()) {
                                         throw IllegalArgumentException("Enter the passphrase used when this backup was created.")
@@ -9279,19 +9583,9 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                             "Backup decrypted, but one or more linked provider accounts or labels do not match the selected restore. No successful credential-restore status was recorded."
                                         }
                                     }
-                                    if (restoreSettingsSelected) prefs.edit().apply {
-                                        restored.settings.forEach { (key, value) ->
-                                            // Apply the same sensitive-key policy as workspace preference restore.
-                                            if (!SecureKeyVault.isRestorableBackupPreferenceKey(key)) return@forEach
-                                            when (value) {
-                                                is Boolean -> putBoolean(key, value)
-                                                is Int -> putInt(key, value)
-                                                is Long -> putLong(key, value)
-                                                is Double -> putFloat(key, value.toFloat())
-                                                is String -> putString(key, value)
-                                            }
-                                        }
-                                    }.commit().also { check(it) { "Restored settings could not be committed." } }
+                                    val restoredSettingsCount = if (restoreSettingsSelected) {
+                                        SecureKeyVault.restoreSettingsPreferenceValues(context, restored.settings)
+                                    } else 0
                                     val chatReport = if (restoreConversationsSelected) {
                                         SecureKeyVault.restoreAllConversationsDetailed(store, restored.conversationsJson) { importedId ->
                                             rollbackStorageSnapshot = SecureKeyVault.recordRestoreConversationIntent(
@@ -9322,18 +9616,85 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                             "Restored Chat Tips preference could not be normalized safely."
                                         }
                                     }
-                                    if (restoredChats > 0) chats = store.list()
+                                    val restoredWorkspacePayloadForUi = JSONObject(restored.workspaceDataJson.ifBlank { "{}" })
+                                    val restoredMemoryPreferences = restoredWorkspacePayloadForUi.optJSONObject("preferenceFiles")
+                                        ?.optJSONObject("nous_persistent_memory")
+                                    val restoredMemoryFactsJson = restoredWorkspacePayloadForUi.optString("persistentMemoryJson", "")
+                                        .takeIf { it.isNotBlank() }
+                                        ?: restoredMemoryPreferences?.optString("facts_json", "")?.takeIf { it.isNotBlank() }
+                                    val memoryFactsWereRestored = restoreAssistantDataSelected && restoredMemoryFactsJson != null
+                                    val memoryEnabledWasRestored = restoreAssistantDataSelected && (
+                                        restoredWorkspacePayloadForUi.has("persistentMemoryEnabled") ||
+                                            restoredMemoryPreferences?.has("memory_enabled") == true
+                                        )
+                                    val refreshedMemoryEnabled = if (memoryEnabledWasRestored) {
+                                        com.aetherai.app.data.NousMemoryStore.isMemoryEnabled(context)
+                                    } else null
+                                    val refreshedMemoryFacts = if (memoryFactsWereRestored && ownerUnlocked && !guestMode) {
+                                        com.aetherai.app.data.NousMemoryStore.loadFacts(context)
+                                    } else null
+                                    val restoredChatsSnapshot = if (restoreConversationsSelected) {
+                                        store.list().also {
+                                            check(store.lastReadError == null) {
+                                                "Restore was not committed because the restored conversation index could not be read: " + store.lastReadError
+                                            }
+                                        }
+                                    } else null
+                                    val restoredActiveMessagesSnapshot = restoredChatsSnapshot
+                                        ?.firstOrNull { it.id == conversationId }
+                                        ?.let {
+                                            store.load(conversationId).also {
+                                                check(store.lastReadError == null) {
+                                                    "Restore was not committed because the restored active conversation could not be read: " + store.lastReadError
+                                                }
+                                            }
+                                        }
                                     check(SecureKeyVault.markSystemRestoreCommitted(context)) { "Restore could not be marked committed; recovery will restore the previous data." }
-                                    SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
-                                    if (restoreCredentialsSelected) {
-                                        verifiedProviderKeysSnapshot.value = mergedKeys.toMap()
-                                        verifiedLinkedAccountsSnapshot.value = mergedLinked.toMap()
-                                    }
-                                    // The App Factory has a separate in-memory token draft. Publish the
-                                    // imported value only after the durable restore commit, so a later
-                                    // rollback can never leave an uncommitted token active in this session.
-                                    if (restoreCredentialsSelected) {
-                                        ghFactoryToken = mergedKeys["github_factory"].orEmpty()
+                                    restoreCommitCompleted = true
+                                    restoreJournalCleanupPending = runCatching {
+                                        !SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
+                                    }.getOrDefault(true)
+                                    // Publish only after the durable restore journal is terminal. A panel refresh
+                                    // failure must not turn a committed restore into a destructive rollback.
+                                    postCommitUiRefresh = {
+                                        NousTriggerEngine.reloadConfirmedSnapshotsFromStorage(context)
+                                        com.aetherai.app.data.HeartbeatOccurrenceStore.reloadConfirmedStateFromStorage(context)
+                                        val restoredDeepControlPolicy = com.aetherai.app.data.NousDeepControlGuard.reloadConfirmedPolicyFromStorage(context)
+                                        if (!com.aetherai.app.data.NousDeepControlGuard.savePolicy(context, restoredDeepControlPolicy) { reconciled ->
+                                                if (!reconciled) {
+                                                    vaultStatusMsg = "Backup data was restored, but background scheduling could not be confirmed. Reopen Settings and retry."
+                                                }
+                                            }
+                                        ) {
+                                            // The restore is already committed. A scheduler handoff failure must
+                                            // not abort publication of chats, credentials, memory or other panels.
+                                            vaultStatusMsg = "Backup data was restored, but its background policy could not be saved for reconciliation. Reopen Settings and retry."
+                                        }
+                                        if (restoreConversationsWereSelected) {
+                                            chats = restoredChatsSnapshot.orEmpty()
+                                            messages.clear()
+                                            restoredActiveMessagesSnapshot?.let { messages.addAll(it) }
+                                        }
+                                        pendingTriggerActions = NousTriggerEngine.loadPendingActions(context)
+                                        if (restoreCredentialsWereSelected) {
+                                            providerKeys = mergedKeys.toMap()
+                                            linkedAccounts = mergedLinked.toMap()
+                                            verifiedProviderKeysSnapshot.value = mergedKeys.toMap()
+                                            verifiedLinkedAccountsSnapshot.value = mergedLinked.toMap()
+                                            ghFactoryToken = mergedKeys["github_factory"].orEmpty()
+                                            onRestoreRollbackReadState(false, false)
+                                        }
+                                        refreshedMemoryEnabled?.let { memoryEnabled = it }
+                                        refreshedMemoryFacts?.let {
+                                            memoryFacts = it
+                                            memoryStorageNotice = null
+                                        }
+                                        if (restoreAssistantDataWereSelected) {
+                                            assistantName = com.aetherai.app.data.NousAssistantPersona.loadAssistantName(context)
+                                            voiceProfileId = com.aetherai.app.data.NousAssistantPersona.loadVoiceProfileId(context, voiceStyle)
+                                            wakeWordEnabled = com.aetherai.app.data.NousAssistantPersona.isWakeWordEnabled(context)
+                                            directCallNoConfirm = com.aetherai.app.data.NousAssistantPersona.isDirectCallWithoutConfirm(context)
+                                        }
                                     }
                                     vaultPendingRestoreJson = null
                                     vaultPassphrase = ""
@@ -9341,11 +9702,20 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     val manifest = JSONObject(restored.backupManifestJson)
                                     val excluded = manifest.optJSONArray("excluded")?.let { a -> (0 until a.length()).joinToString(", ") { a.optString(it) } }.orEmpty()
                                     val workspacePayload = JSONObject(restored.workspaceDataJson.ifBlank { "{}" })
-                                    val preferenceFiles = workspacePayload.optJSONObject("preferenceFiles")
-                                    val preferenceValueCount = preferenceFiles?.let { files ->
-                                        files.keys().asSequence().mapNotNull { files.optJSONObject(it) }.sumOf { it.length() }
-                                    } ?: 0
-                                    val connectorTokenCount = workspacePayload.optJSONObject("connectorTokens")?.length() ?: 0
+                                    val preferenceValueCount = SecureKeyVault.countRestorableWorkspacePreferenceValues(
+                                        restored.workspaceDataJson,
+                                        restoreSettings = restoreSettingsSelected,
+                                        restoreAssistantData = restoreAssistantDataSelected
+                                    )
+                                    val memoryFactCount = SecureKeyVault.countRestorableMemoryFacts(
+                                        restored.workspaceDataJson,
+                                        selected = restoreAssistantDataSelected
+                                    )
+                                    val connectorTokenCount = if (restoreCredentialsWereSelected) {
+                                        workspacePayload.optJSONObject("connectorTokens")?.let { tokens ->
+                                            tokens.keys().asSequence().count { tokens.optString(it).isNotBlank() }
+                                        } ?: 0
+                                    } else 0
                                     val researchWorkspaceCount = if (restoreResearchWorkspaceSelected) {
                                         workspacePayload.optString("researchWorkspaceSnapshot").takeIf { it.isNotBlank() }?.let { raw ->
                                             val snapshot = JSONObject(raw)
@@ -9354,17 +9724,22 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                                 (snapshot.optJSONArray("evidence")?.length() ?: 0)
                                         } ?: 0
                                     } else 0
-                                    val totalImported = (if (restoreCredentialsSelected) cleanRestoredKeys.size + restoredLinked.size + connectorTokenCount else 0) +
-                                        (if (restoreSettingsSelected) restored.settings.size else 0) + restoredChats + restoredRules + restoredPending + preferenceValueCount + researchWorkspaceCount
-                                    val chatDetail = if (restoreConversationsSelected) " Chats: ${chatReport.imported} imported, ${chatReport.duplicates} duplicates, ${chatReport.malformed} invalid, ${chatReport.failed} failed." else ""
-                                    vaultStatusMsg = if (totalImported == 0) {
-                                        "Backup decrypted, but NO records were imported. Check selected categories and backup contents.$chatDetail"
+                                    val credentialCount = if (restoreCredentialsWereSelected) {
+                                        cleanRestoredKeys.size + restoredLinked.size + connectorTokenCount
+                                    } else 0
+                                    val anyImported = credentialCount > 0 || restoredSettingsCount > 0 ||
+                                        restoredChats > 0 || restoredRules > 0 || restoredPending > 0 ||
+                                        preferenceValueCount > 0 || memoryFactCount > 0 || researchWorkspaceCount > 0
+                                    val chatDetail = if (restoreConversationsWereSelected) " Chats: ${chatReport.imported} imported, ${chatReport.duplicates} duplicates, ${chatReport.malformed} invalid, ${chatReport.failed} failed." else ""
+                                    vaultStatusMsg = if (!anyImported) {
+                                        "Backup decrypted, but no selected, restorable records were found. $chatDetail"
                                     } else {
-                                        "Backup restore finished: $totalImported item(s) imported. Credentials: ${cleanRestoredKeys.size + restoredLinked.size}; settings: ${restored.settings.size}; chats: $restoredChats; rules: $restoredRules; pending actions: $restoredPending; workspace preference values: $preferenceValueCount; Research Workspace records: $researchWorkspaceCount.$chatDetail Excluded: $excluded. Re-grant Android permissions where requested."
+                                        "Backup restore committed. Credentials: $credentialCount; settings: $restoredSettingsCount; chats: $restoredChats; rules: $restoredRules; pending actions: $restoredPending; selected workspace preference values: $preferenceValueCount; assistant memory facts: $memoryFactCount; Research Workspace records: $researchWorkspaceCount.$chatDetail Excluded: $excluded. Re-grant Android permissions where requested." +
+                                            if (restoreJournalCleanupPending) " Secure restore-journal cleanup is pending; restart NOUS to retry before another restore." else ""
                                     }
                                     android.widget.Toast.makeText(
                                         context,
-                                        if (totalImported == 0) "Backup decrypted; nothing imported" else "Restored $totalImported item(s)",
+                                        if (!anyImported) "Backup decrypted; no selected records" else "Backup restore committed",
                                         android.widget.Toast.LENGTH_LONG
                                     ).show()
                                     // UI publication is deliberately outside the rollback transaction:
@@ -9379,8 +9754,30 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     restoreAssistantDataSelected = true
                                     restoreTriggersSelected = true
                                 }.onFailure { failure ->
-                                    if (restoreMutationStarted) {
+                                    if (restoreCommitCompleted) {
+                                        // A durable COMMITTED marker is final. Never roll back data because
+                                        // a later summary, callback or presentation step failed.
+                                        vaultStatusMsg = "Restore was committed, but a post-commit step failed. The restored data was kept. " +
+                                            if (restoreJournalCleanupPending) "Secure cleanup is pending; restart NOUS to retry it. " else ""
+                                        vaultStatusMsg += failure.message ?: "Reopen affected panels to refresh the restored data."
+                                    } else if (restoreMutationStarted) {
+                                        postCommitUiRefresh = null
                                         val rollbackFailures = SecureKeyVault.rollbackSystemRestore(context, store, rollbackStorageSnapshot)
+                                        if (rollbackFailures.isEmpty()) {
+                                            // Only reload after every rollback write and its terminal journal marker
+                                            // are confirmed. On incomplete rollback, retain the last confirmed snapshots.
+                                            NousTriggerEngine.reloadConfirmedSnapshotsFromStorage(context)
+                                            com.aetherai.app.data.HeartbeatOccurrenceStore.reloadConfirmedStateFromStorage(context)
+                                            val restoredDeepControlPolicy = com.aetherai.app.data.NousDeepControlGuard.reloadConfirmedPolicyFromStorage(context)
+                                            if (!com.aetherai.app.data.NousDeepControlGuard.savePolicy(context, restoredDeepControlPolicy) { reconciled ->
+                                                    if (!reconciled) {
+                                                        vaultStatusMsg = "Rollback data was restored, but background scheduling could not be confirmed. Reopen Settings and retry."
+                                                    }
+                                                }
+                                            ) {
+                                                vaultStatusMsg = "Rollback data was restored, but its background policy could not be saved for reconciliation."
+                                            }
+                                        }
                                         val restoredReadState = SecureKeyVault.credentialReadFailureStateAfterRestoreRollback(
                                             previousProviderFailureActive = providerReadFailureBeforeRestore,
                                             previousLinkedAccountsFailureActive = linkedReadFailureBeforeRestore,
@@ -9410,7 +9807,13 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         textScale = rollbackUiSnapshot.textScale
                                         accentColor = rollbackUiSnapshot.accentColor
                                         onAppearanceChanged(rollbackUiSnapshot.themeMode, rollbackUiSnapshot.textScale, rollbackUiSnapshot.accentColor)
-                                        chats = store.list()
+                                        val rollbackChats = store.list()
+                                        chats = rollbackChats
+                                        messages.clear()
+                                        rollbackChats.firstOrNull { it.id == conversationId }?.let {
+                                            messages.addAll(store.load(conversationId))
+                                        }
+                                        pendingTriggerActions = NousTriggerEngine.loadPendingActions(context)
                                         vaultStatusMsg = if (rollbackFailures.isEmpty()) {
                                             "Restore failed; all selected categories were rolled back to their previous state. " + (failure.message ?: "")
                                         } else {
@@ -9419,6 +9822,11 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     } else {
                                         SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
                                         vaultStatusMsg = failure.message ?: "Failed to decrypt backup."
+                                    }
+                                }
+                                postCommitUiRefresh?.let { refresh ->
+                                    runCatching { refresh() }.onFailure {
+                                        vaultStatusMsg = "Backup restore committed, but some on-screen panels could not refresh. Reopen them to load the restored data."
                                     }
                                 }
                             },
