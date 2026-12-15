@@ -75,6 +75,12 @@ class Build378AcceptanceContractTest(unittest.TestCase):
             vault.count("backupPreferenceFile(context, fileName).edit()"),
             2,
         )
+        self.assertGreaterEqual(
+            vault.count("AetherSettingsPreferenceWriteLock.commit(prefs.edit().remove("),
+            4,
+        )
+        self.assertNotIn('if (!prefs.edit().remove("provider_keys_json")', vault)
+        self.assertNotIn("check(prefs.edit().remove(LEGACY_ACCOUNTS_JSON)", vault)
         service = source("AetherAI/app/src/main/java/com/aetherai/app/agent/NousAppFunctionService.kt")
         self.assertIn("AetherSettingsPreferenceWriteLock.commitBoolean", service)
         quota = source("AetherAI/app/src/main/java/com/aetherai/app/data/OpenRouterFreeQuotaManager.kt")
