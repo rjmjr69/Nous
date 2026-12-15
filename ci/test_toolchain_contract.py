@@ -121,7 +121,7 @@ class ToolchainContractTest(unittest.TestCase):
             validate_toolchain(root_gradle("9.4.1", "2.5.0"), properties)
 
     def test_invalid_first_url_cannot_be_masked_by_later_valid_url(self):
-        properties = "distributionUrl=https\\://example.invalid/gradle-9.9.4-bin.zip\n" + wrapper("9.9.4")
+        properties = wrapper("9.9.4").replace("services.gradle.org", "example.invalid", 1)
         with self.assertRaisesRegex(ValueError, "exact approved HTTPS Gradle distribution URL"):
             validate_toolchain(root_gradle("9.4.1", "2.5.0"), properties)
 
