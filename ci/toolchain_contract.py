@@ -96,9 +96,11 @@ def strip_kotlin_comments(source: str) -> str:
                 quote_end = index
                 while quote_end < len(source) and source[quote_end] == '"':
                     quote_end += 1
-                output.append(" " * (quote_end - index))
+                quote_count = quote_end - index
+                output.append(" " * quote_count)
                 index = quote_end
-                state = "code"
+                if quote_count >= 3:
+                    state = "code"
             else:
                 output.append("\n" if source[index] == "\n" else " ")
                 index += 1
@@ -107,8 +109,8 @@ def strip_kotlin_comments(source: str) -> str:
 
 
 def extract_toolchain_versions(root_gradle: str, wrapper_properties: str) -> tuple[str, str, str]:
-    # Inspect active Kotlin DSL declarations only. The scanner recognizes line comments
-    # before block comments, preserves string literals, and supports nested block comments.
+    # Inspect active Kotlin DSL declarations only. The scanner recognizes comments,
+    # masks raw strings and nested string templates, and preserves literal plugin arguments.
     active_gradle = strip_kotlin_comments(root_gradle)
     agp = re.search(r'(?m)^\s*id\("com\.android\.application"\) version "([^"]+)" apply false', active_gradle)
     kotlin = re.search(r'(?m)^\s*id\("org\.jetbrains\.kotlin\.plugin\.compose"\) version "([^"]+)" apply false', active_gradle)
