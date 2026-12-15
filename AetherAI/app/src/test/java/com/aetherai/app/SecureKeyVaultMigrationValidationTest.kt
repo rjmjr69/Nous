@@ -82,7 +82,7 @@ class SecureKeyVaultMigrationValidationTest {
             previousBlob = "confirmed-old",
             authoritativeKey = "authoritative",
             previousAuthoritativePresent = true,
-            previousAuthoritative = false
+            previousAuthoritativeValue = false
         )
 
         assertEquals("confirmed-old", prefs.getString("encrypted_blob", null))
@@ -101,7 +101,7 @@ class SecureKeyVaultMigrationValidationTest {
             previousBlob = null,
             authoritativeKey = "authoritative",
             previousAuthoritativePresent = false,
-            previousAuthoritative = false
+            previousAuthoritativeValue = false
         )
 
         assertEquals(false, prefs.contains("encrypted_blob"))
