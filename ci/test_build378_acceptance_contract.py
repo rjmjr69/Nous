@@ -71,6 +71,14 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         )
         vault = source("AetherAI/app/src/main/java/com/aetherai/app/SecureKeyVault.kt")
         self.assertIn('if (fileName == "aether_settings") AetherSettingsPreferenceWriteLock.wrap', vault)
+        self.assertIn(
+            "fun loadProviderKeys(context: Context, prefs: SharedPreferences): MutableMap<String, String> =\n        synchronized(AetherSettingsPreferenceWriteLock.monitor)",
+            vault,
+        )
+        self.assertIn(
+            "fun loadLinkedAccountsJson(context: Context, prefs: SharedPreferences): String =\n        synchronized(AetherSettingsPreferenceWriteLock.monitor)",
+            vault,
+        )
         self.assertGreaterEqual(
             vault.count("backupPreferenceFile(context, fileName).edit()"),
             2,
