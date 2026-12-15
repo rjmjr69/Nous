@@ -104,6 +104,84 @@ class NousDeepControlGuardDurabilityTest {
     }
 
     @Test
+    fun policySaveRepairsLegacyMarkerTypesBeforeTypedReads() {
+        val context = context()
+        val prefs = context.getSharedPreferences("nous_deep_control_guard_v1", Context.MODE_PRIVATE)
+        prefs.edit().clear()
+            .putInt("scheduler_reconciliation_generation", 7)
+            .putString("scheduler_reconciliation_pending", "false")
+            .commit()
+        NousDeepControlGuard.resetPolicySnapshotForTests()
+
+        val generation = NousDeepControlGuard.persistPolicyForReconciliation(
+            context,
+            NousDeepControlGuard.loadPolicy(context).copy(scheduledHeartbeatEnabled = true)
+        )
+
+        assertNotNull(generation)
+        assertTrue(prefs.getLong("scheduler_reconciliation_generation", 0L) > 0L)
+        assertTrue(prefs.getBoolean("scheduler_reconciliation_pending", false))
+    }
+
+    @Test
+    fun failedMarkerRepairBlocksPolicySaveBeforeSchedulerHandoff() {
+        val context = context()
+        val prefs = context.getSharedPreferences("nous_deep_control_guard_v1", Context.MODE_PRIVATE)
+        prefs.edit().clear()
+            .putInt("scheduler_reconciliation_generation", 7)
+            .putString("scheduler_reconciliation_pending", "false")
+            .commit()
+        NousDeepControlGuard.resetPolicySnapshotForTests()
+        NousDeepControlGuard.policyCommitForTests = { false }
+
+        val generation = NousDeepControlGuard.persistPolicyForReconciliation(
+            context,
+            NousDeepControlGuard.loadPolicy(context).copy(scheduledHeartbeatEnabled = true)
+        )
+
+        assertNull(generation)
+        assertFalse(prefs.contains("policy_json"))
+        assertEquals("false", prefs.getString("scheduler_reconciliation_pending", null))
+    }
+
+    @Test
+    fun authorizationFailsClosedWhenAuditCannotBeDurablyWritten() {
+        val context = context()
+        val prefs = context.getSharedPreferences("nous_deep_control_guard_v1", Context.MODE_PRIVATE)
+        prefs.edit().clear().commit()
+        NousDeepControlGuard.resetPolicySnapshotForTests()
+        NousDeepControlGuard.auditCommitForTests = { false }
+
+        val (allowed, reason) = NousDeepControlGuard.authorizeAndRecord(
+            context = context,
+            capability = "SMS_REPLY",
+            target = "notification=durability-test"
+        )
+
+        assertFalse(allowed)
+        assertTrue(reason.contains("durably persisted"))
+        assertFalse(prefs.contains("audit_json"))
+    }
+
+    @Test
+    fun authorizationDoesNotReplaceUnreadableAuditHistory() {
+        val context = context()
+        val prefs = context.getSharedPreferences("nous_deep_control_guard_v1", Context.MODE_PRIVATE)
+        val corrupt = "{not-json"
+        prefs.edit().clear().putString("audit_json", corrupt).commit()
+        NousDeepControlGuard.resetPolicySnapshotForTests()
+
+        val (allowed, _) = NousDeepControlGuard.authorizeAndRecord(
+            context = context,
+            capability = "SMS_REPLY",
+            target = "notification=corrupt-audit"
+        )
+
+        assertFalse(allowed)
+        assertEquals(corrupt, prefs.getString("audit_json", null))
+    }
+
+    @Test
     fun malformedSchedulerMarkerTypesAreRepairedFailSafeForStartup() {
         val context = context()
         val prefs = context.getSharedPreferences("nous_deep_control_guard_v1", Context.MODE_PRIVATE)
