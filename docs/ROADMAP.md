@@ -15,8 +15,8 @@ NOUS remains a minimal, conversation-first Android assistant with a reliable tas
 
 ### Immediate integration sequence
 
-1. Complete the scheduler, owner-action, restore, SMS and updater security work in PR #195 only after exact-head Full/Lite, process-death/no-replay, review and docs/continuity gates pass.
-2. Complete credential snapshot/rollback and all shared-preference writer coordination in PR #200; all writers to the shared settings file must use the same coordinator. Process-death and exact-head CI remain mandatory.
+1. Complete credential snapshot/rollback and all shared-preference writer coordination in PR #200 first; all writers to the shared settings file must use the same coordinator. Exact-head Full/Lite, process-death/no-replay, review and docs/continuity gates must pass.
+2. Then reconcile PR #195 against the merged #200 credential read/write fence, resolve overlapping SecureKeyVault/MainActivity/restore changes, and rerun exact-head Full/Lite, process-death/no-replay, review and docs/continuity gates before integrating scheduler/owner-action/restore/SMS/updater work.
 3. Finish the linear/context-aware HTML/CDATA parser and bounded process-death harness work in PR #199. Fix continuity-ledger errors and distinguish emulator infrastructure failure from application failure.
 4. Continue GUI refinement in PR #203: keep provenance, routing mode, cost and fallback information visible; progressively disclose long route plans and attempt traces. Follow with composer polish, smoother surfaces/corners, subtle logo animation and responsive/accessibility verification.
 5. Evaluate the narrow Gradle-wrapper security candidate (#201) separately from the combined Gradle/AGP/Kotlin trial (#202). Prefer the narrower change if it is portable and verified. Do not merge both; do not accept a toolchain combination outside documented support without explicit compatibility evidence.
