@@ -165,6 +165,44 @@ class NousTriggerEngineDurabilityTest {
     }
 
 
+
+    @Test
+    fun occurrenceApprovalRejectsAChangedOwnerSessionAtTheQueueBoundary() {
+        val context = context()
+        OwnerAccessController.startOwnerSession(context)
+        val expectedSessionId = OwnerAccessController.currentOwnerSessionId(context)
+        assertTrue(expectedSessionId.isNotBlank())
+
+        val reservation = HeartbeatOccurrenceStore.reserve(context, "session-bound-rule", 60_000L, 120_000L)
+        val occurrenceId = requireNotNull(reservation.occurrenceId)
+        val action = PendingTriggerAction(
+            id = occurrenceId,
+            ruleName = "Scheduled: Session Bound",
+            summary = "Owner-session boundary test"
+        )
+
+        assertFalse(
+            NousTriggerEngine.enqueuePendingActionForOccurrence(
+                context,
+                action,
+                occurrenceId,
+                expectedOwnerSessionId = "00000000-0000-4000-8000-000000000000"
+            )
+        )
+        assertTrue(NousTriggerEngine.loadPendingActions(context).isEmpty())
+
+        assertTrue(
+            NousTriggerEngine.enqueuePendingActionForOccurrence(
+                context,
+                action,
+                occurrenceId,
+                expectedOwnerSessionId = expectedSessionId
+            )
+        )
+        assertEquals(occurrenceId, NousTriggerEngine.loadPendingActions(context).single().id)
+    }
+
+
     @Test
     fun newRuleAndQueuedActionIdsUseFullUuidIdentity() {
         val context = context()
