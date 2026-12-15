@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T00:20:00Z",
+  "updated_at_utc": "2026-12-15T00:21:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -549,8 +549,8 @@
       "branch": "deps/gradle-wrapper-9-9-4-hardened-bootstrap",
       "head": "ce8f503a3ee14e3f6b63ef80021510a87a545f7f",
       "base_sha": "e7e5a30a68e43905a20ce7b09fcfb7a923f844ca",
-      "status": "superseded_by_isolated_pr202_trial",
-      "next": "Broad toolchain/runtime branch is superseded by isolated PR #202 for wrapper/AGP/KGP and by #199/#200 for parser/credential fixes. Keep as fallback only; close after those independent PRs validate.",
+      "status": "closed_superseded_by_pr195_pr199_pr200_pr202",
+      "next": "Closed after splitting the mixed branch into focused PRs: scheduler/restore/updater/SMS work in #195, parser in #199, credential durability in #200, and isolated toolchain trial in #202. The expanded SecureKeyVaultMigrationValidationTest coverage has been ported to #200. App build config and process-death runner are already in main. Do not merge this branch wholesale.",
       "ahead_behind": null,
       "checks": [
         {
@@ -575,9 +575,7 @@
           "head_sha": "ce8f503a3ee14e3f6b63ef80021510a87a545f7f"
         }
       ],
-      "owner_gates": [
-        "Do not merge the broad Compose/runtime update; preserve the 28 MiB Lite cap."
-      ]
+      "owner_gates": []
     },
     {
       "pr": 197,
@@ -908,5 +906,5 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "Continue PR #195 exact-head Android and process-death validation; retry transient Gradle plugin resolution failure, diagnose emulator startup instability independently, and complete exact-head gates for PR #199/#200/#202. Preserve verified Build378 APK hashes and transfer artifacts to Dropbox when file handoff is available."
+  "next": "Continue PR #195 exact-head validation and resolve any remaining failures; check PR #200 expanded credential tests on its new head; validate PR #199 parser and PR #202 toolchain gates; preserve the 28 MiB Lite ceiling and verified Build378 APK hashes."
 }
