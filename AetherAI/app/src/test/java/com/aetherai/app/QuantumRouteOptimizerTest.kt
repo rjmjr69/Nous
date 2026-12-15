@@ -194,7 +194,7 @@ class ProviderRouteOptimizerTest {
 
     @Test
     fun imageCapabilityIsModelSpecificRatherThanProviderWide() {
-        assertTrue(com.aetherai.app.data.ProviderCatalog.supportsImagesForModel("gemini", "gemini-3.5-flash"))
+        assertTrue(com.aetherai.app.data.ProviderCatalog.supportsImagesForModel("gemini", "gemini-3.8-flash"))
         assertFalse(com.aetherai.app.data.ProviderCatalog.supportsImagesForModel("groq", "deepseek-r1-distill-llama-70b"))
         assertTrue(com.aetherai.app.data.ProviderCatalog.supportsImagesForModel("groq", "meta-llama/llama-4-scout-17b-16e-instruct"))
         assertFalse(com.aetherai.app.data.ProviderCatalog.supportsImagesForModel("cerebras", "gpt-oss-120b"))
