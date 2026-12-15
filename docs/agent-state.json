@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T21:18:00Z",
+  "updated_at_utc": "2026-12-15T21:19:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -678,7 +678,10 @@
       "status": "completed",
       "conclusion": "success",
       "last_checked_at": "2026-12-15T19:17:25Z",
-      "next_action": "Historical checkpoint: main docs hygiene passed on observed main SHA."
+      "next_action": "Historical checkpoint: main docs hygiene passed on observed main SHA.",
+      "job_ids": [
+        "152831424506"
+      ]
     },
     {
       "kind": "github_actions",
@@ -689,7 +692,10 @@
       "status": "completed",
       "conclusion": "success",
       "last_checked_at": "2026-12-15T19:17:24Z",
-      "next_action": "Historical checkpoint: continuity gate passed on observed main SHA."
+      "next_action": "Historical checkpoint: continuity gate passed on observed main SHA.",
+      "job_ids": [
+        "152831424088"
+      ]
     },
     {
       "kind": "github_actions",
@@ -703,7 +709,10 @@
       "artifact_ids": [
         "16919132913"
       ],
-      "next_action": "Snapshot captured; re-query live refs before action."
+      "next_action": "Snapshot captured; re-query live refs before action.",
+      "job_ids": [
+        "152831425656"
+      ]
     },
     {
       "kind": "github_actions",
@@ -714,7 +723,10 @@
       "status": "completed",
       "conclusion": "success",
       "last_checked_at": "2026-12-15T21:18:00Z",
-      "next_action": "Verified Build378 Full/Lite artifacts; no Build379 APK is verified."
+      "next_action": "Verified Build378 Full/Lite artifacts; no Build379 APK is verified.",
+      "job_ids": [
+        "152099456883"
+      ]
     },
     {
       "kind": "github_actions",
@@ -725,7 +737,10 @@
       "status": "completed",
       "conclusion": "success",
       "last_checked_at": "2026-12-15T21:18:00Z",
-      "next_action": "Historical process-death pass only; rerun on latest main after relevant merges."
+      "next_action": "Historical process-death pass only; rerun on latest main after relevant merges.",
+      "job_ids": [
+        "151952838473"
+      ]
     }
   ],
   "deferred_workstreams": [
