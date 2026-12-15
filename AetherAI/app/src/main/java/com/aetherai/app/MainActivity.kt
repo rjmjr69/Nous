@@ -10700,7 +10700,6 @@ private fun WelcomeScreen(
 
 @Composable
 private fun MessageBubble(
-    var showRouteDetails by rememberSaveable(message.id) { mutableStateOf(false) }
     message: ChatMessage,
     expandedWidth: Boolean = false,
     textScale: Float = 1f,
@@ -10719,6 +10718,7 @@ private fun MessageBubble(
     onSaveCode: ((String, String) -> Unit)? = null,
     onOpenImage: ((androidx.compose.ui.graphics.ImageBitmap, String) -> Unit)? = null
 ) {
+    var showRouteDetails by rememberSaveable(message.id) { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (message.fromUser) Arrangement.End else Arrangement.Start) {
         val bubbleMod = Modifier.fillMaxWidth(if (message.fromUser) 0.90f else 1f).widthIn(max = 780.dp)
         val bubbleShape = RoundedCornerShape(if (message.fromUser) 22.dp else 18.dp)
