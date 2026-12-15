@@ -21,8 +21,6 @@ class NousBackgroundLifecycleCoordinatorRaceTest {
     fun reset() {
         NousBackgroundLifecycleCoordinator.afterStartupPolicyReadForTests = null
         NousBackgroundLifecycleCoordinator.schedulePolicyForTests = null
-        NousBackgroundLifecycleCoordinator.awaitScheduleForTests = null
-        NousDeepControlGuard.resetPolicySnapshotForTests()
         context().getSharedPreferences("nous_deep_control_guard_v1", Context.MODE_PRIVATE)
             .edit().clear().commit()
     }
@@ -32,8 +30,6 @@ class NousBackgroundLifecycleCoordinatorRaceTest {
         val context = context()
         context.getSharedPreferences("nous_deep_control_guard_v1", Context.MODE_PRIVATE)
             .edit().clear().commit()
-        // The confirmed in-memory snapshot is process-global; clear it as well as disk state.
-        NousDeepControlGuard.resetPolicySnapshotForTests()
 
         val startupRead = CountDownLatch(1)
         val releaseStartup = CountDownLatch(1)
@@ -45,10 +41,14 @@ class NousBackgroundLifecycleCoordinatorRaceTest {
             synchronized(scheduled) { scheduled += policy }
         }
         NousBackgroundLifecycleCoordinator.afterStartupPolicyReadForTests = { policy ->
-            assertFalse(policy.scheduledHeartbeatEnabled)
-            startupRead.countDown()
-            check(releaseStartup.await(5, TimeUnit.SECONDS)) {
-                "Test did not release startup reconciliation."
+            // This hook can also observe the later async reconciliation. Only the first
+            // read is the startup snapshot whose stale scheduling must be blocked.
+            if (startupRead.count > 0) {
+                assertFalse(policy.scheduledHeartbeatEnabled)
+                startupRead.countDown()
+                check(releaseStartup.await(5, TimeUnit.SECONDS)) {
+                    "Test did not release startup reconciliation."
+                }
             }
         }
 
