@@ -145,6 +145,7 @@ object SecureKeyVault {
     @Volatile internal var aeadForTests: Aead? = null
     @Volatile internal var credentialBlobCommitForTests: ((SharedPreferences.Editor) -> Boolean)? = null
     @Volatile internal var credentialBlobRollbackForTests: ((SharedPreferences.Editor) -> Boolean)? = null
+    @Volatile internal var beforeRestoreRollbackSnapshotPersistForTests: (() -> Unit)? = null
 
     fun shouldRefreshCredentialSnapshotAfterWriteFailure(error: Throwable): Boolean =
         error !is CredentialCommitNotDurableException
@@ -1483,6 +1484,7 @@ object SecureKeyVault {
             preferenceFiles = snapshots,
             conversationIds = existingConversations.map { it.id }.toSet()
         )
+        beforeRestoreRollbackSnapshotPersistForTests?.invoke()
         persistRestoreRollbackSnapshot(context, snapshot)
         snapshot
     }
