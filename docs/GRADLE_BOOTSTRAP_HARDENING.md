@@ -30,3 +30,16 @@ The repository uses a small POSIX-shell Gradle bootstrap rather than the standar
 ## Validation
 
 The shell syntax and static invariant tests are part of the Android build workflow. A successful source check is not a substitute for a complete Full/Lite build. Keep the Gradle 9.9.4 / AGP 9.4.1 / Kotlin Compose 2.5.0 change isolated in PR #202 until exact-head Full/Lite, size, process-death, docs, continuity and review gates all pass. Do not increase the Lite APK size budget to accommodate a toolchain upgrade.
+
+## Portable total-deadline downloader — 2026-12-15
+
+The bootstrap no longer requires the GNU `timeout` executable. This matters on macOS/BSD hosts, where the default `timeout` command may be absent even though Python 3 is already required by the checksum and safe-extraction steps.
+
+- Python owns one 330-second monotonic deadline across all download attempts.
+- curl and wget are launched with argument arrays (no shell interpolation), bounded transfer/connect timeouts, and one attempt per subprocess.
+- `subprocess.run(..., timeout=remaining)` terminates a stalled downloader; the outer loop performs at most three attempts within the same deadline.
+- The urllib fallback uses a bounded socket timeout and checks the total deadline before and after each chunk read.
+- Partial files are removed before retry; the existing SHA-256 verification, atomic promotion, archive traversal/symlink checks and extraction limits remain unchanged.
+- `ci/test_gradle_bootstrap.py` asserts the portable deadline/retry contract and rejects a GNU `timeout --signal` dependency.
+
+This change affects only the wrapper's cold-cache download path. It does not change Gradle, AGP, Kotlin, KSP, application dependencies, version identity or the Lite APK budget. Exact-head CI and host validation remain required.
