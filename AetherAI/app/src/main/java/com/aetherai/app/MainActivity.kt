@@ -470,7 +470,9 @@ class MainActivity : ComponentActivity() {
         if (isFreshInstall) {
             prefs.edit().putBoolean("aether_initialized_v1", true).apply()
         }
-        prefs.getString("gemini_model", "").orEmpty().takeIf { it.isNotBlank() && savedModels["gemini"].isNullOrBlank() }?.let { savedModels["gemini"] = it }
+        prefs.getString("gemini_model", "").orEmpty().takeIf { it.isNotBlank() && savedModels["gemini"].isNullOrBlank() }?.let {
+            savedModels["gemini"] = ProviderCatalog.normalizeModelId("gemini", it)
+        }
         prefs.getString("openai_model", "").orEmpty().takeIf { it.isNotBlank() && savedModels["openai"].isNullOrBlank() }?.let {
             savedModels["openai"] = it
         }
@@ -720,7 +722,7 @@ class MainActivity : ComponentActivity() {
                         val nonCredentialSettingsSaved = prefs.edit()
                             .putString("provider", provider)
                             .putString("provider_models_json", serializeStringMap(modelsMap))
-                            .putString("gemini_model", modelsMap["gemini"] ?: "gemini-3.5-flash")
+                            .putString("gemini_model", modelsMap["gemini"] ?: "gemini-3.8-flash")
                             .putString("openai_model", modelsMap["openai"] ?: "gpt-6-luna")
                             .putString("custom_endpoint_url", customUrl)
                             .putString("upgrade_service_url", updateUrl)
