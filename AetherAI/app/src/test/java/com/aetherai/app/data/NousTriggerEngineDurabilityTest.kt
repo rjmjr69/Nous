@@ -104,8 +104,8 @@ class NousTriggerEngineDurabilityTest {
 
     @Test
     fun retryableOccurrenceTombstonesSurviveRecentHistoryEviction() {
-        val historical = (0 until 512).map { "completed-$it" }.toSet()
         val protected = setOf("dismissed-but-unacknowledged")
+        val historical = ((0 until 512).map { "completed-$it" } + protected).toSet()
         val afterManyNewOccurrences = (0 until 520).fold(historical) { current, index ->
             NousTriggerEngine.boundedOccurrenceTombstones(
                 existing = current,
