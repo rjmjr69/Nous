@@ -23,15 +23,13 @@ adb() {
 probe_file_state() {
   local file="$1"
   local output
-  if ! output="$(adb shell run-as "$PKG" /system/bin/sh -c "if [ -e '$NO_BACKUP/$file' ]; then echo PRESENT; else echo ABSENT; fi" 2>&1)"; then
+  if output="$(adb shell run-as "$PKG" /system/bin/ls "$NO_BACKUP/$file" 2>&1)"; then
+    printf 'PRESENT\n'
+  elif grep -qi 'No such file or directory' <<<"$output"; then
+    printf 'ABSENT\n'
+  else
     printf 'ERROR: %s\n' "$output"
-    return 0
   fi
-  output="$(tr -d '\r' <<<"$output" | tail -n 1)"
-  case "$output" in
-    PRESENT|ABSENT) printf '%s\n' "$output" ;;
-    *) printf 'ERROR: unexpected probe response: %s\n' "$output" ;;
-  esac
 }
 NO_BACKUP="no_backup"
 FIRST_FILE="agent_process_death_probe_${RUN_ID}_first.result"
