@@ -1,6 +1,12 @@
 import unittest
 
-from snapshot_agent_processes import summarize_job, summarize_run
+from snapshot_agent_processes import (
+    api_get_paginated,
+    attempt_jobs_path,
+    next_page_url,
+    summarize_job,
+    summarize_run,
+)
 
 
 class AgentRecoverySnapshotTests(unittest.TestCase):
@@ -18,6 +24,39 @@ class AgentRecoverySnapshotTests(unittest.TestCase):
         self.assertEqual(job["status"], "in_progress")
         self.assertIsNone(job["conclusion"])
         self.assertIn("/job/123", job["html_url"])
+
+    def test_pagination_collects_every_open_pr_page(self):
+        first = "/repos/rjmjr69/Nous/pulls?state=open&per_page=100"
+        second = "https://api.github.com/repos/rjmjr69/Nous/pulls?state=open&per_page=100&page=2"
+        responses = {
+            first: ([{"number": 1}], second),
+            second: ([{"number": 101}], None),
+        }
+        calls = []
+
+        def fake_fetch(path):
+            calls.append(path)
+            return responses[path]
+
+        pulls = api_get_paginated(first, fetch_page=fake_fetch)
+        self.assertEqual([pull["number"] for pull in pulls], [1, 101])
+        self.assertEqual(calls, [first, second])
+
+    def test_jobs_endpoint_is_bound_to_the_recorded_run_attempt(self):
+        self.assertEqual(
+            attempt_jobs_path("rjmjr69/Nous", 456, 2),
+            "/repos/rjmjr69/Nous/actions/runs/456/attempts/2/jobs?per_page=100",
+        )
+
+    def test_next_page_url_uses_the_rel_next_link(self):
+        header = (
+            '<https://api.github.com/repos/rjmjr69/Nous/pulls?page=2>; rel="next", '
+            '<https://api.github.com/repos/rjmjr69/Nous/pulls?page=9>; rel="last"'
+        )
+        self.assertEqual(
+            next_page_url(header),
+            "https://api.github.com/repos/rjmjr69/Nous/pulls?page=2",
+        )
 
     def test_run_snapshot_binds_workflow_to_exact_head(self):
         run = summarize_run({
