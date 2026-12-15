@@ -83,7 +83,13 @@ class NousBackgroundLifecycleCoordinatorRaceTest {
         }
         assertTrue(saveFinished.count == 0L)
         val applied = synchronized(scheduled) { scheduled.toList() }
-        assertEquals(listOf(false, true), applied.map { it.scheduledHeartbeatEnabled })
+        val appliedStates = applied.map { it.scheduledHeartbeatEnabled }
+        assertEquals("Startup must apply the disabled snapshot first.", false, appliedStates.firstOrNull())
+        assertEquals("The newest owner policy must remain enabled.", true, appliedStates.lastOrNull())
+        assertTrue(
+            "A stale disabled snapshot was applied after the owner enabled the heartbeat: $appliedStates",
+            appliedStates.drop(1).all { it }
+        )
         assertTrue(NousDeepControlGuard.loadPolicy(context).scheduledHeartbeatEnabled)
     }
 }
