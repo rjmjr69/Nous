@@ -118,7 +118,9 @@ object NousBackgroundLifecycleCoordinator {
                 Handler(Looper.getMainLooper()).post {
                     // A generation can become obsolete after Operation completion but before
                     // this main-thread callback runs. Never acknowledge a superseded request.
-                    val stillCurrent = withPolicyStateLock {
+                    // This read-only generation check does not inspect restore-owned state;
+                    // keep the main-thread callback off the potentially long restore lock.
+                    val stillCurrent = withPolicySyncLock {
                         NousDeepControlGuard.reconciliationGeneration(appContext) == completed.targetGeneration
                     }
                     if (stillCurrent) callback(synchronizedResult)
