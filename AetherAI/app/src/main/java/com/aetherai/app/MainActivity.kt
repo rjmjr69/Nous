@@ -6,6 +6,7 @@ import com.aetherai.app.data.OpenRouterByokConfirmation
 import com.aetherai.app.data.OpenRouterPrivacyRoutingPolicy
 
 import com.aetherai.app.data.NousSkillPackEngine
+import com.aetherai.app.data.NousBackgroundLifecycleCoordinator
 import com.aetherai.app.agent.ResearchWorkspaceStore
 import com.aetherai.app.agent.ResearchWorkspaceScreen
 import com.aetherai.app.agent.AgentTasksScreen
