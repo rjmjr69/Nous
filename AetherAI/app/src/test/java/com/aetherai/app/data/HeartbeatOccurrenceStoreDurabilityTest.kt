@@ -68,6 +68,25 @@ class HeartbeatOccurrenceStoreDurabilityTest {
     }
 
     @Test
+    fun longRuleReservationUsesOneCanonicalBoundedIdentity() {
+        val context = context()
+        val rawRuleId = "r".repeat(201)
+        val boundedOnce = requireNotNull(HeartbeatOccurrenceStore.boundedRuleIdentity(rawRuleId, 200))
+        assertTrue(boundedOnce.startsWith("sha256_"))
+        val reserved = HeartbeatOccurrenceStore.reserve(context, rawRuleId, 60_000L, 120_000L)
+        assertTrue(reserved.persistenceSucceeded)
+        val occurrenceId = requireNotNull(reserved.occurrenceId)
+
+        assertTrue(HeartbeatOccurrenceStore.isCurrentOccurrence(context, rawRuleId, occurrenceId))
+        assertFalse(HeartbeatOccurrenceStore.isCurrentOccurrence(context, boundedOnce, occurrenceId))
+        val manualId = "8f14e45f-ea3d-4f1b-a2a3-426614174000"
+        assertEquals(
+            "manual_${manualId}_${boundedOnce}",
+            NousHeartbeatWorker.manualOccurrenceId(manualId, rawRuleId)
+        )
+    }
+
+    @Test
     fun failedReservationIsNotReloadedAsConfirmedState() {
         val context = context()
         HeartbeatOccurrenceStore.commitForTests = { editor ->
