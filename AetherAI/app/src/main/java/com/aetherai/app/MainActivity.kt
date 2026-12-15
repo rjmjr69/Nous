@@ -9790,9 +9790,9 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     } else if (restoreMutationStarted) {
                                         postCommitUiRefresh = null
                                         val rollbackFailures = SecureKeyVault.rollbackSystemRestore(context, store, rollbackStorageSnapshot)
-                                        if (rollbackFailures.isEmpty()) {
-                                            // Only reload after every rollback write and its terminal journal marker
-                                            // are confirmed. On incomplete rollback, retain the last confirmed snapshots.
+                                        if (rollbackFailures.isEmpty() || rollbackFailures.all { it == "restore_journal_cleanup" }) {
+                                            // A durable ROLLED_BACK marker makes restored snapshots authoritative;
+                                            // journal-file cleanup can safely retry after caches are reloaded.
                                             NousTriggerEngine.reloadConfirmedSnapshotsFromStorage(context)
                                             com.aetherai.app.data.HeartbeatOccurrenceStore.reloadConfirmedStateFromStorage(context)
                                             if (restoreAssistantDataWereSelected) {
@@ -9843,10 +9843,13 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                             messages.addAll(store.load(conversationId))
                                         }
                                         pendingTriggerActions = NousTriggerEngine.loadPendingActions(context)
-                                        vaultStatusMsg = if (rollbackFailures.isEmpty()) {
-                                            "Restore failed; all selected categories were rolled back to their previous state. " + (failure.message ?: "")
-                                        } else {
-                                            "Restore failed and rollback was incomplete for: " + rollbackFailures.joinToString(", ") + ". Do not assume the previous state is fully restored. " + (failure.message ?: "")
+                                        vaultStatusMsg = when {
+                                            rollbackFailures.isEmpty() ->
+                                                "Restore failed; all selected categories were rolled back to their previous state. " + (failure.message ?: "")
+                                            rollbackFailures.all { it == "restore_journal_cleanup" } ->
+                                                "Restore failed; the previous data was durably restored. Secure journal cleanup remains pending and will be retried. " + (failure.message ?: "")
+                                            else ->
+                                                "Restore failed and rollback was incomplete for: " + rollbackFailures.joinToString(", ") + ". Do not assume the previous state is fully restored. " + (failure.message ?: "")
                                         }
                                     } else {
                                         SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
