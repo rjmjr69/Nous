@@ -59,6 +59,7 @@ class NousSecurityHardeningTest {
         assertFalse(ProviderCatalog.isModelFreeTier("gemini", "gemini-3.8-flash"))
         assertFalse(ProviderCatalog.isModelFreeTier("gemini", "gemini-3.5-flash-lite"))
         assertTrue(ProviderCatalog.isModelFreeTier("gemini", "gemini-3.8-flash", geminiFreeTierVerified = true))
+        assertTrue(ProviderCatalog.isModelFreeTier("gemini", "gemini-3.6-flash", geminiFreeTierVerified = true))
         assertTrue(ProviderCatalog.isModelFreeTier("gemini", "gemini-3.5-flash-lite", geminiFreeTierVerified = true))
         assertFalse(ProviderCatalog.isModelFreeTier("gemini", "gemini-2.5-flash", geminiFreeTierVerified = true))
         assertFalse(ProviderCatalog.isModelFreeTier("gemini", "unknown-model", geminiFreeTierVerified = true))
@@ -67,7 +68,7 @@ class NousSecurityHardeningTest {
     @Test
     fun migratesRetiredGeminiModelSelectionsToCurrentModels() {
         assertEquals("gemini-3.5-flash-lite", ProviderCatalog.normalizeModelId("gemini", "gemini-2.5-flash"))
-        assertEquals("gemini-3.8-flash", ProviderCatalog.normalizeModelId("gemini", "gemini-3.5-flash"))
+        assertEquals("gemini-3.6-flash", ProviderCatalog.normalizeModelId("gemini", "gemini-3.5-flash"))
         assertEquals("llama-3.3-70b-versatile", ProviderCatalog.normalizeModelId("groq", "llama-3.3-70b-versatile"))
     }
 
