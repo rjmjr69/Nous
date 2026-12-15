@@ -22,6 +22,7 @@ class NousHeartbeatWorker(
     override suspend fun doWork(): Result {
         val manualRunId = inputData.getString(KEY_MANUAL_RUN_ID)
             ?.takeIf { it.matches(Regex("[0-9a-fA-F-]{36}")) }
+        val manualOwnerSessionId = inputData.getString(KEY_MANUAL_OWNER_SESSION_ID).orEmpty()
         val manualRuleFingerprint = inputData.getString(KEY_MANUAL_RULE_FINGERPRINT)
         val manualPolicyGeneration = inputData.getLong(KEY_MANUAL_POLICY_GENERATION, -1L)
             .takeIf { it >= 0L }
@@ -38,8 +39,13 @@ class NousHeartbeatWorker(
                 // refreshing or reading private trigger rules and pending approvals.
                 ownerSessionActiveBeforePrivateRuleRead =
                     OwnerAccessController.isOwnerSessionActive(applicationContext)
+                val currentOwnerSessionId = OwnerAccessController.currentOwnerSessionId(applicationContext)
+                val manualSessionMatches = manualRunId == null ||
+                    (manualOwnerSessionId.isNotBlank() && manualOwnerSessionId == currentOwnerSessionId)
+                ownerSessionActiveBeforePrivateRuleRead =
+                    ownerSessionActiveBeforePrivateRuleRead && manualSessionMatches
                 ownerSessionIdAtPrivateRuleRead = if (ownerSessionActiveBeforePrivateRuleRead) {
-                    OwnerAccessController.currentOwnerSessionId(applicationContext)
+                    currentOwnerSessionId
                 } else {
                     ""
                 }
@@ -270,6 +276,7 @@ class NousHeartbeatWorker(
     companion object {
         internal const val UNIQUE_WORK_NAME = "nous_scheduled_heartbeat_v1"
         private const val KEY_MANUAL_RUN_ID = "manual_run_id"
+        private const val KEY_MANUAL_OWNER_SESSION_ID = "manual_owner_session_id"
         private const val KEY_MANUAL_RULE_FINGERPRINT = "manual_rule_fingerprint"
         private const val KEY_MANUAL_POLICY_GENERATION = "manual_policy_generation"
 
@@ -301,8 +308,15 @@ class NousHeartbeatWorker(
             }
             // Bind this one-time request to the exact schedule rules and policy generation the
             // owner approved. A delayed retry must not inherit successor rules or policy changes.
+            val requestedOwnerSessionId = OwnerAccessController.currentOwnerSessionId(context)
             val approvedScope = SecureKeyVault.withSystemRestoreLock {
-                if (SecureKeyVault.hasUnresolvedSystemRestoreRollback(context)) {
+                if (SecureKeyVault.hasUnresolvedSystemRestoreRollback(context) ||
+                    !HeartbeatOwnerSessionPolicy.isExpectedSessionActive(
+                        ownerSessionActive = OwnerAccessController.isOwnerSessionActive(context),
+                        currentSessionId = OwnerAccessController.currentOwnerSessionId(context),
+                        expectedSessionId = requestedOwnerSessionId
+                    )
+                ) {
                     null
                 } else {
                     NousTriggerEngine.reloadConfirmedSnapshotsFromStorage(context)
@@ -326,6 +340,7 @@ class NousHeartbeatWorker(
                     .setInputData(
                         workDataOf(
                             KEY_MANUAL_RUN_ID to java.util.UUID.randomUUID().toString(),
+                            KEY_MANUAL_OWNER_SESSION_ID to requestedOwnerSessionId,
                             KEY_MANUAL_RULE_FINGERPRINT to ready.fingerprint,
                             KEY_MANUAL_POLICY_GENERATION to ready.generation
                         )
