@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T01:52:00Z",
+  "updated_at_utc": "2026-12-15T01:54:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -42,7 +42,7 @@
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
     "purpose": "Credential durability, SharedPreferences rollback integrity, shared writer serialization and an AOSP ATD process-death CI profile.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_PENDING",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "head_sha": "cf07a63ec357e57208afcabe0797e3544666e22e",
     "base_sha": "6392472dad5014054ba5ae73e6e095a764819c96",
     "ahead_behind": {
@@ -92,7 +92,7 @@
       "Resolve integration overlap with PR #195 in SecureKeyVault.kt, MainActivity.kt, handoff and process-death scripts before merging both workstreams.",
       "Physical ARM64 owner-device acceptance and Dropbox artifact archive are separate release gates."
     ],
-    "next": "Synchronize the credential branch's handoff and ledger to the current main docs checkpoint, then run all acceptance gates on the resulting exact head. Merge #200 only after Full/Lite, AOSP ATD process-death and fresh review pass."
+    "next": "Exact-head checks are pending after synchronization with current main docs; verify Full/Lite, AOSP ATD process-death, docs hygiene, continuity and fresh review before merge."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
