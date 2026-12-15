@@ -14,7 +14,7 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 
 API = os.environ.get("GITHUB_API_URL", "https://api.github.com").rstrip("/")
@@ -22,11 +22,28 @@ REPOSITORY = os.environ.get("GITHUB_REPOSITORY", "rjmjr69/Nous")
 TOKEN = os.environ.get("GITHUB_TOKEN", "")
 
 
-def api_get(path: str) -> Any:
+def next_page_url(link_header: str) -> str | None:
+    """Return GitHub's rel=next URL from a response Link header."""
+    for link in link_header.split(","):
+        if 'rel="next"' not in link and "rel=next" not in link:
+            continue
+        left = link.find("<")
+        right = link.find(">", left + 1)
+        if left >= 0 and right > left:
+            return link[left + 1:right]
+    return None
+
+
+def api_get_page(path_or_url: str) -> tuple[Any, str | None]:
     if not TOKEN:
         raise RuntimeError("GITHUB_TOKEN is required")
+    url = path_or_url if path_or_url.startswith("https://") else f"{API}{path_or_url}"
+    parsed = urllib.parse.urlparse(url)
+    api_host = urllib.parse.urlparse(API).netloc
+    if parsed.scheme != "https" or parsed.netloc != api_host:
+        raise RuntimeError("Pagination URL escaped the configured GitHub API host")
     request = urllib.request.Request(
-        f"{API}{path}",
+        url,
         headers={
             "Accept": "application/vnd.github+json",
             "Authorization": f"Bearer {TOKEN}",
@@ -36,10 +53,42 @@ def api_get(path: str) -> Any:
     )
     try:
         with urllib.request.urlopen(request, timeout=25) as response:
-            return json.loads(response.read().decode("utf-8"))
+            payload = json.loads(response.read().decode("utf-8"))
+            return payload, next_page_url(response.headers.get("Link", ""))
     except urllib.error.HTTPError as error:
         detail = error.read().decode("utf-8", errors="replace")[:1000]
-        raise RuntimeError(f"GitHub API {error.code} for {path}: {detail}") from error
+        raise RuntimeError(f"GitHub API {error.code} for {path_or_url}: {detail}") from error
+
+
+def api_get(path: str) -> Any:
+    payload, _ = api_get_page(path)
+    return payload
+
+
+def api_get_paginated(
+    path: str,
+    collection_key: str | None = None,
+    fetch_page: Callable[[str], tuple[Any, str | None]] | None = None,
+) -> list[dict[str, Any]]:
+    """Fetch every page of a list endpoint or list-valued response field."""
+    fetch = fetch_page or api_get_page
+    items: list[dict[str, Any]] = []
+    next_path: str | None = path
+    visited: set[str] = set()
+    while next_path:
+        if next_path in visited:
+            raise RuntimeError("GitHub API pagination returned a repeated next link")
+        visited.add(next_path)
+        payload, next_path = fetch(next_path)
+        page_items = payload if collection_key is None else payload.get(collection_key, [])
+        if not isinstance(page_items, list):
+            raise RuntimeError(f"GitHub API response did not contain a list at {collection_key or 'root'}")
+        items.extend(page_items)
+    return items
+
+
+def attempt_jobs_path(repository: str, run_id: int, run_attempt: int) -> str:
+    return f"/repos/{repository}/actions/runs/{run_id}/attempts/{run_attempt}/jobs?per_page=100"
 
 
 def summarize_job(job: dict[str, Any]) -> dict[str, Any]:
@@ -76,7 +125,7 @@ def summarize_run(run: dict[str, Any], jobs: list[dict[str, Any]]) -> dict[str, 
 def main() -> int:
     repository = urllib.parse.quote(REPOSITORY, safe="/")
     branch = api_get(f"/repos/{repository}/branches/main")
-    pulls = api_get(f"/repos/{repository}/pulls?state=open&per_page=100")
+    pulls = api_get_paginated(f"/repos/{repository}/pulls?state=open&per_page=100")
     pull_snapshots: list[dict[str, Any]] = []
     process_registry: list[dict[str, Any]] = []
 
@@ -86,10 +135,10 @@ def main() -> int:
         if not head_sha:
             continue
         number = pull.get("number")
-        runs_payload = api_get(
-            f"/repos/{repository}/actions/runs?head_sha={head_sha}&per_page=100"
+        runs = api_get_paginated(
+            f"/repos/{repository}/actions/runs?head_sha={head_sha}&per_page=100",
+            collection_key="workflow_runs",
         )
-        runs = runs_payload.get("workflow_runs", [])
         # Keep the newest attempt for each workflow; preserve concurrent runs too.
         selected: list[dict[str, Any]] = []
         seen_workflows: set[tuple[Any, Any]] = set()
@@ -101,10 +150,11 @@ def main() -> int:
                     seen_workflows.add(key)
         run_snapshots = []
         for run in selected[:20]:
-            jobs_payload = api_get(
-                f"/repos/{repository}/actions/runs/{run['id']}/jobs?per_page=100"
+            jobs = api_get_paginated(
+                attempt_jobs_path(repository, int(run["id"]), int(run.get("run_attempt") or 1)),
+                collection_key="jobs",
             )
-            snapshot = summarize_run(run, jobs_payload.get("jobs", []))
+            snapshot = summarize_run(run, jobs)
             run_snapshots.append(snapshot)
             for job in snapshot["jobs"]:
                 if job["status"] in {"queued", "in_progress", "waiting"}:
