@@ -165,18 +165,18 @@
       "Continuity validator tests reject missing and stale completed-check head SHAs."
     ],
     "pr156_inline_threads": "all four inline threads resolved at last check",
-    "outstanding": "At candidate code head 7bc4fd508c587edf799cc18262865d0ba27e721d, PR #171 has 53 review threads: 47 resolved, 6 unresolved (5 outdated, 1 current). The current AppFunctions expiry finding is addressed by keying the effect to owner-session identity/expiry, looping across session renewal and always submitting revocation at expiry; a renewal regression test is included. Exact-head Android CI #3067 is pending, process-death #350 and Penpot #243 are in progress, continuity #142 and release validation #77 passed. Fresh CodeRabbit review requested."
+    "outstanding": "PR #195: 84/87 inline review threads resolved; 3 remain. The connector dispatch caller test has now been added at current branch head 142d0ff but its thread awaits resolution; process-run registry and callback documentation corrections are being synchronized. Do not count a finding resolved until its source/test or evidence correction is committed. Other PR review and exact-head validation remain separate gates."
   },
   "other_workstreams": [
     {
       "pr": 195,
       "branch": "feature/background-scheduler-reconciliation-current-mainline",
-      "head": "10ed80503cac72faef9af32ddafbbec31d06a131",
+      "head": "142d0ff49027df015f36303d9945045ffad249fb",
       "base_sha": "1581f4a729154e373353f99d5e85ad1f86a67830",
       "status": "BLOCKED",
-      "next": "Current PR #195 head 10ed8050 contains scheduler/restore/owner-security repairs and process-death emulator profile changes. Android Full/Lite and continuity passed on older head 0184a1f; process-death failed on that same head before reaching the no-replay assertion. No exact-head validation exists. Verify the 87 review threads against current code, resolve only demonstrably fixed findings, and diagnose process-death failure before merge.",
+      "next": "Current PR #195 head 142d0ff includes the latest scheduler/restore/owner-security fixes and regression tests. Historical Full/Lite passed on 0184a1f but a later run failed one SystemRestoreTransactionTest assertion; current head has no exact-head run. Process-death run 49462671206 failed at startup ANR before the no-replay assertion. Three review threads remain at this checkpoint.",
       "ahead_behind": {
-        "ahead": 473,
+        "ahead": 509,
         "behind": 16
       },
       "checks": [
@@ -185,42 +185,42 @@
           "status": "unverified",
           "head_sha": null,
           "run_id": null,
-          "note": "Latest recorded run is on an earlier SHA; no exact-head evidence for 10ed805."
+          "note": "No exact-head evidence for 142d0ff; historical run evidence is recorded separately."
         },
         {
           "name": "Process-death/no-replay",
           "status": "unverified",
           "head_sha": null,
           "run_id": null,
-          "note": "Latest recorded run is on an earlier SHA; no exact-head evidence for 10ed805."
+          "note": "No exact-head evidence for 142d0ff; historical run evidence is recorded separately."
         },
         {
           "name": "Docs hygiene",
           "status": "unverified",
           "head_sha": null,
           "run_id": null,
-          "note": "Latest recorded run is on an earlier SHA; no exact-head evidence for 10ed805."
+          "note": "No exact-head evidence for 142d0ff; historical run evidence is recorded separately."
         },
         {
           "name": "Agent Continuity",
           "status": "unverified",
           "head_sha": null,
           "run_id": null,
-          "note": "Latest recorded run is on an earlier SHA; no exact-head evidence for 10ed805."
+          "note": "No exact-head evidence for 142d0ff; historical run evidence is recorded separately."
         },
         {
           "name": "CodeRabbit",
           "status": "unverified",
           "head_sha": null,
           "run_id": null,
-          "note": "Latest recorded run is on an earlier SHA; no exact-head evidence for 10ed805."
+          "note": "No exact-head evidence for 142d0ff; historical run evidence is recorded separately."
         }
       ],
       "owner_gates": [
         "Exact-head Full/Lite, process-death/no-replay, docs hygiene and continuity must pass.",
         "Fresh CodeRabbit review requested; no unresolved blocking findings at last check."
       ],
-      "code_head_before_ledger_commit": "0184a1f102e059a2e13c07553299d70a5fc5e458"
+      "code_head_before_ledger_commit": "142d0ff49027df015f36303d9945045ffad249fb"
     },
     {
       "pr": 199,
@@ -524,16 +524,38 @@
     }
   },
   "last_completed": {
-    "action": "Implemented persistent cross-chat recovery protocol plus scheduled process snapshot; fixed scheduler test hook so only the first startup read is asserted and preserved both scheduler race tests; added interruptible urllib child-transfer test and warning capture to Gradle branches; fixed credential restore/quota writer serialization; refined GUI metadata legibility.",
+    "action": "Continued PR #195 forensic repairs: fixed malformed preference type crashes and rollback preservation; bound heartbeat work to the originating owner session and revalidated after the approval queue lock; serialized rule validation through approval publication; rejected stale interval work; retained retryable occurrence tombstones; restored reply drafts after pre-dispatch failure; made Run Now outcomes visible; hardened audit parsing and bound connector audit records to exact request SHA-256; made trigger restore fail on refused writes; strengthened connector transport and scheduler regression tests; refreshed approval UI after recovery/failed retirement; corrected callback documentation and process-run evidence.",
     "evidence": [
-      ".github/workflows/agent-recovery-snapshot.yml",
-      "ci/snapshot_agent_processes.py",
-      "5b751316f2e50a4f0fbae9e6455554e50a8d4b7c",
-      "3fc9a9c2479ad65fce8686ec0ac03f46c7532674",
-      "36e3ccd7501147b8e3105d5a5546822370ed8bbb",
-      "32b1e9944aa6225fce714f95f8865b5401a774b7",
-      "d1b42a7da3f08d7f070ef700fb3c50fc13bdffad",
-      "b104692e605aa9ce3859f5530db2781c7b087cac"
+      "5eba29d3aaddb8b512c0554774e03d6bc3fb72a2",
+      "21e114211db80cc09b6464e168e6b67ed64f92fa",
+      "441eea839246d290f6e08c2cb60c6f5f83e49ea3",
+      "75910f9f3a8aab6010bfcd1c9a5211a62b789806",
+      "a5b4210daadf4c2a1c6e7d3101bfc34ea6a08c93",
+      "b319fe362d5c95007b8408ab704d17a23d0a5779",
+      "31909a9ba743148b2d3d9acf323387ea05857834",
+      "5e90cc56ccbf3cec48383cb42985f8d916515554",
+      "95e7069f5590d820b62dd48d1e7970c288f499e3",
+      "a7d5fae260c85eb7e8e612df5ac2a2cc75858666",
+      "b6820895fd0d34d4b78a8e8a98288dd1f32ba936",
+      "dd1d90285a723a9e1220eb31c2bab74f7e5fa269",
+      "ad6263941e19433dbd6ed1dff2132032683076fa",
+      "e0b1b0b2e44eeea1093efae9fec4fdbc36137333",
+      "f86d3c077ce817cf4e71de764ca1aa1cca142081",
+      "57b546d57f9a4f4916f65cf04f39c6b43c1d6008",
+      "5cf8e41f35a0b75f9b639df67e9e53a017bd565b",
+      "94a9170cfb802184002828fe19bc91f970e110a9",
+      "3f50a70e8ee17aac32a01797f50b253f94437326",
+      "1d181b838f2509581a311580d9650ffa4f0dcf9f",
+      "d086bc8c8c487f3863509889aabebb35acee0103",
+      "d274e3f54809d2dedb7db1d0e2498b88e769a4bf",
+      "f1bd61103bec37bd80277bd8edf20d1baf34612a",
+      "f1202788cb8cf60677249753fa4ac543d5877ab1",
+      "4fce7f5574ba6e7f1b115ebf0eff0ee7b75430e4",
+      "ed93d280e7ae20830b7d5a26b5c42012dd41d9f0",
+      "97f2382eece162d40008c7b4b1c370d7971de647",
+      "dc3718484a8c5acb4abcb46828aad4fb58649ee6",
+      "90b27e57ec0e5587db83eecbd25fb721fc5d61dc",
+      "142d0ff49027df015f36303d9945045ffad249fb"
     ]
   },
   "mainline_validation": {
@@ -625,7 +647,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "Continue scheduler/restore fixes and parser review in parallel; re-fetch live refs and exact-head CI before any integration.",
+  "next": "PR #195 now has current code/test repairs committed at 142d0ff, but no exact-head CI run has been triggered/observed. Finish the three remaining review threads (connector caller test, process-run registry correction, callback docs), then validate exact current head. Keep PR #199/#201 independent; reconcile PR #200 credential overlap and PR #203 MainActivity overlap before any merge.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -658,7 +680,7 @@
       "status": "completed",
       "conclusion": "failure",
       "last_checked_at": "2026-12-15T16:59:00Z",
-      "next_action": "Failure was emulator infrastructure: API 35 default image repeatedly ANR'd com.android.phone and NOUS startup before replay assertion. Workflow now uses API 30 aosp_atd with animations disabled; obtain fresh exact-head run.",
+      "next_action": "This is an Android CI build/test job, not an emulator workflow. Logs show Full unit tests ran 940 tests with one failure: SystemRestoreTransactionTest.heartbeatCommitDefersWhileRestoreJournalIsUnresolved at line 154. Diagnose/fix that assertion on current source; do not attribute this build failure to emulator ANR.",
       "completed_at": "2026-12-15T14:15:45Z"
     },
     {
@@ -671,10 +693,10 @@
       "job_ids": [
         "152208613948"
       ],
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "cancelled",
       "last_checked_at": "2026-12-15T03:55:00Z",
-      "next_action": "Poll API 30 AOSP ATD no-replay."
+      "next_action": "Emulator boot/process-death step was cancelled; this run did not reach the no-replay assertion. The later failure with startup ANR is separately recorded under run 49462671206."
     },
     {
       "kind": "github_actions",
@@ -825,6 +847,22 @@
       "conclusion": null,
       "last_checked_at": "2026-12-15T03:55:00Z",
       "next_action": "Poll GUI process-death/no-replay."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49462671206",
+      "pr": 195,
+      "branch": "feature/background-scheduler-reconciliation-current-mainline",
+      "head_sha": "0184a1f102e059a2e13c07553299d70a5fc5e458",
+      "workflow": "NOUS Android agent process-death recovery test",
+      "job_ids": [
+        "152582071654"
+      ],
+      "status": "completed",
+      "conclusion": "failure",
+      "last_checked_at": "2026-12-15T17:20:00Z",
+      "next_action": "Job logs record Android ApplicationExitInfo reason=6 (ANR), description says app failed to complete startup. The no-replay assertion was not reached. Capture and inspect the ANR trace on a fresh exact-head run; do not classify this as a replay defect or a successful no-replay test.",
+      "completed_at": "2026-12-15T14:13:30Z"
     }
   ],
   "deferred_workstreams": [
