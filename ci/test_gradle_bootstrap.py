@@ -9,6 +9,7 @@ import sys
 import tempfile
 import threading
 import time
+from unittest.mock import patch
 
 from gradle_download_driver import download
 
@@ -62,15 +63,50 @@ promotion_index = script.index('mv -f "$TMP_ZIP" "$ZIP_FILE"')
 if checksum_index > promotion_index:
     raise SystemExit("Gradle archive is promoted before checksum verification.")
 
-def verify_production_driver_uses_one_deadline_across_retries():
-    request_count = 0
-    request_lock = threading.Lock()
+def verify_retry_count_with_controlled_clock_and_process_responses():
+    clock = [0.0]
+    timeouts = []
 
+    def monotonic():
+        return clock[0]
+
+    def sleep(seconds):
+        clock[0] += seconds
+
+    def failed_process(command, *, check, timeout):
+        timeouts.append(timeout)
+        clock[0] += 0.1
+        raise subprocess.CalledProcessError(1, command)
+
+    with tempfile.TemporaryDirectory() as directory:
+        destination = str(Path(directory) / "gradle.zip.part")
+        with patch("gradle_download_driver.subprocess.run", side_effect=failed_process):
+            try:
+                download(
+                    "https://services.gradle.org/distributions/gradle-test-bin.zip",
+                    destination,
+                    deadline_seconds=1.0,
+                    retry_delay_seconds=0.1,
+                    transport="urllib",
+                    monotonic=monotonic,
+                    sleep=sleep,
+                )
+            except RuntimeError as error:
+                if "bounded retry window" not in str(error):
+                    raise
+            else:
+                raise SystemExit("Gradle driver unexpectedly accepted failed process responses.")
+        if len(timeouts) != 3:
+            raise SystemExit("Gradle driver did not perform exactly three bounded attempts.")
+        if not (timeouts[0] > timeouts[1] > timeouts[2]):
+            raise SystemExit("Gradle retry attempts did not share a decreasing deadline.")
+        if os.path.exists(destination):
+            raise SystemExit("Failed mocked Gradle attempts left a partial destination behind.")
+
+
+def verify_production_driver_uses_one_deadline_across_retries():
     class SlowStatusHandler(http.server.BaseHTTPRequestHandler):
         def do_GET(self):
-            nonlocal request_count
-            with request_lock:
-                request_count += 1
             # Delay response headers so urllib cannot fail fast and consume a
             # fresh full timeout on each retry.
             time.sleep(0.40)
@@ -105,10 +141,6 @@ def verify_production_driver_uses_one_deadline_across_retries():
             else:
                 raise SystemExit("Gradle driver unexpectedly accepted HTTP 503 responses.")
             elapsed = time.monotonic() - started
-            with request_lock:
-                observed_requests = request_count
-            if observed_requests < 2:
-                raise SystemExit("Gradle driver did not exercise a retry before the shared deadline.")
             if elapsed >= 0.75:
                 raise SystemExit(
                     "Gradle downloader exceeded its single shared deadline across retries: %.3fs"
@@ -122,5 +154,6 @@ def verify_production_driver_uses_one_deadline_across_retries():
         server_thread.join(timeout=1.0)
 
 
+verify_retry_count_with_controlled_clock_and_process_responses()
 verify_production_driver_uses_one_deadline_across_retries()
 print("Gradle bootstrap portable deadline/retries, interruptible urllib fallback, checksum, atomic promotion and extraction safety verified.")
