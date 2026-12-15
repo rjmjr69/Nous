@@ -154,7 +154,8 @@ class NousHeartbeatWorker(
                     context = applicationContext,
                     ruleId = occurrenceRuleId,
                     intervalMillis = intervalMillis,
-                    nowMillis = nowMillis
+                    nowMillis = nowMillis,
+                    allowCompletedBucketAdvance = runAttemptCount == 0
                 )
                 if (!reservation.persistenceSucceeded) {
                     NousDeepControlGuard.recordAudit(
@@ -481,7 +482,8 @@ internal object HeartbeatOccurrenceStore {
         context: Context,
         ruleId: String,
         intervalMillis: Long,
-        nowMillis: Long
+        nowMillis: Long,
+        allowCompletedBucketAdvance: Boolean = true
     ): HeartbeatOccurrenceReservation = SecureKeyVault.withSystemRestoreLock {
         if (SecureKeyVault.hasUnresolvedSystemRestoreRollback(context)) {
             return@withSystemRestoreLock HeartbeatOccurrenceReservation(null, false)
@@ -502,7 +504,8 @@ internal object HeartbeatOccurrenceStore {
             return@synchronized HeartbeatOccurrenceReservation(occurrenceId(boundedRuleId, existing), true)
         }
         if (existing != null && existing.completed &&
-            existing.intervalMillis == intervalMillis && currentBucket <= existing.bucket
+            (!allowCompletedBucketAdvance ||
+                (existing.intervalMillis == intervalMillis && currentBucket <= existing.bucket))
         ) {
             return@synchronized HeartbeatOccurrenceReservation(null, true)
         }
