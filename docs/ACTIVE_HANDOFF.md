@@ -1,7 +1,7 @@
 # Active NOUS Agent Handoff
 
-**Live checkpoint:** 2026-12-15 21:20 UTC.  
-**Observed main before this documentation checkpoint:** `27f67fe9cda5bda80f819c47f03185b89676bc6b`; re-fetch main after this checkpoint commit.  
+**Live checkpoint:** refreshed December 15, 2026 against live GitHub refs.  
+**Observed main immediately before this documentation refresh:** `8bc6ec6b08f0dad3405125bb55b3da2191d568a5`; re-fetch main after this checkpoint commit.  
 **Owner direction:** continue forensic review, repair confirmed defects, keep independent workstreams moving, and finish validated work into main. Do not wait idle for CI, do not leave new branches parked, and do not claim branch-only work integrated.  
 **Authority:** live GitHub refs, current source, exact-SHA workflow evidence and owner instructions. Dropbox is an archive/mirror layer; the current source/documentation mirror is not yet verified against the live main SHA.
 
@@ -20,11 +20,11 @@
 
 | PR | Workstream | Exact head | Ahead / behind main | Review threads resolved / open | Exact-head CI | State |
 |---|---|---|---:|---:|---|---|
-| #195 | Scheduler, restore and owner actions | `9001688dd5adae3a5642bdadd53065141506a6c6` | 521 / 46 | 87 / 0 | Not found | Blocked; must inherit #200 credential fence |
-| #199 | HTML/CDATA parser security | `4a9864b145fe123b495cd588eeafb31f610d899f` | 117 / 53 | 17 / 0 | Not found | Blocked pending validation/reconciliation |
-| #200 | Credential durability | `5c42af63696be24648852a03895c764683cd58c3` | 147 / 53 | 19 / 0 | Not found | First security integration candidate |
-| #201 | Gradle/recovery infrastructure | `7f99e3686626e800427afc4924feca4878f18e9f` | 92 / 53 | 26 / 0 | Not found | Blocked pending validation/reconciliation |
-| #203 | Minimal chat/progressive route details | `e465e2a9f891b7c57738e41dd5f8bcef9773afa2` | 63 / 53 | 9 / 0 | Not found | Blocked pending validation/reconciliation |
+| #195 | Scheduler, restore and owner actions | `10ed80503cac72faef9af32ddafbbec31d06a131` | 473 / 47 | 87 / 0 | Not found | Blocked; must inherit #200 credential fence |
+| #199 | HTML/CDATA parser security | `ba8c9f0dfc4c348ffefd1f0f7ad43a4ea731e6a9` | 114 / 54 | 17 / 0 | Not found | Blocked pending validation/reconciliation |
+| #200 | Credential durability | `5c42af63696be24648852a03895c764683cd58c3` | 147 / 54 | 19 / 0 | Not found | First security integration candidate |
+| #201 | Gradle/recovery infrastructure | `7f99e3686626e800427afc4924feca4878f18e9f` | 92 / 54 | 26 / 0 | Not found | Blocked pending validation/reconciliation |
+| #203 | Minimal chat/progressive route details | `e7384b85502169d70acc36fd4b76e1e164d31f96` | 55 / 54 | 9 / 0 | Not found | Blocked pending validation/reconciliation |
 
 All five PRs remain open, diverged from main and reported non-mergeable. All **158/158** inline review threads are resolved. Latest review submissions are COMMENTED, with zero approvals on the current heads. Branch-protection settings could not be read through this integration (403); verify the approval requirement in GitHub before merging. PR #202 remains closed/superseded.
 
@@ -459,3 +459,12 @@ Do not ask the owner to repeat this operating directive. It is persistent projec
 A direct branch-to-branch source comparison confirms that PR #195 does **not** contain the shared `AetherSettingsPreferenceWriteLock` introduced by PR #200. In #195, both MainActivity preference handles are created directly with `getSharedPreferences("aether_settings", MODE_PRIVATE)`; the #200 branch wraps those handles and routes the AppFunctions consent writer through the same reentrant lock. The lock serializes credential reads/snapshots, commit/apply and compensating rollback so a failed credential write cannot be flushed by an unrelated concurrent preference writer.
 
 Therefore #195 must not be merged independently of #200. Integrate and validate #200 first, then rebase/reconcile #195 on top of the integrated writer fence, preserving the scheduler/restore lock order and all restore-specific changes. Both PRs modify SecureKeyVault.kt and MainActivity.kt extensively, so resolve the overlap by behavior/tests rather than accepting either file wholesale. If #200 cannot pass exact-head gates, port the complete tested writer fence into #195 with the same concurrency regression coverage before either branch is considered safe to integrate.
+
+
+## Live refresh — December 15, 2026 (current connector observation)
+
+- Live main immediately before this refresh: `8bc6ec6b08f0dad3405125bb55b3da2191d568a5`. Docs hygiene run `49650300113`, Continuity Gate run `49650300147`, and Recovery Snapshot run `49650300133` all completed successfully on that exact main SHA. Snapshot artifact `16932615007` (`nous-agent-recovery-snapshot-55`) is available and not expired.
+- Current PR heads and comparisons against `8bc6ec6b08f0dad3405125bb55b3da2191d568a5`: #195 `10ed80503cac72faef9af32ddafbbec31d06a131` (473 ahead / 47 behind); #199 `ba8c9f0dfc4c348ffefd1f0f7ad43a4ea731e6a9` (114 / 54); #200 `5c42af63696be24648852a03895c764683cd58c3` (147 / 54); #201 `7f99e3686626e800427afc4924feca4878f18e9f` (92 / 54); #203 `e7384b85502169d70acc36fd4b76e1e164d31f96` (55 / 54). All five remain diverged; do not merge wholesale.
+- Live review-thread query confirms all 158/158 inline threads resolved (87, 17, 19, 26 and 9 respectively). Latest recorded review submissions are COMMENTED, not approvals. Branch-protection settings remain inaccessible to this integration (403).
+- Exact-head workflow-run lookup returned no runs for the five current PR heads. Ancestor-head runs remain historical only. Build378 is still the latest verified integrated Full/Lite release; no Build379 APK or current-head process-death pass is claimed.
+- Integration order remains #200 credential fence before #195 scheduler/restore. #199 parser, #201 build bootstrap and #203 GUI can be reviewed independently while integration conflicts are reconciled.
