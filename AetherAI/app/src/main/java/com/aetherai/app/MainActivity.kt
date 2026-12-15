@@ -363,6 +363,12 @@ class MainActivity : ComponentActivity() {
         var linkedAccountsReadFailure: String? = null
         var secureVaultReadFailure: String? = null
         val restoreRecoveryBlocked = SecureKeyVault.hasUnresolvedSystemRestoreRollback(this)
+        if (restoreRecoveryBlocked) {
+            // These empty startup maps are placeholders, not verified credential state. Keep
+            // each domain's write barrier active until owner unlock completes recovery/readback.
+            providerKeysReadFailure = "Credential reads are deferred until interrupted restore recovery completes."
+            linkedAccountsReadFailure = "Linked-account reads are deferred until interrupted restore recovery completes."
+        }
         val savedKeys = if (restoreRecoveryBlocked) {
             mutableMapOf()
         } else try {
@@ -10723,7 +10729,26 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                     ownerUnlocked = true
                     guestMode = false
                     guestExpiresAtMillis = 0L
-                    runCatching { SecureKeyVault.recoverPendingSystemRestore(context, store) }
+                    val recoveredCredentialMaps = runCatching { onReloadCredentialVault() }
+                    if (recoveredCredentialMaps.isSuccess) {
+                        val refreshed = recoveredCredentialMaps.getOrThrow()
+                        if (isProviderKeysVaultReadable()) {
+                            providerKeys = refreshed.first.toMap()
+                            verifiedProviderKeysSnapshot.value = refreshed.first.toMap()
+                            ghFactoryToken = refreshed.first["github_factory"].orEmpty()
+                        }
+                        if (isLinkedAccountsVaultReadable()) {
+                            linkedAccounts = refreshed.second.toMap()
+                            verifiedLinkedAccountsSnapshot.value = refreshed.second.toMap()
+                        }
+                        if (!isCredentialVaultHealthy()) {
+                            error = "Restore recovery finished, but one or more credential domains could not be verified. Existing encrypted data was preserved; retry secure recovery before saving credentials."
+                        }
+                    } else {
+                        onRestoreRollbackReadState(true, true)
+                        error = recoveredCredentialMaps.exceptionOrNull()?.message
+                            ?: "Interrupted restore recovery could not be completed. Credential writes remain disabled."
+                    }
                     if (store.migrateLegacyData()) {
                         val legacy = loadMessages(prefs.getString("chat_history", "[]").orEmpty())
                         if (store.lastReadError == null && store.list().isEmpty() && legacy.isNotEmpty()) {
