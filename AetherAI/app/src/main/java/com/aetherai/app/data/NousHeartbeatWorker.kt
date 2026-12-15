@@ -87,14 +87,28 @@ class NousHeartbeatWorker(
                 )
                 return Result.success()
             }
+            if (rule.id.isBlank()) {
+                NousDeepControlGuard.recordAudit(
+                    applicationContext,
+                    "HEARTBEAT_CRON",
+                    "A schedule rule with a blank ID was skipped; no occurrence was reserved",
+                    "INVALID_RULE_ID"
+                )
+                continue
+            }
+            val occurrenceRuleId = if (manualRunId != null) {
+                HeartbeatOccurrenceStore.boundedRuleIdentity(rule.id, 160)
+            } else {
+                HeartbeatOccurrenceStore.boundedRuleIdentity(rule.id, 200)
+            } ?: continue
             val occurrenceId = if (manualRunId != null) {
                 // A one-time Run Now request owns a stable unique ID across WorkManager retries,
                 // independent of the periodic interval's already-completed occurrence.
-                manualOccurrenceId(manualRunId, rule.id)
+                manualOccurrenceId(manualRunId, occurrenceRuleId)
             } else {
                 val reservation = HeartbeatOccurrenceStore.reserve(
                     context = applicationContext,
-                    ruleId = rule.id,
+                    ruleId = occurrenceRuleId,
                     intervalMillis = intervalMillis,
                     nowMillis = nowMillis
                 )
@@ -146,7 +160,7 @@ class NousHeartbeatWorker(
             val actionStillPending = NousTriggerEngine.loadPendingActions(applicationContext)
                 .any { it.id == occurrenceId }
             if (manualRunId == null &&
-                !HeartbeatOccurrenceStore.markCompleted(applicationContext, rule.id, occurrenceId)
+                !HeartbeatOccurrenceStore.markCompleted(applicationContext, occurrenceRuleId, occurrenceId)
             ) {
                 NousDeepControlGuard.recordAudit(
                     applicationContext,
@@ -177,8 +191,9 @@ class NousHeartbeatWorker(
 
         internal fun manualOccurrenceId(manualRunId: String, ruleId: String): String {
             require(manualRunId.matches(Regex("[0-9a-fA-F-]{36}")))
-            require(ruleId.isNotBlank() && ruleId.length <= 160)
-            return "manual_${manualRunId}_${ruleId}"
+            val boundedRuleId = HeartbeatOccurrenceStore.boundedRuleIdentity(ruleId, 160)
+                ?: throw IllegalArgumentException("A non-empty schedule rule ID is required.")
+            return "manual_${manualRunId}_${boundedRuleId}"
         }
 
         fun syncSchedule(context: Context, policy: DeepControlPolicy): Operation {
@@ -239,6 +254,18 @@ internal object HeartbeatOccurrenceStore {
 
     private fun commit(editor: SharedPreferences.Editor): Boolean =
         commitForTests?.invoke(editor) ?: editor.commit()
+
+    internal fun boundedRuleIdentity(ruleId: String, maxLength: Int): String? {
+        val normalized = ruleId.trim()
+        if (normalized.isBlank() || maxLength < 1) return null
+        if (normalized.length <= maxLength) return normalized
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(normalized.toByteArray(Charsets.UTF_8))
+        val hex = digest.joinToString("") { byte ->
+            (byte.toInt() and 0xff).toString(16).padStart(2, '0')
+        }
+        return "sha256_$hex"
+    }
 
     internal fun resetForTests() {
         synchronized(lock) {
@@ -308,12 +335,14 @@ internal object HeartbeatOccurrenceStore {
         nowMillis: Long
     ): HeartbeatOccurrenceReservation = synchronized(lock) {
         if (intervalMillis <= 0L) return@synchronized HeartbeatOccurrenceReservation(null, false)
+        val boundedRuleId = boundedRuleIdentity(ruleId, 200)
+            ?: return@synchronized HeartbeatOccurrenceReservation(null, false)
         val states = load(context)
         if (storageUnreadable) return@synchronized HeartbeatOccurrenceReservation(null, false)
         val currentBucket = nowMillis / intervalMillis
-        val existing = states[ruleId]
+        val existing = states[boundedRuleId]
         if (existing != null && !existing.completed) {
-            return@synchronized HeartbeatOccurrenceReservation(occurrenceId(ruleId, existing), true)
+            return@synchronized HeartbeatOccurrenceReservation(occurrenceId(boundedRuleId, existing), true)
         }
         if (existing != null && existing.completed &&
             existing.intervalMillis == intervalMillis && currentBucket <= existing.bucket
@@ -322,25 +351,26 @@ internal object HeartbeatOccurrenceStore {
         }
 
         val next = State(intervalMillis, currentBucket, completed = false)
-        val updated = states + (ruleId to next)
+        val updated = states + (boundedRuleId to next)
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val committed = commit(prefs.edit().putString(KEY_OCCURRENCES_JSON, serialize(updated)))
         if (!committed) {
             HeartbeatOccurrenceReservation(null, false)
         } else {
             confirmedStates = updated
-            HeartbeatOccurrenceReservation(occurrenceId(ruleId, next), true)
+            HeartbeatOccurrenceReservation(occurrenceId(boundedRuleId, next), true)
         }
     }
 
     fun markCompleted(context: Context, ruleId: String, expectedOccurrenceId: String): Boolean =
         synchronized(lock) {
+            val boundedRuleId = boundedRuleIdentity(ruleId, 200) ?: return@synchronized false
             val states = load(context)
             if (storageUnreadable) return@synchronized false
-            val current = states[ruleId] ?: return@synchronized false
-            if (occurrenceId(ruleId, current) != expectedOccurrenceId) return@synchronized false
+            val current = states[boundedRuleId] ?: return@synchronized false
+            if (occurrenceId(boundedRuleId, current) != expectedOccurrenceId) return@synchronized false
             if (current.completed) return@synchronized true
-            val updated = states + (ruleId to current.copy(completed = true))
+            val updated = states + (boundedRuleId to current.copy(completed = true))
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             val committed = commit(prefs.edit().putString(KEY_OCCURRENCES_JSON, serialize(updated)))
             if (committed) confirmedStates = updated
