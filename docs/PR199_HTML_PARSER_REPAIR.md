@@ -86,3 +86,18 @@ The fresh review of the previous parser head found one additional complexity def
 The first Full/Lite run on the excerpt-normalization change reached 875 tests and failed only in the existing store round-trip fixture: it supplied an arbitrary 64-character digest (`"a" * 64`) that did not match the excerpt bytes. Normalization correctly recomputed the digest, so the old fixture's full-object equality assertion was invalid. The fixture now uses the SHA-256 of its exact `"Read-only scope excerpt"` bytes. The dedicated whitespace/hash regression remains in place. This is a test-data correction, not a rollback of the content-integrity behavior.
 
 Current source head after this correction: `f9e2f22d4359a7496d0abffdc7fa25b064fa168b`. Fresh Full/Lite, process-death/no-replay, docs hygiene, continuity and independent review are required on the final head; the prior Full/Lite failure is not a pass.
+
+
+## December 15 follow-up repairs — not yet exact-head verified
+
+- Replaced the two backtracking metadata-description regexes with a context-aware forward tag scan. Attribute parsing is bounded by the validated tag end, respects quoted values, ignores comments/CDATA/raw-text bodies, and stops at a malformed boundary. A valid description found before a later malformed boundary is retained; markup inside a rejected unterminated attribute cannot be prepended to safe-prefix output.
+- Added regression coverage for valid metadata before malformed markup, metadata hidden in comments/script, and a large attribute list that previously triggered regex backtracking.
+- Research preview capture now rejects warning-only results when no readable safe text was extracted. It no longer replaces a previously useful excerpt with a warning record.
+- Document context warnings no longer claim the original non-image attachment remains available to a text-only model. They state that only extracted text is included and ask for missing text or page images. PDF extraction warnings use the same honest boundary.
+- Added tests for warning-only capture rejection and truthful partial-document context.
+
+### Latest verification state
+
+- Current parser source head before the latest handoff sync: `f960ffaf89d3a6b6278601a6f1971b4fd6d42223`; this branch is 111 commits ahead / 23 behind live main comparison SHA `1581f4a729154e373353f99d5e85ad1f86a67830`, merge base `522a537ae1b07fc3fdeae6fccbf0fa0d23c59bfa`. It remains diverged; no merge or rebase is claimed.
+- Earlier exact-head Full/Lite, process-death, docs and continuity runs on `970b219482e1054b75175da2ffc2a723d18e8024` passed (runs `49464094109`, `49464094173`, `49464094095`, `49464094096`); those runs do not validate these later parser/document changes.
+- Fresh exact-head Full/Lite, lint, size, process-death/no-replay, docs hygiene, continuity and independent review are pending. The previous review findings on `970b219` are historical until rechecked on the final head.
