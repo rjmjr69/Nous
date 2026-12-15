@@ -32,6 +32,29 @@ class HeartbeatOccurrenceStoreDurabilityTest {
     }
 
     @Test
+    fun manualOccurrenceIdsAndFingerprintsRemainBoundToExactRuleScope() {
+        val manualId = "8f14e45f-ea3d-4f1b-a2a3-426614174000"
+        assertNotEquals(
+            NousHeartbeatWorker.manualOccurrenceId(manualId, "job"),
+            NousHeartbeatWorker.manualOccurrenceId(manualId, " job ")
+        )
+        val first = listOf(
+            NousTriggerRule("job", "Daily", "schedule", "cron", "Summarize", enabled = true),
+            NousTriggerRule("other", "Weekly", "schedule", "cron", "Review", enabled = true)
+        )
+        val reversed = first.reversed()
+        assertEquals(
+            NousTriggerEngine.scheduledRuleScopeFingerprint(first),
+            NousTriggerEngine.scheduledRuleScopeFingerprint(reversed)
+        )
+        val changed = first.map { if (it.id == "job") it.copy(promptOrReplyTemplate = "Different") else it }
+        assertNotEquals(
+            NousTriggerEngine.scheduledRuleScopeFingerprint(first),
+            NousTriggerEngine.scheduledRuleScopeFingerprint(changed)
+        )
+    }
+
+    @Test
     fun exactRestoredRuleIdsRemainDistinct() {
         assertEquals("job", HeartbeatOccurrenceStore.boundedRuleIdentity("job", 200))
         assertNotEquals(
