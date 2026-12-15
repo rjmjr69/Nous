@@ -55,3 +55,17 @@ A later exact-head CI run exposed Kotlin compilation defects in the occurrence-l
 - The process-death CI workflow and runner script were aligned with current mainline emulator handling: no ADB-server reset, explicit online/boot-complete checks, a bounded unlock attempt, Full debug build after readiness, PackageManager preflight and bounded installation retries. The PR's expanded eight-stage scheduler process-death probe remains intact in `scripts/test-agent-process-death.sh`.
 
 The fixes are committed on the branch, but a new exact-head CI run is still required. The previous process-death failure stopped at the Full debug build due to the same Kotlin compile errors; the earlier emulator-offline/ANR failures on other heads remain a separate infrastructure signal and are not evidence that the app's replay protections failed.
+
+
+## Latest exact-head failure analysis and test repairs — 2026-12-14
+
+The latest exact-head Android run on `ffa51c35...` executed 928 Full unit tests and exposed two deterministic test defects:
+
+1. `SmsPermissionPolicyTest.readingSmsUsesReadPermissionAndSendingDoesNotExposeDirectSendCapability` called `Uri.fromParts` in a plain JVM test. Android's stub implementation throws `Method fromParts in android.net.Uri not mocked`. The test class now runs under Robolectric, matching the test that already exercises the composer gateway.
+2. `NousBackgroundLifecycleCoordinatorRaceTest.slowWorkManagerWaitDoesNotBlockNewPolicyAndSuppressesSupersededCallback` observed `[false, true, true]` rather than exactly `[false, true]`. The invariant under test is ordering and stale-policy suppression, not a hard count of idempotent enqueue requests. The assertion now requires the disabled initial policy first, at least one newer enabled policy, and no stale disabled policy after the new generation. It still checks callback success and the durable enabled policy.
+
+These are test-only repairs. They do not weaken the production scheduler locking or SMS safety boundary. A new exact-head CI run is required to confirm both failures are resolved.
+
+## Process-death environment signal
+
+The latest PR #195, #199, #200 and #202 process-death jobs repeatedly reached Android emulator boot, then failed before the foreground probe could start. Logs show Android system-service instability (including `com.android.phone` failing process startup, binder/frozen-app errors and, in one run, a broken pipe to the settings service), followed by the host probe's bounded launcher timeout. This is distinct from a replay assertion failure: the test never reached the force-stop/relaunch assertions. The emulator runner must be stabilized or the device image/configuration changed; do not mark the process-death gate passed or infer an app replay defect from these infrastructure failures.
