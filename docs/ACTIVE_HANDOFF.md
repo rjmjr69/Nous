@@ -1,49 +1,92 @@
 # Active NOUS Agent Handoff
 
-**Updated:** 2026-12-15 01:40 UTC  
+**Updated:** 2026-12-14 16:27 UTC  
 **Authority:** Owner direction is to finish verified work into `main`, continue parallel workstreams, and never report branch-only work as integrated.  
 **Source of truth:** GitHub `main`. Dropbox mirror is **not verified current**.  
 **Resume rule:** Read `AGENTS.md`, `docs/AGENT_CONTINUITY_PROTOCOL.md`, `docs/INTEGRATION_ACCEPTANCE_POLICY.md`, `docs/GUI_RESEARCH_AND_DIRECTION.md`, `docs/ROADMAP.md`, this handoff and `docs/agent-state.json`; then verify live refs and exact-head checks.
 
-## Current live status — 2026-12-15 01:40 UTC (authoritative)
+## Current live status — 2026-12-15 02:08 UTC (authoritative; read this first)
 
-### Mainline and verified APK
+### Continuity recovery is now implemented
 
-- Current main SHA: `6392472dad5014054ba5ae73e6e095a764819c96`. Application source remains Build378; the latest main commit is documentation-only.
-- Latest integrated app: Build378 / versionName `1.10.324` / versionCode `378`; exact-main Android CI run `49412900410` passed on source SHA `b3f969c62f8faea92257b52856cb43a7dbda673f`.
+- New protocol: `docs/CONTINUITY_RECOVERY_PROTOCOL.md`, committed as `0e99e618c84590c15c9493e429effafd74c9368c`.
+- Live process registry: `docs/agent-state.json`, updated at commit `afe421024c688a12a6f02f9c3b04cbe134da08fa`. It records nine recovered GitHub Actions run IDs, exact PR heads, job IDs, statuses and next actions.
+- Current main SHA at this checkpoint: `afe421024c688a12a6f02f9c3b04cbe134da08fa`. The Build378 application source and APKs are unchanged; this is documentation-only continuity work.
+- Recovery rule: query actual GitHub/connected task state before restarting. A new chat cannot inherit arbitrary in-flight tool execution or uncommitted local workspace state, but GitHub Actions jobs continue independently and can be recovered by run/job ID.
+
+### Mainline and release baseline
+
+- Build378 / 1.10.324 / versionCode 378 source: `b3f969c62f8faea92257b52856cb43a7dbda673f`.
+- Exact-main CI `49412900410` passed Full/Lite tests, lint, R8, APK assembly, size budgets and SBOM. Verified APK sizes and SHA-256 hashes remain in `docs/agent-state.json`.
+- Full APK: 49,988,742 bytes; SHA-256 `afbd0068f312bb5ee1882f7971ea5aa7f9a7d21e688f1b367323d7357a7aa770`.
+- Lite APK: 28,936,332 bytes; SHA-256 `9f1fba0b2ecd89991b1de9c6985fa1d5de84f75c4b660b7efa425a6282f8e0a8`; 423,796 bytes under the 29,360,128-byte ceiling.
+- Four Build378 archives are in Dropbox; Dropbox content_hash is not SHA-256. Physical ARM64 owner-device validation remains pending.
+
+### Active PRs and exact current heads
+
+| PR | Workstream | Exact head | Recovered CI state |
+|---|---|---|---|
+| #200 | Credential rollback integrity and process-wide aether_settings writer lock | `75453ccd5531d2d3ed852b085b2ab6ac08b24b8f` | Full/Lite run `49441884289` and API 30 process-death run `49441884123` are in progress; docs and continuity passed on this head. Merge before #195 only after exact gates and review pass. |
+| #195 | Scheduler, owner actions, SMS, restore, updater and durable policy | `e8dd33266952a8a450ba7beb82c60e592538f154` | Full/Lite `49441892785` and process-death `49441892576` are in progress; docs and continuity passed. Review threads currently all resolved. A lock-order helper and source-contract test centralize restore → policy → reconciliation preference ordering. The callback's generation-only read intentionally uses the policy lock without restore because it does not inspect restore-owned state. |
+| #199 | Linear HTML/CDATA parser | `d0b0cda854d46d42b9d8cd731157aa45a6b3a331` | Full/Lite `49442516183` and process-death `49442516260` are in progress; docs and continuity passed. |
+| #203 | Build379 progressive route-details GUI | `2180fa092a525985c38888cdde22fff838d48109` | Full/Lite `49442382537` and process-death `49442382278` are in progress; docs and continuity passed. Existing Build379 artifacts were built on an earlier application-code head; latest-head artifact must be regenerated after final merge. |
+| #201 | Gradle 9.9.4 wrapper-only security option | `10d49aad7ba5c6bbde974caf66407c30441320ce` | Full/Lite passed run `49440246959`; process-death `49440247435` remains in progress. Alternative only; compare against #202 and do not merge both. |
+| #202 | Isolated Gradle 9.9.4 / AGP 9.4.1 / Kotlin 2.5.0 trial | `e69c702e8db2ec1f3490c48c5a5124798b0e7a6d` | Current exact-head checks not yet observed. Keep isolated until warning-mode output, KSP compatibility, Lite size and process-death are verified. |
+
+### Merge blockers and next integration order
+
+- Main has advanced five documentation commits beyond the common code base `6392472dad5014054ba5ae73e6e095a764819c96`. Current comparisons show the PR branches are behind main; GitHub currently reports mergeable=false on the inspected snapshots. Do not interpret that as code conflicts until the actual conflict files are inspected. Sync the new continuity protocol, handoff and ledger to each active PR branch, then rerun exact-head gates.
+- #200 remains the first integration candidate because #195 overlaps its credential, MainActivity and process-death changes. Merge #200 only after exact-head Full/Lite, API 30 AOSP ATD no-replay and fresh independent review pass.
+- Reconcile #195 with the merged #200 code, preserving scheduler, SMS, backup/restore, updater and all owner authorization behavior; rerun all exact-head checks before merge.
+- Continue #199 parser and #203 GUI independently. The GUI remains an explicit ongoing priority: keep refining the minimal, polished, fluid chat interface while preserving accessibility, low idle power and Full/Lite size.
+- Keep #201/#202 as mutually exclusive toolchain candidates pending compatibility research; no production toolchain change until warning and regression evidence is complete.
+- No new Build380 APK is claimed yet. Build379 branch artifacts do not include #200 credential durability changes. After integration, build a higher versionCode from exact main, verify both APKs and archive source, diagnostics and SBOM.
+
+### Scheduler lock-order audit note
+
+The inspected scheduler policy path already acquires the system restore monitor before the policy serialization monitor and reconciliation preference monitor. The coordinator now uses one explicit `withPolicyStateLock` boundary for reconciliation reads/enqueues/completion checks, and CI source-contract coverage checks this order. The callback's generation-only read is intentionally limited to policy serialization because it does not read restore-owned state. Treat this as a lock-order consistency hardening, not as a proven deadlock defect. WorkManager waits must remain outside the restore and policy locks.
+
+### Immediate continuation actions
+
+1. Poll the nine run/job records in `docs/agent-state.json`; inspect logs on failure and distinguish emulator infrastructure failures from NOUS assertions.
+2. Synchronize the continuity protocol, latest handoff and ledger into #200/#195/#199/#201/#202/#203 branches. Each new head invalidates old exact-head checks.
+3. Refresh PR descriptions and request fresh review for #200 and #195 after synchronization.
+4. Inspect merge conflicts and unique diffs; integrate #200 first only when green, then rebase/reconcile #195.
+5. Keep #203 GUI and #199 parser moving while CI runs; evaluate #201/#202 separately.
+6. Produce and verify the next mainline Full/Lite APK set after merges; archive all release evidence in Dropbox.
+
+## Current live status — 2026-12-15 01:48 UTC (authoritative; supersedes historical sections below)
+
+### Mainline and verified artifacts
+
+- Application source checkpoint: Build378 / versionName `1.10.324` / versionCode `378`, source SHA `b3f969c62f8faea92257b52856cb43a7dbda673f`. The live main documentation checkpoint before this handoff refresh was `550da4a062b489a2c3459b602a8e4786ed370a20`; it does not change the Build378 application source.
+- Exact-main Android CI run `49412900410` passed Full/Lite tests, lint, release minification, APK assembly, size checks and SBOM generation.
 - Full debug APK: 49,988,742 bytes; SHA-256 `afbd0068f312bb5ee1882f7971ea5aa7f9a7d21e688f1b367323d7357a7aa770`; package `com.aetherai.app`.
-- Lite debug APK: 28,936,332 bytes; SHA-256 `9f1fba0b2ecd89991b1de9c6985fa1d5de84f75c4b660b7efa425a6282f8e0a8`; package `com.aetherai.app.lite`. Lite is 423,796 bytes below the 29,360,128-byte (28 MiB) ceiling.
-- Dropbox Build378 installer bundle, source archive, diagnostics and supply-chain evidence uploads are complete. Metadata confirms exact paths, file IDs, sizes and Dropbox content_hash values; those values are not source-side SHA-256 equivalence proofs. See `docs/agent-state.json`.
-- Process-death/no-replay last passed on `cb82bdb343488f97c329a5cf49917a461e891f6c`; no new pass is recorded on main `6392472`. Physical ARM64 owner-device acceptance remains pending.
+- Lite debug APK: 28,936,332 bytes; SHA-256 `9f1fba0b2ecd89991b1de9c6985fa1d5de84f75c4b660b7efa425a6282f8e0a8`; package `com.aetherai.app.lite`. Lite is 423,796 bytes below the 29,360,128-byte ceiling.
+- Build378 installer, source, diagnostics and supply-chain archives are uploaded to canonical Dropbox folders. File IDs, sizes and Dropbox content_hash values are recorded in `docs/agent-state.json`; Dropbox content_hash is not SHA-256. The independent APK and GitHub archive SHA-256 values remain recorded separately.
+- Process-death/no-replay last passed on `cb82bdb343488f97c329a5cf49917a461e891f6c`; no new pass is claimed for current main. Physical ARM64 owner-device acceptance remains pending.
 
-### Active workstreams
+### Active workstreams and current gates
 
-| PR | Current source head | Status |
-|---|---|---|
-| #195 scheduler/security/restore | `73d1df96f2058becf2c8cfbb8e2527a6ba8cc6f9` | Full/Lite and process-death running; docs and continuity passed. Two major review findings were verified fixed and resolved. |
-| #199 HTML/CDATA parser | `6961e66577cb2f7af5bbb77e379195eff5863e2f` | Full/Lite and process-death running; docs and continuity passed after the state-ledger repair. |
-| #200 credential durability | `cf07a63ec357e57208afcabe0797e3544666e22e` | Full/Lite and process-death running; docs and continuity passed. Shared quota writer now uses the same preference lock; major review finding resolved. |
-| #201 Gradle wrapper security | Code head `31354f6af5519200562a9b6e6860100f2b79d230` | GNU `timeout` dependency removed; portable Python deadline/retry implementation and static contract committed. Exact-head Full/Lite, process-death, docs and continuity are rerunning after test/ledger updates. |
-| #202 combined toolchain trial | `9efcc64736212b7fb1a4caaac7b35fb32276224c` | Full/Lite and process-death running; docs and continuity passed. Keep isolated pending Gradle/KGP/KSP compatibility evidence. |
-| #203 chat GUI progressive disclosure | `31258cfcf4c4bd20adc43d50b3ce1950f96741b1` | Full/Lite and process-death running; docs and continuity passed. |
+| PR | Workstream | Current code head | Current state |
+|---|---|---|---|
+| #200 | Credential durability, SharedPreferences writer lock and process-death CI profile | `cf07a63ec357e57208afcabe0797e3544666e22e` | Full/Lite and API 30 AOSP ATD process-death running; docs and continuity passed on prior exact head. All previous review threads resolved; fresh review requested. A ledger-only sync to current main is committed as `39653338cafdf49d482199568d98d7ed6a48e63f`; exact-head checks must complete on the latest branch head. |
+| #195 | Scheduler durability, owner actions, SMS, restore and updater security | `73d1df96f2058becf2c8cfbb8e2527a6ba8cc6f9` | Full/Lite and process-death running; docs and continuity passed. All 45 prior review threads resolved. Overlaps #200 in SecureKeyVault, MainActivity and the process-death script; reconcile rather than merge independently. |
+| #199 | Linear/context-aware HTML and CDATA parsing | `6961e66577cb2f7af5bbb77e379195eff5863e2f` | Full/Lite and process-death running; docs and continuity passed. All prior review threads resolved. |
+| #201 | Gradle 9.9.4 wrapper-only security alternative | `10d49aad7ba5c6bbde974caf66407c30441320ce` | Full/Lite and process-death running; docs and continuity passed. Portable bounded downloader and bootstrap tests were ported into #202. Keep as an alternative; do not merge both toolchain candidates. |
+| #202 | Isolated Gradle 9.9.4 / AGP 9.4.1 / Kotlin 2.5.0 trial | `5deac26d6513e2023f717ca11b0bf20ad2a63c7c` | Full/Lite queued, process-death and docs checks running, continuity passed. Parser, checksum, duplicate-property and portable bootstrap hardening committed. Treat as a compatibility trial; inspect `--warning-mode all`, KSP behavior and Lite budget before any production promotion. |
+| #203 | Progressive route-detail disclosure and Build379 GUI polish | `83438d6746986813cc4fde0f46491f37a3a38461` | Build379 / 1.10.325 / versionCode 379. Full/Lite and process-death running; docs and continuity passed. Route details are collapsed by default, expand with a short fade/size transition, and expose diagnostics copy as a button. |
 
-### PR #201 bootstrap repair
+### Integration order and operating rules
 
-The cold-cache Gradle bootstrap no longer requires GNU coreutils `timeout`, which is absent on stock macOS/BSD hosts. Python 3 now owns one 330-second monotonic deadline, at most three attempts, bounded curl/wget subprocesses and a bounded urllib fallback. Partial downloads are removed before retry. The existing SHA-256 verification still precedes archive promotion; ZIP traversal, symlink, entry-count and expanded-size checks remain in place. The first exact-head test run found only a test expectation mismatch for curl's split argv entries; that expectation was corrected. The new exact-head validation is pending.
+1. Finish #200 exact-head Full/Lite and AOSP ATD process-death. If both pass and fresh review is clean, integrate #200 first.
+2. Reconcile #195 against #200's stronger credential rollback and shared-writer lock before merging scheduler/SMS/restore changes. Preserve all unique functionality and rerun exact-head tests.
+3. Finish #199 parser validation and review; do not let a stale continuity ledger block source verification.
+4. Finish #203 Build379 GUI Full/Lite, size, process-death and physical-device visual acceptance.
+5. Keep #201/#202 isolated until the compatibility and warning evidence is conclusive. Never merge both toolchain alternatives.
+6. Continue parallel research, coding and documentation while CI runs. A failed emulator startup is a failed acceptance gate, not proof of an application assertion failure and not a pass.
 
-### GUI direction
-
-PR #203 reduces repeated transcript noise without hiding provider/model identity, routing mode, cost or fallback explanations. Long planned route sequences and attempt traces are collapsed behind an accessible per-message control. Continue the visual refinement separately: composer polish, smoother surface depth/corners, subtle logo treatment, responsive behavior and reduced-motion/accessibility checks. Do not add dependencies or restore a crowded dashboard.
-
-### Operating rules
-
-- Keep independent workstreams moving while CI, emulators, reviews and artifact operations run; never wait idle.
-- Do not merge failed/unverified exact-head gates or unresolved major security/data-integrity findings.
-- Treat emulator startup/ANR failures as failed acceptance gates, not app passes.
-- After each merge, verify the resulting main SHA, run mainline CI, inspect Full/Lite package/version/size/SHA-256, and archive exact artifacts in Dropbox.
-- Keep code/directive changes recorded in the relevant canonical documentation and reconcile the machine ledger and living handoff.
-
-## Previous live status snapshot — 2026-12-14 22:28 UTC (superseded by the 01:40 UTC refresh above)
+## Current live status — 2026-12-14 22:28 UTC (authoritative; supersedes historical sections below)
 
 ### Mainline and release evidence
 
@@ -63,8 +106,6 @@ PR #203 reduces repeated transcript noise without hiding provider/model identity
 ### Nonblocking operating rule and next actions
 
 Do not wait idle for any workflow, review or artifact operation. Keep independent research, code review, fixes, tests and documentation moving, then revisit in-flight results. Current order: (1) finish PR #195 exact-head Full/Lite and process-death; (2) finish PR #199 parser validation/review; (3) rerun PR #200 process-death on the updated harness; (4) finish PR #202 exact-head Full/Lite/process-death/review; (5) merge only after every gate passes. After merge, verify main SHA, APK metadata, size, signer and SHA-256; archive exact artifacts to Dropbox and obtain physical ARM64 acceptance.
-
-> **Historical material follows:** sections below are retained for traceability and prior decisions. Their old current-status claims are superseded by the live status table above and `docs/agent-state.json`.
 
 ## Mainline checkpoint
 
@@ -267,7 +308,7 @@ Do not ask the owner to repeat this operating directive. It is persistent projec
 - Full: `NOUS-v1.10.324-full-debug.apk`, 49,988,742 bytes, SHA-256 `afbd0068f312bb5ee1882f7971ea5aa7f9a7d21e688f1b367323d7357a7aa770`, package `com.aetherai.app`.
 - Lite: `NOUS-v1.10.324-lite-debug.apk`, 28,936,332 bytes, SHA-256 `9f1fba0b2ecd89991b1de9c6985fa1d5de84f75c4b660b7efa425a6282f8e0a8`, package `com.aetherai.app.lite`. Lite remains 423,796 bytes under the 29,360,128-byte (28 MiB) limit, comfortably above the required 100 KB headroom.
 - ZIP archive: 66,905,180 bytes, SHA-256 `421e342a6f679d4de07c01747c031b640b5cad6e78c84feffdd02d20c172feb4`.
-- The latest successful process-death/no-replay result remains run `49373621544` on `cb82bdb`. The `cb82bdb..b3f969c` delta also changes `AetherAI/gradlew`, `.github/workflows/build.yml` and `scripts/test-agent-process-death.sh`, in addition to `ci/test_gradle_bootstrap.py`; the older process-death pass is therefore not exact evidence for the newer bootstrap/harness. No new process-death pass is recorded on `b3f969c` or current main `6392472`.
+- The latest successful process-death/no-replay result remains run `49373621544` on `cb82bdb`; subsequent main commits changed only the Gradle bootstrap regression test. Do not claim a new process-death pass on `b3f969c`.
 - Dropbox `/NOUS/Builds/APK/` currently has Build376 but not Build378. The new Build378 artifact has been retrieved and verified locally; Dropbox transfer is still pending, so do not claim it is archived.
 
 
