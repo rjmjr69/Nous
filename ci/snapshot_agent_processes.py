@@ -73,6 +73,27 @@ def summarize_run(run: dict[str, Any], jobs: list[dict[str, Any]]) -> dict[str, 
     }
 
 
+def summarize_pull_request(pull: dict[str, Any], runs: list[dict[str, Any]]) -> dict[str, Any]:
+    head = pull.get("head") or {}
+    base = pull.get("base") or {}
+    return {
+        "number": pull.get("number"),
+        "title": pull.get("title"),
+        "state": pull.get("state"),
+        "draft": pull.get("draft"),
+        "base_branch": base.get("ref"),
+        "base_sha": base.get("sha"),
+        "head_branch": head.get("ref"),
+        "head_sha": head.get("sha"),
+        "mergeable": pull.get("mergeable"),
+        "mergeable_state": pull.get("mergeable_state"),
+        "changed_files": pull.get("changed_files"),
+        "updated_at": pull.get("updated_at"),
+        "url": pull.get("html_url"),
+        "workflow_runs": runs,
+    }
+
+
 def main() -> int:
     repository = urllib.parse.quote(REPOSITORY, safe="/")
     branch = api_get(f"/repos/{repository}/branches/main")
@@ -123,22 +144,7 @@ def main() -> int:
                         "url": job.get("html_url") or run.get("html_url"),
                         "next_action": "Poll this exact job; inspect logs on failure; do not restart while active.",
                     })
-        pull_snapshots.append({
-            "number": number,
-            "title": pull.get("title"),
-            "state": pull.get("state"),
-            "draft": pull.get("draft"),
-            "base_branch": (pull.get("base") or {}).get("ref"),
-            "base_sha": (pull.get("base") or {}).get("sha"),
-            "head_branch": head.get("ref"),
-            "head_sha": head_sha,
-            "mergeable": pull.get("mergeable"),
-            "mergeable_state": pull.get("mergeable_state"),
-            "changed_files": pull.get("changed_files"),
-            "updated_at": pull.get("updated_at"),
-            "url": pull.get("html_url"),
-            "workflow_runs": run_snapshots,
-        })
+        pull_snapshots.append(summarize_pull_request(pull, run_snapshots))
 
     # Mainline workflows matter too: a new conversation must recover an APK
     # build or release validation even when it is not attached to an open PR.
