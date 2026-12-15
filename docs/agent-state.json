@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T00:33:00Z",
+  "updated_at_utc": "2026-12-15T01:35:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
+    "latest_observed_main_sha": "6392472dad5014054ba5ae73e6e095a764819c96",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
     "version_name": "1.10.324",
@@ -31,7 +31,7 @@
       "conclusion": "success",
       "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "Mainline b3f969c Full/Lite CI passed. Build378 / 1.10.324 debug APKs were retrieved, manifest metadata verified, and SHA-256/size checks recorded. APK installer bundle, source archive, build diagnostics and supply-chain evidence are now uploaded to Dropbox and confirmed. Process-death/no-replay last passed on cb82bdb; later main commits changed only CI/docs."
+    "note": "Main SHA 6392472 is documentation-only after Build378 source b3f969c. Exact-main Full/Lite CI 49412900410 passed; Full/Lite APK sizes and SHA-256 are recorded. Four Dropbox files were uploaded and their metadata, byte sizes and Dropbox content_hash values re-read. Source-to-Dropbox SHA-256 equivalence is not claimed. Physical ARM64 acceptance is pending."
   },
   "active_integration_candidate": {
     "pr": 195,
@@ -704,51 +704,58 @@
     {
       "pr": 200,
       "branch": "security/credential-commit-durability-20261214",
-      "head": "91e69a0d38a1959cb4e3beaad29d960f17ab07af",
+      "head": "bad66364b24b2a7ae1327c51a6abc26ed165154e",
       "base_sha": "6392472dad5014054ba5ae73e6e095a764819c96",
-      "status": "credential_migration_regression_parameter_fix_exact_head_validation_pending",
-      "next": "Corrected the copied rollback fixture's named argument to `previousAuthoritativeValue`, matching the current SecureKeyVault helper signature. Run exact-head Full/Lite and process-death/no-replay, docs hygiene, continuity and fresh review; do not merge until all pass.",
+      "status": "quota_writer_lock_integration_exact_head_validation_pending",
+      "next": "Run exact-head Full/Lite, process-death, docs and continuity after the quota writer integration. Request fresh review of the shared lock coverage. Keep the service-level consent-callsite test limitation explicit.",
       "ahead_behind": {
-        "ahead": 49,
+        "ahead": 61,
         "behind": 0
       },
       "checks": [
         {
           "name": "Android Full/Lite CI",
           "status": "unverified",
-          "head_sha": "91e69a0d38a1959cb4e3beaad29d960f17ab07af",
-          "note": "Previous exact-head compile failed because two tests used stale named argument `previousAuthoritative`; both now use `previousAuthoritativeValue` in commit 91e69a0d. Exact-head run required."
+          "head_sha": "bad66364b24b2a7ae1327c51a6abc26ed165154e",
+          "note": "Run 49431737747 passed on older head 33939ae; quota-writer lock integration and tests require a fresh exact-head build."
         },
         {
           "name": "Process-death/no-replay",
           "status": "unverified",
-          "head_sha": "91e69a0d38a1959cb4e3beaad29d960f17ab07af",
-          "note": "Prior process-death runs failed before replay assertions due app/emulator startup ANR and severe guest CPU pressure; exact-head diagnostic run required."
+          "head_sha": "bad66364b24b2a7ae1327c51a6abc26ed165154e",
+          "note": "Run 49431737689 was a retry on older head 33939; exact-head validation required after quota writer changes."
         },
         {
           "name": "Docs hygiene",
           "status": "unverified",
-          "head_sha": "91e69a0d38a1959cb4e3beaad29d960f17ab07af",
-          "note": "Credential migration and rollback parameter correction recorded."
+          "head_sha": "bad66364b24b2a7ae1327c51a6abc26ed165154e",
+          "note": "Run 49431737717 passed on older head; diagnostics claim and service-callsite coverage limitation corrected in this doc update."
         },
         {
           "name": "Agent continuity",
           "status": "unverified",
-          "head_sha": "91e69a0d38a1959cb4e3beaad29d960f17ab07af",
-          "note": "Exact-head continuity run required."
+          "head_sha": "bad66364b24b2a7ae1327c51a6abc26ed165154e",
+          "note": "Run 49431737677 passed on older head; exact-head continuity required."
+        },
+        {
+          "name": "CodeRabbit",
+          "status": "unverified",
+          "head_sha": "bad66364b24b2a7ae1327c51a6abc26ed165154e",
+          "note": "Major finding about quota writes bypassing credential rollback lock is addressed by routing quota persist/clear commits through AetherSettingsPreferenceWriteLock. Three documentation/coverage findings corrected; fresh review required."
         }
       ],
       "owner_gates": [
-        "Fresh CodeRabbit review must pass.",
-        "Process-death/no-replay must pass."
+        "Exact-head Full/Lite and process-death/no-replay pass.",
+        "Fresh review confirms every aether_settings writer participating in credential rollback uses the shared lock.",
+        "Physical ARM64 acceptance remains separate."
       ]
     }
   ],
   "dropbox": {
-    "latest_archived_apk_set": "Build376 through run #2724",
+    "latest_archived_apk_set": "Build378 — main source b3f969c62f8faea92257b52856cb43a7dbda673f; CI run 49412900410",
     "build377_gui_run_2810_archived": false,
     "combined_pr166_artifacts_archived": false,
-    "status": "NOT CURRENT; upload only exact merged-main artifacts and verify file metadata/checksums."
+    "status": "UPLOADS_COMPLETED; Dropbox metadata, exact byte sizes and content_hash values rechecked. Source-to-Dropbox byte-for-byte SHA-256 equivalence is not claimed."
   },
   "known_diagnoses_do_not_repeat": [
     "Build376 changed idle welcome/navigation but not active-chat header; owner correctly reported installed GUI looked unchanged.",
@@ -777,7 +784,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Continue repairs in parallel. PR #195's latest source compiler defects and process-death runner drift are repaired but need exact-head validation. Correct this main ledger's active candidate to the latest PR #195 head; then rerun PR #199/#202 continuity and inspect current Full/Lite/process-death runs. Keep PR #200 credential branch isolated until process-death and review gates pass.",
+  "next_action": "Finish PR199 ledger enum repair and exact-head validation; continue PR195 forensic fixes and exact-head checks; revalidate PR200 after routing OpenRouter quota persistence and clears through the credential rollback lock; keep PR201/202 toolchain candidates isolated until one passes all gates.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -925,6 +932,5 @@
       "docs/AGENT_CONTINUITY_PROTOCOL.md",
       "docs/ACTIVE_HANDOFF.md"
     ]
-  },
-  "next": "Validate PR #200's expanded credential migration and failed-write rollback tests on the corrected exact head. Investigate process-death startup ANR separately; do not merge before all gates and review pass."
+  }
 }
