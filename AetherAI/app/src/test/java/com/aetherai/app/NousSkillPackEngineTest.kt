@@ -6,6 +6,7 @@ import com.aetherai.app.data.NousSkillPackEngine
 import com.aetherai.app.data.NousUiPlaybook
 import com.aetherai.app.data.McpSdkConnectorPolicy
 import com.aetherai.app.data.NousDeepControlGuard
+import com.aetherai.app.data.OwnerAccessController
 import com.aetherai.app.data.NoBackgroundStartupApplication
 import org.robolectric.annotation.Config
 import android.content.Context
@@ -34,6 +35,7 @@ class NousSkillPackEngineTest {
     fun resetAuditCommitHook() {
         NousDeepControlGuard.auditCommitForTests = null
         NousSkillPackEngine.httpClientForTests = null
+        OwnerAccessController.clearSession(ApplicationProvider.getApplicationContext())
     }
 
     @Test
