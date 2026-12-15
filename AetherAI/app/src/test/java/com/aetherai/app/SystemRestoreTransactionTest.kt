@@ -409,4 +409,34 @@ class SystemRestoreTransactionTest {
         }
     }
 
+
+    @Test fun normalizedProviderModelSettingsArePersistedAndReadBackDuringRestore() {
+        val context = RuntimeEnvironment.getApplication() as Context
+        val prefs = context.getSharedPreferences("aether_settings", Context.MODE_PRIVATE)
+        val oldModels = prefs.getString("provider_models_json", null)
+        val oldGeminiModel = prefs.getString("gemini_model", null)
+        try {
+            val normalized = com.aetherai.app.data.ProviderCatalog.normalizeRestoredProviderModelSettings(
+                currentModels = mapOf("openrouter" to "openrouter/free-model"),
+                restoredSettings = mapOf(
+                    "provider_models_json" to """{"gemini":"gemini-2.5-flash"}""",
+                    "gemini_model" to "gemini-2.5-flash"
+                )
+            )
+            val written = SecureKeyVault.restoreSettingsPreferenceValues(context, normalized.settings)
+            assertTrue(written >= 2)
+            assertEquals(
+                "gemini-3.5-flash-lite",
+                prefs.getString("gemini_model", null)
+            )
+            val persisted = org.json.JSONObject(prefs.getString("provider_models_json", "{}").orEmpty())
+            assertEquals("gemini-3.5-flash-lite", persisted.getString("gemini"))
+            assertEquals("openrouter/free-model", persisted.getString("openrouter"))
+        } finally {
+            val editor = prefs.edit().remove("provider_models_json").remove("gemini_model")
+            oldModels?.let { editor.putString("provider_models_json", it) }
+            oldGeminiModel?.let { editor.putString("gemini_model", it) }
+            assertTrue(editor.commit())
+        }
+    }
 }
