@@ -48,6 +48,8 @@ driver_required = {
     "urllib fallback isolated in child": "def _urllib_child()",
     "urllib child reads in chunks": "response.read(1048576)",
     "shared retry delay budget": "sleep(min(retry_delay, remaining))",
+    "finite deadline validation": "math.isfinite(total_budget)",
+    "finite retry delay validation": "math.isfinite(retry_delay)",
 }
 missing_driver = [name for name, token in driver_required.items() if token not in driver]
 if missing_driver:
@@ -209,7 +211,36 @@ def verify_production_driver_uses_one_deadline_across_retries():
         server_thread.join(timeout=1.0)
 
 
+
+def verify_non_finite_download_budgets_are_rejected():
+    url = "https://services.gradle.org/distributions/gradle-test-bin.zip"
+    for raw in ("nan", "inf", "-inf"):
+        with patch.dict(os.environ, {"NOUS_GRADLE_DOWNLOAD_TIMEOUT_SECONDS": raw}):
+            try:
+                download(url, "/tmp/nous-gradle-invalid-deadline.zip", transport="urllib")
+            except RuntimeError as error:
+                if "finite positive" not in str(error):
+                    raise
+            else:
+                raise SystemExit("Gradle driver accepted a non-finite environment deadline.")
+
+    for deadline, retry_delay in ((float("nan"), 0.0), (1.0, float("inf")), (1.0, float("nan")), (1.0, -0.1)):
+        try:
+            download(
+                url,
+                "/tmp/nous-gradle-invalid-budget.zip",
+                deadline_seconds=deadline,
+                retry_delay_seconds=retry_delay,
+                transport="urllib",
+            )
+        except RuntimeError:
+            pass
+        else:
+            raise SystemExit("Gradle driver accepted an invalid explicit deadline/retry delay.")
+
+
 verify_retry_count_with_controlled_clock_and_process_responses()
 verify_empty_download_retries_before_failing()
+verify_non_finite_download_budgets_are_rejected()
 verify_production_driver_uses_one_deadline_across_retries()
 print("Gradle bootstrap portable deadline/retries, interruptible urllib fallback, checksum, atomic promotion and extraction safety verified.")
