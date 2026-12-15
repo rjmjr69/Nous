@@ -1,12 +1,5 @@
 package com.aetherai.app.data
 
-/** A reply approval was retired, but the external notification action was not dispatched. */
-internal class NotificationReplyNotDispatchedException(
-    message: String,
-    cause: Throwable
-) : Exception(message, cause)
-
-
 import android.app.Notification
 import android.app.PendingIntent
 import android.app.RemoteInput
@@ -18,6 +11,12 @@ import android.provider.Settings
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import java.util.concurrent.CopyOnWriteArrayList
+
+/** A reply approval was retired, but the external notification action was not dispatched. */
+internal class NotificationReplyNotDispatchedException(
+    message: String,
+    cause: Throwable
+) : Exception(message, cause)
 
 data class CapturedTextAlert(
     val id: String,
