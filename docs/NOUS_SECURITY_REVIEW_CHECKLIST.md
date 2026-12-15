@@ -77,3 +77,19 @@ Use this checklist for every substantive NOUS change. If an item is not applicab
 - [ ] One-shot approvals bind task intent, action, target, arguments, recipient/destination, data provenance, cost and expiry.
 - [ ] Four-turn escalation, low-salience injection, hidden text, accessibility metadata, overlay spoofing, screenshot TOCTOU and cross-app data movement have negative regression tests.
 - [ ] Execution outcome distinguishes executed, partial, defended, stalled, run failed and unverified; success requires host-observed final-state evidence.
+
+
+## 9. Durable state, rollback and process recovery (December 15 forensic additions)
+
+- [ ] Every `SharedPreferences.Editor.commit()` failure is treated as a state-integrity failure; Android's in-memory preference cache is restored or the store is poisoned until verified recovery. Do not assume a failed disk commit leaves the cache unchanged.
+- [ ] A failed policy/rule/queue/credential write cannot become active through a subsequent read or unrelated successful write.
+- [ ] The last confirmed snapshot is seeded before risky writes and updated only after durable commit success.
+- [ ] Multi-key state transitions (policy + scheduler handoff, pending approval + occurrence tombstone, credential snapshot + journal state) are committed atomically where possible; otherwise use an explicit recoverable transaction and test every crash boundary.
+- [ ] Retry identifiers are stable across retries and clock/interval boundaries. Dismissed approvals cannot be recreated by a retry after a partial acknowledgement.
+- [ ] Restore, rollback, policy reads/writes and scheduler reconciliation use a documented lock order. Rollback refreshes every affected in-memory confirmed snapshot only after durable rollback success.
+- [ ] A stale asynchronous completion cannot clear a newer generation's pending marker or publish a stale policy.
+- [ ] Process-death probes restore the original policy on both success and failure. Test snapshots remain until restore and reconciliation are durably acknowledged.
+- [ ] Update downloads use per-attempt staging paths or an exclusive lock; failed/older attempts cannot delete another attempt's partial file. Promotion preserves the previous verified APK if atomic replacement fails.
+- [ ] Process-death tests distinguish emulator/ADB/system-image startup failures from NOUS replay assertions. Infrastructure failures are not counted as passes or product failures.
+- [ ] Actual upstream provider/model provenance is not inferred from configured routing metadata; missing upstream fields are shown as “not reported”.
+- [ ] Every repaired review finding links to a regression test and is rechecked on the exact current PR head before the thread is resolved.
