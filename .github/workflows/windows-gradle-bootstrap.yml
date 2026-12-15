@@ -8,6 +8,7 @@ on:
       - "AetherAI/ci/gradle_download_bootstrap.ps1"
       - "AetherAI/gradle/wrapper/gradle-wrapper.properties"
       - "ci/gradle_download_driver.py"
+      - "ci/gradle_download_driver.py"
       - "ci/test_gradle_bootstrap.py"
       - ".github/workflows/windows-gradle-bootstrap.yml"
   push:
@@ -17,6 +18,7 @@ on:
       - "AetherAI/gradlew.bat"
       - "AetherAI/ci/gradle_download_bootstrap.ps1"
       - "AetherAI/gradle/wrapper/gradle-wrapper.properties"
+      - "ci/gradle_download_driver.py"
       - "ci/gradle_download_driver.py"
       - "ci/test_gradle_bootstrap.py"
       - ".github/workflows/windows-gradle-bootstrap.yml"
