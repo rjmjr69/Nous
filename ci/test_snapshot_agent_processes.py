@@ -63,6 +63,15 @@ class AgentRecoverySnapshotTests(unittest.TestCase):
         self.assertEqual(historical_ids, set(range(26, 46)))
         self.assertEqual(len(selected), 45)
 
+    def test_pending_and_requested_runs_are_retained_as_active(self):
+        runs = [
+            {"id": 1, "status": "pending"},
+            {"id": 2, "status": "requested"},
+            {"id": 3, "status": "completed"},
+        ]
+        selected = select_runs_for_snapshot(runs, historical_limit=0)
+        self.assertEqual([run["id"] for run in selected], [1, 2])
+
     def test_next_page_url_uses_the_rel_next_link(self):
         header = (
             '<https://api.github.com/repos/rjmjr69/Nous/pulls?page=2>; rel="next", '
