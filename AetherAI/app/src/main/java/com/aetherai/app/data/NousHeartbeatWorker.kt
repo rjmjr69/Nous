@@ -22,6 +22,9 @@ class NousHeartbeatWorker(
     override suspend fun doWork(): Result {
         val manualRunId = inputData.getString(KEY_MANUAL_RUN_ID)
             ?.takeIf { it.matches(Regex("[0-9a-fA-F-]{36}")) }
+        val manualRuleFingerprint = inputData.getString(KEY_MANUAL_RULE_FINGERPRINT)
+        val manualPolicyGeneration = inputData.getLong(KEY_MANUAL_POLICY_GENERATION, -1L)
+            .takeIf { it >= 0L }
         // Load policy, trigger rules and occurrence state from one restore-consistent view.
         // If a restore journal is active, defer instead of treating its locked policy as disabled.
         val startupState = SecureKeyVault.withSystemRestoreLock {
@@ -31,7 +34,12 @@ class NousHeartbeatWorker(
                 val currentPolicy = NousDeepControlGuard.reloadConfirmedPolicyFromStorage(applicationContext)
                 NousTriggerEngine.reloadConfirmedSnapshotsFromStorage(applicationContext)
                 HeartbeatOccurrenceStore.reloadConfirmedStateFromStorage(applicationContext)
-                currentPolicy to NousTriggerEngine.loadRules(applicationContext)
+                val currentRules = NousTriggerEngine.loadRules(applicationContext)
+                Triple(
+                    currentPolicy,
+                    currentRules,
+                    NousDeepControlGuard.reconciliationGeneration(applicationContext)
+                )
             }
         } ?: return Result.retry()
         val policy = startupState.first
@@ -52,6 +60,21 @@ class NousHeartbeatWorker(
         }
         val rules = startupState.second
             .filter { it.enabled && it.triggerType.equals("schedule", ignoreCase = true) }
+        if (manualRunId != null && (
+                manualRuleFingerprint == null ||
+                    manualPolicyGeneration == null ||
+                    manualPolicyGeneration != startupState.third ||
+                    manualRuleFingerprint != NousTriggerEngine.scheduledRuleScopeFingerprint(rules)
+            )
+        ) {
+            NousDeepControlGuard.recordAudit(
+                applicationContext,
+                "HEARTBEAT_CRON",
+                "Owner-requested Run Now was cancelled because its approved rule or policy scope changed; no notification context was read",
+                "SCOPE_CHANGED"
+            )
+            return Result.success()
+        }
 
         if (rules.isEmpty()) {
             NousDeepControlGuard.recordAudit(
@@ -156,7 +179,9 @@ class NousHeartbeatWorker(
                     },
                     draftReply = draft
                 ),
-                manualRun = manualRunId != null
+                manualRun = manualRunId != null,
+                expectedManualRuleFingerprint = manualRuleFingerprint,
+                expectedManualPolicyGeneration = manualPolicyGeneration
             )
             when (commitResult.status) {
                 HeartbeatOccurrenceCommitStatus.RESTORE_PENDING,
@@ -220,6 +245,8 @@ class NousHeartbeatWorker(
     companion object {
         internal const val UNIQUE_WORK_NAME = "nous_scheduled_heartbeat_v1"
         private const val KEY_MANUAL_RUN_ID = "manual_run_id"
+        private const val KEY_MANUAL_RULE_FINGERPRINT = "manual_rule_fingerprint"
+        private const val KEY_MANUAL_POLICY_GENERATION = "manual_policy_generation"
 
         internal fun manualOccurrenceId(manualRunId: String, ruleId: String): String {
             require(manualRunId.matches(Regex("[0-9a-fA-F-]{36}")))
@@ -244,10 +271,26 @@ class NousHeartbeatWorker(
         }
 
         fun runImmediateCheck(context: Context) {
-            // The generated ID is stored in WorkManager input data and survives retries.
-            // Each explicit owner request is a new occurrence even inside a completed cron bucket.
+            // Bind this one-time request to the exact schedule rules and policy generation the
+            // owner approved. A delayed retry must not inherit successor rules or policy changes.
+            val approvedScope = SecureKeyVault.withSystemRestoreLock {
+                if (SecureKeyVault.hasUnresolvedSystemRestoreRollback(context)) {
+                    null
+                } else {
+                    NousTriggerEngine.reloadConfirmedSnapshotsFromStorage(context)
+                    val rules = NousTriggerEngine.loadRules(context)
+                    NousTriggerEngine.scheduledRuleScopeFingerprint(rules) to
+                        NousDeepControlGuard.reconciliationGeneration(context)
+                }
+            } ?: return
             val req = OneTimeWorkRequestBuilder<NousHeartbeatWorker>()
-                .setInputData(workDataOf(KEY_MANUAL_RUN_ID to java.util.UUID.randomUUID().toString()))
+                .setInputData(
+                    workDataOf(
+                        KEY_MANUAL_RUN_ID to java.util.UUID.randomUUID().toString(),
+                        KEY_MANUAL_RULE_FINGERPRINT to approvedScope.first,
+                        KEY_MANUAL_POLICY_GENERATION to approvedScope.second
+                    )
+                )
                 .build()
             WorkManager.getInstance(context).enqueue(req)
         }
@@ -479,7 +522,9 @@ internal object HeartbeatOccurrenceCommitCoordinator {
         occurrenceRuleId: String,
         occurrenceId: String,
         action: PendingTriggerAction,
-        manualRun: Boolean
+        manualRun: Boolean,
+        expectedManualRuleFingerprint: String?,
+        expectedManualPolicyGeneration: Long?
     ): HeartbeatOccurrenceCommitResult = SecureKeyVault.withSystemRestoreLock {
         if (SecureKeyVault.hasUnresolvedSystemRestoreRollback(context)) {
             return@withSystemRestoreLock HeartbeatOccurrenceCommitResult(
@@ -496,7 +541,19 @@ internal object HeartbeatOccurrenceCommitCoordinator {
         NousTriggerEngine.reloadConfirmedSnapshotsFromStorage(context)
         HeartbeatOccurrenceStore.reloadConfirmedStateFromStorage(context)
         val currentPolicy = NousDeepControlGuard.reloadConfirmedPolicyFromStorage(context)
-        val currentRule = NousTriggerEngine.loadRules(context).firstOrNull { it.id == expectedRule.id }
+        val currentRules = NousTriggerEngine.loadRules(context)
+        val currentRule = currentRules.firstOrNull { it.id == expectedRule.id }
+        if (manualRun && (
+                expectedManualRuleFingerprint == null ||
+                    expectedManualPolicyGeneration == null ||
+                    NousDeepControlGuard.reconciliationGeneration(context) != expectedManualPolicyGeneration ||
+                    NousTriggerEngine.scheduledRuleScopeFingerprint(currentRules) != expectedManualRuleFingerprint
+            )
+        ) {
+            return@withSystemRestoreLock HeartbeatOccurrenceCommitResult(
+                HeartbeatOccurrenceCommitStatus.RULE_CHANGED
+            )
+        }
         if (currentRule != expectedRule || !currentRule.enabled ||
             !currentRule.triggerType.equals("schedule", ignoreCase = true)
         ) {
