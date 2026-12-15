@@ -93,10 +93,16 @@ internal object AetherSettingsPreferenceWriteLock {
         if (preferences is LockedSharedPreferences) preferences else LockedSharedPreferences(preferences)
 
     fun commit(editor: SharedPreferences.Editor): Boolean =
-        synchronized(monitor) { beforeWriteForTests?.invoke(); editor.commit() }
+        if (editor is LockedEditor) editor.commit() else
+            synchronized(monitor) { beforeWriteForTests?.invoke(); editor.commit() }
 
-    fun apply(editor: SharedPreferences.Editor) =
-        synchronized(monitor) { beforeWriteForTests?.invoke(); editor.apply() }
+    fun apply(editor: SharedPreferences.Editor) {
+        if (editor is LockedEditor) {
+            editor.apply()
+        } else {
+            synchronized(monitor) { beforeWriteForTests?.invoke(); editor.apply() }
+        }
+    }
 
     fun commitBoolean(preferences: SharedPreferences, key: String, value: Boolean): Boolean =
         commit(preferences.edit().putBoolean(key, value))
