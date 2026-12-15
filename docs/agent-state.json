@@ -171,12 +171,12 @@
     {
       "pr": 195,
       "branch": "feature/background-scheduler-reconciliation-current-mainline",
-      "head": "512854df259bdb5d3f87fa66c5edd63f9ce1329f",
+      "head": "ae32482469fb00298aebfa1db0df2e8358f56b8b",
       "base_sha": "1581f4a729154e373353f99d5e85ad1f86a67830",
       "status": "BLOCKED",
-      "next": "Latest head 70ef875 is handoff documentation; latest code/test head is 376ee31. PR #195 has 87/87 review threads resolved, but no exact-head Actions run is visible for 70ef875. Historical Full/Lite and process-death outcomes are recorded in process_registry. Current PR is 515 ahead / 16 behind live main and remains diverged.",
+      "next": "Latest handoff head ae32482 includes the merge-base overlap inventory; latest code/test head is 376ee31. All 87 inline review threads are resolved. Exact-head validation remains unverified; branch is 519 ahead / 16 behind live main and remains dirty.",
       "ahead_behind": {
-        "ahead": 517,
+        "ahead": 519,
         "behind": 16
       },
       "checks": [
@@ -590,7 +590,8 @@
       "d8dba9684bcf37798a380dd6f4e0738439f74141",
       "ec593362e67013b31e3c224856aa756cf5404a12",
       "376ee31e24ab9ee5a21ebdb76fe544509ad5243b",
-      "70ef8759ea3c663e59be8fd7904475d9c8abbcd7"
+      "70ef8759ea3c663e59be8fd7904475d9c8abbcd7",
+      "ae32482469fb00298aebfa1db0df2e8358f56b8b"
     ]
   },
   "mainline_validation": {
@@ -682,7 +683,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "PR #195 review threads are all resolved; latest head 512854 is 517 ahead / 16 behind main. PR #200 review threads are all resolved; latest head af6290d is 121 ahead / 23 behind main. All five PRs remain diverged/dirty and no exact-head CI is visible for the newest heads. Continue source validation and integration reconciliation; do not merge or release without exact-head gates.",
+  "next": "PR #195 has 87/87 review threads resolved. Current handoff head ae32482 records the merge-base overlap inventory; latest code/test head 376ee31 is not exact-head CI-validated. PR #200 has 19/19 resolved and overlaps #195 in credential/restore files. All branches remain diverged/dirty; integrate in the documented dependency order only after authorized exact-head checks.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
