@@ -317,6 +317,28 @@ class NousTriggerEngineDurabilityTest {
     }
 
     @Test
+    fun occurrenceTombstoneSurvivesLaterFailedRulePreferenceWrite() {
+        val context = context()
+        val occurrenceId = "sched_rule-stable_60000_42"
+        val action = PendingTriggerAction(
+            id = occurrenceId,
+            ruleName = "Scheduled: Stable",
+            summary = "One durable occurrence"
+        )
+
+        assertTrue(NousTriggerEngine.enqueuePendingActionForOccurrence(context, action, occurrenceId))
+        assertEquals(1, NousTriggerEngine.loadPendingActions(context).size)
+        assertNotNull(NousTriggerEngine.dismissPendingAction(context, occurrenceId))
+
+        NousTriggerEngine.rulesCommitForTests = { false }
+        assertFalse(NousTriggerEngine.saveRules(context, emptyList()))
+        NousTriggerEngine.rulesCommitForTests = null
+
+        assertTrue(NousTriggerEngine.enqueuePendingActionForOccurrence(context, action, occurrenceId))
+        assertTrue(NousTriggerEngine.loadPendingActions(context).isEmpty())
+    }
+
+    @Test
     fun heartbeatRetryReusesOccurrenceAcrossIntervalBoundaryAndAdvancesAfterCompletion() {
         val context = context()
         val interval = 60_000L
