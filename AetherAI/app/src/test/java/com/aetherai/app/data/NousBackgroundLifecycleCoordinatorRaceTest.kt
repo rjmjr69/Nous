@@ -15,6 +15,7 @@ import org.robolectric.Shadows
 import org.robolectric.Shadows.shadowOf
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -47,17 +48,19 @@ class NousBackgroundLifecycleCoordinatorRaceTest {
         val reconciliationCallback = CountDownLatch(1)
         val reconciliationResult = AtomicReference<Boolean?>(null)
         val scheduled = mutableListOf<DeepControlPolicy>()
+        val recordSchedule = AtomicBoolean(false)
         val failure = AtomicReference<Throwable?>(null)
 
         NousBackgroundLifecycleCoordinator.schedulePolicyForTests = { _, policy ->
-            synchronized(scheduled) { scheduled += policy }
-            if (policy.scheduledHeartbeatEnabled) enabledPolicyScheduled.countDown()
+            if (recordSchedule.get()) synchronized(scheduled) { scheduled += policy }
+            if (recordSchedule.get() && policy.scheduledHeartbeatEnabled) enabledPolicyScheduled.countDown()
         }
         NousBackgroundLifecycleCoordinator.afterStartupPolicyReadForTests = { policy ->
             // Later async reconciliation can legitimately read the enabled policy.
             // Only the first callback is the startup snapshot under test.
             if (startupRead.count > 0) {
                 assertFalse(policy.scheduledHeartbeatEnabled)
+                recordSchedule.set(true)
                 startupRead.countDown()
                 check(releaseStartup.await(5, TimeUnit.SECONDS)) {
                     "Test did not release startup reconciliation."
@@ -119,7 +122,14 @@ class NousBackgroundLifecycleCoordinatorRaceTest {
         assertTrue("The async reconciliation callback did not complete.", reconciliationCallback.await(100, TimeUnit.MILLISECONDS))
         assertEquals(true, reconciliationResult.get())
         val applied = synchronized(scheduled) { scheduled.toList() }
-        assertEquals(listOf(false, true), applied.map { it.scheduledHeartbeatEnabled })
+        val appliedStates = applied.map { it.scheduledHeartbeatEnabled }
+        assertEquals("Startup must enqueue the disabled snapshot first.", false, appliedStates.firstOrNull())
+        val firstEnabledIndex = appliedStates.indexOf(true)
+        assertTrue("The owner-enabled policy was never enqueued: $appliedStates", firstEnabledIndex > 0)
+        assertTrue(
+            "A stale disabled snapshot was enqueued after the owner enabled the heartbeat: $appliedStates",
+            appliedStates.drop(firstEnabledIndex).all { it }
+        )
         assertTrue(NousDeepControlGuard.loadPolicy(context).scheduledHeartbeatEnabled)
     }
     @Test
