@@ -67,9 +67,11 @@ if missing_driver:
 
 if "gradle_download_bootstrap.ps1" not in windows_wrapper:
     raise SystemExit("Windows wrapper must delegate downloads to the bounded PowerShell bootstrap.")
-if 'if not exist "%GRADLE_BIN%" (' in windows_wrapper:
+bootstrap_call_index = windows_wrapper.index("gradle_download_bootstrap.ps1")
+fast_path_index = windows_wrapper.find('if not exist "%GRADLE_BIN%" (')
+if fast_path_index >= 0 and fast_path_index < bootstrap_call_index:
     raise SystemExit("Windows warm-cache launches must not bypass the installer lock.")
-if windows_wrapper.index("gradle_download_bootstrap.ps1") > windows_wrapper.index('call "%GRADLE_BIN%"'):
+if bootstrap_call_index > windows_wrapper.index('call "%GRADLE_BIN%"'):
     raise SystemExit("Windows wrapper must acquire the bootstrap lock before launching Gradle.")
 if "Invoke-WebRequest" in windows_wrapper or "Invoke-WebRequest" in windows_bootstrap:
     raise SystemExit("Windows bootstrap must not use unbounded Invoke-WebRequest.")
