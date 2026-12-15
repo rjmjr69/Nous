@@ -522,7 +522,7 @@ object PhoneCommandExecutor {
                     val queued = NousTriggerEngine.enqueuePendingAction(
                         context = context,
                         action = PendingTriggerAction(
-                            id = "ui_click_" + System.currentTimeMillis(),
+                            id = "ui_click_" + java.util.UUID.randomUUID().toString(),
                             ruleName = "UI Click Confirmation",
                             summary = "Tap on-screen element \"" + command.label + "\"",
                             draftReply = "UI_CLICK:" + command.label
@@ -559,7 +559,7 @@ object PhoneCommandExecutor {
                     val queued = NousTriggerEngine.enqueuePendingAction(
                         context = context,
                         action = PendingTriggerAction(
-                            id = "ui_type_${System.currentTimeMillis()}",
+                            id = "ui_type_${java.util.UUID.randomUUID()}",
                             ruleName = "UI Text Input Confirmation",
                             summary = "Type ${command.text.length} chars into focused screen field",
                             draftReply = "UI_TYPE:${command.text}"
@@ -592,7 +592,7 @@ object PhoneCommandExecutor {
                     val queued = NousTriggerEngine.enqueuePendingAction(
                         context = context,
                         action = PendingTriggerAction(
-                            id = "ui_scroll_" + System.currentTimeMillis(),
+                            id = "ui_scroll_" + java.util.UUID.randomUUID().toString(),
                             ruleName = "UI Scroll Confirmation",
                             summary = "Scroll screen " + direction,
                             draftReply = "UI_SCROLL:" + direction
@@ -626,7 +626,7 @@ object PhoneCommandExecutor {
                     val queued = NousTriggerEngine.enqueuePendingAction(
                         context = context,
                         action = PendingTriggerAction(
-                            id = "ui_seq_${System.currentTimeMillis()}",
+                            id = "ui_seq_${java.util.UUID.randomUUID()}",
                             ruleName = "UI Sequence Confirmation (${command.steps.size} steps)",
                             summary = "Run bounded sequence: $joined",
                             draftReply = "UI_SEQ:$joined"
@@ -658,7 +658,7 @@ object PhoneCommandExecutor {
                     val queued = NousTriggerEngine.enqueuePendingAction(
                         context = context,
                         action = PendingTriggerAction(
-                            id = "ui_global_nav_" + System.currentTimeMillis(),
+                            id = "ui_global_nav_" + java.util.UUID.randomUUID().toString(),
                             ruleName = "System Navigation Confirmation",
                             summary = "Run system navigation: " + command.label,
                             draftReply = "UI_GLOBAL_NAV:" + command.actionId + "|" + command.label
