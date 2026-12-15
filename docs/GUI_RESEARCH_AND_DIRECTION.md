@@ -97,3 +97,11 @@ Acceptance for this refinement:
 ## Build379 release identity — 2026-12-15
 
 The progressive route-detail disclosure refinement is intended for the next installable owner build. Keep the version identity monotonic from Build378: versionCode 379 and versionName 1.10.325. Full/Lite APK assembly and the existing 28 MiB Lite ceiling must pass on the exact final PR head. No production signing or physical-device acceptance is implied by CI artifact creation.
+
+
+## Progressive disclosure motion and accessibility — 2026-12-15
+
+- Route details now expand/collapse with a short fade + vertical size transition (180 ms in, 120–140 ms out); the disclosure state is saved per message ID and defaults collapsed.
+- The diagnostics copy action is a Material TextButton rather than a clickable text node, preserving button semantics and the framework touch target.
+- The top-bar brand treatment already uses a low-frequency 2.8 s glow and two restrained glints, gated by Android's animator setting. Do not add particle effects or always-on high-frequency motion; keep this treatment lightweight and reduced-motion aware.
+- The Build379 UI acceptance contract checks the collapsed default, animated disclosure and button action. Full/Lite CI and physical ARM64 visual acceptance remain required.
