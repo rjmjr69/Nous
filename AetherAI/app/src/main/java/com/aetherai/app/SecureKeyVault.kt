@@ -28,6 +28,11 @@ internal object AetherSettingsPreferenceWriteLock {
     @Volatile internal var beforeWriteForTests: (() -> Unit)? = null
     @Volatile internal var beforeLockAttemptForTests: ((Thread) -> Unit)? = null
 
+    /**
+     * One reentrant monitor fences credential reads, snapshots, writes and rollback.
+     * The optional test observer runs immediately before acquisition so concurrency tests
+     * can prove a competing thread is BLOCKED on this exact monitor before releasing a writer.
+     */
     internal fun <T> withLock(block: () -> T): T {
         beforeLockAttemptForTests?.invoke(Thread.currentThread())
         return synchronized(monitor) { block() }
