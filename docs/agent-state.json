@@ -165,18 +165,18 @@
       "Continuity validator tests reject missing and stale completed-check head SHAs."
     ],
     "pr156_inline_threads": "all four inline threads resolved at last check",
-    "outstanding": "PR #195: 84/87 inline review threads resolved; 3 remain. The connector dispatch caller test has now been added at current branch head 142d0ff but its thread awaits resolution; process-run registry and callback documentation corrections are being synchronized. Do not count a finding resolved until its source/test or evidence correction is committed. Other PR review and exact-head validation remain separate gates."
+    "outstanding": "PR #195 has 87/87 inline review threads resolved at head 376ee31. The latest code/test commits after the last historical validation are not yet exact-head CI-validated. PR #199, #200, #201 and #203 also have zero unresolved inline review threads at their current observed heads. Review-thread resolution is not a substitute for exact-head CI or mergeability."
   },
   "other_workstreams": [
     {
       "pr": 195,
       "branch": "feature/background-scheduler-reconciliation-current-mainline",
-      "head": "142d0ff49027df015f36303d9945045ffad249fb",
+      "head": "376ee31e24ab9ee5a21ebdb76fe544509ad5243b",
       "base_sha": "1581f4a729154e373353f99d5e85ad1f86a67830",
       "status": "BLOCKED",
-      "next": "Current PR #195 head 142d0ff includes the latest scheduler/restore/owner-security fixes and regression tests. Historical Full/Lite passed on 0184a1f but a later run failed one SystemRestoreTransactionTest assertion; current head has no exact-head run. Process-death run 49462671206 failed at startup ANR before the no-replay assertion. Three review threads remain at this checkpoint.",
+      "next": "Current PR #195 head 376ee31 contains scheduler, owner-session, restore, tombstone, connector-audit and reply-draft fixes plus regression tests. All 87 inline review threads are resolved. Exact-head Full/Lite, docs hygiene, continuity and process-death/no-replay are unverified. Historical build run 49446399921 failed one SystemRestoreTransactionTest assertion on 5b75131; process-death run 49462671206 failed at app startup ANR on 0184a1f before the no-replay assertion.",
       "ahead_behind": {
-        "ahead": 509,
+        "ahead": 514,
         "behind": 16
       },
       "checks": [
@@ -185,42 +185,42 @@
           "status": "unverified",
           "head_sha": null,
           "run_id": null,
-          "note": "No exact-head evidence for 142d0ff; historical run evidence is recorded separately."
+          "note": "No exact-head evidence for 376ee31; do not attribute historical runs to this head."
         },
         {
           "name": "Process-death/no-replay",
           "status": "unverified",
           "head_sha": null,
           "run_id": null,
-          "note": "No exact-head evidence for 142d0ff; historical run evidence is recorded separately."
+          "note": "No exact-head evidence for 376ee31; do not attribute historical runs to this head."
         },
         {
           "name": "Docs hygiene",
           "status": "unverified",
           "head_sha": null,
           "run_id": null,
-          "note": "No exact-head evidence for 142d0ff; historical run evidence is recorded separately."
+          "note": "No exact-head evidence for 376ee31; do not attribute historical runs to this head."
         },
         {
           "name": "Agent Continuity",
           "status": "unverified",
           "head_sha": null,
           "run_id": null,
-          "note": "No exact-head evidence for 142d0ff; historical run evidence is recorded separately."
+          "note": "No exact-head evidence for 376ee31; do not attribute historical runs to this head."
         },
         {
           "name": "CodeRabbit",
           "status": "unverified",
           "head_sha": null,
           "run_id": null,
-          "note": "No exact-head evidence for 142d0ff; historical run evidence is recorded separately."
+          "note": "No exact-head evidence for 376ee31; do not attribute historical runs to this head."
         }
       ],
       "owner_gates": [
         "Exact-head Full/Lite, process-death/no-replay, docs hygiene and continuity must pass.",
         "Fresh CodeRabbit review requested; no unresolved blocking findings at last check."
       ],
-      "code_head_before_ledger_commit": "142d0ff49027df015f36303d9945045ffad249fb"
+      "code_head_before_ledger_commit": "376ee31e24ab9ee5a21ebdb76fe544509ad5243b"
     },
     {
       "pr": 199,
@@ -524,7 +524,7 @@
     }
   },
   "last_completed": {
-    "action": "Continued PR #195 forensic repairs: fixed malformed preference type crashes and rollback preservation; bound heartbeat work to the originating owner session and revalidated after the approval queue lock; serialized rule validation through approval publication; rejected stale interval work; retained retryable occurrence tombstones; restored reply drafts after pre-dispatch failure; made Run Now outcomes visible; hardened audit parsing and bound connector audit records to exact request SHA-256; made trigger restore fail on refused writes; strengthened connector transport and scheduler regression tests; refreshed approval UI after recovery/failed retirement; corrected callback documentation and process-run evidence.",
+    "action": "Continued PR #195 forensic repair: malformed policy/marker type handling and rollback tests; exact owner-session binding through heartbeat queue commit; rule-lock serialization through approval publication; interval-boundary retry deduplication; protected incomplete-occurrence tombstones; Run Now result feedback; durable connector request digest and fake-transport no-dispatch test; pre-dispatch reply-draft restoration; malformed audit-array fail-closed behavior; refused restore rule write detection; approval UI refresh; corrected CI failure classification and callback docs; resolved all 87 PR #195 inline threads.",
     "evidence": [
       "5eba29d3aaddb8b512c0554774e03d6bc3fb72a2",
       "21e114211db80cc09b6464e168e6b67ed64f92fa",
@@ -555,7 +555,41 @@
       "97f2382eece162d40008c7b4b1c370d7971de647",
       "dc3718484a8c5acb4abcb46828aad4fb58649ee6",
       "90b27e57ec0e5587db83eecbd25fb721fc5d61dc",
-      "142d0ff49027df015f36303d9945045ffad249fb"
+      "142d0ff49027df015f36303d9945045ffad249fb",
+      "5eba29d3aaddb8b512c0554774e03d6bc3fb72a2",
+      "21e114211db80cc09b6464e168e6b67ed64f92fa",
+      "441eea839246d290f6e08c2cb60c6f5f83e49ea3",
+      "75910f9f3a8aab6010bfcd1c9a5211a62b789806",
+      "a5b4210daadf4c2a1c6e7d3101bfc34ea6a08c93",
+      "b319fe362d5c95007b8408ab704d17a23d0a5779",
+      "31909a9ba743148b2d3d9acf323387ea05857834",
+      "5e90cc56ccbf3cec48383cb42985f8d916515554",
+      "95e7069f5590d820b62dd48d1e7970c288f499e3",
+      "a7d5fae260c85eb7e8e612df5ac2a2cc75858666",
+      "b6820895fd0d34d4b78a8e8a98288dd1f32ba936",
+      "dd1d90285a723a9e1220eb31c2bab74f7e5fa269",
+      "ad6263941e19433dbd6ed1dff2132032683076fa",
+      "e0b1b0b2e44eeea1093efae9fec4fdbc36137333",
+      "f86d3c077ce817cf4e71de764ca1aa1cca142081",
+      "57b546d57f9a4f4916f65cf04f39c6b43c1d6008",
+      "5cf8e41f35a0b75f9b639df67e9e53a017bd565b",
+      "94a9170cfb802184002828fe19bc91f970e110a9",
+      "3f50a70e8ee17aac32a01797f50b253f94437326",
+      "1d181b838f2509581a311580d9650ffa4f0dcf9f",
+      "d086bc8c8c487f3863509889aabebb35acee0103",
+      "d274e3f54809d2dedb7db1d0e2498b88e769a4bf",
+      "f1bd61103bec37bd80277bd8edf20d1baf34612a",
+      "f1202788cb8cf60677249753fa4ac543d5877ab1",
+      "4fce7f5574ba6e7f1b115ebf0eff0ee7b75430e4",
+      "ed93d280e7ae20830b7d5a26b5c42012dd41d9f0",
+      "97f2382eece162d40008c7b4b1c370d7971de647",
+      "dc3718484a8c5acb4abcb46828aad4fb58649ee6",
+      "90b27e57ec0e5587db83eecbd25fb721fc5d61dc",
+      "142d0ff49027df015f36303d9945045ffad249fb",
+      "352b2297f0168a05dd56d594379dee8b5f2ce278",
+      "d8dba9684bcf37798a380dd6f4e0738439f74141",
+      "ec593362e67013b31e3c224856aa756cf5404a12",
+      "376ee31e24ab9ee5a21ebdb76fe544509ad5243b"
     ]
   },
   "mainline_validation": {
@@ -647,7 +681,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "PR #195 now has current code/test repairs committed at 142d0ff, but no exact-head CI run has been triggered/observed. Finish the three remaining review threads (connector caller test, process-run registry correction, callback docs), then validate exact current head. Keep PR #199/#201 independent; reconcile PR #200 credential overlap and PR #203 MainActivity overlap before any merge.",
+  "next": "PR #195 now has all 87 inline review threads resolved and current code/test head 376ee31. No workflow run has validated this exact head; the earlier process-death run stopped at app-startup ANR before no-replay, and an older Android build failed one restore-transaction assertion. Continue exact-head validation when an authorized workflow trigger is available, then reconcile the 16 commits behind main and shared-file overlaps. Keep PR #199/#201 independent and PR #200/#203 integration blocked until conflict resolution.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
