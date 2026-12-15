@@ -86,7 +86,7 @@ object ProviderRouteOptimizer {
             credentialReady && imageReady && priceReady
         }
         if (eligible.isEmpty()) {
-            val geminiCredentialsPresent = telemetryByProvider["gemini"]?.let { it.hasApiKey || it.isLinkedAccount } == true
+            val geminiCredentialsPresent = telemetryByProvider["gemini"]?.hasApiKey == true
             if (freeOnly && geminiCredentialsPresent && routes.any { it.providerId == "gemini" && !it.isFreeTier }) {
                 throw IllegalStateException(
                     "Gemini was blocked to protect you from unexpected charges: this API key's project Free Tier has not been confirmed. In Settings > Behavior, enable Gemini Free Tier Confirmed only after checking Google AI Studio shows Free Tier for this project. Otherwise configure a verified free route such as an OpenRouter :free model or an on-device model. Paid routes remain blocked."
