@@ -103,7 +103,7 @@ def summarize_job(job: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-ACTIVE_RUN_STATUSES = {"queued", "in_progress", "waiting"}
+ACTIVE_RUN_STATUSES = {"queued", "pending", "requested", "in_progress", "waiting"}
 
 
 def select_runs_for_snapshot(
