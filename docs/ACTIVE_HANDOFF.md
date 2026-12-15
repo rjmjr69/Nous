@@ -392,3 +392,9 @@ Do not ask the owner to repeat this operating directive. It is persistent projec
 - Uploaded build diagnostics at `/NOUS/Builds/Diagnostics/NOUS-Build378-diagnostics-run3554.zip` (86,297,085 bytes).
 - Uploaded supply-chain evidence at `/NOUS/Builds/Diagnostics/NOUS-Build378-supply-chain-evidence-run3554.zip` (67,012,076 bytes).
 - All four Dropbox uploads returned `completed`; the existing archive folders were used, and no new folder structure was created.
+
+
+### Process-death emulator follow-up — 2026-12-15 17:00 UTC
+
+- Exact run `49462671206` / job `152582071654` failed on old source head `0184a1f`; logs show repeated `com.android.phone` startup ANRs under API 35 `target: default`, before the NOUS replay assertion. Treat as infrastructure failure only.
+- The PR #195 workflow now uses API 30 `aosp_atd` with animations disabled, matching successful process-death runs on PR #199/#200. New exact-head process-death validation remains pending.
