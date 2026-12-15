@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "${BASH_SOURCE[0]}")/agent-process-death-observations.sh"
+source "$(dirname "\${BASH_SOURCE[0]}")/agent-process-death-observations.sh"
 
 MOCK_ADB_MODE=""
 adb() {
   case "$MOCK_ADB_MODE" in
-    process_absent) printf 'ABSENT\\n' ;;
-    process_present) printf 'PRESENT\\n' ;;
-    process_error) printf 'device offline\\n' >&2; return 1 ;;
+    process_absent) printf 'ABSENT\n' ;;
+    process_present) printf 'PRESENT\n' ;;
+    process_error) printf 'device offline\n' >&2; return 1 ;;
     process_timeout) return 124 ;;
-    process_unknown) printf 'unexpected\\n' ;;
-    file_present) printf 'first.result\\nsecond.result\\n' ;;
-    file_absent) printf 'another.result\\n' ;;
-    file_error) printf 'run-as failed\\n' >&2; return 1 ;;
+    process_unknown) printf 'unexpected\n' ;;
+    file_present) printf 'first.result\nsecond.result\n' ;;
+    file_absent) printf 'another.result\n' ;;
+    file_error) printf 'run-as failed\n' >&2; return 1 ;;
     file_timeout) return 124 ;;
     *) echo "Unexpected mock mode: $MOCK_ADB_MODE" >&2; return 2 ;;
   esac
