@@ -9395,6 +9395,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     vaultStatusMsg = "Wait for the current reply to finish before restoring a backup. Your active response has been left untouched."
                                     return@Button
                                 }
+                                SecureKeyVault.withSystemRestoreLock {
                                 var rollbackStorageSnapshot = runCatching {
                                     SecureKeyVault.captureSystemRestoreRollbackSnapshot(context, store)
                                 }.getOrElse {
@@ -9828,6 +9829,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     runCatching { refresh() }.onFailure {
                                         vaultStatusMsg = "Backup restore committed, but some on-screen panels could not refresh. Reopen them to load the restored data."
                                     }
+                                }
                                 }
                             },
                             modifier = Modifier.fillMaxWidth(),
