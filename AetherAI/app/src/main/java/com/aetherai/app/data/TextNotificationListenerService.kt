@@ -1,5 +1,12 @@
 package com.aetherai.app.data
 
+/** A reply approval was retired, but the external notification action was not dispatched. */
+internal class NotificationReplyNotDispatchedException(
+    message: String,
+    cause: Throwable
+) : Exception(message, cause)
+
+
 import android.app.Notification
 import android.app.PendingIntent
 import android.app.RemoteInput
@@ -242,7 +249,12 @@ class TextNotificationListenerService : NotificationListenerService() {
                     ?: throw IllegalStateException("The notification reply action is expired, removed or already used.")
                 app to oneTimeHandle
             }.getOrElse { error ->
-                return Result.failure(error)
+                return Result.failure(
+                    NotificationReplyNotDispatchedException(
+                        error.message ?: "Notification reply was not dispatched.",
+                        error
+                    )
+                )
             }
             return runCatching {
                 // Recheck at the final external-write boundary; the handle is already consumed.
