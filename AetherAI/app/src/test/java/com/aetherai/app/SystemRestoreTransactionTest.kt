@@ -158,7 +158,9 @@ class SystemRestoreTransactionTest {
                     summary = "Owner-requested Run Now check",
                     draftReply = "Do not publish while restore is unresolved"
                 ),
-                manualRun = true
+                manualRun = true,
+                expectedManualRuleFingerprint = null,
+                expectedManualPolicyGeneration = null
             )
             assertEquals(HeartbeatOccurrenceCommitStatus.RESTORE_PENDING, result.status)
             assertFalse(NousTriggerEngine.loadPendingActions(context).any { it.id == occurrenceId })
