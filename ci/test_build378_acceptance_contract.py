@@ -68,6 +68,8 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         self.assertIn("AnimatedVisibility(", bubble)
         self.assertIn("fadeIn(animationSpec = tween(180))", bubble)
         self.assertIn("TextButton(", bubble)
+        self.assertIn("heightIn(min = 48.dp)", bubble)
+        self.assertIn("stateDescription = if (showRouteDetails)", bubble)
         self.assertIn("onClick = onCopyDiagnostics", bubble)
         route_metadata = bubble.split("if (!message.fromUser && (", 1)[1].split(
             "Spacer(Modifier.height(6.dp))", 1
