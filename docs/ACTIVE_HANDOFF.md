@@ -5,65 +5,57 @@
 **Source of truth:** GitHub `main`. Dropbox mirror is **not verified current**.  
 **Resume rule:** Read `AGENTS.md`, `docs/AGENT_CONTINUITY_PROTOCOL.md`, `docs/INTEGRATION_ACCEPTANCE_POLICY.md`, `docs/GUI_RESEARCH_AND_DIRECTION.md`, `docs/ROADMAP.md`, this handoff and `docs/agent-state.json`; then verify live refs and exact-head checks.
 
-## Current live status — 2026-12-15 01:34 UTC (authoritative)
+## Current live status — 2026-12-15 01:48 UTC (authoritative; supersedes historical sections below)
 
-### Mainline and verified APK
+### Mainline and verified artifacts
 
-- Live main SHA: `6392472dad5014054ba5ae73e6e095a764819c96`. The application source is still Build378; the latest main commit is documentation-only.
-- Latest integrated build: Build378 / versionName `1.10.324` / versionCode `378`; successful Android CI run `49412900410` on source SHA `b3f969c62f8faea92257b52856cb43a7dbda673f`.
+- Application source checkpoint: Build378 / versionName `1.10.324` / versionCode `378`, source SHA `b3f969c62f8faea92257b52856cb43a7dbda673f`. The live main documentation checkpoint before this handoff refresh was `550da4a062b489a2c3459b602a8e4786ed370a20`; it does not change the Build378 application source.
+- Exact-main Android CI run `49412900410` passed Full/Lite tests, lint, release minification, APK assembly, size checks and SBOM generation.
 - Full debug APK: 49,988,742 bytes; SHA-256 `afbd0068f312bb5ee1882f7971ea5aa7f9a7d21e688f1b367323d7357a7aa770`; package `com.aetherai.app`.
-- Lite debug APK: 28,936,332 bytes; SHA-256 `9f1fba0b2ecd89991b1de9c6985fa1d5de84f75c4b660b7efa425a6282f8e0a8`; package `com.aetherai.app.lite`. Lite is 423,796 bytes under the 29,360,128-byte ceiling.
-- Dropbox Build378 installer, source, diagnostics and supply-chain uploads are complete. Metadata confirms paths, file IDs, sizes and Dropbox content_hash values; no byte-for-byte source SHA-256 equivalence is claimed. Physical ARM64 owner-device acceptance remains pending.
-- Process-death/no-replay last passed on `cb82bdb343488f97c329a5cf49917a461e891f6c`; no fresh pass is claimed for current main SHA `6392472`.
+- Lite debug APK: 28,936,332 bytes; SHA-256 `9f1fba0b2ecd89991b1de9c6985fa1d5de84f75c4b660b7efa425a6282f8e0a8`; package `com.aetherai.app.lite`. Lite is 423,796 bytes below the 29,360,128-byte ceiling.
+- Build378 installer, source, diagnostics and supply-chain archives are uploaded to canonical Dropbox folders. File IDs, sizes and Dropbox content_hash values are recorded in `docs/agent-state.json`; Dropbox content_hash is not SHA-256. The independent APK and GitHub archive SHA-256 values remain recorded separately.
+- Process-death/no-replay last passed on `cb82bdb343488f97c329a5cf49917a461e891f6c`; no new pass is claimed for current main. Physical ARM64 owner-device acceptance remains pending.
 
-### Active workstreams and exact-head evidence
+### Active workstreams and current gates
 
-| PR | Workstream | Current source head | Exact-head status | Next gate |
-|---|---|---|---|---|
-| #195 | Scheduler, owner actions, restore, SMS and updater security | `73d1df96f2058becf2c8cfbb8e2527a6ba8cc6f9` | Full/Lite and process-death running; docs and continuity passed. Two major review findings were verified fixed in current code and resolved. | Inspect current CI results; process-death must pass; fresh review and physical-device gate remain. |
-| #199 | Linear/context-aware HTML and CDATA parsing | Code head `0be72094a7c6552fe445e556cb8345f77eb2f648`; ledger repair commit `ceb6f1c418a9ad8f4a6f34dac3adcbeb22c39be9` | Previous Android CI failed in continuity preflight before Gradle because ledger schema was stale; process-death failed during emulator/system startup. Review threads are resolved. Agent-state schema and live workstream evidence have now been repaired; fresh checks required. | Confirm reruns on the updated branch head, then inspect parser tests and emulator logs. |
-| #200 | Credential durability and shared preference writer coordination | `182906dab47d9998ff31982b93e7da4b838b35b1` | Full/Lite running; process-death failed during emulator startup; docs and continuity passed. Quota persistence/clear/reset use the same `AetherSettingsPreferenceWriteLock`; the major quota-writer review finding was verified and resolved. | Complete Full/Lite, synchronize the PR200 ledger checkpoint, retry process-death, and obtain fresh review. |
-| #201 | Gradle 9.9.4 wrapper-only security update | `0edad15e4301d147f56b6e8113279498bcf357ca` | Full/Lite, docs and continuity passed; process-death failed during emulator startup. Review still identifies a cold-cache portability issue because the wrapper depends on GNU `timeout`. | Remove the host dependency or explicitly validate supported hosts; fix handoff/archive evidence; rerun exact-head gates. |
-| #202 | Combined Gradle 9.9.4 + AGP/Kotlin trial | `2661df48d0963a99872e48490c1d4080cdfe9f95` | Docs and continuity passed; process-death running; Full/Lite failed three toolchain-contract tests due expected exception-message regexes not matching actual validation errors. | Fix tests and compatibility evidence. Do not merge unless Gradle/KGP/KSP support and `--warning-mode all` are demonstrated. Prefer the narrower #201 if viable; never merge both toolchain candidates. |
-| #203 | Chat UI progressive disclosure | `31258cfcf4c4bd20adc43d50b3ce1950f96741b1` | Full/Lite and process-death running; docs and continuity passed. | Validate exact-head CI, accessible expansion, and installed-device appearance before merge. |
+| PR | Workstream | Current code head | Current state |
+|---|---|---|---|
+| #200 | Credential durability, SharedPreferences writer lock and process-death CI profile | `cf07a63ec357e57208afcabe0797e3544666e22e` | Full/Lite and API 30 AOSP ATD process-death running; docs and continuity passed on prior exact head. All previous review threads resolved; fresh review requested. A ledger-only sync to current main is committed as `39653338cafdf49d482199568d98d7ed6a48e63f`; exact-head checks must complete on the latest branch head. |
+| #195 | Scheduler durability, owner actions, SMS, restore and updater security | `73d1df96f2058becf2c8cfbb8e2527a6ba8cc6f9` | Full/Lite and process-death running; docs and continuity passed. All 45 prior review threads resolved. Overlaps #200 in SecureKeyVault, MainActivity and the process-death script; reconcile rather than merge independently. |
+| #199 | Linear/context-aware HTML and CDATA parsing | `6961e66577cb2f7af5bbb77e379195eff5863e2f` | Full/Lite and process-death running; docs and continuity passed. All prior review threads resolved. |
+| #201 | Gradle 9.9.4 wrapper-only security alternative | `10d49aad7ba5c6bbde974caf66407c30441320ce` | Full/Lite and process-death running; docs and continuity passed. Portable bounded downloader and bootstrap tests were ported into #202. Keep as an alternative; do not merge both toolchain candidates. |
+| #202 | Isolated Gradle 9.9.4 / AGP 9.4.1 / Kotlin 2.5.0 trial | `5deac26d6513e2023f717ca11b0bf20ad2a63c7c` | Full/Lite queued, process-death and docs checks running, continuity passed. Parser, checksum, duplicate-property and portable bootstrap hardening committed. Treat as a compatibility trial; inspect `--warning-mode all`, KSP behavior and Lite budget before any production promotion. |
+| #203 | Progressive route-detail disclosure and Build379 GUI polish | `83438d6746986813cc4fde0f46491f37a3a38461` | Build379 / 1.10.325 / versionCode 379. Full/Lite and process-death running; docs and continuity passed. Route details are collapsed by default, expand with a short fade/size transition, and expose diagnostics copy as a button. |
 
-### GUI direction
+### Integration order and operating rules
 
-The current Build378 interface already has the conversation-first chat surface, adaptive navigation and a subtle animated logo treatment. The next refinement is PR #203: provider/model, cost, routing mode and fallback explanations remain visible, while long route plans and attempt traces are collapsed behind a per-message disclosure control. This reduces transcript clutter without hiding provenance or cost. Continue the visual pass separately: composer polish, consistent surface depth, softer corners, responsive behavior and reduced-motion support. Do not add a new dependency or restore a crowded dashboard.
+1. Finish #200 exact-head Full/Lite and AOSP ATD process-death. If both pass and fresh review is clean, integrate #200 first.
+2. Reconcile #195 against #200's stronger credential rollback and shared-writer lock before merging scheduler/SMS/restore changes. Preserve all unique functionality and rerun exact-head tests.
+3. Finish #199 parser validation and review; do not let a stale continuity ledger block source verification.
+4. Finish #203 Build379 GUI Full/Lite, size, process-death and physical-device visual acceptance.
+5. Keep #201/#202 isolated until the compatibility and warning evidence is conclusive. Never merge both toolchain alternatives.
+6. Continue parallel research, coding and documentation while CI runs. A failed emulator startup is a failed acceptance gate, not proof of an application assertion failure and not a pass.
 
-### Operating and integration rules
-
-- Keep independent workstreams moving while builds and emulators run; do not wait idle for one process.
-- Do not merge any branch with failed/unverified exact-head checks or unresolved major security/data-integrity findings.
-- PR #195 and #200 are security-critical; do not trade away fail-closed behavior to get a green build.
-- Treat emulator startup/ANR failures as failed acceptance gates, not app passes. Retry after inspecting emulator readiness, CPU/system startup and foreground-launch diagnostics.
-- After each merge, verify the resulting main SHA, run integrated Full/Lite CI and applicable process-death tests, inspect APK version/package/size/SHA-256, and archive the exact resulting artifacts in Dropbox.
-- All code, directive, build, branch and review changes must be reflected in the roadmap, handoff and machine-readable ledger. Branch-only work is never described as integrated.
-
-## Previous live status snapshot — 2026-12-15 01:05 UTC (superseded by the 01:34 UTC refresh above)
+## Current live status — 2026-12-14 22:28 UTC (authoritative; supersedes historical sections below)
 
 ### Mainline and release evidence
 
-- Current main SHA: `6392472dad5014054ba5ae73e6e095a764819c96`. The latest main commit is documentation-only; the integrated application source remains Build378.
-- Latest verified integrated app: Build378 / `1.10.324` / versionCode `378`. Exact-main Android CI run `49412900410` passed on source SHA `b3f969c62f8faea92257b52856cb43a7dbda673f`.
-- Full debug APK: 49,988,742 bytes; SHA-256 `afbd0068f312bb5ee1882f7971ea5aa7f9a7d21e688f1b367323d7357a7aa770`; package `com.aetherai.app`.
-- Lite debug APK: 28,936,332 bytes; SHA-256 `9f1fba0b2ecd89991b1de9c6985fa1d5de84f75c4b660b7efa425a6282f8e0a8`; package `com.aetherai.app.lite`. Lite is 423,796 bytes below the 29,360,128-byte (28 MiB) ceiling.
-- Dropbox Build378 installer bundle, source archive, diagnostics and supply-chain evidence uploads are complete. Dropbox metadata confirms exact uploaded paths and byte sizes; Dropbox content_hash values are recorded in `docs/agent-state.json`. These are Dropbox content hashes, not SHA-256 values. The installer bundle remains a debug/test package, not a production-signed release.
-- Process-death/no-replay last passed on `cb82bdb343488f97c329a5cf49917a461e891f6c`; no new process-death pass is recorded on current main SHA `6392472`. Physical ARM64 owner-device acceptance remains pending.
+- Current main SHA: `159e88e92e689749839cbd2ec81bae9de85f53fe`.
+- Last verified integrated app: Build378 / `1.10.324` / versionCode `378`. Full debug APK 49,972,358 bytes (SHA-256 `1a5736f32da00911e9b3805e9aa1303bc0691df77d132d1cdc412d62c60687b1`); Lite 28,936,332 bytes (SHA-256 `0d5021ab2bd437adea511a68e94f00f592f8cb48df69194e1ff9440eaca13896`). Lite has 423,796 bytes headroom under 28 MiB.
+- Build378 app checkpoint `cb82bdb343488f97c329a5cf49917a461e891f6c` passed Full/Lite and process-death/no-replay. Main's later process-death host harness now waits up to 90 seconds for launcher startup and uses `am start -W`; run `49400529060` is in progress. Docs hygiene `49400529200` and continuity `49400529111` passed on current main.
+- These are debug/test APKs, not production-signed releases. No Dropbox archive or physical ARM64 owner-device acceptance is confirmed.
 
 ### Active pull requests
 
-- **PR #195** — `feature/background-scheduler-reconciliation-current-mainline`, head `bc1faf73e92fa748e55e0825dc4c010366f86211`, 357 ahead / 0 behind. Full/Lite run `49429864720` passed; docs `49429865022` and continuity `49429864775` passed. Process-death run `49429864710` failed during emulator/system-process startup; failed job was resubmitted. Eight actionable review threads remain, including durable audit, restore recovery, SMS routing and scheduler persistence. **Do not merge.**
-- **PR #199** — `security/html-cdata-linear-parser-20261214`, head `e7e6f708f4c43b3ea2ef283f01652a8f3eff7fbd`, 55 ahead / 0 behind. Parser code is unchanged from the Full/Lite-passing head `af3d922` (run `49430803625`). Added a bounded ADB wrapper inside the child process-death harness, addressing the separate-shell timeout gap. The prior process-death retry on `af3d922` was cancelled when the PR advanced; exact-head process-death, docs and continuity runs are pending on the refreshed handoff/ledger head. No unresolved inline review threads remain; fresh review is required after the documentation and harness updates. This remains the closest focused integration candidate, but it is not merge-ready.
-- **PR #200** — `security/credential-commit-durability-20261214`, head `33939ae578f0d03ae048eb3b4905b3ff691f7ce8), 58 ahead / 0 behind. Full/Lite `49431737747` and process-death `49431737689` are running; docs `49431737717` and continuity `49431737677` passed. Credential durability remains isolated; latest review identifies restore/heartbeat concurrency concerns. **Do not merge until review and exact-head checks pass.**
-- **PR #201** — `deps/gradle-9-9-4-security-only`, head `0edad15e4301d147f56b6e8113279498bcf357ca`, 12 ahead / 0 behind. Bounded curl retry deadlines and child-process ADB timeouts were added. Full/Lite `49433923300`, docs `49433923352` and continuity `49433923304` are running; process-death is pending. Six actionable review comments remain, including the two new timeout fixes and stale ledger/handoff records. **Do not merge yet.**
-- **PR #202** — `deps/gradle-9-9-4-isolated-toolchain-trial`, head `32d370d82addc0986ecf3c4ce7cfa6154f62b71c`, 39 ahead / 0 behind. Process-death `49431785947`, docs `49431785998` and continuity `49431786011` passed; Full/Lite `49431786054` is running. Five actionable scanner/ledger review threads and architecture findings remain. Treat this as an alternative to #201, not an additional upgrade to merge alongside it.
+- **PR #195** — `feature/background-scheduler-reconciliation-current-mainline`, head `70b0bd90fd2a0c88710dfb51924affd3236a7755`. Mainline sync commit `fe6ba1287c3b4dcc10c7aca411cfff926a42228a` puts current main as first parent; compare 301 ahead / 0 behind and GitHub reports mergeable=true. Full/Lite `49402955546` and process-death `49402955667` were running on the immediately preceding code head; docs hygiene `49402955527` and continuity `49402955703` passed there. The current handoff-only commit needs its own docs/continuity checks. Fresh CodeRabbit review requested. Do not merge until all exact-head gates pass.
+- **PR #199** — `security/html-cdata-linear-parser-20261214`, head `67cb38426e287e92a5ed47b6d8b195dd0af41a6a`. Full/Lite `49401287535` and process-death `49401287762` running; docs hygiene `49401287435` and continuity `49401287421` passed. Current scanner bounds CDATA searches to each candidate close token and preserves literal CDATA inside title/textarea. Fresh review requested.
+- **PR #200** — `security/credential-commit-durability-20261214`, head `e1ee4ab1ec9a35002a1d2021c7f138f9753787e0`. Full/Lite passed on code head `7a808272fb1aad31440c975584fcce1e6e9bd61f` (`49397558593`). Process-death failed on that old head before the NOUS probe launched because emulator `com.android.phone` repeatedly ANR'd; the slow-emulator harness update is on `e1ee...`, but a fresh process-death run is still required. Docs/continuity passed on the old code head. Fresh review requested.
+- **PR #202** — `deps/gradle-9-9-4-isolated-toolchain-trial`, head `3572fd6c5ada729e1271b0069199d3ce460712e0`. Full/Lite `49401236465` and process-death `49401236419` running; docs/continuity passed. Earlier Full/Lite passed with Lite 28,985,516 bytes and 374,612 bytes headroom. Require exact current-head validation and review.
+- **PR #194** is a broad mixed branch superseded by isolated toolchain PR #202; preserve unique dependency/migration work separately. **PR #197** restore finality/cache-refresh work is ported into #195; backup/research tests are already present there and credential rollback coverage is more comprehensive in #200. Do not merge either branch wholesale.
 
 ### Nonblocking operating rule and next actions
 
-Do not wait idle for any workflow or review. Continue independent repairs while jobs run. First finish PR #199's handoff/ledger reconciliation and process-death retry; merge only after exact-head validation and fresh review. Continue #195 security remediation independently. Keep #200 isolated for credential/restore review. Compare #201's wrapper-only security update with #202's broader toolchain trial; do not merge both. After each merge, verify the exact main SHA, run mainline CI, and update artifact provenance. Dropbox upload is complete; checksum equivalence and physical-device acceptance remain separate verification gates.
-
-> **Historical material follows:** sections below are retained for traceability and prior decisions. Their old current-status claims are superseded by the live status table above and `docs/agent-state.json`.
+Do not wait idle for any workflow, review or artifact operation. Keep independent research, code review, fixes, tests and documentation moving, then revisit in-flight results. Current order: (1) finish PR #195 exact-head Full/Lite and process-death; (2) finish PR #199 parser validation/review; (3) rerun PR #200 process-death on the updated harness; (4) finish PR #202 exact-head Full/Lite/process-death/review; (5) merge only after every gate passes. After merge, verify main SHA, APK metadata, size, signer and SHA-256; archive exact artifacts to Dropbox and obtain physical ARM64 acceptance.
 
 ## Mainline checkpoint
 
