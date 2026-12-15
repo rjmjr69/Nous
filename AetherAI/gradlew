@@ -31,7 +31,7 @@ if [ ! -x "$GRADLE_BIN" ]; then
   trap cleanup_tmp_zip EXIT
   echo "Downloading Gradle ${GRADLE_VER} with bounded network timeouts..."
   if command -v curl >/dev/null 2>&1; then
-    curl --connect-timeout 15 --max-time 300 --retry 2 --retry-all-errors --retry-delay 2 -fsSL "$DIST_URL" -o "$TMP_ZIP"
+    timeout --signal=TERM --kill-after=5s 330s curl --connect-timeout 15 --max-time 300 --retry-max-time 300 --retry 2 --retry-all-errors --retry-delay 2 -fsSL "$DIST_URL" -o "$TMP_ZIP"
   elif command -v wget >/dev/null 2>&1; then
     timeout --signal=TERM --kill-after=5s 300s wget --timeout=30 --tries=3 --waitretry=2 -q "$DIST_URL" -O "$TMP_ZIP"
   else
