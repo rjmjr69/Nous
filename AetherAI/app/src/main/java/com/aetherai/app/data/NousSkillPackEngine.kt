@@ -723,6 +723,15 @@ object NousSkillPackEngine {
                     )
                 }
             }
+            // Durable audit persistence may block long enough for the owner session to expire.
+            // Revalidate the exact approving session at the final network-dispatch boundary.
+            require(
+                expectedOwnerSessionId.isNotBlank() &&
+                    OwnerAccessController.isOwnerSessionActive(context) &&
+                    OwnerAccessController.currentOwnerSessionId(context) == expectedOwnerSessionId
+            ) {
+                "Owner authorization expired or changed before connector dispatch; approve the action again."
+            }
             httpClient.newCall(builder.build()).execute().use { response ->
                 val body = response.body?.string().orEmpty()
                 if (!response.isSuccessful) {
