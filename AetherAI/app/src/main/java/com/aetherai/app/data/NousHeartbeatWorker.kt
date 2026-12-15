@@ -441,8 +441,16 @@ internal object HeartbeatOccurrenceStore {
         ruleId: String,
         intervalMillis: Long,
         nowMillis: Long
-    ): HeartbeatOccurrenceReservation = synchronized(lock) {
+    ): HeartbeatOccurrenceReservation = SecureKeyVault.withSystemRestoreLock {
+        if (SecureKeyVault.hasUnresolvedSystemRestoreRollback(context)) {
+            return@withSystemRestoreLock HeartbeatOccurrenceReservation(null, false)
+        }
+        synchronized(lock) {
         if (intervalMillis <= 0L) return@synchronized HeartbeatOccurrenceReservation(null, false)
+        // Restore can replace the occurrence preference file independently of this worker's
+        // process cache. Refresh under the restore-first lock order before reserving.
+        confirmedStates = null
+        storageUnreadable = false
         val boundedRuleId = boundedRuleIdentity(ruleId, 200)
             ?: return@synchronized HeartbeatOccurrenceReservation(null, false)
         val states = load(context)
@@ -468,6 +476,7 @@ internal object HeartbeatOccurrenceStore {
         } else {
             confirmedStates = updated
             HeartbeatOccurrenceReservation(occurrenceId(boundedRuleId, next), true)
+        }
         }
     }
 
