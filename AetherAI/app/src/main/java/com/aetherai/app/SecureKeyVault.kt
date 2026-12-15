@@ -106,6 +106,11 @@ class SecureVaultReadException(message: String, cause: Throwable? = null) : Ille
 class CredentialCommitNotDurableException(message: String, val rollbackDiskCommitSucceeded: Boolean) : IllegalStateException(message)
 
 object SecureKeyVault {
+    private fun backupPreferenceFile(context: Context, fileName: String): SharedPreferences {
+        val preferences = context.getSharedPreferences(fileName, Context.MODE_PRIVATE)
+        return if (fileName == "aether_settings") AetherSettingsPreferenceWriteLock.wrap(preferences) else preferences
+    }
+
     @Volatile internal var aeadForTests: Aead? = null
     @Volatile internal var credentialBlobCommitForTests: ((SharedPreferences.Editor) -> Boolean)? = null
     @Volatile internal var credentialBlobRollbackForTests: ((SharedPreferences.Editor) -> Boolean)? = null
