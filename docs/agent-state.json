@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T03:58:00Z",
+  "updated_at_utc": "2026-12-15T04:02:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -328,43 +328,45 @@
     {
       "pr": 203,
       "branch": "ui/message-metadata-progressive-disclosure-20261215",
-      "head": "cda7393b91b2accd6f5862ea2e97bce9ef326349",
+      "head": "7cc9385bd203aa5b58f7973cf39c656829deaaad",
       "base_sha": "83d140504d57fe0328807e49b379a0351e5aaac2",
-      "status": "exact_head_all_automated_gates_and_review_passed",
-      "next": "Exact-head Full/Lite, process-death, docs hygiene, continuity and CodeRabbit pass. Finish handoff/ledger integration reconciliation, inspect overlap with current main, and obtain physical ARM64 visual/TalkBack acceptance before release.",
+      "status": "documentation_sync_commit_unverified_merge_conflict_with_live_main",
+      "next": "The code commit cda7393 passed all exact-head automated gates and CodeRabbit. Documentation-only commit 7cc9385 refreshes live handoff/ledger; checks have not yet been observed on this new head. PR reports mergeable=false/dirty against main. Reconcile conflict set, then run docs/continuity and all exact-head acceptance gates before merge.",
       "ahead_behind": {
-        "ahead": 49,
+        "ahead": 51,
         "behind": 20
       },
       "checks": [
         {
           "name": "Android Full/Lite CI",
-          "status": "success",
-          "head_sha": "cda7393b91b2accd6f5862ea2e97bce9ef326349",
-          "run_id": "49452984061"
+          "status": "unverified",
+          "head_sha": "7cc9385bd203aa5b58f7973cf39c656829deaaad",
+          "run_id": null,
+          "previous_verified_head": "cda7393b91b2accd6f5862ea2e97bce9ef326349"
         },
         {
           "name": "Process-death/no-replay",
-          "status": "success",
-          "head_sha": "cda7393b91b2accd6f5862ea2e97bce9ef326349",
-          "run_id": "49452984040"
+          "status": "unverified",
+          "head_sha": "7cc9385bd203aa5b58f7973cf39c656829deaaad",
+          "run_id": null,
+          "previous_verified_head": "cda7393b91b2accd6f5862ea2e97bce9ef326349"
         },
         {
           "name": "Docs hygiene",
-          "status": "success",
-          "head_sha": "cda7393b91b2accd6f5862ea2e97bce9ef326349",
-          "run_id": "49452984058"
+          "status": "unverified",
+          "head_sha": "7cc9385bd203aa5b58f7973cf39c656829deaaad",
+          "run_id": null
         },
         {
           "name": "Agent Continuity",
-          "status": "success",
-          "head_sha": "cda7393b91b2accd6f5862ea2e97bce9ef326349",
-          "run_id": "49452984506"
+          "status": "unverified",
+          "head_sha": "7cc9385bd203aa5b58f7973cf39c656829deaaad",
+          "run_id": null
         },
         {
           "name": "CodeRabbit review",
-          "status": "success",
-          "head_sha": "cda7393b91b2accd6f5862ea2e97bce9ef326349",
+          "status": "in_progress",
+          "head_sha": "7cc9385bd203aa5b58f7973cf39c656829deaaad",
           "run_id": null
         }
       ],
@@ -565,7 +567,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "Complete the #200 fresh review and pre-merge overlap inspection with #195; poll #195 process-death retry; finish #199/#201 reviews; reconcile #203 handoff/ledger. All five open PRs diverge from live main (83d1405); no merge until conflict/overlap review and exact-head gates are satisfied. #202 is closed unmerged and superseded by #201.",
+  "next": "Complete #200 fresh review and overlap inspection with #195; poll #195 process-death retry; finish #199/#201 reviews; reconcile #203 conflict with live main. #203 code commit cda7393 passed all gates, but documentation-only head 7cc9385 is unverified. #202 is closed unmerged and superseded by #201.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
