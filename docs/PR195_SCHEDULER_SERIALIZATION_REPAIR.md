@@ -66,9 +66,16 @@ The latest exact-head Android run on `ffa51c35...` executed 928 Full unit tests 
 
 These are test-only repairs. They do not weaken the production scheduler locking or SMS safety boundary. A new exact-head CI run is required to confirm both failures are resolved.
 
-## Process-death environment signal
+## Process-death startup ANR investigation — 2026-12-15
 
-The latest PR #195, #199, #200 and #202 process-death jobs repeatedly reached Android emulator boot, then failed before the foreground probe could start. Logs show Android system-service instability (including `com.android.phone` failing process startup, binder/frozen-app errors and, in one run, a broken pipe to the settings service), followed by the host probe's bounded launcher timeout. This is distinct from a replay assertion failure: the test never reached the force-stop/relaunch assertions. The emulator runner must be stabilized or the device image/configuration changed; do not mark the process-death gate passed or infer an app replay defect from these infrastructure failures.
+The failure is not yet proven to be emulator-only. The process-death logs show:
+
+- Android ActivityManager reports `com.aetherai.app` itself failed to complete startup while launching the debug-only `AgentCrashProbeLauncherActivity`; the app process is recorded as `Frozen: false`.
+- `com.android.phone` also repeatedly fails startup and is killed/restarted by ActivityManager.
+- At the app ANR, guest CPU pressure was severe: `/proc/pressure/cpu` reported `avg10=52.93`, `avg60=64.49`, with guest CPU usage at 96% over the sampled interval. Launcher3, system_server, media provider and SystemUI were consuming substantial CPU.
+- The test never reached the durable dispatch/replay assertions. This is an app-process startup ANR under a heavily saturated emulator, not a replay assertion failure. The root cause remains open until the app main-thread ANR stack is captured; do not classify it as purely infrastructure or as a confirmed product defect yet.
+
+The host test's `capture_diagnostics()` now records `dumpsys activity lastanr`, package exit history via `dumpsys activity exit-info`, and CPU/memory/I/O pressure before the filtered logcat. The next exact-head process-death run should expose the main-thread stack so we can determine whether a startup initializer or emulator CPU saturation is responsible.
 
 
 ## SMS Robolectric test compile correction — 2026-12-15 00:26 UTC
@@ -76,3 +83,9 @@ The latest PR #195, #199, #200 and #202 process-death jobs repeatedly reached An
 - The first exact-head build after the scheduler assertion and Robolectric conversion reached Kotlin compilation, then failed because the SMS test file already imported `RunWith` and `RobolectricTestRunner`; the repair had inserted duplicate imports.
 - Removed only the duplicate imports in commit `bf5e56d70b0bfb50e6fa21746ec34b4b044ba456`. The `@RunWith(RobolectricTestRunner::class)` annotation remains on `SmsPermissionPolicyTest`, and the separate `SmsComposerGatewayTest` retains its own runner annotation.
 - This was a test-source compilation error, not a production SMS implementation failure. Fresh exact-head Full/Lite CI is required; no pass is claimed.
+
+
+## Process-death diagnostic instrumentation — 2026-12-15
+
+- Added ANR stack, app exit history and guest CPU/memory/I/O pressure capture to `scripts/test-agent-process-death.sh` in commit `ee3f960165bd30be1ef27dea38d706161e920263`.
+- This instrumentation is diagnostic-only; it does not change app runtime behavior or weaken the process-death assertions.

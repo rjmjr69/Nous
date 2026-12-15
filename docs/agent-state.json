@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T00:26:00Z",
+  "updated_at_utc": "2026-12-15T00:31:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,48 +37,48 @@
     "pr": 195,
     "url": "https://github.com/rjmjr69/Nous/pull/195",
     "branch": "feature/background-scheduler-reconciliation-current-mainline",
-    "code_head_before_ledger_commit": "bf5e56d70b0bfb50e6fa21746ec34b4b044ba456",
+    "code_head_before_ledger_commit": "ee3f960165bd30be1ef27dea38d706161e920263",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
     "purpose": "Complete scheduler durability, trigger persistence, phone/SMS authorization, updater integrity, camera FileProvider and process-death recovery repairs. Reconcile with the merged #198 scheduler serialization fix without regressing its race protection.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "head_sha": "bf5e56d70b0bfb50e6fa21746ec34b4b044ba456",
-    "base_sha": "0fa02b9322c99e2c834230954f51a3be6d5779fc",
+    "head_sha": "ee3f960165bd30be1ef27dea38d706161e920263",
+    "base_sha": "6392472dad5014054ba5ae73e6e095a764819c96",
     "ahead_behind": {
-      "ahead": 352,
+      "ahead": 355,
       "behind": 0
     },
     "checks": [
       {
         "name": "Android Full/Lite CI",
         "status": "unverified",
-        "head_sha": "bf5e56d70b0bfb50e6fa21746ec34b4b044ba456",
-        "note": "Latest build failed on duplicate imports in SmsPermissionPolicyTest; duplicate imports removed in this code head. Fresh exact-head run required."
+        "head_sha": "ee3f960165bd30be1ef27dea38d706161e920263",
+        "note": "Duplicate Robolectric imports removed; fullwidth Unicode digit regression added. Exact-head build run required."
       },
       {
         "name": "Process-death/no-replay",
         "status": "unverified",
-        "head_sha": "bf5e56d70b0bfb50e6fa21746ec34b4b044ba456",
-        "note": "Previous run still pending; prior attempts failed before replay assertions under severe emulator CPU pressure and ANRs."
+        "head_sha": "ee3f960165bd30be1ef27dea38d706161e920263",
+        "note": "Previous process-death runs show app process startup ANR under severe emulator CPU pressure; diagnostic script now captures last ANR stack, exit history and CPU/memory/I/O pressure."
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "head_sha": "bf5e56d70b0bfb50e6fa21746ec34b4b044ba456",
-        "note": "New compiler finding and correction documented; exact-head docs check required."
+        "head_sha": "ee3f960165bd30be1ef27dea38d706161e920263",
+        "note": "Corrected process-death diagnosis and recorded new ANR diagnostic capture."
       },
       {
         "name": "Agent continuity",
         "status": "unverified",
-        "head_sha": "bf5e56d70b0bfb50e6fa21746ec34b4b044ba456",
-        "note": "Exact-head continuity check required."
+        "head_sha": "ee3f960165bd30be1ef27dea38d706161e920263",
+        "note": "Exact-head continuity run required."
       },
       {
         "name": "Code review",
         "status": "unverified",
-        "head_sha": "bf5e56d70b0bfb50e6fa21746ec34b4b044ba456",
-        "note": "Fresh review required after test-source correction."
+        "head_sha": "ee3f960165bd30be1ef27dea38d706161e920263",
+        "note": "Fresh review required after diagnostics and SMS test changes."
       }
     ],
     "owner_gates": [
@@ -905,5 +905,5 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "Run exact-head Full/Lite CI after duplicate-import repair. Continue gathering ANR stack diagnostics from process-death jobs; do not merge until Android tests, process-death/no-replay and review all pass."
+  "next": "Run exact-head Full/Lite and process-death workflows on the diagnostic-enabled head. Inspect last-ANR stack for app startup blockers; fix production startup only if the trace identifies one. Do not merge until Full/Lite, process-death/no-replay and review pass."
 }
