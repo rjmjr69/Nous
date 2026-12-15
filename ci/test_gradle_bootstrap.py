@@ -24,7 +24,7 @@ required = {
     "curl connect timeout": '"--connect-timeout", "15"',
     "bounded curl transfer": '"--max-time", str(max(1, min(300, int(remaining))))',
     "bounded child process": "subprocess.run(command, check=True, timeout=remaining)",
-    "urllib fallback isolated in child": "urllib_download = (",
+    "urllib fallback isolated in child": "urllib_download = \"\"\"",
     "urllib child reads in chunks": "response.read(1048576)",
     "urllib child absolute deadline": "timeout=remaining,",
     "distribution checksum": ' "$TMP_ZIP")"',
