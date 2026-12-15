@@ -17,6 +17,8 @@ script = Path("AetherAI/gradlew").read_text(encoding="utf-8")
 driver = Path("ci/gradle_download_driver.py").read_text(encoding="utf-8")
 windows_wrapper = Path("AetherAI/gradlew.bat").read_text(encoding="utf-8")
 windows_bootstrap = Path("AetherAI/ci/gradle_download_bootstrap.ps1").read_text(encoding="utf-8")
+windows_workflow = Path(".github/workflows/windows-gradle-bootstrap.yml").read_text(encoding="utf-8")
+process_death_workflow = Path(".github/workflows/agent-process-death.yml").read_text(encoding="utf-8")
 wrapper = Path("AetherAI/gradle/wrapper/gradle-wrapper.properties").read_text(encoding="utf-8")
 official_checksums = {
     "9.3.1": "b266d5ff6b90eada6dc3b20cb090e3731302e553a27c5d3e4df1f0d76beaff06",
@@ -38,6 +40,12 @@ required = {
     "zip expanded size limit": "sum(x.file_size for x in members) > 1024 * 1024 * 1024",
     "zip traversal rejection": '".." in name.parts',
     "zip symlink rejection": "stat.S_ISLNK(mode)",
+    "atomic installer lock": 'while ! mkdir "$LOCK_DIR"',
+    "stale installer lock recovery": 'kill -0 "$LOCK_OWNER"',
+    "staged extraction": 'mktemp -d "$DIST_DIR/.gradle-${GRADLE_VER}.stage.XXXXXX"',
+    "atomic Gradle home promotion": 'mv "$STAGE_GRADLE_HOME" "$GRADLE_HOME"',
+    "complete installed launcher check": '[ -s "$GRADLE_LAUNCHER_JAR" ]',
+    "lock released before Gradle execution": "trap - EXIT HUP INT TERM",
 }
 driver_required = {
     "single monotonic deadline": "deadline = monotonic() + total_budget",
@@ -58,6 +66,10 @@ if missing_driver:
 
 if "gradle_download_bootstrap.ps1" not in windows_wrapper:
     raise SystemExit("Windows wrapper must delegate downloads to the bounded PowerShell bootstrap.")
+if 'if not exist "%GRADLE_BIN%" (' in windows_wrapper:
+    raise SystemExit("Windows warm-cache launches must not bypass the installer lock.")
+if windows_wrapper.index("gradle_download_bootstrap.ps1") > windows_wrapper.index('call "%GRADLE_BIN%"'):
+    raise SystemExit("Windows wrapper must acquire the bootstrap lock before launching Gradle.")
 if "Invoke-WebRequest" in windows_wrapper or "Invoke-WebRequest" in windows_bootstrap:
     raise SystemExit("Windows bootstrap must not use unbounded Invoke-WebRequest.")
 windows_required = {
@@ -76,6 +88,7 @@ windows_required = {
     "staged extraction": "staging-",
     "atomic directory promotion": "Move-Item -LiteralPath $stageHome -Destination $finalHome",
     "previous cache rollback": "Move-Item -LiteralPath $backupHome -Destination $finalHome",
+    "warm cache requires launcher jar": "gradle-launcher-*.jar",
 }
 missing_windows = [name for name, token in windows_required.items() if token not in windows_bootstrap]
 if missing_windows:
@@ -84,6 +97,11 @@ if 'set "APP_HOME_FOR_GRADLE=%APP_HOME%"' not in windows_wrapper or "APP_HOME_FO
     raise SystemExit("Windows wrapper must pass a quote-safe project path without a trailing slash.")
 if "-TimeoutSeconds 300" not in windows_wrapper or "-MaxDownloadBytes 268435456" not in windows_wrapper:
     raise SystemExit("Windows wrapper must pass explicit total timeout and download-size limits.")
+if "Verify warm-cache launch waits for the installer lock" not in windows_workflow or "Start-Job -ScriptBlock" not in windows_workflow:
+    raise SystemExit("Windows workflow must exercise a warm-cache launch while the installer lock is held.")
+for required_path in ("ci/gradle_download_driver.py", "AetherAI/ci/gradle_download_bootstrap.ps1", "AetherAI/gradlew.bat"):
+    if required_path not in process_death_workflow:
+        raise SystemExit("Process-death workflow must run when Gradle bootstrap code changes: " + required_path)
 
 if "timeout --signal=" in script:
     raise SystemExit("Gradle bootstrap must not require GNU timeout on supported macOS/BSD hosts.")
@@ -96,6 +114,10 @@ checksum_index = script.index('if [ "$ACTUAL_SHA" != "$EXPECTED_SHA" ]')
 promotion_index = script.index('mv -f "$TMP_ZIP" "$ZIP_FILE"')
 if checksum_index > promotion_index:
     raise SystemExit("Gradle archive is promoted before checksum verification.")
+lock_index = script.index('while ! mkdir "$LOCK_DIR"')
+warm_cache_index = script.index('if [ -x "$GRADLE_BIN" ]')
+if warm_cache_index < lock_index:
+    raise SystemExit("POSIX warm-cache launch must acquire the installer lock first.")
 
 def verify_retry_count_with_controlled_clock_and_process_responses():
     clock = [0.0]
