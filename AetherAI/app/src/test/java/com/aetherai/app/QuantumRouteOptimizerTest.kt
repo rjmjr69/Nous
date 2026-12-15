@@ -194,7 +194,7 @@ class ProviderRouteOptimizerTest {
 
     @Test
     fun imageCapabilityIsModelSpecificRatherThanProviderWide() {
-        assertTrue(com.aetherai.app.data.ProviderCatalog.supportsImagesForModel("gemini", "gemini-3.5-flash"))
+        assertTrue(com.aetherai.app.data.ProviderCatalog.supportsImagesForModel("gemini", "gemini-3.8-flash"))
         assertFalse(com.aetherai.app.data.ProviderCatalog.supportsImagesForModel("groq", "deepseek-r1-distill-llama-70b"))
         assertTrue(com.aetherai.app.data.ProviderCatalog.supportsImagesForModel("groq", "meta-llama/llama-4-scout-17b-16e-instruct"))
         assertFalse(com.aetherai.app.data.ProviderCatalog.supportsImagesForModel("cerebras", "gpt-oss-120b"))
@@ -277,4 +277,32 @@ class ProviderRouteOptimizerTest {
         assertEquals("cerebras", ordered.first().providerId)
     }
 
+
+    @Test
+    fun freeOnlyGeminiWithCredentialsButUnknownTierFailsWithActionableMessage() {
+        val route = ProviderRoute("gemini", "gemini-3.8-flash", isFreeTier = false)
+        val failure = runCatching {
+            ProviderRouteOptimizer.optimizeRoutes(
+                routes = listOf(route),
+                primaryProviderId = "gemini",
+                telemetryByProvider = mapOf("gemini" to RouteTelemetry(hasApiKey = true)),
+                options = ChatOptions(freeOnlyMode = true, allowPaidApi = false)
+            )
+        }.exceptionOrNull()
+        assertTrue(failure is IllegalStateException)
+        assertTrue(failure?.message.orEmpty().contains("Gemini Free Tier Confirmed"))
+        assertTrue(failure?.message.orEmpty().contains("Paid routes remain blocked"))
+    }
+
+    @Test
+    fun freeOnlyGeminiAllowsOnlyExplicitlyVerifiedRouteFlag() {
+        val route = ProviderRoute("gemini", "gemini-3.8-flash", isFreeTier = true)
+        val ordered = ProviderRouteOptimizer.buildOptimizedRouteList(
+            routes = listOf(route),
+            primaryProviderId = "gemini",
+            telemetryByProvider = mapOf("gemini" to RouteTelemetry(hasApiKey = true)),
+            options = ChatOptions(freeOnlyMode = true, allowPaidApi = false)
+        )
+        assertEquals(listOf(route), ordered)
+    }
 }
