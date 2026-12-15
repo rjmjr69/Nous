@@ -15,6 +15,8 @@ from gradle_download_driver import download
 
 script = Path("AetherAI/gradlew").read_text(encoding="utf-8")
 driver = Path("ci/gradle_download_driver.py").read_text(encoding="utf-8")
+windows_wrapper = Path("AetherAI/gradlew.bat").read_text(encoding="utf-8")
+windows_bootstrap = Path("AetherAI/ci/gradle_download_bootstrap.ps1").read_text(encoding="utf-8")
 wrapper = Path("AetherAI/gradle/wrapper/gradle-wrapper.properties").read_text(encoding="utf-8")
 official_checksums = {
     "9.3.1": "b266d5ff6b90eada6dc3b20cb090e3731302e553a27c5d3e4df1f0d76beaff06",
@@ -50,6 +52,29 @@ driver_required = {
 missing_driver = [name for name, token in driver_required.items() if token not in driver]
 if missing_driver:
     raise SystemExit("Gradle download driver is missing security invariants: " + ", ".join(missing_driver))
+
+if "gradle_download_bootstrap.ps1" not in windows_wrapper:
+    raise SystemExit("Windows wrapper must delegate downloads to the bounded PowerShell bootstrap.")
+if "Invoke-WebRequest" in windows_wrapper or "Invoke-WebRequest" in windows_bootstrap:
+    raise SystemExit("Windows bootstrap must not use unbounded Invoke-WebRequest.")
+windows_required = {
+    "single total deadline": "CancellationTokenSource]::new([TimeSpan]::FromSeconds($remaining))",
+    "streaming download size cap": "$downloadedBytes -gt $MaxDownloadBytes",
+    "cancellable response stream": "ReadAsync($buffer, 0, $buffer.Length, $cts.Token)",
+    "durable temporary archive": "$outputStream.Flush($true)",
+    "SHA-256 verification": "Get-FileHash -LiteralPath $zipPath -Algorithm SHA256",
+    "archive entry validation": "ZipFile]::OpenRead($zipPath)",
+    "path traversal rejection": "($parts -contains '..')",
+    "symlink rejection": "$unixType -eq 0xA000",
+    "staged extraction": "staging-",
+    "atomic directory promotion": "Move-Item -LiteralPath $stageHome -Destination $finalHome",
+    "previous cache rollback": "Move-Item -LiteralPath $backupHome -Destination $finalHome",
+}
+missing_windows = [name for name, token in windows_required.items() if token not in windows_bootstrap]
+if missing_windows:
+    raise SystemExit("Windows Gradle bootstrap is missing security invariants: " + ", ".join(missing_windows))
+if "-TimeoutSeconds 300" not in windows_wrapper or "-MaxDownloadBytes 268435456" not in windows_wrapper:
+    raise SystemExit("Windows wrapper must pass explicit total timeout and download-size limits.")
 
 if "timeout --signal=" in script:
     raise SystemExit("Gradle bootstrap must not require GNU timeout on supported macOS/BSD hosts.")
