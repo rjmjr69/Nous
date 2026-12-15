@@ -100,10 +100,13 @@ object NousDeepControlGuard {
     }
 
     /** Refresh the confirmed snapshot after a successful backup/restore transaction. */
-    fun reloadConfirmedPolicyFromStorage(context: Context): DeepControlPolicy = synchronized(reconciliationLock) {
-        confirmedPolicySnapshot = null
-        loadPolicy(context)
-    }
+    fun reloadConfirmedPolicyFromStorage(context: Context): DeepControlPolicy =
+        SecureKeyVault.withSystemRestoreLock {
+            synchronized(reconciliationLock) {
+                confirmedPolicySnapshot = null
+                loadPolicy(context)
+            }
+        }
 
     val defaultBlockedKeywords = listOf(
         "bank", "wallet", "paypal", "venmo", "cashapp", "zelle",
@@ -278,11 +281,13 @@ object NousDeepControlGuard {
         context: Context,
         policy: DeepControlPolicy,
         onReconciled: ((Boolean) -> Unit)? = null
-    ): Boolean {
-        val generation = persistPolicyForReconciliation(context, policy) ?: return false
+    ): Boolean = SecureKeyVault.withSystemRestoreLock {
+        val generation = persistPolicyForReconciliation(context, policy) ?: return@withSystemRestoreLock false
         // The marker survives process death between the preferences commit and WorkManager enqueue.
+        // Keep the restore lock through the enqueue so a concurrent restore cannot replace policy
+        // between its durable commit and the scheduler handoff.
         NousBackgroundLifecycleCoordinator.reconcileAsync(context, policy, generation, onReconciled)
-        return true
+        true
     }
 
     fun armUiAutomationSession(
@@ -374,24 +379,27 @@ object NousDeepControlGuard {
         target: String,
         requiresArmedSession: Boolean = false,
         targetPackage: String? = null
-    ): Pair<Boolean, String> {
+    ): Pair<Boolean, String> = SecureKeyVault.withSystemRestoreLock {
+        if (SecureKeyVault.hasUnresolvedSystemRestoreRollback(context)) {
+            return@withSystemRestoreLock false to "An interrupted system restore is unresolved; the action was blocked."
+        }
         val policy = loadPolicy(context)
         if (requiresArmedSession && !policy.isArmedNow()) {
             val reason = "UI automation session is not currently armed."
             recordAudit(context, capability, target, "DENIED")
-            return false to reason
+            return@withSystemRestoreLock false to reason
         }
         if (targetPackage != null) {
             val (pkgAllowed, pkgReason) = isPackagePermitted(policy, targetPackage)
             if (!pkgAllowed) {
                 recordAudit(context, capability, "$targetPackage ($target)", "BLOCKED")
-                return false to pkgReason
+                return@withSystemRestoreLock false to pkgReason
             }
         }
         if (!recordAudit(context, capability, target, "ALLOWED")) {
-            return false to "The security audit could not be durably persisted; the action was blocked."
+            return@withSystemRestoreLock false to "The security audit could not be durably persisted; the action was blocked."
         }
-        return true to "Allowed"
+        true to "Allowed"
     }
 
     fun loadAuditLog(context: Context): List<DeepControlAuditEntry> {
