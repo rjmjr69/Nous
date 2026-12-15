@@ -13,13 +13,17 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 import java.util.concurrent.atomic.AtomicInteger
 
+class NoBackgroundStartupApplication : android.app.Application()
+
 @RunWith(RobolectricTestRunner::class)
+@Config(application = NoBackgroundStartupApplication::class)
 class NousBackgroundLifecycleCoordinatorRaceTest {
     private fun context(): Context = ApplicationProvider.getApplicationContext()
 
