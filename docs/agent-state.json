@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T18:56:00.594Z",
+  "updated_at_utc": "2026-12-15T18:59:05.622Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "f5f3deceea9a86afb9a259b4f923194e28128a9d",
+    "latest_observed_main_sha": "fe5602e1a989484564e87e95fa75ec3ade114c3f",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -31,7 +31,7 @@
       "conclusion": "success",
       "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "Observed main before synchronized handoff/ledger commit: f5f3deceea9a86afb9a259b4f923194e28128a9d. Build378 remains the latest verified integrated app source b3f969c62f8faea92257b52856cb43a7dbda673f (1.10.324, versionCode 378), Android CI 49412900410. No Build379 APK is verified. Last successful process-death/no-replay pass remains on cb82bdb343488f97c329a5cf49917a461e891f6c, not Build378. Physical ARM64 owner-device acceptance remains pending. Re-fetch main after this documentation commit."
+    "note": "Observed main before synchronized handoff/ledger commit: fe5602e1a989484564e87e95fa75ec3ade114c3f. Build378 remains the latest verified integrated app source b3f969c62f8faea92257b52856cb43a7dbda673f (1.10.324, versionCode 378), Android CI 49412900410. No Build379 APK is verified. Last successful process-death/no-replay pass remains on cb82bdb343488f97c329a5cf49917a461e891f6c, not Build378. Physical ARM64 owner-device acceptance remains pending. Main docs hygiene and continuity passed on prior docs checkpoint 2963d0a07138ba36c749b9542623b7de7a49e63e; re-fetch main after this documentation commit."
   },
   "active_integration_candidate": {
     "pr": 200,
@@ -44,10 +44,10 @@
     "purpose": "Credential durability, SharedPreferences rollback integrity, shared writer serialization and an AOSP ATD process-death CI profile.",
     "status": "BLOCKED",
     "head_sha": "bf3d0948b17a0a4dd6c2b7feeba1bd857fa20d39",
-    "base_sha": "f5f3deceea9a86afb9a259b4f923194e28128a9d",
+    "base_sha": "fe5602e1a989484564e87e95fa75ec3ade114c3f",
     "ahead_behind": {
       "ahead": 122,
-      "behind": 38
+      "behind": 40
     },
     "checks": [
       {
@@ -178,14 +178,14 @@
     {
       "pr": 195,
       "branch": "feature/background-scheduler-reconciliation-current-mainline",
-      "head": "2b2470e6b0ac99622edb43931c6a4d7caa2c256f",
-      "code_head_before_doc_sync": "2b2470e6b0ac99622edb43931c6a4d7caa2c256f",
+      "head": "9001688dd5adae3a5642bdadd53065141506a6c6",
+      "code_head_before_doc_sync": "9001688dd5adae3a5642bdadd53065141506a6c6",
       "base": "main",
-      "base_sha": "f5f3deceea9a86afb9a259b4f923194e28128a9d",
+      "base_sha": "fe5602e1a989484564e87e95fa75ec3ade114c3f",
       "status": "blocked_pending_exact_head_ci",
       "ahead_behind": {
-        "ahead": 520,
-        "behind": 31
+        "ahead": 521,
+        "behind": 33
       },
       "unresolved_current_review_threads": 87,
       "checks": [
@@ -235,7 +235,7 @@
         "Reconcile branch with current main and resolve every blocking review finding with source/test evidence.",
         "Do not merge until exact-head CI, independent review and conflict checks pass."
       ],
-      "next": "Triage scheduler/restore findings; inspect process-death failure logs; review overlap with #200 before integrating."
+      "next": "Compile repair committed at 9001688. Run exact-head Full/Lite; continue scheduler/restore security triage and inspect process-death failure logs."
     },
     {
       "pr": 199,
@@ -243,11 +243,11 @@
       "head": "4a9864b145fe123b495cd588eeafb31f610d899f",
       "code_head_before_doc_sync": "9c639130ce4a5447c1a87c55ff522d214d41c84f",
       "base": "main",
-      "base_sha": "f5f3deceea9a86afb9a259b4f923194e28128a9d",
+      "base_sha": "fe5602e1a989484564e87e95fa75ec3ade114c3f",
       "status": "blocked_pending_exact_head_ci",
       "ahead_behind": {
         "ahead": 117,
-        "behind": 38
+        "behind": 40
       },
       "unresolved_current_review_threads": 17,
       "checks": [
@@ -305,11 +305,11 @@
       "head": "e465e2a9f891b7c57738e41dd5f8bcef9773afa2",
       "code_head_before_doc_sync": "e465e2a9f891b7c57738e41dd5f8bcef9773afa2",
       "base": "main",
-      "base_sha": "f5f3deceea9a86afb9a259b4f923194e28128a9d",
+      "base_sha": "fe5602e1a989484564e87e95fa75ec3ade114c3f",
       "status": "blocked_pending_exact_head_ci",
       "ahead_behind": {
         "ahead": 63,
-        "behind": 38
+        "behind": 40
       },
       "unresolved_current_review_threads": 9,
       "checks": [
@@ -367,11 +367,11 @@
       "head": "abb854597d90bf69a68b35441a83efe04c9d6d27",
       "code_head_before_doc_sync": "03b9c887143a8d8313293f90617d513cf39a9a89",
       "base": "main",
-      "base_sha": "f5f3deceea9a86afb9a259b4f923194e28128a9d",
+      "base_sha": "fe5602e1a989484564e87e95fa75ec3ade114c3f",
       "status": "blocked_pending_exact_head_ci",
       "ahead_behind": {
         "ahead": 74,
-        "behind": 38
+        "behind": 40
       },
       "unresolved_current_review_threads": 26,
       "checks": [
@@ -457,7 +457,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "1) Re-fetch main and all branch heads. 2) Inspect #200 credential writer fence and #195 overlapping restore/scheduler changes together; triage current review threads against current source/tests. 3) Continue #199 parser and #203 GUI validation independently; include new process-death result-read fix and provenance formatter. 4) Continue #201 Gradle/recovery validation; keep #202 closed. 5) Find a supported way to trigger exact-head CI for current PR heads; do not reuse ancestor runs. 6) After each verified merge, validate exact main SHA; only then create/verify next Full/Lite APK. 7) Reconcile Dropbox artifacts and current docs.",
+  "next_action": "1) Re-fetch main and all branch heads. 2) Run exact-head Full/Lite and process-death on #195 commit 9001688 and all current PR heads; do not reuse ancestor runs. 3) Inspect #200 credential writer fence and #195 overlapping restore/scheduler changes together; triage current review threads against source/tests. 4) Continue #199 parser and #203 GUI validation independently. 5) Continue #201 Gradle/recovery validation; keep #202 closed. 6) After each verified merge, validate exact main SHA; only then create/verify next Full/Lite APK. 7) Reconcile Dropbox artifacts and current docs.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -515,14 +515,15 @@
     }
   },
   "last_completed": {
-    "action": "Completed continuity recovery implementation and strengthened its regression gate; refreshed live PR heads, exact-head evidence and recoverable job identifiers.",
+    "action": "Refreshed canonical NOUS documentation, performed current-source forensic review, repaired process-death result-read handling and provider provenance on existing branches, and fixed PR195 restore-selection scope compile defect.",
     "evidence": [
-      "0e99e618c84590c15c9493e429effafd74c9368c",
-      "9dd675cf85d76b0c6e3a80daa7c2423332a45821",
-      "e14819b1d8653ac33ceeee6e49181781659feefc",
-      "49448648792",
-      "49447960555",
-      "16836792567"
+      "main audit commit fe5602e1a989484564e87e95fa75ec3ade114c3f",
+      "main continuity gate 49620977100 passed on prior main checkpoint 2963d0a07138ba36c749b9542623b7de7a49e63e",
+      "main docs hygiene 49620977212 passed on prior main checkpoint 2963d0a07138ba36c749b9542623b7de7a49e63e",
+      "PR195 compile repair commit 9001688dd5adae3a5642bdadd53065141506a6c6",
+      "PR199 process-death read repair 9c639130ce4a5447c1a87c55ff522d214d41c84f",
+      "PR201 process-death read repair 03b9c887143a8d8313293f90617d513cf39a9a89",
+      "PR203 provider provenance and process-death repairs e465e2a9f891b7c57738e41dd5f8bcef9773afa2"
     ]
   },
   "mainline_validation": {
@@ -647,7 +648,7 @@
       "status": "superseded_by_docs_sync",
       "conclusion": null,
       "last_checked_at": "2026-12-15T03:55:00Z",
-      "next_action": "Historical run on 5b751316f2e50a4f0fbae9e6455554e50a8d4b7c; it does not validate current PR head 2b2470e6b0ac99622edb43931c6a4d7caa2c256f. Keep its run/job IDs as historical evidence; run fresh checks on the current head.",
+      "next_action": "Historical run on 5b751316f2e50a4f0fbae9e6455554e50a8d4b7c; it does not validate current PR head 9001688dd5adae3a5642bdadd53065141506a6c6. Keep its run/job IDs as historical evidence; run fresh checks on the current head.",
       "evidence_current_for_pr_head": false
     },
     {
@@ -663,7 +664,7 @@
       "status": "superseded_by_docs_sync",
       "conclusion": null,
       "last_checked_at": "2026-12-15T03:55:00Z",
-      "next_action": "Historical run on 5b751316f2e50a4f0fbae9e6455554e50a8d4b7c; it does not validate current PR head 2b2470e6b0ac99622edb43931c6a4d7caa2c256f. Keep its run/job IDs as historical evidence; run fresh checks on the current head.",
+      "next_action": "Historical run on 5b751316f2e50a4f0fbae9e6455554e50a8d4b7c; it does not validate current PR head 9001688dd5adae3a5642bdadd53065141506a6c6. Keep its run/job IDs as historical evidence; run fresh checks on the current head.",
       "evidence_current_for_pr_head": false
     },
     {
@@ -836,7 +837,7 @@
       "status": "superseded_by_docs_sync",
       "conclusion": null,
       "last_checked_at": "2026-12-15T02:40:34.431Z",
-      "next_action": "Historical run on fa0f0e61a4d8432562a1e56ef7af2b1ef97e3b6e; it does not validate current PR head 2b2470e6b0ac99622edb43931c6a4d7caa2c256f. Keep its run/job IDs as historical evidence; run fresh checks on the current head.",
+      "next_action": "Historical run on fa0f0e61a4d8432562a1e56ef7af2b1ef97e3b6e; it does not validate current PR head 9001688dd5adae3a5642bdadd53065141506a6c6. Keep its run/job IDs as historical evidence; run fresh checks on the current head.",
       "evidence_current_for_pr_head": false
     },
     {
@@ -851,7 +852,7 @@
       "status": "superseded_by_docs_sync",
       "conclusion": null,
       "last_checked_at": "2026-12-15T02:40:34.431Z",
-      "next_action": "Historical run on fa0f0e61a4d8432562a1e56ef7af2b1ef97e3b6e; it does not validate current PR head 2b2470e6b0ac99622edb43931c6a4d7caa2c256f. Keep its run/job IDs as historical evidence; run fresh checks on the current head.",
+      "next_action": "Historical run on fa0f0e61a4d8432562a1e56ef7af2b1ef97e3b6e; it does not validate current PR head 9001688dd5adae3a5642bdadd53065141506a6c6. Keep its run/job IDs as historical evidence; run fresh checks on the current head.",
       "evidence_current_for_pr_head": false
     },
     {
@@ -1062,16 +1063,16 @@
     "note": "Snapshot workflow reads live open PR refs and Actions runs/jobs and uploads a 30-day artifact; it does not mutate main. Continuity ledger validator now checks process registry identity, status, exact SHA shape, job identifiers and next actions."
   },
   "live_observation": {
-    "observed_at_utc": "2026-12-15T18:56:00.594Z",
-    "main_sha_before_ledger_commit": "f5f3deceea9a86afb9a259b4f923194e28128a9d",
+    "observed_at_utc": "2026-12-15T18:59:05.622Z",
+    "main_sha_before_ledger_commit": "fe5602e1a989484564e87e95fa75ec3ade114c3f",
     "open_prs": [
       {
         "pr": 195,
         "branch": "feature/background-scheduler-reconciliation-current-mainline",
-        "head_sha": "2b2470e6b0ac99622edb43931c6a4d7caa2c256f",
-        "code_head_before_doc_sync": "2b2470e6b0ac99622edb43931c6a4d7caa2c256f",
-        "ahead": 520,
-        "behind": 31,
+        "head_sha": "9001688dd5adae3a5642bdadd53065141506a6c6",
+        "code_head_before_doc_sync": "9001688dd5adae3a5642bdadd53065141506a6c6",
+        "ahead": 521,
+        "behind": 33,
         "mergeable": "dirty_or_unknown",
         "unresolved_current_review_threads": 87,
         "exact_head_ci": "not_found"
@@ -1082,7 +1083,7 @@
         "head_sha": "4a9864b145fe123b495cd588eeafb31f610d899f",
         "code_head_before_doc_sync": "9c639130ce4a5447c1a87c55ff522d214d41c84f",
         "ahead": 117,
-        "behind": 38,
+        "behind": 40,
         "mergeable": "dirty_or_unknown",
         "unresolved_current_review_threads": 17,
         "exact_head_ci": "not_found"
@@ -1093,7 +1094,7 @@
         "head_sha": "bf3d0948b17a0a4dd6c2b7feeba1bd857fa20d39",
         "code_head_before_doc_sync": "af6290d8afa074a16624424ff9d63bc6a039cb78",
         "ahead": 122,
-        "behind": 38,
+        "behind": 40,
         "mergeable": "dirty_or_unknown",
         "unresolved_current_review_threads": 19,
         "exact_head_ci": "not_found"
@@ -1104,7 +1105,7 @@
         "head_sha": "abb854597d90bf69a68b35441a83efe04c9d6d27",
         "code_head_before_doc_sync": "03b9c887143a8d8313293f90617d513cf39a9a89",
         "ahead": 74,
-        "behind": 38,
+        "behind": 40,
         "mergeable": "dirty_or_unknown",
         "unresolved_current_review_threads": 26,
         "exact_head_ci": "not_found"
@@ -1115,7 +1116,7 @@
         "head_sha": "e465e2a9f891b7c57738e41dd5f8bcef9773afa2",
         "code_head_before_doc_sync": "e465e2a9f891b7c57738e41dd5f8bcef9773afa2",
         "ahead": 63,
-        "behind": 38,
+        "behind": 40,
         "mergeable": "dirty_or_unknown",
         "unresolved_current_review_threads": 9,
         "exact_head_ci": "not_found"

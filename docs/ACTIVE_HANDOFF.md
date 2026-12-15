@@ -1,7 +1,7 @@
 # Active NOUS Agent Handoff
 
 **Live checkpoint:** 2026-12-15, synchronized after forensic audit and canonical documentation refresh.  
-**Observed main before this synchronized handoff/ledger update:** `f5f3deceea9a86afb9a259b4f923194e28128a9d`. Re-fetch main after this commit before further mutations.  
+**Observed main before this synchronized handoff/ledger update:** `fe5602e1a989484564e87e95fa75ec3ade114c3f`. Re-fetch main after this commit before further mutations.  
 **Owner direction:** update project records to current versions, perform forensic code review, repair confirmed defects, keep multiple independent workstreams moving, and do not wait idle on one CI/review process. Finish validated work into main; do not leave new branches parked.  
 **Authority:** live GitHub refs, current source, exact-SHA workflow evidence and owner instructions. Dropbox is an archive/mirror layer and is **not currently verified against the latest source/artifact state**.
 
@@ -17,8 +17,8 @@
 
 | PR | Workstream | Branch head | Ahead / behind main | Unresolved current review threads | Latest exact-head evidence |
 |---|---|---|---:|---:|---|
-| #200 | Credential durability | `bf3d0948b17a0a4dd6c2b7feeba1bd857fa20d39` | 122 / 38 | 19 | No workflow on current head; prior all-green checks are on `35cbcf8` and stale |
-| #195 | Scheduler, restore, owner actions | `2b2470e6b0ac99622edb43931c6a4d7caa2c256f` | 520 / 31 | 87 | No workflow on current head; prior Full/Lite/docs/continuity passed on `0184a1f`; process-death failed before NOUS assertion |
+| #200 | Credential durability | `bf3d0948b17a0a4dd6c2b7feeba1bd857fa20d39` | 122 / 40 | 19 | No workflow on current head; prior all-green checks are on `35cbcf8` and stale |
+| #195 | Scheduler, restore, owner actions | `9001688dd5adae3a5642bdadd53065141506a6c6` | 521 / 33 | 87 | No workflow on current head; prior Full/Lite/docs/continuity passed on `0184a1f`; process-death failed before NOUS assertion |
 | #199 | HTML/parser/research | `d1b253819c35540efc816d875345f0b71b4eddf3` | 115 / 30 | 17 | No workflow on current head; prior all-green checks are on `970b219` and stale |
 | #203 | GUI progressive disclosure | `72ffe74d756400be1809b10dc5f09364a4044ea8` | 58 / 30 | 9 | No workflow on current head; prior all-green checks are on `cda7393` and stale |
 | #201 | Gradle/recovery infrastructure | `e81994656e87261493acf7cc022f08bb3c1f1000` | 72 / 30 | 26 | No workflow on current head; prior Android CI passed and process-death failed on `7058f0f` |
@@ -43,6 +43,7 @@ Continue review of #195 lifecycle acknowledgement, occurrence retry identity, pr
 
 ## Follow-up branch repairs
 
+- PR #195 current head `9001688dd5adae3a5642bdadd53065141506a6c6`: fixed a critical Kotlin scope/compile defect by moving the restore-selection snapshot outside the `runCatching` lambda so its `onFailure` rollback handler can access it. Exact-head CI has not run; do not treat this source repair as validated.
 - PR #199 code repair commit `9c639130ce4a5447c1a87c55ff522d214d41c84f` (latest branch documentation head `4a9864b145fe123b495cd588eeafb31f610d899f`): process-death result reads now fail closed if ADB `cat` times out or fails; the result reader retries only within its bounded deadline.
 - PR #201 code repair commit `03b9c887143a8d8313293f90617d513cf39a9a89` (latest branch documentation head `abb854597d90bf69a68b35441a83efe04c9d6d27`): same process-death result-read fix. Current wrapper/driver source also has portable Python bootstrap, one monotonic total download deadline, interruptible urllib fallback and checksum-before-promotion; collector includes pending/requested active states and regression tests.
 - PR #203 code repair head `e465e2a9f891b7c57738e41dd5f8bcef9773afa2`: same process-death result-read fix; new provider-attribution formatter and tests ensure copied diagnostics and UI never infer the actual serving provider from the configured route.
