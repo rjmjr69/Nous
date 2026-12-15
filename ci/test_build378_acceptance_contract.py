@@ -69,6 +69,11 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         self.assertIn("fadeIn(animationSpec = tween(180))", bubble)
         self.assertIn("TextButton(", bubble)
         self.assertIn("onClick = onCopyDiagnostics", bubble)
+        route_metadata = bubble.split("if (!message.fromUser && (", 1)[1].split(
+            "Spacer(Modifier.height(6.dp))", 1
+        )[0]
+        self.assertIn("fontSize = 11.sp", route_metadata)
+        self.assertIn("lineHeight = 15.sp", route_metadata)
 
 
 if __name__ == "__main__":
