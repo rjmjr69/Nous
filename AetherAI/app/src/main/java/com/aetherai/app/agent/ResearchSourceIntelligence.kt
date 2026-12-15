@@ -27,6 +27,30 @@ data class ResearchSourceCapture(
 )
 
 object ResearchSourceIntelligence {
+    internal data class PreviewExcerpt(
+        val text: String,
+        val isPartial: Boolean,
+        val warning: String?
+    )
+
+    /** Do not persist a warning-only capture over a previously useful source excerpt. */
+    internal fun buildPreviewExcerpt(
+        parsed: com.aetherai.app.data.HtmlReadableTextResult
+    ): PreviewExcerpt? {
+        val warning = when {
+            parsed.inputTruncated -> "The HTML response exceeded the parser input limit."
+            parsed.malformedInput -> "Malformed HTML prevented complete extraction; only safely extracted text is shown."
+            else -> null
+        }
+        if (parsed.text.isBlank()) return null
+        val excerpt = if (warning != null) {
+            ("PARTIAL PREVIEW — $warning\n\n" + parsed.text).take(MAX_EXCERPT_CHARS)
+        } else {
+            parsed.text
+        }
+        return PreviewExcerpt(excerpt, warning != null, warning)
+    }
+
     const val MAX_EXCERPT_CHARS = 1_800
     private const val MAX_RESPONSE_BYTES = 1_048_576
     private const val MAX_REDIRECTS = 4
@@ -173,20 +197,14 @@ object ResearchSourceIntelligence {
                                 ?.replace(Regex("<[^>]+>"), " ")?.replace(Regex("\\s+"), " ")?.trim().orEmpty()
                                 .ifBlank { currentUrl }
                             val parsed = WebSearchHelper.htmlToReadableTextWithStatus(html, MAX_EXCERPT_CHARS)
-                            val warning = when {
-                                parsed.inputTruncated -> "The HTML response exceeded the parser input limit."
-                                parsed.malformedInput -> "Malformed HTML prevented complete extraction; only safely extracted text is shown."
-                                else -> null
-                            }
-                            val excerpt = when {
-                                parsed.text.isNotBlank() && warning != null ->
-                                    ("PARTIAL PREVIEW — $warning\n\n" + parsed.text)
-                                        .take(MAX_EXCERPT_CHARS)
-                                parsed.text.isNotBlank() -> parsed.text
-                                warning != null -> "PARTIAL PREVIEW — No readable safe text was extracted. $warning"
-                                else -> return@use FetchOutcome.Stop
-                            }
-                            FetchOutcome.Content(currentUrl, title, excerpt, isPartial = warning != null, warning = warning)
+                            val preview = buildPreviewExcerpt(parsed) ?: return@use FetchOutcome.Stop
+                            FetchOutcome.Content(
+                                currentUrl,
+                                title,
+                                preview.text,
+                                isPartial = preview.isPartial,
+                                warning = preview.warning
+                            )
                         }
                     }
                 }.getOrNull() ?: return@withContext null
