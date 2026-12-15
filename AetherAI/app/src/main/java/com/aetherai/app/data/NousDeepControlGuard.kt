@@ -73,6 +73,23 @@ object NousDeepControlGuard {
     private fun commitPolicy(editor: SharedPreferences.Editor): Boolean =
         policyCommitForTests?.invoke(editor) ?: editor.commit()
 
+    private fun restorePreferenceValue(
+        editor: SharedPreferences.Editor,
+        key: String,
+        value: Any?
+    ) {
+        when (value) {
+            null -> editor.remove(key)
+            is String -> editor.putString(key, value)
+            is Boolean -> editor.putBoolean(key, value)
+            is Int -> editor.putInt(key, value)
+            is Long -> editor.putLong(key, value)
+            is Float -> editor.putFloat(key, value)
+            is Set<*> -> editor.putStringSet(key, value.filterIsInstance<String>().toSet())
+            else -> editor.remove(key)
+        }
+    }
+
     private fun restorePolicyPreferenceCache(
         prefs: SharedPreferences,
         policyPresent: Boolean,
@@ -123,8 +140,10 @@ object NousDeepControlGuard {
             return@synchronized DeepControlPolicy()
         }
         confirmedPolicySnapshot?.let { return@synchronized it }
-        val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_POLICY_JSON, "").orEmpty()
+        val policyPrefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        // Restored/legacy preferences can contain a primitive of the wrong type. Never let
+        // SharedPreferences.getString throw out of a policy read; wrong types fail closed.
+        val raw = (policyPrefs.all[KEY_POLICY_JSON] as? String).orEmpty()
         val parsed = if (raw.isBlank()) {
             DeepControlPolicy()
         } else {
@@ -232,8 +251,14 @@ object NousDeepControlGuard {
         val editor = prefs.edit()
         if (needsGenerationRepair) editor.putLong(KEY_RECONCILIATION_GENERATION, 0L)
         if (needsPendingRepair) editor.putBoolean(KEY_RECONCILIATION_PENDING, true)
-        // Do not proceed to typed reads or scheduler enqueue on a failed repair.
-        return commitPolicy(editor)
+        // Do not let a failed commit leave repaired types in the in-memory map: a later
+        // fast-path call must not mistake an unpersisted repair for a durable one.
+        if (commitPolicy(editor)) return true
+        val rollback = prefs.edit()
+        if (needsGenerationRepair) restorePreferenceValue(rollback, KEY_RECONCILIATION_GENERATION, generationValue)
+        if (needsPendingRepair) restorePreferenceValue(rollback, KEY_RECONCILIATION_PENDING, pendingValue)
+        runCatching { rollback.commit() }
+        return false
     }
 
     internal fun ensureReconciliationMarkerTypes(context: Context): Boolean =
@@ -369,8 +394,19 @@ object NousDeepControlGuard {
             for (i in 0 until minOf(existing.length(), 49)) {
                 updated.put(existing.getJSONObject(i))
             }
+            val previousAuditPresent = prefs.contains(KEY_AUDIT_JSON)
+            val previousAuditValue = prefs.all[KEY_AUDIT_JSON]
             val editor = prefs.edit().putString(KEY_AUDIT_JSON, updated.toString())
-            runCatching { auditCommitForTests?.invoke(editor) ?: editor.commit() }.getOrDefault(false)
+            val committed = runCatching { auditCommitForTests?.invoke(editor) ?: editor.commit() }.getOrDefault(false)
+            if (!committed) {
+                // Authorization is denied on a failed commit. Restore the exact prior cached
+                // value too, or the visible ALLOWED candidate could be flushed by a later write.
+                val rollback = prefs.edit()
+                if (previousAuditPresent) restorePreferenceValue(rollback, KEY_AUDIT_JSON, previousAuditValue)
+                else rollback.remove(KEY_AUDIT_JSON)
+                runCatching { rollback.commit() }
+            }
+            committed
         }
 
     fun authorizeAndRecord(
