@@ -77,4 +77,6 @@ The Windows wrapper now delegates to `AetherAI/ci/gradle_download_bootstrap.ps1`
 
 The Python bootstrap contract test now statically verifies the Windows wrapper and PowerShell security invariants, including bounded locking, timeout, byte caps, checksum, path traversal, symlink rejection, atomic promotion and rollback. Runtime PowerShell execution still requires a Windows runner; Linux CI cannot prove Windows runtime behavior.
 
-**Current code checkpoint:** `21039f95f5ab9d94d88b88f28a673babf6b7c7d2`. No exact-head workflow run found; previous checks on `7058f0f` remain historical.
+**Current code checkpoint:** `f9bca0c94a6b6904ca998bf5c487c41e3e137830`. No exact-head workflow run found; previous checks on `7058f0f` remain historical.
+
+A dedicated `.github/workflows/windows-gradle-bootstrap.yml` job now runs on `windows-latest`: it executes the portable contract/retry tests, installs Java 17, and launches two concurrent `gradlew.bat --version` processes to exercise the PowerShell download lock, checksum, extraction and cache promotion under Windows. The workflow also supports manual dispatch. No run has yet been observed for the current PR head.
