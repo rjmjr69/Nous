@@ -92,3 +92,8 @@ Acceptance for this refinement:
 - Reported token usage/cost and fallback reason remain visible.
 - Expanding reveals planned route order and actual attempts; Copy diagnostics remains available.
 - Full/Lite CI, accessibility semantics, state restoration and owner-device visual acceptance are required before integration is claimed.
+
+
+## Build379 release identity — 2026-12-15
+
+The progressive route-detail disclosure refinement is intended for the next installable owner build. Keep the version identity monotonic from Build378: versionCode 379 and versionName 1.10.325. Full/Lite APK assembly and the existing 28 MiB Lite ceiling must pass on the exact final PR head. No production signing or physical-device acceptance is implied by CI artifact creation.
