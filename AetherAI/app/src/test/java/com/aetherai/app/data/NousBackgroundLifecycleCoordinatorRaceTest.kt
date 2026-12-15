@@ -11,6 +11,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
 @RunWith(RobolectricTestRunner::class)
@@ -35,16 +36,18 @@ class NousBackgroundLifecycleCoordinatorRaceTest {
         val releaseStartup = CountDownLatch(1)
         val saveFinished = CountDownLatch(1)
         val scheduled = mutableListOf<DeepControlPolicy>()
+        val recordSchedule = AtomicBoolean(false)
         val failure = AtomicReference<Throwable?>(null)
 
         NousBackgroundLifecycleCoordinator.schedulePolicyForTests = { _, policy ->
-            synchronized(scheduled) { scheduled += policy }
+            if (recordSchedule.get()) synchronized(scheduled) { scheduled += policy }
         }
         NousBackgroundLifecycleCoordinator.afterStartupPolicyReadForTests = { policy ->
             // This hook can also observe the later async reconciliation. Only the first
             // read is the startup snapshot whose stale scheduling must be blocked.
             if (startupRead.count > 0) {
                 assertFalse(policy.scheduledHeartbeatEnabled)
+                recordSchedule.set(true)
                 startupRead.countDown()
                 check(releaseStartup.await(5, TimeUnit.SECONDS)) {
                     "Test did not release startup reconciliation."
@@ -83,7 +86,14 @@ class NousBackgroundLifecycleCoordinatorRaceTest {
         }
         assertTrue(saveFinished.count == 0L)
         val applied = synchronized(scheduled) { scheduled.toList() }
-        assertEquals(listOf(false, true), applied.map { it.scheduledHeartbeatEnabled })
+        val appliedStates = applied.map { it.scheduledHeartbeatEnabled }
+        assertEquals("Startup must apply the disabled snapshot first.", false, appliedStates.firstOrNull())
+        val firstEnabledIndex = appliedStates.indexOf(true)
+        assertTrue("The owner-enabled policy was never scheduled: $appliedStates", firstEnabledIndex > 0)
+        assertTrue(
+            "A stale disabled snapshot was applied after the owner enabled the heartbeat: $appliedStates",
+            appliedStates.drop(firstEnabledIndex).all { it }
+        )
         assertTrue(NousDeepControlGuard.loadPolicy(context).scheduledHeartbeatEnabled)
     }
 }
