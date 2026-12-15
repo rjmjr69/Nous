@@ -9456,6 +9456,13 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                 var restoreCommitCompleted = false
                                 var restoreJournalCleanupPending = false
                                 var postCommitUiRefresh: (() -> Unit)? = null
+                                // Snapshot restore choices outside runCatching so both the
+                                // transaction body and its onFailure rollback handler can use
+                                // the original owner selection.
+                                val restoreSettingsWereSelected = restoreSettingsSelected
+                                val restoreAssistantDataWereSelected = restoreAssistantDataSelected
+                                val restoreCredentialsWereSelected = restoreCredentialsSelected
+                                val restoreConversationsWereSelected = restoreConversationsSelected
                                 runCatching {
                                     val selectedRaw = vaultPendingRestoreJson.orEmpty()
                                     if (JSONObject(selectedRaw).optString("format") == "nous-workspace-bundle-v1") {
@@ -9523,10 +9530,6 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     if (!(restoreCredentialsSelected || restoreSettingsSelected || restoreConversationsSelected || restoreAssistantDataSelected || restoreTriggersSelected || restoreResearchWorkspaceSelected)) {
                                         throw IllegalArgumentException("Choose at least one category to restore.")
                                     }
-                                    val restoreSettingsWereSelected = restoreSettingsSelected
-                                    val restoreAssistantDataWereSelected = restoreAssistantDataSelected
-                                    val restoreCredentialsWereSelected = restoreCredentialsSelected
-                                    val restoreConversationsWereSelected = restoreConversationsSelected
                                     val enteredPass = vaultPassphrase.trim()
                                     if (enteredPass.isBlank()) {
                                         throw IllegalArgumentException("Enter the passphrase used when this backup was created.")
