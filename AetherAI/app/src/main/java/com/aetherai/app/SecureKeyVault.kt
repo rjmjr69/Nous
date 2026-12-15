@@ -1464,7 +1464,7 @@ object SecureKeyVault {
     fun captureSystemRestoreRollbackSnapshot(
         context: Context,
         store: ConversationStore
-    ): SystemRestoreRollbackSnapshot {
+    ): SystemRestoreRollbackSnapshot = AetherSettingsPreferenceWriteLock.withLock {
         val journal = restoreJournalFile(context)
         val commitMarker = restoreJournalCommitFile(context)
         check(!journal.exists() && !commitMarker.exists()) {
