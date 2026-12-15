@@ -390,8 +390,8 @@ Do not ask the owner to repeat this operating directive. It is persistent projec
 ## Live continuation checkpoint — 2026-12-15
 
 - Live main remains `1581f4a729154e373353f99d5e85ad1f86a67830`, Build378 baseline.
-- PR #200 current head: `168fdbcb5127fa6022508b3e041fbcce59dbca90`, 117 ahead / 23 behind live main. GitHub reports the PR dirty/not mergeable.
+- PR #200 current head after the continuity correction: `287f63ad5718b008276ef454b434908e6e6a8ba5`, 117 ahead / 23 behind live main. GitHub reports the PR dirty/not mergeable. All 19 inline review threads are resolved; exact-head CI remains unverified.
 - PR #200 has three inline review threads at this checkpoint. They concern: (1) a stale ancestry summary that claims zero commits behind, (2) an outdated main SHA in the ledger note, and (3) a candidate status rejected by the continuity validator.
-- `docs/agent-state.json` has been corrected to use current main SHA `1581f4a`, PR #200 head `168fdbb`, divergence 117/23, and validator-supported `BLOCKED` status. Exact-head checks remain unverified.
+- `docs/agent-state.json` has been corrected to use current main SHA `1581f4a`, PR #200 head `287f63a`, divergence 117/23, and validator-supported `BLOCKED` status. Exact-head checks remain unverified.
 - Historical Full/Lite and process-death results are not attributed to `168fdbb`; the last code/harness head recorded before the documentation-only updates was `5dba8c3`.
 - PR #200 still overlaps PR #195 in credential and restore paths, shared CI scripts, handoff and state ledger. No merge is safe until that overlap is reconciled and exact-head validation passes.
