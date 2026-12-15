@@ -3,6 +3,7 @@ package com.aetherai.app
 import android.content.Context
 import com.google.crypto.tink.Aead
 import com.aetherai.app.data.ChatMessage
+import com.aetherai.app.data.NousDeepControlGuard
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Rule
@@ -40,6 +41,9 @@ class SystemRestoreTransactionTest {
             .remove("provider_keys_json").commit()
         context.getSharedPreferences("nous_assistant_persona", Context.MODE_PRIVATE)
             .edit().remove("restore_test_assistant_name").commit()
+        context.getSharedPreferences("nous_deep_control_guard_v1", Context.MODE_PRIVATE)
+            .edit().clear().commit()
+        NousDeepControlGuard.resetPolicySnapshotForTests()
     }
 
     @Test fun topLevelSettingsRestoreWritesOnlyAllowedValuesAndVerifiesReadBack() {
@@ -113,6 +117,44 @@ class SystemRestoreTransactionTest {
         assertEquals("Existing owner conversation", store.load(existingId).single().text)
         assertEquals("Concurrent owner conversation", store.load(concurrentId).single().text)
         assertTrue(store.load(addedId).isEmpty())
+    }
+
+    @Test fun unresolvedRestoreNeverPublishesImportedDeepControlPolicy() {
+        val context = RuntimeEnvironment.getApplication() as Context
+        val policyPrefs = context.getSharedPreferences("nous_deep_control_guard_v1", Context.MODE_PRIVATE)
+        policyPrefs.edit().clear().commit()
+        NousDeepControlGuard.resetPolicySnapshotForTests()
+        val previousPolicy = NousDeepControlGuard.loadPolicy(context)
+        val store = ConversationStore(tmp.newFolder("unresolved-policy"), { true }, TestConversationCipher())
+        val snapshot = SecureKeyVault.captureSystemRestoreRollbackSnapshot(context, store)
+
+        val importedPolicy = org.json.JSONObject().apply {
+            put("accessibilityUiEnabled", true)
+            put("requirePerActionConfirm", false)
+            put("allowedPackages", org.json.JSONArray(listOf("com.example.imported")))
+            put("blockedPackages", org.json.JSONArray())
+            put("scheduledHeartbeatEnabled", true)
+            put("heartbeatIntervalMinutes", 15)
+            put("assistantLockScreenAllowed", true)
+            put("mediaControlEnabled", true)
+            put("armedUntilMillis", System.currentTimeMillis() + 60_000L)
+        }
+        policyPrefs.edit().putString("policy_json", importedPolicy.toString()).commit()
+        NousDeepControlGuard.resetPolicySnapshotForTests()
+
+        val effectiveDuringRecovery = NousDeepControlGuard.loadPolicy(context)
+        assertFalse(effectiveDuringRecovery.accessibilityUiEnabled)
+        assertFalse(effectiveDuringRecovery.scheduledHeartbeatEnabled)
+        assertFalse(
+            NousDeepControlGuard.persistPolicyForReconciliation(
+                context,
+                effectiveDuringRecovery.copy(scheduledHeartbeatEnabled = true)
+            ) != null
+        )
+
+        val failures = SecureKeyVault.rollbackSystemRestore(context, store, snapshot)
+        assertTrue("Rollback failures: $failures", failures.isEmpty())
+        assertEquals(previousPolicy, NousDeepControlGuard.reloadConfirmedPolicyFromStorage(context))
     }
 
     @Test fun startupRecoveryRollsBackInterruptedRestore() {
