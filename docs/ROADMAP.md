@@ -5,19 +5,22 @@
 **Owner:** repository owner
 **Rule of this document:** a rule that has no enforcement mechanism is deleted, not written down.
 
-## Live integration order — 2026-12-15
+## Live integration order — 2026-12-15 (forensic refresh)
 
-This is the current PR integration sequence, subordinate to the trunk-based rules below. Re-fetch live refs and exact-head checks before acting; these PR heads are branch-only until merged.
+**Verified baseline:** Build378 / 1.10.324 / versionCode 378 / app source `b3f969c62f8faea92257b52856cb43a7dbda673f`. No Build379 artifact is verified. Live branch heads and current review/CI state are recorded in `docs/ACTIVE_HANDOFF.md`, `docs/agent-state.json` and `docs/FORENSIC_AUDIT_2026-12-15.md`.
 
-1. **PR #200 — credential durability first.** Complete exact-head Full/Lite, process-death/no-replay, docs/continuity and fresh independent review. Reconcile its shared `aether_settings` writer/read fence with #195 before merge.
-2. **PR #195 — scheduler/restore second.** Reconcile against the integrated #200 credential fence, preserve restore-before-policy lock order, and rerun every exact-head gate. Recent changes include durable connector audit-before-dispatch, restore-gated reconciliation, fail-closed credential reload after interrupted restore, occurrence-ledger rollback, exact rule identity, Run Now scope binding and bounded restore approvals.
-3. **PR #199 — parser/research integrity.** Complete repeated-CDATA linear scanning, exact excerpt/hash integrity and timeout fallback validation; then integrate after the #200/#195 boundary is stable.
-4. **PR #203 — GUI.** Resolve the dirty merge conflict with main, rerun gates and complete TalkBack/physical ARM64 acceptance. Preserve the minimal chat-first, polished adaptive direction.
-5. **PR #201 — build/recovery infrastructure.** Validate Gradle bootstrap and the recovery snapshot collector's all-page pagination and attempt-bound job retrieval; reconcile its main divergence before merge.
-6. **PR #202 — closed.** Isolated Gradle/AGP/Kotlin trial is superseded by #201 and must not be merged.
+**Important:** The five open PR heads have advanced beyond their latest observed workflow runs. None currently has exact-head CI evidence, all are behind main, GitHub reports dirty/non-mergeable state, and their review conversations remain unresolved. Do not treat old green runs as current.
 
-No PR is considered integrated from CI success alone; merge only after the exact branch head is current with main, independent review is clean, and the post-merge main build/process-death gates pass. Remote branch deletion must not be claimed unless a supported GitHub operation confirms it.
+1. **PR #200 — credential durability first.** Current head `af6290d8afa074a16624424ff9d63bc6a039cb78`. Previous Full/Lite, process-death, docs and continuity all passed on `35cbcf8`, not this head. Review every credential-bearing `aether_settings` writer, restore rollback, snapshot publication and shared writer/read fence. Review overlap with #195 before merge.
+2. **PR #195 — scheduler/restore second.** Current head `2b2470e6b0ac99622edb43931c6a4d7caa2c256f`. Previous Full/Lite/docs/continuity passed on `0184a1f`; process-death failed before NOUS assertions because the emulator/system did not become stable. Current source already includes preference-cache rollback, occurrence queue/tombstone atomicity, rule identity and restore serialization fixes; independently verify each with tests and disposition the 87 current review threads. Reconcile against merged #200 only after #200 passes.
+3. **PR #199 — parser/research integrity.** Current head `d1b253819c35540efc816d875345f0b71b4eddf3`. Previous Full/Lite, process-death, docs and continuity passed on `970b219`; current head needs fresh checks. Verify repeated CDATA linear scans, malformed markup, raw-text handling, bounded-time behavior and excerpt-byte/hash consistency.
+4. **PR #203 — GUI progressive disclosure.** Current head `72ffe74d756400be1809b10dc5f09364a4044ea8`. Previous full validation passed on `cda7393`; current head needs fresh checks. Preserve minimal chat-first design, separate configured provider from actual upstream provider, display “not reported” when execution provenance is absent, and validate TalkBack/state restoration/physical ARM64.
+5. **PR #201 — Gradle/recovery infrastructure.** Current head `e81994656e87261493acf7cc022f08bb3c1f1000`. Previous Android CI passed but process-death failed on `7058f0f`; current head needs fresh checks. Verify bounded/checksummed/atomic Gradle bootstrap, slow-trickle/interruption handling, snapshot pagination and run-attempt-bound jobs.
+6. **PR #202 — closed/superseded.** Keep the isolated AGP/Kotlin trial closed; do not merge it alongside #201 without fresh evidence and an explicit toolchain decision.
 
+No PR is integrated from branch CI alone. Before merging, reconcile its unique commits with live main, inspect overlapping files, disposition every current review thread, run all applicable gates on the exact frozen head, and preserve a rollback path. After merge, run applicable checks on the exact resulting main SHA. Remote branch deletion must not be claimed unless GitHub confirms it.
+
+**Parallel-work rule:** Never wait idle for one CI job, reviewer or emulator. Continue independent source review, regression-test design, parser/GUI/build work and documentation while long-running operations execute. Do not start duplicate exact-head jobs while matching runs are active.
 ---
 
 ## 1. Why the previous process failed
