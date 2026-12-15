@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Guard the repository's self-contained Gradle bootstrap security invariants."""
 from pathlib import Path
-import ast
 import http.server
 import re
 import subprocess
@@ -10,7 +9,10 @@ import tempfile
 import threading
 import time
 
+from gradle_download_driver import download
+
 script = Path("AetherAI/gradlew").read_text(encoding="utf-8")
+driver = Path("ci/gradle_download_driver.py").read_text(encoding="utf-8")
 wrapper = Path("AetherAI/gradle/wrapper/gradle-wrapper.properties").read_text(encoding="utf-8")
 official_checksums = {
     "9.3.1": "b266d5ff6b90eada6dc3b20cb090e3731302e553a27c5d3e4df1f0d76beaff06",
@@ -25,15 +27,7 @@ if expected_checksum is None or checksum_match.group(1).lower() != expected_chec
     raise SystemExit("Gradle wrapper distribution version/checksum is not in the independently reviewed official allowlist.")
 required = {
     "unique temporary archive": 'mktemp "$DIST_DIR/gradle-${GRADLE_VER}-bin.zip.part.XXXXXX"',
-    "portable Python download driver": 'python3 - "$DIST_URL" "$TMP_ZIP" <<\'PY\'',
-    "overall download deadline": "deadline = time.monotonic() + 330.0",
-    "bounded retries": "for attempt in range(3)",
-    "curl connect timeout": '"--connect-timeout", "15"',
-    "bounded curl transfer": '"--max-time", str(max(1, min(300, int(remaining))))',
-    "bounded child process": "subprocess.run(command, check=True, timeout=remaining)",
-    "urllib fallback isolated in child": "urllib_download = \"\"\"",
-    "urllib child reads in chunks": "response.read(1048576)",
-    "urllib child absolute deadline": "timeout=remaining,",
+    "repository-local Python download driver": 'python3 "$APP_HOME/../ci/gradle_download_driver.py"',
     "distribution checksum": ' "$TMP_ZIP")"',
     "atomic verified archive promotion": 'mv -f "$TMP_ZIP" "$ZIP_FILE"',
     "zip entry count limit": "len(members) > 10000",
@@ -41,6 +35,20 @@ required = {
     "zip traversal rejection": '".." in name.parts',
     "zip symlink rejection": "stat.S_ISLNK(mode)",
 }
+driver_required = {
+    "single monotonic deadline": "deadline = monotonic() + total_budget",
+    "three bounded attempts": "for attempt in range(3)",
+    "curl connect timeout": '"--connect-timeout", "15"',
+    "bounded curl transfer": '"--max-time", str(max(1, min(300, int(remaining))))',
+    "shared child-process deadline": "subprocess.run(command, check=True, timeout=remaining)",
+    "urllib fallback isolated in child": "def _urllib_child()",
+    "urllib child reads in chunks": "response.read(1048576)",
+    "shared retry delay budget": "sleep(min(retry_delay, remaining))",
+}
+missing_driver = [name for name, token in driver_required.items() if token not in driver]
+if missing_driver:
+    raise SystemExit("Gradle download driver is missing security invariants: " + ", ".join(missing_driver))
+
 if "timeout --signal=" in script:
     raise SystemExit("Gradle bootstrap must not require GNU timeout on supported macOS/BSD hosts.")
 
@@ -53,83 +61,65 @@ promotion_index = script.index('mv -f "$TMP_ZIP" "$ZIP_FILE"')
 if checksum_index > promotion_index:
     raise SystemExit("Gradle archive is promoted before checksum verification.")
 
-def verify_urllib_fallback_deadline():
-    marker = 'python3 - "$DIST_URL" "$TMP_ZIP" <<\'PY\'\n'
-    if marker not in script:
-        raise SystemExit("Gradle urllib driver heredoc is missing.")
-    driver = script.split(marker, 1)[1].split("\nPY\n", 1)[0]
-    module = ast.parse(driver)
-    child_source = None
-    for node in ast.walk(module):
-        if isinstance(node, ast.Assign) and any(
-            isinstance(target, ast.Name) and target.id == "urllib_download"
-            for target in node.targets
-        ):
-            child_source = ast.literal_eval(node.value)
-            break
-    if not child_source:
-        raise SystemExit("Gradle urllib fallback child program is missing.")
+def verify_production_driver_uses_one_deadline_across_retries():
+    request_count = 0
+    request_lock = threading.Lock()
 
-    request_received = threading.Event()
-
-    class SlowTrickleHandler(http.server.BaseHTTPRequestHandler):
+    class SlowStatusHandler(http.server.BaseHTTPRequestHandler):
         def do_GET(self):
-            self.send_response(200)
+            nonlocal request_count
+            with request_lock:
+                request_count += 1
+            # Delay response headers so urllib cannot fail fast and consume a
+            # fresh full timeout on each retry.
+            time.sleep(0.40)
+            self.send_response(503)
             self.end_headers()
-            request_received.set()
-            end = time.monotonic() + 3.0
-            while time.monotonic() < end:
-                try:
-                    self.wfile.write(b"x")
-                    self.wfile.flush()
-                except OSError:
-                    break
-                time.sleep(0.03)
 
         def log_message(self, *_args):
             pass
 
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), SlowTrickleHandler)
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), SlowStatusHandler)
     server.daemon_threads = True
     server_thread = threading.Thread(target=server.serve_forever, daemon=True)
     server_thread.start()
-    url = "http://127.0.0.1:%d/slow" % server.server_address[1]
+    url = "http://127.0.0.1:%d/slow-status" % server.server_address[1]
     try:
         with tempfile.TemporaryDirectory() as directory:
             destination = str(Path(directory) / "gradle.zip.part")
-            outcome = {}
-
-            def run_transfer():
-                try:
-                    subprocess.run(
-                        [sys.executable, "-c", child_source, url, destination],
-                        check=True,
-                        timeout=1.0,
-                    )
-                except subprocess.TimeoutExpired:
-                    outcome["timed_out"] = True
-                except Exception as error:
-                    outcome["error"] = error
-                else:
-                    outcome["timed_out"] = False
-
-            transfer_thread = threading.Thread(target=run_transfer, daemon=True)
-            transfer_thread.start()
-            if not request_received.wait(2.0):
-                transfer_thread.join(timeout=2.0)
-                raise SystemExit("Gradle urllib child never reached the slow-trickle server.")
-            transfer_thread.join(timeout=2.0)
-            if transfer_thread.is_alive():
-                raise SystemExit("Parent subprocess.run did not enforce the absolute transfer deadline.")
-            if "error" in outcome:
-                raise SystemExit("Gradle urllib deadline test failed: %r" % outcome["error"])
-            if not outcome.get("timed_out"):
-                raise SystemExit("Gradle urllib child escaped the parent's total transfer deadline.")
+            started = time.monotonic()
+            try:
+                # Exercise the production retry loop and force its real urllib
+                # transport. A per-attempt deadline would take ~0.8s or more.
+                download(
+                    url,
+                    destination,
+                    deadline_seconds=0.50,
+                    retry_delay_seconds=0.02,
+                    transport="urllib",
+                )
+            except RuntimeError as error:
+                if "bounded retry window" not in str(error):
+                    raise
+            else:
+                raise SystemExit("Gradle driver unexpectedly accepted HTTP 503 responses.")
+            elapsed = time.monotonic() - started
+            with request_lock:
+                observed_requests = request_count
+            if observed_requests < 2:
+                raise SystemExit("Gradle driver did not exercise a retry before the shared deadline.")
+            if elapsed >= 0.75:
+                raise SystemExit(
+                    "Gradle downloader exceeded its single shared deadline across retries: %.3fs"
+                    % elapsed
+                )
+            if os.path.exists(destination):
+                raise SystemExit("Failed Gradle download left a partial destination behind.")
     finally:
         server.shutdown()
         server.server_close()
         server_thread.join(timeout=1.0)
 
 
-verify_urllib_fallback_deadline()
+verify_production_driver_uses_one_deadline_across_retries()
 print("Gradle bootstrap portable deadline/retries, interruptible urllib fallback, checksum, atomic promotion and extraction safety verified.")
