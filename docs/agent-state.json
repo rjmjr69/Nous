@@ -42,7 +42,7 @@
     "main_is_ancestor": false,
     "mergeable_at_last_check": true,
     "purpose": "Credential durability, SharedPreferences rollback integrity, shared writer serialization and an AOSP ATD process-death CI profile.",
-    "status": "exact_head_full_lite_and_process_death_running",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "head_sha": "2b86602a83dc0675e01533d845c2cdb5fff08fed",
     "base_sha": "99b1e0e6afe5addc07a696feed5f23e71d2b45f4",
     "ahead_behind": {
