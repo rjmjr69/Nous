@@ -54,10 +54,14 @@ class NousBackgroundLifecycleCoordinatorRaceTest {
             if (policy.scheduledHeartbeatEnabled) enabledPolicyScheduled.countDown()
         }
         NousBackgroundLifecycleCoordinator.afterStartupPolicyReadForTests = { policy ->
-            assertFalse(policy.scheduledHeartbeatEnabled)
-            startupRead.countDown()
-            check(releaseStartup.await(5, TimeUnit.SECONDS)) {
-                "Test did not release startup reconciliation."
+            // Later async reconciliation can legitimately read the enabled policy.
+            // Only the first callback is the startup snapshot under test.
+            if (startupRead.count > 0) {
+                assertFalse(policy.scheduledHeartbeatEnabled)
+                startupRead.countDown()
+                check(releaseStartup.await(5, TimeUnit.SECONDS)) {
+                    "Test did not release startup reconciliation."
+                }
             }
         }
 
