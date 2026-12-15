@@ -33,6 +33,7 @@ object NousTriggerEngine {
     private const val MAX_COMPLETED_OCCURRENCE_IDS = 512
     internal const val MAX_PENDING_ACTIONS = 25
     private val rulesLock = Any()
+    internal fun <T> withRulesLock(block: () -> T): T = synchronized(rulesLock, block)
     private val pendingActionsLock = Any()
     private val persistenceLock = Any()
     @Volatile private var confirmedRulesSnapshot: List<NousTriggerRule>? = null
