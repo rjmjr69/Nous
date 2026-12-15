@@ -277,4 +277,32 @@ class ProviderRouteOptimizerTest {
         assertEquals("cerebras", ordered.first().providerId)
     }
 
+
+    @Test
+    fun freeOnlyGeminiWithCredentialsButUnknownTierFailsWithActionableMessage() {
+        val route = ProviderRoute("gemini", "gemini-3.8-flash", isFreeTier = false)
+        val failure = runCatching {
+            ProviderRouteOptimizer.optimizeRoutes(
+                routes = listOf(route),
+                primaryProviderId = "gemini",
+                telemetryByProvider = mapOf("gemini" to RouteTelemetry(hasApiKey = true)),
+                options = ChatOptions(freeOnlyMode = true, allowPaidApi = false)
+            )
+        }.exceptionOrNull()
+        assertTrue(failure is IllegalStateException)
+        assertTrue(failure?.message.orEmpty().contains("Gemini Free Tier Confirmed"))
+        assertTrue(failure?.message.orEmpty().contains("Paid routes remain blocked"))
+    }
+
+    @Test
+    fun freeOnlyGeminiAllowsOnlyExplicitlyVerifiedRouteFlag() {
+        val route = ProviderRoute("gemini", "gemini-3.8-flash", isFreeTier = true)
+        val ordered = ProviderRouteOptimizer.buildOptimizedRouteList(
+            routes = listOf(route),
+            primaryProviderId = "gemini",
+            telemetryByProvider = mapOf("gemini" to RouteTelemetry(hasApiKey = true)),
+            options = ChatOptions(freeOnlyMode = true, allowPaidApi = false)
+        )
+        assertEquals(listOf(route), ordered)
+    }
 }
