@@ -402,31 +402,41 @@ object NousDeepControlGuard {
         true to "Allowed"
     }
 
-    fun loadAuditLog(context: Context): List<DeepControlAuditEntry> {
-        val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_AUDIT_JSON, "[]").orEmpty()
-        val arr = runCatching { JSONArray(raw) }.getOrElse { JSONArray() }
-        val out = mutableListOf<DeepControlAuditEntry>()
-        val sanitized = JSONArray()
-        var changed = false
-        for (i in 0 until arr.length()) {
-            val o = arr.optJSONObject(i) ?: continue
-            val originalTarget = o.optString("target", "")
-            val safeTarget = sanitizeAuditTarget(originalTarget)
-            if (safeTarget != originalTarget) changed = true
-            out.add(
-                DeepControlAuditEntry(
-                    timestampMillis = o.optLong("ts", 0L),
-                    capability = o.optString("cap", ""),
-                    target = safeTarget,
-                    status = o.optString("status", "")
+    fun loadAuditLog(context: Context): List<DeepControlAuditEntry> =
+        synchronized(reconciliationLock) {
+            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val raw = prefs.getString(KEY_AUDIT_JSON, "[]").orEmpty()
+            val arr = runCatching { JSONArray(raw) }.getOrElse { JSONArray() }
+            val out = mutableListOf<DeepControlAuditEntry>()
+            val sanitized = JSONArray()
+            var changed = false
+            for (i in 0 until arr.length()) {
+                val o = arr.optJSONObject(i) ?: continue
+                val originalTarget = o.optString("target", "")
+                val safeTarget = sanitizeAuditTarget(originalTarget)
+                if (safeTarget != originalTarget) changed = true
+                out.add(
+                    DeepControlAuditEntry(
+                        timestampMillis = o.optLong("ts", 0L),
+                        capability = o.optString("cap", ""),
+                        target = safeTarget,
+                        status = o.optString("status", "")
+                    )
                 )
-            )
-            sanitized.put(JSONObject(o.toString()).put("target", safeTarget))
+                sanitized.put(JSONObject(o.toString()).put("target", safeTarget))
+            }
+            // Serialize the legacy redaction migration with recordAudit. Otherwise an ALLOWED
+            // event committed after this read could be overwritten by this older sanitized copy.
+            if (changed) {
+                val committed = runCatching {
+                    prefs.edit().putString(KEY_AUDIT_JSON, sanitized.toString()).commit()
+                }.getOrDefault(false)
+                if (!committed) {
+                    // SharedPreferences can retain a failed candidate in its process cache.
+                    // Restore the prior confirmed JSON so a later unrelated write cannot publish it.
+                    runCatching { prefs.edit().putString(KEY_AUDIT_JSON, raw).commit() }
+                }
+            }
+            out
         }
-        // One-time migration: redact personal data already present in older audit entries.
-        if (changed) context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit().putString(KEY_AUDIT_JSON, sanitized.toString()).apply()
-        return out
-    }
 }
