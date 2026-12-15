@@ -5,7 +5,42 @@
 **Source of truth:** GitHub `main`. Dropbox mirror is **not verified current**.  
 **Resume rule:** Read `AGENTS.md`, `docs/AGENT_CONTINUITY_PROTOCOL.md`, `docs/INTEGRATION_ACCEPTANCE_POLICY.md`, `docs/GUI_RESEARCH_AND_DIRECTION.md`, `docs/ROADMAP.md`, this handoff and `docs/agent-state.json`; then verify live refs and exact-head checks.
 
-## Current live status — 2026-12-15 01:05 UTC (authoritative; historical sections below)
+## Current live status — 2026-12-15 01:34 UTC (authoritative)
+
+### Mainline and verified APK
+
+- Live main SHA: `6392472dad5014054ba5ae73e6e095a764819c96`. The application source is still Build378; the latest main commit is documentation-only.
+- Latest integrated build: Build378 / versionName `1.10.324` / versionCode `378`; successful Android CI run `49412900410` on source SHA `b3f969c62f8faea92257b52856cb43a7dbda673f`.
+- Full debug APK: 49,988,742 bytes; SHA-256 `afbd0068f312bb5ee1882f7971ea5aa7f9a7d21e688f1b367323d7357a7aa770`; package `com.aetherai.app`.
+- Lite debug APK: 28,936,332 bytes; SHA-256 `9f1fba0b2ecd89991b1de9c6985fa1d5de84f75c4b660b7efa425a6282f8e0a8`; package `com.aetherai.app.lite`. Lite is 423,796 bytes under the 29,360,128-byte ceiling.
+- Dropbox Build378 installer, source, diagnostics and supply-chain uploads are complete. Metadata confirms paths, file IDs, sizes and Dropbox content_hash values; no byte-for-byte source SHA-256 equivalence is claimed. Physical ARM64 owner-device acceptance remains pending.
+- Process-death/no-replay last passed on `cb82bdb343488f97c329a5cf49917a461e891f6c`; no fresh pass is claimed for current main SHA `6392472`.
+
+### Active workstreams and exact-head evidence
+
+| PR | Workstream | Current source head | Exact-head status | Next gate |
+|---|---|---|---|---|
+| #195 | Scheduler, owner actions, restore, SMS and updater security | `73d1df96f2058becf2c8cfbb8e2527a6ba8cc6f9` | Full/Lite and process-death running; docs and continuity passed. Two major review findings were verified fixed in current code and resolved. | Inspect current CI results; process-death must pass; fresh review and physical-device gate remain. |
+| #199 | Linear/context-aware HTML and CDATA parsing | Code head `0be72094a7c6552fe445e556cb8345f77eb2f648`; ledger repair commit `ceb6f1c418a9ad8f4a6f34dac3adcbeb22c39be9` | Previous Android CI failed in continuity preflight before Gradle because ledger schema was stale; process-death failed during emulator/system startup. Review threads are resolved. Agent-state schema and live workstream evidence have now been repaired; fresh checks required. | Confirm reruns on the updated branch head, then inspect parser tests and emulator logs. |
+| #200 | Credential durability and shared preference writer coordination | `182906dab47d9998ff31982b93e7da4b838b35b1` | Full/Lite running; process-death failed during emulator startup; docs and continuity passed. Quota persistence/clear/reset use the same `AetherSettingsPreferenceWriteLock`; the major quota-writer review finding was verified and resolved. | Complete Full/Lite, synchronize the PR200 ledger checkpoint, retry process-death, and obtain fresh review. |
+| #201 | Gradle 9.9.4 wrapper-only security update | `0edad15e4301d147f56b6e8113279498bcf357ca` | Full/Lite, docs and continuity passed; process-death failed during emulator startup. Review still identifies a cold-cache portability issue because the wrapper depends on GNU `timeout`. | Remove the host dependency or explicitly validate supported hosts; fix handoff/archive evidence; rerun exact-head gates. |
+| #202 | Combined Gradle 9.9.4 + AGP/Kotlin trial | `2661df48d0963a99872e48490c1d4080cdfe9f95` | Docs and continuity passed; process-death running; Full/Lite failed three toolchain-contract tests due expected exception-message regexes not matching actual validation errors. | Fix tests and compatibility evidence. Do not merge unless Gradle/KGP/KSP support and `--warning-mode all` are demonstrated. Prefer the narrower #201 if viable; never merge both toolchain candidates. |
+| #203 | Chat UI progressive disclosure | `31258cfcf4c4bd20adc43d50b3ce1950f96741b1` | Full/Lite and process-death running; docs and continuity passed. | Validate exact-head CI, accessible expansion, and installed-device appearance before merge. |
+
+### GUI direction
+
+The current Build378 interface already has the conversation-first chat surface, adaptive navigation and a subtle animated logo treatment. The next refinement is PR #203: provider/model, cost, routing mode and fallback explanations remain visible, while long route plans and attempt traces are collapsed behind a per-message disclosure control. This reduces transcript clutter without hiding provenance or cost. Continue the visual pass separately: composer polish, consistent surface depth, softer corners, responsive behavior and reduced-motion support. Do not add a new dependency or restore a crowded dashboard.
+
+### Operating and integration rules
+
+- Keep independent workstreams moving while builds and emulators run; do not wait idle for one process.
+- Do not merge any branch with failed/unverified exact-head checks or unresolved major security/data-integrity findings.
+- PR #195 and #200 are security-critical; do not trade away fail-closed behavior to get a green build.
+- Treat emulator startup/ANR failures as failed acceptance gates, not app passes. Retry after inspecting emulator readiness, CPU/system startup and foreground-launch diagnostics.
+- After each merge, verify the resulting main SHA, run integrated Full/Lite CI and applicable process-death tests, inspect APK version/package/size/SHA-256, and archive the exact resulting artifacts in Dropbox.
+- All code, directive, build, branch and review changes must be reflected in the roadmap, handoff and machine-readable ledger. Branch-only work is never described as integrated.
+
+## Previous live status snapshot — 2026-12-15 01:05 UTC (superseded by the 01:34 UTC refresh above)
 
 ### Mainline and release evidence
 
