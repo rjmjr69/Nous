@@ -1,7 +1,7 @@
 # Active NOUS Agent Handoff
 
 **Live checkpoint:** 2026-12-15, synchronized after forensic audit and canonical documentation refresh.  
-**Observed main before this synchronized documentation commit:** `80e24c9ed00eaf1daf871e2602a089660495ac8f`. Re-fetch main after this commit before further mutations.  
+**Observed main before this synchronized documentation update:** `72cdd977f3df127f038687f54eb8b2ef765cc5a8`. Re-fetch main after this commit before further mutations.  
 **Owner direction:** update project records to current versions, perform forensic code review, repair confirmed defects, keep multiple independent workstreams moving, and do not wait idle on one CI/review process. Finish validated work into main; do not leave new branches parked.  
 **Authority:** live GitHub refs, current source, exact-SHA workflow evidence and owner instructions. Dropbox is an archive/mirror layer and is **not currently verified against the latest source/artifact state**.
 
@@ -17,8 +17,8 @@
 
 | PR | Workstream | Branch head | Ahead / behind main | Unresolved current review threads | Latest exact-head evidence |
 |---|---|---|---:|---:|---|
-| #200 | Credential durability | `af6290d8afa074a16624424ff9d63bc6a039cb78` | 121 / 30 | 19 | No workflow on current head; prior all-green checks are on `35cbcf8` and stale |
-| #195 | Scheduler, restore, owner actions | `2b2470e6b0ac99622edb43931c6a4d7caa2c256f` | 520 / 23 | 87 | No workflow on current head; prior Full/Lite/docs/continuity passed on `0184a1f`; process-death failed before NOUS assertion |
+| #200 | Credential durability | `af6290d8afa074a16624424ff9d63bc6a039cb78` | 121 / 35 | 19 | No workflow on current head; prior all-green checks are on `35cbcf8` and stale |
+| #195 | Scheduler, restore, owner actions | `2b2470e6b0ac99622edb43931c6a4d7caa2c256f` | 520 / 28 | 87 | No workflow on current head; prior Full/Lite/docs/continuity passed on `0184a1f`; process-death failed before NOUS assertion |
 | #199 | HTML/parser/research | `d1b253819c35540efc816d875345f0b71b4eddf3` | 115 / 30 | 17 | No workflow on current head; prior all-green checks are on `970b219` and stale |
 | #203 | GUI progressive disclosure | `72ffe74d756400be1809b10dc5f09364a4044ea8` | 58 / 30 | 9 | No workflow on current head; prior all-green checks are on `cda7393` and stale |
 | #201 | Gradle/recovery infrastructure | `e81994656e87261493acf7cc022f08bb3c1f1000` | 72 / 30 | 26 | No workflow on current head; prior Android CI passed and process-death failed on `7058f0f` |
@@ -40,6 +40,13 @@ Continue review of #195 lifecycle acknowledgement, occurrence retry identity, pr
 4. **#203 GUI:** preserve minimal chat-first progressive disclosure. Verify actual upstream provider provenance is shown as “not reported” when absent; keep configured provider separately labelled. Validate accessibility, state restoration, Full/Lite and physical ARM64.
 5. **#201 Gradle/recovery:** independently validate bounded/checksummed/atomic Gradle distribution bootstrap, interruption/slow-trickle behavior, snapshot pagination and run-attempt-bound jobs. Keep #202 closed.
 6. **Deferred work:** retain #159 Phase 0 plan refresh and #163 OpenRouter OAuth AtomicFile/PKCE transaction port. Do not drop them when replacing old queues.
+
+## Follow-up branch repairs
+
+- PR #199 head `9c639130ce4a5447c1a87c55ff522d214d41c84f`: process-death result reads now fail closed if ADB `cat` times out or fails; the result reader retries only within its bounded deadline.
+- PR #201 head `03b9c887143a8d8313293f90617d513cf39a9a89`: same process-death result-read fix. Current wrapper/driver source also has portable Python bootstrap, one monotonic total download deadline, interruptible urllib fallback and checksum-before-promotion; collector includes pending/requested active states and regression tests.
+- PR #203 head `e465e2a9f891b7c57738e41dd5f8bcef9773afa2`: same process-death result-read fix; new provider-attribution formatter and tests ensure copied diagnostics and UI never infer the actual serving provider from the configured route.
+- No workflow run was found for any of these three new heads. These are implemented branch repairs, not validated/merged fixes. Full details: `docs/FORENSIC_AUDIT_2026-12-15.md`.
 
 ## Workflow rules
 
