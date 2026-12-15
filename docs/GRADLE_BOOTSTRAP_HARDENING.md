@@ -61,3 +61,20 @@ The bounded downloader is now isolated in `ci/gradle_download_driver.py`; `Aethe
 No app runtime code, APK dependency, version identity, network endpoint or installed-app behavior changes.
 **Live PR #201 checkpoint — 2026-12-15:** current code head inspected `03b9c887143a8d8313293f90617d513cf39a9a89`. The process-death result-read helper has also been hardened on this head. No workflow run was found for this exact SHA; earlier checks on `7058f0f` are historical (Android CI passed, process-death failed). The current source includes the portable Python driver and its shared monotonic deadline, bounded child processes, interruptible urllib fallback, retry tests and checksum-before-promotion. The recovery snapshot collector also recognizes queued/pending/requested/in-progress/waiting and has regression coverage. The branch remains behind main and is not merge-ready. Re-fetch the live PR head and use the main active handoff/audit before integration.
 
+
+
+## Windows bootstrap parity repair — 2026-12-15
+
+The forensic review found that the Windows `gradlew.bat` path still used `Invoke-WebRequest` without a bounded total timeout, response-size cap, staged extraction or atomic cache promotion, even though the Unix wrapper had been hardened. This left Windows developers exposed to an indefinite slow-trickle download and partial cache state.
+
+The Windows wrapper now delegates to `AetherAI/ci/gradle_download_bootstrap.ps1`, which:
+- Uses `.NET HttpClient` with a single monotonic-style UTC deadline shared by lock acquisition, two bounded download attempts, headers and streamed body reads.
+- Applies TLS 1.2, a 256 MiB download cap, a 1 GiB expanded archive cap and a 10,000-entry limit.
+- Requires the pinned SHA-256 from `gradle-wrapper.properties`; rejects unsafe paths, duplicate entries and symbolic links.
+- Downloads and extracts under a unique staging directory, then promotes the verified Gradle home by same-volume directory move with rollback of the previous cache on promotion failure.
+- Uses an exclusive `FileShare.None` lock so concurrent Windows Gradle launches cannot race cache promotion; lock waiting consumes the same total deadline.
+- Closes partial download streams before retry cleanup, avoiding Windows file-sharing failures.
+
+The Python bootstrap contract test now statically verifies the Windows wrapper and PowerShell security invariants, including bounded locking, timeout, byte caps, checksum, path traversal, symlink rejection, atomic promotion and rollback. Runtime PowerShell execution still requires a Windows runner; Linux CI cannot prove Windows runtime behavior.
+
+**Current code checkpoint:** `21039f95f5ab9d94d88b88f28a673babf6b7c7d2`. No exact-head workflow run found; previous checks on `7058f0f` remain historical.
