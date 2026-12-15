@@ -6,7 +6,7 @@
 
 ## Executive result
 
-- Verified GitHub `main` before this documentation synchronization: `647042ba21ea3ac9d5f3bc1a5f67edbd8bc992fb`.
+- Verified GitHub `main` before this documentation synchronization: `27f67fe9cda5bda80f819c47f03185b89676bc6b`.
 - Latest verified integrated application baseline remains Build378, version 1.10.324, versionCode 378, app source `b3f969c62f8faea92257b52856cb43a7dbda673f`. No Build379 APK is verified.
 - Five PRs remain open: #195, #199, #200, #201 and #203. PR #202 is closed/superseded.
 - No current PR head has matching exact-head workflow evidence in the live run inventory. Previous successful checks are on ancestor SHAs and are stale for merge acceptance.
@@ -18,11 +18,11 @@
 
 | PR | Branch | Current head | Ahead | Behind | Resolved / unresolved inline threads |
 |---|---|---:|---:|---:|---:|
-| #195 | `feature/background-scheduler-reconciliation-current-mainline` | `9001688dd5adae3a5642bdadd53065141506a6c6` | 521 | 44 | 87 / 0 |
+| #195 | `feature/background-scheduler-reconciliation-current-mainline` | `9001688dd5adae3a5642bdadd53065141506a6c6` | 521 | 46 | 87 / 0 |
 | #199 | `security/html-cdata-linear-parser-20261214` | `4a9864b145fe123b495cd588eeafb31f610d899f` | 117 | 50 | 17 / 0 |
-| #200 | `security/credential-commit-durability-20261214` | `5c42af63696be24648852a03895c764683cd58c3` | 147 | 51 | 19 / 0 |
-| #201 | `deps/gradle-9-9-4-security-only` | `7f99e3686626e800427afc4924feca4878f18e9f` | 92 | 51 | 26 / 0 |
-| #203 | `ui/message-metadata-progressive-disclosure-20261215` | `e465e2a9f891b7c57738e41dd5f8bcef9773afa2` | 63 | 51 | 9 / 0 |
+| #200 | `security/credential-commit-durability-20261214` | `5c42af63696be24648852a03895c764683cd58c3` | 147 | 53 | 19 / 0 |
+| #201 | `deps/gradle-9-9-4-security-only` | `7f99e3686626e800427afc4924feca4878f18e9f` | 92 | 53 | 26 / 0 |
+| #203 | `ui/message-metadata-progressive-disclosure-20261215` | `e465e2a9f891b7c57738e41dd5f8bcef9773afa2` | 63 | 53 | 9 / 0 |
 
 The divergence counts are against the observed main ref above and are not merge estimates. The branches share different merge bases; overlapping work must be reviewed by file and commit, not merged wholesale. GitHub currently reports all 158 inline review threads resolved (87 on #195, 17 on #199, 19 on #200, 26 on #201 and 9 on #203); zero remain unresolved. This is not equivalent to approval of the latest branch heads. All latest review submissions are `COMMENTED`, with zero `APPROVED` and zero `CHANGES_REQUESTED` reviews. The latest review commits predate the current code/doc heads. The branch-protection endpoint returned 403 to this integration, so the required-approval rule cannot be independently confirmed here. Obtain a fresh independent review on the updated heads and verify branch protection in repository settings before merging.
 
@@ -206,3 +206,11 @@ PR #201 has advanced to `7f99e3686626e800427afc4924feca4878f18e9f`. The producti
 Current comparison against main: #195 521/44, #199 117/51, #200 147/51, #201 92/51, #203 63/51 (ahead/behind). All 158 inline review threads are resolved (zero open), but latest review submissions are COMMENTED with zero approvals on the current heads. No exact-head workflow run is recorded for any current PR head; no PR is merge-ready. Branch-protection settings remain unreadable through the integration (403).
 
 The historical #201 process-death run `49463681995` failed at the foreground probe launcher timeout after emulator/system instability; the log did not show a NOUS replay assertion failure. This remains a failed infrastructure-sensitive gate, not a pass. The latest successful process-death/no-replay pass is still run `49373621544` on older source `cb82bdb343488f97c329a5cf49917a461e891f6c`.
+
+
+## Live refresh — 2026-12-15 21:20 UTC
+
+Observed main is `27f67fe9cda5bda80f819c47f03185b89676bc6b`. Docs hygiene run `49650001823`, Continuity Gate run `49650001652` and Recovery Snapshot run `49650001722` all passed on this SHA. Snapshot artifact `16930973342` has SHA-256 `c5f942a1bc8e12acb7411849f55ac886f3b9471bf3bbdaac75b02fef2ad80ab5`. The previous docs checkpoint `49b36ec9867ed29958ef9ddcb404deb343889aa0` passed Docs hygiene but failed Continuity because the newly replaced process_registry omitted GitHub job IDs. The exact job IDs were added; both Continuity and Docs hygiene passed on `27f67fe9cda5bda80f819c47f03185b89676bc6b`. This validation defect is closed.
+
+PR #200 current head remains `5c42af63696be24648852a03895c764683cd58c3`; PR #201 current head remains `7f99e3686626e800427afc4924feca4878f18e9f`. Their new credential-rollback and finite-timeout repairs remain unvalidated on exact PR heads. Current ahead/behind comparisons against `27f67fe9cda5bda80f819c47f03185b89676bc6b`: #195 521/46, #199 117/53, #200 147/53, #201 92/53, #203 63/53. All 158 inline threads are resolved; zero approvals are recorded on current heads. No PR has exact-head CI and no PR is merge-ready.
+

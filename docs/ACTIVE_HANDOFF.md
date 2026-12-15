@@ -1,7 +1,7 @@
 # Active NOUS Agent Handoff
 
-**Live checkpoint:** 2026-12-15 21:18 UTC.  
-**Observed main before this documentation checkpoint:** `647042ba21ea3ac9d5f3bc1a5f67edbd8bc992fb`; re-fetch main after this checkpoint commit.  
+**Live checkpoint:** 2026-12-15 21:20 UTC.  
+**Observed main before this documentation checkpoint:** `27f67fe9cda5bda80f819c47f03185b89676bc6b`; re-fetch main after this checkpoint commit.  
 **Owner direction:** continue forensic review, repair confirmed defects, keep independent workstreams moving, and finish validated work into main. Do not wait idle for CI, do not leave new branches parked, and do not claim branch-only work integrated.  
 **Authority:** live GitHub refs, current source, exact-SHA workflow evidence and owner instructions. Dropbox is an archive/mirror layer; the current source/documentation mirror is not yet verified against the live main SHA.
 
@@ -12,18 +12,19 @@
 - Lite APK: **28,936,332 bytes**, SHA-256 `9f1fba0b2ecd89991b1de9c6985fa1d5de84f75c4b660b7efa425a6282f8e0a8`, package `com.aetherai.app.lite`.
 - Build378 Full/Lite Android CI: run `49412900410`; APK sizes and hashes were independently verified. **No Build379 APK is verified.**
 - Latest successful process-death/no-replay evidence remains run `49373621544` on older source `cb82bdb343488f97c329a5cf49917a461e891f6c`, not Build378 or current main.
-- On main `647042ba21ea3ac9d5f3bc1a5f67edbd8bc992fb`, Docs hygiene run `49625329901`, Continuity Gate run `49625329868`, and Recovery Snapshot run `49625329867` all passed. Snapshot artifact `16919132913`, SHA-256 `b7b96039c8c86b4fb10655e561ec43bdee4ef118b9a18c37a4697279e6e8169b`, expires 2027-01-14.
+- On main `27f67fe9cda5bda80f819c47f03185b89676bc6b`, Docs hygiene run `49650001823`, Continuity Gate run `49650001652`, and Recovery Snapshot run `49650001722` all passed. Snapshot artifact `16930973342`, SHA-256 `c5f942a1bc8e12acb7411849f55ac886f3b9471bf3bbdaac75b02fef2ad80ab5`, expires 2027-01-14.
+- The preceding docs checkpoint `49b36ec9867ed29958ef9ddcb404deb343889aa0` passed Docs hygiene but initially failed Continuity because process_registry entries lacked job IDs. The ledger was repaired; Continuity and Docs hygiene both passed on `27f67fe9cda5bda80f819c47f03185b89676bc6b`. This failure is closed with exact passing evidence.
 - Physical ARM64 owner-device acceptance remains pending.
 
-## Live integration queue — observed 2026-12-15 21:18 UTC
+## Live integration queue — observed 2026-12-15 21:20 UTC
 
 | PR | Workstream | Exact head | Ahead / behind main | Review threads resolved / open | Exact-head CI | State |
 |---|---|---|---:|---:|---|---|
-| #195 | Scheduler, restore and owner actions | `9001688dd5adae3a5642bdadd53065141506a6c6` | 521 / 44 | 87 / 0 | Not found | Blocked; must inherit #200 credential fence |
-| #199 | HTML/CDATA parser security | `4a9864b145fe123b495cd588eeafb31f610d899f` | 117 / 51 | 17 / 0 | Not found | Blocked pending validation/reconciliation |
-| #200 | Credential durability | `5c42af63696be24648852a03895c764683cd58c3` | 147 / 51 | 19 / 0 | Not found | First security integration candidate |
-| #201 | Gradle/recovery infrastructure | `7f99e3686626e800427afc4924feca4878f18e9f` | 92 / 51 | 26 / 0 | Not found | Blocked pending validation/reconciliation |
-| #203 | Minimal chat/progressive route details | `e465e2a9f891b7c57738e41dd5f8bcef9773afa2` | 63 / 51 | 9 / 0 | Not found | Blocked pending validation/reconciliation |
+| #195 | Scheduler, restore and owner actions | `9001688dd5adae3a5642bdadd53065141506a6c6` | 521 / 46 | 87 / 0 | Not found | Blocked; must inherit #200 credential fence |
+| #199 | HTML/CDATA parser security | `4a9864b145fe123b495cd588eeafb31f610d899f` | 117 / 53 | 17 / 0 | Not found | Blocked pending validation/reconciliation |
+| #200 | Credential durability | `5c42af63696be24648852a03895c764683cd58c3` | 147 / 53 | 19 / 0 | Not found | First security integration candidate |
+| #201 | Gradle/recovery infrastructure | `7f99e3686626e800427afc4924feca4878f18e9f` | 92 / 53 | 26 / 0 | Not found | Blocked pending validation/reconciliation |
+| #203 | Minimal chat/progressive route details | `e465e2a9f891b7c57738e41dd5f8bcef9773afa2` | 63 / 53 | 9 / 0 | Not found | Blocked pending validation/reconciliation |
 
 All five PRs remain open, diverged from main and reported non-mergeable. All **158/158** inline review threads are resolved. Latest review submissions are COMMENTED, with zero approvals on the current heads. Branch-protection settings could not be read through this integration (403); verify the approval requirement in GitHub before merging. PR #202 remains closed/superseded.
 
