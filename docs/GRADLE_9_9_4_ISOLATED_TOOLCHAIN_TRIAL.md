@@ -94,3 +94,13 @@ References:
 ## Portable Gradle bootstrap hardening — 2026-12-15
 
 The security-only branch's bounded downloader was ported into this isolated trial. It uses Python's monotonic deadline and bounded subprocess timeouts, supports curl/wget/urllib without requiring GNU coreutils `timeout`, verifies the archive checksum before atomic promotion, and rejects unsafe ZIP paths, symlinks, excessive entry counts and expanded size. `ci/test_gradle_bootstrap.py` is now run before Gradle in the build workflow. This preserves cold-cache behavior on macOS/BSD shells as well as Ubuntu CI; exact-head contract and Full/Lite validation are required.
+
+
+## KSP compatibility documentation reconciliation — 2026-12-15
+
+The KSP upstream documentation is not perfectly aligned:
+- The KSP overview compatibility table lists KGP 2.3.20–2.4.x for KSP 2.3.15: https://kotlinlang.org/docs/ksp-overview.html
+- The KSP quickstart's current example explicitly pairs Kotlin/KGP 2.5.0 with KSP 2.3.15: https://kotlinlang.org/docs/ksp-quickstart.html
+- The KSP 2.3.15 GitHub release README enforces a minimum KGP 2.2.10+ and does not state a maximum: https://github.com/google/ksp/releases/tag/2.3.15
+
+Therefore the compatibility table is narrower than the current quickstart example and plugin's minimum-version check. Treat KGP 2.5.0 + KSP 2.3.15 as a documented example but not a fully enumerated compatibility-table pair. The exact Build378 Full/Lite run must demonstrate the actual AppFunctions KSP processor completes, and the warning log must be inspected. Do not claim upstream full support beyond what the compatibility table states.
