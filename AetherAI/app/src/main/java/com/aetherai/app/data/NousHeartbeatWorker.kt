@@ -302,7 +302,7 @@ class NousHeartbeatWorker(
             )
         }
 
-        fun runImmediateCheck(context: Context): HeartbeatRunNowSubmissionResult {
+        internal fun runImmediateCheck(context: Context): HeartbeatRunNowSubmissionResult {
             if (!OwnerAccessController.isOwnerSessionActive(context)) {
                 return HeartbeatRunNowSubmissionResult.OWNER_SESSION_REQUIRED
             }
