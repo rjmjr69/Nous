@@ -39,12 +39,32 @@ Google's current Android guidance recommends familiar navigation/layout pairings
 - Maintain at least 48dp primary touch targets and readable text/contrast.
 - Avoid decorative AI activity or fake progress. Activity indicators must map to real app-owned runtime state.
 
-## Existing implementation to build on
+## Existing implementation and current integration candidate
 
-The repository already has a custom adaptive navigation policy and tests for compact (390dp), medium/rail (600dp), and expanded/drawer (840dp) widths. Build377 PR #155 changes the active chat header, reduces always-visible navigation to Chat and Tasks, moves secondary destinations/actions behind More, and consolidates four routing chips into a dropdown. It also corrects package identity to versionCode 377 / versionName 1.10.323. This is a candidate change on an open PR, not yet part of main.
+The integrated application baseline is Build378 / version 1.10.324 / versionCode 378. The active GUI candidate is PR #203, branch `ui/message-metadata-progressive-disclosure-20261215`, current head `72ffe74d756400be1809b10dc5f09364a4044ea8`. It is **branch-only** and is not included in the Build378 APKs.
 
-Do not add a second navigation framework or a large dependency merely to reproduce these patterns. First measure the existing implementation. The Lite APK ceiling is 29,360,128 bytes; any dependency or design-library change must report Full/Lite size delta and retain all size gates.
+The PR progressively discloses verbose route-planning and attempt traces while retaining safety- and trust-relevant execution metadata in the conversation. Provider provenance must distinguish:
+- requested model;
+- actual model reported by the upstream response;
+- actual upstream serving provider reported by the response;
+- configured route/provider used by NOUS.
 
+Never infer the upstream serving provider from the configured route. When the upstream response omits provider identity, display “not reported” and show the configured provider separately. Do not silently present “OpenRouter” as the actual serving provider when the response did not identify it.
+
+Previous Full/Lite, process-death, docs and continuity checks passed on ancestor `cda7393b91b2accd6f5862ea2e97bce9ef326349`; current head `72ffe74...` has no matching exact-head workflow evidence and must be revalidated. All nine current PR #203 review threads remain unresolved. The current branch is behind main and has dirty mergeability; reconcile before integration.
+
+Acceptance for the candidate:
+- Main chat remains the primary screen; secondary controls are contextual and progressively disclosed.
+- Provider/model provenance, cost, usage, failure and security details remain truthful and legible.
+- Route plan and per-attempt traces can be expanded without crowding normal messages.
+- Accessibility labels/state descriptions, TalkBack order, 48dp touch targets, font scaling and reduced motion work.
+- Composer draft, scroll position, selected message and disclosure state survive rotation/resizing/process recreation where intended.
+- Compact, medium and expanded app-window classes work, including split-screen and keyboard-open behavior.
+- No decorative animation or fake progress; animation follows real state and honors reduced motion.
+- Full/Lite tests, lint, R8, APK size budgets, process-death/no-replay, docs hygiene and continuity pass on the exact current head.
+- Physical ARM64 owner-device acceptance is recorded separately before release.
+
+Do not add a second navigation framework or large dependency merely to reproduce these patterns. Measure the existing adaptive implementation first. The Lite APK ceiling remains 29,360,128 bytes; report Full/Lite size deltas for any dependency or UI library change.
 ## Implementation acceptance checklist
 
 - [ ] Owner confirms the direction and the active-chat screen is visibly different from the previously rejected Build376 delivery.
