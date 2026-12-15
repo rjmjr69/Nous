@@ -60,6 +60,10 @@ Each process entry must include:
 - `artifact_names` or artifact IDs, when available.
 - `next_action`: poll, inspect logs, download/verify, retry on new head, or close as complete.
 
+## ChatGPT Project startup
+
+The repository also maintains `docs/CHATGPT_PROJECT_INSTRUCTIONS.md`. The owner should paste that short instruction set once into the ChatGPT NOUS Project's Instructions field. This is the free, conversation-independent startup layer: it tells each new conversation in that Project to recover GitHub state before acting. It does not itself configure ChatGPT account settings, start a lost local process, or recover uncommitted workspace changes. Keep the repository copy authoritative and update it whenever project operating rules change.
+
 ## New-chat recovery prompt
 
 Paste this in a new NOUS conversation:
