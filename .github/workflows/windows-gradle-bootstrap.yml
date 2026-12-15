@@ -61,3 +61,37 @@ jobs:
           if ($first.ExitCode -ne 0) {
             throw "Concurrent Windows Gradle bootstrap exited with code $($first.ExitCode)."
           }
+
+      - name: Verify warm-cache launch waits for the installer lock
+        shell: pwsh
+        run: |
+          $cacheRoot = Join-Path $env:USERPROFILE '.gradle\wrapper\dists\gradle-9.9.4-bin\nous'
+          $lockPath = Join-Path $cacheRoot '.gradle-bootstrap.lock'
+          $wrapper = Join-Path $env:GITHUB_WORKSPACE 'AetherAI\gradlew.bat'
+          if (-not (Test-Path -LiteralPath (Join-Path $cacheRoot 'gradle-9.9.4\bin\gradle.bat'))) {
+            throw 'The preceding cold-cache launch did not leave a Gradle installation.'
+          }
+          $holder = Start-Job -ScriptBlock {
+            param($Path)
+            $stream = [System.IO.File]::Open(
+              $Path,
+              [System.IO.FileMode]::OpenOrCreate,
+              [System.IO.FileAccess]::ReadWrite,
+              [System.IO.FileShare]::None
+            )
+            try { Start-Sleep -Seconds 3 } finally { $stream.Dispose() }
+          } -ArgumentList $lockPath
+          Start-Sleep -Milliseconds 400
+          $timer = [System.Diagnostics.Stopwatch]::StartNew()
+          & $wrapper --version | Out-File -FilePath (Join-Path $env:RUNNER_TEMP 'warm-cache-gradle.txt')
+          $exitCode = $LASTEXITCODE
+          $timer.Stop()
+          Wait-Job -Job $holder -Timeout 10 | Out-Null
+          Receive-Job -Job $holder -ErrorAction Stop | Out-Null
+          Remove-Job -Job $holder -Force
+          if ($exitCode -ne 0) {
+            throw "Warm-cache Gradle launch exited with code $exitCode."
+          }
+          if ($timer.Elapsed.TotalSeconds -lt 2) {
+            throw 'Warm-cache Gradle launch bypassed the installer lock while it was held.'
+          }
