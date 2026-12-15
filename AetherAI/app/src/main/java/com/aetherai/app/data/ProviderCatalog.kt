@@ -279,6 +279,7 @@ object ProviderCatalog {
     ): RestoredProviderModelSettings {
         val merged = currentModels.toMutableMap()
         val rawModelMap = restoredSettings["provider_models_json"] as? String
+        var restoredGeminiModel: String? = null
         if (!rawModelMap.isNullOrBlank()) {
             val json = try {
                 JSONObject(rawModelMap)
@@ -287,11 +288,16 @@ object ProviderCatalog {
             }
             json.keys().forEach { providerId ->
                 val modelId = json.optString(providerId, "")
-                if (modelId.isNotBlank()) merged[providerId] = normalizeModelId(providerId, modelId)
+                if (modelId.isNotBlank()) {
+                    val normalized = normalizeModelId(providerId, modelId)
+                    merged[providerId] = normalized
+                    if (providerId.equals("gemini", ignoreCase = true)) restoredGeminiModel = normalized
+                }
             }
         }
         val legacyGeminiModel = restoredSettings["gemini_model"] as? String
-        if (!legacyGeminiModel.isNullOrBlank() && merged["gemini"].isNullOrBlank()) {
+        if (restoredGeminiModel.isNullOrBlank() && !legacyGeminiModel.isNullOrBlank()) {
+            // A legacy-only backup must restore its Gemini model over the current device value.
             merged["gemini"] = normalizeModelId("gemini", legacyGeminiModel)
         }
 
