@@ -20,7 +20,10 @@ class OpenRouterFreeQuotaManagerTest {
         RuntimeEnvironment.getApplication().getSharedPreferences("aether_settings", Context.MODE_PRIVATE)
     }
 
-    @After fun cleanup() = OpenRouterFreeQuotaManager.clearForTest(prefs)
+    @After fun cleanup() {
+        AetherSettingsPreferenceWriteLock.beforeLockAttemptForTests = null
+        OpenRouterFreeQuotaManager.clearForTest(prefs)
+    }
 
     private fun json(used: Int = 1, limit: Int = 50, remaining: Int = limit - used) =
         """{"data":{"is_free_tier":false,"free_model_daily_requests":{"used":$used,"limit":$limit,"remaining":$remaining}}}"""
@@ -39,10 +42,9 @@ class OpenRouterFreeQuotaManagerTest {
 
     @Test fun quotaWritesWaitForCredentialRollbackCoordinator() {
         OpenRouterFreeQuotaManager.clearForTest(prefs)
-        val started = CountDownLatch(1)
+        val lockAttempted = CountDownLatch(1)
         val finished = CountDownLatch(1)
         val thread = Thread {
-            started.countDown()
             OpenRouterFreeQuotaManager.storeSnapshotForTest(
                 prefs,
                 OpenRouterFreeQuotaSnapshot(1, 50, 49, 1_000L, "1970-01-01")
@@ -50,16 +52,27 @@ class OpenRouterFreeQuotaManagerTest {
             finished.countDown()
         }
 
-        synchronized(AetherSettingsPreferenceWriteLock.monitor) {
-            thread.start()
-            assertTrue(started.await(2, TimeUnit.SECONDS))
-            assertFalse("Quota persistence bypassed the credential rollback lock.", finished.await(100, TimeUnit.MILLISECONDS))
-            assertNull(prefs.getString(OpenRouterFreeQuotaManager.PREF_SNAPSHOT, null))
+        try {
+            synchronized(AetherSettingsPreferenceWriteLock.monitor) {
+                AetherSettingsPreferenceWriteLock.beforeLockAttemptForTests = { candidate ->
+                    if (candidate === thread) lockAttempted.countDown()
+                }
+                thread.start()
+                assertTrue("Quota writer never reached the shared lock acquisition.", lockAttempted.await(2, TimeUnit.SECONDS))
+                val blockedDeadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
+                while (thread.state != Thread.State.BLOCKED && thread.isAlive && System.nanoTime() < blockedDeadline) {
+                    Thread.yield()
+                }
+                assertEquals("Quota persistence must block on the credential rollback monitor.", Thread.State.BLOCKED, thread.state)
+                assertFalse(finished.count == 0L && prefs.getString(OpenRouterFreeQuotaManager.PREF_SNAPSHOT, null) != null)
+                assertNull(prefs.getString(OpenRouterFreeQuotaManager.PREF_SNAPSHOT, null))
+            }
+            assertTrue("Quota persistence did not resume after the shared lock was released.", finished.await(3, TimeUnit.SECONDS))
+            assertNotNull(prefs.getString(OpenRouterFreeQuotaManager.PREF_SNAPSHOT, null))
+        } finally {
+            AetherSettingsPreferenceWriteLock.beforeLockAttemptForTests = null
+            if (thread.isAlive) thread.join(3_000L)
         }
-
-        assertTrue("Quota persistence did not resume after the shared lock was released.", finished.await(3, TimeUnit.SECONDS))
-        assertNotNull(prefs.getString(OpenRouterFreeQuotaManager.PREF_SNAPSHOT, null))
-        thread.join(3_000L)
     }
 
     @Test fun dailyExhaustionBlocksEveryFreeVariant() {
