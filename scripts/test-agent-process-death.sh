@@ -28,7 +28,7 @@ probe_file_state() {
   elif grep -qi 'No such file or directory' <<<"$output"; then
     printf 'ABSENT\n'
   else
-    printf 'ERROR: %s\n' "$output"
+    printf 'ERROR: unexpected probe response or ADB failure: %s\n' "$output"
   fi
 }
 NO_BACKUP="no_backup"
