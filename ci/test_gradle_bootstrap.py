@@ -80,7 +80,7 @@ windows_required = {
 missing_windows = [name for name, token in windows_required.items() if token not in windows_bootstrap]
 if missing_windows:
     raise SystemExit("Windows Gradle bootstrap is missing security invariants: " + ", ".join(missing_windows))
-if 'set "APP_HOME_FOR_GRADLE=%APP_HOME%"' not in windows_wrapper or ' -p "%APP_HOME_FOR_GRADLE%" %*' not in windows_wrapper:
+if 'set "APP_HOME_FOR_GRADLE=%APP_HOME%"' not in windows_wrapper or "APP_HOME_FOR_GRADLE:~-1%" not in windows_wrapper or "APP_HOME_FOR_GRADLE:~0,-1%" not in windows_wrapper or ' -p "%APP_HOME_FOR_GRADLE%" %*' not in windows_wrapper:
     raise SystemExit("Windows wrapper must pass a quote-safe project path without a trailing slash.")
 if "-TimeoutSeconds 300" not in windows_wrapper or "-MaxDownloadBytes 268435456" not in windows_wrapper:
     raise SystemExit("Windows wrapper must pass explicit total timeout and download-size limits.")
