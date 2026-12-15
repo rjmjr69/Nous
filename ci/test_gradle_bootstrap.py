@@ -224,7 +224,20 @@ def verify_non_finite_download_budgets_are_rejected():
             else:
                 raise SystemExit("Gradle driver accepted a non-finite environment deadline.")
 
-    for deadline, retry_delay in ((float("nan"), 0.0), (1.0, float("inf")), (1.0, float("nan")), (1.0, -0.1)):
+    for raw in ("nan", "inf", "-inf"):
+        with patch.dict(os.environ, {
+            "NOUS_GRADLE_DOWNLOAD_TIMEOUT_SECONDS": "1",
+            "NOUS_GRADLE_DOWNLOAD_RETRY_DELAY_SECONDS": raw,
+        }):
+            try:
+                download(url, "/tmp/nous-gradle-invalid-retry.zip", transport="urllib")
+            except RuntimeError as error:
+                if "finite positive" not in str(error):
+                    raise
+            else:
+                raise SystemExit("Gradle driver accepted a non-finite environment retry delay.")
+
+    for deadline, retry_delay in ((float("nan"), 0.0), (float("inf"), 0.0), (1.0, float("inf")), (1.0, float("nan")), (1.0, -0.1)):
         try:
             download(
                 url,
