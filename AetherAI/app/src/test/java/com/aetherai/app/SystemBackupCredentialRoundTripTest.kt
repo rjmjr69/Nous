@@ -37,6 +37,50 @@ class SystemBackupCredentialRoundTripTest {
         assertFalse(restored.keys.containsKey("blank-provider"))
     }
 
+    @Test fun selectedWorkspacePreferenceCountsIgnoreUnselectedFilesAndBlockedKeys() {
+        val workspace = org.json.JSONObject().put("preferenceFiles", org.json.JSONObject()
+            .put("aether_settings", org.json.JSONObject()
+                .put("theme_mode", "dark")
+                .put("provider_keys_json", "must-not-import")
+                .put("unsupported_value", org.json.JSONObject().put("nested", true)))
+            .put("nous_assistant_persona", org.json.JSONObject()
+                .put("assistant_name", "NOUS")
+                .put("owner_app_lock_enabled", true))
+            .put("arbitrary_private_store", org.json.JSONObject().put("private_value", "no")))
+        assertEquals(1, SecureKeyVault.countRestorableWorkspacePreferenceValues(
+            workspace.toString(), restoreSettings = true, restoreAssistantData = false
+        ))
+        assertEquals(1, SecureKeyVault.countRestorableWorkspacePreferenceValues(
+            workspace.toString(), restoreSettings = false, restoreAssistantData = true
+        ))
+        assertEquals(2, SecureKeyVault.countRestorableWorkspacePreferenceValues(
+            workspace.toString(), restoreSettings = true, restoreAssistantData = true
+        ))
+    }
+
+    @Test fun selectedAssistantMemorySettingIsCountedWithoutPreferenceFiles() {
+        val workspace = org.json.JSONObject()
+            .put("persistentMemoryEnabled", false)
+            .put("persistentMemoryJson", "[]")
+        assertEquals(1, SecureKeyVault.countRestorableWorkspacePreferenceValues(
+            workspace.toString(), restoreSettings = false, restoreAssistantData = true
+        ))
+        assertEquals(0, SecureKeyVault.countRestorableWorkspacePreferenceValues(
+            workspace.toString(), restoreSettings = false, restoreAssistantData = false
+        ))
+    }
+
+    @Test fun selectedTopLevelSettingsCountOnlyAllowedSupportedValues() {
+        val settings = mapOf(
+            "theme_mode" to "dark",
+            "free_only_mode" to true,
+            "provider_keys_json" to "blocked",
+            "unsupported" to org.json.JSONObject().put("nested", true)
+        )
+        assertEquals(2, SecureKeyVault.countRestorableSettings(settings, selected = true))
+        assertEquals(0, SecureKeyVault.countRestorableSettings(settings, selected = false))
+    }
+
     @Test fun backupPreferenceRestoreUsesOnlyExporterOwnedFilesAndNonSecretKeys() {
         assertTrue(SecureKeyVault.isRestorableBackupPreferenceFile("aether_settings"))
         assertTrue(SecureKeyVault.isRestorableBackupPreferenceFile("nous_skill_packs_v1"))
@@ -50,6 +94,20 @@ class SystemBackupCredentialRoundTripTest {
         assertFalse(SecureKeyVault.isRestorableBackupPreferenceKey("provider_keys_json"))
         assertFalse(SecureKeyVault.isRestorableBackupPreferenceKey("openrouter_access_token"))
         assertFalse(SecureKeyVault.isRestorableBackupPreferenceKey("owner_password"))
+    }
+
+    @Test
+    fun onlyPostCommitLegacyCleanupFailuresPermitCredentialSnapshotReadback() {
+        assertTrue(
+            SecureKeyVault.isDurableCredentialCleanupFailure(
+                SecureKeyVault.CredentialCleanupException("verified ciphertext; cleanup failed")
+            )
+        )
+        assertFalse(
+            SecureKeyVault.isDurableCredentialCleanupFailure(
+                IllegalStateException("Android could not persist encrypted provider credentials.")
+            )
+        )
     }
 
     @Test
