@@ -3591,7 +3591,7 @@ private fun NousApp(
                 tierAttestationPrefs.getString("gemini_key_sha256", "") == geminiKeyFingerprint
         )
     }
-    val geminiFreeTierVerifiedForSession = geminiFreeTierVerified && ownerUnlocked && !guestMode
+    val geminiFreeTierVerifiedForSession = ProviderCatalog.isGeminiFreeTierVerifiedForSession(geminiFreeTierVerified, ownerUnlocked, guestMode)
     DisposableEffect(tierAttestationPrefs, geminiKeyFingerprint) {
         val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, changedKey ->
             if (changedKey == "gemini_key_sha256") {
