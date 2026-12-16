@@ -107,3 +107,13 @@ Exact-head validation, Lite size, process-death/no-replay, Windows bootstrap run
 ## POSIX streaming size limit — December 15, 2026
 
 A follow-up forensic pass found the first bounded Python driver had a shared deadline and retry ceiling but no in-transfer byte ceiling. The clean candidate now uses a single streaming urllib child process for POSIX downloads, checks Content-Length when available, and independently counts streamed bytes when it is absent. The default ceiling is 268,435,456 bytes (256 MiB), configurable through `NOUS_GRADLE_DOWNLOAD_MAX_BYTES`. Exceeding the ceiling aborts the child and removes the partial archive before checksum verification or extraction. Regression coverage uses a local HTTP server without Content-Length to exercise the streaming cap. Exact-head tests remain pending.
+
+
+## Live integration checkpoint — 2026-12-15
+
+- Current candidate head before this checkpoint: `7f1b4b17d313cf01618bae34dd823e1425baf9ab`; current main at inspection: `6fc279542d2dea094ad9f6932063e5cb8c657052`. The branch compares 40 commits ahead / 2 behind. The two mainline commits must be reconciled before merge.
+- Latest Windows bootstrap, Android Full/Lite and docs/continuity successes currently available are from earlier head `3fd71347e0c0c692d26a5a769a065ecc60928295`: Windows run `49670807819` passed; Android Full/Lite run `49670807812` passed; Docs hygiene `49670808003` and Continuity Gate `49670807805` passed. Process-death/no-replay run `49670807878` was cancelled.
+- A subsequent POSIX lock PID correction changed the source to `7f1b4b17d313cf01618bae34dd823e1425baf9ab`. No exact-head workflow run or commit status was found for that current source head at inspection.
+- Gradle 9.9.4 remains a compatibility exception: Kotlin 2.4.21's fully supported Gradle range ends at 9.7.0. Compatibility warnings must be captured and explicitly reviewed; a successful compile alone does not resolve this caveat.
+- Required next validation on the post-checkpoint head: POSIX bootstrap contract/retry/size tests, Windows bounded bootstrap/cache promotion/launch, Android Full/Lite tests/lint/R8/APK assembly, Lite size budget, process-death/no-replay, docs hygiene, continuity, SBOM/OSV, and independent review.
+- Do not merge this isolated candidate alongside legacy PR #201. If accepted, explicitly supersede the Gradle/bootstrap portion of #201 after all gates pass.
