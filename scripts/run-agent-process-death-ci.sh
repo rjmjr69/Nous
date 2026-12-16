@@ -7,6 +7,10 @@ adb() {
   local seconds="${ADB_TIMEOUT_SECONDS:-10}"
   timeout --signal=TERM --kill-after=2s "${seconds}s" "$ADB_BIN" "$@"
 }
+# The process-death probe runs in a child Bash process; export the wrapper and
+# its binary path so ADB_TIMEOUT_SECONDS also bounds commands in that script.
+export ADB_BIN
+export -f adb
 test -f "$ROOT/AetherAI/settings.gradle.kts"
 test -f "$ROOT/scripts/test-agent-process-death.sh"
 

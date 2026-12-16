@@ -335,3 +335,11 @@ Enforced by: (test path, CI check, or setting)
 4. `source-limits` — file size and banned patterns.
 5. `docs-hygiene` — banned filename families, single-role documents, link check.
 6. `release` — tag-triggered, produces signed artifacts with checksums and attestation.
+
+## Build379 candidate — ordinary chat recovery and progressive disclosure
+
+Build379 (versionCode 379, versionName 1.10.325) is the next installable candidate, not yet an integrated release. Its scope combines the validated stale-tool-transcript routing repair with the existing PR #203 progressive route-detail disclosure and truthful provider-attribution work. The transcript keeps route mode, configured provider, requested/actual model, actual serving provider when reported, fallback reason, and reported token/cost data visible; verbose planned order and per-attempt traces start collapsed behind an accessible per-message Show/Hide control. Provider labels are sanitized at display boundaries without changing stored metadata.
+
+The candidate also carries the bounded ADB result-read fix and the child-shell ADB timeout-wrapper export needed by process-death/no-replay CI, plus the API 30 AOSP ATD low-noise test profile. These are test-harness changes, not a claim of Android API 30 compatibility coverage.
+
+Release gates: exact-head Full/Lite unit tests, lint, R8, APK assembly and size budgets (Lite ceiling 29,360,128 bytes), SBOM/OSV, docs hygiene, continuity, process-death/no-replay, fresh independent review, and physical ARM64 owner acceptance. No production signing or device acceptance is implied by CI artifact creation. Free Only and paid-route restrictions remain unchanged.
