@@ -16,10 +16,11 @@ object ProviderAttributionFormatter {
         val normalized = buildString {
             var previousWasWhitespace = false
             for (character in raw) {
-                if (Character.isISOControl(character)) continue
                 if (character.isWhitespace()) {
                     if (isNotEmpty() && !previousWasWhitespace) append(' ')
                     previousWasWhitespace = true
+                } else if (Character.isISOControl(character)) {
+                    continue
                 } else {
                     append(character)
                     previousWasWhitespace = false
