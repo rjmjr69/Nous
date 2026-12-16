@@ -44,6 +44,16 @@
 
 ---
 
+## Latest routing repair — 2026-12-16
+
+- Confirmed defect in `OpenRouterChatToolLoopCoordinator.execute(...)`: prior-turn cleanup removed `protocolRole == "tool"` and assistant messages with non-empty `toolCalls`, but retained marker-only assistant protocol messages.
+- Such a stale marker makes `hasToolTranscript` true and can route an ordinary new question to `toolCapableRoutes`; when that list is empty, the coordinator returns the misleading “No eligible provider route remained for the tool transcript” error before calling any provider.
+- Repair on branch `fix/stale-tool-transcript-routing-mainline-20261216`: discard every prior message with a nonblank `protocolRole`, any tool-call payload, or a tool-call ID before beginning a new execute() turn. This does not change the pinned-route rule for a tool call created during the current turn.
+- Added regression test `staleAssistantProtocolMarkerWithoutToolCallsDoesNotBlockOrdinaryQuestion`: ordinary Gemini route must receive the new user request; no tool route is required and no tool handler may execute.
+- Code commit: `ec4af79dd49a4b8a34108676146192e03762319a`; regression test commit: `74aac73073562f2f6259d31b8cba4aad67b4c207`.
+- Status: source/test changes committed to a main-based repair branch only. Exact-head Android Full/Lite tests, lint, APK assembly, and device reproduction are still required. Do not claim the defect is fixed in an installed APK or merged into main.
+- Next: run exact-head validation; inspect and repair any failures; after passing tests, verify a new Full/Lite APK and ordinary-question response on the owner device.
+
 ## Current verified release baseline
 
 - Latest integrated application remains **Build378**, version **1.10.324**, versionCode **378**, app source `b3f969c62f8faea92257b52856cb43a7dbda673f`.
