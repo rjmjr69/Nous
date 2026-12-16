@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-16T02:12:13.427Z",
+  "updated_at_utc": "2026-12-16T02:21:06.913Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "d0e58d96ee2be1083b27fd0335f76904f5f92b32",
+    "latest_observed_main_sha": "4426258fd7fae34c0ec6582d7c872f554bf93f74",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -31,7 +31,7 @@
       "conclusion": "success",
       "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "Main SHA before this documentation synchronization: d0e58d96ee2be1083b27fd0335f76904f5f92b32. Build378 / 1.10.324 / versionCode 378 remains the latest verified integrated application, source b3f969c62f8faea92257b52856cb43a7dbda673f; Full/Lite APKs remain verified from run 49412900410. Main docs hygiene 49685054763 and recovery snapshot 49685054826 passed on d0e58d96ee2be1083b27fd0335f76904f5f92b32. The continuity gate is scheduled by this docs update and must be verified on the resulting main commit. No Build379 mainline APK is verified."
+    "note": "Main SHA before this consolidated documentation checkpoint: 4426258fd7fae34c0ec6582d7c872f554bf93f74. Build378 / 1.10.324 / versionCode 378 remains the latest verified integrated application, source b3f969c62f8faea92257b52856cb43a7dbda673f. Main docs hygiene 49699497085, continuity 49699497124, and recovery snapshot 49699497139 all passed on this exact SHA. Snapshot artifact 16954910976 (recovery snapshot 104) is verified. Dropbox Paper handoff/control center/roadmap/build-history revisions 117/289/216/213 are synchronized. No Build379 mainline APK is verified."
   },
   "active_integration_candidate": {
     "pr": 204,
@@ -40,13 +40,13 @@
     "head_sha": "440d28c0885295b76febd6d562bcd5cfdceb038f",
     "code_head_before_ledger_commit": "440d28c0885295b76febd6d562bcd5cfdceb038f",
     "base": "main",
-    "base_sha": "d0e58d96ee2be1083b27fd0335f76904f5f92b32",
+    "base_sha": "4426258fd7fae34c0ec6582d7c872f554bf93f74",
     "main_is_ancestor": false,
     "purpose": "Combined security and reliability candidate consolidating scheduler/restore/owner actions, credential durability, and shared-preference write serialization.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "ahead_behind": {
       "ahead": 54,
-      "behind": 21
+      "behind": 24
     },
     "checks": [
       {
@@ -55,7 +55,7 @@
         "head_sha": "440d28c0885295b76febd6d562bcd5cfdceb038f",
         "run_id": "49699092316",
         "job_id": "153091685546",
-        "note": "Exact-head Android Full/Lite validation is running after correcting the restore-policy test to expect IllegalArgumentException, matching the existing require()-based policy contract."
+        "note": "Exact-head Android Full/Lite validation is running after correcting the restore-policy test to expect IllegalArgumentException, matching the production require() contract."
       },
       {
         "name": "Process-death/no-replay",
@@ -87,7 +87,7 @@
     ],
     "owner_gates": [
       "Finish exact-head Android Full/Lite tests, lint, R8, APK size and SBOM/OSV review.",
-      "Reconcile 21 current-main commits without overwriting candidate code, then rerun exact-head gates.",
+      "Reconcile 24 current-main commits without overwriting candidate code, then rerun exact-head gates.",
       "Do not merge PR #195 or #200 independently; both are superseded by this combined candidate.",
       "Obtain fresh independent review and verify review/branch-protection requirements before merge.",
       "Physical ARM64 restore and owner-authorization acceptance remains mandatory.",
@@ -211,8 +211,8 @@
       "pr": 199,
       "branch": "security/html-cdata-linear-parser-20261214",
       "head": "6a01e1395d7212dcb689efd45cfadd7b53f606e3",
-      "base_sha": "d0e58d96ee2be1083b27fd0335f76904f5f92b32",
-      "status": "BLOCKED_exact_head_validation_and_mainline_reconciliation",
+      "base_sha": "4426258fd7fae34c0ec6582d7c872f554bf93f74",
+      "status": "BLOCKED_DIRTY_MAINLINE_RECONCILIATION_AND_EXACT_HEAD_VALIDATION",
       "ahead_behind": {
         "ahead": 121,
         "behind": 99
@@ -240,18 +240,30 @@
         }
       ],
       "owner_gates": [
-        "No exact-head CI found; historical ancestor runs are not current evidence.",
-        "Preserve parser, malformed-input and bounded archive-extraction fixes; reconcile against current main without wholesale merge.",
-        "Obtain fresh independent review after exact-head validation."
+        "All 17 current inline review threads are resolved; this does not substitute for exact-head CI or current-main reconciliation.",
+        "The branch is 102 commits behind current main and GitHub reports mergeable=false / dirty.",
+        "Parser fixes are present with regression tests: literal CDATA/entity/whitespace preservation, bounded alternate-link scanning, cached closing-tag search, linear metadata scanning, malformed-boundary rejection and bounded ZIP expansion.",
+        "Preserve only the smallest coherent parser/archive security scope when reconciling; do not merge the historical 127-commit branch wholesale.",
+        "Run exact-head Full/Lite, process-death/no-replay, docs hygiene and continuity after reconciliation."
       ],
-      "next": "Reconcile the smallest parser/archive security scope against current main, then run exact-head Full/Lite, process-death, docs and continuity."
+      "next": "Resolve branch conflicts against current main by porting the minimal parser/archive security scope; then run all exact-head gates.",
+      "divergence": {
+        "ahead": 121,
+        "behind": 102
+      },
+      "mergeable": false,
+      "mergeable_state": "dirty",
+      "review_threads": {
+        "resolved": 17,
+        "unresolved": 0
+      }
     },
     {
       "pr": 203,
       "branch": "ui/message-metadata-progressive-disclosure-20261215",
-      "head": "373a990a3425af20c983a007b5bbfe6810eeb308",
-      "base_sha": "d0e58d96ee2be1083b27fd0335f76904f5f92b32",
-      "status": "BLOCKED_exact_head_validation_and_mainline_reconciliation",
+      "head": "66cbd34c8d130046fe346b9f03823615fd488fc4",
+      "base_sha": "4426258fd7fae34c0ec6582d7c872f554bf93f74",
+      "status": "BLOCKED_DIRTY_MAINLINE_RECONCILIATION_AND_EXACT_HEAD_VALIDATION",
       "ahead_behind": {
         "ahead": 70,
         "behind": 99
@@ -279,18 +291,30 @@
         }
       ],
       "owner_gates": [
-        "No exact-head CI found; historical ancestor runs are not current evidence.",
-        "Preserve minimal chat-first UI and truthful upstream provider attribution; do not reintroduce dashboard clutter.",
-        "Physical ARM64 accessibility and visual acceptance required before release."
+        "All 9 current inline review threads are resolved; no current-head CI exists after the latest Live Context provider-attribution sink fix.",
+        "The branch is 102 commits behind current main and GitHub reports mergeable=false / dirty.",
+        "Latest repair routes the Live Context side-panel serving-provider label through ProviderAttributionFormatter; missing upstream metadata remains Not reported and configured provider remains a separate label.",
+        "Preserve the minimal chat-first UI and truthful upstream attribution; port only the smallest coherent UI/provenance changes onto current MainActivity.",
+        "Run exact-head Full/Lite, process-death/no-replay, docs hygiene and continuity, then perform accessibility and physical ARM64 visual acceptance."
       ],
-      "next": "Port the smallest UI/provenance improvements onto the current MainActivity, then run exact-head Full/Lite, process-death, docs and continuity."
+      "next": "Reconcile the smallest chat-first/provenance change set against current MainActivity, then run exact-head validation and device acceptance.",
+      "divergence": {
+        "ahead": 72,
+        "behind": 102
+      },
+      "mergeable": false,
+      "mergeable_state": "dirty",
+      "review_threads": {
+        "resolved": 9,
+        "unresolved": 0
+      }
     },
     {
       "pr": 205,
       "branch": "integration/pr201-gradle-bootstrap-mainline-20261215",
-      "head": "8ff45d450813f8ed5fdfab4d5f593e10eb2a9275",
-      "base_sha": "d0e58d96ee2be1083b27fd0335f76904f5f92b32",
-      "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING_ANDROID_RETRY_PROCESS_DEATH_PENDING",
+      "head": "9fd37711a034d828fb7f42f7761f1ac2c8579e41",
+      "base_sha": "4426258fd7fae34c0ec6582d7c872f554bf93f74",
+      "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
       "ahead_behind": {
         "ahead": 51,
         "behind": 17
@@ -299,86 +323,91 @@
         {
           "name": "Android Full/Lite",
           "status": "in_progress",
-          "head_sha": "8ff45d450813f8ed5fdfab4d5f593e10eb2a9275",
-          "run_id": "49698971281",
-          "job_id": "153091977265",
-          "note": "Attempt 1 failed during external CycloneDX Gradle plugin-marker resolution; failed job rerun is active as attempt 2."
+          "head_sha": "9fd37711a034d828fb7f42f7761f1ac2c8579e41",
+          "run_id": "49699616243",
+          "job_id": "153093467546",
+          "note": "Latest exact-head Android Full/Lite build is running; earlier plugin-marker resolution failure occurred on older head and its rerun was cancelled by this newer commit."
         },
         {
           "name": "Process-death/no-replay",
-          "status": "pending",
-          "head_sha": "8ff45d450813f8ed5fdfab4d5f593e10eb2a9275",
-          "run_id": "49698971277",
-          "note": "Workflow queued; job has not yet been assigned."
+          "status": "in_progress",
+          "head_sha": "9fd37711a034d828fb7f42f7761f1ac2c8579e41",
+          "run_id": "49699616290",
+          "job_id": "153093571889"
         },
         {
           "name": "Linux Gradle Bootstrap",
-          "status": "success",
-          "head_sha": "8ff45d450813f8ed5fdfab4d5f593e10eb2a9275",
-          "run_id": "49698971323",
-          "job_id": "153091290737"
+          "status": "pending",
+          "head_sha": "9fd37711a034d828fb7f42f7761f1ac2c8579e41",
+          "run_id": "49699616218",
+          "note": "Exact-head run queued; no job assigned yet."
         },
         {
           "name": "Windows Gradle Bootstrap",
           "status": "success",
-          "head_sha": "8ff45d450813f8ed5fdfab4d5f593e10eb2a9275",
-          "run_id": "49698971199",
-          "job_id": "153091305372"
+          "head_sha": "9fd37711a034d828fb7f42f7761f1ac2c8579e41",
+          "run_id": "49699616260",
+          "job_id": "153093485802"
         },
         {
           "name": "Docs hygiene",
           "status": "success",
-          "head_sha": "8ff45d450813f8ed5fdfab4d5f593e10eb2a9275",
-          "run_id": "49698971238",
-          "job_id": "153091271584"
+          "head_sha": "9fd37711a034d828fb7f42f7761f1ac2c8579e41",
+          "run_id": "49699616382",
+          "job_id": "153093496407"
         },
         {
           "name": "Continuity",
           "status": "success",
-          "head_sha": "8ff45d450813f8ed5fdfab4d5f593e10eb2a9275",
-          "run_id": "49698971270",
-          "job_id": "153091271658"
+          "head_sha": "9fd37711a034d828fb7f42f7761f1ac2c8579e41",
+          "run_id": "49699616310",
+          "job_id": "153093452726"
         }
       ],
       "owner_gates": [
-        "Wait for the exact-head Android rerun and process-death/no-replay run before considering merge.",
-        "Linux and Windows bootstrap workflows passed on exact head 8ff45d4; Windows uses a real Windows runner.",
-        "Fixed the POSIX installer lock to record $$ rather than a literal dollar sign; added a regression assertion.",
-        "Replaced Windows HttpClient response reads with deadline-recomputed synchronous read timeouts and moved backup cleanup outside the promotion rollback block; verify through Windows CI and retain its exact-head evidence.",
-        "Three current CodeRabbit review threads were resolved after verifying the code fixes; obtain a fresh independent review/approval.",
-        "Reconcile 17 current-main commits and verify the exact-head APK artifact before merge."
+        "Wait for exact-head Android Full/Lite, process-death/no-replay and Linux bootstrap; Windows bootstrap, docs hygiene and continuity passed on 9fd3771.",
+        "POSIX installer lock records the actual shell PID ($$) and has a regression assertion.",
+        "Windows HttpWebRequest response-body reads recompute ReadTimeout against one absolute deadline; cache promotion backup cleanup is outside the rollback block.",
+        "Three current CodeRabbit inline findings are resolved; fresh independent review/approval is still required.",
+        "Reconcile 20 current-main commits and rerun exact-head gates after reconciliation; inspect the exact-head APK artifact before merge."
       ],
-      "next": "Complete exact-head Android retry and process-death validation; inspect fresh Full/Lite artifacts and rerun independent review, then reconcile with main."
+      "next": "Complete exact-head Android, process-death and Linux bootstrap runs; inspect current-head Full/Lite artifacts, then reconcile current main and obtain fresh independent review/approval.",
+      "divergence": {
+        "ahead": 55,
+        "behind": 20
+      },
+      "mergeable": true,
+      "mergeable_state": "blocked"
     }
   ],
   "dropbox": {
     "latest_archived_apk_set": "Build378 exact-main APK archive from workflow 49412900410; four canonical Dropbox archive files confirmed by metadata and content_hash.",
     "build377_gui_run_2810_archived": false,
     "combined_pr166_artifacts_archived": false,
-    "status": "GitHub ledger/handoff synchronization is being refreshed. Dropbox Paper handoff revision 115, control center 288, roadmap 215 and build history 212 remain the last verified Dropbox revisions; synchronize these after the current GitHub checkpoint.",
+    "status": "Synced: Build378 archive remains verified; Paper handoff revision 117, control center 289, roadmap 216 and build history 213 reflect the current NOUS integration checkpoint. No Build379 artifact exists.",
     "document_sync": {
-      "checked_at_utc": "2026-12-16T02:12:13.427Z",
+      "checked_at_utc": "2026-12-16T02:21:06.913Z",
       "handoff": {
         "title": "NOUS CONTINUATION HANDOFF — December 15, 2026",
-        "revision": "115",
+        "revision": "117",
         "file_id": "id:neeG4a7ngUAAAAAAAAAAXQ"
       },
       "control_center": {
         "title": "NOUS Project Control Center — Must-Do, Must-Read & Progress Log",
-        "revision": "288",
+        "revision": "289",
         "file_id": "id:neeG4a7ngUAAAAAAAAAAUw"
       },
       "roadmap": {
         "title": "NOUS CURRENT UNIVERSAL ASSISTANT ROADMAP — December 15, 2026",
-        "revision": "215",
+        "revision": "216",
         "file_id": "id:neeG4a7ngUAAAAAAAAAAWQ"
       },
       "build_history": {
         "title": "NOUS CURRENT BUILD AND INTEGRATION HISTORY — December 15, 2026",
-        "revision": "212",
+        "revision": "213",
         "file_id": "id:neeG4a7ngUAAAAAAAAAAWw"
       },
-      "main_sha": "d0e58d96ee2be1083b27fd0335f76904f5f92b32"
+      "main_sha": "4426258fd7fae34c0ec6582d7c872f554bf93f74"
     },
     "build378_artifacts": [
       {
@@ -426,7 +455,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Monitor PR204 exact-head Android run 49699092316 and process-death run 49699092336; monitor PR205 Android rerun 49698971281 and process-death 49698971277. Inspect current-head APK artifacts when available. Reconcile both candidates with the 21/17 main-only commits without overwriting work, rerun exact-head gates after reconciliation, and obtain fresh independent review/approval. Continue the smallest parser and GUI/provenance repairs on #199/#203 in parallel. Sync Dropbox Paper handoff, control center, roadmap and build history after this GitHub checkpoint. Build378 remains the latest verified integrated release; do not claim Build379.",
+  "next_action": "Monitor PR204 Android 49699092316 and process-death 49699092336. Monitor PR205 Android 49699616243, process-death 49699616290 and Linux bootstrap 49699616218; Windows/docs/continuity passed on 9fd3771. Inspect exact-head Full/Lite artifacts if produced. Reconcile #204 (24 behind) and #205 (20 behind) with current main without overwriting code; rerun exact-head gates after reconciliation and obtain fresh independent review/approval. Port the smallest parser and chat-first/provenance changes from dirty #199/#203 only after integration candidates stabilize; both are 102 behind and have no exact-head CI. Dropbox Paper is synced at revisions 117/289/216/213. Build378 remains the latest verified integrated release; do not claim Build379.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -484,32 +513,36 @@
     }
   },
   "last_completed": {
-    "action": "Recovered live main and candidate state, fixed a failing PR204 test expectation, repaired three PR205 Gradle bootstrap review findings, and refreshed the exact-head process registry.",
+    "action": "Synchronized GitHub and Dropbox continuity records; repaired PR204 test contract, PR205 Gradle bootstrap defects, and PR203 Live Context provider attribution sink; completed forensic review of PR199 parser and process-death findings.",
     "evidence": [
-      "main before documentation sync d0e58d96ee2be1083b27fd0335f76904f5f92b32; docs hygiene 49685054763 and recovery snapshot 49685054826 succeeded",
-      "PR204 head 440d28c: test expectation corrected from IllegalStateException to IllegalArgumentException because the production require() guard and existing helper tests use IllegalArgumentException; Android run 49699092316 and process-death run 49699092336 are active",
-      "PR205 head 8ff45d4: POSIX lock now records $$; Windows body reads use a recalculated ReadTimeout under one absolute deadline; verified-cache promotion is no longer rolled back by stale-backup cleanup",
-      "PR205 exact-head Linux 49698971323, Windows 49698971199, Docs 49698971238 and Continuity 49698971270 passed",
-      "PR205 Android 49698971281 attempt 1 failed at external CycloneDX plugin-marker resolution; job 153091977265 was rerun as attempt 2 and is active",
-      "PR205 process-death 49698971277 is queued; earlier run 49680568023 failed because emulator Android system services/foreground probe became unavailable, not a proven app assertion",
-      "Three current PR205 review threads resolved after checking corresponding fixes; independent review/approval still required",
-      "Build378 remains the last verified integrated Full/Lite APK release; no Build379 is verified"
+      "Main 4426258fd7fae34c0ec6582d7c872f554bf93f74: Docs hygiene 49699497085, continuity 49699497124 and recovery snapshot 49699497139 passed; artifact 16954910976.",
+      "PR204 head 440d28c: test expectation corrected from IllegalStateException to IllegalArgumentException because production require() and helper tests use IllegalArgumentException; Android 49699092316 and process-death 49699092336 are active; docs/continuity passed.",
+      "PR205 head 9fd3771: Windows bootstrap 49699616260, docs 49699616382 and continuity 49699616310 passed; Android 49699616243 and process-death 49699616290 are active; Linux 49699616218 is pending.",
+      "PR205 exact-head fixes: POSIX lock records $$; Windows response reads use bounded per-read ReadTimeout against one absolute deadline; successful cache promotion is not rolled back by backup-cleanup failure.",
+      "PR199: all 17 review threads resolved; code and regression tests cover literal CDATA, bounded link extraction, cached closing-tag search, linear metadata scanning, malformed boundary rejection and bounded ZIP expansion. Branch is dirty and 102 commits behind; no exact-head CI.",
+      "PR203 head 66cbd34: fixed raw Live Context provider attribution sink by routing actualProviderName through ProviderAttributionFormatter; all 9 review threads resolved. Branch is dirty and 102 commits behind; no exact-head CI.",
+      "Dropbox Paper synchronized: handoff 117, control center 289, roadmap 216, build history 213. Build378 archive unchanged; no Build379."
     ]
   },
   "mainline_validation": {
     "merge_sha": "cb82bdb343488f97c329a5cf49917a461e891f6c",
     "android_ci_run_id": "49412900410",
     "process_death_run_id": "49373621544",
-    "docs_hygiene_run_id": "49685054763",
-    "continuity_run_id": "49668502798",
+    "docs_hygiene_run_id": "49699497085",
+    "continuity_run_id": "49699497124",
     "android_ci_status": "success_build378_source_b3f969c",
     "process_death_status": "historical_success_on_cb82bdb_not_build378",
-    "docs_hygiene_status": "success_on_d0e58d9",
-    "continuity_status": "pending_on_docs_sync_commit",
-    "latest_main_sha": "d0e58d96ee2be1083b27fd0335f76904f5f92b32",
+    "docs_hygiene_status": "success",
+    "continuity_status": "success",
+    "latest_main_sha": "4426258fd7fae34c0ec6582d7c872f554bf93f74",
     "latest_process_death_harness_run_id": "49400529060",
     "latest_process_death_harness_status": "in_progress",
-    "note": "Main before this ledger/handoff synchronization: d0e58d96ee2be1083b27fd0335f76904f5f92b32. Docs hygiene 49685054763 (job 153044099792) and recovery snapshot 49685054826 (job 153044100135, artifact 16948541067) succeeded on this SHA. The continuity workflow is expected to run on the resulting docs commit; do not claim it passed until its exact run completes. Build378 remains the latest integrated release."
+    "note": "Main 4426258fd7fae34c0ec6582d7c872f554bf93f74: docs hygiene 49699497085, continuity 49699497124 and recovery snapshot 49699497139 all passed on this exact SHA. Snapshot artifact 16954910976 / recovery snapshot 104.",
+    "docs_hygiene_job_id": "153093052378",
+    "continuity_job_id": "153093046032",
+    "recovery_snapshot_run_id": "49699497139",
+    "recovery_snapshot_job_id": "153093167142",
+    "recovery_snapshot_status": "success"
   },
   "dependency_merges": [
     {
@@ -947,8 +980,9 @@
       "job_ids": [
         "153000738081"
       ],
-      "last_checked_at": "2026-12-16T02:12:13.427Z",
-      "next_action": "Historical Android job reported SecureKeyVaultReadPolicyTest.kt:268 assertion failure before cancellation. The test expected IllegalStateException, but require()-based restore policy correctly throws IllegalArgumentException; corrected on PR204 head 440d28c and exact-head Android rerun 49699092316 is active."
+      "last_checked_at": "2026-12-16T02:21:06.913Z",
+      "next_action": "Historical Android run reported SecureKeyVaultReadPolicyTest.kt:268 assertion failure before cancellation. Test expected IllegalStateException but require() throws IllegalArgumentException; corrected on PR204 head 440d28c and exact-head Android run 49699092316 is active.",
+      "started_at": "2026-12-15T23:20:13Z"
     },
     {
       "kind": "github_actions",
@@ -1059,9 +1093,10 @@
         "153043000529"
       ],
       "status": "failure",
-      "next_action": "Historical retry failed at the foreground probe because emulator Android system services repeatedly failed to start com.android.phone; not evidence of an app no-replay assertion. A new exact-head run 49698971277 is queued.",
-      "last_checked_at": "2026-12-16T02:12:13.427Z",
-      "conclusion": "failure"
+      "next_action": "Historical retry on c24403c failed at foreground probe because emulator Android system services repeatedly failed to start com.android.phone; not a demonstrated NOUS assertion failure.",
+      "last_checked_at": "2026-12-16T02:21:06.913Z",
+      "conclusion": "failure",
+      "started_at": "2026-12-16T00:34:53Z"
     },
     {
       "kind": "github_actions",
@@ -1102,8 +1137,9 @@
       "job_ids": [
         "153091685546"
       ],
-      "last_checked_at": "2026-12-16T02:12:13.427Z",
-      "next_action": "PR204 exact-head Full/Lite tests, lint and APK assembly are running."
+      "last_checked_at": "2026-12-16T02:21:06.913Z",
+      "next_action": "PR204 exact-head Android Full/Lite tests, lint, R8 and artifact assembly are running.",
+      "started_at": "2026-12-16T02:10:11Z"
     },
     {
       "kind": "github_actions",
@@ -1116,8 +1152,9 @@
       "job_ids": [
         "153091686972"
       ],
-      "last_checked_at": "2026-12-16T02:12:13.427Z",
-      "next_action": "PR204 exact-head process-death/no-replay validation is running."
+      "last_checked_at": "2026-12-16T02:21:06.913Z",
+      "next_action": "PR204 exact-head process-death/no-replay validation is running.",
+      "started_at": "2026-12-16T02:10:11Z"
     },
     {
       "kind": "github_actions",
@@ -1130,8 +1167,9 @@
       "job_ids": [
         "153091685586"
       ],
-      "last_checked_at": "2026-12-16T02:12:13.427Z",
-      "next_action": "PR204 exact-head docs hygiene passed."
+      "last_checked_at": "2026-12-16T02:21:06.913Z",
+      "next_action": "PR204 exact-head docs hygiene passed.",
+      "started_at": "2026-12-16T02:10:11Z"
     },
     {
       "kind": "github_actions",
@@ -1144,8 +1182,9 @@
       "job_ids": [
         "153091685449"
       ],
-      "last_checked_at": "2026-12-16T02:12:13.427Z",
-      "next_action": "PR204 exact-head continuity gate passed."
+      "last_checked_at": "2026-12-16T02:21:06.913Z",
+      "next_action": "PR204 exact-head continuity gate passed.",
+      "started_at": "2026-12-16T02:10:11Z"
     },
     {
       "kind": "github_actions",
@@ -1153,13 +1192,14 @@
       "branch": "integration/pr201-gradle-bootstrap-mainline-20261215",
       "head_sha": "8ff45d450813f8ed5fdfab4d5f593e10eb2a9275",
       "workflow": "NOUS Android CI — committed source",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "cancelled",
+      "conclusion": "cancelled",
       "job_ids": [
         "153091977265"
       ],
-      "last_checked_at": "2026-12-16T02:12:13.427Z",
-      "next_action": "PR205 Android job rerun attempt 2 is active after attempt 1 could not resolve the CycloneDX Gradle plugin marker."
+      "last_checked_at": "2026-12-16T02:21:06.913Z",
+      "next_action": "Older PR205 Android retry on 8ff45d4 was cancelled when the branch advanced to 9fd3771; new exact-head Android run 49699616243 is active.",
+      "started_at": "2026-12-16T02:10:44Z"
     },
     {
       "kind": "github_actions",
@@ -1216,6 +1256,133 @@
       ],
       "last_checked_at": "2026-12-16T02:12:13.427Z",
       "next_action": "PR205 exact-head continuity gate passed."
+    },
+    {
+      "status": "cancelled",
+      "conclusion": "cancelled",
+      "started_at": "2026-12-16T02:09:19Z",
+      "last_checked_at": "2026-12-16T02:21:06.913Z",
+      "next_action": "Older PR205 process-death run on 8ff45d4 was cancelled when the branch advanced to 9fd3771; exact-head process-death run 49699616290 is active."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49699497085",
+      "branch": "main",
+      "head_sha": "4426258fd7fae34c0ec6582d7c872f554bf93f74",
+      "workflow": "Docs hygiene",
+      "status": "success",
+      "conclusion": "success",
+      "job_ids": [
+        "153093052378"
+      ],
+      "started_at": "2026-12-16T02:12:54Z",
+      "last_checked_at": "2026-12-16T02:21:06.913Z",
+      "next_action": "Main docs hygiene passed on 4426258."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49699497124",
+      "branch": "main",
+      "head_sha": "4426258fd7fae34c0ec6582d7c872f554bf93f74",
+      "workflow": "NOUS Agent Continuity Gate",
+      "status": "success",
+      "conclusion": "success",
+      "job_ids": [
+        "153093046032"
+      ],
+      "started_at": "2026-12-16T02:12:54Z",
+      "last_checked_at": "2026-12-16T02:21:06.913Z",
+      "next_action": "Main continuity validation passed on 4426258."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49699497139",
+      "branch": "main",
+      "head_sha": "4426258fd7fae34c0ec6582d7c872f554bf93f74",
+      "workflow": "NOUS Agent Recovery Snapshot",
+      "status": "success",
+      "conclusion": "success",
+      "job_ids": [
+        "153093167142"
+      ],
+      "started_at": "2026-12-16T02:12:54Z",
+      "last_checked_at": "2026-12-16T02:21:06.913Z",
+      "next_action": "Recovery snapshot 104 artifact 16954910976 captured current main and PR state."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49699616243",
+      "branch": "integration/pr201-gradle-bootstrap-mainline-20261215",
+      "head_sha": "9fd37711a034d828fb7f42f7761f1ac2c8579e41",
+      "workflow": "NOUS Android CI — committed source",
+      "status": "in_progress",
+      "conclusion": null,
+      "job_ids": [
+        "153093467546"
+      ],
+      "started_at": "2026-12-16T02:13:42Z",
+      "last_checked_at": "2026-12-16T02:21:06.913Z",
+      "next_action": "PR205 exact-head Android Full/Lite tests, lint, R8 and APK evidence are running."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49699616290",
+      "branch": "integration/pr201-gradle-bootstrap-mainline-20261215",
+      "head_sha": "9fd37711a034d828fb7f42f7761f1ac2c8579e41",
+      "workflow": "NOUS Android agent process-death recovery test",
+      "status": "in_progress",
+      "conclusion": null,
+      "job_ids": [
+        "153093571889"
+      ],
+      "started_at": "2026-12-16T02:13:42Z",
+      "last_checked_at": "2026-12-16T02:21:06.913Z",
+      "next_action": "PR205 exact-head process-death/no-replay validation is running."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49699616260",
+      "branch": "integration/pr201-gradle-bootstrap-mainline-20261215",
+      "head_sha": "9fd37711a034d828fb7f42f7761f1ac2c8579e41",
+      "workflow": "NOUS Windows Gradle Bootstrap",
+      "status": "success",
+      "conclusion": "success",
+      "job_ids": [
+        "153093485802"
+      ],
+      "started_at": "2026-12-16T02:13:42Z",
+      "last_checked_at": "2026-12-16T02:21:06.913Z",
+      "next_action": "PR205 exact-head Windows bootstrap passed."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49699616382",
+      "branch": "integration/pr201-gradle-bootstrap-mainline-20261215",
+      "head_sha": "9fd37711a034d828fb7f42f7761f1ac2c8579e41",
+      "workflow": "Docs hygiene",
+      "status": "success",
+      "conclusion": "success",
+      "job_ids": [
+        "153093496407"
+      ],
+      "started_at": "2026-12-16T02:13:42Z",
+      "last_checked_at": "2026-12-16T02:21:06.913Z",
+      "next_action": "PR205 exact-head docs hygiene passed."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49699616310",
+      "branch": "integration/pr201-gradle-bootstrap-mainline-20261215",
+      "head_sha": "9fd37711a034d828fb7f42f7761f1ac2c8579e41",
+      "workflow": "NOUS Agent Continuity Gate",
+      "status": "success",
+      "conclusion": "success",
+      "job_ids": [
+        "153093452726"
+      ],
+      "started_at": "2026-12-16T02:13:42Z",
+      "last_checked_at": "2026-12-16T02:21:06.913Z",
+      "next_action": "PR205 exact-head continuity gate passed."
     }
   ],
   "deferred_workstreams": [
@@ -1250,14 +1417,14 @@
     "permissions": "Read-only: actions, contents, pull-requests",
     "status": "latest recovery snapshot succeeded on main 003e51e; artifact 16937869817 available",
     "note": "Snapshot artifacts capture main, open PR heads, recent workflow runs and active job IDs. They do not mutate source or recover uncommitted workspaces.",
-    "latest_successful_run_id": "49685054826",
-    "latest_artifact_id": "16948541067",
-    "latest_artifact_name": "nous-agent-recovery-snapshot-101",
-    "latest_artifact_sha256": "9940d4a4c5ce5af20848b7d5f36206c9415ac9ad000d3ff815b350ae03b08cb9",
-    "latest_snapshot_at_utc": "2026-12-16T00:36:55Z",
-    "snapshot_main_sha": "d0e58d96ee2be1083b27fd0335f76904f5f92b32",
+    "latest_successful_run_id": "49699497139",
+    "latest_artifact_id": "16954910976",
+    "latest_artifact_name": "nous-agent-recovery-snapshot-104",
+    "latest_artifact_sha256": "f6a72f9e48cc89249f3648b08f3414ada9c72669190d2a13ca2816d701c823a1",
+    "latest_snapshot_at_utc": "2026-12-16T02:12:54Z",
+    "snapshot_main_sha": "4426258fd7fae34c0ec6582d7c872f554bf93f74",
     "open_prs": 7,
-    "active_jobs_at_snapshot": 0,
+    "active_jobs_at_snapshot": 2,
     "artifact_retention_expires_at": "2027-01-14T21:19:41Z"
   },
   "continuity_project": {
@@ -1277,40 +1444,52 @@
     "note": "Snapshot workflow reads live open PR refs and Actions runs/jobs and uploads a 30-day artifact; it does not mutate main. Continuity ledger validator now checks process registry identity, status, exact SHA shape, job identifiers and next actions."
   },
   "live_observation": {
-    "observed_at_utc": "2026-12-16T02:12:13.427Z",
-    "main_sha_before_ledger_commit": "d0e58d96ee2be1083b27fd0335f76904f5f92b32",
+    "observed_at_utc": "2026-12-16T02:21:06.913Z",
+    "main_sha_before_documentation_commit": "4426258fd7fae34c0ec6582d7c872f554bf93f74",
     "open_prs": [
       {
         "pr": 204,
         "branch": "integration/pr195-combined-mainline-20261215",
         "head_sha": "440d28c0885295b76febd6d562bcd5cfdceb038f",
         "ahead": 54,
-        "behind": 21,
-        "status": "android_and_process_death_running_docs_and_continuity_passed"
+        "behind": 24,
+        "status": "android_and_process_death_running_docs_and_continuity_passed",
+        "runs": {
+          "android": "49699092316",
+          "process_death": "49699092336"
+        }
       },
       {
         "pr": 205,
         "branch": "integration/pr201-gradle-bootstrap-mainline-20261215",
-        "head_sha": "8ff45d450813f8ed5fdfab4d5f593e10eb2a9275",
-        "ahead": 51,
-        "behind": 17,
-        "status": "linux_windows_docs_continuity_passed_android_retry_running_process_death_pending"
+        "head_sha": "9fd37711a034d828fb7f42f7761f1ac2c8579e41",
+        "ahead": 55,
+        "behind": 20,
+        "status": "android_and_process_death_running_linux_pending_windows_docs_continuity_passed",
+        "runs": {
+          "android": "49699616243",
+          "process_death": "49699616290",
+          "linux": "49699616218",
+          "windows": "49699616260",
+          "docs": "49699616382",
+          "continuity": "49699616310"
+        }
       },
       {
         "pr": 199,
         "branch": "security/html-cdata-linear-parser-20261214",
         "head_sha": "6a01e1395d7212dcb689efd45cfadd7b53f606e3",
         "ahead": 121,
-        "behind": 99,
-        "status": "blocked_no_exact_head_ci"
+        "behind": 102,
+        "status": "dirty_no_exact_head_ci_all_17_review_threads_resolved"
       },
       {
         "pr": 203,
         "branch": "ui/message-metadata-progressive-disclosure-20261215",
-        "head_sha": "373a990a3425af20c983a007b5bbfe6810eeb308",
-        "ahead": 70,
-        "behind": 99,
-        "status": "blocked_no_exact_head_ci_non_mergeable"
+        "head_sha": "66cbd34c8d130046fe346b9f03823615fd488fc4",
+        "ahead": 72,
+        "behind": 102,
+        "status": "dirty_no_exact_head_ci_all_9_review_threads_resolved_latest_provider_sink_fix"
       },
       {
         "pr": 195,
@@ -1331,7 +1510,7 @@
         "status": "draft_superseded_by_205"
       }
     ],
-    "integration_status": "Seven PRs open. #204 is the active security/restore candidate with Android and process-death checks running; docs and continuity pass. #205 has exact-head Linux/Windows/docs/continuity passes; Android rerun attempt 2 is active after plugin resolution failure, and process-death is queued. #199/#203 remain diverged without exact-head validation. No merge or Build379."
+    "integration_status": "Seven PRs open. #204 is the active security/restore candidate with exact-head Android and process-death running; docs and continuity pass. #205 is mergeable at GitHub's conflict check but blocked pending exact-head Android, process-death and Linux bootstrap; Windows/docs/continuity pass. #199/#203 are dirty and 102 commits behind; their review threads are resolved but exact-head validation is missing. No merge or Build379."
   },
   "review_summary": {
     "inline_threads_total": 161,
@@ -1369,10 +1548,10 @@
     },
     "latest_review_state_by_pr": {
       "195": "COMMENTED",
-      "199": "COMMENTED",
+      "199": "COMMENTED_ALL_CURRENT_THREADS_RESOLVED",
       "200": "COMMENTED",
       "201": "COMMENTED",
-      "203": "COMMENTED",
+      "203": "COMMENTED_ALL_CURRENT_THREADS_RESOLVED",
       "204": "PENDING_FRESH_REVIEW",
       "205": "COMMENTED_ALL_CURRENT_THREADS_RESOLVED"
     },
@@ -1395,7 +1574,7 @@
       "205": 0
     },
     "branch_protection_read": "403 resource not accessible by integration; verify approval requirement in GitHub settings",
-    "interpretation": "All current PR205 inline review threads are resolved after fixes, but that is not an approval. PR204 has no current review evidence. Both candidates still require fresh independent review and an authorized approval; branch protection API read returned 403.",
+    "interpretation": "PR199 has 17/17 and PR203 9/9 inline threads resolved; PR205 has 3/3 resolved; PR204 has no current review evidence. Resolved comments are not approvals. Both active candidates require fresh independent review and an authorized approval. Branch-protection API read returned 403.",
     "latest_review_state": "COMMENTED/REVIEW_IN_PROGRESS",
     "approvals_current_candidates": 0
   }

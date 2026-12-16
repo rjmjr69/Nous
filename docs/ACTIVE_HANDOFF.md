@@ -1,9 +1,9 @@
 # Active NOUS Agent Handoff
 
-**Live checkpoint:** 2026-12-16 02:12 UTC, verified against live GitHub refs and Actions.
-**Current main before this handoff commit:** 819216d1f8376f34181f06c496c36461cb070120. Re-fetch main after this documentation commit; the machine ledger was synchronized immediately before it.
-**Owner direction:** continue forensic review, repair confirmed defects, keep independent workstreams moving, and finish validated work into main. Do not wait idle for CI. Do not merge candidates without exact-head evidence, review and current-main reconciliation. Avoid creating branches that are left idle.
-**Dropbox:** Paper handoff revision 115, control center 288, roadmap 215 and build history 212 remain the last verified revisions. Their top status is stale and must be synchronized after this GitHub checkpoint.
+**Live checkpoint:** 2026-12-16 02:18 UTC, verified against live GitHub refs, Actions and Dropbox Paper.
+**Current main before this consolidated documentation commit:** 4426258fd7fae34c0ec6582d7c872f554bf93f74. Re-fetch main after this commit.
+**Owner direction:** continue forensic review, repair confirmed defects, keep independent workstreams moving, and finish validated work into main. Do not wait idle for CI. Do not merge candidates without exact-head evidence, current-main reconciliation, independent review and owner authorization. Avoid creating branches that are left idle.
+**Dropbox:** synchronized Paper revisions — handoff 117, control center 289, roadmap 216, build history 213. Build378 installer/source/diagnostics/supply-chain archives remain verified. No Build379 archive is claimed.
 
 ## Current live integration status
 
@@ -11,39 +11,39 @@
 - Latest integrated application remains **Build378**, version **1.10.324**, versionCode **378**, app source b3f969c62f8faea92257b52856cb43a7dbda673f.
 - Full APK: 49,988,742 bytes; SHA-256 afbd0068f312bb5ee1882f7971ea5aa7f9a7d21e688f1b367323d7357a7aa770.
 - Lite APK: 28,936,332 bytes; SHA-256 9f1fba0b2ecd89991b1de9c6985fa1d5de84f75c4b660b7efa425a6282f8e0a8.
-- Build378 exact-main Android CI run 49412900410; these remain the latest verified integrated APKs. No Build379 mainline APK or physical ARM64 acceptance is verified.
-- Current main before this handoff commit is 819216d1f8376f34181f06c496c36461cb070120. Docs hygiene 49685054763 and recovery snapshot 49685054826 passed on its parent d0e58d96ee2be1083b27fd0335f76904f5f92b32; snapshot artifact 16948541067. The continuity gate is expected to run on this docs commit; verify its exact result rather than assuming success.
+- Exact-main Android CI run 49412900410 remains the latest verified integrated APK source. Main docs hygiene 49699497085, continuity 49699497124 and recovery snapshot 49699497139 all passed on main SHA 4426258fd7fae34c0ec6582d7c872f554bf93f74; snapshot artifact 16954910976.
+- No Build379 mainline APK or physical ARM64 owner-device acceptance is verified.
 
 ### PR #204 — security, restore and credential durability
-- Branch: integration/pr195-combined-mainline-20261215; exact head 440d28c0885295b76febd6d562bcd5cfdceb038f.
-- Compared with current main: **54 ahead / 21 behind**. Main is not an ancestor; reconcile before merge.
+- Branch integration/pr195-combined-mainline-20261215; exact head 440d28c0885295b76febd6d562bcd5cfdceb038f.
+- Compared with current main: **54 ahead / 24 behind**. GitHub mergeability is unknown; reconcile before merge.
 - Docs hygiene 49699092307 and continuity 49699092247 passed on this exact head.
 - Android Full/Lite run 49699092316 and process-death/no-replay run 49699092336 are running.
-- Forensic failure fixed: the test at SecureKeyVaultReadPolicyTest.kt:268 expected IllegalStateException, but the production policy uses Kotlin require() and correctly throws IllegalArgumentException; existing helper tests confirm that contract. The assertion now matches the actual policy. The previous Android run was cancelled after reporting this test failure; do not count it as a pass.
+- Forensic failure fixed: SecureKeyVaultReadPolicyTest.kt:268 expected IllegalStateException, but the production policy uses Kotlin require() and correctly throws IllegalArgumentException; existing helper tests confirm that contract. The assertion now matches the actual policy. The previous Android run was cancelled after reporting this test failure; do not count it as a pass.
 - PR #195 and #200 remain superseded; do not merge them independently.
 
 ### PR #205 — bounded Gradle bootstrap hardening
-- Branch: integration/pr201-gradle-bootstrap-mainline-20261215; exact head 8ff45d450813f8ed5fdfab4d5f593e10eb2a9275.
-- Compared with current main: **51 ahead / 17 behind**. Reconcile before merge.
-- Exact-head Linux bootstrap 49698971323, Windows bootstrap 49698971199, docs hygiene 49698971238, and continuity 49698971270 passed.
-- Android run 49698971281 attempt 1 failed while resolving the external CycloneDX Gradle plugin marker; its failed job was rerun as attempt 2 (job 153091977265), currently running.
-- Exact-head process-death run 49698971277 is queued. The previous run on older head c24403c failed because emulator Android system services repeatedly failed to start com.android.phone and the foreground probe timed out; this was not a proven app assertion failure.
-- Three current CodeRabbit inline findings were verified and resolved: POSIX installer lock now writes the actual PID ($$); Windows response-body reads use synchronous per-read timeouts recalculated against one absolute deadline; and stale backup cleanup is outside the verified-cache promotion rollback block. Windows and Linux exact-head bootstrap workflows passed after these changes. A fresh independent review/approval is still required.
-- PR #201 remains superseded; do not merge it independently.
+- Branch integration/pr201-gradle-bootstrap-mainline-20261215; exact head 9fd37711a034d828fb7f42f7761f1ac2c8579e41.
+- Compared with current main: **55 ahead / 20 behind**. GitHub reports mergeable=true but mergeable_state=blocked; validation, review and mainline reconciliation remain.
+- Windows bootstrap 49699616260, docs hygiene 49699616382 and continuity 49699616310 passed on this exact head.
+- Android Full/Lite run 49699616243 and process-death/no-replay run 49699616290 are running. Linux bootstrap run 49699616218 is pending with no job assigned yet.
+- Exact-head fixes: POSIX installer lock records the actual PID ($$); Windows response-body reads use synchronous per-read timeouts recalculated against one absolute deadline; stale backup cleanup is outside the verified-cache promotion rollback block.
+- Three current CodeRabbit inline findings are resolved. A fresh independent review/approval is still required. PR #201 remains superseded.
 
 ### Remaining workstreams
-- PR #199 HTML/CDATA parser and bounded archive extraction: head 6a01e1395d7212dcb689efd45cfadd7b53f606e3, **121 ahead / 99 behind**, no exact-head validation. Preserve the smallest parser/archive security scope and reconcile; do not merge its historical branch wholesale.
-- PR #203 chat-first GUI and truthful provider attribution: head 373a990a3425af20c983a007b5bbfe6810eeb308, **70 ahead / 99 behind**, non-mergeable and without exact-head validation. Port only the minimal UI/provenance changes onto current MainActivity; preserve the uncluttered chat-first direction and require physical accessibility/visual acceptance.
-- Branch-protection read remains unavailable to this integration (GitHub API 403). Do not claim protection settings were verified or changed. Confirm approval requirements through authorized repository settings.
+- PR #199 HTML/CDATA parser and bounded archive extraction: head 6a01e1395d7212dcb689efd45cfadd7b53f606e3, **121 ahead / 102 behind**, GitHub mergeable=false / dirty. All 17 inline review threads are resolved, and regression coverage addresses CDATA fidelity, bounded link extraction, closing-tag scan complexity, linear metadata parsing, malformed metadata boundaries and bounded ZIP expansion. No exact-head validation; port the smallest coherent scope onto current main rather than merging 127 commits wholesale.
+- PR #203 chat-first GUI and provider provenance: head 66cbd34c8d130046fe346b9f03823615fd488fc4, **72 ahead / 102 behind**, GitHub mergeable=false / dirty. All 9 inline review threads are resolved. The latest change routes the Live Context serving-provider label through ProviderAttributionFormatter; no exact-head validation exists after that change. Port only minimal UI/provenance changes and require accessibility/physical ARM64 visual acceptance.
+- PR #195/#200 are superseded by #204; PR #201 is superseded by #205.
+- Branch-protection read remains unavailable to this integration (GitHub API 403). Do not claim protection settings were verified or changed.
 
 ## Immediate next actions
 
-1. Monitor #204 Android and process-death runs; inspect Full/Lite reports, lint, APK metadata, SBOM and OSV evidence.
-2. Monitor #205 Android retry and queued process-death run; inspect fresh exact-head APK artifacts if produced. If plugin resolution fails again, capture --info repository resolution evidence before changing plugin versions.
-3. Reconcile #204 and #205 with current main without overwriting candidate code; rerun exact-head Android, process-death, docs and continuity gates after reconciliation.
+1. Monitor #204 Android 49699092316 and process-death 49699092336; inspect Full/Lite reports, lint, APK metadata, SBOM and OSV evidence.
+2. Monitor #205 Android 49699616243, process-death 49699616290 and Linux bootstrap 49699616218. Inspect exact-head APK artifacts if produced.
+3. Reconcile #204 (24 behind) and #205 (20 behind) with current main without overwriting candidate code; rerun exact-head gates after reconciliation.
 4. Obtain fresh independent review and authorized approval; resolved inline comments are not approval.
-5. Continue #199 parser/archive and #203 minimal UI/provenance review in parallel. Do not let one CI wait block other work.
-6. Synchronize Dropbox Paper handoff, control center, roadmap and build history after the GitHub docs checkpoint. Keep Build378 as the latest verified integrated release until a new mainline Full/Lite build and artifacts are independently verified.
+5. Keep #199 parser/archive and #203 UI/provenance work moving in parallel, but port only minimal coherent changes after current integration candidates stabilize.
+6. Keep Dropbox Paper revisions 117/289/216/213 current. Build378 remains the latest verified integrated release until a new mainline Full/Lite build and artifacts are independently verified.
 
 ---
 
