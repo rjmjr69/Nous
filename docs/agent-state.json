@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-16T02:21:06.913Z",
+  "updated_at_utc": "2026-12-16T02:21:54.057Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "4426258fd7fae34c0ec6582d7c872f554bf93f74",
+    "latest_observed_main_sha": "f0f5e56b69015e4155b469289a29f0514480346b",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -31,7 +31,7 @@
       "conclusion": "success",
       "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "Main SHA before this consolidated documentation checkpoint: 4426258fd7fae34c0ec6582d7c872f554bf93f74. Build378 / 1.10.324 / versionCode 378 remains the latest verified integrated application, source b3f969c62f8faea92257b52856cb43a7dbda673f. Main docs hygiene 49699497085, continuity 49699497124, and recovery snapshot 49699497139 all passed on this exact SHA. Snapshot artifact 16954910976 (recovery snapshot 104) is verified. Dropbox Paper handoff/control center/roadmap/build-history revisions 117/289/216/213 are synchronized. No Build379 mainline APK is verified."
+    "note": "Main SHA before this continuity-ledger repair: f0f5e56b69015e4155b469289a29f0514480346b. Build378 / 1.10.324 / versionCode 378 remains latest verified integrated app. Docs hygiene 49700753262 and recovery snapshot 49700753276 passed on this SHA; recovery snapshot 105 artifact 16954923598. Continuity run 49700753245 failed because process_registry[44] lacked kind and stable id; that malformed entry is corrected in this commit and the continuity gate must pass on the new SHA."
   },
   "active_integration_candidate": {
     "pr": 204,
@@ -384,7 +384,7 @@
     "latest_archived_apk_set": "Build378 exact-main APK archive from workflow 49412900410; four canonical Dropbox archive files confirmed by metadata and content_hash.",
     "build377_gui_run_2810_archived": false,
     "combined_pr166_artifacts_archived": false,
-    "status": "Synced: Build378 archive remains verified; Paper handoff revision 117, control center 289, roadmap 216 and build history 213 reflect the current NOUS integration checkpoint. No Build379 artifact exists.",
+    "status": "Dropbox Paper remains synchronized to main parent 4426258 with revisions 117/289/216/213. The f0f5e56 continuity ledger defect is being repaired on main; synchronize the next checkpoint after the repaired continuity gate passes.",
     "document_sync": {
       "checked_at_utc": "2026-12-16T02:21:06.913Z",
       "handoff": {
@@ -455,7 +455,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Monitor PR204 Android 49699092316 and process-death 49699092336. Monitor PR205 Android 49699616243, process-death 49699616290 and Linux bootstrap 49699616218; Windows/docs/continuity passed on 9fd3771. Inspect exact-head Full/Lite artifacts if produced. Reconcile #204 (24 behind) and #205 (20 behind) with current main without overwriting code; rerun exact-head gates after reconciliation and obtain fresh independent review/approval. Port the smallest parser and chat-first/provenance changes from dirty #199/#203 only after integration candidates stabilize; both are 102 behind and have no exact-head CI. Dropbox Paper is synced at revisions 117/289/216/213. Build378 remains the latest verified integrated release; do not claim Build379.",
+  "next_action": "Verify the continuity gate on the next main SHA after the process_registry[44] repair. Continue monitoring PR204 Android 49699092316 and process-death 49699092336; monitor PR205 Android 49699616243, process-death 49699616290 and Linux bootstrap 49699616218. After gates pass, refresh GitHub/Dropbox checkpoint. Reconcile #204 (24 behind) and #205 (20 behind) with current main, then rerun exact-head validation and obtain independent review/approval.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -513,35 +513,32 @@
     }
   },
   "last_completed": {
-    "action": "Synchronized GitHub and Dropbox continuity records; repaired PR204 test contract, PR205 Gradle bootstrap defects, and PR203 Live Context provider attribution sink; completed forensic review of PR199 parser and process-death findings.",
+    "action": "Identified and corrected a continuity-gate schema defect in the machine ledger.",
     "evidence": [
-      "Main 4426258fd7fae34c0ec6582d7c872f554bf93f74: Docs hygiene 49699497085, continuity 49699497124 and recovery snapshot 49699497139 passed; artifact 16954910976.",
-      "PR204 head 440d28c: test expectation corrected from IllegalStateException to IllegalArgumentException because production require() and helper tests use IllegalArgumentException; Android 49699092316 and process-death 49699092336 are active; docs/continuity passed.",
-      "PR205 head 9fd3771: Windows bootstrap 49699616260, docs 49699616382 and continuity 49699616310 passed; Android 49699616243 and process-death 49699616290 are active; Linux 49699616218 is pending.",
-      "PR205 exact-head fixes: POSIX lock records $$; Windows response reads use bounded per-read ReadTimeout against one absolute deadline; successful cache promotion is not rolled back by backup-cleanup failure.",
-      "PR199: all 17 review threads resolved; code and regression tests cover literal CDATA, bounded link extraction, cached closing-tag search, linear metadata scanning, malformed boundary rejection and bounded ZIP expansion. Branch is dirty and 102 commits behind; no exact-head CI.",
-      "PR203 head 66cbd34: fixed raw Live Context provider attribution sink by routing actualProviderName through ProviderAttributionFormatter; all 9 review threads resolved. Branch is dirty and 102 commits behind; no exact-head CI.",
-      "Dropbox Paper synchronized: handoff 117, control center 289, roadmap 216, build history 213. Build378 archive unchanged; no Build379."
+      "Main continuity run 49700753245 failed because process_registry[44] lacked kind and a stable id; it was an incomplete historical cancellation record.",
+      "Filled the missing GitHub Actions process identity, branch, head, workflow and timestamps; added current main docs/continuity/snapshot run records with started_at and job IDs.",
+      "Main docs hygiene 49700753262 and recovery snapshot 49700753276 passed on f0f5e56; snapshot 105 artifact 16954923598.",
+      "PR204 and PR205 exact-head validations remain active; Build378 remains the latest verified integrated application."
     ]
   },
   "mainline_validation": {
     "merge_sha": "cb82bdb343488f97c329a5cf49917a461e891f6c",
     "android_ci_run_id": "49412900410",
     "process_death_run_id": "49373621544",
-    "docs_hygiene_run_id": "49699497085",
-    "continuity_run_id": "49699497124",
+    "docs_hygiene_run_id": "49700753262",
+    "continuity_run_id": "49700753245",
     "android_ci_status": "success_build378_source_b3f969c",
     "process_death_status": "historical_success_on_cb82bdb_not_build378",
     "docs_hygiene_status": "success",
-    "continuity_status": "success",
-    "latest_main_sha": "4426258fd7fae34c0ec6582d7c872f554bf93f74",
+    "continuity_status": "failed_process_registry_44_missing_kind_and_id",
+    "latest_main_sha": "f0f5e56b69015e4155b469289a29f0514480346b",
     "latest_process_death_harness_run_id": "49400529060",
     "latest_process_death_harness_status": "in_progress",
-    "note": "Main 4426258fd7fae34c0ec6582d7c872f554bf93f74: docs hygiene 49699497085, continuity 49699497124 and recovery snapshot 49699497139 all passed on this exact SHA. Snapshot artifact 16954910976 / recovery snapshot 104.",
-    "docs_hygiene_job_id": "153093052378",
-    "continuity_job_id": "153093046032",
-    "recovery_snapshot_run_id": "49699497139",
-    "recovery_snapshot_job_id": "153093167142",
+    "note": "Docs hygiene and recovery snapshot passed on f0f5e56. Continuity failed because process_registry[44] lacked kind and stable run ID; fixed in this commit, then rerun the gate on the new main SHA.",
+    "docs_hygiene_job_id": "153097212737",
+    "continuity_job_id": "153097212070",
+    "recovery_snapshot_run_id": "49700753276",
+    "recovery_snapshot_job_id": "153097212907",
     "recovery_snapshot_status": "success"
   },
   "dependency_merges": [
@@ -1258,10 +1255,15 @@
       "next_action": "PR205 exact-head continuity gate passed."
     },
     {
+      "kind": "github_actions",
+      "id": "49698971277",
+      "branch": "integration/pr201-gradle-bootstrap-mainline-20261215",
+      "head_sha": "8ff45d450813f8ed5fdfab4d5f593e10eb2a9275",
+      "workflow": "NOUS Android agent process-death recovery test",
       "status": "cancelled",
       "conclusion": "cancelled",
       "started_at": "2026-12-16T02:09:19Z",
-      "last_checked_at": "2026-12-16T02:21:06.913Z",
+      "last_checked_at": "2026-12-16T02:21:54.057Z",
       "next_action": "Older PR205 process-death run on 8ff45d4 was cancelled when the branch advanced to 9fd3771; exact-head process-death run 49699616290 is active."
     },
     {
@@ -1383,6 +1385,51 @@
       "started_at": "2026-12-16T02:13:42Z",
       "last_checked_at": "2026-12-16T02:21:06.913Z",
       "next_action": "PR205 exact-head continuity gate passed."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49700753262",
+      "branch": "main",
+      "head_sha": "f0f5e56b69015e4155b469289a29f0514480346b",
+      "workflow": "Docs hygiene",
+      "status": "success",
+      "conclusion": "success",
+      "job_ids": [
+        "153097212737"
+      ],
+      "started_at": "2026-12-16T02:21:13Z",
+      "last_checked_at": "2026-12-16T02:21:54.057Z",
+      "next_action": "Main docs hygiene passed on f0f5e56."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49700753245",
+      "branch": "main",
+      "head_sha": "f0f5e56b69015e4155b469289a29f0514480346b",
+      "workflow": "NOUS Agent Continuity Gate",
+      "status": "failure",
+      "conclusion": "failure",
+      "job_ids": [
+        "153097212070"
+      ],
+      "started_at": "2026-12-16T02:21:13Z",
+      "last_checked_at": "2026-12-16T02:21:54.057Z",
+      "next_action": "Continuity validator caught process_registry[44] missing kind and id; corrected in this ledger repair and must pass on the next main SHA."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49700753276",
+      "branch": "main",
+      "head_sha": "f0f5e56b69015e4155b469289a29f0514480346b",
+      "workflow": "NOUS Agent Recovery Snapshot",
+      "status": "success",
+      "conclusion": "success",
+      "job_ids": [
+        "153097212907"
+      ],
+      "started_at": "2026-12-16T02:21:13Z",
+      "last_checked_at": "2026-12-16T02:21:54.057Z",
+      "next_action": "Recovery snapshot 105 artifact 16954923598 captured main and PR process state."
     }
   ],
   "deferred_workstreams": [
@@ -1417,12 +1464,12 @@
     "permissions": "Read-only: actions, contents, pull-requests",
     "status": "latest recovery snapshot succeeded on main 003e51e; artifact 16937869817 available",
     "note": "Snapshot artifacts capture main, open PR heads, recent workflow runs and active job IDs. They do not mutate source or recover uncommitted workspaces.",
-    "latest_successful_run_id": "49699497139",
-    "latest_artifact_id": "16954910976",
-    "latest_artifact_name": "nous-agent-recovery-snapshot-104",
-    "latest_artifact_sha256": "f6a72f9e48cc89249f3648b08f3414ada9c72669190d2a13ca2816d701c823a1",
-    "latest_snapshot_at_utc": "2026-12-16T02:12:54Z",
-    "snapshot_main_sha": "4426258fd7fae34c0ec6582d7c872f554bf93f74",
+    "latest_successful_run_id": "49700753276",
+    "latest_artifact_id": "16954923598",
+    "latest_artifact_name": "nous-agent-recovery-snapshot-105",
+    "latest_artifact_sha256": "1b8e46b17ba6401e0179290e864dd139beb010099a70325f68fbab9574d4fc4f",
+    "latest_snapshot_at_utc": "2026-12-16T02:21:13Z",
+    "snapshot_main_sha": "f0f5e56b69015e4155b469289a29f0514480346b",
     "open_prs": 7,
     "active_jobs_at_snapshot": 2,
     "artifact_retention_expires_at": "2027-01-14T21:19:41Z"
