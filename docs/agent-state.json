@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-16T16:43:00Z",
+  "updated_at_utc": "2026-12-16T16:44:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -44,7 +44,7 @@
     "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
     "main_is_ancestor": false,
     "purpose": "Combined security and reliability candidate consolidating scheduler/restore/owner actions, credential durability, and shared-preference write serialization.",
-    "status": "BLOCKED_CURRENT_MAIN_RECONCILIATION_AND_FRESH_EXACT_HEAD_VALIDATION",
+    "status": "BLOCKED",
     "ahead_behind": {
       "ahead": 54,
       "behind": 29
@@ -92,7 +92,8 @@
       "Do not merge PR #195 or #200 independently; both are superseded by this combined candidate.",
       "Obtain fresh independent review and verify review/branch-protection requirements before merge.",
       "Physical ARM64 restore and owner-authorization acceptance remains mandatory.",
-      "Build379 Full/Lite verification and Dropbox archive are post-merge gates."
+      "Build379 Full/Lite verification and Dropbox archive are post-merge gates.",
+      "Current main d0370f8 is 29 commits ahead of this candidate's merge base; reconcile before merge and rerun all exact-head gates."
     ]
   },
   "component_branch_evidence": {
@@ -422,7 +423,7 @@
         "Owner ARM64 install and ordinary-question/interrupted-turn acceptance remain pending.",
         "Do not merge or bypass branch protection until current exact-head checks pass."
       ],
-      "next": "Repair the continuity-ledger schema findings on this branch (PR205's old check records must be marked unverified, and PR207 process-death must use an allowed unverified status), rerun Continuity on the corrected head, then monitor the exact-head Android Full/Lite run. Once gates pass, port the minimal existing PR #203 GUI/provenance changes onto this current-main candidate."
+      "next": "Set the active integration candidate's status to BLOCKED to reflect its current-main divergence, rerun the continuity validator on this exact branch head, then monitor the Android Full/Lite workflow. After governance and build checks pass, port the minimal existing PR #203 GUI/provenance changes onto the validated routing candidate."
     }
   ],
   "dropbox": {
@@ -500,7 +501,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Repair the continuity-ledger schema findings on this branch (PR205's old check records must be marked unverified, and PR207 process-death must use an allowed unverified status), rerun Continuity on the corrected head, then monitor the exact-head Android Full/Lite run. Once gates pass, port the minimal existing PR #203 GUI/provenance changes onto this current-main candidate.",
+  "next_action": "Set the active integration candidate's status to BLOCKED to reflect its current-main divergence, rerun the continuity validator on this exact branch head, then monitor the Android Full/Lite workflow. After governance and build checks pass, port the minimal existing PR #203 GUI/provenance changes onto the validated routing candidate.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -639,7 +640,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Repair the continuity-ledger schema findings on this branch (PR205's old check records must be marked unverified, and PR207 process-death must use an allowed unverified status), rerun Continuity on the corrected head, then monitor the exact-head Android Full/Lite run. Once gates pass, port the minimal existing PR #203 GUI/provenance changes onto this current-main candidate.",
+  "next": "Set the active integration candidate's status to BLOCKED to reflect its current-main divergence, rerun the continuity validator on this exact branch head, then monitor the Android Full/Lite workflow. After governance and build checks pass, port the minimal existing PR #203 GUI/provenance changes onto the validated routing candidate.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
