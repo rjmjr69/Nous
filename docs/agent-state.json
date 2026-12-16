@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T23:58:00Z",
+  "updated_at_utc": "2026-12-15T19:10:00-05:00",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "6fc279542d2dea094ad9f6932063e5cb8c657052",
+    "latest_observed_main_sha": "23fe4104fce06450c81adf6cda0306fc54dca667",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -31,7 +31,7 @@
       "conclusion": "success",
       "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "Observed main immediately before the current handoff/ledger refresh: 6fc279542d2dea094ad9f6932063e5cb8c657052. Exact-main Docs hygiene 49672253465, Continuity Gate 49672253320 and Recovery Snapshot 49672253400 passed; recovery artifact 16942002399 (nous-agent-recovery-snapshot-86) is available. Build378 remains latest verified integrated app source b3f969c62f8faea92257b52856cb43a7dbda673f (1.10.324, versionCode 378); Full/Lite sizes and SHA-256 were previously verified. No Build379 APK is verified. Latest exact-head candidate #204 is 5e96edca41d18608c6bd2e4c105258979c13e975 (53/6); Android run 49672683674 is still running, process-death 49672683600 passed, docs 49672683601 and continuity 49672683651 passed. PR #205 latest head after its checkpoint doc commit is c24403cd01cfee14b2476228faeff6af33fe267a (41/2); no exact-head workflows yet. Handoff commit bcea311afe63fe92fdd63fed99febedc19285e49; re-fetch main after ledger commit."
+    "note": "Observed main immediately before this ledger update: 23fe4104fce06450c81adf6cda0306fc54dca667 (the prior commit updated ACTIVE_HANDOFF and the current live integration ledger). Docs hygiene, continuity and recovery snapshot passed on immediately preceding main 6fc279542d2dea094ad9f6932063e5cb8c657052 (runs 49672253465, 49672253320, 49672253400; artifact 16942002399). Dropbox Paper handoff/control-center/roadmap/build-history updated to revisions 112/285/212/209. Build378 remains latest verified integrated release; no Build379. PR204 Android CI 49672683674 remains in progress; exact-head process-death/docs/continuity passed. PR205 current head c24403cd01cfee14b2476228faeff6af33fe267a has no exact-head CI. Re-fetch main after this ledger commit."
   },
   "active_integration_candidate": {
     "pr": 204,
@@ -437,30 +437,30 @@
     "latest_archived_apk_set": "Build378 exact-main APK archive from workflow 49412900410; four canonical Dropbox archive files confirmed by metadata and content_hash.",
     "build377_gui_run_2810_archived": false,
     "combined_pr166_artifacts_archived": false,
-    "status": "Dropbox Paper handoff/control-center/roadmap/build history synchronized through prior main checkpoint 003e51e85ed2f023142f7dd61e184f33506d21a7; must append current integration checkpoint after GitHub ledger is refreshed. Build378 installer/source/diagnostics/supply-chain archives metadata-verified. Current #204/#205 source archives not uploaded.",
+    "status": "Dropbox Paper handoff/control-center/roadmap/build history synchronized to main checkpoint 23fe4104fce06450c81adf6cda0306fc54dca667 (revisions 112/285/212/209). Build378 archive metadata verified. PR204/205 source archives not yet uploaded.",
     "document_sync": {
-      "checked_at_utc": "2026-12-15T23:18:00Z",
+      "checked_at_utc": "2026-12-15T19:10:00-05:00",
       "handoff": {
         "title": "NOUS CONTINUATION HANDOFF — December 15, 2026",
-        "revision": "111",
+        "revision": "112",
         "file_id": "id:neeG4a7ngUAAAAAAAAAAXQ"
       },
       "control_center": {
         "title": "NOUS Project Control Center — Must-Do, Must-Read & Progress Log",
-        "revision": "284",
+        "revision": "285",
         "file_id": "id:neeG4a7ngUAAAAAAAAAAUw"
       },
       "roadmap": {
         "title": "NOUS CURRENT UNIVERSAL ASSISTANT ROADMAP — December 15, 2026",
-        "revision": "211",
+        "revision": "212",
         "file_id": "id:neeG4a7ngUAAAAAAAAAAWQ"
       },
       "build_history": {
         "title": "NOUS CURRENT BUILD AND INTEGRATION HISTORY — December 15, 2026",
-        "revision": "208",
+        "revision": "209",
         "file_id": "id:neeG4a7ngUAAAAAAAAAAWw"
       },
-      "main_sha": "003e51e85ed2f023142f7dd61e184f33506d21a7"
+      "main_sha": "23fe4104fce06450c81adf6cda0306fc54dca667"
     },
     "build378_artifacts": [
       {
@@ -508,7 +508,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "1) Finish PR204 exact-head Full/Lite run 49672683674; inspect failures, lint/R8/size/SBOM and artifact metadata. 2) Reconcile six mainline commits on PR204 and two on PR205 without dropping candidate changes; rerun affected exact-head gates. 3) Obtain exact-head Windows/POSIX/Android/process-death validation on PR205 head c24403cd. 4) Reconcile PR199 parser and PR203 UI as isolated candidates. 5) Obtain independent review/approval; close legacy PRs only after replacement candidates merge. 6) Keep Dropbox Paper synced after GitHub source-of-truth docs are current; archive current branch source after validation. 7) Only then merge and produce Build379 Full/Lite.",
+  "next_action": "1) Recheck PR204 Full/Lite run 49672683674 until completion; inspect test reports and APK/SBOM artifacts. 2) Reconcile mainline docs-only commits to PR204 and PR205; rerun exact-head gates. 3) Trigger exact-head validation for PR205 current head c24403cd, including Windows/POSIX bootstrap, Android Full/Lite and process-death. 4) Review PR199 and PR203 changed-file scopes; split/merge only independently validated changes. 5) Close old duplicate PRs only after replacement merge; preserve branch history. 6) Update GitHub and Dropbox records after material changes; produce Build379 only after post-merge validation.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -738,7 +738,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "1) Finish PR204 exact-head Full/Lite run 49672683674; inspect failures, lint/R8/size/SBOM and artifact metadata. 2) Reconcile six mainline commits on PR204 and two on PR205 without dropping candidate changes; rerun affected exact-head gates. 3) Obtain exact-head Windows/POSIX/Android/process-death validation on PR205 head c24403cd. 4) Reconcile PR199 parser and PR203 UI as isolated candidates. 5) Obtain independent review/approval; close legacy PRs only after replacement candidates merge. 6) Keep Dropbox Paper synced after GitHub source-of-truth docs are current; archive current branch source after validation. 7) Only then merge and produce Build379 Full/Lite.",
+  "next": "1) Recheck PR204 Full/Lite run 49672683674 until completion; inspect test reports and APK/SBOM artifacts. 2) Reconcile mainline docs-only commits to PR204 and PR205; rerun exact-head gates. 3) Trigger exact-head validation for PR205 current head c24403cd, including Windows/POSIX bootstrap, Android Full/Lite and process-death. 4) Review PR199 and PR203 changed-file scopes; split/merge only independently validated changes. 5) Close old duplicate PRs only after replacement merge; preserve branch history. 6) Update GitHub and Dropbox records after material changes; produce Build379 only after post-merge validation.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
