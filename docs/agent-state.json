@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-16T16:16:43.418Z",
+  "updated_at_utc": "2026-12-16T16:18:38.915Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1788,15 +1788,18 @@
     "regression_test_commit": "74aac73073562f2f6259d31b8cba4aad67b4c207",
     "handoff_commit": "b48e4852dae3d2204f1d7d933c16db94a4b2a393",
     "defect": "Prior-turn cleanup retained marker-only assistant protocol messages; hasToolTranscript then selected an empty toolCapableRoutes list for a fresh ordinary question.",
-    "repair": "Discard all prior messages with a nonblank protocolRole, nonempty toolCalls, or nonblank toolCallId before a new execute() turn. Preserve current-turn exact-model pinning. Distinguish empty ordinary provider eligibility from an unavailable active tool transcript, and explain Free Only eligibility without permitting paid routes.",
+    "repair": "Discard prior-turn provider protocol messages, tool-call payloads and IDs; preserve current-turn exact provider/model pinning; distinguish empty ordinary route lists from unavailable active tool transcripts; give mainline-accurate Free Only guidance without referring to a Gemini attestation UI that is not yet in main.",
     "regression_test": "staleAssistantProtocolMarkerWithoutToolCallsDoesNotBlockOrdinaryQuestion; emptyOrdinaryRouteListReportsProviderEligibilityNotToolTranscriptFailure",
-    "validation": "Docs hygiene and continuity passed on earlier source/test head 8930e2eeb996e18abf9214b600d1ce54d58791d3. Roadmap and PR metadata were subsequently updated; exact latest head must complete fresh validation. No APK or merge claim.",
+    "validation": "Docs hygiene and continuity passed on earlier heads; Android runs were cancelled by rapid successive commits. Exact final-head Full/Lite tests, lint, APK assembly and process-death/no-replay must be rerun. No APK or merge claim.",
     "next_action": "Validate latest PR head after roadmap/state documentation commits, repair failures, and verify Full/Lite APKs plus ordinary-question behavior on owner device.",
     "coordinator_empty_route_diagnostic_commit": "b724feb56598075c37645deffaf14cb0e049b26a",
     "no_route_regression_test_commit": "fd25c999690d724c350d013c1e13dba77073a6e7",
     "handoff_followup_commit": "938dccfe3754e7d418b88115be31ea8dc8374fa1",
     "roadmap_commit": "2968e2766dbbc50ee9a9cdf9ff37c781dc2e3e5d",
     "pr_number": 207,
-    "current_head_before_state_refresh": "2968e2766dbbc50ee9a9cdf9ff37c781dc2e3e5d"
+    "current_head_before_state_refresh": "2968e2766dbbc50ee9a9cdf9ff37c781dc2e3e5d",
+    "mainline_diagnostic_commit": "81243a0298590e9de9a0fae1686fa78305607980",
+    "handoff_diagnostic_commit": "546a2f7353cc0b71b89f2eb8ce4c86d1e386be67",
+    "current_head_before_final_validation": "546a2f7353cc0b71b89f2eb8ce4c86d1e386be67"
   }
 }
