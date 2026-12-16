@@ -86,7 +86,7 @@ class OpenRouterChatToolLoopCoordinator(
                     hasToolTranscript ->
                         "A tool transcript cannot be resumed because no tool-capable route is eligible. Start a new turn; prior tool calls will not be replayed."
                     else ->
-                        "No provider route is eligible under the current routing and Free Only settings. Verify a free provider credential or confirm the Gemini project's Free Tier; paid routes remain blocked."
+                        "No provider route is eligible under the current Free Only and credential settings. Configure a verified free provider route or an available on-device model; paid routes remain blocked."
                 }
                 return OpenRouterToolLoopResult(lastProviderId, lastEvent, rounds, callsExecuted, reason)
             }
