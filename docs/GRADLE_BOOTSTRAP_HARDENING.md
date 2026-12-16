@@ -130,3 +130,4 @@ The exact-head review identified three additional hardening requirements; all we
 
 The branch remains unmerged until exact-head Android Full/Lite and process-death/no-replay pass, current-main changes are reconciled, and a fresh independent review/approval is obtained. The earlier Build378 artifact from head c24403c is historical and must not be represented as an artifact from this updated head.
 
+The process-death workflow path filters also include this hardening document. Updating the documented bootstrap acceptance contract therefore re-runs the process-death/no-replay gate at the new exact PR head instead of leaving the latest documentation-only checkpoint without a current acceptance run.
