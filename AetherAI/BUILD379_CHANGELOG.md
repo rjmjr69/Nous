@@ -9,13 +9,13 @@
 - Ordinary questions recover to the configured eligible provider after stale or interrupted tool-protocol markers from earlier turns; old tool calls are not replayed.
 - Assistant messages retain concise route/provider/model provenance, fallback status/reason, and reported token/cost information.
 - Verbose route order and per-attempt diagnostics are collapsed by default and expand with a short, accessible transition; state is saved per message.
-- Actual upstream serving-provider attribution is never inferred from the configured provider. Missing upstream metadata is explicitly shown as not reported.
+- Actual upstream serving-provider attribution is never inferred from the responding provider. Missing upstream metadata is explicitly shown as not reported.
 
 ## Reliability and validation changes
 
 - Regression tests cover stale marker-only assistant messages, orphaned prior tool transcripts, orphaned tool-call IDs, and ordinary Gemini route recovery when no OpenRouter tool route is eligible.
 - Provider-attribution tests cover missing values, whitespace, control/bidirectional characters, and bounded labels.
-- Process-death CI uses an API 30 AOSP ATD arm64-v8a test image on the canary channel with animations disabled, a bounded result-file read, and an exported ADB timeout wrapper in the child probe shell.
+- Process-death CI uses an API 30 AOSP ATD x86_64 test image for the Linux runner with animations disabled, a bounded result-file read, and an exported ADB timeout wrapper in the child probe shell.
 - Existing lifecycle race coverage already includes the startup-snapshot fix; it is preserved rather than recreated.
 
 ## Security and compatibility
@@ -32,3 +32,8 @@
 - [ ] Independent review/approval.
 - [ ] Full/Lite APK metadata, SHA-256 and provenance.
 - [ ] Physical ARM64 installation and owner acceptance.
+
+
+## First validation repair
+
+The initial combined candidate failed Kotlin compilation due to a duplicated provider badge and an extra closing brace in `MainActivity.kt`; both are corrected. Provider metadata is labelled as the responding adapter, not as the configured primary provider. The first process-death emulator never booted because its ARM64 system image was incompatible with the x86_64 hosted runner; the CI image is corrected to x86_64 AOSP ATD. Fresh exact-head validation is required.

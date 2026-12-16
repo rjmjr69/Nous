@@ -5612,7 +5612,7 @@ private fun NousApp(
                         onCopyDiagnostics = {
                             copyText(buildString {
                                 appendLine("NOUS routing diagnostics")
-                                appendLine("Configured provider: ${m.providerName}")
+                                appendLine("Responding provider: ${m.providerName}")
                                 appendLine("Requested model: ${m.modelId}")
                                 appendLine("Actual model: ${m.actualModelId.ifBlank { "Not reported by provider" }}")
                                 appendLine("Actual serving provider: ${com.aetherai.app.data.ProviderAttributionFormatter.actualServingProvider(m.actualProviderName)}")
@@ -10777,32 +10777,6 @@ private fun MessageBubble(
                             Text(
                                 text = badgeLabel,
                                 color = if (message.didFailOver) NousPalette.PearlSilver else NousPalette.SoftLavender,
-                                fontSize = 10.sp,
-                                maxLines = 1
-                            )
-                        }
-                    }
-                }
-                if (!message.fromUser && (message.providerName.isNotBlank() || message.modelId.isNotBlank())) {
-                        val badgeLabel = buildString {
-                            if (message.didFailOver) append("Fallback → ")
-                            if (message.providerName.isNotBlank()) append(message.providerName)
-                            if (message.modelId.isNotBlank()) {
-                                if (isNotEmpty()) append(" · ")
-                                append(message.modelId)
-                            }
-                        }
-                        Box(
-                            modifier = Modifier
-                                .background(
-                                    if (message.didFailOver) NousPalette.DeepPurple else NousPalette.VoidBlack,
-                                    RoundedCornerShape(999.dp)
-                                )
-                                .padding(horizontal = 8.dp, vertical = 2.dp)
-                        ) {
-                            Text(
-                                text = badgeLabel,
-                                color = if (message.didFailOver) NousPalette.PearlSilver else NousPalette.SoftLavender,
                                 fontSize = 11.sp,
                                 maxLines = 1
                             )
@@ -10850,7 +10824,7 @@ private fun MessageBubble(
                         )
                         if (message.providerName.isNotBlank()) {
                             Text(
-                                "Configured provider: ${message.providerName}",
+                                "Responding provider: ${message.providerName}",
                                 color = Muted,
                                 fontSize = 11.sp,
                                 lineHeight = 15.sp

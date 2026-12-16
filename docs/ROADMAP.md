@@ -338,8 +338,15 @@ Enforced by: (test path, CI check, or setting)
 
 ## Build379 candidate — ordinary chat recovery and progressive disclosure
 
-Build379 (versionCode 379, versionName 1.10.325) is the next installable candidate, not yet an integrated release. Its scope combines the validated stale-tool-transcript routing repair with the existing PR #203 progressive route-detail disclosure and truthful provider-attribution work. The transcript keeps route mode, configured provider, requested/actual model, actual serving provider when reported, fallback reason, and reported token/cost data visible; verbose planned order and per-attempt traces start collapsed behind an accessible per-message Show/Hide control. Provider labels are sanitized at display boundaries without changing stored metadata.
+Build379 (versionCode 379, versionName 1.10.325) is the next installable candidate, not yet an integrated release. Its scope combines the validated stale-tool-transcript routing repair with the existing PR #203 progressive route-detail disclosure and truthful provider-attribution work. The transcript keeps route mode, responding provider, requested/actual model, actual serving provider when reported, fallback reason, and reported token/cost data visible; verbose planned order and per-attempt traces start collapsed behind an accessible per-message Show/Hide control. Provider labels are sanitized at display boundaries without changing stored metadata.
 
-The candidate also carries the bounded ADB result-read fix and the child-shell ADB timeout-wrapper export needed by process-death/no-replay CI, plus the API 30 AOSP ATD low-noise test profile (arm64-v8a system image on the canary channel; x86_64 is not a supported AOSP ATD target). These are test-harness changes, not a claim of Android API 30 compatibility coverage.
+The candidate also carries the bounded ADB result-read fix and the child-shell ADB timeout-wrapper export needed by process-death/no-replay CI, plus the API 30 AOSP ATD low-noise test profile (x86_64 system image for the x86_64 Linux runner). These are test-harness changes, not a claim of Android API 30 compatibility coverage.
 
 Release gates: exact-head Full/Lite unit tests, lint, R8, APK assembly and size budgets (Lite ceiling 29,360,128 bytes), SBOM/OSV, docs hygiene, continuity, process-death/no-replay, fresh independent review, and physical ARM64 owner acceptance. No production signing or device acceptance is implied by CI artifact creation. Free Only and paid-route restrictions remain unchanged.
+
+
+## Build379 validation repair — 2026-12-16
+
+The first combined Build379 CI run exposed a duplicated Compose provider badge and an extra closing brace in `MessageBubble`; both have been removed while preserving the original badge and the remaining message content inside its `Column`. The badge uses 11sp. Provider attribution now says `Responding provider` because the stored `providerName` identifies the adapter that returned the response, not necessarily the configured primary provider.
+
+The process-death emulator failed before test execution because an arm64-v8a AOSP ATD image cannot boot under QEMU on the x86_64 GitHub-hosted runner. The CI image is changed to x86_64 API 30 AOSP ATD. Physical ARM64 installation remains a separate owner gate.

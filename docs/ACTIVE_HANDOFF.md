@@ -787,3 +787,12 @@ A final display-sink audit found two raw provider-name outputs remaining after t
 - No exact-head CI or process-death result found for this PR; all sanitizer changes remain unvalidated.
 - PR #199 latest head remains `6a01e1395d7212dcb689efd45cfadd7b53f606e3`, 121 ahead / 94 behind; bounded archive extraction repair is unvalidated.
 - PR #204/#205 exact-head workflows remain in progress. Do not close the draft legacy PRs or publish Build379.
+
+
+## Build379 validation failure analysis and repair — December 16, 2026
+
+The first combined Build379 exact-head run was not green. Android Full/Lite compilation failed at `MainActivity.kt:11077` with `Syntax error: Expecting a top level declaration`. Root cause was a duplicated provider badge followed by an extra brace that closed the message `Column` early. The repair removes the duplicate block and premature brace, preserves the original header badge at 11sp, and adds a static regression check. A separate CodeRabbit finding correctly noted that `ChatMessage.providerName` is the responding adapter, not necessarily the configured primary; transcript and copied diagnostics now say `Responding provider`.
+
+The process-death workflow failed before test execution: the hosted Linux runner is x86_64, but the workflow installed an arm64-v8a AOSP ATD image. Emulator logs explicitly state that ARM64 guests are unsupported by QEMU2 on an x86_64 host. The CI profile now uses x86_64 API 30 AOSP ATD; physical ARM64 owner testing remains required.
+
+Previous exact-head runs: Android `49851392193` failed compilation; process-death `49851392420` failed emulator boot; docs hygiene and continuity passed on the earlier checkpoint. Neither failed run is release evidence. Current correction is being committed and must receive fresh Android Full/Lite, docs, continuity and process-death checks before any APK is offered as Build379.

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-16T16:44:00Z",
+  "updated_at_utc": "2026-12-16T17:15:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -497,11 +497,13 @@
     "PR #166 updater Install Upgrade was enabled solely by a nonblank URL. Commit 5c86e2dc2e70ff15ca8afb6236631355e046099b now requires a newer update plus a trusted cached SHA-256 and clears eligibility when the URL changes."
   ],
   "owner_gates": [
-    "Install the exact PR #171 integrated mainline Full/Lite APK after merge; verify active-chat header, Chat/Tasks/More destinations, routing dropdown, backup/restore, keyboard/landscape/resizing and accessibility.",
-    "Physical ARM64 acceptance is pending; CI is not device acceptance.",
-    "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
+    "Fresh exact-head Android Full/Lite unit tests, lint, R8, APK assembly, Lite/Full size budgets, SBOM and OSV must pass.",
+    "Fresh exact-head process-death/no-replay on x86_64 AOSP ATD must pass.",
+    "Fresh docs hygiene and continuity must pass after ledger update.",
+    "Independent human approval remains required; automated review is not approval.",
+    "Owner ARM64 installation and ordinary-question/interrupted-turn acceptance remain pending."
   ],
-  "next_action": "Set the active integration candidate's status to BLOCKED to reflect its current-main divergence, rerun the continuity validator on this exact branch head, then monitor the Android Full/Lite workflow. After governance and build checks pass, port the minimal existing PR #203 GUI/provenance changes onto the validated routing candidate.",
+  "next_action": "Commit the Build379 Kotlin syntax/provider-label repair and x86_64 emulator correction, update this exact-head ledger, then monitor fresh exact-head Android Full/Lite and process-death CI. Repair any new findings before publishing APKs.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -558,17 +560,7 @@
       "note": "All four Build378 archives uploaded and confirmed by Dropbox metadata. File IDs, byte sizes and Dropbox content_hash values are recorded per file; these values use Dropbox's block-hash scheme and are not SHA-256. The exact-main APK Full/Lite SHA-256 values and GitHub archive SHA-256 are recorded separately."
     }
   },
-  "last_completed": {
-    "action": "Repaired continuity-validator import failure and completed PR205 Android Full/Lite artifact verification.",
-    "evidence": [
-      "PR205 Android CI 49699616243 passed Full/Lite tests, Lint, APK assembly, CycloneDX SBOM and OSV scan. Linux 49699616218 and Windows 49699616260 bootstrap tests passed; docs/continuity passed; process-death 49699616290 remains active.",
-      "PR205 merge-ref source commit e49138fcd9c923a18cf43f834628e50dfbb5f4f1 has parents main 4426258 and PR head 9fd3771. The artifacts are debug-only, versionName 1.10.324/versionCode378, not Build379.",
-      "Full APK 49,988,742 bytes SHA-256 f47a51a1c9aeb155fb9e1acb1108f95cfd7c2b14d8c09d8994b5c11f7f9c30f3; Lite APK 28,936,332 bytes SHA-256 ccfc0c2b45fd0a74bdcde6b8a6a8c9e50b3d2b9a7e24c3a6a6e1c8b2b9a1d7a5. Their ZIP entry payloads match the Build378 APKs; whole-file hashes differ because signing/ZIP metadata differs.",
-      "SBOM contains 296 components; OSV scan result is empty. Gradle diagnostics contain 557 warning lines, mainly AGP/plugin deprecations; these need a tracked toolchain follow-up.",
-      "PR204 process-death/no-replay 49699092336 passed; Android Full/Lite 49699092316 remains active.",
-      "Main docs hygiene 49701433442 and recovery snapshot 49701433434 passed; Android CI and continuity failed because timezone was not imported in the new timestamp validator. Import corrected in this commit."
-    ]
-  },
+  "last_completed": "Build379 first exact-head CI failures for Compose syntax and emulator ABI have been diagnosed from workflow logs; corrective patch committed.",
   "mainline_validation": {
     "latest_main_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
     "android_ci_run_id": "49701934173",
@@ -1796,14 +1788,14 @@
     "approvals_current_candidates": 0
   },
   "active_routing_repair": {
-    "status": "IN_PROGRESS_CONTINUITY_LEDGER_REPAIR_AND_ANDROID_VALIDATION",
+    "status": "IN_PROGRESS_BUILD379_SYNTAX_AND_EMULATOR_CI_REPAIR",
     "branch": "fix/stale-tool-transcript-routing-mainline-20261216",
     "pr_number": 207,
     "base_branch": "main",
     "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
-    "exact_head_sha": "aceb536e795e37727b3e22a3a01f568684cd83c0",
+    "exact_head_sha": "9c9c043b6e47b31b225cd8dcd39afaab45f4bd96",
     "ahead_behind": {
-      "ahead": 22,
+      "ahead": 25,
       "behind": 0
     },
     "mergeable": true,
@@ -1826,42 +1818,36 @@
     "last_exact_head_checks": [
       {
         "name": "Android Full/Lite, lint, R8, APK assembly, size budgets, SBOM and OSV",
-        "status": "success",
-        "head_sha": "68e91c72548b383ac56d7c803389e55fd8cfc108",
-        "run_id": "49844944160",
-        "job_id": "153588256615",
-        "note": "Successful on app-code SHA 68e91c7 before the docs-only checkpoint."
+        "status": "failure",
+        "head_sha": "9c9c043b6e47b31b225cd8dcd39afaab45f4bd96",
+        "run_id": "49851392193",
+        "note": "Kotlin compilation failed at MainActivity.kt:11077 because the combined GUI port duplicated the provider badge and closed the Compose Column early. Fixed in the next commit; fresh validation required."
       },
       {
-        "name": "Android Full/Lite, lint, R8 and APK assembly",
-        "status": "pending",
-        "head_sha": "aceb536e795e37727b3e22a3a01f568684cd83c0",
-        "run_id": "49849353527"
+        "name": "Process-death/no-replay",
+        "status": "failure",
+        "head_sha": "9c9c043b6e47b31b225cd8dcd39afaab45f4bd96",
+        "run_id": "49851392420",
+        "note": "Emulator did not boot: arm64-v8a AOSP ATD image incompatible with x86_64 hosted runner. Workflow corrected to x86_64 AOSP ATD; fresh validation required."
       },
       {
         "name": "Docs hygiene",
         "status": "success",
-        "head_sha": "aceb536e795e37727b3e22a3a01f568684cd83c0",
-        "run_id": "49849353667"
+        "head_sha": "9c9c043b6e47b31b225cd8dcd39afaab45f4bd96",
+        "run_id": "49851392170"
       },
       {
         "name": "Continuity",
-        "status": "failure",
-        "head_sha": "aceb536e795e37727b3e22a3a01f568684cd83c0",
-        "run_id": "49849353535",
-        "note": "Validator found stale PR205 check SHAs and a non-allowed process-death status in the ledger; application tests were skipped."
+        "status": "success",
+        "head_sha": "9c9c043b6e47b31b225cd8dcd39afaab45f4bd96",
+        "run_id": "49851392221"
       },
       {
-        "name": "CodeRabbit review",
-        "status": "unverified",
-        "head_sha": null,
-        "note": "Previous automated review completed on app-code SHA 68e91c7; current documentation checkpoint has no new review/approval yet."
-      },
-      {
-        "name": "Process-death/no-replay",
-        "status": "unverified",
-        "head_sha": null,
-        "note": "Not triggered: workflow path filter excludes the coordinator and its unit-test path; no durable agent-task lifecycle source changed."
+        "name": "CodeRabbit",
+        "status": "success",
+        "head_sha": "9c9c043b6e47b31b225cd8dcd39afaab45f4bd96",
+        "run_id": "153611623856",
+        "note": "Review identified duplicate badge, extra brace, and responding-provider label; all addressed in the next commit."
       }
     ],
     "branch_artifact": {
@@ -1886,12 +1872,13 @@
       "note": "Routing-fix branch only; no PR #203 GUI integration and no versionCode increment. Do not present as Build379 or as the requested new-GUI test APK."
     },
     "owner_gates": [
-      "Fix the current ledger validator findings and rerun Continuity on the latest docs head.",
-      "The current-head Android CI run 49849353527 must finish successfully; previous app-code run 49844944160 is historical after the docs checkpoint.",
-      "Independent human review/approval remains required; CodeRabbit COMMENTED is not approval.",
-      "Owner ARM64 install and ordinary-question/interrupted-turn acceptance remain pending."
+      "Fresh exact-head Android Full/Lite unit tests, lint, R8, APK assembly, Lite/Full size budgets, SBOM and OSV must pass.",
+      "Fresh exact-head process-death/no-replay on x86_64 AOSP ATD must pass.",
+      "Fresh docs hygiene and continuity must pass after ledger update.",
+      "Independent human approval remains required; automated review is not approval.",
+      "Owner ARM64 installation and ordinary-question/interrupted-turn acceptance remain pending."
     ],
-    "next_action": "Repair the continuity-ledger schema findings on this branch (PR205's old check records must be marked unverified, and PR207 process-death must use an allowed unverified status), rerun Continuity on the corrected head, then monitor the exact-head Android Full/Lite run. Once gates pass, port the minimal existing PR #203 GUI/provenance changes onto this current-main candidate.",
+    "next_action": "Commit the Build379 Kotlin syntax/provider-label repair and x86_64 emulator correction, update this exact-head ledger, then monitor fresh exact-head Android Full/Lite and process-death CI. Repair any new findings before publishing APKs.",
     "verified_app_code_sha": "68e91c72548b383ac56d7c803389e55fd8cfc108"
   }
 }

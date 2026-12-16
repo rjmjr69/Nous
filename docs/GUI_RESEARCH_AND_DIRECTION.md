@@ -49,7 +49,7 @@ The PR progressively discloses verbose route-planning and attempt traces while r
 - actual upstream serving provider reported by the response;
 - configured route/provider used by NOUS.
 
-Never infer the upstream serving provider from the configured route. When the upstream response omits provider identity, display “not reported” and show the configured provider separately. Do not silently present “OpenRouter” as the actual serving provider when the response did not identify it.
+Never infer the upstream serving provider from the configured route. When the upstream response omits provider identity, display “not reported” and show the responding provider separately. Do not silently present “OpenRouter” as the actual serving provider when the response did not identify it.
 
 Previous Full/Lite, process-death, docs and continuity checks passed on ancestor `cda7393b91b2accd6f5862ea2e97bce9ef326349`; current head `72ffe74...` has no matching exact-head workflow evidence and must be revalidated. All nine PR #203 inline review threads are resolved, but the latest review submission is COMMENTED on an older commit and no approval is recorded; request fresh review on the current head. The current branch is behind main and has dirty mergeability; reconcile before integration.
 
@@ -164,8 +164,15 @@ This is intentionally a refinement of the existing chat surface, not a new dashb
 - Source-contract coverage guards the minimum touch target and state description. Physical TalkBack and Switch Access verification remains required; source assertions do not prove runtime accessibility.
 
 
-- Build379 metadata also retains the requested model and configured provider label when actual model/provider or usage fields are not returned. The message shows the requested values and marks actual execution metadata as not reported rather than hiding the provenance row.
+- Build379 metadata also retains the requested model and responding provider label when actual model/provider or usage fields are not returned. The message shows the requested values and marks actual execution metadata as not reported rather than hiding the provenance row.
 
 ## Provider attribution display-boundary audit — 2026-12-16
 
-All user-facing provider-attribution sinks in MainActivity now use `ProviderAttributionFormatter`: assistant transcript, copied routing diagnostics, Live Context snapshot, adaptive context inspector, and route diagnostics. The configured provider remains a separate label; an upstream serving provider is shown only when the provider reports it. Missing upstream attribution remains “Not reported”. Stored `ChatMessage` metadata and serialization remain unchanged so original evidence is retained. The formatter removes ISO control and bidirectional formatting characters, collapses whitespace, and bounds labels to 80 characters. Unit tests cover missing values, whitespace, control/bidi characters, and the length bound.
+All user-facing provider-attribution sinks in MainActivity now use `ProviderAttributionFormatter`: assistant transcript, copied routing diagnostics, Live Context snapshot, adaptive context inspector, and route diagnostics. The responding provider remains a separate label; an upstream serving provider is shown only when the provider reports it. Missing upstream attribution remains “Not reported”. Stored `ChatMessage` metadata and serialization remain unchanged so original evidence is retained. The formatter removes ISO control and bidirectional formatting characters, collapses whitespace, and bounds labels to 80 characters. Unit tests cover missing values, whitespace, control/bidi characters, and the length bound.
+
+
+## Build379 CI forensic correction — 2026-12-16
+
+Exact-head Android logs identified a Kotlin syntax error at `MainActivity.kt:11077`: the PR #203 progressive-disclosure port duplicated the provider badge and inserted an extra closing brace, closing the message `Column` before its remaining content. The duplicate block and premature brace are removed; the original header badge is retained and raised to 11sp. The responding adapter is labelled `Responding provider` in both the bubble and copied diagnostics; `message.providerName` is not represented as the owner's configured primary provider.
+
+The process-death log showed the emulator itself exited before ADB became available: the GitHub-hosted runner is x86_64, while the workflow installed an arm64-v8a AOSP ATD system image. QEMU explicitly rejected the architecture mismatch. The workflow now uses the API 30 AOSP ATD x86_64 image (stable channel default), appropriate to the Linux runner. This validates the CI emulator architecture only; it is not a substitute for physical ARM64 owner acceptance.
