@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-16T02:29:06.471Z",
+  "updated_at_utc": "2026-12-16T16:07:33.027Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1778,5 +1778,19 @@
     "interpretation": "PR199 has 17/17 and PR203 9/9 inline threads resolved; PR205 has 3/3 resolved; PR204 has no current review evidence. Resolved comments are not approvals. Both active candidates require fresh independent review and an authorized approval. Branch-protection API read returned 403.",
     "latest_review_state": "COMMENTED/REVIEW_IN_PROGRESS",
     "approvals_current_candidates": 0
+  },
+  "active_routing_repair": {
+    "status": "committed_branch_only_validation_pending",
+    "branch": "fix/stale-tool-transcript-routing-mainline-20261216",
+    "base_branch": "main",
+    "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
+    "coordinator_commit": "ec4af79dd49a4b8a34108676146192e03762319a",
+    "regression_test_commit": "74aac73073562f2f6259d31b8cba4aad67b4c207",
+    "handoff_commit": "b48e4852dae3d2204f1d7d933c16db94a4b2a393",
+    "defect": "Prior-turn cleanup retained marker-only assistant protocol messages; hasToolTranscript then selected an empty toolCapableRoutes list for a fresh ordinary question.",
+    "repair": "Discard all prior messages with a nonblank protocolRole, nonempty toolCalls, or nonblank toolCallId before beginning a new execute() turn. Current-turn pinned tool route enforcement remains unchanged.",
+    "regression_test": "staleAssistantProtocolMarkerWithoutToolCallsDoesNotBlockOrdinaryQuestion",
+    "validation": "Not yet run on exact head. No APK or merge claim.",
+    "next_action": "Run exact-head Android Full/Lite unit tests, lint, APK assembly, and process-death/no-replay; repair failures; then verify ordinary question on owner device."
   }
 }
