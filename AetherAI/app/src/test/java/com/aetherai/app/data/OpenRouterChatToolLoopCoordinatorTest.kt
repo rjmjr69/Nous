@@ -626,4 +626,29 @@ class OpenRouterChatToolLoopCoordinatorTest {
         assertEquals(0, result.toolCallsExecuted)
     }
 
+    @Test
+    fun emptyOrdinaryRouteListReportsProviderEligibilityNotToolTranscriptFailure() = runBlocking {
+        var providerInvoked = false
+        val coordinator = OpenRouterChatToolLoopCoordinator(
+            stream = { _, _, _ ->
+                providerInvoked = true
+                flow { error("No provider route should be invoked.") }
+            },
+            currentOwnerSessionId = { "" },
+            isGuestSession = { false },
+            executeToolCall = { _, _, _ -> error("No tool should execute.") }
+        )
+
+        val result = coordinator.execute(
+            initialHistory = listOf(ChatMessage(text = "Hello", fromUser = true)),
+            modeRoutes = emptyList(),
+            toolCapableRoutes = emptyList(),
+            initialOptions = ChatOptions()
+        )
+
+        assertFalse(providerInvoked)
+        assertTrue(result.stopReason.orEmpty().contains("No provider route is eligible"))
+        assertFalse(result.stopReason.orEmpty().contains("tool transcript"))
+    }
+
 }
