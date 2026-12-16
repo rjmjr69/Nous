@@ -11,6 +11,13 @@ package com.aetherai.app.data
 object ProviderAttributionFormatter {
     private const val MAX_LABEL_CHARS = 80
 
+    private fun isBidirectionalControl(character: Char): Boolean = when (character) {
+        '\u061C', '\u200E', '\u200F',
+        '\u202A', '\u202B', '\u202C', '\u202D', '\u202E',
+        '\u2066', '\u2067', '\u2068', '\u2069' -> true
+        else -> false
+    }
+
     fun actualServingProvider(actualProviderName: String?): String {
         val raw = actualProviderName ?: return "Not reported"
         val normalized = buildString {
@@ -19,7 +26,7 @@ object ProviderAttributionFormatter {
                 if (character.isWhitespace()) {
                     if (isNotEmpty() && !previousWasWhitespace) append(' ')
                     previousWasWhitespace = true
-                } else if (Character.isISOControl(character)) {
+                } else if (Character.isISOControl(character) || isBidirectionalControl(character)) {
                     continue
                 } else {
                     append(character)

@@ -21,6 +21,17 @@ class ProviderAttributionFormatterTest {
         )
     }
 
+    @Test fun providerLabelCannotInjectBidirectionalOverrideOrIsolationControls() {
+        assertEquals(
+            "OpenAI Upstream",
+            ProviderAttributionFormatter.actualServingProvider("OpenAI \\u202EUpstream\\u202C")
+        )
+        assertEquals(
+            "Provider",
+            ProviderAttributionFormatter.actualServingProvider("\\u2066Provider\\u2069")
+        )
+    }
+
     @Test fun providerLabelIsBoundedForTranscriptAndDiagnostics() {
         assertEquals(
             "A".repeat(80),
