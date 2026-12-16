@@ -583,4 +583,47 @@ class OpenRouterChatToolLoopCoordinatorTest {
         assertEquals(0, result.toolCallsExecuted)
     }
 
+    @Test
+    fun staleAssistantProtocolMarkerWithoutToolCallsDoesNotBlockOrdinaryQuestion() = runBlocking {
+        var selectedRoutes: List<ProviderRoute>? = null
+        var selectedHistory: List<ChatMessage>? = null
+        val history = listOf(
+            ChatMessage(text = "Earlier interrupted request", fromUser = true),
+            ChatMessage(text = "", fromUser = false, protocolRole = "assistant"),
+            ChatMessage(text = "What is the capital of France?", fromUser = true)
+        )
+        val coordinator = OpenRouterChatToolLoopCoordinator(
+            stream = { routes, sentHistory, _ ->
+                selectedRoutes = routes
+                selectedHistory = sentHistory
+                flow {
+                    emit(StreamRouteEvent(
+                        providerId = "gemini",
+                        providerName = "Gemini",
+                        modelId = "models/gemini-flash",
+                        didFailOver = false,
+                        accumulatedText = "Paris.",
+                        isDone = true
+                    ))
+                }
+            },
+            currentOwnerSessionId = { "" },
+            isGuestSession = { false },
+            executeToolCall = { _, _, _ -> error("A stale protocol marker must never execute a tool.") }
+        )
+
+        val result = coordinator.execute(
+            initialHistory = history,
+            modeRoutes = ordinaryRoutes,
+            toolCapableRoutes = emptyList(),
+            initialOptions = ChatOptions()
+        )
+
+        assertEquals(ordinaryRoutes, selectedRoutes)
+        assertTrue(selectedHistory.orEmpty().none { it.protocolRole.isNotBlank() || it.toolCalls.isNotEmpty() })
+        assertEquals("Paris.", result.lastEvent?.accumulatedText)
+        assertEquals(null, result.stopReason)
+        assertEquals(0, result.toolCallsExecuted)
+    }
+
 }
