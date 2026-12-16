@@ -15,7 +15,7 @@
 
 - Regression tests cover stale marker-only assistant messages, orphaned prior tool transcripts, orphaned tool-call IDs, and ordinary Gemini route recovery when no OpenRouter tool route is eligible.
 - Provider-attribution tests cover missing values, whitespace, control/bidirectional characters, and bounded labels.
-- Process-death CI uses an API 30 AOSP ATD test image with animations disabled, a bounded result-file read, and an exported ADB timeout wrapper in the child probe shell.
+- Process-death CI uses an API 30 AOSP ATD arm64-v8a test image on the canary channel with animations disabled, a bounded result-file read, and an exported ADB timeout wrapper in the child probe shell.
 - Existing lifecycle race coverage already includes the startup-snapshot fix; it is preserved rather than recreated.
 
 ## Security and compatibility
