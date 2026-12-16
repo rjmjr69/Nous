@@ -649,6 +649,7 @@ class OpenRouterChatToolLoopCoordinatorTest {
         assertFalse(providerInvoked)
         assertTrue(result.stopReason.orEmpty().contains("No provider route is eligible"))
         assertFalse(result.stopReason.orEmpty().contains("tool transcript"))
+        assertFalse(result.stopReason.orEmpty().contains("paid routes remain blocked"))
     }
 
     @Test
