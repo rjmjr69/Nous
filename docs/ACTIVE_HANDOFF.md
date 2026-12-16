@@ -5,6 +5,16 @@
 **Owner direction:** continue forensic review, repair confirmed defects, keep independent workstreams moving, and finish validated work into main. Do not wait idle for CI, do not leave new branches parked, and do not claim branch-only work integrated.  
 **Authority:** live GitHub refs, current source, exact-SHA workflow evidence and owner instructions. Dropbox is an archive/mirror layer; the current source/documentation mirror is not yet verified against the live main SHA.
 
+## Latest routing repair — 2026-12-16
+
+- Confirmed defect in `OpenRouterChatToolLoopCoordinator.execute(...)`: prior-turn cleanup removed `protocolRole == "tool"` and assistant messages with non-empty `toolCalls`, but retained marker-only assistant protocol messages.
+- Such a stale marker makes `hasToolTranscript` true and can route an ordinary new question to `toolCapableRoutes`; when that list is empty, the coordinator returns the misleading “No eligible provider route remained for the tool transcript” error before calling any provider.
+- Repair on branch `fix/stale-tool-transcript-routing-20261216`: discard every prior message with a nonblank `protocolRole`, any tool-call payload, or a tool-call ID before beginning a new execute() turn. This does not change the pinned-route rule for a tool call created during the current turn.
+- Added regression test `staleAssistantProtocolMarkerWithoutToolCallsDoesNotBlockOrdinaryQuestion`: ordinary Gemini route must receive the new user request; no tool route is required and no tool handler may execute.
+- Code commits: coordinator `5700a76379c627adb595d55e3537d49c275f265c`; regression test `48d792f35c782f6bac28898c9fa4da6bf6d3d518`.
+- Status: source/test changes committed to a repair branch only. Exact-head Android Full/Lite tests, lint, APK assembly, and device reproduction are still required. Do not claim the defect is fixed in an installed APK or merged into main.
+- Next: run exact-head validation; inspect and repair any failures; open/refresh the integration PR; after passing tests, verify a new Full/Lite APK and ordinary-question response on the owner device.
+
 ## Current verified release baseline
 
 - Latest integrated app: **Build378**, version **1.10.324**, versionCode **378**, app source `b3f969c62f8faea92257b52856cb43a7dbda673f`.
