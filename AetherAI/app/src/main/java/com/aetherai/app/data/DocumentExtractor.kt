@@ -4,6 +4,7 @@ import android.util.Base64
 import org.xmlpull.v1.XmlPullParser
 import org.xmlpull.v1.XmlPullParserFactory
 import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.StringReader
 import java.nio.charset.StandardCharsets
 import java.util.zip.ZipInputStream
@@ -20,6 +21,9 @@ data class ExtractedDocument(
 object DocumentExtractor {
     const val DEFAULT_MAX_EXTRACTED_CHARS = 16000
     const val MAX_HTML_INPUT_CHARS = 10 * 1024 * 1024
+    internal const val MAX_XML_ENTRY_BYTES = 8 * 1024 * 1024
+    private const val MAX_ARCHIVE_EXPANDED_BYTES = 64 * 1024 * 1024
+    private const val MAX_ARCHIVE_ENTRIES = 256
 
     private val multiNewlineRegex = Regex("\\n{3,}")
     private val pdfTjRegex = Regex("\\(([^()\\\\]|\\\\.)*\\)\\s*Tj")
@@ -95,9 +99,20 @@ object DocumentExtractor {
     ): ExtractedDocument {
         val format = formatLabelFor(fileName, mimeType)
         var htmlParseResult: HtmlReadableTextResult? = null
+        var archiveLimitExceeded = false
         val rawText = when (format) {
-            "DOCX" -> extractDocxText(bytes)
-            "XLSX" -> extractXlsxText(bytes)
+            "DOCX" -> try {
+                extractDocxText(bytes)
+            } catch (_: ArchiveEntryLimitExceededException) {
+                archiveLimitExceeded = true
+                ""
+            }
+            "XLSX" -> try {
+                extractXlsxText(bytes)
+            } catch (_: ArchiveEntryLimitExceededException) {
+                archiveLimitExceeded = true
+                ""
+            }
             "PDF" -> extractPdfTextFallback(bytes)
             "HTML" -> {
                 val parsed = WebSearchHelper.htmlToReadableTextWithStatus(
@@ -121,13 +136,15 @@ object DocumentExtractor {
                 .replace(multiNewlineRegex, "\n\n")
                 .trim()
         }
-        val truncated = normalized.length > maxChars ||
+        val truncated = normalized.length > maxChars || archiveLimitExceeded ||
             htmlParseResult?.let { it.inputTruncated || it.malformedInput || it.outputTruncated } == true
         val truncationReason = when {
             htmlParseResult?.inputTruncated == true ->
                 "HTML input exceeded the 10 MiB extraction limit; only the bounded prefix was parsed"
             htmlParseResult?.malformedInput == true ->
                 "HTML markup was malformed; only the safe prefix was extracted"
+            archiveLimitExceeded ->
+                "Document archive exceeded bounded expanded-size or XML-entry limits; archive text was not extracted"
             normalized.length > maxChars || htmlParseResult?.outputTruncated == true ->
                 "Extracted text exceeded the context budget"
             else -> null
@@ -239,14 +256,44 @@ object DocumentExtractor {
             .replace("\\r", " ")
             .replace("\\t", " ")
 
+    private class ArchiveEntryLimitExceededException : IllegalArgumentException()
+
+    private data class BoundedEntryRead(val bytes: ByteArray?, val byteCount: Int)
+
+    /** Consume every entry with a hard expanded-byte ceiling; capture only requested XML payloads. */
+    private fun readEntryBounded(zis: ZipInputStream, maxBytes: Int, capture: Boolean): BoundedEntryRead {
+        val output = if (capture) ByteArrayOutputStream(minOf(maxBytes, 32 * 1024)) else null
+        val buffer = ByteArray(8 * 1024)
+        var total = 0
+        while (true) {
+            val count = zis.read(buffer)
+            if (count < 0) break
+            if (count > maxBytes - total) throw ArchiveEntryLimitExceededException()
+            output?.write(buffer, 0, count)
+            total += count
+        }
+        return BoundedEntryRead(output?.toByteArray(), total)
+    }
+
     private fun readZipEntry(bytes: ByteArray, targetEntry: String): String? {
         ZipInputStream(ByteArrayInputStream(bytes)).use { zis ->
+            var expandedBytes = 0
+            var entryCount = 0
             var entry = zis.nextEntry
             while (entry != null) {
-                if (!entry.isDirectory && entry.name == targetEntry) {
-                    return String(zis.readBytes(), StandardCharsets.UTF_8)
+                entryCount++
+                if (entryCount > MAX_ARCHIVE_ENTRIES) throw ArchiveEntryLimitExceededException()
+                if (!entry.isDirectory) {
+                    val capture = entry.name == targetEntry
+                    val remaining = MAX_ARCHIVE_EXPANDED_BYTES - expandedBytes
+                    if (remaining <= 0) throw ArchiveEntryLimitExceededException()
+                    val entryLimit = if (capture) minOf(MAX_XML_ENTRY_BYTES, remaining) else remaining
+                    val read = readEntryBounded(zis, entryLimit, capture)
+                    expandedBytes += read.byteCount
+                    if (capture) {
+                        return String(read.bytes ?: ByteArray(0), StandardCharsets.UTF_8)
+                    }
                 }
-                zis.closeEntry()
                 entry = zis.nextEntry
             }
         }
@@ -256,12 +303,23 @@ object DocumentExtractor {
     private fun readAllZipEntries(bytes: ByteArray): Map<String, String> {
         val map = linkedMapOf<String, String>()
         ZipInputStream(ByteArrayInputStream(bytes)).use { zis ->
+            var expandedBytes = 0
+            var entryCount = 0
             var entry = zis.nextEntry
             while (entry != null) {
-                if (!entry.isDirectory && entry.name.endsWith(".xml")) {
-                    map[entry.name] = String(zis.readBytes(), StandardCharsets.UTF_8)
+                entryCount++
+                if (entryCount > MAX_ARCHIVE_ENTRIES) throw ArchiveEntryLimitExceededException()
+                if (!entry.isDirectory) {
+                    val capture = entry.name.endsWith(".xml")
+                    val remaining = MAX_ARCHIVE_EXPANDED_BYTES - expandedBytes
+                    if (remaining <= 0) throw ArchiveEntryLimitExceededException()
+                    val entryLimit = if (capture) minOf(MAX_XML_ENTRY_BYTES, remaining) else remaining
+                    val read = readEntryBounded(zis, entryLimit, capture)
+                    expandedBytes += read.byteCount
+                    if (capture) {
+                        map[entry.name] = String(read.bytes ?: ByteArray(0), StandardCharsets.UTF_8)
+                    }
                 }
-                zis.closeEntry()
                 entry = zis.nextEntry
             }
         }
