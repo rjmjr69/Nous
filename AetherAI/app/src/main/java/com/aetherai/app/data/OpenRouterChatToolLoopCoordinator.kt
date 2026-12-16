@@ -80,10 +80,15 @@ class OpenRouterChatToolLoopCoordinator(
                 modeRoutes
             }
             if (routes.isEmpty()) {
-                return OpenRouterToolLoopResult(
-                    lastProviderId, lastEvent, rounds, callsExecuted,
-                    "No eligible provider route remained for the tool transcript."
-                )
+                val reason = when {
+                    pinnedToolRoute != null ->
+                        "The exact provider/model pinned for the active tool exchange is no longer eligible. NOUS stopped without switching models."
+                    hasToolTranscript ->
+                        "A tool transcript cannot be resumed because no tool-capable route is eligible. Start a new turn; prior tool calls will not be replayed."
+                    else ->
+                        "No provider route is eligible under the current routing and Free Only settings. Verify a free provider credential or confirm the Gemini project's Free Tier; paid routes remain blocked."
+                }
+                return OpenRouterToolLoopResult(lastProviderId, lastEvent, rounds, callsExecuted, reason)
             }
 
             var completed: StreamRouteEvent? = null
