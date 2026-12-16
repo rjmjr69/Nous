@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-16T19:55:00Z",
+  "updated_at_utc": "2026-12-16T20:16:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -374,56 +374,6 @@
       },
       "mergeable": true,
       "mergeable_state": "blocked"
-    },
-    {
-      "pr": 207,
-      "branch": "fix/stale-tool-transcript-routing-mainline-20261216",
-      "head": "aceb536e795e37727b3e22a3a01f568684cd83c0",
-      "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
-      "ahead_behind": {
-        "ahead": 22,
-        "behind": 0
-      },
-      "status": "IN_PROGRESS_CONTINUITY_LEDGER_REPAIR_AND_ANDROID_VALIDATION",
-      "checks": [
-        {
-          "name": "Android Full/Lite, lint, R8 and APK assembly",
-          "status": "pending",
-          "head_sha": "aceb536e795e37727b3e22a3a01f568684cd83c0",
-          "run_id": "49849353527"
-        },
-        {
-          "name": "Docs hygiene",
-          "status": "success",
-          "head_sha": "aceb536e795e37727b3e22a3a01f568684cd83c0",
-          "run_id": "49849353667"
-        },
-        {
-          "name": "Continuity",
-          "status": "failure",
-          "head_sha": "aceb536e795e37727b3e22a3a01f568684cd83c0",
-          "run_id": "49849353535",
-          "note": "Validator found stale PR205 check SHAs and a non-allowed process-death status in the ledger; application tests were skipped."
-        },
-        {
-          "name": "CodeRabbit review",
-          "status": "unverified",
-          "head_sha": null,
-          "note": "Previous automated review completed on app-code SHA 68e91c7; current documentation checkpoint has no new review/approval yet."
-        },
-        {
-          "name": "Process-death/no-replay",
-          "status": "unverified",
-          "head_sha": null,
-          "note": "Not triggered: workflow path filter excludes the coordinator and its unit-test path; no durable agent-task lifecycle source changed."
-        }
-      ],
-      "owner_gates": [
-        "Independent human review/approval remains required; CodeRabbit COMMENTED is not an approval.",
-        "Owner ARM64 install and ordinary-question/interrupted-turn acceptance remain pending.",
-        "Do not merge or bypass branch protection until current exact-head checks pass."
-      ],
-      "next": "Set the active integration candidate's status to BLOCKED to reflect its current-main divergence, rerun the continuity validator on this exact branch head, then monitor the Android Full/Lite workflow. After governance and build checks pass, port the minimal existing PR #203 GUI/provenance changes onto the validated routing candidate."
     }
   ],
   "dropbox": {
@@ -503,7 +453,7 @@
     "Independent human approval remains required; automated review is not approval.",
     "Owner ARM64 installation and ordinary-question/interrupted-turn acceptance remain pending."
   ],
-  "next_action": "Correct the continuity ledger schema, then monitor exact-head Full/Lite and process-death runs. Review any fresh CodeRabbit findings, fix immediately, and only publish Build379 artifacts after all exact-head gates pass.",
+  "next_action": "Resolve CodeRabbit's stale handoff and duplicate-ledger findings, rerun exact-head Docs hygiene/Continuity/Android CI on the refreshed checkpoint, then provide Build379 debug APKs for physical ARM64 owner acceptance. Keep main untouched until independent approval and owner acceptance.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -640,7 +590,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Set the active integration candidate's status to BLOCKED to reflect its current-main divergence, rerun the continuity validator on this exact branch head, then monitor the Android Full/Lite workflow. After governance and build checks pass, port the minimal existing PR #203 GUI/provenance changes onto the validated routing candidate.",
+  "next": "PR #207 already contains the combined Build379 GUI/provenance and stale-transcript routing repair. Do not port PR #203 again. Resolve docs findings, rerun gates, then obtain independent approval and physical ARM64 owner acceptance.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -1796,14 +1746,14 @@
     "approvals_current_candidates": 0
   },
   "active_routing_repair": {
-    "status": "IN_PROGRESS_FRESH_BUILD379_VALIDATION",
+    "status": "BUILD379_APP_CODE_VALIDATED_DOCS_CHECKPOINT_REFRESHED_PENDING_RERUN",
     "branch": "fix/stale-tool-transcript-routing-mainline-20261216",
     "pr_number": 207,
     "base_branch": "main",
     "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
-    "exact_head_sha": "9c114e9efe7edef94d5c92d9208a9bcf083b479b",
+    "exact_head_sha": "8def879d91f128d6d6eb9b148587b54f62fbfb08",
     "ahead_behind": {
-      "ahead": 26,
+      "ahead": 29,
       "behind": 0
     },
     "mergeable": true,
@@ -1825,71 +1775,69 @@
     ],
     "last_exact_head_checks": [
       {
-        "name": "Android Full/Lite, lint, R8, APK assembly, size budgets, SBOM and OSV",
-        "status": "in_progress",
-        "head_sha": "9c114e9efe7edef94d5c92d9208a9bcf083b479b",
-        "run_id": "49889660219",
-        "job_id": "153746923586"
+        "name": "Android Full/Lite tests, lint, APK assembly, metadata, source archive, SBOM and OSV",
+        "status": "success",
+        "head_sha": "8def879d91f128d6d6eb9b148587b54f62fbfb08",
+        "run_id": "49889831577",
+        "job_id": "153747527250"
       },
       {
-        "name": "Process-death/no-replay",
-        "status": "in_progress",
-        "head_sha": "9c114e9efe7edef94d5c92d9208a9bcf083b479b",
-        "run_id": "49889660174",
-        "job_id": "153746923577",
-        "note": "API 30 AOSP ATD x86_64 on the x86_64 hosted runner."
+        "name": "Process-death/no-replay (API 30 AOSP ATD x86_64)",
+        "status": "success",
+        "head_sha": "8def879d91f128d6d6eb9b148587b54f62fbfb08",
+        "run_id": "49889831384",
+        "job_id": "153747580341",
+        "artifact_id": "17043411192"
       },
       {
         "name": "Docs hygiene",
         "status": "success",
-        "head_sha": "9c114e9efe7edef94d5c92d9208a9bcf083b479b",
-        "run_id": "49889660250",
-        "job_id": "153746923987"
+        "head_sha": "8def879d91f128d6d6eb9b148587b54f62fbfb08",
+        "run_id": "49889831365"
       },
       {
         "name": "Continuity",
-        "status": "failure",
-        "head_sha": "9c114e9efe7edef94d5c92d9208a9bcf083b479b",
-        "run_id": "49889660247",
-        "job_id": "153746923547",
-        "note": "Validator identified missing last_completed.action; corrected in this ledger checkpoint."
+        "status": "success",
+        "head_sha": "8def879d91f128d6d6eb9b148587b54f62fbfb08",
+        "run_id": "49889831372"
       },
       {
         "name": "CodeRabbit",
-        "status": "pending",
-        "head_sha": "9c114e9efe7edef94d5c92d9208a9bcf083b479b",
-        "note": "Fresh review required after the Compose/provider-label correction."
+        "status": "commented_findings_pending",
+        "head_sha": "8def879d91f128d6d6eb9b148587b54f62fbfb08",
+        "note": "Latest review identified two documentation consistency findings; no independent approval. Refresh handoff/ledger, rerun gates, then request/await review."
       }
     ],
     "branch_artifact": {
-      "workflow_run_id": "49844944160",
-      "workflow_run_number": 3906,
-      "artifact_id": "17021909001",
-      "artifact_sha256": "bd6eca6c83d300845e5a60feb0ce553a6e3b4367c49e15e0e286d53e1aa2df92",
-      "source_sha": "68e91c72548b383ac56d7c803389e55fd8cfc108",
-      "build_type": "debug Full/Lite branch artifact",
-      "version_name": "1.10.324",
-      "version_code": 378,
+      "workflow_run_id": "49889831577",
+      "workflow_run_number": 3914,
+      "artifact_id": "17043897298",
+      "artifact_sha256": "cca5afdfa3d8f17dabf65f31dc6676e0913dd326a4f11cc2512f5a36e67a3b57",
+      "source_sha": "8def879d91f128d6d6eb9b148587b54f62fbfb08",
+      "build_type": "debug Full/Lite test APK artifact",
+      "version_name": "1.10.325",
+      "version_code": 379,
       "full": {
         "package": "com.aetherai.app",
         "size_bytes": 49988742,
-        "sha256": "f29eec432e9b2de040d5cdc4a11a51b3330532f7677a98ad1ebbd4833b868e7f"
+        "sha256": "dbb5fdff04fc34e047c365963109236079c049043a57bc0d4e73d8031137d7f8"
       },
       "lite": {
         "package": "com.aetherai.app.lite",
-        "size_bytes": 28936332,
-        "sha256": "42fe3191306839b5bc9b3bc100e58c5f9865dda9a92bf194533a47430ffe788f"
+        "size_bytes": 28936336,
+        "sha256": "52431f59487882bc9d9361acc76e282c224b3c98583732e6a2374e842ad1c5dc"
       },
-      "note": "Routing-fix branch only; no PR #203 GUI integration and no versionCode increment. Do not present as Build379 or as the requested new-GUI test APK."
+      "note": "Exact tested PR checkpoint Build379 debug APKs; Android Full/Lite, lint, SBOM/OSV and process-death CI passed. Debug builds are for owner testing, not production release. Physical ARM64 install and ordinary-question acceptance remain pending."
     },
     "owner_gates": [
-      "Fresh exact-head Android Full/Lite unit tests, lint, R8, APK assembly, Lite/Full size budgets, SBOM and OSV must pass.",
-      "Fresh exact-head process-death/no-replay on x86_64 AOSP ATD must pass.",
-      "Fresh docs hygiene and continuity must pass after ledger update.",
-      "Independent human approval remains required; automated review is not approval.",
-      "Owner ARM64 installation and ordinary-question/interrupted-turn acceptance remain pending."
+      "Rerun Android Full/Lite, Docs hygiene and Continuity on the latest documentation-only checkpoint; preserve the Build379 app-code SHA and do not alter routing policy.",
+      "Resolve the two current CodeRabbit documentation findings and obtain fresh review; COMMENTED is not approval.",
+      "Obtain independent human approval; do not merge or bypass branch protection.",
+      "Owner installs Full or Lite on physical ARM64 Android device and tests ordinary questions after stale tool history, fallback/provider attribution, interrupted-turn recovery and no replay.",
+      "Only after independent approval and owner acceptance may PR #207 be merged; then verify main SHA and archive the exact artifacts."
     ],
-    "next_action": "Correct the continuity ledger schema, then monitor exact-head Full/Lite and process-death runs. Review any fresh CodeRabbit findings, fix immediately, and only publish Build379 artifacts after all exact-head gates pass.",
-    "verified_app_code_sha": "68e91c72548b383ac56d7c803389e55fd8cfc108"
+    "next_action": "Resolve CodeRabbit's stale handoff and duplicate-ledger findings, rerun exact-head Docs hygiene/Continuity/Android CI on the refreshed checkpoint, then provide Build379 debug APKs for physical ARM64 owner acceptance. Keep main untouched until independent approval and owner acceptance.",
+    "verified_app_code_sha": "9c114e9efe7edef94d5c92d9208a9bcf083b479b",
+    "latest_pr_head_before_ledger_commit": "ed7d278d30411d2b393d046adfb8509309c0f91c"
   }
 }
