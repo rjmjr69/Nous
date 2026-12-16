@@ -79,29 +79,31 @@ try {
     $client.Timeout = [TimeSpan]::FromMilliseconds(-1)
     $downloaded = $false
 
-    # One total deadline covers both attempts, response headers, and every body read.
+    # HttpWebRequest exposes synchronous read timeouts on .NET Framework.
+    # Recompute ReadTimeout before every chunk so a slow-trickle body cannot
+    # extend the one absolute deadline or hold the exclusive cache lock forever.
     for ($attempt = 1; $attempt -le 2; $attempt++) {
         $remaining = ($deadline - [DateTime]::UtcNow).TotalSeconds
         if ($remaining -le 0) {
             throw 'Gradle distribution download exceeded its total deadline.'
         }
-        $cts = [System.Threading.CancellationTokenSource]::new([TimeSpan]::FromSeconds($remaining))
+        $request = $null
         $response = $null
         $inputStream = $null
         $outputStream = $null
         try {
-            $response = $client.GetAsync(
-                $DistributionUrl,
-                [System.Net.Http.HttpCompletionOption]::ResponseHeadersRead,
-                $cts.Token
-            ).GetAwaiter().GetResult()
-            $response.EnsureSuccessStatusCode()
-            $contentLength = $response.Content.Headers.ContentLength
-            if ($null -ne $contentLength -and [long]$contentLength -gt $MaxDownloadBytes) {
+            $timeoutMilliseconds = [Math]::Max(1, [int][Math]::Min([int]::MaxValue, [Math]::Ceiling($remaining * 1000)))
+            $request = [System.Net.HttpWebRequest]::Create($DistributionUrl)
+            $request.Method = 'GET'
+            $request.Timeout = $timeoutMilliseconds
+            $request.ReadWriteTimeout = $timeoutMilliseconds
+            $response = $request.GetResponse()
+            $contentLength = $response.ContentLength
+            if ($contentLength -ge 0 -and [long]$contentLength -gt $MaxDownloadBytes) {
                 throw 'Gradle distribution exceeds the configured download-size limit.'
             }
 
-            $inputStream = $response.Content.ReadAsStreamAsync().GetAwaiter().GetResult()
+            $inputStream = $response.GetResponseStream()
             $outputStream = [System.IO.File]::Open(
                 $zipPath,
                 [System.IO.FileMode]::CreateNew,
@@ -111,7 +113,12 @@ try {
             $buffer = New-Object byte[] 65536
             $downloadedBytes = 0L
             while ($true) {
-                $read = $inputStream.ReadAsync($buffer, 0, $buffer.Length, $cts.Token).GetAwaiter().GetResult()
+                $remaining = ($deadline - [DateTime]::UtcNow).TotalSeconds
+                if ($remaining -le 0) {
+                    throw 'Gradle distribution download exceeded its total deadline.'
+                }
+                $inputStream.ReadTimeout = [Math]::Max(1, [int][Math]::Min([int]::MaxValue, [Math]::Ceiling($remaining * 1000)))
+                $read = $inputStream.Read($buffer, 0, $buffer.Length)
                 if ($read -le 0) { break }
                 $downloadedBytes += $read
                 if ($downloadedBytes -gt $MaxDownloadBytes) {
@@ -128,6 +135,7 @@ try {
             if ($outputStream) { $outputStream.Dispose(); $outputStream = $null }
             if ($inputStream) { $inputStream.Dispose(); $inputStream = $null }
             if ($response) { $response.Dispose(); $response = $null }
+            if ($request) { $request.Abort() }
             if (Test-Path -LiteralPath $zipPath) {
                 Remove-Item -LiteralPath $zipPath -Force
             }
@@ -140,7 +148,6 @@ try {
             if ($outputStream) { $outputStream.Dispose() }
             if ($inputStream) { $inputStream.Dispose() }
             if ($response) { $response.Dispose() }
-            $cts.Dispose()
         }
     }
 
@@ -229,11 +236,11 @@ try {
     }
     try {
         Move-Item -LiteralPath $stageHome -Destination $finalHome
-        if (-not (Test-Path -LiteralPath $finalBin -PathType Leaf)) {
-            throw 'Gradle distribution promotion did not produce bin\gradle.bat.'
-        }
-        if ($hadPrevious -and (Test-Path -LiteralPath $backupHome)) {
-            Remove-Item -LiteralPath $backupHome -Recurse -Force
+        $finalLauncherDirectory = Join-Path $finalHome 'lib'
+        $finalLauncherJar = Get-ChildItem -LiteralPath $finalLauncherDirectory -Filter 'gradle-launcher-*.jar' -File -ErrorAction SilentlyContinue |
+            Select-Object -First 1
+        if (-not (Test-Path -LiteralPath $finalBin -PathType Leaf) -or $null -eq $finalLauncherJar -or $finalLauncherJar.Length -le 0) {
+            throw 'Gradle distribution promotion did not produce a complete launcher.'
         }
     }
     catch {
@@ -244,6 +251,17 @@ try {
             Move-Item -LiteralPath $backupHome -Destination $finalHome
         }
         throw
+    }
+
+    # Successful promotion is the commit point. Cleanup failure must never
+    # withdraw the verified replacement or restore the obsolete cache.
+    if ($hadPrevious -and (Test-Path -LiteralPath $backupHome)) {
+        try {
+            Remove-Item -LiteralPath $backupHome -Recurse -Force
+        }
+        catch {
+            Write-Warning "Verified Gradle home is ready; stale backup cleanup is deferred: $backupHome"
+        }
     }
 }
 finally {
