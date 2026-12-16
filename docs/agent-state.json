@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-16T17:15:00Z",
+  "updated_at_utc": "2026-12-16T19:55:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -503,7 +503,7 @@
     "Independent human approval remains required; automated review is not approval.",
     "Owner ARM64 installation and ordinary-question/interrupted-turn acceptance remain pending."
   ],
-  "next_action": "Commit the Build379 Kotlin syntax/provider-label repair and x86_64 emulator correction, update this exact-head ledger, then monitor fresh exact-head Android Full/Lite and process-death CI. Repair any new findings before publishing APKs.",
+  "next_action": "Correct the continuity ledger schema, then monitor exact-head Full/Lite and process-death runs. Review any fresh CodeRabbit findings, fix immediately, and only publish Build379 artifacts after all exact-head gates pass.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -560,7 +560,15 @@
       "note": "All four Build378 archives uploaded and confirmed by Dropbox metadata. File IDs, byte sizes and Dropbox content_hash values are recorded per file; these values use Dropbox's block-hash scheme and are not SHA-256. The exact-main APK Full/Lite SHA-256 values and GitHub archive SHA-256 are recorded separately."
     }
   },
-  "last_completed": "Build379 first exact-head CI failures for Compose syntax and emulator ABI have been diagnosed from workflow logs; corrective patch committed.",
+  "last_completed": {
+    "action": "Diagnosed and corrected the Build379 Compose provider-badge syntax error, corrected responding-provider attribution, and switched process-death CI to a host-compatible x86_64 AOSP ATD image.",
+    "evidence": [
+      "commit:9c114e9efe7edef94d5c92d9208a9bcf083b479b",
+      "android-failure-run:49851392193",
+      "process-death-failure-run:49851392420",
+      "docs-hygiene-pass-run:49889660250"
+    ]
+  },
   "mainline_validation": {
     "latest_main_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
     "android_ci_run_id": "49701934173",
@@ -1788,14 +1796,14 @@
     "approvals_current_candidates": 0
   },
   "active_routing_repair": {
-    "status": "IN_PROGRESS_BUILD379_SYNTAX_AND_EMULATOR_CI_REPAIR",
+    "status": "IN_PROGRESS_FRESH_BUILD379_VALIDATION",
     "branch": "fix/stale-tool-transcript-routing-mainline-20261216",
     "pr_number": 207,
     "base_branch": "main",
     "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
-    "exact_head_sha": "9c9c043b6e47b31b225cd8dcd39afaab45f4bd96",
+    "exact_head_sha": "9c114e9efe7edef94d5c92d9208a9bcf083b479b",
     "ahead_behind": {
-      "ahead": 25,
+      "ahead": 26,
       "behind": 0
     },
     "mergeable": true,
@@ -1818,36 +1826,39 @@
     "last_exact_head_checks": [
       {
         "name": "Android Full/Lite, lint, R8, APK assembly, size budgets, SBOM and OSV",
-        "status": "failure",
-        "head_sha": "9c9c043b6e47b31b225cd8dcd39afaab45f4bd96",
-        "run_id": "49851392193",
-        "note": "Kotlin compilation failed at MainActivity.kt:11077 because the combined GUI port duplicated the provider badge and closed the Compose Column early. Fixed in the next commit; fresh validation required."
+        "status": "in_progress",
+        "head_sha": "9c114e9efe7edef94d5c92d9208a9bcf083b479b",
+        "run_id": "49889660219",
+        "job_id": "153746923586"
       },
       {
         "name": "Process-death/no-replay",
-        "status": "failure",
-        "head_sha": "9c9c043b6e47b31b225cd8dcd39afaab45f4bd96",
-        "run_id": "49851392420",
-        "note": "Emulator did not boot: arm64-v8a AOSP ATD image incompatible with x86_64 hosted runner. Workflow corrected to x86_64 AOSP ATD; fresh validation required."
+        "status": "in_progress",
+        "head_sha": "9c114e9efe7edef94d5c92d9208a9bcf083b479b",
+        "run_id": "49889660174",
+        "job_id": "153746923577",
+        "note": "API 30 AOSP ATD x86_64 on the x86_64 hosted runner."
       },
       {
         "name": "Docs hygiene",
         "status": "success",
-        "head_sha": "9c9c043b6e47b31b225cd8dcd39afaab45f4bd96",
-        "run_id": "49851392170"
+        "head_sha": "9c114e9efe7edef94d5c92d9208a9bcf083b479b",
+        "run_id": "49889660250",
+        "job_id": "153746923987"
       },
       {
         "name": "Continuity",
-        "status": "success",
-        "head_sha": "9c9c043b6e47b31b225cd8dcd39afaab45f4bd96",
-        "run_id": "49851392221"
+        "status": "failure",
+        "head_sha": "9c114e9efe7edef94d5c92d9208a9bcf083b479b",
+        "run_id": "49889660247",
+        "job_id": "153746923547",
+        "note": "Validator identified missing last_completed.action; corrected in this ledger checkpoint."
       },
       {
         "name": "CodeRabbit",
-        "status": "success",
-        "head_sha": "9c9c043b6e47b31b225cd8dcd39afaab45f4bd96",
-        "run_id": "153611623856",
-        "note": "Review identified duplicate badge, extra brace, and responding-provider label; all addressed in the next commit."
+        "status": "pending",
+        "head_sha": "9c114e9efe7edef94d5c92d9208a9bcf083b479b",
+        "note": "Fresh review required after the Compose/provider-label correction."
       }
     ],
     "branch_artifact": {
@@ -1878,7 +1889,7 @@
       "Independent human approval remains required; automated review is not approval.",
       "Owner ARM64 installation and ordinary-question/interrupted-turn acceptance remain pending."
     ],
-    "next_action": "Commit the Build379 Kotlin syntax/provider-label repair and x86_64 emulator correction, update this exact-head ledger, then monitor fresh exact-head Android Full/Lite and process-death CI. Repair any new findings before publishing APKs.",
+    "next_action": "Correct the continuity ledger schema, then monitor exact-head Full/Lite and process-death runs. Review any fresh CodeRabbit findings, fix immediately, and only publish Build379 artifacts after all exact-head gates pass.",
     "verified_app_code_sha": "68e91c72548b383ac56d7c803389e55fd8cfc108"
   }
 }
