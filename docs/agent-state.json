@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-16T16:07:33.027Z",
+  "updated_at_utc": "2026-12-16T16:09:28.239Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1788,9 +1788,12 @@
     "regression_test_commit": "74aac73073562f2f6259d31b8cba4aad67b4c207",
     "handoff_commit": "b48e4852dae3d2204f1d7d933c16db94a4b2a393",
     "defect": "Prior-turn cleanup retained marker-only assistant protocol messages; hasToolTranscript then selected an empty toolCapableRoutes list for a fresh ordinary question.",
-    "repair": "Discard all prior messages with a nonblank protocolRole, nonempty toolCalls, or nonblank toolCallId before beginning a new execute() turn. Current-turn pinned tool route enforcement remains unchanged.",
-    "regression_test": "staleAssistantProtocolMarkerWithoutToolCallsDoesNotBlockOrdinaryQuestion",
+    "repair": "Discard all prior messages with a nonblank protocolRole, nonempty toolCalls, or nonblank toolCallId before a new execute() turn. Preserve current-turn exact-model pinning. Distinguish empty ordinary provider eligibility from an unavailable active tool transcript, and explain Free Only eligibility without permitting paid routes.",
+    "regression_test": "staleAssistantProtocolMarkerWithoutToolCallsDoesNotBlockOrdinaryQuestion; emptyOrdinaryRouteListReportsProviderEligibilityNotToolTranscriptFailure",
     "validation": "Not yet run on exact head. No APK or merge claim.",
-    "next_action": "Run exact-head Android Full/Lite unit tests, lint, APK assembly, and process-death/no-replay; repair failures; then verify ordinary question on owner device."
+    "next_action": "Run exact-head Android Full/Lite unit tests, lint, APK assembly, and process-death/no-replay; repair failures; then verify ordinary question on owner device.",
+    "coordinator_empty_route_diagnostic_commit": "b724feb56598075c37645deffaf14cb0e049b26a",
+    "no_route_regression_test_commit": "fd25c999690d724c350d013c1e13dba77073a6e7",
+    "handoff_followup_commit": "938dccfe3754e7d418b88115be31ea8dc8374fa1"
   }
 }
