@@ -109,3 +109,13 @@ Current source head after this correction: `f9e2f22d4359a7496d0abffdc7fa25b064fa
 - Current parser source head before the latest handoff sync: `f960ffaf89d3a6b6278601a6f1971b4fd6d42223`; this branch is 111 commits ahead / 23 behind live main comparison SHA `1581f4a729154e373353f99d5e85ad1f86a67830`, merge base `522a537ae1b07fc3fdeae6fccbf0fa0d23c59bfa`. It remains diverged; no merge or rebase is claimed.
 - Earlier exact-head Full/Lite, process-death, docs and continuity runs on `970b219482e1054b75175da2ffc2a723d18e8024` passed (runs `49464094109`, `49464094173`, `49464094095`, `49464094096`); those runs do not validate these later parser/document changes.
 - Fresh exact-head Full/Lite, lint, size, process-death/no-replay, docs hygiene, continuity and independent review are pending. The previous review findings on `970b219` are historical until rechecked on the final head.
+
+
+## Live validation and integration checkpoint — December 15, 2026
+
+- Current parser branch head before this checkpoint: `4a9864b145fe123b495cd588eeafb31f610d899f`; current main: `3ed7e94d3a47099a19e39064d6a8f73329429dd7`; comparison: 117 ahead / 87 behind.
+- No exact-head Android Full/Lite or process-death/no-replay run was found for this current branch head. Earlier CI results documented above belong to older source heads and must not be reused as current validation.
+- The branch's changed-file scope is broader than the parser alone: it includes document extraction, research workspace, web-search handling, lifecycle tests, CI scripts and process-death workflow edits. Review each dependency and avoid importing unrelated scheduler/workflow changes into a parser-only candidate without a separate rationale.
+- Parser security invariants to validate: linear/bounded scanning of metadata attributes and raw-text closing tags; CDATA must not terminate script/style blocks; malformed markup fails closed; scripts/styles/noscript and comments are not exposed; only safe readable excerpts are retained; output and input budgets are enforced.
+- Added regression coverage includes malformed boundaries, CDATA/raw-text near-matches, large attribute lists, excerpt normalization/digest integrity and truthful partial-document context. Exact-head CI must execute all tests before merge.
+- Do not merge/rebase this 84-commit-behind branch directly into main. First obtain exact-head CI, then reconcile the minimal required code/test scope against current main and rerun.
