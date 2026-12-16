@@ -32,6 +32,17 @@ class ProviderAttributionFormatterTest {
         )
     }
 
+    @Test fun providerLabelCannotReorderTextWithDirectionalMarks() {
+        assertEquals(
+            "Upstream Provider",
+            ProviderAttributionFormatter.actualServingProvider("Upstream\u200F Provider\u200E")
+        )
+        assertEquals(
+            "Provider",
+            ProviderAttributionFormatter.actualServingProvider("\u061CProvider")
+        )
+    }
+
     @Test fun providerLabelIsBoundedForTranscriptAndDiagnostics() {
         assertEquals(
             "A".repeat(80),
