@@ -56,13 +56,14 @@ adb -s emulator-5554 shell settings put global window_animation_scale 0 || true
 adb -s emulator-5554 shell settings put global transition_animation_scale 0 || true
 adb -s emulator-5554 shell settings put global animator_duration_scale 0 || true
 
-cd "$ROOT/AetherAI"
-# Assemble separately from device installation. Gradle's install task has no retry
-# boundary if Android's package service drops while the APK is being built.
-bash ./gradlew assembleFullDebug --project-prop=nousHostEmulator=true --no-daemon --console=plain --stacktrace
 apk="$(find "$ROOT/AetherAI/app/build/outputs/apk/full/debug" -maxdepth 1 -type f -name '*-full-debug.apk' -print -quit)"
 if [[ ! -s "$apk" ]]; then
-  echo "Full debug APK was not produced at the expected path: $apk" >&2
+  echo "Prebuilt Full debug APK missing; assembling as a local/manual fallback."
+  (cd "$ROOT/AetherAI" && bash ./gradlew assembleFullDebug --project-prop=nousHostEmulator=true --no-daemon --console=plain --stacktrace)
+  apk="$(find "$ROOT/AetherAI/app/build/outputs/apk/full/debug" -maxdepth 1 -type f -name '*-full-debug.apk' -print -quit)"
+fi
+if [[ ! -s "$apk" ]]; then
+  echo "Full debug APK was not produced at the expected path after prebuild/fallback: $apk" >&2
   exit 1
 fi
 

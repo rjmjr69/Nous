@@ -131,3 +131,17 @@ The exact-head review identified three additional hardening requirements; all we
 The branch remains unmerged until exact-head Android Full/Lite and process-death/no-replay pass, current-main changes are reconciled, and a fresh independent review/approval is obtained. The earlier Build378 artifact from head c24403c is historical and must not be represented as an artifact from this updated head.
 
 The process-death workflow path filters also include this hardening document. Updating the documented bootstrap acceptance contract therefore re-runs the process-death/no-replay gate at the new exact PR head instead of leaving the latest documentation-only checkpoint without a current acceptance run.
+
+## Process-death emulator failure analysis and repair — 2026-12-16
+
+PR205 process-death run 49699616290 failed before the durable replay assertions completed. The host log showed the launcher activity start was accepted, but the expected launch-result file never appeared; run-as also reported that the app's no_backup directory did not exist. The Android 15 emulator log additionally showed system-service instability (including telephony/System UI startup errors) and high load. This points to a test-harness storage initialization weakness compounded by emulator resource pressure; it is not evidence that the production idempotency journal replayed an action.
+
+Repairs in the next candidate head:
+
+- The debug-only launcher activity now creates noBackupFilesDir before writing its launch-result marker and logs any persistence failure.
+- The debug-only probe service ensures the same directory exists before opening the durable journal, counter and result files.
+- FullDebug APK assembly now runs before emulator boot. The device script consumes the prebuilt APK and only assembles as a local/manual fallback if it is missing. This avoids compiling Gradle while the Android 15 emulator is running and reduces resource contention.
+- A source-contract regression test verifies the directory initialization and build-before-emulator ordering.
+
+Rerun the process-death/no-replay workflow on the new PR head. If the emulator still exhibits system-service ANRs after the build is moved off-device, retry with a stable supported emulator image/API configuration and retain the complete host log; do not weaken the replay assertions or report success without the persisted side-effect counter evidence.
+

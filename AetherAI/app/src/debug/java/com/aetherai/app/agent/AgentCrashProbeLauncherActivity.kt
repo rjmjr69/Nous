@@ -25,6 +25,9 @@ class AgentCrashProbeLauncherActivity : Activity() {
             val runId = intent.getStringExtra(AgentCrashProbeService.KEY_RUN_ID).orEmpty()
             val action = intent.getStringExtra(AgentCrashProbeService.KEY_ACTION).orEmpty()
             val status = runCatching {
+                check(noBackupFilesDir.isDirectory || noBackupFilesDir.mkdirs()) {
+                    "Unable to create debug probe no-backup directory."
+                }
                 require(runId.matches(Regex("[0-9a-fA-F-]{36}")))
                 require(action in setOf(
                     AgentCrashProbeService.ACTION_FIRST_DISPATCH,
@@ -42,8 +45,13 @@ class AgentCrashProbeLauncherActivity : Activity() {
             }
             if (runId.matches(Regex("[0-9a-fA-F-]{36}"))) {
                 runCatching {
+                    check(noBackupFilesDir.isDirectory || noBackupFilesDir.mkdirs()) {
+                        "Unable to create debug probe no-backup directory."
+                    }
                     File(noBackupFilesDir, "agent_process_death_probe_${runId}_launch.result")
                         .writeText("$status\n")
+                }.onFailure { failure ->
+                    android.util.Log.e("AgentCrashProbeLauncher", "Unable to persist launch result.", failure)
                 }
             }
             // Keep this Activity visible until the host force-stops the app. That keeps

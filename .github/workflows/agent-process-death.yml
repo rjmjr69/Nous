@@ -95,6 +95,10 @@ jobs:
           mkdir -p AetherAI/app/build/reports
           printf '%s\\n' "Test output has not been produced; inspect emulator and host-script logs for the failure point." > AetherAI/app/build/reports/agent-process-death-host.log
 
+      - name: Assemble Full debug APK before emulator boot
+        working-directory: AetherAI
+        run: bash ./gradlew assembleFullDebug --project-prop=nousHostEmulator=true --no-daemon --console=plain --stacktrace
+
       - name: Boot emulator, verify readiness and run process-death test
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         # Run all device interaction inside the action script, before its emulator teardown.

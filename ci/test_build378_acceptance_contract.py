@@ -56,6 +56,19 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         self.assertIn("zip -qr ../release-assets/supply-chain-evidence.zip supply-chain", workflow)
         self.assertIn("release-assets/supply-chain-evidence.zip", workflow)
 
+    def test_process_death_probe_prepares_no_backup_storage_and_prebuilds_before_emulator(self):
+        activity = source("AetherAI/app/src/debug/java/com/aetherai/app/agent/AgentCrashProbeLauncherActivity.kt")
+        service = source("AetherAI/app/src/debug/java/com/aetherai/app/agent/AgentCrashProbeService.kt")
+        script = source("scripts/run-agent-process-death-ci.sh")
+        workflow = source(".github/workflows/agent-process-death.yml")
+        self.assertIn("noBackupFilesDir.mkdirs()", activity)
+        self.assertIn("noBackupFilesDir.mkdirs()", service)
+        self.assertIn('if [[ ! -s "$apk" ]]', script)
+        self.assertLess(
+            workflow.index("Assemble Full debug APK before emulator boot"),
+            workflow.index("Boot emulator, verify readiness and run process-death test"),
+        )
+
     def test_candidate_build_identity_remains_build378(self):
         gradle = source("AetherAI/app/build.gradle.kts")
         self.assertIn("versionCode = 378", gradle)

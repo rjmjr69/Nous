@@ -30,6 +30,11 @@ class AgentCrashProbeService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val runId = intent?.getStringExtra(KEY_RUN_ID).orEmpty()
         val action = intent?.getStringExtra(KEY_ACTION).orEmpty()
+        if (!noBackupFilesDir.isDirectory && !noBackupFilesDir.mkdirs()) {
+            android.util.Log.e("AgentCrashProbeService", "Unable to create debug probe no-backup directory.")
+            stopSelf(startId)
+            return START_NOT_STICKY
+        }
         serviceScope.launch {
             val result = runCatching {
                 require(runId.matches(Regex("[0-9a-fA-F-]{36}")))
