@@ -27,6 +27,7 @@ on:
       - 'ci/gradle_download_driver.py'
       - 'ci/test_gradle_bootstrap.py'
       - 'docs/GRADLE_BOOTSTRAP_HARDENING.md'
+      - 'docs/GRADLE_BOOTSTRAP_HARDENING.md'
       - 'AetherAI/gradle/wrapper/gradle-wrapper.jar'
       - 'AetherAI/gradle/wrapper/gradle-wrapper.properties'
       - '.github/workflows/agent-process-death.yml'
