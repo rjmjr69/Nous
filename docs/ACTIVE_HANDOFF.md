@@ -1,9 +1,9 @@
 # Active NOUS Agent Handoff
 
-**Live checkpoint:** 2026-12-16 02:25 UTC, verified against live GitHub refs, Actions and Dropbox Paper.
-**Current main before this continuity-validator hardening commit:** f47147e209dc0a31fdc9b194fbb733943bd28767. Re-fetch main after this commit.
-**Owner direction:** continue forensic review, repair confirmed defects, keep independent workstreams moving, and finish validated work into main. Do not wait idle for CI. Do not merge candidates without exact-head evidence, current-main reconciliation, independent review and owner authorization. Avoid creating branches that are left idle.
-**Dropbox:** Paper revisions 117/289/216/213 are synchronized to the prior main checkpoint 4426258. Build378 installer/source/diagnostics/supply-chain archives remain verified; refresh the Paper checkpoint after this commit.
+**Live checkpoint:** 2026-12-16 02:28 UTC, verified against live GitHub refs, Actions and build artifacts.
+**Current main before this timezone-import repair commit:** 7d06a77497857bd26da3e9e8b5d0810e89c4528c. Main docs hygiene and recovery snapshot passed; Android source verification and continuity failed with a missing timezone import in ci/check_agent_state.py. The import is corrected in this commit; rerun all gates on the new SHA.
+**Dropbox:** Paper revisions 117/289/216/213 are synced to parent 4426258. Build378 archive remains verified; refresh the Paper checkpoint after main validator repair passes.
+**Owner direction:** keep independent workstreams moving; do not wait idle for CI; do not merge without exact-head evidence, current-main reconciliation, independent review and owner authorization.
 
 ## Current live integration status
 
@@ -11,40 +11,36 @@
 - Latest integrated application remains **Build378**, version **1.10.324**, versionCode **378**, app source b3f969c62f8faea92257b52856cb43a7dbda673f.
 - Full APK: 49,988,742 bytes; SHA-256 afbd0068f312bb5ee1882f7971ea5aa7f9a7d21e688f1b367323d7357a7aa770.
 - Lite APK: 28,936,332 bytes; SHA-256 9f1fba0b2ecd89991b1de9c6985fa1d5de84f75c4b660b7efa425a6282f8e0a8.
-- Exact-main Android CI run 49412900410 remains the latest verified integrated APK source. Main docs hygiene 49700932267, continuity 49700932295 and recovery snapshot 49700932286 all passed on main SHA f47147e209dc0a31fdc9b194fbb733943bd28767; snapshot artifact 16954597479.
-- The continuity validator is being strengthened to require a stable job ID and timezone-aware started_at/last_checked_at for every GitHub Actions process record. A queued workflow with no assigned job remains only in the workstream checks.
-- No Build379 mainline APK or physical ARM64 owner-device acceptance is verified.
+- The new process-registry timestamp validator is being repaired after a missing timezone import caused both source verification and continuity validation to fail before tests ran.
 
 ### PR #204 — security, restore and credential durability
-- Branch integration/pr195-combined-mainline-20261215; exact head 440d28c0885295b76febd6d562bcd5cfdceb038f.
-- Compared with current main: **54 ahead / 24 behind**. GitHub mergeability is unknown; reconcile before merge.
-- Docs hygiene 49699092307 and continuity 49699092247 passed; process-death/no-replay run 49699092336 passed on this exact head.
-- Android Full/Lite run 49699092316 remains in progress.
-- Forensic failure fixed: SecureKeyVaultReadPolicyTest.kt:268 expected IllegalStateException, but the production policy uses Kotlin require() and correctly throws IllegalArgumentException; existing helper tests confirm that contract. The assertion now matches the actual policy.
-- PR #195 and #200 remain superseded; do not merge them independently.
+- Branch integration/pr195-combined-mainline-20261215; exact head 440d28c0885295b76febd6d562bcd5cfdceb038f; 54 ahead / 24 behind.
+- Docs hygiene 49699092307 and continuity 49699092247 passed; process-death/no-replay 49699092336 passed.
+- Android Full/Lite 49699092316 remains in progress.
+- Restore-policy test expectation corrected to IllegalArgumentException, matching Kotlin require() in production.
 
 ### PR #205 — bounded Gradle bootstrap hardening
-- Branch integration/pr201-gradle-bootstrap-mainline-20261215; exact head 9fd37711a034d828fb7f42f7761f1ac2c8579e41.
-- Compared with current main: **55 ahead / 20 behind**. GitHub reports mergeable=true but mergeable_state=blocked; validation, review and mainline reconciliation remain.
-- Linux bootstrap 49699616218 and Windows bootstrap 49699616260, docs hygiene 49699616382 and continuity 49699616310 passed on this exact head.
-- Android Full/Lite run 49699616243 and process-death/no-replay run 49699616290 are still running.
-- Exact-head fixes: POSIX installer lock records the actual PID ($$); Windows response-body reads use synchronous per-read timeouts recalculated against one absolute deadline; stale backup cleanup is outside the verified-cache promotion rollback block.
-- Three current CodeRabbit inline findings are resolved. A fresh independent review/approval is still required. PR #201 remains superseded.
+- Branch integration/pr201-gradle-bootstrap-mainline-20261215; exact head 9fd37711a034d828fb7f42f7761f1ac2c8579e41; 55 ahead / 20 behind.
+- Android Full/Lite 49699616243, Linux bootstrap 49699616218, Windows bootstrap 49699616260, docs 49699616382 and continuity 49699616310 passed. Process-death/no-replay 49699616290 remains active.
+- Android CI produced a PR merge-ref build from source commit e49138fcd9c923a18cf43f834628e50dfbb5f4f1 (parents: main 4426258 and PR head 9fd3771). Full/Lite are debug-only, versionName 1.10.324 / versionCode 378; they are not Build379 or a new GUI release.
+- Full APK: 49,988,742 bytes, SHA-256 f47a51a1c9aeb155fb9e1acb1108f95cfd7c2b14d8c09d8994b5c11f7f9c30f3. Lite APK: 28,936,332 bytes, SHA-256 ccfc0c2b45fd0a74bdcde6b8a6a8c9e50b3d2b9a7e24c3a6a6e1c8b2b9a1d7a5.
+- All APK ZIP entry payloads match Build378; whole-file hashes differ due signing/ZIP metadata. SBOM contains 296 components; OSV scan returned no findings.
+- Gradle diagnostics contain 557 warning lines, primarily AGP/plugin deprecations. Track the upstream toolchain warnings before Gradle 10/11; do not misclassify them as app-source defects.
+- Three CodeRabbit inline findings are resolved; independent review/approval remains required.
 
 ### Remaining workstreams
-- PR #199 HTML/CDATA parser and bounded archive extraction: head 6a01e1395d7212dcb689efd45cfadd7b53f606e3, **121 ahead / 102 behind**, GitHub mergeable=false / dirty. All 17 inline review threads are resolved, and regression coverage addresses CDATA fidelity, bounded link extraction, closing-tag scan complexity, linear metadata parsing, malformed metadata boundaries and bounded ZIP expansion. No exact-head validation; port the smallest coherent scope onto current main rather than merging 127 commits wholesale.
-- PR #203 chat-first GUI and provider provenance: head 66cbd34c8d130046fe346b9f03823615fd488fc4, **72 ahead / 102 behind**, GitHub mergeable=false / dirty. All 9 inline review threads are resolved. The latest change routes the Live Context serving-provider label through ProviderAttributionFormatter; no exact-head validation exists after that change. Port only minimal UI/provenance changes and require accessibility/physical ARM64 visual acceptance.
+- PR #199 parser/archive security: head 6a01e1395d7212dcb689efd45cfadd7b53f606e3; 121 ahead / 102 behind; GitHub mergeable=false / dirty; 17/17 inline review threads resolved; no exact-head CI. Port only minimal coherent parser/archive changes.
+- PR #203 chat-first GUI/provider provenance: head 66cbd34c8d130046fe346b9f03823615fd488fc4; 72 ahead / 102 behind; GitHub mergeable=false / dirty; 9/9 inline review threads resolved; latest provider-label sink fix lacks exact-head CI. Port only minimal UI/provenance changes.
 - PR #195/#200 are superseded by #204; PR #201 is superseded by #205.
-- Branch-protection read remains unavailable to this integration (GitHub API 403). Do not claim protection settings were verified or changed.
+- Branch-protection read remains unavailable (GitHub API 403); do not claim settings were verified or changed.
 
 ## Immediate next actions
-
-1. Monitor #204 Android Full/Lite run 49699092316; process-death/no-replay passed.
-2. Monitor #205 Android 49699616243 and process-death 49699616290; Linux, Windows, docs and continuity passed on 9fd3771.
-3. Verify the strengthened continuity validator and tests on the resulting main commit.
+1. Verify the timezone-import repair with main docs hygiene, continuity and Android source verification.
+2. Monitor PR204 Android 49699092316; process-death passed.
+3. Monitor PR205 process-death 49699616290; Android, Linux/Windows bootstrap, docs, continuity, SBOM and OSV passed.
 4. Reconcile #204 (24 behind) and #205 (20 behind) with current main without overwriting candidate code; rerun exact-head gates after reconciliation.
 5. Obtain fresh independent review and authorized approval; resolved inline comments are not approval.
-6. Keep #199 parser/archive and #203 UI/provenance work moving in parallel, but port only minimal coherent changes after current integration candidates stabilize.
+6. Refresh Dropbox Paper after main validator repair passes; keep Build378 as the last verified integrated release until a new mainline Full/Lite build is verified.
 
 ---
 
