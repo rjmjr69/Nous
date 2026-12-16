@@ -17,7 +17,7 @@ class ProviderAttributionFormatterTest {
     @Test fun providerLabelCannotInjectControlCharactersOrMultipleLines() {
         assertEquals(
             "Upstream-A served",
-            ProviderAttributionFormatter.actualServingProvider("Upstream-A\\nserved\\u0000")
+            ProviderAttributionFormatter.actualServingProvider("Upstream-A\nserved\u0000")
         )
     }
 
