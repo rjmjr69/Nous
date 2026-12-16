@@ -92,3 +92,14 @@ The repository now includes a read-only scheduled monitor:
 At recovery, find the latest successful `NOUS Agent Recovery Snapshot` workflow run, list its artifacts, and download the newest `nous-agent-recovery-snapshot-*` artifact. Treat it as a point-in-time observation and re-query every referenced run/job before acting. The live GitHub API remains authoritative if the artifact is stale.
 
 This automated snapshot does not capture uncommitted local changes, a lost interactive tool session, or ChatGPT conversation state. Commit work frequently and update `docs/agent-state.json` and `docs/ACTIVE_HANDOFF.md` at meaningful milestones.
+
+## Process registry record requirements — 2026-12-16
+
+The machine ledger validator enforces the following for every process_registry entry:
+
+- Every record has a non-empty kind, stable run/task id, recoverable status and next_action.
+- Every GitHub Actions record has a non-empty job_id or non-empty job_ids list, plus its branch and exact head SHA.
+- Every record has started_at and last_checked_at as timezone-aware ISO-8601 UTC timestamps. started_at is the actual run/job start time, not the time the ledger was edited.
+- A queued workflow that has not yet received a job ID is not an active process record. Keep it in the relevant workstream checks with status pending and its workflow run ID; add it to process_registry only after a job is assigned.
+- A cancelled run that never received a job ID must not be represented as a GitHub Actions process_registry record. Preserve its history in the workstream notes instead of inventing a job ID or start time.
+

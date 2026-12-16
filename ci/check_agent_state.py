@@ -257,6 +257,18 @@ def validate_state(state: dict[str, Any], repo_root: Path | None = None) -> list
                     errors.append(f"process_registry[{index}] GitHub Actions record needs a job identifier")
                 if not process.get("branch"):
                     errors.append(f"process_registry[{index}] GitHub Actions record needs its branch")
+            for timestamp_field in ("started_at", "last_checked_at"):
+                timestamp_value = process.get(timestamp_field)
+                if not isinstance(timestamp_value, str) or not timestamp_value.strip():
+                    errors.append(f"process_registry[{index}].{timestamp_field} is required")
+                    continue
+                try:
+                    parsed_timestamp = datetime.fromisoformat(timestamp_value.replace("Z", "+00:00"))
+                except ValueError:
+                    errors.append(f"process_registry[{index}].{timestamp_field} must be an ISO-8601 UTC timestamp")
+                    continue
+                if parsed_timestamp.tzinfo is None or parsed_timestamp.utcoffset() != timezone.utc.utcoffset(parsed_timestamp):
+                    errors.append(f"process_registry[{index}].{timestamp_field} must be an ISO-8601 UTC timestamp")
             if not isinstance(process.get("next_action"), str) or not process["next_action"].strip():
                 errors.append(f"process_registry[{index}].next_action is required")
 

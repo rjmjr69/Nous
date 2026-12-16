@@ -168,9 +168,33 @@ class AgentStateValidationTest(unittest.TestCase):
             "head_sha": "e" * 40,
             "job_ids": ["152214098680"],
             "status": "in_progress",
+            "started_at": "2026-12-16T02:00:00Z",
+            "last_checked_at": "2026-12-16T02:01:00Z",
             "next_action": "Poll the exact job and inspect logs if it fails.",
         }]}
         self.assertEqual(validate_state(state), [])
+
+    def test_process_registry_requires_timezone_aware_timestamps(self):
+        entry = {
+            "kind": "github_actions",
+            "id": "49447989823",
+            "branch": "security/credential-commit-durability-20261214",
+            "head_sha": "e" * 40,
+            "job_ids": ["152214098680"],
+            "status": "in_progress",
+            "started_at": "2026-12-16T02:00:00Z",
+            "last_checked_at": "2026-12-16T02:01:00Z",
+            "next_action": "Poll the exact job.",
+        }
+        self.assertEqual(validate_state({**VALID, "process_registry": [entry]}), [])
+        for field in ("started_at", "last_checked_at"):
+            missing = dict(entry)
+            missing.pop(field)
+            self.assertTrue(any(f"process_registry[0].{field} is required" in error
+                                for error in validate_state({**VALID, "process_registry": [missing]})))
+        naive = dict(entry, started_at="2026-12-16T02:00:00")
+        self.assertTrue(any("started_at must be an ISO-8601 UTC timestamp" in error
+                            for error in validate_state({**VALID, "process_registry": [naive]})))
 
     def test_process_registry_rejects_missing_job_identifier(self):
         state = {**VALID, "process_registry": [{
