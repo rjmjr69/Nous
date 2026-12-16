@@ -50,7 +50,7 @@
 - Such a stale marker makes `hasToolTranscript` true and can route an ordinary new question to `toolCapableRoutes`; when that list is empty, the coordinator returns the misleading “No eligible provider route remained for the tool transcript” error before calling any provider.
 - Repair on branch `fix/stale-tool-transcript-routing-mainline-20261216`: discard every prior message with a nonblank `protocolRole`, any tool-call payload, or a tool-call ID before beginning a new execute() turn. This does not change the pinned-route rule for a tool call created during the current turn.
 - Added regression test `staleAssistantProtocolMarkerWithoutToolCallsDoesNotBlockOrdinaryQuestion`: ordinary Gemini route must receive the new user request; no tool route is required and no tool handler may execute.
-- Code commit: `ec4af79dd49a4b8a34108676146192e03762319a`; regression test commit: `74aac73073562f2f6259d31b8cba4aad67b4c207`.
+- Code commits: `ec4af79dd49a4b8a34108676146192e03762319a` (stale marker cleanup) and `b724feb56598075c37645deffaf14cb0e049b26a` (accurate empty-route diagnostics); regression test commits: `74aac73073562f2f6259d31b8cba4aad67b4c207` (stale marker recovery) and `fd25c999690d724c350d013c1e13dba77073a6e7` (empty ordinary route diagnostic).
 - Status: source/test changes committed to a main-based repair branch only. Exact-head Android Full/Lite tests, lint, APK assembly, and device reproduction are still required. Do not claim the defect is fixed in an installed APK or merged into main.
 - Next: run exact-head validation; inspect and repair any failures; after passing tests, verify a new Full/Lite APK and ordinary-question response on the owner device.
 
