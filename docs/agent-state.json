@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-16T16:19:31.065Z",
+  "updated_at_utc": "2026-12-16T16:20:39.892Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -384,6 +384,52 @@
       },
       "mergeable": true,
       "mergeable_state": "blocked"
+    },
+    {
+      "pr": 207,
+      "branch": "fix/stale-tool-transcript-routing-mainline-20261216",
+      "head": "dc8edf758aee63e6f2b38412230cc65e1c34c7ea",
+      "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
+      "ahead_behind": {
+        "ahead": 18,
+        "behind": 0
+      },
+      "status": "ROUTING_REPAIR_COMMITTED_EXACT_HEAD_VALIDATION_PENDING",
+      "checks": [
+        {
+          "name": "Docs hygiene",
+          "status": "success",
+          "head_sha": "bef0f0cd96f7e8a486e8edbecc5860bdd8397a60",
+          "run_id": "49844304653"
+        },
+        {
+          "name": "Continuity",
+          "status": "success",
+          "head_sha": "bef0f0cd96f7e8a486e8edbecc5860bdd8397a60",
+          "run_id": "49844304672"
+        },
+        {
+          "name": "Android Full/Lite",
+          "status": "pending",
+          "head_sha": "dc8edf758aee63e6f2b38412230cc65e1c34c7ea"
+        },
+        {
+          "name": "Process-death/no-replay",
+          "status": "pending",
+          "head_sha": "dc8edf758aee63e6f2b38412230cc65e1c34c7ea"
+        },
+        {
+          "name": "CodeRabbit",
+          "status": "rerun_required_after_findings",
+          "head_sha": "dc8edf758aee63e6f2b38412230cc65e1c34c7ea"
+        }
+      ],
+      "owner_gates": [
+        "Exact-head CI and independent review must pass before merge.",
+        "Owner-device ARM64 install and ordinary-question acceptance are pending.",
+        "Do not relax Free Only or paid-route authorization."
+      ],
+      "next": "Run exact-head Full/Lite tests, lint, APK assembly and process-death/no-replay; resolve new review findings; verify provider response on owner device."
     }
   ],
   "dropbox": {
@@ -1780,7 +1826,7 @@
     "approvals_current_candidates": 0
   },
   "active_routing_repair": {
-    "status": "committed_branch_only_validation_pending",
+    "status": "validation_pending_on_exact_code_head",
     "branch": "fix/stale-tool-transcript-routing-mainline-20261216",
     "base_branch": "main",
     "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
@@ -1791,7 +1837,7 @@
     "repair": "Discard prior-turn provider protocol messages, tool-call payloads and IDs; preserve current-turn exact provider/model pinning; distinguish empty ordinary route lists from unavailable active tool transcripts; give mainline-accurate Free Only guidance without referring to a Gemini attestation UI that is not yet in main.",
     "regression_test": "staleAssistantProtocolMarkerWithoutToolCallsDoesNotBlockOrdinaryQuestion; emptyOrdinaryRouteListReportsProviderEligibilityNotToolTranscriptFailure; orphanedToolCallIdWithoutProtocolRoleIsRemovedBeforeNewQuestion",
     "validation": "Exact latest source/test head pending; Docs hygiene and continuity gates passed on previous docs-only commits. No APK or merge claim.",
-    "next_action": "Run exact-head Full/Lite tests, lint, APK assembly and process-death/no-replay after final regression test commit; repair failures and verify ordinary question on owner device.",
+    "next_action": "Validate the final PR head after the ledger update; repair any CI/review findings; build Full/Lite APKs; then obtain owner-device ordinary-question acceptance.",
     "coordinator_empty_route_diagnostic_commit": "b724feb56598075c37645deffaf14cb0e049b26a",
     "no_route_regression_test_commit": "fd25c999690d724c350d013c1e13dba77073a6e7",
     "handoff_followup_commit": "938dccfe3754e7d418b88115be31ea8dc8374fa1",
@@ -1800,6 +1846,51 @@
     "current_head_before_state_refresh": "2968e2766dbbc50ee9a9cdf9ff37c781dc2e3e5d",
     "mainline_diagnostic_commit": "81243a0298590e9de9a0fae1686fa78305607980",
     "handoff_diagnostic_commit": "546a2f7353cc0b71b89f2eb8ce4c86d1e386be67",
-    "current_head_before_final_validation": "546a2f7353cc0b71b89f2eb8ce4c86d1e386be67"
+    "current_head_before_final_validation": "546a2f7353cc0b71b89f2eb8ce4c86d1e386be67",
+    "exact_code_head_sha_before_ledger_commit": "dc8edf758aee63e6f2b38412230cc65e1c34c7ea",
+    "ahead_behind": {
+      "ahead": 18,
+      "behind": 0
+    },
+    "last_exact_head_checks": [
+      {
+        "name": "Docs hygiene",
+        "status": "success",
+        "head_sha": "bef0f0cd96f7e8a486e8edbecc5860bdd8397a60",
+        "run_id": "49844304653"
+      },
+      {
+        "name": "Continuity",
+        "status": "success",
+        "head_sha": "bef0f0cd96f7e8a486e8edbecc5860bdd8397a60",
+        "run_id": "49844304672"
+      },
+      {
+        "name": "Android Full/Lite, lint, APK assembly",
+        "status": "cancelled",
+        "head_sha": "bef0f0cd96f7e8a486e8edbecc5860bdd8397a60",
+        "run_id": "49844304719"
+      },
+      {
+        "name": "Android Full/Lite, lint, APK assembly",
+        "status": "pending",
+        "head_sha": "dc8edf758aee63e6f2b38412230cc65e1c34c7ea"
+      },
+      {
+        "name": "Process-death/no-replay",
+        "status": "pending",
+        "head_sha": "dc8edf758aee63e6f2b38412230cc65e1c34c7ea"
+      },
+      {
+        "name": "Independent review",
+        "status": "rerun_required_after_findings",
+        "head_sha": "dc8edf758aee63e6f2b38412230cc65e1c34c7ea"
+      }
+    ],
+    "owner_gates": [
+      "No merge until exact-head Android Full/Lite tests, lint, APK assembly, process-death/no-replay, docs hygiene, continuity and fresh review pass.",
+      "Physical ARM64 install and ordinary-question acceptance remain owner-device gates.",
+      "Free Only and paid-routing policy must remain unchanged; no implicit paid route is permitted."
+    ]
   }
 }
