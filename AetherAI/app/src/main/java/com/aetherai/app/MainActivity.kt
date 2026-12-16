@@ -12128,7 +12128,7 @@ private fun NousAdaptiveContextInspector(
     onOpenTasks: () -> Unit
 ) {
     val ui = LocalNousUi.current
-    val actualProvider = message?.actualProviderName?.takeIf { it.isNotBlank() } ?: "Not reported yet"
+    val actualProvider = com.aetherai.app.data.ProviderAttributionFormatter.actualServingProvider(message?.actualProviderName)
     val actualModel = message?.actualModelId?.takeIf { it.isNotBlank() } ?: "Not reported yet"
     val routeMode = message?.routingModeLabel?.takeIf { it.isNotBlank() } ?: when (routingMode) {
         "quota" -> "Quota-aware"
