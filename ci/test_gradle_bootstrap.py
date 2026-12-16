@@ -77,13 +77,16 @@ if bootstrap_call_index > windows_wrapper.index('call "%GRADLE_BIN%"'):
 if "Invoke-WebRequest" in windows_wrapper or "Invoke-WebRequest" in windows_bootstrap:
     raise SystemExit("Windows bootstrap must not use unbounded Invoke-WebRequest.")
 windows_required = {
-    "single total deadline": "CancellationTokenSource]::new([TimeSpan]::FromSeconds($remaining))",
+    "single total deadline": "$deadline = [DateTime]::UtcNow.AddSeconds($TimeoutSeconds)",
+    "bounded request header wait": "$request.Timeout = $timeoutMilliseconds",
+    "bounded synchronous body reads": "$inputStream.ReadTimeout = [Math]::Max(1, [int][Math]::Min([int]::MaxValue, [Math]::Ceiling($remaining * 1000)))",
+    "interruptible .NET Framework transport": "[System.Net.HttpWebRequest]::Create($DistributionUrl)",
     "bounded concurrent bootstrap lock": "FileShare]::None",
     "lock wait consumes total deadline": "Timed out waiting for the Windows Gradle bootstrap lock.",
     "TLS 1.2 transport": "SecurityProtocolType]::Tls12",
     "partial archive handle closed before cleanup": "$outputStream.Dispose(); $outputStream = $null",
     "streaming download size cap": "$downloadedBytes -gt $MaxDownloadBytes",
-    "cancellable response stream": "ReadAsync($buffer, 0, $buffer.Length, $cts.Token)",
+    "synchronous response stream": "$inputStream.Read($buffer, 0, $buffer.Length)",
     "durable temporary archive": "$outputStream.Flush($true)",
     "SHA-256 verification": "[System.Security.Cryptography.SHA256]::Create()",
     "archive entry validation": "ZipFile]::OpenRead($zipPath)",
