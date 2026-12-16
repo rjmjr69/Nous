@@ -47,6 +47,7 @@ required = {
     "atomic Gradle home promotion": 'mv "$STAGE_GRADLE_HOME" "$GRADLE_HOME"',
     "complete installed launcher check": '[ -s "$GRADLE_LAUNCHER_JAR" ]',
     "lock released before Gradle execution": "trap - EXIT HUP INT TERM",
+    "record current installer PID": 'printf \'%s\\n\' "$" > "$LOCK_DIR/pid"',
 }
 driver_required = {
     "single monotonic deadline": "deadline = monotonic() + total_budget",
