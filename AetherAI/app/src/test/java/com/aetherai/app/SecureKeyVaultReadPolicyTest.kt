@@ -265,7 +265,7 @@ class SecureKeyVaultReadPolicyTest {
             assertFalse(captureThread.isAlive)
             assertFalse(writerThread.isAlive)
             assertEquals(null, captureFailure.get())
-            assertTrue("Credential writes must be rejected while restore rollback is unresolved.", writerFailure.get() is IllegalStateException)
+            assertTrue("Credential writes must be rejected while restore rollback is unresolved.", writerFailure.get() is IllegalArgumentException)
             assertTrue(SecureKeyVault.hasUnresolvedSystemRestoreRollback(context))
         } finally {
             releaseSnapshot.countDown()
