@@ -651,4 +651,51 @@ class OpenRouterChatToolLoopCoordinatorTest {
         assertFalse(result.stopReason.orEmpty().contains("tool transcript"))
     }
 
+    @Test
+    fun orphanedToolCallIdWithoutProtocolRoleIsRemovedBeforeNewQuestion() = runBlocking {
+        var selectedHistory: List<ChatMessage>? = null
+        var selectedRoutes: List<ProviderRoute>? = null
+        val history = listOf(
+            ChatMessage(
+                text = """{"status":"SUCCEEDED"}""",
+                fromUser = false,
+                toolCallId = "orphaned_call",
+                toolName = "nous.web_search"
+            ),
+            ChatMessage(text = "What is two plus two?", fromUser = true)
+        )
+        val coordinator = OpenRouterChatToolLoopCoordinator(
+            stream = { routes, sentHistory, _ ->
+                selectedRoutes = routes
+                selectedHistory = sentHistory
+                flow {
+                    emit(StreamRouteEvent(
+                        providerId = "gemini",
+                        providerName = "Gemini",
+                        modelId = "models/gemini-flash",
+                        didFailOver = false,
+                        accumulatedText = "Four.",
+                        isDone = true
+                    ))
+                }
+            },
+            currentOwnerSessionId = { "" },
+            isGuestSession = { false },
+            executeToolCall = { _, _, _ -> error("An orphaned tool result must never execute.") }
+        )
+
+        val result = coordinator.execute(
+            initialHistory = history,
+            modeRoutes = ordinaryRoutes,
+            toolCapableRoutes = emptyList(),
+            initialOptions = ChatOptions()
+        )
+
+        assertEquals(ordinaryRoutes, selectedRoutes)
+        assertTrue(selectedHistory.orEmpty().none { it.toolCallId.isNotBlank() || it.protocolRole.isNotBlank() })
+        assertEquals("Four.", result.lastEvent?.accumulatedText)
+        assertEquals(null, result.stopReason)
+        assertEquals(0, result.toolCallsExecuted)
+    }
+
 }
