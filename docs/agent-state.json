@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-16T02:21:54.057Z",
+  "updated_at_utc": "2026-12-16T02:22:23.361Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "f0f5e56b69015e4155b469289a29f0514480346b",
+    "latest_observed_main_sha": "1ba1b27beb09cd749e21f01fe1bfb169711674a7",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -31,7 +31,7 @@
       "conclusion": "success",
       "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "Main SHA before this continuity-ledger repair: f0f5e56b69015e4155b469289a29f0514480346b. Build378 / 1.10.324 / versionCode 378 remains latest verified integrated app. Docs hygiene 49700753262 and recovery snapshot 49700753276 passed on this SHA; recovery snapshot 105 artifact 16954923598. Continuity run 49700753245 failed because process_registry[44] lacked kind and stable id; that malformed entry is corrected in this commit and the continuity gate must pass on the new SHA."
+    "note": "Main 1ba1b27 docs hygiene passed; continuity gate 49700861323 found the cancelled PR205 workflow record had no GitHub job ID because it was cancelled before a job was assigned. That non-process record is removed from process_registry; the cancellation remains described in PR205 history. Verify continuity on the next SHA. Build378 remains latest verified integrated app."
   },
   "active_integration_candidate": {
     "pr": 204,
@@ -369,7 +369,8 @@
         "POSIX installer lock records the actual shell PID ($$) and has a regression assertion.",
         "Windows HttpWebRequest response-body reads recompute ReadTimeout against one absolute deadline; cache promotion backup cleanup is outside the rollback block.",
         "Three current CodeRabbit inline findings are resolved; fresh independent review/approval is still required.",
-        "Reconcile 20 current-main commits and rerun exact-head gates after reconciliation; inspect the exact-head APK artifact before merge."
+        "Reconcile 20 current-main commits and rerun exact-head gates after reconciliation; inspect the exact-head APK artifact before merge.",
+        "Historical run 49698971277 was cancelled before any job was assigned; it is intentionally omitted from process_registry, which only stores actionable GitHub Actions jobs with stable job IDs."
       ],
       "next": "Complete exact-head Android, process-death and Linux bootstrap runs; inspect current-head Full/Lite artifacts, then reconcile current main and obtain fresh independent review/approval.",
       "divergence": {
@@ -455,7 +456,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Verify the continuity gate on the next main SHA after the process_registry[44] repair. Continue monitoring PR204 Android 49699092316 and process-death 49699092336; monitor PR205 Android 49699616243, process-death 49699616290 and Linux bootstrap 49699616218. After gates pass, refresh GitHub/Dropbox checkpoint. Reconcile #204 (24 behind) and #205 (20 behind) with current main, then rerun exact-head validation and obtain independent review/approval.",
+  "next_action": "Rerun main continuity after removing the cancelled no-job process record. Continue monitoring PR204 Android 49699092316 (process-death 49699092336 passed) and PR205 Android 49699616243/process-death 49699616290 (Linux/Windows/docs/continuity passed). Update exact run statuses and synchronize Dropbox after the repaired continuity gate passes.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -513,12 +514,12 @@
     }
   },
   "last_completed": {
-    "action": "Identified and corrected a continuity-gate schema defect in the machine ledger.",
+    "action": "Removed a cancelled workflow entry that never received a job ID from the durable process registry.",
     "evidence": [
-      "Main continuity run 49700753245 failed because process_registry[44] lacked kind and a stable id; it was an incomplete historical cancellation record.",
-      "Filled the missing GitHub Actions process identity, branch, head, workflow and timestamps; added current main docs/continuity/snapshot run records with started_at and job IDs.",
-      "Main docs hygiene 49700753262 and recovery snapshot 49700753276 passed on f0f5e56; snapshot 105 artifact 16954923598.",
-      "PR204 and PR205 exact-head validations remain active; Build378 remains the latest verified integrated application."
+      "Continuity run 49700753245 first caught missing kind/id on process_registry[44].",
+      "Continuity run 49700861323 then correctly required a job ID for GitHub Actions records; cancelled run 49698971277 had no job because it was cancelled before job assignment.",
+      "Removed that non-process record from process_registry; the historical cancellation remains documented in PR205 workstream notes.",
+      "Docs hygiene 49700861310 passed on main 1ba1b27; next main commit must pass continuity."
     ]
   },
   "mainline_validation": {
@@ -526,17 +527,17 @@
     "android_ci_run_id": "49412900410",
     "process_death_run_id": "49373621544",
     "docs_hygiene_run_id": "49700753262",
-    "continuity_run_id": "49700753245",
+    "continuity_run_id": "49700861323",
     "android_ci_status": "success_build378_source_b3f969c",
     "process_death_status": "historical_success_on_cb82bdb_not_build378",
     "docs_hygiene_status": "success",
-    "continuity_status": "failed_process_registry_44_missing_kind_and_id",
-    "latest_main_sha": "f0f5e56b69015e4155b469289a29f0514480346b",
+    "continuity_status": "failed_cancelled_workflow_had_no_job_id",
+    "latest_main_sha": "1ba1b27beb09cd749e21f01fe1bfb169711674a7",
     "latest_process_death_harness_run_id": "49400529060",
     "latest_process_death_harness_status": "in_progress",
-    "note": "Docs hygiene and recovery snapshot passed on f0f5e56. Continuity failed because process_registry[44] lacked kind and stable run ID; fixed in this commit, then rerun the gate on the new main SHA.",
+    "note": "Continuity 49700861323 failed because the cancelled PR205 run 49698971277 never received a job ID and therefore did not belong in process_registry. Removed the incomplete record; rerun on the next main SHA.",
     "docs_hygiene_job_id": "153097212737",
-    "continuity_job_id": "153097212070",
+    "continuity_job_id": "153097580648",
     "recovery_snapshot_run_id": "49700753276",
     "recovery_snapshot_job_id": "153097212907",
     "recovery_snapshot_status": "success"
@@ -1253,18 +1254,6 @@
       ],
       "last_checked_at": "2026-12-16T02:12:13.427Z",
       "next_action": "PR205 exact-head continuity gate passed."
-    },
-    {
-      "kind": "github_actions",
-      "id": "49698971277",
-      "branch": "integration/pr201-gradle-bootstrap-mainline-20261215",
-      "head_sha": "8ff45d450813f8ed5fdfab4d5f593e10eb2a9275",
-      "workflow": "NOUS Android agent process-death recovery test",
-      "status": "cancelled",
-      "conclusion": "cancelled",
-      "started_at": "2026-12-16T02:09:19Z",
-      "last_checked_at": "2026-12-16T02:21:54.057Z",
-      "next_action": "Older PR205 process-death run on 8ff45d4 was cancelled when the branch advanced to 9fd3771; exact-head process-death run 49699616290 is active."
     },
     {
       "kind": "github_actions",
