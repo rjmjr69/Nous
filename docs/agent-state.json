@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T19:10:00-05:00",
+  "updated_at_utc": "2026-12-15T19:15:00-05:00",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "23fe4104fce06450c81adf6cda0306fc54dca667",
+    "latest_observed_main_sha": "3ed7e94d3a47099a19e39064d6a8f73329429dd7",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -31,7 +31,7 @@
       "conclusion": "success",
       "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "Observed main immediately before this ledger update: 23fe4104fce06450c81adf6cda0306fc54dca667 (the prior commit updated ACTIVE_HANDOFF and the current live integration ledger). Docs hygiene, continuity and recovery snapshot passed on immediately preceding main 6fc279542d2dea094ad9f6932063e5cb8c657052 (runs 49672253465, 49672253320, 49672253400; artifact 16942002399). Dropbox Paper handoff/control-center/roadmap/build-history updated to revisions 112/285/212/209. Build378 remains latest verified integrated release; no Build379. PR204 Android CI 49672683674 remains in progress; exact-head process-death/docs/continuity passed. PR205 current head c24403cd01cfee14b2476228faeff6af33fe267a has no exact-head CI. Re-fetch main after this ledger commit."
+    "note": "Observed main immediately before this ledger update: 3ed7e94d3a47099a19e39064d6a8f73329429dd7. Exact-main Docs hygiene/Continuity/Recovery Snapshot passed on prior SHA 6fc279542d2dea094ad9f6932063e5cb8c657052 (runs 49672253465/49672253320/49672253400; artifact 16942002399). Dropbox Paper current revisions 112/285/212/209 before this subsequent delta. Build378 remains latest verified integrated release. PR204 Android run 49672683674 in progress; process-death/docs/continuity passed. PR205 current head c24403cd01cfee14b2476228faeff6af33fe267a (41/5) has exact-head Linux and Windows bootstrap, docs and continuity passing; Android and process-death still running. PR199 and PR203 checkpoint docs commits exist but no exact-head CI found. Re-fetch main after this ledger commit."
   },
   "active_integration_candidate": {
     "pr": 204,
@@ -42,10 +42,10 @@
     "base_sha": "6fc279542d2dea094ad9f6932063e5cb8c657052",
     "main_is_ancestor": false,
     "purpose": "Combined current-main candidate consolidating PR #195 scheduler/restore/SMS/deep-control and PR #200 credential durability/preference-write serialization, including owner/key-bound Gemini Free-Tier confirmation.",
-    "status": "BLOCKED — Android Full/Lite exact-head run still in progress; candidate is 6 commits behind main and needs reconciliation.",
+    "status": "BLOCKED — Android Full/Lite exact-head run still in progress; candidate 9 commits behind main and needs reconciliation.",
     "ahead_behind": {
       "ahead": 53,
-      "behind": 6
+      "behind": 9
     },
     "checks": [
       {
@@ -508,7 +508,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "1) Recheck PR204 Full/Lite run 49672683674 until completion; inspect test reports and APK/SBOM artifacts. 2) Reconcile mainline docs-only commits to PR204 and PR205; rerun exact-head gates. 3) Trigger exact-head validation for PR205 current head c24403cd, including Windows/POSIX bootstrap, Android Full/Lite and process-death. 4) Review PR199 and PR203 changed-file scopes; split/merge only independently validated changes. 5) Close old duplicate PRs only after replacement merge; preserve branch history. 6) Update GitHub and Dropbox records after material changes; produce Build379 only after post-merge validation.",
+  "next_action": "1) Continue monitoring #204 Android Full/Lite run 49672683674 and #205 Android run 49680568060 plus process-death 49680568023. 2) Review resulting diagnostics and APK/SBOM artifacts immediately when runs complete. 3) Reconcile mainline documentation commits into #204/#205 and rerun affected gates. 4) PR199 and PR203 exact-head CI not found; reconcile minimal coherent changes against main after reviewing their broad file scope. 5) Do not close legacy PRs until validated replacements merge. 6) Sync Dropbox after updating canonical GitHub state.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -566,7 +566,7 @@
     }
   },
   "last_completed": {
-    "action": "Refreshed ACTIVE_HANDOFF with current live branch, CI and cleanup state; exact-main docs hygiene, continuity and recovery snapshot verified. Added exact-head Gemini final-router regression to PR204; process-death passed, Full/Lite remains running. Updated PR204 and PR205 descriptions with current validation facts and caveats.",
+    "action": "Updated PR #204/#205 descriptions and GitHub handoff with current exact-head CI. #205 now has exact-head Linux and Windows bootstrap passes, docs/continuity passes, Android and process-death running. PR #199 and #203 received current validation checkpoint documentation.",
     "evidence": [
       "main audit commit fe5602e1a989484564e87e95fa75ec3ade114c3f",
       "main docs hygiene 49621591731 passed on main 82c78f710c3d79d889e1d040997b108874de3394",
@@ -646,7 +646,10 @@
       "Dropbox Paper revisions: handoff 111, control center 284, roadmap 211, build history 208",
       "main 6fc279542d2dea094ad9f6932063e5cb8c657052: Docs hygiene 49672253465 passed; Continuity 49672253320 passed; Recovery Snapshot 49672253400 artifact 16942002399",
       "PR204 exact head 5e96edca41d18608c6bd2e4c105258979c13e975: process-death 49672683600 passed; docs 49672683601 passed; continuity 49672683651 passed; Android 49672683674 running",
-      "PR205 latest head c24403cd01cfee14b2476228faeff6af33fe267a, 41 ahead / 2 behind; no exact-head CI found; prior 3fd7134 Android and Windows passed, process-death cancelled"
+      "PR205 latest head c24403cd01cfee14b2476228faeff6af33fe267a, 41 ahead / 2 behind; no exact-head CI found; prior 3fd7134 Android and Windows passed, process-death cancelled",
+      "PR205 exact-head c24403cd: Linux 49680568039 pass; Windows 49680568222 pass; docs 49680568107 pass; continuity 49680568003 pass; Android 49680568060 and process-death 49680568023 in progress",
+      "PR204 exact-head 5e96edca: process-death 49672683600 pass; docs 49672683601 pass; continuity 49672683651 pass; Android 49672683674 in progress",
+      "PR199 branch checkpoint 4065be4036ae92c3e5b4952b950fb0442bd42d91; PR203 checkpoint 72ea67a4157d8f2d3842282ee0f5cdbd1a0fadfe; exact-head CI not found"
     ]
   },
   "mainline_validation": {
@@ -738,7 +741,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "1) Recheck PR204 Full/Lite run 49672683674 until completion; inspect test reports and APK/SBOM artifacts. 2) Reconcile mainline docs-only commits to PR204 and PR205; rerun exact-head gates. 3) Trigger exact-head validation for PR205 current head c24403cd, including Windows/POSIX bootstrap, Android Full/Lite and process-death. 4) Review PR199 and PR203 changed-file scopes; split/merge only independently validated changes. 5) Close old duplicate PRs only after replacement merge; preserve branch history. 6) Update GitHub and Dropbox records after material changes; produce Build379 only after post-merge validation.",
+  "next": "1) Continue monitoring #204 Android Full/Lite run 49672683674 and #205 Android run 49680568060 plus process-death 49680568023. 2) Review resulting diagnostics and APK/SBOM artifacts immediately when runs complete. 3) Reconcile mainline documentation commits into #204/#205 and rerun affected gates. 4) PR199 and PR203 exact-head CI not found; reconcile minimal coherent changes against main after reviewing their broad file scope. 5) Do not close legacy PRs until validated replacements merge. 6) Sync Dropbox after updating canonical GitHub state.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -1190,8 +1193,8 @@
     "note": "Snapshot workflow reads live open PR refs and Actions runs/jobs and uploads a 30-day artifact; it does not mutate main. Continuity ledger validator now checks process registry identity, status, exact SHA shape, job identifiers and next actions."
   },
   "live_observation": {
-    "observed_at_utc": "2026-12-15T23:58:00Z",
-    "main_sha_before_ledger_commit": "6fc279542d2dea094ad9f6932063e5cb8c657052",
+    "observed_at_utc": "2026-12-15T19:15:00-05:00",
+    "main_sha_before_ledger_commit": "3ed7e94d3a47099a19e39064d6a8f73329429dd7",
     "open_prs": [
       {
         "pr": 195,
@@ -1199,17 +1202,15 @@
         "head_sha": "c46f55e85e415367597187ac4a76dcedd5a6f5df",
         "ahead": 578,
         "behind": 77,
-        "exact_head_ci": "not_found",
-        "mergeable": "false/non-mergeable"
+        "exact_head_ci": "not_found"
       },
       {
         "pr": 199,
         "branch": "security/html-cdata-linear-parser-20261214",
-        "head_sha": "4a9864b145fe123b495cd588eeafb31f610d899f",
-        "ahead": 117,
-        "behind": 84,
-        "exact_head_ci": "not_found",
-        "mergeable": "false/non-mergeable"
+        "head_sha": "4065be4036ae92c3e5b4952b950fb0442bd42d91",
+        "ahead": 118,
+        "behind": 87,
+        "exact_head_ci": "not_found"
       },
       {
         "pr": 200,
@@ -1217,8 +1218,7 @@
         "head_sha": "5c42af63696be24648852a03895c764683cd58c3",
         "ahead": 147,
         "behind": 84,
-        "exact_head_ci": "not_found",
-        "mergeable": "false/non-mergeable"
+        "exact_head_ci": "not_found"
       },
       {
         "pr": 201,
@@ -1226,38 +1226,34 @@
         "head_sha": "7f99e3686626e800427afc4924feca4878f18e9f",
         "ahead": 92,
         "behind": 84,
-        "exact_head_ci": "not_found",
-        "mergeable": "false/non-mergeable"
+        "exact_head_ci": "not_found"
       },
       {
         "pr": 203,
         "branch": "ui/message-metadata-progressive-disclosure-20261215",
-        "head_sha": "e465e2a9f891b7c57738e41dd5f8bcef9773afa2",
-        "ahead": 63,
-        "behind": 84,
-        "exact_head_ci": "not_found",
-        "mergeable": "false/non-mergeable"
+        "head_sha": "72ea67a4157d8f2d3842282ee0f5cdbd1a0fadfe",
+        "ahead": 64,
+        "behind": 87,
+        "exact_head_ci": "not_found"
       },
       {
         "pr": 204,
         "branch": "integration/pr195-combined-mainline-20261215",
         "head_sha": "5e96edca41d18608c6bd2e4c105258979c13e975",
         "ahead": 53,
-        "behind": 6,
-        "exact_head_ci": "android_running_process_success_docs_success",
-        "mergeable": "false/non-mergeable"
+        "behind": 9,
+        "exact_head_ci": "android_in_progress_process_success_docs_success_continuity_success"
       },
       {
         "pr": 205,
         "branch": "integration/pr201-gradle-bootstrap-mainline-20261215",
         "head_sha": "c24403cd01cfee14b2476228faeff6af33fe267a",
         "ahead": 41,
-        "behind": 2,
-        "exact_head_ci": "not_found",
-        "mergeable": "false/non-mergeable"
+        "behind": 5,
+        "exact_head_ci": "android_in_progress_process_in_progress_posix_success_windows_success_docs_success_continuity_success"
       }
     ],
-    "integration_status": "Seven PRs remain open. #204 and #205 are current-main integration candidates but both lag main and require reconciliation. #204 Android Full/Lite run 49672683674 is still running; process-death 49672683600 passed, docs 49672683601 and continuity 49672683651 passed. #205 prior head 3fd71347 passed Android Full/Lite, Windows bootstrap, docs and continuity, but its process-death run was cancelled; latest branch head c24403cd has no exact-head CI. Legacy #195/#199/#200/#201/#203 remain divergent. #200 is incorporated into #204; #201 Gradle scope is split into #205. No Build379."
+    "integration_status": "Seven PRs open. #204 and #205 are integration candidates; both remain behind main. #204 Full/Lite running, process-death/docs/continuity passed. #205 Linux/Windows/docs/continuity passed, Android and process-death running. #199 and #203 received checkpoint commits but no exact-head workflows. #200 included in #204; #201 Gradle scope represented by #205. No Build379."
   },
   "review_summary": {
     "inline_threads_total": 158,
