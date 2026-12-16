@@ -30,6 +30,22 @@ class DocumentExtractorTest {
     }
 
     @Test
+    fun oversizedDocxXmlEntryFailsClosedWithinExpandedArchiveBudget() {
+        val oversizedXml = "<w:document>" + "x".repeat(DocumentExtractor.MAX_XML_ENTRY_BYTES + 1)
+        val bytes = buildZipBytes(mapOf("word/document.xml" to oversizedXml))
+
+        val extracted = DocumentExtractor.extractFromBytes(
+            fileName = "oversized.docx",
+            mimeType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            bytes = bytes
+        )
+
+        assertTrue(extracted.wasTruncated)
+        assertTrue(extracted.truncationReason.orEmpty().contains("bounded expanded-size"))
+        assertEquals("", extracted.extractedText)
+    }
+
+    @Test
     fun extractsDocxParagraphsAndTables() {
         val docxBytes = buildZipBytes(
             mapOf(
