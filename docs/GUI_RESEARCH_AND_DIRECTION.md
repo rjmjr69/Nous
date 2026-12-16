@@ -144,3 +144,13 @@ This is intentionally a refinement of the existing chat surface, not a new dashb
 
 
 - Build379 metadata also retains the requested model and configured provider label when actual model/provider or usage fields are not returned. The message shows the requested values and marks actual execution metadata as not reported rather than hiding the provenance row.
+
+
+## Live GUI integration checkpoint — December 15, 2026
+
+- Current GUI branch head before this checkpoint: `e465e2a9f891b7c57738e41dd5f8bcef9773afa2`; current main: `3ed7e94d3a47099a19e39064d6a8f73329429dd7`; comparison: 63 ahead / 87 behind.
+- No exact-head Android Full/Lite or process-death/no-replay run was found for this head. Earlier CI is not current-head evidence.
+- Changed-file scope includes a substantial MainActivity change, provider-attribution formatter, app Gradle configuration, tests, lifecycle test updates, and workflow/continuity documents. Do not reduce this to a copy-only visual patch: reconcile the UI and provider-provenance behavior with current MainActivity and current routing metadata.
+- Preserve the product direction: chat-first, minimal, restrained visual hierarchy; hide advanced route/provider metadata behind progressive disclosure; never infer upstream provider attribution from a configured route; retain useful streaming/progress states without adding persistent UI clutter.
+- Required validation: exact-head Full/Lite tests, lint/R8/size, attribution tests, process-death/no-replay, docs hygiene, continuity, fresh independent review, and visual/device acceptance.
+- Do not merge this 84-commit-behind branch directly. Reconcile the smallest coherent UI change set against current main and rerun all affected checks.
