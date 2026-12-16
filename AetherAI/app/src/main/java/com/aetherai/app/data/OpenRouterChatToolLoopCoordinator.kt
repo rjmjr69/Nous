@@ -42,8 +42,10 @@ class OpenRouterChatToolLoopCoordinator(
         // Tool protocol messages are scoped to this execute() call. A prior interrupted turn
         // must never force a new request onto an OpenRouter tool route or replay old tool calls.
         val loopHistory = initialHistory.filterNot {
-            it.protocolRole == "tool" ||
-                (it.protocolRole == "assistant" && it.toolCalls.isNotEmpty())
+            // Discard every provider-protocol marker from earlier/interrupted turns.
+            // A marker-only assistant message (without toolCalls) is still transcript state;
+            // retaining it would force the next ordinary question onto toolCapableRoutes.
+            it.protocolRole.isNotBlank() || it.toolCalls.isNotEmpty() || it.toolCallId.isNotBlank()
         }.toMutableList()
         val trustedUserIntent = initialHistory.lastOrNull { it.fromUser }?.text
             ?.takeIf { it.isNotBlank() && it.length <= 4_000 }
