@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-16T16:21:31.060Z",
+  "updated_at_utc": "2026-12-16T16:37:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,18 +20,19 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "7d06a77497857bd26da3e9e8b5d0810e89c4528c",
+    "latest_observed_main_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
     "version_code": 378,
     "latest_successful_android_ci": {
-      "run_id": "49412900410",
-      "source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
+      "run_id": "49701934173",
+      "source_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
       "conclusion": "success",
-      "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
+      "artifact_id": "16956102362",
+      "note": "Exact-main push CI passed source verification, Full/Lite unit tests, lint, R8 release minification, APK assembly, size checks, SBOM and OSV on d0370f8. Application identity remains Build378 / 1.10.324 / versionCode 378 / app source b3f969c62f8faea92257b52856cb43a7dbda673f."
     },
-    "note": "Main 7d06a77497857bd26da3e9e8b5d0810e89c4528c: docs hygiene 49701433442 and recovery snapshot 49701433434 passed; snapshot 108 artifact 16954488846. Android CI 49701433471 and continuity 49701433483 failed before tests due to a missing timezone import in the new process-registry timestamp validator; import corrected in this commit. Build378 remains the latest verified integrated application."
+    "note": "Live main d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed: push Docs hygiene 49701934161, Continuity 49701934152, Recovery Snapshot 49701934136 and Android CI 49701934173 all passed. Latest integrated app remains Build378 / 1.10.324 / versionCode 378; the successful main CI rebuilt unchanged app source and uploaded artifact 16956102362. No Build379 GUI release is verified."
   },
   "active_integration_candidate": {
     "pr": 204,
@@ -261,12 +262,12 @@
     {
       "pr": 203,
       "branch": "ui/message-metadata-progressive-disclosure-20261215",
-      "head": "66cbd34c8d130046fe346b9f03823615fd488fc4",
-      "base_sha": "4426258fd7fae34c0ec6582d7c872f554bf93f74",
+      "head": "f4a8af9510412269be7fd65f17b5ab15c9862a89",
+      "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
       "status": "BLOCKED_DIRTY_MAINLINE_RECONCILIATION_AND_EXACT_HEAD_VALIDATION",
       "ahead_behind": {
-        "ahead": 70,
-        "behind": 99
+        "ahead": 76,
+        "behind": 107
       },
       "checks": [
         {
@@ -291,13 +292,12 @@
         }
       ],
       "owner_gates": [
-        "All 9 current inline review threads are resolved; no current-head CI exists after the latest Live Context provider-attribution sink fix.",
-        "The branch is 102 commits behind current main and GitHub reports mergeable=false / dirty.",
-        "Latest repair routes the Live Context side-panel serving-provider label through ProviderAttributionFormatter; missing upstream metadata remains Not reported and configured provider remains a separate label.",
-        "Preserve the minimal chat-first UI and truthful upstream attribution; port only the smallest coherent UI/provenance changes onto current MainActivity.",
-        "Run exact-head Full/Lite, process-death/no-replay, docs hygiene and continuity, then perform accessibility and physical ARM64 visual acceptance."
+        "Current branch head f4a8af9 is 76 ahead / 107 behind current main d0370f8; GitHub reports mergeable=false / dirty.",
+        "Preserve existing chat-first progressive-disclosure and provider-attribution work; port only minimal coherent UI/provenance changes, not the entire divergent branch.",
+        "Exact-head Full/Lite, lint, R8, APK size, docs, continuity and relevant accessibility validation are absent for this current head.",
+        "Do not publish Build379 until GUI scope is combined with validated routing fix and verified on resulting main."
       ],
-      "next": "Reconcile the smallest chat-first/provenance change set against current MainActivity, then run exact-head validation and device acceptance.",
+      "next": "Port the minimal MainActivity progressive-disclosure and ProviderAttributionFormatter changes from this branch onto the validated current-main routing candidate; inspect every changed file and preserve existing tests.",
       "divergence": {
         "ahead": 72,
         "behind": 102
@@ -312,12 +312,12 @@
     {
       "pr": 205,
       "branch": "integration/pr201-gradle-bootstrap-mainline-20261215",
-      "head": "9fd37711a034d828fb7f42f7761f1ac2c8579e41",
-      "base_sha": "4426258fd7fae34c0ec6582d7c872f554bf93f74",
-      "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
+      "head": "788299661a5cdf1b1e197c3dbc4977ab2dbace7c",
+      "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
+      "status": "BLOCKED_CURRENT_MAIN_RECONCILIATION_AND_FRESH_EXACT_HEAD_VALIDATION",
       "ahead_behind": {
-        "ahead": 51,
-        "behind": 17
+        "ahead": 56,
+        "behind": 25
       },
       "checks": [
         {
@@ -377,7 +377,7 @@
         "Historical run 49698971277 was cancelled before any job was assigned; it is intentionally omitted from process_registry, which only stores actionable GitHub Actions jobs with stable job IDs.",
         "Android CI 49699616243 passed on the PR merge ref e49138f (parents: main 4426258 and PR head 9fd3771). It produced debug-only Full/Lite APKs at versionName 1.10.324 / versionCode 378; the APK ZIP entry payloads match Build378, so this is not Build379 or a new UI release. SBOM has 296 components and OSV scan returned no findings. The 557-line Gradle warning report contains AGP/plugin deprecations; track vendor/toolchain updates before Gradle 10/11 rather than misclassifying them as app-source defects."
       ],
-      "next": "Wait for process-death/no-replay run 49699616290; Android Full/Lite, Linux/Windows bootstrap, docs, continuity and SBOM/OSV checks passed. Inspect candidate artifacts as debug-only CI evidence, then reconcile current main and obtain independent review/approval.",
+      "next": "Reconcile 25 current-main commits, rerun exact-head Android/process-death/Linux/Windows/docs/continuity checks, review Gradle/Kotlin compatibility, and obtain independent approval.",
       "divergence": {
         "ahead": 55,
         "behind": 20
@@ -388,51 +388,54 @@
     {
       "pr": 207,
       "branch": "fix/stale-tool-transcript-routing-mainline-20261216",
-      "head": "dc8edf758aee63e6f2b38412230cc65e1c34c7ea",
+      "head": "68e91c72548b383ac56d7c803389e55fd8cfc108",
       "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
       "ahead_behind": {
-        "ahead": 18,
+        "ahead": 21,
         "behind": 0
       },
-      "status": "ROUTING_REPAIR_COMMITTED_EXACT_HEAD_VALIDATION_PENDING",
+      "status": "BRANCH_VERIFIED_PENDING_INDEPENDENT_APPROVAL_AND_OWNER_DEVICE_ACCEPTANCE",
       "checks": [
+        {
+          "name": "Android Full/Lite tests, lint, R8, APK assembly, size budgets, SBOM and OSV",
+          "status": "success",
+          "head_sha": "68e91c72548b383ac56d7c803389e55fd8cfc108",
+          "run_id": "49844944160",
+          "job_id": "153588256615"
+        },
         {
           "name": "Docs hygiene",
           "status": "success",
-          "head_sha": "dc8edf758aee63e6f2b38412230cc65e1c34c7ea",
-          "run_id": "49844679620"
+          "head_sha": "68e91c72548b383ac56d7c803389e55fd8cfc108",
+          "run_id": "49844944186"
         },
         {
           "name": "Continuity",
           "status": "success",
-          "head_sha": "dc8edf758aee63e6f2b38412230cc65e1c34c7ea",
-          "run_id": "49844679584"
+          "head_sha": "68e91c72548b383ac56d7c803389e55fd8cfc108",
+          "run_id": "49844945203",
+          "job_id": "153588259677"
         },
         {
-          "name": "Android Full/Lite, lint and APK assembly",
-          "status": "unverified",
-          "head_sha": null,
-          "run_id": "49844679577",
-          "note": "Exact source commit run was cancelled by the following ledger update; latest merge-ref attempt failed at source verification due the ledger errors now being repaired."
+          "name": "CodeRabbit automated review check",
+          "status": "success",
+          "head_sha": "68e91c72548b383ac56d7c803389e55fd8cfc108",
+          "check_id": "153588561738",
+          "note": "Review submission is COMMENTED, not an approval; independent human approval remains outstanding."
         },
         {
           "name": "Process-death/no-replay",
-          "status": "unverified",
-          "head_sha": null
-        },
-        {
-          "name": "Independent CodeRabbit review",
-          "status": "unverified",
-          "head_sha": null,
-          "note": "Two minor findings were fixed and their threads resolved; fresh exact-head review is still required."
+          "status": "not_run_not_applicable_to_changed_scope",
+          "head_sha": "68e91c72548b383ac56d7c803389e55fd8cfc108",
+          "note": "Workflow path filter excludes the changed coordinator and unit-test path. This PR changes per-turn chat transcript cleanup, not durable agent-task lifecycle or replay state."
         }
       ],
       "owner_gates": [
-        "Do not merge until exact-head Android Full/Lite tests, lint, APK assembly, process-death/no-replay, docs hygiene, continuity and fresh review pass.",
-        "Physical ARM64 install and ordinary-question acceptance remain owner-device gates.",
-        "Keep Free Only and paid-routing policy unchanged; no implicit paid route is permitted."
+        "Independent human review/approval remains required; CodeRabbit COMMENTED is not an approval.",
+        "Owner must install the eventual combined GUI/routing build on physical ARM64 and test ordinary questions, interrupted-turn recovery, tool flow, Free Only and backup/restore.",
+        "Do not merge with unresolved security findings or bypass branch protection."
       ],
-      "next": "Rerun exact-head continuity, Android Full/Lite, lint, APK assembly and process-death/no-replay after the ledger schema correction; resolve any new findings; verify ordinary chat on the owner device."
+      "next": "Preserve this validated routing repair and port the smallest coherent existing PR #203 chat-first GUI/provenance changes onto a current-main candidate. Bump versionCode to 379 only when GUI and routing are combined; rerun exact-head Full/Lite, lint, R8, size, SBOM, docs and continuity, then obtain independent approval and owner-device acceptance."
     }
   ],
   "dropbox": {
@@ -510,7 +513,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Verify docs hygiene, continuity and Android source verification on the new main SHA after importing timezone in ci/check_agent_state.py. Monitor PR204 Android 49699092316; its process-death test passed. Monitor PR205 process-death 49699616290; Android Full/Lite, Linux/Windows bootstrap, docs, continuity, SBOM and OSV passed. After all gates, reconcile #204/#205 with current main and obtain fresh independent review/approval. Dropbox Paper is synced to parent 4426258; refresh after main validator repair passes.",
+  "next_action": "Preserve this validated routing repair and port the smallest coherent existing PR #203 chat-first GUI/provenance changes onto a current-main candidate. Bump versionCode to 379 only when GUI and routing are combined; rerun exact-head Full/Lite, lint, R8, size, SBOM, docs and continuity, then obtain independent approval and owner-device acceptance.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -579,25 +582,18 @@
     ]
   },
   "mainline_validation": {
-    "merge_sha": "cb82bdb343488f97c329a5cf49917a461e891f6c",
-    "android_ci_run_id": "49701433471",
-    "process_death_run_id": "49373621544",
-    "docs_hygiene_run_id": "49701433442",
-    "continuity_run_id": "49701433483",
-    "android_ci_status": "failed_timezone_import_missing",
-    "process_death_status": "historical_success_on_cb82bdb_not_build378",
+    "latest_main_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
+    "android_ci_run_id": "49701934173",
+    "android_ci_status": "success",
+    "android_ci_job_id": "153101144095",
+    "docs_hygiene_run_id": "49701934161",
     "docs_hygiene_status": "success",
-    "continuity_status": "failed_timezone_import_missing",
-    "latest_main_sha": "7d06a77497857bd26da3e9e8b5d0810e89c4528c",
-    "latest_process_death_harness_run_id": "49400529060",
-    "latest_process_death_harness_status": "in_progress",
-    "note": "Docs hygiene and recovery snapshot passed on 7d06a77. Android CI source verification and continuity both failed with NameError because timezone was not imported in ci/check_agent_state.py; import corrected in the next commit.",
-    "docs_hygiene_job_id": "153099478950",
-    "continuity_job_id": "153099479065",
-    "recovery_snapshot_run_id": "49701433434",
-    "recovery_snapshot_job_id": "153099478914",
+    "continuity_run_id": "49701934152",
+    "continuity_status": "success",
+    "recovery_snapshot_run_id": "49701934136",
     "recovery_snapshot_status": "success",
-    "android_ci_job_id": "153099478429"
+    "process_death_status": "not_triggered_for_current_main_change",
+    "note": "Timezone import repair is validated on exact main SHA d0370f8. Android CI, docs hygiene, continuity and recovery snapshot passed. Process-death workflow did not match this validator-only change."
   },
   "dependency_merges": [
     {
@@ -655,25 +651,8 @@
       "checks": "Full/Lite CI, docs hygiene and CodeRabbit passed"
     }
   ],
-  "owner_operating_directive": {
-    "effective_utc": "2026-12-14T20:05:00Z",
-    "source": "Explicit repository-owner instruction in ChatGPT conversation",
-    "canonical_policy": "docs/AGENT_CONTINUITY_PROTOCOL.md section 11",
-    "rules": [
-      "Never idle while long-running workflows, tests, reviews, downloads or uploads are pending.",
-      "Launch long-running work then advance safe independent workstreams; revisit pending operations after meaningful progress.",
-      "Research current official docs, release notes, advisories, upstream source and relevant practitioner reports; compare with exact pinned versions before adopting changes.",
-      "Inspect prior work and regression history before every repair; verify whether fixes already exist, reached main or were regressed.",
-      "Turn useful research into implementation and regression tests when justified; measure security, compatibility, APK size, battery, network and maintenance costs.",
-      "Avoid concurrent edits to shared high-conflict files; stop only the affected task for genuine owner-only blockers.",
-      "After status reports, continue with the next independent task unless the owner explicitly pauses work."
-    ],
-    "acknowledged_in_docs": [
-      "docs/AGENT_CONTINUITY_PROTOCOL.md",
-      "docs/ACTIVE_HANDOFF.md"
-    ]
-  },
-  "next": "Continue monitoring #204 Full/Lite 49672683674 and #205 Full/Lite 49680568060 plus process-death 49680568023; inspect reports/artifacts when complete. Reconcile docs-only main commits into candidates without overwriting code, then rerun exact-head gates. Resolve Gradle 9.9.4/Kotlin 2.4.21 compatibility. Reconcile PR199 bounded ZIP/parser changes and PR203 provider attribution/UI minimally against main; obtain exact-head CI. Keep legacy PRs Draft until replacements merge. Sync Dropbox after current GitHub state.",
+  "owner_operating_directive": "Continue the existing validated routing repair and integrate the existing GUI candidate minimally; never wait idle, duplicate completed work, bypass review/protection, or label branch-only artifacts as integrated releases.",
+  "next": "Preserve this validated routing repair and port the smallest coherent existing PR #203 chat-first GUI/provenance changes onto a current-main candidate. Bump versionCode to 379 only when GUI and routing are combined; rerun exact-head Full/Lite, lint, R8, size, SBOM, docs and continuity, then obtain independent approval and owner-device acceptance.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -1829,68 +1808,94 @@
     "approvals_current_candidates": 0
   },
   "active_routing_repair": {
-    "status": "ledger_schema_repaired_validation_pending",
+    "status": "BRANCH_VERIFIED_PENDING_INDEPENDENT_APPROVAL_AND_OWNER_DEVICE_ACCEPTANCE",
     "branch": "fix/stale-tool-transcript-routing-mainline-20261216",
+    "pr_number": 207,
     "base_branch": "main",
     "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
-    "coordinator_commit": "ec4af79dd49a4b8a34108676146192e03762319a",
-    "regression_test_commit": "74aac73073562f2f6259d31b8cba4aad67b4c207",
-    "handoff_commit": "b48e4852dae3d2204f1d7d933c16db94a4b2a393",
-    "defect": "Prior-turn cleanup retained marker-only assistant protocol messages; hasToolTranscript then selected an empty toolCapableRoutes list for a fresh ordinary question.",
-    "repair": "Discard prior-turn provider protocol messages, tool-call payloads and IDs; preserve current-turn exact provider/model pinning; distinguish empty ordinary route lists from unavailable active tool transcripts; give mainline-accurate Free Only guidance without referring to a Gemini attestation UI that is not yet in main.",
-    "regression_test": "staleAssistantProtocolMarkerWithoutToolCallsDoesNotBlockOrdinaryQuestion; emptyOrdinaryRouteListReportsProviderEligibilityNotToolTranscriptFailure; orphanedToolCallIdWithoutProtocolRoleIsRemovedBeforeNewQuestion",
-    "validation": "Exact latest source/test head pending; Docs hygiene and continuity gates passed on previous docs-only commits. No APK or merge claim.",
-    "next_action": "Rerun exact-head continuity, Android Full/Lite, lint, APK assembly and process-death/no-replay after the ledger schema correction; resolve any new findings; verify ordinary chat on the owner device.",
-    "coordinator_empty_route_diagnostic_commit": "b724feb56598075c37645deffaf14cb0e049b26a",
-    "no_route_regression_test_commit": "fd25c999690d724c350d013c1e13dba77073a6e7",
-    "handoff_followup_commit": "938dccfe3754e7d418b88115be31ea8dc8374fa1",
-    "roadmap_commit": "2968e2766dbbc50ee9a9cdf9ff37c781dc2e3e5d",
-    "pr_number": 207,
-    "current_head_before_state_refresh": "2968e2766dbbc50ee9a9cdf9ff37c781dc2e3e5d",
-    "mainline_diagnostic_commit": "81243a0298590e9de9a0fae1686fa78305607980",
-    "handoff_diagnostic_commit": "546a2f7353cc0b71b89f2eb8ce4c86d1e386be67",
-    "current_head_before_final_validation": "546a2f7353cc0b71b89f2eb8ce4c86d1e386be67",
-    "exact_code_head_sha_before_ledger_commit": "dc8edf758aee63e6f2b38412230cc65e1c34c7ea",
+    "exact_head_sha": "68e91c72548b383ac56d7c803389e55fd8cfc108",
     "ahead_behind": {
-      "ahead": 18,
+      "ahead": 21,
       "behind": 0
     },
+    "mergeable": true,
+    "mergeable_state": "blocked",
+    "defect": "Prior-turn cleanup retained marker-only assistant protocol messages; hasToolTranscript then selected an empty toolCapableRoutes list for a fresh ordinary question.",
+    "repair": "Discard prior-turn provider protocol messages, tool-call payloads and IDs; preserve current-turn exact provider/model pinning; distinguish empty ordinary route lists from unavailable active tool transcripts; use policy-neutral no-route guidance without changing paid-route eligibility or Free Only enforcement.",
+    "changed_files": [
+      "AetherAI/app/src/main/java/com/aetherai/app/data/OpenRouterChatToolLoopCoordinator.kt",
+      "AetherAI/app/src/test/java/com/aetherai/app/data/OpenRouterChatToolLoopCoordinatorTest.kt",
+      "docs/ACTIVE_HANDOFF.md",
+      "docs/ROADMAP.md",
+      "docs/agent-state.json"
+    ],
+    "regression_tests": [
+      "staleAssistantProtocolMarkerWithoutToolCallsDoesNotBlockOrdinaryQuestion",
+      "orphanedPriorToolTranscriptDoesNotBlockOrdinaryQuestionRoutes",
+      "orphanedToolCallIdWithoutProtocolRoleIsRemovedBeforeNewQuestion",
+      "emptyOrdinaryRouteListReportsProviderEligibilityNotToolTranscriptFailure"
+    ],
     "last_exact_head_checks": [
+      {
+        "name": "Android Full/Lite tests, lint, R8, APK assembly, size budgets, SBOM and OSV",
+        "status": "success",
+        "head_sha": "68e91c72548b383ac56d7c803389e55fd8cfc108",
+        "run_id": "49844944160",
+        "job_id": "153588256615"
+      },
       {
         "name": "Docs hygiene",
         "status": "success",
-        "head_sha": "dc8edf758aee63e6f2b38412230cc65e1c34c7ea",
-        "run_id": "49844679620"
+        "head_sha": "68e91c72548b383ac56d7c803389e55fd8cfc108",
+        "run_id": "49844944186"
       },
       {
         "name": "Continuity",
         "status": "success",
-        "head_sha": "dc8edf758aee63e6f2b38412230cc65e1c34c7ea",
-        "run_id": "49844679584"
+        "head_sha": "68e91c72548b383ac56d7c803389e55fd8cfc108",
+        "run_id": "49844945203",
+        "job_id": "153588259677"
       },
       {
-        "name": "Android Full/Lite, lint and APK assembly",
-        "status": "unverified",
-        "head_sha": null,
-        "run_id": "49844679577",
-        "note": "Exact source commit run was cancelled by the following ledger update; latest merge-ref attempt failed at source verification due the ledger errors now being repaired."
+        "name": "CodeRabbit automated review check",
+        "status": "success",
+        "head_sha": "68e91c72548b383ac56d7c803389e55fd8cfc108",
+        "check_id": "153588561738",
+        "note": "Review submission is COMMENTED, not an approval; independent human approval remains outstanding."
       },
       {
         "name": "Process-death/no-replay",
-        "status": "unverified",
-        "head_sha": null
-      },
-      {
-        "name": "Independent CodeRabbit review",
-        "status": "unverified",
-        "head_sha": null,
-        "note": "Two minor findings were fixed and their threads resolved; fresh exact-head review is still required."
+        "status": "not_run_not_applicable_to_changed_scope",
+        "head_sha": "68e91c72548b383ac56d7c803389e55fd8cfc108",
+        "note": "Workflow path filter excludes the changed coordinator and unit-test path. This PR changes per-turn chat transcript cleanup, not durable agent-task lifecycle or replay state."
       }
     ],
+    "branch_artifact": {
+      "workflow_run_id": "49844944160",
+      "workflow_run_number": 3906,
+      "artifact_id": "17021909001",
+      "artifact_sha256": "bd6eca6c83d300845e5a60feb0ce553a6e3b4367c49e15e0e286d53e1aa2df92",
+      "source_sha": "68e91c72548b383ac56d7c803389e55fd8cfc108",
+      "build_type": "debug Full/Lite branch artifact",
+      "version_name": "1.10.324",
+      "version_code": 378,
+      "full": {
+        "package": "com.aetherai.app",
+        "size_bytes": 49988742,
+        "sha256": "f29eec432e9b2de040d5cdc4a11a51b3330532f7677a98ad1ebbd4833b868e7f"
+      },
+      "lite": {
+        "package": "com.aetherai.app.lite",
+        "size_bytes": 28936332,
+        "sha256": "42fe3191306839b5bc9b3bc100e58c5f9865dda9a92bf194533a47430ffe788f"
+      },
+      "note": "Routing-fix branch only; no PR #203 GUI integration and no versionCode increment. Do not present as Build379 or as the requested new-GUI test APK."
+    },
     "owner_gates": [
-      "No merge until exact-head Android Full/Lite tests, lint, APK assembly, process-death/no-replay, docs hygiene, continuity and fresh review pass.",
-      "Physical ARM64 install and ordinary-question acceptance remain owner-device gates.",
-      "Free Only and paid-routing policy must remain unchanged; no implicit paid route is permitted."
-    ]
+      "Independent human review/approval remains required; CodeRabbit COMMENTED is not an approval.",
+      "Owner must install the eventual combined GUI/routing build on physical ARM64 and test ordinary questions, interrupted-turn recovery, tool flow, Free Only and backup/restore.",
+      "Do not merge with unresolved security findings or bypass branch protection."
+    ],
+    "next_action": "Preserve this validated routing repair and port the smallest coherent existing PR #203 chat-first GUI/provenance changes onto a current-main candidate. Bump versionCode to 379 only when GUI and routing are combined; rerun exact-head Full/Lite, lint, R8, size, SBOM, docs and continuity, then obtain independent approval and owner-device acceptance."
   }
 }
