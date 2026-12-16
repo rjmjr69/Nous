@@ -6961,7 +6961,7 @@ private fun NousApp(
                             pendingApprovals = if (ownerUnlocked && !guestMode) pendingApprovalRequests.size else 0,
                             savedNotes = if (ownerUnlocked && !guestMode) recoveredOwnerNotes.size else 0,
                             unresolvedActionOutcomes = if (ownerUnlocked && !guestMode) recoveredActionOutcomeReviews.size else 0,
-                            actualProvider = latestAssistant?.actualProviderName?.takeIf { it.isNotBlank() } ?: "Not reported yet",
+                            actualProvider = latestAssistant?.let { com.aetherai.app.data.ProviderAttributionFormatter.actualServingProvider(it.actualProviderName) } ?: "Not reported yet",
                             actualModel = latestAssistant?.actualModelId?.takeIf { it.isNotBlank() } ?: "Not reported yet",
                             routeMode = latestAssistant?.routingModeLabel?.takeIf { it.isNotBlank() } ?: "Awaiting first response",
                             freeOnly = freeOnlyMode,
@@ -12206,7 +12206,7 @@ private fun buildNousRouteDiagnostics(
     appendLine("NOUS route diagnostics")
     appendLine("Requested provider: " + primaryProvider)
     appendLine("Requested model: " + primaryModelId)
-    appendLine("Actual provider: " + (message?.actualProviderName?.ifBlank { "Not reported" } ?: "No response yet"))
+    appendLine("Actual provider: " + (message?.let { com.aetherai.app.data.ProviderAttributionFormatter.actualServingProvider(it.actualProviderName) } ?: "No response yet"))
     appendLine("Actual model: " + (message?.actualModelId?.ifBlank { "Not reported" } ?: "No response yet"))
     appendLine("Routing mode: " + (message?.routingModeLabel?.ifBlank { routingMode } ?: routingMode))
     appendLine("Eligible routes: " + (message?.eligibleRouteCount ?: 0))
