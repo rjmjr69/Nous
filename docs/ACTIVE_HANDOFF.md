@@ -455,3 +455,13 @@ Do not ask the owner to repeat this operating directive. It is persistent projec
 - For process-death, retain ANR diagnostics and make the host script emit the failing phase and app trace before exit; investigate startup ANR before accepting the no-replay gate.
 - Reconcile PR bases only after code-level review and exact-head checks. Merge in dependency order, verify each resulting main SHA, then build and verify Full/Lite artifacts from main.
 - Keep this handoff and `docs/agent-state.json` synchronized after each material change. Never claim a branch, issue, build, or test is complete without exact evidence.
+
+## Build379 GUI test candidate — 2026-12-16
+
+- Retrieved and verified GitHub Actions run 49452984061 / run number 3798, source SHA `cda7393b91b2accd6f5862ea2e97bce9ef326349`, branch `ui/message-metadata-progressive-disclosure-20261215`.
+- Build passed Full/Lite unit tests, Android lint, R8 release minification, APK assembly, APK size budgets and CycloneDX SBOM generation.
+- Full debug APK: 49,988,742 bytes; SHA-256 `9060b1afd99a44e76312e7b947f92fc728c878ab2e9dd93ed1dc9a8e231ea80e`.
+- Lite debug APK: 28,936,336 bytes; SHA-256 `71b375d9497b21c7853e3d0b9f673178f2b797e00da1927978b0997f7f50ef76`.
+- VersionName `1.10.325`, versionCode `379`; ARM64 debug APKs, not release-signed.
+- This build includes the chat-first progressive-disclosure GUI for owner visual testing. The branch has since advanced through commit `11e5774271d093cfc2ae013ad2bf9d9d2fac9665`; intervening MainActivity edits harden five provider-attribution display sinks and do not alter the GUI layout. The exact current branch head has not been rebuilt, so this package is a GUI test candidate rather than exact-current-head release evidence.
+- Package: `NOUS-Build379-GUI-Test-Pack.zip`; individual APKs and SHA-256 values are in the test pack. Retest the latest branch head in CI before merge/release.
