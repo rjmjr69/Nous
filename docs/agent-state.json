@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "3aa613eac8ff860325424f322cea64040fb0d34b",
+    "latest_observed_main_sha": "aa66fbcb5bd0b3bb116bd91d4670dda1c8319947",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -31,7 +31,7 @@
       "conclusion": "success",
       "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "Observed main immediately before this ledger update: 3aa613eac8ff860325424f322cea64040fb0d34b. Previous exact-main docs/continuity/recovery passed on 6fc279542d2dea094ad9f6932063e5cb8c657052 (runs 49672253465/49672253320/49672253400, artifact 16942002399). Dropbox Paper revisions 114/287/214/211 before provider-attribution sink closure update. Build378 remains latest verified integrated release. PR204/205 Android CI still in progress; PR204 process-death/docs/continuity passed; PR205 Linux/Windows/docs/continuity passed, process-death in progress. PR199 bounded ZIP expansion and PR203 attribution sanitization added; neither exact-head CI found."
+    "note": "Observed main immediately before this Dropbox ledger refresh: aa66fbcb5bd0b3bb116bd91d4670dda1c8319947. Dropbox Paper now synced to revisions handoff 115, control center 288, roadmap 215, build history 212. Build378 remains latest verified integrated release. PR204/205 Full/Lite runs still in progress; PR204 process-death/docs/continuity passed; PR205 Linux/Windows/docs/continuity passed, process-death in progress. PR199 ZIP expansion repair and PR203 attribution display closure are unvalidated due no exact-head CI."
   },
   "active_integration_candidate": {
     "pr": 204,
@@ -437,30 +437,30 @@
     "latest_archived_apk_set": "Build378 exact-main APK archive from workflow 49412900410; four canonical Dropbox archive files confirmed by metadata and content_hash.",
     "build377_gui_run_2810_archived": false,
     "combined_pr166_artifacts_archived": false,
-    "status": "Dropbox Paper handoff/control-center/roadmap/build history synchronized through main checkpoint 409f5140d2a8177784b54eef484108151d42bf76 (revisions 114/287/214/211). Build378 archives metadata verified; PR204/205 source archives not uploaded.",
+    "status": "Dropbox Paper handoff/control-center/roadmap/build history synchronized through main checkpoint aa66fbcb5bd0b3bb116bd91d4670dda1c8319947 (revisions 115/288/215/212). Build378 archive metadata verified; current PR source archives not uploaded.",
     "document_sync": {
-      "checked_at_utc": "2026-12-15T19:25:00-05:00",
+      "checked_at_utc": "2026-12-15T19:30:00-05:00",
       "handoff": {
         "title": "NOUS CONTINUATION HANDOFF — December 15, 2026",
-        "revision": "114",
+        "revision": "115",
         "file_id": "id:neeG4a7ngUAAAAAAAAAAXQ"
       },
       "control_center": {
         "title": "NOUS Project Control Center — Must-Do, Must-Read & Progress Log",
-        "revision": "287",
+        "revision": "288",
         "file_id": "id:neeG4a7ngUAAAAAAAAAAUw"
       },
       "roadmap": {
         "title": "NOUS CURRENT UNIVERSAL ASSISTANT ROADMAP — December 15, 2026",
-        "revision": "214",
+        "revision": "215",
         "file_id": "id:neeG4a7ngUAAAAAAAAAAWQ"
       },
       "build_history": {
         "title": "NOUS CURRENT BUILD AND INTEGRATION HISTORY — December 15, 2026",
-        "revision": "211",
+        "revision": "212",
         "file_id": "id:neeG4a7ngUAAAAAAAAAAWw"
       },
-      "main_sha": "409f5140d2a8177784b54eef484108151d42bf76"
+      "main_sha": "aa66fbcb5bd0b3bb116bd91d4670dda1c8319947"
     },
     "build378_artifacts": [
       {
