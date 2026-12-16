@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T23:05:00Z",
+  "updated_at_utc": "2026-12-16T16:06:32.735Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1012,5 +1012,18 @@
     },
     "branch_protection_read": "403 resource not accessible by integration; verify approval requirement in GitHub repository settings",
     "interpretation": "Live GitHub thread query confirms all 158 inline threads are resolved (87/17/19/26/9). Latest review submissions are COMMENTED, with zero approvals on current heads. Resolved threads are not approval of the current head."
+  },
+  "active_routing_repair": {
+    "status": "committed_branch_only_validation_pending",
+    "branch": "fix/stale-tool-transcript-routing-20261216",
+    "base_sha": "440d28c0885295b76febd6d562bcd5cfdceb038f",
+    "coordinator_commit": "5700a76379c627adb595d55e3537d49c275f265c",
+    "regression_test_commit": "48d792f35c782f6bac28898c9fa4da6bf6d3d518",
+    "documentation_commit": "0d865d1a6a226b52b196580ca6bbe6919018454d",
+    "defect": "Prior-turn cleanup retained marker-only assistant protocol messages; hasToolTranscript then selected an empty toolCapableRoutes list for a fresh ordinary question.",
+    "repair": "Discard all prior messages with a nonblank protocolRole, nonempty toolCalls, or nonblank toolCallId before beginning a new execute() turn. Current-turn pinned tool route enforcement remains unchanged.",
+    "regression_test": "staleAssistantProtocolMarkerWithoutToolCallsDoesNotBlockOrdinaryQuestion",
+    "validation": "Not yet run on exact head. No APK or merge claim.",
+    "next_action": "Run exact-head Full/Lite unit tests, lint, APK assembly and process-death/no-replay; repair failures; then verify ordinary question on owner device."
   }
 }
