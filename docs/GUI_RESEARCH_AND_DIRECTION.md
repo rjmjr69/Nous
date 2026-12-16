@@ -154,3 +154,10 @@ This is intentionally a refinement of the existing chat surface, not a new dashb
 - Preserve the product direction: chat-first, minimal, restrained visual hierarchy; hide advanced route/provider metadata behind progressive disclosure; never infer upstream provider attribution from a configured route; retain useful streaming/progress states without adding persistent UI clutter.
 - Required validation: exact-head Full/Lite tests, lint/R8/size, attribution tests, process-death/no-replay, docs hygiene, continuity, fresh independent review, and visual/device acceptance.
 - Do not merge this 84-commit-behind branch directly. Reconcile the smallest coherent UI change set against current main and rerun all affected checks.
+
+
+## Provider attribution display-boundary audit — December 15, 2026
+
+A follow-up sink audit found two remaining raw display paths in MainActivity after the first formatter integration: the Live Context snapshot and the copied route-diagnostics block. Both now call ProviderAttributionFormatter.actualServingProvider(), so untrusted upstream names are normalized, stripped of non-whitespace control characters and bounded to 80 characters consistently across transcript, live context and copied diagnostics. Serialization and stored ChatMessage metadata remain unchanged so original provider evidence is preserved for debugging.
+
+Current source head after this repair: `06acf153f8b6802c1930c591adc6311232af4f4a`. Exact-head Android Full/Lite and process-death validation have not been found; do not treat the UI sink fix as tested.
