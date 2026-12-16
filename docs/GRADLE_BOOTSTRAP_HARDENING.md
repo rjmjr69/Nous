@@ -117,3 +117,16 @@ A follow-up forensic pass found the first bounded Python driver had a shared dea
 - Gradle 9.9.4 remains a compatibility exception: Kotlin 2.4.21's fully supported Gradle range ends at 9.7.0. Compatibility warnings must be captured and explicitly reviewed; a successful compile alone does not resolve this caveat.
 - Required next validation on the post-checkpoint head: POSIX bootstrap contract/retry/size tests, Windows bounded bootstrap/cache promotion/launch, Android Full/Lite tests/lint/R8/APK assembly, Lite size budget, process-death/no-replay, docs hygiene, continuity, SBOM/OSV, and independent review.
 - Do not merge this isolated candidate alongside legacy PR #201. If accepted, explicitly supersede the Gradle/bootstrap portion of #201 after all gates pass.
+
+## Forensic review follow-up — 2026-12-16
+
+The exact-head review identified three additional hardening requirements; all were repaired on the integration branch and guarded by the bootstrap contract tests:
+
+- **POSIX stale-lock ownership:** the installer lock now records the invoking shell PID with printf '%s\n' "$$" rather than writing a literal dollar sign. Stale-lock recovery can therefore distinguish a live owner from a dead process. The static contract test asserts the exact PID write.
+- **Windows absolute read deadline:** the PowerShell bootstrap now uses synchronous HttpWebRequest response reads. The response-header timeout is bounded by the remaining overall budget, and ReadTimeout is recomputed before each body read from the same absolute deadline. This avoids relying on cancellation tokens that .NET Framework response streams may ignore during a pending read. Partial output and response handles are closed before retry cleanup.
+- **Windows cache promotion commit point:** after the staged Gradle home is moved into place, both gradle.bat and a non-empty launcher JAR are verified. This is the promotion commit point. Deleting the old backup is best-effort and occurs outside the rollback block, so a stale-backup cleanup failure cannot remove a valid replacement or restore the obsolete cache.
+
+**Exact-head verification:** Linux bootstrap run 49698971323 and Windows bootstrap run 49698971199 passed on code head 8ff45d450813f8ed5fdfab4d5f593e10eb2a9275. Docs hygiene run 49698971238 and continuity run 49698971270 also passed. Android Full/Lite run 49698971281 attempt 1 failed during external CycloneDX plugin-marker resolution; its job was rerun as attempt 2 (job 153091977265) and is pending completion. Process-death run 49698971277 is queued. The previous process-death retry on older head c24403c failed during emulator Android system-service startup/foreground probing; it did not reach a demonstrated NOUS assertion failure.
+
+The branch remains unmerged until exact-head Android Full/Lite and process-death/no-replay pass, current-main changes are reconciled, and a fresh independent review/approval is obtained. The earlier Build378 artifact from head c24403c is historical and must not be represented as an artifact from this updated head.
+
