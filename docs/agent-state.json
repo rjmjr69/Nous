@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-16T16:18:38.915Z",
+  "updated_at_utc": "2026-12-16T16:19:31.065Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1789,9 +1789,9 @@
     "handoff_commit": "b48e4852dae3d2204f1d7d933c16db94a4b2a393",
     "defect": "Prior-turn cleanup retained marker-only assistant protocol messages; hasToolTranscript then selected an empty toolCapableRoutes list for a fresh ordinary question.",
     "repair": "Discard prior-turn provider protocol messages, tool-call payloads and IDs; preserve current-turn exact provider/model pinning; distinguish empty ordinary route lists from unavailable active tool transcripts; give mainline-accurate Free Only guidance without referring to a Gemini attestation UI that is not yet in main.",
-    "regression_test": "staleAssistantProtocolMarkerWithoutToolCallsDoesNotBlockOrdinaryQuestion; emptyOrdinaryRouteListReportsProviderEligibilityNotToolTranscriptFailure",
-    "validation": "Docs hygiene and continuity passed on earlier heads; Android runs were cancelled by rapid successive commits. Exact final-head Full/Lite tests, lint, APK assembly and process-death/no-replay must be rerun. No APK or merge claim.",
-    "next_action": "Validate latest PR head after roadmap/state documentation commits, repair failures, and verify Full/Lite APKs plus ordinary-question behavior on owner device.",
+    "regression_test": "staleAssistantProtocolMarkerWithoutToolCallsDoesNotBlockOrdinaryQuestion; emptyOrdinaryRouteListReportsProviderEligibilityNotToolTranscriptFailure; orphanedToolCallIdWithoutProtocolRoleIsRemovedBeforeNewQuestion",
+    "validation": "Exact latest source/test head pending; Docs hygiene and continuity gates passed on previous docs-only commits. No APK or merge claim.",
+    "next_action": "Run exact-head Full/Lite tests, lint, APK assembly and process-death/no-replay after final regression test commit; repair failures and verify ordinary question on owner device.",
     "coordinator_empty_route_diagnostic_commit": "b724feb56598075c37645deffaf14cb0e049b26a",
     "no_route_regression_test_commit": "fd25c999690d724c350d013c1e13dba77073a6e7",
     "handoff_followup_commit": "938dccfe3754e7d418b88115be31ea8dc8374fa1",
