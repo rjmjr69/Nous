@@ -161,3 +161,9 @@ This is intentionally a refinement of the existing chat surface, not a new dashb
 A follow-up sink audit found two remaining raw display paths in MainActivity after the first formatter integration: the Live Context snapshot and the copied route-diagnostics block. Both now call ProviderAttributionFormatter.actualServingProvider(), so untrusted upstream names are normalized, stripped of non-whitespace control characters and bounded to 80 characters consistently across transcript, live context and copied diagnostics. Serialization and stored ChatMessage metadata remain unchanged so original provider evidence is preserved for debugging.
 
 Current source head after this repair: `06acf153f8b6802c1930c591adc6311232af4f4a`. Exact-head Android Full/Lite and process-death validation have not been found; do not treat the UI sink fix as tested.
+
+## Live Context provider attribution sink — 2026-12-16
+
+A subsequent review of the current branch head found one additional raw provider-label sink in the side-panel component NousAdaptiveContextInspector. Its “LATEST SERVING ROUTE” label now uses ProviderAttributionFormatter.actualServingProvider(), matching the transcript, copied route diagnostics and Live Context snapshot. Missing upstream metadata remains “Not reported”; configured provider remains a separate preference label. Original ChatMessage metadata remains unchanged for diagnostics. Existing ProviderAttributionFormatter unit tests cover missing values, whitespace/control-character removal and the 80-character bound.
+
+This one-line sink repair is committed on the UI branch; exact-head Android Full/Lite, process-death/no-replay, docs hygiene, continuity, fresh review and current-main reconciliation remain unverified.
