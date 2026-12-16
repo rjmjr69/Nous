@@ -119,3 +119,16 @@ Current source head after this correction: `f9e2f22d4359a7496d0abffdc7fa25b064fa
 - Parser security invariants to validate: linear/bounded scanning of metadata attributes and raw-text closing tags; CDATA must not terminate script/style blocks; malformed markup fails closed; scripts/styles/noscript and comments are not exposed; only safe readable excerpts are retained; output and input budgets are enforced.
 - Added regression coverage includes malformed boundaries, CDATA/raw-text near-matches, large attribute lists, excerpt normalization/digest integrity and truthful partial-document context. Exact-head CI must execute all tests before merge.
 - Do not merge/rebase this 84-commit-behind branch directly into main. First obtain exact-head CI, then reconcile the minimal required code/test scope against current main and rerun.
+
+
+## ZIP archive expansion hardening — December 15, 2026
+
+Forensic review found unbounded `ZipInputStream.readBytes()` calls in DOCX/XLSX extraction. A small compressed archive could therefore expand into excessive memory during local document processing.
+
+- Added bounded streaming reads for all archive entries, including non-XML entries that must be consumed to reach later XML entries.
+- Per-XML-entry ceiling: 8 MiB.
+- Total expanded archive ceiling: 64 MiB.
+- Maximum entry count: 256.
+- Exceeding any bound fails closed and returns an explicit extraction/truncation warning; no partial XML is presented as complete.
+- Added `oversizedDocxXmlEntryFailsClosedWithinExpandedArchiveBudget`, which builds an over-limit DOCX XML entry and verifies fail-closed warning behavior.
+- Current source/test head: `4170e28d5dcbaa0de09f1d51ce48b076627863fe`. No exact-head Android CI or process-death result has been found; this repair is not yet validated.
