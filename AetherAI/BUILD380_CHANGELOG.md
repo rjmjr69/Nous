@@ -170,3 +170,12 @@ After the five source/UI trims, the app production Kotlin file count is 127 (bas
 - Owner preferences are separated from user content and capped; the system instruction explicitly states that model output cannot authorize or execute tools. NOUS's own capability/approval runtime remains authoritative.
 - Added unit tests for role mapping, tool transcript exclusion, history trimming, instruction bounds and request output limits.
 - This is a Prompt API GA feature; experimental function calling, structured output, session caching and AgentRunner remain out of the production dependency path.
+
+
+## Model-vault and accelerator safety follow-up — 2026-12-17
+
+- Model path resolution and deletion now require a canonical direct child of NOUS's private `filesDir/models` directory. Stale preferences, traversal paths, symlink escapes and unrelated files outside the vault are rejected. Regression tests cover outside-path resolution and deletion.
+- Model import is bounded by available-storage checks and a 6 GB maximum, writes to a temporary file, cleans up on failure/cancellation and promotes only a completed import into the private vault.
+- Qualcomm NPU routing now requires all three conditions: a Qualcomm SoC, the packaged QNN/HTP runtime and a model artifact explicitly matched to that SoC. AUTO falls back to GPU then CPU otherwise. This prevents generic Qwen/Gemma models from being incorrectly advertised as NPU-ready.
+- Added regression coverage for exact SoC model matching, packaged QNN/HTP library presence, and non-Qualcomm fallback. Actual NPU execution remains a device acceptance item.
+- These safeguards are included in the Build380 candidate; exact-head Full/Lite CI and physical-device validation remain required.
