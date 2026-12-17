@@ -9895,7 +9895,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                     }
                     TextButton(onClick = { showLocalModelGuideDialog = false }) {
                         Text(
-                            if (starterDownloadBusy) "Run in background" else "Close",
+                            if (starterDownloadBusy) "Close · keep downloading" else "Close",
                             color = Cyan,
                             fontSize = 12.sp
                         )
@@ -9922,6 +9922,8 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             starterDownloadProgressBytes = downloaded
                             starterDownloadStatus =
                                 "Downloading ${LocalDeviceProvider.formatByteSize(downloaded)} of ${LocalDeviceProvider.formatByteSize(total)}"
+                            localEngineStatus =
+                                "Downloading local model: ${LocalDeviceProvider.formatByteSize(downloaded)} of ${LocalDeviceProvider.formatByteSize(total)}"
                         }.onSuccess { info ->
                             localModelPath = info.absolutePath
                             localFallbackEnabled = true
@@ -9936,10 +9938,12 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             starterDownloadStatus = "Ready: ${info.name} installed and verified."
                         }.onFailure { failure ->
                             starterDownloadStatus = failure.message ?: "Starter model download failed."
+                            localEngineStatus = "Model download failed: ${starterDownloadStatus}"
                             error = starterDownloadStatus
                         }
                     } catch (cancelled: CancellationException) {
                         starterDownloadStatus = "Download cancelled. The incomplete file was discarded."
+                        localEngineStatus = starterDownloadStatus ?: "Download cancelled."
                         throw cancelled
                     } finally {
                         starterDownloadBusy = false
