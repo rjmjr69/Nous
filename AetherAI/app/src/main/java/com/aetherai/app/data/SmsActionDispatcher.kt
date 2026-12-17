@@ -28,6 +28,15 @@ data class SmsActionDispatchResult(
 object SmsActionDispatcher {
     const val MAX_MESSAGE_LENGTH = 700
 
+    /**
+     * Keeps a notification-confirmed reply bound to the same visible sender.
+     * An independently matched inbox row must never replace that recipient.
+     */
+    fun fallbackRecipient(liveNotificationSender: String?, inboxAddress: String?, target: String): String =
+        liveNotificationSender?.takeIf { it.isNotBlank() }
+            ?: inboxAddress?.takeIf { it.isNotBlank() }
+            ?: target
+
     fun normalizePhoneNumber(raw: String?): String {
         val value = raw.orEmpty().trim()
         val allowed = "0123456789+()- ."
