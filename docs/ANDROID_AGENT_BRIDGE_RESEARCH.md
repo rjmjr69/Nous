@@ -608,3 +608,40 @@ The MCP source uses the complete definition fingerprint (server ID, endpoint, na
 The test suite now covers AppFunctions exposure filtering, Context7's compound workflow, Penpot read-only allowlisting, blocked internal code execution, and the rule that an unknown but owner-reviewed MCP tool is still not executable without a host adapter.
 
 **Current draft PR:** #209, head `90a9aeaf0d18f283298af54b820cd24101d9be3a`, base PR #207 branch. Automated checks remain pending until it is retargeted to main after its parent is accepted.
+
+
+## FunctionGemma local-router implementation — PR #211
+
+The repository already had a FunctionGemma 270M entry in LocalDeviceProvider's recommended local-model catalog. Do not add a duplicate model entry or treat this model as a general chat provider.
+
+A separate POC has been started in PR #211:
+
+- Main-source `FunctionGemmaToolRouter` accepts a model path provider, current owner-session callback, current registered tool definitions, and risk lookup.
+- It only considers currently available read-only tools, caps the tool list at four, accepts exactly one known proposal, validates JSON size/shape and rechecks that the owner session did not change during inference.
+- Model files must be app-private under `filesDir/models`, use the `.litertlm` extension and fall within a bounded size.
+- Full-only `LiteRtFunctionGemmaInference` uses the already bundled LiteRT-LM 0.20.1 dependency, CPU backend, deterministic sampling, manual tool calling and an on-demand Engine that closes after one proposal.
+- `automaticToolCalling=false`; the OpenApiTool.execute method throws if invoked. The local model can propose only. NOUS must still pass the proposal through `NousAgentToolRuntime.executeReadOnlyCall`.
+- A Full-only factory wires the router to the existing runtime. No new dependencies, model weights, download behavior, permissions, settings UI or MainActivity integration are added in this POC.
+- PR #211 exact head: `cd7a0a71732897ccc4a7e8bd2f6b58305484208a`; Android Full/Lite build and process-recovery workflows are running, docs hygiene passed. Do not claim CI complete yet.
+
+### LiteRT-LM API verification
+
+Context7 resolved the official `/google-ai-edge/litert-lm` documentation. Version 0.20.1 is not indexed; v0.20.0 was served as the closest version. The official Kotlin API documents:
+
+- `Engine(EngineConfig(modelPath, backend = Backend.CPU(), cacheDir, maxNumTokens))` and background initialization.
+- `ConversationConfig(tools = ..., automaticToolCalling = false, samplerConfig = ...)`.
+- `Message.toolCalls` and manual host-side execution.
+- `OpenApiTool.execute` is not called when automatic tool calling is disabled.
+
+The POC uses these documented APIs but still needs exact Full/Lite CI and physical-device verification.
+
+### Evaluation and device gates before enabling automatic routing
+
+- Build a NOUS-specific 300–500 example dataset from the actual read-only tool registry; split by task family into train/validation/held-out test, with no personal data.
+- Include paraphrases, no-tool/abstention examples, ambiguous/missing-argument requests, invalid values, prompt injection and tool-name spoofing.
+- Measure exact function accuracy, exact argument accuracy, abstention precision/recall, unknown-tool rate and unsafe proposal rate. The host executor must reject every invalid proposal regardless of model score.
+- The public FunctionGemma base result is only 58% on Google's Mobile Actions benchmark; the task-fine-tuned result is 85%. A Mobile Actions LoRA is not a NOUS tool adapter and must not be reused blindly.
+- Soniqo's Apache-2.0 speech-android project demonstrates a CPU FunctionGemma/LiteRT-LM path on Galaxy S23 Ultra, with reported ~294 ms mean tool-call latency and ~1.1 GB PSS. This is a reference result, not a guarantee for the base Galaxy S23 or the NOUS build.
+- Benchmark cold-load, warm inference, peak PSS/RSS, thermal behavior, battery per batch and coexistence with the selected chat provider on the actual S23.
+- Model weights are optional and governed by Gemma terms. No automatic download. Initially unload after each proposal to preserve idle RAM; only consider a short foreground cache if measurements justify it.
+- Add a dedicated model-path preference/import UI in a later increment; do not reuse the general chat model path because FunctionGemma is a function selector, not a conversational model.
