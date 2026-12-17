@@ -34,8 +34,24 @@ class LocalDeviceProviderTest {
 
     @Test
     fun backendCandidateChainFollowsRequestedAcceleratorPriority() {
-        val autoChain = LocalDeviceProvider.buildBackendCandidates(LocalAcceleratorMode.AUTO)
-        assertEquals(listOf(LocalAcceleratorMode.NPU, LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU), autoChain)
+        val autoChainWithoutRuntime = LocalDeviceProvider.buildBackendCandidates(
+            LocalAcceleratorMode.AUTO,
+            socHint = "Qualcomm SM8550"
+        )
+        assertEquals(listOf(LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU), autoChainWithoutRuntime)
+
+        val autoChainWithQnn = LocalDeviceProvider.buildBackendCandidates(
+            LocalAcceleratorMode.AUTO,
+            socHint = "Qualcomm SM8550",
+            npuRuntimeAvailable = true
+        )
+        assertEquals(listOf(LocalAcceleratorMode.NPU, LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU), autoChainWithQnn)
+
+        val explicitNpuWithoutRuntime = LocalDeviceProvider.buildBackendCandidates(
+            LocalAcceleratorMode.NPU,
+            socHint = "Qualcomm SM8550"
+        )
+        assertEquals(listOf(LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU), explicitNpuWithoutRuntime)
 
         val gpuChain = LocalDeviceProvider.buildBackendCandidates(LocalAcceleratorMode.GPU)
         assertEquals(listOf(LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU), gpuChain)
@@ -70,6 +86,24 @@ class LocalDeviceProviderTest {
         assertTrue(formatted.contains("User: Hello"))
         assertTrue(formatted.contains("Assistant: Hi there!"))
         assertTrue(formatted.endsWith("User: Summarize quantum entanglement."))
+    }
+
+    @Test
+    fun qnnNpuRequiresThePackagedQualcommRuntimeAndHtpStub() {
+        val directory = java.io.File(
+            org.robolectric.RuntimeEnvironment.getApplication().cacheDir,
+            "qnn-runtime-test-${System.nanoTime()}"
+        ).apply { mkdirs() }
+        try {
+            listOf("libQnnHtp.so", "libQnnSystem.so", "libQnnHtpPrepare.so").forEach { name ->
+                java.io.File(directory, name).writeBytes(byteArrayOf(1))
+            }
+            assertTrue(!LocalDeviceProvider.hasQnnNpuRuntime(directory.absolutePath))
+            java.io.File(directory, "libQnnHtpV79Stub.so").writeBytes(byteArrayOf(1))
+            assertTrue(LocalDeviceProvider.hasQnnNpuRuntime(directory.absolutePath))
+        } finally {
+            directory.deleteRecursively()
+        }
     }
 
     @Test
