@@ -2,6 +2,7 @@ package com.aetherai.app.agent
 
 import com.aetherai.app.data.ProviderToolCall
 import com.aetherai.app.data.ProviderToolDefinition
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -44,6 +45,7 @@ class FunctionGemmaToolRouterTest {
         var invocationCount = 0
         var receivedTools: List<ProviderToolDefinition> = emptyList()
         var receivedIntent: String? = null
+        var failure: Throwable? = null
 
         override suspend fun propose(
             modelFile: File,
@@ -51,6 +53,7 @@ class FunctionGemmaToolRouterTest {
             tools: List<ProviderToolDefinition>
         ): List<ProviderToolCall> {
             invocationCount++
+            failure?.let { throw it }
             receivedTools = tools
             receivedIntent = userIntent
             return calls
@@ -154,6 +157,31 @@ class FunctionGemmaToolRouterTest {
         val inference = FakeInference(listOf(ProviderToolCall("id", "nous.web_search", """{"query":"x"}""")))
         assertNull(router(inference, file = { null }).proposeReadOnlyCall("Search this"))
         assertNull(router(inference).proposeReadOnlyCall("x".repeat(FunctionGemmaToolRouter.MAX_INTENT_CHARS + 1)))
+        assertEquals(0, inference.invocationCount)
+    }
+
+    @Test
+    fun propagatesCancellationInsteadOfConvertingItToNoProposal() = runBlocking {
+        val inference = FakeInference(emptyList()).apply {
+            failure = CancellationException("owner stopped local inference")
+        }
+
+        try {
+            router(inference).proposeReadOnlyCall("Search this")
+            throw AssertionError("Expected cancellation to propagate.")
+        } catch (cancelled: CancellationException) {
+            assertEquals("owner stopped local inference", cancelled.message)
+        }
+    }
+
+    @Test
+    fun rejectsNonFunctionGemmaLitertModelEvenWhenPathAndSizeAreValid() = runBlocking {
+        val wrongModel = File(models, "qwen3-0.6b.litertlm").apply {
+            RandomAccessFile(this, "rw").use { it.setLength(FunctionGemmaToolRouter.MIN_MODEL_BYTES) }
+        }
+        val inference = FakeInference(listOf(ProviderToolCall("id", "nous.web_search", """{"query":"x"}""")))
+
+        assertNull(router(inference, file = { wrongModel }).proposeReadOnlyCall("Search this"))
         assertEquals(0, inference.invocationCount)
     }
 
