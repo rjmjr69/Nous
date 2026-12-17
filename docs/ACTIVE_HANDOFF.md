@@ -1,3 +1,18 @@
+# Live checkpoint — 2026-12-17 Copy Chat diagnostics policy and Build381 GUI
+
+**Observed main:** `6f70a8c2a7ccaeb24b012d4a715aa7434e0065fa`.
+**Active GUI candidate:** PR [#230](https://github.com/rjmjr69/Nous/pull/230), branch `feature/gui-redesign-20261217`.
+**Candidate head before this documentation checkpoint:** `8a35d8244a27602923d3842a18063c3b71c8c0ec`.
+**Candidate build metadata:** Build381 / versionName `1.10.327` / versionCode `381`; branch-only, not a release.
+**Exact-head checks observed before this documentation checkpoint:** Android Full/Lite run `50161919679` IN PROGRESS; process-death/no-replay run `50161919786` PASSED; docs hygiene run `50161920078` PASSED; continuity run `50161919745` PASSED. All refer to candidate head `8a35d8244a27602923d3842a18063c3b71c8c0ec`; new documentation commits require fresh checks.
+**Owner direction:** Copy Chat is an explicit testing export. Diagnostic/source/agent metadata is hidden from normal conversation display and used only for testing, research and troubleshooting. Keep normal chat clean; do not delete evidence needed to diagnose routing/tool behavior.
+**Policy:** [COPY_CHAT_DIAGNOSTICS_POLICY.md](COPY_CHAT_DIAGNOSTICS_POLICY.md) records required behavior, export fields, privacy/redaction rules and regression gates.
+**Known implementation:** PR #230 stores bounded source context, requested/actual provider/model metadata, request/routing/fallback metadata, tool proposal names/call IDs and app-recorded tool outcomes; explicit Copy Conversation + Source Trace includes these fields. Tool arguments are excluded; public-source details are sensitivity-gated.
+**Open verification:** comprehensive secret redaction; private connector/document payload handling; total export-size cap and visible truncation marker; verify no diagnostic dump appears in normal transcript/accessibility tree. Do not claim these are complete without source/test evidence.
+**Next actions:** (1) inspect/fix export redaction and private-source handling on this existing branch; (2) verify exact-head Full/Lite and process-death checks after this docs commit; (3) review all Build381 screen-level changes and accessibility/visual evidence; (4) obtain independent review and owner Galaxy S23 acceptance; (5) merge only after all gates, then verify exact-main APK provenance, size and hashes. Continue independent project lanes while CI runs.
+
+---
+
 # Live checkpoint — 2026-12-17 handset research and APK direction
 
 **Main at research start:** `69684f4ec729465f2bf2d26651dd1b39f794cf97`.
