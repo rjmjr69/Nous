@@ -129,3 +129,11 @@ After the five source/UI trims, the app production Kotlin file count is 127 (bas
 - LiteRT-LM 0.20.2 is the latest upstream source release, but the latest Android Maven artifact currently verified is 0.20.1; keep the pinned Android dependency until a 0.20.2 Android artifact is published.
 - A deep optimization audit identifies the broad data-package ProGuard keep rule as a likely R8 shrink blocker. It is intentionally not removed until reflection, serialization, backup/restore and native-entry contracts are mapped and regression-tested.
 - No Build380 APK size reduction or model inference success is claimed until exact-head APK Analyzer/R8 evidence and physical-device acceptance are available.
+
+
+## R8 and model manifest follow-up — 2026-12-17
+
+- Removed the blanket ProGuard keep rule for every class/member in com.aetherai.app.data (commit f08fdef17bc9103b6b48247bd8966af2db21ab86). This is an experiment pending Full/Lite release R8, regression tests and APK size reports; no byte savings are claimed yet.
+- The current Qwen3 no-think model file is verified against the upstream manifest: 347,251,840 bytes, Apache 2.0, SHA-256 2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139.
+- CI already performs a deterministic, pixel-identical lossless WebP conversion for the two largest brand PNGs and checks for more than 100 KB combined savings.
+- The CI APK analyzer attributes compressed/uncompressed sizes by DEX, native libraries, resources, assets and other entries; Build380 results remain pending.
