@@ -101,6 +101,7 @@ class McpCapabilityCatalogSource(
                 isPenpotInspection -> penpotBridge
                 else -> null
             }
+            val hasHostAdapter = isContext7Docs || isPenpotOverview || isPenpotInspection
             val workflowEntries = listOfNotNull(entry, workflowDependency)
             val workflowApproved = workflowEntries.all { it.ownerApproved }
             val workflowConnectionReady = workflowEntries.all { it.connectionReady }
