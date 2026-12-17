@@ -1,3 +1,56 @@
+# CURRENT RESUME POINTER — 2026-12-17 04:55 UTC
+
+**Read this section first. It supersedes older checkpoints below.** GitHub is authoritative. Do not assume any older head, run, build or branch status below is still current.
+
+## Mission and hard constraints
+
+NOUS is an interoperable Android assistant and agent orchestrator: understand the owner's goal, discover legitimate capabilities, apply policy, ask for authorization where needed, execute bounded work, verify outcomes and return one coherent result. Keep setup install-and-use: no user-pasted provider API keys. Prefer Android-managed inference and local models; remote cloud inference must use a developer-managed integration, be transparent about data egress and preserve Free Only. No paid route without explicit owner approval. No automatic model downloads, account sign-ins, hidden permissions, remote credential forwarding or arbitrary agent/tool execution. Owner approval is not inferred from discovery or assistant-role status.
+
+## Live repository truth
+
+- Main: `d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed`.
+- Latest integrated app: **Build378 / 1.10.324 / versionCode 378**. No later app build is merged or device-accepted.
+- PR #210 is the active consolidated Build380 integration candidate: branch `feature/unified-capability-catalog-20261216`, exact head `e8bd1e0f1149b3dc590c7bea028cb977303fd657`, base main, 228 commits ahead / 0 behind, 54 changed files. It consolidates the Build379 chat-reliability work formerly in PR #207 and adds unified capability catalog sources, keyless Gemini Nano metadata/provider, and the verified optional Qwen3 starter download. Build version in this branch is **1.10.326 / code 380**.
+- PR #210 exact-head Android CI run `49978446626` is **in progress** (job `154054250055`; Full/Lite tests, lint and APK assembly are running). Process-death/no-replay run `49978446492` is **in progress** (job `154053506186`; emulator foreground probe). Docs hygiene run `49978446596` and continuity run `49978446515` passed on the exact head. One current inline review thread remains on CapabilityManager; a regression test was added in commit `e8bd1e0`, but do not resolve/claim it closed until the fix is validated and the thread is reviewed.
+- PR #210 has not produced a verified downloadable APK in this checkpoint. Do not claim it is installable or release-ready until CI artifacts, metadata, hashes and exact source provenance are checked.
+- PR #208 is the mission/research documentation branch, exact head `477021cf1f43eb5d548001036105f86ddcefdc18`. Docs hygiene run `49978347405` and continuity run `49978347584` passed on that head. Eleven current review threads remain unresolved; verify/fix each still-valid finding and rerun both gates after documentation changes.
+- PR #211 is the optional FunctionGemma 270M local tool-router POC. Its Full/Lite Android CI run `49958367897` passed; process-death run `49958367812` failed during emulator startup/foreground probe, with ADB/system process failures rather than a reported NOUS assertion. Treat it as infrastructure-blocked, not passed. No physical-device acceptance.
+- PR #212 is the diagnostics-only Android assistant-role/AppFunctions probe. Its prior Android CI run `49960149795` failed lint because RoleManager API 29 access was not guarded in a way lint recognized; its prior process-death run `49960149758` failed on the same emulator foreground-probe/system-startup instability. The API guard was corrected in commit `65d91bfdcd71361607512215c831da43b6dc3da6`; exact-head reruns are required.
+- PR #207 is the original Build379 reliability PR now consolidated into #210. Do not merge both. Close #207 as superseded only after #210 has passed and its integration disposition is clear. PR #209 is already closed/superseded.
+- No independent approving review is recorded for PR #210. No physical Galaxy S23/S23 Ultra acceptance is recorded. No current Build380 artifact is verified.
+
+## Current implementation and next actions
+
+1. Poll PR #210 runs `49978446626` and `49978446492`. Repair actual source/test/lint failures on the same branch; distinguish emulator infrastructure failures from app regressions.
+2. Validate the new Qwen3 download end-to-end: confirm upstream artifact size/hash/licence, cancellation cleanup, low-storage behavior, redirect restrictions, app-private path, Lite build behavior and actual LiteRT-LM load/inference. The download code alone does not prove model execution works. Do not enable the local provider if the runtime cannot load that artifact.
+3. Resolve the remaining current PR #210 review finding only after verifying the fix. Revisit outdated findings where the same root cause may remain in current code.
+4. Fix PR #212's API-guard lint issue (already committed at `65d91bfd...`) and rerun exact-head Full/Lite, lint, process-death and docs/continuity. Do not ask for or request the assistant role; this probe is read-only diagnostics.
+5. PR #211's app CI passed, but the emulator process-death gate failed from ADB/foreground probe instability. Re-run only after the emulator workflow issue is addressed; inspect test evidence, not just job conclusion. Evaluate FunctionGemma with a held-out 300–500-example set before any automatic routing; remain proposal-only/manual tool-call, never auto-execute.
+6. Repair PR #208's 11 current documentation review findings, including: correct post-merge ordering; list `listAvailableResearchFunctions`; retain unknown-cost capabilities for owner review without executing them; replace 404 references; update all stale #209 references to #210; mark README capabilities as mission goals vs current shipped behavior; unify A2A SDK/custom-client order; state DNS/destination controls required beyond Ktor; correct the roadmap's stale passed-head and superseded #209 checkpoint.
+7. Audit open PRs before cleanup: #205 and #204 are still open candidates; #203, #199 and #201/#200/#195 need separate reconciliation or explicit supersession decisions. Do not mass-delete branches or close source PRs before confirming their commits are preserved in a validated replacement. #207 is duplicate of #210; #209 is closed.
+8. After PR #210 is validated and independently approved, merge once, then run exact resulting-main Full/Lite, lint, SBOM/OSV, docs, continuity and recovery checks. Only then update the integrated build, fetch artifacts, verify SHA-256 and test on the owner's Galaxy device.
+9. Keep Kotlin 2.5 modernization isolated; do not mix it into provider integration until KSP compatibility and current branch validation are established. Firebase AI Logic remains the best no-user-key cloud fallback candidate, but needs a real owner-controlled Firebase project/App Check configuration before implementation. Do not invent config or expose developer credentials.
+
+## Build380 code changes in PR #210
+
+- Removed obsolete GitHub App Factory UI callsites, factory-only token draft handling/helper/tests, and stale embedded social WebView imports.
+- Social sharing is a native Android share handoff with explicit owner review; it does not sign in or publish automatically.
+- Added keyless Gemini Nano through ML Kit GenAI Prompt API/AICore, subject to runtime device support; do not claim S23/S23 Ultra is supported without device/runtime proof.
+- Added optional Qwen3 0.6B INT4 (NO-THINK) starter download, 347,251,840 bytes, fixed HTTPS source and SHA-256 pin, owner confirmation, progress, cancellation and app-private storage. It is a small everyday Q&A model, not a high-end reasoning substitute. Physical model-load/inference proof is still outstanding.
+- Added the unified capability snapshot projection across local tools, providers, AppFunctions and MCP. This is a read-only metadata catalog, not permission to execute discovered capabilities.
+- Removed the obsolete separate GitHub App Factory credential draft merge helper.
+- Build version is 1.10.326 / code 380 in this branch; main remains Build378.
+
+## Working rules for the next agent
+
+- Read `AGENTS.md`, `docs/AGENT_CONTINUITY_PROTOCOL.md`, `docs/INTEGRATION_ACCEPTANCE_POLICY.md`, `docs/GUI_RESEARCH_AND_DIRECTION.md`, `docs/agent-state.json`, `docs/ROADMAP.md`, `README.md`, `docs/ACTIVE_HANDOFF.md` and the relevant design/security docs before editing.
+- Query live GitHub for main, PR heads, reviews, workflow attempts, job logs and artifacts. A branch name or historical checkpoint is never evidence.
+- Do not recreate completed work. Do not mark old CI as proof for a newer SHA.
+- Continue independent workstreams while CI runs. Report milestones and concrete blockers. Keep docs synchronized with every code/directive change.
+- No branch merge, release, APK claim or device acceptance without its exact gate evidence.
+
+---
+
 # Platform interoperability research update — 2026-12-17 02:25 UTC
 
 - PR #208 docs branch head before the latest state/handoff updates: `9cbe76e5217da5134a5702f238bd1d0a668490cf`. Exact-head docs hygiene/continuity rerun remains required after the latest changes.
