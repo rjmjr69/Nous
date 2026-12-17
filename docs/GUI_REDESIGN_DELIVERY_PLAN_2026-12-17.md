@@ -73,3 +73,20 @@ The GUI redesign includes a trustworthy capability-discovery and conversation ha
 - Tool arguments are excluded from the copy trace by default; user data should not be copied into diagnostics unnecessarily.
 
 The implementation is on the Build381 branch. The local inventory and clipboard trace are functional source changes, but their exact-head tests, screenshot review and physical Galaxy S23 acceptance remain mandatory.
+
+## Screen-level implementation update — 2026-12-17
+
+Implemented on the Build381 branch:
+- Shared compact workspace header across non-chat destinations, aligned with Chat's hierarchy and reduced to one contextual overflow control.
+- Tools & Utilities live registry panel with current owner/guest gate state, registered handler status, approval state, declared platform access surfaces and local shortcut count.
+- Collapsible category navigation and denser tool rows; all existing shortcut callbacks remain available.
+- Copy Conversation + Source Trace action is discoverable from Chat and workspace menus.
+- 48dp primary touch targets for top bars and composer actions.
+- Public source citation metadata from agent web-search/source-preview tool calls is added to the persisted copy trace, filtered to public data.
+
+Still not complete:
+- Navigation rail/drawer/bottom-bar visual QA and compact/expanded layout testing.
+- Tasks, Research, Explore, History and Work Center detailed screen-by-screen visual polish.
+- Voice/listening/thinking/responding/task-progress motion states.
+- TalkBack order, contrast, 200% font scale, reduced motion and screen-reader verification.
+- Real same-viewport screenshots and owner Galaxy S23 acceptance.
