@@ -233,9 +233,10 @@ class CapabilityGapAnalyzer {
             return CapabilityResolution(requirement.id, CapabilityResolutionKind.NEEDS_OWNER_ACTION, paidOnly,
                 explanation = "The matching route may incur charges or has unknown cost; explicit owner authorization is required before use.")
         }
-        val remoteOnly = relevant.firstOrNull {
+        val remoteOnly = relevant.firstOrNull { (capability, _) ->
             requirement.requireLocalExecution &&
-                it.first.executionLocation == CapabilityExecutionLocation.REMOTE
+                capability.executionLocation == CapabilityExecutionLocation.REMOTE &&
+                meetsNonTrustRequirements(capability, requirement.copy(requireLocalExecution = false))
         }?.first
         if (remoteOnly != null) {
             return CapabilityResolution(requirement.id, CapabilityResolutionKind.NOT_FEASIBLE,
