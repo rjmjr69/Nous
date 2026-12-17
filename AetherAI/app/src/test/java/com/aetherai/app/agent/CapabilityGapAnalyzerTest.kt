@@ -207,4 +207,35 @@ class CapabilityGapAnalyzerTest {
         assertEquals("mail.local", result.selected?.id)
     }
 
+    @Test
+    fun nonDeviceCapabilitiesDefaultToUnknownEgress() {
+        val remote = CapabilityDescriptor(
+            id = "remote.default.egress",
+            title = "Remote capability",
+            description = "Remote descriptor without explicit egress metadata.",
+            tags = setOf("research"),
+            state = CapabilityState.READY,
+            source = CapabilitySource.CONNECTED_SERVICE,
+            protocol = CapabilityProtocol.HTTPS_API,
+            endpointOrigin = "https://agent.example",
+            executionLocation = CapabilityExecutionLocation.REMOTE,
+            trust = CapabilityTrust.OWNER_APPROVED
+        )
+        val localNetwork = remote.copy(
+            id = "network.default.egress",
+            endpointOrigin = null,
+            executionLocation = CapabilityExecutionLocation.LOCAL_NETWORK
+        )
+        val device = remote.copy(
+            id = "device.default.egress",
+            endpointOrigin = null,
+            protocol = CapabilityProtocol.NATIVE,
+            executionLocation = CapabilityExecutionLocation.DEVICE
+        )
+
+        assertEquals(CapabilityDataEgress.UNKNOWN, remote.dataEgress)
+        assertEquals(CapabilityDataEgress.UNKNOWN, localNetwork.dataEgress)
+        assertEquals(CapabilityDataEgress.LOCAL_ONLY, device.dataEgress)
+    }
+
 }
