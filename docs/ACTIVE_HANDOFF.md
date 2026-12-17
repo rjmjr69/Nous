@@ -757,3 +757,23 @@ A final display-sink audit found two raw provider-name outputs remaining after t
 - No exact-head CI or process-death result found for this PR; all sanitizer changes remain unvalidated.
 - PR #199 latest head remains `6a01e1395d7212dcb689efd45cfadd7b53f606e3`, 121 ahead / 94 behind; bounded archive extraction repair is unvalidated.
 - PR #204/#205 exact-head workflows remain in progress. Do not close the draft legacy PRs or publish Build379.
+
+
+## Android permission safety and owner-confirmed messaging — 2026-12-17
+
+A separate, main-based workstream is committed on `feature/android-permission-safety-sms-flow-20261217` at code head `f72dc98295f103f66f1cca0b98b92eee80b6adab` (two commits ahead of main `6c360b88e494770e09a364e6989e048a12eaa951`). It is intended to become PR #223. This stream is independent of PR #221's capability bridge; it can be tested in parallel.
+
+Implemented:
+- SMS inbox reads require both actual Android `ROLE_ASSISTANT` selection and READ_SMS grant. The app does not prompt for READ_SMS before NOUS holds that role. Notification Access remains the lower-permission fallback.
+- Removed unused `SEND_SMS`, `RECEIVE_SMS`, `SET_ALARM` and `RECORD_AUDIO` manifest declarations. The current messaging path no longer uses SmsManager; drafts use Android ACTION_SENDTO. The current Clock action opens the alarm list only. Voice recognition is delegated to the system recognizer.
+- Legacy BLUETOOTH is limited to API 30. Bluetooth adapter state/name are not read on Android 12+ unless BLUETOOTH_CONNECT is granted; missing access is reported as a status, not a crash.
+- Added an editable SMS confirmation dialog. A live notification reply uses the original RemoteInput action only after owner confirmation and a same-owner-session recheck; if unavailable, NOUS opens Messages with a draft and explicitly tells the owner it was not sent.
+- Fixed independent Contacts/SMS permission request handling and the previously unconsumed pendingSmsConfirmation state. Invalid recipient numbers and blank/oversized/control-character message bodies fail closed.
+- Added policy/dispatcher unit tests for role gating, Bluetooth API-level permission requirements, owner-session changes, RemoteInput success/fallback and composer handoff.
+
+Exact-head CI has not yet run on PR #223; all checks remain unverified. Next: open PR #223, run Full/Lite, lint, R8, SBOM/OSV, process-death, docs hygiene and continuity; fix failures without weakening safety checks; then test on the Galaxy S23 Ultra. Keep camera permission for the existing torch path pending a focused permission verification. Keep ACCESS_LOCAL_NETWORK declared for the SDK 37 local-device roadmap but request it only for a real owner-selected LAN task. READ_SMS remains a restricted permission requiring Play policy review; no SEND_SMS/RECEIVE_SMS permission is declared.
+
+## Parallel candidate status
+
+- PR #210 Build380: exact-head Android Full/Lite, process-death, docs hygiene and continuity passed on `4d4937f321f6f28086b5ff888f9475e3174c48a8`. Full/Lite debug APK artifact 17143677746 was retrieved and independently verified (version 1.10.326 / code 380); it is not production signed and Dropbox APK archive is still pending.
+- PR #221: process-death, docs hygiene and continuity passed on `f24cf28858eb17c13c0a29b79c7d36681c0d3e82`; Android Full/Lite run 50121082407 remains in progress.

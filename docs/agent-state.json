@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-16T02:29:06.471Z",
+  "updated_at_utc": "2026-12-17T18:20:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "7d06a77497857bd26da3e9e8b5d0810e89c4528c",
+    "latest_observed_main_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -31,67 +31,101 @@
       "conclusion": "success",
       "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "Main 7d06a77497857bd26da3e9e8b5d0810e89c4528c: docs hygiene 49701433442 and recovery snapshot 49701433434 passed; snapshot 108 artifact 16954488846. Android CI 49701433471 and continuity 49701433483 failed before tests due to a missing timezone import in the new process-registry timestamp validator; import corrected in this commit. Build378 remains the latest verified integrated application."
+    "note": "Main is at 6c360b88e494770e09a364e6989e048a12eaa951. Build378 (1.10.324 / versionCode 378) remains the latest integrated app build; app source SHA b3f969c62f8faea92257b52856cb43a7dbda673f and latest successful main Android CI 49412900410 remain the integrated evidence. Build380 is a separate unmerged PR #210 candidate; do not label its APKs as mainline or production release."
   },
   "active_integration_candidate": {
-    "pr": 204,
-    "url": "https://github.com/rjmjr69/Nous/pull/204",
-    "branch": "integration/pr195-combined-mainline-20261215",
-    "head_sha": "440d28c0885295b76febd6d562bcd5cfdceb038f",
-    "code_head_before_ledger_commit": "440d28c0885295b76febd6d562bcd5cfdceb038f",
+    "pr": 210,
+    "url": "https://github.com/rjmjr69/Nous/pull/210",
+    "branch": "feature/unified-capability-catalog-20261216",
+    "code_head_before_ledger_commit": "f28d4eff7fd92d5c262d390c2e5c204aad9141ea",
     "base": "main",
-    "base_sha": "4426258fd7fae34c0ec6582d7c872f554bf93f74",
-    "main_is_ancestor": false,
-    "purpose": "Combined security and reliability candidate consolidating scheduler/restore/owner actions, credential durability, and shared-preference write serialization.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
+    "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
+    "main_is_ancestor": true,
+    "purpose": "Build380 unified capability catalog, local-model download guide continuity fixes, and verified Full/Lite debug APK candidate.",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_PASSED",
+    "head_sha": "4d4937f321f6f28086b5ff888f9475e3174c48a8",
     "ahead_behind": {
-      "ahead": 54,
-      "behind": 24
+      "ahead": 441,
+      "behind": 0
     },
     "checks": [
       {
-        "name": "Android Full/Lite",
-        "status": "in_progress",
-        "head_sha": "440d28c0885295b76febd6d562bcd5cfdceb038f",
-        "run_id": "49699092316",
-        "job_id": "153091685546",
-        "note": "Exact-head Android Full/Lite validation is running after correcting the restore-policy test to expect IllegalArgumentException, matching the production require() contract."
+        "name": "Android Full/Lite tests, lint, R8, APK assembly, size budgets, SBOM and OSV",
+        "status": "success",
+        "head_sha": "4d4937f321f6f28086b5ff888f9475e3174c48a8",
+        "run_id": "50108339412"
       },
       {
         "name": "Process-death/no-replay",
         "status": "success",
-        "head_sha": "440d28c0885295b76febd6d562bcd5cfdceb038f",
-        "run_id": "49699092336",
-        "job_id": "153091686972"
+        "head_sha": "4d4937f321f6f28086b5ff888f9475e3174c48a8",
+        "run_id": "50108339315"
       },
       {
         "name": "Docs hygiene",
         "status": "success",
-        "head_sha": "440d28c0885295b76febd6d562bcd5cfdceb038f",
-        "run_id": "49699092307",
-        "job_id": "153091685586"
+        "head_sha": "4d4937f321f6f28086b5ff888f9475e3174c48a8",
+        "run_id": "50108339471"
       },
       {
-        "name": "Continuity",
+        "name": "Agent continuity",
         "status": "success",
-        "head_sha": "440d28c0885295b76febd6d562bcd5cfdceb038f",
-        "run_id": "49699092247",
-        "job_id": "153091685449"
+        "head_sha": "4d4937f321f6f28086b5ff888f9475e3174c48a8",
+        "run_id": "50108339357"
       },
       {
-        "name": "Gemini final-router regression",
+        "name": "Full/Lite debug artifact retrieval and SHA-256 verification",
+        "status": "success",
+        "head_sha": "4d4937f321f6f28086b5ff888f9475e3174c48a8",
+        "artifact_id": "17143677746",
+        "archive_sha256": "e7e5b6da7febbf2440f7702413f565743886b103a0862e1811a5055b560e0940"
+      },
+      {
+        "name": "Owner-device model-download close/reopen/cancel acceptance",
         "status": "unverified",
-        "head_sha": "440d28c0885295b76febd6d562bcd5cfdceb038f",
-        "note": "Included in source but no separately identified execution evidence yet."
+        "head_sha": null
+      },
+      {
+        "name": "16 KB page-size alignment and production-signing verification",
+        "status": "unverified",
+        "head_sha": null
+      },
+      {
+        "name": "Independent human review/approval",
+        "status": "unverified",
+        "head_sha": null
       }
     ],
+    "artifact_evidence": {
+      "workflow_run_id": "50108339412",
+      "artifact_ids": {
+        "full_lite_apk_archive": "17143677746",
+        "source_archive": "17144485387",
+        "diagnostics": "17141877853",
+        "supply_chain_evidence": "17143887384"
+      },
+      "archive_size_bytes": 70352808,
+      "archive_sha256": "e7e5b6da7febbf2440f7702413f565743886b103a0862e1811a5055b560e0940",
+      "version_name": "1.10.326",
+      "version_code": 380,
+      "classification": "DEBUG_TEST_ONLY",
+      "full": {
+        "package": "com.aetherai.app",
+        "size_bytes": 51916086,
+        "sha256": "39df8840a71168a99a05c71196f1d98d2f2c044f9d0691f9966ed4ce8e20c2bf"
+      },
+      "lite": {
+        "package": "com.aetherai.app.lite",
+        "size_bytes": 31137659,
+        "sha256": "6b98bc03867e0160a9493dae648086142f452d7226b2866d44c2af8e4c45d74c"
+      },
+      "note": "Retrieved and independently inspected from GitHub Actions. Debug/test only; not production signed, not device acceptance, and not a 16 KB alignment claim."
+    },
     "owner_gates": [
-      "Finish exact-head Android Full/Lite tests, lint, R8, APK size and SBOM/OSV review.",
-      "Reconcile 24 current-main commits without overwriting candidate code, then rerun exact-head gates.",
-      "Do not merge PR #195 or #200 independently; both are superseded by this combined candidate.",
-      "Obtain fresh independent review and verify review/branch-protection requirements before merge.",
-      "Physical ARM64 restore and owner-authorization acceptance remains mandatory.",
-      "Build379 Full/Lite verification and Dropbox archive are post-merge gates."
+      "Physical-device test of model download guide: start, close/back, reopen with progress, cancel and partial-file cleanup.",
+      "Verify Full/Lite installability, package identity, signature, upgrade behavior and 16 KB page-size alignment before release.",
+      "Obtain fresh independent human review/approval; do not merge solely because CI passed.",
+      "Archive the verified Build380 APK/source/diagnostics/supply-chain package in Dropbox; current GitHub artifact retrieval is verified but Dropbox APK archive is not yet complete."
     ]
   },
   "component_branch_evidence": {
@@ -384,6 +418,103 @@
       },
       "mergeable": true,
       "mergeable_state": "blocked"
+    },
+    {
+      "pr": 221,
+      "branch": "feature/unified-capability-execution-bridge-20261217",
+      "head": "f24cf28858eb17c13c0a29b79c7d36681c0d3e82",
+      "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
+      "ahead_behind": {
+        "ahead": 459,
+        "behind": 0
+      },
+      "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
+      "checks": [
+        {
+          "name": "Android Full/Lite, lint, R8, APK assembly, SBOM and OSV",
+          "status": "in_progress",
+          "head_sha": "f24cf28858eb17c13c0a29b79c7d36681c0d3e82",
+          "run_id": "50121082407"
+        },
+        {
+          "name": "Process-death/no-replay",
+          "status": "success",
+          "head_sha": "f24cf28858eb17c13c0a29b79c7d36681c0d3e82",
+          "run_id": "50121082676"
+        },
+        {
+          "name": "Docs hygiene",
+          "status": "success",
+          "head_sha": "f24cf28858eb17c13c0a29b79c7d36681c0d3e82",
+          "run_id": "50121082431"
+        },
+        {
+          "name": "Agent continuity",
+          "status": "success",
+          "head_sha": "f24cf28858eb17c13c0a29b79c7d36681c0d3e82",
+          "run_id": "50121082622"
+        },
+        {
+          "name": "Independent review and physical-device acceptance",
+          "status": "unverified",
+          "head_sha": null
+        }
+      ],
+      "owner_gates": [
+        "Exact-head Full/Lite build must pass; process-death/no-replay already passed on f24cf28.",
+        "Independent human review and current-main reconciliation before merge.",
+        "Physical-device acceptance of Maps, ACTION_DIAL and Clock SHOW_ALARMS handoffs.",
+        "Keep Build380 PR #210 separate; PR #221 branch currently includes the same integration lineage and must be reconciled in merge order."
+      ],
+      "next": "Poll Android CI run 50121082407. After it passes, add the next approved Sharesheet adapter with EXTERNAL_WRITE risk, exact content preview and owner confirmation; do not auto-publish."
+    },
+    {
+      "pr": 223,
+      "branch": "feature/android-permission-safety-sms-flow-20261217",
+      "head": "f72dc98295f103f66f1cca0b98b92eee80b6adab",
+      "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
+      "ahead_behind": {
+        "ahead": 2,
+        "behind": 0
+      },
+      "status": "IMPLEMENTATION_COMMITTED_CI_PENDING",
+      "checks": [
+        {
+          "name": "Android Full/Lite tests, lint, R8, APK assembly, SBOM and OSV",
+          "status": "unverified",
+          "head_sha": null
+        },
+        {
+          "name": "Process-death/no-replay",
+          "status": "unverified",
+          "head_sha": null
+        },
+        {
+          "name": "Docs hygiene",
+          "status": "unverified",
+          "head_sha": null
+        },
+        {
+          "name": "Agent continuity",
+          "status": "unverified",
+          "head_sha": null
+        },
+        {
+          "name": "Physical-device permission and messaging acceptance",
+          "status": "unverified",
+          "head_sha": null
+        }
+      ],
+      "owner_gates": [
+        "SMS inbox access requires actual ROLE_ASSISTANT selection and READ_SMS grant; notification access remains the fallback.",
+        "No direct SmsManager send path; SMS drafts use ACTION_SENDTO and require the owner to tap Send.",
+        "Notification RemoteInput reply requires a preview/confirmation dialog and rechecks the same owner session at dispatch.",
+        "Bluetooth status must not read protected adapter fields without BLUETOOTH_CONNECT; missing permission is reported, not crashed.",
+        "Verify no READ_SMS prompt occurs before Assistant role selection; validate no first-launch permission sweep.",
+        "Physical-device tests on Galaxy S23 Ultra and Android 17-compatible emulator before merge.",
+        "Independent human review and exact-head Full/Lite/process-death/docs/continuity checks."
+      ],
+      "next": "Open PR #223, run exact-head CI, repair failures in this branch, then complete device acceptance and review. Continue the Sharesheet adapter after this permission-safe messaging slice is validated."
     }
   ],
   "dropbox": {
@@ -457,11 +588,13 @@
     "PR #166 updater Install Upgrade was enabled solely by a nonblank URL. Commit 5c86e2dc2e70ff15ca8afb6236631355e046099b now requires a newer update plus a trusted cached SHA-256 and clears eligibility when the URL changes."
   ],
   "owner_gates": [
-    "Install the exact PR #171 integrated mainline Full/Lite APK after merge; verify active-chat header, Chat/Tasks/More destinations, routing dropdown, backup/restore, keyboard/landscape/resizing and accessibility.",
-    "Physical ARM64 acceptance is pending; CI is not device acceptance.",
-    "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
+    "Build380 PR #210 has passing exact-head Full/Lite, process-death, docs and continuity checks; APKs are verified debug/test artifacts only.",
+    "PR #210 still needs owner-device model-download acceptance, 16 KB alignment, production-signing/install verification and independent review.",
+    "PR #221 Full/Lite CI is still in progress on f24cf28; process-death, docs hygiene and continuity passed.",
+    "PR #223 permission-safe messaging work must pass exact-head Full/Lite and process-death; SMS inbox requests remain role-gated and direct SMS permission is removed.",
+    "No production release or merge without independent human review and exact-head gates."
   ],
-  "next_action": "Verify docs hygiene, continuity and Android source verification on the new main SHA after importing timezone in ci/check_agent_state.py. Monitor PR204 Android 49699092316; its process-death test passed. Monitor PR205 process-death 49699616290; Android Full/Lite, Linux/Windows bootstrap, docs, continuity, SBOM and OSV passed. After all gates, reconcile #204/#205 with current main and obtain fresh independent review/approval. Dropbox Paper is synced to parent 4426258; refresh after main validator repair passes.",
+  "next_action": "Open PR #223 from feature/android-permission-safety-sms-flow-20261217 and run exact-head Full/Lite, process-death/no-replay, docs hygiene and continuity. In parallel, poll PR #221 Android CI run 50121082407; its process-death/docs/continuity checks already passed. Keep Build380 PR #210's verified debug APKs available while its owner-device, alignment and independent-review gates remain open.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -519,14 +652,16 @@
     }
   },
   "last_completed": {
-    "action": "Repaired continuity-validator import failure and completed PR205 Android Full/Lite artifact verification.",
+    "action": "Committed a parallel Android permission-safety and owner-confirmed messaging workstream on feature/android-permission-safety-sms-flow-20261217.",
     "evidence": [
-      "PR205 Android CI 49699616243 passed Full/Lite tests, Lint, APK assembly, CycloneDX SBOM and OSV scan. Linux 49699616218 and Windows 49699616260 bootstrap tests passed; docs/continuity passed; process-death 49699616290 remains active.",
-      "PR205 merge-ref source commit e49138fcd9c923a18cf43f834628e50dfbb5f4f1 has parents main 4426258 and PR head 9fd3771. The artifacts are debug-only, versionName 1.10.324/versionCode378, not Build379.",
-      "Full APK 49,988,742 bytes SHA-256 f47a51a1c9aeb155fb9e1acb1108f95cfd7c2b14d8c09d8994b5c11f7f9c30f3; Lite APK 28,936,332 bytes SHA-256 ccfc0c2b45fd0a74bdcde6b8a6a8c9e50b3d2b9a7e24c3a6a6e1c8b2b9a1d7a5. Their ZIP entry payloads match the Build378 APKs; whole-file hashes differ because signing/ZIP metadata differs.",
-      "SBOM contains 296 components; OSV scan result is empty. Gradle diagnostics contain 557 warning lines, mainly AGP/plugin deprecations; these need a tracked toolchain follow-up.",
-      "PR204 process-death/no-replay 49699092336 passed; Android Full/Lite 49699092316 remains active.",
-      "Main docs hygiene 49701433442 and recovery snapshot 49701433434 passed; Android CI and continuity failed because timezone was not imported in the new timestamp validator. Import corrected in this commit."
+      "Code commit f72dc98295f103f66f1cca0b98b92eee80b6adab; two commits ahead of main 6c360b88e494770e09a364e6989e048a12eaa951.",
+      "SMS inbox access now requires both ROLE_ASSISTANT selection and READ_SMS; no permission prompt is issued before the role is held.",
+      "Removed unused SEND_SMS, RECEIVE_SMS, SET_ALARM and RECORD_AUDIO manifest declarations; legacy BLUETOOTH is maxSdkVersion 30.",
+      "Removed direct SmsManager sending. SMS drafts open ACTION_SENDTO after preview; notification replies use RemoteInput only after confirmation and same-owner-session recheck.",
+      "Added a visible editable SMS confirmation dialog, separated Contacts and SMS permission requests, and fixed the unconsumed pendingSmsConfirmation state.",
+      "Bluetooth system status now returns Permission not granted unless BLUETOOTH_CONNECT is held on Android 12+; it no longer reads protected adapter fields without the runtime grant.",
+      "Added SmsAccessPolicy, BluetoothStatusAccessPolicy, SmsActionDispatcher and unit tests for role gating, number normalization, owner-session expiry, notification reply fallback and composer outcomes.",
+      "Exact-head CI has not yet run on PR #223; no build success is claimed."
     ]
   },
   "mainline_validation": {
@@ -624,7 +759,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "Continue monitoring #204 Full/Lite 49672683674 and #205 Full/Lite 49680568060 plus process-death 49680568023; inspect reports/artifacts when complete. Reconcile docs-only main commits into candidates without overwriting code, then rerun exact-head gates. Resolve Gradle 9.9.4/Kotlin 2.4.21 compatibility. Reconcile PR199 bounded ZIP/parser changes and PR203 provider attribution/UI minimally against main; obtain exact-head CI. Keep legacy PRs Draft until replacements merge. Sync Dropbox after current GitHub state.",
+  "next": "Open PR #223 from feature/android-permission-safety-sms-flow-20261217 and run exact-head Full/Lite, process-death/no-replay, docs hygiene and continuity. In parallel, poll PR #221 Android CI run 50121082407; its process-death/docs/continuity checks already passed. Keep Build380 PR #210's verified debug APKs available while its owner-device, alignment and independent-review gates remain open.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
