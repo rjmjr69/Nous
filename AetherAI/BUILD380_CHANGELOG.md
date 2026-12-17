@@ -96,3 +96,7 @@ Removed the standalone classical quantum-circuit teaching simulator from the Exp
 ## Lean-core trim 2 — 2026-12-17
 
 Replaced the Explore tool catalogue with a compact Capabilities screen. Removed static prompt tiles for research, writing, coding, image understanding, document analysis and voice, plus the separate GitHub App Factory entry card. These workflows remain accessible through chat/capability discovery; optional Skills, MCP and Playbooks remain available from one entry. This is a UI-surface reduction, not a claim of APK-size savings.
+
+## Lean-core trim 3 — 2026-12-17
+
+Removed the unreachable standalone GitHub App Factory implementation and its test (304 production source lines plus test). The Explore entry was removed in the compact capability UI, and repository-wide code search found no remaining production call sites. This does not remove GitHub interoperability; repository/issue/PR workflows remain separate capabilities. Packaged APK impact is unverified pending exact-head R8 and artifact analysis.
