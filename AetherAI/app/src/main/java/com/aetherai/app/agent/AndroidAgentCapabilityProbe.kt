@@ -61,7 +61,7 @@ class AndroidAgentCapabilityProbe(
             } else if (!facts.assistantRoleHeld) {
                 add("NOUS is not the default assistant; requesting that role is optional and must never happen automatically.")
             }
-            if (facts.assistantRoleHeld && !facts.executeAppFunctionsPermissionGranted) {
+            if (facts.assistantRoleHeld && !facts.executeAppFunctionsPermissionGranted && !facts.executeSystemAppFunctionsPermissionGranted) {
                 add("The assistant role is held, but EXECUTE_APP_FUNCTIONS was not granted; cross-app AppFunctions invocation is unavailable.")
             } else if (apiAvailable && !facts.executeAppFunctionsPermissionGranted && !facts.executeSystemAppFunctionsPermissionGranted) {
                 add("Cross-app AppFunctions invocation is unavailable; use approved MCP, A2A or official application APIs.")
