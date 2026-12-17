@@ -8,16 +8,30 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.Build
+import android.os.StatFs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.io.File
+import java.io.BufferedInputStream
+import java.io.BufferedOutputStream
+import java.io.FileOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import java.security.MessageDigest
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.DisposableHandle
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.job
+import kotlinx.coroutines.ensureActive
 
 enum class LocalAcceleratorMode(val id: String, val label: String) {
-    AUTO("auto", "Auto (NPU -> GPU -> CPU)"),
-    NPU("npu", "NPU (Neural Engine / Hexagon)"),
+    AUTO("auto", "Auto (model/runtime-aware)"),
+    NPU("npu", "NPU (requires QAIRT / QNN and a matching SoC model)"),
     GPU("gpu", "GPU (OpenCL)"),
     CPU("cpu", "CPU (ARM NEON)");
 
@@ -83,6 +97,33 @@ data class LocalModelFileInfo(
         }
 }
 
+internal class LocalModelDownloadGate {
+    private val mutex = Mutex()
+
+    suspend fun <T> withExclusiveDownload(block: suspend () -> T): T = mutex.withLock {
+        block()
+    }
+}
+
+internal class LocalEngineSessionGate {
+    private val mutex = Mutex()
+    private var closed = false
+
+    suspend fun <T> withOpenSession(block: suspend () -> T): T = mutex.withLock {
+        check(!closed) { "The on-device model session is closed." }
+        block()
+    }
+
+    suspend fun close(block: suspend () -> Unit) {
+        mutex.withLock {
+            if (!closed) {
+                closed = true
+                block()
+            }
+        }
+    }
+}
+
 interface LocalInferenceSession {
     val activeBackendLabel: String
     fun streamReply(promptText: String, systemPrompt: String): Flow<String>
@@ -98,7 +139,15 @@ class LocalDeviceProvider(
     private val acceleratorModeProvider: () -> LocalAcceleratorMode
 ) : AiProvider {
     override val id: String = "local_device"
-    override val displayName: String = if (LocalEngineHolder.isAvailable) "On-Device Local AI (NPU / GPU)" else "On-Device Local AI (full runtime required)"
+    override val displayName: String = if (LocalEngineHolder.isAvailable) {
+        if (hasQnnNpuRuntime(appContext.applicationInfo.nativeLibraryDir.orEmpty())) {
+            "On-Device Local AI (NPU / GPU / CPU)"
+        } else {
+            "On-Device Local AI (GPU / CPU)"
+        }
+    } else {
+        "On-Device Local AI (full runtime required)"
+    }
     override val supportsImages: Boolean = false
 
     override suspend fun generateReply(
@@ -154,7 +203,7 @@ class LocalDeviceProvider(
 
         val requestedBackend = acceleratorModeProvider()
         val session = LocalEngineHolder.getOrInitialize(appContext, file.absolutePath, requestedBackend)
-        val promptText = buildConversationPrompt(history, options.systemPrompt)
+        val promptText = buildConversationPrompt(history)
         var accumulated = ""
         session.streamReply(promptText, options.systemPrompt).collect { piece ->
             if (piece.isNotEmpty()) {
@@ -166,6 +215,151 @@ class LocalDeviceProvider(
 
     companion object {
         const val MIN_SAFE_FREE_RAM_MB = 1536L
+        const val DEFAULT_LOCAL_CONTEXT_TOKENS = 2048
+        const val QWEN3_06B_CONTEXT_TOKENS = 1280
+        const val MAX_IMPORTED_MODEL_SIZE_BYTES = 6L * 1024L * 1024L * 1024L
+        const val MIN_IMPORT_FREE_SPACE_BYTES = 512L * 1024L * 1024L
+
+        const val STARTER_MODEL_FILE_NAME = "qwen3_0.6b_nothink_q4_block32_ekv1280.litertlm"
+        const val STARTER_MODEL_SIZE_BYTES = 347_251_840L
+        const val STARTER_MODEL_SHA256 = "2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139"
+        const val STARTER_MODEL_DOWNLOAD_URL = "https://huggingface.co/litert-community/Qwen3-0.6B-int4/resolve/main/qwen3_0.6b_nothink_q4_block32_ekv1280.litertlm"
+
+        private val starterDownloadGate = LocalModelDownloadGate()
+
+        /**
+         * Downloads the Apache-2.0 Qwen3 0.6B INT4 no-think starter model only after an
+         * explicit owner action. A fixed HTTPS source, exact byte count and SHA-256 pin
+         * prevent partial, substituted or corrupted artifacts from entering the model vault.
+         */
+        fun isStarterDownloadNetworkAllowed(isUnmetered: Boolean, allowMetered: Boolean): Boolean =
+            isUnmetered || allowMetered
+
+        fun hasUnmeteredNetwork(context: Context): Boolean {
+            val connectivity = context.getSystemService(ConnectivityManager::class.java) ?: return false
+            val activeNetwork = connectivity.activeNetwork ?: return false
+            return connectivity.getNetworkCapabilities(activeNetwork)
+                ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) == true
+        }
+
+        suspend fun downloadVerifiedStarterModel(
+            context: Context,
+            allowMetered: Boolean = false,
+            onProgress: (downloadedBytes: Long, totalBytes: Long) -> Unit = { _, _ -> }
+        ): Result<LocalModelFileInfo> = starterDownloadGate.withExclusiveDownload {
+            withContext(Dispatchers.IO) {
+                val modelDirectory = modelsDirectory(context)
+                val target = File(modelDirectory, STARTER_MODEL_FILE_NAME)
+                val partial = File(modelDirectory, "$STARTER_MODEL_FILE_NAME.download")
+                var connection: HttpURLConnection? = null
+                var cancellationRegistration: DisposableHandle? = null
+                try {
+                    if (target.isFile && target.length() == STARTER_MODEL_SIZE_BYTES &&
+                        sha256Hex(target).equals(STARTER_MODEL_SHA256, ignoreCase = true)
+                    ) {
+                        return@withContext Result.success(
+                            LocalModelFileInfo(target.name, target.absolutePath, target.length())
+                        )
+                    }
+                    if (target.exists()) check(target.delete()) { "An unverified existing model file could not be replaced." }
+                    val freeBytes = android.os.StatFs(context.filesDir.absolutePath).availableBytes
+                    require(freeBytes >= STARTER_MODEL_SIZE_BYTES + 512L * 1024L * 1024L) {
+                        "Not enough free internal storage. Keep at least 347 MB plus a 512 MB safety buffer available."
+                    }
+                    val isUnmetered = hasUnmeteredNetwork(context)
+                    require(isStarterDownloadNetworkAllowed(isUnmetered, allowMetered)) {
+                        "A Wi-Fi or unmetered connection is required by default. Explicitly choose the mobile-data download option to use a metered connection."
+                    }
+                    if (partial.exists()) partial.delete()
+                    val activeConnection = (URL(STARTER_MODEL_DOWNLOAD_URL).openConnection() as HttpURLConnection).apply {
+                        connectTimeout = 20_000
+                        readTimeout = 45_000
+                        instanceFollowRedirects = true
+                        useCaches = false
+                        setRequestProperty("Accept-Encoding", "identity")
+                        setRequestProperty("User-Agent", "NOUS-Android")
+                    }
+                    connection = activeConnection
+                    cancellationRegistration = currentCoroutineContext().job.invokeOnCompletion { cause ->
+                        if (cause is CancellationException) activeConnection.disconnect()
+                    }
+                    val responseCode = activeConnection.responseCode
+                    require(responseCode == HttpURLConnection.HTTP_OK) {
+                        "Model download server returned HTTP $responseCode."
+                    }
+                    require(activeConnection.url.protocol.equals("https", ignoreCase = true)) {
+                        "Model download redirected to a non-HTTPS address; download was blocked."
+                    }
+                    val responseLength = activeConnection.contentLengthLong
+                    require(responseLength <= 0L || responseLength == STARTER_MODEL_SIZE_BYTES) {
+                        "Model download size does not match the verified release manifest."
+                    }
+    
+                    val digest = MessageDigest.getInstance("SHA-256")
+                    var downloaded = 0L
+                    var lastProgress = 0L
+                    BufferedInputStream(activeConnection.inputStream).use { input ->
+                        BufferedOutputStream(FileOutputStream(partial)).use { output ->
+                            val buffer = ByteArray(64 * 1024)
+                            while (true) {
+                                currentCoroutineContext().ensureActive()
+                                val read = input.read(buffer)
+                                if (read < 0) break
+                                downloaded += read
+                                require(downloaded <= STARTER_MODEL_SIZE_BYTES) {
+                                    "Model download exceeded the verified file size."
+                                }
+                                digest.update(buffer, 0, read)
+                                output.write(buffer, 0, read)
+                                if (downloaded - lastProgress >= 512L * 1024L) {
+                                    val progressValue = downloaded
+                                    withContext(kotlinx.coroutines.Dispatchers.Main.immediate) {
+                                        onProgress(progressValue, STARTER_MODEL_SIZE_BYTES)
+                                    }
+                                    lastProgress = downloaded
+                            }
+                        }
+                        output.flush()
+                    }
+                }
+                require(downloaded == STARTER_MODEL_SIZE_BYTES) {
+                    "Model download was incomplete ($downloaded of $STARTER_MODEL_SIZE_BYTES bytes)."
+                }
+                val actualHash = digest.digest().joinToString("") { "%02x".format(it) }
+                require(actualHash.equals(STARTER_MODEL_SHA256, ignoreCase = true)) {
+                    "Model SHA-256 verification failed. The downloaded file was discarded."
+                }
+                check(partial.renameTo(target)) { "Verified model could not be moved into NOUS storage." }
+                withContext(kotlinx.coroutines.Dispatchers.Main.immediate) {
+                    onProgress(STARTER_MODEL_SIZE_BYTES, STARTER_MODEL_SIZE_BYTES)
+                }
+                Result.success(LocalModelFileInfo(target.name, target.absolutePath, target.length()))
+            } catch (cancelled: CancellationException) {
+                partial.delete()
+                throw cancelled
+            } catch (failure: Exception) {
+                currentCoroutineContext().ensureActive()
+                partial.delete()
+                Result.failure(failure)
+            } finally {
+                cancellationRegistration?.dispose()
+                connection?.disconnect()
+            }
+            }
+        }
+
+        private fun sha256Hex(file: File): String {
+            val digest = MessageDigest.getInstance("SHA-256")
+            file.inputStream().buffered().use { input ->
+                val buffer = ByteArray(64 * 1024)
+                while (true) {
+                    val read = input.read(buffer)
+                    if (read < 0) break
+                    digest.update(buffer, 0, read)
+                }
+            }
+            return digest.digest().joinToString("") { "%02x".format(it) }
+        }
 
         data class AutoSetupOutcome(
             val autoConfigured: Boolean,
@@ -292,6 +486,13 @@ class LocalDeviceProvider(
             )
         }
 
+        fun maxContextTokensForModel(fileName: String): Int =
+            if (fileName.lowercase(Locale.ROOT).contains("_ekv1280")) {
+                QWEN3_06B_CONTEXT_TOKENS
+            } else {
+                DEFAULT_LOCAL_CONTEXT_TOKENS
+            }
+
         fun isSupportedModelFileName(name: String): Boolean {
             val lower = name.trim().lowercase()
             return lower.endsWith(".litertlm") || lower.endsWith(".task")
@@ -357,6 +558,16 @@ class LocalDeviceProvider(
                 minTotalRamGb = 12,
                 capabilities = "Deep reasoning, multimodal & long context",
                 bestFor = "12 GB+ RAM devices (S24/S25/S26 Ultra, Pixel Pro)"
+            ),
+            LocalModelCatalogSpec(
+                id = "qwen3-0.6b-int4-starter",
+                name = "Qwen3 0.6B INT4 (NO-THINK starter)",
+                fileNameHint = STARTER_MODEL_FILE_NAME,
+                approxSizeLabel = "347 MB",
+                approxSizeBytes = STARTER_MODEL_SIZE_BYTES,
+                minTotalRamGb = 6,
+                capabilities = "Fast, concise offline chat and everyday Q&A",
+                bestFor = "6–8 GB+ RAM devices as a small keyless starter model"
             )
         )
 
@@ -369,6 +580,7 @@ class LocalDeviceProvider(
         fun matchCatalogByFileName(fileName: String): LocalModelCatalogSpec? {
             val lower = fileName.lowercase()
             return when {
+                lower == STARTER_MODEL_FILE_NAME.lowercase() -> recommendedCatalog.first { it.id == "qwen3-0.6b-int4-starter" }
                 lower.contains("functiongemma") || lower.contains("270m") -> recommendedCatalog[0]
                 lower.contains("0.6b") || lower.contains("0.5b") -> recommendedCatalog[1]
                 lower.contains("gemma3-1b") || lower.contains("gemma-3-1b") || lower.contains("1b") -> recommendedCatalog[2]
@@ -473,46 +685,135 @@ class LocalDeviceProvider(
                 .orEmpty()
         }
 
+        /**
+         * Resolve only model files owned by NOUS's private models directory.
+         * A stale or tampered preference must never make the inference engine open an
+         * arbitrary path elsewhere on shared or app-private storage.
+         */
         fun resolveModelFilePath(context: Context, configuredPath: String, requestedModelId: String): String? {
             val direct = configuredPath.trim()
-            if (direct.isNotBlank() && File(direct).exists()) return direct
+            if (direct.isNotBlank()) {
+                managedModelFile(context, direct)?.takeIf { it.length() > 1024L }?.let {
+                    return it.absolutePath
+                }
+            }
             val imported = listImportedModels(context)
             if (imported.isEmpty()) return null
-            val cleanModel = requestedModelId.trim().lowercase()
+            val cleanModel = requestedModelId.trim().lowercase(Locale.ROOT)
             if (cleanModel.isNotBlank() && cleanModel != "auto-local") {
-                imported.firstOrNull { it.name.lowercase().contains(cleanModel) }?.let { return it.absolutePath }
+                imported.firstOrNull { it.name.lowercase(Locale.ROOT).contains(cleanModel) }?.let {
+                    return it.absolutePath
+                }
             }
             return imported.first().absolutePath
         }
 
+        /**
+         * Returns a canonical, direct child of NOUS's private model directory.
+         * Canonical parent comparison also rejects traversal and symlink escapes.
+         */
+        fun managedModelFile(context: Context, path: String): File? = runCatching {
+            val candidate = File(path).canonicalFile
+            val managedDirectory = modelsDirectory(context).canonicalFile
+            if (candidate.parentFile != managedDirectory) return@runCatching null
+            if (!candidate.isFile || candidate.length() <= 0L) return@runCatching null
+            if (!isSupportedModelFileName(candidate.name)) return@runCatching null
+            candidate
+        }.getOrNull()
+
+        fun sanitizeImportedModelName(displayName: String?): String {
+            val candidate = displayName?.trim().takeUnless { it.isNullOrBlank() }
+                ?: "local-model-${System.currentTimeMillis()}.litertlm"
+            return candidate.substringAfterLast('/').substringAfterLast('\\')
+                .replace(Regex("[^a-zA-Z0-9._-]"), "_")
+                .take(160)
+                .ifBlank { "local-model-${System.currentTimeMillis()}.litertlm" }
+        }
+
+        fun availableImportedModelName(directory: File, requestedName: String): String {
+            if (!File(directory, requestedName).exists()) return requestedName
+            val extension = requestedName.substringAfterLast('.', "")
+            val stem = requestedName.removeSuffix(".$extension")
+            var suffix = 2
+            while (true) {
+                val candidate = "$stem ($suffix).$extension"
+                if (!File(directory, candidate).exists()) return candidate
+                suffix++
+            }
+        }
+
         suspend fun importModelFromUri(context: Context, uri: Uri, displayName: String? = null): Result<LocalModelFileInfo> =
             withContext(Dispatchers.IO) {
-                runCatching {
-                    val safeName = (displayName?.trim().takeUnless { it.isNullOrBlank() } ?: "local-model-${System.currentTimeMillis()}.litertlm")
-                        .replace(Regex("[^a-zA-Z0-9._-]"), "_")
+                var temporaryFile: File? = null
+                try {
+                    val safeName = sanitizeImportedModelName(displayName)
                     require(safeName.endsWith(".litertlm", ignoreCase = true) || safeName.endsWith(".task", ignoreCase = true)) {
                         "Select a .litertlm (or .task) quantized model file."
                     }
-                    val targetFile = File(modelsDirectory(context), safeName)
-                    context.contentResolver.openInputStream(uri)?.use { input ->
-                        targetFile.outputStream().use { output ->
-                            input.copyTo(output, bufferSize = 64 * 1024)
+                    val directory = modelsDirectory(context)
+                    val freeBeforeImport = StatFs(context.filesDir.absolutePath).availableBytes
+                    require(freeBeforeImport > MIN_IMPORT_FREE_SPACE_BYTES) {
+                        "Not enough free storage to import a model safely. Keep at least 512 MB free."
+                    }
+                    val targetFile = File(directory, availableImportedModelName(directory, safeName))
+                    val partial = File.createTempFile("nous-import-", ".part", directory)
+                    temporaryFile = partial
+                    val source = context.contentResolver.openInputStream(uri)
+                        ?: error("Could not read selected model file.")
+                    val importContext = currentCoroutineContext()
+                    var importedBytes = 0L
+                    source.use { input ->
+                        partial.outputStream().buffered().use { output ->
+                            val buffer = ByteArray(64 * 1024)
+                            while (true) {
+                                importContext.ensureActive()
+                                val read = input.read(buffer)
+                                if (read < 0) break
+                                importedBytes += read
+                                require(importedBytes <= MAX_IMPORTED_MODEL_SIZE_BYTES) {
+                                    "The selected model exceeds NOUS's 6 GB import safety limit."
+                                }
+                                val remainingSpace = StatFs(context.filesDir.absolutePath).availableBytes
+                                require(remainingSpace >= MIN_IMPORT_FREE_SPACE_BYTES) {
+                                    "Import stopped to preserve 512 MB of free internal storage."
+                                }
+                                output.write(buffer, 0, read)
+                            }
+                            output.flush()
                         }
-                    } ?: error("Could not read selected model file.")
-                    require(targetFile.length() > 1024L) { "Imported model file is empty." }
-                    LocalModelFileInfo(
-                        name = targetFile.name,
-                        absolutePath = targetFile.absolutePath,
-                        sizeBytes = targetFile.length()
+                    }
+                    importContext.ensureActive()
+                    require(importedBytes > 1024L) { "Imported model file is empty or incomplete." }
+                    check(partial.renameTo(targetFile)) {
+                        "Imported model could not be safely moved into NOUS storage."
+                    }
+                    temporaryFile = null
+                    Result.success(
+                        LocalModelFileInfo(
+                            name = targetFile.name,
+                            absolutePath = targetFile.absolutePath,
+                            sizeBytes = targetFile.length()
+                        )
                     )
+                } catch (cancelled: CancellationException) {
+                    temporaryFile?.delete()
+                    throw cancelled
+                } catch (failure: Exception) {
+                    currentCoroutineContext().ensureActive()
+                    temporaryFile?.delete()
+                    Result.failure(failure)
                 }
             }
 
-        fun deleteImportedModel(absolutePath: String): Boolean {
-            if (LocalEngineHolder.currentModelPath() == absolutePath) {
+        suspend fun deleteImportedModel(context: Context, absolutePath: String): Boolean {
+            val ownedFile = managedModelFile(context, absolutePath) ?: return false
+            if (LocalEngineHolder.currentModelPath() == ownedFile.absolutePath) {
+                // Wait for any active conversation to finish before deleting its model file.
                 LocalEngineHolder.unload()
             }
-            return runCatching { File(absolutePath).delete() }.getOrDefault(false)
+            return withContext(Dispatchers.IO) {
+                runCatching { ownedFile.delete() }.getOrDefault(false)
+            }
         }
 
         fun inspectHardware(context: Context): LocalDeviceHardwareReport {
@@ -535,10 +836,10 @@ class LocalDeviceProvider(
             }
             val is64 = Build.SUPPORTED_64_BIT_ABIS.isNotEmpty()
             val socLower = soc.lowercase()
+            val hasQnnRuntime = hasQnnNpuRuntime(context.applicationInfo.nativeLibraryDir)
             val recommended = when {
                 !is64 || totalMb < 4096L -> LocalAcceleratorMode.CPU
-                socLower.contains("qualcomm") || socLower.contains("sm8") || socLower.contains("tensor") || socLower.contains("mediatek") || socLower.contains("mt69") ->
-                    LocalAcceleratorMode.AUTO
+                hasQnnRuntime -> LocalAcceleratorMode.AUTO
                 else -> LocalAcceleratorMode.GPU
             }
             return LocalDeviceHardwareReport(
@@ -558,36 +859,74 @@ class LocalDeviceProvider(
             return !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
         }
 
+        private val REQUIRED_QNN_RUNTIME_LIBRARIES = setOf(
+            "libQnnHtp.so",
+            "libQnnSystem.so",
+            "libQnnHtpPrepare.so"
+        )
+
+        /**
+         * LiteRT-LM's Qualcomm NPU backend needs QAIRT/QNN and dispatch libraries.
+         * Do not infer NPU support from a Snapdragon chipset alone: the runtime must
+         * actually be packaged in this app's nativeLibraryDir.
+         */
+        fun hasQnnNpuRuntime(nativeLibraryDir: String): Boolean {
+            val names = File(nativeLibraryDir).listFiles()?.map { it.name }?.toSet().orEmpty()
+            return REQUIRED_QNN_RUNTIME_LIBRARIES.all(names::contains) &&
+                names.any { it.startsWith("libQnnHtp") && it.endsWith("Stub.so") }
+        }
+
+        fun isNpuOptimizedModel(fileName: String, socHint: String): Boolean {
+            val deviceSoc = Regex("sm\\d{4}").find(socHint.lowercase())?.value ?: return false
+            val modelSoc = Regex("sm\\d{4}").find(fileName.lowercase())?.value ?: return false
+            return deviceSoc == modelSoc
+        }
+
         fun buildBackendCandidates(
             mode: LocalAcceleratorMode,
-            socHint: String = ""
+            socHint: String = "",
+            npuRuntimeAvailable: Boolean = false,
+            npuModelCompatible: Boolean = false
         ): List<LocalAcceleratorMode> {
             val socLower = socHint.lowercase()
-            val isNonQualcommKnown = socLower.contains("mediatek") ||
-                socLower.contains("exynos") || socLower.contains("unisoc") || socLower.contains("mt6")
+            val isQualcomm = socLower.contains("qualcomm") ||
+                socLower.contains("sm8") || socLower.contains("snapdragon")
+            val useNpu = npuRuntimeAvailable && isQualcomm && npuModelCompatible
+            val acceleratedCandidates = if (useNpu) {
+                listOf(LocalAcceleratorMode.NPU, LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU)
+            } else {
+                listOf(LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU)
+            }
             return when (mode) {
-                LocalAcceleratorMode.AUTO -> if (isNonQualcommKnown) {
-                    listOf(LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU)
-                } else {
-                    listOf(LocalAcceleratorMode.NPU, LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU)
-                }
-                LocalAcceleratorMode.NPU -> listOf(LocalAcceleratorMode.NPU, LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU)
+                LocalAcceleratorMode.AUTO, LocalAcceleratorMode.NPU -> acceleratedCandidates
                 LocalAcceleratorMode.GPU -> listOf(LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU)
                 LocalAcceleratorMode.CPU -> listOf(LocalAcceleratorMode.CPU)
             }
         }
 
-        fun buildConversationPrompt(history: List<ChatMessage>, systemPrompt: String): String {
-            val recent = history.takeLast(12).filter { it.text.isNotBlank() }
-            if (recent.size <= 1) {
-                return recent.lastOrNull()?.text.orEmpty()
-            }
-            return buildString {
-                for (msg in recent.dropLast(1)) {
-                    val role = if (msg.fromUser) "User" else "Assistant"
-                    append(role).append(": ").append(msg.text.trim()).append("\n\n")
+        fun buildConversationPrompt(history: List<ChatMessage>): String {
+            val recent = history
+                .filter {
+                    it.protocolRole.isBlank() &&
+                        it.toolCallId.isBlank() &&
+                        it.toolCalls.isEmpty() &&
+                        it.text.isNotBlank()
                 }
-                append("User: ").append(recent.last().text.trim())
+                .takeLast(10)
+                .map { it.fromUser to it.text.trim().take(1_800) }
+                .toMutableList()
+
+            var totalChars = recent.sumOf { it.second.length }
+            while (totalChars > 8_000 && recent.size > 1) {
+                totalChars -= recent.removeAt(0).second.length
+            }
+            if (totalChars > 8_000 && recent.isNotEmpty()) {
+                val last = recent.last()
+                recent[recent.lastIndex] = last.first to last.second.takeLast(8_000)
+            }
+
+            return recent.joinToString("\n\n") { (fromUser, text) ->
+                (if (fromUser) "User: " else "Assistant: ") + text
             }
         }
     }

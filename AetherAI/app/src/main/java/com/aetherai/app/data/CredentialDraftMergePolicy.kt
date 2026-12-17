@@ -6,20 +6,6 @@ package com.aetherai.app.data
  * replacements and removals remain user-owned drafts.
  */
 internal object CredentialDraftMergePolicy {
-    fun includePendingFactoryTokenDraft(
-        currentProviderKeys: Map<String, String>,
-        verifiedProviderKeys: Map<String, String>,
-        factoryTokenDraft: String
-    ): Map<String, String> {
-        if (factoryTokenDraft == verifiedProviderKeys["github_factory"].orEmpty()) {
-            return currentProviderKeys
-        }
-        return currentProviderKeys.toMutableMap().apply {
-            if (factoryTokenDraft.isBlank()) remove("github_factory")
-            else put("github_factory", factoryTokenDraft)
-        }
-    }
-
     fun <K, V> merge(
         verifiedBase: Map<K, V>,
         currentDraft: Map<K, V>,

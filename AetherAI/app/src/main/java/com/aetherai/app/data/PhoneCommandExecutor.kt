@@ -32,7 +32,6 @@ object PhoneCommandExecutor {
         is PhoneActionCommand.OpenMaps -> "MAPS_OPEN" to "Maps query=${command.query}"
         PhoneActionCommand.OpenClock -> "CLOCK_OPEN" to "Open clock"
         is PhoneActionCommand.PostToSocial -> "SOCIAL_SHARE" to "Share to=${command.platform}"
-        is PhoneActionCommand.OpenSocialSession -> "SOCIAL_SESSION" to "Open social session"
         is PhoneActionCommand.OpenEmail -> "EMAIL_OPEN" to "Open email app"
         is PhoneActionCommand.OpenSystemSettings -> "SETTINGS_OPEN" to "Open ${command.label}"
         is PhoneActionCommand.SetVolumeAction -> "AUDIO_VOLUME" to command.label
@@ -320,14 +319,6 @@ object PhoneCommandExecutor {
                 )
             }
 
-            is PhoneActionCommand.OpenSocialSession -> {
-                PhoneCommandOutcome(
-                    handled = true,
-                    replyText = "Tap 'Social Session & Post' in the + shortcuts bar to sign into your social accounts inside NOUS's session browser, scrape logged-in pages, or publish posts.",
-                    modelId = "social",
-                    shouldSpeak = true
-                )
-            }
 
             is PhoneActionCommand.OpenEmail -> {
                 val opened = DeviceCapabilities.openEmailApp(context)

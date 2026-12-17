@@ -1,5 +1,18 @@
 # NOUS Project Map
 
+## Keyless startup and Full/Lite inference boundary — 2026-12-17
+
+- Startup provider policy: missing credentials for the saved cloud provider fall back to keyless Gemini Nano without silently switching to another cloud service.
+- On a qualifying unsupported-Nano or missing-local-model failure, Full offers a one-time owner-approved Qwen3 local setup path. It never downloads automatically.
+- Full includes LiteRT-LM; Lite intentionally excludes the runtime, hides local model import/download controls and reports the limitation clearly. Gemini Nano remains runtime-gated and may work in either flavor on supported devices.
+- The Qwen3 starter artifact is fixed-source, exact-size/SHA verified, app-private, Wi-Fi-first and owner-consented. The catalog remains read-only; model availability does not grant tool execution authority.
+
+
+## Build380 candidate architecture — 2026-12-17
+
+PR #210 is the active, unmerged integration candidate for keyless-first setup and unified interoperability. It introduces ML Kit Prompt API/AICore Gemini Nano as a runtime-gated local inference option, an optional owner-confirmed Qwen3 local model, a read-only catalog spanning local tools/provider metadata/Android AppFunctions/owner-reviewed MCP definitions, and serialized LiteRT-LM model lifecycle. Capability discovery does not grant permission or execution authority; the existing trusted runtime remains the only executor. Build378 remains the latest integrated release; Build380 is not yet validated for distribution.
+
+
 **Structure review:** 2026-12-15  
 **Repository:** rjmjr69/Nous  
 **Default branch:** main  
@@ -78,3 +91,52 @@ Older project-map snapshots are retained in docs/archive/NOUS_PROJECT_MAP_HISTOR
 - The app has a broad device-permission surface. Keep each permission tied to a documented core capability, owner authorization and a negative test.
 - The project has separate provider and MCP networking stacks. Apply the same credential, redirect, timeout and DNS policy to every stack.
 - Mainline CI and GitHub branch protection are distinct. A passing workflow is not a merge barrier unless the repository rules require its check.
+
+
+## Interoperability and agent orchestration
+
+NOUS owns capability discovery, policy, authorization, coordination and verification across local and remote systems. Existing providers, AgentToolRegistry, AgentTaskExecutor, NousAgentToolRuntime, McpSdkConnectorClient, McpToolApprovalStore, AppFunctions and Android intents are adapters or execution surfaces; they do not create independent permission authorities. The optional local agent-router candidate is FunctionGemma 270M through LiteRT-LM in PR #211, with owner-controlled model acquisition and a NOUS-specific evaluation gate; its Android CI passed but process-death infrastructure validation remains outstanding. The existing CapabilityManager.kt supplies CapabilityDescriptor and CapabilityGapAnalyzer; AgentToolRegistry.capabilityCatalog() projects local tools and NousCapabilityRegistry.kt describes Android permission surfaces. A unified read-only projection across providers, AppFunctions and MCP is implemented in PR #210 but is not yet on main; A2A and broader connected-service projection remain planned. A2A remote-agent support is also planned. Canonical mission: [Decision 0001](decisions/0001-interoperable-agent-orchestrator.md). Detailed compatibility and phased implementation: [Android Agent Bridge Research](ANDROID_AGENT_BRIDGE_RESEARCH.md).
+
+
+## Live implementation checkpoint — 2026-12-17
+
+The accepted interoperable-agent mission is documented in Decision 0001. PR #210 is the active Build380 consolidated candidate based directly on main; it includes the Build379 chat-reliability work formerly in PR #207 plus the unified capability catalog and keyless AI changes. Exact head, CI and review status are maintained in `docs/agent-state.json` and the top of `docs/ACTIVE_HANDOFF.md`. No PR #210 code is merged or device-accepted yet.
+
+## Current live branch map — 2026-12-17
+
+- **PR #210 — primary Build380 candidate:** includes the ordinary-chat reliability work from PR #207, unified capability catalog, Gemini Nano keyless local route, optional verified Qwen3 download, metered-data consent, R8 narrowing experiment and CI release-size measurement.
+- **PR #211 — experimental FunctionGemma router:** Full-only local proposal model; no execution authority, no download UI, no license acknowledgement workflow and no physical-device validation. Cancellation and model-name checks are included; exact-head CI is running.
+- **PR #212 — Android capability probe:** diagnostics-only ROLE_ASSISTANT / AppFunctions permission status. Android CI passed on source head 26b9c48; later documentation follow-up has exact-head CI running. Process-death previously failed due emulator com.android.phone ANRs, not a NOUS assertion.
+- **PR #208 — accepted mission documentation:** its Decision 0001, AGENTS, README, ChatGPT instructions, continuity protocol, execution design, project map and Android bridge research were ported into PR #210. It is a documentation-only duplicate candidate for closure once final checks pass.
+- **PR #204 / #205:** still contain unique security/restore and Gradle bootstrap work not included in PR #210. Keep these drafts preserved; do not close or delete until their unique changes are independently ported or superseded.
+- **PR #207:** its complete head is an ancestor of PR #210. It is superseded by the consolidated PR #210 candidate.
+
+## Unified capability catalog — PR #210
+
+The unified catalog projects the existing AgentToolRegistry, ProviderCatalog, NOUS AppFunctions exposure policy and cached MCP definitions. It is read-only metadata: discovery does not grant execution, permission, owner approval or payment authority. AppFunctions include metadata listing plus bounded search and preview. MCP metadata is pinned by complete definition fingerprint; only host-authored Context7 and Penpot read-only workflows can be executable. Unknown or unpriced candidates remain visible for review but are not executable without a host adapter and explicit authorization. PR #209 was closed as superseded; its implementation is carried in PR #210.
+
+
+## FunctionGemma local-router POC
+
+PR #211 adds a Full-only on-demand CPU LiteRT-LM FunctionGemma inference adapter and a main-source owner-gated proposal router. It reuses the existing FunctionGemma 270M model-catalog entry, existing LiteRT-LM 0.20.1 dependency and existing AgentToolRegistry/NousAgentToolRuntime. The router never executes tools, requires one known read-only proposal and app-private model storage. Settings UI, dedicated model path persistence, download and MainActivity integration are not included yet. Exact head `cd7a0a71732897ccc4a7e8bd2f6b58305484208a`; Full/Lite CI and process-recovery tests are running.
+
+
+## Live interoperability code map — 2026-12-17
+
+- `agent/CapabilityManager.kt` — expanded capability metadata and deterministic fail-closed gap resolution (PR #210).
+- `agent/UnifiedCapabilityCatalog.kt` — deterministic read-only source merge (PR #210).
+- `agent/ProviderCatalogCapabilitySource.kt` — provider/model capability projection (PR #210).
+- `agent/AppFunctionCapabilityCatalogSource.kt` — owner-authorized inbound NOUS AppFunctions projection (PR #210).
+- `agent/McpCapabilityCatalogSource.kt` — cached MCP definition projection; only host-authored Context7/Penpot read-only adapters can be executable (PR #210).
+- `agent/FunctionGemmaToolRouter.kt` — owner-gated local function proposal contract (PR #211).
+- `agent/LiteRtFunctionGemmaInference.kt` and `FunctionGemmaToolRouterFactory.kt` under `src/full` — Full-only CPU LiteRT-LM inference, manual tool proposals, on-demand engine lifecycle (PR #211).
+- `agent/FunctionGemmaToolRouterTest.kt` — fail-closed proposal tests (PR #211).
+- A2A client adapter is not implemented yet. Evaluate the official A2A Java Android HTTP/SSE client against a minimal Ktor adapter before adding dependencies.
+
+
+## Additional integration source map — 2026-12-17
+
+- `agent/AndroidAgentCapabilityProbe.kt` (PR #212) — diagnostics-only AppFunctions API, service declaration, assistant role and permission probe; no requests or invocation.
+- `agent/NousAppFunctionRuntimeBridge` — existing owner consent, AppFunctionManager enable/disable, durable revocation marker, owner session and guest checks; all functions disabled by default.
+- `agent/BaseNousAppFunctionService.kt` — existing public read-only search and preview AppFunctions; routes through `NousAgentToolRuntime.executeReadOnlyCall`.
+- A2A 1.0 client is not yet implemented. Initial implementation decision: use existing hardened Ktor rather than add A2A Java SDK until dependency and transport-security review is complete.

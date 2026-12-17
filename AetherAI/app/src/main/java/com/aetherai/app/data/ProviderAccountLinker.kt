@@ -136,6 +136,18 @@ object ProviderAccountLinker {
             oauthAuthorizeUrl = "https://openrouter.ai/auth",
             oauthTokenUrl = "https://openrouter.ai/api/v1/auth/keys"
         ),
+        "gemini_nano" to ProviderAuthMetadata(
+            providerId = "gemini_nano",
+            supportMode = ProviderAuthSupportMode.KEYLESS_FREE,
+            consoleLoginUrl = "",
+            apiKeysPortalUrl = "",
+            ssoSummary = "Uses Gemini Nano through Android AICore when the device supports it. No API key, provider account or imported model is required.",
+            keySetupSteps = listOf(
+                "No API key is required. NOUS checks Android AICore availability automatically.",
+                "Android may need to finish its system-managed model setup before the first response.",
+                "If the device does not support Gemini Nano, NOUS reports that clearly and checks other eligible capabilities."
+            )
+        ),
         "local_device" to ProviderAuthMetadata(
             providerId = "local_device",
             supportMode = ProviderAuthSupportMode.KEYLESS_FREE,

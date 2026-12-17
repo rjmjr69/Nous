@@ -168,6 +168,17 @@ object ProviderCatalog {
             isFreeTierDefault = false
         ),
         ProviderSpec(
+            id = "gemini_nano",
+            displayName = "Android On-Device AI (Gemini Nano)",
+            chatCompletionsUrl = "",
+            defaultModel = "gemini-nano-system",
+            presetModels = listOf(ModelPreset("gemini-nano-system", "Android-managed Gemini Nano", isFreeTier = true)),
+            isFreeTierDefault = true,
+            supportsImages = false,
+            supportsWebSearch = false,
+            requiresApiKey = false
+        ),
+        ProviderSpec(
             id = "local_device",
             displayName = "On-Device Local AI (NPU / GPU)",
             chatCompletionsUrl = "",
@@ -224,6 +235,30 @@ object ProviderCatalog {
             // Custom endpoints must explicitly opt into image support at the route boundary.
             "custom" -> false
             else -> false
+        }
+    }
+
+    /**
+     * Resolve a saved provider selection without leaving a provider selected when its
+     * required credential is missing. Never silently switch to a different cloud provider:
+     * the keyless Gemini Nano route is the safe startup fallback, while configured routes
+     * remain eligible for the router's explicit Free Only fallback policy.
+     */
+    fun resolveStartupProvider(
+        savedProviderId: String?,
+        configuredKeys: Map<String, String>,
+        localRuntimeAvailable: Boolean = false
+    ): String {
+        val requestedId = savedProviderId
+            ?.trim()
+            ?.takeIf { candidate -> candidate.isNotEmpty() && builtIn.any { it.id == candidate } }
+            ?: "gemini_nano"
+        val requested = builtIn.firstOrNull { it.id == requestedId } ?: return "gemini_nano"
+        if (requestedId == "local_device" && !localRuntimeAvailable) return "gemini_nano"
+        return if (requested.requiresApiKey && configuredKeys[requestedId].isNullOrBlank()) {
+            "gemini_nano"
+        } else {
+            requestedId
         }
     }
 

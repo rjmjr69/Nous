@@ -13,7 +13,7 @@ if [ -z "$GRADLE_VER" ] || [ "$GRADLE_VER" = "$DIST_URL" ]; then
 fi
 
 case "$DIST_URL" in
-  https://services.gradle.org/distributions/gradle-*-bin.zip) ;;
+  https://services.gradle.org/distributions/gradle-*-bin.zip|https://downloads.gradle.org/distributions/gradle-*-bin.zip) ;;
   *)
     echo "Refusing an untrusted Gradle distribution URL." >&2
     exit 1
