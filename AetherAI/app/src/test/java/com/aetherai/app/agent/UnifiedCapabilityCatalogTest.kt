@@ -320,7 +320,7 @@ class UnifiedCapabilityCatalogTest {
         }.exceptionOrNull()
 
         assertTrue(error is IllegalArgumentException)
-        assertTrue(error?.message.orEmpty().contains("protocol version"))
+        assertTrue(error?.message.orEmpty().contains("endpoint fingerprint"))
     }
 
 
