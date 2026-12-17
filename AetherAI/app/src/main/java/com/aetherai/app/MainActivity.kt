@@ -1537,14 +1537,18 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                                 TextButton(
                                     onClick = {
                                         scope.launch {
-                                            val deleted = LocalDeviceProvider.deleteImportedModel(context, fileInfo.absolutePath)
-                                            if (deleted && localModelPath == fileInfo.absolutePath) {
+                                            val wasSelected = localModelPath == fileInfo.absolutePath
+                                            if (wasSelected) {
+                                                // Stop new requests from selecting this file while its engine is being unloaded.
                                                 localModelPath = ""
                                                 prefs.edit().remove("local_model_path").apply()
                                             }
+                                            val deleted = LocalDeviceProvider.deleteImportedModel(context, fileInfo.absolutePath)
                                             importedLocalModels = LocalDeviceProvider.listImportedModels(context)
                                             localEngineStatus = LocalEngineHolder.currentStatusLabel()
-                                            if (!deleted) error = "Could not delete that model from NOUS private storage."
+                                            if (!deleted) {
+                                                error = "Could not delete that model from NOUS private storage."
+                                            }
                                         }
                                     }
                                 ) {
