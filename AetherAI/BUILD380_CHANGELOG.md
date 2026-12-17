@@ -92,3 +92,7 @@ Added `docs/LEAN_CORE_AND_FEATURE_TRIM_PLAN_2026-12-17.md` after auditing the Bu
 ## Lean-core trim 1 — 2026-12-17
 
 Removed the standalone classical quantum-circuit teaching simulator from the Explore surface and source tree, including its dedicated tests and stale imports/prompts. Repository code search confirmed no remaining production references after removal. This removes an unrelated educational demo from the default assistant app; actual APK size impact is unverified pending exact-head Full/Lite artifacts and R8 analysis. No owner/security/task/backup behavior was intentionally changed.
+
+## Lean-core trim 2 — 2026-12-17
+
+Replaced the Explore tool catalogue with a compact Capabilities screen. Removed static prompt tiles for research, writing, coding, image understanding, document analysis and voice, plus the separate GitHub App Factory entry card. These workflows remain accessible through chat/capability discovery; optional Skills, MCP and Playbooks remain available from one entry. This is a UI-surface reduction, not a claim of APK-size savings.
