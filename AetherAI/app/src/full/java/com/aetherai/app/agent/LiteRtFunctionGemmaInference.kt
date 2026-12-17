@@ -10,18 +10,24 @@ import com.google.ai.edge.litertlm.EngineConfig
 import com.google.ai.edge.litertlm.OpenApiTool
 import com.google.ai.edge.litertlm.SamplerConfig
 import com.google.ai.edge.litertlm.tool
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
 import java.util.UUID
+import java.util.concurrent.Executors
 
 /**
  * Full-flavor LiteRT-LM adapter for FunctionGemma 270M.
  *
  * The engine is created on demand and closed after one proposal to avoid persistent idle RAM use.
- * CPU is the compatibility baseline. automaticToolCalling=false is mandatory: OpenApiTool.execute
- * deliberately throws, so only NOUS's separately authorized executor can run a proposed action.
+ * One dedicated thread owns initialization, conversation, cancellation and close. CPU is the
+ * compatibility baseline. automaticToolCalling=false is mandatory: OpenApiTool.execute deliberately
+ * throws, so only NOUS's separately authorized executor can run a proposed action.
  */
 class LiteRtFunctionGemmaInference(
     private val cacheDirectory: File
@@ -30,46 +36,74 @@ class LiteRtFunctionGemmaInference(
         modelFile: File,
         userIntent: String,
         tools: List<ProviderToolDefinition>
-    ): List<ProviderToolCall> = withContext(Dispatchers.IO) {
+    ): List<ProviderToolCall> {
         require(tools.isNotEmpty() && tools.size <= FunctionGemmaToolRouter.MAX_TOOLS)
         require(userIntent.isNotBlank() && userIntent.length <= FunctionGemmaToolRouter.MAX_INTENT_CHARS)
         require(modelFile.isFile && modelFile.extension.equals("litertlm", ignoreCase = true))
 
         cacheDirectory.mkdirs()
-        val engine = Engine(
-            EngineConfig(
-                modelPath = modelFile.absolutePath,
-                backend = Backend.CPU(),
-                maxNumTokens = 512,
-                cacheDir = cacheDirectory.absolutePath
-            )
-        )
-        try {
-            engine.initialize()
-            val config = ConversationConfig(
-                systemInstruction = Contents.of(SYSTEM_INSTRUCTION),
-                tools = tools.map { tool(ProposalOnlyOpenApiTool(it)) },
-                automaticToolCalling = false,
-                samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.0)
-            )
-            engine.createConversation(config).use { conversation ->
-                val response = conversation.sendMessage(userIntent)
-                response.toolCalls.mapNotNull { call ->
-                    val name = call.name
-                    val argumentsJson = argumentsToJson(call.arguments) ?: return@mapNotNull null
-                    if (name !in tools.map { it.name } || argumentsJson.length > MAX_ARGUMENTS_CHARS) {
-                        return@mapNotNull null
-                    }
-                    if (runCatching { JSONObject(argumentsJson) }.isFailure) return@mapNotNull null
-                    ProviderToolCall(
-                        id = "functiongemma-${UUID.randomUUID()}",
-                        name = name,
-                        argumentsJson = argumentsJson
+        val dispatcher = Executors.newSingleThreadExecutor { runnable ->
+            Thread(runnable, "NOUS-FunctionGemma").apply { isDaemon = true }
+        }.asCoroutineDispatcher()
+        return try {
+            withContext(dispatcher) {
+                val engine = Engine(
+                    EngineConfig(
+                        modelPath = modelFile.absolutePath,
+                        backend = Backend.CPU(),
+                        maxNumTokens = 512,
+                        cacheDir = cacheDirectory.absolutePath
                     )
+                )
+                var initialized = false
+                try {
+                    // LiteRT-LM requires initialize/close on the same owner thread. Do not close
+                    // an Engine when initialize() throws; upstream documents that close is invalid.
+                    engine.initialize()
+                    initialized = true
+                    currentCoroutineContext().ensureActive()
+
+                    val config = ConversationConfig(
+                        systemInstruction = Contents.of(SYSTEM_INSTRUCTION),
+                        tools = tools.map { tool(ProposalOnlyOpenApiTool(it)) },
+                        automaticToolCalling = false,
+                        samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.0)
+                    )
+                    engine.createConversation(config).use { conversation ->
+                        val messages = mutableListOf<com.google.ai.edge.litertlm.Message>()
+                        try {
+                            conversation.sendMessageAsync(
+                                userIntent,
+                                maxOutputToken = MAX_OUTPUT_TOKENS
+                            ).collect { message ->
+                                messages += message
+                            }
+                        } catch (cancelled: CancellationException) {
+                            // LiteRT-LM 0.20.1 callbackFlow does not cancel native generation
+                            // when its collector is cancelled. Stop native work before close.
+                            runCatching { conversation.cancelProcess() }
+                            throw cancelled
+                        }
+                        messages.flatMap { it.toolCalls }.mapNotNull { call ->
+                            val name = call.name
+                            val argumentsJson = argumentsToJson(call.arguments) ?: return@mapNotNull null
+                            if (name !in tools.map { it.name } || argumentsJson.length > MAX_ARGUMENTS_CHARS) {
+                                return@mapNotNull null
+                            }
+                            if (runCatching { JSONObject(argumentsJson) }.isFailure) return@mapNotNull null
+                            ProviderToolCall(
+                                id = "functiongemma-${UUID.randomUUID()}",
+                                name = name,
+                                argumentsJson = argumentsJson
+                            )
+                        }
+                    }
+                } finally {
+                    if (initialized) runCatching { engine.close() }
                 }
             }
         } finally {
-            runCatching { engine.close() }
+            dispatcher.close()
         }
     }
 
@@ -102,6 +136,7 @@ class LiteRtFunctionGemmaInference(
 
     private companion object {
         const val MAX_ARGUMENTS_CHARS = 16_384
+        const val MAX_OUTPUT_TOKENS = 256
         const val SYSTEM_INSTRUCTION =
             "You are a local function-selection model for NOUS. Choose at most one listed function only when it directly helps fulfill the user's request. Never invent function names or arguments. Do not execute actions, claim an action was completed, or provide a normal chat answer. If no listed function clearly applies or required arguments are missing, return no function call. The NOUS host will validate and authorize any proposal."
     }
