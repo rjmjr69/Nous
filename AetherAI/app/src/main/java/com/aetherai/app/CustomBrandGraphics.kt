@@ -625,24 +625,33 @@ fun NousAetherSigil(
     secondary: Color = Color(0xFFB58CFF)
 ) {
     val motion = androidx.compose.animation.core.rememberInfiniteTransition(label = "nous-aether-sigil")
-    val orbit by motion.animateFloat(
-        initialValue = -24f,
-        targetValue = 336f,
-        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
-            animation = androidx.compose.animation.core.tween(28000, easing = androidx.compose.animation.core.LinearEasing),
-            repeatMode = androidx.compose.animation.core.RepeatMode.Restart
-        ),
-        label = "sigil-orbit"
-    )
-    val breathe by motion.animateFloat(
-        initialValue = 0.78f,
-        targetValue = 1f,
-        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
-            animation = androidx.compose.animation.core.tween(2400, easing = androidx.compose.animation.core.FastOutSlowInEasing),
-            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
-        ),
-        label = "sigil-breathe"
-    )
+    // Respect the Android system animator setting; when animations are disabled the
+    // sigil becomes a clean static mark and creates no repeating child animations.
+    val motionEnabled = android.animation.ValueAnimator.areAnimatorsEnabled()
+    val orbit = if (motionEnabled) {
+        val animated by motion.animateFloat(
+            initialValue = -24f,
+            targetValue = 336f,
+            animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+                animation = androidx.compose.animation.core.tween(28000, easing = androidx.compose.animation.core.LinearEasing),
+                repeatMode = androidx.compose.animation.core.RepeatMode.Restart
+            ),
+            label = "sigil-orbit"
+        )
+        animated
+    } else -24f
+    val breathe = if (motionEnabled) {
+        val animated by motion.animateFloat(
+            initialValue = 0.78f,
+            targetValue = 1f,
+            animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+                animation = androidx.compose.animation.core.tween(2400, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+                repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
+            ),
+            label = "sigil-breathe"
+        )
+        animated
+    } else 1f
     Canvas(modifier = modifier.size(size)) {
         val center = Offset(this.size.width * 0.5f, this.size.height * 0.5f)
         val unit = minOf(this.size.width, this.size.height)
