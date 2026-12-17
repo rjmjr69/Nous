@@ -30,6 +30,52 @@ class NousAgentToolRuntime private constructor(
 ) {
     fun currentOwnerSessionId(): String = ownerSessionIdProvider()
 
+    /**
+     * Produces one host-owned, read-only capability view for planning and diagnostics.
+     * Snapshot creation performs no network discovery and grants no execution authority.
+     * MCP definitions must be supplied by a separate completed, owner-reviewed discovery flow.
+     */
+    fun capabilityCatalogSnapshot(
+        appFunctionsEnabled: Boolean = false,
+        mcpEntries: () -> Collection<McpCapabilityCatalogEntry> = { emptyList() }
+    ): CapabilityCatalogSnapshot {
+        val owner = currentOwnerSessionId()
+        val ownerUnlocked = owner.isNotBlank() && hasOwnerTaskAccess()
+        val guestMode = guestSessionManager.authorize(GuestOperation.EXECUTE_AGENT_TOOL).decision !=
+            GuestDecision.NO_ACTIVE_SESSION
+        val appFunctionTools = {
+            val tools = registry.listTools()
+            val executableNames = tools.asSequence()
+                .filter { registry.isExecutableForOwner(it.name, owner) }
+                .map { it.name }
+                .toSet()
+            NousAppFunctionExposurePolicy.eligibleTools(
+                tools = tools,
+                explicitlyAllowlistedNames = AppFunctionCapabilityCatalogSource.DEFAULT_ALLOWLIST,
+                executableToolNames = executableNames,
+                sdkInt = android.os.Build.VERSION.SDK_INT,
+                ownerUnlocked = ownerUnlocked,
+                guestMode = guestMode,
+                featureEnabled = appFunctionsEnabled
+            )
+        }
+        val appFunctions = AppFunctionCapabilityCatalogSource(
+            eligibleTools = appFunctionTools,
+            isExposureAuthorized = {
+                appFunctionsEnabled && ownerUnlocked && !guestMode &&
+                    currentOwnerSessionId() == owner && hasOwnerTaskAccess()
+            }
+        )
+        return UnifiedCapabilityCatalog(
+            listOf(
+                AgentToolRegistryCapabilitySource(registry),
+                ProviderCatalogCapabilitySource(),
+                appFunctions,
+                McpCapabilityCatalogSource(mcpEntries)
+            )
+        ).snapshot()
+    }
+
     val pendingApprovals: kotlinx.coroutines.flow.StateFlow<List<AgentApprovalRequest>>
         get() = approvalInboxController.pendingRequests
 
