@@ -1,3 +1,27 @@
+# Platform interoperability research update — 2026-12-17 02:25 UTC
+
+- PR #208 docs branch head before the latest state/handoff updates: `9cbe76e5217da5134a5702f238bd1d0a668490cf`. Exact-head docs hygiene/continuity rerun remains required after the latest changes.
+- State ledger update commit: `b1849ae6ea5ea0e5847884a270f82906527ef2ef`.
+- PR #210 remains on exact head `c2ab9d1b96265b20fb6b04e65bfd89a3bccea40f`; Full/Lite CI run `49958481870` and process-death run `49958481920` remain in progress. Docs hygiene and continuity passed on that exact head.
+- PR #211 remains on exact head `cd7a0a71732897ccc4a7e8bd2f6b58305484208a`; Full/Lite CI run `49958367897` and process-death run `49958367812` remain in progress. Docs hygiene passed.
+
+## New platform constraints
+
+1. AppFunctions is a supported inbound bridge for Gemini/authorized assistants to invoke NOUS. Do not assume NOUS can invoke other apps' AppFunctions. Current AOSP source describes `EXECUTE_APP_FUNCTIONS` as restricted to preinstalled/system trusted assistants, and the developer reference/permission metadata is inconsistent. Add a diagnostics-only permission/RoleManager/AppFunctionManager probe on the actual S23 Android build before implementing outbound AppFunctions. Do not request hidden permissions or assume ROLE_ASSISTANT grants this access.
+2. Official A2A Java SDK has a dedicated Android HTTP/SSE transport using HttpURLConnection, redirects disabled and bounded timeouts. Evaluate the core SDK transitive dependencies, ServiceLoader/R8 behavior and DEX/APK size against a minimal Ktor implementation before adding it.
+3. Bixby does not expose a general public reverse-control API found by this research. SmartThings production service integration requires OAuth, a public HTTPS callback/server and a paid Developer/Business plan; keep it optional and out of the free-first baseline.
+4. Android App Actions are Assistant-to-app intent/deep-link fulfillment, not a general mechanism for NOUS to interrogate another assistant.
+
+## Updated next actions
+
+- Finish PR #210 and #211 exact-head Full/Lite and process-death validation; repair failures immediately.
+- Rerun PR #208 docs hygiene and continuity after its latest documentation/ledger/handoff updates.
+- Add a diagnostics-only Android AppFunctions permission/assistant-role probe.
+- Evaluate the official A2A Java Android transport before choosing the Ktor implementation.
+- Keep SmartThings/Bixby integration optional and scoped; no paid backend or default cloud dependency.
+
+---
+
 # Consolidated implementation checkpoint — 2026-12-17 02:22 UTC
 
 ## Mainline
