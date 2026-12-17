@@ -36,6 +36,7 @@ object NousSecurityHardening {
         val spec = ProviderCatalog.byId(providerId)
         if (!spec.id.equals(providerId.trim(), ignoreCase = true)) return ModelBillingTier.UNKNOWN
         if (spec.id == "openrouter") return OpenRouterModelCatalog.tierFor(cleanModel)
+        if (spec.id == "gemini_nano") return ModelBillingTier.FREE
         // These API providers have account-level billing modes or usage balances.
         // Static model presets cannot prove that this exact API key is on a free plan.
         // Fail closed until an account-level free-tier verification is implemented.
@@ -93,7 +94,7 @@ object NousSecurityHardening {
 
     fun isRoutePermittedUnderLocalOnly(providerId: String, endpointUrl: String, localOnlyMode: Boolean): Boolean {
         if (!localOnlyMode) return true
-        if (providerId.equals("local_device", ignoreCase = true)) return true
+        if (providerId.equals("local_device", ignoreCase = true) || providerId.equals("gemini_nano", ignoreCase = true)) return true
         if (providerId.equals("custom", ignoreCase = true) && isLocalLoopbackHost(endpointUrl)) return true
         return false
     }
