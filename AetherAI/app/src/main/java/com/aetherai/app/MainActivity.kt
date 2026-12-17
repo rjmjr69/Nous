@@ -3661,7 +3661,9 @@ private fun NousApp(
     var localAcceleratorId by localAcceleratorIdState
     val providersMap: Map<String, AiProvider> = remember(customEndpointUrl, localModelPath, localAcceleratorId) {
         ProviderCatalog.builtIn.associate { spec ->
-            spec.id to if (spec.id == "gemini") {
+            spec.id to if (spec.id == "gemini_nano") {
+                GeminiNanoProvider()
+            } else if (spec.id == "gemini") {
                 GeminiProvider()
             } else if (spec.id == "anthropic") {
                 AnthropicProvider()
