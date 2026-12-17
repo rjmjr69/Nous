@@ -5,17 +5,16 @@
 **Owner:** repository owner
 **Rule of this document:** a rule that has no enforcement mechanism is deleted, not written down.
 
-## Current Build380 code checkpoint — 2026-12-17 05:20 UTC
+## Current Build380 code checkpoint — 2026-12-17 06:05 UTC
 
-PR #210 current code head: c8b9f1e0b2ad77dc550e220add4346dfcae7e7fa. Build380 / 1.10.326 remains unmerged; Build378 remains the latest verified integrated APK.
+PR #210 source head at this checkpoint: `e114ce115f7294ecbfb67adae5a663bb916f9207`, 321 ahead / 0 behind main. Build380 / 1.10.326 remains unmerged; Build378 / 1.10.324 remains the latest integrated app.
 
-Exact-head checks:
-- Docs hygiene 49982693077: success.
-- Continuity 49982693143: success.
-- Android Full/Lite 49982693050: pending at last check.
-- Process-death/no-replay 49982693079: in progress.
+Exact-head evidence: Android Full/Lite `49984720735` and process-death/no-replay `49984720730` are in progress; Docs hygiene `49984720798` and Continuity `49984720778` passed. No Build380 APK artifact is verified.
 
-Latest changes include metered-download consent for the 347 MB Qwen3 starter, a test-backed R8 keep-rule narrowing experiment, real minified Full/Lite release APK size measurement using an ephemeral CI signing key (release APKs are not uploaded), and a capability diagnostic regression fix. The exact selected model file is verified at 347,251,840 bytes with SHA-256 2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139.
+Current implementation includes keyless Gemini Nano, verified optional Qwen3 INT4 starter, explicit unmetered-by-default model downloads, bounded manual import, canonical private model-vault path containment, serialized LiteRT-LM Engine/Conversation lifecycle and cancellation, model/runtime-aware Qualcomm NPU gating, unified read-only capability catalog, App Factory/social WebView cleanup, R8 keep-rule narrowing experiment and minified Full/Lite release-size measurement.
+
+The current modernization research is in `docs/KEYLESS_AI_AND_KOTLIN_MODERNIZATION.md`. Decisions: defer Kotlin 2.5 until KSP compatibility is confirmed; upgrade Compose BOM separately; retain LiteRT-LM Android 0.20.1 until 0.20.2 is published to Maven; evaluate Firebase AI Logic only after owner App Check setup; verify 16 KB native alignment before release.
+
 
 ## Live Build380 continuation checkpoint — 2026-12-17
 
