@@ -592,3 +592,19 @@ The first code work has started separately in dependent draft PR #209, based on 
 - No new dependencies, Android permissions, credentials, provider endpoints, model downloads or runtime execution paths are introduced by PR #209. The unified catalog is metadata-only at this stage.
 
 **Next implementation:** add concrete sources for the existing AppFunctions registry and cached MCP connection profiles; then add an optional FunctionGemma 270M local function-router POC. Keep the remote A2A adapter separate and use a minimal Android-compatible Ktor client unless a compatible Android SDK variant is verified.
+
+
+### PR #209 adapter coverage expanded — 2026-12-17
+
+The draft capability-catalog implementation now has four host-owned source adapters:
+
+1. `AgentToolRegistryCapabilitySource` — projects the existing trusted local tool registry.
+2. `ProviderCatalogCapabilitySource` — projects model/provider presets with conservative default state, trust and data-egress values; configured credentials and health are supplied by the host, never inferred from a static provider list.
+3. `AppFunctionCapabilityCatalogSource` — projects only the explicit NOUS AppFunctions allowlist after a current exposure authorization callback, and repeats the read-only/free/no-permission/no-connection filters.
+4. `McpCapabilityCatalogSource` — projects cached MCP definition snapshots after the host has checked negotiated protocol version, endpoint policy and encrypted owner approval. It exposes only the host-authored Context7 documentation workflow and Penpot read-only inspection operations as executable; the internal Penpot `execute_code` bridge is omitted, and all other MCP tools remain `NEEDS_IMPLEMENTATION` even if their definitions are approved.
+
+The MCP source uses the complete definition fingerprint (server ID, endpoint, name, description, input/output schema and annotations) as an endpoint/tool identity pin. It does not connect to servers, invoke tools, or turn a trust approval into execution permission.
+
+The test suite now covers AppFunctions exposure filtering, Context7's compound workflow, Penpot read-only allowlisting, blocked internal code execution, and the rule that an unknown but owner-reviewed MCP tool is still not executable without a host adapter.
+
+**Current draft PR:** #209, head `90a9aeaf0d18f283298af54b820cd24101d9be3a`, base PR #207 branch. Automated checks remain pending until it is retargeted to main after its parent is accepted.
