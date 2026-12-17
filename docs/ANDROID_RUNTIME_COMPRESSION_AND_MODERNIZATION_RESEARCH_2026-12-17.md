@@ -89,12 +89,12 @@ The current `AetherAI/app/build.gradle.kts` also defines ARM64-only normal build
 - Kotlin 2.5.0 is the latest stable language release as of 2026-12-17 (released 2026-12-02).
 - Official KGP compatibility: Kotlin 2.5.0 supports Gradle 8.14–9.8.1 and AGP 8.8.2–9.4.1. Kotlin 2.4.20–2.4.21 supports Gradle 7.6.3–9.7.0 and AGP 8.5.2–9.3.1.
 - AGP 9.5.3 is the latest API reference release observed on 2026-12-15, but it is outside Kotlin 2.5.0's currently published AGP compatibility maximum. Do not pair AGP 9.5.3 with Kotlin 2.5.0 on assumption alone.
-- A conservative Kotlin 2.5 candidate would be AGP 9.4.1 + Gradle 9.6.0 + Kotlin Compose plugin 2.5.0, only after a KSP release explicitly verifies Kotlin 2.5.0 and the AppFunctions compiler passes. The existing Gradle 9.3.1 wrapper is below AGP 9.4's minimum.
-- KSP 2.3.15 release notes state a minimum KGP version, not a verified maximum for Kotlin 2.5.0. Treat compatibility as **unverified**, not as proven incompatible.
+- A lower-risk Kotlin 2.5 candidate is to retain the current AGP 9.1.1 + Gradle 9.3.1 + JDK 21 and update only the Kotlin Gradle/Compose plugins to 2.5.0 while retaining KSP 2.3.15. All three current toolchain components sit inside the published KGP 2.5.0 compatibility matrix. This avoids an unnecessary simultaneous AGP/Gradle migration.
+- The official Kotlin KSP quickstart now demonstrates Kotlin 2.5.0 with KSP 2.3.15. That is an explicit supported starting combination; still validate the AppFunctions processor's generated sources and NOUS Full/Lite builds because processor-specific behavior is a separate concern.
 - KSP is a gating dependency because NOUS uses the AppFunctions compiler. Do not upgrade Kotlin without an exact Full/Lite clean build and KSP-generated source verification.
 - AGP 9.3+ introduces the new R8 optimization DSL and configuration analyzer; AGP 9.5.3 is not automatically the correct upgrade for this codebase.
 
-**Decision:** defer Kotlin 2.5 until Build380 is stable. First run an isolated toolchain spike (Gradle wrapper + AGP + KGP/Compose plugin + KSP) with no app-source changes. Keep a known-good revert commit. Then separately upgrade Compose BOM and libraries.
+**Decision:** defer Kotlin 2.5 until Build380 is stable, then run an isolated compiler canary: keep AGP 9.1.1, Gradle 9.3.1 and JDK 21 fixed; change KGP/Compose plugin to 2.5.0; retain KSP 2.3.15; verify AppFunctions generated source, R8, Full/Lite tests, lint, APK budgets and process-death. Keep a known-good revert commit. Upgrade Compose BOM and libraries in separate changes.
 
 ### 2.2 Compose and AndroidX
 
@@ -268,6 +268,7 @@ Next steps:
 - Kotlin Gradle compatibility matrix: https://kotlinlang.org/docs/gradle-configure-project.html
 - Kotlin 2.5.0 release: https://github.com/JetBrains/kotlin/releases/tag/v2.5.0
 - KSP releases: https://github.com/google/ksp/releases
+- KSP quickstart (official Kotlin 2.5.0 + KSP 2.3.15 example): https://kotlinlang.org/docs/ksp-quickstart.html
 - Android Gradle Plugin compatibility and release versions: https://developer.android.com/build/releases/about-agp
 - Compose BOM: https://developer.android.com/develop/ui/compose/bom
 - Android R8 optimization: https://developer.android.com/topic/performance/app-optimization/enable-app-optimization
