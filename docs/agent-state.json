@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T00:05:00Z",
+  "updated_at_utc": "2026-12-17T20:00:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -897,7 +897,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Owner tests the retrieved Build380 Full APK's model-download Back/Close, progress after reopening, Cancel/partial cleanup and duplicate-start behavior. Engineering archives the verified APK/source/diagnostics/SBOM in Dropbox and obtains independent review; then resolve 16 KB alignment and signing/install compatibility before merge.",
+  "next": "Validate the low-idle Aether Sigil change on exact PR #210 head. Poll Full/Lite Android CI and process-death; if green, inspect fresh Build380 APK artifact and metadata, then owner installs on ARM64 device. Continue independent #212/#221/#223 interoperability and permission workstreams; do not let PR #224 compete with #210.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -1572,5 +1572,46 @@
     "research_document": "docs/GUI_RESEARCH_AND_DIRECTION.md",
     "validation": "pending_exact_head_full_lite_and_process_death",
     "owner_feedback": "Existing GUI remains stale/bland; preserve minimal layout but substantially improve original visual identity and purposeful fluid motion."
+  },
+  "gui_candidate": {
+    "pr": 210,
+    "url": "https://github.com/rjmjr69/Nous/pull/210",
+    "branch": "feature/unified-capability-catalog-20261216",
+    "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
+    "status": "IN_PROGRESS_EXACT_HEAD_VALIDATION_PENDING",
+    "implementation": "Retain original Aether Sigil artwork; replace 28s orbit, 3.6s breathe and 5.2s ribbon-flow infinite idle animations with a one-shot ~1.45s entrance; honor Android animator-duration setting; reduce welcome mark 132dp to 88dp.",
+    "no_new_dependencies": true,
+    "validation": "Exact-head Full/Lite CI, lint, R8, APK size, docs hygiene, continuity and process-death/no-replay pending after GUI change; physical ARM64 owner visual acceptance pending.",
+    "next_action": "Poll exact-head PR #210 CI, repair any failures, inspect fresh Build380 Full/Lite artifacts and checksums, then request owner install/visual acceptance."
+  },
+  "conversation_archive_inventory": {
+    "checkpoint_utc": "2026-12-17T20:00:00Z",
+    "library_surface": "ChatGPT project Library",
+    "library_items": 86,
+    "unique_conversation_export_or_capture_files": 2,
+    "fully_read_conversation_export_or_capture_files": 2,
+    "sources": [
+      {
+        "name": "NOUS Development Conversation Transcript (1).pdf",
+        "pages": 4,
+        "status": "READ_FULL"
+      },
+      {
+        "name": "Where's the link for addons_573692481487092549.pdf",
+        "pages": 6,
+        "status": "READ_FULL",
+        "note": "Mixed conversation capture with NOUS/GitHub review excerpts; not proof of complete source thread."
+      }
+    ],
+    "not_counted": [
+      "NOUS_Build140_Change_Report_ChatGPT_GPT6.pdf",
+      "NOUS_Continuation_Handoff_2026-12-11.md",
+      "NOUS_Continuation_Handoff_2026-12-11.pdf"
+    ],
+    "unexported_chat_threads": "NOT_ACCESSIBLE; count unknown because ChatGPT project thread list is not enumerable.",
+    "canonical_register": "docs/PROJECT_CHAT_INGESTION_REGISTER.md",
+    "dropbox_no_us_folder_entries": 92,
+    "dropbox_conversation_transcripts_found_by_name_search": 0,
+    "note": "ChatGPT Library and Dropbox are separate storage surfaces; do not add their counts together."
   }
 }
