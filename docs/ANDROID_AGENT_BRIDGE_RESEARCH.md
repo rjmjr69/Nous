@@ -264,3 +264,20 @@ The AppFunctions runtime, Android manifest registration, exposure policy, owner-
 - S23 telemetry records actual backend (NPU/GPU/CPU), model file fingerprint, cold-start time, first-token latency, tokens/sec, peak memory and thermal behavior.
 - Remote A2A tests cover Agent Card spoofing, endpoint changes, TLS failure, auth-required state, timeout, cancellation, duplicate/replayed task, oversized artifacts and malicious instructions in returned content.
 - Full/Lite builds, unit tests, lint, SBOM/OSV, exact-head CI and owner-device acceptance pass before release claims.
+
+
+### Official references checked — 2026-12-16
+
+- Android AppFunctions implementation, API level and Jetpack service registration: https://developer.android.com/ai/appfunctions/add-appfunctions
+- AppFunctionManager cross-package execution permissions: https://developer.android.com/reference/android/app/appfunctions/AppFunctionManager
+- Android AppFunctions platform permission and system role source: https://android.googlesource.com/platform/frameworks/base/+/master/core/res/AndroidManifest.xml
+- ML Kit GenAI API device support: https://developers.google.com/ml-kit/genai/
+- ML Kit AgentRunner / Gemini Nano agent API: https://developers.google.com/ml-kit/genai/agent/android
+- LiteRT-LM Android Kotlin API and manual tool calling: https://developers.google.com/edge/litert-lm/android
+- LiteRT-LM Kotlin API reference: https://github.com/google-ai-edge/LiteRT-LM/blob/main/docs/api/kotlin/getting_started.md
+- Qualcomm NPU model/SoC compatibility table: https://developers.google.com/edge/litert/next/litert_lm_npu
+- A2A v1.0 specification and Agent Cards: https://a2a-protocol.org/v1.0.0/specification/
+- MCP HTTP authorization, OAuth 2.1, PKCE and resource indicators: https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization
+- SmartThings API app setup and OAuth scopes: https://developer.smartthings.com/docs/service-integrations/app-setup
+- SmartThings OAuth authorization flow: https://developer.smartthings.com/docs/service-integrations/oauth
+- Bixby remote endpoint documentation: https://bixbydevelopers.com/dev/docs/dev-guide/developers/modeling.actions.configuring-endpoints
