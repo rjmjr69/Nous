@@ -12406,6 +12406,9 @@ private fun buildNousToolInventory(
     appendLine("- The model cannot create new tools or grant itself permissions. Tool calls are proposals validated by NOUS's app-owned registry.")
     appendLine("- This inventory covers the current registered agent handlers and declared Android access surfaces; it is not a claim that NOUS can operate every app or use every Android API.")
     appendLine("- Background scheduling is not a continuously running autonomous agent; queued work is surfaced for owner review.")
+    appendLine("- Provider/model routes are inference backends, not independent autonomous agents. The current client-side tool loop advertises registered tools only on eligible OpenRouter tool-capable routes.")
+    appendLine("- No remote A2A agent is currently connected to the default runtime. Agent Card parsing/discovery is a separate integration step and does not itself authorize remote execution.")
+    appendLine("- The optional local FunctionGemma tool-selection router is still a separate Full-only proof of concept and is not wired into the default chat path.")
 }
  
 /**
