@@ -495,4 +495,33 @@ class UnifiedCapabilityCatalogTest {
         assertEquals(CapabilityResolutionKind.NEEDS_IMPLEMENTATION, resolution.kind)
     }
 
+    @Test
+    fun snapshotDetachesAndFreezesMutableSourceCollections() {
+        val mutableTags = linkedSetOf("research", "read")
+        val sourceList = mutableListOf(
+            descriptor("local.mutable").copy(tags = mutableTags)
+        )
+        val snapshot = UnifiedCapabilityCatalog(listOf(
+            object : CapabilityCatalogSource {
+                override val sourceId = "mutable_source"
+                override fun snapshot(): Collection<CapabilityDescriptor> = sourceList
+            }
+        )).snapshot()
+
+        mutableTags += "poisoned_after_snapshot"
+        sourceList.clear()
+
+        val captured = snapshot.capabilities.single()
+        assertFalse(captured.tags.contains("poisoned_after_snapshot"))
+        assertEquals("local.mutable", captured.id)
+        val mutation = runCatching {
+            (captured.tags as MutableSet<String>).add("external_mutation")
+        }.exceptionOrNull()
+        assertTrue(mutation is UnsupportedOperationException)
+        val listMutation = runCatching {
+            (snapshot.capabilities as MutableList<CapabilityDescriptor>).clear()
+        }.exceptionOrNull()
+        assertTrue(listMutation is UnsupportedOperationException)
+    }
+
 }
