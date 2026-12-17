@@ -1,6 +1,6 @@
 # NOUS
 
-NOUS is a local-first, free-first Android assistant that combines conversational help with owner-authorized task execution. Its priorities are privacy, least privilege, transparent tool use, reliable recovery and a minimal conversation-first interface.
+NOUS is an intelligent, secure, interoperable Android assistant and agent orchestrator. It discovers and coordinates legitimate capabilities available on the device or online, obtains authorization where required, executes tasks, independently verifies outcomes and delivers results through one unified assistant. It remains local-first, free-first, owner-controlled, privacy-preserving and lightweight.
 
 ## Mandatory agent entry point
 
