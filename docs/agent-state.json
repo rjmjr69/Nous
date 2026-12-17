@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T17:25:00Z",
+  "updated_at_utc": "2026-12-17T17:32:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -38,60 +38,71 @@
     "pr": 210,
     "url": "https://github.com/rjmjr69/Nous/pull/210",
     "branch": "feature/unified-capability-catalog-20261216",
-    "head_sha": "7161061312fd5b250ac53c0192ed961d7a8c2ddb",
+    "head_sha": "1bdf303d36d2d8633d2aabbaf7844521e39dc914",
     "code_head_before_ledger_commit": "1bdf303d36d2d8633d2aabbaf7844521e39dc914",
     "base": "main",
     "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
     "main_is_ancestor": true,
     "purpose": "Build380 keyless-first Android assistant: Gemini Nano where runtime-supported, Full-only optional Qwen3 local inference, safe saved-provider normalization and one-time setup prompt, unified read-only capability catalog, hardened model vault and serialized LiteRT-LM lifecycle.",
-    "status": "OWNER_FULL_QA_ACCEPTED_DOWNLOAD_FIX_IMPLEMENTED_PENDING_VALIDATION",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "ahead_behind": {
-      "ahead": 421,
+      "ahead": 427,
       "behind": 0
     },
-    "changed_files": 71,
+    "changed_files": 74,
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8, Debug/Release APK assembly, size budgets, SBOM/OSV",
-        "status": "success",
-        "head_sha": "0fd362f38b9c93e9f62a6b4fa3e0ad7e758b4133",
-        "note": "Run 50093596931 / job 154446296779; PR merge ref 210/merge; 944 Full and 944 Lite unit tests, zero failures/errors/skips; all four size budgets passed; OSV zero findings."
+        "status": "unverified",
+        "note": "Historical success on the earlier 0fd362f/28f27da checkpoint; not yet re-run on the current model-download UI/gate code head 1bdf303. Run 50093596931 / job 154446296779; PR merge ref 210/merge; 944 Full and 944 Lite unit tests, zero failures/errors/skips; all four size budgets passed; OSV zero findings."
       },
       {
         "name": "Process-death/no-replay",
-        "status": "success",
-        "head_sha": "0fd362f38b9c93e9f62a6b4fa3e0ad7e758b4133",
-        "note": "Run 50093596889 / job 154446117846 passed."
+        "status": "unverified",
+        "note": "Historical success on the earlier 0fd362f/28f27da checkpoint; not yet re-run on the current model-download UI/gate code head 1bdf303. Run 50093596889 / job 154446117846 passed."
       },
       {
         "name": "Docs hygiene",
-        "status": "success",
-        "head_sha": "0fd362f38b9c93e9f62a6b4fa3e0ad7e758b4133",
-        "note": "Run 50093597137 passed."
+        "status": "unverified",
+        "note": "Historical success on the earlier 0fd362f/28f27da checkpoint; not yet re-run on the current model-download UI/gate code head 1bdf303. Run 50093597137 passed."
       },
       {
         "name": "Continuity",
-        "status": "success",
-        "head_sha": "0fd362f38b9c93e9f62a6b4fa3e0ad7e758b4133",
-        "note": "Run 50093596886 passed."
+        "status": "unverified",
+        "note": "Historical success on the earlier 0fd362f/28f27da checkpoint; not yet re-run on the current model-download UI/gate code head 1bdf303. Run 50093596886 passed."
       },
       {
         "name": "Debug APK artifact integrity and metadata",
-        "status": "success",
-        "head_sha": "0fd362f38b9c93e9f62a6b4fa3e0ad7e758b4133",
-        "note": "Artifact 17134889059; Full 51,916,086 bytes SHA-256 679b168e29517df69fec49cb6e816fe239953a077e1321cc7d10c17f66b4447a package com.aetherai.app; Lite 31,137,659 bytes SHA-256 ec29a0fa68466d4a28734055aad0ce6493a59d1f8e48d4098dfdbea78039547d package com.aetherai.app.lite; Build380 / 1.10.326 / versionCode 380."
+        "status": "unverified",
+        "note": "Historical success on the earlier 0fd362f/28f27da checkpoint; not yet re-run on the current model-download UI/gate code head 1bdf303. Artifact 17134889059; Full 51,916,086 bytes SHA-256 679b168e29517df69fec49cb6e816fe239953a077e1321cc7d10c17f66b4447a package com.aetherai.app; Lite 31,137,659 bytes SHA-256 ec29a0fa68466d4a28734055aad0ce6493a59d1f8e48d4098dfdbea78039547d package com.aetherai.app.lite; Build380 / 1.10.326 / versionCode 380."
       },
       {
         "name": "Model download guide can be dismissed during active download",
-        "status": "implemented_pending_ci_and_device_test",
-        "head_sha": "be60b7320fde798cb4dd5656b26950807111edab",
-        "note": "Android Back/outside dismissal and explicit Run in background action close the guide while download coroutine remains in parent screen scope. Cancel download remains separate. Physical transfer-continuity test is pending."
+        "status": "unverified",
+        "note": "Historical success on the earlier 0fd362f/28f27da checkpoint; not yet re-run on the current model-download UI/gate code head 1bdf303. Android Back/outside dismissal and explicit Run in background action close the guide while download coroutine remains in parent screen scope. Cancel download remains separate. Physical transfer-continuity test is pending."
       },
       {
         "name": "Dismissible model download guide, persistent progress, serialized transfer and concurrency test",
-        "status": "implemented_pending_exact_head_ci_and_device_test",
+        "status": "unverified",
+        "note": "Historical success on the earlier 0fd362f/28f27da checkpoint; not yet re-run on the current model-download UI/gate code head 1bdf303. Back/outside dismissal and Close · keep downloading action close guide while transfer continues in parent NOUS screen scope. Progress/failure/cancellation mirrored to localEngineStatus. LocalModelDownloadGate serializes transfers; concurrency unit test added. Fresh CI/device acceptance not yet observed."
+      },
+      {
+        "name": "Model download guide dismissal, persistent progress and cancellation behavior",
+        "status": "unverified",
         "head_sha": "1bdf303d36d2d8633d2aabbaf7844521e39dc914",
-        "note": "Back/outside dismissal and Close · keep downloading action close guide while transfer continues in parent NOUS screen scope. Progress/failure/cancellation mirrored to localEngineStatus. LocalModelDownloadGate serializes transfers; concurrency unit test added. Fresh CI/device acceptance not yet observed."
+        "note": "Code implemented; physical-device validation pending."
+      },
+      {
+        "name": "Serialized starter-model download gate concurrency regression",
+        "status": "unverified",
+        "head_sha": "1bdf303d36d2d8633d2aabbaf7844521e39dc914",
+        "note": "LocalModelDownloadGate and LocalDeviceProviderTest.starterModelDownloadGateSerializesConcurrentTransfers added; Full/Lite CI pending."
+      },
+      {
+        "name": "Full/Lite Android CI, lint/R8/size/SBOM/OSV and process-death on latest code head",
+        "status": "unverified",
+        "head_sha": "1bdf303d36d2d8633d2aabbaf7844521e39dc914",
+        "note": "No fresh workflow run is currently visible for this code head."
       }
     ],
     "owner_gates": [
@@ -104,7 +115,7 @@
       "Archive the updated verified Full/Lite APKs, source, diagnostics and SBOM in Dropbox.",
       "After owner/device and review gates, merge PR #210, verify resulting main SHA, and run post-merge main CI before declaring Build380 integrated."
     ],
-    "next": "Obtain fresh exact-head CI for the model download navigation/serialization changes; verify physical-device close/continue/cancel/reopen behavior; produce a new Full/Lite test APK. Then complete remaining Context7/Penpot approval, independent review and merge gates.",
+    "next": "Run fresh exact-head Full/Lite Android CI and process-death validation for model download guide dismissal, persistent status, serialized transfer and concurrency test; then physical-device verify and produce updated APK.",
     "artifact_evidence": {
       "workflow_run_id": "50093596931",
       "workflow_run_number": 4214,
@@ -746,7 +757,7 @@
     "Independent human approval is required before merge.",
     "Do not merge PR #207 separately; it is consolidated into PR #210."
   ],
-  "next_action": "Run fresh exact-head Full/Lite Android CI and process-death validation for model download guide dismissal, persistent status, serialized transfer and regression test; then physical-device verify and produce updated APK.",
+  "next_action": "Run fresh exact-head Full/Lite Android CI and process-death validation for model download guide dismissal, persistent status, serialized transfer and concurrency test; then physical-device verify and produce updated APK.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -885,7 +896,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Run fresh exact-head Full/Lite Android CI and process-death validation for model download guide dismissal, persistent status, serialized transfer and regression test; then physical-device verify and produce updated APK.",
+  "next": "Run fresh exact-head Full/Lite Android CI and process-death validation for model download guide dismissal, persistent status, serialized transfer and concurrency test; then physical-device verify and produce updated APK.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
