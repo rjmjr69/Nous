@@ -10677,7 +10677,7 @@ private fun WelcomeScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        NousLogoMark(size = 54.dp)
+        NousSignalMark(size = 72.dp)
         Spacer(Modifier.height(18.dp))
         Text(
             "How can I help?",
