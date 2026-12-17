@@ -466,7 +466,7 @@ The unified catalog remains metadata only. It cannot hold arbitrary executable l
 - https://developer.android.com/ai/appfunctions
 - https://developer.android.com/ai/appfunctions/create-manage-connected-apps
 - https://github.com/android/appfunctions
-- https://github.com/android/skills/tree/main/skills/device-ai/appfunctions
+- https://developer.android.com/agents/skills/device-ai/appfunctions/skill
 - https://github.com/android/appfunctions/issues
 - https://www.infoq.com/articles/android-appfunctions-agent-interface/
 
@@ -552,7 +552,7 @@ These services are useful potential remote integration sources, but none is a ma
 **FunctionGemma and local agent**
 - https://deepmind.google/models/gemma/functiongemma/
 - https://ai.google.dev/gemma/docs/functiongemma
-- https://ai.google.dev/gemma/docs/functiongemma/model_card.md.txt
+- https://gemma.ai/models/functiongemma/model-card/
 - https://developers.google.com/edge/litert-lm/android
 - https://github.com/soniqo/speech-android
 - https://github.com/soniqo/speech-android/blob/main/sdk/src/main/kotlin/audio/soniqo/speech/llm/FunctionGemma.kt
@@ -566,7 +566,7 @@ These services are useful potential remote integration sources, but none is a ma
 - https://docs.composio.dev/
 - https://pipedream.com/docs/connect/
 - https://docs.nango.dev/
-- https://docs.zapier.com/platform/build/mcp-server
+- https://docs.zapier.com/mcp/quickstart
 
 **Issue trackers**
 - https://github.com/android/appfunctions/issues/39
@@ -601,7 +601,7 @@ The draft capability-catalog implementation now has four host-owned source adapt
 
 The MCP source uses the complete definition fingerprint (server ID, endpoint, name, description, input/output schema and annotations) as an endpoint/tool identity pin. It does not connect to servers, invoke tools, or turn a trust approval into execution permission.
 
-The test suite now covers AppFunctions exposure filtering, Context7's compound workflow, Penpot read-only allowlisting, blocked internal code execution, and the rule that an unknown but owner-reviewed MCP tool is still not executable without a host adapter.
+The test suite covers AppFunctions exposure filtering, Context7's compound workflow, Penpot read-only allowlisting, blocked internal code execution, and the rule that an unknown but owner-reviewed MCP tool is still not executable without a host adapter. Keep unknown-cost capability descriptors in the catalog so the owner can inspect them; the resolver must return NEEDS_OWNER_ACTION before authorization and must not execute the route until authorization is granted.
 
 **Current consolidated PR:** #210. The latest exact head and check outcomes are maintained in `docs/agent-state.json`; this document is a technical design record, not a live CI status source.
 
