@@ -19,3 +19,8 @@ This file applies to every human and AI agent, coding agent, reviewer and automa
 15. **Never wait idle on in-flight work.** Launch long-running CI/review/artifact operations, switch to independent research, code review, tests, repairs or documentation, then revisit the operation after meaningful progress. Follow Section 11 of the continuity protocol; do not let a status report or one blocked lane end the work session.
 
 **No false progress:** use VERIFIED / IN PROGRESS / BLOCKED / UNVERIFIED / FAILED / MERGED / DEVICE ACCEPTED precisely. If you cannot prove it, mark it UNVERIFIED.
+
+
+## Interoperable-agent mission requirements
+
+The owner-approved mission is [Decision 0001 — Interoperable Agent Orchestrator](docs/decisions/0001-interoperable-agent-orchestrator.md). For every interoperability change, read [Android Agent Bridge Research](docs/ANDROID_AGENT_BRIDGE_RESEARCH.md), inspect the existing AgentToolRegistry, ProviderCatalog, AppFunctions, MCP and LiteRT-LM implementations, and reuse them before adding a framework or dependency. AppFunctions is currently a supported inbound bridge (Gemini/authorized assistant → NOUS); do not assume this third-party app can invoke other apps' AppFunctions without a runtime-confirmed platform permission. FunctionGemma is a local tool selector, not a chat provider or executor. All local/remote agent proposals must pass through the existing owner authorization and execution authorities. Keep paid services, model downloads, external account connections and assistant-role requests explicitly opt-in.
