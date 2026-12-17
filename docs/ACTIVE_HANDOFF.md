@@ -1,3 +1,14 @@
+# Final documentation gate checkpoint — 2026-12-17 02:12 UTC
+
+- PR #208 exact-head docs hygiene passed on `53b2666d55b1058b9eb220cc20b2c0dafc623e89`: run `49956717381`, job `153981625508`.
+- PR #208 exact-head continuity passed on the same SHA: run `49956717373`, job `153981625355`.
+- Durable agent-state now records those exact-head results; state commit `fc252b4f6ea6abe7dc3daafa60ed0e5c673f03c3`.
+- PR #208 remains open and documentation-only; independent review is outstanding. Any later state/handoff-only commit requires one final docs/continuity rerun before merge.
+- PR #209 remains a draft dependent on PR #207, head `eb5af7171ddb642c5eca669ab8dc20701253833a`. Exact-head CI is pending because its base is the PR #207 feature branch.
+- The next code work is not a new agent framework: extend the existing catalog with AppFunctions/MCP sources, then build the optional FunctionGemma local function-router POC using the current LiteRT-LM runtime and the existing trusted registry.
+
+---
+
 # Live checkpoint — 2026-12-17 02:10 UTC
 
 **Accepted mission:** NOUS is an interoperable agent orchestrator. Decision 0001 is owner-approved. The user asks for an outcome; NOUS discovers the best legitimate local/online capabilities, applies owner policy, delegates bounded work, verifies results and returns one unified answer.
