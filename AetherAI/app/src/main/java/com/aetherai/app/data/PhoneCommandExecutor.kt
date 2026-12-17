@@ -217,9 +217,12 @@ object PhoneCommandExecutor {
                     null
                 }
                 val label = liveMatch?.sender ?: inboxMatch?.address ?: target.ifBlank { "latest text" }
-                val number = SmsActionDispatcher.normalizePhoneNumber(
-                    inboxMatch?.address ?: liveMatch?.sender ?: target
-                )
+                // A notification preview and an inbox search can resolve to different messages.
+                // If a live notification supplied the reviewed reply action, its sender is the
+                // only permissible fallback recipient; never substitute an independently matched
+                // inbox address after the owner approves the notification preview.
+                val recipientForFallback = if (liveMatch != null) liveMatch.sender else (inboxMatch?.address ?: target)
+                val number = SmsActionDispatcher.normalizePhoneNumber(recipientForFallback)
                 val directReplyAlertId = liveMatch?.takeIf { it.hasDirectReply }?.id
                 val draftBody = command.replyBody.ifBlank { "Got your message, thanks!" }
                 if (directReplyAlertId == null && number.isBlank()) {
