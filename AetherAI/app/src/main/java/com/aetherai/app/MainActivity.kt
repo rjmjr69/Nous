@@ -3707,10 +3707,6 @@ private fun NousApp(
     val pendingLocalPreflightState = remember { mutableStateOf<LocalModelPreflightReport?>(null) }
     var pendingLocalPreflight by pendingLocalPreflightState
     var importingLocalModelBusy by remember { mutableStateOf(false) }
-    var ghFactoryRepo by remember { mutableStateOf(prefs.getString("gh_factory_repo", "").orEmpty()) }
-    var ghFactoryBranch by remember { mutableStateOf(prefs.getString("gh_factory_branch", "main").orEmpty().ifBlank { "main" }) }
-    var ghFactoryWorkflow by remember { mutableStateOf(prefs.getString("gh_factory_workflow", "build-app.yml").orEmpty().ifBlank { "build-app.yml" }) }
-    var ghFactoryToken by remember { mutableStateOf(providerKeys["github_factory"].orEmpty()) }
     val publishCommittedProviderKeys: (Map<String, String>) -> Unit = { committed ->
         val previousVerified = verifiedProviderKeysSnapshot.value
         val currentDrafts = providerKeys
@@ -3721,12 +3717,7 @@ private fun NousApp(
                 if (draftValue == null) mergedDrafts.remove(key) else mergedDrafts[key] = draftValue
             }
         }
-        val factoryDraft = ghFactoryToken
-        val previousFactory = previousVerified["github_factory"].orEmpty()
         providerKeys = mergedDrafts
-        if (factoryDraft == previousFactory) {
-            ghFactoryToken = committed["github_factory"].orEmpty()
-        }
         verifiedProviderKeysSnapshot.value = committed.toMap()
     }
     val publishCommittedLinkedAccounts: (Map<String, LinkedProviderAccount>) -> Unit = { committed ->
@@ -3742,8 +3733,6 @@ private fun NousApp(
         linkedAccounts = mergedDrafts
         verifiedLinkedAccountsSnapshot.value = committed.toMap()
     }
-    var appFactoryStatus by remember { mutableStateOf<String?>(null) }
-    var appFactoryBusy by remember { mutableStateOf(false) }
     var draft by rememberSaveable { mutableStateOf("") }
     val composerFocusRequester = remember { FocusRequester() }
     var error by remember { mutableStateOf<String?>(null) }
@@ -8465,13 +8454,6 @@ exportTarget?.let { (chatTitle, chatMessages) ->
         var settingsSection by settingsSectionState
         val showSetupGuideState = remember(currentSpec.id) { mutableStateOf(false) }
         var showSetupGuide by showSetupGuideState
-        val providerKeysWithFactoryDraft = {
-            CredentialDraftMergePolicy.includePendingFactoryTokenDraft(
-                currentProviderKeys = providerKeys,
-                verifiedProviderKeys = verifiedProviderKeysSnapshot.value,
-                factoryTokenDraft = ghFactoryToken
-            )
-        }
 
         Surface(
             modifier = Modifier.fillMaxSize(),
@@ -8496,7 +8478,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             onClick = {
                                 val chosenProviderId = ProviderCatalog.byId(selectedProvider).id
                                 selectedProvider = chosenProviderId
-                                val keysToSave = providerKeysWithFactoryDraft()
+                                val keysToSave = providerKeys
                                 val settingsSaved = onSaveSettings(
                                     chosenProviderId,
                                     keysToSave,
@@ -8517,7 +8499,6 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                 )
                                 if (settingsSaved) {
                                     providerKeys = keysToSave
-                                    ghFactoryToken = keysToSave["github_factory"].orEmpty()
                                     verifiedProviderKeysSnapshot.value = keysToSave.toMap()
                                     verifiedLinkedAccountsSnapshot.value = linkedAccounts.toMap()
                                     showSettings = false
@@ -8542,7 +8523,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             keyboardController?.hide()
                             val chosenProviderId = ProviderCatalog.byId(selectedProvider).id
                             selectedProvider = chosenProviderId
-                            val keysToSave = providerKeysWithFactoryDraft()
+                            val keysToSave = providerKeys
                             val settingsSaved = onSaveSettings(
                                 chosenProviderId,
                                 keysToSave,
@@ -8563,7 +8544,6 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             )
                             if (settingsSaved) {
                                 providerKeys = keysToSave
-                                ghFactoryToken = keysToSave["github_factory"].orEmpty()
                                 verifiedProviderKeysSnapshot.value = keysToSave.toMap()
                                 verifiedLinkedAccountsSnapshot.value = linkedAccounts.toMap()
                                 android.widget.Toast.makeText(
@@ -8596,11 +8576,6 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             onClick = {
                                 try {
                                     val reloaded = onReloadCredentialVault()
-                                    // Keep the separate App Factory field draft when it differs from
-                                    // the last authenticated provider snapshot. A failed save can leave
-                                    // that explicit edit outside providerKeys.
-                                    val factoryTokenDraftWasEdited =
-                                        ghFactoryToken != verifiedProviderKeysSnapshot.value["github_factory"].orEmpty()
                                     // Publish each independently authenticated domain even if the other
                                     // domain remains unreadable. A global health gate here would discard
                                     // the successful map after its per-domain write barrier is cleared.
@@ -8614,9 +8589,6 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         )
                                         verifiedProviderKeysSnapshot.value = reloaded.first.toMap()
                                         providerKeys = mergedProviderDraft
-                                        if (!factoryTokenDraftWasEdited) {
-                                            ghFactoryToken = providerKeys["github_factory"].orEmpty()
-                                        }
                                     }
                                     if (linkedReadable) {
                                         val mergedLinkedDraft = com.aetherai.app.data.CredentialDraftMergePolicy.merge(
@@ -9246,12 +9218,6 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     if (restoreCredentialsSelected) {
                                         verifiedProviderKeysSnapshot.value = mergedKeys.toMap()
                                         verifiedLinkedAccountsSnapshot.value = mergedLinked.toMap()
-                                    }
-                                    // The App Factory has a separate in-memory token draft. Publish the
-                                    // imported value only after the durable restore commit, so a later
-                                    // rollback can never leave an uncommitted token active in this session.
-                                    if (restoreCredentialsSelected) {
-                                        ghFactoryToken = mergedKeys["github_factory"].orEmpty()
                                     }
                                     vaultPendingRestoreJson = null
                                     vaultPassphrase = ""
