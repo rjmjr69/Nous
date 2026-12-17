@@ -209,3 +209,9 @@ The Android process-death test now installs the Lite debug variant instead of Fu
 - Exact-head Android CI run `50092448802` on source `e087daafa47b8507c0b73e451b5b2e89a58f6436` exposed a missing closing brace at the end of `BehaviorSettingsSection`. This caused `NousApp` and subsequent composables to be parsed as local declarations, producing a cascade of unresolved-reference and callback-inference errors.
 - Added the single missing closing brace before the top-level `NousApp` composable in `MainActivity.kt`. Source commit: `6ca598a93878cd0bd210d0e1b2df37a40e48c760`.
 - No tests or compiler checks were weakened. Fresh exact-head Full/Lite compilation, unit tests, lint, R8, APK size budgets, SBOM/OSV and process-death validation are required; no Build380 APK is claimed from this repair commit yet.
+
+## Owner device feedback — local model download navigation — 2026-12-17
+
+- Owner confirmed Build380 Full answers ordinary questions and reports its agent actions/recovery activity, including rollbacks.
+- Fixed the optional 347 MB Qwen3 model guide becoming non-dismissible after choosing Wi-Fi or explicitly approved mobile data. Back/outside dismissal and the explicit **Run in background** action now close the guide even while downloading; the download coroutine remains owned by the parent NOUS screen scope. **Cancel download** remains a separate explicit action and still cancels/discards the partial file.
+- On success, the existing local-engine status is updated; on failure, the existing error status is surfaced. Physical-device verification of closing/reopening the guide during an active transfer remains required.
