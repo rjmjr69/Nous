@@ -5105,6 +5105,24 @@ private fun NousApp(
 
     fun regenerate() {
         if (busy || messages.lastOrNull()?.fromUser != false) return
+        val lastUserMessage = messages.lastOrNull { it.fromUser }
+        if (lastUserMessage != null && isNousToolInventoryQuestion(lastUserMessage.text)) {
+            messages.removeAt(messages.lastIndex)
+            messages.add(
+                ChatMessage(
+                    text = buildNousToolInventory(agentToolRuntime, guestMode),
+                    fromUser = false,
+                    providerName = "NOUS Local Capability Inventory",
+                    modelId = "local-registry",
+                    actualProviderName = "NOUS AgentToolRegistry + NousCapabilityRegistry",
+                    actualModelId = "local-capability-inventory",
+                    routingModeLabel = "Local deterministic lookup",
+                    routeExecutionTrace = "No external provider call; no web search; live registry snapshot."
+                )
+            )
+            error = null
+            return
+        }
         messages.removeAt(messages.lastIndex)
         requestReply()
     }
@@ -5309,7 +5327,10 @@ private fun NousApp(
         pendingImages = emptyList()
         PendingAttachmentStore.clear(context)
         dismissComposerKeyboard()
-        if (outgoingImages.isEmpty() && isNousToolInventoryQuestion(userText)) {
+        if (outgoingImages.isEmpty() &&
+            (guestMode || ImageGeneratorService.extractImagePrompt(userText) == null) &&
+            isNousToolInventoryQuestion(userText)
+        ) {
             val inventory = buildNousToolInventory(agentToolRuntime, guestMode)
             messages.add(
                 ChatMessage(
