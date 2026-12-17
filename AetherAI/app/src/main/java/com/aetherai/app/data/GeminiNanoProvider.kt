@@ -116,10 +116,4 @@ class GeminiNanoProvider : AiProvider {
             cause = cause
         )
 
-    private companion object {
-        const val MAX_HISTORY_MESSAGES = 12
-        const val MAX_MESSAGE_CHARS = 2_000
-        const val MAX_SYSTEM_PROMPT_CHARS = 2_000
-        const val MAX_TOTAL_PROMPT_CHARS = 12_000
-    }
 }
