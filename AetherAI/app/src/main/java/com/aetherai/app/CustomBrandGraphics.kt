@@ -619,6 +619,12 @@ private fun Modifier.androidx_graphics_clip(cut: Dp): Modifier {
  * Drawn from vector primitives at runtime (no stock icon/font/image dependency).
  * Motion is intentionally low-frequency and confined to the idle welcome state.
  */
+/**
+ * Original NOUS identity artwork: a luminous Aether Orb.
+ *
+ * Built from Compose vector primitives at runtime; no stock icon, font or bitmap dependency.
+ * Motion is low-frequency and confined to the idle welcome surface.
+ */
 @Composable
 fun NousAetherSigil(
     modifier: Modifier = Modifier,
@@ -626,9 +632,7 @@ fun NousAetherSigil(
     accent: Color = Color(0xFF58E6F2),
     secondary: Color = Color(0xFFB58CFF)
 ) {
-    val motion = androidx.compose.animation.core.rememberInfiniteTransition(label = "nous-aether-sigil")
-    // Respect the Android system animator setting; when animations are disabled the
-    // sigil becomes a clean static mark and creates no repeating child animations.
+    val motion = androidx.compose.animation.core.rememberInfiniteTransition(label = "nous-aether-orb")
     val motionEnabled = android.animation.ValueAnimator.areAnimatorsEnabled()
     val orbit = if (motionEnabled) {
         val animated by motion.animateFloat(
@@ -638,7 +642,7 @@ fun NousAetherSigil(
                 animation = androidx.compose.animation.core.tween(28000, easing = androidx.compose.animation.core.LinearEasing),
                 repeatMode = androidx.compose.animation.core.RepeatMode.Restart
             ),
-            label = "sigil-orbit"
+            label = "orb-orbit"
         )
         animated
     } else -24f
@@ -650,72 +654,128 @@ fun NousAetherSigil(
                 animation = androidx.compose.animation.core.tween(2400, easing = androidx.compose.animation.core.FastOutSlowInEasing),
                 repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
             ),
-            label = "sigil-breathe"
+            label = "orb-breathe"
         )
         animated
     } else 1f
+
     Canvas(modifier = modifier.size(size)) {
         val center = Offset(this.size.width * 0.5f, this.size.height * 0.5f)
         val unit = minOf(this.size.width, this.size.height)
-        val outer = unit * 0.43f
-        val glowRadius = outer * 1.42f
+        val radius = unit * 0.355f
+        val halo = radius * 1.62f
+
+        // Ambient field and the glass sphere's deep, internally lit body.
         drawCircle(
             brush = Brush.radialGradient(
-                colors = listOf(accent.copy(alpha = 0.20f * breathe), secondary.copy(alpha = 0.075f * breathe), Color.Transparent),
+                colors = listOf(accent.copy(alpha = 0.22f * breathe), secondary.copy(alpha = 0.09f * breathe), Color.Transparent),
                 center = center,
-                radius = glowRadius
+                radius = halo
             ),
-            radius = glowRadius,
+            radius = halo,
             center = center
         )
         drawCircle(
-            color = accent.copy(alpha = 0.15f),
-            radius = outer * 0.91f,
+            brush = Brush.radialGradient(
+                colors = listOf(Color(0xFFBDFBFF).copy(alpha = 0.98f), Color(0xFF2D9AB8), Color(0xFF123B60), Color(0xFF071321)),
+                center = Offset(center.x - radius * 0.30f, center.y - radius * 0.42f),
+                radius = radius * 1.55f
+            ),
+            radius = radius,
+            center = center
+        )
+        drawCircle(
+            color = Color.White.copy(alpha = 0.22f),
+            radius = radius,
             center = center,
-            style = Stroke(width = unit * 0.006f)
+            style = Stroke(width = unit * 0.007f)
         )
-        drawArc(
-            brush = Brush.sweepGradient(listOf(accent.copy(alpha = 0.95f), secondary.copy(alpha = 0.88f), accent.copy(alpha = 0.18f), accent.copy(alpha = 0.95f)), center),
-            startAngle = orbit,
-            sweepAngle = 218f,
-            useCenter = false,
-            topLeft = Offset(center.x - outer, center.y - outer),
-            size = androidx.compose.ui.geometry.Size(outer * 2f, outer * 2f),
-            style = Stroke(width = unit * 0.026f, cap = StrokeCap.Round)
+
+        // A soft glass reflection, offset from the center to suggest depth.
+        drawOval(
+            brush = Brush.radialGradient(
+                colors = listOf(Color.White.copy(alpha = 0.36f * breathe), accent.copy(alpha = 0.08f), Color.Transparent),
+                center = Offset(center.x - radius * 0.30f, center.y - radius * 0.56f),
+                radius = radius * 0.74f
+            ),
+            topLeft = Offset(center.x - radius * 0.73f, center.y - radius * 0.94f),
+            size = androidx.compose.ui.geometry.Size(radius * 1.12f, radius * 0.66f)
         )
-        drawArc(
-            color = secondary.copy(alpha = 0.62f),
-            startAngle = orbit + 168f,
-            sweepAngle = 142f,
-            useCenter = false,
-            topLeft = Offset(center.x - outer * 0.70f, center.y - outer * 0.70f),
-            size = androidx.compose.ui.geometry.Size(outer * 1.40f, outer * 1.40f),
-            style = Stroke(width = unit * 0.012f, cap = StrokeCap.Round)
-        )
-        val weave = Path().apply {
-            moveTo(center.x - outer * 0.48f, center.y + outer * 0.18f)
-            cubicTo(center.x - outer * 0.72f, center.y - outer * 0.40f, center.x + outer * 0.12f, center.y - outer * 0.76f, center.x + outer * 0.46f, center.y - outer * 0.18f)
-            cubicTo(center.x + outer * 0.78f, center.y + outer * 0.38f, center.x - outer * 0.06f, center.y + outer * 0.76f, center.x - outer * 0.48f, center.y + outer * 0.18f)
+
+        // Two original fluid ribbons flow across the sphere like light moving through liquid glass.
+        val upperFlow = Path().apply {
+            moveTo(center.x - radius * 0.92f, center.y - radius * 0.10f)
+            cubicTo(
+                center.x - radius * 0.54f, center.y - radius * 1.02f,
+                center.x + radius * 0.16f, center.y - radius * 0.70f,
+                center.x + radius * 0.91f, center.y - radius * 0.20f
+            )
         }
         drawPath(
-            path = weave,
-            brush = Brush.linearGradient(listOf(accent, secondary, accent), start = Offset(center.x - outer, center.y - outer), end = Offset(center.x + outer, center.y + outer)),
-            style = Stroke(width = unit * 0.033f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+            path = upperFlow,
+            brush = Brush.linearGradient(
+                listOf(Color.White.copy(alpha = 0.92f), accent.copy(alpha = 0.96f), secondary.copy(alpha = 0.78f), Color.White.copy(alpha = 0.50f)),
+                start = Offset(center.x - radius, center.y - radius),
+                end = Offset(center.x + radius, center.y + radius * 0.2f)
+            ),
+            style = Stroke(width = unit * 0.075f, cap = StrokeCap.Round, join = StrokeJoin.Round)
         )
-        drawCircle(
-            brush = Brush.radialGradient(listOf(Color.White.copy(alpha = 0.98f), accent.copy(alpha = 0.90f), secondary.copy(alpha = 0.72f))),
-            radius = outer * 0.115f * breathe,
-            center = center
+        val lowerFlow = Path().apply {
+            moveTo(center.x - radius * 0.88f, center.y + radius * 0.24f)
+            cubicTo(
+                center.x - radius * 0.28f, center.y - radius * 0.20f,
+                center.x + radius * 0.16f, center.y + radius * 1.00f,
+                center.x + radius * 0.90f, center.y + radius * 0.12f
+            )
+        }
+        drawPath(
+            path = lowerFlow,
+            brush = Brush.linearGradient(
+                listOf(secondary.copy(alpha = 0.62f), accent.copy(alpha = 0.96f), Color.White.copy(alpha = 0.82f), accent.copy(alpha = 0.36f)),
+                start = Offset(center.x - radius, center.y + radius),
+                end = Offset(center.x + radius, center.y - radius * 0.1f)
+            ),
+            style = Stroke(width = unit * 0.095f, cap = StrokeCap.Round, join = StrokeJoin.Round)
         )
-        val sparkAngles = listOf(orbit + 18f, orbit + 146f, orbit + 248f)
+        val innerGlint = Path().apply {
+            moveTo(center.x - radius * 0.58f, center.y + radius * 0.03f)
+            cubicTo(center.x - radius * 0.08f, center.y - radius * 0.38f, center.x + radius * 0.28f, center.y + radius * 0.56f, center.x + radius * 0.63f, center.y + radius * 0.06f)
+        }
+        drawPath(
+            path = innerGlint,
+            color = Color.White.copy(alpha = 0.62f * breathe),
+            style = Stroke(width = unit * 0.009f, cap = StrokeCap.Round)
+        )
+
+        // A slow, partial outer orbit and three small glints provide the signature sparkle.
+        drawArc(
+            brush = Brush.sweepGradient(
+                listOf(accent.copy(alpha = 0.04f), accent.copy(alpha = 0.90f), Color.White.copy(alpha = 0.86f), secondary.copy(alpha = 0.22f), accent.copy(alpha = 0.04f)),
+                center
+            ),
+            startAngle = orbit,
+            sweepAngle = 246f,
+            useCenter = false,
+            topLeft = Offset(center.x - radius * 1.18f, center.y - radius * 1.18f),
+            size = androidx.compose.ui.geometry.Size(radius * 2.36f, radius * 2.36f),
+            style = Stroke(width = unit * 0.014f, cap = StrokeCap.Round)
+        )
+        val sparkAngles = listOf(orbit + 22f, orbit + 151f, orbit + 260f)
         sparkAngles.forEachIndexed { index, angle ->
             val radians = Math.toRadians(angle.toDouble())
-            val distance = outer * if (index == 1) 0.96f else 0.82f
-            val point = Offset(center.x + kotlin.math.cos(radians).toFloat() * distance, center.y + kotlin.math.sin(radians).toFloat() * distance)
-            val radius = unit * if (index == 1) 0.020f else 0.014f
-            drawCircle(color = if (index == 1) Color.White.copy(alpha = 0.82f * breathe) else accent.copy(alpha = 0.78f * breathe), radius = radius, center = point)
-            drawLine(Color.White.copy(alpha = 0.36f * breathe), Offset(point.x - radius * 1.8f, point.y), Offset(point.x + radius * 1.8f, point.y), strokeWidth = unit * 0.004f, cap = StrokeCap.Round)
-            drawLine(Color.White.copy(alpha = 0.36f * breathe), Offset(point.x, point.y - radius * 1.8f), Offset(point.x, point.y + radius * 1.8f), strokeWidth = unit * 0.004f, cap = StrokeCap.Round)
+            val distance = radius * if (index == 1) 1.24f else 1.10f
+            val point = Offset(
+                center.x + kotlin.math.cos(radians).toFloat() * distance,
+                center.y + kotlin.math.sin(radians).toFloat() * distance
+            )
+            val dot = unit * if (index == 1) 0.020f else 0.014f
+            drawCircle(
+                color = if (index == 1) Color.White.copy(alpha = 0.90f * breathe) else accent.copy(alpha = 0.82f * breathe),
+                radius = dot,
+                center = point
+            )
+            drawLine(Color.White.copy(alpha = 0.40f * breathe), Offset(point.x - dot * 1.9f, point.y), Offset(point.x + dot * 1.9f, point.y), unit * 0.004f, cap = StrokeCap.Round)
+            drawLine(Color.White.copy(alpha = 0.40f * breathe), Offset(point.x, point.y - dot * 1.9f), Offset(point.x, point.y + dot * 1.9f), unit * 0.004f, cap = StrokeCap.Round)
         }
     }
 }
