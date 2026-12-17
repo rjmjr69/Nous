@@ -2,10 +2,10 @@
 # Wait for Android emulator transport and framework boot. This helper deliberately
 # reconnects only offline transports; it never kills or restarts the emulator-owned ADB server.
 wait_for_android_emulator() {
-  local serial="\${1:-emulator-5554}"
-  local attempts="\${ADB_BOOT_ATTEMPTS:-120}"
-  local delay_seconds="\${ADB_BOOT_SLEEP_SECONDS:-5}"
-  local reconnect_every="\${ADB_RECONNECT_EVERY:-4}"
+  local serial="${1:-emulator-5554}"
+  local attempts="${ADB_BOOT_ATTEMPTS:-120}"
+  local delay_seconds="${ADB_BOOT_SLEEP_SECONDS:-5}"
+  local reconnect_every="${ADB_RECONNECT_EVERY:-4}"
   local attempt device_state boot_state
 
   [[ "$attempts" =~ ^[0-9]+$ ]] && (( attempts > 0 )) || attempts=120
