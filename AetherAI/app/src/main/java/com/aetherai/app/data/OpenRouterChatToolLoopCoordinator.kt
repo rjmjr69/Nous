@@ -42,8 +42,10 @@ class OpenRouterChatToolLoopCoordinator(
         // Tool protocol messages are scoped to this execute() call. A prior interrupted turn
         // must never force a new request onto an OpenRouter tool route or replay old tool calls.
         val loopHistory = initialHistory.filterNot {
-            it.protocolRole == "tool" ||
-                (it.protocolRole == "assistant" && it.toolCalls.isNotEmpty())
+            // Discard every provider-protocol marker from earlier/interrupted turns.
+            // A marker-only assistant message (without toolCalls) is still transcript state;
+            // retaining it would force the next ordinary question onto toolCapableRoutes.
+            it.protocolRole.isNotBlank() || it.toolCalls.isNotEmpty() || it.toolCallId.isNotBlank()
         }.toMutableList()
         val trustedUserIntent = initialHistory.lastOrNull { it.fromUser }?.text
             ?.takeIf { it.isNotBlank() && it.length <= 4_000 }
@@ -78,10 +80,15 @@ class OpenRouterChatToolLoopCoordinator(
                 modeRoutes
             }
             if (routes.isEmpty()) {
-                return OpenRouterToolLoopResult(
-                    lastProviderId, lastEvent, rounds, callsExecuted,
-                    "No eligible provider route remained for the tool transcript."
-                )
+                val reason = when {
+                    pinnedToolRoute != null ->
+                        "The exact provider/model pinned for the active tool exchange is no longer eligible. NOUS stopped without switching models."
+                    hasToolTranscript ->
+                        "A tool transcript cannot be resumed because no tool-capable route is eligible. Start a new turn; prior tool calls will not be replayed."
+                    else ->
+                        "No provider route is eligible under the current credential and routing settings. Add a valid credential for an eligible provider or select an available on-device model."
+                }
+                return OpenRouterToolLoopResult(lastProviderId, lastEvent, rounds, callsExecuted, reason)
             }
 
             var completed: StreamRouteEvent? = null

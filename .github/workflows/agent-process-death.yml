@@ -91,21 +91,21 @@ jobs:
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
         with:
-          api-level: 35
-          target: default
+          api-level: 30
+          target: aosp_atd
           arch: x86_64
           cores: 4
           profile: pixel_2
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-audio -no-boot-anim -memory 4096 -cores 4 -no-skin -camera-back none -camera-front none
           emulator-boot-timeout: 900
-          disable-animations: false
+          disable-animations: true
           script: bash "$GITHUB_WORKSPACE/scripts/run-agent-process-death-ci.sh"
 
       - name: Upload host process-death test report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: NOUS-Build378-process-death-host-test
+          name: NOUS-Build380-process-death-host-test
           path: |
             AetherAI/app/build/reports/agent-process-death-host.log
           if-no-files-found: warn

@@ -12,6 +12,8 @@ import io.modelcontextprotocol.kotlin.sdk.client.StreamableHttpClientTransport
 import io.modelcontextprotocol.kotlin.sdk.types.Implementation
 import io.modelcontextprotocol.kotlin.sdk.types.TextContent
 import java.net.URI
+import java.net.InetAddress
+import okhttp3.Dns
 
 /** Host policy for generic MCP discovery and two pre-verified read-only profiles. */
 object McpSdkConnectorPolicy {
@@ -27,9 +29,11 @@ object McpSdkConnectorPolicy {
             uri.rawUserInfo == null && uri.rawQuery == null && uri.rawFragment == null
     } catch (_: Exception) { false }
 
-    fun isAllowedEndpoint(candidate: String, connectorId: String): Boolean =
-        isSecureEndpoint(candidate) &&
-            (connectorId != "builtin_context7_mcp" || isContext7Endpoint(candidate))
+    fun isAllowedEndpoint(candidate: String, connectorId: String): Boolean = when (connectorId) {
+        "builtin_context7_mcp" -> isContext7Endpoint(candidate)
+        "builtin_penpot_mcp" -> isPenpotEndpoint(candidate)
+        else -> isSecureEndpoint(candidate)
+    }
 
     fun isPenpotHost(candidate: String): Boolean = try {
         URI(candidate).host.equals("design.penpot.app", ignoreCase = true)
@@ -52,6 +56,12 @@ object McpSdkConnectorPolicy {
             uri.rawQuery == null && uri.rawFragment == null &&
             uri.path == "/mcp"
     } catch (_: Exception) { false }
+
+    fun validateResolvedAddresses(
+        hostname: String,
+        connectorId: String,
+        addresses: List<InetAddress>
+    ): List<InetAddress> = NousEndpointDnsPolicy.validateResolvedAddresses(hostname, connectorId, addresses)
 
     fun isPenpotReadOnlyTool(name: String): Boolean =
         name in penpotReadOnlyTools || PenpotReadOnlyInspectionPolicy.Operation.fromToolName(name) != null
@@ -94,7 +104,7 @@ class McpSdkConnectorClient {
             }
         }
 
-        return withClient(endpointUrl, bearerToken) { client ->
+        return withClient(endpointUrl, bearerToken, connectorId) { client ->
             val isPenpot = McpSdkConnectorPolicy.isPenpotEndpoint(endpointUrl)
             if (isPenpot) {
                 require(ownerDataGate?.canAccessOwnerData() == true) {
@@ -211,7 +221,7 @@ class McpSdkConnectorClient {
         require(PenpotSessionRegistry.isValidSessionId(sessionId)) {
             "Paste the 10-character session ID copied from the Penpot MCP menu."
         }
-        return withClient(endpointUrl, bearerToken) { client ->
+        return withClient(endpointUrl, bearerToken, "builtin_penpot_mcp") { client ->
             // This server-side overview is static guidance and does not route to a design tab.
             try {
                 extractPenpotToolText(client.callTool("high_level_overview", emptyMap()), sessionId)
@@ -319,11 +329,26 @@ class McpSdkConnectorClient {
     private suspend fun <T> withClient(
         endpointUrl: String,
         bearerToken: String,
+        connectorId: String,
         block: suspend (Client) -> T
     ): T {
         val http = HttpClient(OkHttp) {
             // Connector bearer tokens must never be forwarded to a redirect target.
             followRedirects = false
+            engine {
+                config {
+                    followRedirects(false)
+                    followSslRedirects(false)
+                    dns(object : Dns {
+                        override fun lookup(hostname: String): List<InetAddress> =
+                            McpSdkConnectorPolicy.validateResolvedAddresses(
+                                hostname,
+                                connectorId,
+                                Dns.SYSTEM.lookup(hostname)
+                            )
+                    })
+                }
+            }
             install(SSE)
             install(HttpTimeout) {
                 connectTimeoutMillis = 15_000

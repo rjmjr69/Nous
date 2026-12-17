@@ -9,7 +9,7 @@ official_checksums = {
     "9.3.1": "b266d5ff6b90eada6dc3b20cb090e3731302e553a27c5d3e4df1f0d76beaff06",
     "9.9.4": "b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b",
 }
-version_match = re.search(r"^distributionUrl=https\\://services\.gradle\.org/distributions/gradle-([0-9][0-9A-Za-z.+-]*)-bin\.zip$", wrapper, re.MULTILINE)
+version_match = re.search(r"^distributionUrl=https\\://(?:services|downloads)\.gradle\.org/distributions/gradle-([0-9][0-9A-Za-z.+-]*)-bin\.zip$", wrapper, re.MULTILINE)
 checksum_match = re.search(r"^distributionSha256Sum=([0-9a-fA-F]{64})$", wrapper, re.MULTILINE)
 if not version_match or not checksum_match:
     raise SystemExit("Gradle wrapper URL or independent checksum pin is missing/invalid.")
@@ -17,6 +17,7 @@ expected_checksum = official_checksums.get(version_match.group(1))
 if expected_checksum is None or checksum_match.group(1).lower() != expected_checksum:
     raise SystemExit("Gradle wrapper distribution version/checksum is not in the independently reviewed official allowlist.")
 required = {
+    "official direct distribution host allowlist": "https://downloads.gradle.org/distributions/gradle-*-bin.zip",
     "unique temporary archive": 'mktemp "$DIST_DIR/gradle-${GRADLE_VER}-bin.zip.part.XXXXXX"',
     "curl connect timeout": "--connect-timeout 15",
     "curl total timeout": "--max-time 300",

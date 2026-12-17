@@ -74,7 +74,6 @@ sealed class PhoneActionCommand {
     data object OpenClock : PhoneActionCommand()
     data class OpenEmail(val subjectFilter: String = "") : PhoneActionCommand()
     data class PostToSocial(val platform: String?, val postText: String) : PhoneActionCommand()
-    data class OpenSocialSession(val platform: String?) : PhoneActionCommand()
     data class SetFlashlight(val enabled: Boolean) : PhoneActionCommand()
     data object ToggleFlashlight : PhoneActionCommand()
     data class SendSms(val recipient: String, val body: String) : PhoneActionCommand()
@@ -676,9 +675,6 @@ object DeviceCapabilities {
         }
                 SocialHubHelper.parseSocialPostCommand(trimmed)?.let { (platform, body) ->
             return PhoneActionCommand.PostToSocial(platform, body)
-        }
-        if (lower == "open social" || lower == "open social media" || lower == "social login" || lower == "login to social media") {
-            return PhoneActionCommand.OpenSocialSession(null)
         }
         if (lower == "open email" || lower == "open mail" || lower == "open inbox" || lower == "check email" || lower == "read email") {
             return PhoneActionCommand.OpenEmail()
