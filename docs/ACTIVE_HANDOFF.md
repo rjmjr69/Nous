@@ -777,3 +777,10 @@ Exact-head CI has not yet completed on PR #223; all checks remain unverified. Ma
 
 - PR #210 Build380: exact-head Android Full/Lite, process-death, docs hygiene and continuity passed on `4d4937f321f6f28086b5ff888f9475e3174c48a8`. Full/Lite debug APK artifact 17143677746 was retrieved and independently verified (version 1.10.326 / code 380); it is not production signed and Dropbox APK archive is still pending.
 - PR #221: process-death, docs hygiene and continuity passed on `f24cf28858eb17c13c0a29b79c7d36681c0d3e82`; Android Full/Lite run 50121082407 remains in progress.
+
+
+## PR #223 SMS action cancellation safety — 2026-12-17
+
+Commit 073bcd67587671f099bca57e8f514c0271d5bc3a updates SmsActionDispatcher to preserve coroutine cancellation across owner-session probes, notification reply callbacks and SMS composer launch. Cancellation is no longer swallowed or converted into an ordinary failure or fallback composer action. Cancellation returned inside Result.failure is propagated too. Four regression tests cover thrown cancellation, cancellation inside Result.failure, owner-session probe cancellation and composer cancellation. Arbitrary exception messages from an expired notification reply are no longer surfaced to the user; a safe bounded explanation is used. The explicit editable-draft confirmation remains in MainActivity; direct SmsManager sending remains prohibited.
+
+Exact-head Android Full/Lite run 50128673910, process-death run 50128674056, docs hygiene 50128673991 and continuity 50128673783 were triggered on source commit 073bcd67587671f099bca57e8f514c0271d5bc3a. This documentation-only follow-up will update the expected exact head; poll new gates before merge.
