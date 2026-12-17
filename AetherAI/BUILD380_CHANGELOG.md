@@ -229,3 +229,11 @@ The Android process-death test now installs the Lite debug variant instead of Fu
 - Owner confirmed the Full APK works for ordinary Q&A, but the optional local-model download panel still remained on screen with no usable exit in the physical-device test. The earlier “Close · keep downloading” implementation is therefore **not accepted as fixed**.
 - Follow-up UI correction in MainActivity commit `c2e407f6a1ab7137e16eb1fd5d791261539f1a63`: add a prominent top-right **CLOSE** control, prioritize the model-guide dialog in the app-level Android BackHandler, retain a separate Cancel download control, and explain that closing the panel leaves the transfer running while NOUS remains open.
 - This is a source change only. Exact-head Full/Lite CI, process-death recovery, docs/continuity checks and a new installable APK are required. Owner must retest the actual screen; no device acceptance is claimed until confirmed.
+
+
+## 2026-12-17 — Adaptive Flow visual polish
+- Retained the original vector Aether Sigil and replaced continuous idle orbit, breathing and ribbon-flow loops with a finite one-shot entrance animation (approximately 1.45 seconds).
+- Honors Android's animator-duration setting; the sigil is immediately settled when system animations are disabled.
+- Reduced the welcome identity mark from 132dp to 88dp and tightened spacing to return visual priority to the conversation and composer.
+- No new dependencies, permissions, network calls, providers or persistent data formats.
+- Full/Lite exact-head validation and physical ARM64 owner visual acceptance remain pending.
