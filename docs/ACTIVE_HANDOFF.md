@@ -455,3 +455,7 @@ Exact visual source checkpoint `9146c33d035d3b80eb53211dcc6c3ba8128cf65d` failed
 ## December 17 visual-reference reconciliation
 
 Inspected all three Library GUI concepts. The intended visual direction is now Quiet Core + Quiet Signal: near-black OLED surface, a large original luminous glass orb, fluid cyan/teal/violet light, calm chat-first composition and stable navigation. Context Appears is used only for task-relevant suggestions, not a permanent card grid. The first thin Aether Sigil was replaced by a more substantial original fluid Aether Orb built from Compose Canvas paths and gradients. Source commit: ad175105755098fabce0c6625871a3bdc88039af. Exact-head CI is pending.
+
+
+### Shared identity treatment
+The Aether Orb is the single NOUS identity mark. Use a low-frequency animated treatment only on the visible idle welcome surface; use a static vector treatment in the app header, guest-session bar and small assistant identity surfaces. This avoids multiple concurrent animations while making the visual language consistent. A separate audit will replace remaining generic navigation/action symbols with NOUS-owned glyphs where they are part of the primary interface.
