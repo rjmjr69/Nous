@@ -125,14 +125,22 @@ object LocalEngineHolder {
                 val initialized: Result<Engine> = try {
                     Result.success(
                         withContext(dispatcher) {
-                            Engine(
+                            val engine = Engine(
                                 EngineConfig(
                                     modelPath = modelPath,
                                     backend = backend,
                                     maxNumTokens = LocalDeviceProvider.maxContextTokensForModel(File(modelPath).name),
                                     cacheDir = context.cacheDir.absolutePath
                                 )
-                            ).also { it.initialize() }
+                            )
+                            try {
+                                engine.initialize()
+                                engine
+                            } catch (failure: Exception) {
+                                // Initialization can allocate native state before failing or being cancelled.
+                                runCatching { engine.close() }
+                                throw failure
+                            }
                         }
                     )
                 } catch (cancelled: CancellationException) {
