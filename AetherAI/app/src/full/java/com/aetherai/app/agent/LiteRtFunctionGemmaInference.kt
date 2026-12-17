@@ -35,6 +35,7 @@ class LiteRtFunctionGemmaInference(
         require(userIntent.isNotBlank() && userIntent.length <= FunctionGemmaToolRouter.MAX_INTENT_CHARS)
         require(modelFile.isFile && modelFile.extension.equals("litertlm", ignoreCase = true))
 
+        cacheDirectory.mkdirs()
         val engine = Engine(
             EngineConfig(
                 modelPath = modelFile.absolutePath,
