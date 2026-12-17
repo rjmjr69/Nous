@@ -5278,6 +5278,24 @@ private fun NousApp(
         pendingImages = emptyList()
         PendingAttachmentStore.clear(context)
         dismissComposerKeyboard()
+        if (outgoingImages.isEmpty() && isNousToolInventoryQuestion(userText)) {
+            val inventory = buildNousToolInventory(agentToolRuntime, guestMode)
+            messages.add(
+                ChatMessage(
+                    text = inventory,
+                    fromUser = false,
+                    providerName = "NOUS Local Capability Inventory",
+                    modelId = "local-registry",
+                    actualProviderName = "NOUS AgentToolRegistry + NousCapabilityRegistry",
+                    actualModelId = "local-capability-inventory",
+                    routingModeLabel = "Local deterministic lookup",
+                    routeExecutionTrace = "No external provider call; no web search; live registry snapshot."
+                )
+            )
+            error = null
+            busy = false
+            return
+        }
         val imagePrompt = if (guestMode) null else ImageGeneratorService.extractImagePrompt(userText)
         if (imagePrompt != null) {
             if (!guestMode) com.aetherai.app.data.AdaptiveInterfaceIntelligence.record(context, com.aetherai.app.data.AdaptiveInterfaceIntelligence.IMAGE_GENERATED)
@@ -12200,6 +12218,71 @@ private fun NousAdaptiveContextInspector(
     }
 }
 
+private fun isNousToolInventoryQuestion(prompt: String): Boolean {
+    val q = prompt.trim().lowercase().replace(Regex("\\s+"), " ")
+    return q.length <= 180 && (
+        Regex("\\bwhat (?:tools|capabilities) (?:does|do) nous (?:have|possess|include|support)\\b").containsMatchIn(q) ||
+        Regex("\\bwhat tools (?:do you|can you) (?:have|use|possess)\\b").containsMatchIn(q) ||
+        Regex("\\b(?:list|show|describe) (?:the )?(?:available )?(?:nous )?(?:tools|capabilities)\\b").containsMatchIn(q) ||
+        Regex("\\bwhat can nous do\\b").containsMatchIn(q) ||
+        Regex("\\bwhat are your tools\\b").containsMatchIn(q)
+    )
+}
+
+/**
+ * Reports the live app-owned registry separately from Android permission surfaces.
+ * A declared platform capability is not evidence that permission is granted or that
+ * a complete task handler is installed.
+ */
+private fun buildNousToolInventory(
+    runtime: com.aetherai.app.agent.NousAgentToolRuntime?,
+    guestMode: Boolean
+): String = buildString {
+    appendLine("NOUS TOOL & CAPABILITY INVENTORY")
+    appendLine("Generated locally from NOUS registries. No web search or external AI provider was used for this inventory.")
+    appendLine()
+    val registry = runtime?.registry
+    if (registry == null) {
+        appendLine("Registered agent tools: unavailable (agent runtime is not initialized).")
+    } else {
+        val tools = registry.listTools().sortedBy { it.name }
+        val ownerSession = if (guestMode) "" else runtime.currentOwnerSessionId()
+        appendLine("REGISTERED AGENT TOOL HANDLERS (${tools.size})")
+        if (tools.isEmpty()) appendLine("- No handlers are currently registered.")
+        tools.forEach { spec ->
+            val executable = ownerSession.isNotBlank() && registry.isExecutableForOwner(spec.name, ownerSession)
+            val state = when {
+                guestMode -> "not executable in guest mode"
+                executable -> "registered and executable in the current owner session"
+                spec.availability == com.aetherai.app.agent.AgentToolAvailability.NEEDS_CONNECTION -> "needs a connected account"
+                spec.availability == com.aetherai.app.agent.AgentToolAvailability.NEEDS_PERMISSION -> "needs Android/owner permission"
+                spec.availability == com.aetherai.app.agent.AgentToolAvailability.BLOCKED -> "blocked by policy"
+                spec.availability == com.aetherai.app.agent.AgentToolAvailability.NEEDS_IMPLEMENTATION -> "not implemented/available"
+                ownerSession.isBlank() -> "owner session required"
+                else -> "registered but not currently executable"
+            }
+            appendLine("- ${spec.name}: ${spec.description}")
+            appendLine("  State: $state; risk: ${spec.risk}; cost: ${spec.cost}; approval required: ${spec.requiresApproval}.")
+            if (spec.requiredConnections.isNotEmpty()) appendLine("  Connections: ${spec.requiredConnections.sorted().joinToString()}")
+            if (spec.requiredPermissions.isNotEmpty()) appendLine("  Permissions: ${spec.requiredPermissions.sorted().joinToString()}")
+        }
+    }
+    appendLine()
+    val surfaces = com.aetherai.app.data.NousCapabilityRegistry.all
+    appendLine("DECLARED ANDROID CAPABILITY SURFACES (${surfaces.size})")
+    appendLine("These are permission/access categories described by the app, not a claim that every feature is implemented, enabled, or granted:")
+    surfaces.forEach { capability ->
+        appendLine("- ${capability.title} [${capability.id}]: access=${capability.accessClass}; sensitivity=${capability.sensitivity}; per-action owner approval=${capability.requiresPerActionApproval}; minimum Android API=${capability.minimumApi}.")
+    }
+    appendLine()
+    appendLine("IMPORTANT LIMITS")
+    appendLine("- A listed Android capability is not the same thing as an executable agent tool.")
+    appendLine("- Android permission, owner grant, account connection, tool registration and per-action approval are separate gates.")
+    appendLine("- The model cannot create new tools or grant itself permissions. Tool calls are proposals validated by NOUS's app-owned registry.")
+    appendLine("- This inventory covers the current registered agent handlers and declared Android access surfaces; it is not a claim that NOUS can operate every app or use every Android API.")
+    appendLine("- Background scheduling is not a continuously running autonomous agent; queued work is surfaced for owner review.")
+}
+ 
 /**
  * Clipboard export keeps the human-readable conversation together with only the
  * routing/tool provenance actually retained by ChatMessage. Missing fields are
