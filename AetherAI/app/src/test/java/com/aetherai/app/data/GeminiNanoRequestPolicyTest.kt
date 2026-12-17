@@ -1,5 +1,7 @@
 package com.aetherai.app.data
 
+import com.google.mlkit.genai.prompt.Content
+import com.google.mlkit.genai.prompt.TextPart
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -7,7 +9,7 @@ import org.junit.Test
 
 class GeminiNanoRequestPolicyTest {
     @Test
-    fun conversationUsesExplicitRolesAndDropsToolTranscripts() {
+    fun conversationUsesNativeUserAndModelRolesAndDropsToolTranscripts() {
         val history = listOf(
             ChatMessage(text = "What time is it?", fromUser = true),
             ChatMessage(text = "I cannot read the clock.", fromUser = false),
@@ -19,11 +21,33 @@ class GeminiNanoRequestPolicyTest {
             )
         )
 
-        val conversation = GeminiNanoRequestPolicy.buildConversationText(history)
+        val contents = GeminiNanoRequestPolicy.buildContents(history)
 
-        assertTrue(conversation.startsWith("User: What time is it?"))
-        assertTrue(conversation.contains("\nAssistant: I cannot read the clock."))
-        assertFalse(conversation.contains("tool output must not be replayed"))
+        assertEquals(2, contents.size)
+        assertEquals(Content.Role.USER, contents[0].role)
+        assertEquals("What time is it?", (contents[0].parts.single() as TextPart).textString)
+        assertEquals(Content.Role.MODEL, contents[1].role)
+        assertEquals("I cannot read the clock.", (contents[1].parts.single() as TextPart).textString)
+        assertFalse(contents.any { item ->
+            item.parts.filterIsInstance<TextPart>().any { it.textString.contains("tool output") }
+        })
+    }
+
+    @Test
+    fun consecutiveSameRoleTurnsAreCoalescedAndHistoryStartsWithUser() {
+        val contents = GeminiNanoRequestPolicy.buildContents(
+            listOf(
+                ChatMessage(text = "first user turn", fromUser = true),
+                ChatMessage(text = "second user turn", fromUser = true),
+                ChatMessage(text = "assistant answer", fromUser = false),
+                ChatMessage(text = "new user question", fromUser = true)
+            )
+        )
+
+        assertEquals(3, contents.size)
+        assertEquals(listOf(Content.Role.USER, Content.Role.MODEL, Content.Role.USER), contents.map { it.role })
+        assertTrue((contents[0].parts.single() as TextPart).textString.contains("second user turn"))
+        assertEquals("new user question", (contents.last().parts.single() as TextPart).textString)
     }
 
     @Test
@@ -32,11 +56,13 @@ class GeminiNanoRequestPolicyTest {
             ChatMessage(text = "turn-$index " + "x".repeat(1_500), fromUser = index % 2 == 0)
         }
 
-        val conversation = GeminiNanoRequestPolicy.buildConversationText(history)
+        val contents = GeminiNanoRequestPolicy.buildContents(history)
+        val allText = contents.flatMap { it.parts.filterIsInstance<TextPart>() }
+            .joinToString("\n") { it.textString }
 
-        assertTrue(conversation.length <= GeminiNanoRequestPolicy.MAX_HISTORY_CHARS)
-        assertTrue(conversation.contains("turn-9"))
-        assertFalse(conversation.contains("turn-0"))
+        assertTrue(allText.length <= GeminiNanoRequestPolicy.MAX_HISTORY_CHARS)
+        assertTrue(allText.contains("turn-9"))
+        assertFalse(allText.contains("turn-0"))
     }
 
     @Test
@@ -49,13 +75,20 @@ class GeminiNanoRequestPolicyTest {
     }
 
     @Test
-    fun requestCarriesSystemInstructionAndBoundedOutputBudget() {
+    fun requestCarriesNativeTurnsSystemInstructionAndBoundedOutputBudget() {
         val request = GeminiNanoRequestPolicy.buildRequest(
-            history = listOf(ChatMessage(text = "Explain Kotlin coroutines.", fromUser = true)),
+            history = listOf(
+                ChatMessage(text = "Earlier question", fromUser = true),
+                ChatMessage(text = "Earlier answer", fromUser = false),
+                ChatMessage(text = "Explain Kotlin coroutines.", fromUser = true)
+            ),
             ownerInstruction = "Use plain language."
         )
 
-        assertEquals(1, request.contents.size)
+        assertEquals(3, request.contents.size)
+        assertEquals(Content.Role.USER, request.contents.first().role)
+        assertEquals(Content.Role.MODEL, request.contents[1].role)
+        assertEquals(Content.Role.USER, request.contents.last().role)
         assertTrue(request.systemInstruction != null)
         assertEquals(GeminiNanoRequestPolicy.MAX_OUTPUT_TOKENS, request.maxOutputTokens)
     }
