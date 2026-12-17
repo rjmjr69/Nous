@@ -43,9 +43,19 @@ class McpCapabilityCatalogSource(
 
     override fun snapshot(): Collection<CapabilityDescriptor> {
         val cached = entries().toList()
+        val duplicateDefinitions = cached.groupBy {
+            Triple(it.definition.serverId, it.definition.endpointUrl, it.definition.toolName)
+        }.filterValues { it.size > 1 }
+        require(duplicateDefinitions.isEmpty()) {
+            "MCP discovery returned duplicate definitions for the same server, endpoint and tool name."
+        }
         val context7Groups = cached.filter {
             it.definition.serverId == CONTEXT7_SERVER &&
                 McpSdkConnectorPolicy.isContext7Endpoint(it.definition.endpointUrl)
+        }.groupBy { it.definition.endpointUrl }
+        val penpotGroups = cached.filter {
+            it.definition.serverId == PENPOT_SERVER &&
+                McpSdkConnectorPolicy.isPenpotEndpoint(it.definition.endpointUrl)
         }.groupBy { it.definition.endpointUrl }
         return cached.mapNotNull { entry ->
             val definition = entry.definition
@@ -67,25 +77,47 @@ class McpCapabilityCatalogSource(
                 return@mapNotNull null
             }
 
-            val context7Pair = context7Groups[definition.endpointUrl].orEmpty().map { it.definition.toolName }.toSet()
+            val context7Helper = context7Groups[definition.endpointUrl].orEmpty()
+                .singleOrNull { it.definition.toolName == "resolve-library-id" }
             val isContext7Docs = definition.serverId == CONTEXT7_SERVER &&
                 definition.toolName == "query-docs" &&
-                "resolve-library-id" in context7Pair &&
-                "query-docs" in context7Pair
+                context7Helper != null &&
+                context7Helper.protocolVersion == entry.protocolVersion
             val isPenpotOverview = definition.serverId == PENPOT_SERVER &&
                 McpSdkConnectorPolicy.isPenpotEndpoint(definition.endpointUrl) &&
                 definition.toolName == "high_level_overview"
-            val isPenpotInspection = definition.serverId == PENPOT_SERVER &&
+            val isPenpotInspectionCandidate = definition.serverId == PENPOT_SERVER &&
                 McpSdkConnectorPolicy.isPenpotEndpoint(definition.endpointUrl) &&
                 PenpotReadOnlyInspectionPolicy.Operation.fromToolName(definition.toolName) != null
-            val hasHostAdapter = isContext7Docs || isPenpotOverview || isPenpotInspection
-
-            val fingerprint = McpToolTrustFingerprint.compute(definition)
+            val penpotBridge = if (isPenpotInspectionCandidate) {
+                penpotGroups[definition.endpointUrl].orEmpty()
+                    .singleOrNull { it.definition.toolName.equals("execute_code", ignoreCase = true) }
+            } else null
+            val isPenpotInspection = isPenpotInspectionCandidate &&
+                penpotBridge != null &&
+                penpotBridge.protocolVersion == entry.protocolVersion
+            val workflowDependency = when {
+                isContext7Docs -> context7Helper
+                isPenpotInspection -> penpotBridge
+                else -> null
+            }
+            val workflowEntries = listOfNotNull(entry, workflowDependency)
+            val workflowApproved = workflowEntries.all { it.ownerApproved }
+            val workflowConnectionReady = workflowEntries.all { it.connectionReady }
+            val workflowCost = workflowEntries.maxByOrNull { it.cost.ordinal }?.cost ?: entry.cost
+            val workflowFingerprint = buildString {
+                append("sha256:")
+                append(McpToolTrustFingerprint.compute(definition))
+                workflowDependency?.let {
+                    append("|dependency-sha256:")
+                    append(McpToolTrustFingerprint.compute(it.definition))
+                }
+            }
             val uri = URI(definition.endpointUrl)
             val origin = "${uri.scheme.lowercase(Locale.ROOT)}://${uri.host.lowercase(Locale.ROOT)}"
             val serverSlug = safeSlug(definition.serverId, 18)
             val toolSlug = safeSlug(definition.toolName, 18)
-            val id = "mcp.$serverSlug.$toolSlug-${fingerprint.take(12)}"
+            val id = "mcp.$serverSlug.$toolSlug-${workflowFingerprint.hashCode().toUInt().toString(16)}"
             val title: String
             val description: String
             val tags: Set<String>
@@ -119,28 +151,36 @@ class McpCapabilityCatalogSource(
                 tags = tags,
                 state = when {
                     !hasHostAdapter -> CapabilityState.NEEDS_IMPLEMENTATION
-                    entry.connectionReady -> CapabilityState.READY
-                    else -> CapabilityState.NEEDS_CONNECTION
+                    !workflowConnectionReady -> CapabilityState.NEEDS_CONNECTION
+                    !workflowApproved -> CapabilityState.NEEDS_OWNER_DECISION
+                    else -> CapabilityState.READY
                 },
                 risk = if (hasHostAdapter) CapabilityRisk.READ_ONLY else CapabilityRisk.DESTRUCTIVE,
-                cost = if (hasHostAdapter) entry.cost else CapabilityCost.UNKNOWN,
+                cost = if (hasHostAdapter) workflowCost else CapabilityCost.UNKNOWN,
                 requiredConnections = setOf(definition.serverId),
                 source = CapabilitySource.MCP_TOOL,
                 publisherId = definition.serverId,
                 protocol = CapabilityProtocol.MCP,
                 protocolVersion = entry.protocolVersion,
                 endpointOrigin = origin,
-                endpointFingerprint = "sha256:$fingerprint",
+                endpointFingerprint = workflowFingerprint,
                 executionLocation = CapabilityExecutionLocation.REMOTE,
                 dataEgress = egress,
-                trust = if (entry.ownerApproved) CapabilityTrust.OWNER_APPROVED else CapabilityTrust.REVIEW_REQUIRED,
-                requiredAuthScopes = entry.requiredAuthScopes,
+                trust = if (workflowApproved) CapabilityTrust.OWNER_APPROVED else CapabilityTrust.REVIEW_REQUIRED,
+                requiredAuthScopes = workflowEntries.flatMap { it.requiredAuthScopes }.toSet(),
                 supportedModalities = setOf("text"),
-                estimatedLatencyMillis = entry.estimatedLatencyMillis,
-                lastVerifiedAtMillis = entry.lastVerifiedAtMillis,
+                estimatedLatencyMillis = workflowEntries.mapNotNull { it.estimatedLatencyMillis }.maxOrNull(),
+                lastVerifiedAtMillis = workflowEntries
+                    .takeIf { it.all { dependency -> dependency.lastVerifiedAtMillis != null } }
+                    ?.mapNotNull { it.lastVerifiedAtMillis }
+                    ?.minOrNull(),
                 idempotent = hasHostAdapter
             )
-        }.distinctBy { it.id }.sortedBy { it.id }
+        }.also { descriptors ->
+            require(descriptors.map { it.id }.distinct().size == descriptors.size) {
+                "MCP capability catalog contains duplicate projected IDs."
+            }
+        }.sortedBy { it.id }
     }
 
     private fun safeSlug(value: String, maxLength: Int): String =
