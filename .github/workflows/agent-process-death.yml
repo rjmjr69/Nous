@@ -50,6 +50,7 @@ on:
       - 'AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt'
       - 'AetherAI/app/src/main/AndroidManifest.xml'
       - 'AetherAI/app/src/debug/AndroidManifest.xml'
+      - 'docs/GRADLE_BOOTSTRAP_HARDENING.md'
       - 'AetherAI/gradlew'
       - 'AetherAI/gradlew.bat'
       - 'AetherAI/ci/gradle_download_bootstrap.ps1'
@@ -60,6 +61,8 @@ on:
       - '.github/workflows/agent-process-death.yml'
       - 'scripts/test-agent-process-death.sh'
       - 'scripts/run-agent-process-death-ci.sh'
+      - 'scripts/lib/android-emulator-readiness.sh'
+      - 'scripts/test-agent-emulator-readiness.sh'
   workflow_dispatch:
 permissions:
   contents: read
@@ -108,9 +111,10 @@ jobs:
         # Run all device interaction inside the action script, before its emulator teardown.
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
+          NOUS_USE_PREBUILT_APK: "true"
         with:
-          api-level: 35
-          target: default
+          api-level: 30
+          target: aosp_atd
           arch: x86_64
           cores: 4
           profile: pixel_2
