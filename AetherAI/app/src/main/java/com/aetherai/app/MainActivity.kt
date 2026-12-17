@@ -9678,6 +9678,10 @@ exportTarget?.let { (chatTitle, chatMessages) ->
     }
 
     if (showLocalModelGuideDialog) {
+        var showStarterDownloadConfirm by remember { mutableStateOf(false) }
+        var starterDownloadBusy by remember { mutableStateOf(false) }
+        var starterDownloadProgressBytes by remember { mutableStateOf(0L) }
+        var starterDownloadStatus by remember { mutableStateOf<String?>(null) }
         val hwReport = remember { LocalDeviceProvider.inspectHardware(context) }
         val recommendedSpec = remember(hwReport.totalRamMb) {
             LocalDeviceProvider.recommendedTierForDevice(hwReport.totalRamMb)
@@ -9714,11 +9718,39 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                     }
 
                     Text(
-                        "How Offline Setup Works: NOUS does not bundle multi-gigabyte weights inside the APK. Download a quantized .litertlm (or .task) file from Hugging Face (litert-community), then import it so NOUS can run offline on your NPU/GPU.",
+                        "NOUS keeps model weights outside the APK. The recommended starter is Qwen3 0.6B INT4 (NO-THINK): 347 MB, Apache 2.0, no account, licence click-through or API key. Download is optional, starts only after your confirmation, and is verified with a pinned SHA-256 before installation.",
                         color = Muted,
                         fontSize = 12.sp,
                         lineHeight = 17.sp
                     )
+                    Text(
+                        "The starter model is designed for fast, concise everyday Q&A; it is not a replacement for larger models on complex reasoning or long tasks. Wi-Fi is recommended.",
+                        color = Muted,
+                        fontSize = 11.sp,
+                        lineHeight = 16.sp
+                    )
+                    if (starterDownloadBusy) {
+                        Text(
+                            "Downloading verified starter model: ${LocalDeviceProvider.formatByteSize(starterDownloadProgressBytes)} of 347 MB",
+                            color = Cyan,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        LinearProgressIndicator(
+                            progress = { (starterDownloadProgressBytes.toFloat() / LocalDeviceProvider.STARTER_MODEL_SIZE_BYTES.toFloat()).coerceIn(0f, 1f) },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                    starterDownloadStatus?.let { status ->
+                        Text(status, color = if (status.startsWith("Ready", true)) Cyan else Muted, fontSize = 11.sp)
+                    }
+                    if (!LocalEngineHolder.isAvailable) {
+                        Text(
+                            "On-device model execution requires the NOUS Full build. You can still import or inspect model files in this build.",
+                            color = Color(0xFFFBBF24),
+                            fontSize = 11.sp
+                        )
+                    }
 
                     Text("Supported Model Sizes & RAM Requirements", color = OnInk, fontSize = 13.sp, fontWeight = FontWeight.Bold)
 
@@ -9767,13 +9799,26 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                 }
             },
             confirmButton = {
-                Button(
-                    onClick = {
-                        showLocalModelGuideDialog = false
-                        importLocalModelLauncher.launch(arrayOf("*/*"))
+                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Button(
+                        enabled = !starterDownloadBusy && LocalEngineHolder.isAvailable,
+                        onClick = { showStarterDownloadConfirm = true }
+                    ) {
+                        Text(
+                            if (starterDownloadBusy) "Downloading…" else "Download Starter · 347 MB",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
                     }
-                ) {
-                    Text("Choose .litertlm File", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    TextButton(
+                        enabled = !starterDownloadBusy,
+                        onClick = {
+                            showLocalModelGuideDialog = false
+                            importLocalModelLauncher.launch(arrayOf("*/*"))
+                        }
+                    ) {
+                        Text("Import an existing model", color = Cyan, fontSize = 12.sp)
+                    }
                 }
             },
             dismissButton = {
@@ -9792,6 +9837,64 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                 }
             }
         )
+        if (showStarterDownloadConfirm) {
+            AlertDialog(
+                onDismissRequest = { if (!starterDownloadBusy) showStarterDownloadConfirm = false },
+                containerColor = Panel,
+                title = { Text("Download the Qwen3 starter model?", color = Cyan, fontWeight = FontWeight.Bold) },
+                text = {
+                    Text(
+                        "Download 347 MB over the current connection and store it in NOUS's private model folder. The file is Apache 2.0 and its exact size and SHA-256 are verified before it is accepted. Wi-Fi is recommended. No API key or account is required.",
+                        color = Muted,
+                        fontSize = 12.sp,
+                        lineHeight = 18.sp
+                    )
+                },
+                confirmButton = {
+                    TextButton(
+                        enabled = !starterDownloadBusy,
+                        onClick = {
+                            showStarterDownloadConfirm = false
+                            starterDownloadBusy = true
+                            starterDownloadProgressBytes = 0L
+                            starterDownloadStatus = "Preparing secure download…"
+                            scope.launch {
+                                try {
+                                    LocalDeviceProvider.downloadVerifiedStarterModel(context) { downloaded, total ->
+                                        starterDownloadProgressBytes = downloaded
+                                        starterDownloadStatus =
+                                            "Downloading ${LocalDeviceProvider.formatByteSize(downloaded)} of ${LocalDeviceProvider.formatByteSize(total)}"
+                                    }.onSuccess { info ->
+                                        localModelPath = info.absolutePath
+                                        localFallbackEnabled = true
+                                        selectedProvider = "local_device"
+                                        prefs.edit()
+                                            .putString("local_model_path", info.absolutePath)
+                                            .putBoolean("local_ai_fallback_enabled", true)
+                                            .putString("provider", "local_device")
+                                            .apply()
+                                        importedLocalModels = LocalDeviceProvider.listImportedModels(context)
+                                        localEngineStatus = "Ready: ${info.name} (${info.sizeFormatted}) · SHA-256 verified"
+                                        starterDownloadStatus = "Ready: ${info.name} installed and verified."
+                                    }.onFailure { failure ->
+                                        starterDownloadStatus = failure.message ?: "Starter model download failed."
+                                        error = starterDownloadStatus
+                                    }
+                                } finally {
+                                    starterDownloadBusy = false
+                                }
+                            }
+                        }
+                    ) { Text("Confirm download", color = Cyan) }
+                },
+                dismissButton = {
+                    TextButton(
+                        enabled = !starterDownloadBusy,
+                        onClick = { showStarterDownloadConfirm = false }
+                    ) { Text("Cancel", color = Muted) }
+                }
+            )
+        }
     }
 
     if (showLocalAiSetupPromptDialog) {
