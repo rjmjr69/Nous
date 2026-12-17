@@ -781,3 +781,10 @@ No provider, cloud account, key, billing, permission or background service was e
 Reviewed PalmClaw, Kiora, Jandal AI, Droy, MagicPhone, Mobile Agent and Mobilerun. Useful patterns, source links and maturity/license constraints are in the comparative appendix of [FREE_AI_BACKENDS_AND_CHATBOT_INTEROP_RESEARCH_2026-12-17.md](FREE_AI_BACKENDS_AND_CHATBOT_INTEROP_RESEARCH_2026-12-17.md) and binding [Decision 0001](decisions/0001-interoperable-agent-orchestrator.md).
 
 **Disposition:** research/adapt patterns only. NOUS already owns its provider router, capability catalog, MCP client and AgentToolRegistry/AgentTaskExecutor execution boundary. Do not import a second agent runtime. Evaluate A2A Agent Cards and deterministic macro replay as targeted interoperability/testing improvements. No external dependency adoption is approved.
+
+
+## Priority additional projects — December 17, 2026
+
+Knotwork (Apache-2.0) is the closest architecture benchmark: local LiteRT-LM, typed graph pipelines, MCP, execution-side approvals, scoped external triggers and FOSS/Full split. Mobile Agent (MIT) has the strongest model catalog/download integrity pattern: SHA-256 + size + min-RAM metadata, WorkManager downloads, verified activation and cached MCP catalog with offline fallback. PokeClaw (Apache-2.0) demonstrates keyless Gemma 4 E2B local phone automation but depends on Accessibility and reports multi-minute cold-starts on Pixel 8 Pro. EdgeCat (Apache-2.0) offers planner → typed DAG → executor → evaluator, deferred skill context and parallel independent steps; its status note is dated May 2026. MCP-Phone-Use is an externally hosted Accessibility/MCP relay and should remain test-harness-only.
+
+Full source links, limits and adoption dispositions are in [FREE_AI_BACKENDS_AND_CHATBOT_INTEROP_RESEARCH_2026-12-17.md](FREE_AI_BACKENDS_AND_CHATBOT_INTEROP_RESEARCH_2026-12-17.md). No external code/dependency is approved; reuse patterns through NOUS-owned interfaces.
