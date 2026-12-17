@@ -112,4 +112,16 @@ class LocalDeviceProviderTest {
         )
     }
 
+    @Test
+    fun modelContextLimitHonorsEmbeddedQwenKvCacheSize() {
+        assertEquals(
+            LocalDeviceProvider.QWEN3_06B_CONTEXT_TOKENS,
+            LocalDeviceProvider.maxContextTokensForModel(LocalDeviceProvider.STARTER_MODEL_FILE_NAME)
+        )
+        assertEquals(
+            LocalDeviceProvider.DEFAULT_LOCAL_CONTEXT_TOKENS,
+            LocalDeviceProvider.maxContextTokensForModel("gemma-4-E2B-it.litertlm")
+        )
+    }
+
 }
