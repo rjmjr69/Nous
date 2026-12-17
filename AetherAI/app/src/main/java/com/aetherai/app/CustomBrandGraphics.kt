@@ -2,6 +2,8 @@ package com.aetherai.app
 
 import java.util.Locale
 
+import androidx.compose.animation.core.animateFloat
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.shape.CircleShape
