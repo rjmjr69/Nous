@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-16T02:29:06.471Z",
+  "updated_at_utc": "2026-12-17T19:15:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1778,5 +1778,20 @@
     "interpretation": "PR199 has 17/17 and PR203 9/9 inline threads resolved; PR205 has 3/3 resolved; PR204 has no current review evidence. Resolved comments are not approvals. Both active candidates require fresh independent review and an authorized approval. Branch-protection API read returned 403.",
     "latest_review_state": "COMMENTED/REVIEW_IN_PROGRESS",
     "approvals_current_candidates": 0
+  },
+  "kotlin_toolchain_assessment": {
+    "target_version": "2.5.0",
+    "current_baseline": "2.4.21",
+    "pr": 217,
+    "compatibility": {
+      "agp": "9.1.1 (within Kotlin 2.5.0 supported AGP 8.8.2-9.4.1)",
+      "gradle": "9.3.1 (within Kotlin 2.5.0 supported Gradle 8.14-9.8.1)",
+      "jdk": "21 (Kotlin 2.5.0 requires JDK 17+)",
+      "ksp": "2.3.15 (KSP 2.3+ decoupled from Kotlin version)",
+      "litertlm": "0.20.1 already present on Full flavor"
+    },
+    "original_ci_failure": "Source verification guard required 2.4.21 and stopped before Gradle compilation; not a compiler incompatibility.",
+    "status": "GUARD_UPDATED_EXACT_HEAD_CI_REQUIRED",
+    "next": "Run exact-head Full/Lite unit tests, lint, R8, APK assembly, SBOM/OSV and process-death; compare APK size/method counts to Build380 baseline."
   }
 }
