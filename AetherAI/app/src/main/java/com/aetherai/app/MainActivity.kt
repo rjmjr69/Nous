@@ -9680,6 +9680,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
     if (showLocalModelGuideDialog) {
         var showStarterDownloadConfirm by remember { mutableStateOf(false) }
         var starterDownloadBusy by remember { mutableStateOf(false) }
+        var starterDownloadJob by remember { mutableStateOf<Job?>(null) }
         var starterDownloadProgressBytes by remember { mutableStateOf(0L) }
         var starterDownloadStatus by remember { mutableStateOf<String?>(null) }
         val hwReport = remember { LocalDeviceProvider.inspectHardware(context) }
@@ -9690,7 +9691,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
             runCatching { android.os.StatFs(context.filesDir.absolutePath).availableBytes }.getOrDefault(0L)
         }
         AlertDialog(
-            onDismissRequest = { showLocalModelGuideDialog = false },
+            onDismissRequest = { if (!starterDownloadBusy) showLocalModelGuideDialog = false },
             containerColor = Panel,
             title = {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -9743,6 +9744,11 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                     }
                     starterDownloadStatus?.let { status ->
                         Text(status, color = if (status.startsWith("Ready", true)) Cyan else Muted, fontSize = 11.sp)
+                    }
+                    if (starterDownloadBusy) {
+                        TextButton(onClick = { starterDownloadJob?.cancel() }) {
+                            Text("Cancel download", color = Color(0xFFFBBF24))
+                        }
                     }
                     if (!LocalEngineHolder.isAvailable) {
                         Text(
@@ -9831,7 +9837,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                     ) {
                         Text("Benefits", color = NousPalette.SoftLavender, fontSize = 12.sp)
                     }
-                    TextButton(onClick = { showLocalModelGuideDialog = false }) {
+                    TextButton(enabled = !starterDownloadBusy, onClick = { showLocalModelGuideDialog = false }) {
                         Text("Close", color = Cyan, fontSize = 12.sp)
                     }
                 }
@@ -9858,7 +9864,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             starterDownloadBusy = true
                             starterDownloadProgressBytes = 0L
                             starterDownloadStatus = "Preparing secure download…"
-                            scope.launch {
+                            starterDownloadJob = scope.launch {
                                 try {
                                     LocalDeviceProvider.downloadVerifiedStarterModel(context) { downloaded, total ->
                                         starterDownloadProgressBytes = downloaded
@@ -9880,8 +9886,12 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         starterDownloadStatus = failure.message ?: "Starter model download failed."
                                         error = starterDownloadStatus
                                     }
+                                } catch (cancelled: CancellationException) {
+                                    starterDownloadStatus = "Download cancelled. The incomplete file was discarded."
+                                    throw cancelled
                                 } finally {
                                     starterDownloadBusy = false
+                                    starterDownloadJob = null
                                 }
                             }
                         }
