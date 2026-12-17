@@ -1,3 +1,49 @@
+# Live checkpoint — 2026-12-17 01:57 UTC
+
+**Owner-approved mission:** NOUS is now formally governed by [Decision 0001 — Interoperable Agent Orchestrator](decisions/0001-interoperable-agent-orchestrator.md). NOUS discovers, evaluates and coordinates legitimate capabilities available on-device or online, obtains authorization, executes bounded tasks, independently verifies outcomes and returns one unified result. Models and external agents are collaborators, never authorization authorities.
+
+**Main baseline:** `d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed`. Exact-main Android CI `49701934173`, docs hygiene `49701934161`, continuity `49701934152` and recovery snapshot `49701934136` all passed. Latest integrated app remains Build378 / 1.10.324 / versionCode 378.
+
+## Build379 reliability candidate — PR #207
+
+- Branch: `fix/stale-tool-transcript-routing-mainline-20261216`; exact head `7f8a2c6f14ef5829aee0b41ba64833934c686ca4`.
+- Exact-head Android Full/Lite, lint, R8, APK assembly/size, SBOM/OSV, docs hygiene, continuity and process-death/no-replay passed (Android `49894030739`, docs `49894027785`, continuity `49894027734`, process-death `49894028081`).
+- Debug-only Full/Lite artifacts `17045626048`: Full 49,988,742 bytes, SHA-256 `a7e11c7d807bbcc4fa363219f1210d8557f463e97dad4040135b3abd54ddb6a3`; Lite 28,936,336 bytes, SHA-256 `d31ad2ff3a466213eebef93e7c53afbd5dc849d2ba3a3e9844220f414b7cbc5a`. Version 1.10.325 / code 379. These are debug CI artifacts, not production-signed.
+- Six review threads are resolved; independent approval and physical S23 install/ordinary-question acceptance remain outstanding. PR #207 is open and unmerged. Build378 remains the latest integrated release.
+
+## Interoperability mission and research — PR #208
+
+- Branch: `research/agent-interop-refresh-20261216`; base main `d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed`.
+- Mission/architecture documentation now covers README, AGENTS.md, ChatGPT project instructions, roadmap, execution design, project map, the new decision record and the refreshed technical research.
+- Latest committed state checkpoint: `c9f1dde6cce5a36face844633c622ce167734753`. Earlier documentation commit `8ee3d978201f6508158bc439c7f9a46e2bb51b8e` contains the mission and research edits; the ledger commit repairs continuity validation state.
+- PR #208 is documentation-only: no application code, dependency, permission, credential, provider setting, model download or runtime behavior was changed.
+- Confirmed source gap: Full already contains LiteRT-LM and the trusted AgentToolRegistry/AgentTaskExecutor exist, but LocalEngineHolder currently streams plain text and does not inspect structured local tool calls. LiteRT-LM documents manual tool calls via `automaticToolCalling=false`; this is the first implementation target.
+- New research: Google ADK Kotlin 2.1.0 (released Dec 14) adds Android local/cloud agent examples, MCP toolset and A2A module. The official Android dependency snippet still shows core-android 0.1.0 while the current repository README lists 2.1.0 core artifacts without a matching Android core entry. Treat as an isolated POC, not a production dependency, until coordinates and policy integration are verified.
+- AppFunctions remains experimental and Android 16+; it exposes NOUS to authorized system agents but does not grant ordinary NOUS apps general cross-app invocation. MCP and A2A are complementary: tools/data versus agent task delegation. Samsung's public surfaces do not establish a generic Galaxy AI invocation API.
+- PR #208's prior docs hygiene run `49953642086` passed. Continuity run `49953642070` failed because the machine ledger contained an unsupported candidate status, stale PR #205 check SHAs and a cancelled PR #204 status. Those ledger defects have been corrected in `c9f1dde`; exact-head reruns on the final handoff commit are pending.
+
+## Current integration queue
+
+- PR #207: Build379 candidate; all recorded exact-head CI passed; independent approval and owner-device acceptance pending.
+- PR #208: mission/research documentation; continuity ledger repaired; exact-head docs hygiene and continuity reruns plus independent review pending.
+- PR #204: still open at `0e1f7061452a9126ec6a9d4eb2a335448048f88a`; Android check was cancelled; reconcile and rerun before merge.
+- PR #205: still open at `788299661a5cdf1b1e197c3dbc4977ab2dbace7c`; prior successful checks are on older head `9fd37711a034d828fb7f42f7761f1ac2c8579e41`; mark current-head evidence unverified until rerun.
+- PR #199 and #203 remain divergent workstreams; preserve their unique parser and GUI fixes, but do not merge historical branches wholesale.
+
+## Planned implementation sequence
+
+1. Complete exact-head documentation and continuity gates for PR #208; obtain independent review.
+2. Finish PR #207 independent approval and physical S23 acceptance; keep Build378 as the integrated release until merge and exact-main verification.
+3. Implement a Full-only LiteRT-LM structured/manual tool-call adapter through AgentToolRegistry and AgentTaskExecutor. Automatic tool execution remains disabled; start read-only and add registry-backed tests.
+4. Complete AppFunctions device registration/invocation and Gemini Connected Apps preview testing.
+5. Add curated MCP integrations using the existing Kotlin SDK and definition pins.
+6. Implement a bounded A2A v1.0.0 client for owner-approved agents.
+7. Evaluate ADK Kotlin in an isolated POC and add optional SmartThings/Samsung/application adapters only where official interfaces exist.
+
+**Next executable action:** run docs hygiene and the continuity gate on the latest PR #208 head; inspect any new validator output, repair only confirmed ledger defects, and request independent review once both gates pass.
+
+---
+
 # Live checkpoint update — 2026-12-17 01:48 UTC
 
 **Main baseline:** `d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed`. Latest integrated application is Build378 / 1.10.324 / versionCode 378.
