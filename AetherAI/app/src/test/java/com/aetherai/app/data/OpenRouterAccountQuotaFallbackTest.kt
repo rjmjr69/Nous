@@ -118,7 +118,7 @@ class OpenRouterAccountQuotaFallbackTest {
         val pollinations = FakeProvider("pollinations") { "pollinations-answer" }
         val router = QuotaAwareRouter(
             providers = mapOf("gemini_nano" to nano, "pollinations" to pollinations),
-            apiKeys = emptyMap()
+            apiKeys = mapOf("pollinations" to "test-key")
         )
         val routes = listOf(
             ProviderRoute("gemini_nano", "gemini-nano-system", isFreeTier = true),
