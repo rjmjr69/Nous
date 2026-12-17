@@ -44,6 +44,10 @@ The standalone GitHub App Factory source (`GitHubAppBuilder.kt`, 304 lines) and 
 
 Removed the obsolete embedded social login/session browser, WebView/cookie management, authenticated-page scraping compatibility, unused login/compose URL metadata and stale `OpenSocialSession` command. `SocialHubHelper` now only resolves destinations, parses a draft-post command and hands text to an installed social app or Android Sharesheet. The owner reviews and publishes in the destination app. This removes the broken command response that pointed to a Social Session UI that no longer existed. Tests were updated. No APK-size reduction is claimed before R8/artifact analysis.
 
+## Fifth lean-core trim — remove unused prompt catalogue
+
+Removed `PromptTemplateLibrary.kt` after repository-wide code search found no production call sites for its template model or formatter. Chat, skill packs, research, image generation and local calculation remain; only redundant static prompt metadata was deleted. APK-size impact is unverified pending R8/artifact analysis. The lean-core audit and Build380 changelog record the change.
+
 ## Build380 implementation checkpoint
 
 PR #210 carries forward the Build379 reliability baseline from the separate PR #207 workstream and adds:
