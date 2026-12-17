@@ -140,6 +140,10 @@ class AgentToolRegistry(
             spec.availability == AgentToolAvailability.BLOCKED -> CapabilityState.BLOCKED_BY_POLICY_OR_LAW
             else -> CapabilityState.NEEDS_IMPLEMENTATION
         }
+        val dataEgress = when (spec.name) {
+            "nous.web_search", "nous.fetch_source_preview" -> CapabilityDataEgress.OWNER_DATA_ALLOWED
+            else -> CapabilityDataEgress.LOCAL_ONLY
+        }
         CapabilityDescriptor(
             id = spec.name,
             title = spec.name,
@@ -155,7 +159,14 @@ class AgentToolRegistry(
             },
             cost = spec.cost,
             requiredConnections = spec.requiredConnections,
-            requiredPermissions = spec.requiredPermissions
+            requiredPermissions = spec.requiredPermissions,
+            source = CapabilitySource.BUILT_IN_TOOL,
+            publisherId = "nous",
+            protocol = CapabilityProtocol.NATIVE,
+            executionLocation = CapabilityExecutionLocation.DEVICE,
+            dataEgress = dataEgress,
+            trust = CapabilityTrust.BUILT_IN,
+            supportedModalities = setOf("text")
         )
     }
 
