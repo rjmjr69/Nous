@@ -13,7 +13,7 @@ Make NOUS interoperable in both directions:
 2. **Inbound:** Other assistants and Android system integrations can discover a small, explicit set of NOUS functions and invoke them on-device through Android AppFunctions / Android MCP.
 3. **Native Android:** NOUS can use legitimate intents and scoped Android APIs for device tasks, without requesting privileged system-assistant permissions or bypassing Android's permission model.
 
-The goal is capability interoperability, not installing a second autonomous agent inside NOUS.
+NOUS itself is the coordinator. It can use local or remote agent runtimes as collaborators, but it must not install a competing autonomous framework unless a measured gap justifies the added complexity.
 
 ## Verified existing foundation (main @ d4e5adbcf14ac20e2be0045ac2134fd35b4acea0)
 
@@ -36,7 +36,7 @@ The goal is capability interoperability, not installing a second autonomous agen
 | Remote tool interoperability | Kotlin MCP SDK client 0.16.0 + Ktor | Reuse existing client and endpoint validation. Do not add a second MCP stack. |
 | Internal tool execution | AgentToolRegistry + NousAgentToolRuntime | All inbound and outbound tool calls must route through this registry/runtime; no direct handler calls that bypass it. |
 | General web answers | Existing `nous.web_search` and source preview | Reuse, preserve HTTPS/private-network/redirect protections, source provenance and output bounds. |
-| Multi-agent orchestration | Existing deterministic task planner/executor | Keep host policy authoritative. Evaluate ADK Kotlin 2.0 only as an optional research adapter; do not add it as a runtime dependency until a measured gap justifies its APK, memory and complexity cost. |
+| Multi-agent orchestration | Existing deterministic task planner/executor | Keep host policy authoritative. Evaluate current ADK Kotlin 2.1.0 and its Android-specific modules as optional adapters; do not add them as runtime dependencies until artifact/version compatibility, registry integration, APK size, memory, startup, security and license are measured in an isolated proof of concept. |
 | Android device functions | Explicit Android intents and permission-gated APIs | Use platform intents first (alarm, dial, share, open settings). Ask at the point of use for dangerous or sensitive permissions. |
 | SmartThings | Official SmartThings REST API with OAuth 2.0 scoped authorization | Separate optional connector; use production OAuth/service integration, never long-lived personal access tokens. |
 | Gemini Connected Apps | Android MCP / AppFunctions + Google Connected Apps Platform | Preview enrollment, Play app linking, app metadata, AAB upload and tester enrollment are external owner gates. No availability claim until tested. |
@@ -281,3 +281,201 @@ The AppFunctions runtime, Android manifest registration, exposure policy, owner-
 - SmartThings API app setup and OAuth scopes: https://developer.smartthings.com/docs/service-integrations/app-setup
 - SmartThings OAuth authorization flow: https://developer.smartthings.com/docs/service-integrations/oauth
 - Bixby remote endpoint documentation: https://bixbydevelopers.com/dev/docs/dev-guide/developers/modeling.actions.configuring-endpoints
+
+
+## Governing mission update — 2026-12-16
+
+This research now implements [Decision 0001 — NOUS is an interoperable agent orchestrator](decisions/0001-interoperable-agent-orchestrator.md). The mission is not merely to expose a few functions or connect a list of providers. NOUS must discover and coordinate legitimate capabilities across device and cloud boundaries while retaining one policy, authorization, task and verification plane.
+
+### Current source-level findings
+
+- The app currently targets compileSdk/targetSdk 37, minSdk 26, Java bytecode target 17; the Full flavor has LiteRT-LM 0.20.1, while Lite intentionally omits it.
+- LocalEngineHolder creates a ConversationConfig with system instruction and sampler configuration, then streams sendMessageAsync; it currently does not add tool declarations or inspect structured tool-call messages.
+- AgentToolSchemaBuilder already derives provider-neutral schemas from AgentToolSpec; AgentToolRegistry validates arguments and owns trusted handlers; AgentTaskExecutor applies plan validation, owner approvals, timeouts and result verification.
+- This is a direct implementation gap: local inference exists, and the trusted executor exists, but the local inference path is not yet wired to submit model-proposed tool calls through the registry.
+- The local adapter must use LiteRT-LM's documented manual tool-call mode (ConversationConfig.automaticToolCalling = false). Parse the returned Message.toolCalls, validate tool name and JSON arguments, dispatch through the existing registry/executor, send tool responses back to the model, and bound the number of tool rounds. Never allow LiteRT-LM to execute handlers automatically.
+- The existing MCP SDK dependency is io.modelcontextprotocol:kotlin-sdk-client:0.16.0, the current latest release observed in the official Kotlin SDK release page. It is already used with Streamable HTTP by McpSdkConnectorClient; do not add another MCP client or upgrade without protocol conformance and regression tests.
+- Existing MCP trust pins in McpToolApprovalStore bind approval to the complete tool definition fingerprint. A pin is not a grant to execute arbitrary tool calls.
+- AppFunctions is implemented as an outbound-to-NOUS exposure surface, not a general-purpose cross-app discovery API. It is experimental, Android 16+ and the Connected Apps Gemini integration requires Google's developer preview. Ordinary apps cannot assume the privileged EXECUTE_APP_FUNCTIONS permission.
+- A2A has not yet been implemented in NOUS as a remote-agent client. Keep it separate from MCP: A2A delegates a goal/task to an independent agent; MCP connects to a tool/data server.
+
+### New framework research: Google ADK for Kotlin 2.1.0
+
+**Finding:** Google ADK Kotlin is now a serious candidate for an isolated architecture proof of concept, not an automatic dependency adoption.
+
+- The official google/adk-kotlin repository reports version 2.1.0 (released 2026-12-14), with composable agents, runners, sessions, memory, tools, Kotlin/Java interoperability, a shared JVM/Android MCP toolset, and an A2A module.
+- Its documented Android backends include LiteRT-LM (local, tool calling), ML Kit Gemini Nano (local, currently beta and model/device dependent) and Firebase AI (cloud). The Android examples include Room-persisted sessions, ML Kit, LiteRT-LM and Firebase AI.
+- The repository changelog for 2.1.0 records the shared JVM/Android MCP toolset and A2A work. This makes ADK a potential adapter for agent runtime and remote-agent interoperability.
+- **Version-coordinate discrepancy:** the Android Developers ADK page still shows google-adk-kotlin-core-android:0.1.0, while the current Kotlin repository README shows google-adk-kotlin-core:2.1.0 and does not list the Android core artifact in its current module table. Do not copy the older Android dependency snippet into NOUS. Resolve the published Maven artifact, variant, Kotlin/KSP compatibility and Android sample version before any dependency is added.
+- The ADK Kotlin README notes that the GenAI SDK-based Gemini model cannot use API-key or GoogleCredentials authentication on Android and directs Android cloud users toward Firebase AI. That does not automatically meet NOUS's existing user-owned Gemini API-key and Free Only routing policy.
+- ADK's A2A and MCP modules may overlap with the current NOUS Kotlin MCP SDK, existing task planner/executor, and proposed A2A adapter. Any prototype must bridge tools into AgentToolRegistry; it must not become a parallel authorization authority or bypass NOUS's encrypted credential handling.
+- **Decision:** do not replace AgentTaskExecutor or add ADK to the production app yet. Build an isolated POC that compares direct LiteRT-LM manual tool calls against ADK Kotlin for a small read-only task, then measure dependency size, cold start, memory, session persistence, testability and policy integration. Adopt only the smallest useful module if it wins.
+
+### Protocol and vendor findings
+
+| Technology | What it actually provides | NOUS decision |
+|---|---|---|
+| Android AppFunctions / Android MCP | On-device app-to-system-agent tool exposure; Android 16+; experimental preview and privileged callers | Preserve the existing default-off read-only bridge; complete actual registration and Gemini Connected Apps testing. Do not assume it lets NOUS invoke every other app. |
+| MCP 2026-07-28 | Standardized tool/resource/prompt access; current spec adds stateless core, multi-round-trip requests, header routing, caching and strengthened authorization | Reuse Kotlin SDK 0.16.0; audit its protocol coverage and security defaults before upgrading. Prefer Streamable HTTP; SSE is deprecated. |
+| A2A 1.0.0 | Agent Cards, task/message/artifact model, task lifecycle, streaming and long-running work | Add a separate curated client after capability registry and trust policy exist. |
+| LiteRT-LM | Android/JVM local inference, GPU/NPU acceleration, structured function calls and manual tool execution | First local-agent implementation target; Full flavor only initially, owner-imported model only. |
+| Google ADK Kotlin 2.1.0 | Multi-agent runtime, tools, sessions, MCP toolset and A2A module; local/cloud Android examples | Isolated POC only; verify Android artifacts and avoid duplicate execution authority. |
+| ML Kit GenAI AgentRunner | Gemini Nano local agent APIs and typed tools | Optional runtime capability only when the device/API reports support; published device list currently excludes the S23. |
+| OpenAI Agents SDK | Mature Python/TypeScript agent runtime with MCP, handoffs, guardrails, tracing and managed/server-side options | Treat as a remote service/agent integration through documented MCP/A2A/API contracts, not an Android-native SDK. |
+| LangGraph, CrewAI, Pydantic AI, Microsoft Agent Framework/Semantic Kernel | Backend/server frameworks for building specialized agents | Do not embed Python/.NET orchestration frameworks into the Android APK. Integrate their deployed agents through A2A/MCP or documented APIs. |
+| SmartThings API Access Apps | OAuth 2.0 service integration for device discovery, state, commands and webhooks | Optional future connector with granular scopes; device-changing commands require exact owner approval. |
+| Samsung Bixby / Automation Studio | Bixby capsules and remote endpoints can invoke externally hosted workflows; SmartThings node integration | Can expose approved NOUS actions to Bixby, but is not a general API for NOUS to invoke Galaxy AI reasoning. |
+
+### Community, issue-tracker and engineering reports
+
+- Android's official android/appfunctions sample repository contains both a sample application and a testing agent. Its issue tracker records real-world concerns including Gemini exposure, test-agent hangs on Android 17, nullable numeric parameter conversion, KMP support and documentation around production invocation. These issues make device-level interoperability testing mandatory; a successful KSP build is not sufficient.
+- InfoQ's 2026-12-09 engineering report on AppFunctions describes service registration mistakes, semantic input validation gaps, generated tool-name mismatches and cases where an apparently valid function was not invoked successfully. It recommends thin domain-layer wrappers, meaningful KDoc, input validation and testing actual agent behavior.
+- Google provides an official AppFunctions Android skill that can inspect a codebase, identify user-facing workflows, generate service/metadata code, refine KDoc and produce ADB test commands. Use it as an audit/reference tool, not as an authority to expose every workflow. Only safe, existing user-facing capabilities should be exposed.
+- The Linux Foundation reported more than 150 A2A-supporting organizations in April 2026, including AWS, Cisco, Google, IBM, Microsoft, Salesforce, SAP and ServiceNow, with production use in several enterprise verticals. This establishes meaningful ecosystem support, not universal interoperability or a guarantee that a particular vendor endpoint is open to consumers.
+- The official MCP Registry is a discovery catalog and API, not a trust certification. A listing, publisher namespace or active status does not prove code safety, ownership, privacy or tool correctness. Registry results must be screened, source/version pinned where possible, and activated only after owner review.
+
+### Capability catalog and resolver — proposed internal contract
+
+Every discovered capability should normalize into a host-owned descriptor with at least:
+
+- Stable capability ID and adapter type (provider, local agent, A2A agent, MCP tool, AppFunction, Android intent, service API).
+- Publisher/owner identity, endpoint/package, protocol and supported version.
+- Human-readable purpose, typed input/output schema, skill tags and supported modalities.
+- Availability state (available, requires setup, requires auth, requires permission, unsupported, offline, unhealthy, revoked).
+- Execution location (device, local network, remote) and data-egress classification.
+- Cost state (free verified, paid, unknown) and quota/budget information.
+- Required owner grants, Android permissions, OAuth scopes and risk level.
+- Health/latency estimate, timeouts, cancellation behavior and idempotency properties.
+- Trust state (built-in, owner-approved, review-required, blocked) and fingerprint/version pin.
+
+The catalog is metadata only. It cannot hold arbitrary executable lambdas supplied by a model, server, package or registry. Only compiled host adapters can bind descriptors to trusted handlers.
+
+### Capability lifecycle
+
+1. Discover from built-in adapters, explicit user connections, Android-supported metadata, curated registries or owner-entered endpoints.
+2. Normalize and validate descriptor fields; reject malformed schemas, unknown cost, unsupported versions and untrusted endpoint changes.
+3. Show the owner what capability, publisher, data access, cost and location are involved before connecting.
+4. Authenticate through the vendor's official OAuth/API flow; store endpoint-specific tokens in the encrypted vault.
+5. Grant only the smallest necessary capability and data scope.
+6. Re-check availability, owner session, consent, cost, data sensitivity and authorization immediately before dispatch.
+7. Execute through the existing registry/executor or a narrow remote adapter; enforce time, size, recursion, tool-round and concurrency bounds.
+8. Verify results independently, retain provenance and present partial/failed status honestly.
+9. Support immediate disable, token revocation, tool-definition invalidation and cache clearing.
+
+### Detailed step-by-step implementation plan
+
+**Stage 0 — Mission and inventory (documentation in PR #208)**
+- Ratify Decision 0001 and update README, AGENTS, ChatGPT project instructions, roadmap, architecture map, research, active handoff and agent-state.
+- Inventory every existing provider, local runtime, task planner, registry, MCP connector, AppFunctions endpoint, Android intent and external OAuth integration.
+- Mark each as implemented, partial, prototype, research-only, unsupported or owner-gated. Do not infer capability from a dependency alone.
+
+**Stage 1 — Reliability and Build379 acceptance**
+- Keep the stale-tool-transcript repair isolated from new interoperability code.
+- Obtain independent review and physical S23 install/ordinary-question acceptance.
+- Verify the current main release and APK provenance; no interoperability dependency is allowed to destabilize the immediate chat fix.
+
+**Stage 2 — Capability catalog/resolver**
+- Define typed CapabilityDescriptor, CapabilityAvailability, CapabilityTrust, CapabilityCost, DataEgressClass and adapter contracts.
+- Build a read-only projection from existing AgentToolRegistry, provider catalog, local model state, AppFunctions, MCP connector profiles and owner-linked services.
+- Unit-test stale/unknown/unavailable descriptors, changed fingerprints, cost unknown, revoked grants, owner lock, guest mode, unsupported protocol versions and offline state.
+- No new executable capability or permission is introduced in this stage.
+
+**Stage 3 — Local agent on the S23**
+- Use the existing Full-only LiteRT-LM engine and a verified compatible model bundle; no model weights in the APK.
+- Add a structured local conversation result that can represent text and tool calls.
+- Provide only registry-derived tool declarations; set automaticToolCalling=false.
+- Manually validate every tool call and dispatch through AgentToolRegistry/AgentTaskExecutor; feed a bounded tool response back to the model.
+- Start with read-only web/source tools and offline-safe local utilities. Keep local writes and external actions approval-gated.
+- Compare direct LiteRT-LM integration with ADK Kotlin 2.1.0 in a separate POC. Do not adopt ADK unless it preserves all authorization boundaries and meets APK/memory/startup budgets.
+- Model import remains explicit, owner-initiated, checksum-verified, storage/RAM-preflighted and revocable.
+
+**Stage 4 — AppFunctions and Gemini Connected Apps**
+- Audit existing KSP-generated service IDs, app metadata, output schemas, consent generation and owner-session invalidation.
+- Run the official Android AppFunctions testing agent and ADB registration/list/invoke commands on API 36+ hardware.
+- Apply for the Connected Apps Platform preview; owner must approve Google terms, Play app linkage, public metadata, privacy/terms URLs and tester list.
+- Test actual Gemini invocation of each submitted function and verify return values against NOUS source data.
+- Keep default-off and read-only; no private chat, credentials, notes or arbitrary task execution.
+
+**Stage 5 — Curated MCP services**
+- Reuse McpSdkConnectorClient, McpToolApprovalStore, existing OAuth/PKCE and endpoint validation.
+- Audit Kotlin SDK 0.16.0 against MCP 2026-07-28 changes and official conformance tests.
+- Integrate one concrete read-only service at a time using a host-authored adapter, pinned HTTPS endpoint and complete tool-definition fingerprint.
+- Use OAuth resource/audience binding, short-lived tokens and separate credentials per endpoint. Never forward Gemini/OpenRouter credentials.
+- Treat MCP Registry results as leads, not verified providers. Require source/license/version/security review before enabling any new server.
+
+**Stage 6 — Remote A2A agents**
+- Add a minimal client for A2A v1.0.0 with user-approved HTTPS Agent Cards or pinned endpoints.
+- Validate Agent Card URL, TLS, origin, identity, advertised skills, supported protocol/bindings, auth requirements and endpoint-change policy.
+- Start with one bounded task, synchronous response and status polling. Add streaming only after cancellation/reconnect semantics are tested.
+- Support task IDs, contexts, status transitions, cancellation, structured artifacts and user-input-required states.
+- Apply endpoint-specific auth, task budget, output size limits, file-type checks, malware scanning where applicable and prompt-injection isolation.
+- Returned content remains untrusted. It cannot change NOUS policy, register tools, authorize actions or trigger local device changes.
+
+**Stage 7 — App and service adapters**
+- Add documented Android intents/deep links for supported handoffs, clearly distinguishing launch from completed execution.
+- Prioritize one real owner-approved service at a time (e.g., SmartThings OAuth device status before commands).
+- Use narrow OAuth scopes, durable consent, encrypted refresh tokens, endpoint-bound access, revocation and exact action previews.
+- Bixby work is an optional outbound integration: expose selected NOUS workflows through a Samsung-supported capsule/remote endpoint only if owner interest and account eligibility are confirmed.
+
+**Stage 8 — Multi-agent coordination**
+- Let NOUS split complex tasks into bounded specialist subtasks only when it improves the result.
+- Use explicit task dependencies, budgets, context scopes, timeouts and provenance for each delegate.
+- Run parallel agents only for independent, non-conflicting research tasks; serialize state-changing actions.
+- Detect contradictory outputs and ask for more evidence rather than deciding by majority vote.
+- One NOUS task ID owns the lifecycle and final user response.
+
+**Stage 9 — Product acceptance**
+- Verify offline/local, cloud, MCP and A2A paths independently.
+- Verify permission, cost, privacy, owner lock, guest, revocation, cancellation, process death and retry behavior.
+- Record APK size, method count, memory, cold start, model storage, battery/network use and Full/Lite differences.
+- Complete Full/Lite CI, SBOM/OSV, source provenance, exact-main CI and owner-device acceptance before release.
+
+### External owner gates
+
+- Google Connected Apps developer-preview enrollment, Google Play developer account access, intended app listing, privacy/terms URLs and tester selection.
+- Optional SmartThings developer registration, OAuth app, redirect URI and account consent.
+- Optional Samsung developer account and Bixby capsule program eligibility.
+- Explicit consent before downloading/importing local model weights or connecting any new agent/service.
+- Physical Galaxy S23 testing for local LiteRT-LM accelerator/backend and Android AppFunctions. Emulator and chipset identification are not device acceptance.
+
+### Additional research sources checked — 2026-12-16
+
+**Google ADK Kotlin**
+- https://github.com/google/adk-kotlin
+- https://github.com/google/adk-kotlin/blob/main/CHANGELOG.md
+- https://github.com/google/adk-kotlin/tree/main/examples/android
+- https://github.com/google/adk-kotlin/tree/main/a2a
+- https://developers.googleblog.com/announcing-adk-for-kotlin-10-building-production-ready-ai-agents-in-kotlin-android-and-beyond/
+- https://developer.android.com/ai/adk
+
+**LiteRT-LM**
+- https://developers.google.com/edge/litert-lm/android
+- https://github.com/google-ai-edge/LiteRT-LM/blob/main/docs/api/kotlin/getting_started.md
+- https://github.com/google-ai-edge/LiteRT-LM/blob/main/kotlin/java/com/google/ai/edge/litertlm/Conversation.kt
+
+**Android AppFunctions**
+- https://developer.android.com/ai/appfunctions
+- https://developer.android.com/ai/appfunctions/create-manage-connected-apps
+- https://github.com/android/appfunctions
+- https://github.com/android/skills/tree/main/skills/device-ai/appfunctions
+- https://github.com/android/appfunctions/issues
+- https://www.infoq.com/articles/android-appfunctions-agent-interface/
+
+**Protocols and security**
+- https://github.com/a2aproject/A2A/blob/main/docs/specification.md
+- https://a2a-protocol.org/v1.0.0/specification/
+- https://github.com/modelcontextprotocol/modelcontextprotocol
+- https://blog.modelcontextprotocol.io/posts/2026-07-28/
+- https://github.com/modelcontextprotocol/kotlin-sdk/releases
+- https://registry.modelcontextprotocol.io/
+- https://github.com/OWASP/MCP-Security-Testing-Guide
+
+**Agent ecosystems and companies**
+- https://developers.openai.com/api/docs/guides/agents
+- https://openai.github.io/openai-agents-python/mcp/
+- https://adk.dev/community/
+- https://www.linuxfoundation.org/press/a2a-protocol-surpasses-150-organizations-lands-in-major-cloud-platforms-and-sees-enterprise-production-use-in-first-year
+- https://developer.smartthings.com/docs/getting-started/what-you-can-build
+- https://developer.samsung.com/automation/index.html
+
+**Research caveats:** vendor documentation and issue trackers change rapidly. Protocol support does not guarantee a public endpoint, free usage, consumer availability, or Android compatibility. Re-check versions, licensing, API terms, pricing and platform eligibility before every dependency or service integration.
