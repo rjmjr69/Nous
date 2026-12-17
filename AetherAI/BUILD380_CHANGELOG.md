@@ -222,3 +222,10 @@ The Android process-death test now installs the Lite debug variant instead of Fu
 - Final download-navigation hardening: the dialog action is explicitly **Close · keep downloading**; download byte progress and failure/cancellation outcomes are also mirrored to the persistent local-engine status after the guide is dismissed.
 - A `LocalModelDownloadGate` serializes starter-model transfers. A second explicit start waits for the active transfer and then reuses the exact-size/SHA-256 verified file rather than deleting/racing the in-flight `.download` partial. A coroutine concurrency regression test covers the gate.
 - The active starter-download Job, progress bytes and status are now hoisted to the parent NOUS screen state. Closing and reopening the guide preserves the live progress and Cancel download control; a second transfer remains serialized behind the first.
+
+
+## Owner-reported download panel exit defect — 2026-12-17
+
+- Owner confirmed the Full APK works for ordinary Q&A, but the optional local-model download panel still remained on screen with no usable exit in the physical-device test. The earlier “Close · keep downloading” implementation is therefore **not accepted as fixed**.
+- Follow-up UI correction in MainActivity commit `c2e407f6a1ab7137e16eb1fd5d791261539f1a63`: add a prominent top-right **CLOSE** control, prioritize the model-guide dialog in the app-level Android BackHandler, retain a separate Cancel download control, and explain that closing the panel leaves the transfer running while NOUS remains open.
+- This is a source change only. Exact-head Full/Lite CI, process-death recovery, docs/continuity checks and a new installable APK are required. Owner must retest the actual screen; no device acceptance is claimed until confirmed.
