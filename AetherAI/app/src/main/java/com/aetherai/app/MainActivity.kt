@@ -483,10 +483,10 @@ class MainActivity : ComponentActivity() {
                 accentId = accentColorState
             ) {
                 NousApp(
-                    initialProvider = prefs.getString("provider", "pollinations").orEmpty().ifBlank { "pollinations" }.let { savedProv ->
+                    initialProvider = prefs.getString("provider", "gemini_nano").orEmpty().ifBlank { "gemini_nano" }.let { savedProv ->
                         if (savedProv == "pollinations" && savedKeys["pollinations"].isNullOrBlank()) {
                             listOf("gemini", "openrouter", "groq", "cerebras", "mistral", "openai", "anthropic")
-                                .firstOrNull { !savedKeys[it].isNullOrBlank() } ?: savedProv
+                                .firstOrNull { !savedKeys[it].isNullOrBlank() } ?: "gemini_nano"
                         } else savedProv
                     },
                     initialProviderKeys = savedKeys,
