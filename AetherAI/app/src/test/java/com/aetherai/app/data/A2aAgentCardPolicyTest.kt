@@ -10,7 +10,11 @@ class A2aAgentCardPolicyTest {
         endpoint: String = "https://agent.example.com/a2a/v1",
         binding: String = "JSONRPC",
         protocolVersion: String = "1.0",
-        extra: String = ""
+        skillsJson: String = """[{"id":"research","name":"Research","description":"Find and summarize public sources","tags":["research","web"]}]""",
+        securitySchemesJson: String = """{"oauth":{"openIdConnectSecurityScheme":{"openIdConnectUrl":"https://agent.example.com/.well-known/openid-configuration"}}}""",
+        securityRequirementsJson: String = """[{"schemes":{"oauth":{"list":["openid","profile"]}}}]""",
+        capabilitiesField: String = """"capabilities":{"streaming":true,"pushNotifications":false},""",
+        defaultInputModesField: String = """"defaultInputModes":["text/plain"],"""
     ) = """
         {
           "name": "Research Agent",
@@ -20,17 +24,12 @@ class A2aAgentCardPolicyTest {
           "supportedInterfaces": [
             {"url": "$endpoint", "protocolBinding": "$binding", "protocolVersion": "$protocolVersion"}
           ],
-          "capabilities": {"streaming": true, "pushNotifications": false},
-          "securitySchemes": {
-            "oauth": {"openIdConnectSecurityScheme": {"openIdConnectUrl": "https://agent.example.com/.well-known/openid-configuration"}}
-          },
-          "securityRequirements": [{"schemes": {"oauth": {"list": ["openid", "profile"]}}}],
-          "defaultInputModes": ["text/plain"],
+          $capabilitiesField
+          "securitySchemes": $securitySchemesJson,
+          "securityRequirements": $securityRequirementsJson,
+          $defaultInputModesField
           "defaultOutputModes": ["text/plain", "application/json"],
-          "skills": [
-            {"id": "research", "name": "Research", "description": "Find and summarize public sources", "tags": ["research", "web"]}
-          ]
-          $extra
+          "skills": $skillsJson
         }
     """.trimIndent()
 
@@ -60,7 +59,8 @@ class A2aAgentCardPolicyTest {
 
     @Test
     fun rejectsCardLargerThanBound() {
-        val oversized = card().dropLast(1) + ", \"padding\": \"" + "x".repeat(A2aAgentCardPolicy.MAX_CARD_BYTES) + "\"}"
+        val oversized = card().dropLast(1) + ", \"padding\": \"" +
+            "x".repeat(A2aAgentCardPolicy.MAX_CARD_BYTES) + "\"}"
         val error = runCatching {
             A2aAgentCardPolicy.parsePublicAgentCard(oversized, cardUrl)
         }.exceptionOrNull()
@@ -117,12 +117,10 @@ class A2aAgentCardPolicyTest {
 
     @Test
     fun rejectsDuplicateSkillIds() {
-        val duplicate = card(extra = """,
-          "skills": [
-            {"id": "research", "name": "Research", "description": "One", "tags": ["research"]},
-            {"id": "research", "name": "Second", "description": "Two", "tags": ["research"]}
-          ]
-        """)
+        val duplicate = card(skillsJson = """[
+            {"id":"research","name":"Research","description":"One","tags":["research"]},
+            {"id":"research","name":"Second","description":"Two","tags":["research"]}
+        ]""")
         val error = runCatching {
             A2aAgentCardPolicy.parsePublicAgentCard(duplicate, cardUrl)
         }.exceptionOrNull()
@@ -131,13 +129,13 @@ class A2aAgentCardPolicyTest {
 
     @Test
     fun rejectsMissingRequiredFieldsAndMalformedArrays() {
-        val missingDescription = card().replace("\"description\": \"Summarizes public documentation\",", "")
-        val missingCapabilities = card().replace("\"capabilities\": {\"streaming\": true, \"pushNotifications\": false},", "")
-        val missingModes = card().replace("\"defaultInputModes\": [\"text/plain\"],", "")
-        val missingSkills = card().replace(
-            "\"skills\": [",
-            "\"skills\": []"
+        val missingDescription = card().replace(
+            "\"description\": \"Summarizes public documentation\",",
+            ""
         )
+        val missingCapabilities = card(capabilitiesField = "")
+        val missingModes = card(defaultInputModesField = "")
+        val missingSkills = card(skillsJson = "[]")
         listOf(missingDescription, missingCapabilities, missingModes, missingSkills).forEach { json ->
             val error = runCatching {
                 A2aAgentCardPolicy.parsePublicAgentCard(json, cardUrl)
@@ -151,16 +149,16 @@ class A2aAgentCardPolicyTest {
         val manySkills = (0..A2aAgentCardPolicy.MAX_SKILLS).joinToString(",") {
             """{"id":"skill-$it","name":"Skill $it","description":"Skill description","tags":["test"]}"""
         }
-        val tooManySkills = card(extra = """, "skills": [$manySkills]""")
+        val tooManySkills = card(skillsJson = "[$manySkills]")
         val skillsError = runCatching {
             A2aAgentCardPolicy.parsePublicAgentCard(tooManySkills, cardUrl)
         }.exceptionOrNull()
         assertTrue(skillsError is IllegalArgumentException)
 
         val manyTags = (0..16).joinToString(",") { "\"tag-$it\"" }
-        val tooManyTags = card(extra = """,
-          "skills": [{"id":"one","name":"One","description":"One skill","tags": [$manyTags]}]
-        """)
+        val tooManyTags = card(skillsJson =
+            """[{"id":"one","name":"One","description":"One skill","tags":[$manyTags]}]"""
+        )
         val tagsError = runCatching {
             A2aAgentCardPolicy.parsePublicAgentCard(tooManyTags, cardUrl)
         }.exceptionOrNull()
@@ -169,18 +167,16 @@ class A2aAgentCardPolicyTest {
 
     @Test
     fun rejectsMalformedOneOfSecuritySchemeAndUndeclaredRequirement() {
-        val malformedScheme = card().replace(
-            "\"oauth\": {\"openIdConnectSecurityScheme\": {\"openIdConnectUrl\": \"https://agent.example.com/.well-known/openid-configuration\"}}",
-            "\"oauth\": {\"openIdConnectSecurityScheme\": {}, \"httpAuthSecurityScheme\": {\"scheme\": \"Bearer\"}}"
+        val malformedScheme = card(
+            securitySchemesJson = """{"oauth":{"openIdConnectSecurityScheme":{},"httpAuthSecurityScheme":{"scheme":"Bearer"}}}"""
         )
         val malformedError = runCatching {
             A2aAgentCardPolicy.parsePublicAgentCard(malformedScheme, cardUrl)
         }.exceptionOrNull()
         assertTrue(malformedError is IllegalArgumentException)
 
-        val undeclared = card().replace(
-            "\"schemes\": {\"oauth\":",
-            "\"schemes\": {\"missing\":"
+        val undeclared = card(
+            securityRequirementsJson = """[{"schemes":{"missing":{"list":["scope"]}}}]"""
         )
         val undeclaredError = runCatching {
             A2aAgentCardPolicy.parsePublicAgentCard(undeclared, cardUrl)
@@ -191,8 +187,8 @@ class A2aAgentCardPolicyTest {
     @Test
     fun reportsSignaturePresenceWithoutTrustingIt() {
         val signed = card().replace(
-            "\"skills\": [",
-            "\"signatures\": [{\"protected\": \"abc\", \"signature\": \"xyz\"}], \"skills\": ["
+            "\"skills\":",
+            "\"signatures\": [{\"protected\": \"abc\", \"signature\": \"xyz\"}], \"skills\":"
         )
         val profile = A2aAgentCardPolicy.parsePublicAgentCard(signed, cardUrl)
         assertTrue(profile.signaturePresentButUnverified)
