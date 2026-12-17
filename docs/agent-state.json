@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T03:51:53.228Z",
+  "updated_at_utc": "2026-12-17T03:52:14.228Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1859,8 +1859,8 @@
     "branch": "feature/unified-capability-catalog-20261216",
     "base_branch": "main",
     "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
-    "latest_observed_head_sha": "4a3b491d31bcc2e8881ca1b883f68c45dde306a9",
-    "latest_source_head_sha": "47a32e61ee409a4dcdbaf52f6a1d049f507f2ca8",
+    "latest_observed_head_sha": "73584907deacb99d4040a788aa5dc8f9445105c2",
+    "latest_source_head_sha": "d53126e31d704cec4990dd600cfcd88f290541a0",
     "version_commit_sha": "54d21434ca72ac5d4d07cdd1bdfb8e482989d5f5",
     "build_number": 380,
     "version_name": "1.10.326",
@@ -1895,7 +1895,7 @@
       "source_head_docs_hygiene": "success",
       "source_head_continuity_run": 49969806479,
       "source_head_continuity": "success",
-      "build380_exact_head": "pending; previous exact-head source-verification failure repaired; re-fetch live PR head and poll current workflows",
+      "build380_exact_head": "pending after exact local-model readiness and Penpot bridge fingerprint changes; re-fetch live PR head and poll current workflows",
       "apk_artifacts": "none verified for Build380",
       "build380_source_verification_failure": {
         "head_sha": "1dd23bc1ce6518a9dc64ca232317d1f3feadec67",
@@ -1905,9 +1905,10 @@
         "repair": "ci/test_build378_acceptance_contract.py now requires versionCode 380 and versionName 1.10.326"
       }
     },
-    "next_action": "Re-fetch PR #210 after this handoff/state update; poll exact-head Build380 source verification, Full/Lite tests, lint, R8, APK assembly, SBOM/OSV and process-death. Fix failures; then verify APK metadata/SHA-256/provenance and proceed to the local model download/import UX.",
+    "next_action": "Re-fetch PR #210 after the handoff/state refresh; poll exact-head Build380 source verification, Full/Lite tests, lint, R8, APK assembly, SBOM/OSV and process-death. Fix failures; then verify APK metadata/SHA-256/provenance and proceed to the local model download/import UX.",
     "source_head_after_ci_contract_fix": "2701ee7b796242569b263227aa0a17ad0c9ae072",
-    "latest_docs_checkpoint_sha": "4a3b491d31bcc2e8881ca1b883f68c45dde306a9",
-    "review_context": "An earlier CodeRabbit pre-merge check still described PR #207 scope and suggested moving the capability catalog/keyless files to PR #210. Those changes are intentionally in this PR because #210 is the current capability/keyless mission. Do not remove them as out of scope; re-run review on the current PR head. The Gemini Nano lifecycle/prompt findings and Penpot bridge approval/fingerprint finding have been addressed."
+    "latest_docs_checkpoint_sha": "73584907deacb99d4040a788aa5dc8f9445105c2",
+    "review_context": "An earlier CodeRabbit pre-merge check still described PR #207 scope and suggested moving the capability catalog/keyless files to PR #210. Those changes are intentionally in this PR because #210 is the current capability/keyless mission. Do not remove them as out of scope; re-run review on the current PR head. The Gemini Nano lifecycle/prompt findings and Penpot bridge approval/fingerprint finding have been addressed.",
+    "source_head_exact_model_readiness": "d53126e31d704cec4990dd600cfcd88f290541a0"
   }
 }
