@@ -3,11 +3,16 @@ package com.aetherai.app
 import com.aetherai.app.data.ChatMessage
 import com.aetherai.app.data.LocalAcceleratorMode
 import com.aetherai.app.data.LocalEngineHolder
+import com.aetherai.app.data.LocalEngineSessionGate
 import com.aetherai.app.data.LocalDeviceProvider
 import com.aetherai.app.data.ProviderCatalog
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.yield
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -209,6 +214,42 @@ class LocalDeviceProviderTest {
         val largestCatalogModel = LocalDeviceProvider.recommendedCatalog.maxOf { it.approxSizeBytes }
         assertTrue(LocalDeviceProvider.MAX_IMPORTED_MODEL_SIZE_BYTES >= largestCatalogModel)
         assertEquals(512L * 1024L * 1024L, LocalDeviceProvider.MIN_IMPORT_FREE_SPACE_BYTES)
+    }
+
+    @Test
+    fun localEngineSessionGateWaitsForActiveGenerationBeforeClosingAndRejectsNewWork() = runBlocking {
+        val gate = LocalEngineSessionGate()
+        val operationStarted = CompletableDeferred<Unit>()
+        val finishOperation = CompletableDeferred<Unit>()
+        val closeRequested = CompletableDeferred<Unit>()
+        var closed = false
+
+        val activeGeneration = launch {
+            gate.withOpenSession {
+                operationStarted.complete(Unit)
+                finishOperation.await()
+            }
+        }
+        operationStarted.await()
+
+        val close = async {
+            closeRequested.complete(Unit)
+            gate.close { closed = true }
+        }
+        closeRequested.await()
+        yield()
+        assertTrue(!close.isCompleted)
+
+        val lateGeneration = async {
+            runCatching { gate.withOpenSession { error("Closed engine must not accept work.") } }.isFailure
+        }
+
+        finishOperation.complete(Unit)
+        activeGeneration.join()
+        close.await()
+
+        assertTrue(closed)
+        assertTrue(lateGeneration.await())
     }
 
 }
