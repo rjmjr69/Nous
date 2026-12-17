@@ -5005,7 +5005,7 @@ private fun NousApp(
                             requestId = event.requestId, promptTokens = event.promptTokens,
                             completionTokens = event.completionTokens, totalTokens = event.totalTokens,
                             costCredits = event.costCredits,
-                            sourceContextSummary = webContextText.orEmpty().take(12_000),
+                            sourceContextSummary = com.aetherai.app.data.DiagnosticExportRedactor.redact(webContextText.orEmpty()).take(12_000),
                             toolProposalTrace = observedToolCalls.distinctBy { it.id }.joinToString("; ") { call -> "${call.name} [callId=${call.id}]" }.take(2_000),
                             reasoningText = event.reasoningText,
                             reasoningDetailsJson = event.reasoningDetailsJson,
@@ -12458,7 +12458,7 @@ private fun buildNousToolInventory(
  * routing/tool provenance actually retained by ChatMessage. Missing fields are
  * called out as unrecorded rather than guessed.
  */
-private fun buildConversationClipboard(messages: List<ChatMessage>): String = buildString {
+private fun buildConversationClipboard(messages: List<ChatMessage>): String = com.aetherai.app.data.DiagnosticExportRedactor.redact(buildString {
     appendLine("NOUS conversation + execution trace")
     appendLine("The trace below contains metadata retained by this conversation; it does not invent missing agent or source records.")
     appendLine()
@@ -12508,7 +12508,7 @@ private fun buildConversationClipboard(messages: List<ChatMessage>): String = bu
         }
         appendLine()
     }
-}
+})
  
 private fun buildNousRouteDiagnostics(
     message: ChatMessage?,
