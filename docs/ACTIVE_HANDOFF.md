@@ -1,3 +1,16 @@
+# Live checkpoint — 2026-12-17 handset research and APK direction
+
+**Main at research start:** `69684f4ec729465f2bf2d26651dd1b39f794cf97`.
+**Handset research:** [HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md](HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md).
+**Owner device:** Galaxy S23 is the reference Android handset. Google's current ML Kit direct Gemini Nano/agent matrix does not list S23; Samsung Galaxy AI feature availability is not proof of third-party AICore model access. Treat S23 as a strong Android/local-runtime candidate, but direct AICore agent availability as unconfirmed; probe actual firmware/runtime.
+**Packaging decision:** Lite remains the default, lean, model-independent app. Full is the optional local-inference/power-user edition. Do not bundle large foundation models in either APK; Full may offer explicit, separately downloaded models after device/runtime/memory/storage checks. Lite must still answer via supported keyless/free routes when local models are absent.
+**Market finding:** public sources do not provide a reliable universal count of globally active third-party on-device GenAI-capable phones. Google's ML Kit matrix names dozens of model families across multiple Nano generations, but includes tablets/Chromebooks and conditional rollout; do not translate it into a global installed-base percentage. Omdia/IDC 2026 market forecasts and Counterpoint spec research reinforce the need to support broad midrange/budget Android through Lite.
+**CI / PR state:** PR #204 Android Full/Lite job 154660559528 remains in progress on head 0e1f7061452a9126ec6a9d4eb2a335448048f88a; docs hygiene, continuity and process-death checks passed on that head. Do not merge until Android job completes, current-main reconciliation is verified, and required independent review/approval is satisfied. #210, #211, #221, #222, #223 have historical exact-head passing checks but conflict with newer main; rebase/port and rerun exact-head gates. Current main after this checkpoint's research commit will trigger fresh documentation/recovery validation.
+**Test build:** owner is testing the verified Build378 Full/Lite debug APKs. Physical device installation/acceptance is pending owner feedback; do not call it passed.
+**Next actions:** (1) finish #204 exact-head Android CI and inspect its results; (2) reconcile #210 keyless router/catalog, #221 trusted executor, #223 permission-safe SMS/Bluetooth and #222 emulator reliability against main without overwriting useful work; (3) continue #211 local FunctionGemma as optional Full-only research, not a blocker; (4) keep #199 parser and #203 chat/provenance plus dependency updates moving after conflict resolution; (5) produce a new mainline Full/Lite artifact only after merges and exact-main CI, then verify APK metadata, sizes and hashes.
+
+---
+
 # Live checkpoint — 2026-12-17 20:50 UTC
 
 **Main:** `b2b552d6a85a550773e19326586fdac8844154d2` (PR #212 merged).
