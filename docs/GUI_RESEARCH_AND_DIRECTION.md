@@ -209,3 +209,18 @@ Owner feedback is explicit: the GUI still feels stale, non-fluid, bland and visu
 ## Build380 visual CI failure and correction — 2026-12-17
 
 Exact visual source checkpoint `9146c33d035d3b80eb53211dcc6c3ba8128cf65d` failed Kotlin compilation in `CustomBrandGraphics.kt`: the `InfiniteTransition.animateFloat` extension was not imported. Source verification, repository bootstrap and signing setup passed; compilation failed before unit tests, lint, APK assembly, metadata, SBOM and Full/Lite artifacts. Android CI run `50140236781`; process-death run `50140237391` was still running at the time of this note. No APK was produced from this checkpoint. Add the missing Compose animation extension import, then rerun exact-head Full/Lite, process-death/no-replay, docs hygiene and continuity. Do not offer the prior Build380 artifact as containing this new visual work.
+
+
+## Original visual references inspected — December 17, 2026
+
+The project Library includes three owner-approved prior design references:
+- NOUS Futuristic Assistant Showcase.png (2026-12-05): near-black OLED surfaces, central luminous glass orb, cyan/teal liquid reflections, restrained violet, minimal composer and tools revealed in context.
+- NOUS: Three AI Assistant Design Directions.png (2026-12-05): Quiet Core, Context Appears and Quiet Signal. Adopt Quiet Core + Quiet Signal as the baseline; reveal Context Appears actions only when the task genuinely benefits.
+- Three NOUS App UI Concepts.png (2026-12-05): idle prompt, simple composer, stable navigation and contextual suggestions without persistent clutter.
+
+### Updated Build380 artwork direction
+The initial thin woven Aether Sigil was a first implementation, not the intended finished focal point. It has now evolved into the original **Aether Orb**: a glass-like sphere with fluid light ribbons, radial depth, partial orbit, tiny glints and a subtle breathing highlight. It is drawn with Compose Canvas primitives; it is not a downloaded bitmap or third-party icon. Navigation glyphs remain custom-authored vector paths.
+
+The next GUI iteration must carry the orb language into the app's visual hierarchy without turning the chat into a dashboard: subtle light field, better depth/material treatment, clear active/idle states, and context-sensitive tools. Keep the screen calm and highly legible. Do not copy the reference mockups pixel-for-pixel; use them as design intent and create NOUS-owned geometry and transitions.
+
+Current Aether Orb source commit: ad175105755098fabce0c6625871a3bdc88039af. Exact-head Full/Lite and process-death CI are pending; do not offer an APK until they pass and artifact provenance is verified.
