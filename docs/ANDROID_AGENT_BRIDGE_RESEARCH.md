@@ -576,3 +576,19 @@ These services are useful potential remote integration sources, but none is a ma
 - https://github.com/google/adk-kotlin/issues/738
 - https://github.com/google/adk-kotlin/issues/1174
 - https://github.com/google-ai-edge/LiteRT-LM/issues/2202
+
+
+## Implementation status — 2026-12-17
+
+The first code work has started separately in dependent draft PR #209, based on Build379 PR #207 so the stale-transcript reliability fix remains the parent.
+
+- CapabilityDescriptor now carries source, publisher, protocol/version, HTTPS endpoint origin/fingerprint, execution location, data-egress class, trust state, required auth scopes, modalities, estimated latency, last verification time and idempotency metadata.
+- CapabilityRequirement now supports local-only execution, allowed sources, required modalities, maximum risk, maximum data egress and latency limits.
+- CapabilityGapAnalyzer now deterministically prefers local/private/free/low-latency eligible options and fails closed for blocked publishers, unapproved remote capabilities, unknown remote data handling, non-HTTPS endpoints, and remote MCP/A2A descriptors without protocol-version and endpoint-fingerprint pins.
+- UnifiedCapabilityCatalog merges host-authored cached sources, reports per-source failures without hiding healthy sources, sorts deterministically and rejects duplicate capability IDs.
+- AgentToolRegistryCapabilitySource reuses the existing trusted tool catalog. ProviderCatalogCapabilitySource projects built-in providers/models but defaults remote providers to NEEDS_CONNECTION, REVIEW_REQUIRED and UNKNOWN data egress; the static provider list is not treated as proof of credentials, health, free-tier status or owner consent. Local-device models are FREE but NEEDS_MODULE until a model is actually available.
+- Tests cover source merging/failure, duplicate IDs, local-only constraints, remote owner approval, unknown egress, blocked publishers, risk/modality/latency, provider costs, custom endpoint omission, HTTPS and MCP/A2A pins.
+- PR #209 is draft and dependent on PR #207. Automated checks have not yet run on its exact head because its base is the parent feature branch rather than main. Do not report tests as passed until the dependent PR is retargeted after PR #207 merges and exact-head CI succeeds.
+- No new dependencies, Android permissions, credentials, provider endpoints, model downloads or runtime execution paths are introduced by PR #209. The unified catalog is metadata-only at this stage.
+
+**Next implementation:** add concrete sources for the existing AppFunctions registry and cached MCP connection profiles; then add an optional FunctionGemma 270M local function-router POC. Keep the remote A2A adapter separate and use a minimal Android-compatible Ktor client unless a compatible Android SDK variant is verified.
