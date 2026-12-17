@@ -97,6 +97,14 @@ data class LocalModelFileInfo(
         }
 }
 
+internal class LocalModelDownloadGate {
+    private val mutex = Mutex()
+
+    suspend fun <T> withExclusiveDownload(block: suspend () -> T): T = mutex.withLock {
+        block()
+    }
+}
+
 internal class LocalEngineSessionGate {
     private val mutex = Mutex()
     private var closed = false
@@ -217,7 +225,7 @@ class LocalDeviceProvider(
         const val STARTER_MODEL_SHA256 = "2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139"
         const val STARTER_MODEL_DOWNLOAD_URL = "https://huggingface.co/litert-community/Qwen3-0.6B-int4/resolve/main/qwen3_0.6b_nothink_q4_block32_ekv1280.litertlm"
 
-        private val starterDownloadMutex = Mutex()
+        private val starterDownloadGate = LocalModelDownloadGate()
 
         /**
          * Downloads the Apache-2.0 Qwen3 0.6B INT4 no-think starter model only after an
@@ -238,7 +246,7 @@ class LocalDeviceProvider(
             context: Context,
             allowMetered: Boolean = false,
             onProgress: (downloadedBytes: Long, totalBytes: Long) -> Unit = { _, _ -> }
-        ): Result<LocalModelFileInfo> = starterDownloadMutex.withLock {
+        ): Result<LocalModelFileInfo> = starterDownloadGate.withExclusiveDownload {
             withContext(Dispatchers.IO) {
             val modelDirectory = modelsDirectory(context)
             val target = File(modelDirectory, STARTER_MODEL_FILE_NAME)
