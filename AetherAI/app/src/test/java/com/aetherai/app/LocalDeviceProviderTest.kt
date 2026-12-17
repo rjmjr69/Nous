@@ -5,6 +5,7 @@ import com.aetherai.app.data.LocalAcceleratorMode
 import com.aetherai.app.data.LocalEngineHolder
 import com.aetherai.app.data.LocalEngineSessionGate
 import com.aetherai.app.data.LocalDeviceProvider
+import com.aetherai.app.data.LocalModelDownloadGate
 import com.aetherai.app.data.ProviderCatalog
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -273,6 +274,37 @@ class LocalDeviceProviderTest {
         val largestCatalogModel = LocalDeviceProvider.recommendedCatalog.maxOf { it.approxSizeBytes }
         assertTrue(LocalDeviceProvider.MAX_IMPORTED_MODEL_SIZE_BYTES >= largestCatalogModel)
         assertEquals(512L * 1024L * 1024L, LocalDeviceProvider.MIN_IMPORT_FREE_SPACE_BYTES)
+    }
+
+    @Test
+    fun starterModelDownloadGateSerializesConcurrentTransfers() = runBlocking {
+        val gate = LocalModelDownloadGate()
+        val firstStarted = CompletableDeferred<Unit>()
+        val finishFirst = CompletableDeferred<Unit>()
+        val secondStarted = CompletableDeferred<Unit>()
+
+        val first = async {
+            gate.withExclusiveDownload {
+                firstStarted.complete(Unit)
+                finishFirst.await()
+                "first"
+            }
+        }
+        firstStarted.await()
+
+        val second = async {
+            gate.withExclusiveDownload {
+                secondStarted.complete(Unit)
+                "second"
+            }
+        }
+        yield()
+        assertTrue(!secondStarted.isCompleted)
+
+        finishFirst.complete(Unit)
+        assertEquals("first", first.await())
+        assertEquals("second", second.await())
+        assertTrue(secondStarted.isCompleted)
     }
 
     @Test
