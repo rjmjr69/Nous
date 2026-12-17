@@ -128,3 +128,37 @@ Firebase AI Logic is research-only. There is no google-services.json, Firebase i
 - Firebase AI Logic pricing and Gemini Developer API quotas: https://firebase.google.com/docs/ai-logic/pricing
 - Firebase App Check: https://firebase.google.com/docs/app-check
 - Firebase Android BoM and library versions: https://firebase.google.com/support/release-notes/android
+
+
+## Zero-key local-model delivery research — Google Play AI packs (2026-12-17)
+
+The existing LiteRT-LM integration already provides a local inference engine in the Full flavor, but its current user path requires importing a .litertlm model manually. This is a major first-run friction point. Google Play's beta **Play for On-device AI** is a promising distribution path for the eventual Play release:
+
+- Model weights are distributed as AI packs separately from the base application binary. The base APK stays small; models can be install-time, fast-follow or on-demand.
+- Play provides hosting, delivery, updates and device targeting at no additional delivery charge. AI packs can be targeted to device model/RAM tiers.
+- LiteRT-LM documentation states that model files are commonly hundreds of MB or larger and that Play AI packs can be up to 1.5 GB compressed.
+- On-demand delivery can show download size/progress, Wi-Fi/cellular waiting states and explicit cellular consent for large packs. The user should see model name, exact download size, storage/RAM estimate and data-use consent before starting.
+- AI packs contain model assets only; Kotlin/native runtime libraries remain in the app or feature modules. LiteRT-LM receives the resolved model file path from AiPackManager after the pack reaches COMPLETED.
+
+**Important limitation:** AI packs are a Google Play App Bundle delivery feature, not a generic direct-APK or GitHub-download feature. A sideloaded app can receive REQUIRES_USER_CONFIRMATION; the Play documentation says accepting this may trigger an app update, after which the pack must be requested again. Therefore this cannot solve the immediate GitHub APK testing path by itself.
+
+### Recommended staged delivery
+
+1. Keep the base APK lean and do not bundle hundreds of MB of model weights.
+2. For a Play release, add an on-demand AI pack for a compact, license-cleared model and use Play device targeting for compatible hardware/RAM tiers.
+3. For sideloaded/GitHub test APKs, keep the existing import path until a separately hosted, cryptographically verified model-download service is implemented. Any in-app download must show the source, license, SHA-256, size, storage/RAM preflight and explicit owner consent; do not silently scan or copy external files.
+4. Retain Gemini Nano/AICore as the zero-model-download local route where runtime status is AVAILABLE.
+5. On devices without AICore, show the owner a simple readiness choice: use a compatible optional local model, or enable a disclosed remote fallback once a project-backed keyless service is configured. Never show a false READY state when no model is installed.
+
+### Current NOUS implementation gap
+
+- Full flavor contains LiteRT-LM runtime; Lite flavor does not expose the same local engine.
+- LocalDeviceProvider currently requires an imported .litertlm file and its auto-detection only links already approved internal files; external Downloads discovery is metadata-only and opt-in.
+- No AI pack module, Play AI Delivery Library integration, or trusted hosted model manifest/download path exists in this branch.
+- Do not claim Galaxy S23 Ultra local-model compatibility until the exact model, Snapdragon backend, RAM preflight and actual device test pass.
+
+### References
+- Google Play for On-device AI: https://developer.android.com/google/play/on-device-ai
+- LiteRT-LM Android guide and model delivery notes: https://developers.google.com/edge/litert-lm/android
+- LiteRT-LM Kotlin API guide: https://github.com/google-ai-edge/LiteRT-LM/blob/main/docs/api/kotlin/getting_started.md
+- LiteRT model and runtime overview: https://developers.google.com/edge/litert
