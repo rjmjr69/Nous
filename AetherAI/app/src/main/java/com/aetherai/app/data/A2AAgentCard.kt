@@ -154,7 +154,7 @@ object A2AAgentCardParser {
 
         val digest = MessageDigest.getInstance("SHA-256")
             .digest((expectedOrigin + "\n" + rawJson).toByteArray(StandardCharsets.UTF_8))
-            .joinToString("") { "%02x".format(it) }
+            .joinToString("") { byte -> (byte.toInt() and 0xff).toString(16).padStart(2, '0') }
         return A2AAgentCardSnapshot(
             name = name,
             description = description,
