@@ -680,3 +680,64 @@ Further research found an official Java SDK with a dedicated Android HTTP client
 ### Updated direction
 
 NOUS should treat Android AppFunctions as a valuable way to be called by other assistants, not as a guaranteed way to call every other app. Outbound interoperability is based on MCP, A2A, official app APIs/OAuth, and supported Android intents. Every route must be capability-probed on the actual device and fail closed when platform privileges are unavailable.
+
+
+## Deeper source audit: AppFunctions and A2A SDK — 2026-12-17
+
+### Existing NOUS AppFunctions implementation is more complete than a simple service stub
+
+Source audit confirms:
+
+- AndroidX AppFunctions dependency is already `androidx.appfunctions:appfunctions:1.0.0` with KSP/compiler integration; no library upgrade is needed for this mission step.
+- `BaseNousAppFunctionService` uses current `@AppFunctionServiceEntryPoint` and `@AppFunctionDeclaration` annotations.
+- The three declared methods are `listAvailableResearchFunctions`, `searchPublicWeb` and `previewPublicSource`; only the latter two execute public read-only research. The list function is discovery metadata.
+- All three declarations are disabled by default. `NousAppFunctionRuntimeBridge.applyFunctionAvailability` uses `AppFunctionManager.setAppFunctionEnabled` to enable/disable the functions only after an explicit owner setting. A durable disable marker, generation gate, active owner UI session and guest-mode checks fail closed.
+- Search and preview calls are executed through `NousAgentToolRuntime.executeReadOnlyCall`, with bounded input/output, safe public HTTPS URL validation and owner rechecks.
+- The internal registry tool names `nous.web_search` and `nous.fetch_source_preview` match the AppFunction adapter allowlist.
+- `AppFunctionCapabilityCatalogSource` is a metadata projection, not the actual enable/disable authority. Its caller must combine the live owner/session gate, persisted consent and current Android AppFunctionManager enablement before returning any eligible entries.
+
+### Android platform permission boundary
+
+The current official AppFunctions guidance states that an app can call functions declared in its own package; discovering/calling other apps' functions requires the privileged `EXECUTE_APP_FUNCTIONS` permission, which Android grants to authorized system assistants. A third-party app must not infer that permission from being installed, having AppFunctions, or holding `ROLE_ASSISTANT`.
+
+PR #212 adds a diagnostics-only probe for:
+- AppFunctions API availability and NOUS service declaration.
+- Assistant role available/held.
+- `EXECUTE_APP_FUNCTIONS` and `EXECUTE_APP_FUNCTIONS_SYSTEM` runtime grant state.
+- Separate booleans for exposing NOUS's own functions versus invoking other/system functions.
+
+No permission is requested and no other app is queried or invoked. The actual Samsung Android build must be probed before any outbound AppFunctions adapter is considered.
+
+### Official A2A Java SDK security and Android audit
+
+The official `a2a-java` project has an Android-specific `AndroidA2AHttpClient` in `extras/http-client-android`.
+
+Verified from source:
+- Uses `HttpURLConnection` and supports JSON-RPC HTTP and SSE.
+- Default connect timeout 15 seconds; read timeout 60 seconds.
+- Default response-body limit 10 MB.
+- Redirects are disabled by default; explicitly enabled redirects are limited to one same-origin hop.
+- The public client constructor accepts SSE parser and redirect-header policy configuration. A package-private constructor accepts a custom proxy and SSLSocketFactory; a third-party host app cannot directly inject a custom DNS resolver through the public API.
+- The Android transport module's runtime POM dependencies are the A2A HTTP-client abstraction and A2A spec; its additional dependencies are test-scoped. The core client/JSON-RPC modules still require transitive dependency, DEX and R8/ServiceLoader review.
+- The SDK's own SECURITY.md says it does not enforce inbound/outbound authentication, TLS policy or declared AgentCard SecuritySchemes; these remain the host application's responsibility.
+- Security advisory GHSA-4fpj-g9jf-9rgg documents an Android synchronous POST redirect-following regression in 1.3.0.Final, corrected in 1.3.2.Final. Any SDK experiment must use at least 1.3.2.Final; prefer the latest verified release and run the security suite.
+
+**Architecture decision:** Do not add the A2A SDK dependency yet. NOUS's existing Ktor stack already supports the DNS, redirect, timeout and HTTPS controls required by the mission. Implement a minimal A2A 1.0 JSON-RPC/SSE adapter over the existing hardened Ktor transport first, while using the official SDK and TCK as protocol references. Revisit the official SDK only if its dependency graph is small and a custom transport can preserve NOUS endpoint/DNS policy.
+
+### A2A client requirements before any remote agent can be used
+
+- Discover Agent Cards only from owner-added HTTPS origins; reject userinfo, fragments, unexpected ports, IP literals and private/local destinations.
+- Pin the canonical Agent Card and endpoint identity; require explicit owner approval and authentication scopes.
+- Parse and validate protocol version, capabilities, skills and input/output modes; never treat a skill description as executable code or policy.
+- Support bounded `message/send`, `message/stream`, `tasks/get` and `tasks/cancel`; use strict connect/read/overall deadlines and cancellation.
+- Parse SSE with bounded line/event/total-byte limits; do not buffer unbounded event streams.
+- Limit message, artifact and JSON payload sizes; validate MIME types, URLs, file names and hashes; do not automatically open or execute artifacts.
+- Remote agent output remains untrusted. No agent-to-agent chaining, external writes, purchases or account actions without a separate NOUS host adapter and owner approval.
+- Store credentials in encrypted app-private storage, never in Agent Cards or ordinary logs; redact Authorization headers and sensitive task data from diagnostics.
+
+### Ecosystem and community findings
+
+- Google Android documentation and AOSP permission metadata support the AppFunctions directionality limitation; Connected Apps is the supported path for Gemini to call NOUS.
+- A2A Java SDK's public security advisory history is material: the Android redirect bug was fixed in 1.3.2.Final. This is why protocol conformance alone is not sufficient; transport security must be audited.
+- LiteRT-LM GitHub issues/discussions include reports of GPU/NPU backend instability and requests for richer constrained-decoding APIs. The FunctionGemma POC therefore uses CPU and manual tool proposals, not GPU/NPU or automatic execution.
+- Soniqo's Apache-2.0 speech-android repository is a concrete third-party FunctionGemma/LiteRT-LM Android reference; its S23 Ultra metrics are not guaranteed on the base S23.
