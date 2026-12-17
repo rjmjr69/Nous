@@ -46,7 +46,7 @@ internal object GeminiNanoRequestPolicy {
     }
 
     fun buildContents(history: List<ChatMessage>): List<Content> {
-        val selected = history.asSequence()
+        val selected = history
             .filter {
                 it.protocolRole.isBlank() &&
                     it.toolCallId.isBlank() &&
