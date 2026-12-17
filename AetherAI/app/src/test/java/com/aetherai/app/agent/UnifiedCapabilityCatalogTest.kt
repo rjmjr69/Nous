@@ -250,4 +250,36 @@ class UnifiedCapabilityCatalogTest {
         assertTrue(providers.none { it.publisherId == "custom" })
     }
 
+    @Test
+    fun unifiedCatalogProjectsExistingToolRegistryAndProviderCatalogTogether() {
+        val registry = AgentToolRegistry(
+            GuestSessionManager(),
+            AgentApprovalGrantManager({ it == "owner" }),
+            isOwnerSessionActive = { it == "owner" }
+        )
+        registry.register(
+            AgentToolSpec(
+                name = "web.search",
+                description = "Search public web sources.",
+                argumentTypes = mapOf("query" to AgentArgumentType.STRING),
+                requiredArguments = setOf("query"),
+                capabilityTags = setOf("web_search", "research"),
+                cost = CapabilityCost.FREE
+            ),
+            AgentToolHandler { AgentToolResult(AgentToolResultStatus.SUCCEEDED, "ok") }
+        )
+        val catalog = UnifiedCapabilityCatalog(
+            listOf(
+                AgentToolRegistryCapabilitySource(registry),
+                ProviderCatalogCapabilitySource()
+            ),
+            clock = { 9000L }
+        ).snapshot()
+
+        assertEquals(9000L, catalog.observedAtMillis)
+        assertTrue(catalog.capabilities.any { it.id == "web.search" })
+        assertTrue(catalog.capabilities.any { it.source == CapabilitySource.MODEL_PROVIDER })
+        assertTrue(catalog.sourceStatuses.all { it.available })
+    }
+
 }
