@@ -439,3 +439,10 @@ Latest code commit: `c2e407f6a1ab7137e16eb1fd5d791261539f1a63`. The subsequent c
 
 
 **Additional priority projects found:** Knotwork (Apache-2.0; local LiteRT-LM + typed pipeline graph + MCP + execution-side approval), PokeClaw (Apache-2.0; keyless Gemma 4 E2B local phone agent but Accessibility-based and latency-heavy), EdgeCat (Apache-2.0; LiteRT-LM planner/executor/evaluator, status note dated May 2026), Mobile Agent (MIT; WorkManager downloads with SHA-256/size/min-RAM catalog and MCP catalog fallback), and MCP-Phone-Use (self-hosted public HTTPS relay + Accessibility; test harness only). Full comparison and NOUS actions are in the research report. Knotwork and Mobile Agent are the highest-priority architecture/download references; no code import is approved.
+
+
+## December 17 visual and continuity work
+- Owner feedback: GUI remains stale, bland and insufficiently fluid. This is now a first-class release requirement.
+- PR #210 now contains original Canvas-drawn Aether Sigil motion and custom navigation glyphs in CustomBrandGraphics.kt, plus idle welcome and Chat/Tasks/Search navigation replacements in MainActivity.kt. Exact commits: 0f1aaa4b724d113ca44311876474ab60e81c9956 and 6c843f52f19ae58dcbef9a3004ca537293af9440. Exact-head CI pending.
+- Added project-chat ingestion protocol/register. Future agents must distinguish complete transcript review from snippets and handoff summaries. Project chat threads are not guaranteed enumerable; full owner-exported Markdown/PDF is required for coverage.
+- Added OpenAI architecture research: Responses API / typed tool loop, Java SDK (no separately documented Android Kotlin SDK), Agents SDK/API patterns, Realtime ephemeral credentials and Apps SDK/MCP distinction. No API provider activated.
