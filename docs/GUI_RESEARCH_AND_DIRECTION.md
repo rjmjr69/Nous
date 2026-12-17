@@ -298,3 +298,8 @@ The owner chose a combination of concepts 2 and 3, explicitly removing concept 3
 Implementation commit: `3188a6a59832a98e2670069811a0c4955d591e07` (ringless Aether Seed; same public composable API). The earlier infinite orbit and external satellite glints are absent. The one-shot entrance is 1.35 seconds and settles fully. No new dependency, permission, image asset or idle loop was added.
 
 Originality is a design objective, not a provable global fact; perform visual prior-art and trademark review before making exclusivity claims. Next: extend the visual grammar to the bespoke navigation glyphs, composer/send/voice controls and adaptive button surfaces; verify visual quality and accessibility on device. No screenshot/device acceptance is claimed from source inspection alone.
+
+
+### Header refinement — 2026-12-17
+
+The ChatTopBar no longer animates a logo glow indefinitely or encloses the Aether Seed in a decorative circle with detached glints. It uses the mark directly and replaces the generic More icon with the original NOUS three-node glyph on a 48dp target. Menu actions remain available. This continues the rule that identity motion settles and idle UI does not animate without a meaningful runtime state.
