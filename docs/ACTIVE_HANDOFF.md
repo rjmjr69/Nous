@@ -9,9 +9,9 @@ NOUS is an interoperable Android assistant and task-execution orchestrator. The 
 ## Mainline and Build380 candidate
 
 - Main: `6c360b88e494770e09a364e6989e048a12eaa951`; latest integrated app remains **Build378 / 1.10.324 / versionCode 378**.
-- Active code PR: [#210](https://github.com/rjmjr69/Nous/pull/210), branch `feature/unified-capability-catalog-20261216`, PR head **`2a0bc09b4d901d94b7f9a0ed0e0b811bf3a1b62d`**, latest source-code head **`76b154b7d5f16736d0d40eddb8a34ae44fef0b0f`**, base main, **355 ahead / 0 behind**, 65 changed files. Candidate **Build380 / 1.10.326 / versionCode 380**.
+- Active code PR: [#210](https://github.com/rjmjr69/Nous/pull/210), branch `feature/unified-capability-catalog-20261216`, PR head and latest source-code head **`243402cbcf1f0b67d9cc2d0163d89aefc34928a6`**, base main, **360 ahead / 0 behind**, 65 changed files. Candidate **Build380 / 1.10.326 / versionCode 380**.
 - Main history has been reconciled; the branch is 0 commits behind main.
-- Exact-head CI on `2a0bc09b4d901d94b7f9a0ed0e0b811bf3a1b62d`: Android Full/Lite `49986003381` **pending**; process-death/no-replay `49986003409` **pending**; Docs hygiene `49986003340` **pending**; Continuity `49986003442` **queued**.
+- Exact-head CI on `243402cbcf1f0b67d9cc2d0163d89aefc34928a6`: Android Full/Lite `49986292334` **in progress**; process-death/no-replay `49986292304` **pending**; Docs hygiene `49986292300` **pending**; Continuity `49986292303` **passed**.
 - PR #210 remains open and unmerged. No Build380 APK artifact is verified. Independent human approval remains required.
 
 ## Build380 implementation
@@ -19,7 +19,7 @@ NOUS is an interoperable Android assistant and task-execution orchestrator. The 
 - Unified read-only capability catalog across local tools, provider metadata, Android AppFunctions and owner-reviewed MCP definitions. Discovery does not grant execution authority.
 - Keyless Gemini Nano through ML Kit GenAI Prompt API 1.0.0 / Android AICore. No user Gemini API key or bundled model weights; runtime support is device-specific.
 - First-run now presents the keyless route as the default: NOUS probes Android-managed AI, with optional local-model download or provider setup later. API-key connections are explicitly optional; paid routes remain disabled unless approved.
-- Gemini Nano requests use native alternating ML Kit USER/MODEL content turns, separate system instructions, bounded history/output and tool-transcript filtering.
+- Gemini Nano requests use native alternating ML Kit USER/MODEL content turns, separate system instructions, bounded history/output and tool-transcript filtering. The provider no longer carries duplicate prompt-size constants; the request policy is the single bounds authority.
 - Optional Qwen3 0.6B INT4 NO-THINK: 347,251,840 bytes, Apache-2.0, SHA-256 `2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139`. Download requires owner confirmation, unmetered network by default, exact size/hash verification, progress and cancellation. Manual import is storage-bounded with a 512 MB reserve and 6 GB ceiling.
 - Canonical model-vault path checks restrict resolution/deletion to direct child files in NOUS's private `filesDir/models`; tests cover traversal/outside paths and safe deletion.
 - LiteRT-LM Engine/Conversation work runs on a dedicated single-thread executor; a session gate serializes generation against unload/model replacement. Collector cancellation propagates; late work is rejected after close begins.
