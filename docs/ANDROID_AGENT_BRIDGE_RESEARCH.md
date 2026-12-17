@@ -196,3 +196,11 @@ Official Android platform contract: AppFunctionService is system-bound using the
 ## Consolidation note — 2026-12-13 UTC
 
 The AppFunctions runtime, Android manifest registration, exposure policy, owner-session gating and tests from PRs #169/#170 have been carried into the single Build378 integration candidate PR #171. The external Google Connected Apps preview, Play listing linkage, tester enrollment and physical Android 16+ acceptance remain unverified owner/platform gates; implementation of AppFunctions alone does not establish Gemini availability on a device.
+
+## A2A Agent Card parser — merged to main 2026-12-17
+
+The bounded A2A Agent Card metadata parser and its unit tests were merged in commit `4826a13fee72ac86221b42ac6c851c64f49a6ac3` (PR #231). It accepts only normalized HTTPS URL shapes, constrains the advertised agent endpoint to the same origin, bounds the card and metadata sizes, rejects unsupported protocol versions and duplicate skill IDs, and fingerprints the raw card metadata.
+
+**Security boundary:** the parser does not perform DNS resolution, fetch remote cards, or invoke remote agents. Its hostname check is syntax validation only; it is not proof that a hostname resolves to a public IP. Any future discovery HTTP client must independently resolve and reject private, loopback, link-local, multicast and reserved addresses; defend against DNS rebinding; revalidate every redirect and connection target; enforce response-size/time limits; and preserve same-origin policy. Agent-card descriptions, examples, tags and advertised security schemes remain untrusted metadata, never execution authority or permission grants.
+
+The parser is a foundation only. Remote agent invocation, credential handling, background polling and automatic execution are not implemented by this merge.
