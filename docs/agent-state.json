@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T05:23:00Z",
+  "updated_at_utc": "2026-12-17T05:30:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -29,7 +29,7 @@
       "run_id": 49701934173,
       "source_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
       "conclusion": "success",
-      "note": "Exact-main Build378 Android CI passed on current main d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed. No Build380 artifact is available."
+      "note": "Exact-main Build378 Android CI passed on d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed."
     },
     "note": "Live main is d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed. Exact-main Android CI 49701934173, docs hygiene 49701934161, continuity 49701934152 and recovery snapshot 49701934136 all passed. Build378 remains latest integrated app; Build379 is still branch-only."
   },
@@ -69,7 +69,7 @@
       },
       {
         "name": "Process-death/no-replay",
-        "status": "queued",
+        "status": "in_progress",
         "head_sha": "e426efe12a12b935b23006a0fa6d94f099007b08",
         "run_id": 49980142146
       }
@@ -81,7 +81,7 @@
       "PR #210 consolidates PR #207; do not merge both. Close #207 only after #210 validation.",
       "Build380 includes keyless Gemini Nano, verified optional Qwen3 0.6B INT4 download, unified capability catalog, and obsolete App Factory/social WebView cleanup. Runtime model-load/inference proof remains outstanding."
     ],
-    "next": "Poll exact-head Build380 Android run 49980142116 and process-death run 49980142146; repair any source failures, validate Qwen runtime on-device, and resolve the current review thread only after its regression test passes."
+    "next": "Poll exact-head Build380 Android run 49980142116 and process-death run 49980142146; repair failures, validate Qwen runtime on-device, and resolve the current review thread only after the regression test passes."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -2185,24 +2185,24 @@
     {
       "pr": 208,
       "branch": "research/agent-interop-refresh-20261216",
-      "head_sha": "5db79a59d2929ca5117703b86c37160463521a64",
-      "status": "DOCS_GATES_PASSED_ON_PREVIOUS_HEAD_RERUN_REQUIRED_AFTER_LEDGER_HANDOFF",
+      "head_sha": "cfbbdafab10d9d59fd1d0f7e98b06c54cb202a7e",
+      "status": "DOCS_HYGIENE_AND_CONTINUITY_PASSED_ZERO_UNRESOLVED_THREADS",
       "checks": [
         {
           "name": "Docs hygiene",
-          "run_id": 49979984955,
+          "run_id": 49980754270,
           "status": "success",
-          "head_sha": "5db79a59d2929ca5117703b86c37160463521a64"
+          "head_sha": "cfbbdafab10d9d59fd1d0f7e98b06c54cb202a7e"
         },
         {
           "name": "Continuity",
-          "run_id": 49979984949,
+          "run_id": 49980754291,
           "status": "success",
-          "head_sha": "5db79a59d2929ca5117703b86c37160463521a64"
+          "head_sha": "cfbbdafab10d9d59fd1d0f7e98b06c54cb202a7e"
         }
       ],
       "unresolved_review_threads": 0,
-      "next": "All 11 review threads have been resolved after verifying the corrections. Rerun docs hygiene and continuity after the latest handoff/ledger commits before merging PR #208."
+      "next": "All 11 review threads were verified and resolved. The following combined state/handoff commit requires a fresh docs hygiene and continuity run before merge."
     },
     {
       "pr": 211,
@@ -2241,17 +2241,17 @@
         {
           "name": "Docs hygiene",
           "run_id": 49980150919,
-          "status": "in_progress",
+          "status": "success",
           "head_sha": "26b9c48aac7a21854202145afb556a0e82341952"
         },
         {
           "name": "Process-death/no-replay",
           "run_id": 49980150808,
-          "status": "queued",
+          "status": "in_progress",
           "head_sha": "26b9c48aac7a21854202145afb556a0e82341952"
         }
       ],
-      "next": "Confirm the @RequiresApi helper fixes RoleManager.isRoleHeld lint; preserve diagnostics-only behavior and do not request assistant role or privileged permission."
+      "next": "Confirm @RequiresApi helper fixes RoleManager.isRoleHeld lint; preserve diagnostics-only behavior."
     }
   ],
   "github_cleanup_findings": {
