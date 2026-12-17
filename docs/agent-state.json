@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T14:57:00Z",
+  "updated_at_utc": "2026-12-17T15:00:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1947,7 +1947,7 @@
       "kind": "github_actions",
       "id": "49988088708",
       "branch": "feature/unified-capability-catalog-20261216",
-      "head_sha": "599af8255e7c2fde94967dd63085d1dfbeb27321",
+      "head_sha": "599af8255e7c2fde94967dd85d1dfbeb27321",
       "workflow": "NOUS Android CI — committed source",
       "job_ids": [
         "154085005764"
@@ -1964,7 +1964,7 @@
       "kind": "github_actions",
       "id": "49988088671",
       "branch": "feature/unified-capability-catalog-20261216",
-      "head_sha": "599af8255e7c2fde94967dd63085d1dfbeb27321",
+      "head_sha": "599af8255e7c2fde94967dd85d1dfbeb27321",
       "workflow": "NOUS Android agent process-death recovery test",
       "job_ids": [
         "154084917502"
@@ -1978,7 +1978,7 @@
       "kind": "github_actions",
       "id": "49988088744",
       "branch": "feature/unified-capability-catalog-20261216",
-      "head_sha": "599af8255e7c2fde94967dd63085d1dfbeb27321",
+      "head_sha": "599af8255e7c2fde94967dd85d1dfbeb27321",
       "workflow": "Docs hygiene",
       "job_ids": [
         "154084886685"
@@ -1992,7 +1992,7 @@
       "kind": "github_actions",
       "id": "49988088784",
       "branch": "feature/unified-capability-catalog-20261216",
-      "head_sha": "599af8255e7c2fde94967ddd1dfbeb27321",
+      "head_sha": "599af8255e7c2fde94967dd85d1dfbeb27321",
       "workflow": "NOUS Agent Continuity Gate",
       "job_ids": [
         "154084886864"
@@ -2006,7 +2006,7 @@
       "kind": "github_actions",
       "id": "49988088708",
       "branch": "feature/unified-capability-catalog-20261216",
-      "head_sha": "599af8255e7c2fde94967dd63085d1dfbeb27321",
+      "head_sha": "599af8255e7c2fde94967dd85d1dfbeb27321",
       "workflow": "NOUS Android CI — committed source",
       "job_ids": [
         "154085005764"
@@ -2024,7 +2024,7 @@
       "kind": "github_actions",
       "id": "49988088671",
       "branch": "feature/unified-capability-catalog-20261216",
-      "head_sha": "599af8255e7c2fde94967dd63085d1dfbeb27321",
+      "head_sha": "599af8255e7c2fde94967dd85d1dfbeb27321",
       "workflow": "NOUS Android agent process-death recovery test",
       "job_ids": [
         "154084917502"
@@ -2039,7 +2039,7 @@
       "kind": "github_actions",
       "id": "49988088744",
       "branch": "feature/unified-capability-catalog-20261216",
-      "head_sha": "599af8255e7c2fde94967dd63085d1dfbeb27321",
+      "head_sha": "599af8255e7c2fde94967dd85d1dfbeb27321",
       "workflow": "Docs hygiene",
       "job_ids": [
         "154084886685"
@@ -2054,7 +2054,7 @@
       "kind": "github_actions",
       "id": "49988088784",
       "branch": "feature/unified-capability-catalog-20261216",
-      "head_sha": "599af8255e7c2fde94967ddd1dfbeb27321",
+      "head_sha": "599af8255e7c2fde94967dd85d1dfbeb27321",
       "workflow": "NOUS Agent Continuity Gate",
       "job_ids": [
         "154084886864"
