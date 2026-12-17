@@ -28,7 +28,7 @@ NOUS is an interoperable Android assistant and task-execution orchestrator. The 
 
 ## Research decisions
 
-- Kotlin 2.5.0 is current stable; KGP compatibility and KSP support must be verified together. Keep the Kotlin toolchain canary isolated.
+- Kotlin 2.5.0 is current stable. The official KSP quickstart demonstrates Kotlin 2.5.0 with KSP 2.3.15; current AGP 9.1.1 and Gradle 9.3.1 are within the KGP 2.5.0 matrix. After Build380 stabilizes, test Kotlin/Compose plugin 2.5.0 + KSP 2.3.15 as an isolated canary without unnecessarily upgrading AGP or Gradle.
 - Compose BOM remains 2024.12.01 while current stable is 2026.12.00; upgrade separately after Build380 stabilization.
 - LiteRT-LM upstream source is v0.20.2, but latest verified Android Maven AAR is 0.20.1; keep the pin until 0.20.2 is published.
 - ML Kit GenAI Decisions API Alpha can classify/score on Gemini Nano 4 devices only; never use it to authorize permissions, paid routes or tools.
