@@ -78,3 +78,8 @@ NOUS is an interoperable Android assistant and task-execution orchestrator. The 
 - LiteRT-LM Android: https://developers.google.com/edge/litert-lm/android
 - Google Play AI packs: https://developer.android.com/google/play/on-device-ai
 - Kotlin 2.5.0 compatibility: https://kotlinlang.org/docs/gradle-configure-project.html
+
+
+## Build identity contract
+
+The repository source-verification contract now requires versionCode 380 and versionName 1.10.326 for the active Build380 candidate. Build379 remains the historical PR #207 artifact; it must not be reused as the candidate build identity.
