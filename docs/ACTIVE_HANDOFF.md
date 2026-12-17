@@ -349,7 +349,7 @@ Do not publish an APK until the current Build380 head passes and its artifacts, 
 
 **Mainline:** `main` remains `6c360b88e494770e09a364e6989e048a12eaa951`, Build378 / 1.10.324 / versionCode 378. PR #210 remains open and unmerged.
 
-**Candidate:** PR [#210](https://github.com/rjmjr69/Nous/pull/210), branch `feature/unified-capability-catalog-20261216`, exact documentation/continuity head `4d4937f321f6f28086b5ff888f9475e3174c48a8`; download-flow implementation `f28d4eff7fd92d5c262d390c2e5c204aad9141ea`.
+**Candidate:** PR [#210](https://github.com/rjmjr69/Nous/pull/210), branch `feature/unified-capability-catalog-20261216`, exact PR documentation/continuity head `4a8e173ef35acf1731d54c4b96a7434677533f20`; download-flow implementation `f28d4eff7fd92d5c262d390c2e5c204aad9141ea`.
 
 **Exact-head gates — all passed:** Android Full/Lite CI `50108339412` (#4228), process-death/no-replay `50108339315` (#1419), docs hygiene `50108339471` (#1404), continuity `50108339357` (#1434). Full/Lite tests, lint, APK assembly, release R8/size budgets, CycloneDX SBOM and OSV passed.
 
