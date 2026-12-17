@@ -313,7 +313,6 @@ object DeviceCapabilities {
     }
 
     @SuppressLint("MissingPermission")
-    @SuppressLint("MissingPermission")
     private fun readBluetoothStatus(context: Context, adapter: BluetoothAdapter?): String {
         if (adapter == null) return "Unavailable"
         val hasConnectPermission = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
