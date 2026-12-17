@@ -42,15 +42,27 @@ adb -s emulator-5554 shell settings put global window_animation_scale 0 || true
 adb -s emulator-5554 shell settings put global transition_animation_scale 0 || true
 adb -s emulator-5554 shell settings put global animator_duration_scale 0 || true
 
-apk="$(find "$ROOT/AetherAI/app/build/outputs/apk/full/debug" -maxdepth 1 -type f -name '*-full-debug.apk' -print -quit)"
-if [[ ! -s "$apk" ]]; then
-  echo "Prebuilt Full debug APK missing; assembling as a local/manual fallback."
+apk_dir="$ROOT/AetherAI/app/build/outputs/apk/full/debug"
+apk=""
+if [[ "${NOUS_USE_PREBUILT_APK:-false}" == "true" ]]; then
+  # CI opts in only after its fresh assembleFullDebug step has succeeded.
+  if [[ -d "$apk_dir" ]]; then
+    apk="$(find "$apk_dir" -maxdepth 1 -type f -name '*-full-debug.apk' -print -quit || true)"
+  fi
+  if [[ ! -s "$apk" ]]; then
+    echo "CI selected a prebuilt APK, but the fresh Full debug output is missing." >&2
+    exit 1
+  fi
+else
+  # Manual/local invocation always assembles the current source; never reuse a stale APK.
   (cd "$ROOT/AetherAI" && bash ./gradlew assembleFullDebug --project-prop=nousHostEmulator=true --no-daemon --console=plain --stacktrace)
-  apk="$(find "$ROOT/AetherAI/app/build/outputs/apk/full/debug" -maxdepth 1 -type f -name '*-full-debug.apk' -print -quit)"
-fi
-if [[ ! -s "$apk" ]]; then
-  echo "Full debug APK was not produced at the expected path after prebuild/fallback: $apk" >&2
-  exit 1
+  if [[ -d "$apk_dir" ]]; then
+    apk="$(find "$apk_dir" -maxdepth 1 -type f -name '*-full-debug.apk' -print -quit || true)"
+  fi
+  if [[ ! -s "$apk" ]]; then
+    echo "Fresh Full debug APK was not produced in $apk_dir." >&2
+    exit 1
+  fi
 fi
 
 # Android 15 can expose a ready-looking device before PackageManager/StorageManager
