@@ -78,3 +78,5 @@ Cloud providers are optional advanced integrations. Credentials are never bundle
 
 
 **Engineering checkpoint (2026-12-17):** Build380 application source checkpoint `7beaf12e27ffb626e2ff30e11cd769e17b11ecb9`; Dropbox continuity mirrors: master revision 188, continuation revision 125. Check PR #210 for the live branch head and latest validation runs.
+
+**Exact-source validation trigger:** application code checkpoint `7beaf12e27ffb626e2ff30e11cd769e17b11ecb9`; handoff/ledger checkpoint `a77b373e0c83b4ae622cea8342b7a090db58b02a`. This final README-only commit changes no application code; fresh CI must run on its resulting PR head.
