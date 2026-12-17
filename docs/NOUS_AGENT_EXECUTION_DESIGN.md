@@ -7,9 +7,17 @@
 
 ## 1. Objective
 
-Create a provider-neutral, app-owned execution engine that can turn a natural-language goal into a bounded plan, request permission at the correct point, execute trusted app tools, verify outcomes, recover safely and report progress.
+Implement NOUS as the trusted interoperability orchestrator: turn the owner's desired outcome into a bounded plan, discover and select legitimate local or remote capabilities, coordinate approved agents and tools, request permission at the correct point, execute through app-owned authority, independently verify outcomes, recover safely and report progress.
 
 The model is an untrusted planner and argument proposer. It is never the authorization authority and never the source of truth for whether an external action succeeded.
+
+## 1.1 Interoperable orchestrator boundary
+
+NOUS may delegate bounded work to local models, cloud providers, MCP tool servers, A2A agents, Android AppFunctions, documented Android application interfaces and scoped service APIs. Delegation does not transfer authority. Every external result and model-proposed tool call is untrusted input. All local side effects must re-enter the existing AgentToolRegistry and AgentTaskExecutor; remote side effects require a host-authored connector, endpoint-specific authorization and exact owner approval where consequential.
+
+The existing CapabilityDescriptor/CapabilityGapAnalyzer and AgentToolRegistry.capabilityCatalog describe what may be used; NousCapabilityRegistry separately governs Android permission surfaces. Extend and compose these existing structures; do not create a parallel descriptor or resolver. They do not execute arbitrary code. Protocol adapters translate messages and artifacts; they do not make policy decisions. The task executor owns one NOUS task lifecycle, while each delegate receives only the minimum task-specific context. Results must carry provenance and pass an independent verifier before being represented as completed.
+
+See [Decision 0001](decisions/0001-interoperable-agent-orchestrator.md) and [Android Agent Bridge Research](ANDROID_AGENT_BRIDGE_RESEARCH.md) for the canonical mission and protocol-specific constraints.
 
 ## 2. Existing foundation and gaps
 
