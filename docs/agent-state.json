@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-16T02:29:06.471Z",
+  "updated_at_utc": "2026-12-17T23:45:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1778,5 +1778,12 @@
     "interpretation": "PR199 has 17/17 and PR203 9/9 inline threads resolved; PR205 has 3/3 resolved; PR204 has no current review evidence. Resolved comments are not approvals. Both active candidates require fresh independent review and an authorized approval. Branch-protection API read returned 403.",
     "latest_review_state": "COMMENTED/REVIEW_IN_PROGRESS",
     "approvals_current_candidates": 0
+  },
+  "latest_owner_update": {
+    "date": "2026-12-17",
+    "pr": 212,
+    "branch_head": "updated_by_followup_commit",
+    "summary": "## 2026-12-17 AppFunctions privilege probe correction  Commits `0ca66165f2e3d21c8a40882e0731cabe19990adb` and `e59cea9474ba76c61533a14e022b8702a765fca4` correct the diagnostic so a held assistant role plus `EXECUTE_APP_FUNCTIONS_SYSTEM` is not falsely reported as lacking cross-app invocation privilege. Runtime availability is based on `AppFunctionManager.getInstance(appContext)` rather than AndroidX class presence alone; system privilege still does not bypass NOUS host-adapter or owner-authorization gates. Exact-head Android and process-death checks are pending; Docs and continuity passed.",
+    "exact_head_validation": "pending"
   }
 }
