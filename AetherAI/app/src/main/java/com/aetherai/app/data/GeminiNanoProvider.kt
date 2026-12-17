@@ -2,6 +2,7 @@ package com.aetherai.app.data
 
 import com.google.mlkit.genai.common.FeatureStatus
 import com.google.mlkit.genai.prompt.Generation
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
@@ -45,6 +46,8 @@ class GeminiNanoProvider : AiProvider {
         // The key parameter is intentionally ignored. This provider has no credential path.
         val generativeModel = try {
             Generation.getClient()
+        } catch (error: CancellationException) {
+            throw error
         } catch (error: Exception) {
             throw unavailable("Android AICore could not be initialized on this device.", error)
         }
@@ -52,6 +55,8 @@ class GeminiNanoProvider : AiProvider {
         try {
             val status = try {
                 generativeModel.checkStatus()
+            } catch (error: CancellationException) {
+                throw error
             } catch (error: Exception) {
                 throw unavailable("Android AICore availability could not be checked.", error)
             }
@@ -91,6 +96,8 @@ class GeminiNanoProvider : AiProvider {
                 }
             } catch (error: ProviderException) {
                 throw error
+            } catch (error: CancellationException) {
+                throw error
             } catch (error: Exception) {
                 throw unavailable("Android on-device AI could not complete this request.", error)
             }
@@ -107,9 +114,10 @@ class GeminiNanoProvider : AiProvider {
             .filter { it.protocolRole.isBlank() && it.toolCallId.isBlank() && it.toolCalls.isEmpty() }
             .toList()
             .takeLast(MAX_HISTORY_MESSAGES)
-            .toList()
 
-        val conversation = buildString {
+        // Reserve the instruction prefix and response marker first. Truncation must only
+        // discard old conversation text, never the system instructions or response boundary.
+        val prefix = buildString {
             appendLine("You are NOUS, a helpful Android assistant.")
             if (systemPrompt.isNotBlank()) {
                 appendLine()
@@ -118,14 +126,27 @@ class GeminiNanoProvider : AiProvider {
             }
             appendLine()
             appendLine("## Conversation")
-            selected.forEach { message ->
-                append(if (message.fromUser) "User: " else "Assistant: ")
-                appendLine(message.text.take(MAX_MESSAGE_CHARS))
-            }
-            appendLine()
-            append("## Response")
         }
-        return conversation.takeLast(MAX_TOTAL_PROMPT_CHARS)
+        val suffix = "\n## Response"
+        val availableConversationChars =
+            (MAX_TOTAL_PROMPT_CHARS - prefix.length - suffix.length).coerceAtLeast(0)
+        val retained = mutableListOf<String>()
+        var usedChars = 0
+        for (message in selected.asReversed()) {
+            val line = (if (message.fromUser) "User: " else "Assistant: ") +
+                message.text.take(MAX_MESSAGE_CHARS)
+            val extraChars = line.length + if (retained.isEmpty()) 0 else 1
+            if (usedChars + extraChars <= availableConversationChars) {
+                retained.add(0, line)
+                usedChars += extraChars
+            } else {
+                if (retained.isEmpty() && availableConversationChars > 0) {
+                    retained.add(line.takeLast(availableConversationChars))
+                }
+                break
+            }
+        }
+        return prefix + retained.joinToString("\n") + suffix
     }
 
     private fun unavailable(message: String, cause: Throwable): ProviderException =
