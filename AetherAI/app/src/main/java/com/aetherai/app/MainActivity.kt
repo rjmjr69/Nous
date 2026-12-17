@@ -6612,9 +6612,9 @@ private fun NousApp(
                         },
                         icon = {
                             when (tab) {
-                                "Chat" -> NousCustomIcon(type = NousIconType.CHAT, tint = activeTint, size = 21.dp)
-                                "Research" -> Icon(Icons.Default.Search, contentDescription = null, tint = activeTint, modifier = Modifier.size(21.dp))
-                                "Tasks" -> Icon(Icons.Default.Assignment, contentDescription = null, tint = activeTint, modifier = Modifier.size(21.dp))
+                                "Chat" -> NousOriginalGlyph(type = NousOriginalGlyphType.CHAT, tint = activeTint, size = 21.dp)
+                                "Research" -> NousOriginalGlyph(type = NousOriginalGlyphType.SEARCH, tint = activeTint, size = 21.dp)
+                                "Tasks" -> NousOriginalGlyph(type = NousOriginalGlyphType.TASKS, tint = activeTint, size = 21.dp)
                                 else -> NousCustomIcon(type = NousIconType.TOOLS, tint = activeTint, size = 21.dp)
                             }
                         },
@@ -10582,20 +10582,25 @@ private fun WelcomeScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        NousLogoMark(size = 54.dp)
-        Spacer(Modifier.height(18.dp))
+        NousAetherSigil(
+            modifier = Modifier.semantics { contentDescription = "NOUS Aether Sigil, softly animated" },
+            size = 132.dp,
+            accent = ui.accentColor,
+            secondary = ui.primaryColor
+        )
+        Spacer(Modifier.height(24.dp))
         Text(
             "How can I help?",
             modifier = Modifier.semantics { heading() },
             color = ui.textPrimary,
-            fontSize = 28.sp,
-            lineHeight = 34.sp,
+            fontSize = 29.sp,
+            lineHeight = 36.sp,
             fontWeight = FontWeight.SemiBold,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(9.dp))
         Text(
-            "Your assistant is ready.",
+            "A little less noise. A lot more possibility.",
             color = ui.textMuted,
             fontSize = 14.sp,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
