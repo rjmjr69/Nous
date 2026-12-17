@@ -7,7 +7,6 @@ import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
 import com.google.ai.edge.litertlm.SamplerConfig
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExecutorCoroutineDispatcher
 import kotlinx.coroutines.asCoroutineDispatcher
@@ -123,38 +122,27 @@ object LocalEngineHolder {
             }
             var lastError: Throwable? = null
             for ((label, backend) in candidates) {
-                var candidateEngine: Engine? = null
                 val initialized: Result<Engine> = try {
                     Result.success(
                         withContext(dispatcher) {
-                            Engine(
+                            val engine = Engine(
                                 EngineConfig(
                                     modelPath = modelPath,
                                     backend = backend,
                                     maxNumTokens = LocalDeviceProvider.maxContextTokensForModel(File(modelPath).name),
                                     cacheDir = context.cacheDir.absolutePath
                                 )
-                            ).also { engine ->
-                                candidateEngine = engine
-                                engine.initialize()
-                            }
+                            )
+                            // Upstream LiteRT-LM requires failed initialization to be discarded;
+                            // Engine.close() is valid only after initialize() succeeds.
+                            engine.initialize()
+                            engine
                         }
                     )
                 } catch (cancelled: CancellationException) {
-                    candidateEngine?.let { engine ->
-                        withContext(NonCancellable + dispatcher) { runCatching { engine.close() } }
-                    }
                     throw cancelled
                 } catch (failure: Exception) {
-                    candidateEngine?.let { engine ->
-                        withContext(NonCancellable + dispatcher) { runCatching { engine.close() } }
-                    }
                     Result.failure(failure)
-                } catch (failure: Throwable) {
-                    candidateEngine?.let { engine ->
-                        withContext(NonCancellable + dispatcher) { runCatching { engine.close() } }
-                    }
-                    throw failure
                 }
                 if (initialized.isSuccess) {
                     val session = ActiveSession(
