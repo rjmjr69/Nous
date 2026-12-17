@@ -76,6 +76,13 @@ class AndroidAgentCapabilityProbeTest {
     }
 
     @Test
+    fun systemPermissionDoesNotReportCrossAppFunctionsUnavailableWhenAssistantRoleHeld() {
+        val status = probe(roleHeld = true, executeFunctions = false, executeSystem = true).inspect()
+        assertTrue(status.canInvokeOtherAppFunctions)
+        assertTrue(status.limitations.none { it.contains("cross-app AppFunctions invocation is unavailable") })
+    }
+
+    @Test
     fun oldAndroidBuildFailsClosed() {
         val status = probe(sdk = 35, api = false, service = true, executeFunctions = true).inspect()
 
