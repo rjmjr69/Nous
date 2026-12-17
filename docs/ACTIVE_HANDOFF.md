@@ -3,6 +3,8 @@
 **Observed main:** `5a9aebe42ba0887e8b9835565b41ee45b9c7fadc` (protected; verified from live GitHub).  
 **Latest integrated app:** Build378 / `1.10.324` / versionCode `378`. Build381 and Build382 remain branch candidates, not mainline releases.
 
+**Latest CI remediation — 2026-12-17 23:28 UTC:** PR #234 exact-head Android CI run `50182812125` failed in the committed-source contract suite before Gradle tests because `ci/test_build378_acceptance_contract.py` still asserted Build381 / `1.10.327`, while the stacked integration's `AetherAI/app/build.gradle.kts` is Build382 / `1.10.328`. Updated the contract in commit `86f9882aecd7af27b822760e2161c21de7906363` to assert versionCode 382 and versionName 1.10.328. Docs hygiene `50182812117`, continuity `50182812155`, and process-death `50182812150` passed on the prior code head `9a8d1f5f89be381dc43320927175274fcda153c0`; rerun all exact-head gates on the new commit. This is a stale acceptance-test expectation, not an Android compilation or app runtime failure.
+
 ## Current-main descendants
 
 - **PR #230 — Build381 Adaptive Flow GUI / Copy Chat diagnostics:** branch `feature/gui-redesign-20261217`, head `857074515329a181a844e7198ea36bf16a620409`, 65 ahead / 0 behind. Exact-head Android Full/Lite CI `50171060639`, process-death `50171060398`, docs hygiene `50171060193`, and continuity `50171060359` all passed. Artifact ZIP `17170987493` (67,010,319 bytes) is available from run #4394; its APK contents, package metadata, per-APK sizes and SHA-256 still require inspection. No independent review or Galaxy S23 acceptance is recorded.
