@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T04:15:00Z",
+  "updated_at_utc": "2026-12-17T04:09:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -467,7 +467,7 @@
     "Independent human approval remains required; automated review is not approval.",
     "Owner ARM64 installation and ordinary-question/interrupted-turn acceptance remain pending."
   ],
-  "next_action": "Poll workflow runs 49972352890 and 49972352726 on source SHA afe731b1941bc7be1f1c9ea075866f30755e7b28. When available, inspect APK Analyzer/R8/DEX/native/resource size data and complete feature dependency/restore compatibility mapping. Implement a behavior-preserving Explore/navigation simplification and one consolidated opt-in Automations entry in the same PR #210 branch.",
+  "next_action": "Poll 49973203775, 49973203756 and 49973203755. When Android CI completes, inspect APK metadata and size reports; then continue the feature impact audit and consolidate background trigger/heartbeat controls without introducing new permissions or idle polling.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -604,7 +604,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Complete Build380 exact-head validation, obtain Full/Lite artifact size and dependency evidence, then execute the lean-core product-surface reduction plan on PR #210. Keep main unchanged until all existing integration gates pass.",
+  "next": "Finish exact-head Build380 validation, capture actual Full/Lite size breakdowns, and continue trimming non-core surfaces safely. Keep main unchanged.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -1624,6 +1624,58 @@
       "started_at": "2026-12-17T03:57:00Z",
       "last_checked_at": "2026-12-17T04:10:00Z",
       "next_action": "Continuity gate passed on exact source SHA."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49973203775",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "b98da708254d7f2763680e1dc9ad029c81805a40",
+      "workflow": "NOUS Android CI — committed source",
+      "job_ids": [],
+      "status": "queued",
+      "conclusion": null,
+      "started_at": "2026-12-17T04:07:59Z",
+      "last_checked_at": "2026-12-17T04:09:00Z",
+      "next_action": "Poll Full/Lite tests, lint, APK assembly, size evidence and SBOM/OSV."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49973203756",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "b98da708254d7f2763680e1dc9ad029c81805a40",
+      "workflow": "NOUS Android agent process-death recovery test",
+      "job_ids": [],
+      "status": "in_progress",
+      "conclusion": null,
+      "started_at": "2026-12-17T04:07:59Z",
+      "last_checked_at": "2026-12-17T04:09:00Z",
+      "next_action": "Poll emulator readiness and no-replay result."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49973203755",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "b98da708254d7f2763680e1dc9ad029c81805a40",
+      "workflow": "Docs hygiene",
+      "job_ids": [],
+      "status": "in_progress",
+      "conclusion": null,
+      "started_at": "2026-12-17T04:07:59Z",
+      "last_checked_at": "2026-12-17T04:09:00Z",
+      "next_action": "Poll docs hygiene."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49973203880",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "b98da708254d7f2763680e1dc9ad029c81805a40",
+      "workflow": "NOUS Agent Continuity Gate",
+      "job_ids": [],
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-17T04:07:59Z",
+      "last_checked_at": "2026-12-17T04:09:00Z",
+      "next_action": "Continuity gate passed on current docs head."
     }
   ],
   "deferred_workstreams": [
@@ -1921,8 +1973,8 @@
     "branch": "feature/unified-capability-catalog-20261216",
     "base_branch": "main",
     "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
-    "latest_observed_head_sha": "723de0aba0c8b785d2d55e5ee82f3915d4aee738",
-    "latest_source_head_sha": "afe731b1941bc7be1f1c9ea075866f30755e7b28",
+    "latest_observed_head_sha": "b98da708254d7f2763680e1dc9ad029c81805a40",
+    "latest_source_head_sha": "45f7538aff9c1d70bb81ee38b1c0b9bdd3257fd0",
     "version_commit_sha": "54d21434ca72ac5d4d07cdd1bdfb8e482989d5f5",
     "build_number": 380,
     "version_name": "1.10.326",
@@ -1959,7 +2011,7 @@
       "source_head_docs_hygiene": "success",
       "source_head_continuity_run": 49969806479,
       "source_head_continuity": "success",
-      "build380_exact_head": "IN_PROGRESS: Android CI run 49972352890 and process-death run 49972352726 on source SHA afe731b1941bc7be1f1c9ea075866f30755e7b28; docs hygiene and continuity passed.",
+      "build380_exact_head": "IN_PROGRESS: Android CI run 49973203775 and process-death run 49973203756 on source SHA 45f7538aff9c1d70bb81ee38b1c0b9bdd3257fd0; Docs hygiene run 49973203755 and continuity run 49973203880 on docs head b98da708254d7f2763680e1dc9ad029c81805a40.",
       "apk_artifacts": "none verified for Build380",
       "build380_source_verification_failure": {
         "head_sha": "1dd23bc1ce6518a9dc64ca232317d1f3feadec67",
@@ -1969,7 +2021,7 @@
         "repair": "ci/test_build378_acceptance_contract.py now requires versionCode 380 and versionName 1.10.326"
       }
     },
-    "next_action": "Poll exact-source Build380 Android CI and process-death. After successful artifacts, inspect Full/Lite APK size breakdowns. Continue lean-core feature call-site/data-compatibility audit and implement safe Explore/automation UI simplification on this branch.",
+    "next_action": "Poll exact current-head CI and process-death. Inspect Full/Lite size evidence; continue optional-feature call-site/restore compatibility audit and consolidate Automations controls on PR #210.",
     "source_head_after_ci_contract_fix": "2701ee7b796242569b263227aa0a17ad0c9ae072",
     "latest_docs_checkpoint_sha": "e330028e506484ed805f847a2942e0c8fa5ab3f1",
     "review_context": "An earlier CodeRabbit pre-merge check still described PR #207 scope and suggested moving the capability catalog/keyless files to PR #210. Those changes are intentionally in this PR because #210 is the current capability/keyless mission. Do not remove them as out of scope; re-run review on the current PR head. The Gemini Nano lifecycle/prompt findings and Penpot bridge approval/fingerprint finding have been addressed.",
@@ -1978,9 +2030,9 @@
   "lean_core_audit": {
     "audit_date": "2026-12-17",
     "document": "docs/LEAN_CORE_AND_FEATURE_TRIM_PLAN_2026-12-17.md",
-    "status": "INITIAL_AUDIT_COMPLETE; PACKAGE_SIZE_BREAKDOWN_PENDING",
+    "status": "INITIAL_AUDIT_COMPLETE; TWO_LOW_RISK_TRIMS_COMMITTED; APK_SIZE_ATTRIBUTION_PENDING",
     "branch": "feature/unified-capability-catalog-20261216",
-    "code_source_sha": "afe731b1941bc7be1f1c9ea075866f30755e7b28",
+    "code_source_sha": "45f7538aff9c1d70bb81ee38b1c0b9bdd3257fd0",
     "observed_metrics": {
       "kotlin_main_source_files": 130,
       "main_activity_lines": 12222,
@@ -2018,10 +2070,23 @@
       "Manifest permissions are optional capability declarations; request only contextually and do not delete before tracing use."
     ],
     "next_actions": [
-      "Poll Build380 exact-source Android CI and process-death runs.",
-      "Capture Full/Lite APK Analyzer, R8 usage, runtime dependency, DEX/native/resource and manifest evidence.",
-      "Create call-site, tests and backup/restore compatibility matrix for specialist features.",
-      "Implement low-risk Explore/navigation simplification and consolidate automation settings on existing PR #210 branch."
+      "Poll exact current-head Full/Lite tests, lint, APK assembly and process-death/no-replay.",
+      "Inspect Full/Lite APK Analyzer, R8, resolved runtime dependencies, DEX/native/resource and manifest reports.",
+      "Trace Social Hub, GitHub App Factory, image generation, research workspace and background automation against call sites, tests, backup/restore and owner value before further deletion.",
+      "Consolidate trigger/heartbeat controls into one opt-in Automations capability without increasing idle work.",
+      "Continue splitting MainActivity into focused UI/state files; treat as maintainability work, not APK-size savings."
+    ],
+    "completed_changes": [
+      {
+        "change": "Removed standalone classical quantum teaching simulator from Explore and source tree, including its dedicated tests.",
+        "commit": "c8daefe1fd5443434d408643620a1fdb73cd7c32",
+        "apk_size_impact": "UNVERIFIED"
+      },
+      {
+        "change": "Replaced Explore tool catalogue with compact Capabilities screen; removed generic prompt tiles and standalone App Factory card while preserving chat/capability paths.",
+        "commit": "45f7538aff9c1d70bb81ee38b1c0b9bdd3257fd0",
+        "apk_size_impact": "NONE_CLAIMED_UI_ONLY"
+      }
     ]
   }
 }
