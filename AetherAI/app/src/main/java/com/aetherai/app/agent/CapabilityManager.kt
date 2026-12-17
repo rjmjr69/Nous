@@ -225,8 +225,9 @@ class CapabilityGapAnalyzer {
             return CapabilityResolution(requirement.id, CapabilityResolutionKind.BLOCKED, blocked,
                 explanation = "The matching route is blocked by policy or law; it will not be bypassed.")
         }
-        val paidOnly = relevant.firstOrNull {
-            it.first.cost == CapabilityCost.PAID || it.first.cost == CapabilityCost.UNKNOWN
+        val paidOnly = relevant.firstOrNull { (capability, _) ->
+            (capability.cost == CapabilityCost.PAID || capability.cost == CapabilityCost.UNKNOWN) &&
+                meetsNonTrustRequirements(capability, requirement)
         }?.first
         if (paidOnly != null && !requirement.paidUseAuthorized) {
             return CapabilityResolution(requirement.id, CapabilityResolutionKind.NEEDS_OWNER_ACTION, paidOnly,
