@@ -177,7 +177,6 @@ class CapabilityCatalogIntegrationTest {
         val result = registry.resolveToolCapability(registry.find("mail.stub")!!)
         assertEquals(CapabilityResolutionKind.NEEDS_IMPLEMENTATION, result.kind)
     }
-}
     @Test fun networkBackedBuiltInToolsDeclareOwnerDataEgress() {
         val registry = registry()
         listOf("nous.web_search", "nous.fetch_source_preview").forEach { name ->
@@ -220,4 +219,4 @@ class CapabilityCatalogIntegrationTest {
             assertEquals(CapabilityDataEgress.OWNER_DATA_ALLOWED, descriptor.dataEgress)
         }
     }
-
+}
