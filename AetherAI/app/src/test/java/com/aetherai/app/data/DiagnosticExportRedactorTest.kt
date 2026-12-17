@@ -18,6 +18,15 @@ class DiagnosticExportRedactorTest {
     }
 
     @Test
+    fun redactsQuotedCredentialsAndSensitiveUrlParameters() {
+        val safe = DiagnosticExportRedactor.redact(
+            """password="two words secret" https://example.org/?access_token=private-value"""
+        )
+        assertFalse(safe.contains("two words secret"))
+        assertFalse(safe.contains("private-value"))
+    }
+
+    @Test
     fun redactsCommonProviderAndGitTokensAndJwt() {
         val safe = DiagnosticExportRedactor.redact(
             "AIza123456789012345678901234 ghp_123456789012345678901234 " +
