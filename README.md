@@ -82,3 +82,5 @@ Cloud providers are optional advanced integrations. Credentials are never bundle
 **Exact-source validation trigger:** application code checkpoint `7beaf12e27ffb626e2ff30e11cd769e17b11ecb9`; handoff/ledger checkpoint `a77b373e0c83b4ae622cea8342b7a090db58b02a`. This final README-only commit changes no application code; fresh CI must run on its resulting PR head.
 
 **Latest validation trigger:** application-source checkpoint `0f3c5a1c2f144cfbca93bcac4fe5c03b483177c8`; handoff/ledger checkpoint `f78f935f92c703429539963251f0777e11f45cc6`. The following commit is documentation-only; fresh CI must validate this source checkpoint.
+
+**Gradle CI repair checkpoint:** source commit `0f3c5a1c2f144cfbca93bcac4fe5c03b483177c8`; Gradle bootstrap/continuity checkpoint `b5e56f65a0fefde009b75da2a9b46fc126e3fd1e`. Gradle 9.3.1 now downloads from the official direct `downloads.gradle.org` host with the same pinned checksum; fresh CI must verify it.
