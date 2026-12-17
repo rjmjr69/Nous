@@ -63,3 +63,8 @@ Official API confirmation: https://developers.google.com/android/reference/com/g
 ## AICore resource lifecycle hardening — 2026-12-17
 
 The Gemini Nano provider now closes the ML Kit GenerativeModel client in a finally block after status checks/inference, including unavailable/downloadable/error paths, and fails closed on unknown future FeatureStatus values. This follows the official API lifecycle contract and avoids retaining inference resources between requests. See https://developers.google.com/android/reference/kotlin/com/google/mlkit/genai/prompt/GenerativeModel.
+
+
+## Keyless local-model distribution research — 2026-12-17
+
+Reviewed Google Play for On-device AI AI packs and current LiteRT-LM Android model delivery guidance. Recommended future Play release: on-demand model pack delivery with device/RAM targeting, model size and storage preflight, explicit Wi-Fi/cellular consent, and no model weights in the base APK. This is not available to GitHub/sideloaded APKs; the immediate test build must retain manual import until a verified model download route exists. Research and constraints are documented in docs/KEYLESS_AI_AND_KOTLIN_MODERNIZATION.md and docs/ROADMAP.md.
