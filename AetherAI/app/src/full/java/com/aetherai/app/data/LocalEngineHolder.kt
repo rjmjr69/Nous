@@ -122,7 +122,11 @@ object LocalEngineHolder {
             val nativeLibraryDir = context.applicationInfo.nativeLibraryDir.orEmpty()
             val socHint = LocalDeviceProvider.inspectHardware(context).socSummary
             val cpuCores = Runtime.getRuntime().availableProcessors().coerceIn(2, 8)
-            val candidates = LocalDeviceProvider.buildBackendCandidates(mode, socHint).map { candidate ->
+            val candidates = LocalDeviceProvider.buildBackendCandidates(
+                mode = mode,
+                socHint = socHint,
+                npuRuntimeAvailable = LocalDeviceProvider.hasQnnNpuRuntime(nativeLibraryDir)
+            ).map { candidate ->
                 when (candidate) {
                     LocalAcceleratorMode.NPU -> "NPU" to Backend.NPU(nativeLibraryDir = nativeLibraryDir)
                     LocalAcceleratorMode.GPU -> "GPU" to Backend.GPU()
