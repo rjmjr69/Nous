@@ -1,5 +1,6 @@
 package com.aetherai.app.data
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -7,6 +8,11 @@ import org.junit.Test
 class AndroidCapabilityAccessSnapshotProviderTest {
     private val packageName = "com.aetherai.app"
     private val service = "com.aetherai.app.data.TextNotificationListenerService"
+
+    @Test
+    fun usesAndroidNotificationListenerSettingsKey() {
+        assertEquals("enabled_notification_listeners", AndroidCapabilityAccessSnapshotProvider.ENABLED_NOTIFICATION_LISTENERS_SETTING)
+    }
 
     @Test
     fun matchesFullyQualifiedEnabledServiceComponent() {
