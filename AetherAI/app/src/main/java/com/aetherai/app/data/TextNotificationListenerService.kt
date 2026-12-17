@@ -211,7 +211,7 @@ class TextNotificationListenerService : NotificationListenerService() {
             replyText: String,
             expectedOwnerSessionId: String
         ): Result<String> {
-            val cleanReply = replyText.trim()
+            val cleanReply = replyText
             if (cleanReply.isBlank()) {
                 return Result.failure(IllegalArgumentException("Reply text cannot be empty."))
             }
