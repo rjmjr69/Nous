@@ -8,6 +8,7 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.Build
+import android.os.StatFs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -179,6 +180,8 @@ class LocalDeviceProvider(
         const val MIN_SAFE_FREE_RAM_MB = 1536L
         const val DEFAULT_LOCAL_CONTEXT_TOKENS = 2048
         const val QWEN3_06B_CONTEXT_TOKENS = 1280
+        const val MAX_IMPORTED_MODEL_SIZE_BYTES = 6L * 1024L * 1024L * 1024L
+        const val MIN_IMPORT_FREE_SPACE_BYTES = 512L * 1024L * 1024L
 
         const val STARTER_MODEL_FILE_NAME = "qwen3_0.6b_nothink_q4_block32_ekv1280.litertlm"
         const val STARTER_MODEL_SIZE_BYTES = 347_251_840L
@@ -707,18 +710,39 @@ class LocalDeviceProvider(
                         "Select a .litertlm (or .task) quantized model file."
                     }
                     val directory = modelsDirectory(context)
+                    val freeBeforeImport = StatFs(context.filesDir.absolutePath).availableBytes
+                    require(freeBeforeImport > MIN_IMPORT_FREE_SPACE_BYTES) {
+                        "Not enough free storage to import a model safely. Keep at least 512 MB free."
+                    }
                     val targetFile = File(directory, availableImportedModelName(directory, safeName))
                     val partial = File.createTempFile("nous-import-", ".part", directory)
                     temporaryFile = partial
                     val source = context.contentResolver.openInputStream(uri)
                         ?: error("Could not read selected model file.")
+                    val importContext = currentCoroutineContext()
+                    var importedBytes = 0L
                     source.use { input ->
                         partial.outputStream().buffered().use { output ->
-                            input.copyTo(output, bufferSize = 64 * 1024)
+                            val buffer = ByteArray(64 * 1024)
+                            while (true) {
+                                importContext.ensureActive()
+                                val read = input.read(buffer)
+                                if (read < 0) break
+                                importedBytes += read
+                                require(importedBytes <= MAX_IMPORTED_MODEL_SIZE_BYTES) {
+                                    "The selected model exceeds NOUS's 6 GB import safety limit."
+                                }
+                                val remainingSpace = StatFs(context.filesDir.absolutePath).availableBytes
+                                require(remainingSpace >= MIN_IMPORT_FREE_SPACE_BYTES) {
+                                    "Import stopped to preserve 512 MB of free internal storage."
+                                }
+                                output.write(buffer, 0, read)
+                            }
+                            output.flush()
                         }
                     }
-                    currentCoroutineContext().ensureActive()
-                    require(partial.length() > 1024L) { "Imported model file is empty or incomplete." }
+                    importContext.ensureActive()
+                    require(importedBytes > 1024L) { "Imported model file is empty or incomplete." }
                     check(partial.renameTo(targetFile)) {
                         "Imported model could not be safely moved into NOUS storage."
                     }
