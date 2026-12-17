@@ -208,7 +208,7 @@ class LocalDeviceProvider(
                     "Not enough free internal storage. Keep at least 347 MB plus a 512 MB safety buffer available."
                 }
                 if (partial.exists()) partial.delete()
-                connection = (URL(STARTER_MODEL_DOWNLOAD_URL).openConnection() as HttpURLConnection).apply {
+                val activeConnection = (URL(STARTER_MODEL_DOWNLOAD_URL).openConnection() as HttpURLConnection).apply {
                     connectTimeout = 20_000
                     readTimeout = 45_000
                     instanceFollowRedirects = true
@@ -216,14 +216,15 @@ class LocalDeviceProvider(
                     setRequestProperty("Accept-Encoding", "identity")
                     setRequestProperty("User-Agent", "NOUS-Android")
                 }
-                val responseCode = connection.responseCode
+                connection = activeConnection
+                val responseCode = activeConnection.responseCode
                 require(responseCode == HttpURLConnection.HTTP_OK) {
                     "Model download server returned HTTP $responseCode."
                 }
-                require(connection.url.protocol.equals("https", ignoreCase = true)) {
+                require(activeConnection.url.protocol.equals("https", ignoreCase = true)) {
                     "Model download redirected to a non-HTTPS address; download was blocked."
                 }
-                val responseLength = connection.contentLengthLong
+                val responseLength = activeConnection.contentLengthLong
                 require(responseLength <= 0L || responseLength == STARTER_MODEL_SIZE_BYTES) {
                     "Model download size does not match the verified release manifest."
                 }
@@ -231,7 +232,7 @@ class LocalDeviceProvider(
                 val digest = MessageDigest.getInstance("SHA-256")
                 var downloaded = 0L
                 var lastProgress = 0L
-                BufferedInputStream(connection.inputStream).use { input ->
+                BufferedInputStream(activeConnection.inputStream).use { input ->
                     BufferedOutputStream(FileOutputStream(partial)).use { output ->
                         val buffer = ByteArray(64 * 1024)
                         while (true) {
