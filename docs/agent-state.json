@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T20:45:00Z",
+  "updated_at_utc": "2026-12-17T21:35:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1414,5 +1414,39 @@
       "Verify 16 KB alignment before release."
     ],
     "summary": "Kotlin 2.5.0 + KSP 2.3.15 compatibility; Compose BOM 2026.12.00; ML Kit Prompt/Decisions/Agent; Firebase AI Logic no-user-key cloud fallback; LiteRT-LM 0.20.2 source vs 0.20.1 Android AAR; INT4 model/KV cache; R8/native/ABI/16 KB alignment; baseline profiles; battery/network efficiency."
-  }
+  },
+  "binding_decision_0001": {
+    "status": "ACCEPTED_BINDING",
+    "path": "docs/decisions/0001-interoperable-agent-orchestrator.md",
+    "scope": "All branches, PRs, builds, runtime integrations, docs and future agents",
+    "summary": "NOUS is the sole front-facing assistant and trusted orchestration authority; local/free-first; supported APIs only; no consumer chatbot UI automation, embedded secrets, silent billing, model self-authorization or unapproved cloud egress.",
+    "comparative_projects": [
+      "PalmClaw",
+      "Kiora",
+      "Jandal AI",
+      "Droy",
+      "MagicPhone",
+      "Mobile Agent",
+      "Mobilerun"
+    ],
+    "adoption": "Research/adapt patterns only; no third-party agent runtime dependency approved."
+  },
+  "latest_pr210_validation": {
+    "head_sha": "28f27dadd10f6c7f7f1eb8dd325d6a5b580e752d",
+    "android_ci_run": "50099018644",
+    "process_death_run": "50099018578",
+    "docs_hygiene_run": "50099019249",
+    "continuity_run": "50099018553",
+    "all_conclusions": "success",
+    "apk_artifact": "17137514165",
+    "note": "Exact-head branch workflows all passed. Confirm artifact's source tree includes the latest persistent model-download guide fixes before claiming that fix is testable from this APK. PR remains unmerged."
+  },
+  "next_actions": [
+    "Resolve PR #210 source-head chronology across PR body, handoff and ledger; verify whether artifact 17137514165 contains the latest download-guide fix.",
+    "Refresh exact branch SHAs and exact-head workflows for #221, #223, #212, #211 and #222; advance each independent lane.",
+    "Reconcile unique Gradle bootstrap work in #205 and combined security/restore work in #204 with current main; preserve unique commits and rerun exact-head gates.",
+    "Review #199 parser and #203 progressive GUI changes for targeted ports to current integration candidate; do not merge highly divergent histories blindly.",
+    "Review dependency PRs #213–#220 individually; keep AGP major update behind a dedicated compatibility canary.",
+    "Keep Firebase Spark proof of concept disabled until developer project, production App Check, privacy/cloud-egress consent and no-billing enforcement are in place."
+  ]
 }
