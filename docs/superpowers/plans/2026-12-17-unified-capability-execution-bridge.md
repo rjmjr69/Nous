@@ -117,3 +117,19 @@ The current tool session can update GitHub repository objects and trigger CI but
 - [ ] Connect task-time readiness results to a single contextual permission explanation in the minimal GUI.
 - [ ] Add instrumentation tests for notification listener, accessibility, unknown-source package install and selected document URI state.
 - [ ] Audit every manifest permission against actual code usage and distribution policy before removing or retaining it.
+
+
+### Task 6: Supply live Android prerequisite state
+
+**Files:**
+- Create: `AetherAI/app/src/main/java/com/aetherai/app/data/AndroidCapabilityAccessSnapshotProvider.kt`
+- Test: `AetherAI/app/src/test/java/com/aetherai/app/data/AndroidCapabilityAccessSnapshotProviderTest.kt`
+- Modify: `AetherAI/app/src/main/java/com/aetherai/app/agent/NousAgentToolRuntime.kt`
+
+- [x] Read declared/granted permissions without prompting.
+- [x] Detect enabled notification listener, accessibility service and install-from-this-source special access.
+- [x] Detect whether any persisted owner-selected URI grant exists, without treating it as authorization for a specific URI.
+- [x] Expose one-capability readiness from the app-owned runtime.
+- [ ] Wire readiness to task-time contextual GUI and exact permission request actions.
+- [ ] Add instrumentation tests for platform Settings state and persisted URI grant revocation.
+- [ ] Audit manifest declarations against shipped feature usage and store-distribution policy.

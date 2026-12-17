@@ -40,3 +40,10 @@ Pure tests cover undeclared runtime permissions, declared-but-ungranted runtime 
 ## Non-goals
 
 No first-launch permission sweep, no automatic permission request, no new manifest permission, no new Android dependency, no permission bypass, no change to existing owner grant semantics, and no UI expansion in this increment.
+
+
+## Live Android snapshot provider
+
+`AndroidCapabilityAccessSnapshotProvider` reads the app's declared permissions, currently granted runtime permissions, special Settings access for the notification listener/accessibility service/package install, and the presence of persisted owner-selected URI grants. It is read-only: it does not open Settings, request permissions, or create grants. Persisted URI evidence is deliberately coarse and does not authorize a particular file; a task must still bind the exact selected URI.
+
+`NousAgentToolRuntime.androidCapabilityReadiness(capabilityId)` now exposes a task-time readiness result to the app layer. The caller should evaluate only the capability needed for the current task and display one contextual next step. Android access remains separate from NOUS owner grants and per-action approval.

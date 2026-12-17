@@ -555,3 +555,8 @@ Removed `PromptTemplateLibrary.kt` after confirming its symbols had no productio
 ### Lean-core measurement checkpoint — 2026-12-17
 
 After the first five trims, production Kotlin files decreased from 130 to 127 and MainActivity decreased from 692,335 to 686,715 bytes. Removed files: quantum simulator, unused GitHub App Factory and unused PromptTemplateLibrary. Social integrations now use native sharing only. No direct runtime dependency was proven unused in the first pass. These figures measure source only; do not claim APK-size savings until Full/Lite R8 and artifact breakdowns are captured.
+
+
+## 2026-12-17 implementation update
+
+Phase 2 Android interoperability now includes the unified execution bridge and narrow Maps, dialer and Clock intent tools on PR #221. Phase 3 now has both a pure readiness resolver and a live, read-only Android access snapshot provider exposed by `NousAgentToolRuntime`. The provider reads only; it never prompts or grants access. Next: contextual UI integration, platform instrumentation, manifest review, then Sharesheet/allowlisted app launch. Continue in parallel with Build380 artifact verification and PR #222 emulator reliability.

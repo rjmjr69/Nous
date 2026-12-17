@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T18:35:00Z",
+  "updated_at_utc": "2026-12-17T19:10:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -742,7 +742,7 @@
     "Independent human approval is required before merge.",
     "Do not merge PR #207 separately; it is consolidated into PR #210."
   ],
-  "next_action": "Continue permission intelligence: implement live snapshot provider and contextual task-time UI; audit manifest permissions against actual code and distribution policy. In parallel, finish Android adapter CI after PR #210 merge, verify Build380 APK on device, and resolve emulator process-death ADB reliability PR #222.",
+  "next_action": "Continue PR #221 with contextual task-time Android readiness UI and platform tests; in parallel verify Build380 APK artifact 17143677746 and await PR #222 process-death run 50115361935. Once emulator reliability passes, rerun process-death on PR #211 and #212 exact heads, then continue MCP/A2A, local intelligence, GUI and background lanes.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -1203,9 +1203,19 @@
     "base_sha": "4d4937f321f6f28086b5ff888f9475e3174c48a8",
     "design": "docs/superpowers/specs/2026-12-17-unified-capability-execution-bridge-design.md",
     "plan": "docs/superpowers/plans/2026-12-17-unified-capability-execution-bridge.md",
-    "status": "IMPLEMENTATION_IN_PROGRESS",
+    "status": "IMPLEMENTATION_IN_PROGRESS_VALIDATION_PENDING",
     "scope": "Thin bridge for exact current READY built-in/native/device capabilities into AgentTaskExecutor; no provider/MCP/A2A/AppFunctions generic execution in the first slice.",
-    "next": "Run exact-head Android Full/Lite tests, lint, R8 and process-death after PR #210 is integrated; then review bridge and adapter security boundaries."
+    "next": "After PR #210 merge, retarget PR #221 to main to trigger Android Full/Lite CI and process-death; fix exact-head issues. Meanwhile implement contextual permission UX and instrumentation tests without adding a first-launch permission sweep.",
+    "pr": 221,
+    "head_sha": "f4460b83fce8042cba2a28b6130023ca31f078ef",
+    "completed": [
+      "UnifiedCapabilityExecutionBridge and runtime executeCapability entry point",
+      "Six bridge regression tests",
+      "Maps, dialer ACTION_DIAL and Clock alarm-list adapter with bounded inputs and exact-action verification",
+      "Pure AndroidCapabilityReadinessResolver and seven resolver tests",
+      "Live AndroidCapabilityAccessSnapshotProvider and four component parser tests",
+      "Runtime per-capability readiness API"
+    ]
   },
   "lean_core_audit": {
     "audit_date": "2026-12-17",
@@ -1355,5 +1365,12 @@
     "design": "docs/superpowers/specs/2026-12-17-android-permission-readiness-design.md",
     "plan_task": "Task 5 in docs/superpowers/plans/2026-12-17-unified-capability-execution-bridge.md",
     "next": "Add a live Android access snapshot provider, then wire one just-in-time permission explanation to the conversation UI; do not request permissions automatically."
+  },
+  "parallel_ci": {
+    "emulator_reliability_pr": 222,
+    "emulator_reliability_head": "c802e2ee5e8e34d3038a26203ff8f014012fffe0",
+    "process_death_run_id": "50115361935",
+    "process_death_status": "IN_PROGRESS",
+    "adb_policy_test": "PASS"
   }
 }
