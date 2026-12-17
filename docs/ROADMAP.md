@@ -370,3 +370,12 @@ Enforced by: (test path, CI check, or setting)
 ### PR #209 update — 2026-12-17
 
 The capability catalog draft now includes AppFunctions and MCP sources in addition to AgentToolRegistry and ProviderCatalog. The AppFunctions source repeats the live exposure gate and read-only/free/no-permission/no-connection filters. The MCP source uses cached definition fingerprints and only projects host-authored Context7/Penpot read-only workflows as executable; unknown tools remain unimplemented. Exact head `90a9aeaf0d18f283298af54b820cd24101d9be3a`, base PR #207; CI has not run yet.
+
+
+## Current implementation status — 2026-12-17
+
+- **PR #210:** consolidated Build379 reliability fixes with unified capability catalog and AgentToolRegistry, ProviderCatalog, AppFunctions and MCP source adapters. Initial compile failure in a nullable fingerprint assertion was fixed on exact head `c2ab9d1b96265b20fb6b04e65bfd89a3bccea40f`; Full/Lite CI and process-death recovery are rerunning. Docs hygiene and continuity pass on this head.
+- **PR #211:** separate optional FunctionGemma local-router POC. Existing FunctionGemma 270M catalog entry and LiteRT-LM 0.20.1 dependency reused. The local model can propose one read-only tool call only; NOUS remains the executor. Full/Lite CI and process-death recovery are running; docs hygiene passed.
+- **PR #207:** original Build379 reliability PR remains open pending PR #210 validation; if #210 passes, close #207 as superseded to avoid duplicate merges.
+- **PR #208:** mission/research documentation; latest docs-only ledger/handoff changes need exact-head rerun before merge.
+- **Next:** finish both PR validations, add dedicated FunctionGemma model-path settings/import and benchmark gates, then continue A2A v1.0.0 and Google Connected Apps device acceptance.
