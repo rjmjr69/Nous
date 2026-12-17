@@ -7009,7 +7009,7 @@ private fun NousApp(
                         if (store.lastReadError != null) error = store.lastReadError
                     }
                 )
-                else -> ExploreScreen(onChoose = { navigateToTab("Chat"); draft = it }, onOpenAppFactory = { showAppFactoryDialog = true }, onOpenSkillPacks = { showSkillPackDialog = true })
+                else -> ExploreScreen(onOpenSkillPacks = { showSkillPackDialog = true })
                 }
             }
             if (
@@ -11739,22 +11739,26 @@ private fun ToolsScreen(
 }
 
 @Composable
-private fun ExploreScreen(onChoose: (String) -> Unit, onOpenAppFactory: () -> Unit = {}, onOpenSkillPacks: () -> Unit = {}) {
+private fun ExploreScreen(onOpenSkillPacks: () -> Unit = {}) {
     Column(
         Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(20.dp)
     ) {
-        Text("Explore tools", color = OnInk, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-        Text("Your AI workspace, ready to expand.", color = Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 5.dp, bottom = 14.dp))
-
-        // Skill Packs, Remote MCP Connectors & UI Playbooks card
+        Text("Capabilities", color = OnInk, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        Text(
+            "Ask NOUS to do something. It will find the right capability and request access only when needed.",
+            color = Muted,
+            fontSize = 13.sp,
+            lineHeight = 18.sp,
+            modifier = Modifier.padding(top = 5.dp, bottom = 14.dp)
+        )
         Surface(
             onClick = onOpenSkillPacks,
             color = Panel,
             shape = RoundedCornerShape(16.dp),
-            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)
+            modifier = Modifier.fillMaxWidth()
         ) {
             Row(Modifier.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(
@@ -11765,54 +11769,19 @@ private fun ExploreScreen(onChoose: (String) -> Unit, onOpenAppFactory: () -> Un
                 }
                 Spacer(Modifier.width(13.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Skill Packs, MCP Connectors & Playbooks", color = OnInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                    Text("Toggle slash-command workflow packs, remote MCP endpoints, and bounded UI playbooks", color = Muted, fontSize = 11.sp)
+                    Text("Skills and connected capabilities", color = OnInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text("Review optional workflows, MCP connections and playbooks.", color = Muted, fontSize = 11.sp)
                 }
                 Text("›", color = Cyan, fontSize = 24.sp)
             }
         }
-
-        // GitHub App Factory card (standalone new APK builder)
-        Surface(
-            onClick = onOpenAppFactory,
-            color = Panel,
-            shape = RoundedCornerShape(16.dp),
-            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)
-        ) {
-            Row(Modifier.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    Modifier.size(42.dp).background(Color(0xFF2B1E4A), RoundedCornerShape(13.dp)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(Icons.Default.Code, null, tint = Violet)
-                }
-                Spacer(Modifier.width(13.dp))
-                Column(Modifier.weight(1f)) {
-                    Text("GitHub App Factory (Build Standalone APKs)", color = OnInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                    Text("Generate new Android apps and trigger GitHub Actions APK builds without touching NOUS", color = Muted, fontSize = 11.sp)
-                }
-                Text("›", color = Cyan, fontSize = 24.sp)
-            }
-        }
-
-        val tools = listOf(
-            Triple("Deep research", "Turn a question into a research brief", Icons.Default.Search),
-            Triple("Writing studio", "Draft, rewrite, and polish content", Icons.Default.EditNote),
-            Triple("Code assistant", "Build, debug, and understand code", Icons.Default.Code),
-            Triple("Image understanding", "Ask questions about an image", Icons.Default.Image),
-            Triple("Document analyst", "Summarize and explore documents", Icons.Default.Description),
-            Triple("Voice assistant", "Hands-free conversations", Icons.Default.Mic)
+        Text(
+            "Research, writing, coding, images, documents and voice are available directly from chat. NOUS discovers the appropriate route for each request.",
+            color = Muted,
+            fontSize = 11.sp,
+            lineHeight = 16.sp,
+            modifier = Modifier.padding(top = 14.dp)
         )
-        tools.forEach { (name, description, icon) ->
-            Surface(onClick = { onChoose("Help me with $name. $description") }, color = Panel, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
-                Row(Modifier.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(42.dp).background(Color(0xFF243653), RoundedCornerShape(13.dp)), contentAlignment = Alignment.Center) { Icon(icon, null, tint = Cyan) }
-                    Spacer(Modifier.width(13.dp)); Column(Modifier.weight(1f)) { Text(name, color = OnInk, fontWeight = FontWeight.SemiBold, fontSize = 14.sp); Text(description, color = Muted, fontSize = 11.sp) }
-                    Text("›", color = Muted, fontSize = 24.sp)
-                }
-            }
-        }
-        Text("Image understanding and voice dictation are available from the chat composer. Other capabilities are discovered when a task needs them.", color = Muted, fontSize = 10.sp, modifier = Modifier.padding(top = 5.dp))
     }
 }
 
