@@ -73,10 +73,10 @@ object A2AEndpointPolicy {
             uri.port != -1
         ) return false
         val host = IDN.toASCII(uri.host, IDN.USE_STD3_ASCII_RULES).lowercase(Locale.ROOT)
-        isPublicDnsName(host) && "https://$host" == expectedOrigin
+        isPublicDnsHostname(host) && "https://$host" == expectedOrigin
     }.getOrDefault(false)
 
-    private fun isPublicDnsName(host: String): Boolean {
+    private fun isPublicDnsHostname(host: String): Boolean {
         if (host.isBlank() || NousEndpointDnsPolicy.isIpLiteral(host)) return false
         if (!host.contains('.')) return false
         if (host == "localhost" || host.endsWith(".localhost") ||
