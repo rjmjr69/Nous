@@ -2,7 +2,8 @@
 set -euo pipefail
 
 PKG="${1:-com.aetherai.app}"
-COMPONENT="$PKG/.agent.AgentCrashProbeService"
+COMPONENT="$PKG/com.aetherai.app.agent.AgentCrashProbeService"
+LAUNCHER="$PKG/com.aetherai.app.agent.AgentCrashProbeLauncherActivity"
 RUN_ID="$(python3 -c 'import uuid; print(uuid.uuid4())')"
 NO_BACKUP="no_backup"
 FIRST_FILE="agent_process_death_probe_${RUN_ID}_first.result"
@@ -56,7 +57,7 @@ wait_for_launcher() {
 start_probe() {
   local action="$1"
   local activity_output
-  if ! activity_output="$(ADB_TIMEOUT_SECONDS=60 adb shell am start -W -n "$PKG/.agent.AgentCrashProbeLauncherActivity" --es probe_action "$action" --es run_id "$RUN_ID" 2>&1)"; then
+  if ! activity_output="$(ADB_TIMEOUT_SECONDS=60 adb shell am start -W -n "$LAUNCHER" --es probe_action "$action" --es run_id "$RUN_ID" 2>&1)"; then
     echo "Unable to launch the debug-only foreground probe bridge: $activity_output" >&2
     capture_diagnostics
     return 1
