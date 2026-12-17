@@ -753,7 +753,7 @@ internal fun serializeMessages(messages: List<ChatMessage>): String {
                 .put("costCredits", message.costCredits)
                 .put("sourceContextSummary", message.sourceContextSummary)
                 .put("toolExecutionTrace", message.toolExecutionTrace)
-                .put("toolCalls", JSONArray().apply { message.toolCalls.forEach { call -> put(JSONObject().put("id", call.id).put("name", call.name)) } })
+                .put("toolProposalTrace", message.toolProposalTrace)
         )
     }
     return array.toString()
@@ -791,13 +791,7 @@ internal fun loadMessages(raw: String): List<ChatMessage> = runCatching {
             costCredits = item.optString("costCredits", ""),
             sourceContextSummary = item.optString("sourceContextSummary", "").take(12_000),
             toolExecutionTrace = item.optString("toolExecutionTrace", "").take(4_000),
-            toolCalls = (item.optJSONArray("toolCalls") ?: JSONArray()).let { calls ->
-                (0 until calls.length()).mapNotNull { i -> calls.optJSONObject(i)?.let { call ->
-                    val id = call.optString("id", "")
-                    val name = call.optString("name", "")
-                    if (id.isNotBlank() && name.isNotBlank()) com.aetherai.app.data.ProviderToolCall(id, name, "{}") else null
-                } }
-            }
+            toolProposalTrace = item.optString("toolProposalTrace", "").take(2_000)
         ).takeIf { it.text.isNotBlank() || it.images.isNotEmpty() }
     }
 }.getOrDefault(emptyList())
@@ -5012,7 +5006,7 @@ private fun NousApp(
                             completionTokens = event.completionTokens, totalTokens = event.totalTokens,
                             costCredits = event.costCredits,
                             sourceContextSummary = webContextText.orEmpty().take(12_000),
-                            toolCalls = observedToolCalls.distinctBy { it.id },
+                            toolProposalTrace = observedToolCalls.distinctBy { it.id }.joinToString("; ") { call -> "${call.name} [callId=${call.id}]" }.take(2_000),
                             reasoningText = event.reasoningText,
                             reasoningDetailsJson = event.reasoningDetailsJson,
                             reasoningDetailsComplete = event.reasoningDetailsComplete
@@ -12346,10 +12340,7 @@ private fun buildConversationClipboard(messages: List<ChatMessage>): String = bu
             if (message.toolName.isNotBlank()) trace += "Tool handler/result name: ${message.toolName}"
             if (message.toolCallId.isNotBlank()) trace += "Tool call ID: ${message.toolCallId}"
             if (message.toolExecutionTrace.isNotBlank()) trace += "Tool execution outcomes: ${message.toolExecutionTrace}"
-            if (message.toolCalls.isNotEmpty()) {
-                trace += "Model-proposed tool calls (proposal is not proof of execution): " +
-                    message.toolCalls.joinToString("; ") { call -> "${call.name} [callId=${call.id}]" }
-            }
+            if (message.toolProposalTrace.isNotBlank()) trace += "Model-proposed tool calls (proposal is not proof of execution): ${message.toolProposalTrace}"
             if (trace.isEmpty()) trace += "Provider, agent, tool and routing provenance: not recorded for this message."
             appendLine()
             appendLine("EXECUTION PROVENANCE")
