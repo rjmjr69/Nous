@@ -90,3 +90,41 @@ Do not combine a Kotlin compiler upgrade with the initial Gemini Nano integratio
 - Official supported-device list and quota behavior: https://developers.google.com/ml-kit/genai/
 - Android AICore and Gemini Nano: https://developer.android.com/ai/gemini-nano/
 - Android AppFunctions and Connected Apps: https://developer.android.com/ai/appfunctions
+
+
+## Cross-device keyless cloud fallback research — 2026-12-16
+
+### Firebase AI Logic (recommended candidate; not yet configured)
+
+Firebase AI Logic is the strongest documented option found for a keyless-to-the-owner hosted Gemini route on devices that cannot run Gemini Nano. The Android SDK is com.google.firebase:firebase-ai (18.3.0 in the current Firebase BoM 35.3.0 line). The Kotlin client initializes a model through Firebase.ai(backend = GenerativeBackend.googleAI()).generativeModel(...).
+
+Important distinction: Firebase AI Logic removes the need for each NOUS user to supply a Gemini API key. It does not mean there is no project configuration or service identity. A project owner must register the Android app in a Firebase project, add the Firebase client configuration, enable the AI Logic API, and configure App Check. The Firebase API key in the client config is Firebase project configuration, not a Gemini Developer API key. Gemini authorization is mediated by Google's managed proxy.
+
+Security and cost gates:
+- App Check must be configured and verified before production rollout. Use Play Integrity (or an appropriate supported attestation provider) in production. Debug App Check tokens are development-only and must never ship.
+- Enforce per-install/user quotas, request-size limits, abuse controls and server-side monitoring. App Check is an abuse-resistance layer, not owner identity or billing permission.
+- Firebase AI Logic service access may be free, but Gemini model inference is subject to model-specific quota and billing. The Gemini Developer API Spark free tier has limits; moving the project to Blaze can make Gemini usage billable. No paid tier or billing-enabled path may be activated without explicit owner authorization and hard budget controls.
+- Remote prompts leave the device. Before sending personal context, files, images, or other owner data, the user must see the destination/data class and approve the route. Default requests should send only the minimum prompt needed.
+- Firebase project configuration is developer-side one-time setup; do not ask every end user to paste an API key. The current repository has no Firebase project configuration or App Check setup, so this provider cannot be honestly enabled or validated yet.
+
+### Recommended NOUS routing architecture
+
+1. Built-in deterministic capabilities first for tasks that do not need generative inference.
+2. Android AICore / Gemini Nano when the runtime probe reports AVAILABLE; local processing, no user key.
+3. Firebase AI Logic as a possible hosted fallback only after project/App Check setup, Free Only enforcement, owner privacy consent and quotas are implemented.
+4. Owner-connected providers/services as explicit optional integrations.
+5. Paid/metered inference remains disabled unless the owner approves the specific service and cost.
+
+Do not embed a shared Gemini/OpenRouter key in the APK, ship a developer App Check token, or create a hidden proxy account. These would merely move the credential problem into a less transparent and less secure place.
+
+### Implementation status
+
+Firebase AI Logic is research-only. There is no google-services.json, Firebase initialization, firebase-ai dependency, App Check provider, Firebase project ID or verified backend configuration in the active branch. Do not add placeholder project IDs or pretend the integration works. Next implementation gate is to obtain the owner-approved Firebase project/app configuration and configure App Check; until then, continue with the local AICore route and keep ordinary built-in app capabilities usable without AI credentials.
+
+### References
+- Firebase AI Logic architecture and managed proxy: https://firebase.google.com/docs/ai-logic
+- Android setup and Kotlin client initialization: https://firebase.google.com/docs/ai-logic/get-started?api=dev
+- Firebase AI Logic FAQ and API-key handling: https://firebase.google.com/docs/ai-logic/faq
+- Firebase AI Logic pricing and Gemini Developer API quotas: https://firebase.google.com/docs/ai-logic/pricing
+- Firebase App Check: https://firebase.google.com/docs/app-check
+- Firebase Android BoM and library versions: https://firebase.google.com/support/release-notes/android
