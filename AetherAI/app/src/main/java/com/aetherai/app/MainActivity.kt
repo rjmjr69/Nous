@@ -11240,7 +11240,7 @@ private fun Composer(
                     IconButton(
                         onClick = { onValueChange("") },
                         enabled = enabled,
-                        modifier = Modifier.size(34.dp)
+                        modifier = Modifier.size(48.dp)
                     ) {
                         NousVectorIcon(icon = NousExtraIcon.CLEAR, tint = ui.textMuted, size = 16.dp)
                     }
