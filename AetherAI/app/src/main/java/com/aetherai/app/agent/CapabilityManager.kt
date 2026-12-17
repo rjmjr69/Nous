@@ -53,7 +53,7 @@ data class CapabilityDescriptor(
     val endpointOrigin: String? = null,
     val endpointFingerprint: String? = null,
     val executionLocation: CapabilityExecutionLocation = CapabilityExecutionLocation.DEVICE,
-    val dataEgress: CapabilityDataEgress = CapabilityDataEgress.LOCAL_ONLY,
+    val dataEgress: CapabilityDataEgress = if (executionLocation == CapabilityExecutionLocation.DEVICE) CapabilityDataEgress.LOCAL_ONLY else CapabilityDataEgress.UNKNOWN,
     val trust: CapabilityTrust = CapabilityTrust.BUILT_IN,
     val requiredAuthScopes: Set<String> = emptySet(),
     val supportedModalities: Set<String> = setOf("text"),
