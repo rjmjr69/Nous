@@ -119,7 +119,16 @@ Upstream LiteRT-LM v0.20.2 was released December 9, 2026. Its release notes desc
 
 The current official KSP compatibility page explicitly lists KSP 2.3.15 as supporting Kotlin Gradle Plugin 2.3.20–2.4.x, not 2.5.0. Therefore, although Kotlin 2.5.0's Gradle/AGP matrix includes this repository's AGP 9.1.1 and Gradle 9.3.1, the present KSP pin is a blocker. Keep Kotlin 2.4.21 / KSP 2.3.15 until a KSP release explicitly supports KGP 2.5.0, then test the compiler/KSP/Compose combination in an isolated modernization change.
 
+
+## LiteRT-LM runtime lifecycle audit — 2026-12-17
+
+A review against Google's current LiteRT-LM Kotlin Android guide and Android skill found an important lifecycle requirement: Engine and Conversation objects are thread-confined. A single owner thread must perform engine initialization, conversation creation/streaming and close. Engine and Conversation are AutoCloseable; close only after successful initialization, and do not call Engine.close() when Engine.initialize() throws. The implementation now uses one dedicated single-thread coroutine dispatcher per loaded model, serializes active generation against unload/model replacement, propagates initialization cancellation, rejects new generation after close begins, and shuts down the dispatcher after a successful engine close. The compiled-model cache is directed to app cache storage rather than next to the read-only model file.
+
+The model vault also waits for any active conversation to finish before unloading/deleting the selected model. It clears the selected path before deletion so a new request cannot select the file while deletion is pending. Model import checks cancellation between 64 KB chunks, enforces a 6 GB ceiling and preserves 512 MB free internal storage.
+
 ## References
+
+- LiteRT-LM Android lifecycle skill: https://developer.android.com/agents/skills/device-ai/litert/litert-lm/skill
 
 - ML Kit GenAI Decisions API (Alpha): https://developers.google.com/ml-kit/genai/decision/android
 - LiteRT on Android / Play services runtime: https://developer.android.com/ai/custom
