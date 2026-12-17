@@ -94,6 +94,8 @@ class CapabilityGapAnalyzerTest {
         )
         val result = analyzer.analyze(requirement, listOf(remoteTextOnly))
         assertEquals(CapabilityResolutionKind.NEEDS_IMPLEMENTATION, result.kind)
+        assertTrue(result.missingTags.isEmpty())
+        assertTrue(result.explanation.contains("all requested"))
         assertFalse(result.explanation.contains("Only remote capabilities match"))
     }
 
