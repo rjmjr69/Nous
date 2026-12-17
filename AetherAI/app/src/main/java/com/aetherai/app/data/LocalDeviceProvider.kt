@@ -641,17 +641,41 @@ class LocalDeviceProvider(
                 .orEmpty()
         }
 
+        /**
+         * Resolve only model files owned by NOUS's private models directory.
+         * A stale or tampered preference must never make the inference engine open an
+         * arbitrary path elsewhere on shared or app-private storage.
+         */
         fun resolveModelFilePath(context: Context, configuredPath: String, requestedModelId: String): String? {
             val direct = configuredPath.trim()
-            if (direct.isNotBlank() && File(direct).exists()) return direct
+            if (direct.isNotBlank()) {
+                managedModelFile(context, direct)?.takeIf { it.length() > 1024L }?.let {
+                    return it.absolutePath
+                }
+            }
             val imported = listImportedModels(context)
             if (imported.isEmpty()) return null
-            val cleanModel = requestedModelId.trim().lowercase()
+            val cleanModel = requestedModelId.trim().lowercase(Locale.ROOT)
             if (cleanModel.isNotBlank() && cleanModel != "auto-local") {
-                imported.firstOrNull { it.name.lowercase().contains(cleanModel) }?.let { return it.absolutePath }
+                imported.firstOrNull { it.name.lowercase(Locale.ROOT).contains(cleanModel) }?.let {
+                    return it.absolutePath
+                }
             }
             return imported.first().absolutePath
         }
+
+        /**
+         * Returns a canonical, direct child of NOUS's private model directory.
+         * Canonical parent comparison also rejects traversal and symlink escapes.
+         */
+        fun managedModelFile(context: Context, path: String): File? = runCatching {
+            val candidate = File(path).canonicalFile
+            val managedDirectory = modelsDirectory(context).canonicalFile
+            if (candidate.parentFile != managedDirectory) return@runCatching null
+            if (!candidate.isFile || candidate.length() <= 0L) return@runCatching null
+            if (!isSupportedModelFileName(candidate.name)) return@runCatching null
+            candidate
+        }.getOrNull()
 
         fun sanitizeImportedModelName(displayName: String?): String {
             val candidate = displayName?.trim().takeUnless { it.isNullOrBlank() }
@@ -716,11 +740,12 @@ class LocalDeviceProvider(
                 }
             }
 
-        fun deleteImportedModel(absolutePath: String): Boolean {
-            if (LocalEngineHolder.currentModelPath() == absolutePath) {
+        fun deleteImportedModel(context: Context, absolutePath: String): Boolean {
+            val ownedFile = managedModelFile(context, absolutePath) ?: return false
+            if (LocalEngineHolder.currentModelPath() == ownedFile.absolutePath) {
                 LocalEngineHolder.unload()
             }
-            return runCatching { File(absolutePath).delete() }.getOrDefault(false)
+            return runCatching { ownedFile.delete() }.getOrDefault(false)
         }
 
         fun inspectHardware(context: Context): LocalDeviceHardwareReport {
