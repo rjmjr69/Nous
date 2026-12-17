@@ -251,7 +251,9 @@ class UnifiedCapabilityCatalogTest {
     @Test
     fun providerCatalogAcceptsExplicitOwnerStateWithoutReadingCredentials() {
         val providers = ProviderCatalogCapabilitySource(
-            stateForProvider = { if (it.id == "gemini") CapabilityState.READY else CapabilityState.NEEDS_CONNECTION },
+            stateForModel = { provider, _ ->
+                if (provider.id == "gemini") CapabilityState.READY else CapabilityState.NEEDS_CONNECTION
+            },
             trustForProvider = { if (it.id == "gemini") CapabilityTrust.OWNER_APPROVED else CapabilityTrust.REVIEW_REQUIRED },
             dataEgressForProvider = {
                 if (it.id == "gemini") CapabilityDataEgress.OWNER_DATA_ALLOWED else CapabilityDataEgress.UNKNOWN
