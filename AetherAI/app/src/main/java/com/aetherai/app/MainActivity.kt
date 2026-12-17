@@ -6917,6 +6917,9 @@ private fun NousApp(
                     onOpenWorkCenter = { navigateToTab("Work Center") }
                 )
                 "Tools" -> ToolsScreen(
+                    agentToolRuntime = agentToolRuntime,
+                    guestMode = guestMode,
+                    onCopyInventory = { copyText(buildNousToolInventory(agentToolRuntime, guestMode)) },
                     flashlightEnabled = flashlightEnabled,
                     speakPhoneCommands = speakPhoneCommands,
                     onToggleSpeakPhoneCommands = { speakPhoneCommands = !speakPhoneCommands },
@@ -11244,6 +11247,9 @@ private data class ToolShortcutItem(
 
 @Composable
 private fun ToolsScreen(
+    agentToolRuntime: com.aetherai.app.agent.NousAgentToolRuntime?,
+    guestMode: Boolean,
+    onCopyInventory: () -> Unit,
     flashlightEnabled: Boolean,
     speakPhoneCommands: Boolean,
     onToggleSpeakPhoneCommands: () -> Unit,
@@ -11641,6 +11647,85 @@ private fun ToolsScreen(
                 },
                 label = { Text(if (speakPhoneCommands) "TTS ON" else "TTS OFF", fontSize = 11.sp) }
             )
+        }
+
+        val registeredAgentTools = agentToolRuntime?.registry?.listTools().orEmpty().sortedBy { it.name }
+        val activeOwnerSession = if (guestMode) "" else agentToolRuntime?.currentOwnerSessionId().orEmpty()
+        Surface(
+            color = Panel,
+            shape = RoundedCornerShape(16.dp),
+            border = BorderStroke(1.dp, LocalNousUi.current.borderColor.copy(alpha = 0.7f)),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                Modifier.fillMaxWidth().padding(15.dp),
+                verticalArrangement = Arrangement.spacedBy(9.dp)
+            ) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("NOUS agent runtime", color = OnInk, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            "${registeredAgentTools.size} registered handlers · ${com.aetherai.app.data.NousCapabilityRegistry.all.size} declared Android access surfaces",
+                            color = Muted, fontSize = 11.sp
+                        )
+                    }
+                    Surface(color = LocalNousUi.current.highlightColor, shape = RoundedCornerShape(999.dp)) {
+                        Text(
+                            if (guestMode) "GUEST LIMITED" else if (activeOwnerSession.isNotBlank()) "OWNER SESSION" else "LOCKED",
+                            color = Cyan, fontSize = 9.sp, fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp)
+                        )
+                    }
+                }
+                if (registeredAgentTools.isEmpty()) {
+                    Text("The agent tool runtime is not initialized; no registered handler list is available.", color = Muted, fontSize = 12.sp)
+                } else {
+                    registeredAgentTools.forEach { spec ->
+                        val executable = activeOwnerSession.isNotBlank() &&
+                            agentToolRuntime?.registry?.isExecutableForOwner(spec.name, activeOwnerSession) == true
+                        Row(
+                            Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(9.dp)
+                        ) {
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(spec.name, color = OnInk, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                Text(spec.description, color = Muted, fontSize = 10.sp, lineHeight = 14.sp)
+                            }
+                            Text(
+                                when {
+                                    guestMode -> "Guest blocked"
+                                    executable -> "Ready"
+                                    activeOwnerSession.isBlank() -> "Locked"
+                                    spec.availability == com.aetherai.app.agent.AgentToolAvailability.NEEDS_CONNECTION -> "Connect"
+                                    spec.availability == com.aetherai.app.agent.AgentToolAvailability.NEEDS_PERMISSION -> "Permission"
+                                    spec.availability == com.aetherai.app.agent.AgentToolAvailability.BLOCKED -> "Blocked"
+                                    else -> "Unavailable"
+                                },
+                                color = if (executable) Cyan else Muted,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
+                }
+                Text(
+                    "Declared Android access surfaces are not proof of granted permissions or complete tool implementations. NOUS checks owner access, capability grants and action approval separately.",
+                    color = Muted, fontSize = 10.sp, lineHeight = 14.sp
+                )
+                OutlinedButton(
+                    onClick = onCopyInventory,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(7.dp))
+                    Text("Copy full capability inventory", fontSize = 12.sp)
+                }
+            }
         }
 
         categories.forEach { category ->
