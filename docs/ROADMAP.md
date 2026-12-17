@@ -357,3 +357,12 @@ The process-death emulator failed before test execution because an arm64-v8a AOS
 Owner-approved product direction: NOUS must not require users to obtain or paste Gemini/OpenAI/OpenRouter developer API keys to use ordinary chat or core capabilities. First-run setup should be visual and permission-focused. Default execution order: deterministic built-in/device capabilities -> eligible preinstalled Android AICore/Gemini Nano -> optional user-approved LiteRT-LM model -> owner-connected remote services. No hidden shared API key/proxy, no paid route without explicit authorization, and no automatic upload of private owner data. See Android Agent Bridge Research for exact Kotlin/ML Kit versions, risks and acceptance gates.
 
 Implementation sequence: (1) finish unified read-only capability catalog and resolver constraints, reusing CapabilityDescriptor, CapabilityGapAnalyzer, AgentToolRegistry and NousCapabilityRegistry; (2) add runtime AICore probe behind Full-only adapter; (3) remove mandatory provider/API-key onboarding while preserving existing saved settings; (4) add optional model-pack acquisition with consent/storage checks/removal; (5) test Kotlin 2.5.0 separately; (6) validate zero-key fresh install, Full/Lite size, offline behavior, permission revocation, privacy and physical Galaxy S23.
+
+
+## Keyless AI bootstrap — December 16, 2026
+
+- Start with Android-managed Gemini Nano through ML Kit GenAI Prompt API 1.0.0 as an optional keyless local inference route.
+- Preserve system/runtime availability checks and avoid bundling model weights or silently downloading system models.
+- Treat Galaxy S23 Ultra support as unverified/unsupported by the current published direct-model-access list; query AICore at runtime.
+- Research a privacy-preserving hosted inference relay for devices without local AI, without embedding provider secrets in the APK.
+- Test Kotlin 2.5.0 separately after the active capability-catalog implementation is green; current Kotlin 2.4.21 / AGP 9.1.1 / Gradle 9.3.1 matrix can be upgraded but KSP compatibility and size/performance must be measured.
