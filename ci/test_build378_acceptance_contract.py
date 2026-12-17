@@ -56,6 +56,16 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         self.assertIn("zip -qr ../release-assets/supply-chain-evidence.zip supply-chain", workflow)
         self.assertIn("release-assets/supply-chain-evidence.zip", workflow)
 
+    def test_ci_measures_r8_minified_release_apks_with_ephemeral_signing(self):
+        workflow = source(".github/workflows/build.yml")
+        self.assertIn("Create ephemeral CI-only release signing key", workflow)
+        self.assertIn("keytool -genkeypair -noprompt", workflow)
+        self.assertIn("assembleFullRelease", workflow)
+        self.assertIn("assembleLiteRelease", workflow)
+        self.assertIn("lite-release-apk-size.json", workflow)
+        self.assertIn("full-release-apk-size.json", workflow)
+        self.assertIn("never uploaded as owner-installable APKs", workflow)
+
     def test_candidate_build_identity_advances_to_build380(self):
         gradle = source("AetherAI/app/build.gradle.kts")
         self.assertIn("versionCode = 380", gradle)
