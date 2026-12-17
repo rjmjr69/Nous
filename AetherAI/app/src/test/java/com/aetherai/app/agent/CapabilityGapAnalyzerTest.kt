@@ -124,4 +124,85 @@ class CapabilityGapAnalyzerTest {
         assertEquals(CapabilityResolutionKind.NOT_FEASIBLE, result.kind)
         assertTrue(result.explanation.contains("Only remote capabilities match"))
     }
+    @Test
+    fun eligibleLocalRouteWinsOverBlockedRemoteAlternative() {
+        val local = CapabilityDescriptor(
+            id = "mail.local",
+            title = "Local mail search",
+            description = "Ready local route.",
+            tags = setOf("email", "search"),
+            state = CapabilityState.READY
+        )
+        val blockedRemote = CapabilityDescriptor(
+            id = "mail.blocked",
+            title = "Blocked remote mail",
+            description = "Blocked endpoint.",
+            tags = setOf("email", "search"),
+            state = CapabilityState.BLOCKED_BY_POLICY_OR_LAW,
+            source = CapabilitySource.CONNECTED_SERVICE,
+            protocol = CapabilityProtocol.HTTPS_API,
+            endpointOrigin = "https://blocked.example.com",
+            executionLocation = CapabilityExecutionLocation.REMOTE,
+            dataEgress = CapabilityDataEgress.OWNER_DATA_ALLOWED,
+            trust = CapabilityTrust.BLOCKED
+        )
+        val result = analyzer.analyze(requirement, listOf(blockedRemote, local))
+        assertEquals(CapabilityResolutionKind.READY, result.kind)
+        assertEquals("mail.local", result.selected?.id)
+    }
+
+    @Test
+    fun eligibleLocalRouteWinsOverUnreviewedRemoteAlternative() {
+        val local = CapabilityDescriptor(
+            id = "mail.local",
+            title = "Local mail search",
+            description = "Ready local route.",
+            tags = setOf("email", "search"),
+            state = CapabilityState.READY
+        )
+        val unreviewedRemote = CapabilityDescriptor(
+            id = "mail.remote",
+            title = "Unreviewed remote mail",
+            description = "Requires review.",
+            tags = setOf("email", "search"),
+            state = CapabilityState.READY,
+            source = CapabilitySource.CONNECTED_SERVICE,
+            protocol = CapabilityProtocol.HTTPS_API,
+            endpointOrigin = "https://remote.example.com",
+            executionLocation = CapabilityExecutionLocation.REMOTE,
+            dataEgress = CapabilityDataEgress.OWNER_DATA_ALLOWED,
+            trust = CapabilityTrust.REVIEW_REQUIRED
+        )
+        val result = analyzer.analyze(requirement, listOf(unreviewedRemote, local))
+        assertEquals(CapabilityResolutionKind.READY, result.kind)
+        assertEquals("mail.local", result.selected?.id)
+    }
+
+    @Test
+    fun eligibleLocalRouteWinsOverUnknownEgressRemoteAlternative() {
+        val local = CapabilityDescriptor(
+            id = "mail.local",
+            title = "Local mail search",
+            description = "Ready local route.",
+            tags = setOf("email", "search"),
+            state = CapabilityState.READY
+        )
+        val unknownRemote = CapabilityDescriptor(
+            id = "mail.remote",
+            title = "Unknown egress mail",
+            description = "Data handling not verified.",
+            tags = setOf("email", "search"),
+            state = CapabilityState.READY,
+            source = CapabilitySource.CONNECTED_SERVICE,
+            protocol = CapabilityProtocol.HTTPS_API,
+            endpointOrigin = "https://remote.example.com",
+            executionLocation = CapabilityExecutionLocation.REMOTE,
+            dataEgress = CapabilityDataEgress.UNKNOWN,
+            trust = CapabilityTrust.OWNER_APPROVED
+        )
+        val result = analyzer.analyze(requirement, listOf(unknownRemote, local))
+        assertEquals(CapabilityResolutionKind.READY, result.kind)
+        assertEquals("mail.local", result.selected?.id)
+    }
+
 }
