@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T06:05:00Z",
+  "updated_at_utc": "2026-12-17T06:12:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -459,7 +459,7 @@
     "Independent human approval is required before merge.",
     "Do not merge PR #207 separately; it is consolidated into PR #210."
   ],
-  "next_action": "Poll exact-head #210 Android Full/Lite run 49984720735 and process-death run 49984720730. Inspect APK/R8/SBOM/OSV/16 KB evidence, complete physical-device acceptance and obtain independent approval before merge.",
+  "next_action": "Poll exact-head Build380 Android Full/Lite, R8 release APK size, SBOM/OSV and process-death. Inspect artifacts, then run the isolated Kotlin/Compose 2.5.0 + KSP 2.3.15 canary and continue device validation.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -2243,7 +2243,7 @@
       "Kotlin 2.5.0 upgrade is deferred pending KSP/Compose compatibility.",
       "The optional Qwen3 0.6B starter can now be downloaded with explicit consent and SHA-256 verification; local inference remains Full-flavor only and physical-device performance/quality are unverified.",
       "The broad data-package R8 keep rule remains in place pending reflection, persistence, backup/restore and JNI inventory; no APK-size savings are claimed.",
-      "Kotlin 2.5.0 cannot be paired with the current KSP 2.3.15 according to the published KSP compatibility range; wait for explicit KGP 2.5 support."
+      "Kotlin 2.5.0 + KSP 2.3.15 compatibility is not conclusively blocked: the official KSP quickstart uses that pair while the overview matrix is narrower. Run an isolated AppFunctions/Compose canary after Build380."
     ],
     "owner_feedback": "User installed prior Build379 candidate: GUI looked acceptable, but ordinary questions still failed. Treat Q&A as an unpassed acceptance gate; do not conflate this with the separate ChatGPT-client crash report.",
     "validation": {
@@ -2382,7 +2382,7 @@
       "latest": "2.5.0",
       "current": "2.4.21",
       "ksp": "2.3.15",
-      "decision": "defer Kotlin 2.5 until KSP explicitly supports KGP 2.5.x; current KSP docs list KGP through 2.4.x"
+      "decision": "No confirmed KSP blocker: KSP 2.3.15 quickstart explicitly shows KGP 2.5.0; overview table still says KGP through 2.4.x. Test exact AppFunctions/Compose combination in a disposable canary after Build380."
     },
     "litertLm": {
       "latestUpstream": "0.20.2",
