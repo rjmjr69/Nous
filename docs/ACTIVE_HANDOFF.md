@@ -1,3 +1,19 @@
+# Build380 owner feedback — model-download navigation and persistent transfer controls — 2026-12-17
+
+**Owner device acceptance:** The owner installed Build380 Full and confirmed ordinary questions return answers. The owner also confirmed NOUS visibly reports its actions/recovery path, including agent rollbacks. This confirms ordinary Full Q&A on the owner's phone; optional Qwen3 local inference remains unverified.
+
+**Owner-reported UI defect:** On a device that cannot use built-in Gemini Nano, the optional 347 MB Qwen3 model guide had no exit after choosing Wi-Fi or explicitly approved mobile data.
+
+**Fixes on PR #210:**
+- `be60b7320fde798cb4dd5656b26950807111edab`: allow Android Back/outside dismissal and close the guide while a download continues in the parent NOUS screen coroutine scope.
+- `76e29b2f2c53aa0133426c4edbdb535ef06e80aa` and `1ca8c43633cdc9e5bf4c49cb29a4278dceb53803`: expose progress/failure/cancellation through local-engine status and use the clear label **Close · keep downloading**.
+- `64b2e69f7e3ea43b28f91e6fd2baf1ec64bbdba0`, `e552701eb133544a01f5a9a6b89563865926294f` and `1bdf303d36d2d8633d2aabbaf7844521e39dc914`: serialize transfers with `LocalModelDownloadGate` and add a coroutine concurrency regression test, preventing a second start from deleting/racing the first partial file.
+- `f28d4eff7fd92d5c262d390c2e5c204aad9141ea`: hoist active Job, progress and status to parent NOUS state. Closing/reopening the guide preserves progress and the Cancel download control.
+- Changelog update: `3ac948f8a653de49d860f058054fcc03a8fd8577`.
+
+**Validation status:** Exact-head Full/Lite Android CI, lint/R8/size/SBOM/OSV and process-death are pending on latest code head `f28d4eff7fd92d5c262d390c2e5c204aad9141ea`. Prior source verification `0fd362f` and docs descendant `28f27da` are historical evidence only. Physical-device verification is still required for Back/Close during transfer, progress after closing/reopening, cancel/partial cleanup, and duplicate-download prevention. Previously delivered Build380 APKs predate these fixes and do not contain them.
+
+---
 # Build380 owner feedback — model-download navigation hardening — 2026-12-17
 
 **Owner device acceptance:** The owner installed Build380 Full and confirmed ordinary questions return answers. The owner also confirmed NOUS visibly reports the actions it took and its recovery path, including agent rollbacks. This confirms Full's ordinary Q&A path on the owner's phone; optional Qwen3 local inference remains unverified.
