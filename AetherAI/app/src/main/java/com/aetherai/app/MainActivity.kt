@@ -10592,7 +10592,7 @@ private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,onNew
                 DropdownMenuItem(text = { Text("Phone tools") }, leadingIcon = { Icon(Icons.Default.Build, null) }, onClick = { menu = false; onNavigateTab("Tools") })
                 DropdownMenuItem(text = { Text(if (isExpanded) "Exit full screen" else "Full-screen chat") }, leadingIcon = { Icon(Icons.Default.Fullscreen, null) }, onClick = { menu = false; onToggleExpand() })
                 if (hasMessages) {
-                    DropdownMenuItem(text = { Text("Copy conversation") }, leadingIcon = { Icon(Icons.Default.ContentCopy, null) }, onClick = { menu = false; onCopyChat() })
+                    DropdownMenuItem(text = { Text("Copy conversation + source trace") }, leadingIcon = { Icon(Icons.Default.ContentCopy, null) }, onClick = { menu = false; onCopyChat() })
                     DropdownMenuItem(text = { Text("Export conversation") }, leadingIcon = { Icon(Icons.Default.FileDownload, null) }, onClick = { menu = false; onExport() })
                 }
                 HorizontalDivider()
@@ -11614,6 +11614,7 @@ private fun ToolsScreen(
     )
     val categories = preferredOrder.filter { cat -> allTools.any { it.category == cat } } +
         allTools.map { it.category }.distinct().filterNot { it in preferredOrder }
+    var expandedToolCategory by remember { mutableStateOf(categories.firstOrNull().orEmpty()) }
 
     Column(
         modifier = Modifier
@@ -11729,90 +11730,111 @@ private fun ToolsScreen(
         }
 
         categories.forEach { category ->
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    category,
-                    color = Cyan,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                allTools.filter { it.category == category }.forEach { tool ->
-                    Surface(
-                        onClick = tool.onClick,
-                        color = Panel,
-                        shape = RoundedCornerShape(14.dp),
-                        border = BorderStroke(1.dp, LocalNousUi.current.borderColor.copy(alpha = 0.55f)),
+            val categoryTools = allTools.filter { it.category == category }
+            val expanded = expandedToolCategory == category
+            Surface(
+                color = Panel,
+                shape = RoundedCornerShape(13.dp),
+                border = BorderStroke(1.dp, LocalNousUi.current.borderColor.copy(alpha = 0.48f)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column {
+                    Row(
                         modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 14.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(40.dp)
-                                    .background(LocalNousUi.current.highlightColor, RoundedCornerShape(10.dp)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = tool.icon,
-                                    contentDescription = tool.title,
-                                    tint = Cyan,
-                                    modifier = Modifier.size(22.dp)
-                                )
+                            .heightIn(min = 50.dp)
+                            .clickable {
+                                expandedToolCategory = if (expanded) "" else category
                             }
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(2.dp)
-                            ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            .padding(horizontal = 13.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                category,
+                                color = if (expanded) Cyan else OnInk,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text("${categoryTools.size} available shortcuts", color = Muted, fontSize = 10.sp)
+                        }
+                        Icon(
+                            if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                            contentDescription = if (expanded) "Collapse $category" else "Expand $category",
+                            tint = if (expanded) Cyan else Muted
+                        )
+                    }
+                    androidx.compose.animation.AnimatedVisibility(visible = expanded) {
+                        Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)) {
+                            categoryTools.forEachIndexed { index, tool ->
+                                Surface(
+                                    onClick = tool.onClick,
+                                    color = Color.Transparent,
+                                    shape = RoundedCornerShape(10.dp),
+                                    modifier = Modifier.fillMaxWidth()
                                 ) {
-                                    Text(
-                                        tool.title,
-                                        color = OnInk,
-                                        fontSize = 15.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        maxLines = 1,
-                                        softWrap = false,
-                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                                        modifier = Modifier.weight(1f, fill = false)
-                                    )
-                                    tool.badge?.let { badgeText ->
-                                        Surface(
-                                            color = Violet.copy(alpha = 0.22f),
-                                            shape = RoundedCornerShape(6.dp)
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth()
+                                            .heightIn(min = 52.dp)
+                                            .padding(horizontal = 8.dp, vertical = 7.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        Box(
+                                            modifier = Modifier.size(34.dp)
+                                                .background(LocalNousUi.current.highlightColor, RoundedCornerShape(10.dp)),
+                                            contentAlignment = Alignment.Center
                                         ) {
+                                            Icon(tool.icon, contentDescription = null, tint = Cyan, modifier = Modifier.size(18.dp))
+                                        }
+                                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                            Row(
+                                                Modifier.fillMaxWidth(),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(7.dp)
+                                            ) {
+                                                Text(
+                                                    tool.title,
+                                                    color = OnInk,
+                                                    fontSize = 13.sp,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    maxLines = 1,
+                                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                                    modifier = Modifier.weight(1f, fill = false)
+                                                )
+                                                tool.badge?.let { badgeText ->
+                                                    Text(
+                                                        badgeText,
+                                                        color = Cyan,
+                                                        fontSize = 9.sp,
+                                                        fontWeight = FontWeight.Bold,
+                                                        maxLines = 1,
+                                                        modifier = Modifier.background(
+                                                            LocalNousUi.current.highlightColor,
+                                                            RoundedCornerShape(5.dp)
+                                                        ).padding(horizontal = 6.dp, vertical = 2.dp)
+                                                    )
+                                                }
+                                            }
                                             Text(
-                                                badgeText,
-                                                color = Cyan,
-                                                fontSize = 10.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                maxLines = 1,
-                                                softWrap = false,
-                                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                                                tool.subtitle,
+                                                color = Muted,
+                                                fontSize = 11.sp,
+                                                lineHeight = 14.sp,
+                                                maxLines = 2,
+                                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                             )
                                         }
+                                        Icon(Icons.Default.ChevronRight, contentDescription = null, tint = Muted, modifier = Modifier.size(18.dp))
                                     }
                                 }
-                                Text(
-                                    tool.subtitle,
-                                    color = Muted,
-                                    fontSize = 12.sp,
-                                    lineHeight = 16.sp
-                                )
+                                if (index != categoryTools.lastIndex) {
+                                    HorizontalDivider(
+                                        color = LocalNousUi.current.borderColor.copy(alpha = 0.28f),
+                                        modifier = Modifier.padding(start = 50.dp, end = 8.dp)
+                                    )
+                                }
                             }
-                            Icon(
-                                imageVector = Icons.Default.ChevronRight,
-                                contentDescription = null,
-                                tint = Muted,
-                                modifier = Modifier.size(20.dp)
-                            )
                         }
                     }
                 }
