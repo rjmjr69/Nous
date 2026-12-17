@@ -15,7 +15,7 @@ object FunctionGemmaToolRouterFactory {
             modelsDirectory = File(appContext.filesDir, "models"),
             modelFileProvider = modelFileProvider,
             currentOwnerSessionId = runtime::currentOwnerSessionId,
-            availableTools = runtime::availableToolDefinitions,
+            availableTools = { intent -> runtime.availableToolDefinitions(intent) },
             riskForTool = { name -> runtime.registry.find(name)?.risk },
             inference = LiteRtFunctionGemmaInference(File(appContext.cacheDir, "functiongemma"))
         )
