@@ -9,7 +9,10 @@ wait_for_android_emulator() {
   local attempt device_state boot_state
 
   [[ "$attempts" =~ ^[0-9]+$ ]] && (( attempts > 0 )) || attempts=120
+  (( attempts <= 300 )) || attempts=300
   [[ "$reconnect_every" =~ ^[0-9]+$ ]] && (( reconnect_every > 0 )) || reconnect_every=4
+  [[ "$delay_seconds" =~ ^[0-9]+([.][0-9]+)?$ ]] || delay_seconds=5
+  awk -v delay="$delay_seconds" 'BEGIN { exit !(delay <= 60) }' || delay_seconds=5
 
   for ((attempt = 1; attempt <= attempts; attempt++)); do
     device_state="$(adb -s "$serial" get-state 2>/dev/null || true)"
