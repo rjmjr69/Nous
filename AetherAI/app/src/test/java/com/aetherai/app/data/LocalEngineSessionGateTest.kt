@@ -7,7 +7,6 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 
@@ -70,6 +69,5 @@ class LocalEngineSessionGateTest {
         gate.close { closeCount++ }
         gate.close { closeCount++ }
         assertEquals(1, closeCount)
-        assertTrue(true)
     }
 }
