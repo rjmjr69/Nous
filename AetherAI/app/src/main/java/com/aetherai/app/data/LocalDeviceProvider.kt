@@ -14,6 +14,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.io.File
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
@@ -93,6 +95,25 @@ data class LocalModelFileInfo(
             val mb = sizeBytes / (1024.0 * 1024.0)
             return if (mb >= 1024.0) String.format(Locale.ROOT, "%.2f GB", mb / 1024.0) else String.format(Locale.ROOT, "%.1f MB", mb)
         }
+}
+
+internal class LocalEngineSessionGate {
+    private val mutex = Mutex()
+    private var closed = false
+
+    suspend fun <T> withOpenSession(block: suspend () -> T): T = mutex.withLock {
+        check(!closed) { "The on-device model session is closed." }
+        block()
+    }
+
+    suspend fun close(block: suspend () -> Unit) {
+        mutex.withLock {
+            if (!closed) {
+                closed = true
+                block()
+            }
+        }
+    }
 }
 
 interface LocalInferenceSession {
