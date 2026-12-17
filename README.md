@@ -2,6 +2,12 @@
 
 NOUS is an intelligent, secure, interoperable Android assistant and agent orchestrator. It discovers and coordinates legitimate capabilities available on the device or online, obtains authorization where required, executes tasks, independently verifies outcomes and delivers results through one unified assistant. It remains local-first, free-first, owner-controlled, privacy-preserving and lightweight.
 
+## Governing product mission
+
+The accepted mission and architecture are defined in [Decision 0001 — Interoperable Agent Orchestrator](docs/decisions/0001-interoperable-agent-orchestrator.md). The owner should not need to select a model, agent, protocol or application manually for ordinary tasks. NOUS owns capability discovery, routing, policy, authorization, coordination, verification and the unified conversation. Models and external agents are untrusted collaborators, never authorization authorities.
+
+The implementation research and phased integration plan are in [Android Agent Bridge Research](docs/ANDROID_AGENT_BRIDGE_RESEARCH.md).
+
 ## Mandatory agent entry point
 
 Every human and AI agent must read these files before editing:
