@@ -440,7 +440,7 @@ class UnifiedCapabilityCatalogTest {
         assertEquals(CapabilityProtocol.MCP, docs.protocol)
         assertEquals("2025-11-25", docs.protocolVersion)
         assertEquals("https://mcp.context7.com", docs.endpointOrigin)
-        assertTrue(docs.endpointFingerprint.startsWith("sha256:"))
+        assertTrue(docs.endpointFingerprint?.startsWith("sha256:") == true)
     }
 
     @Test
