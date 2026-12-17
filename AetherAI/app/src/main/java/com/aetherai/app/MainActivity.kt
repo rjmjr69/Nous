@@ -10584,12 +10584,12 @@ private fun WelcomeScreen(
         verticalArrangement = Arrangement.Center
     ) {
         NousAetherSigil(
-            modifier = Modifier.semantics { contentDescription = "NOUS Aether Sigil, softly animated" },
-            size = 132.dp,
+            modifier = Modifier.semantics { contentDescription = "NOUS identity signal" },
+            size = 88.dp,
             accent = ui.accentColor,
             secondary = ui.primaryColor
         )
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(18.dp))
         Text(
             "How can I help?",
             modifier = Modifier.semantics { heading() },
