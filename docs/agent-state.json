@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T18:50:00Z",
+  "updated_at_utc": "2026-12-17T18:54:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -44,7 +44,7 @@
     "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
     "main_is_ancestor": true,
     "purpose": "Build380 keyless-first Android assistant: Gemini Nano where runtime-supported, Full-only optional Qwen3 local inference, safe saved-provider normalization and one-time setup prompt, unified read-only capability catalog, hardened model vault and serialized LiteRT-LM lifecycle.",
-    "status": "EXACT_HEAD_AUTOMATION_PASSED_OWNER_TRANSFER_TEST_AND_INDEPENDENT_REVIEW_PENDING",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_PASSED",
     "ahead_behind": {
       "ahead": 439,
       "behind": 0
@@ -55,42 +55,47 @@
         "name": "Android Full/Lite tests, lint, R8, Debug/Release APK assembly, size budgets, SBOM/OSV",
         "status": "success",
         "run_id": "50108339412",
-        "note": "Exact candidate head 4d4937f; Full/Lite tests, lint, debug APK assembly, release R8/size budgets, CycloneDX SBOM and OSV passed."
+        "note": "Exact candidate head 4d4937f; Full/Lite tests, lint, debug APK assembly, release R8/size budgets, CycloneDX SBOM and OSV passed.",
+        "head_sha": "4d4937f321f6f28086b5ff888f9475e3174c48a8"
       },
       {
         "name": "Process-death/no-replay",
         "status": "success",
         "run_id": "50108339315",
-        "note": "Exact candidate head 4d4937f; passed."
+        "note": "Exact candidate head 4d4937f; passed.",
+        "head_sha": "4d4937f321f6f28086b5ff888f9475e3174c48a8"
       },
       {
         "name": "Docs hygiene",
         "status": "success",
         "run_id": "50108339471",
-        "note": "Exact candidate head 4d4937f; passed."
+        "note": "Exact candidate head 4d4937f; passed.",
+        "head_sha": "4d4937f321f6f28086b5ff888f9475e3174c48a8"
       },
       {
         "name": "Continuity",
         "status": "success",
         "run_id": "50108339357",
-        "note": "Exact candidate head 4d4937f; passed."
+        "note": "Exact candidate head 4d4937f; passed.",
+        "head_sha": "4d4937f321f6f28086b5ff888f9475e3174c48a8"
       },
       {
         "name": "Verified Full/Lite debug APK artifact",
         "status": "success",
         "artifact_id": "17143677746",
-        "note": "Retrieved and inspected; versionName 1.10.326, versionCode 380, DEBUG_TEST_ONLY. Full 51,916,086 bytes SHA-256 39df8840a71168a99a05c71196f1d98d2f2c044f9d0691f9966ed4ce8e20c2bf; Lite 31,137,659 bytes SHA-256 6b98bc03867e0160a9493dae648086142f452d7226b2866d44c2af8e4c45d74c."
+        "note": "Retrieved and inspected; versionName 1.10.326, versionCode 380, DEBUG_TEST_ONLY. Full 51,916,086 bytes SHA-256 39df8840a71168a99a05c71196f1d98d2f2c044f9d0691f9966ed4ce8e20c2bf; Lite 31,137,659 bytes SHA-256 6b98bc03867e0160a9493dae648086142f452d7226b2866d44c2af8e4c45d74c.",
+        "head_sha": "4d4937f321f6f28086b5ff888f9475e3174c48a8"
       },
       {
         "name": "Model download guide Back/Close, persistent progress and Cancel after reopening",
-        "status": "implemented_owner_device_test_pending",
-        "head_sha": "f28d4eff7fd92d5c262d390c2e5c204aad9141ea",
+        "status": "unverified",
+        "head_sha": "4d4937f321f6f28086b5ff888f9475e3174c48a8",
         "note": "Back/outside dismissal and Close · keep downloading preserve active transfer; progress/status persist in parent NOUS state; Cancel remains explicit after reopening."
       },
       {
         "name": "Serialized starter model transfer and concurrent-start regression",
         "status": "success",
-        "head_sha": "f28d4eff7fd92d5c262d390c2e5c204aad9141ea",
+        "head_sha": "4d4937f321f6f28086b5ff888f9475e3174c48a8",
         "note": "LocalModelDownloadGate and starterModelDownloadGateSerializesConcurrentTransfers are included and passed Full/Lite exact-head CI."
       }
     ],
@@ -727,7 +732,7 @@
     "Independent human approval is required before merge.",
     "Do not merge PR #207 separately; it is consolidated into PR #210."
   ],
-  "next_action": "Owner: install the latest Build380 Full APK from artifact 17143677746 and test the model-download guide Back/Close, progress after reopening, Cancel/partial cleanup and duplicate-start behavior. In parallel, obtain independent review and archive the verified APK/source/diagnostics/SBOM in Dropbox. Do not merge until device acceptance, review, 16 KB alignment and signing/install compatibility gates are resolved.",
+  "next_action": "Owner tests the retrieved Build380 Full APK's model-download Back/Close, progress after reopening, Cancel/partial cleanup and duplicate-start behavior. Engineering archives the verified APK/source/diagnostics/SBOM in Dropbox and obtains independent review; then resolve 16 KB alignment and signing/install compatibility before merge.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -867,7 +872,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Run fresh exact-head CI on f28d4ef and inspect the Full/Lite tests plus process-death results. If green, retrieve the new APKs and have the owner verify closing/reopening/cancelling the model download. Then complete independent review and remaining integration gates.",
+  "next": "Owner tests the retrieved Build380 Full APK's model-download Back/Close, progress after reopening, Cancel/partial cleanup and duplicate-start behavior. Engineering archives the verified APK/source/diagnostics/SBOM in Dropbox and obtains independent review; then resolve 16 KB alignment and signing/install compatibility before merge.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
