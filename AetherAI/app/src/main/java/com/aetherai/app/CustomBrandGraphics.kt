@@ -14,6 +14,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -179,6 +180,103 @@ fun NousLogoMark(
             .size(size)
             .clip(CircleShape)
     )
+}
+
+/**
+ * A restrained, one-shot entrance treatment for the NOUS identity.
+ *
+ * The orbit sweep runs only when the empty-chat surface enters composition. It is not an
+ * always-on idle animation, so it does not continuously consume battery or imply fake activity.
+ * Android's animator-duration preference is respected; with animations disabled the mark is
+ * rendered immediately in its settled state.
+ */
+@Composable
+fun NousSignalMark(
+    modifier: Modifier = Modifier,
+    size: Dp = 72.dp
+) {
+    val ui = LocalNousUi.current
+    val reveal = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(0f) }
+    val motionEnabled = androidx.compose.runtime.remember {
+        android.animation.ValueAnimator.areAnimatorsEnabled()
+    }
+
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        if (motionEnabled) {
+            reveal.animateTo(
+                targetValue = 1f,
+                animationSpec = androidx.compose.animation.core.tween(
+                    durationMillis = 720,
+                    easing = androidx.compose.animation.core.FastOutSlowInEasing
+                )
+            )
+        } else {
+            reveal.snapTo(1f)
+        }
+    }
+
+    androidx.compose.foundation.layout.Box(
+        modifier = modifier.size(size),
+        contentAlignment = androidx.compose.ui.Alignment.Center
+    ) {
+        Canvas(modifier = Modifier.size(size)) {
+            val center = Offset(this.size.width / 2f, this.size.height / 2f)
+            val radius = this.size.minDimension * 0.48f
+            val progress = reveal.value.coerceIn(0f, 1f)
+
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        ui.accentColor.copy(alpha = 0.17f),
+                        ui.primaryColor.copy(alpha = 0.055f),
+                        Color.Transparent
+                    ),
+                    center = center,
+                    radius = radius
+                ),
+                radius = radius,
+                center = center
+            )
+
+            if (progress < 1f) {
+                val ringRadius = radius * 0.82f
+                drawArc(
+                    brush = Brush.sweepGradient(
+                        colors = listOf(
+                            ui.accentColor.copy(alpha = 0.82f * (1f - progress)),
+                            ui.primaryColor.copy(alpha = 0.52f * (1f - progress)),
+                            ui.accentColor.copy(alpha = 0.82f * (1f - progress))
+                        ),
+                        center = center
+                    ),
+                    startAngle = -90f,
+                    sweepAngle = 300f * progress,
+                    useCenter = false,
+                    topLeft = Offset(center.x - ringRadius, center.y - ringRadius),
+                    size = Size(ringRadius * 2f, ringRadius * 2f),
+                    style = Stroke(width = 1.7.dp.toPx(), cap = StrokeCap.Round)
+                )
+                val angle = Math.toRadians((-90f + 300f * progress).toDouble())
+                drawCircle(
+                    color = ui.accentColor.copy(alpha = 0.9f * (1f - progress)),
+                    radius = 2.3.dp.toPx(),
+                    center = Offset(
+                        center.x + kotlin.math.cos(angle).toFloat() * ringRadius,
+                        center.y + kotlin.math.sin(angle).toFloat() * ringRadius
+                    )
+                )
+            }
+        }
+
+        NousLogoMark(
+            modifier = Modifier.graphicsLayer {
+                val scale = 0.94f + (0.06f * reveal.value)
+                scaleX = scale
+                scaleY = scale
+            },
+            size = size * 0.70f
+        )
+    }
 }
 
 @Composable
