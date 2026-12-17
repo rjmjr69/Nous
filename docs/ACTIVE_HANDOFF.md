@@ -1,3 +1,19 @@
+# NOUS current binding decision and comparative research — 2026-12-17
+
+**Binding owner decision:** [Decision 0001 — NOUS Interoperable Agent Orchestrator](decisions/0001-interoperable-agent-orchestrator.md). It applies across every branch and supersedes conflicting integration suggestions.
+
+**New project scan:** PalmClaw, Kiora, Jandal AI, Droy, MagicPhone, Mobile Agent and Mobilerun reviewed. Adopt patterns, not competing frameworks. No third-party runtime dependency is approved. See [comparative project scan](FREE_AI_BACKENDS_AND_CHATBOT_INTEROP_RESEARCH_2026-12-17.md).
+
+**Live baseline:** main remains Build378 / 1.10.324 / versionCode 378 at `6c360b88e494770e09a364e6989e048a12eaa951`. PR #210 branch `feature/unified-capability-catalog-20261216` at `28f27dadd10f6c7f7f1eb8dd325d6a5b580e752d` has exact-head Android Full/Lite CI `50099018644`, process-death `50099018578`, docs hygiene `50099019249`, and continuity `50099018553` all successful. Android job `154465341002` passed source verification, Full/Lite tests, lint, APK assembly, SBOM/OSV and uploaded Full/Lite APK archive `17137514165`. This is branch-only evidence, not a mainline merge or proof the artifact contains the latest model-download-guide fixes.
+
+**Next executable actions:**
+1. Reconcile PR #210 body and agent-state against live branch tree; resolve contradictory source-head chronology before calling the latest APK artifact a download-guide-fix build.
+2. Continue #221 execution bridge, #223 permission safety, #212 AppFunctions probe, #211 FunctionGemma POC and #222 emulator readiness in parallel; verify each exact branch SHA and workflows.
+3. Reconcile unique Gradle bootstrap work in #205 and combined security/restore work in #204 with main without dropping unique commits.
+4. Review #199 parser and #203 GUI work for targeted ports; do not merge highly divergent histories wholesale.
+5. Review dependency PRs #213–#220 individually; keep AGP major update isolated behind a compatibility canary.
+6. Keep Firebase Spark POC disabled until developer project, production App Check, privacy/cloud-egress consent and no-billing enforcement are approved.
+
 # NOUS AI backend interoperability research — 2026-12-17
 
 **Owner direction:** Research other free/on-device/online AI resources that can complement NOUS while NOUS remains the sole front-facing assistant and users do not need to open Gemini/ChatGPT apps. Findings and staged recommendations are documented in [FREE_AI_BACKENDS_AND_CHATBOT_INTEROP_RESEARCH_2026-12-17.md](FREE_AI_BACKENDS_AND_CHATBOT_INTEROP_RESEARCH_2026-12-17.md) and summarized in [ANDROID_AGENT_BRIDGE_RESEARCH.md](ANDROID_AGENT_BRIDGE_RESEARCH.md).
