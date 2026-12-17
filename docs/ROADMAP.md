@@ -387,3 +387,10 @@ The capability catalog draft now includes AppFunctions and MCP sources in additi
 - A2A research found an official Java SDK with a dedicated Android HttpURLConnection/SSE client. Evaluate its transitive dependencies, R8 behavior and DEX/APK size before deciding between that SDK and a minimal client over existing Ktor.
 - Bixby has no general public reverse-control API found. SmartThings REST/OAuth is possible but production service integration requires a public HTTPS callback/server and paid Developer/Business plan; keep it optional and not in the free-first baseline.
 - Android App Actions are assistant-to-app deep-link invocations, not a general way for NOUS to query another assistant.
+
+
+## Additional implementation decisions — 2026-12-17
+
+- Existing NOUS AppFunctions are already owner-gated and disabled by default; they are enabled only through AppFunctionManager after explicit consent, and all execution uses the trusted read-only tool runtime. No AppFunctions library upgrade is currently required.
+- Outbound AppFunctions is permission-gated; PR #212 adds a diagnostics-only runtime probe. Do not assume ROLE_ASSISTANT grants cross-app function invocation.
+- Official A2A Java SDK Android transport has been audited. It uses HttpURLConnection, supports SSE and safe redirects, but its public constructor does not expose NOUS's custom DNS resolver; the SDK also leaves auth/TLS/SecurityScheme enforcement to the host. Use existing hardened Ktor for the initial A2A client, referencing the official SDK/TCK. Do not add the SDK dependency before DEX/R8/security evaluation.
