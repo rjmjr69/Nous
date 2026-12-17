@@ -757,3 +757,20 @@ Verified from source:
 - A2A Java SDK's public security advisory history is material: the Android redirect bug was fixed in 1.3.2.Final. This is why protocol conformance alone is not sufficient; transport security must be audited.
 - LiteRT-LM GitHub issues/discussions include reports of GPU/NPU backend instability and requests for richer constrained-decoding APIs. The FunctionGemma POC therefore uses CPU and manual tool proposals, not GPU/NPU or automatic execution.
 - Soniqo's Apache-2.0 speech-android repository is a concrete third-party FunctionGemma/LiteRT-LM Android reference; its S23 Ultra metrics are not guaranteed on the base S23.
+
+
+## Free AI backend and consumer-chatbot integration research — 2026-12-17
+
+A dedicated current-source research report has been added: [Free AI Backends and Chatbot Interoperability](FREE_AI_BACKENDS_AND_CHATBOT_INTEROP_RESEARCH_2026-12-17.md).
+
+Key conclusions:
+- The consumer Gemini and ChatGPT apps do not expose a supported, unlimited free background inference API to third-party apps. Do not automate private app UIs, scrape sessions or reverse-engineer endpoints.
+- Gemini Nano via ML Kit/AICore is the preferred keyless local path only when the device runtime reports support. The owner test handset is Galaxy S23 class / SM-S911U1; do not assume Nano support based on Galaxy AI app features.
+- LiteRT-LM remains the dependable offline/open-weight fallback, with optional owner-approved model downloads and manual tool proposals only.
+- Firebase AI Logic with Gemini Developer API on Spark is the best official cloud Gemini candidate that avoids putting a Gemini API key in the APK. It still requires a NOUS-owned Firebase project, production App Check, cloud-egress consent and strict no-billing guardrails.
+- OpenRouter free variants and Cloudflare Workers AI have limited free allowances but require account/service setup and quota enforcement. Hugging Face currently documents no included inference credits for Free users.
+- ChatGPT subscription and OpenAI API billing are separate; no free ChatGPT API route is included.
+- ADK Kotlin is a candidate for an isolated adapter evaluation, not a replacement for NOUS's registry, executor or provider abstractions.
+- Android AppFunctions supports the inbound Gemini/system-assistant → NOUS direction when Connected Apps requirements are met. Cross-app invocation by ordinary NOUS processes remains privilege-restricted.
+
+No provider, cloud account, key, billing, permission or background service was enabled by this research. Follow the new report's staged implementation plan and preserve the owner approval gates.
