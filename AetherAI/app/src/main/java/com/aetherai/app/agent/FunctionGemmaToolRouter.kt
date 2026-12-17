@@ -5,6 +5,7 @@ import com.aetherai.app.data.ProviderToolCall
 import com.aetherai.app.data.ProviderToolDefinition
 import org.json.JSONObject
 import java.io.File
+import kotlinx.coroutines.CancellationException
 import java.util.UUID
 
 /**
@@ -44,9 +45,13 @@ class FunctionGemmaToolRouter(
             .toList()
         if (definitions.isEmpty()) return null
 
-        val calls = runCatching {
+        val calls = try {
             inference.propose(modelFile, userIntent, definitions)
-        }.getOrNull().orEmpty()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            emptyList()
+        }
 
         // Ambiguous or multi-action output is rejected as a whole; never execute a partial batch.
         if (calls.size != 1 || currentOwnerSessionId() != ownerAtStart) return null
@@ -65,6 +70,7 @@ class FunctionGemmaToolRouter(
         val rootPrefix = root.path + File.separator
         candidate.path.startsWith(rootPrefix) &&
             candidate.isFile &&
+            candidate.name.contains("functiongemma", ignoreCase = true) &&
             candidate.extension.equals("litertlm", ignoreCase = true) &&
             candidate.length() in MIN_MODEL_BYTES..MAX_MODEL_BYTES
     }.getOrDefault(false)
