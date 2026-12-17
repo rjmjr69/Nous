@@ -5,6 +5,18 @@
 **Owner:** repository owner
 **Rule of this document:** a rule that has no enforcement mechanism is deleted, not written down.
 
+## Current Build380 code checkpoint — 2026-12-17 05:20 UTC
+
+PR #210 current code head: c8b9f1e0b2ad77dc550e220add4346dfcae7e7fa. Build380 / 1.10.326 remains unmerged; Build378 remains the latest verified integrated APK.
+
+Exact-head checks:
+- Docs hygiene 49982693077: success.
+- Continuity 49982693143: success.
+- Android Full/Lite 49982693050: pending at last check.
+- Process-death/no-replay 49982693079: in progress.
+
+Latest changes include metered-download consent for the 347 MB Qwen3 starter, a test-backed R8 keep-rule narrowing experiment, real minified Full/Lite release APK size measurement using an ephemeral CI signing key (release APKs are not uploaded), and a capability diagnostic regression fix. The exact selected model file is verified at 347,251,840 bytes with SHA-256 2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139.
+
 ## Live Build380 continuation checkpoint — 2026-12-17
 
 **Active capability PR:** #210, feature/unified-capability-catalog-20261216 → main. Current source checkpoint before this documentation refresh: 6996cdfe74fdcca5911733760cf5a6789a285a5e. Base/main: d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed. PR is open, GitHub reports mergeable, and no merge is claimed.
