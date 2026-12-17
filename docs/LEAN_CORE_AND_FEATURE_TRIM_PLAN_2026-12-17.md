@@ -173,6 +173,18 @@ These are foundational and should not be cut to reduce the feature list:
 4. Implement the first approved low-risk UI simplification in the existing PR #210 branch, not a new orphan branch.
 
 
+## R8 narrowing experiment — 2026-12-17
+
+The blanket keep rule for all classes and members under com.aetherai.app.data was removed in commit f08fdef17bc9103b6b48247bd8966af2db21ab86. Source inspection found explicit JSON/SharedPreferences/DataStore persistence for the key vault, linked accounts, trigger rules, conversations and agent jobs; no Class.forName, Java reflection, Gson, Moshi or Kotlin serializer use was found by repository code search. AppFunctions DTOs use generated KSP serialization in the agent package and are not covered by the old data-package keep rule.
+
+This removal is a **validation experiment**, not a claimed size improvement. The exact-head workflow must complete Full/Lite release lint and R8 minification, unit tests, debug APK assembly and size budgets. If R8 identifies a missing entry point, add a narrow keep rule and regression test. Compare Full/Lite DEX and APK category reports before accepting the change.
+
+### Existing compression already enforced in CI
+
+The build pipeline already converts two large NOUS brand PNG resources to pixel-identical lossless WebP in the CI workspace. The script verifies pinned source SHA-256 values, exact decoded RGBA pixels, valid WebP output and a strict size reduction; the regression test requires more than 100 KB total savings. Original PNG source assets remain committed and are preserved in the source archive, so this is a deterministic build transform rather than a destructive source edit.
+
+The APK size analyzer reports compressed and uncompressed totals for DEX, native libraries, resources, assets and other ZIP entries, then records the 15 largest entries. Full/Lite budgets are currently 55 MiB and 28 MiB respectively. The next report should show whether the R8 change reduces DEX, and whether the Full/Lite difference is dominated by LiteRT-LM native libraries.
+
 ## Deep optimization research — 2026-12-17
 
 ### High-priority R8 audit candidate
