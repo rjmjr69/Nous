@@ -18,6 +18,13 @@ NOUS is an interoperable Android assistant and task-execution orchestrator. The 
 - Streaming uses the existing AiProvider contract; prompt history is bounded, stale tool-protocol transcripts are excluded, system instructions are reserved during truncation, cancellation propagates, unknown runtime statuses fail closed, and the ML Kit client is closed in finally.
 - Gemini Nano is local-only and Free Only. Published device support is authoritative; Galaxy S23/S23 Ultra are not on the currently published direct Gemini Nano device list.
 
+### Optional keyless local starter model
+
+- Added an owner-confirmed download for Qwen3 0.6B INT4 NO-THINK from the official LiteRT Community Hugging Face repository. The artifact is 347,251,840 bytes, Apache-2.0, and the SHA-256 is pinned to the published file digest.
+- The download uses app-private storage, exact byte-count and digest verification, progress reporting, insufficient-storage checks, cancellation and immediate connection disconnect on cancellation. Partial or mismatched artifacts are discarded.
+- The LiteRT-LM engine now respects the model's embedded 1,280-token KV-cache limit rather than applying the generic 2,048-token setting. Cancellation is propagated rather than converted into an inference error.
+- The starter is optional, Full-build only for inference, and requires actual model-load/inference acceptance on the target device. A successful download does not prove runtime compatibility.
+
 ### Unified capability catalog and orchestration metadata
 
 - Compose local tool registry, provider catalog, Android AppFunctions and owner-reviewed MCP profiles into one deterministic read-only catalog.
