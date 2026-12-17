@@ -280,3 +280,37 @@ Unknown values must fail closed for cost, data egress and tool execution. Provid
 ## Change and validation record
 
 - 2026-12-17: Research authored on the Build380 integration branch. Documentation only. No runtime provider, Firebase project, API key, account, paid billing, permission, background service or network endpoint was enabled. Exact-head CI must rerun because repository documentation changed.
+
+
+---
+
+## Comparative project scan — current open-source Android agent work (2026-12-17)
+
+These are research inputs, not approved dependencies.
+
+### PalmClaw — https://github.com/ModalityDance/PalmClaw
+Native Kotlin/Compose Android agent with on-device sessions, memory, skills, typed tools, channels, schedules and MCP. Its architecture document (https://github.com/ModalityDance/PalmClaw/blob/main/docs/engineering/architecture.md) clearly separates composition, UI, runtime, agent and tool layers. Valuable patterns: one event/runtime loop, typed device tools, explicit execution boundaries, confirmations and traces. Normal setup requires a user-configured provider API key; no free hosted inference is bundled. License is AGPL-3.0 with a commercial alternative. Study architecture/tests; do not import code without a license decision.
+
+### Kiora — https://github.com/qhvssonic/kiora
+Experimental Kotlin/JVM agent core with LiteRT-LM/MNN adapters, local tools, persistent sessions and Agent2Agent collaboration. Its useful ideas are modular platform adapters, A2A Agent Cards, argument validation, authorization, cancellation, bounded execution and effect verification. It describes itself as experimental and uses local Maven publishing for SDK snapshots. Evaluate A2A patterns against NOUS MCP/catalog abstractions; no dependency yet.
+
+### Jandal AI — https://github.com/NickMonrad/kernel-ai-assistant
+Local-first Android assistant using Gemma through LiteRT/LiteRT-LM, deterministic quick-intent routing, Room and vector/semantic memory, and native Kotlin skills. Useful patterns: deterministic fast paths and local semantic retrieval. Compare with existing NOUS providers/storage before adding any second vector database.
+
+### Droy — https://github.com/moonoops/Droy
+Phone-resident Android assistant separating companion chat from task execution, with selectable model services. Useful task UX and continuity ideas; preserve NOUS's simpler single-chat/progressive-disclosure interface rather than adopting multiple companion personas.
+
+### MagicPhone — https://github.com/fazakis/magicphone
+Android accessibility-based app control with user-selected application scopes, approvals, deterministic practice mode and optional MCP. Useful ideas: deterministic test mode, typed scripts, scoped approvals and action audit. Accessibility UI automation is brittle/high privilege; NOUS must prefer native intents, AppFunctions and scoped Android APIs, and never copy a blanket Allow All model.
+
+### Mobile Agent — https://mobile-agent.vercel.app/docs/getting-started/introduction
+Documentation describes local SQLite sessions/memory/skills, LiteRT-LM, optional cloud providers, MCP servers, workspace tools and scheduled work. Treat as a capability checklist only until source repository, license, build reproducibility, security and release maturity are verified.
+
+### Mobilerun (formerly DroidRun) — https://github.com/droidrun/mobilerun
+MIT-licensed Python framework for Android/iOS local/cloud phone control through MCP, with recordings, deterministic macros, credential references and reusable skills. Useful patterns: before/after evidence, record/replay and secrets-by-reference. Hosted cloud phones use credits/prepaid usage; it is not a free default and is primarily an external automation harness.
+
+### Cross-project conclusions
+- Strong convergence: local-first sessions/memory, provider adapters, typed tool schemas, explicit execution boundaries, MCP, durable task state, cancellation and result traces.
+- NOUS already owns the critical trust boundary through its capability catalog and AgentToolRegistry/AgentTaskExecutor. Preserve that differentiator instead of importing a competing agent loop.
+- Next targeted evaluations: A2A Agent Cards as a complement to MCP; deterministic macros for repeatable device acceptance; richer model capability/availability metadata; local semantic retrieval only if current search/storage shows a measurable gap.
+- No third-party runtime dependency is approved by this scan. Check license, maintenance, security, artifact provenance, device performance and overlap before adoption.
