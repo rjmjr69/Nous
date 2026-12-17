@@ -1,16 +1,16 @@
 # NOUS Roadmap v2 — Build System That Cannot Drift
 
-## Live Build380 checkpoint — 2026-12-17 15:31 UTC
+## Live Build380 checkpoint — 2026-12-17 15:33 UTC
 
-Main `6c360b88e494770e09a364e6989e048a12eaa951` remains Build378 / 1.10.324 / versionCode 378. PR #210's latest application source checkpoint is `0f3c5a1c2f144cfbca93bcac4fe5c03b483177c8`, 408 ahead / 0 behind, 71 changed files. Candidate Build380 / 1.10.326 / versionCode 380. No Build380 APK is verified.
+Main `6c360b88e494770e09a364e6989e048a12eaa951` remains Build378 / 1.10.324 / versionCode 378. PR #210 application source checkpoint `0f3c5a1c2f144cfbca93bcac4fe5c03b483177c8`; exact PR validation head `23e64d5f4c6c70d090de1698338ee76091be160d`. Build380 / 1.10.326 / versionCode 380 remains unverified.
 
-Keyless behavior: saved cloud provider with missing key normalizes to Gemini Nano; Full offers a one-time verified Qwen3 setup prompt when Nano is unsupported or local_device lacks a model; Lite excludes the LiteRT-LM runtime and hides local model controls. A further Full/Lite audit found local_device was still selectable in Lite through provider chips and saved preferences. Commit `0f3c5a1` now hides the chip/fallback, filters local_device from Lite routes and normalizes a saved local_device preference to Nano unless Full runtime is available.
+The latest source now has keyless saved-provider normalization, one-time Full-only Qwen3 setup prompt, Lite local-device UI/provider/fallback suppression, and strict Full/Lite runtime gating. Lite Debug budget is 32 MiB, Lite Release 16 MiB, Full Debug 55 MiB and Full Release 32 MiB.
 
-The previous build on head `43138cf` passed Full/Lite tests, lint, R8, all APK assemblies and SBOM, but failed only the old Lite Debug 28 MiB cap (31,137,659 bytes; Build378 was 28,936,332). Release metadata showed Lite Release 4.7 MB and Full Release 25 MB. Current caps: Lite Debug 32 MiB, Lite Release 16 MiB, Full Debug 55 MiB, Full Release 32 MiB. Exact-head validation is pending after the latest source change.
+Android run `50089388662` failed before Gradle compilation because the hardened bootstrap's `services.gradle.org` URL returned HTTP 403 three times. Source verification and Python contract suites passed (18 bootstrap tests, 9 Build378 acceptance tests, 3 additional contracts, 4 asset tests). This is an infrastructure download failure, not an application compile/test failure. Docs hygiene `50089388686` and continuity `50089388624` passed. Process-death run `50089388783` was still in progress.
 
-Dropbox continuity mirrors are current: Master revision 190, Continuation revision 127. All 23 inline review threads are resolved; independent human approval and physical ARM64 acceptance remain outstanding. PRs #211/#212 remain separate; Dependabot #213–#220 are reviewed individually, with Kotlin Compose 2.5.0 and AGP 9.5.3 isolated as canaries.
+Next fix: use official direct CDN `downloads.gradle.org` for Gradle 9.3.1, keep the same pinned SHA-256 and strict official-host allowlist, update bootstrap tests, then rerun exact-head Full/Lite and process-death. No Build380 APK is verified.
 
-Next: trigger exact-head Full/Lite tests, lint, R8, APK size, SBOM/OSV, process-death, docs and continuity checks; inspect failures and verify artifacts; then test ordinary Q&A, Gemini Nano fallback and Qwen3 on ARM64.
+Dropbox mirrors: Master revision 191, Continuation revision 128. All 23 PR #210 inline review threads are resolved; independent human approval and physical ARM64 acceptance remain outstanding.
 
 ## Live Build380 repair checkpoint — 2026-12-17 15:02 UTC
 

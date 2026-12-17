@@ -415,3 +415,10 @@ Source commit `0f3c5a1c2f144cfbca93bcac4fe5c03b483177c8` now:
 - Adds regression coverage for both Full-preserve and Lite-fallback startup selection.
 
 This supersedes the earlier current-head workflow set on `19850934824ae0d7172f6a8a6330e7da4a5680a3`. Fresh exact-head CI is required after the handoff/ledger update.
+
+
+## Gradle distribution HTTP 403 — CI infrastructure fix — 2026-12-17
+
+The exact-head Android workflow `50089388662` failed before Gradle build startup because `AetherAI/gradlew` attempted the pinned Gradle 9.3.1 archive through `services.gradle.org`, which returned HTTP 403 on all three bounded retries. Source verification and Python contracts passed (18 Gradle bootstrap tests, 9 Build378 acceptance tests, 3 additional contracts, 4 asset tests). This is not evidence of an application source or Kotlin compilation failure.
+
+The bootstrap is being switched to the official direct CDN `https://downloads.gradle.org/distributions/gradle-9.3.1-bin.zip`. Keep the existing independent SHA-256 `b266d5ff6b90eada6dc3b20cb090e3731302e553a27c5d3e4df1f0d76beaff06`, allowlist only the official services/downloads Gradle hosts, and update `ci/test_gradle_bootstrap.py` to accept and enforce the direct host. Fresh exact-head Full/Lite and process-death validation is required after this infrastructure change.

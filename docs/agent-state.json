@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T15:31:00Z",
+  "updated_at_utc": "2026-12-17T15:33:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -38,53 +38,61 @@
     "pr": 210,
     "url": "https://github.com/rjmjr69/Nous/pull/210",
     "branch": "feature/unified-capability-catalog-20261216",
-    "head_sha": "0f3c5a1c2f144cfbca93bcac4fe5c03b483177c8",
+    "head_sha": "23e64d5f4c6c70d090de1698338ee76091be160d",
     "code_head_before_ledger_commit": "0f3c5a1c2f144cfbca93bcac4fe5c03b483177c8",
     "base": "main",
     "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
     "main_is_ancestor": true,
     "purpose": "Build380 keyless-first Android assistant: Gemini Nano where runtime-supported, Full-only optional Qwen3 local inference, safe saved-provider normalization and one-time setup prompt, unified read-only capability catalog, hardened model vault and serialized LiteRT-LM lifecycle.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
+    "status": "BLOCKED_GRADLE_DISTRIBUTION_HTTP_403",
     "ahead_behind": {
-      "ahead": 408,
+      "ahead": 410,
       "behind": 0
     },
     "changed_files": 71,
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8 APK assembly, APK size budgets, SBOM/OSV",
-        "status": "pending",
-        "head_sha": "0f3c5a1c2f144cfbca93bcac4fe5c03b483177c8"
+        "status": "failure",
+        "head_sha": "23e64d5f4c6c70d090de1698338ee76091be160d",
+        "run_id": 50089388662,
+        "job_id": 154431365538,
+        "note": "Failed before Gradle build: services.gradle.org returned HTTP 403 after three bounded attempts. Source verification and Python contract tests passed."
       },
       {
         "name": "Process-death/no-replay",
-        "status": "pending",
-        "head_sha": "0f3c5a1c2f144cfbca93bcac4fe5c03b483177c8"
+        "status": "in_progress",
+        "head_sha": "23e64d5f4c6c70d090de1698338ee76091be160d",
+        "run_id": 50089388783,
+        "job_id": 154431223257
       },
       {
         "name": "Docs hygiene",
-        "status": "pending",
-        "head_sha": "0f3c5a1c2f144cfbca93bcac4fe5c03b483177c8"
+        "status": "success",
+        "head_sha": "23e64d5f4c6c70d090de1698338ee76091be160d",
+        "run_id": 50089388686,
+        "job_id": 154431152840
       },
       {
         "name": "Continuity",
-        "status": "pending",
-        "head_sha": "0f3c5a1c2f144cfbca93bcac4fe5c03b483177c8"
+        "status": "success",
+        "head_sha": "23e64d5f4c6c70d090de1698338ee76091be160d",
+        "run_id": 50089388624,
+        "job_id": 154431152529
       }
     ],
     "owner_gates": [
-      "Current exact-head Full/Lite tests and lint must pass with saved-provider normalization, Full-only local setup prompt and Lite provider-surface/runtime gating.",
-      "Complete R8, Full/Lite debug and release APK assembly, split size budgets, SBOM and OSV scan on the current source checkpoint.",
-      "Complete process-death/no-replay, docs hygiene and continuity on the current source checkpoint.",
+      "Replace the services.gradle.org redirect with the official downloads.gradle.org direct CDN while preserving the pinned Gradle 9.3.1 SHA-256 and strict official-host allowlist.",
+      "Rerun exact-head Full/Lite tests, lint, R8, APK assembly, split size budgets, SBOM and OSV after the Gradle bootstrap fix.",
+      "Complete process-death/no-replay on the new exact PR head.",
       "Retrieve exact Full/Lite APK artifacts; verify package IDs, versionName/versionCode, variant, size, SHA-256, signing/provenance and 16 KB alignment.",
-      "Physical ARM64 testing remains required for ordinary Q&A, Nano runtime availability/fallback, Qwen3 local inference, memory, thermal and battery behavior.",
+      "Physical ARM64 testing remains required for ordinary Q&A, Gemini Nano availability/fallback, Qwen3 local inference, memory, thermal and battery behavior.",
       "Independent human approval is required; automated review is not approval.",
-      "PR #210 consolidates PR #207; do not merge #207 separately.",
-      "All 23 inline review threads are resolved; no unresolved inline review comments remain.",
-      "Dropbox Paper mirrors are current: master revision 190 and continuation revision 127.",
-      "Keep Kotlin Compose 2.5.0 and AGP 9.5.3 as isolated compatibility canaries until Build380 stabilizes."
+      "All 23 inline review threads are resolved; do not re-open without a new actionable finding.",
+      "Dropbox Paper mirrors are current: master revision 191 and continuation revision 128.",
+      "Keep Kotlin Compose 2.5.0 and AGP 9.5.3 isolated until Build380 stabilizes."
     ],
-    "next": "Trigger fresh exact-head Android Full/Lite, process-death, docs hygiene and continuity workflows after the documentation checkpoint; inspect failures, then verify APK artifacts and physical ARM64 acceptance."
+    "next": "Switch Gradle 9.3.1 bootstrap to the official downloads.gradle.org direct CDN with the same pinned SHA-256, update the host allowlist/security test, then rerun exact-head Full/Lite and process-death."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -667,7 +675,7 @@
     "Independent human approval is required before merge.",
     "Do not merge PR #207 separately; it is consolidated into PR #210."
   ],
-  "next_action": "Trigger fresh exact-head Android Full/Lite, process-death, docs hygiene and continuity workflows after the documentation checkpoint; inspect failures, then verify APK artifacts and physical ARM64 acceptance.",
+  "next_action": "Switch Gradle 9.3.1 bootstrap to the official downloads.gradle.org direct CDN with the same pinned SHA-256, update the host allowlist/security test, then rerun exact-head Full/Lite and process-death.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -806,7 +814,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Trigger fresh exact-head Android Full/Lite, process-death, docs hygiene and continuity workflows after the documentation checkpoint; inspect failures, then verify APK artifacts and physical ARM64 acceptance.",
+  "next": "Switch Gradle 9.3.1 bootstrap to the official downloads.gradle.org direct CDN with the same pinned SHA-256, update the host allowlist/security test, then rerun exact-head Full/Lite and process-death.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -2556,6 +2564,65 @@
       "started_at": "2026-12-17T15:27:17Z",
       "last_checked_at": "2026-12-17T15:31:00Z",
       "next_action": "Continuity passed on prior documentation checkpoint 198509; new source checkpoint 0f3c5a1 needs fresh continuity validation."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50089388662",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "23e64d5f4c6c70d090de1698338ee76091be160d",
+      "workflow": "NOUS Android CI — committed source",
+      "job_ids": [
+        "154431365538"
+      ],
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-12-17T15:31:33Z",
+      "last_checked_at": "2026-12-17T15:33:00Z",
+      "next_action": "Gradle bootstrap received HTTP 403 from services.gradle.org after three retries; build did not start."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50089388783",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "23e64d5f4c6c70d090de1698338ee76091be160d",
+      "workflow": "NOUS Android agent process-death recovery test",
+      "job_ids": [
+        "154431223257"
+      ],
+      "status": "in_progress",
+      "started_at": "2026-12-17T15:31:33Z",
+      "last_checked_at": "2026-12-17T15:33:00Z",
+      "next_action": "Process-death run still in progress; rerun after CDN fix if it fails or is cancelled."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50089388686",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "23e64d5f4c6c70d090de1698338ee76091be160d",
+      "workflow": "Docs hygiene",
+      "job_ids": [
+        "154431152840"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-17T15:31:33Z",
+      "last_checked_at": "2026-12-17T15:33:00Z",
+      "next_action": "Docs hygiene passed on exact PR head."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50089388624",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "23e64d5f4c6c70d090de1698338ee76091be160d",
+      "workflow": "NOUS Agent Continuity Gate",
+      "job_ids": [
+        "154431152529"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-17T15:31:33Z",
+      "last_checked_at": "2026-12-17T15:33:00Z",
+      "next_action": "Continuity passed on exact PR head."
     }
   ],
   "deferred_workstreams": [
