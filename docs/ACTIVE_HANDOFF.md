@@ -26,7 +26,7 @@ A source/manifest inventory is recorded in `docs/LEAN_CORE_AND_FEATURE_TRIM_PLAN
 
 Do not claim size savings from source-file removal. First capture exact-SHA Full/Lite APK Analyzer, R8 usage, resolved runtime dependency, DEX/native/resource and manifest evidence. Keep LiteRT-LM Full-only and keep model weights out of the base APK. The first implementation pass should simplify Explore/navigation and consolidate automation controls without changing execution/security behavior.
 
-**Current Build380 code-validation source SHA:** `afe731b1941bc7be1f1c9ea075866f30755e7b28`. Docs-only audit commits follow this code head; exact branch head must be re-fetched before new code edits. Android CI run `49972352890` and process-death run `49972352726` are in progress on that source SHA. Docs hygiene `49972352754` and continuity `49972352781` passed on the same SHA. No Build380 APK is verified yet.
+**Current Build380 code-validation source SHA:** `45f7538aff9c1d70bb81ee38b1c0b9bdd3257fd0` (quantum demo removal and compact Explore UI). The latest docs/state checkpoint is `bd33d4583d52fc959bf39d76ccaa99bc65898eca`; re-fetch the PR head before new edits. Current exact-head Android CI run `49973203775` and process-death run `49973203756` are queued/in progress on the latest branch snapshot; docs hygiene `49973203755` is running and continuity `49973203880` passed. No Build380 APK is verified yet.
 
 ## First lean-core source cut — 2026-12-17
 
