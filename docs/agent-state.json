@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T17:50:00Z",
+  "updated_at_utc": "2026-12-17T18:32:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -103,19 +103,40 @@
       "Archive updated verified Full/Lite APKs, source, diagnostics and SBOM in Dropbox.",
       "After owner/device and review gates, merge PR #210, verify resulting main SHA, and run post-merge main CI before declaring Build380 integrated."
     ],
-    "next": "Retrieve APK archive artifact 17143677746 from Android CI run 50108339412; verify Full/Lite package/version/size/SHA/signing; archive fresh artifacts in Dropbox; then obtain owner-device download-flow acceptance and independent review.",
+    "next": "Use the retrieved Build380 Full Debug APK for owner testing without uninstalling the existing installation. Verify download-guide close/reopen/cancel behavior and model inference. Then complete signing/16KB checks, archive approved exact artifacts, obtain independent review, and merge PR #210 only after gates.",
     "artifact_evidence": {
       "workflow_run_id": "50108339412",
-      "workflow_run_number": 4228,
       "source_sha": "4d4937f321f6f28086b5ff888f9475e3174c48a8",
-      "artifact_ids": {
-        "full_lite_apk_archive": "17143677746",
-        "diagnostics": "17141877853",
-        "source_archive": "17144485387",
-        "supply_chain_evidence": "17143887384"
-      },
+      "artifact_id": "17143677746",
+      "archive_size_bytes": 70352808,
       "archive_sha256": "e7e5b6da7febbf2440f7702413f565743886b103a0862e1811a5055b560e0940",
-      "classification": "DEBUG_TEST_ONLY_UNTIL_ARTIFACT_METADATA_VERIFIED"
+      "version_name": "1.10.326",
+      "version_code": 380,
+      "classification": "DEBUG_TEST_ONLY",
+      "full": {
+        "package": "com.aetherai.app",
+        "file": "NOUS-v1.10.326-full-debug.apk",
+        "size_bytes": 51916086,
+        "sha256": "39df8840a71168a99a05c71196f1d98d2f2c044f9d0691f9966ed4ce8e20c2bf"
+      },
+      "lite": {
+        "package": "com.aetherai.app.lite",
+        "file": "NOUS-v1.10.326-lite-debug.apk",
+        "size_bytes": 31137659,
+        "sha256": "6b98bc03867e0160a9493dae648086142f452d7226b2866d44c2af8e4c45d74c"
+      },
+      "independently_verified": [
+        "GitHub artifact downloaded",
+        "ZIP integrity verified",
+        "APK SHA-256 independently matched CI metadata"
+      ],
+      "unverified": [
+        "APK signing identity via apksigner",
+        "16 KB page-size alignment",
+        "owner-device install/upgrade compatibility",
+        "new model-download close/reopen/cancel acceptance"
+      ],
+      "note": "Release APKs were assembled and R8/size-checked with an ephemeral CI key and were not uploaded. Only debug APKs are owner test candidates."
     },
     "owner_device_acceptance": {
       "status": "PASS_FOR_FULL_QA",
@@ -752,6 +773,43 @@
         "Independent human review before merge."
       ],
       "next": "Poll current CI, fix failures in the same PR, then implement contextual permission UI and continue the next interoperability adapter without waiting for unrelated workstreams."
+    },
+    {
+      "pr": 223,
+      "branch": "feature/android-permission-safety-sms-flow-20261217",
+      "head": "1ebf1542c2abb270acdab5492829331cd6be7fd2",
+      "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
+      "ahead_behind": null,
+      "status": "FIX_COMMITTED_EXACT_HEAD_VALIDATION_REQUIRED",
+      "checks": [
+        {
+          "name": "Android Full/Lite",
+          "status": "pending",
+          "head_sha": "1ebf1542c2abb270acdab5492829331cd6be7fd2"
+        },
+        {
+          "name": "Process-death/no-replay",
+          "status": "pending",
+          "head_sha": "1ebf1542c2abb270acdab5492829331cd6be7fd2"
+        },
+        {
+          "name": "Docs hygiene",
+          "status": "pending",
+          "head_sha": "1ebf1542c2abb270acdab5492829331cd6be7fd2"
+        },
+        {
+          "name": "Agent continuity",
+          "status": "pending",
+          "head_sha": "1ebf1542c2abb270acdab5492829331cd6be7fd2"
+        }
+      ],
+      "owner_gates": [
+        "No direct SmsManager sends; owner confirms exact editable SMS draft/reply.",
+        "Assistant role and READ_SMS are separate prerequisites; Notification Access remains fallback.",
+        "Bluetooth state must be read only after BLUETOOTH_CONNECT check.",
+        "Physical Galaxy S23 Ultra test and Play restricted-permission policy review."
+      ],
+      "next": "Verify exact-head CI after 1ebf154 Bluetooth refactor; fix any new failures without weakening security."
     }
   ],
   "dropbox": {
@@ -1292,11 +1350,11 @@
     "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
     "design": "docs/superpowers/specs/2026-12-17-unified-capability-execution-bridge-design.md",
     "plan": "docs/superpowers/plans/2026-12-17-unified-capability-execution-bridge.md",
-    "status": "EXACT_HEAD_CI_REPAIR_IN_PROGRESS",
+    "status": "EXACT_HEAD_CHECKS_PASSED_DEVICE_ACCEPTANCE_PENDING",
     "scope": "Thin bridge for exact current READY built-in/native/device capabilities into AgentTaskExecutor; no provider/MCP/A2A/AppFunctions generic execution in the first slice.",
-    "next": "Poll exact-head Android CI run 50118459444 and docs run 50118459504; fix any remaining source/test/lint failures. Verify process-death run 50118372698 and do not treat the cancelled 887b run as evidence. Then connect permission readiness to contextual chat UI and continue independent integration work.",
+    "next": "Physical-device test Maps, ACTION_DIAL and Clock SHOW_ALARMS; then implement Sharesheet and A2A Agent Card validation without duplicating AgentTaskExecutor.",
     "pr": 221,
-    "head_sha": "52dc137e23a6f77ae29a460638e945a66f197fb0",
+    "head_sha": "f24cf28858eb17c13c0a29b79c7d36681c0d3e82",
     "completed": [
       "UnifiedCapabilityExecutionBridge and runtime executeCapability entry point",
       "Six bridge regression tests",
@@ -1307,7 +1365,33 @@
       "Compile blockers from first exact-head CI identified and fixed in 6e1f692; notification-listener setting key locked by regression test in 52dc137"
     ],
     "pr_base": "main",
-    "code_head": "52dc137e23a6f77ae29a460638e945a66f197fb0"
+    "code_head": "f24cf28858eb17c13c0a29b79c7d36681c0d3e82",
+    "checks": [
+      {
+        "name": "Android Full/Lite tests, lint, R8, APK assembly, SBOM/OSV",
+        "run_id": "50121082407",
+        "status": "success",
+        "head_sha": "f24cf28858eb17c13c0a29b79c7d36681c0d3e82"
+      },
+      {
+        "name": "Process-death/no-replay",
+        "run_id": "50121082676",
+        "status": "success",
+        "head_sha": "f24cf28858eb17c13c0a29b79c7d36681c0d3e82"
+      },
+      {
+        "name": "Docs hygiene",
+        "run_id": "50121082431",
+        "status": "success",
+        "head_sha": "f24cf28858eb17c13c0a29b79c7d36681c0d3e82"
+      },
+      {
+        "name": "Agent continuity",
+        "run_id": "50121082622",
+        "status": "success",
+        "head_sha": "f24cf28858eb17c13c0a29b79c7d36681c0d3e82"
+      }
+    ]
   },
   "lean_core_audit": {
     "audit_date": "2026-12-17",
@@ -1426,7 +1510,32 @@
       "Benchmark alternate quantized models on physical device before replacing Qwen starter.",
       "Verify 16 KB alignment before release."
     ],
-    "summary": "Kotlin 2.5.0 + KSP 2.3.15 compatibility; Compose BOM 2026.12.00; ML Kit Prompt/Decisions/Agent; Firebase AI Logic no-user-key cloud fallback; LiteRT-LM 0.20.2 source vs 0.20.1 Android AAR; INT4 model/KV cache; R8/native/ABI/16 KB alignment; baseline profiles; battery/network efficiency."
+    "summary": "Kotlin 2.5.0 + KSP 2.3.15 compatibility; Compose BOM 2026.12.00; ML Kit Prompt/Decisions/Agent; Firebase AI Logic no-user-key cloud fallback; LiteRT-LM 0.20.2 source vs 0.20.1 Android AAR; INT4 model/KV cache; R8/native/ABI/16 KB alignment; baseline profiles; battery/network efficiency.",
+    "agent_interoperability": {
+      "date": "2026-12-17",
+      "research_document": "docs/research/2026-12-17-agent-interoperability-research.md",
+      "implementation_plan": "docs/superpowers/plans/2026-12-17-agent-interoperability-implementation-plan.md",
+      "decisions": [
+        "A2A for remote agent delegation; MCP for tools/resources/prompts.",
+        "Android AppFunctions only when caller privilege is verified; intents/deep links/Sharesheet are broad installed-app handoff paths.",
+        "Owner-added A2A endpoint/QR first; no global free-agent directory assumed.",
+        "Opt-in Android NSD picker for LAN Ollama/OpenAI-compatible, MCP and A2A endpoints; avoid continuous scans.",
+        "Termux RUN_COMMAND plus ACP is advanced opt-in only with script allowlist and visible preview.",
+        "Evaluate ADK Kotlin 2.0.0 as an adapter; do not replace NOUS policy/executor.",
+        "Gemini Nano 4 not listed for Galaxy S23 Ultra; runtime probe/fallback required.",
+        "Unknown price, auth, quota or data egress is blocked in Free Only."
+      ],
+      "sources": [
+        "https://a2a-protocol.org/latest/specification/",
+        "https://developer.android.com/jetpack/androidx/releases/appfunctions",
+        "https://developer.android.com/reference/androidx/appfunctions/AppFunctionAccessLevel",
+        "https://developer.android.com/reference/android/net/nsd/NsdManager",
+        "https://github.com/google/adk-kotlin",
+        "https://developers.google.com/ml-kit/genai/agent/android/get-started",
+        "https://github.com/termux/termux-app/wiki/RUN_COMMAND-Intent",
+        "https://github.com/ollama/ollama/blob/main/docs/api/introduction.mdx"
+      ]
+    }
   },
   "active_android_interop_workstream": {
     "branch": "feature/unified-capability-execution-bridge-20261217",
@@ -1446,7 +1555,7 @@
       "Existing AgentToolRegistry owner/guest gates retained",
       "No new permissions or dependencies"
     ],
-    "next": "After exact-head CI, test Maps search, ACTION_DIAL and Clock SHOW_ALARMS on physical Android. Then add Sharesheet with strict data-egress preview and owner confirmation; allowlisted installed-app launches remain separate.",
+    "next": "After PR #221 exact-head CI passed at f24cf28, obtain device acceptance and implement Sharesheet with EXTERNAL_WRITE approval; then proceed to A2A discovery/card validation.",
     "design": "docs/superpowers/specs/2026-12-17-android-intent-capability-adapter-design.md",
     "plan_task": "Task 4 in docs/superpowers/plans/2026-12-17-unified-capability-execution-bridge.md",
     "compile_fix_commit": "6e1f692943ed4b2bcfd72cf0e68c61c8b4a235ea",
@@ -1485,6 +1594,15 @@
     "prior_compile_failure_summary": "Kotlin unresolved references for unqualified MAX_MAP_QUERY_CHARS and Settings.Secure.ENABLED_NOTIFICATION_LISTENERS; fixed in 6e1f692 and regression test added in 52dc137.",
     "process_death_head": "6e1f692943ed4b2bcfd72cf0e68c61c8b4a235ea",
     "emulator_reliability_status": "FAILED_EMULATOR_SYSTEM_SERVICE_BROKEN_PIPE",
-    "emulator_reliability_note": "ADB reconnect policy unit tests passed; exact-head emulator run still failed after boot because Android Settings/Input services returned Broken pipe. This is a separate emulator/runtime reliability issue, not an application assertion failure."
+    "emulator_reliability_note": "ADB reconnect policy unit tests passed; exact-head emulator run still failed after boot because Android Settings/Input services returned Broken pipe. This is a separate emulator/runtime reliability issue, not an application assertion failure.",
+    "pr223": {
+      "branch": "feature/android-permission-safety-sms-flow-20261217",
+      "previous_head": "0c8423b92d9a8a9b37d70ba360a0ca5ce4072703",
+      "failed_run_id": "50124494049",
+      "failed_reason": "Kotlin compile error 'This annotation is not repeatable' on new readBluetoothStatus helper in DeviceCapabilities.kt.",
+      "fix_commit": "1ebf1542c2abb270acdab5492829331cd6be7fd2",
+      "status": "FIX_COMMITTED_EXACT_HEAD_VALIDATION_REQUIRED",
+      "next": "Verify latest branch head and ensure exact-head Android Full/Lite, process-death, docs and continuity runs all match the fix commit."
+    }
   }
 }

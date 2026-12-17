@@ -1,4 +1,30 @@
 
+## Agent interoperability research and Build380 artifact checkpoint — 2026-12-17
+
+Owner requested deep research into connecting existing agents and using local/free resources. Full research and staged implementation plan:
+- `docs/research/2026-12-17-agent-interoperability-research.md`
+- `docs/superpowers/plans/2026-12-17-agent-interoperability-implementation-plan.md`
+
+Key outcome: use A2A for remote-agent task delegation; keep MCP for tools/resources; use Android AppFunctions only when the OS confirms caller privilege; use intents/deep links/Sharesheet for broad installed-app handoffs; add opt-in NSD discovery for local Ollama/OpenAI-compatible, MCP and A2A hosts; consider Termux RUN_COMMAND + ACP as an advanced opt-in connector; evaluate ADK Kotlin 2.0.0 without duplicating NOUS's policy/executor. No public remote agent or free tier is assumed free without current pricing/auth/egress verification. Galaxy S23 Ultra is not listed in current Gemini Nano 4 production support, so use runtime detection and fallback.
+
+### Build380 APK retrieval
+- Source: `4d4937f321f6f28086b5ff888f9475e3174c48a8`; Android run `50108339412`; artifact `17143677746`.
+- Artifact ZIP: 70,352,808 bytes; SHA-256 `e7e5b6da7febbf2440f7702413f565743886b103a0862e1811a5055b560e0940`.
+- Full Debug: `NOUS-v1.10.326-full-debug.apk`, package `com.aetherai.app`, versionCode 380, 51,916,086 bytes, SHA-256 `39df8840a71168a99a05c71196f1d98d2f2c044f9d0691f9966ed4ce8e20c2bf`.
+- Lite Debug: `NOUS-v1.10.326-lite-debug.apk`, package `com.aetherai.app.lite`, versionCode 380, 31,137,659 bytes, SHA-256 `6b98bc03867e0160a9493dae648086142f452d7226b2866d44c2af8e4c45d74c`.
+- Both debug APKs were extracted and ZIP-tested; hashes match CI metadata. Debug/test only. No independent apksigner or 16 KB alignment verification yet; no owner-device upgrade test yet.
+- Release Full/Lite builds assembled and passed R8/size checks but were signed with an ephemeral CI key and were not uploaded or owner-installable.
+
+### Current PR gates
+- PR #210 Build380: exact head `4d4937f321f6f28086b5ff888f9475e3174c48a8`; Android Full/Lite, process-death, docs hygiene and continuity all passed. Still open/unmerged; human approval and device gates remain.
+- PR #221 capability execution + Android intent bridge: exact head `f24cf28858eb17c13c0a29b79c7d36681c0d3e82`; Android CI run `50121082407`, process-death `50121082676`, docs `50121082431`, continuity `50121082622` all passed. Physical Maps/dialer/Clock acceptance and merge-order reconciliation remain.
+- PR #223 permission-safe SMS/Bluetooth: earlier Android run `50124494049` failed compile at `DeviceCapabilities.kt` around Bluetooth helper annotation ("This annotation is not repeatable"). Fix committed `1ebf1542c2abb270acdab5492829331cd6be7fd2`; verify exact-head CI and process-death before merge. Do not report PR #223 green yet.
+
+### Dropbox archive
+Previously approved folders: `/NOUS/Builds/APK/`, `/NOUS/Builds/Source-Archives/`, `/NOUS/Builds/Diagnostics/`. Prior filename pattern: `Build222-debug-APK-run588.zip`, `Build222-patched-source-run588.zip`, `Build222-diagnostics-run588.zip`. Archive the exact Build380 APK/source/diagnostics packages; supply-chain evidence has no separately approved folder convention yet.
+
+---
+
 
 ## Android intent interoperability increment — 2026-12-17
 

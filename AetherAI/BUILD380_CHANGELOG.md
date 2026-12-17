@@ -261,3 +261,12 @@ Test-first contract: 23bef2c8f9218743e6b6cffea8cfdc2de21855b4. Implementation an
 The first exact-head PR #221 build found three Kotlin unresolved-reference diagnostics: two uses of the Maps query maximum lacked the policy object qualifier, and the Android compile SDK did not expose `Settings.Secure.ENABLED_NOTIFICATION_LISTENERS` as a constant. Fixed in `6e1f692943ed4b2bcfd72cf0e68c61c8b4a235ea` by qualifying the policy constant and using the stable Android secure-setting key string `enabled_notification_listeners`. Added a regression assertion in `52dc137e23a6f77ae29a460638e945a66f197fb0`. Exact-head Full/Lite CI is pending; the previous failure is not treated as a pass.
 
 The live permission snapshot provider is now called by `NousAgentToolRuntime.androidCapabilityReadinessSnapshot()`. It reads current prerequisites only and never requests permissions or creates owner grants. The task-time permission explanation UI and device instrumentation remain future work.
+
+
+## Agent interoperability research — 2026-12-17
+
+Research and implementation plan added:
+- `docs/research/2026-12-17-agent-interoperability-research.md`
+- `docs/superpowers/plans/2026-12-17-agent-interoperability-implementation-plan.md`
+
+The next NOUS evolution is interoperable specialist execution rather than adding a disconnected collection of agents. A2A will handle remote agent delegation; MCP remains the tool/resource bridge; Android AppFunctions/intents/Sharesheet cover on-device app handoffs; Android NSD can discover explicitly selected LAN model/agent hosts; Termux/ACP remains advanced opt-in; ADK Kotlin 2.0.0 is a POC candidate only. Every remote/local agent remains subordinate to NOUS owner policy, approval, cost/egress limits, task persistence and independent verification. Free tiers are not assumed permanent or free without validation. See the research doc for security, S23 Ultra limitations, implementation gates and references.

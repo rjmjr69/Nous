@@ -2,6 +2,23 @@
 
 **Owner decision:** The owner approved the complete staged roadmap and authorized parallel development. NOUS must progress across independent lanes rather than stopping when one defect, branch or CI run is pending.
 
+
+
+## Agent interoperability research checkpoint — 2026-12-17
+
+The owner asked for deep research into connecting existing agents online and on-device while using free resources. The research is recorded in `docs/research/2026-12-17-agent-interoperability-research.md` and the implementation sequence in `docs/superpowers/plans/2026-12-17-agent-interoperability-implementation-plan.md`.
+
+Key decisions:
+- A2A is the remote-agent delegation protocol; MCP remains the tool/resource protocol. Neither guarantees a free hosted agent directory.
+- Android AppFunctions, intents/deep links and Sharesheet are the native installed-app interoperability layer; privileged AppFunctions invocation is not assumed.
+- Add owner-managed A2A endpoints and local/LAN agent hosts. Use Android NSD's system picker on API 37+; avoid continuous scans and broad local-network access.
+- Termux RUN_COMMAND plus ACP is an optional advanced path for local command-line agents; it requires explicit Android and Termux configuration and strict script allowlisting.
+- Evaluate Google ADK Kotlin 2.0.0 as a model/agent adapter, not as a replacement for NOUS's existing owner policy and task executor.
+- Gemini Nano 4 is not listed for Galaxy S23 Ultra; runtime probe and fallback remain mandatory. Local LiteRT-LM and owner-controlled LAN model hosts are the dependable keyless options.
+- Free Only means local/no-fee or an explicitly verified free route; unknown billing, quota, credentials or egress is blocked.
+
+Continue all lanes in parallel: Build380 APK/device acceptance, PR #221 Android bridge, PR #223 permission safety, A2A discovery design, LAN model/agent connector, Termux/ACP evaluation and GUI/product hardening. Do not let one failing CI lane stop unrelated work.
+
 ## Product objective
 
 NOUS is an install-and-use Android assistant and task-execution orchestrator. It should understand the owner's goal, identify the best legitimate capability, request only necessary permission/approval, perform the work and verify the result. Prefer on-device and free capabilities; no mandatory API keys, hidden paid routes, or automatic paid use. Keep setup visual and permission-based, minimize idle power and app footprint, and retain one simple conversation-first experience.
