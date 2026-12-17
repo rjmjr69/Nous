@@ -261,3 +261,31 @@ Owner feedback supersedes the earlier "calm but restrained" visual execution: th
 - Commit `f311892318eed90c92d547a670734268c15661c4` adds a slow, bounded organic ribbon morph (5.2 s ease-in-out, reverse) and softens the breathing cycle to 3.6 s. It bends the two original vector ribbons rather than rotating the entire mark. Existing 28 s orbit remains subtle. System animator disable remains honored.
 - This is a source-level visual enhancement, not a claim of successful compile, frame-time validation, or physical-device acceptance. Exact-head Full/Lite, process-death, docs and continuity gates must pass. Then inspect screenshots on the actual Galaxy S23-class test handset, especially at 360–400 dp width and larger font scale.
 - Generated concept reference is an exploratory mockup only; it is not a screenshot of the current APK and is not yet the final production layout.
+
+
+## 2026-12-17 — research update and low-idle implementation
+
+The owner has approved implementation. The active synthesis is **Quiet Core + Adaptive Flow + Quiet Signal**: the chat remains the primary surface; advanced capabilities appear in context; the original NOUS Aether Sigil supplies a distinctive identity without a permanent animation loop.
+
+Additional evidence incorporated:
+- Curvature preference meta-analysis (61 studies / 106 samples): medium average preference for curvature (Hedges' g = 0.39), moderated by task and stimulus. Use moderate corner radii, not universal pills: https://pmc.ncbi.nlm.nih.gov/articles/PMC10091794/
+- 2025 eye-tracking button-corner study: moderate radii were preferred, but subjective preference and attention measures were not identical: https://www.mdpi.com/2571-5577/8/2/27
+- 2024 smartphone animation-fluency study: delayed click response and longer loading completion reduced perceived fluency: https://doi.org/10.1016/j.ijhcs.2024.103257
+- 2026 mobile animation cognition/emotion study: task-relevant motion can capture attention; irrelevant motion can distract: https://doi.org/10.1080/10447318.2026.2630289
+- Compose animation guidance recommends springs for interruptible movement and draw-phase animation where possible: https://developer.android.com/develop/ui/compose/animation/quick-guide
+- WCAG 2.2 requires non-color cues for meaning and provides guidance for disabling nonessential interaction animation: https://www.w3.org/TR/WCAG22/
+
+### Owner-approved design interpretation
+- Deep graphite/blue-black surfaces, restrained cyan/ice-blue with violet as a secondary accent; amber/red only for semantic warning/error states.
+- Moderate 16–22dp surfaces and 12–16dp compact controls; avoid rounding every element into pills.
+- One centered, modest identity signal and a pinned composer on empty chat. No persistent shortcut grid, provider chip row or always-visible diagnostics.
+- Compact navigation keeps Chat and Tasks discoverable; all specialist destinations remain reachable through the existing secondary navigation. Expanded windows use the adaptive rail and only show a supporting pane when it carries useful context.
+- Motion is triggered by actual state changes, immediate to user input and interruptible. Initial Aether Sigil entrance is finite (~1.45s), then fully static. No infinite idle orbit/breathing/flow loop.
+- Android animator-duration preference is honored. With animations disabled, the sigil renders in its settled state.
+- Listening, speaking, generation and task animation may run only while their corresponding runtime state is active; never simulate progress.
+- Maintain 48dp targets, TalkBack semantics, scalable text, response-only zoom, keyboard behavior and contrast.
+
+### Implementation checkpoint
+The original `NousAetherSigil` vector artwork is retained. Its previous 28s orbit, 3.6s breathing and 5.2s ribbon-flow infinite animations are replaced by one coordinated entrance animation. Welcome artwork is reduced from 132dp to 88dp to restore whitespace and keep the composer prominent. This reuses existing Compose APIs and adds no dependency or permission.
+
+Full screen-state map, motion timings, accessibility gates and the phased implementation sequence are in `docs/NOUS_ADAPTIVE_FLOW_GUI_SPEC_2026-12-17.md`. Exact-head Full/Lite CI and physical-device acceptance remain mandatory.
