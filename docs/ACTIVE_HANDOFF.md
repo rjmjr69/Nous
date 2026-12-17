@@ -862,7 +862,7 @@ Latest GUI source work (branch feature/gui-redesign-20261217, PR #230) expands b
 - Tests cover inventory intent classification, provenance serialization and public-source citation trace.
 
 Current integration candidates:
-- PR #230 GUI: 30 commits ahead / 0 behind main at SHA 6f70a8c2; draft, mergeable; exact-head validation and screenshot/owner acceptance still pending.
+- PR #230 GUI: 34 commits ahead / 0 behind main at SHA 6f70a8c2; draft, mergeable; exact-head validation and screenshot/owner acceptance still pending.
 - PR #231 A2A Agent Card parser: clean branch from main, 2 files; parser/test only, no remote agent invocation.
 - PR #232 FunctionGemma: clean branch from main, 5 files; optional Full-only local model POC, not wired into default routing.
 - AndroidAgentCapabilityProbe source/test/docs were compared with main and are byte-identical; capability probe work is already on main and should not be duplicated.
