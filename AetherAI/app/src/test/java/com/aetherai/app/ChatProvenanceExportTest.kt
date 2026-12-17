@@ -38,6 +38,7 @@ class ChatProvenanceExportTest {
     @Test
     fun capabilityInventoryQuestionsStayOutOfWebSearchIntent() {
         assertTrue(isNousToolInventoryQuestion("What tools does NOUS possess?"))
+        assertTrue(isNousToolInventoryQuestion("What tools NOUS possess"))
         assertTrue(isNousToolInventoryQuestion("List the available NOUS capabilities"))
         assertTrue(isNousToolInventoryQuestion("What tools do you have?"))
         assertFalse(isNousToolInventoryQuestion("Find the best toolbox tools for a mechanic"))
