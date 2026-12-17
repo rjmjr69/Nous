@@ -289,3 +289,12 @@ Additional evidence incorporated:
 The original `NousAetherSigil` vector artwork is retained. Its previous 28s orbit, 3.6s breathing and 5.2s ribbon-flow infinite animations are replaced by one coordinated entrance animation. Welcome artwork is reduced from 132dp to 88dp to restore whitespace and keep the composer prominent. This reuses existing Compose APIs and adds no dependency or permission.
 
 Full screen-state map, motion timings, accessibility gates and the phased implementation sequence are in `docs/NOUS_ADAPTIVE_FLOW_GUI_SPEC_2026-12-17.md`. Exact-head Full/Lite CI and physical-device acceptance remain mandatory.
+
+
+## Owner selection: ringless Aether Seed hybrid — 2026-12-17
+
+The owner chose a combination of concepts 2 and 3, explicitly removing concept 3's outer rings. The chosen design is the **Aether Seed**: a compact asymmetric seed silhouette containing a connected three-turn ribbon current. The silhouette conveys a quiet presence and the internal current conveys responsive intelligence without anthropomorphic eyes/mouth or a generic robot/chatbot head.
+
+Implementation commit: `3188a6a59832a98e2670069811a0c4955d591e07` (ringless Aether Seed; same public composable API). The earlier infinite orbit and external satellite glints are absent. The one-shot entrance is 1.35 seconds and settles fully. No new dependency, permission, image asset or idle loop was added.
+
+Originality is a design objective, not a provable global fact; perform visual prior-art and trademark review before making exclusivity claims. Next: extend the visual grammar to the bespoke navigation glyphs, composer/send/voice controls and adaptive button surfaces; verify visual quality and accessibility on device. No screenshot/device acceptance is claimed from source inspection alone.
