@@ -18,7 +18,8 @@ data class PhoneCommandOutcome(
     val confirmSmsLabel: String = "",
     val confirmSmsBody: String = "",
     val confirmSmsAlertId: String? = null,
-    val requestSmsPermissions: Boolean = false
+    val requestSmsPermissions: Boolean = false,
+    val smsReadFilter: String = ""
 )
 
 object PhoneCommandExecutor {
@@ -200,6 +201,7 @@ object PhoneCommandExecutor {
                     replyText = summary,
                     modelId = "sms",
                     requestSmsPermissions = DeviceCapabilities.shouldRequestSmsReadPermission(context),
+                    smsReadFilter = command.filterQuery,
                     shouldSpeak = true
                 )
             }
@@ -302,14 +304,6 @@ object PhoneCommandExecutor {
                     return PhoneCommandOutcome(
                         handled = true,
                         replyText = "I could not verify a valid phone number for $resolvedLabel. No message was opened or sent.",
-                        modelId = "sms",
-                        shouldSpeak = true
-                    )
-                }
-                if (resolvedBody.isBlank()) {
-                    return PhoneCommandOutcome(
-                        handled = true,
-                        replyText = "The message draft is empty. Nothing was opened or sent.",
                         modelId = "sms",
                         shouldSpeak = true
                     )
