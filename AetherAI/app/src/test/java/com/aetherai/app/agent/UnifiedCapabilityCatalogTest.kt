@@ -226,6 +226,20 @@ class UnifiedCapabilityCatalogTest {
         assertEquals(CapabilityDataEgress.UNKNOWN, gemini.dataEgress)
         assertEquals(CapabilityExecutionLocation.REMOTE, gemini.executionLocation)
         assertEquals("https://generativelanguage.googleapis.com", gemini.endpointOrigin)
+        assertEquals(CapabilityCost.UNKNOWN, gemini.cost)
+
+        val nano = providers.single { it.publisherId == "gemini_nano" }
+        assertEquals(CapabilityCost.FREE, nano.cost)
+        val exactModelReady = ProviderCatalogCapabilitySource(
+            stateForModel = { provider, model ->
+                if (provider.id == "gemini_nano" && model.id == "gemini-nano-system") {
+                    CapabilityState.READY
+                } else {
+                    CapabilityState.NEEDS_MODULE
+                }
+            }
+        ).snapshot().single { it.publisherId == "gemini_nano" }
+        assertEquals(CapabilityState.READY, exactModelReady.state)
 
         assertEquals(CapabilityState.NEEDS_MODULE, local.state)
         assertEquals(CapabilityTrust.BUILT_IN, local.trust)
