@@ -115,9 +115,20 @@ For direct GitHub APK/sideload distribution, Play AI packs are not a general dow
 
 Upstream LiteRT-LM v0.20.2 was released December 9, 2026. Its release notes describe a patch for OSS Bazel source builds and Apple Silicon Metal GPU execution; the release page states the Android x86_64 CLI prebuilt is included, while Swift XCFrameworks and C API archives remain at v0.20.1. The current Android Maven dependency in NOUS is 0.20.1. Do not change it to 0.20.2 until the Android Maven artifact is published, its POM/transitives are verified, and Full/Lite plus physical-device tests pass.
 
-### Kotlin 2.5 / KSP compatibility correction
+### Kotlin / KSP / AGP modernization — updated 2026-12-17
 
-The current official KSP compatibility page explicitly lists KSP 2.3.15 as supporting Kotlin Gradle Plugin 2.3.20–2.4.x, not 2.5.0. Therefore, although Kotlin 2.5.0's Gradle/AGP matrix includes this repository's AGP 9.1.1 and Gradle 9.3.1, the present KSP pin is a blocker. Keep Kotlin 2.4.21 / KSP 2.3.15 until a KSP release explicitly supports KGP 2.5.0, then test the compiler/KSP/Compose combination in an isolated modernization change.
+Kotlin 2.5.0 is stable (December 2). The current repository baseline is Kotlin/KGP 2.4.21, Compose compiler plugin 2.4.21, KSP 2.3.15, AGP 9.1.1 and Gradle 9.3.1. The published KGP compatibility matrix lists 2.4.21 as compatible with Gradle through 9.7.0 and AGP through 9.3.1, so the existing baseline is within range.
+
+KSP's versioning has been decoupled from Kotlin since KSP 2.3.0. The KSP 2.3.15 release requires KGP 2.2.10+ and Gradle 8.13+, while the official quickstart explicitly shows Kotlin 2.5.0 with KSP 2.3.15. The KSP overview's narrower compatibility table currently says KGP 2.3.20–2.4.x, so official pages are inconsistent. Do not call KSP 2.3.15 a confirmed blocker; validate the exact project/processor combination in a disposable CI canary before upgrading production.
+
+AGP 9.6.0 is the newest stable release found (December 15). It requires Gradle 9.9.3, Build Tools 37.0.0 and JDK 17+, and defaults to KGP 2.5.0. However, the Kotlin KGP compatibility matrix currently lists AGP through 9.4.1 for Kotlin 2.5.0. Treat AGP 9.6.0 as a canary candidate, not an automatic production upgrade. First test AGP 9.4.0 + Gradle 9.6.0 + Kotlin/Compose 2.5.0 + KSP 2.3.15; then test AGP 9.6.0/Gradle 9.9.3 separately if official compatibility and all processors pass.
+
+Kotlin 2.5.0 deprecates direct Kotlin Android plugin integration; NOUS already uses AGP 9 built-in Kotlin support and the Compose compiler Gradle plugin, so no old kotlin-android plugin removal is required.
+
+### R8 and resource-shrinking upgrade path
+
+AGP 9.0 enabled optimized resource shrinking by default; AGP 9.3 adds the simplified optimization DSL, where enabling optimization also enables optimized resource shrinking, and introduces per-variant keep-rule source sets under src/<variant>/keepRules/*.keep. AGP 9.3 also makes default Android keep rules opt-out. The current Build380 branch already removed the broad application-wide data keep rule; do not add blanket keep rules back. When the toolchain canary is run, migrate legacy ProGuard declarations only after inspecting mapping, missing-class and reflection behavior. Measure Full and Lite release APKs independently and keep all required serialization/DI/reflection rules narrowly scoped.
+
 
 
 ## LiteRT-LM runtime lifecycle audit — 2026-12-17
@@ -136,6 +147,11 @@ The current ML Kit Prompt API 1.0.0 is GA for streaming, multi-turn content, nat
 Do not adopt ML Kit AgentRunner or Prompt API function calling as the NOUS execution authority. Google AI Edge Gallery's examples show how to connect AppFunctions, but NOUS must continue routing every proposed action through its own capability catalog, owner approval, permission grant, provenance and idempotency gates. AICore can generate or suggest; it must not become the permission broker.
 
 ## References
+
+- AGP 9.6.0 release notes: https://developer.android.com/build/releases/agp-9-6-0-release-notes
+- AGP / R8 optimization guidance: https://developer.android.com/topic/performance/app-optimization/enable-app-optimization
+- AGP 9.3 optimization DSL and keep-rule source sets: https://developer.android.com/build/releases/agp-9-3-0-release-notes
+- KSP 2.3.15 releases: https://github.com/google/ksp/releases
 
 - Google AI Edge Gallery 1.0.24 release: https://github.com/google-ai-edge/gallery/releases
 - Gallery AICore integration sample: https://github.com/google-ai-edge/gallery/blob/main/Android/src/app/src/main/java/com/google/ai/edge/gallery/runtime/aicore/AICoreModelHelper.kt
