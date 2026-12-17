@@ -683,25 +683,28 @@ class LocalDeviceProvider(
                         "Select a .litertlm (or .task) quantized model file."
                     }
                     val directory = modelsDirectory(context)
-                    val targetName = availableImportedModelName(directory, safeName)
-                    val targetFile = File(directory, targetName)
-                    temporaryFile = File.createTempFile("nous-import-", ".part", directory)
-                    val input = context.contentResolver.openInputStream(uri)
+                    val targetFile = File(directory, availableImportedModelName(directory, safeName))
+                    val partial = File.createTempFile("nous-import-", ".part", directory)
+                    temporaryFile = partial
+                    val source = context.contentResolver.openInputStream(uri)
                         ?: error("Could not read selected model file.")
-                    input.use { source ->
-                        temporaryFile!!.outputStream().buffered().use { output ->
-                            source.copyTo(output, bufferSize = 64 * 1024)
+                    source.use { input ->
+                        partial.outputStream().buffered().use { output ->
+                            input.copyTo(output, bufferSize = 64 * 1024)
                         }
                     }
                     currentCoroutineContext().ensureActive()
-                    require(temporaryFile!!.length() > 1024L) { "Imported model file is empty or incomplete." }
-                    check(temporaryFile!!.renameTo(targetFile)) {
+                    require(partial.length() > 1024L) { "Imported model file is empty or incomplete." }
+                    check(partial.renameTo(targetFile)) {
                         "Imported model could not be safely moved into NOUS storage."
                     }
-                    LocalModelFileInfo(
-                        name = targetFile.name,
-                        absolutePath = targetFile.absolutePath,
-                        sizeBytes = targetFile.length()
+                    temporaryFile = null
+                    Result.success(
+                        LocalModelFileInfo(
+                            name = targetFile.name,
+                            absolutePath = targetFile.absolutePath,
+                            sizeBytes = targetFile.length()
+                        )
                     )
                 } catch (cancelled: CancellationException) {
                     temporaryFile?.delete()
@@ -710,9 +713,6 @@ class LocalDeviceProvider(
                     currentCoroutineContext().ensureActive()
                     temporaryFile?.delete()
                     Result.failure(failure)
-                }.let { result ->
-                    if (result is Result<*>) result as Result<LocalModelFileInfo>
-                    else Result.success(result as LocalModelFileInfo)
                 }
             }
 
