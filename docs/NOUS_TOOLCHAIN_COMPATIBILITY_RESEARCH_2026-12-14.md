@@ -124,3 +124,30 @@ The compatibility matrix was rechecked against the current official documentatio
 2. **Keep PR #202 isolated.** Although KGP 2.5.0 and AGP 9.4.1 are mutually within Kotlin's published ranges, Gradle 9.9.4 exceeds KGP 2.5.0's fully supported maximum of 9.8.1, and KSP 2.3.15's supported-version table does not yet list KGP 2.5.0. Do not choose this broader change merely because a build happens to compile.
 3. Revisit #202 only after KSP publishes KGP 2.5.x support (or a compatible KSP release is selected), the exact current branch passes all gates, and the Lite APK remains under the existing 29,360,128-byte budget without relaxing it.
 
+
+
+## Current release and compatibility refresh — 2026-12-17
+
+### Latest stable releases
+
+- Gradle 9.9.4 is the current stable Gradle release (2026-12-10). Its official release notes identify a critical Kotlin DSL plugin-accessor code-injection issue (CVSS 9.3), a high-severity repository content-filter regular-expression issue (CVSS 8.9), and patched third-party dependencies. The official wrapper distribution SHA-256 used by this branch is unchanged: `b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b`.
+- Android Gradle Plugin 9.6.0 is the latest stable AGP release (2026-12-15). It requires Gradle 9.9.3 or newer and Build Tools 37.0.0. Its release notes use Kotlin Gradle Plugin 2.5.0 as the default built-in Kotlin plugin and list 2.2.10 as the minimum supported KGP.
+- Kotlin 2.5.0 is stable (2026-12-02). Its compatibility guide lists Gradle 8.14–9.8.1 and AGP 8.8.2–9.4.1 as fully supported. This matrix has not yet been reconciled with the newer AGP 9.6.0 release notes.
+- KSP 2.3.15 documentation is also inconsistent: the official quickstart explicitly uses KGP 2.5.0 + KSP 2.3.15; the KSP2 2.3.15 release/tag documentation says KSP2 versioning is decoupled and requires KGP 2.2.10+ / Gradle 8.13+; the KSP overview compatibility table still lists KGP 2.3.20–2.4.x. This is not proof of incompatibility, but it requires an exact AppFunctions KSP integration canary.
+
+### Updated decision
+
+Keep this PR narrowly scoped to the Gradle 9.9.4 wrapper and hardened bootstrap. Its exact historical head 788299661a5cdf1b1e197c3dbc4977ab2dbace7c passed Linux and Windows bootstrap, Android Full/Lite, process-death, docs hygiene and continuity. It is not yet current-main merge evidence: it is 56 commits ahead / 27 behind current main 6c360b88e494770e09a364e6989e048a12eaa951.
+
+Do not combine the AGP 9.6.0 / Kotlin 2.5.0 upgrade with this security wrapper change. First reconcile and validate the wrapper-only branch against current main. After Build380 and the wrapper candidate are green, run a separate disposable canary with Gradle 9.9.4, AGP 9.6.0, KGP + Compose 2.5.0, KSP 2.3.15 and JDK 21. That canary must cover AppFunctions code generation, Full/Lite compilation and tests, lint, R8, APK size, SBOM/OSV and process-death. If it fails, keep the wrapper-only change and investigate the exact plugin/processor failure.
+
+### Official sources
+
+- Gradle 9.9.4 release notes: https://docs.gradle.org/9.9.4/release-notes.html
+- Gradle releases and checksums: https://gradle.org/releases/
+- AGP 9.6 release notes: https://developer.android.com/build/releases/gradle-plugin
+- Kotlin 2.5.0 release notes: https://kotlinlang.org/docs/whatsnew25.html
+- Kotlin Gradle compatibility: https://kotlinlang.org/docs/gradle-configure-project.html
+- KSP quickstart: https://kotlinlang.org/docs/ksp-quickstart.html
+- KSP compatibility overview: https://kotlinlang.org/docs/ksp-overview.html
+- KSP 2.3.15 release: https://github.com/google/ksp/releases/tag/2.3.15
