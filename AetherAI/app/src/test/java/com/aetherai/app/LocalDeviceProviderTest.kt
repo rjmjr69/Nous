@@ -203,4 +203,11 @@ class LocalDeviceProviderTest {
         assertTrue(!managed.exists())
     }
 
+    @Test
+    fun importSafetyLimitAllowsLargestPublishedCatalogModelWithStorageReserve() {
+        val largestCatalogModel = LocalDeviceProvider.recommendedCatalog.maxOf { it.approxSizeBytes }
+        assertTrue(LocalDeviceProvider.MAX_IMPORTED_MODEL_SIZE_BYTES >= largestCatalogModel)
+        assertEquals(512L * 1024L * 1024L, LocalDeviceProvider.MIN_IMPORT_FREE_SPACE_BYTES)
+    }
+
 }
