@@ -6258,7 +6258,7 @@ private fun NousApp(
                                 showSystemShortcuts = false
                                 showSocialHubDialog = true
                             },
-                            label = { Text("Social Session", fontSize = 12.sp) }
+                            label = { Text("Share a draft", fontSize = 12.sp) }
                         )
                         FilterChip(
                             selected = false,
@@ -11202,8 +11202,8 @@ private fun ToolsScreen(
             onClick = { DeviceCapabilities.openEmailApp(context) }
         ),
         ToolShortcutItem(
-            title = "Social Hub Session",
-            subtitle = "Open persistent browser sessions for social workflows and account tools",
+            title = "Share a social draft",
+            subtitle = "Hand a draft to an installed social app or Android Sharesheet; review before publishing",
             category = "Communications & System",
             icon = Icons.Default.Public,
             onClick = onOpenSocialHub
