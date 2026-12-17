@@ -48,7 +48,7 @@ class DiagnosticExportRedactorTest {
     @Test
     fun redactsDeviceDerivedLocationFromDurableSourceTrace() {
         val safe = DiagnosticExportRedactor.redact(
-            "Verified Reverse-Geocoded Address: 123 Private Road, Melrose, FL\\nlatitude=29.7001 longitude=-82.0456"
+            "Verified Reverse-Geocoded Address: 123 Private Road, Melrose, FL\nlatitude=29.7001 longitude=-82.0456"
         )
         assertFalse(safe.contains("123 Private Road"))
         assertFalse(safe.contains("29.7001"))
