@@ -36,3 +36,15 @@ The register is an index, not a substitute for reading. A handoff is a summary, 
 
 ## Complete coverage
 The owner saves each important ChatGPT project conversation as a complete Markdown/PDF file in project files. The agent scans the Library, compares it with the register, reads all pending sources and records review. Automatic project-thread enumeration is not exposed to the agent through the currently available interfaces.
+
+
+
+## Library inventory snapshot — 2026-12-17
+
+A recursive Library listing returned 86 file/folder items in the visible user's Library, with no pagination cursor and no warnings. The folder `/Aether AI` contains 6 project artifacts (two checkpoint documents, two test reports and two source ZIPs). The root Library contains the NOUS handoff/build files and the conversation material below.
+
+**Dedicated historical conversation exports identified:**
+1. `NOUS Development Conversation Transcript (1).pdf` — 4 pages, Builds 125–139.
+2. `Where's the link for addons_573692481487092549.pdf` — historical project discussion/review material, including Build241/236–255-era notes and security findings; this is a user-supplied conversation capture despite its misleading filename.
+
+These are the two historical chat-export documents previously read in full and indexed. Other project artifacts (handoffs, code audits, changelogs, roadmap docs, build ZIPs, screenshots) are not counted as saved conversations. The Library count is not the count of actual ChatGPT Project chat threads: the project conversation list itself is not exposed through the available file interface. Do not claim every saved project chat has been read. To close that gap, owner must export each chat (or use ChatGPT's project export facility if available) as Markdown/PDF and add it to the project Library; then the ingestion register can reconcile unique conversation IDs and transcript coverage.
