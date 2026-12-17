@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T02:14:05.725Z",
+  "updated_at_utc": "2026-12-17T02:22:31.639Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -34,68 +34,58 @@
     "note": "Live main is d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed. Exact-main Android CI 49701934173, docs hygiene 49701934161, continuity 49701934152 and recovery snapshot 49701934136 all passed. Build378 remains latest integrated app; Build379 is still branch-only."
   },
   "active_integration_candidate": {
-    "pr": 207,
-    "url": "https://github.com/rjmjr69/Nous/pull/207",
-    "branch": "fix/stale-tool-transcript-routing-mainline-20261216",
-    "head_sha": "7f8a2c6f14ef5829aee0b41ba64833934c686ca4",
-    "code_head_before_ledger_commit": "7f8a2c6f14ef5829aee0b41ba64833934c686ca4",
+    "pr": 210,
+    "url": "https://github.com/rjmjr69/Nous/pull/210",
+    "branch": "feature/unified-capability-catalog-20261216",
+    "head_sha": "c2ab9d1b96265b20fb6b04e65bfd89a3bccea40f",
+    "code_head_before_ledger_commit": "c2ab9d1b96265b20fb6b04e65bfd89a3bccea40f",
     "base": "main",
     "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
     "main_is_ancestor": true,
-    "purpose": "Build379 candidate: remove stale provider-protocol markers from prior turns so ordinary questions return to eligible normal routes; preserve truthful provider attribution and progressive route diagnostics.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_PASSED",
+    "purpose": "Consolidated Build379 chat-reliability fixes and owner-approved interoperable capability catalog across local tools, providers, AppFunctions and MCP.",
+    "status": "OPEN_EXACT_HEAD_CI_RUNNING_AFTER_NULLABLE_TEST_FIX",
     "ahead_behind": {
-      "ahead": 30,
+      "ahead": 50,
       "behind": 0
     },
     "checks": [
       {
-        "name": "Android Full/Lite unit tests, lint, R8, APK assembly, size, SBOM and OSV",
-        "status": "success",
-        "head_sha": "7f8a2c6f14ef5829aee0b41ba64833934c686ca4",
-        "run_id": "49894030739",
-        "artifact_id": "17045626048"
+        "name": "Android Full/Lite unit tests, lint, APK assembly and SBOM/OSV",
+        "status": "in_progress",
+        "head_sha": "c2ab9d1b96265b20fb6b04e65bfd89a3bccea40f",
+        "run_id": "49958481870",
+        "job_id": "153987555678"
       },
       {
         "name": "Docs hygiene",
         "status": "success",
-        "head_sha": "7f8a2c6f14ef5829aee0b41ba64833934c686ca4",
-        "run_id": "49894027785"
+        "head_sha": "c2ab9d1b96265b20fb6b04e65bfd89a3bccea40f",
+        "run_id": "49958481881",
+        "job_id": "153987548247"
       },
       {
         "name": "Continuity",
         "status": "success",
-        "head_sha": "7f8a2c6f14ef5829aee0b41ba64833934c686ca4",
-        "run_id": "49894027734"
+        "head_sha": "c2ab9d1b96265b20fb6b04e65bfd89a3bccea40f",
+        "run_id": "49958481879",
+        "job_id": "153987564142"
       },
       {
         "name": "Process-death/no-replay",
-        "status": "success",
-        "head_sha": "7f8a2c6f14ef5829aee0b41ba64833934c686ca4",
-        "run_id": "49894028081"
+        "status": "in_progress",
+        "head_sha": "c2ab9d1b96265b20fb6b04e65bfd89a3bccea40f",
+        "run_id": "49958481920",
+        "job_id": "153987552224"
       }
     ],
-    "artifact": {
-      "id": "17045626048",
-      "name": "nous-source-build-full-lite-apks-run-3916",
-      "full": {
-        "bytes": 49988742,
-        "sha256": "a7e11c7d807bbcc4fa363219f1210d8557f463e97dad4040135b3abd54ddb6a3"
-      },
-      "lite": {
-        "bytes": 28936336,
-        "sha256": "d31ad2ff3a466213eebef93e7c53afbd5dc849d2ba3a3e9844220f414b7cbc5a"
-      },
-      "version_name": "1.10.325",
-      "version_code": 379,
-      "debug_only": true
-    },
     "owner_gates": [
-      "All six PR #207 review threads are resolved, but no independent approving review is recorded.",
-      "Physical Galaxy S23 ARM64 installation and ordinary-question acceptance remain pending.",
-      "Keep Build378 as latest integrated release until Build379 is merged, exact resulting-main CI passes, artifacts are reverified and owner-device acceptance is recorded."
+      "Initial exact-head Android CI failed only at UnifiedCapabilityCatalogTest.kt:443 because endpointFingerprint is nullable; fixed with a safe-call assertion on c2ab9d1. Rerun is in progress.",
+      "PR #210 consolidates PR #207's Build379 reliability work; do not merge #207 separately.",
+      "Independent approving review is still required; author cannot self-approve.",
+      "Physical Galaxy S23 install and ordinary-question acceptance remain pending.",
+      "Do not claim an APK release until Full/Lite build, artifact hashes, resulting-main CI and owner-device acceptance are verified."
     ],
-    "next": "Obtain independent approval, install and test the Build379 debug candidate on the S23, then merge only after exact resulting-main validation."
+    "next": "Wait for exact-head Android Full/Lite and process-death reruns. Fix any remaining failures immediately; if all pass, obtain independent review, merge #210, close #207 as superseded, then verify resulting-main artifacts."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -440,9 +430,9 @@
       "pr": 208,
       "workstream": "Android and remote agent interoperability research refresh",
       "branch": "research/agent-interop-refresh-20261216",
-      "head": "197d4b322d291e2923065fead21e42db45875fbd",
-      "head_sha": "197d4b322d291e2923065fead21e42db45875fbd",
-      "code_head_before_ledger_commit": "197d4b322d291e2923065fead21e42db45875fbd",
+      "head": "ba56537cd0f3b94e0ffef00009f93025902c9122",
+      "head_sha": "ba56537cd0f3b94e0ffef00009f93025902c9122",
+      "code_head_before_ledger_commit": "ba56537cd0f3b94e0ffef00009f93025902c9122",
       "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
       "status": "DOCS_ONLY_OPEN_EXACT_HEAD_RECHECK_PENDING",
       "ahead_behind": {
@@ -453,17 +443,17 @@
         {
           "name": "Docs hygiene",
           "status": "unverified",
-          "head_sha": "197d4b322d291e2923065fead21e42db45875fbd"
+          "head_sha": "ba56537cd0f3b94e0ffef00009f93025902c9122"
         },
         {
           "name": "Continuity",
           "status": "unverified",
-          "head_sha": "197d4b322d291e2923065fead21e42db45875fbd"
+          "head_sha": "ba56537cd0f3b94e0ffef00009f93025902c9122"
         },
         {
           "name": "Android Full/Lite",
           "status": "not_required",
-          "head_sha": "197d4b322d291e2923065fead21e42db45875fbd"
+          "head_sha": "ba56537cd0f3b94e0ffef00009f93025902c9122"
         }
       ],
       "owner_gates": [
@@ -471,7 +461,7 @@
         "Obtain independent review; no application code, dependencies, permissions, credentials or runtime behavior are changed by this PR.",
         "Merge the documentation decision before treating it as mainline policy."
       ],
-      "next": "The previous exact-head gates passed on 53b2666, but the latest research/roadmap/decision updates advanced this branch to 197d4b3. Rerun docs hygiene and continuity on the final head before merge."
+      "next": "The previous exact-head docs/continuity pass was on 53b2666; this branch has since added the FunctionGemma POC and CI checkpoint. Rerun docs hygiene and continuity on the latest exact head before merge."
     },
     {
       "pr": 209,
@@ -481,7 +471,7 @@
       "head_sha": "90a9aeaf0d18f283298af54b820cd24101d9be3a",
       "base_branch": "fix/stale-tool-transcript-routing-mainline-20261216",
       "base_sha": "7f8a2c6f14ef5829aee0b41ba64833934c686ca4",
-      "status": "DRAFT_DEPENDENT_ON_PR_207_EXACT_HEAD_CI_PENDING",
+      "status": "CLOSED_SUPERSEDED_BY_PR_210",
       "ahead_behind": {
         "ahead": 6,
         "behind": 0
@@ -508,8 +498,102 @@
         "After PR #207 is accepted and merged, retarget PR #209 to main and run exact-head Full/Lite tests, lint, APK assembly, SBOM/OSV, docs hygiene and continuity.",
         "No new dependencies, Android permissions, credentials, network endpoints, model downloads or runtime execution paths are introduced."
       ],
-      "next": "Complete source-level audit of the six changed files; after PR #207 merges, retarget to main and run exact-head CI. Next increment is FunctionGemma local tool-router POC.",
+      "next": "No action; code preserved in consolidated PR #210.",
       "code_head_before_ledger_commit": "90a9aeaf0d18f283298af54b820cd24101d9be3a"
+    },
+    {
+      "pr": 207,
+      "workstream": "Build379 stale-transcript reliability candidate (superseded by consolidated PR #210)",
+      "branch": "fix/stale-tool-transcript-routing-mainline-20261216",
+      "head": "7f8a2c6f14ef5829aee0b41ba64833934c686ca4",
+      "head_sha": "7f8a2c6f14ef5829aee0b41ba64833934c686ca4",
+      "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
+      "status": "SUPERSEDED_PENDING_PR_210_VALIDATION",
+      "ahead_behind": {
+        "ahead": 30,
+        "behind": 0
+      },
+      "checks": [
+        {
+          "name": "Android Full/Lite unit tests, lint, R8, APK assembly, size, SBOM and OSV",
+          "status": "success",
+          "head_sha": "7f8a2c6f14ef5829aee0b41ba64833934c686ca4",
+          "run_id": "49894030739",
+          "artifact_id": "17045626048"
+        },
+        {
+          "name": "Docs hygiene",
+          "status": "success",
+          "head_sha": "7f8a2c6f14ef5829aee0b41ba64833934c686ca4",
+          "run_id": "49894027785"
+        },
+        {
+          "name": "Continuity",
+          "status": "success",
+          "head_sha": "7f8a2c6f14ef5829aee0b41ba64833934c686ca4",
+          "run_id": "49894027734"
+        },
+        {
+          "name": "Process-death/no-replay",
+          "status": "success",
+          "head_sha": "7f8a2c6f14ef5829aee0b41ba64833934c686ca4",
+          "run_id": "49894028081"
+        }
+      ],
+      "owner_gates": [
+        "PR #207's changes are included in consolidated PR #210; do not merge both and duplicate commits.",
+        "Keep PR #207 open only until PR #210 passes exact-head CI and independent review; then close #207 as superseded.",
+        "Physical Galaxy S23 acceptance remains required before declaring Build379 release-ready."
+      ],
+      "next": "Wait for consolidated PR #210 exact-head CI; close this original PR as superseded after #210 passes."
+    },
+    {
+      "pr": 211,
+      "workstream": "Optional FunctionGemma 270M Full-only local tool-router POC",
+      "branch": "feature/functiongemma-local-tool-router-20261217",
+      "head": "cd7a0a71732897ccc4a7e8bd2f6b58305484208a",
+      "head_sha": "cd7a0a71732897ccc4a7e8bd2f6b58305484208a",
+      "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
+      "status": "OPEN_POC_EXACT_HEAD_CI_RUNNING",
+      "ahead_behind": {
+        "ahead": 6,
+        "behind": 0
+      },
+      "checks": [
+        {
+          "name": "Android Full/Lite",
+          "status": "in_progress",
+          "head_sha": "cd7a0a71732897ccc4a7e8bd2f6b58305484208a",
+          "run_id": "49958367897",
+          "job_id": "153987165872"
+        },
+        {
+          "name": "Process-death/no-replay",
+          "status": "in_progress",
+          "head_sha": "cd7a0a71732897ccc4a7e8bd2f6b58305484208a",
+          "run_id": "49958367812",
+          "job_id": "153987165511"
+        },
+        {
+          "name": "Docs hygiene",
+          "status": "success",
+          "head_sha": "cd7a0a71732897ccc4a7e8bd2f6b58305484208a",
+          "run_id": "49958367783",
+          "job_id": "153987165592"
+        },
+        {
+          "name": "Continuity",
+          "status": "not_required",
+          "head_sha": "cd7a0a71732897ccc4a7e8bd2f6b58305484208a"
+        }
+      ],
+      "owner_gates": [
+        "FunctionGemma is a function selector, not a general chat model; it must not replace Gemini or the user's chat provider.",
+        "Only one registered read-only proposal may be returned; NOUS's executor independently validates and executes it.",
+        "No model download, settings UI, persisted model path, automatic routing or physical device acceptance is included in this POC.",
+        "Keep the implementation Full-only; model weights remain optional and owner-initiated."
+      ],
+      "next": "Resolve exact-head Full/Lite and process-death CI. Then add a dedicated FunctionGemma model-path preference/import flow, a NOUS-specific held-out evaluation set and Galaxy S23 CPU/memory/thermal benchmarks."
     }
   ],
   "dropbox": {
@@ -587,7 +671,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Rerun docs hygiene and continuity on PR #208's latest exact head 197d4b3. Complete the source-level audit of draft PR #209 head 90a9aeaf; after parent PR #207 merges, retarget #209 to main and run exact-head Full/Lite CI. Next feature: optional FunctionGemma 270M local tool-router POC.",
+  "next_action": "PR #210 Full/Lite and process-death validation is rerunning after fixing a nullable test assertion; PR #211 FunctionGemma Full/Lite and process-death validation is also running. Continue resolving failures, then obtain independent review and merge #210 before closing #207. PR #208 latest docs updates require exact-head hygiene/continuity rerun.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -645,14 +729,14 @@
     }
   },
   "last_completed": {
-    "action": "Expanded draft unified capability catalog with AppFunctions and cached MCP source adapters; updated mission, research and roadmap documentation.",
+    "action": "Consolidated Build379 reliability and interoperable capability catalog into PR #210; started separate FunctionGemma local tool-router POC in PR #211; documented both.",
     "evidence": [
-      "PR #208 head 197d4b322d291e2923065fead21e42db45875fbd",
-      "PR #209 head 90a9aeaf0d18f283298af54b820cd24101d9be3a",
-      "AppFunctionCapabilityCatalogSource",
+      "PR #210 exact head c2ab9d1b96265b20fb6b04e65bfd89a3bccea40f",
+      "PR #211 exact head cd7a0a71732897ccc4a7e8bd2f6b58305484208a",
+      "FunctionGemmaToolRouter",
+      "LiteRtFunctionGemmaInference",
       "McpCapabilityCatalogSource",
-      "ProviderCatalogCapabilitySource",
-      "UnifiedCapabilityCatalogTest"
+      "AppFunctionCapabilityCatalogSource"
     ]
   },
   "mainline_validation": {
@@ -1783,6 +1867,114 @@
       "started_at": "2026-12-17T02:12:00Z",
       "last_checked_at": "2026-12-17T02:09:10.408Z",
       "next_action": "Exact-head gate passed; PR #208 is documentation-only and awaits independent review."
+    },
+    {
+      "kind": "github_actions_job",
+      "id": "153987555678",
+      "run_id": "49958481870",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "c2ab9d1b96265b20fb6b04e65bfd89a3bccea40f",
+      "workflow": "NOUS Android CI — committed source",
+      "job_id": "153987555678",
+      "status": "in_progress",
+      "started_at": "2026-12-17T02:22:31.639Z",
+      "last_checked_at": "2026-12-17T02:22:31.639Z",
+      "next_action": "Wait for exact-head validation; fix failures immediately."
+    },
+    {
+      "kind": "github_actions_job",
+      "id": "153987552224",
+      "run_id": "49958481920",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "c2ab9d1b96265b20fb6b04e65bfd89a3bccea40f",
+      "workflow": "NOUS Android agent process-death recovery test",
+      "job_id": "153987552224",
+      "status": "in_progress",
+      "started_at": "2026-12-17T02:22:31.639Z",
+      "last_checked_at": "2026-12-17T02:22:31.639Z",
+      "next_action": "Wait for exact-head validation; fix failures immediately."
+    },
+    {
+      "kind": "github_actions_job",
+      "id": "153987548247",
+      "run_id": "49958481881",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "c2ab9d1b96265b20fb6b04e65bfd89a3bccea40f",
+      "workflow": "Docs hygiene",
+      "job_id": "153987548247",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-17T02:22:31.639Z",
+      "last_checked_at": "2026-12-17T02:22:31.639Z",
+      "next_action": "Exact-head gate passed."
+    },
+    {
+      "kind": "github_actions_job",
+      "id": "153987564142",
+      "run_id": "49958481879",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "c2ab9d1b96265b20fb6b04e65bfd89a3bccea40f",
+      "workflow": "NOUS Agent Continuity Gate",
+      "job_id": "153987564142",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-17T02:22:31.639Z",
+      "last_checked_at": "2026-12-17T02:22:31.639Z",
+      "next_action": "Exact-head gate passed."
+    },
+    {
+      "kind": "github_actions_job",
+      "id": "153987165872",
+      "run_id": "49958367897",
+      "branch": "feature/functiongemma-local-tool-router-20261217",
+      "head_sha": "cd7a0a71732897ccc4a7e8bd2f6b58305484208a",
+      "workflow": "NOUS Android CI — committed source",
+      "job_id": "153987165872",
+      "status": "in_progress",
+      "started_at": "2026-12-17T02:22:31.639Z",
+      "last_checked_at": "2026-12-17T02:22:31.639Z",
+      "next_action": "Wait for exact-head validation; fix failures immediately."
+    },
+    {
+      "kind": "github_actions_job",
+      "id": "153987165511",
+      "run_id": "49958367812",
+      "branch": "feature/functiongemma-local-tool-router-20261217",
+      "head_sha": "cd7a0a71732897ccc4a7e8bd2f6b58305484208a",
+      "workflow": "NOUS Android agent process-death recovery test",
+      "job_id": "153987165511",
+      "status": "in_progress",
+      "started_at": "2026-12-17T02:22:31.639Z",
+      "last_checked_at": "2026-12-17T02:22:31.639Z",
+      "next_action": "Wait for exact-head validation; fix failures immediately."
+    },
+    {
+      "kind": "github_actions_job",
+      "id": "153987165592",
+      "run_id": "49958367783",
+      "branch": "feature/functiongemma-local-tool-router-20261217",
+      "head_sha": "cd7a0a71732897ccc4a7e8bd2f6b58305484208a",
+      "workflow": "Docs hygiene",
+      "job_id": "153987165592",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-17T02:22:31.639Z",
+      "last_checked_at": "2026-12-17T02:22:31.639Z",
+      "next_action": "Exact-head docs hygiene passed."
+    },
+    {
+      "kind": "github_actions_job",
+      "id": "153985379617",
+      "run_id": "49957836609",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "90a9aeaf0d18f283298af54b820cd24101d9be3a",
+      "workflow": "NOUS Android CI — committed source",
+      "job_id": "153985379617",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-12-17T02:16:00Z",
+      "last_checked_at": "2026-12-17T02:22:31.639Z",
+      "next_action": "Historical failure: nullable endpointFingerprint assertion in UnifiedCapabilityCatalogTest.kt:443; fixed in c2ab9d1 and exact-head rerun is in progress."
     }
   ],
   "deferred_workstreams": [
@@ -1950,38 +2142,40 @@
     ]
   },
   "interoperability_workstream": {
-    "status": "CAPABILITY_CATALOG_FOUNDATION_AND_APPFUNCTIONS_MCP_SOURCES_IN_DRAFT",
+    "status": "UNIFIED_CAPABILITY_CATALOG_AND_FUNCTIONGEMMA_POC_IN_CI",
     "docs_pr": 208,
     "docs_branch": "research/agent-interop-refresh-20261216",
-    "docs_head": "197d4b322d291e2923065fead21e42db45875fbd",
-    "code_pr": 209,
+    "docs_head": "ba56537cd0f3b94e0ffef00009f93025902c9122",
+    "code_pr": 210,
     "code_branch": "feature/unified-capability-catalog-20261216",
-    "code_head": "90a9aeaf0d18f283298af54b820cd24101d9be3a",
-    "code_base_pr": 207,
+    "code_head": "c2ab9d1b96265b20fb6b04e65bfd89a3bccea40f",
+    "local_router_pr": 211,
+    "local_router_branch": "feature/functiongemma-local-tool-router-20261217",
+    "local_router_head": "cd7a0a71732897ccc4a7e8bd2f6b58305484208a",
     "decision": "docs/decisions/0001-interoperable-agent-orchestrator.md",
     "research_document": "docs/ANDROID_AGENT_BRIDGE_RESEARCH.md",
     "completed": [
-      "Owner-approved mission and decision record.",
-      "Deep research across FunctionGemma, ADK Kotlin, LiteRT-LM, AppFunctions, MCP, A2A, Samsung, OpenAI Agents SDK and hosted integration platforms.",
-      "Existing CapabilityDescriptor/CapabilityGapAnalyzer extended with source, protocol, trust, privacy, location and endpoint identity metadata.",
-      "Read-only UnifiedCapabilityCatalog plus AgentToolRegistryCapabilitySource and ProviderCatalogCapabilitySource.",
-      "AppFunctionCapabilityCatalogSource repeats explicit exposure authorization and read-only/free/allowlist restrictions.",
-      "McpCapabilityCatalogSource projects cached definition fingerprints; only host-authored Context7/Penpot read-only workflows are eligible; unknown tools remain NEEDS_IMPLEMENTATION."
+      "Owner-approved interoperable agent-orchestrator mission and decision record.",
+      "Deep ecosystem research covering Android AppFunctions, FunctionGemma, LiteRT-LM, ADK Kotlin, MCP, A2A, Samsung, OpenAI Agents SDK and hosted integration platforms.",
+      "Existing CapabilityDescriptor/CapabilityGapAnalyzer extended with source, protocol, trust, privacy, location and endpoint identity metadata in PR #210.",
+      "UnifiedCapabilityCatalog plus AgentToolRegistry, ProviderCatalog, AppFunctions and MCP capability sources in PR #210.",
+      "PR #211 FunctionGemma tool-router POC: on-demand CPU inference, manual tool calls, owner/session checks, read-only allowlist, app-private model path validation and no automatic execution."
     ],
     "next_steps": [
-      "Rerun PR #208 docs hygiene and continuity on latest exact head 197d4b3.",
-      "Complete PR #209 source review; after PR #207 merges, retarget to main and run exact-head Full/Lite CI.",
-      "Build optional Full-only FunctionGemma 270M local function-router POC using LiteRT-LM 0.20.1 and AgentToolRegistry; no automatic model/LoRA download.",
-      "Implement a bounded Android-compatible A2A v1.0.0 client using existing Ktor stack.",
-      "Evaluate ADK Kotlin only as an isolated/server-side POC; its 0.16.1 LiteRT-LM and 0.15.0 MCP dependencies conflict with NOUS's 0.20.1 and 0.16.0."
+      "Finish PR #210 exact-head Full/Lite and process-death workflows; close PR #207 as superseded only after #210 passes and is independently reviewed.",
+      "Finish PR #211 Full/Lite and process-death workflows.",
+      "Add dedicated FunctionGemma model-path settings/import using the existing catalog entry; keep model download explicit and user initiated.",
+      "Build a NOUS-specific held-out tool-routing evaluation dataset and benchmark the actual Galaxy S23 for cold load, warm latency, PSS/RSS, thermal behavior and battery.",
+      "Complete Google Connected Apps registration and test Gemini invoking NOUS AppFunctions on Android 16+.",
+      "Implement a bounded Android-compatible A2A v1.0.0 client using existing Ktor stack; keep ADK Kotlin server/JVM-only until dependency/Android compatibility is proven."
     ],
     "research_facts": [
-      "FunctionGemma 270M is a specialized local function-calling model, not a general chat model; Google reports 58% base and 85% task-fine-tuned Mobile Actions accuracy.",
-      "Soniqo speech-android demonstrates a FunctionGemma/LiteRT-LM CPU runtime on Galaxy S23 Ultra, with reported 294 ms mean tool-call latency; exact base-S23 acceptance remains necessary.",
-      "NOUS already contains CapabilityDescriptor, CapabilityGapAnalyzer, AgentToolRegistry.capabilityCatalog() and NousCapabilityRegistry; PR #209 extends these rather than creating a parallel permission system.",
-      "ADK Kotlin 2.1.0 pins LiteRT-LM 0.16.1 and MCP Kotlin 0.15.0; issue #738 documents a runtime version mismatch crash. A2A module is JVM-targeted and client-first.",
-      "AppFunctions is experimental and Android 16+; its issue tracker includes cases where metadata is visible but the assistant does not invoke the function.",
-      "MCP connects tools/data services; A2A delegates tasks to independent agents."
+      "FunctionGemma 270M is a specialized local function selector, not a general chat model; Google reports 58% base and 85% after task-specific Mobile Actions fine-tuning.",
+      "Soniqo's Apache-2.0 speech-android project demonstrates CPU FunctionGemma/LiteRT-LM on Galaxy S23 Ultra with reported ~294 ms mean tool-call latency and ~1.1 GB PSS; this is not a guarantee for the base S23.",
+      "The FunctionGemma 270M model is already listed in NOUS LocalDeviceProvider's recommended catalog; PR #211 does not add a duplicate model entry.",
+      "LiteRT-LM 0.20.1 documentation is not indexed; official v0.20.0 Kotlin docs were used as the closest version and document manual tool calls with automaticToolCalling=false.",
+      "ADK Kotlin 2.1.0 pins LiteRT-LM 0.16.1 and MCP Kotlin 0.15.0, conflicting with NOUS's 0.20.1 and 0.16.0; issue #738 documents a runtime mismatch crash.",
+      "AppFunctions metadata discovery does not guarantee Gemini invokes a function; Connected Apps and physical Android 16+ acceptance remain external gates."
     ]
   }
 }
