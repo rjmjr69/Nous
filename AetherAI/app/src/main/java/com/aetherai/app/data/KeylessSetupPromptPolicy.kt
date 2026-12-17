@@ -8,10 +8,11 @@ package com.aetherai.app.data
 object KeylessSetupPromptPolicy {
     fun shouldOfferLocalModelSetup(
         failure: ProviderException,
+        localRuntimeAvailable: Boolean,
         localModelAvailable: Boolean,
         alreadyPrompted: Boolean
     ): Boolean {
-        if (localModelAvailable || alreadyPrompted) return false
+        if (!localRuntimeAvailable || localModelAvailable || alreadyPrompted) return false
         return when (failure.providerId) {
             "gemini_nano" -> failure.kind == ProviderFailureKind.UNSUPPORTED_CAPABILITY
             "local_device" -> failure.kind == ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE

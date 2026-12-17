@@ -2960,127 +2960,142 @@ private fun BehaviorSettingsSection(bindings: BehaviorSettingsBindings) {
                 .padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Text("On-Device Local AI (Optional · 0 MB Default)", color = OnInk, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                Text(
-                    if (importedLocalModels.isNotEmpty()) "Installed: ${importedLocalModels.first().name} (${importedLocalModels.first().sizeFormatted})"
-                    else "Not required to run phone or app · Chipset hardware acceleration stays active for built-in tools",
-                    color = Muted,
-                    fontSize = 12.sp
-                )
-                Row(
+            if (LocalEngineHolder.isAvailable) {
+                Column(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    OutlinedButton(
-                        onClick = { showLocalModelGuideDialog = true },
-                        modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                        border = BorderStroke(1.dp, Cyan.copy(alpha = 0.45f))
+                    Text("On-Device Local AI (Optional · 0 MB Default)", color = OnInk, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        if (importedLocalModels.isNotEmpty()) "Installed: ${importedLocalModels.first().name} (${importedLocalModels.first().sizeFormatted})"
+                        else "Not required to run phone or app · Chipset hardware acceleration stays active for built-in tools",
+                        color = Muted,
+                        fontSize = 12.sp
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text("Sizes & Guide", color = Cyan, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
-                    }
-                    OutlinedButton(
-                        onClick = { showLocalAiAdvantagesDialog = true },
-                        modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                        border = BorderStroke(1.dp, NousPalette.SoftLavender.copy(alpha = 0.45f))
-                    ) {
-                        Text("Benefits", color = NousPalette.SoftLavender, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
-                    }
-                }
-            }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column(Modifier.weight(1f)) {
-                    Text("Enable Offline LLM Mode (Opt-In)", color = OnInk, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-                    Text("Never installs models without double-permission", color = Muted, fontSize = 12.sp)
-                }
-                Switch(
-                    checked = localFallbackEnabled && importedLocalModels.isNotEmpty(),
-                    onCheckedChange = { wantEnable ->
-                        if (wantEnable) {
-                            if (importedLocalModels.isNotEmpty()) {
-                                val already = importedLocalModels.first()
-                                localModelPath = already.absolutePath
-                                localFallbackEnabled = true
-                                localEngineStatus = "Ready: ${already.name} (${already.sizeFormatted})"
-                                prefs.edit()
-                                    .putString("local_model_path", already.absolutePath)
-                                    .putBoolean("local_ai_fallback_enabled", true)
-                                    .apply()
-                            } else {
-                                // Permission Step 1: Ask user before opening picker or copying any model
-                                showLocalAiSetupPromptDialog = true
-                            }
-                        } else {
-                            localFallbackEnabled = false
-                            prefs.edit().putBoolean("local_ai_fallback_enabled", false).apply()
-                            scope.launch {
-                                LocalEngineHolder.unload()
-                                localEngineStatus = LocalEngineHolder.currentStatusLabel()
-                            }
+                        OutlinedButton(
+                            onClick = { showLocalModelGuideDialog = true },
+                            modifier = Modifier.weight(1f),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                            border = BorderStroke(1.dp, Cyan.copy(alpha = 0.45f))
+                        ) {
+                            Text("Sizes & Guide", color = Cyan, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+                        }
+                        OutlinedButton(
+                            onClick = { showLocalAiAdvantagesDialog = true },
+                            modifier = Modifier.weight(1f),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                            border = BorderStroke(1.dp, NousPalette.SoftLavender.copy(alpha = 0.45f))
+                        ) {
+                            Text("Benefits", color = NousPalette.SoftLavender, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                         }
                     }
-                )
-            }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column(Modifier.weight(1f)) {
-                    Text("Check Downloads for Model Suggestions", color = OnInk, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-                    Text("Suggests existing .litertlm files without copying unless double-confirmed", color = Muted, fontSize = 12.sp)
                 }
-                Switch(
-                    checked = localAutoSetupEnabled,
-                    onCheckedChange = { enabled ->
-                        localAutoSetupEnabled = enabled
-                        prefs.edit().putBoolean("local_ai_auto_setup", enabled).apply()
-                        if (enabled && importedLocalModels.isEmpty()) {
-                            scope.launch {
-                                val scan = LocalDeviceProvider.autoDetectAndConfigureLocalModel(
-                                    context = context,
-                                    existingConfiguredPath = localModelPath,
-                                    allowExternalDiscoveryScan = true
-                                )
-                                val foundUri = scan.pendingExternalUri
-                                if (foundUri != null) {
-                                    pendingLocalImportUri = foundUri
-                                    pendingLocalPreflight = LocalDeviceProvider.inspectUriBeforeImport(
-                                        context,
-                                        foundUri,
-                                        scan.pendingExternalName
-                                    )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Enable Offline LLM Mode (Opt-In)", color = OnInk, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                        Text("Never installs models without double-permission", color = Muted, fontSize = 12.sp)
+                    }
+                    Switch(
+                        checked = localFallbackEnabled && importedLocalModels.isNotEmpty(),
+                        onCheckedChange = { wantEnable ->
+                            if (wantEnable) {
+                                if (importedLocalModels.isNotEmpty()) {
+                                    val already = importedLocalModels.first()
+                                    localModelPath = already.absolutePath
+                                    localFallbackEnabled = true
+                                    localEngineStatus = "Ready: ${already.name} (${already.sizeFormatted})"
+                                    prefs.edit()
+                                        .putString("local_model_path", already.absolutePath)
+                                        .putBoolean("local_ai_fallback_enabled", true)
+                                        .apply()
                                 } else {
-                                    android.widget.Toast.makeText(
-                                        context,
-                                        "No external .litertlm file found in Downloads.",
-                                        android.widget.Toast.LENGTH_SHORT
-                                    ).show()
+                                    // Permission Step 1: Ask user before opening picker or copying any model
+                                    showLocalAiSetupPromptDialog = true
+                                }
+                            } else {
+                                localFallbackEnabled = false
+                                prefs.edit().putBoolean("local_ai_fallback_enabled", false).apply()
+                                scope.launch {
+                                    LocalEngineHolder.unload()
+                                    localEngineStatus = LocalEngineHolder.currentStatusLabel()
                                 }
                             }
                         }
+                    )
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Check Downloads for Model Suggestions", color = OnInk, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                        Text("Suggests existing .litertlm files without copying unless double-confirmed", color = Muted, fontSize = 12.sp)
                     }
-                )
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(
-                    onClick = { bindings.importLocalModel() },
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text("Choose Model File", color = Cyan, fontSize = 12.sp)
+                    Switch(
+                        checked = localAutoSetupEnabled,
+                        onCheckedChange = { enabled ->
+                            localAutoSetupEnabled = enabled
+                            prefs.edit().putBoolean("local_ai_auto_setup", enabled).apply()
+                            if (enabled && importedLocalModels.isEmpty()) {
+                                scope.launch {
+                                    val scan = LocalDeviceProvider.autoDetectAndConfigureLocalModel(
+                                        context = context,
+                                        existingConfiguredPath = localModelPath,
+                                        allowExternalDiscoveryScan = true
+                                    )
+                                    val foundUri = scan.pendingExternalUri
+                                    if (foundUri != null) {
+                                        pendingLocalImportUri = foundUri
+                                        pendingLocalPreflight = LocalDeviceProvider.inspectUriBeforeImport(
+                                            context,
+                                            foundUri,
+                                            scan.pendingExternalName
+                                        )
+                                    } else {
+                                        android.widget.Toast.makeText(
+                                            context,
+                                            "No external .litertlm file found in Downloads.",
+                                            android.widget.Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                }
+                            }
+                        }
+                    )
                 }
-                OutlinedButton(
-                    onClick = {
-                        selectedProvider = "local_device"
-                        settingsSection = 0
-                    },
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text("Chipset & NPU / GPU", color = OnInk, fontSize = 12.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = { bindings.importLocalModel() },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("Choose Model File", color = Cyan, fontSize = 12.sp)
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            selectedProvider = "local_device"
+                            settingsSection = 0
+                        },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("Chipset & NPU / GPU", color = OnInk, fontSize = 12.sp)
+                    }
                 }
             }
-        }
+            } else {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text("On-Device Local AI (Full APK only)", color = OnInk, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "NOUS Lite intentionally excludes the LiteRT-LM runtime. Install NOUS Full to use the verified local model download. Android Gemini Nano may still work on supported devices.",
+                        color = Muted,
+                        fontSize = 12.sp,
+                        lineHeight = 17.sp
+                    )
+                }
+            }
 
         HorizontalDivider(color = Color(0xFF202B43))
 
@@ -5066,6 +5081,7 @@ private fun NousApp(
                 val offerKeylessSetup = providerFailure?.let { failure ->
                     com.aetherai.app.data.KeylessSetupPromptPolicy.shouldOfferLocalModelSetup(
                         failure = failure,
+                        localRuntimeAvailable = LocalEngineHolder.isAvailable,
                         localModelAvailable = localModelAvailable,
                         alreadyPrompted = prefs.getBoolean("keyless_local_setup_prompt_seen", false)
                     )
@@ -5074,6 +5090,12 @@ private fun NousApp(
                     prefs.edit().putBoolean("keyless_local_setup_prompt_seen", true).apply()
                     showLocalAiSetupPromptDialog = true
                     error = null
+                } else if (
+                    providerFailure?.providerId == "gemini_nano" &&
+                    providerFailure.kind == com.aetherai.app.data.ProviderFailureKind.UNSUPPORTED_CAPABILITY &&
+                    !LocalEngineHolder.isAvailable
+                ) {
+                    error = "This device does not support Gemini Nano. NOUS Lite excludes the offline model runtime; install NOUS Full for the optional keyless Qwen model."
                 } else {
                     error = e.message ?: "Something went wrong."
                 }
