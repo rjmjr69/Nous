@@ -69,7 +69,6 @@ class CapabilityGapAnalyzerTest {
             // Expected: paid use must remain owner-authorized.
         }
     }
-}
     @Test
     fun remoteOnlyDiagnosisRequiresRemoteCandidateToMeetAllOtherConstraints() {
         val remoteTextOnly = CapabilityDescriptor(
@@ -125,4 +124,4 @@ class CapabilityGapAnalyzerTest {
         assertEquals(CapabilityResolutionKind.NOT_FEASIBLE, result.kind)
         assertTrue(result.explanation.contains("Only remote capabilities match"))
     }
-
+}
