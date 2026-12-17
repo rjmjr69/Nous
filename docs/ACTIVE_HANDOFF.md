@@ -343,3 +343,23 @@ Do not publish an APK until the current Build380 head passes and its artifacts, 
 - `docs/GUI_RESEARCH_AND_DIRECTION.md`
 - `AetherAI/BUILD379_CHANGELOG.md` (historical)
 - `AetherAI/BUILD380_CHANGELOG.md` (current candidate)
+
+
+## Latest verified Build380 checkpoint — 2026-12-17 18:50 UTC
+
+**Mainline:** `main` remains `6c360b88e494770e09a364e6989e048a12eaa951`, Build378 / 1.10.324 / versionCode 378. PR #210 remains open and unmerged.
+
+**Candidate:** PR [#210](https://github.com/rjmjr69/Nous/pull/210), branch `feature/unified-capability-catalog-20261216`, exact documentation/continuity head `4d4937f321f6f28086b5ff888f9475e3174c48a8`; download-flow implementation `f28d4eff7fd92d5c262d390c2e5c204aad9141ea`.
+
+**Exact-head gates — all passed:** Android Full/Lite CI `50108339412` (#4228), process-death/no-replay `50108339315` (#1419), docs hygiene `50108339471` (#1404), continuity `50108339357` (#1434). Full/Lite tests, lint, APK assembly, release R8/size budgets, CycloneDX SBOM and OSV passed.
+
+**Retrieved and inspected APK artifact:** `17143677746`, archive 70,352,808 bytes, SHA-256 `e7e5b6da7febbf2440f7702413f565743886b103a0862e1811a5055b560e0940`. Both packages are versionName `1.10.326`, versionCode `380`, DEBUG_TEST_ONLY:
+- Full `com.aetherai.app`: 51,916,086 bytes; SHA-256 `39df8840a71168a99a05c71196f1d98d2f2c044f9d0691f9966ed4ce8e20c2bf`.
+- Lite `com.aetherai.app.lite`: 31,137,659 bytes; SHA-256 `6b98bc03867e0160a9493dae648086142f452d7226b2866d44c2af8e4c45d74c`.
+Diagnostics artifact `17141877853`; source archive `17144485387`; supply-chain evidence `17143887384`. These are test installers, not production-signed releases.
+
+**Owner acceptance:** Galaxy S23 Ultra Build380 Full ordinary Q&A and action/recovery reporting were confirmed by the owner. Optional Qwen3 local inference and the updated download-guide behavior remain unverified on-device.
+
+**Remaining gates:** physical test Back/Close during transfer, progress after guide close/reopen, Cancel and partial-file cleanup, and duplicate-download prevention; verify install/signature compatibility and 16 KB alignment; obtain independent human approval; archive APK/source/diagnostics/SBOM in Dropbox; then merge only after all gates and verify exact-main post-merge CI. Context7 compound-tool and Penpot inspection approval/fingerprint bindings remain required before production use.
+
+**Next action:** owner tests the Full APK transfer flow while engineering continues independent review, Dropbox artifact archiving and the separate Android permission-safety / capability-bridge workstreams. Do not call Build380 integrated until merged and exact-main CI passes.
