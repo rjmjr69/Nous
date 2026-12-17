@@ -88,3 +88,7 @@ The repository source-verification contract now requires versionCode 380 and ver
 ## Lean core audit — 2026-12-17
 
 Added `docs/LEAN_CORE_AND_FEATURE_TRIM_PLAN_2026-12-17.md` after auditing the Build380 branch. The audit records 130 Kotlin app source files, a 12,222-line / ~692 KB MainActivity, the direct runtime dependency set, provider catalog breadth, manifest permissions/services and specialist feature candidates. No code feature or permission was removed in this documentation-only step. The next phase is exact-SHA Full/Lite APK Analyzer/R8/dependency evidence, followed by safe UI simplification and optional-feature separation. Preserve owner authorization, encrypted restore, capability routing, MCP/AppFunctions, local AI and process-death recovery.
+
+## Lean-core trim 1 — 2026-12-17
+
+Removed the standalone classical quantum-circuit teaching simulator from the Explore surface and source tree, including its dedicated tests and stale imports/prompts. Repository code search confirmed no remaining production references after removal. This removes an unrelated educational demo from the default assistant app; actual APK size impact is unverified pending exact-head Full/Lite artifacts and R8 analysis. No owner/security/task/backup behavior was intentionally changed.
