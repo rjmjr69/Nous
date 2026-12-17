@@ -1,3 +1,9 @@
+## Binding NOUS interoperability decision — 2026-12-17
+
+[Decision 0001 — NOUS Interoperable Agent Orchestrator](decisions/0001-interoperable-agent-orchestrator.md) is ACCEPTED and binding across all branches. NOUS remains the single front-facing assistant and trusted orchestration/execution authority. Local/free-first; no consumer-app UI automation; no embedded secrets; no silent billing or paid fallback; explicit cloud-egress consent; external agents are untrusted proposers; all actions pass AgentToolRegistry/AgentTaskExecutor. Provider order and integration gates are defined in the decision record.
+
+The comparative scan of PalmClaw, Kiora, Jandal AI, Droy, MagicPhone, Mobile Agent and Mobilerun is documented in [FREE_AI_BACKENDS_AND_CHATBOT_INTEROP_RESEARCH_2026-12-17.md](FREE_AI_BACKENDS_AND_CHATBOT_INTEROP_RESEARCH_2026-12-17.md). Use as architecture/test-pattern research only; no competing agent runtime or new external dependency is approved.
+
 ## AI backend interoperability research checkpoint — 2026-12-17
 
 Research report: [Free AI Backends and Chatbot Interoperability](FREE_AI_BACKENDS_AND_CHATBOT_INTEROP_RESEARCH_2026-12-17.md).
