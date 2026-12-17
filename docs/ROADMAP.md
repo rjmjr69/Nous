@@ -365,3 +365,8 @@ Enforced by: (test path, CI check, or setting)
 - **PR #209:** first code foundation, draft dependent on PR #207. Extends existing CapabilityDescriptor/CapabilityGapAnalyzer, adds UnifiedCapabilityCatalog plus AgentToolRegistry and ProviderCatalog sources, and adds trust/privacy/availability tests. Exact-head CI pending until parent PR #207 is merged and this PR is retargeted to main.
 - **Next:** AppFunctions and MCP cached catalog sources; optional FunctionGemma 270M local tool-router POC; then bounded A2A client. Do not add ADK Kotlin modules to the APK until LiteRT-LM/MCP dependency versions and Android target support are compatible.
 - **Release discipline:** Build378 remains latest integrated release; Build379 is a CI-passing candidate but still requires independent review and physical Galaxy S23 acceptance.
+
+
+### PR #209 update — 2026-12-17
+
+The capability catalog draft now includes AppFunctions and MCP sources in addition to AgentToolRegistry and ProviderCatalog. The AppFunctions source repeats the live exposure gate and read-only/free/no-permission/no-connection filters. The MCP source uses cached definition fingerprints and only projects host-authored Context7/Penpot read-only workflows as executable; unknown tools remain unimplemented. Exact head `90a9aeaf0d18f283298af54b820cd24101d9be3a`, base PR #207; CI has not run yet.
