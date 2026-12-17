@@ -243,4 +243,33 @@ class CapabilityGapAnalyzerTest {
         assertEquals(CapabilityDataEgress.LOCAL_ONLY, device.dataEgress)
     }
 
+    @Test
+    fun registeredHandlerlessCapabilityRemainsVisibleAsNeedsImplementation() {
+        val stub = CapabilityDescriptor(
+            id = "mail.stub",
+            title = "Unimplemented mail search",
+            description = "Registered capability without an execution adapter.",
+            tags = setOf("email", "search"),
+            state = CapabilityState.NEEDS_IMPLEMENTATION,
+            source = CapabilitySource.BUILT_IN_TOOL,
+            protocol = CapabilityProtocol.NATIVE,
+            executionLocation = CapabilityExecutionLocation.DEVICE,
+            dataEgress = CapabilityDataEgress.LOCAL_ONLY,
+            trust = CapabilityTrust.BUILT_IN,
+            cost = CapabilityCost.FREE
+        )
+        val requirement = CapabilityRequirement(
+            id = "mail.search",
+            goal = "Search mail",
+            tags = setOf("email", "search")
+        )
+
+        val result = analyzer.analyze(requirement, listOf(stub))
+
+        assertEquals(CapabilityResolutionKind.NEEDS_IMPLEMENTATION, result.kind)
+        assertEquals("mail.stub", result.selected?.id)
+        assertTrue(result.missingTags.isEmpty())
+        assertTrue(result.explanation.contains("host-owned execution adapter"))
+    }
+
 }
