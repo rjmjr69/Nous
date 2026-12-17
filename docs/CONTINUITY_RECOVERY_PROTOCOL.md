@@ -109,6 +109,6 @@ The machine ledger validator enforces the following for every process_registry e
 
 - Build380 PR #210: exact-head Full/Lite, process-death, docs hygiene and continuity passed; verified debug APKs are available as GitHub artifact 17143677746. Device download-flow acceptance, 16 KB alignment, production signing and independent review remain.
 - Capability bridge PR #221: process-death, docs hygiene and continuity passed on f24cf28; Android Full/Lite run 50121082407 remains in progress.
-- Permission safety/messaging branch `feature/android-permission-safety-sms-flow-20261217`: code committed at f72dc98; intended PR #223. It is independent of PR #221 and must receive its own exact-head gates. Do not recreate its SMS role gate, dispatcher, Bluetooth guard or confirmation dialog.
+- Permission safety/messaging branch `feature/android-permission-safety-sms-flow-20261217`: code committed at f72dc98; open PR #223. It is independent of PR #221 and must receive its own exact-head gates. Do not recreate its SMS role gate, dispatcher, Bluetooth guard or confirmation dialog.
 
 Resume rule: poll the exact recorded workflow runs first. Do not use stale run results as evidence for a newer branch head. Keep the three candidate streams separate until merge order and shared-file conflicts are reconciled.

@@ -761,7 +761,7 @@ A final display-sink audit found two raw provider-name outputs remaining after t
 
 ## Android permission safety and owner-confirmed messaging — 2026-12-17
 
-A separate, main-based workstream is committed on `feature/android-permission-safety-sms-flow-20261217` at code head `f72dc98295f103f66f1cca0b98b92eee80b6adab` (two commits ahead of main `6c360b88e494770e09a364e6989e048a12eaa951`). It is intended to become PR #223. This stream is independent of PR #221's capability bridge; it can be tested in parallel.
+A separate, main-based workstream is committed on `feature/android-permission-safety-sms-flow-20261217` at code head `57b378c02483a31a1844e500ddca977b5d093830` (four commits ahead of main `6c360b88e494770e09a364e6989e048a12eaa951`). It is open as PR #223: https://github.com/rjmjr69/Nous/pull/223. This stream is independent of PR #221's capability bridge; it can be tested in parallel.
 
 Implemented:
 - SMS inbox reads require both actual Android `ROLE_ASSISTANT` selection and READ_SMS grant. The app does not prompt for READ_SMS before NOUS holds that role. Notification Access remains the lower-permission fallback.
@@ -771,7 +771,7 @@ Implemented:
 - Fixed independent Contacts/SMS permission request handling and the previously unconsumed pendingSmsConfirmation state. Invalid recipient numbers and blank/oversized/control-character message bodies fail closed.
 - Added policy/dispatcher unit tests for role gating, Bluetooth API-level permission requirements, owner-session changes, RemoteInput success/fallback and composer handoff.
 
-Exact-head CI has not yet run on PR #223; all checks remain unverified. Next: open PR #223, run Full/Lite, lint, R8, SBOM/OSV, process-death, docs hygiene and continuity; fix failures without weakening safety checks; then test on the Galaxy S23 Ultra. Keep camera permission for the existing torch path pending a focused permission verification. Keep ACCESS_LOCAL_NETWORK declared for the SDK 37 local-device roadmap but request it only for a real owner-selected LAN task. READ_SMS remains a restricted permission requiring Play policy review; no SEND_SMS/RECEIVE_SMS permission is declared.
+Exact-head CI has not yet completed on PR #223; all checks remain unverified. MainActivity was rebuilt from the current main baseline so the PR stays scoped (118 additions / 7 deletions in that file; 826 additions / 147 deletions across the PR). Next: open PR #223, run Full/Lite, lint, R8, SBOM/OSV, process-death, docs hygiene and continuity; fix failures without weakening safety checks; then test on the Galaxy S23 Ultra. Keep camera permission for the existing torch path pending a focused permission verification. Keep ACCESS_LOCAL_NETWORK declared for the SDK 37 local-device roadmap but request it only for a real owner-selected LAN task. READ_SMS remains a restricted permission requiring Play policy review; no SEND_SMS/RECEIVE_SMS permission is declared.
 
 ## Parallel candidate status
 

@@ -1,9 +1,9 @@
 # Android permission safety and owner-confirmed messaging
 
 Date: 2026-12-17  
-Status: implementation committed; exact-head CI pending  
+Status: implementation committed in PR #223; exact-head CI pending  
 Branch: `feature/android-permission-safety-sms-flow-20261217`  
-Code head: `f72dc98295f103f66f1cca0b98b92eee80b6adab`  
+Code head: `57b378c02483a31a1844e500ddca977b5d093830`  
 Base: `main` at `6c360b88e494770e09a364e6989e048a12eaa951`
 
 ## Goals
