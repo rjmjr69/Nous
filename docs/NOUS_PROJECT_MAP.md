@@ -111,3 +111,11 @@ PR #211 adds a Full-only on-demand CPU LiteRT-LM FunctionGemma inference adapter
 - `agent/LiteRtFunctionGemmaInference.kt` and `FunctionGemmaToolRouterFactory.kt` under `src/full` — Full-only CPU LiteRT-LM inference, manual tool proposals, on-demand engine lifecycle (PR #211).
 - `agent/FunctionGemmaToolRouterTest.kt` — fail-closed proposal tests (PR #211).
 - A2A client adapter is not implemented yet. Evaluate the official A2A Java Android HTTP/SSE client against a minimal Ktor adapter before adding dependencies.
+
+
+## Additional integration source map — 2026-12-17
+
+- `agent/AndroidAgentCapabilityProbe.kt` (PR #212) — diagnostics-only AppFunctions API, service declaration, assistant role and permission probe; no requests or invocation.
+- `agent/NousAppFunctionRuntimeBridge` — existing owner consent, AppFunctionManager enable/disable, durable revocation marker, owner session and guest checks; all functions disabled by default.
+- `agent/BaseNousAppFunctionService.kt` — existing public read-only search and preview AppFunctions; routes through `NousAgentToolRuntime.executeReadOnlyCall`.
+- A2A 1.0 client is not yet implemented. Initial implementation decision: use existing hardened Ktor rather than add A2A Java SDK until dependency and transport-security review is complete.
