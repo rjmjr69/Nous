@@ -328,4 +328,74 @@ class UnifiedCapabilityCatalogTest {
         assertTrue(error?.message.orEmpty().contains("HTTPS"))
     }
 
+    private fun appFunctionTool(
+        name: String,
+        risk: AgentActionRisk = AgentActionRisk.READ_ONLY,
+        availability: AgentToolAvailability = AgentToolAvailability.AVAILABLE,
+        cost: CapabilityCost = CapabilityCost.FREE,
+        estimatedCostMicros: Long? = 0L,
+        connections: Set<String> = emptySet(),
+        permissions: Set<String> = emptySet(),
+        requirements: List<AgentCapabilityRequirement> = emptyList()
+    ) = AgentToolSpec(
+        name = name,
+        description = "AppFunction $name.",
+        risk = risk,
+        availability = availability,
+        capabilityTags = setOf("research", "read"),
+        capabilityRequirements = requirements,
+        estimatedCostMicros = estimatedCostMicros,
+        cost = cost,
+        requiredConnections = connections,
+        requiredPermissions = permissions
+    )
+
+    @Test
+    fun appFunctionsCatalogOnlyExposesExplicitlyAuthorizedReadOnlyFreeTools() {
+        val source = AppFunctionCapabilityCatalogSource(
+            eligibleTools = {
+                listOf(
+                    appFunctionTool("nous.web_search"),
+                    appFunctionTool("nous.fetch_source_preview"),
+                    appFunctionTool("nous.delete_file", risk = AgentActionRisk.DESTRUCTIVE),
+                    appFunctionTool("nous.paid_search", cost = CapabilityCost.PAID, estimatedCostMicros = 10L),
+                    appFunctionTool("nous.needs_permission", permissions = setOf("contacts")),
+                    appFunctionTool("nous.needs_connection", connections = setOf("cloud")),
+                    appFunctionTool("nous.not_ready", availability = AgentToolAvailability.NEEDS_IMPLEMENTATION)
+                )
+            },
+            isExposureAuthorized = { true }
+        )
+
+        val tools = source.snapshot()
+
+        assertEquals(setOf("appfunction.nous.web_search", "appfunction.nous.fetch_source_preview"), tools.map { it.id }.toSet())
+        assertTrue(tools.all { it.source == CapabilitySource.APP_FUNCTION })
+        assertTrue(tools.all { it.protocol == CapabilityProtocol.APP_FUNCTIONS })
+        assertTrue(tools.all { it.executionLocation == CapabilityExecutionLocation.DEVICE })
+        assertTrue(tools.all { it.trust == CapabilityTrust.BUILT_IN })
+        assertTrue(tools.all { it.risk == CapabilityRisk.READ_ONLY })
+        assertTrue(tools.all { it.cost == CapabilityCost.FREE })
+    }
+
+    @Test
+    fun appFunctionsCatalogReturnsNothingWithoutCurrentExposureAuthorization() {
+        val source = AppFunctionCapabilityCatalogSource(
+            eligibleTools = { listOf(appFunctionTool("nous.web_search")) },
+            isExposureAuthorized = { false }
+        )
+
+        assertTrue(source.snapshot().isEmpty())
+    }
+
+    @Test
+    fun appFunctionsCatalogDoesNotExposeUnallowlistedToolEvenIfCallerProvidesIt() {
+        val source = AppFunctionCapabilityCatalogSource(
+            eligibleTools = { listOf(appFunctionTool("nous.unlisted_read")) },
+            isExposureAuthorized = { true }
+        )
+
+        assertTrue(source.snapshot().isEmpty())
+    }
+
 }
