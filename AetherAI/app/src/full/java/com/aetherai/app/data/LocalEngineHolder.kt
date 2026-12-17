@@ -125,7 +125,11 @@ object LocalEngineHolder {
             val candidates = LocalDeviceProvider.buildBackendCandidates(
                 mode = mode,
                 socHint = socHint,
-                npuRuntimeAvailable = LocalDeviceProvider.hasQnnNpuRuntime(nativeLibraryDir)
+                npuRuntimeAvailable = LocalDeviceProvider.hasQnnNpuRuntime(nativeLibraryDir),
+                npuModelCompatible = LocalDeviceProvider.isNpuOptimizedModel(
+                    fileName = File(modelPath).name,
+                    socHint = socHint
+                )
             ).map { candidate ->
                 when (candidate) {
                     LocalAcceleratorMode.NPU -> "NPU" to Backend.NPU(nativeLibraryDir = nativeLibraryDir)
