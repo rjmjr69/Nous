@@ -154,35 +154,6 @@ class CapabilityGapAnalyzer {
                 .thenBy { it.first.estimatedLatencyMillis ?: Long.MAX_VALUE }
                 .thenBy { it.first.id })
 
-        val blockedByTrust = relevant.firstOrNull {
-            it.first.trust == CapabilityTrust.BLOCKED ||
-                it.first.state == CapabilityState.BLOCKED_BY_POLICY_OR_LAW
-        }?.first
-        if (blockedByTrust != null) {
-            return CapabilityResolution(requirement.id, CapabilityResolutionKind.BLOCKED, blockedByTrust,
-                explanation = "The capability publisher or endpoint is blocked by owner policy; it will not be used.")
-        }
-
-        val needsReview = relevant.firstOrNull { (capability, _) ->
-            capability.executionLocation == CapabilityExecutionLocation.REMOTE &&
-                capability.trust == CapabilityTrust.REVIEW_REQUIRED &&
-                meetsNonTrustRequirements(capability, requirement)
-        }?.first
-        if (needsReview != null) {
-            return CapabilityResolution(requirement.id, CapabilityResolutionKind.NEEDS_OWNER_ACTION, needsReview,
-                explanation = "A matching capability exists, but its publisher or endpoint has not been approved by the owner.")
-        }
-
-        val unknownEgress = relevant.firstOrNull { (capability, _) ->
-            capability.executionLocation == CapabilityExecutionLocation.REMOTE &&
-                capability.dataEgress == CapabilityDataEgress.UNKNOWN &&
-                meetsNonTrustRequirements(capability, requirement, ignoreDataEgress = true)
-        }?.first
-        if (unknownEgress != null) {
-            return CapabilityResolution(requirement.id, CapabilityResolutionKind.NEEDS_OWNER_ACTION, unknownEgress,
-                explanation = "The remote capability's data handling is unknown; it cannot be selected until reviewed.")
-        }
-
         val eligible = relevant.filter { (capability, _) ->
             meetsNonTrustRequirements(capability, requirement) &&
                 (capability.executionLocation != CapabilityExecutionLocation.REMOTE ||
@@ -220,7 +191,39 @@ class CapabilityGapAnalyzer {
                 explanation = explanationFor(candidate.state))
         }
 
-        val blocked = relevant.firstOrNull { it.first.state == CapabilityState.BLOCKED_BY_POLICY_OR_LAW }?.first
+        val needsReview = relevant.firstOrNull { (capability, _) ->
+            capability.executionLocation == CapabilityExecutionLocation.REMOTE &&
+                capability.trust == CapabilityTrust.REVIEW_REQUIRED &&
+                meetsNonTrustRequirements(capability, requirement)
+        }?.first
+        if (needsReview != null) {
+            return CapabilityResolution(requirement.id, CapabilityResolutionKind.NEEDS_OWNER_ACTION, needsReview,
+                explanation = "A matching capability exists, but its publisher or endpoint has not been approved by the owner.")
+        }
+
+        val unknownEgress = relevant.firstOrNull { (capability, _) ->
+            capability.executionLocation == CapabilityExecutionLocation.REMOTE &&
+                capability.dataEgress == CapabilityDataEgress.UNKNOWN &&
+                meetsNonTrustRequirements(capability, requirement, ignoreDataEgress = true)
+        }?.first
+        if (unknownEgress != null) {
+            return CapabilityResolution(requirement.id, CapabilityResolutionKind.NEEDS_OWNER_ACTION, unknownEgress,
+                explanation = "The remote capability's data handling is unknown; it cannot be selected until reviewed.")
+        }
+
+        val blocked = relevant.firstOrNull { (capability, _) ->
+            val candidateForConstraintCheck = capability.copy(
+                state = if (capability.state == CapabilityState.BLOCKED_BY_POLICY_OR_LAW) {
+                    CapabilityState.NEEDS_OWNER_DECISION
+                } else capability.state,
+                trust = if (capability.trust == CapabilityTrust.BLOCKED) {
+                    CapabilityTrust.REVIEW_REQUIRED
+                } else capability.trust
+            )
+            (capability.trust == CapabilityTrust.BLOCKED ||
+                capability.state == CapabilityState.BLOCKED_BY_POLICY_OR_LAW) &&
+                meetsNonTrustRequirements(candidateForConstraintCheck, requirement)
+        }?.first
         if (blocked != null) {
             return CapabilityResolution(requirement.id, CapabilityResolutionKind.BLOCKED, blocked,
                 explanation = "The matching route is blocked by policy or law; it will not be bypassed.")
