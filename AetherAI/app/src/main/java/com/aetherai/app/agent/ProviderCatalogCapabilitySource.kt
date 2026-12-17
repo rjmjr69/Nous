@@ -1,6 +1,8 @@
 package com.aetherai.app.agent
 
+import com.aetherai.app.data.ModelBillingTier
 import com.aetherai.app.data.ModelPreset
+import com.aetherai.app.data.NousSecurityHardening
 import com.aetherai.app.data.ProviderCatalog
 import com.aetherai.app.data.ProviderSpec
 import java.net.URI
