@@ -57,6 +57,14 @@ These are foundational and should not be cut to reduce the feature list:
 | Provider chooser and API-key screens | **Remove from first-run; retain under Connections / Advanced** | The user should not have to understand providers, models, URLs or keys to start using NOUS. | Default to built-in local/system intelligence; expose optional account linking only when a task needs it. Do not delete remote adapters until a keyless fallback is configured and verified. |
 | Large fixed third-party app query list | **Trim after reference audit** | Package visibility should follow actual discovery/launch needs. | Remove only package queries with no remaining implementation or tests. Prefer Android intents and user-selected content URIs. |
 
+## Second completed trim — compact capability discovery UI
+
+**Changed:** `ExploreScreen` is now a compact **Capabilities** entry rather than a catalogue of generic task-prompt cards. Removed the standalone GitHub App Factory card from the default Explore surface and removed static Deep Research / Writing Studio / Code Assistant / Image Understanding / Document Analyst / Voice Assistant prompt tiles. The screen now explains that those tasks are handled directly from chat and keeps one entry to optional Skills, MCP connections and Playbooks.
+
+**Preserved:** this change does not delete the underlying optional integrations, provider adapters, image/document/voice chat capabilities, or task execution. It removes duplicated navigation/prompt scaffolding so the assistant can discover capabilities from the unified catalog instead of asking the user to choose a tool first.
+
+**Expected benefit:** less UI clutter and fewer redundant navigation surfaces; no APK-size saving is claimed. Exact-head Full/Lite CI and visual acceptance are required.
+
 ## Dependency and APK optimization priorities
 
 1. **Measure before cutting.** Capture Full and Lite APK sizes, APK Analyzer/Dex/native/resource breakdowns, dependency graph and R8 usage report from the exact same source SHA. Record per-flavor numbers.
