@@ -221,7 +221,11 @@ object PhoneCommandExecutor {
                 // If a live notification supplied the reviewed reply action, its sender is the
                 // only permissible fallback recipient; never substitute an independently matched
                 // inbox address after the owner approves the notification preview.
-                val recipientForFallback = if (liveMatch != null) liveMatch.sender else (inboxMatch?.address ?: target)
+                val recipientForFallback = SmsActionDispatcher.fallbackRecipient(
+                    liveNotificationSender = liveMatch?.sender,
+                    inboxAddress = inboxMatch?.address,
+                    target = target
+                )
                 val number = SmsActionDispatcher.normalizePhoneNumber(recipientForFallback)
                 val directReplyAlertId = liveMatch?.takeIf { it.hasDirectReply }?.id
                 val draftBody = command.replyBody.ifBlank { "Got your message, thanks!" }
