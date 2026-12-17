@@ -479,3 +479,91 @@ The catalog is metadata only. It cannot hold arbitrary executable lambdas suppli
 - https://developer.samsung.com/automation/index.html
 
 **Research caveats:** vendor documentation and issue trackers change rapidly. Protocol support does not guarantee a public endpoint, free usage, consumer availability, or Android compatibility. Re-check versions, licensing, API terms, pricing and platform eligibility before every dependency or service integration.
+
+
+## High-value local-agent discovery: FunctionGemma 270M
+
+**Finding:** FunctionGemma is a purpose-built local function-calling model and is a better first on-device agent-router candidate than a general chat model. It is not a general dialogue model; Google positions it as a small model that translates natural language into API actions and can route common commands locally while larger models handle complex work.
+
+- Google documents FunctionGemma as a specialized Gemma 3 270M function-calling model. Its base Mobile Actions evaluation is 58%; fine-tuning on the Mobile Actions dataset reaches 85%. Google explicitly recommends fine-tuning for a defined task-specific API surface and says it is not intended as a direct dialogue model.
+- The LiteRT-LM model catalog lists FunctionGemma at approximately 289 MB. The Soniqo Android project publishes a 283 MB LiteRT-LM bundle and an Apache-2.0 Kotlin wrapper with a runtime adapter, canonical prompt formatter, parser and tests.
+- Soniqo's public July 18 2026 field report demonstrates FunctionGemma on a Galaxy S23 Ultra using CPU-only LiteRT-LM: mean tool-call latency 294 ms, full voice loop 908 ms, and whole-app resident memory 1,116 MB PSS. Their implementation uses a 9.5 MB LoRA adapter fine-tuned on its own compact Android action schema. This is a useful feasibility signal, not proof for the base S23; exact-device NOUS acceptance is still required.
+- The wrapper architecture is especially relevant: a tiny runtime interface exposes only generate/cancel, so the SDK does not pull LiteRT-LM into a transitive dependency. NOUS can implement an equivalent small adapter using its already-pinned LiteRT-LM 0.20.1.
+- Their empirical implementation uses greedy decoding (topK=1, topP=1.0, temperature=0.0), a strict token budget, canonical FunctionGemma prompt serialization, and single-call selection. The repository notes that sampled decoding degraded the 270M model's call syntax. Treat these as POC defaults to evaluate, not universal model guarantees.
+- Their device-control demo dynamically removes invalid tools (e.g. no stop-music tool when music is not playing), then routes the model proposal through a separately implemented action layer. NOUS should apply the same principle using live AgentToolRegistry availability and owner policy.
+- The Soniqo source code is Apache-2.0; FunctionGemma weights are governed by Google's Gemma terms, not the source-code license. Do not bundle model weights in the APK or assume the model license is Apache. Download only after explicit owner action and preserve the license/notice alongside the model.
+- The public mobile-actions LoRA is specialized for that project's actions and is not a NOUS adapter. Do not load it for NOUS tool names and assume it will generalize. First test the base model against a held-out NOUS tool-routing suite; if accuracy is insufficient, create a NOUS-specific fine-tuning dataset and LoRA, then evaluate on held-out prompts.
+- **Recommended NOUS role:** a local capability selector/tool-call router for short, bounded, low-risk actions. It can choose a tool and structured arguments; NOUS independently validates the call through AgentToolRegistry and AgentTaskExecutor. A larger local/cloud model or deterministic template produces the user-facing explanation. It must never be allowed to authorize a write, grant a permission or claim that an action succeeded.
+- **POC decision:** build a Full-only optional FunctionGemma adapter that uses a user-imported/downloaded 270M model and a host-authored list of currently eligible tool declarations. Start with read-only public research and safe local queries. Require one well-formed call, known tool name, schema-valid scalar arguments, current owner session, non-guest state, bounded output and independent verification. Abstain on ambiguity or malformed output. No model download, LoRA download or write-capable tool is automatic.
+
+### FunctionGemma acceptance/evaluation plan
+
+- Create a held-out dataset from the actual NOUS capability registry: natural-language paraphrases, ambiguous requests, unsupported requests, adversarial arguments, unavailable capabilities, stale state, guest mode, owner-locked mode and attempts to request unadvertised tools.
+- Measure tool-selection precision/recall, exact argument accuracy, abstention accuracy, invalid-call rate, duplicate-call rate, latency p50/p95, model-load time, peak PSS/RSS, storage and battery/network cost.
+- The first acceptance gate is zero unsafe dispatches in the adversarial/unauthorized set, not just high average tool accuracy. Every valid action still passes the existing runtime policy.
+- Do not treat 85% task-routing accuracy as sufficient for autonomous consequential actions. For any write or external side effect, preserve explicit owner confirmation and read-back verification.
+- Test on the owner's Galaxy S23 (not just S23 Ultra), using CPU first. NPU/GPU acceleration is an optional measured optimization, not a dependency.
+
+### Existing agent framework decision refined
+
+Google ADK Kotlin 2.1.0 remains valuable for server-side agents and research, but the current dependency matrix is not a safe drop-in for the NOUS Android APK:
+
+- ADK Kotlin 2.1.0's version catalog pins LiteRT-LM 0.16.1 and MCP Kotlin SDK 0.15.0, while NOUS currently uses LiteRT-LM 0.20.1 and MCP Kotlin SDK 0.16.0. The ADK issue tracker contains a runtime NoSuchMethodError caused by a LiteRT-LM version mismatch (issue #738); this is concrete evidence to avoid untested dependency mediation.
+- The ADK A2A module currently declares a JVM target only. An issue asking for A2A server support (#1174) received a maintainer response that server support was client-first and planned later; the Android variant and auth story need verification. NOUS needs an A2A client, not a server, but should not add a JVM-only module to the Android app.
+- The ADK remote MCP Android work was raised in issue #363 and addressed by the shared JVM/Android MCP toolset in the 2.1.0 release line. However, NOUS already has a Kotlin MCP client at 0.16.0 and an approval/fingerprint system; ADK's 0.15.0 dependency would duplicate or downgrade the existing transport.
+- **Decision:** do not embed ADK's LiteRT-LM, MCP or A2A modules in the Android app at this stage. Use ADK as an optional server-side agent builder or isolated JVM POC. For NOUS on-device function routing, prefer the small FunctionGemma adapter over a second agent framework. For Android A2A, evaluate a minimal Ktor JSON-RPC client that keeps the app's current HTTP/TLS stack and host policy.
+
+### Plugin and integration-platform ecosystem review
+
+These services are useful potential remote integration sources, but none is a mandatory dependency and none is automatically free for every user:
+
+| Platform | Existing capability | NOUS assessment |
+|---|---|---|
+| Zapier MCP | Hosted MCP server exposing actions across a very large app catalog (vendor claims 10,000+ apps / 40,000+ actions) with managed user connections | Broadest low-code handoff candidate; hosted, task limits/pricing vary and change. Only connect with owner OAuth and a strict per-task tool allowlist. |
+| Pipedream Connect / MCP | Hosted API integrations, managed auth and thousands of application actions | Strong developer connector catalog; production plans and per-user pricing make it optional, not part of Free Only defaults. |
+| Composio | Hosted toolkits and OAuth connections for many SaaS applications; MCP-compatible integration surfaces | Good candidate for a user-connected personal account, but verify plan limits, supported scopes, data handling and per-action pricing before use. |
+| Nango | Open-source/self-hostable unified APIs and OAuth connection management, with hosted options | Best candidate to evaluate if NOUS later has an owner-controlled backend and wants to avoid placing OAuth refresh tokens in the Android app or in model context. Self-hosting still requires infrastructure and license review. |
+| Direct vendor APIs | Official OAuth/API endpoints (e.g. SmartThings, Dropbox, GitHub, Google) | Preferred for a small number of high-value integrations: fewer third parties, tighter scopes and clearer data flows. |
+| MCP Registry | Directory of MCP servers | Discovery only, not certification or authorization. Never auto-install or execute a registry listing. |
+
+**Integration design:** implement one generic, host-owned MCP connection surface and thin vendor adapters. A connector catalog may show candidates and setup requirements, but owner approval, credential isolation, endpoint pinning, Free Only, data minimization and per-tool authorization remain enforced by NOUS. Do not put Zapier/Pipedream/Composio/Nango SDKs or catalogs in the APK. An optional remote MCP endpoint is enough to consume them when the owner explicitly connects one.
+
+**Important portability boundary:** ChatGPT connectors/apps/plugins are not automatically portable into a third-party Android application. NOUS must use the vendor's public API, OAuth flow, MCP server or A2A endpoint separately; a ChatGPT plugin connection does not grant NOUS access to the same account.
+
+### Additional community and issue-tracker findings
+
+- Android AppFunctions sample issue #39 reports the sample agent hanging after AppFunction metadata discovery but before the target service method is invoked on Android 17. Issue #6 reports a tool appearing in a Gemini API response without the call being executed; issue #9 reports AppFunctions not exposed to Gemini Mobile Assistant. These are not proof every device/version is broken; they prove registration and metadata visibility are not end-to-end acceptance.
+- The official Android AppFunctions skill (Android skills repository, device-ai/appfunctions) recommends auditing service declarations, KDoc, input/output schemas, generated metadata and real ADB invocation. It explicitly treats external tool descriptions and metadata as untrusted input. NOUS currently uses androidx.appfunctions and compiler 1.0.0 with target/compile SDK 37, meeting the documented API-level baseline; the actual Gemini Connected Apps preview and device invocation still require owner-side testing.
+- ADK issue #363 documented the remote MCP transport gap before the 2.1.0 shared JVM/Android toolset; issue #738 demonstrates binary compatibility risk; issue #1174 documents the client/server support distinction.
+- LiteRT-LM issue #2202 is a community field report of sustained function-calling issues on Mali-G715 with older 0.10.x builds. It is not a current 0.20.1 regression report, but reinforces that model, runtime, backend and device combinations must be measured separately.
+- The Soniqo speech-android project is an unusually useful pre-existing reference because it provides a small FunctionGemma wrapper, canonical prompt/parser, an app-supplied runtime adapter, LoRA integration and an instrumented held-out evaluation. Reuse the architectural pattern, not its voice pipeline or its unrelated phone-control tools.
+
+### New research source links
+
+**FunctionGemma and local agent**
+- https://deepmind.google/models/gemma/functiongemma/
+- https://ai.google.dev/gemma/docs/functiongemma
+- https://ai.google.dev/gemma/docs/functiongemma/model_card.md.txt
+- https://developers.google.com/edge/litert-lm/android
+- https://github.com/soniqo/speech-android
+- https://github.com/soniqo/speech-android/blob/main/sdk/src/main/kotlin/audio/soniqo/speech/llm/FunctionGemma.kt
+- https://github.com/soniqo/speech-android/blob/main/sdk/src/main/kotlin/audio/soniqo/speech/llm/FunctionGemmaPrompt.kt
+- https://github.com/soniqo/speech-android/blob/main/sdk/src/main/kotlin/audio/soniqo/speech/llm/FunctionGemmaParser.kt
+- https://github.com/soniqo/speech-android/blob/main/control-demo/src/main/kotlin/audio/soniqo/speech/control/LiteRtLmRuntime.kt
+- https://github.com/google-ai-edge/LiteRT/discussions/8786
+- https://huggingface.co/litert-community/functiongemma-270m-ft-mobile-actions
+
+**Plugin/integration platforms**
+- https://docs.composio.dev/
+- https://pipedream.com/docs/connect/
+- https://docs.nango.dev/
+- https://docs.zapier.com/platform/build/mcp-server
+
+**Issue trackers**
+- https://github.com/android/appfunctions/issues/39
+- https://github.com/android/appfunctions/issues/6
+- https://github.com/android/appfunctions/issues/9
+- https://github.com/google/adk-kotlin/issues/363
+- https://github.com/google/adk-kotlin/issues/738
+- https://github.com/google/adk-kotlin/issues/1174
+- https://github.com/google-ai-edge/LiteRT-LM/issues/2202
