@@ -799,3 +799,52 @@ A final display-sink audit found two raw provider-name outputs remaining after t
 Commits `0ca66165f2e3d21c8a40882e0731cabe19990adb` and `e59cea9474ba76c61533a14e022b8702a765fca4` correct the diagnostic so a held assistant role plus `EXECUTE_APP_FUNCTIONS_SYSTEM` is not falsely reported as lacking cross-app invocation privilege. Runtime availability is based on `AppFunctionManager.getInstance(appContext)` rather than AndroidX class presence alone; system privilege still does not bypass NOUS host-adapter or owner-authorization gates. Exact-head Android and process-death checks are pending; Docs and continuity passed.
 
 Follow-up regression coverage: the pre-API-36 fail-closed test now sets both AppFunctions execution permission facts to granted and still asserts cross-app/system invocation remains unavailable when the platform API/runtime is unsupported.
+## 2026-12-17 Build381 GUI and capability-transparency continuation
+
+Owner feedback: Build380 appeared unchanged except for the new assistant icon. The earlier claim that Build380 was built from the wrong branch was incorrect; artifact provenance showed Build380 came from candidate branch feature/unified-capability-catalog-20261216 at 97a1d96131198044daa4a6a6f944d7f6d5e31349. The actual failure was superficial visual scope and lack of same-viewport before/after screenshot acceptance evidence.
+
+A clean GUI branch was created from current main 6f70a8c2a7ccaeb24b012d4a715aa7434e0065fa:
+- Branch: feature/gui-redesign-20261217
+- PR: https://github.com/rjmjr69/Nous/pull/230
+- Build candidate: 1.10.327 / versionCode 381
+- Latest recorded head before this documentation update: 29f3a2b2adaefbae7eaf59bce7dd96fa75200ef5
+
+### Functional changes in progress
+
+- Chat top bar, welcome/empty state and composer controls have a real Compose implementation pass; this is not yet a complete screen-level redesign.
+- Route/provider diagnostics are collapsed behind a progressive disclosure rather than occupying persistent transcript space.
+- Copy Conversation now carries retained execution provenance: requested/actual provider and model, request ID, route order, attempts, fallback, token/cost fields, proposed tool names/call IDs, app-recorded tool outcomes, and the source/context block actually supplied to the model.
+- Provenance fields are persisted in conversation serialization. Tool arguments are intentionally excluded from the proposal trace.
+- "What tools does NOUS possess?" and related inventory phrasing is intercepted locally and answered from the live AgentToolRegistry plus the declared Android capability registry. It must not trigger DuckDuckGo/web search.
+- The inventory distinguishes registered tool handlers from permission/access categories; it does not claim every declared Android surface is implemented or granted.
+- Regression tests were added for inventory-intent classification and provenance serialization.
+
+### CI and defects
+
+- Earlier Build381 exact-head run 50158095901 failed both Full and Lite Kotlin compilation due to missing AnimatedVisibility import. Import was added.
+- Earlier CI on intermediate heads was superseded/cancelled by follow-up commits.
+- Latest code/test head 29f3a2b2adaefbae7eaf59bce7dd96fa75200ef5 has fresh Android CI, process-death, continuity and docs checks queued/running; record final outcomes after completion.
+- Do not distribute an APK or claim Build381 complete until exact-head Full/Lite tests, lint, assembly, process-death/no-replay, docs/continuity and artifact provenance pass.
+- No same-viewport before/after app screenshots or Galaxy S23 acceptance have been obtained. Do not claim visual acceptance.
+- No separate human coding team has been assigned. The GUI, agent bridge, permission and local-model workstreams are separately tracked; parallel issue structure is not evidence of staffed agents.
+
+### Live branch triage
+
+- #230 GUI redesign: clean current-main branch; active implementation.
+- #221 capability execution bridge: 468 commits ahead / 8 behind and divergent; do not merge wholesale. Port only reviewed, unique current-main-safe units.
+- #223 permission-safe SMS/Bluetooth: 16 ahead / 8 behind and divergent; exact-head rebase/validation still required.
+- #211 FunctionGemma local router: 28 ahead / 10 behind and divergent; POC only, no production routing claim.
+- #210 Build380: 533 ahead / 8 behind and divergent; not a safe integration candidate.
+- #203 progressive route metadata: 76 ahead / 117 behind and divergent; cherry-pick only unique formatter/tests if not superseded by #230.
+- A2A Agent Card branch: 3 ahead / 10 behind, source + tests only; validate independently before integration.
+- Android capability probe: 25 ahead / 10 behind; review platform gating and tests before porting.
+- Process-death emulator recovery: 5 ahead / 8 behind; validate script changes independently.
+- #204/#205 integration candidates and older security/dependency branches remain separate; their large divergence means no blind merge.
+
+### Next actions
+
+1. Finish exact-head Build381 CI and process-death tests; fix failures without weakening gates.
+2. Add same-viewport actual app screenshots for idle, active conversation, composer/keyboard, attachment, voice/task state and navigation.
+3. Continue the remaining GUI work packages: navigation/adaptive screen flow, runtime-bound voice/task states, motion, 48dp touch targets, TalkBack, font scale, contrast and reduced motion.
+4. Port safe capability-probe/A2A/SMS/FunctionGemma work independently onto clean main-based branches with tests; keep each PR small and merge-ready.
+5. Refresh Dropbox handoff artifacts only after the canonical GitHub state is stable.
