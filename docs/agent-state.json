@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T05:05:00Z",
+  "updated_at_utc": "2026-12-17T05:18:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -26,10 +26,10 @@
     "version_name": "1.10.324",
     "version_code": 378,
     "latest_successful_android_ci": {
-      "run_id": "49412900410",
-      "source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
+      "run_id": 49701934173,
+      "source_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
       "conclusion": "success",
-      "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
+      "note": "Exact-main Build378 Android CI passed on d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed. Build378 artifact/source archive evidence remains recorded separately; no Build380 artifact is available."
     },
     "note": "Live main is d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed. Exact-main Android CI 49701934173, docs hygiene 49701934161, continuity 49701934152 and recovery snapshot 49701934136 all passed. Build378 remains latest integrated app; Build379 is still branch-only."
   },
@@ -37,8 +37,8 @@
     "pr": 210,
     "url": "https://github.com/rjmjr69/Nous/pull/210",
     "branch": "feature/unified-capability-catalog-20261216",
-    "head_sha": "64ae1204a905cdc05e2a1217d25ee7a97505c08f",
-    "code_head_before_ledger_commit": "64ae1204a905cdc05e2a1217d25ee7a97505c08f",
+    "head_sha": "e426efe12a12b935b23006a0fa6d94f099007b08",
+    "code_head_before_ledger_commit": "e426efe12a12b935b23006a0fa6d94f099007b08",
     "base": "main",
     "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
     "main_is_ancestor": true,
@@ -51,27 +51,27 @@
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, APK assembly, SBOM/OSV",
-        "status": "pending",
-        "head_sha": "64ae1204a905cdc05e2a1217d25ee7a97505c08f",
-        "run_id": 49979646249
+        "status": "in_progress",
+        "head_sha": "e426efe12a12b935b23006a0fa6d94f099007b08",
+        "run_id": 49980142116
       },
       {
         "name": "Docs hygiene",
-        "status": "in_progress",
-        "head_sha": "64ae1204a905cdc05e2a1217d25ee7a97505c08f",
-        "run_id": 49979646239
+        "status": "success",
+        "head_sha": "e426efe12a12b935b23006a0fa6d94f099007b08",
+        "run_id": 49980142119
       },
       {
         "name": "Continuity",
         "status": "success",
-        "head_sha": "64ae1204a905cdc05e2a1217d25ee7a97505c08f",
-        "run_id": 49979646167
+        "head_sha": "e426efe12a12b935b23006a0fa6d94f099007b08",
+        "run_id": 49980142084
       },
       {
         "name": "Process-death/no-replay",
-        "status": "in_progress",
-        "head_sha": "64ae1204a905cdc05e2a1217d25ee7a97505c08f",
-        "run_id": 49979646387
+        "status": "queued",
+        "head_sha": "e426efe12a12b935b23006a0fa6d94f099007b08",
+        "run_id": 49980142146
       }
     ],
     "owner_gates": [
@@ -81,7 +81,7 @@
       "PR #210 consolidates PR #207; do not merge both. Close #207 only after #210 validation.",
       "Build380 includes keyless Gemini Nano, verified optional Qwen3 0.6B INT4 download, unified capability catalog, and obsolete App Factory/social WebView cleanup. Runtime model-load/inference proof remains outstanding."
     ],
-    "next": "Poll exact-head Build380 Full/Lite run 49979646249 and process-death run 49979646387; repair source failures, resolve the current review finding after proof, and validate the Qwen model on-device."
+    "next": "Poll exact-head Build380 Android run 49980142116 and process-death run 49980142146; repair any failures, resolve the one current review thread after its regression test passes, and obtain device inference proof."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -667,7 +667,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Poll exact-head Build380 Full/Lite run 49979646249 and process-death run 49979646387; repair source failures, resolve the current review finding after proof, and validate the Qwen model on-device.",
+  "next_action": "Poll exact-head Build380 Android run 49980142116 and process-death run 49980142146; repair any failures, resolve the one current review thread after its regression test passes, and obtain device inference proof.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -2185,22 +2185,24 @@
     {
       "pr": 208,
       "branch": "research/agent-interop-refresh-20261216",
-      "head_sha": "477021cf1f43eb5d548001036105f86ddcefdc18",
-      "status": "DOCS_GATES_PASSED_REVIEW_REMEDIATION_REQUIRED",
+      "head_sha": "5db79a59d2929ca5117703b86c37160463521a64",
+      "status": "DOCS_HYGIENE_AND_CONTINUITY_PASSED_ZERO_UNRESOLVED_REVIEW_THREADS",
       "checks": [
         {
           "name": "Docs hygiene",
-          "run_id": 49978347405,
-          "status": "passed"
+          "run_id": 49979984955,
+          "status": "success",
+          "head_sha": "5db79a59d2929ca5117703b86c37160463521a64"
         },
         {
           "name": "Continuity",
-          "run_id": 49978347584,
-          "status": "passed"
+          "run_id": 49979984949,
+          "status": "success",
+          "head_sha": "5db79a59d2929ca5117703b86c37160463521a64"
         }
       ],
-      "unresolved_review_threads": 11,
-      "next": "Fix 11 current review findings and rerun docs hygiene/continuity at latest head."
+      "unresolved_review_threads": 0,
+      "next": "Documentation review remediation complete; retain PR #208 until the docs branch is approved and integrated. Rerun checks if any further documentation edit is made."
     },
     {
       "pr": 211,
@@ -2211,12 +2213,14 @@
         {
           "name": "Android Full/Lite",
           "run_id": 49958367897,
-          "status": "passed"
+          "status": "success",
+          "head_sha": "cd7a0a71732897ccc4a7e8bd2f6b58305484208a"
         },
         {
           "name": "Process-death/no-replay",
           "run_id": 49958367812,
-          "status": "failed",
+          "status": "failure",
+          "head_sha": "cd7a0a71732897ccc4a7e8bd2f6b58305484208a",
           "detail": "ADB/emulator system process and foreground probe timeout; no NOUS assertion reported."
         }
       ],
@@ -2225,54 +2229,57 @@
     {
       "pr": 212,
       "branch": "feature/android-agent-capability-probe-20261217",
-      "head_sha": "65d91bfdcd71361607512215c831da43b6dc3da6",
-      "status": "API_GUARD_FIX_COMMITTED_EXACT_HEAD_RERUN_REQUIRED",
+      "head_sha": "26b9c48aac7a21854202145afb556a0e82341952",
+      "status": "ROLEMANAGER_REQUIRES_API_HELPER_EXACT_HEAD_VALIDATION_RUNNING",
       "checks": [
         {
-          "name": "Android Full/Lite",
-          "run_id": 49960149795,
-          "status": "failed",
-          "detail": "Lint NewApi RoleManager API 29 on minSdk 26; guard fixed in current head."
+          "name": "Android Full/Lite tests and lint",
+          "run_id": 49980150781,
+          "status": "in_progress",
+          "head_sha": "26b9c48aac7a21854202145afb556a0e82341952"
+        },
+        {
+          "name": "Docs hygiene",
+          "run_id": 49980150919,
+          "status": "in_progress",
+          "head_sha": "26b9c48aac7a21854202145afb556a0e82341952"
         },
         {
           "name": "Process-death/no-replay",
-          "run_id": 49960149758,
-          "status": "failed",
-          "detail": "ADB/emulator foreground probe timeout/system process startup failures."
+          "run_id": 49980150808,
+          "status": "queued",
+          "head_sha": "26b9c48aac7a21854202145afb556a0e82341952"
         }
       ],
-      "next": "Rerun exact current head Full/Lite, lint and process-death; verify RoleManager guard."
+      "next": "Validate the @RequiresApi helper resolves lint NewApi for RoleManager.isRoleHeld; keep the probe diagnostics-only and never request role or privileged permission."
     }
   ],
   "github_cleanup_findings": {
     "open_prs_observed": 12,
-    "mergeable_open_candidates": [
-      "#210",
-      "#211",
-      "#212",
-      "#207",
-      "#205",
-      "#204"
+    "ready_for_review": [
+      "#208 docs/research (all current review threads resolved; docs and continuity passed)",
+      "#210 Build380 (validation running; one current review thread remains)",
+      "#211 FunctionGemma POC (Android CI passed; process-death infrastructure failure)",
+      "#212 Android capability probe (API guard fix committed; exact-head checks running)"
     ],
-    "dirty_or_stale_candidates": [
-      "#203",
-      "#201",
-      "#200",
-      "#199",
-      "#195"
+    "draft_preservation": [
+      "#207 duplicate Build379 source for #210; do not merge separately.",
+      "#205 Gradle bootstrap: 56 ahead / 25 behind; all historical checks passed at 7882996; reconcile and rerun before merge.",
+      "#204 combined security/restore candidate: 58 ahead / 29 behind; preserve until exact-head reconciliation.",
+      "#203 progressive UI: 76 ahead / 107 behind; compare against #210 before deciding unique work.",
+      "#199 HTML/CDATA/archive parser: 121 ahead / 107 behind; unique DocumentExtractor/WebSearchHelper/ResearchSourceIntelligence changes are not in main or #210; preserve and port.",
+      "#201/#200/#195 are historical source branches for #205/#204; preserve until replacement gates pass."
     ],
-    "supersession": [
-      "#210 consolidates #207; do not merge both.",
-      "#209 is already closed as superseded.",
-      "#201/#200/#195 are historic/superseded candidates that require explicit preservation checks before closure."
+    "superseded": [
+      "#209 closed; its catalog code is carried in #210."
     ],
-    "cleanup_policy": "No mass branch deletion. Preserve unique unmerged commits, compare against main/replacement PRs, then close superseded PRs and delete branches only after validated replacement and artifact/doc preservation."
+    "cleanup_policy": "No mass branch deletion. Preserve unique unmerged commits; compare against main/replacement PRs, then close only after validated replacement and artifact/doc preservation. Draft stale/diverged PRs to prevent premature merge."
   },
   "post_merge_validation_order": [
-    "First require all exact-PR-head Full/Lite tests, lint, R8/APK assembly, SBOM/OSV, process-death/no-replay, docs hygiene, continuity, independent approval and owner-device acceptance.",
-    "Only after those pre-merge gates pass, merge the approved PR into main.",
-    "Fetch the resulting main SHA and run Full/Lite CI, lint, R8/APK assembly, SBOM/OSV, docs hygiene, continuity and recovery/process-death checks on that exact resulting SHA.",
+    "Require all exact-PR-head Full/Lite tests, lint, R8/APK assembly, SBOM/OSV, process-death/no-replay, docs hygiene, continuity, independent approval and owner-device acceptance.",
+    "Only after all pre-merge gates pass, merge the approved PR into main.",
+    "Fetch the resulting main SHA and run Full/Lite, lint, R8/APK assembly, SBOM/OSV, docs hygiene, continuity and recovery/process-death checks on that exact resulting SHA.",
     "Download only artifacts produced by that resulting-main SHA; verify package identity, versionCode/versionName, file sizes, SHA-256 and source provenance.",
-    "Record owner-device install/ordinary-question acceptance separately. Only then mark the build integrated/released and archive exact artifacts in Dropbox."
+    "Record owner-device install/ordinary-question acceptance separately. Only then mark integrated/released and archive exact artifacts in Dropbox."
   ]
 }
