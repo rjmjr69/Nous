@@ -172,7 +172,6 @@ class FunctionGemmaToolRouterTest {
         assertNull(router(inference).proposeReadOnlyCall("x".repeat(FunctionGemmaToolRouter.MAX_INTENT_CHARS + 1)))
         assertNotNull(router(inference).proposeReadOnlyCall("x".repeat(250)))
         assertEquals(1, inference.invocationCount)
-        assertEquals(0, inference.invocationCount)
     }
 
     @Test
