@@ -88,3 +88,8 @@ NOUS owns capability discovery, policy, authorization, coordination and verifica
 ## Live implementation checkpoint — 2026-12-17
 
 The owner-approved interoperable-agent mission is documented in Decision 0001. PR #209 (draft, dependent on PR #207) begins the code implementation: CapabilityDescriptor/CapabilityGapAnalyzer metadata and trust gates, UnifiedCapabilityCatalog, AgentToolRegistryCapabilitySource and ProviderCatalogCapabilitySource, with focused tests. Exact-head CI is pending because PR #209 targets the PR #207 branch. No runtime behavior or dependencies have changed yet. See [Android Agent Bridge Research](ANDROID_AGENT_BRIDGE_RESEARCH.md).
+
+
+## Additional capability sources in draft PR #209
+
+The unified catalog now has source adapters for the existing AgentToolRegistry, ProviderCatalog, NOUS AppFunctions exposure policy and cached MCP definitions. AppFunctions are projected only after a live exposure authorization callback and repeat the read-only/free/allowlist restrictions. MCP metadata is pinned by complete definition fingerprint; only the host-authored Context7 docs workflow and Penpot read-only inspection operations are marked executable. Unknown MCP tools remain NEEDS_IMPLEMENTATION, even if owner-reviewed. PR #209 exact head: `90a9aeaf0d18f283298af54b820cd24101d9be3a` (draft, dependent on PR #207; CI pending).
