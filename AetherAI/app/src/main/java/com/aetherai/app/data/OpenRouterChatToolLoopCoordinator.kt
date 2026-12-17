@@ -14,6 +14,12 @@ typealias OpenRouterToolLoopStream =
 typealias OpenRouterToolLoopExecutor =
     suspend (ProviderToolCall, String, String) -> AgentToolResult
 
+private fun boundedDiagnosticText(value: String, maxChars: Int): String {
+    val marker = "…[truncated]"
+    if (value.length <= maxChars) return value
+    return value.take((maxChars - marker.length).coerceAtLeast(0)) + marker
+}
+
 data class OpenRouterToolLoopResult(
     val lastProviderId: String,
     val lastEvent: StreamRouteEvent?,
@@ -222,6 +228,7 @@ class OpenRouterChatToolLoopCoordinator(
                 }
 
                 if (call.name == "nous.notes.create" && result.status != AgentToolResultStatus.SUCCEEDED) {
+                    toolTrace += "nous.notes.create: ${result.status} — private note was not created; note content and arguments omitted."
                     stopAfterResults = "The owner did not approve this private note. NOUS will not retry or recreate it in this turn."
                     break
                 }
@@ -230,20 +237,20 @@ class OpenRouterChatToolLoopCoordinator(
                     "nous.web_search" -> {
                         val citations = (result.output["citations"] as? List<*>)?.mapNotNull { item ->
                             val citation = item as? Map<*, *> ?: return@mapNotNull null
-                            val title = citation["title"]?.toString().orEmpty().take(180)
-                            val url = citation["url"]?.toString().orEmpty().take(1_000)
+                            val title = boundedDiagnosticText(citation["title"]?.toString().orEmpty(), 180)
+                            val url = boundedDiagnosticText(citation["url"]?.toString().orEmpty(), 1_000)
                             if (url.isBlank()) null else "- ${title.ifBlank { "Public source" }}: $url"
                         }?.take(8).orEmpty()
-                        citations.joinToString("\n").take(2_400)
+                        boundedDiagnosticText(citations.joinToString("\n"), 2_400)
                     }
                     "nous.fetch_source_preview" -> {
                         listOf("title", "finalUrl", "excerpt").mapNotNull { key ->
                             val provenance = result.outputProvenance[key]
-                            val value = result.output[key]?.toString()?.take(if (key == "excerpt") 700 else 1_000)
+                            val value = result.output[key]?.toString()?.let { boundedDiagnosticText(it, if (key == "excerpt") 700 else 1_000) }
                             if (provenance?.sensitivity == AgentDataSensitivity.PUBLIC && !value.isNullOrBlank()) {
                                 "$key: $value"
                             } else null
-                        }.joinToString("\n").take(2_400)
+                        }.joinToString("\n").let { boundedDiagnosticText(it, 2_400) }
                     }
                     else -> ""
                 }
@@ -253,7 +260,7 @@ class OpenRouterChatToolLoopCoordinator(
                         append("\nPublic source trace:\n")
                         append(publicSourceDetails)
                     }
-                }.take(2_800)
+                }.let { boundedDiagnosticText(it, 2_800) }
                 val payload = runCatching {
                     JSONObject()
                         .put("status", result.status.name)
