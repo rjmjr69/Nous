@@ -1,6 +1,6 @@
-# CURRENT RESUME POINTER — 2026-12-17 06:15 UTC
+# CURRENT RESUME POINTER — 2026-12-17 06:20 UTC
 
-**This section supersedes every historical checkpoint below.** Always verify the live branch head and exact-head workflow results before acting.
+**This section supersedes every historical checkpoint below.** Query live refs before acting.
 
 ## Mission and constraints
 
@@ -8,17 +8,17 @@ NOUS is an interoperable Android assistant and task-execution orchestrator. The 
 
 ## Mainline and Build380 candidate
 
-- Main: `6c360b88e494770e09a364e6989e048a12eaa951`. Latest integrated app remains **Build378 / 1.10.324 / versionCode 378**.
-- Active code PR: [#210](https://github.com/rjmjr69/Nous/pull/210), branch `feature/unified-capability-catalog-20261216`, exact candidate head **`5c5e5a70d67f77fc8192f39e38eef644e9cdce19`**, base main, **339 ahead / 0 behind**, 63 changed files. Candidate **Build380 / 1.10.326 / versionCode 380**.
-- Main history was reconciled with a merge commit after main added and reverted an older Gemini Nano request-policy test. The Build380 branch retains the stronger native-role request-policy test; no main source fix was discarded.
-- Exact-head workflows on `5c5e5a70d67f77fc8192f39e38eef644e9cdce19`: Continuity `49985370549` in progress; Docs hygiene `49985370515` in progress; Android Full/Lite `49985370522` pending; process-death/no-replay `49985370464` pending. These are the latest observed statuses; recheck live.
+- Main: `6c360b88e494770e09a364e6989e048a12eaa951`; latest integrated app remains **Build378 / 1.10.324 / versionCode 378**.
+- Active code PR: [#210](https://github.com/rjmjr69/Nous/pull/210), branch `feature/unified-capability-catalog-20261216`, current PR head **`7e2fea97c4bbcf55ae17d7036839ab57459b02e5`** (documentation refresh), latest source-code head **`5c5e5a70d67f77fc8192f39e38eef644e9cdce19`**, base main, **342 ahead / 0 behind**, 65 changed files. Candidate **Build380 / 1.10.326 / versionCode 380**.
+- Main history is reconciled. The merge commit retains the newer native-role Gemini Nano request-policy tests and the branch is 0 commits behind main.
+- Exact-head CI on `7e2fea97c4bbcf55ae17d7036839ab57459b02e5`: Android Full/Lite `49985496230` **in progress**; process-death/no-replay `49985496429` **in progress**; Docs hygiene `49985496254` **passed**; Continuity `49985496247` **queued**.
 - PR #210 remains open and unmerged. No Build380 APK artifact is verified. Independent human approval remains required.
 
 ## Build380 implementation
 
 - Unified read-only capability catalog across local tools, provider metadata, Android AppFunctions and owner-reviewed MCP definitions. Discovery does not grant execution authority.
 - Keyless Gemini Nano through ML Kit GenAI Prompt API 1.0.0 / Android AICore. No user Gemini API key or bundled model weights; runtime support is device-specific.
-- Gemini Nano requests now use native alternating ML Kit USER/MODEL content turns, separate system instructions, bounded history/output and tool-transcript filtering. Regression tests cover native roles, history bounds and owner-instruction limits.
+- Gemini Nano requests use native alternating ML Kit USER/MODEL content turns, separate system instructions, bounded history/output and tool-transcript filtering. Tests cover native roles, consecutive same-role turns, history limits and owner-instruction bounds.
 - Optional Qwen3 0.6B INT4 NO-THINK: 347,251,840 bytes, Apache-2.0, SHA-256 `2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139`. Download requires owner confirmation, unmetered network by default, exact size/hash verification, progress and cancellation. Manual import is storage-bounded with a 512 MB reserve and 6 GB ceiling.
 - Canonical model-vault path checks restrict resolution/deletion to direct child files in NOUS's private `filesDir/models`; tests cover traversal/outside paths and safe deletion.
 - LiteRT-LM Engine/Conversation work runs on a dedicated single-thread executor; a session gate serializes generation against unload/model replacement. Collector cancellation propagates; late work is rejected after close begins.
@@ -28,7 +28,7 @@ NOUS is an interoperable Android assistant and task-execution orchestrator. The 
 
 ## Research decisions
 
-- Kotlin 2.5.0 is current stable; the KGP compatibility ceiling and KSP support must be verified together. Keep the Kotlin toolchain canary isolated.
+- Kotlin 2.5.0 is current stable; KGP compatibility and KSP support must be verified together. Keep the Kotlin toolchain canary isolated.
 - Compose BOM remains 2024.12.01 while current stable is 2026.12.00; upgrade separately after Build380 stabilization.
 - LiteRT-LM upstream source is v0.20.2, but latest verified Android Maven AAR is 0.20.1; keep the pin until 0.20.2 is published.
 - ML Kit GenAI Decisions API Alpha can classify/score on Gemini Nano 4 devices only; never use it to authorize permissions, paid routes or tools.
@@ -37,9 +37,9 @@ NOUS is an interoperable Android assistant and task-execution orchestrator. The 
 
 ## Parallel workstreams
 
-- PR #208 — mission/research docs, PR head `7a23accc99acefadc322feb594dd55be9d267ede`: Docs hygiene `49983600569` and Continuity `49983600583` passed. Reconcile branch ref and PR head before merge.
-- PR #211 — FunctionGemma proposal-only POC, head `921c1976ee760968235d0bf1d90f564072708a52`: Docs/Continuity passed; Android Full/Lite `49983052062` and process-death `49983052280` were cancelled during branch churn. Rerun on a stable head; require 300–500 held-out examples and zero unsafe dispatches.
-- PR #212 — assistant-role/AppFunctions diagnostics, head `18d8a4f5ae7f47aedc8e607bccafeac1c770f453`: Android Full/Lite `49983124611` passed; process-death `49983124589` remains in progress; Docs/Continuity passed. Diagnostics only; never request assistant role or privileged permissions.
+- PR #208 — mission/research docs, head `7a23accc99acefadc322feb594dd55be9d267ede`: Docs hygiene `49983600569` and Continuity `49983600583` passed. Reconcile branch ref and PR head before merge.
+- PR #211 — FunctionGemma proposal-only POC, head `921c1976ee760968235d0bf1d90f564072708a52`: Android and process-death jobs were cancelled during branch churn; Docs/Continuity passed. Rerun on a stable head; require 300–500 held-out examples and zero unsafe dispatches.
+- PR #212 — assistant-role/AppFunctions diagnostics, head `18d8a4f5ae7f47aedc8e607bccafeac1c770f453`: Android Full/Lite `49983124611` passed; process-death `49983124589` in progress; Docs/Continuity passed. Diagnostics only; never request assistant role or privileged permissions.
 - PR #207 is consolidated into #210; do not merge separately.
 
 ## Next actions
