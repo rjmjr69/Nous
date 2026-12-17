@@ -59,6 +59,10 @@ NOUS may coordinate:
 - **Lightweight by design.** Discover on demand, cache bounded metadata, avoid resident agent loops, avoid unnecessary polling, and keep model weights optional and user-initiated.
 - **One assistant experience.** Specialist agents work behind NOUS; the user should not have to navigate a confusing collection of provider-specific chats.
 
+## Existing implementation foundation
+
+Source inspection on 2026-12-16 confirms NOUS already contains CapabilityManager.kt (CapabilityDescriptor, CapabilityRequirement, CapabilityResolution, CapabilityGapAnalyzer and CapabilityProposal), AgentToolRegistry.capabilityCatalog() for registered tools, and NousCapabilityRegistry.kt for Android permission/access policy. These are separate but complementary registries. The new mission requires extending and composing them, not creating duplicate catalog, resolver or permission types. The current gap is that provider routes, local model/agent capabilities, AppFunctions, MCP servers, A2A agents and connected-service adapters are not yet represented together in one current availability view.
+
 ## Implementation policy
 
 - Extend existing NOUS components before adding frameworks: AgentToolRegistry, AgentTaskExecutor, NousAgentToolRuntime, provider adapters, McpSdkConnectorClient, McpToolApprovalStore, AppFunctions exposure policy, owner-session gates and encrypted credential stores.
