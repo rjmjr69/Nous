@@ -30,3 +30,8 @@
 ## Next product step
 
 Finish the live Android readiness host/UI integration, then add Sharesheet and allowlisted installed-app launch through explicit narrow adapters. Keep SMS, contacts, direct calls, settings writes, arbitrary package launch and alarm mutation out until separate owner-approval and data-egress designs exist.
+
+
+## Validation trigger update — 2026-12-17
+
+PR #221 has been retargeted to `main` so Full/Lite Android CI and process-death validation can run for the combined stack. The PR now carries the PR #210 base changes plus the bridge/Android interoperability/permission readiness work; if PR #210 merges first, the diff will collapse to the incremental work. This is intentional to obtain exact-head build evidence before either PR is merged. Docs hygiene passed on `28ed38d36435e8c31301b9d54e1f003454f0fc0f` (run `50116823221`). Await the PR-triggered Android and process-death workflows; do not count the stacked branch's docs-only successes as Android validation.

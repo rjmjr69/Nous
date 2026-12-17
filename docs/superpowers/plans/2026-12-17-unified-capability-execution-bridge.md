@@ -133,3 +133,12 @@ The current tool session can update GitHub repository objects and trigger CI but
 - [ ] Wire readiness to task-time contextual GUI and exact permission request actions.
 - [ ] Add instrumentation tests for platform Settings state and persisted URI grant revocation.
 - [ ] Audit manifest declarations against shipped feature usage and store-distribution policy.
+
+
+### Task 7: Validate the stacked PR against main
+
+- [x] Retarget PR #221 to main so repository Android CI and process-death workflows are eligible to run.
+- [x] Docs hygiene passed at `28ed38d` (run `50116823221`).
+- [ ] Trigger exact-head Full/Lite CI and process-death with the next branch synchronization commit.
+- [ ] Repair any Kotlin compile, unit test, lint, R8 or size regression on the exact head.
+- [ ] Keep PR #210 release validation and PR #221 feature validation clearly distinguished.
