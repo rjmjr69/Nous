@@ -237,3 +237,13 @@ The Android process-death test now installs the Lite debug variant instead of Fu
 - Reduced the welcome identity mark from 132dp to 88dp and tightened spacing to return visual priority to the conversation and composer.
 - No new dependencies, permissions, network calls, providers or persistent data formats.
 - Full/Lite exact-head validation and physical ARM64 owner visual acceptance remain pending.
+
+
+## GUI identity — owner-selected Aether Seed hybrid (2026-12-17)
+
+Owner selected a hybrid of concepts 2 and 3, with concept 3's outer rings removed. The existing `NousAetherSigil` implementation is now a ringless, asymmetric seed silhouette with a connected three-turn luminous current. It deliberately avoids eyes/mouth, robot-head tropes, outer orbit rings and detached satellites. The existing API and call sites are retained.
+
+- Implementation commit: `3188a6a59832a98e2670069811a0c4955d591e07`.
+- One-shot 1.35s entrance; static at rest; Android animator-off path settles immediately.
+- Existing cyan/ice-blue + violet language; no dependency, permission or image asset added.
+- This source change is not yet compile-verified or present in a new APK. Exact-head Full/Lite, lint, R8, size, process-death and docs/continuity checks are required.
