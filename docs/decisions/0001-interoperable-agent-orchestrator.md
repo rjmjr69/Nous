@@ -1,0 +1,80 @@
+# Decision 0001 — NOUS is an interoperable agent orchestrator
+
+**Status:** Accepted by the project owner on 2026-12-16. Governing product direction.
+**Scope:** Product mission, system architecture, integration policy and development priorities.
+**Supersedes:** Any provider-centric description that treats NOUS primarily as a chat client or a fixed list of model providers. It does not supersede owner-only security, Free Only defaults, privacy, least privilege, low-resource operation or release acceptance gates.
+
+## The new mission
+
+> **NOUS is an intelligent, secure, interoperable Android assistant and agent orchestrator. Its purpose is to understand what the owner wants accomplished, discover the best legitimate capabilities available on the device or online, coordinate those capabilities, obtain authorization where required, execute the task, verify the outcome, and deliver the result through one unified assistant.**
+
+The owner should not need to know which model, agent, provider, protocol, application or service is best. NOUS should discover and select the best eligible route, explain important limitations, ask for authorization at the correct boundary, and prove what happened.
+
+## What this means
+
+NOUS is not just a model client. Models are replaceable reasoning engines. Agents are potential collaborators. Tools and applications are capabilities. Android and online services are execution environments. NOUS owns the task context, policy decision, authorization boundary, coordination, result verification and user experience.
+
+NOUS may coordinate:
+- On-device models and agents, including optional LiteRT-LM models and supported Android system AI.
+- Cloud model providers and hosted agent runtimes.
+- Independent remote agents using A2A or other documented agent APIs.
+- Remote tools and data services using MCP.
+- Android applications through documented intents, deep links, AppFunctions when authorized, and supported APIs.
+- Connected services and devices through scoped OAuth integrations.
+- Existing installed or connected services when they provide a documented and authorized interface.
+
+## Governing architecture
+
+1. **Intent and task understanding.** Convert the owner's request into an outcome, constraints, acceptance criteria and data-sensitivity classification.
+2. **Capability discovery.** Find candidate capabilities from the local catalog, installed Android surfaces, owner-connected integrations, curated MCP servers, configured A2A agents and available model providers.
+3. **Capability evaluation.** Check actual availability, declared skill, compatibility, health, cost, privacy/data egress, permissions, owner grants, time limits and reliability. A listing is not proof that a capability is callable.
+4. **Policy and authorization.** Apply owner/guest state, Free Only, least privilege, exact-action approval, capability grants, consent, credential audience and revocation. Models and remote agents cannot grant themselves authority.
+5. **Coordination and execution.** Delegate bounded subtasks to selected capabilities, keep a single NOUS task record, handle progress/cancellation/timeouts, and prevent unsafe retries or duplicate side effects.
+6. **Independent verification.** Check service responses, returned artifacts, state read-back, citations, provenance and task completion. An agent's natural-language claim is not proof.
+7. **Unified delivery.** Present one coherent answer in NOUS, with concise attribution when useful and clear disclosure of failures, partial completion, costs and approvals.
+
+## Interoperability contract
+
+| Surface | Primary role | NOUS policy |
+|---|---|---|
+| Model/provider adapters | Generate, reason, classify and propose tool calls | Models are interchangeable; no model owns authorization. |
+| Android AppFunctions | Expose selected NOUS capabilities to authorized Android/system agents | Default-off, minimal, read-only at first; Android privilege boundaries remain authoritative. |
+| MCP | Connect agents to tools, data and service capabilities | Reuse the existing Kotlin client; host-authored profiles only; pin reviewed definitions; authorize every execution. |
+| A2A | Delegate tasks to independent remote agents | Curated/pinned agents, bounded task lifecycle, authenticated HTTPS, untrusted results. |
+| Android intents/deep links | Handoff to applications using public platform contracts | Launch/share only what the receiving app documents; do not infer a result unless it is returned and verified. |
+| Official service APIs/OAuth | Use connected accounts, applications and devices | Explicit scoped consent, encrypted tokens, revocation and exact action approval. |
+| Local model runtime | Provide private/offline inference and tool proposals | No automatic model download; no automatic tool execution; Full/Lite resource discipline. |
+
+## Non-negotiable invariants
+
+- **Owner remains the authority.** Owner lock, guest mode, revocation and session expiry block owner-only actions.
+- **Discovery is not trust.** Package names, Agent Cards, MCP registries, model output, tool descriptions and remote metadata do not confer permission.
+- **No self-authorization.** Models, agents, plugins and external services may propose; only NOUS policy and owner approval authorize.
+- **Free-first.** Free Only is the default. Paid APIs, models, agent services, usage tiers or overage require explicit owner approval before use.
+- **Data minimization.** Send only the context required for the delegated task. Private chat, credentials, files, location and account data are not forwarded by default.
+- **Credential isolation.** Never forward a model-provider key or one service's token to another agent. Use endpoint-specific, audience-bound credentials.
+- **Least privilege.** Start with read-only capabilities. Writes, messages, purchases, deletion, device state changes and other consequential operations require exact-scope approval and durable idempotency.
+- **Fail closed.** Unknown cost, unavailable capability, changed tool definition, invalid auth, unresolved execution state or unverifiable outcome cannot silently escalate to a more powerful route.
+- **No false completion.** A successful model response is not proof that an action succeeded. Verify through a trusted result.
+- **Lightweight by design.** Discover on demand, cache bounded metadata, avoid resident agent loops, avoid unnecessary polling, and keep model weights optional and user-initiated.
+- **One assistant experience.** Specialist agents work behind NOUS; the user should not have to navigate a confusing collection of provider-specific chats.
+
+## Implementation policy
+
+- Extend existing NOUS components before adding frameworks: AgentToolRegistry, AgentTaskExecutor, NousAgentToolRuntime, provider adapters, McpSdkConnectorClient, McpToolApprovalStore, AppFunctions exposure policy, owner-session gates and encrypted credential stores.
+- Keep adapters thin. Protocol libraries transport data; the NOUS registry remains the only authority for local actions.
+- Evaluate external frameworks such as Google ADK Kotlin as optional adapters or isolated prototypes. Do not replace the existing planner/executor or add a dependency until a measured capability gap, compatibility, security and APK/runtime cost are demonstrated.
+- Start with a Full-only local manual-tool-call adapter using LiteRT-LM and the existing registry. Do not enable LiteRT-LM automatic tool execution.
+- Add remote A2A support only after the capability descriptor, trust, consent, task lifecycle and artifact validation contracts are defined.
+- Preserve the existing AppFunctions surface and complete actual device/Gemini Connected Apps acceptance; do not assume AppFunctions grants ordinary apps cross-package agent access.
+- Implement app/service integrations one at a time using official interfaces and owner-controlled OAuth scopes.
+
+## Definition of success
+
+A request such as “research this, compare the options, and prepare the result” can be decomposed and routed to suitable local, online or remote capabilities; the owner sees the plan and any required approvals; each delegate receives only necessary context; NOUS collects and independently verifies the outputs; and the user receives one coherent result.
+
+A request requiring an action can only be completed when the appropriate capability is genuinely available, authorized and independently verified. If no legitimate route exists, NOUS explains the specific gap and offers the safest available handoff rather than pretending it executed the task.
+
+## Decision history
+
+- 2026-12-16 — Owner explicitly approved this mission and directed that the project documents and implementation plan be updated. This decision governs future product and architecture work.
