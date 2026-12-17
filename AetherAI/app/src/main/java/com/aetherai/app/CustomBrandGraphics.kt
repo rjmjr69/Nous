@@ -649,16 +649,30 @@ fun NousAetherSigil(
     } else -24f
     val breathe = if (motionEnabled) {
         val animated by motion.animateFloat(
-            initialValue = 0.78f,
+            initialValue = 0.90f,
             targetValue = 1f,
             animationSpec = androidx.compose.animation.core.infiniteRepeatable(
-                animation = androidx.compose.animation.core.tween(2400, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+                animation = androidx.compose.animation.core.tween(3600, easing = androidx.compose.animation.core.FastOutSlowInEasing),
                 repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
             ),
             label = "orb-breathe"
         )
         animated
     } else 1f
+    // A small phase shift bends the ribbons rather than spinning the whole mark.
+    // This creates a living, liquid-glass effect without moving the layout or text.
+    val flow = if (motionEnabled) {
+        val animated by motion.animateFloat(
+            initialValue = -1f,
+            targetValue = 1f,
+            animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+                animation = androidx.compose.animation.core.tween(5200, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+                repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
+            ),
+            label = "orb-flow"
+        )
+        animated
+    } else 0f
 
     Canvas(modifier = modifier.size(size)) {
         val center = Offset(this.size.width * 0.5f, this.size.height * 0.5f)
@@ -707,9 +721,9 @@ fun NousAetherSigil(
         val upperFlow = Path().apply {
             moveTo(center.x - radius * 0.92f, center.y - radius * 0.10f)
             cubicTo(
-                center.x - radius * 0.54f, center.y - radius * 1.02f,
-                center.x + radius * 0.16f, center.y - radius * 0.70f,
-                center.x + radius * 0.91f, center.y - radius * 0.20f
+                center.x - radius * (0.54f + flow * 0.07f), center.y - radius * (1.02f - flow * 0.035f),
+                center.x + radius * (0.16f - flow * 0.06f), center.y - radius * (0.70f + flow * 0.06f),
+                center.x + radius * 0.91f, center.y - radius * (0.20f - flow * 0.045f)
             )
         }
         drawPath(
@@ -724,9 +738,9 @@ fun NousAetherSigil(
         val lowerFlow = Path().apply {
             moveTo(center.x - radius * 0.88f, center.y + radius * 0.24f)
             cubicTo(
-                center.x - radius * 0.28f, center.y - radius * 0.20f,
-                center.x + radius * 0.16f, center.y + radius * 1.00f,
-                center.x + radius * 0.90f, center.y + radius * 0.12f
+                center.x - radius * (0.28f - flow * 0.055f), center.y - radius * (0.20f + flow * 0.04f),
+                center.x + radius * (0.16f + flow * 0.065f), center.y + radius * (1.00f - flow * 0.035f),
+                center.x + radius * 0.90f, center.y + radius * (0.12f + flow * 0.05f)
             )
         }
         drawPath(
