@@ -369,3 +369,14 @@ Build380 PR #210 head `599af8255e7c2fde94967dd63085d1dfbeb27321` failed Android 
 - `OpenRouterAccountQuotaFallbackTest.unsupportedOnDeviceModelFallsBackToFreeCloudProvider`: ProviderException at test line 109.
 
 The failure is test-suite failure evidence; do not infer whether the defect is test fixture or production routing until the diagnostics XML stack traces are inspected. Diagnostics artifact: `17086430675`. Exact-head process-death run `49988088671`, docs hygiene `49988088744`, and continuity `49988088784` passed. No Build380 APK is verified. Repair the underlying causes without weakening assertions and rerun the complete gate set on the new exact head.
+
+
+## Build380 regression triage and repair — 2026-12-17
+
+The first exact-head Full test run (`49988088708`, source `599af8255e7c2fde94967dd85d1dfbeb27321`) completed 930 tests with 3 failures. Diagnostics artifact `17086430675` supplied these root causes and repairs:
+
+- `LocalDeviceProviderTest.localRuntimeAvailabilityMatchesFlavorImplementation`: Robolectric's `Config.NONE` application had null `applicationInfo.nativeLibraryDir`; `LocalDeviceProvider` now treats a missing directory as empty, so the optional QNN runtime probe safely returns unavailable instead of crashing.
+- `OpenRouterAccountQuotaFallbackTest.streamingUnsupportedOnDeviceModelFallsBackBeforeFirstChunk`: streaming used a narrower quota/availability predicate than non-streaming and therefore refused `UNSUPPORTED_CAPABILITY` failover. Streaming now uses `ProviderException.isFallbackEligible`, matching non-streaming behavior and preserving the no-fallback-after-first-chunk boundary.
+- `unsupportedOnDeviceModelFallsBackToFreeCloudProvider`: the test's Pollinations route omitted a credential even though the provider catalog requires one. The fake test route now supplies a dummy test credential; production credential policy is unchanged.
+
+These source/test changes are committed on PR #210. The fixes are pending exact-head Full/Lite, lint, R8, APK, SBOM/OSV and process-death validation. They must not be described as passing until the latest branch SHA has green evidence.
