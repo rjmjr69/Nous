@@ -3967,6 +3967,7 @@ private fun NousApp(
     var pendingSmsConfirmation by remember { mutableStateOf<PhoneCommandOutcome?>(null) }
     var pendingSmsOwnerSessionId by remember { mutableStateOf("") }
     var editableSmsBody by remember { mutableStateOf("") }
+    var smsConfirmationError by remember { mutableStateOf<String?>(null) }
     val smsPermissionsLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { grantedMap ->
@@ -5414,6 +5415,7 @@ private fun NousApp(
             }
             if (outcome.confirmSmsNumber != null || outcome.confirmSmsAlertId != null) {
                 editableSmsBody = outcome.confirmSmsBody
+                smsConfirmationError = null
                 pendingSmsOwnerSessionId = com.aetherai.app.data.OwnerAccessController.currentOwnerSessionId(context)
                 pendingSmsConfirmation = outcome
             }
@@ -5531,6 +5533,9 @@ private fun NousApp(
                         },
                         color = Muted
                     )
+                    smsConfirmationError?.let { validationMessage ->
+                        Text(validationMessage, color = MaterialTheme.colorScheme.error)
+                    }
                 }
             },
             confirmButton = {
@@ -5558,17 +5563,26 @@ private fun NousApp(
                                 DeviceCapabilities.openSmsComposer(context, phoneNumber, body)
                             }
                         )
-                        messages.add(
-                            ChatMessage(
-                                text = result.message,
-                                fromUser = false,
-                                providerName = "NOUS Messaging",
-                                modelId = "sms"
+                        val ownerSessionStillValid =
+                            com.aetherai.app.data.OwnerAccessController.isOwnerSessionActive(context) &&
+                                com.aetherai.app.data.OwnerAccessController.currentOwnerSessionId(context) == pendingSmsOwnerSessionId
+                        if (result.status == SmsActionDispatchStatus.FAILED && ownerSessionStillValid) {
+                            // Keep the reviewed draft visible so the owner can correct and retry it.
+                            smsConfirmationError = result.message
+                        } else {
+                            messages.add(
+                                ChatMessage(
+                                    text = result.message,
+                                    fromUser = false,
+                                    providerName = "NOUS Messaging",
+                                    modelId = "sms"
+                                )
                             )
-                        )
-                        pendingSmsConfirmation = null
-                        pendingSmsOwnerSessionId = ""
-                        editableSmsBody = ""
+                            pendingSmsConfirmation = null
+                            pendingSmsOwnerSessionId = ""
+                            editableSmsBody = ""
+                            smsConfirmationError = null
+                        }
                     }
                 ) {
                     Text(if (sms.confirmSmsAlertId != null) "Confirm reply" else "Open Messages", color = Cyan)
@@ -5579,6 +5593,7 @@ private fun NousApp(
                     pendingSmsConfirmation = null
                     pendingSmsOwnerSessionId = ""
                     editableSmsBody = ""
+                    smsConfirmationError = null
                 }) { Text("Cancel", color = Muted) }
             }
         )
