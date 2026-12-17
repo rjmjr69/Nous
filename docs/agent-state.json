@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T23:45:00Z",
+  "updated_at_utc": "2026-12-17T23:58:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "7d06a77497857bd26da3e9e8b5d0810e89c4528c",
+    "latest_observed_main_sha": "7620309b892801d5dce76bdd8e264dc3afe0a248",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -31,7 +31,7 @@
       "conclusion": "success",
       "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "Main 7d06a77497857bd26da3e9e8b5d0810e89c4528c: docs hygiene 49701433442 and recovery snapshot 49701433434 passed; snapshot 108 artifact 16954488846. Android CI 49701433471 and continuity 49701433483 failed before tests due to a missing timezone import in the new process-registry timestamp validator; import corrected in this commit. Build378 remains the latest verified integrated application."
+    "note": "2026-12-17 handset compatibility research committed as 7620309b892801d5dce76bdd8e264dc3afe0a248; Build378 remains last verified integrated APK pair pending owner physical-device feedback and later integrated build."
   },
   "active_integration_candidate": {
     "pr": 204,
@@ -1785,5 +1785,21 @@
     "branch_head": "updated_by_followup_commit",
     "summary": "## 2026-12-17 AppFunctions privilege probe correction  Commits `0ca66165f2e3d21c8a40882e0731cabe19990adb` and `e59cea9474ba76c61533a14e022b8702a765fca4` correct the diagnostic so a held assistant role plus `EXECUTE_APP_FUNCTIONS_SYSTEM` is not falsely reported as lacking cross-app invocation privilege. Runtime availability is based on `AppFunctionManager.getInstance(appContext)` rather than AndroidX class presence alone; system privilege still does not bypass NOUS host-adapter or owner-authorization gates. Exact-head Android and process-death checks are pending; Docs and continuity passed.",
     "exact_head_validation": "pending"
+  },
+  "latest_observed_main_sha": "7620309b892801d5dce76bdd8e264dc3afe0a248",
+  "handset_compatibility_research": {
+    "document": "docs/HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md",
+    "decision": "Lite is the lean model-independent default; Full is optional enhanced local-inference edition with separately downloaded models; no large model bundled.",
+    "owner_device": "Samsung Galaxy S23",
+    "aicore_status": "Not listed in Google's current ML Kit direct Gemini Nano custom-generation/agent support matrix; runtime availability must be probed.",
+    "global_compatible_handset_count": "No reliable universal public count found; do not infer from OEM AI marketing or number of supported model names.",
+    "physical_device_acceptance": "pending owner test of Build378 Full/Lite APKs",
+    "next_validation": [
+      "Galaxy S23",
+      "official Gemini Nano 4 handset",
+      "Pixel 9 / Nano 3",
+      "upper-midrange Android",
+      "4-6 GB RAM budget Android"
+    ]
   }
 }
