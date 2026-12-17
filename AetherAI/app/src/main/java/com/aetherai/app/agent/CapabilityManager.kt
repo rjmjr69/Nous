@@ -250,8 +250,9 @@ class CapabilityGapAnalyzer {
         val needsImplementation = relevant.firstOrNull { (capability, _) ->
             capability.state == CapabilityState.NEEDS_IMPLEMENTATION &&
                 meetsNonTrustRequirements(
-                    capability.copy(state = CapabilityState.NEEDS_OWNER_DECISION),
-                    requirement
+                    capability,
+                    requirement,
+                    allowNeedsImplementation = true
                 ) &&
                 (capability.executionLocation != CapabilityExecutionLocation.REMOTE ||
                     capability.trust == CapabilityTrust.OWNER_APPROVED) &&
@@ -282,12 +283,13 @@ class CapabilityGapAnalyzer {
     private fun meetsNonTrustRequirements(
         capability: CapabilityDescriptor,
         requirement: CapabilityRequirement,
-        ignoreDataEgress: Boolean = false
+        ignoreDataEgress: Boolean = false,
+        allowNeedsImplementation: Boolean = false
     ): Boolean {
         if (capability.trust == CapabilityTrust.BLOCKED ||
             capability.state == CapabilityState.BLOCKED_BY_POLICY_OR_LAW ||
             capability.state == CapabilityState.NOT_FEASIBLE ||
-            capability.state == CapabilityState.NEEDS_IMPLEMENTATION) return false
+            (capability.state == CapabilityState.NEEDS_IMPLEMENTATION && !allowNeedsImplementation)) return false
         if (requirement.requireLocalExecution && capability.executionLocation == CapabilityExecutionLocation.REMOTE) return false
         if (requirement.allowedSources.isNotEmpty() && capability.source !in requirement.allowedSources) return false
         if (requirement.requiredModalities.isNotEmpty() &&
