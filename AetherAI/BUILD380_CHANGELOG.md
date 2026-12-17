@@ -202,3 +202,10 @@ The Android process-death test now installs the Lite debug variant instead of Fu
 - Corrected the annotation import in `c428c081`; model deletion failure now updates the model-status display in `d953f5d`. No test was weakened.
 - Current source head: `d953f5dd690e30b2a4b241b427d2a0023d623874`. Exact-head Docs Hygiene `49987602074` and Continuity `49987602097` passed; Android Full/Lite `49987602120` and Lite process-death/no-replay `49987602045` are in progress.
 - No Build380 APK is verified yet. The previous failed run skipped APK metadata, APK upload, SBOM and OSV; only diagnostics were uploaded. Do not distribute it as a test build.
+
+
+## Build380 MainActivity compile repair — 2026-12-17T15:50:49Z
+
+- Exact-head Android CI run `50092448802` on source `e087daafa47b8507c0b73e451b5b2e89a58f6436` exposed a missing closing brace at the end of `BehaviorSettingsSection`. This caused `NousApp` and subsequent composables to be parsed as local declarations, producing a cascade of unresolved-reference and callback-inference errors.
+- Added the single missing closing brace before the top-level `NousApp` composable in `MainActivity.kt`. Source commit: `6ca598a93878cd0bd210d0e1b2df37a40e48c760`.
+- No tests or compiler checks were weakened. Fresh exact-head Full/Lite compilation, unit tests, lint, R8, APK size budgets, SBOM/OSV and process-death validation are required; no Build380 APK is claimed from this repair commit yet.
