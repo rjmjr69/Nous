@@ -130,7 +130,7 @@ The progressive route-detail disclosure refinement is intended for the next inst
 
 ## Process-death CI profile — 2026-12-15
 
-The isolated process-death/no-replay logic probe now uses Android API 30 AOSP ATD (arm64-v8a system image, canary channel) with animations disabled. The x86_64 ABI is not a supported AOSP ATD target; the Full app retains arm64-v8a for this device image. Official Android ATD guidance describes a smaller automated-test image without unrelated telephony/UI services, reducing emulator startup pressure. This test verifies durable replay state and is not an OS-compatibility matrix; API 35+ behavior and physical ARM64 owner-device acceptance remain separate gates. The same CI-only profile is being validated on PR #200 before becoming the mainline default.
+SUPERSEDED on 2026-12-16: the arm64-v8a/canary AOSP ATD profile failed on GitHub's x86_64 Linux runner before ADB became available. The current process-death/no-replay workflow uses the Android API 30 AOSP ATD x86_64 system image (stable channel default) with animations disabled, matching the runner architecture. The exact workflow profile is authoritative: .github/workflows/agent-process-death.yml. This test verifies durable replay state and is not an OS-compatibility matrix; physical ARM64 owner-device acceptance remains a separate gate. The earlier arm64/canary profile is retained here only as historical diagnosis, not as reproduction instructions.
 
 
 ## Route metadata legibility refinement — 2026-12-15
