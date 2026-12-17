@@ -1,10 +1,10 @@
-# CURRENT RESUME POINTER — 2026-12-17 05:20 UTC
+# CURRENT RESUME POINTER — 2026-12-17 05:25 UTC
 
-**This section supersedes every historical checkpoint below.** Always query live GitHub refs/workflows before acting; historical SHA and CI data are not current-head proof.
+**This section supersedes every historical checkpoint below.** Query live GitHub refs and workflows before acting; never reuse old CI evidence for a new SHA.
 
 ## Mission and hard constraints
 
-NOUS is an interoperable Android assistant and task-execution orchestrator. The owner states the outcome; NOUS discovers legitimate capabilities, applies policy, requests authorization, performs bounded work and verifies results. First-run should be install-and-use with visual/permission setup, not user-pasted API keys. Prefer local capabilities and Android-managed inference. Remote services must disclose data egress and remain Free Only unless the owner explicitly authorizes paid use. No embedded shared secrets, automatic model downloads, hidden permissions, remote credential forwarding, or arbitrary agent/tool execution. Discovery is never execution authority.
+NOUS is an interoperable Android assistant and task-execution orchestrator. The owner states the outcome; NOUS discovers legitimate capabilities, applies policy, asks for authorization, performs bounded work and verifies results. First-run should be install-and-use with visual/permission setup, not user-pasted API keys. Prefer local capabilities and Android-managed inference. Remote services must disclose data egress and remain Free Only unless the owner explicitly authorizes paid use. No embedded shared secrets, automatic model downloads, hidden permissions, remote credential forwarding, or arbitrary agent/tool execution. Discovery is never execution authority.
 
 ## Mainline and release truth
 
@@ -12,27 +12,27 @@ NOUS is an interoperable Android assistant and task-execution orchestrator. The 
 - Latest integrated app: **Build378 / 1.10.324 / versionCode 378**. No later app build is merged or owner-device accepted.
 - PR #210 is the active Build380 candidate, branch `feature/unified-capability-catalog-20261216`, exact head **`e426efe12a12b935b23006a0fa6d94f099007b08`**, base main, 228 commits ahead / 0 behind, 55 changed files. Candidate version **1.10.326 / code380**.
 - PR #210 consolidates the Build379 stale-tool-transcript/chat-disclosure work originally in PR #207; do not merge #207 separately. PR #209 is closed/superseded.
-- Prior PR #210 head `64ae1204...` failed Full/Lite Kotlin compilation because `LocalDeviceProvider.kt` used `currentCoroutineContext().job` without importing the `kotlinx.coroutines.job` extension. Fixed by adding the import in current head `e426efe...`. Do not mark the old failed run as current-head evidence.
-- Current PR #210 exact-head Android Full/Lite CI run `49980142116` is **in progress**; process-death/no-replay run `49980142146` is **queued**; docs hygiene `49980142119` and continuity `49980142084` passed on the current code head. No Build380 APK artifact has been verified.
-- One current PR #210 inline review thread remains in `CapabilityManager.kt`: keep the registered handlerless candidate visible as NEEDS_IMPLEMENTATION. A regression test was added in commit `e8bd1e0...`; resolve only after exact-head Android tests pass.
+- Prior PR #210 head `64ae1204...` failed Full/Lite Kotlin compilation because `LocalDeviceProvider.kt` used `currentCoroutineContext().job` without importing `kotlinx.coroutines.job`. Fixed in current head `e426efe...`.
+- Current PR #210 exact-head Android Full/Lite CI run `49980142116` is **in progress**; process-death/no-replay run `49980142146` is **queued**; docs hygiene `49980142119` and continuity `49980142084` passed on this code head. No Build380 APK artifact has been verified.
+- One current PR #210 inline review thread remains in `CapabilityManager.kt`: keep the registered handlerless candidate visible as NEEDS_IMPLEMENTATION. Regression test was added in `e8bd1e0...`; resolve only after exact-head Android tests pass.
 - No independent approving review, physical Galaxy S23 install, ordinary-question acceptance or Build380 APK verification is recorded.
 
 ## Keyless AI and local model state
 
-- Gemini Nano uses ML Kit GenAI Prompt API 1.0.0 / Android AICore. No user Gemini API key or bundled model weights; device runtime support is authoritative. Do not claim S23/S23 Ultra support without a positive runtime result.
+- Gemini Nano uses ML Kit GenAI Prompt API 1.0.0 / Android AICore. No user Gemini API key or bundled model weights; runtime device support is authoritative. Do not claim S23/S23 Ultra support without a positive runtime result.
 - PR #210 adds optional Qwen3 0.6B INT4 NO-THINK download. Official Hugging Face metadata confirms Apache-2.0, 347,251,840 bytes and SHA-256 `2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139`. Download requires explicit confirmation, app-private storage, exact size/hash checks, progress and cancellation; cancellation disconnects the active HTTP connection and partial files are removed.
-- Qwen artifact embeds a 1,280-token KV-cache limit. Full LiteRT-LM now uses 1,280 tokens for that model rather than generic 2,048; inference cancellation propagates. Actual model load/generation, RAM, thermals and response quality remain unverified on the owner's phone.
+- Qwen artifact embeds a 1,280-token KV-cache limit. Full LiteRT-LM uses 1,280 tokens for this model rather than generic 2,048; inference cancellation propagates. Actual model load/generation, RAM, thermals and response quality remain unverified on the owner's phone.
 - Lite excludes LiteRT-LM native inference; Qwen inference is Full-only.
 - Firebase AI Logic remains the preferred cross-device no-user-key cloud candidate, but requires a real owner-controlled Firebase project, config, production App Check, quota controls, privacy consent and Free Only enforcement. Do not invent config or commit debug tokens.
 - Kotlin 2.5 modernization remains isolated pending KSP/Compose compatibility.
 
 ## Parallel PRs and validation
 
-- **PR #208 — mission/research docs:** branch `research/agent-interop-refresh-20261216`. Docs hygiene `49979984955` and continuity `49979984949` passed on head `5db79a59...`; all 11 review threads were verified against edits and resolved. A subsequent agent-state ledger commit `84159c4...` was made, so rerun both docs gates on the latest PR #208 head before merge. Current review-thread count is zero.
+- **PR #208 — mission/research docs:** branch `research/agent-interop-refresh-20261216`. The last validated docs head was `5db79a59...`; docs hygiene `49979984955` and continuity `49979984949` passed and all 11 review threads were resolved. Subsequent handoff/ledger updates advanced the branch to `ad18bc396404b0ac5760e3606bd07aa09ff95d83`; exact-head docs/continuity reruns are required after this handoff update.
 - **PR #211 — FunctionGemma POC:** head `cd7a0a71732897ccc4a7e8bd2f6b58305484208a`. Android Full/Lite CI `49958367897` passed. Process-death `49958367812` failed on ADB/emulator system-process startup and foreground-probe timeout, not a reported NOUS assertion. Keep proposal-only/manual tool call; no automatic execution. A held-out 300–500-example evaluation, zero unsafe dispatches, and physical-device memory/thermal tests are mandatory.
-- **PR #212 — assistant-role/AppFunctions probe:** current head `26b9c48aac7a21854202145afb556a0e82341952`. Earlier exact-head lint failed because `RoleManager.isRoleHeld` still triggered NewApi despite a surrounding SDK check. Fixed by isolating the API-29 calls in an `@RequiresApi(Q)` helper. New Android CI `49980150781` is in progress, docs hygiene `49980150919` is in progress, and process-death `49980150808` is queued. This probe is diagnostics-only; never request assistant role or privileged permission automatically.
-- **PR #207:** now Draft, duplicate Build379 source for #210; preserve until #210 validates, then close as superseded.
-- **PR #205:** now Draft; Gradle bootstrap Full/Lite, process-death, Windows/Linux bootstrap, docs and continuity passed on historical head `788299661a5cdf1b1e197c3dbc4977ab2dbace7c` (runs `49703538789`, `49703538751`, `49703538791`, `49703538728`, `49703538765`, `49703538749`). It is 56 ahead / 25 behind current main; reconcile and rerun before merge.
+- **PR #212 — assistant-role/AppFunctions probe:** current head `26b9c48aac7a21854202145afb556a0e82341952`. Prior lint failed because `RoleManager.isRoleHeld` still triggered NewApi despite a surrounding SDK check; fixed by isolating API-29 calls in an `@RequiresApi(Q)` helper. Android CI `49980150781` is in progress, docs hygiene `49980150919` passed, and process-death `49980150808` is in progress. Diagnostics only; never request assistant role or privileged permission.
+- **PR #207:** Draft duplicate Build379 source for #210; preserve until #210 validates, then close as superseded.
+- **PR #205:** Draft; Gradle bootstrap, Full/Lite, process-death, Windows/Linux bootstrap, docs and continuity passed on historical head `788299661a5cdf1b1e197c3dbc4977ab2dbace7c` (runs `49703538789`, `49703538751`, `49703538791`, `49703538728`, `49703538765`, `49703538749`). It is 56 ahead / 25 behind main; reconcile and rerun before merge.
 - **PR #204:** Draft; combined security/restore candidate is 58 ahead / 29 behind main. Preserve until current-main reconciliation and exact-head validation.
 - **PR #203:** Draft; 76 ahead / 107 behind. Compare progressive route details/attribution changes against #210 before deciding unique work.
 - **PR #199:** Draft; 121 ahead / 107 behind. Unique bounded parser/archive fixes in `DocumentExtractor.kt`, `WebSearchHelper.kt` and `ResearchSourceIntelligence.kt` are not in main or #210. Preserve and port to a current-main candidate; do not close/delete.
@@ -44,8 +44,8 @@ NOUS is an interoperable Android assistant and task-execution orchestrator. The 
 2. Validate Qwen download, low-storage behavior, cancellation cleanup, redirect policy, Full/Lite gating, 1,280-token context and actual LiteRT-LM model load/inference on the owner's device.
 3. Resolve the current PR #210 review thread only after its regression test passes on exact head.
 4. Validate PR #212's @RequiresApi helper in current Full/Lite lint/tests; keep probe diagnostics-only.
-5. Rerun PR #208 docs hygiene and continuity after the latest ledger/handoff commit; no review threads remain.
-6. Stabilize the hosted emulator foreground probe separately; rerun PR #211/#212 process-death once runner reliability is corrected.
+5. Rerun PR #208 docs hygiene and continuity after this handoff/ledger commit; all 11 review threads are resolved.
+6. Stabilize the hosted emulator foreground probe separately; rerun PR #211 process-death once runner reliability is corrected.
 7. Continue preserve-first GitHub cleanup. Draft stale/diverged PRs; compare unique commits with main/replacements before closing or deleting any branch.
 8. Obtain independent approval for #210 after exact-head gates pass. Merge once; then run Full/Lite, lint, SBOM/OSV, docs, continuity and recovery on the exact resulting main SHA. Fetch only those artifacts; verify package/version/size/SHA-256/provenance, test the owner's Galaxy device and archive to Dropbox.
 9. Keep Kotlin 2.5 and Firebase integration isolated until their independent compatibility/project setup gates pass.
