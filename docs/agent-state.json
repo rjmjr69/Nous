@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T04:09:00Z",
+  "updated_at_utc": "2026-12-17T04:13:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -467,7 +467,7 @@
     "Independent human approval remains required; automated review is not approval.",
     "Owner ARM64 installation and ordinary-question/interrupted-turn acceptance remain pending."
   ],
-  "next_action": "Poll 49973203775, 49973203756 and 49973203755. When Android CI completes, inspect APK metadata and size reports; then continue the feature impact audit and consolidate background trigger/heartbeat controls without introducing new permissions or idle polling.",
+  "next_action": "Poll the workflows triggered by the latest agent-state repair. Confirm continuity and docs hygiene pass, then inspect Android source verification, Full/Lite unit tests, lint, APK assembly and process-death. Do not treat the earlier source-verification failure as a Kotlin failure.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -604,7 +604,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Finish exact-head Build380 validation, capture actual Full/Lite size breakdowns, and continue trimming non-core surfaces safely. Keep main unchanged.",
+  "next": "Repair continuity ledger records, rerun exact-head Build380 CI and process-death, then use APK Analyzer/R8 evidence to prioritize further trims. Keep main untouched.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -1631,12 +1631,14 @@
       "branch": "feature/unified-capability-catalog-20261216",
       "head_sha": "b98da708254d7f2763680e1dc9ad029c81805a40",
       "workflow": "NOUS Android CI — committed source",
-      "job_ids": [],
-      "status": "queued",
-      "conclusion": null,
+      "job_ids": [
+        "154036250483"
+      ],
+      "status": "cancelled",
+      "conclusion": "cancelled",
       "started_at": "2026-12-17T04:07:59Z",
-      "last_checked_at": "2026-12-17T04:09:00Z",
-      "next_action": "Poll Full/Lite tests, lint, APK assembly, size evidence and SBOM/OSV."
+      "last_checked_at": "2026-12-17T04:10:00Z",
+      "next_action": "Superseded by subsequent source/docs commits; do not treat as latest validation."
     },
     {
       "kind": "github_actions",
@@ -1644,12 +1646,14 @@
       "branch": "feature/unified-capability-catalog-20261216",
       "head_sha": "b98da708254d7f2763680e1dc9ad029c81805a40",
       "workflow": "NOUS Android agent process-death recovery test",
-      "job_ids": [],
-      "status": "in_progress",
-      "conclusion": null,
+      "job_ids": [
+        "154036247868"
+      ],
+      "status": "cancelled",
+      "conclusion": "cancelled",
       "started_at": "2026-12-17T04:07:59Z",
-      "last_checked_at": "2026-12-17T04:09:00Z",
-      "next_action": "Poll emulator readiness and no-replay result."
+      "last_checked_at": "2026-12-17T04:10:00Z",
+      "next_action": "Superseded by subsequent source/docs commits; do not treat as latest validation."
     },
     {
       "kind": "github_actions",
@@ -1657,12 +1661,14 @@
       "branch": "feature/unified-capability-catalog-20261216",
       "head_sha": "b98da708254d7f2763680e1dc9ad029c81805a40",
       "workflow": "Docs hygiene",
-      "job_ids": [],
-      "status": "in_progress",
-      "conclusion": null,
+      "job_ids": [
+        "154036225828"
+      ],
+      "status": "completed",
+      "conclusion": "success",
       "started_at": "2026-12-17T04:07:59Z",
-      "last_checked_at": "2026-12-17T04:09:00Z",
-      "next_action": "Poll docs hygiene."
+      "last_checked_at": "2026-12-17T04:10:00Z",
+      "next_action": "Historical check completed on superseded docs head; do not use as latest validation."
     },
     {
       "kind": "github_actions",
@@ -1670,12 +1676,74 @@
       "branch": "feature/unified-capability-catalog-20261216",
       "head_sha": "b98da708254d7f2763680e1dc9ad029c81805a40",
       "workflow": "NOUS Agent Continuity Gate",
-      "job_ids": [],
+      "job_ids": [
+        "154036225396"
+      ],
       "status": "completed",
       "conclusion": "success",
       "started_at": "2026-12-17T04:07:59Z",
-      "last_checked_at": "2026-12-17T04:09:00Z",
-      "next_action": "Continuity gate passed on current docs head."
+      "last_checked_at": "2026-12-17T04:10:00Z",
+      "next_action": "Historical check completed on superseded docs head; do not use as latest validation."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49973361705",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "c0a34bce54a615231e899de48e3d5c4b36eaca94",
+      "workflow": "NOUS Android CI — committed source",
+      "job_ids": [
+        "154036758933"
+      ],
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-12-17T04:09:10Z",
+      "last_checked_at": "2026-12-17T04:12:00Z",
+      "next_action": "Cancelled by subsequent docs-only sync before source verification; rerun after continuity ledger repair."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49973361672",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "c0a34bce54a615231e899de48e3d5c4b36eaca94",
+      "workflow": "NOUS Android agent process-death recovery test",
+      "job_ids": [
+        "154036788010"
+      ],
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-12-17T04:09:10Z",
+      "last_checked_at": "2026-12-17T04:12:00Z",
+      "next_action": "Cancelled by subsequent docs-only sync; rerun on final exact head."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49973361678",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "c0a34bce54a615231e899de48e3d5c4b36eaca94",
+      "workflow": "Docs hygiene",
+      "job_ids": [
+        "154036759307"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-17T04:09:10Z",
+      "last_checked_at": "2026-12-17T04:12:00Z",
+      "next_action": "Passed on c0a34 docs checkpoint."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49973361696",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "c0a34bce54a615231e899de48e3d5c4b36eaca94",
+      "workflow": "NOUS Agent Continuity Gate",
+      "job_ids": [
+        "154036758979"
+      ],
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-12-17T04:09:10Z",
+      "last_checked_at": "2026-12-17T04:12:00Z",
+      "next_action": "Failed because process_registry entries 67-70 had empty job_ids; repaired in current ledger. Rerun on new exact head."
     }
   ],
   "deferred_workstreams": [
@@ -1973,8 +2041,8 @@
     "branch": "feature/unified-capability-catalog-20261216",
     "base_branch": "main",
     "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
-    "latest_observed_head_sha": "b98da708254d7f2763680e1dc9ad029c81805a40",
-    "latest_source_head_sha": "45f7538aff9c1d70bb81ee38b1c0b9bdd3257fd0",
+    "latest_observed_head_sha": "914fef9afa150c848204f549ff1943fa3bbd65d7",
+    "latest_source_head_sha": "d5916299ee9ba7d628936220edb2c16a96656ed3",
     "version_commit_sha": "54d21434ca72ac5d4d07cdd1bdfb8e482989d5f5",
     "build_number": 380,
     "version_name": "1.10.326",
@@ -2011,7 +2079,7 @@
       "source_head_docs_hygiene": "success",
       "source_head_continuity_run": 49969806479,
       "source_head_continuity": "success",
-      "build380_exact_head": "IN_PROGRESS: Android CI run 49973203775 and process-death run 49973203756 on source SHA 45f7538aff9c1d70bb81ee38b1c0b9bdd3257fd0; Docs hygiene run 49973203755 and continuity run 49973203880 on docs head b98da708254d7f2763680e1dc9ad029c81805a40.",
+      "build380_exact_head": "FAILED PRE-TEST source verification on d5916299ee9ba7d628936220edb2c16a96656ed3 because process_registry[67..70] had empty job_ids; this was a ledger schema failure, not an identified Kotlin compilation failure. Ledger job IDs repaired; rerun Full/Lite, lint, APK assembly and process-death on the next exact head.",
       "apk_artifacts": "none verified for Build380",
       "build380_source_verification_failure": {
         "head_sha": "1dd23bc1ce6518a9dc64ca232317d1f3feadec67",
@@ -2021,7 +2089,7 @@
         "repair": "ci/test_build378_acceptance_contract.py now requires versionCode 380 and versionName 1.10.326"
       }
     },
-    "next_action": "Poll exact current-head CI and process-death. Inspect Full/Lite size evidence; continue optional-feature call-site/restore compatibility audit and consolidate Automations controls on PR #210.",
+    "next_action": "Run exact-head validation after agent-state job_ids repair. If source verification passes, inspect any Kotlin compile/test/lint failures. After a green build, obtain Full/Lite APK Analyzer/R8/dependency evidence and continue optional-feature call-site audit.",
     "source_head_after_ci_contract_fix": "2701ee7b796242569b263227aa0a17ad0c9ae072",
     "latest_docs_checkpoint_sha": "e330028e506484ed805f847a2942e0c8fa5ab3f1",
     "review_context": "An earlier CodeRabbit pre-merge check still described PR #207 scope and suggested moving the capability catalog/keyless files to PR #210. Those changes are intentionally in this PR because #210 is the current capability/keyless mission. Do not remove them as out of scope; re-run review on the current PR head. The Gemini Nano lifecycle/prompt findings and Penpot bridge approval/fingerprint finding have been addressed.",
@@ -2030,9 +2098,9 @@
   "lean_core_audit": {
     "audit_date": "2026-12-17",
     "document": "docs/LEAN_CORE_AND_FEATURE_TRIM_PLAN_2026-12-17.md",
-    "status": "INITIAL_AUDIT_COMPLETE; TWO_LOW_RISK_TRIMS_COMMITTED; APK_SIZE_ATTRIBUTION_PENDING",
+    "status": "INITIAL_AUDIT_COMPLETE; THREE_LOW_RISK_TRIMS_COMMITTED; EXACT_HEAD_CI_REPAIR_PENDING; APK_SIZE_ATTRIBUTION_PENDING",
     "branch": "feature/unified-capability-catalog-20261216",
-    "code_source_sha": "45f7538aff9c1d70bb81ee38b1c0b9bdd3257fd0",
+    "code_source_sha": "d5916299ee9ba7d628936220edb2c16a96656ed3",
     "observed_metrics": {
       "kotlin_main_source_files": 130,
       "main_activity_lines": 12222,
@@ -2067,7 +2135,8 @@
       "Ktor transport is used by McpSdkConnectorClient; do not remove it without a tested MCP transport replacement.",
       "LiteRT-LM is already Full-only; preserve the Lite split.",
       "Material icons, Guava/AppFunctions, WorkManager and native/DEX contribution need exact APK Analyzer/R8 evidence before removal.",
-      "Manifest permissions are optional capability declarations; request only contextually and do not delete before tracing use."
+      "Manifest permissions are optional capability declarations; request only contextually and do not delete before tracing use.",
+      "The first continuity run after the trim failed because four new process_registry records had empty job_ids; actual job identifiers and results have now been recorded. The source-verification failure on the same head was the same ledger validation failure, not an identified Kotlin compile failure."
     ],
     "next_actions": [
       "Poll exact current-head Full/Lite tests, lint, APK assembly and process-death/no-replay.",
@@ -2086,6 +2155,11 @@
         "change": "Replaced Explore tool catalogue with compact Capabilities screen; removed generic prompt tiles and standalone App Factory card while preserving chat/capability paths.",
         "commit": "45f7538aff9c1d70bb81ee38b1c0b9bdd3257fd0",
         "apk_size_impact": "NONE_CLAIMED_UI_ONLY"
+      },
+      {
+        "change": "Removed unreachable standalone GitHub App Factory implementation (304 production source lines) and dedicated test after confirming no production call sites; GitHub repo/issue/PR interoperability remains.",
+        "commit": "d5916299ee9ba7d628936220edb2c16a96656ed3",
+        "apk_size_impact": "UNVERIFIED"
       }
     ]
   }
