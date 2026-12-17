@@ -15,13 +15,13 @@ import java.util.Locale
  */
 class ProviderCatalogCapabilitySource(
     private val stateForProvider: (ProviderSpec) -> CapabilityState = {
-        if (it.id == "local_device") CapabilityState.NEEDS_MODULE else CapabilityState.NEEDS_CONNECTION
+        if (it.id in setOf("local_device", "gemini_nano")) CapabilityState.NEEDS_MODULE else CapabilityState.NEEDS_CONNECTION
     },
     private val trustForProvider: (ProviderSpec) -> CapabilityTrust = {
-        if (it.id == "local_device") CapabilityTrust.BUILT_IN else CapabilityTrust.REVIEW_REQUIRED
+        if (it.id in setOf("local_device", "gemini_nano")) CapabilityTrust.BUILT_IN else CapabilityTrust.REVIEW_REQUIRED
     },
     private val dataEgressForProvider: (ProviderSpec) -> CapabilityDataEgress = {
-        if (it.id == "local_device") CapabilityDataEgress.LOCAL_ONLY else CapabilityDataEgress.UNKNOWN
+        if (it.id in setOf("local_device", "gemini_nano")) CapabilityDataEgress.LOCAL_ONLY else CapabilityDataEgress.UNKNOWN
     },
     private val endpointOriginForProvider: (ProviderSpec) -> String? = ::defaultEndpointOrigin,
     private val endpointFingerprintForProvider: (ProviderSpec) -> String? = { null }
@@ -30,7 +30,7 @@ class ProviderCatalogCapabilitySource(
 
     override fun snapshot(): Collection<CapabilityDescriptor> =
         ProviderCatalog.builtIn.flatMap { provider ->
-            val local = provider.id == "local_device"
+            val local = provider.id in setOf("local_device", "gemini_nano")
             val endpoint = if (local) null else endpointOriginForProvider(provider)
             if (!local && endpoint.isNullOrBlank()) {
                 emptyList()
