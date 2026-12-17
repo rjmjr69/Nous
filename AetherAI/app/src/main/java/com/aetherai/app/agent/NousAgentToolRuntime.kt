@@ -1,7 +1,9 @@
 package com.aetherai.app.agent
 
 import android.content.Context
+import com.aetherai.app.data.ModelPreset
 import com.aetherai.app.data.OwnerAccessController
+import com.aetherai.app.data.ProviderSpec
 import com.aetherai.app.data.ProviderToolDefinition
 import com.aetherai.app.data.WebSearchHelper
 import com.aetherai.app.data.ProviderToolCall
