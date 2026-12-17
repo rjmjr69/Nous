@@ -117,6 +117,10 @@ class ProviderException(
         get() = kind == ProviderFailureKind.QUOTA_OR_RATE_LIMIT ||
             kind == ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE ||
             kind == ProviderFailureKind.MISSING_OR_INVALID_KEY
+
+    /** Route-level failures that should advance to another eligible provider when fallback is enabled. */
+    val isFallbackEligible: Boolean
+        get() = isQuotaOrAvailabilityIssue || kind == ProviderFailureKind.UNSUPPORTED_CAPABILITY
 }
 
 /** Common contract for text-capable AI providers with token streaming support. */
