@@ -1782,7 +1782,7 @@
   "latest_owner_update": {
     "date": "2026-12-17",
     "pr": 230,
-    "branch_head": "e855448955669c0649b792c7e85785b6455f2353",
+    "branch_head": "4e58dbda884935d5c60c81380542132e07ac7869",
     "summary": "Build381 now includes shared workspace headers, a live Tools registry panel, collapsible local shortcut categories, 48dp primary controls, local deterministic capability inventory and copyable source/routing/tool provenance. A2A and optional FunctionGemma work have clean main-based draft PRs. Exact-head CI, process-death, screenshots and owner device acceptance remain pending; no APK is available.",
     "exact_head_validation": "pending"
   },
@@ -1806,9 +1806,9 @@
     "status": "active_unvalidated",
     "branch": "feature/gui-redesign-20261217",
     "pr": 230,
-    "head_sha": "e855448955669c0649b792c7e85785b6455f2353",
+    "head_sha": "4e58dbda884935d5c60c81380542132e07ac7869",
     "base_main_sha": "6f70a8c2a7ccaeb24b012d4a715aa7434e0065fa",
-    "ahead": 30,
+    "ahead": 34,
     "behind": 0,
     "build_version": "1.10.327",
     "version_code": 381,
