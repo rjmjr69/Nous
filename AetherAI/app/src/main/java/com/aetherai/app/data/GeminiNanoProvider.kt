@@ -1,6 +1,6 @@
 package com.aetherai.app.data
 
-import com.google.mlkit.genai.prompt.FeatureStatus
+import com.google.mlkit.genai.common.FeatureStatus
 import com.google.mlkit.genai.prompt.Generation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -99,6 +99,7 @@ class GeminiNanoProvider : AiProvider {
             .asSequence()
             // Never feed provider protocol/tool transcripts into a fresh model session.
             .filter { it.protocolRole.isBlank() && it.toolCallId.isBlank() && it.toolCalls.isEmpty() }
+            .toList()
             .takeLast(MAX_HISTORY_MESSAGES)
             .toList()
 
