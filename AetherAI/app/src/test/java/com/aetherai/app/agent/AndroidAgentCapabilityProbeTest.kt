@@ -11,6 +11,7 @@ class AndroidAgentCapabilityProbeTest {
         service: Boolean = true,
         roleAvailable: Boolean = true,
         roleHeld: Boolean = false,
+        ownEnabled: Boolean = false,
         executeFunctions: Boolean = false,
         executeSystem: Boolean = false
     ) = AndroidAgentCapabilityProbe {
@@ -18,6 +19,7 @@ class AndroidAgentCapabilityProbeTest {
             sdkInt = sdk,
             appFunctionsApiAvailable = api,
             ownAppFunctionServiceDeclared = service,
+            ownAppFunctionsCurrentlyEnabled = ownEnabled,
             assistantRoleAvailable = roleAvailable,
             assistantRoleHeld = roleHeld,
             executeAppFunctionsPermissionGranted = executeFunctions,
@@ -29,7 +31,8 @@ class AndroidAgentCapabilityProbeTest {
     fun appCanExposeItsOwnFunctionsWithoutCrossAppExecutionPermission() {
         val status = probe(executeFunctions = false).inspect()
 
-        assertTrue(status.canExposeOwnAppFunctions)
+        assertTrue(status.ownAppFunctionServiceAvailable)
+        assertFalse(status.ownAppFunctionsCurrentlyEnabled)
         assertFalse(status.canInvokeOtherAppFunctions)
     }
 
@@ -51,9 +54,10 @@ class AndroidAgentCapabilityProbeTest {
 
     @Test
     fun ownFunctionsRequireApiAndDeclaredService() {
-        assertFalse(probe(api = false, service = true).inspect().canExposeOwnAppFunctions)
-        assertFalse(probe(api = true, service = false).inspect().canExposeOwnAppFunctions)
-        assertTrue(probe(api = true, service = true).inspect().canExposeOwnAppFunctions)
+        assertFalse(probe(api = false, service = true).inspect().ownAppFunctionServiceAvailable)
+        assertFalse(probe(api = true, service = false).inspect().ownAppFunctionServiceAvailable)
+        assertTrue(probe(api = true, service = true).inspect().ownAppFunctionServiceAvailable)
+        assertTrue(probe(api = true, service = true, ownEnabled = true).inspect().ownAppFunctionsCurrentlyEnabled)
     }
 
     @Test
@@ -69,7 +73,7 @@ class AndroidAgentCapabilityProbeTest {
     fun oldAndroidBuildFailsClosed() {
         val status = probe(sdk = 35, api = false, service = true, executeFunctions = true).inspect()
 
-        assertFalse(status.canExposeOwnAppFunctions)
+        assertFalse(status.ownAppFunctionServiceAvailable)
         assertFalse(status.canInvokeOtherAppFunctions)
         assertTrue(status.limitations.any { it.contains("API is not available") })
     }
