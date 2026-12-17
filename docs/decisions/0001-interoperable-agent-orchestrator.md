@@ -91,3 +91,10 @@ PR #209 begins the first code implementation as a draft dependent on Build379 PR
 ### Additional source adapters — PR #209
 
 The draft implementation now composes the existing AgentToolRegistry, ProviderCatalog, AppFunctions exposure policy and cached MCP definitions. AppFunctions remain owner-session gated and explicitly allowlisted. MCP definition approval is not execution permission: only host-authored Context7/Penpot read-only adapters are eligible, while unknown tools remain NEEDS_IMPLEMENTATION. Exact PR #209 head is `90a9aeaf0d18f283298af54b820cd24101d9be3a`; automated checks are pending on the dependent branch.
+
+
+## Implementation update — 2026-12-17
+
+The first consolidated code candidate is PR #210, which contains Build379 reliability changes and the unified capability catalog with provider, local-tool, AppFunctions and MCP sources. Its first CI run found a nullable fingerprint assertion in a new test; that assertion was corrected on head `c2ab9d1b96265b20fb6b04e65bfd89a3bccea40f`, and exact-head Full/Lite and process-death workflows are rerunning.
+
+A separate Full-only FunctionGemma local tool-router POC is underway in PR #211. It reuses the existing FunctionGemma 270M catalog entry and LiteRT-LM 0.20.1, uses CPU/manual tool calling, never executes tools itself, and requires the trusted NOUS runtime to validate/execute proposals. It is not yet wired into MainActivity and has no download or settings UI. Exact-head CI is running.
