@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T20:30:00Z",
+  "updated_at_utc": "2026-12-17T20:45:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -38,7 +38,7 @@
     "pr": 210,
     "url": "https://github.com/rjmjr69/Nous/pull/210",
     "branch": "feature/unified-capability-catalog-20261216",
-    "head_sha": "782b220d5377eb5c6db089e73f60bc99007c8b9b",
+    "head_sha": "6affabf23772c19ac77e51423c657c77e62155b6",
     "code_head_before_ledger_commit": "c2e407f6a1ab7137e16eb1fd5d791261539f1a63",
     "base": "main",
     "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
@@ -64,32 +64,32 @@
       {
         "name": "Prominent top-right CLOSE and Android Back priority correction",
         "status": "in_progress",
-        "head_sha": "7c196b23388e3d0723231e45492a03dc537d2e48",
-        "note": "Application source change is c2e407f6a1ab7137e16eb1fd5d791261539f1a63; current PR head includes this code plus documentation updates. New top-right CLOSE, prioritized BackHandler, and separate Cancel control."
+        "head_sha": "6affabf23772c19ac77e51423c657c77e62155b6",
+        "note": "Source correction c2e407f6a1ab7137e16eb1fd5d791261539f1a63 is present in the candidate; current PR head 6affabf includes the interoperability research docs. Device acceptance remains pending."
       },
       {
         "name": "Android Full/Lite CI",
-        "status": "in_progress",
-        "head_sha": "7c196b23388e3d0723231e45492a03dc537d2e48",
-        "note": "Run 50133915691 (#4271) pending at checkpoint."
+        "status": "failure",
+        "head_sha": "6affabf23772c19ac77e51423c657c77e62155b6",
+        "note": "Current exact-head Android CI run 50136439631 (#4277) failed in committed-source verification because the ledger check entries [2..6] still referenced stale SHA 7c196b2 instead of candidate SHA 782b220. The source-tree checks passed; Gradle tests/build were skipped. Repair ledger SHA alignment and rerun; no application compile failure established."
       },
       {
         "name": "Process-death/no-replay",
         "status": "in_progress",
-        "head_sha": "7c196b23388e3d0723231e45492a03dc537d2e48",
-        "note": "Run 50133915503 (#1464) pending at checkpoint."
+        "head_sha": "6affabf23772c19ac77e51423c657c77e62155b6",
+        "note": "Current exact-head process-death/no-replay run 50136439724 (#1470) was still running at the last check."
       },
       {
         "name": "Docs hygiene",
-        "status": "in_progress",
-        "head_sha": "7c196b23388e3d0723231e45492a03dc537d2e48",
-        "note": "Run 50133915580 (#1461) pending at checkpoint."
+        "status": "success",
+        "head_sha": "6affabf23772c19ac77e51423c657c77e62155b6",
+        "note": "Docs hygiene run 50136439594 (#1467) passed on exact PR head 6affabf23772c19ac77e51423c657c77e62155b6."
       },
       {
         "name": "Continuity",
         "status": "failure",
-        "head_sha": "7c196b23388e3d0723231e45492a03dc537d2e48",
-        "note": "Run 50133915603 (#1481) failed due to invalid state-ledger status values and missing exact-head fields. Ledger schema correction committed next; rerun required."
+        "head_sha": "6affabf23772c19ac77e51423c657c77e62155b6",
+        "note": "Continuity run 50136439596 (#1487) identified check entries [2..6] with stale candidate SHA 7c196b2; align all to the candidate checkpoint and rerun."
       },
       {
         "name": "Fresh Build380 APK and owner device acceptance",
@@ -98,13 +98,14 @@
       }
     ],
     "owner_gates": [
-      "Owner reports Full APK ordinary Q&A works, but download panel still has no usable exit and remains on screen; earlier fix failed owner acceptance.",
-      "Validate c2e407f6a1ab7137e16eb1fd5d791261539f1a63: top-right CLOSE, Android Back priority, download continuation after close, reopen/progress and explicit Cancel/partial cleanup.",
-      "Run exact-head Full/Lite Android CI, process-death/no-replay, docs hygiene and continuity after all current source/docs commits.",
-      "Retrieve and inspect a fresh Build380 Full/Lite APK artifact and checksums; owner installs and verifies the actual panel.",
+      "The current candidate's source correction c2e407f6a1ab7137e16eb1fd5d791261539f1a63 requires a fresh Full/Lite build and owner device acceptance.",
+      "Current docs hygiene passed at 6affabf; continuity and Android CI failed because five ledger check entries had stale head SHA 7c196b2 instead of 782b220. Ledger alignment fix and exact-head reruns are required.",
+      "Process-death/no-replay run 50136439724 was still running at last observation; poll its final result.",
+      "After successful current-head Full/Lite CI, retrieve and inspect a fresh Build380 APK artifact; owner verifies top-right CLOSE, Back, transfer continuation, reopen/progress and explicit Cancel/partial cleanup.",
+      "Research Firebase AI Logic only as a Spark/no-billing POC after owner approval; no cloud egress, billing or credentials are enabled.",
       "Keep 16 KB compatibility, signing/install compatibility, independent review and Dropbox artifact archiving as open release gates."
     ],
-    "next": "Rerun exact-head docs hygiene, continuity, Android Full/Lite, and process-death after the new interoperability research documentation commits. Then continue Build380 artifact/device acceptance; separately implement a runtime AICore capability probe and prepare an isolated Firebase AI Logic Spark-only proof of concept after owner approval.",
+    "next": "Fix candidate SHA alignment in check entries [2..6], rerun continuity and Android Full/Lite; poll process-death. Then retrieve a fresh Build380 artifact and complete owner device acceptance. Keep the AI interoperability research implementation stages owner-gated.",
     "artifact_evidence": {
       "workflow_run_id": "50108339412",
       "workflow_run_number": 4228,
@@ -146,7 +147,7 @@
       "owner_feedback": "Installed successfully; ordinary questions return answers; NOUS visibly reports its actions/recovery path including agent rollbacks.",
       "limitations": "Does not establish Qwen3 local inference, Gemini Nano availability, or acceptance of the new download-navigation fix."
     },
-    "documentation_commit_sha": "782b220d5377eb5c6db089e73f60bc99007c8b9b",
+    "documentation_commit_sha": "6affabf23772c19ac77e51423c657c77e62155b6",
     "research_checkpoint": {
       "date": "2026-12-17",
       "report": "docs/FREE_AI_BACKENDS_AND_CHATBOT_INTEROP_RESEARCH_2026-12-17.md",
@@ -753,7 +754,7 @@
     "Independent human approval is required before merge.",
     "Do not merge PR #207 separately; it is consolidated into PR #210."
   ],
-  "next_action": "Validate the new research documentation at the exact current PR #210 head, then continue Build380 Full/Lite APK and device acceptance. In parallel, prepare an owner-gated AICore runtime probe and Firebase AI Logic Spark-only POC plan; do not enable cloud egress or billing without explicit approval.",
+  "next_action": "Rerun exact-head continuity and Android Full/Lite after aligning active_integration_candidate.checks[2..6].head_sha to the candidate checkpoint. Poll process-death run 50136439724. Then retrieve fresh APKs if CI passes and continue device acceptance.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
