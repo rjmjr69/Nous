@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T06:12:00Z",
+  "updated_at_utc": "2026-12-17T06:15:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -38,42 +38,42 @@
     "pr": 210,
     "url": "https://github.com/rjmjr69/Nous/pull/210",
     "branch": "feature/unified-capability-catalog-20261216",
-    "head_sha": "e114ce115f7294ecbfb67adae5a663bb916f9207",
-    "code_head_before_ledger_commit": "e114ce115f7294ecbfb67adae5a663bb916f9207",
+    "head_sha": "5c5e5a70d67f77fc8192f39e38eef644e9cdce19",
+    "code_head_before_ledger_commit": "5c5e5a70d67f77fc8192f39e38eef644e9cdce19",
     "base": "main",
-    "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
+    "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
     "main_is_ancestor": true,
-    "purpose": "Build380 interoperable assistant integration: keyless Android-managed/local AI, unified read-only capability catalog, hardened private model vault, serialized LiteRT-LM lifecycle and model/runtime-aware accelerator selection.",
+    "purpose": "Build380 interoperable assistant integration: keyless Android-managed/local AI, unified read-only capability catalog, hardened private model vault, serialized LiteRT-LM lifecycle and SoC-matched NPU routing.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "ahead_behind": {
-      "ahead": 321,
+      "ahead": 339,
       "behind": 0
     },
     "changed_files": 63,
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8 APK assembly, SBOM/OSV",
-        "status": "in_progress",
-        "head_sha": "e114ce115f7294ecbfb67adae5a663bb916f9207",
-        "run_id": 49984720735
+        "status": "pending",
+        "head_sha": "5c5e5a70d67f77fc8192f39e38eef644e9cdce19",
+        "run_id": 49985370522
       },
       {
         "name": "Docs hygiene",
-        "status": "success",
-        "head_sha": "e114ce115f7294ecbfb67adae5a663bb916f9207",
-        "run_id": 49984720798
+        "status": "in_progress",
+        "head_sha": "5c5e5a70d67f77fc8192f39e38eef644e9cdce19",
+        "run_id": 49985370515
       },
       {
         "name": "Continuity",
-        "status": "success",
-        "head_sha": "e114ce115f7294ecbfb67adae5a663bb916f9207",
-        "run_id": 49984720778
+        "status": "in_progress",
+        "head_sha": "5c5e5a70d67f77fc8192f39e38eef644e9cdce19",
+        "run_id": 49985370549
       },
       {
         "name": "Process-death/no-replay",
-        "status": "in_progress",
-        "head_sha": "e114ce115f7294ecbfb67adae5a663bb916f9207",
-        "run_id": 49984720730
+        "status": "pending",
+        "head_sha": "5c5e5a70d67f77fc8192f39e38eef644e9cdce19",
+        "run_id": 49985370464
       }
     ],
     "owner_gates": [
@@ -84,7 +84,7 @@
       "Firebase AI Logic requires owner-controlled project/App Check configuration; do not enable paid billing or ask users for Gemini keys.",
       "PR #210 consolidates PR #207; do not merge both."
     ],
-    "next": "Poll exact-head #210 Android Full/Lite run 49984720735 and process-death run 49984720730. Inspect APK/R8/SBOM/OSV/16 KB evidence, complete physical-device acceptance and obtain independent approval before merge."
+    "next": "Complete exact-head #210 Full/Lite, docs, continuity and process-death validation on the reconciled mainline. Inspect APK/R8/SBOM/OSV/16 KB evidence, complete physical-device acceptance and obtain independent approval before merge."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -459,7 +459,7 @@
     "Independent human approval is required before merge.",
     "Do not merge PR #207 separately; it is consolidated into PR #210."
   ],
-  "next_action": "Poll exact-head Build380 Android Full/Lite, R8 release APK size, SBOM/OSV and process-death. Inspect artifacts, then run the isolated Kotlin/Compose 2.5.0 + KSP 2.3.15 canary and continue device validation.",
+  "next_action": "Complete exact-head #210 Full/Lite, docs, continuity and process-death validation on the reconciled mainline. Inspect APK/R8/SBOM/OSV/16 KB evidence, complete physical-device acceptance and obtain independent approval before merge.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -517,14 +517,14 @@
     }
   },
   "last_completed": {
-    "action": "Updated Build380 handoff and ledger after model-vault hardening, serialized LiteRT-LM session lifecycle, collector-cancellation handling and SoC-matched NPU gating.",
+    "action": "Reconciled Build380 history with current main and corrected Gemini Nano to use native multi-turn USER/MODEL content roles with bounded context.",
     "evidence": [
-      "source:e114ce115f7294ecbfb67adae5a663bb916f9207",
+      "source:5c5e5a70d67f77fc8192f39e38eef644e9cdce19",
+      "main:6c360b88e494770e09a364e6989e048a12eaa951",
+      "tests:GeminiNanoRequestPolicyTest.conversationUsesNativeUserAndModelRolesAndDropsToolTranscripts",
+      "tests:GeminiNanoRequestPolicyTest.consecutiveSameRoleTurnsAreCoalescedAndHistoryStartsWithUser",
       "tests:LocalDeviceProviderTest.modelVaultRejectsPathsOutsideItsCanonicalPrivateDirectory",
-      "tests:LocalDeviceProviderTest.modelVaultDeletionCannotDeleteFilesOutsideItsPrivateDirectory",
-      "tests:LocalDeviceProviderTest.qnnNpuRequiresThePackagedQualcommRuntimeAndHtpStub",
-      "docs:AetherAI/BUILD380_CHANGELOG.md",
-      "docs:docs/KEYLESS_AI_AND_KOTLIN_MODERNIZATION.md"
+      "docs:AetherAI/BUILD380_CHANGELOG.md"
     ]
   },
   "mainline_validation": {
@@ -598,7 +598,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Poll exact-head #210 Android Full/Lite run 49984720735 and process-death run 49984720730. Inspect APK/R8/SBOM/OSV/16 KB evidence, complete physical-device acceptance and obtain independent approval before merge.",
+  "next": "Complete exact-head #210 Full/Lite, docs, continuity and process-death validation on the reconciled mainline. Inspect APK/R8/SBOM/OSV/16 KB evidence, complete physical-device acceptance and obtain independent approval before merge.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -2214,8 +2214,8 @@
     "branch": "feature/unified-capability-catalog-20261216",
     "base_branch": "main",
     "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
-    "latest_observed_head_sha": "e114ce115f7294ecbfb67adae5a663bb916f9207",
-    "latest_source_head_sha": "e114ce115f7294ecbfb67adae5a663bb916f9207",
+    "latest_observed_head_sha": "5c5e5a70d67f77fc8192f39e38eef644e9cdce19",
+    "latest_source_head_sha": "5c5e5a70d67f77fc8192f39e38eef644e9cdce19",
     "version_commit_sha": "54d21434ca72ac5d4d07cdd1bdfb8e482989d5f5",
     "build_number": 380,
     "version_name": "1.10.326",
@@ -2265,23 +2265,23 @@
         "repair": "ci/test_build378_acceptance_contract.py now requires versionCode 380 and versionName 1.10.326"
       },
       "current_exact_head": {
-        "head_sha": "e114ce115f7294ecbfb67adae5a663bb916f9207",
-        "code_head_sha": "e114ce115f7294ecbfb67adae5a663bb916f9207",
+        "head_sha": "5c5e5a70d67f77fc8192f39e38eef644e9cdce19",
+        "code_head_sha": "5c5e5a70d67f77fc8192f39e38eef644e9cdce19",
         "docs_hygiene": {
-          "run_id": 49984720798,
-          "status": "success"
+          "run_id": 49985370515,
+          "status": "in_progress"
         },
         "continuity": {
-          "run_id": 49984720778,
-          "status": "success"
+          "run_id": 49985370549,
+          "status": "in_progress"
         },
         "android_full_lite": {
-          "run_id": 49984720735,
-          "status": "in_progress"
+          "run_id": 49985370522,
+          "status": "pending"
         },
         "process_death_no_replay": {
-          "run_id": 49984720730,
-          "status": "in_progress"
+          "run_id": 49985370464,
+          "status": "pending"
         },
         "apk_artifacts": "not yet produced or verified"
       }
