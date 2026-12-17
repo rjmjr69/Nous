@@ -15,11 +15,22 @@ object DiagnosticExportRedactor {
         RegexOption.IGNORE_CASE
     )
     private val bearerCredential = Regex("(?i)\\b(Bearer\\s+)[A-Za-z0-9._~+/=-]{8,}")
+    private val authorizationHeader = Regex("(?im)(\\bauthorization\\s*:\\s*)[^\\r\\n]+")
+    private val cookieHeader = Regex("(?im)(\\b(?:cookie|set-cookie)\\s*:\\s*)[^\\r\\n]+")
+    private val basicCredential = Regex("(?i)\\b(Basic\\s+)[A-Za-z0-9+/=]{8,}")
     private val credentialAssignment = Regex(
-        "(?i)\\b(api[_-]?key|x-api-key|access[_-]?token|refresh[_-]?token|client[_-]?secret|token|secret|private[_-]?key|session[_-]?id|password|passwd|authorization|cookie|set-cookie)\\b(\\s*[:=]\\s*)(?:\"[^\"]*\"|'[^']*'|[^\\s,;<>]+)"
+        "(?i)([\"']?(?:api[_-]?key|x-api-key|access[_-]?token|refresh[_-]?token|client[_-]?secret|token|secret|private[_-]?key|session[_-]?id|password|passwd)[\"']?\\s*[:=]\\s*)(?:\"[^\"]*\"|'[^']*'|[^\\s,;<>]+)"
     )
     private val queryCredential = Regex(
         "(?i)([?&](?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|token|password)=)[^&#\\s]+"
+    )
+    // Device-derived location is useful to the model but must not be copied into durable
+    // diagnostics or clipboard traces as if it were public source material.
+    private val privateLocationLine = Regex(
+        "(?im)(\\b(?:verified reverse-geocoded address|precise device location|device gps coordinates?)\\s*:\\s*)[^\\r\\n]+"
+    )
+    private val labeledCoordinates = Regex(
+        "(?i)\\b(?:latitude|longitude|lat|lon)\\s*[:=]\\s*-?\\d{1,3}(?:\\.\\d+)?"
     )
     private val jwt = Regex("\\beyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\b")
     private val recognizableToken = Regex(
@@ -31,11 +42,14 @@ object DiagnosticExportRedactor {
         val safeLimit = maxChars.coerceAtLeast(TRUNCATION_MARKER.length)
         var safe = value
             .replace(pemPrivateKey, "[REDACTED PRIVATE KEY]")
+            .replace(cookieHeader) { match -> match.groupValues[1] + "[REDACTED]" }
+            .replace(authorizationHeader) { match -> match.groupValues[1] + "[REDACTED]" }
             .replace(bearerCredential) { match -> match.groupValues[1] + "[REDACTED]" }
-            .replace(credentialAssignment) { match ->
-                match.groupValues[1] + match.groupValues[2] + "[REDACTED]"
-            }
+            .replace(basicCredential) { match -> match.groupValues[1] + "[REDACTED]" }
+            .replace(credentialAssignment) { match -> match.groupValues[1] + "[REDACTED]" }
             .replace(queryCredential) { match -> match.groupValues[1] + "[REDACTED]" }
+            .replace(privateLocationLine) { match -> match.groupValues[1] + "[REDACTED LOCATION]" }
+            .replace(labeledCoordinates, "[REDACTED COORDINATE]")
             .replace(jwt, "[REDACTED JWT]")
             .replace(recognizableToken, "[REDACTED TOKEN]")
         if (safe.length > safeLimit) {
