@@ -124,4 +124,11 @@ class LocalDeviceProviderTest {
         )
     }
 
+    @Test
+    fun starterDownloadRequiresUnmeteredNetworkUnlessOwnerExplicitlyAllowsMetered() {
+        assertTrue(LocalDeviceProvider.isStarterDownloadNetworkAllowed(isUnmetered = true, allowMetered = false))
+        assertTrue(!LocalDeviceProvider.isStarterDownloadNetworkAllowed(isUnmetered = false, allowMetered = false))
+        assertTrue(LocalDeviceProvider.isStarterDownloadNetworkAllowed(isUnmetered = false, allowMetered = true))
+    }
+
 }
