@@ -333,3 +333,19 @@ Enforced by: (test path, CI check, or setting)
 4. `source-limits` — file size and banned patterns.
 5. `docs-hygiene` — banned filename families, single-role documents, link check.
 6. `release` — tag-triggered, produces signed artifacts with checksums and attestation.
+
+
+## Phase 3 — Permission safety and owner-confirmed Android actions (2026-12-17)
+
+Implement the Android permission model as a task-time prerequisite system, not a first-launch permission sweep. Each capability must distinguish: manifest declaration, runtime/special access, Android default role, NOUS owner consent and actual executable handler. Revocation or missing access must degrade gracefully.
+
+First implementation slice (intended PR #223):
+- Gate full SMS inbox access on both `ROLE_ASSISTANT` selection and READ_SMS grant. Use Notification Access for recent message notifications where possible; do not prompt for restricted SMS permissions before the role is active.
+- Remove unused SEND_SMS, RECEIVE_SMS, SET_ALARM and RECORD_AUDIO manifest declarations. Use ACTION_SENDTO for SMS drafts, and only send a notification RemoteInput reply after a visible editable preview and owner confirmation. Recheck the same owner session immediately before dispatch.
+- Ensure invalid numbers, empty or oversized messages, stale notification actions and expired owner sessions fail closed.
+- Guard BluetoothAdapter state/name reads with BLUETOOTH_CONNECT on API 31+; show a readiness state instead of risking SecurityException. Keep legacy BLUETOOTH maxSdkVersion 30.
+- Audit all remaining manifest permissions against active call sites. CAMERA remains for the existing torch path pending focused verification; ACCESS_LOCAL_NETWORK remains for future SDK 37 local-device integrations but is requested only for a real owner-selected LAN task.
+
+Acceptance: pure unit tests for role/permission policy, number normalization, message bounds, owner-session identity, RemoteInput and composer fallback; exact-head Full/Lite + lint + R8 + SBOM/OSV; process-death/no-replay; docs hygiene and continuity; physical-device permission and messaging acceptance; independent review. No SMS send success is claimed when only the system composer was opened.
+
+Follow-on Phase 3 items: contextual assistant-role opt-in UI, notification listener/selected URI instrumentation, permission manifest audit report, Android Sharesheet adapter with EXTERNAL_WRITE risk and exact-content preview, then Bluetooth and local-network adapters.

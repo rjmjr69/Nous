@@ -1,3 +1,33 @@
+## PR223 exact-head continuity repair — 2026-12-17
+
+- Current PR #223 code head: 864476257ebab44992fe684a47052669df9230d3.
+- The process-death workflow now uses API30 AOSP ATD and the Lite package. Commit 326e9d3 also exports the bounded ADB wrapper into the child script, assembles Lite separately, and bounds PackageManager/install retries.
+- The previous API35 process-death run failed because the emulator's com.android.phone entered ANR while system_server was saturated; the test did not reach a NOUS replay assertion.
+- The AOSP ATD/Lite process-death run 50131988139 is in progress.
+- Android CI run 50131988214 failed at source verification before Gradle tests because the PR223 entries in docs/agent-state.json still referenced stale head SHAs for docs hygiene/continuity. Continuity run 50131988035 reported the same two fields; docs hygiene 50131988137 passed.
+- This is a continuity-ledger defect, not an app source/test failure. The current commit updates the recorded PR223 code head and check SHAs; exact-head CI must rerun.
+
+---
+
+## Live project continuation — 2026-12-17
+
+- Main remains Build378 (`6c360b88e494770e09a364e6989e048a12eaa951`); Build380 remains unmerged in PR #210.
+- Exact Build380 Full/Lite debug APK artifact `17149445918` and diagnostics `17149555731` were downloaded and independently verified. Full 51,932,470 bytes SHA-256 `61eb7793ee5abf4297cd85ddf39c66305bc1d2005f8c206d6490d8921047d4e0`; Lite 31,170,427 bytes SHA-256 `efc36c3430aec51292cbce978331b78670e33c70149efc17c1ed187bcc39e737`. Both version 1.10.326 / code 380; 970 Full and 970 Lite tests, zero failures/errors/skips. Debug-only; not production signed or physical-device accepted. The exact APKs are available as `NOUS-Build380-PR221-Full-debug.apk`, `NOUS-Build380-PR221-Lite-debug.apk` and the artifact ZIP in the ChatGPT handoff.
+- PR #221 A2A/capability branch current exact code head `6f4dff46ddd1d8dfc3585372915f06676312736a`; Android CI `50131239263` and process-death `50131239307` in progress; docs hygiene `50131239259` and continuity `50131239348` passed. The A2A HTTP fetcher is metadata-only and does not execute remote tasks.
+- PR #223 permission-safety branch uses the AOSP ATD API30 emulator runner. Its prior API35 process-death run `50128804021` failed because the emulator booted into a com.android.phone ANR and system_server saturation; no NOUS replay assertion was reached. The runner fix is in commit `4726c51`; exact-head checks must be rerun after this continuity update.
+- PR #211 FunctionGemma exact-head Android CI `50127768124` and process-death `50127768262` passed on AOSP ATD. It remains an optional local tool-router experiment pending held-out accuracy and device resource tests.
+- PR #212 assistant-role/AppFunctions probe uses the AOSP ATD runner; Android CI `50130900168` and process-death `50130900296` are in progress; docs `50130900308` and continuity `50130900368` passed.
+- OpenRouter OAuth PKCE is already wired into NOUS settings and stores the minted user credential in SecureKeyVault; no manual copy/paste is needed. Harden session persistence/expiry, 30-day NOUS key label, unlink semantics and advanced-only manual key entry. Free Only must keep verified $0 model filtering and no paid fallback.
+
+## Next actions
+1. Finish PR #221 exact-head Full/Lite and process-death; repair any test/compile failures without weakening DNS, size or redirect protections.
+2. Trigger/finish PR #223 exact-head checks with AOSP ATD; verify permission behavior and cancellation-safe SMS flow.
+3. Finish PR #212 AOSP ATD checks; keep AppFunctions probe diagnostic-only.
+4. Continue OpenRouter PKCE hardening and the Android 17 NSD/QR-paired local agent bridge.
+5. Keep PR #210/Build380 merge gates separate: fresh independent review, mainline reconciliation, owner-device acceptance, production signing and 16 KB page-size verification.
+
+---
+
 # Active NOUS Agent Handoff
 
 **Live checkpoint:** 2026-12-16 02:28 UTC, verified against live GitHub refs, Actions and build artifacts.
@@ -757,3 +787,33 @@ A final display-sink audit found two raw provider-name outputs remaining after t
 - No exact-head CI or process-death result found for this PR; all sanitizer changes remain unvalidated.
 - PR #199 latest head remains `6a01e1395d7212dcb689efd45cfadd7b53f606e3`, 121 ahead / 94 behind; bounded archive extraction repair is unvalidated.
 - PR #204/#205 exact-head workflows remain in progress. Do not close the draft legacy PRs or publish Build379.
+
+
+## Android permission safety and owner-confirmed messaging — 2026-12-17
+
+A separate, main-based workstream is committed on `feature/android-permission-safety-sms-flow-20261217` at code head `57b378c02483a31a1844e500ddca977b5d093830` (four commits ahead of main `6c360b88e494770e09a364e6989e048a12eaa951`). It is open as PR #223: https://github.com/rjmjr69/Nous/pull/223. This stream is independent of PR #221's capability bridge; it can be tested in parallel.
+
+Implemented:
+- SMS inbox reads require both actual Android `ROLE_ASSISTANT` selection and READ_SMS grant. The app does not prompt for READ_SMS before NOUS holds that role. Notification Access remains the lower-permission fallback.
+- Removed unused `SEND_SMS`, `RECEIVE_SMS`, `SET_ALARM` and `RECORD_AUDIO` manifest declarations. The current messaging path no longer uses SmsManager; drafts use Android ACTION_SENDTO. The current Clock action opens the alarm list only. Voice recognition is delegated to the system recognizer.
+- Legacy BLUETOOTH is limited to API 30. Bluetooth adapter state/name are not read on Android 12+ unless BLUETOOTH_CONNECT is granted; missing access is reported as a status, not a crash.
+- Added an editable SMS confirmation dialog. A live notification reply uses the original RemoteInput action only after owner confirmation and a same-owner-session recheck; if unavailable, NOUS opens Messages with a draft and explicitly tells the owner it was not sent.
+- Fixed independent Contacts/SMS permission request handling and the previously unconsumed pendingSmsConfirmation state. Invalid recipient numbers and blank/oversized/control-character message bodies fail closed.
+- Added policy/dispatcher unit tests for role gating, Bluetooth API-level permission requirements, owner-session changes, RemoteInput success/fallback and composer handoff.
+
+Exact-head CI has not yet completed on PR #223; all checks remain unverified. MainActivity was rebuilt from the current main baseline so the PR stays scoped (118 additions / 7 deletions in that file; 826 additions / 147 deletions across the PR). Next: open PR #223, run Full/Lite, lint, R8, SBOM/OSV, process-death, docs hygiene and continuity; fix failures without weakening safety checks; then test on the Galaxy S23 Ultra. Keep camera permission for the existing torch path pending a focused permission verification. Keep ACCESS_LOCAL_NETWORK declared for the SDK 37 local-device roadmap but request it only for a real owner-selected LAN task. READ_SMS remains a restricted permission requiring Play policy review; no SEND_SMS/RECEIVE_SMS permission is declared.
+
+## Parallel candidate status
+
+- PR #210 Build380: exact-head Android Full/Lite, process-death, docs hygiene and continuity passed on `4d4937f321f6f28086b5ff888f9475e3174c48a8`. Full/Lite debug APK artifact 17143677746 was retrieved and independently verified (version 1.10.326 / code 380); it is not production signed and Dropbox APK archive is still pending.
+- PR #221: process-death, docs hygiene and continuity passed on `f24cf28858eb17c13c0a29b79c7d36681c0d3e82`; Android Full/Lite run 50121082407 remains in progress.
+
+
+## PR #223 SMS action cancellation safety — 2026-12-17
+
+Commit 073bcd67587671f099bca57e8f514c0271d5bc3a updates SmsActionDispatcher to preserve coroutine cancellation across owner-session probes, notification reply callbacks and SMS composer launch. Cancellation is no longer swallowed or converted into an ordinary failure or fallback composer action. Cancellation returned inside Result.failure is propagated too. Four regression tests cover thrown cancellation, cancellation inside Result.failure, owner-session probe cancellation and composer cancellation. Arbitrary exception messages from an expired notification reply are no longer surfaced to the user; a safe bounded explanation is used. The explicit editable-draft confirmation remains in MainActivity; direct SmsManager sending remains prohibited.
+
+Exact-head Android Full/Lite run 50128673910, process-death run 50128674056, docs hygiene 50128673991 and continuity 50128673783 were triggered on source commit 073bcd67587671f099bca57e8f514c0271d5bc3a. This documentation-only follow-up will update the expected exact head; poll new gates before merge.
+
+
+The component-resolution cause is now confirmed: the PR #223 process-death script used relative component names such as package/.agent.AgentCrashProbeLauncherActivity. The Lite package suffix makes that resolve under com.aetherai.app.lite, while the debug-only probe classes are declared in the base namespace com.aetherai.app.agent. PR #211's passing runner uses fully qualified component names (package/com.aetherai.app.agent.AgentCrashProbeLauncherActivity and AgentCrashProbeService). Ported that test script as well as the Lite runner. This is a CI harness defect; no app permission or SMS implementation change is required to address it.

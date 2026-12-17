@@ -169,3 +169,13 @@ A session is not handoff-ready until:
 - the next action is executable without asking the owner to repeat context.
 
 **If an agent has insufficient time, it must stop at a safe checkpoint and write the handoff before doing more speculative work.**
+
+
+## Permission-sensitive external actions — 2026-12-17
+
+When resuming Android messaging work, preserve these invariants:
+- READ_SMS inbox access is available only while the Android default Assistant role is actually held and the owner has granted READ_SMS. Do not request it on first launch or before role selection.
+- Prefer Notification Access for recent messages. SMS drafts use ACTION_SENDTO and require the owner to press Send in the messaging app. Do not reintroduce SmsManager direct-send or SEND_SMS/RECEIVE_SMS permissions without a reviewed feature and distribution approval.
+- A notification RemoteInput reply is an external write. Show the exact editable text, require owner confirmation, bind the action to the current owner-session ID, and recheck that same ID immediately before sending.
+- Bluetooth status access on Android 12+ requires BLUETOOTH_CONNECT. If absent, report permission-not-granted and do not touch protected adapter fields.
+- Permission readiness is not NOUS owner authorization. A granted Android permission never substitutes for an explicit owner approval on a sensitive action.
