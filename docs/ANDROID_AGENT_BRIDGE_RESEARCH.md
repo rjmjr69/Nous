@@ -130,7 +130,7 @@ NOUS itself is the coordinator. It can use local or remote agent runtimes as col
 CodeRabbit review of the first passing candidate identified three functional issues and four architecture risks. The following changes were committed on this feature branch after verifying each finding against source:
 
 - Cancellation is rethrown from AppFunctions registration instead of being converted into an availability failure.
-- The two known-free research tool registrations now declare `estimatedCostMicros = 0L`, satisfying the fail-closed exposure policy; unknown costs remain excluded.
+- The two known-free research tool registrations now declare `estimatedCostMicros = 0L`, satisfying the fail-closed AppFunctions exposure policy. Unknown-cost entries remain excluded from this narrow executable AppFunctions allowlist, but the broader unified capability catalog retains unknown-cost descriptors for owner review and the resolver blocks execution until explicit authorization.
 - Connected-assistant revocation is durably saved before Android registration changes. Enabling is persisted only after platform registration succeeds; a failed persistence attempts to disable registrations.
 - A revocable authorization callback is carried into `AgentTaskExecutor` and checked immediately before tool dispatch; the service rechecks consent/owner/runtime before returning results.
 - AppFunctions research calls no longer write progress checkpoints into the owner's shared recovery history, preventing routine public lookups from evicting owner task-recovery records.
@@ -362,7 +362,7 @@ The unified catalog remains metadata only. It cannot hold arbitrary executable l
 ### Capability lifecycle
 
 1. Discover from built-in adapters, explicit user connections, Android-supported metadata, curated registries or owner-entered endpoints.
-2. Normalize and validate descriptor fields; reject malformed schemas, unknown cost, unsupported versions and untrusted endpoint changes.
+2. Normalize and validate descriptor fields; reject malformed schemas, unsupported versions and untrusted endpoint changes. Retain unknown-cost descriptors for owner review, but return NEEDS_OWNER_ACTION and block routing until the owner explicitly authorizes the cost.
 3. Show the owner what capability, publisher, data access, cost and location are involved before connecting.
 4. Authenticate through the vendor's official OAuth/API flow; store endpoint-specific tokens in the encrypted vault.
 5. Grant only the smallest necessary capability and data scope.
@@ -718,7 +718,7 @@ Verified from source:
 - The SDK's own SECURITY.md says it does not enforce inbound/outbound authentication, TLS policy or declared AgentCard SecuritySchemes; these remain the host application's responsibility.
 - Security advisory GHSA-4fpj-g9jf-9rgg documents an Android synchronous POST redirect-following regression in 1.3.0.Final, corrected in 1.3.2.Final. Any SDK experiment must use at least 1.3.2.Final; prefer the latest verified release and run the security suite.
 
-**Architecture decision:** Do not add the A2A SDK dependency yet. NOUS's existing Ktor stack already supports the DNS, redirect, timeout and HTTPS controls required by the mission. Implement a minimal A2A 1.0 JSON-RPC/SSE adapter over the existing hardened Ktor transport first, while using the official SDK and TCK as protocol references. Revisit the official SDK only if its dependency graph is small and a custom transport can preserve NOUS endpoint/DNS policy.
+**Architecture decision:** Do not add the A2A SDK dependency yet. The existing Ktor client provides bounded timeouts, HTTPS and redirect controls, but the current DNS destination policy is attached to a separate OkHttp client and is not automatically applied to Ktor. Implement a minimal A2A 1.0 JSON-RPC/SSE adapter over Ktor only after adding explicit DNS/IP destination validation, redirect rejection or revalidation, strict origin parsing and TLS checks. Use the official SDK and TCK as protocol references. Revisit the SDK only if it can preserve NOUS endpoint/DNS policy without unacceptable dependency or DEX cost.
 
 ### A2A client requirements before any remote agent can be used
 
