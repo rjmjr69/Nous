@@ -199,7 +199,7 @@ The current AetherAI/app/proguard-rules.pro includes the broad rule **-keep clas
 
 ### Current toolchain and release facts
 
-- Kotlin 2.5.0 is stable, but KSP 2.3.15 only documents KGP compatibility through 2.4.x. Do not upgrade the app compiler until KSP explicitly supports KGP 2.5.x.
+- Kotlin 2.5.0 is stable. KSP evidence is contradictory: the official quickstart uses KGP 2.5.0 + KSP 2.3.15 and KSP2's release docs say versions are decoupled, while the KSP overview table still lists KGP through 2.4.x. This is not a confirmed blocker. After Build380 is green, run an isolated canary with KGP/Compose 2.5.0 + current AGP 9.1.1 / Gradle 9.3.1 / KSP 2.3.15 and verify AppFunctions code generation, Full/Lite, R8 and process-death before production upgrade.
 - LiteRT-LM upstream v0.20.2 is newer than the Android Maven artifact currently listed (0.20.1). Keep the pinned Android artifact until Google publishes/validates 0.20.2 for Android.
 - AGP 9.1.1 already enables optimized resource shrinking and default R8 class repackaging. Do not adopt AGP 9.3-only DSL prematurely.
 - Model weights remain outside APKs. The Qwen3 starter is quantized INT4 and is now Wi-Fi/unmetered by default; mobile data requires a separate explicit 347 MB consent action.
