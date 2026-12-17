@@ -30,8 +30,8 @@ import kotlinx.coroutines.job
 import kotlinx.coroutines.ensureActive
 
 enum class LocalAcceleratorMode(val id: String, val label: String) {
-    AUTO("auto", "Auto (NPU -> GPU -> CPU)"),
-    NPU("npu", "NPU (Neural Engine / Hexagon)"),
+    AUTO("auto", "Auto (available accelerators)"),
+    NPU("npu", "NPU (requires Qualcomm QAIRT / QNN runtime)"),
     GPU("gpu", "GPU (OpenCL)"),
     CPU("cpu", "CPU (ARM NEON)");
 
@@ -131,7 +131,15 @@ class LocalDeviceProvider(
     private val acceleratorModeProvider: () -> LocalAcceleratorMode
 ) : AiProvider {
     override val id: String = "local_device"
-    override val displayName: String = if (LocalEngineHolder.isAvailable) "On-Device Local AI (NPU / GPU)" else "On-Device Local AI (full runtime required)"
+    override val displayName: String = if (LocalEngineHolder.isAvailable) {
+        if (hasQnnNpuRuntime(appContext.applicationInfo.nativeLibraryDir)) {
+            "On-Device Local AI (NPU / GPU / CPU)"
+        } else {
+            "On-Device Local AI (GPU / CPU)"
+        }
+    } else {
+        "On-Device Local AI (full runtime required)"
+    }
     override val supportsImages: Boolean = false
 
     override suspend fun generateReply(
@@ -816,10 +824,10 @@ class LocalDeviceProvider(
             }
             val is64 = Build.SUPPORTED_64_BIT_ABIS.isNotEmpty()
             val socLower = soc.lowercase()
+            val hasQnnRuntime = hasQnnNpuRuntime(context.applicationInfo.nativeLibraryDir)
             val recommended = when {
                 !is64 || totalMb < 4096L -> LocalAcceleratorMode.CPU
-                socLower.contains("qualcomm") || socLower.contains("sm8") || socLower.contains("tensor") || socLower.contains("mediatek") || socLower.contains("mt69") ->
-                    LocalAcceleratorMode.AUTO
+                hasQnnRuntime -> LocalAcceleratorMode.AUTO
                 else -> LocalAcceleratorMode.GPU
             }
             return LocalDeviceHardwareReport(
@@ -839,20 +847,39 @@ class LocalDeviceProvider(
             return !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
         }
 
+        private val REQUIRED_QNN_RUNTIME_LIBRARIES = setOf(
+            "libQnnHtp.so",
+            "libQnnSystem.so",
+            "libQnnHtpPrepare.so"
+        )
+
+        /**
+         * LiteRT-LM's Qualcomm NPU backend needs QAIRT/QNN and dispatch libraries.
+         * Do not infer NPU support from a Snapdragon chipset alone: the runtime must
+         * actually be packaged in this app's nativeLibraryDir.
+         */
+        fun hasQnnNpuRuntime(nativeLibraryDir: String): Boolean {
+            val names = File(nativeLibraryDir).listFiles()?.map { it.name }?.toSet().orEmpty()
+            return REQUIRED_QNN_RUNTIME_LIBRARIES.all(names::contains) &&
+                names.any { it.startsWith("libQnnHtp") && it.endsWith("Stub.so") }
+        }
+
         fun buildBackendCandidates(
             mode: LocalAcceleratorMode,
-            socHint: String = ""
+            socHint: String = "",
+            npuRuntimeAvailable: Boolean = false
         ): List<LocalAcceleratorMode> {
             val socLower = socHint.lowercase()
-            val isNonQualcommKnown = socLower.contains("mediatek") ||
-                socLower.contains("exynos") || socLower.contains("unisoc") || socLower.contains("mt6")
+            val isQualcomm = socLower.contains("qualcomm") ||
+                socLower.contains("sm8") || socLower.contains("snapdragon")
+            val useNpu = npuRuntimeAvailable && isQualcomm
+            val acceleratedCandidates = if (useNpu) {
+                listOf(LocalAcceleratorMode.NPU, LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU)
+            } else {
+                listOf(LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU)
+            }
             return when (mode) {
-                LocalAcceleratorMode.AUTO -> if (isNonQualcommKnown) {
-                    listOf(LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU)
-                } else {
-                    listOf(LocalAcceleratorMode.NPU, LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU)
-                }
-                LocalAcceleratorMode.NPU -> listOf(LocalAcceleratorMode.NPU, LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU)
+                LocalAcceleratorMode.AUTO, LocalAcceleratorMode.NPU -> acceleratedCandidates
                 LocalAcceleratorMode.GPU -> listOf(LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU)
                 LocalAcceleratorMode.CPU -> listOf(LocalAcceleratorMode.CPU)
             }
