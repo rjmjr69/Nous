@@ -84,3 +84,7 @@ NOUS is an interoperable Android assistant and task-execution orchestrator. The 
 ## Build identity contract
 
 The repository source-verification contract now requires versionCode 380 and versionName 1.10.326 for the active Build380 candidate. Build379 remains the historical PR #207 artifact; it must not be reused as the candidate build identity.
+
+## Lean core audit — 2026-12-17
+
+Added `docs/LEAN_CORE_AND_FEATURE_TRIM_PLAN_2026-12-17.md` after auditing the Build380 branch. The audit records 130 Kotlin app source files, a 12,222-line / ~692 KB MainActivity, the direct runtime dependency set, provider catalog breadth, manifest permissions/services and specialist feature candidates. No code feature or permission was removed in this documentation-only step. The next phase is exact-SHA Full/Lite APK Analyzer/R8/dependency evidence, followed by safe UI simplification and optional-feature separation. Preserve owner authorization, encrypted restore, capability routing, MCP/AppFunctions, local AI and process-death recovery.
