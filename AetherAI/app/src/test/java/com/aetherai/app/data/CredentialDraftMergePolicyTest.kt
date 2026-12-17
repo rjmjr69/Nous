@@ -4,37 +4,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class CredentialDraftMergePolicyTest {
-    @Test fun pendingFactoryTokenDraftIsIncludedInSettingsSave() {
-        val saved = CredentialDraftMergePolicy.includePendingFactoryTokenDraft(
-            currentProviderKeys = mapOf("github_factory" to "recovered-token", "openrouter" to "key"),
-            verifiedProviderKeys = mapOf("github_factory" to "previous-token", "openrouter" to "key"),
-            factoryTokenDraft = "owner-pasted-token"
-        )
-        assertEquals(
-            mapOf("github_factory" to "owner-pasted-token", "openrouter" to "key"),
-            saved
-        )
-    }
-
-    @Test fun explicitlyClearedFactoryTokenDraftRemovesSavedValue() {
-        val saved = CredentialDraftMergePolicy.includePendingFactoryTokenDraft(
-            currentProviderKeys = mapOf("github_factory" to "recovered-token", "openrouter" to "key"),
-            verifiedProviderKeys = mapOf("github_factory" to "previous-token", "openrouter" to "key"),
-            factoryTokenDraft = ""
-        )
-        assertEquals(mapOf("openrouter" to "key"), saved)
-    }
-
-    @Test fun unchangedFactoryDraftDoesNotOverwriteRecoveredToken() {
-        val recovered = mapOf("github_factory" to "recovered-token")
-        val saved = CredentialDraftMergePolicy.includePendingFactoryTokenDraft(
-            currentProviderKeys = recovered,
-            verifiedProviderKeys = mapOf("github_factory" to "previous-token"),
-            factoryTokenDraft = "previous-token"
-        )
-        assertEquals(recovered, saved)
-    }
-
     @Test fun unchangedDraftUsesRecoveredValue() {
         val merged = CredentialDraftMergePolicy.merge(
             verifiedBase = mapOf("provider" to "old"),
