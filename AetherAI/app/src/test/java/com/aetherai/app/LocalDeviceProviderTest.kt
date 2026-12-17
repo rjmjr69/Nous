@@ -91,7 +91,7 @@ class LocalDeviceProviderTest {
             ChatMessage(text = "Hi there!", fromUser = false),
             ChatMessage(text = "Summarize quantum entanglement.", fromUser = true)
         )
-        val formatted = LocalDeviceProvider.buildConversationPrompt(history, "Be concise.")
+        val formatted = LocalDeviceProvider.buildConversationPrompt(history)
         assertTrue(formatted.contains("User: Hello"))
         assertTrue(formatted.contains("Assistant: Hi there!"))
         assertTrue(formatted.endsWith("User: Summarize quantum entanglement."))
@@ -309,6 +309,28 @@ class LocalDeviceProviderTest {
 
         assertTrue(closed)
         assertTrue(lateGeneration.await())
+    }
+
+    @Test
+    fun localPromptExcludesToolProtocolAndBoundsHistory() {
+        val history = listOf(
+            ChatMessage(text = "old turn", fromUser = true),
+            ChatMessage(
+                text = "secret tool result",
+                fromUser = false,
+                protocolRole = "tool",
+                toolCallId = "call-1"
+            )
+        ) + (0 until 10).map { index ->
+            ChatMessage(text = "turn-$index " + "x".repeat(1_500), fromUser = index % 2 == 0)
+        }
+
+        val prompt = LocalDeviceProvider.buildConversationPrompt(history)
+
+        assertTrue(prompt.length <= 8_000)
+        assertTrue(prompt.contains("turn-9"))
+        assertTrue(!prompt.contains("secret tool result"))
+        assertTrue(!prompt.contains("old turn"))
     }
 
 }
