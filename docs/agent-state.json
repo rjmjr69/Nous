@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T16:18:00Z",
+  "updated_at_utc": "2026-12-17T17:05:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -38,13 +38,13 @@
     "pr": 210,
     "url": "https://github.com/rjmjr69/Nous/pull/210",
     "branch": "feature/unified-capability-catalog-20261216",
-    "head_sha": "0fd362f38b9c93e9f62a6b4fa3e0ad7e758b4133",
-    "code_head_before_ledger_commit": "6ca598a93878cd0bd210d0e1b2df37a40e48c760",
+    "head_sha": "363e0209dda2e2f14630cf6a7e424b4e8cd01baa",
+    "code_head_before_ledger_commit": "be60b7320fde798cb4dd5656b26950807111edab",
     "base": "main",
     "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
     "main_is_ancestor": true,
     "purpose": "Build380 keyless-first Android assistant: Gemini Nano where runtime-supported, Full-only optional Qwen3 local inference, safe saved-provider normalization and one-time setup prompt, unified read-only capability catalog, hardened model vault and serialized LiteRT-LM lifecycle.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_PASSED",
+    "status": "OWNER_FULL_QA_ACCEPTED_DOWNLOAD_NAVIGATION_FIX_AWAITING_CI",
     "ahead_behind": {
       "ahead": 421,
       "behind": 0
@@ -80,17 +80,24 @@
         "status": "success",
         "head_sha": "0fd362f38b9c93e9f62a6b4fa3e0ad7e758b4133",
         "note": "Artifact 17134889059; Full 51,916,086 bytes SHA-256 679b168e29517df69fec49cb6e816fe239953a077e1321cc7d10c17f66b4447a package com.aetherai.app; Lite 31,137,659 bytes SHA-256 ec29a0fa68466d4a28734055aad0ce6493a59d1f8e48d4098dfdbea78039547d package com.aetherai.app.lite; Build380 / 1.10.326 / versionCode 380."
+      },
+      {
+        "name": "Model download guide can be dismissed during active download",
+        "status": "implemented_pending_ci_and_device_test",
+        "head_sha": "be60b7320fde798cb4dd5656b26950807111edab",
+        "note": "Android Back/outside dismissal and explicit Run in background action close the guide while download coroutine remains in parent screen scope. Cancel download remains separate. Physical transfer-continuity test is pending."
       }
     ],
     "owner_gates": [
-      "Physical Galaxy S23 Ultra install and ordinary-Q&A acceptance using Full; verify Gemini Nano runtime fallback and optional Qwen3 0.6B local inference.",
+      "Verify the model-download guide can be closed during Wi-Fi and owner-approved mobile-data transfers, download continues, cancel still cancels, completion/error is visible, and reopening cannot launch a duplicate transfer.",
+      "Test optional Qwen3 0.6B local setup/inference on the S23 Ultra; Gemini Nano direct support is not listed for this device.",
       "Verify signing/install compatibility and 16 KB alignment; test answer correctness, RAM, thermal and battery behavior.",
-      "Obtain independent human approval; automated COMMENTED reviews do not satisfy approval. All 23 inline review threads are resolved.",
-      "Bind Context7 query-docs and resolve-library-id review/fingerprints together, and bind Penpot inspection approval/fingerprint to the actual fixed bridge definition before production callers rely on catalog readiness.",
-      "Archive verified Full/Lite APKs, source, diagnostics and SBOM evidence in Dropbox.",
+      "Obtain independent human approval; automated COMMENTED reviews do not satisfy approval. All 23 inline review threads were previously resolved.",
+      "Bind Context7 query-docs and resolve-library-id review/fingerprints together, and bind Penpot inspection approval/fingerprint to the actual fixed bridge definition.",
+      "Archive verified Full/Lite APKs, source, diagnostics and SBOM in Dropbox.",
       "After owner/device and review gates, merge PR #210, verify resulting main SHA, and run post-merge main CI before declaring Build380 integrated."
     ],
-    "next": "Deliver the verified Build380 Full Debug APK for physical Galaxy S23 Ultra Q&A testing; independently review compound Context7/Penpot approval fingerprints, obtain human approval, and archive verified APK/source/diagnostics/SBOM in Dropbox before merging.",
+    "next": "Run fresh Full/Lite Android CI and process-death tests on the download-guide fix; then verify on owner device that closing the guide leaves the download active, cancellation works, and reopen does not permit duplicate download. Continue Context7/Penpot approval review and integration gates.",
     "artifact_evidence": {
       "workflow_run_id": "50093596931",
       "workflow_run_number": 4214,
@@ -141,6 +148,14 @@
       "classification": "DEBUG_TEST_ONLY",
       "production_release_signed": false,
       "attestation": "DEFERRED_UNTIL_RELEASE"
+    },
+    "owner_device_acceptance": {
+      "status": "PASS",
+      "build": "Build380 Full Debug",
+      "version": "1.10.326",
+      "package": "com.aetherai.app",
+      "owner_feedback": "Installed successfully; ordinary questions return answers; NOUS visibly reports its actions/recovery activity including agent rollbacks.",
+      "limitations": "Does not prove local Qwen3 inference or Gemini Nano availability on the device."
     }
   },
   "component_branch_evidence": {
@@ -724,7 +739,7 @@
     "Independent human approval is required before merge.",
     "Do not merge PR #207 separately; it is consolidated into PR #210."
   ],
-  "next_action": "Deliver Build380 Full Debug APK for Galaxy S23 Ultra physical Q&A testing; review Context7/Penpot compound approval fingerprints, obtain independent human approval, archive verified artifacts in Dropbox, then merge only after owner acceptance and post-merge main CI.",
+  "next_action": "Validate Build380 download-guide navigation fix with exact-head Full/Lite Android CI and physical device transfer-continuity/cancellation/reopen tests. Do not merge until review and remaining acceptance gates pass.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -782,18 +797,13 @@
     }
   },
   "last_completed": {
-    "action": "Repaired Build380 MainActivity scope error, passed exact-head Android/process-death/docs/continuity gates, and verified Full/Lite debug APK hashes and metadata.",
+    "action": "Owner physically installed Build380 Full, confirmed ordinary Q&A works and agent/recovery actions are visible; fixed inability to leave optional model download guide while download is active.",
     "evidence": [
+      "owner_device_acceptance:Build380_Full_QA_PASS",
       "pr:210",
-      "head:0fd362f38b9c93e9f62a6b4fa3e0ad7e758b4133",
-      "android_run:50093596931",
-      "process_death_run:50093596889",
-      "docs_run:50093597137",
-      "continuity_run:50093596886",
-      "apk_artifact:17134889059",
-      "diagnostics_artifact:17134878919",
-      "source_archive:17135119942",
-      "supply_chain_artifact:17135224690"
+      "ui_fix_commit:be60b7320fde798cb4dd5656b26950807111edab",
+      "changelog_commit:47057013834dfd297958648b0a3367f9b0fa9ed9",
+      "active_handoff_commit:363e0209dda2e2f14630cf6a7e424b4e8cd01baa"
     ]
   },
   "mainline_validation": {
@@ -867,7 +877,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Switch Gradle 9.3.1 bootstrap to the official downloads.gradle.org direct CDN with the same pinned SHA-256, update the host allowlist/security test, then rerun exact-head Full/Lite and process-death.",
+  "next": "Validate Build380 download-guide navigation fix with exact-head Full/Lite Android CI and physical device transfer-continuity/cancellation/reopen tests. Do not merge until review and remaining acceptance gates pass.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
