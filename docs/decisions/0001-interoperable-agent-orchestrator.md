@@ -103,3 +103,8 @@ A separate Full-only FunctionGemma local tool-router POC is underway in PR #211.
 ## Android and remote-agent constraints — 2026-12-17
 
 AppFunctions must be treated directionally: NOUS can expose its owner-gated functions to Gemini/authorized assistants, but NOUS cannot assume it may invoke every other app's AppFunctions. The current AOSP permission reference indicates system/trusted-assistant restrictions; a device-level permission/role probe is required before implementation. A2A Java SDK now has a dedicated Android HTTP/SSE client worth evaluating for dependency/DEX impact before selecting a custom Ktor client. Bixby has no general reverse-control API identified; SmartThings is a possible optional OAuth integration but requires a public HTTPS service endpoint and paid Developer/Business plan for production. These constraints preserve the free-first, least-privilege mission.
+
+
+## A2A transport and AppFunctions direction decision — 2026-12-17
+
+NOUS will initially implement A2A 1.0 JSON-RPC/SSE over the existing hardened Ktor transport, not add the official A2A Java SDK dependency. The official SDK Android transport is useful protocol reference but does not expose a public custom DNS resolver and delegates authentication/TLS/SecurityScheme enforcement to the host; its Android redirect regression was fixed in 1.3.2.Final. AppFunctions remains a supported inbound Gemini-to-NOUS integration; outbound cross-app invocation requires a runtime-confirmed privileged permission. PR #212 adds a diagnostics-only probe and never requests the role or permission.
