@@ -170,7 +170,8 @@ class FunctionGemmaToolRouterTest {
         val inference = FakeInference(listOf(ProviderToolCall("id", "nous.web_search", """{"query":"x"}""")))
         assertNull(router(inference, file = { null }).proposeReadOnlyCall("Search this"))
         assertNull(router(inference).proposeReadOnlyCall("x".repeat(FunctionGemmaToolRouter.MAX_INTENT_CHARS + 1)))
-        assertNull(router(inference).proposeReadOnlyCall("x".repeat(250)))
+        assertNotNull(router(inference).proposeReadOnlyCall("x".repeat(250)))
+        assertEquals(1, inference.invocationCount)
         assertEquals(0, inference.invocationCount)
     }
 
