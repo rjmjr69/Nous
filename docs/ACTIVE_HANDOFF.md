@@ -1,3 +1,18 @@
+# Build380 owner feedback — model-download navigation hardening — 2026-12-17
+
+**Owner device acceptance:** The owner installed Build380 Full and confirmed ordinary questions return answers. The owner also confirmed NOUS visibly reports the actions it took and its recovery path, including agent rollbacks. This confirms Full's ordinary Q&A path on the owner's phone; optional Qwen3 local inference remains unverified.
+
+**Owner-reported UI defect:** After choosing Wi-Fi or explicitly approved mobile data for the optional 347 MB Qwen3 model, the guide had no exit while the transfer was active.
+
+**Committed fix sequence on PR #210:**
+- `be60b7320fde798cb4dd5656b26950807111edab`: allow Android Back/outside dismissal and add a close action while transfer continues in the parent NOUS screen coroutine scope.
+- `76e29b2f2c53aa0133426c4edbdb535ef06e80aa` and `1ca8c43633cdc9e5bf4c49cb29a4278dceb53803`: expose download progress and failure/cancellation in the persistent local-engine status; label action **Close · keep downloading** to avoid implying an OS-level background service.
+- `64b2e69f7e3ea43b28f91e6fd2baf1ec64bbdba0`, `e552701eb133544a01f5a9a6b89563865926294f` and `1bdf303d36d2d8633d2aabbaf7844521e39dc914`: serialize starter downloads with a `LocalModelDownloadGate` and add a coroutine concurrency regression test. Reopening and explicitly starting a second transfer waits for the active transfer; after a successful first transfer the exact-size/SHA-256 verified model is reused rather than deleting/racing the active partial file.
+- Changelog update: `6e2e5ab2e086faea73f3c71eb2c39eed667cc02f`.
+
+**Validation still required:** Fresh exact-head Full/Lite Android CI, lint/R8/size/SBOM/OSV and process-death checks have not yet been observed for these commits. Physical-device verification remains required for Back/Close while transferring, progress after closing, cancellation/partial cleanup, reopening, and duplicate-download prevention. The previously delivered Build380 APKs predate this fix and must not be described as containing it.
+
+---
 # Owner device acceptance and local-model navigation fix — 2026-12-17
 
 **Owner acceptance:** Build380 Full installed and successfully answered ordinary questions on the owner's phone. The owner also confirmed that NOUS exposed its actions/recovery path, including agent rollbacks. This is the first physical-device Q&A acceptance for the Full test APK. It does not establish local Qwen3 inference on this device.
