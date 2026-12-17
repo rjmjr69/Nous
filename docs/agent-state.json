@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-16T02:29:06.471Z",
+  "updated_at_utc": "2026-12-17T23:45:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1778,5 +1778,12 @@
     "interpretation": "PR199 has 17/17 and PR203 9/9 inline threads resolved; PR205 has 3/3 resolved; PR204 has no current review evidence. Resolved comments are not approvals. Both active candidates require fresh independent review and an authorized approval. Branch-protection API read returned 403.",
     "latest_review_state": "COMMENTED/REVIEW_IN_PROGRESS",
     "approvals_current_candidates": 0
+  },
+  "latest_owner_update": {
+    "date": "2026-12-17",
+    "pr": 211,
+    "branch_head": "updated_by_followup_commit",
+    "summary": "## 2026-12-17 FunctionGemma context and proposal hardening  Commits `46982ef4adaf7ec67122353eebea624672ca7364`, `dbf5f9a112c86778e580533d5f4acd71d6f99114`, `8379e163836d5c27d006ae0ae61c2cf631eac77e` and `c3b3409a7fc9343efb928efcc23e1938f28e9365` add a conservative preflight budget for FunctionGemma's 512-token context, reserve 64 output tokens plus a safety margin, bound accepted intent to 256 characters and tool declarations to two, and reject oversized prompt/tool schemas before inference. The shared system instruction is used by both router and LiteRT adapter. Raw multi-call batches are rejected before filtering, cancellation propagates, and the model remains proposal-only. Exact-head Android and process-death checks are pending; Docs and continuity passed.",
+    "exact_head_validation": "pending"
   }
 }
