@@ -1,7 +1,7 @@
 package com.aetherai.app.data
 
 import com.google.mlkit.genai.prompt.Content
-import com.google.mlkit.genai.prompt.ExperimentalGenAiApi
+import com.google.mlkit.genai.common.ExperimentalGenAiApi
 import com.google.mlkit.genai.prompt.GenerateContentRequest
 import com.google.mlkit.genai.prompt.SystemInstruction
 import com.google.mlkit.genai.prompt.TextPart
