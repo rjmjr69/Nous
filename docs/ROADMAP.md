@@ -5,15 +5,15 @@
 **Owner:** repository owner
 **Rule of this document:** a rule that has no enforcement mechanism is deleted, not written down.
 
-## Current Build380 code checkpoint — 2026-12-17 06:15 UTC
+## Current Build380 code checkpoint — 2026-12-17 06:35 UTC
 
-PR #210 source head at this checkpoint: `5c5e5a70d67f77fc8192f39e38eef644e9cdce19`, 339 ahead / 0 behind current main `6c360b88e494770e09a364e6989e048a12eaa951`. The feature branch has been reconciled with main; the merge commit preserves the newer native-role Gemini Nano request-policy tests. Build380 / 1.10.326 remains unmerged; Build378 / 1.10.324 remains the latest integrated app.
+PR #210 source head at this checkpoint: `76b154b7d5f16736d0d40eddb8a34ae44fef0b0f`; current main is `6c360b88e494770e09a364e6989e048a12eaa951`. The feature branch is reconciled with main (0 behind). Current candidate is Build380 / 1.10.326; Build378 / 1.10.324 remains the latest integrated app. The PR is still unmerged.
 
-Exact-head CI on the source head is being refreshed after the native multi-turn Prompt API correction: Docs hygiene `49985370515` and Continuity `49985370549` are in progress; Android Full/Lite `49985370522` and process-death/no-replay `49985370464` are pending. No Build380 APK artifact is verified.
+The latest CI workflow snapshot on PR head `2a0bc09b4d901d94b7f9a0ed0e0b811bf3a1b62d` had Android Full/Lite and process-death pending, Docs hygiene pending and Continuity queued. A later continuity ledger refresh creates another docs-only head; always verify the live PR head before counting results. No Build380 APK artifact is verified.
 
-Current implementation includes keyless Gemini Nano with native USER/MODEL turns, separate system instructions and bounded context; optional verified Qwen3 INT4 starter; explicit unmetered-by-default downloads and bounded model import; canonical private model-vault path containment; serialized LiteRT-LM Engine/Conversation lifecycle and cancellation; Qualcomm NPU routing gated by packaged QNN/HTP runtime plus exact SoC model matching; unified read-only capability catalog; R8 keep-rule narrowing and minified Full/Lite release-size measurement.
+Current implementation includes keyless first-run onboarding by default; keyless Gemini Nano with native USER/MODEL multi-turn requests; optional verified Qwen3 INT4 starter; explicit unmetered-by-default downloads and bounded model import; canonical private model-vault path containment; serialized LiteRT-LM Engine/Conversation lifecycle and cancellation; Qualcomm NPU routing gated by packaged QNN/HTP runtime plus exact SoC model matching; unified read-only capability catalog; R8 keep-rule narrowing and minified Full/Lite release-size measurement.
 
-Current modernization research is in `docs/KEYLESS_AI_AND_KOTLIN_MODERNIZATION.md`. Kotlin 2.5.0 + KSP 2.3.15 is now an officially documented combination; test Kotlin/Compose plugin 2.5.0 as an isolated canary on current AGP 9.1.1/Gradle 9.3.1 after Build380 stabilizes; update Compose BOM separately; retain LiteRT-LM Android 0.20.1 until 0.20.2 is published to Maven; implement Firebase AI Logic only after owner App Check setup; verify 16 KB native alignment before release.
+Current Kotlin research confirms Kotlin 2.5.0 with KSP 2.3.15 in the official KSP quickstart. After Build380 stabilizes, test Kotlin/Compose plugin 2.5.0 + KSP 2.3.15 as an isolated canary on current AGP 9.1.1 / Gradle 9.3.1. Compose BOM remains a separate upgrade. Firebase AI Logic still requires owner project/App Check setup. Verify 16 KB native alignment before release.
 
 
 ## Live Build380 continuation checkpoint — 2026-12-17
