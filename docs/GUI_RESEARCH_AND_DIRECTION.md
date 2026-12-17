@@ -176,3 +176,32 @@ All user-facing provider-attribution sinks in MainActivity now use `ProviderAttr
 Exact-head Android logs identified a Kotlin syntax error at `MainActivity.kt:11077`: the PR #203 progressive-disclosure port duplicated the provider badge and inserted an extra closing brace, closing the message `Column` before its remaining content. The duplicate block and premature brace are removed; the original header badge is retained and raised to 11sp. The responding adapter is labelled `Responding provider` in both the bubble and copied diagnostics; `message.providerName` is not represented as the owner's configured primary provider.
 
 The process-death log showed the emulator itself exited before ADB became available: the GitHub-hosted runner is x86_64, while the workflow installed an arm64-v8a AOSP ATD system image. QEMU explicitly rejected the architecture mismatch. The workflow now uses the API 30 AOSP ATD x86_64 image (stable channel default), appropriate to the Linux runner. This validates the CI emulator architecture only; it is not a substitute for physical ARM64 owner acceptance.
+
+
+## Visual identity reset — Build380 candidate, December 17, 2026
+
+Owner feedback is explicit: the GUI still feels stale, non-fluid, bland and visually dull. Progressive disclosure is useful but insufficient. Visual identity is now a first-class delivery track.
+
+### Binding visual direction
+- Original NOUS artwork only. Build and own primary identity marks and navigation glyphs as vector paths in CustomBrandGraphics.kt. Do not use generic Material/Lucide glyphs for primary NOUS identity or navigation. Do not copy another assistant's logo.
+- Aether Sigil: a custom woven/orbital core with subtle light, orbit and sparkle. It is the primary idle-state identity mark; animate only while the welcome/idle surface is visible.
+- Fluid but quiet: slow, low-frequency motion, soft radial and sweep gradients, restrained glow and purposeful transition cues. Motion must signal actual state, not fake AI work.
+- Minimal chat-first composition: keep conversation central; no dashboard card grid, persistent diagnostics clutter, extra onboarding instructions or exposed configuration fields. Reveal advanced capabilities only when relevant.
+- Sparkle/glow must not reduce text contrast, mask controls or communicate false online/working status.
+- Battery/performance: no always-on animation outside the visible idle surface; prefer draw-phase updates, honor system reduced-motion and stop motion when off-screen/backgrounded.
+- Maintain 48dp actionable targets, semantic descriptions, scalable text and clear selected/unselected states. Icons must remain recognizable without color alone.
+
+### Build380 visual implementation checkpoint
+- Added NousAetherSigil vector Canvas artwork with a low-frequency orbit/breathe/sparkle animation.
+- Added NousOriginalGlyph family for Chat, Tasks, Search and More navigation symbols.
+- Replaced idle welcome logo with the Aether Sigil and replaced primary Chat/Tasks/Search navigation symbols with original glyphs.
+- Code is on PR #210 branch feature/unified-capability-catalog-20261216; it is not merged or validated by current-head Android CI.
+- This is a first visual increment, not the completed redesign. Remaining work: custom composer controls, header and overflow icon audit, coherent surface/elevation treatment, transition choreography, reduced-motion behavior, icon contrast QA, screenshot review and physical device acceptance.
+
+### Visual acceptance gate
+1. Compact phone screenshots in idle and active conversation states.
+2. Composer and keyboard-open screenshots.
+3. Tasks, overflow and owner-approval screenshots.
+4. 320dp/360dp/393dp widths, landscape, large font scale and dark/light theme.
+5. Reduced-motion and background/foreground lifecycle checks.
+6. Owner review that the result looks visibly different from the stale GUI and feels fluid without becoming busy.
