@@ -1,5 +1,7 @@
 package com.aetherai.app.agent
 
+import java.net.URI
+
 /**
  * App-owned capability catalog and deterministic gap resolver.
  * This layer describes capabilities; it never executes tools or grants permissions.
@@ -67,8 +69,8 @@ data class CapabilityDescriptor(
         require(publisherId == null || publisherId.isNotBlank())
         require(protocolVersion == null || protocolVersion.isNotBlank())
         require(endpointOrigin == null || endpointOrigin.isNotBlank())
-        require(executionLocation != CapabilityExecutionLocation.REMOTE || endpointOrigin?.startsWith("https://") == true) {
-            "Remote capability endpoints must use HTTPS."
+        require(executionLocation != CapabilityExecutionLocation.REMOTE || isValidHttpsOrigin(endpointOrigin)) {
+            "Remote capability endpoints must be valid HTTPS origins without credentials, paths, queries or fragments."
         }
         require(endpointFingerprint == null || endpointOrigin != null) {
             "An endpoint fingerprint must be bound to an endpoint origin."
@@ -349,4 +351,17 @@ data class CapabilityProposal(
             "Paid capability proposals must require explicit owner approval."
         }
     }
+}
+
+private fun isValidHttpsOrigin(raw: String?): Boolean {
+    if (raw.isNullOrBlank()) return false
+    val uri = runCatching { URI(raw) }.getOrNull() ?: return false
+    return uri.isAbsolute &&
+        uri.scheme.equals("https", ignoreCase = true) &&
+        !uri.host.isNullOrBlank() &&
+        uri.port in -1..65535 &&
+        uri.rawUserInfo == null &&
+        uri.rawPath.orEmpty() in setOf("", "/") &&
+        uri.rawQuery == null &&
+        uri.rawFragment == null
 }
