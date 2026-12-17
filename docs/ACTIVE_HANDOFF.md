@@ -828,13 +828,3 @@ Follow-up regression coverage: the pre-API-36 fail-closed test now sets both App
 3. Rebase/merge #232 and #233 onto the resulting main commit, rerun exact-head checks, and merge only after their gates pass.
 4. Port #223 permission-safe messaging and Bluetooth work onto the new mainline GUI; then selectively recover #221 unified capability execution.
 5. Update this handoff and agent-state after each merge. Build378 remains the release checkpoint until the above evidence is complete.
-
-## Build381 GUI and Copy Chat diagnostics — refreshed 2026-12-17
-
-PR #230 (`feature/gui-redesign-20261217`) carries the Build381 candidate (`1.10.327`, versionCode 381). It includes the Adaptive Flow conversation/composer redesign, shared compact workspace header, contextual overflow actions, grouped app/device shortcuts, a live AgentToolRegistry capability panel, and retained source/tool provenance for owner-initiated copying. The diagnostic trace is not displayed in ordinary chat.
-
-Copy export preserves provider/model/request metadata, routing and fallback evidence, source context actually sent to the model, tool proposals and app-recorded execution outcomes. It does not include tool arguments or private tool result payloads. Source context is bounded and sanitized before persistence, on restore, and again at clipboard export.
-
-The credential redactor now handles bearer credentials, API keys including X-API-Key, generic token/secret assignments, private-key assignments and PEM blocks, session IDs, passwords, cookies, JWTs, and common provider/Git tokens. The export remains bounded to 48,000 characters with an explicit truncation marker. Tests cover these credential classes, quoted values, URL parameters, provenance serialization, source trace and truncation.
-
-**Current exact head:** `62fc60e52711e415a04f3f2e191c984cc2fd5d6a`; base main `84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac`. Docs hygiene and continuity passed; Full/Lite Android CI and process-death/no-replay are running. Version metadata is confirmed in Gradle, but no Build381 APK is yet verified or published. Visual screenshots/accessibility QA and Galaxy S23 owner acceptance remain separate gates.
