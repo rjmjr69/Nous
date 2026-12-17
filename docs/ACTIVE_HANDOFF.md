@@ -420,3 +420,22 @@ Android intent adapter design and implementation plan are recorded at docs/super
 The typed NousCapabilityRegistry contains 17 capability descriptors; NousCapabilityAuthorizationPolicy and the encrypted grant store already enforce owner policy. A separate pure AndroidCapabilityReadinessResolver now distinguishes Android prerequisites from owner consent: READY, NEEDS_RUNTIME_PERMISSION, NEEDS_SPECIAL_SETTINGS_ACCESS, NEEDS_SYSTEM_BOUND_SERVICE, NEEDS_USER_SELECTION, MISSING_MANIFEST_DECLARATION and UNSUPPORTED_API. It reports exact missing permissions/settings action/rationale and per-action approval metadata but never prompts, opens Settings or grants access.
 
 Test-first contract: 23bef2c8f9218743e6b6cffea8cfdc2de21855b4. Implementation and plan/docs follow in this branch. The resolver is policy-only and not yet wired to a UI or live Android snapshot provider. Next: implement the host snapshot provider, add task-time contextual GUI prompts, and complete manifest-to-feature/distribution review. Do not introduce a first-launch permission sweep.
+
+
+## PR #221 Android interoperability and live permission readiness — 2026-12-17
+
+The owner-approved Unified Capability Execution Bridge is now an open main-target PR: https://github.com/rjmjr69/Nous/pull/221. The branch is `feature/unified-capability-execution-bridge-20261217`; current code/test head is `52dc137e23a6f77ae29a460638e945a66f197fb0`. PR #221 is independent of Build380 PR #210.
+
+Implemented on this branch:
+- Thin `UnifiedCapabilityExecutionBridge` reuses `AgentToolRegistry`, `AgentTaskExecutor`, owner approval, idempotency, checkpoints, cancellation and independent outcome verification.
+- Three bounded Android handoffs are registered: Maps search (plain text only), dialer (`ACTION_DIAL`, no call), and Clock alarm list (`ACTION_SHOW_ALARMS`, no alarm mutation).
+- A live on-demand Android access snapshot now reads manifest/runtime permission state, notification-listener and accessibility service state, package-install eligibility and coarse persisted URI-grant presence. It never requests permissions or grants NOUS owner consent.
+- `NousAgentToolRuntime.androidCapabilityReadinessSnapshot()` exposes task-time readiness for the typed capability registry.
+
+Exact-head CI found and isolated two source-level compile defects on superseded head `887bbeda590e7c860abd8c5c607d8ce75280fc6f`: two unqualified Maps policy-limit references and an unavailable Android SDK constant for the notification-listener settings key. Commit `6e1f692943ed4b2bcfd72cf0e68c61c8b4a235ea` fixes both; `52dc137e23a6f77ae29a460638e945a66f197fb0` adds a regression assertion for the stable `enabled_notification_listeners` key.
+
+Current exact-head Android CI run `50118459444` is pending and docs hygiene `50118459504` is queued on `52dc137e23a6f77ae29a460638e945a66f197fb0`. Process-death run `50118372698` is in progress on the preceding source head `6e1f692943ed4b2bcfd72cf0e68c61c8b4a235ea`; the latest 52dc137 change is test-only. Earlier failed run `50117525760` must remain recorded as a compile failure on the superseded head, not hidden or described as passing.
+
+The separate emulator-readiness PR #222 passed its shell-policy regression but its exact emulator job still failed after the emulator reported booted: Android Settings/Input services returned Broken pipe. Do not classify that as an app process-death assertion. Continue diagnosis independently.
+
+Next: verify current Full/Lite CI and process-death; then build one just-in-time permission explanation in chat (never a first-launch permission sweep), add device instrumentation for special access and selected URI state, audit manifest permissions, and extend interoperability with a Sharesheet adapter that previews exact outgoing data and requires owner confirmation. Device acceptance of Maps/dialer/Clock remains pending.

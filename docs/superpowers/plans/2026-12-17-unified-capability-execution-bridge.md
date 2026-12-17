@@ -100,7 +100,7 @@ The current tool session can update GitHub repository objects and trigger CI but
 - [ ] Verify Maps/dialer/Clock handoffs on the owner's Android device.
 - [ ] Only then extend the adapter set to Sharesheet and allowlisted installed-app launch, with separate data-egress and approval tests.
 
-**Execution note:** tests were committed before production code. No local Gradle checkout is available in this session, and PR #221 targets the PR #210 feature branch; the repository build workflow only runs for pull requests targeting main. The new Android tests therefore remain unverified until the stack is retargeted to main.
+**Execution note:** tests were committed before production code. No local Gradle checkout is available in this session, and PR #221 targets the PR #210 feature branch; the repository build workflow only runs for pull requests targeting main. PR #221 is now retargeted to main. The first exact-head build exposed compile errors, fixed in 6e1f692; the exact-head rerun is pending on 52dc137.
 
 
 ### Task 5: Add just-in-time Android permission readiness policy
@@ -113,7 +113,12 @@ The current tool session can update GitHub repository objects and trigger CI but
 - [x] Specify pure tests for manifest declaration, runtime grant, special settings, system-bound service, user-selected URI and minimum API state.
 - [x] Implement immutable AndroidCapabilityAccessSnapshot and pure AndroidCapabilityReadinessResolver.
 - [x] Keep Android readiness separate from owner grants and the trusted execution registry.
-- [ ] Add a host snapshot provider that reads current package/runtime/special-access state without requesting anything.
+- [x] Add a host snapshot provider that reads current package/runtime/special-access state without requesting anything.
 - [ ] Connect task-time readiness results to a single contextual permission explanation in the minimal GUI.
 - [ ] Add instrumentation tests for notification listener, accessibility, unknown-source package install and selected document URI state.
 - [ ] Audit every manifest permission against actual code usage and distribution policy before removing or retaining it.
+
+
+### Task 5 implementation checkpoint — live access snapshot
+
+Implemented `AndroidCapabilityAccessSnapshotProvider` and exposed `NousAgentToolRuntime.androidCapabilityReadinessSnapshot()` on PR #221. The provider reads on demand and performs no prompts, settings changes or owner-grant writes. Unit coverage checks exact enabled-component parsing and the notification-listener secure-setting key. Initial CI compile defects were fixed in `6e1f692`; regression test commit `52dc137` is now under exact-head CI run `50118459444`. Remaining: validate Full/Lite CI, device instrumentation, contextual chat permission UX and manifest/distribution audit.

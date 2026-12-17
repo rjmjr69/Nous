@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T20:05:00Z",
+  "updated_at_utc": "2026-12-17T17:50:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -710,6 +710,48 @@
       "ahead_behind": null,
       "checks": [],
       "owner_gates": []
+    },
+    {
+      "pr": 221,
+      "branch": "feature/unified-capability-execution-bridge-20261217",
+      "head": "52dc137e23a6f77ae29a460638e945a66f197fb0",
+      "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
+      "ahead_behind": null,
+      "status": "EXACT_HEAD_CI_REPAIR_IN_PROGRESS",
+      "checks": [
+        {
+          "name": "Android Full/Lite tests, lint, R8, APK assembly, SBOM/OSV",
+          "status": "pending",
+          "head_sha": "52dc137e23a6f77ae29a460638e945a66f197fb0",
+          "note": "Run 50118459444 queued on this exact head; prior head 887b failed compile and is superseded by fixes 6e1f692/52dc137."
+        },
+        {
+          "name": "Process-death/no-replay",
+          "status": "unverified",
+          "head_sha": null,
+          "note": "Run 50118372698 is in progress on code head 6e1f692; the subsequent 52dc137 change is test-only."
+        },
+        {
+          "name": "Docs hygiene",
+          "status": "queued",
+          "head_sha": "52dc137e23a6f77ae29a460638e945a66f197fb0",
+          "note": "Run 50118459504 queued on this exact head."
+        },
+        {
+          "name": "Continuity",
+          "status": "unverified",
+          "head_sha": null,
+          "note": "Will rerun after continuity ledger update."
+        }
+      ],
+      "owner_gates": [
+        "Exact-head Full/Lite CI and docs/continuity gates pass.",
+        "Process-death/no-replay passes; cancelled or emulator-infrastructure failures are not passes.",
+        "Physical device acceptance of Maps, dialer ACTION_DIAL and Clock alarm-list handoffs.",
+        "Task-time permission readiness must not be confused with NOUS owner consent.",
+        "Independent human review before merge."
+      ],
+      "next": "Poll current CI, fix failures in the same PR, then implement contextual permission UI and continue the next interoperability adapter without waiting for unrelated workstreams."
     }
   ],
   "dropbox": {
@@ -791,7 +833,7 @@
     "Independent human approval is required before merge.",
     "Do not merge PR #207 separately; it is consolidated into PR #210."
   ],
-  "next_action": "Commit the continuity-ledger schema repair, rerun exact-head source verification and Android Full/Lite CI, then inspect the permission snapshot provider and Android intent adapter compile/test results; continue parallel FunctionGemma and Build380 artifact work without waiting on this gate.",
+  "next_action": "Poll PR #221 exact-head Android CI run 50118459444 and process-death run 50118372698; fix any remaining compile/test/lint issues in the same branch. In parallel, proceed with contextual permission UX design and Sharesheet adapter policy/tests; do not wait on the emulator infrastructure issue.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -849,12 +891,13 @@
     }
   },
   "last_completed": {
-    "action": "Forensic review of exact-head CI failures and continuity ledger schema repair prepared.",
+    "action": "Repaired first Android interoperability compile blockers and added a regression test for the Android notification-listener settings key.",
     "evidence": [
-      "Branch head before repair: 9fd318abfc3f61fadacdde9285bc8acdcfa96742",
-      "Android CI run 50117021390 failed during committed-source verification because workstream records 16-22 omitted required nullable tracking fields; Android compilation/tests were skipped.",
-      "Continuity run 50117022090 failed on the same missing fields.",
-      "No source-code failure has yet been established by this run."
+      "First PR #221 Android CI run 50117525760 failed at Kotlin compilation on head 887bbeda590e7c860abd8c5c607d8ce75280fc6f.",
+      "Failures: two unresolved MAX_MAP_QUERY_CHARS references and unresolved Settings.Secure.ENABLED_NOTIFICATION_LISTENERS.",
+      "Commit 6e1f692943ed4b2bcfd72cf0e68c61c8b4a235ea qualifies the Maps policy constant and uses the Android secure-setting key literal.",
+      "Commit 52dc137e23a6f77ae29a460638e945a66f197fb0 adds a regression test for enabled_notification_listeners.",
+      "Exact-head Android CI run 50118459444 is pending; docs hygiene 50118459504 is queued."
     ]
   },
   "mainline_validation": {
@@ -1245,24 +1288,26 @@
   },
   "active_capability_workstream": {
     "branch": "feature/unified-capability-execution-bridge-20261217",
-    "base_branch": "feature/unified-capability-catalog-20261216",
-    "base_sha": "4d4937f321f6f28086b5ff888f9475e3174c48a8",
+    "base_branch": "main",
+    "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
     "design": "docs/superpowers/specs/2026-12-17-unified-capability-execution-bridge-design.md",
     "plan": "docs/superpowers/plans/2026-12-17-unified-capability-execution-bridge.md",
-    "status": "AWAITING_EXACT_HEAD_ANDROID_CI",
+    "status": "EXACT_HEAD_CI_REPAIR_IN_PROGRESS",
     "scope": "Thin bridge for exact current READY built-in/native/device capabilities into AgentTaskExecutor; no provider/MCP/A2A/AppFunctions generic execution in the first slice.",
-    "next": "Trigger and complete Full/Lite Android CI and process-death on PR #221 exact head; repair compile/test failures without weakening assertions. Then wire contextual permission readiness UI and continue Sharesheet/installed-app adapter design.",
+    "next": "Poll exact-head Android CI run 50118459444 and docs run 50118459504; fix any remaining source/test/lint failures. Verify process-death run 50118372698 and do not treat the cancelled 887b run as evidence. Then connect permission readiness to contextual chat UI and continue independent integration work.",
     "pr": 221,
-    "head_sha": "28ed38d36435e8c31301b9d54e1f003454f0fc0f",
+    "head_sha": "52dc137e23a6f77ae29a460638e945a66f197fb0",
     "completed": [
       "UnifiedCapabilityExecutionBridge and runtime executeCapability entry point",
       "Six bridge regression tests",
       "Maps, dialer ACTION_DIAL and Clock alarm-list adapter with bounded inputs and exact-action verification",
       "Pure AndroidCapabilityReadinessResolver and seven resolver tests",
-      "Live AndroidCapabilityAccessSnapshotProvider and four component parser tests",
-      "Runtime per-capability readiness API"
+      "Live AndroidCapabilityAccessSnapshotProvider and five component/settings-key parser tests",
+      "Runtime per-capability readiness API",
+      "Compile blockers from first exact-head CI identified and fixed in 6e1f692; notification-listener setting key locked by regression test in 52dc137"
     ],
-    "pr_base": "main"
+    "pr_base": "main",
+    "code_head": "52dc137e23a6f77ae29a460638e945a66f197fb0"
   },
   "lean_core_audit": {
     "audit_date": "2026-12-17",
@@ -1387,7 +1432,7 @@
     "branch": "feature/unified-capability-execution-bridge-20261217",
     "test_first_commit": "61ea4027f503fb2fd2304bce87d2b943ef71fd30",
     "implementation_commit": "e0a119fdf58e6eb2981b1e4b0d16fa74c0740263",
-    "status": "IMPLEMENTED_CI_UNVERIFIED",
+    "status": "IMPLEMENTED_EXACT_HEAD_CI_PENDING",
     "tools": [
       "nous.android.maps.open",
       "nous.android.dialer.open",
@@ -1401,29 +1446,45 @@
       "Existing AgentToolRegistry owner/guest gates retained",
       "No new permissions or dependencies"
     ],
-    "next": "Run Android CI on main-target PR after PR #210 merge; then verify on physical Android device. Add Sharesheet/app launch only after separate policy and test coverage.",
+    "next": "After exact-head CI, test Maps search, ACTION_DIAL and Clock SHOW_ALARMS on physical Android. Then add Sharesheet with strict data-egress preview and owner confirmation; allowlisted installed-app launches remain separate.",
     "design": "docs/superpowers/specs/2026-12-17-android-intent-capability-adapter-design.md",
-    "plan_task": "Task 4 in docs/superpowers/plans/2026-12-17-unified-capability-execution-bridge.md"
+    "plan_task": "Task 4 in docs/superpowers/plans/2026-12-17-unified-capability-execution-bridge.md",
+    "compile_fix_commit": "6e1f692943ed4b2bcfd72cf0e68c61c8b4a235ea",
+    "regression_test_commit": "52dc137e23a6f77ae29a460638e945a66f197fb0"
   },
   "active_permission_readiness_workstream": {
     "branch": "feature/unified-capability-execution-bridge-20261217",
     "tests_first_commit": "23bef2c8f9218743e6b6cffea8cfdc2de21855b4",
-    "status": "POLICY_IMPLEMENTED_CI_UNVERIFIED",
+    "status": "LIVE_SNAPSHOT_IMPLEMENTED_CI_PENDING",
     "design": "docs/superpowers/specs/2026-12-17-android-permission-readiness-design.md",
     "plan_task": "Task 5 in docs/superpowers/plans/2026-12-17-unified-capability-execution-bridge.md",
-    "next": "Add a live Android access snapshot provider, then wire one just-in-time permission explanation to the conversation UI; do not request permissions automatically."
+    "next": "After exact-head CI, connect readiness results to one contextual chat permission explanation; add device instrumentation for notification listener, accessibility, package-install settings and user-selected URI state. Do not perform a first-launch permission sweep.",
+    "live_snapshot_provider": "AetherAI/app/src/main/java/com/aetherai/app/data/AndroidCapabilityAccessSnapshotProvider.kt",
+    "runtime_api": "NousAgentToolRuntime.androidCapabilityReadinessSnapshot()",
+    "implementation_commit": "6e1f692943ed4b2bcfd72cf0e68c61c8b4a235ea",
+    "tests": [
+      "AndroidCapabilityReadinessResolverTest",
+      "AndroidCapabilityAccessSnapshotProviderTest"
+    ]
   },
   "parallel_ci": {
     "emulator_reliability_pr": 222,
     "emulator_reliability_head": "c802e2ee5e8e34d3038a26203ff8f014012fffe0",
-    "process_death_run_id": "50115361935",
-    "process_death_status": "awaiting_trigger",
+    "process_death_run_id": "50118372698",
+    "process_death_status": "in_progress",
     "adb_policy_test": "PASS",
     "pr221_base": "main",
-    "pr221_head": "28ed38d36435e8c31301b9d54e1f003454f0fc0f",
-    "docs_hygiene_run_id": "50116823221",
-    "docs_hygiene_status": "success",
-    "android_ci_status": "awaiting_trigger",
-    "emulator_reliability_run_id": "50115361935"
+    "pr221_head": "52dc137e23a6f77ae29a460638e945a66f197fb0",
+    "docs_hygiene_run_id": "50118459504",
+    "docs_hygiene_status": "queued",
+    "android_ci_status": "pending",
+    "emulator_reliability_run_id": "50115361935",
+    "android_ci_run_id": "50118459444",
+    "prior_compile_failure_run_id": "50117525760",
+    "prior_compile_failure_head": "887bbeda590e7c860abd8c5c607d8ce75280fc6f",
+    "prior_compile_failure_summary": "Kotlin unresolved references for unqualified MAX_MAP_QUERY_CHARS and Settings.Secure.ENABLED_NOTIFICATION_LISTENERS; fixed in 6e1f692 and regression test added in 52dc137.",
+    "process_death_head": "6e1f692943ed4b2bcfd72cf0e68c61c8b4a235ea",
+    "emulator_reliability_status": "FAILED_EMULATOR_SYSTEM_SERVICE_BROKEN_PIPE",
+    "emulator_reliability_note": "ADB reconnect policy unit tests passed; exact-head emulator run still failed after boot because Android Settings/Input services returned Broken pipe. This is a separate emulator/runtime reliability issue, not an application assertion failure."
   }
 }

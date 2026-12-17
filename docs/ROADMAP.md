@@ -555,3 +555,14 @@ Removed `PromptTemplateLibrary.kt` after confirming its symbols had no productio
 ### Lean-core measurement checkpoint — 2026-12-17
 
 After the first five trims, production Kotlin files decreased from 130 to 127 and MainActivity decreased from 692,335 to 686,715 bytes. Removed files: quantum simulator, unused GitHub App Factory and unused PromptTemplateLibrary. Social integrations now use native sharing only. No direct runtime dependency was proven unused in the first pass. These figures measure source only; do not claim APK-size savings until Full/Lite R8 and artifact breakdowns are captured.
+
+
+## Phase 2 execution update — Android interoperability and permission intelligence (2026-12-17)
+
+PR #221 now carries the first implementation slice of the Unified Capability Execution Bridge. It reuses the existing task executor and registry rather than creating a parallel execution system. The initial registered Android handoffs are Maps plain-text search, dialer ACTION_DIAL and Clock SHOW_ALARMS; no call, alarm mutation, arbitrary package launch or data write is performed.
+
+The permission readiness foundation now includes a live Android snapshot provider and a task-time runtime API. The snapshot is descriptive only: it does not request runtime permissions, open Settings or create owner grants. The pure resolver continues to distinguish Android prerequisites from NOUS owner authorization. First-run permission sweeps remain prohibited.
+
+The first exact-head CI attempt exposed two compile defects; both were corrected, and a regression test was added for the notification-listener settings key. Current exact-head Full/Lite CI is pending on `52dc137e23a6f77ae29a460638e945a66f197fb0`. The earlier compile failure and separate emulator system-service failure are retained in the handoff; neither is misreported as a passing check.
+
+Next parallel work: contextual permission explanation UI, instrumentation for special Settings access and URI grants, manifest permission audit, Sharesheet adapter design/tests, plus continued Build380 artifact/device acceptance and FunctionGemma evaluation.

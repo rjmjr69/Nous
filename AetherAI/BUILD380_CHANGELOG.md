@@ -254,3 +254,10 @@ Explicitly excluded from this increment: direct calls, SMS read/send, contacts, 
 The typed NousCapabilityRegistry contains 17 capability descriptors; NousCapabilityAuthorizationPolicy and the encrypted grant store already enforce owner policy. A separate pure AndroidCapabilityReadinessResolver now distinguishes Android prerequisites from owner consent: READY, NEEDS_RUNTIME_PERMISSION, NEEDS_SPECIAL_SETTINGS_ACCESS, NEEDS_SYSTEM_BOUND_SERVICE, NEEDS_USER_SELECTION, MISSING_MANIFEST_DECLARATION and UNSUPPORTED_API. It reports exact missing permissions/settings action/rationale and per-action approval metadata but never prompts, opens Settings or grants access.
 
 Test-first contract: 23bef2c8f9218743e6b6cffea8cfdc2de21855b4. Implementation and plan/docs follow in this branch. The resolver is policy-only and not yet wired to a UI or live Android snapshot provider. Next: implement the host snapshot provider, add task-time contextual GUI prompts, and complete manifest-to-feature/distribution review. Do not introduce a first-launch permission sweep.
+
+
+## Android interop and live permission readiness compile repair — 2026-12-17
+
+The first exact-head PR #221 build found three Kotlin unresolved-reference diagnostics: two uses of the Maps query maximum lacked the policy object qualifier, and the Android compile SDK did not expose `Settings.Secure.ENABLED_NOTIFICATION_LISTENERS` as a constant. Fixed in `6e1f692943ed4b2bcfd72cf0e68c61c8b4a235ea` by qualifying the policy constant and using the stable Android secure-setting key string `enabled_notification_listeners`. Added a regression assertion in `52dc137e23a6f77ae29a460638e945a66f197fb0`. Exact-head Full/Lite CI is pending; the previous failure is not treated as a pass.
+
+The live permission snapshot provider is now called by `NousAgentToolRuntime.androidCapabilityReadinessSnapshot()`. It reads current prerequisites only and never requests permissions or creates owner grants. The task-time permission explanation UI and device instrumentation remain future work.
