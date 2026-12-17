@@ -17,6 +17,20 @@ import java.util.UUID
 internal fun <T> exactlyOneFunctionGemmaProposal(calls: List<T>): List<T> =
     if (calls.size == 1) calls else emptyList()
 
+/** Conservative preflight estimate for FunctionGemma 270M's 512-token context. */
+internal object FunctionGemmaPromptBudget {
+    const val CONTEXT_TOKENS = 512
+    const val RESERVED_OUTPUT_TOKENS = 64
+    const val SAFETY_MARGIN_TOKENS = 24
+    const val SYSTEM_INSTRUCTION = "You are a local function-selection model for NOUS. Choose at most one listed function only when it directly helps fulfill the user's request. Never invent function names or arguments. Do not execute actions, claim an action was completed, or provide a normal chat answer. If no listed function clearly applies or required arguments are missing, return no function call. The NOUS host will validate and authorize any proposal."
+    fun estimatedPromptTokens(userIntent: String, tools: List<ProviderToolDefinition>): Int {
+        val chars = SYSTEM_INSTRUCTION.length + userIntent.length + tools.sumOf { it.name.length + it.description.length + it.parametersJson.length }
+        return (chars + 1) / 2
+    }
+    fun fits(userIntent: String, tools: List<ProviderToolDefinition>): Boolean =
+        estimatedPromptTokens(userIntent, tools) + RESERVED_OUTPUT_TOKENS + SAFETY_MARGIN_TOKENS <= CONTEXT_TOKENS
+}
+
 fun interface FunctionGemmaInference {
     suspend fun propose(
         modelFile: File,
@@ -46,7 +60,7 @@ class FunctionGemmaToolRouter(
             .distinctBy { it.name }
             .take(MAX_TOOLS)
             .toList()
-        if (definitions.isEmpty()) return null
+        if (definitions.isEmpty() || !FunctionGemmaPromptBudget.fits(userIntent, definitions)) return null
 
         val calls = try {
             inference.propose(modelFile, userIntent, definitions)
@@ -79,8 +93,8 @@ class FunctionGemmaToolRouter(
     }.getOrDefault(false)
 
     companion object {
-        const val MAX_INTENT_CHARS = 512
-        const val MAX_TOOLS = 4
+        const val MAX_INTENT_CHARS = 256
+        const val MAX_TOOLS = 2
         const val MIN_MODEL_BYTES = 1_000_000L
         const val MAX_MODEL_BYTES = 1_000_000_000L
     }
