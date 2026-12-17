@@ -108,3 +108,7 @@ Removed the obsolete embedded social login/session browser and cookie/scraping c
 ## Lean-core trim 5 — 2026-12-17
 
 Removed the unused PromptTemplateLibrary source file after repository-wide code search found no production references to its template model or catalog formatter. Chat and skill-pack capabilities remain; this deletes redundant static prompt metadata, not the underlying research/image/coding/local-calculation features. APK-size impact is unverified.
+
+## Lean-core source metrics — 2026-12-17
+
+After the five source/UI trims, the app production Kotlin file count is 127 (baseline 130), and MainActivity is 686,715 bytes (baseline 692,335). Deleted production files: QuantumCircuitSimulator.kt, GitHubAppBuilder.kt and PromptTemplateLibrary.kt. SocialHubHelper now provides native text sharing only. Direct runtime dependency declarations remain 16; reviewed dependencies have active call sites. These are source metrics, not APK size savings. Full/Lite APK Analyzer, R8, DEX/native/resource breakdown and exact artifact hashes remain pending.
