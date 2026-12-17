@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T06:45:00Z",
+  "updated_at_utc": "2026-12-17T05:51:19.330Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
+    "latest_observed_main_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -32,48 +32,48 @@
       "artifact_id": "16956102362",
       "note": "Exact-main push CI passed source verification, Full/Lite unit tests, lint, R8 release minification, APK assembly, size checks, SBOM and OSV on d0370f8. Application identity remains Build378 / 1.10.324 / versionCode 378 / app source b3f969c62f8faea92257b52856cb43a7dbda673f."
     },
-    "note": "Live main d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed: Docs hygiene 49701934161, Continuity 49701934152, Recovery Snapshot 49701934136 and Android CI 49701934173 all passed. Latest integrated app remains Build378 / 1.10.324 / versionCode 378; successful main CI artifact 16956102362. No Build379 GUI release is verified."
+    "note": "Live main 6c360b88e494770e09a364e6989e048a12eaa951 remains Build378 / 1.10.324 / versionCode 378. Two housekeeping commits briefly added then removed an unintegrated Gemini Nano test file; comparison against the previous main checkpoint shows no net source-file changes. Latest successful integrated Android CI remains run 49701934173 on d0370f8 with artifact 16956102362."
   },
   "active_integration_candidate": {
     "pr": 210,
     "url": "https://github.com/rjmjr69/Nous/pull/210",
     "branch": "feature/unified-capability-catalog-20261216",
-    "head_sha": "243402cbcf1f0b67d9cc2d0163d89aefc34928a6",
-    "code_head_before_ledger_commit": "243402cbcf1f0b67d9cc2d0163d89aefc34928a6",
+    "head_sha": "eb1c214abff3165f23f017216bbc9f8cd29182f3",
+    "code_head_before_ledger_commit": "eb1c214abff3165f23f017216bbc9f8cd29182f3",
     "base": "main",
     "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
     "main_is_ancestor": true,
     "purpose": "Build380 interoperable assistant integration: keyless Android-managed/local AI, unified read-only capability catalog, hardened private model vault, serialized LiteRT-LM lifecycle, SoC-matched NPU routing and native multi-turn Gemini Nano requests.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "ahead_behind": {
-      "ahead": 360,
+      "ahead": 370,
       "behind": 0
     },
-    "changed_files": 65,
+    "changed_files": 68,
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8 APK assembly, SBOM/OSV",
         "status": "in_progress",
-        "head_sha": "243402cbcf1f0b67d9cc2d0163d89aefc34928a6",
-        "run_id": 49986292334
+        "head_sha": "eb1c214abff3165f23f017216bbc9f8cd29182f3",
+        "run_id": 49986895678
       },
       {
         "name": "Docs hygiene",
-        "status": "pending",
-        "head_sha": "243402cbcf1f0b67d9cc2d0163d89aefc34928a6",
-        "run_id": 49986292300
+        "status": "success",
+        "head_sha": "eb1c214abff3165f23f017216bbc9f8cd29182f3",
+        "run_id": 49986895634
       },
       {
         "name": "Continuity",
         "status": "success",
-        "head_sha": "243402cbcf1f0b67d9cc2d0163d89aefc34928a6",
-        "run_id": 49986292303
+        "head_sha": "eb1c214abff3165f23f017216bbc9f8cd29182f3",
+        "run_id": 49986895741
       },
       {
         "name": "Process-death/no-replay",
-        "status": "pending",
-        "head_sha": "243402cbcf1f0b67d9cc2d0163d89aefc34928a6",
-        "run_id": 49986292304
+        "status": "in_progress",
+        "head_sha": "eb1c214abff3165f23f017216bbc9f8cd29182f3",
+        "run_id": 49986895790
       }
     ],
     "owner_gates": [
@@ -82,9 +82,10 @@
       "Physical ARM64 installation, ordinary-question acceptance and Qwen3 inference/thermal acceptance remain pending.",
       "Verify 16 KB ELF and APK ZIP alignment for every native dependency.",
       "Firebase AI Logic requires owner-controlled project/App Check configuration; do not enable paid billing or ask users for Gemini keys.",
-      "PR #210 consolidates PR #207; do not merge both."
+      "PR #210 consolidates PR #207; do not merge both.",
+      "Confirm the unsupported-capability router fallback tests pass on exact head before claiming Q&A fixed."
     ],
-    "next": "Poll exact-head #210 Android Full/Lite, process-death/no-replay, docs and continuity. Verify APK/R8/SBOM/OSV/16 KB evidence, complete physical-device acceptance and obtain independent approval before merge."
+    "next": "Poll exact-head Full/Lite, lint/R8, APK, SBOM/OSV and process-death. Verify artifact metadata, native alignment, and device Q&A. Keep Firebase AI Logic disabled until a real Spark project and App Check configuration are owner-approved."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -459,7 +460,7 @@
     "Independent human approval is required before merge.",
     "Do not merge PR #207 separately; it is consolidated into PR #210."
   ],
-  "next_action": "Poll exact-head #210 Android Full/Lite, process-death/no-replay, docs and continuity. Verify APK/R8/SBOM/OSV/16 KB evidence, complete physical-device acceptance and obtain independent approval before merge.",
+  "next_action": "Poll exact-head Android Full/Lite tests, lint, R8, APK assembly, SBOM/OSV and Lite-variant process-death/no-replay. Repair failures without weakening assertions, then verify APK metadata and physical ARM64 Q&A. Continue the isolated Kotlin/Compose/AGP dependency canary and obtain owner Firebase project/App Check setup before implementing cloud fallback.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -598,7 +599,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Poll exact-head #210 Android Full/Lite, process-death/no-replay, docs and continuity. Verify APK/R8/SBOM/OSV/16 KB evidence, complete physical-device acceptance and obtain independent approval before merge.",
+  "next": "Poll exact-head Android Full/Lite tests, lint, R8, APK assembly, SBOM/OSV and Lite-variant process-death/no-replay. Repair failures without weakening assertions, then verify APK metadata and physical ARM64 Q&A. Continue the isolated Kotlin/Compose/AGP dependency canary and obtain owner Firebase project/App Check setup before implementing cloud fallback.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -2214,8 +2215,8 @@
     "branch": "feature/unified-capability-catalog-20261216",
     "base_branch": "main",
     "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
-    "latest_observed_head_sha": "243402cbcf1f0b67d9cc2d0163d89aefc34928a6",
-    "latest_source_head_sha": "243402cbcf1f0b67d9cc2d0163d89aefc34928a6",
+    "latest_observed_head_sha": "eb1c214abff3165f23f017216bbc9f8cd29182f3",
+    "latest_source_head_sha": "eb1c214abff3165f23f017216bbc9f8cd29182f3",
     "version_commit_sha": "54d21434ca72ac5d4d07cdd1bdfb8e482989d5f5",
     "build_number": 380,
     "version_name": "1.10.326",
@@ -2233,7 +2234,13 @@
       "Penpot inspection composite fingerprint includes the fixed execute_code bridge definition and owner approval; schema changes require renewed owner review.",
       "Non-device capability descriptors default to UNKNOWN data egress; network-backed built-ins explicitly declare OWNER_DATA_ALLOWED and device-local tools declare LOCAL_ONLY.",
       "HTTPS origin validation rejects zero and out-of-range ports in addition to malformed hosts, credentials, paths, queries and fragments.",
-      "Qwen3 starter download is Wi-Fi/unmetered by default; metered download requires a distinct explicit 347 MB owner action. The downloader enforces the rule independently of UI state, with a three-case policy regression test."
+      "Qwen3 starter download is Wi-Fi/unmetered by default; metered download requires a distinct explicit 347 MB owner action. The downloader enforces the rule independently of UI state, with a three-case policy regression test.",
+      "Gemini Nano Prompt API requests now use native USER/MODEL turns, separate SystemInstruction, bounded history and output, and exclude tool/protocol transcripts.",
+      "Router fallback now treats UNSUPPORTED_CAPABILITY as eligible for the next free provider; regression tests cover Gemini Nano unavailable -> Pollinations for normal and streaming requests.",
+      "Local LiteRT-LM Engine/Conversation lifecycle is serialized on a dedicated owner thread; unload waits for active generation, initialization cancellation is propagated safely, and failed initialize() engines are discarded rather than closed.",
+      "Local model import is cancellable in 64 KB chunks, capped at 6 GB, and preserves 512 MB free internal storage; selected model is cleared before safe deletion.",
+      "First-run onboarding now makes keyless mode the default and presents provider credentials as optional advanced setup.",
+      "Process-death CI now installs the Lite variant because the Full variant's unrelated LiteRT native libraries stalled PackageManager on the API 30 emulator; component names are fully qualified."
     ],
     "known_limits": [
       "Gemini Nano is device/system-image dependent; do not claim S23/S23 Ultra Gemini Nano support.",
@@ -2242,10 +2249,12 @@
       "Firebase AI Logic remains research-only; no owner-controlled Firebase project/App Check configuration exists in repository.",
       "Kotlin 2.5.0 upgrade is deferred pending KSP/Compose compatibility.",
       "The optional Qwen3 0.6B starter can now be downloaded with explicit consent and SHA-256 verification; local inference remains Full-flavor only and physical-device performance/quality are unverified.",
-      "The broad data-package R8 keep rule remains in place pending reflection, persistence, backup/restore and JNI inventory; no APK-size savings are claimed.",
-      "Kotlin 2.5.0 + KSP 2.3.15 compatibility is not conclusively blocked: the official KSP quickstart uses that pair while the overview matrix is narrower. Run an isolated AppFunctions/Compose canary after Build380."
+      "Kotlin 2.5.0 + KSP 2.3.15 compatibility is not conclusively blocked: the official KSP quickstart uses that pair while the overview matrix is narrower. Run an isolated AppFunctions/Compose canary after Build380.",
+      "The broad application data-package R8 keep rule has been removed; release mapping/usage evidence and serialization/JNI reflection checks remain mandatory before claiming size savings.",
+      "Gemini Nano is not listed for Galaxy S23 Ultra; on unsupported devices NOUS must fall back to another free provider or the optional downloaded Qwen3 model. Qwen quality/thermal performance is not yet physically validated.",
+      "Firebase AI Logic is the preferred keyless cloud fallback candidate, but requires a real owner-controlled Firebase Spark project, Android app registration and App Check configuration; no project config exists in the repository."
     ],
-    "owner_feedback": "User installed prior Build379 candidate: GUI looked acceptable, but ordinary questions still failed. Treat Q&A as an unpassed acceptance gate; do not conflate this with the separate ChatGPT-client crash report.",
+    "owner_feedback": "The owner previously reported that ordinary questions failed. The Gemini Nano unsupported-capability fallback defect is now fixed in code with router regression tests, but Q&A remains an unpassed acceptance gate until exact-head CI and physical-device tests confirm a real answer.",
     "validation": {
       "previous_head": "8c5a465f2eacd7b67c1db05c4873872be624dcbc",
       "previous_android_run": 49968920259,
@@ -2265,28 +2274,28 @@
         "repair": "ci/test_build378_acceptance_contract.py now requires versionCode 380 and versionName 1.10.326"
       },
       "current_exact_head": {
-        "head_sha": "243402cbcf1f0b67d9cc2d0163d89aefc34928a6",
-        "code_head_sha": "243402cbcf1f0b67d9cc2d0163d89aefc34928a6",
+        "head_sha": "eb1c214abff3165f23f017216bbc9f8cd29182f3",
+        "code_head_sha": "eb1c214abff3165f23f017216bbc9f8cd29182f3",
         "docs_hygiene": {
-          "run_id": 49986292300,
-          "status": "pending"
+          "run_id": 49986895634,
+          "status": "success"
         },
         "continuity": {
-          "run_id": 49986292303,
+          "run_id": 49986895741,
           "status": "success"
         },
         "android_full_lite": {
-          "run_id": 49986292334,
+          "run_id": 49986895678,
           "status": "in_progress"
         },
         "process_death_no_replay": {
-          "run_id": 49986292304,
-          "status": "pending"
+          "run_id": 49986895790,
+          "status": "in_progress"
         },
         "apk_artifacts": "not yet produced or verified"
       }
     },
-    "next_action": "Poll exact-head Android Full/Lite tests, lint, R8, APK assembly and process-death. Inspect APK metadata, R8 usage/mapping, DEX/native/resource size, SBOM and OSV. Continue test-backed audit of the broad data-package keep rule and validate the new Wi-Fi/mobile-data model download flow.",
+    "next_action": "Poll exact-head Android Full/Lite tests, lint, R8, APK assembly, SBOM/OSV and Lite-variant process-death/no-replay. Repair failures without weakening assertions, then verify APK metadata and physical ARM64 Q&A. Continue the isolated Kotlin/Compose/AGP dependency canary and obtain owner Firebase project/App Check setup before implementing cloud fallback.",
     "source_head_after_ci_contract_fix": "2701ee7b796242569b263227aa0a17ad0c9ae072",
     "latest_docs_checkpoint_sha": "e330028e506484ed805f847a2942e0c8fa5ab3f1",
     "review_context": "An earlier CodeRabbit pre-merge check still described PR #207 scope and suggested moving the capability catalog/keyless files to PR #210. Those changes are intentionally in this PR because #210 is the current capability/keyless mission. Do not remove them as out of scope; re-run review on the current PR head. The Gemini Nano lifecycle/prompt findings and Penpot bridge approval/fingerprint finding have been addressed.",
