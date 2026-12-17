@@ -36,3 +36,13 @@ Master GUI delivery: https://github.com/rjmjr69/Nous/issues/225
 - Motion/accessibility/visual QA: https://github.com/rjmjr69/Nous/issues/229
 
 This pass starts the composer and conversation-surface implementation. Navigation, state-aware motion, adaptive layouts and full accessibility QA remain separate work packages.
+
+## 2026-12-17 follow-up: tool inventory and copyable provenance
+
+- Added a local intent path for questions such as "What tools does NOUS possess?" It answers from the live AgentToolRegistry and NousCapabilityRegistry; it does not call DuckDuckGo, a web provider or a model.
+- The inventory distinguishes registered agent handlers from declared Android access surfaces, and labels current owner/guest executability, risk, cost, required approval, permissions and connections. Declared permission surfaces are explicitly not represented as proof of implementation or access.
+- Copy Conversation now includes the conversation plus retained provider/model, request ID, route order, actual attempt/fallback metadata, token/cost metadata, model-proposed tool names/call IDs, app-recorded tool outcomes and the source/context block actually supplied to the model.
+- Source context, tool outcomes and tool proposal names are persisted through the existing conversation serialization path. Tool arguments are deliberately excluded from the proposal trace to avoid copying potentially sensitive user content.
+- Added tests for local capability-intent classification and provenance serialization round-trip.
+- Fixed the first Build381 compile failure: imported Compose AnimatedVisibility, which had been used without its animation import.
+- Current source head and exact-head validation are recorded in the live PR/CI; no APK is claimed until the latest exact-head Full/Lite CI and process-death gates pass.
