@@ -132,7 +132,7 @@ class LocalDeviceProvider(
 ) : AiProvider {
     override val id: String = "local_device"
     override val displayName: String = if (LocalEngineHolder.isAvailable) {
-        if (hasQnnNpuRuntime(appContext.applicationInfo.nativeLibraryDir)) {
+        if (hasQnnNpuRuntime(appContext.applicationInfo.nativeLibraryDir.orEmpty())) {
             "On-Device Local AI (NPU / GPU / CPU)"
         } else {
             "On-Device Local AI (GPU / CPU)"
