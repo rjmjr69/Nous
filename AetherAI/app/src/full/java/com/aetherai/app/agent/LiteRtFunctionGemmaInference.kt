@@ -84,7 +84,10 @@ class LiteRtFunctionGemmaInference(
                             runCatching { conversation.cancelProcess() }
                             throw cancelled
                         }
-                        messages.flatMap { it.toolCalls }.mapNotNull { call ->
+                        val rawCalls = messages.flatMap { it.toolCalls }
+                        // Reject the complete raw response before filtering. A valid call plus an
+                        // undeclared call is ambiguous and must not be reduced to a partial action.
+                        exactlyOneFunctionGemmaProposal(rawCalls).mapNotNull { call ->
                             val name = call.name
                             val argumentsJson = argumentsToJson(call.arguments) ?: return@mapNotNull null
                             if (name !in tools.map { it.name } || argumentsJson.length > MAX_ARGUMENTS_CHARS) {
