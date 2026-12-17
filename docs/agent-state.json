@@ -1516,18 +1516,26 @@
     }
   },
   "gui_visual_reset": {
-    "status": "implemented_on_pr210_branch_pending_ci",
+    "status": "original_fluid_aether_orb_implemented_pending_ci",
     "branch": "feature/unified-capability-catalog-20261216",
     "commits": [
       "0f1aaa4b724d113ca44311876474ab60e81c9956",
       "6c843f52f19ae58dcbef9a3004ca537293af9440"
     ],
     "features": [
-      "original Aether Sigil Canvas mark",
-      "slow orbit/breathe/sparkle animation on idle welcome",
-      "original Chat/Tasks/Search navigation glyphs"
+      "original glass-like fluid orb rendered with Compose Canvas",
+      "cyan/teal/violet light ribbons and radial depth",
+      "slow orbit and breathing highlight",
+      "system reduced-motion respected",
+      "original Chat/Tasks/Search/More navigation glyphs"
     ],
-    "acceptance": "owner screenshot/device acceptance pending; reduced-motion/background lifecycle and exact-head CI pending"
+    "acceptance": "exact-head Full/Lite and process-death pending; screenshot/device and owner acceptance pending",
+    "latest_code_commit": "ad175105755098fabce0c6625871a3bdc88039af",
+    "reference_assets": [
+      "NOUS Futuristic Assistant Showcase.png",
+      "NOUS: Three AI Assistant Design Directions.png",
+      "Three NOUS App UI Concepts.png"
+    ]
   },
   "project_chat_ingestion": {
     "protocol": "docs/PROJECT_CHAT_INGESTION_PROTOCOL.md",
@@ -1547,6 +1555,14 @@
       "sanitize model-facing tool errors",
       "reject NaN and infinity; bound string arguments and validate per-tool ranges/enums",
       "unknown cost is blocked unless explicit owner policy permits it"
+    ],
+    "known_project_artifacts_read_full": [
+      "NOUS_Build140_Change_Report_ChatGPT_GPT6.pdf",
+      "AETHER_AI_PROJECT_CHECKPOINT_v1.4.0.md",
+      "AetherAI-v1.4.0-TEST-REPORT.json",
+      "NOUS Futuristic Assistant Showcase.png",
+      "NOUS: Three AI Assistant Design Directions.png",
+      "Three NOUS App UI Concepts.png"
     ]
   }
 }
