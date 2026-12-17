@@ -122,8 +122,8 @@ class McpCapabilityCatalogSource(
                     append(it)
                 }
             }
-            val idFingerprint = definitionFingerprint.take(12) +
-                dependencyFingerprint?.take(12).orEmpty()
+            val idFingerprint = definitionFingerprint.take(11) +
+                dependencyFingerprint?.take(11).orEmpty()
             val uri = URI(definition.endpointUrl)
             val origin = "${uri.scheme.lowercase(Locale.ROOT)}://${uri.host.lowercase(Locale.ROOT)}"
             val serverSlug = safeSlug(definition.serverId, 18)
