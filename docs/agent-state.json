@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T20:00:00Z",
+  "updated_at_utc": "2026-12-17T20:08:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -41,13 +41,13 @@
     "pr": 210,
     "url": "https://github.com/rjmjr69/Nous/pull/210",
     "branch": "feature/unified-capability-catalog-20261216",
-    "head_sha": "28b9829f94305dafc1be544c402d9d49b8058c6a",
-    "code_head_before_ledger_commit": "c2e407f6a1ab7137e16eb1fd5d791261539f1a63",
+    "head_sha": "8c7eea8fc7486dbc78e2e4f9fd30d06c9e0fb8c7",
+    "code_head_before_ledger_commit": "20f22da7b6bc852910fc457a5b09497727b49c6b",
     "base": "main",
     "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
     "main_is_ancestor": true,
     "purpose": "Build380 keyless-first Android assistant: Gemini Nano where runtime-supported, Full-only optional Qwen3 local inference, safe saved-provider normalization and one-time setup prompt, unified read-only capability catalog, hardened model vault and serialized LiteRT-LM lifecycle.",
-    "status": "GUI_IMPLEMENTED_EXACT_HEAD_VALIDATION_REQUIRED",
+    "status": "GUI_IMPLEMENTED_REVIEW_AND_EXACT_HEAD_CI_REQUIRED",
     "ahead_behind": {
       "ahead": 439,
       "behind": 0
@@ -57,14 +57,13 @@
       {
         "name": "Owner ordinary Q&A on Build380 Full",
         "status": "success",
-        "note": "Owner previously confirmed ordinary questions work on the installed Build380 Full artifact; this does not cover the new Aether Seed GUI source."
+        "note": "Owner previously confirmed ordinary questions work on an installed Build380 Full artifact; that artifact predates the new GUI identity."
       },
       {
         "name": "Aether Seed hybrid identity",
         "status": "implemented",
-        "head_sha": "28b9829f94305dafc1be544c402d9d49b8058c6a",
-        "code_commit": "3188a6a59832a98e2670069811a0c4955d591e07",
-        "note": "Concept 2+3 hybrid, outer rings removed, original vector path, one-shot 1.35s entrance; not yet compile- or device-verified."
+        "head_sha": "20f22da7b6bc852910fc457a5b09497727b49c6b",
+        "note": "Owner-selected concepts 2+3 hybrid; outer rings removed; header simplified; no compile/device verification yet."
       },
       {
         "name": "Android Full/Lite CI",
@@ -72,7 +71,7 @@
         "head_sha": "436e3d75ad2cd03a80678de371f23bcbb54b6b74",
         "run_id": "50144560886",
         "job_id": "154625649089",
-        "note": "Cancelled after newer commits superseded this workflow head. Must rerun on latest PR head."
+        "note": "Cancelled after newer commits superseded the workflow head. No exact-head run visible for 8c7eea8."
       },
       {
         "name": "Process-death/no-replay",
@@ -80,7 +79,7 @@
         "head_sha": "436e3d75ad2cd03a80678de371f23bcbb54b6b74",
         "run_id": "50144560823",
         "job_id": "154625685840",
-        "note": "Cancelled after newer commits superseded this workflow head. Must rerun on latest PR head."
+        "note": "Cancelled after newer commits superseded the workflow head. No exact-head run visible for 8c7eea8."
       },
       {
         "name": "Docs hygiene",
@@ -88,7 +87,7 @@
         "head_sha": "436e3d75ad2cd03a80678de371f23bcbb54b6b74",
         "run_id": "50144560915",
         "job_id": "154625633082",
-        "note": "Passed on prior head only; rerun latest head."
+        "note": "Passed on earlier head only; must rerun on current head."
       },
       {
         "name": "Continuity",
@@ -96,12 +95,17 @@
         "head_sha": "436e3d75ad2cd03a80678de371f23bcbb54b6b74",
         "run_id": "50144560866",
         "job_id": "154625632258",
-        "note": "Passed on prior head only; rerun latest head."
+        "note": "Passed on earlier head only; must rerun on current head."
       },
       {
-        "name": "Fresh Build380 APK and physical visual/accessibility acceptance",
+        "name": "PR #210 independent review",
+        "status": "blocked",
+        "note": "Live review query returns 23/23 unresolved inline threads and only COMMENTED review submissions; independent human approval is absent."
+      },
+      {
+        "name": "Fresh Build380 APK and owner visual/accessibility acceptance",
         "status": "unverified",
-        "note": "Requires new exact-head APK containing Aether Seed, package/version/size/SHA-256 inspection, and owner handset checks."
+        "note": "Requires exact-head APK containing Aether Seed, metadata/checksum verification, and physical owner-device inspection."
       }
     ],
     "owner_gates": [
@@ -178,7 +182,8 @@
         "Later evaluate owner-paired Ollama/LM Studio LAN endpoints and ADK Kotlin as isolated experiments."
       ],
       "guardrails": "No provider, Firebase project, key, billing account, permission, endpoint or background service was enabled by research. Consumer-app UI automation, private endpoints, session/cookie reuse and hidden paid fallbacks are prohibited."
-    }
+    },
+    "docs_head_before_ledger_commit": "2d64347d865a98111117007497678b6c831b235e"
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -935,7 +940,7 @@
       "conclusion": "cancelled",
       "started_at": "2026-12-17T19:59:17Z",
       "last_checked_at": "2026-12-17T20:07:02Z",
-      "next_action": "rerun on current PR head"
+      "next_action": "rerun against latest PR head after design changes"
     },
     {
       "kind": "GitHub Actions",
@@ -951,7 +956,7 @@
       "conclusion": "cancelled",
       "started_at": "2026-12-17T19:59:17Z",
       "last_checked_at": "2026-12-17T20:06:45Z",
-      "next_action": "rerun on current PR head"
+      "next_action": "rerun against latest PR head"
     },
     {
       "kind": "GitHub Actions",
@@ -967,7 +972,7 @@
       "conclusion": "success",
       "started_at": "2026-12-17T19:59:17Z",
       "last_checked_at": "2026-12-17T20:07:02Z",
-      "next_action": "rerun on current PR head"
+      "next_action": "rerun against latest PR head"
     },
     {
       "kind": "GitHub Actions",
@@ -983,7 +988,7 @@
       "conclusion": "success",
       "started_at": "2026-12-17T19:59:17Z",
       "last_checked_at": "2026-12-17T19:59:27Z",
-      "next_action": "rerun on current PR head"
+      "next_action": "rerun against latest PR head"
     }
   ],
   "deferred_workstreams": [
