@@ -548,8 +548,12 @@ class OpenRouterChatToolLoopCoordinatorTest {
         val history = listOf(
             ChatMessage(text = "Earlier question", fromUser = true),
             ChatMessage(text = "", fromUser = false, protocolRole = "assistant", toolCalls = listOf(staleCall)),
+            // A crash can persist an assistant protocol row without its matching call payload.
+            ChatMessage(text = "", fromUser = false, protocolRole = "assistant"),
             ChatMessage(text = """{"status":"SUCCEEDED"}""", fromUser = false,
                 protocolRole = "tool", toolCallId = "old_call", toolName = "nous.web_search"),
+            // Unknown/legacy protocol roles must also never leak into a fresh request.
+            ChatMessage(text = "partial", fromUser = false, protocolRole = "function"),
             ChatMessage(text = "What time is New Year's?", fromUser = true)
         )
         val coordinator = OpenRouterChatToolLoopCoordinator(
@@ -577,7 +581,7 @@ class OpenRouterChatToolLoopCoordinatorTest {
         )
 
         assertEquals(ordinaryRoutes, selectedRoutes)
-        assertTrue(selectedHistory.orEmpty().none { it.protocolRole == "tool" || it.toolCalls.isNotEmpty() })
+        assertTrue(selectedHistory.orEmpty().none { it.protocolRole.isNotBlank() || it.toolCalls.isNotEmpty() })
         assertEquals("Ordinary response.", result.lastEvent?.accumulatedText)
         assertEquals(null, result.stopReason)
         assertEquals(0, result.toolCallsExecuted)
