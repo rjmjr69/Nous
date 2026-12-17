@@ -848,3 +848,24 @@ A clean GUI branch was created from current main 6f70a8c2a7ccaeb24b012d4a715aa74
 3. Continue the remaining GUI work packages: navigation/adaptive screen flow, runtime-bound voice/task states, motion, 48dp touch targets, TalkBack, font scale, contrast and reduced motion.
 4. Port safe capability-probe/A2A/SMS/FunctionGemma work independently onto clean main-based branches with tests; keep each PR small and merge-ready.
 5. Refresh Dropbox handoff artifacts only after the canonical GitHub state is stable.
+
+## Build381 screen-level GUI and source-trace expansion — December 17, 2026
+
+Latest GUI source work (branch feature/gui-redesign-20261217, PR #230) expands beyond the original Chat-only polish:
+- Shared non-chat workspace header now uses the same compact NOUS hierarchy as Chat, with one contextual overflow menu and active destination title.
+- Tools & Utilities has a live AgentToolRegistry panel; it distinguishes registered handlers from Android permission/access categories and reports owner/guest execution state and per-action approval requirements.
+- The 27 local app/device shortcuts are grouped into collapsible categories with compact rows; no shortcut callback was intentionally removed.
+- Chat and workspace menus label the action "Copy conversation + source trace."
+- Copy export retains source context actually sent to the model, provider/model/request ID, planned and actual route, fallback, token/cost, proposed tool names/call IDs, and app-recorded execution outcomes. Agent web-search and source-preview results now include bounded public citation URLs/titles in tool execution trace; private output is excluded by sensitivity.
+- Provenance is persisted in conversation serialization. Tool arguments are not copied.
+- Primary top-bar and composer touch targets were normalized to 48dp.
+- Tests cover inventory intent classification, provenance serialization and public-source citation trace.
+
+Current integration candidates:
+- PR #230 GUI: 30 commits ahead / 0 behind main at SHA 6f70a8c2; draft, mergeable; exact-head validation and screenshot/owner acceptance still pending.
+- PR #231 A2A Agent Card parser: clean branch from main, 2 files; parser/test only, no remote agent invocation.
+- PR #232 FunctionGemma: clean branch from main, 5 files; optional Full-only local model POC, not wired into default routing.
+- AndroidAgentCapabilityProbe source/test/docs were compared with main and are byte-identical; capability probe work is already on main and should not be duplicated.
+- SMS/permission PR #223 remains 16 ahead / 8 behind and divergent; do not overwrite current main files or merge wholesale.
+- Capability execution bridge PR #221 and Build380 PR #210 remain very large and divergent; only port individually reviewed units.
+- FunctionGemma and A2A candidates must pass exact-head Full/Lite CI and review before integration.
