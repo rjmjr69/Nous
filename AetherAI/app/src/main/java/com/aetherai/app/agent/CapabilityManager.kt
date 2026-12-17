@@ -146,7 +146,10 @@ class CapabilityGapAnalyzer {
                 .thenBy { it.first.estimatedLatencyMillis ?: Long.MAX_VALUE }
                 .thenBy { it.first.id })
 
-        val blockedByTrust = relevant.firstOrNull { it.first.trust == CapabilityTrust.BLOCKED }?.first
+        val blockedByTrust = relevant.firstOrNull {
+            it.first.trust == CapabilityTrust.BLOCKED ||
+                it.first.state == CapabilityState.BLOCKED_BY_POLICY_OR_LAW
+        }?.first
         if (blockedByTrust != null) {
             return CapabilityResolution(requirement.id, CapabilityResolutionKind.BLOCKED, blockedByTrust,
                 explanation = "The capability publisher or endpoint is blocked by owner policy; it will not be used.")
@@ -241,7 +244,9 @@ class CapabilityGapAnalyzer {
         requirement: CapabilityRequirement,
         ignoreDataEgress: Boolean = false
     ): Boolean {
-        if (capability.trust == CapabilityTrust.BLOCKED) return false
+        if (capability.trust == CapabilityTrust.BLOCKED ||
+            capability.state == CapabilityState.BLOCKED_BY_POLICY_OR_LAW ||
+            capability.state == CapabilityState.NOT_FEASIBLE) return false
         if (requirement.requireLocalExecution && capability.executionLocation == CapabilityExecutionLocation.REMOTE) return false
         if (requirement.allowedSources.isNotEmpty() && capability.source !in requirement.allowedSources) return false
         if (requirement.requiredModalities.isNotEmpty() &&
