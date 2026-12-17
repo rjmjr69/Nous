@@ -101,3 +101,47 @@ NOUS should offer pinch-to-zoom for assistant response text, not scale the entir
 - Test TalkBack and Switch Access, meaningful semantics/content descriptions, keyboard focus order, Android font scaling, high contrast and reduced-motion behavior. Accessibility Scanner is supplementary, not a replacement for manual testing.
 - For response-only pinch zoom, use a text-only transform (for example Compose `Modifier.transformable`) and reflow to the available width. Do not scale the composer, navigation, approvals or the entire window.
 - The 390dp/600dp/840dp policy tests are representative widths; also test around current window-size-class boundaries, split-screen, fold/unfold, landscape and keyboard-open states.
+
+
+## 2026-12-17 owner-approved direction — NOUS Adaptive Flow
+
+The owner approved moving from research into implementation. The new experience is **Quiet Core + Adaptive Flow + Quiet Signal**: the conversation remains the product; a distinctive but restrained identity and state-aware motion provide polish without creating a dashboard or permanent activity animation.
+
+### Visual system and hierarchy
+- Canvas: near-black graphite/blue-black; raised surfaces are subtly lighter, not glossy slabs.
+- Accent: one cool cyan/ice-blue primary accent with a restrained violet secondary hue. Amber/red are reserved for warning/error semantics.
+- Typography: high-legibility system typography, strong response hierarchy, generous line spacing and a readable message width. Do not use oversized headings or dense metadata.
+- Geometry: moderate radii (roughly 16–22dp for message/composer surfaces; 12–16dp for compact controls); use circular geometry for the NOUS signal and small status indicators, not every component.
+- Layout: one calm conversation column, a pinned composer, sparse navigation and contextual secondary controls. Do not add permanent shortcut grids, provider chips, route dashboards or always-visible diagnostics.
+- Compact navigation keeps Chat and Tasks immediately discoverable. Research, Explore, History, Tools and Settings remain reachable through a single secondary entry point; no destination may be silently removed. Expanded windows use an adaptive rail and only show a supporting pane when it contains relevant task/source/document context.
+
+### Motion language
+- Use spring-based, interruptible motion for gesture-driven transitions and state changes; use short fades/expansions where a spatial relationship is weak.
+- Initial identity entrance: one-shot orbit/signal sweep, approximately 600–750ms, then settle completely. Do not loop while idle.
+- Primary navigation transitions: approximately 160–220ms, preserving scroll and composer state.
+- Context/detail expansion: approximately 180–240ms, with content height animated and accessibility state announced.
+- Immediate touch acknowledgement: approximately 80–160ms; never delay the action to finish an animation.
+- Continuous animation is permitted only for a real active state (e.g. microphone capture, audio playback, or an executing operation) and must stop when that state stops.
+- Respect Android's system animator-duration setting. Reduced-motion mode uses settled states or minimal fades; no parallax, flashing, strobing, or decorative particles.
+
+### Human-factors evidence and design interpretation
+- The 2022 systematic review/meta-analysis of 61 studies found a medium average preference for curvature (Hedges' g = 0.39), but meaningful moderation by task, stimulus, expertise and presentation time. Use moderate curvature, not an assumption that every control should be pill-shaped: https://pmc.ncbi.nlm.nih.gov/articles/PMC10091794/
+- The 2025 eye-tracking study of button corner radius found moderate-radius buttons were preferred over fully angular buttons, while subjective preference and measured attention did not perfectly align: https://www.mdpi.com/2571-5577/8/2/27
+- A 2024 smartphone-animation study found perceived fluency fell as click-response delay and loading-completion duration increased: https://doi.org/10.1016/j.ijhcs.2024.103257
+- A 2026 eye-tracking/PAD study found task-relevant dynamic stimuli can capture attention faster, while irrelevant motion can distract; transition direction also influenced emotional response: https://doi.org/10.1080/10447318.2026.2630289
+- Nielsen Norman Group's motion guidance recommends clear triggers, transformations, duration and easing, while warning that excessive motion can be distracting or harmful: https://www.nngroup.com/articles/animation-duration/
+- Android Compose recommends physics-based springs for interruptible motion and draw-phase animation techniques to reduce recomposition/layout work: https://developer.android.com/develop/ui/compose/animation/quick-guide
+- WCAG guidance says not to use color as the only carrier of meaning and to provide a way to disable nonessential interaction animation: https://www.w3.org/TR/WCAG22/ and https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions
+
+### Accessibility and performance
+- Minimum primary touch target: 48dp; preserve TalkBack labels, focus order, font scaling and response-only pinch zoom.
+- Text contrast target: WCAG AA (4.5:1 normal text, 3:1 large text); state and action are never indicated by color alone.
+- Use existing Compose dependencies and existing palette. No new dependency, permission, provider, network call or persistent data format for this milestone.
+- Avoid continuous idle animation and expensive blur/layer effects. Animate the Canvas/draw phase rather than forcing repeated layout when possible.
+- Preserve all destinations, approvals, cost/provenance, failure/security messages and owner authorization visibility.
+
+### Current implementation milestone
+- Branch: `feature/adaptive-flow-gui-20261217`, based on live main `6c360b88e494770e09a364e6989e048a12eaa951`.
+- First code slice: a finite one-shot NOUS signal entrance on the empty-chat screen. The existing logo is retained; a soft halo/orbit sweep adds identity without a persistent idle loop. Android animator-duration settings are respected.
+- This is an incremental visual milestone, not a claim that all navigation, message, voice, task and adaptive-window redesign is complete.
+- Required validation: exact-head Full/Lite build, tests, lint, R8, APK size budget, docs/continuity checks, process-death/no-replay where workflow triggers it, and visual review on the actual ARM64 device.
