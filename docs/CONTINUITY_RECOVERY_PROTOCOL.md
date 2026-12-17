@@ -103,3 +103,8 @@ The machine ledger validator enforces the following for every process_registry e
 - A queued workflow that has not yet received a job ID is not an active process record. Keep it in the relevant workstream checks with status pending and its workflow run ID; add it to process_registry only after a job is assigned.
 - A cancelled run that never received a job ID must not be represented as a GitHub Actions process_registry record. Preserve its history in the workstream notes instead of inventing a job ID or start time.
 
+
+
+## Mission continuity across agent handoffs
+
+The governing product mission is now [Decision 0001 — Interoperable Agent Orchestrator](decisions/0001-interoperable-agent-orchestrator.md). A new agent must resume this mission, not revert to a single-provider assistant design. Read `docs/ANDROID_AGENT_BRIDGE_RESEARCH.md` and reconcile PR #210 (unified capability catalog), PR #211 (FunctionGemma POC), PR #208 (mission/research docs), and the exact current state ledger. AppFunctions directionality, Android permission limits, A2A SDK evaluation, local model licensing and device compatibility are explicit constraints. Never treat an external model/agent as a permission authority or assume that discovering an app means it can be programmatically invoked.
