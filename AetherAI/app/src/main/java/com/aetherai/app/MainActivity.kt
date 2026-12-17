@@ -10399,7 +10399,7 @@ private fun GuestSessionTopBar(remainingSeconds: Long, onEnd: () -> Unit) {
         Modifier.fillMaxWidth().background(LocalNousUi.current.bgColor).padding(horizontal = 14.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        NousLogoMark(size = 32.dp)
+        NousAetherSigil(size = 32.dp, accent = LocalNousUi.current.accentColor, secondary = LocalNousUi.current.primaryColor, animated = false)
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text("Temporary Guest Session", color = OnInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
@@ -10464,7 +10464,7 @@ private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,onNew
                 ),
             contentAlignment = Alignment.Center
         ) {
-            NousLogoMark(size = 34.dp)
+            NousAetherSigil(size = 34.dp, accent = ui.accentColor, secondary = ui.primaryColor, animated = false)
             // Two restrained glints add a little polish without a continuous particle effect.
             Box(
                 Modifier
@@ -10527,7 +10527,7 @@ private fun Header(
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        NousLogoMark(size = 38.dp)
+        NousAetherSigil(size = 38.dp, accent = ui.accentColor, secondary = ui.primaryColor, animated = false)
         Spacer(Modifier.width(12.dp))
         Text(
             "NOUS",
