@@ -393,7 +393,9 @@ class UnifiedCapabilityCatalogTest {
             "https://example.com/private/path",
             "https://user:pass@example.com",
             "https://example.com?token=secret",
-            "https://example.com#fragment"
+            "https://example.com#fragment",
+            "https://example.com:0",
+            "https://example.com:65536"
         )
         invalidOrigins.forEachIndexed { index, origin ->
             val error = runCatching {
