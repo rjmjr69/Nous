@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T18:42:00Z",
+  "updated_at_utc": "2026-12-17T18:55:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -908,7 +908,7 @@
     "Independent human approval is required before merge.",
     "Do not merge PR #207 separately; it is consolidated into PR #210."
   ],
-  "next_action": "Poll PR #221, #211 and #223 exact-head CI/process-death results. Fix each lane independently. After A2A parser CI passes, add bounded HTTPS Agent Card retrieval with DNS/IP pinning and SSRF protection; in parallel implement owner-paired Ollama/LM Studio/Open WebUI connector and a previewed Sharesheet adapter. Obtain owner device acceptance of the Build380 Full/Lite debug APK pair. PR #221 must not merge before PR #210.",
+  "next_action": "Poll exact-head Android CI and process-death for PR #221 A2A parser tests (latest code head e2606ab66cbe0dc72687bc653369721e5e28334c; later docs commit does not change source). Poll PR #211 emulator repair and PR #223 SMS cancellation fix. After parser tests pass, implement bounded HTTPS Agent Card retrieval using NousEndpointDnsPolicy, then implement owner-paired local Ollama/LM Studio/Open WebUI endpoint connection; audit Kotlin MCP SDK 0.16.0 against 2026-07-28 before adding services.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -1045,7 +1045,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Poll PR #221, #211 and #223 exact-head CI/process-death results. Fix each lane independently. After A2A parser CI passes, add bounded HTTPS Agent Card retrieval with DNS/IP pinning and SSRF protection; in parallel implement owner-paired Ollama/LM Studio/Open WebUI connector and a previewed Sharesheet adapter. Obtain owner device acceptance of the Build380 Full/Lite debug APK pair. PR #221 must not merge before PR #210.",
+  "next": "Poll exact-head Android CI and process-death for PR #221 A2A parser tests (latest code head e2606ab66cbe0dc72687bc653369721e5e28334c; later docs commit does not change source). Poll PR #211 emulator repair and PR #223 SMS cancellation fix. After parser tests pass, implement bounded HTTPS Agent Card retrieval using NousEndpointDnsPolicy, then implement owner-paired local Ollama/LM Studio/Open WebUI endpoint connection; audit Kotlin MCP SDK 0.16.0 against 2026-07-28 before adding services.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -1837,7 +1837,7 @@
   },
   "agent_interoperability_research": {
     "document": "docs/AGENT_INTEROPERABILITY_RESEARCH_2026-12-17.md",
-    "status": "RESEARCH_COMPLETE_A2A_PARSER_IMPLEMENTED",
+    "status": "RESEARCH_COMPLETE_A2A_PARSER_CI_RUNNING",
     "conclusions": [
       "NOUS already exposes a small owner-controlled read-only AppFunctions surface; cross-app AppFunctions requires privileged execution permission.",
       "Android Computer Control is preview-only for OEM-preloaded assistants with ACCESS_COMPUTER_CONTROL and per-app system consent; not a normal third-party integration.",
@@ -1846,6 +1846,13 @@
       "Nearby Connections supports encrypted offline P2P with both peers accepting; Android NSD is local service discovery only.",
       "OpenRouter free variants require an API key and are capped at 20/minute and 50/day unless the account has purchased credits; Hugging Face free users have no included inference credits."
     ],
-    "next": "Complete A2A bounded HTTPS retrieval, local endpoint connector and optional LAN discovery; keep paid/unknown-cost services blocked in Free Only."
+    "next": "Implement A2A retrieval with the existing DNS policy; audit Kotlin MCP SDK 0.16.0 protocol compatibility; build owner-paired local Ollama/LM Studio connection and optional Nearby/NSD discovery.",
+    "additional_findings": [
+      "Jetpack AppFunctions 1.0.0 stable since 2026-11-18; Android platform AppFunctions integration still experimental preview and cross-app caller requires EXECUTE_APP_FUNCTIONS.",
+      "Kotlin MCP SDK 0.16.0 release notes state SEP-2575 discovery types are not yet used by the SDK client/server; NOUS must test 2026-07-28 compatibility before claiming support.",
+      "Reuse NousEndpointDnsPolicy for remote A2A DNS/IP pinning; local private endpoints need a distinct owner-paired policy.",
+      "Android 17 / target SDK 37 local LAN discovery requires ACCESS_LOCAL_NETWORK; Nearby also requires runtime radio permissions and explicit mutual acceptance.",
+      "OpenRouter free tier requires account/API key and lists 25+ free models, 4 providers and 50 requests/day; Hugging Face free inference has no included credits."
+    ]
   }
 }

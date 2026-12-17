@@ -537,3 +537,12 @@ PR #221 commit 5f80c6ba83ba671ff332ee014230746f64be1b11 adds pure A2A 1.0 Agent 
 4. Poll PR #211 and #223; inspect exact logs and repair failures independently.
 5. Get owner device acceptance of the downloaded Build380 Full/Lite APK pair; then rebuild and retrieve a fresh APK after A2A parser integration if CI passes.
 6. PR #221 is still a large stacked integration over PR #210. PR #210 must merge first; do not merge #221 ahead of it. Independent review and owner device acceptance remain required.
+
+
+## Protocol and Android capability research corrections — 2026-12-17
+
+- AndroidX AppFunctions 1.0.0 is stable since 2026-11-18, but Android's platform AppFunctions overview still labels the platform integration experimental preview. Cross-app execution still requires privileged EXECUTE_APP_FUNCTIONS. Do not conflate library stability with ordinary third-party caller access.
+- The project pins Kotlin MCP SDK 0.16.0. Its release notes say SEP-2575 discovery types are present but not yet used by the SDK client/server. MCP 2026-07-28 removes the initialize/session handshake and adds per-request metadata/headers and MRTR. NOUS must not claim that current MCP client is 2026-07-28 compliant until protocol conformance tests pass; add a compatibility adapter only after tests.
+- Reuse existing NousEndpointDnsPolicy for A2A remote HTTP requests; remote A2A must not inherit the private-IP exception for user-configured custom providers. Local private endpoints require a separate owner-paired policy.
+- Android 17 / target SDK 37 local-network discovery requires ACCESS_LOCAL_NETWORK; Nearby Connections also requires Bluetooth/Wi-Fi permissions, explicit mutual acceptance and authentication. Keep discovery foreground and user-initiated to protect battery and privacy.
+- OpenRouter Free is not keyless: current free plan lists 25+ free models, four providers and 50 requests/day, with API account/key required. Hugging Face Inference Providers are not a reliable free default because free users have no included inference credits.

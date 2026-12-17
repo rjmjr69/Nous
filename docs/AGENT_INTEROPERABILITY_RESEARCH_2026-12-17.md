@@ -26,7 +26,7 @@ There is no universal free cloud compute pool. Agent protocols and directories c
 | On-device LiteRT-LM | Private offline model inference on the phone | No cloud API key; model download consumes storage/network once | Already present in Full; optional Qwen3 0.6B path remains useful. Device benchmark, RAM preflight and thermal/power limits are required. |
 | FunctionGemma 270M | Local, specialized tool proposal/routing | Model download; Full runtime | Keep as an optional tool selector only. It cannot execute tools; proposals must go through the trusted registry. PR #211's process-death CI remains a separate validation issue. |
 | Gemini Nano / ML Kit Agent API | Android-managed local agent loop and typed Kotlin tools | No user API key, but requires AICore/device eligibility and preview enrollment | Evaluate only when the device actually supports it. Current official Agent API is preview and requires AICore Developer Preview. Do not promise it on Galaxy S23 Ultra without a live runtime probe; keep LiteRT-LM fallback. |
-| OpenRouter Free | Hosted free models through one API | Free tier currently advertises 25+ models and 50 requests/day; API account/key required | Optional later route, never the default and never silently assumed free forever. Display limits and route attribution; Free Only must block paid fallthrough. |
+| OpenRouter Free | Hosted free models through one API | Free plan currently lists 25+ free models, 4 free providers and 50 requests/day; an account/API key is required | Optional later route, not keyless. Display the quota and route attribution; Free Only must block paid fallthrough. The free-plan table currently does not include paid budgets/spend controls. |
 | Hugging Face Inference Providers | Hosted inference from a large provider catalog | Free users currently receive no included inference credits; paid credits/plan required | Not a dependable free default. Keep out of the keyless/free-first baseline. |
 | Existing consumer AI apps (Gemini, ChatGPT, Claude, etc.) | User can open the app, share content to it, or continue a conversation there | Uses the user's app/account and app-specific access | NOUS cannot legitimately read or reuse another app's private session, subscription or internal model without a supported API/OAuth integration. Use visible handoff and return-to-NOUS, not session scraping. |
 | Termux / self-hosted local service | Advanced local agent/model runtime on Android | Extra installation and user setup | Possible power-user extension, but not the install-and-use default. Prefer NOUS's in-app runtime first. |
@@ -36,7 +36,7 @@ There is no universal free cloud compute pool. Agent protocols and directories c
 ### Android app interoperability
 
 - Standard intents and Sharesheet are the broadest available route for an ordinary app. Each action must be narrowly typed and its result phrased as a handoff unless a verifiable callback exists.
-- AppFunctions are described by Android as an experimental API available on Android 16+. Android's current overview says callers require EXECUTE_APP_FUNCTIONS. NOUS's role/permission probe correctly separates exposing its own functions from invoking other apps' functions.
+- Important version distinction: AndroidX Jetpack AppFunctions library 1.0.0 is stable (released 2026-11-18), but Android's platform AppFunctions overview still labels the platform integration experimental preview and says cross-app callers need EXECUTE_APP_FUNCTIONS. Android 16+ is the platform floor. The 1.1.0-alpha02 release (2026-12-16) adds behavior hints and elicitation APIs; NOUS should stay on stable 1.0.0 until the alpha graduates. NOUS's role/permission probe correctly separates exposing its own functions from invoking other apps' functions.
 - Android Computer Control documentation describes automation by OEM-preloaded assistants, a privileged ACCESS_COMPUTER_CONTROL permission, a system consent dialog and bounded target-app sessions. It is not a general permission available to any sideloaded assistant.
 - AccessibilityService is not a general-purpose substitute for unavailable Computer Control privileges. Use only for the explicitly declared accessibility purpose and policy-compliant workflows; do not silently automate arbitrary apps.
 
@@ -52,7 +52,7 @@ There is no universal free cloud compute pool. Agent protocols and directories c
 
 - Ollama and LM Studio let the phone reuse a more powerful computer on the same network. This is the most practical way to gain more model capacity without cloud token costs.
 - Use a QR pairing flow from the desktop companion or a manual one-time endpoint entry as the fallback. Discovery is user-triggered, never continuous.
-- On Android 17 / target SDK 37, request local-network access only when the owner initiates a local-agent connection. Store the paired device identity and endpoint; pin DNS answers per connection; reject rebinding, unexpected redirects and unpaired private addresses.
+- On Android 17 / target SDK 37, local-network access requires ACCESS_LOCAL_NETWORK for Wi-Fi LAN use. Nearby Connections also needs Bluetooth/Wi-Fi runtime permissions appropriate to the OS version. Request these only when the owner explicitly initiates pairing or local-agent discovery; stop discovery when the flow ends or app backgrounds. Store the paired device identity and endpoint; pin DNS answers per connection; reject rebinding, unexpected redirects and unpaired private addresses.
 - Never expose a local model server to the public internet. LM Studio explicitly warns that non-localhost binding exposes the API beyond localhost and recommends authentication. Apply equivalent safeguards to all local endpoints.
 
 ## Recommended NOUS architecture
@@ -102,3 +102,15 @@ There is no universal free cloud compute pool. Agent protocols and directories c
 - LM Studio authentication: https://lmstudio.ai/docs/developer/core/server/authentication
 - OpenRouter pricing: https://openrouter.ai/pricing
 - Hugging Face Inference Providers pricing: https://huggingface.co/docs/inference-providers/pricing
+
+
+### MCP Kotlin SDK compatibility checkpoint
+
+The app currently pins `io.modelcontextprotocol:kotlin-sdk:0.16.0`. The Kotlin SDK's 0.16.0 release notes (2026-10-27) say it adds experimental SEP-2575 discovery types but that the client and server do not use them yet. The MCP 2026-07-28 specification removes the initialize/session handshake, requires per-request metadata and `Mcp-Method` / `Mcp-Name` headers for Streamable HTTP, and introduces stateless request semantics plus Multi Round-Trip Requests. Therefore NOUS must **not claim full 2026-07-28 MCP compatibility** just because it uses Streamable HTTP. First add conformance tests against both 2025-11-25 and 2026-07-28 servers; keep backward-compatible sessions where needed, and upgrade or implement a narrow transport adapter only after proving Kotlin SDK support. The 2026-07-28 revision also requires careful cancellation and response-stream handling.
+
+Sources: [Kotlin MCP SDK 0.16.0 release notes](https://github.com/modelcontextprotocol/kotlin-sdk/releases), [2026-07-28 MCP release notes](https://blog.modelcontextprotocol.io/posts/2026-07-28/), [Streamable HTTP 2026-07-28](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2026-07-28/basic/transports/streamable-http.mdx).
+
+### Reuse existing NOUS network hardening
+
+The current code already has `NousEndpointDnsPolicy` and uses it in the OpenAI-compatible provider. It rejects private/loopback DNS results for ordinary remote provider IDs, disables proxy use and redirects, and has narrowly scoped local/custom exceptions. Reuse this policy for remote A2A Agent Card retrieval with a remote-only provider identity (for example, `a2a`) so every DNS answer is checked and pinned for the request. Do not reuse the custom/private-IP exception for arbitrary remote agents. A local Ollama/LM Studio connection needs a separate explicit owner-paired endpoint policy; a private IP is not trusted merely because it is RFC1918.
+
