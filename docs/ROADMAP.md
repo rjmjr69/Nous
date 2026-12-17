@@ -55,6 +55,18 @@ Use event-driven signals and WorkManager/lifecycle mechanisms for approved work.
 ### 8. Product completion and release hardening
 Maintain minimal adaptive chat UI, progressive disclosure, clear task progress/approval and diagnostics; improve motion and polish; test accessibility, memory, battery, thermal and network use; keep Full/Lite sizes measured; verify signing, 16 KB compatibility, release provenance and owner-device acceptance.
 
+## Agent connection and free-resource implementation detail
+
+The owner-approved interoperability research is recorded in `docs/AGENT_INTEROPERABILITY_RESEARCH_2026-12-17.md`. Implement in this order:
+
+1. A2A 1.0 public Agent Card validation and direct URL/QR pairing; no remote execution until a host-authored adapter, owner connection grant and cost/auth policy are ready.
+2. Local Ollama/LM Studio through the existing OpenAI-compatible provider with explicit one-time pairing, authenticated LAN transport and task-scoped Android local-network permission.
+3. Expand MCP with reviewed server profiles and scoped OAuth; keep tool fingerprints and owner approvals.
+4. Optional AGNTCY directory lookup only after direct connection trust UX is proven.
+5. Evaluate ML Kit Agent API only on supported hardware and Android Computer Control only if NOUS obtains the required OEM/system privileges.
+
+Use protocols as transport and discovery, not as permission or trust systems. Remote metadata is untrusted; unknown cost fails closed in Free Only. Never scrape another app's logged-in AI session or silently consume its subscription. Local agent discovery is user-triggered, not continuous.
+
 ## Cross-cutting engineering rules
 
 - Extend existing `UnifiedCapabilityCatalog`, `CapabilityGapAnalyzer`, `AgentToolRegistry`, `AgentTaskPlanValidator`, `AgentTaskExecutor`, `NousAgentToolRuntime`, provider adapters, MCP client, AppFunctions policy and encrypted stores.

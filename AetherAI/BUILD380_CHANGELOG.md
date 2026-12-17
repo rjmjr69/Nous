@@ -270,3 +270,15 @@ Research and implementation plan added:
 - `docs/superpowers/plans/2026-12-17-agent-interoperability-implementation-plan.md`
 
 The next NOUS evolution is interoperable specialist execution rather than adding a disconnected collection of agents. A2A will handle remote agent delegation; MCP remains the tool/resource bridge; Android AppFunctions/intents/Sharesheet cover on-device app handoffs; Android NSD can discover explicitly selected LAN model/agent hosts; Termux/ACP remains advanced opt-in; ADK Kotlin 2.0.0 is a POC candidate only. Every remote/local agent remains subordinate to NOUS owner policy, approval, cost/egress limits, task persistence and independent verification. Free tiers are not assumed permanent or free without validation. See the research doc for security, S23 Ultra limitations, implementation gates and references.
+
+
+## PR #221 integrated test candidate — 2026-12-17
+
+The Build380 versionCode 380 Full/Lite debug test APKs were built from the PR #221 merge ref. This is a test candidate, not a mainline release. Android Full/Lite CI and process-death/no-replay passed on PR head `f24cf28858eb17c13c0a29b79c7d36681c0d3e82`; docs hygiene and continuity passed as well. Each flavor ran 970 unit tests with zero failures/errors/skips.
+
+- Full debug: 51,932,470 bytes; SHA-256 `61eb7793ee5abf4297cd85ddf39c66305bc1d2005f8c206d6490d8921047d4e0`.
+- Lite debug: 31,170,427 bytes; SHA-256 `efc36c3430aec51292cbce978331b78670e33c70149efc17c1ed187bcc39e737`.
+- Artifact `17149445918`; diagnostics/provenance `17149555731`; workflow run `50121082407`.
+- VersionName `1.10.326`, versionCode `380`. Debug builds are not production-signed; release variants were size-checked but not delivered in this archive.
+
+Owner-device acceptance remains pending. The A2A/agent interoperability research is documented separately; this candidate does not yet contain a working A2A network client or local Ollama/LM Studio pairing.

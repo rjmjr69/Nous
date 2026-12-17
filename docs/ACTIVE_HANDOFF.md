@@ -1,3 +1,47 @@
+## Live engineering checkpoint — 2026-12-17 18:35 UTC
+
+**Main remains Build378 / 1.10.324 / versionCode 378** at `6c360b88e494770e09a364e6989e048a12eaa951`. Build380 is not merged.
+
+### Build380 / PR #221 test APK candidate
+
+- PR #221: `feature/unified-capability-execution-bridge-20261217`, exact head `f24cf28858eb17c13c0a29b79c7d36681c0d3e82`, base `main`.
+- Android Full/Lite CI run `50121082407`: success; process-death/no-replay `50121082676`: success; docs hygiene `50121082431`: success; continuity `50121082622`: success.
+- Workflow build-evidence source commit: `5de7736b8d5b4dfc0ebc2c4f15c4e89d71bdba6a` (PR merge ref used by the workflow). Full/Lite each ran 970 unit tests with zero failures/errors/skips.
+- Downloadable debug APK archive: artifact `17149445918`; diagnostics and provenance: artifact `17149555731`. Both APKs were independently extracted and SHA-256 checked against CI evidence.
+- Full: `com.aetherai.app`, 51,932,470 bytes, SHA-256 `61eb7793ee5abf4297cd85ddf39c66305bc1d2005f8c206d6490d8921047d4e0`.
+- Lite: `com.aetherai.app.lite`, 31,170,427 bytes, SHA-256 `efc36c3430aec51292cbce978331b78670e33c70149efc17c1ed187bcc39e737`.
+- VersionName `1.10.326`, versionCode `380`. These are debug test APKs, not production-signed releases. Release variants were assembled and size-checked (Full 25,420,373 bytes; Lite 4,871,357 bytes) but were not uploaded in this artifact.
+- Owner device acceptance is still pending. Back up app data before replacing an existing install if Android reports a package/signature conflict.
+
+### Parallel permission safety work — PR #223
+
+- Branch `feature/android-permission-safety-sms-flow-20261217`.
+- Compile run `50124494049` exposed a duplicate `@SuppressLint("MissingPermission")` annotation in `DeviceCapabilities.kt`; fixed by commit `326b93758013c82054094c735fdd260863e5f35c`.
+- Current exact-head Android CI `50126637021` and process-death `50126636937` are in progress; docs hygiene `50126637342` and continuity `50126636866` passed. Do not claim the code fix is validated until the two running checks finish.
+
+### Emulator reliability work
+
+- PR #222's ADB offline-to-online policy test passed, but process-death run `50115361935` still failed after emulator boot because Android Settings/Input/phone framework services returned Broken pipe / startup failures. This is a hosted emulator runtime failure, not an application assertion result.
+- PR #211 FunctionGemma and PR #212 assistant-role/AppFunctions probes each have successful Android CI but failed process-death jobs on the hosted emulator. PR #221's own process-death check passed. Continue the emulator investigation independently; do not hold the APK delivery on it.
+
+### Agent interoperability research and next build increment
+
+- Added `docs/AGENT_INTEROPERABILITY_RESEARCH_2026-12-17.md`, `docs/superpowers/specs/2026-12-17-a2a-agent-card-validation-design.md` and `docs/superpowers/plans/2026-12-17-a2a-agent-card-validation.md`.
+- Recommendation: standard Android intents/App Links/Sharesheet for immediate app handoffs; MCP for tools/data; A2A 1.0 for peer-agent delegation; local Ollama/LM Studio via one-time QR/endpoint pairing and the existing OpenAI-compatible provider; optional AGNTCY directory discovery later.
+- No generic third-party access to another app's private AI session is available. Android AppFunctions callers require EXECUTE_APP_FUNCTIONS; Computer Control currently describes OEM-preloaded assistants and privileged ACCESS_COMPUTER_CONTROL. Keep both fail-closed.
+- Free cloud is not guaranteed: OpenRouter currently lists 25+ free models and 50 requests/day but needs an account/API key; Hugging Face free users have no included Inference Provider credits. Do not claim either is keyless or unlimited.
+- The next code slice is pure A2A 1.0 Agent Card validation only: metadata, not execution. After that, add bounded HTTPS retrieval, owner pairing, and SendMessage/GetTask/CancelTask.
+
+### Next exact actions
+
+1. Poll PR #223 Android CI `50126637021` and process-death `50126636937`; fix any new exact-head source/test issue.
+2. Implement and test the pure A2A Agent Card parser on PR #221's branch, without adding an SDK or network behavior.
+3. Keep the current Build380 debug APK available for owner testing; next artifact must be built from the latest exact head after A2A changes.
+4. Continue PR #211 FunctionGemma evaluation and hosted emulator diagnostics independently.
+5. Keep PR #210, #221 and #223 unmerged until exact-head gates, review and device acceptance are satisfied.
+6. Mirror the updated engineering state into the existing Dropbox Paper master and continuation handoffs; verify revisions after update.
+
+---
 
 ## Agent interoperability research and Build380 artifact checkpoint — 2026-12-17
 
