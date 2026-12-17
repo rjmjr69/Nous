@@ -3081,7 +3081,6 @@ private fun BehaviorSettingsSection(bindings: BehaviorSettingsBindings) {
                         Text("Chipset & NPU / GPU", color = OnInk, fontSize = 12.sp)
                     }
                 }
-            }
             } else {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
