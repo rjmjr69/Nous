@@ -93,6 +93,12 @@ OpenRouter documents free model variants ending in `:free`. Its current publishe
 
 **Recommendation:** retain only as an optional owner-authorized provider. Store credentials in the encrypted vault, never in source code or the APK. The router must hard-allowlist free model IDs and reject all paid IDs, including provider fallbacks, unless the owner separately enables paid use. Add daily request/token ceilings and display provider, model, quota and data-egress diagnostics. Do not advertise as anonymous or unlimited.
 
+### E. Cerebras Inference — useful one-time developer trial, not a free ongoing provider
+
+Cerebras offers OpenAI-compatible inference endpoints and currently advertises a $5 free trial credit after account creation. The Developer tier is self-serve pay-per-token after the trial; higher limits/priority require adding funds. This is useful for testing a fast hosted open-weight model, but it is not a recurring free quota and requires a Cerebras account/API key.
+
+**Recommendation:** classify Cerebras as `TRIAL_CREDIT`, not `FREE_QUOTA`. Keep it disabled unless the owner explicitly chooses to create an account and authorize a bounded test. Never bundle the key. Do not route to it after the trial balance reaches zero.
+
 ### E. Cloudflare Workers AI — potential hosted free-tier fallback
 
 Cloudflare currently documents 10,000 Neurons/day on Workers Free, with model-specific restrictions and paid usage beyond the free allocation. Some larger models have been moved behind Workers Paid. A Cloudflare Worker can act as a controlled broker for model inference and avoid exposing a provider token to the Android APK.
@@ -264,6 +270,7 @@ Unknown values must fail closed for cost, data egress and tool execution. Provid
 - OpenAI ChatGPT/API billing separation: https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform
 - OpenAI API pricing: https://openai.com/api/pricing/
 - OpenRouter free models and limits: https://openrouter.ai/collections/free-models/
+- Cerebras Inference pricing and trial credit: https://www.cerebras.ai/pricing
 - Cloudflare Workers AI pricing: https://developers.cloudflare.com/workers-ai/platform/pricing/
 - Hugging Face Inference Providers pricing: https://huggingface.co/docs/inference-providers/main/pricing
 - Open WebUI provider connections: https://docs.openwebui.com/getting-started/quick-start/connect-a-provider/
