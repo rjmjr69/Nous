@@ -1,82 +1,43 @@
-# Latest checkpoint — 2026-12-17 — Owner-selected GUI identity
+# Latest checkpoint — 2026-12-17 20:08 UTC — Aether Seed GUI implementation
 
 **Live main:** `6c360b88e494770e09a364e6989e048a12eaa951` — Build378 / 1.10.324 / versionCode 378.  
-**Active candidate:** PR #210, `feature/unified-capability-catalog-20261216`, latest head `28b9829f94305dafc1be544c402d9d49b8058c6a` (Build380 / 1.10.326 / versionCode 380; branch-only, not integrated).
+**Active Build380 candidate:** PR #210, branch `feature/unified-capability-catalog-20261216`, exact head `8c7eea8fc7486dbc78e2e4f9fd30d06c9e0fb8c7`; 528 commits ahead, 0 behind main; mergeable flag true, but not merge-ready.
 
-## Owner GUI decision and implementation
+## Owner GUI direction now implemented on the branch
 
-The owner selected a hybrid of concepts 2 and 3 and specifically requested removal of concept 3's outer rings. Implemented as the **ringless Aether Seed** in `CustomBrandGraphics.kt`:
-- A compact, asymmetric seed silhouette with a connected three-turn luminous current.
-- No external ring/orbit, circular enclosure, detached satellites, robot head, eyes or mouth.
-- Existing cyan/ice-blue and violet palette; existing `NousAetherSigil` API and call sites preserved.
-- Finite 1.35-second entrance, then static; respects Android animator settings.
-- No new image asset, library, permission, font or network dependency.
-- Code commit: `3188a6a59832a98e2670069811a0c4955d591e07`.
-- Design spec, GUI research and Build380 changelog updated in commits `ec1c8d4`, `1aaf10d`, `28b9829`.
+Owner selected concepts 2 + 3 as a hybrid and asked to remove concept 3's outer rings. Implemented the **ringless Aether Seed**:
+- Original asymmetric seed silhouette with a connected three-turn luminous current.
+- No external ring/orbit, enclosing circle, detached satellites, eyes/mouth or robot-head trope.
+- Cyan/ice-blue + violet spectral edge; no new bitmap, font, dependency, permission or network resource.
+- One 1.35-second entrance, then static; Android animator-off settles immediately.
+- Existing `NousAetherSigil` API/call sites retained.
+- Source commit: `3188a6a59832a98e2670069811a0c4955d591e07`.
 
-Originality is a design goal; no global uniqueness guarantee is made without visual prior-art/trademark review.
+The ChatTopBar now uses the mark directly without a circular frame, detached glints or continuous logo-glow loop. Its More action uses the original NOUS three-node glyph on a 48dp target. Source commit: `20f22da7b6bc852910fc457a5b09497727b49c6b`. GUI spec, GUI research and Build380 changelog have been updated. No new dependencies or permissions.
 
-## Current-head validation and process recovery
+Originality is a design goal; do not claim global uniqueness without prior-art/trademark review.
 
-Latest known workflow attempts were launched on earlier source head `436e3d75ad2cd03a80678de371f23bcbb54b6b74`, then superseded by the commits above:
-- Android Full/Lite run `50144560886`, job `154625649089`: **cancelled**.
-- Process-death/no-replay run `50144560823`, job `154625685840`: **cancelled**.
-- Docs hygiene run `50144560915`, job `154625633082`: **passed** on the earlier head.
-- Continuity run `50144560866`, job `154625632258`: **passed** on the earlier head.
-- No exact-head validation is yet established for `28b9829`; prior APKs do not contain Aether Seed and must not be offered as the new GUI build.
+## Live validation and review state
 
-PR #210 remains open and unmerged. Its 23 inline review threads currently appear unresolved in the live review-thread query, despite older handoff prose claiming they were resolved. Latest review submissions are automated COMMENTED entries, not an independent human approval. Resolve this discrepancy before merge; do not merge.
+- Android Full/Lite run `50144560886` and process-death run `50144560823` were cancelled on superseded source head `436e3d75ad2cd03a80678de371f23bcbb54b6b74`.
+- Docs hygiene `50144560915` and continuity `50144560866` passed on that earlier head only.
+- No workflow run is currently visible for exact head `8c7eea8`; all earlier CI evidence is stale for the new GUI source. Fresh exact-head Full/Lite, process-death, docs and continuity gates are required.
+- Live PR #210 review query returns 23 threads, all 23 unresolved. Three latest reviews are COMMENTED; there is no independent approval. This supersedes older handoff statements that claimed all threads resolved.
+- PR #210 remains open/unmerged. Do not merge until review state is reconciled and exact-head gates pass.
+- Previously retrieved Build380 APKs do not contain this Aether Seed/header refinement. No current-head APK is verified.
 
-## Next executable actions
+## Other open workstreams observed
 
-1. Trigger and complete exact-head Full/Lite source verification, unit tests, lint, R8, APK assembly/size, SBOM/OSV, process-death/no-replay, docs hygiene and continuity on `28b9829` or its newest descendant.
-2. Continue the GUI pass: refine the original Chat/Tasks/Search/More glyph family and composer/send/voice control shapes in the same visual grammar, without adding persistent dashboard clutter.
-3. Inspect 24dp/32dp/88dp rendering, large font, TalkBack, 48dp touch targets, contrast, reduced motion, frame time and idle battery on the physical owner device.
-4. Retrieve a fresh exact-head Build380 Full/Lite APK, verify package/version/size/SHA-256 and archive it in Dropbox. Earlier Build380 APKs are stale for this visual change.
-5. Reconcile PR #210 review threads, obtain independent approval, then merge only after all exact-head gates pass. Verify resulting main CI before calling Build380 integrated.
+Open PRs: #223 SMS/Bluetooth permission safety; #222 emulator ADB recovery; #221 trusted capability execution bridge; #212 Android assistant/AppFunctions diagnostics; #211 optional FunctionGemma router; #205 Gradle bootstrap; #204 combined security/restore; #203 chat UI/provenance; #201, #200, #199 and #195 security/build work. PRs #199/#200/#201/#203/#195 currently report mergeable=false in the open-PR inventory; do not force integration. Keep independent lanes moving and reconcile overlapping work before merging.
 
+## Next actions
 
-# Latest exact-head status — December 17, 2026, 21:45 UTC
+1. Trigger fresh exact-head Android Full/Lite, process-death/no-replay, docs hygiene and continuity checks for `8c7eea8` or its newest descendant.
+2. Continue the GUI: bespoke Chat/Tasks/Search/More glyph refinements, composer/send/voice controls and adaptive surfaces; preserve sparse chat-first layout.
+3. Test icon/face rendering at 24dp, 32dp, 36dp and 88dp; test TalkBack, large text, 48dp targets, contrast, reduced motion, frame time and idle power on the owner handset.
+4. Retrieve a fresh Build380 Full/Lite artifact from the exact validated head, inspect metadata, sizes and SHA-256, then archive to Dropbox. Old APKs are stale for this GUI change.
+5. Resolve the 23 review threads, obtain independent human approval and complete remaining device/security gates before merge. Verify resulting main CI and artifact provenance afterward.
 
-**Current PR #210 documentation head:** `f6d70fa79fb06f6c1df0388d6c12eef29131b05b`. Binding Decision 0001 and expanded project scan are now recorded in this branch. On this head, Docs hygiene run `50138945180` and Continuity run `50138945229` passed; Android Full/Lite run `50138945179` was queued and process-death run `50138945238` was in progress at last observation. Do not use older artifact `17137514165` as proof of the download-guide fix; it predates the current code checkpoint. A fresh exact-head artifact is not yet verified.
-
-**Other exact-head lanes:** #221 and #223 all four gates passed. #211 and #212 contain review-driven code changes and have Android Full/Lite and process-death checks in progress; docs and continuity passed. #205 now includes the #222 emulator ADB recovery helper and test; Linux and Windows bootstrap gates, docs and continuity passed, while Android and process-death were in progress. #222's process-death/docs/continuity gates passed.
-
-# NOUS current binding decision and comparative research — 2026-12-17
-
-**Binding owner decision:** [Decision 0001 — NOUS Interoperable Agent Orchestrator](decisions/0001-interoperable-agent-orchestrator.md). It applies across every branch and supersedes conflicting integration suggestions.
-
-**New project scan:** PalmClaw, Kiora, Jandal AI, Droy, MagicPhone, Mobile Agent and Mobilerun reviewed. Adopt patterns, not competing frameworks. No third-party runtime dependency is approved. See [comparative project scan](FREE_AI_BACKENDS_AND_CHATBOT_INTEROP_RESEARCH_2026-12-17.md).
-
-**Live baseline:** main remains Build378 / 1.10.324 / versionCode 378 at `6c360b88e494770e09a364e6989e048a12eaa951`. PR #210 branch `feature/unified-capability-catalog-20261216` at `28f27dadd10f6c7f7f1eb8dd325d6a5b580e752d` has exact-head Android Full/Lite CI `50099018644`, process-death `50099018578`, docs hygiene `50099019249`, and continuity `50099018553` all successful. Android job `154465341002` passed source verification, Full/Lite tests, lint, APK assembly, SBOM/OSV and uploaded Full/Lite APK archive `17137514165`. This is branch-only evidence, not a mainline merge or proof the artifact contains the latest model-download-guide fixes.
-
-**Next executable actions:**
-1. Reconcile PR #210 body and agent-state against live branch tree; resolve contradictory source-head chronology before calling the latest APK artifact a download-guide-fix build.
-2. Continue #221 execution bridge, #223 permission safety, #212 AppFunctions probe, #211 FunctionGemma POC and #222 emulator readiness in parallel; verify each exact branch SHA and workflows.
-3. Reconcile unique Gradle bootstrap work in #205 and combined security/restore work in #204 with main without dropping unique commits.
-4. Review #199 parser and #203 GUI work for targeted ports; do not merge highly divergent histories wholesale.
-5. Review dependency PRs #213–#220 individually; keep AGP major update isolated behind a compatibility canary.
-6. Keep Firebase Spark POC disabled until developer project, production App Check, privacy/cloud-egress consent and no-billing enforcement are approved.
-
-# NOUS AI backend interoperability research — 2026-12-17
-
-**Owner direction:** Research other free/on-device/online AI resources that can complement NOUS while NOUS remains the sole front-facing assistant and users do not need to open Gemini/ChatGPT apps. Findings and staged recommendations are documented in [FREE_AI_BACKENDS_AND_CHATBOT_INTEROP_RESEARCH_2026-12-17.md](FREE_AI_BACKENDS_AND_CHATBOT_INTEROP_RESEARCH_2026-12-17.md) and summarized in [ANDROID_AGENT_BRIDGE_RESEARCH.md](ANDROID_AGENT_BRIDGE_RESEARCH.md).
-
-**Key findings:**
-- No supported free background API exists for silently querying the consumer ChatGPT or Gemini apps. Do not scrape their UIs, reuse sessions/cookies or call private endpoints.
-- Best keyless local route: ML Kit GenAI / Gemini Nano via Android AICore when runtime-supported. The project handset is Galaxy S23 class / SM-S911U1; current research says direct Gemini Nano support is not listed for this device, so runtime probing and fallback are mandatory.
-- Existing LiteRT-LM + optional open-weight model work remains the reliable offline path; keep model weights opt-in and manual tool proposals only.
-- Best official cloud Gemini candidate: Firebase AI Logic with Gemini Developer API on Spark. It avoids embedding a Gemini API key in the APK through Google's managed authorization/App Check, but needs a developer-owned Firebase project, production App Check, cloud-egress consent and strict no-billing guardrails.
-- OpenRouter free variants and Cloudflare Workers AI are quota-limited, account/service-dependent optional routes; Hugging Face currently lists no included Inference Provider credits for Free users.
-- ChatGPT subscription is separate from OpenAI API billing; do not claim ChatGPT Free/Plus provides a free NOUS API.
-- Android AppFunctions is the supported Gemini/system-assistant-to-NOUS bridge after Connected Apps requirements. It does not grant NOUS ordinary cross-app AppFunctions privileges.
-- Google ADK Kotlin is a POC candidate only; it must not replace AgentToolRegistry, AgentTaskExecutor or existing provider abstractions.
-
-**Recommended sequence:** preserve the current ML Kit and LiteRT-LM adapters; verify AICore on the actual handset; prototype Firebase AI Logic behind AiProvider with Spark-only/no-billing enforcement; then optionally test paired Ollama/LM Studio LAN endpoints. Keep OpenRouter/Cloudflare optional and credential/quota gated. All models/agents remain untrusted proposers; NOUS owns authorization and execution.
-
-**Current candidate:** PR #210 / Build380 remains unmerged. The documentation-only research update changes the PR head and requires exact-head docs hygiene, continuity, Android Full/Lite and process-death reruns before treating the candidate as validated. No cloud provider, API key, Firebase project, billing account, permission, endpoint or background service was enabled by this research.
-
----
 
 # Build380 owner feedback — model-download navigation and persistent transfer controls — 2026-12-17
 
