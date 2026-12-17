@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T04:46:30.554Z",
+  "updated_at_utc": "2026-12-17T04:56:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,51 +37,53 @@
     "pr": 210,
     "url": "https://github.com/rjmjr69/Nous/pull/210",
     "branch": "feature/unified-capability-catalog-20261216",
-    "head_sha": "6545304136ca08cf3bc471dfdf94d76c3b11d686",
-    "code_head_before_ledger_commit": "6545304136ca08cf3bc471dfdf94d76c3b11d686",
+    "head_sha": "e8bd1e0f1149b3dc590c7bea028cb977303fd657",
+    "code_head_before_ledger_commit": "e8bd1e0f1149b3dc590c7bea028cb977303fd657",
     "base": "main",
     "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
     "main_is_ancestor": true,
     "purpose": "Consolidated Build379 chat-reliability fixes and owner-approved interoperable capability catalog across local tools, providers, AppFunctions and MCP.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
+    "status": "BUILD380_EXACT_HEAD_VALIDATION_RUNNING",
     "ahead_behind": {
-      "ahead": 227,
+      "ahead": 228,
       "behind": 0
     },
     "checks": [
       {
-        "name": "Android Full/Lite tests, lint, APK assembly and SBOM/OSV",
-        "status": "pending",
-        "head_sha": "6545304136ca08cf3bc471dfdf94d76c3b11d686",
-        "run_id": 49978176079
+        "name": "Android Full/Lite tests, lint, APK assembly, SBOM/OSV",
+        "status": "in_progress",
+        "head_sha": "e8bd1e0f1149b3dc590c7bea028cb977303fd657",
+        "run_id": 49978446626,
+        "job_id": 154054250055
       },
       {
         "name": "Docs hygiene",
-        "status": "in_progress",
-        "head_sha": "6545304136ca08cf3bc471dfdf94d76c3b11d686",
-        "run_id": 49978176099
+        "status": "passed",
+        "head_sha": "e8bd1e0f1149b3dc590c7bea028cb977303fd657",
+        "run_id": 49978446596
       },
       {
         "name": "Continuity",
-        "status": "in_progress",
-        "head_sha": "6545304136ca08cf3bc471dfdf94d76c3b11d686",
-        "run_id": 49978176101
+        "status": "passed",
+        "head_sha": "e8bd1e0f1149b3dc590c7bea028cb977303fd657",
+        "run_id": 49978446515
       },
       {
         "name": "Process-death/no-replay",
-        "status": "queued",
-        "head_sha": "6545304136ca08cf3bc471dfdf94d76c3b11d686",
-        "run_id": 49978176112
+        "status": "in_progress",
+        "head_sha": "e8bd1e0f1149b3dc590c7bea028cb977303fd657",
+        "run_id": 49978446492,
+        "job_id": 154053506186
       }
     ],
     "owner_gates": [
-      "PR #210 consolidates PR #207's Build379 reliability work; do not merge #207 separately.",
       "Independent approving review is still required; author cannot self-approve.",
       "Physical Galaxy S23 install and ordinary-question acceptance remain pending.",
       "Do not claim an APK release until Full/Lite build, artifact hashes, resulting-main CI and owner-device acceptance are verified.",
-      "Build380 includes the new keyless Qwen3 0.6B INT4 verified download handoff and the removal of obsolete GitHub App Factory/social WebView code; exact-head CI and physical-device inference remain pending."
+      "PR #210 consolidates PR #207; do not merge both. Close #207 only after #210 validation.",
+      "Build380 includes keyless Gemini Nano, verified optional Qwen3 0.6B INT4 download, unified capability catalog, and removal of obsolete App Factory/social WebView callsites. Runtime model-load/inference proof remains outstanding."
     ],
-    "next": "Wait for exact-head Build380 Full/Lite tests, lint, APK assembly, SBOM/OSV and process-death/no-replay. Repair failures and refresh the ledger before any merge."
+    "next": "Poll exact-head Build380 Full/Lite and process-death runs; repair source failures; independently verify Qwen artifact hash/licence and model-load compatibility; resolve current review thread; keep PR #208 docs review fixes and PR #212 API-guard rerun moving in parallel."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -667,7 +669,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Wait for exact-head Build380 Full/Lite tests, lint, APK assembly, SBOM/OSV and process-death/no-replay. Repair failures and refresh the ledger before any merge.",
+  "next_action": "Poll exact-head Build380 Full/Lite and process-death runs; repair source failures; independently verify Qwen artifact hash/licence and model-load compatibility; resolve current review thread; keep PR #208 docs review fixes and PR #212 API-guard rerun moving in parallel.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -2180,5 +2182,92 @@
       "SmartThings production service integration uses OAuth 2.0, public HTTPS callback/server and paid Developer/Business plan; personal access tokens are short-lived and testing-only. Keep it optional and outside the free-first baseline.",
       "Bixby Automation Studio can orchestrate Bixby, SmartThings and third-party APIs, but no general public reverse-control API was found for NOUS to submit arbitrary Bixby prompts and receive answers."
     ]
+  },
+  "active_parallel_workstreams": [
+    {
+      "pr": 208,
+      "branch": "research/agent-interop-refresh-20261216",
+      "head_sha": "477021cf1f43eb5d548001036105f86ddcefdc18",
+      "status": "DOCS_GATES_PASSED_REVIEW_REMEDIATION_REQUIRED",
+      "checks": [
+        {
+          "name": "Docs hygiene",
+          "run_id": 49978347405,
+          "status": "passed"
+        },
+        {
+          "name": "Continuity",
+          "run_id": 49978347584,
+          "status": "passed"
+        }
+      ],
+      "unresolved_review_threads": 11,
+      "next": "Fix 11 current review findings and rerun docs hygiene/continuity at latest head."
+    },
+    {
+      "pr": 211,
+      "branch": "feature/functiongemma-local-tool-router-20261217",
+      "head_sha": "cd7a0a71732897ccc4a7e8bd2f6b58305484208a",
+      "status": "ANDROID_CI_PASSED_PROCESS_DEATH_INFRASTRUCTURE_FAILURE",
+      "checks": [
+        {
+          "name": "Android Full/Lite",
+          "run_id": 49958367897,
+          "status": "passed"
+        },
+        {
+          "name": "Process-death/no-replay",
+          "run_id": 49958367812,
+          "status": "failed",
+          "detail": "ADB/emulator system process and foreground probe timeout; no NOUS assertion reported."
+        }
+      ],
+      "next": "Fix emulator runner stability and evaluate FunctionGemma accuracy before routing; remain proposal-only."
+    },
+    {
+      "pr": 212,
+      "branch": "feature/android-agent-capability-probe-20261217",
+      "head_sha": "65d91bfdcd71361607512215c831da43b6dc3da6",
+      "status": "API_GUARD_FIX_COMMITTED_EXACT_HEAD_RERUN_REQUIRED",
+      "checks": [
+        {
+          "name": "Android Full/Lite",
+          "run_id": 49960149795,
+          "status": "failed",
+          "detail": "Lint NewApi RoleManager API 29 on minSdk 26; guard fixed in current head."
+        },
+        {
+          "name": "Process-death/no-replay",
+          "run_id": 49960149758,
+          "status": "failed",
+          "detail": "ADB/emulator foreground probe timeout/system process startup failures."
+        }
+      ],
+      "next": "Rerun exact current head Full/Lite, lint and process-death; verify RoleManager guard."
+    }
+  ],
+  "github_cleanup_findings": {
+    "open_prs_observed": 12,
+    "mergeable_open_candidates": [
+      "#210",
+      "#211",
+      "#212",
+      "#207",
+      "#205",
+      "#204"
+    ],
+    "dirty_or_stale_candidates": [
+      "#203",
+      "#201",
+      "#200",
+      "#199",
+      "#195"
+    ],
+    "supersession": [
+      "#210 consolidates #207; do not merge both.",
+      "#209 is already closed as superseded.",
+      "#201/#200/#195 are historic/superseded candidates that require explicit preservation checks before closure."
+    ],
+    "cleanup_policy": "No mass branch deletion. Preserve unique unmerged commits, compare against main/replacement PRs, then close superseded PRs and delete branches only after validated replacement and artifact/doc preservation."
   }
 }
