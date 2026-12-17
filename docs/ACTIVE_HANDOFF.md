@@ -1,3 +1,14 @@
+## A2A Agent Card HTTPS fetcher CI repair — 2026-12-17
+
+- Code head before repair: af065db205100d285c263282170f4fbf0a29391c.
+- Android CI run 50130159895 failed during Kotlin test compilation, not production compilation. The new MockWebServer 5 tests used legacy API calls: two-argument useHttps, shutdown(), and RecordedRequest.getHeader.
+- Fixed test calls to the MockWebServer 5 API: one-argument useHttps, close(), and headers.get(...). Removed the redundant nullable-body Elvis check in A2aAgentCardHttpClient.
+- The previous process-death run 50130159884 was still in progress when this repair was prepared; the new commit supersedes it and must receive a fresh exact-head run.
+- The A2A implementation remains metadata-only: parse and fetch a public card, validate HTTPS/same-origin interface, bound bytes/time, reject redirects/cookies/private DNS and never execute the remote agent.
+- Next: rerun exact-head Full/Lite tests, lint, assembly and process-death; inspect any failures; then proceed to owner pairing and task transport.
+
+---
+
 ## Live engineering checkpoint — 2026-12-17 18:35 UTC
 
 **Main remains Build378 / 1.10.324 / versionCode 378** at `6c360b88e494770e09a364e6989e048a12eaa951`. Build380 is not merged.

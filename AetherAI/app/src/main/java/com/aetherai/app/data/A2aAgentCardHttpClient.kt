@@ -103,7 +103,7 @@ object A2aAgentCardHttpClient {
     }
 
     private fun readBoundedJson(response: Response): String {
-        val body = response.body ?: throw IOException("Agent Card response body is missing.")
+        val body = response.body
         val mediaType = body.contentType()
         val isJson = mediaType?.type == "application" &&
             (mediaType.subtype == "json" || mediaType.subtype.endsWith("+json"))

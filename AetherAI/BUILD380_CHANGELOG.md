@@ -291,3 +291,10 @@ The uploaded artifact 17149445918 from run 50121082407 contains Full/Lite debug 
 ## A2A Agent Card validation increment — 2026-12-17
 
 Commit 5f80c6ba83ba671ff332ee014230746f64be1b11 adds a pure Kotlin A2A 1.0 public Agent Card parser and adversarial unit tests. It validates bounded JSON, HTTPS/same-origin interface URLs, JSONRPC 1.0, bounded skill metadata and declared security scheme references. Signature presence is explicitly unverified; cost is not proven free; execution is not authorized. No network or credential flow is included. Exact-head Android CI 50127396977 and process-death 50127397081 are in progress; docs hygiene and continuity passed. Next slice must separately implement bounded HTTPS retrieval and DNS/SSRF protections before pairing or execution.
+
+
+## A2A Agent Card HTTPS fetcher CI repair — 2026-12-17
+
+Added metadata-only A2A 1.0 Agent Card validation and bounded HTTPS retrieval. The fetcher reuses OkHttp and the existing DNS policy; disables redirects, cookies, system proxy and automatic retries; limits time and response bytes; rejects private/mixed DNS answers; and does not send credentials or execute remote tasks.
+
+The first exact-head CI attempt caught MockWebServer 5 API mismatches in the new tests. The tests now use the current MockWebServer 5 API (one-argument useHttps, close, and request headers). The non-null OkHttp response-body warning was also removed. Exact-head Full/Lite and process-death checks must pass before this increment is accepted.

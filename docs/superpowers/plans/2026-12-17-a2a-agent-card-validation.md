@@ -17,7 +17,13 @@
 - Hash exact UTF-8 card bytes with SHA-256.
 - Run Full and Lite unit tests; then lint and assembly.
 
-## Task 3 — Bounded card retrieval (separate commit)
+## Task 3 — Bounded card retrieval (implemented; exact-head verification pending)
+
+- Implemented A2aAgentCardHttpClient using the existing OkHttp dependency and NousEndpointDnsPolicy.
+- It accepts public HTTPS card URLs only; disables redirects, cookies, proxy and retries; applies 5s connect / 8s read / 15s call timeouts; caps JSON response at 64 KiB; and rejects non-JSON, non-success and redirect responses.
+- Added MockWebServer TLS/redirect/content-type/size/request-header tests and private/mixed DNS tests. First CI found test-library API mismatches; repaired to MockWebServer 5 APIs. Exact-head CI is pending.
+
+## Task 3 details (implemented)
 
 - Add an injectable HTTP transport and a bounded OkHttp implementation.
 - Fetch only the standard `/.well-known/agent-card.json` path or a user-supplied exact card URL.

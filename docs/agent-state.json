@@ -908,7 +908,7 @@
     "Independent human approval is required before merge.",
     "Do not merge PR #207 separately; it is consolidated into PR #210."
   ],
-  "next_action": "Poll exact-head Android CI and process-death for PR #221 A2A parser tests (latest code head e2606ab66cbe0dc72687bc653369721e5e28334c; later docs commit does not change source). Poll PR #211 emulator repair and PR #223 SMS cancellation fix. After parser tests pass, implement bounded HTTPS Agent Card retrieval using NousEndpointDnsPolicy, then implement owner-paired local Ollama/LM Studio/Open WebUI endpoint connection; audit Kotlin MCP SDK 0.16.0 against 2026-07-28 before adding services.",
+  "next_action": "Verify the new exact-head Full/Lite CI and process-death checks. Continue independent PR #223 permission-safety and PR #212 assistant-role checks. Once A2A tests pass, implement OpenRouter PKCE persistence/expiry/disconnect hardening and local-agent pairing.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -966,12 +966,11 @@
     }
   },
   "last_completed": {
-    "action": "Delivered fresh Build380 APKs; completed exact-head capability bridge CI; researched local/online agent interoperability; added A2A metadata-only parser; repaired FunctionGemma process-death emulator profile.",
+    "action": "Diagnosed and corrected the first A2A HTTPS fetcher test compile failure.",
     "evidence": [
-      "Build380 artifact 17149445918 from source f24cf28; Android CI 50121082407 and process-death 50121082676 passed.",
-      "PR #221 new head 5f80c6ba83ba671ff332ee014230746f64be1b11 adds pure A2A 1.0 Agent Card parser/tests; Android CI 50127396977 and process-death 50127397081 in progress; docs and continuity passed.",
-      "PR #211 original process-death failure 49984411434 was an emulator telephony/system-service startup timeout; new runner profile commit 2984a5fd745a64425f7f08fa0e2e8ff113005ef4; Android CI 50127768124 and process-death 50127768262 in progress.",
-      "PR #223 head 1ebf1542c2abb270acdab5492829331cd6be7fd2; Android CI 50127057773 and process-death 50127057810 in progress; docs and continuity passed."
+      "Android CI run 50130159895 failed only at test compilation in A2aAgentCardHttpClientTest.kt: legacy MockWebServer API calls.",
+      "Production A2aAgentCardHttpClient compiled; warning about nullable ResponseBody Elvis operator removed.",
+      "Process-death run 50130159884 was in progress and will be superseded by the repair commit."
     ]
   },
   "mainline_validation": {
@@ -1208,6 +1207,38 @@
       "started_at": "2026-12-17T17:34:42Z",
       "last_checked_at": "2026-12-17T18:35:00Z",
       "next_action": "Continue diagnosing Settings/Input/phone service Broken pipe after emulator boot."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50130159895",
+      "branch": "feature/unified-capability-execution-bridge-20261217",
+      "head_sha": "af065db205100d285c263282170f4fbf0a29391c",
+      "pr": 221,
+      "workflow": "NOUS Android CI — committed source",
+      "job_ids": [
+        "154575257916"
+      ],
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-12-17T18:47:05Z",
+      "last_checked_at": "2026-12-17T18:55:00Z",
+      "next_action": "MockWebServer 5 test API mismatch fixed; exact-head rerun required."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50130159884",
+      "branch": "feature/unified-capability-execution-bridge-20261217",
+      "head_sha": "af065db205100d285c263282170f4fbf0a29391c",
+      "pr": 221,
+      "workflow": "NOUS Android agent process-death recovery test",
+      "job_ids": [
+        "154575067263"
+      ],
+      "status": "cancelled",
+      "conclusion": "superseded_by_repair_commit",
+      "started_at": "2026-12-17T18:47:05Z",
+      "last_checked_at": "2026-12-17T18:55:00Z",
+      "next_action": "Rerun process-death on the repaired exact head."
     }
   ],
   "deferred_workstreams": [
@@ -1511,11 +1542,11 @@
     "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
     "design": "docs/superpowers/specs/2026-12-17-unified-capability-execution-bridge-design.md",
     "plan": "docs/superpowers/plans/2026-12-17-unified-capability-execution-bridge.md",
-    "status": "A2A_AGENT_CARD_VALIDATION_CI_IN_PROGRESS",
+    "status": "ANDROID_CI_REPAIR_COMMITTED_CHECKS_RUNNING",
     "scope": "Thin bridge for exact current READY built-in/native/device capabilities into AgentTaskExecutor; no provider/MCP/A2A/AppFunctions generic execution in the first slice.",
-    "next": "Poll exact-head Android CI 50127396977 and process-death 50127397081. If green, implement bounded HTTPS Agent Card retrieval with DNS/IP pinning and SSRF protections as a separate slice; then owner-paired local Ollama/LM Studio/MCP endpoint adapter.",
+    "next": "Rerun exact-head Full/Lite tests, lint, APK assembly and process-death after the MockWebServer 5 test API repair. Then continue OpenRouter PKCE persistence/expiry/disconnect hardening and local-agent pairing.",
     "pr": 221,
-    "head_sha": "5f80c6ba83ba671ff332ee014230746f64be1b11",
+    "head_sha": "af065db205100d285c263282170f4fbf0a29391c",
     "completed": [
       "UnifiedCapabilityExecutionBridge connected to AgentTaskExecutor and AgentToolRegistry",
       "Six bridge regression tests",
