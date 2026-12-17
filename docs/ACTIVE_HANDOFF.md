@@ -1,3 +1,52 @@
+# 2026-12-17 — Owner-approved capability execution roadmap and parallel development
+
+**Owner approval:** The owner explicitly approved the proposed project roadmap and authorized implementation of the Unified Capability Execution Bridge plus the sequenced interoperability, local intelligence, background reliability and product-completion workstreams. Continue independently; do not wait for one fix or CI lane to finish.
+
+## Build380 release checkpoint
+
+- Main remains `6c360b88e494770e09a364e6989e048a12eaa951`, Build378 / 1.10.324 / versionCode 378.
+- PR #210 branch `feature/unified-capability-catalog-20261216` exact head and continuity commit: `4d4937f321f6f28086b5ff888f9475e3174c48a8`; application code head before ledger commit: `f28d4eff7fd92d5c262d390c2e5c204aad9141ea`.
+- Android Full/Lite CI #4228, run `50108339412`, completed **success**. Process-death/no-replay #1419, run `50108339315`, completed **success**. Docs hygiene #1404, run `50108339471`, **success**. Continuity #1434, run `50108339357`, **success**.
+- CI artifacts: APK archive `17143677746`, diagnostics `17141877853`, source archive `17144485387`, supply-chain evidence `17143887384`. Artifact archive digest: `sha256:e7e5b6da7febbf2440f7702413f565743886b103a0862e1811a5055b560e0940`.
+- These exact-head checks validate the persistent model-download guide state and serialized transfer code. The previously delivered APKs predate these fixes; retrieve and verify the fresh APK archive before delivery. Physical-device download close/reopen/cancel verification is still required.
+- PR #210 remains open and unmerged; independent human approval, Context7/Penpot integration gates and owner device transfer acceptance remain outstanding.
+
+## Next engineering workstream — Unified Capability Execution Bridge
+
+New branch: `feature/unified-capability-execution-bridge-20261217`, based on PR #210 exact validated documentation head `4d4937f321f6f28086b5ff888f9475e3174c48a8`.
+
+The forensic review found existing implementations for `UnifiedCapabilityCatalog`, `CapabilityGapAnalyzer`, `AgentToolRegistry`, `AgentTaskPlanValidator`, `AgentTaskExecutor`, owner approval, provenance and idempotency. Do not build a second planner, catalog, permission manager or agent runtime.
+
+First implementation slice: a thin `UnifiedCapabilityExecutionBridge` re-resolves the exact requested capability at dispatch, accepts only a current READY built-in/native/device descriptor that exactly matches a registered handler, checks owner executability and arguments, then delegates a one-step plan to `AgentTaskExecutor`. The caller supplies approval and independent result verification. Remote MCP/A2A, provider and AppFunctions descriptors remain non-executable through this initial adapter until their own host-authored adapters are explicitly reviewed and tested.
+
+Design: `docs/superpowers/specs/2026-12-17-unified-capability-execution-bridge-design.md`.  
+Implementation plan: `docs/superpowers/plans/2026-12-17-unified-capability-execution-bridge.md`.
+
+## Product roadmap — approved
+
+1. **Capability execution bridge:** catalog-to-policy-to-trusted-executor-to-independent-verification.
+2. **Android and installed-app interoperability:** documented intents, Sharesheet, alarms/reminders, maps/navigation, supported app workflows and official APIs.
+3. **Permission and connection intelligence:** on-demand least-privilege permission requests, per-capability controls, scoped temporary grants and clear unavailable-state guidance.
+4. **MCP interoperability:** complete reviewed Context7/Penpot workflows, then add host-authored adapters for selected services; protocol/version/endpoint fingerprints and OAuth scopes remain pinned.
+5. **A2A collaboration:** discover approved agents, delegate bounded tasks, track async status/artifacts, enforce endpoint and data-sharing policy, verify results.
+6. **Local intelligence:** runtime-supported Android-managed inference, optional owner-approved local models, measured FunctionGemma tool selection and free fallback; no mandatory API keys or hidden paid routing.
+7. **Proactive background intelligence:** event-driven and scheduled work, WorkManager/lifecycle correctness, recovery, very low idle power, no continuous polling/model loop.
+8. **Product completion:** minimal conversation-first adaptive GUI, clear task/approval status, accessibility, Full/Lite size, memory/thermal/battery, signing and release acceptance.
+
+## Parallel lanes — do not serialize the whole project
+
+- Build380: retrieve fresh Full/Lite artifacts from run #4228; verify package/version/size/SHA/signing; archive to Dropbox; complete device download-flow test and PR #210 review gates.
+- Execution bridge: implement the approved first slice on the new branch using tests-first development.
+- FunctionGemma: investigate process-death run #1305 failure from PR #211, keep the experiment optional and separate.
+- Android AppFunctions: continue PR #212 device/permission probe; do not assume third-party AppFunctions execution permission.
+- MCP/A2A: protocol compatibility research and threat-model/test design; do not add dependencies or enable generic remote tool execution without a host adapter.
+- GUI and local AI: keep polishing and measuring independently without expanding first-run clutter or automatic model downloads.
+
+## Immediate next action
+
+Implement bridge tests and the narrow bridge on the new branch. Use exact-head GitHub Android CI and process-death runs as verification because this session has no local checkout/Gradle runner. After implementation, update this handoff and ledger with the exact code SHA, CI evidence and next action. Do not merge before review and all required gates.
+
+---
 # Build380 owner feedback — model-download navigation and persistent transfer controls — 2026-12-17
 
 **Owner device acceptance:** The owner installed Build380 Full and confirmed ordinary questions return answers. The owner also confirmed NOUS visibly reports its actions/recovery path, including agent rollbacks. This confirms ordinary Full Q&A on the owner's phone; optional Qwen3 local inference remains unverified.

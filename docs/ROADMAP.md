@@ -1,3 +1,53 @@
+# Approved product roadmap — 2026-12-17
+
+**Owner decision:** The owner approved the complete staged roadmap and authorized parallel development. NOUS must progress across independent lanes rather than stopping when one defect, branch or CI run is pending.
+
+## Product objective
+
+NOUS is an install-and-use Android assistant and task-execution orchestrator. It should understand the owner's goal, identify the best legitimate capability, request only necessary permission/approval, perform the work and verify the result. Prefer on-device and free capabilities; no mandatory API keys, hidden paid routes, or automatic paid use. Keep setup visual and permission-based, minimize idle power and app footprint, and retain one simple conversation-first experience.
+
+## Approved feature sequence
+
+### 1. Unified Capability Execution Bridge — active next feature
+Connect the existing unified catalog to the existing trusted execution lifecycle. Re-resolve capabilities at dispatch; require exact IDs and current registry metadata; use host-authored adapters; enforce owner/session, permissions, cost, provenance, approval and idempotency; independently verify results. Initial slice supports only exact registered built-in native device tools. Other protocols remain explicitly unimplemented until dedicated adapters are reviewed.
+
+### 2. Android and installed-app interoperability
+Use supported Android intents, Sharesheet, alarms/reminders, maps/navigation, deep links and official app APIs. Audit every manifest permission against a real feature and request permissions just in time. Do not assume privileged AppFunctions invocation is available to third-party apps.
+
+### 3. Permission and connection intelligence
+Detect missing access at task time; explain the reason; request minimum scope; support allow/deny per capability and temporary grants; detect revocation; never make first launch a permission dump.
+
+### 4. MCP interoperability
+Finish compound Context7 documentation and Penpot read-only inspection workflows. Add a reviewed service adapter only when endpoint, protocol version, tool fingerprint, auth scopes, data egress, cost and host execution behavior are pinned. Remote definitions are untrusted metadata, not executable code.
+
+### 5. A2A agent collaboration
+Implement approved agent discovery, Agent Cards, bounded task delegation, asynchronous task state, artifacts, cancellation, owner approval and result verification. Keep endpoint identity, HTTPS, DNS/private-network and payload/time bounds.
+
+### 6. Local intelligence and model routing
+Prefer Android-managed on-device inference when runtime-supported; retain optional owner-confirmed LiteRT-LM models; evaluate FunctionGemma as a tool selector rather than an executor; choose routes using device resources, task complexity, privacy, availability and cost. Preserve free-only defaults and fallback. No required API keys or silent model downloads.
+
+### 7. Proactive background intelligence
+Use event-driven signals and WorkManager/lifecycle mechanisms for approved work. Keep idle activity minimal, avoid continuous polling and resident model loops, and preserve process-death recovery and no-replay semantics.
+
+### 8. Product completion and release hardening
+Maintain minimal adaptive chat UI, progressive disclosure, clear task progress/approval and diagnostics; improve motion and polish; test accessibility, memory, battery, thermal and network use; keep Full/Lite sizes measured; verify signing, 16 KB compatibility, release provenance and owner-device acceptance.
+
+## Cross-cutting engineering rules
+
+- Extend existing `UnifiedCapabilityCatalog`, `CapabilityGapAnalyzer`, `AgentToolRegistry`, `AgentTaskPlanValidator`, `AgentTaskExecutor`, `NousAgentToolRuntime`, provider adapters, MCP client, AppFunctions policy and encrypted stores.
+- Never create a second planner/executor/permission authority without a measured gap and explicit design review.
+- Model/agent output is untrusted; it cannot register handlers, grant permissions, approve paid use or self-certify task completion.
+- Read-only first; writes, messages, purchases, deletion and device-state changes require exact-scope approval and durable idempotency.
+- Unknown cost, endpoint, trust, data egress or outcome fails closed.
+- Keep optional model weights and service connections opt-in.
+- All code, directives, dependency, security, build-number and workflow changes must be documented.
+- Keep the Build380 release lane, execution bridge, Android integration, FunctionGemma evaluation, MCP/A2A research, GUI and local AI work moving in parallel.
+
+## Current next workstream
+
+See `docs/superpowers/specs/2026-12-17-unified-capability-execution-bridge-design.md` and `docs/superpowers/plans/2026-12-17-unified-capability-execution-bridge.md`. New branch: `feature/unified-capability-execution-bridge-20261217`.
+
+---
 # NOUS Roadmap v2 — Build System That Cannot Drift
 
 ## Live Build380 checkpoint — 2026-12-17 15:33 UTC

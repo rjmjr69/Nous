@@ -108,3 +108,14 @@ The machine ledger validator enforces the following for every process_registry e
 ## Mission continuity across agent handoffs
 
 The governing product mission is now [Decision 0001 — Interoperable Agent Orchestrator](decisions/0001-interoperable-agent-orchestrator.md). A new agent must resume this mission, not revert to a single-provider assistant design. Read `docs/ANDROID_AGENT_BRIDGE_RESEARCH.md` and reconcile PR #210 (unified capability catalog), PR #211 (FunctionGemma POC), PR #208 (mission/research docs), and the exact current state ledger. AppFunctions directionality, Android permission limits, A2A SDK evaluation, local model licensing and device compatibility are explicit constraints. Never treat an external model/agent as a permission authority or assume that discovering an app means it can be programmatically invoked.
+
+
+## Owner-approved parallel product roadmap — 2026-12-17
+
+The owner approved continued development across independent workstreams. A blocked build, review, branch or device test must not stop unrelated engineering. Recover and advance the Build380 release lane, capability execution bridge, Android interoperability, FunctionGemma evaluation, MCP/A2A research, local intelligence, background reliability and GUI polish independently.
+
+**Active new workstream:** `feature/unified-capability-execution-bridge-20261217`, based on the exact PR #210 validation checkpoint `4d4937f321f6f28086b5ff888f9475e3174c48a8`. Read the design at `docs/superpowers/specs/2026-12-17-unified-capability-execution-bridge-design.md` and plan at `docs/superpowers/plans/2026-12-17-unified-capability-execution-bridge.md`.
+
+**First implementation boundary:** re-resolve the exact selected capability from a fresh snapshot; execute only a current exact-match READY built-in/native/device registry tool through the existing `AgentTaskExecutor`; delegate approval/idempotency/cancellation to existing authorities; require independent result verification. Provider, MCP, A2A, AppFunctions and other connected-service descriptors remain non-executable through this first adapter.
+
+**Build380 exact-head update:** PR #210 continuity head `4d4937f321f6f28086b5ff888f9475e3174c48a8` has Android CI run `50108339412` SUCCESS (Full/Lite, lint, R8, APK assembly, size, SBOM/OSV), process-death run `50108339315` SUCCESS, docs hygiene `50108339471` SUCCESS and continuity `50108339357` SUCCESS. Artifact IDs: APK archive `17143677746`, diagnostics `17141877853`, source archive `17144485387`, supply-chain evidence `17143887384`. Existing previously delivered APKs predate the download-guide fix; retrieve and verify these fresh artifacts before distribution. Physical-device close/reopen/cancel testing and independent review remain open.

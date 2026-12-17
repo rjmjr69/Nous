@@ -222,3 +222,12 @@ The Android process-death test now installs the Lite debug variant instead of Fu
 - Final download-navigation hardening: the dialog action is explicitly **Close · keep downloading**; download byte progress and failure/cancellation outcomes are also mirrored to the persistent local-engine status after the guide is dismissed.
 - A `LocalModelDownloadGate` serializes starter-model transfers. A second explicit start waits for the active transfer and then reuses the exact-size/SHA-256 verified file rather than deleting/racing the in-flight `.download` partial. A coroutine concurrency regression test covers the gate.
 - The active starter-download Job, progress bytes and status are now hoisted to the parent NOUS screen state. Closing and reopening the guide preserves the live progress and Cancel download control; a second transfer remains serialized behind the first.
+
+
+## Owner-approved next product milestone — 2026-12-17
+
+The owner approved the staged NOUS roadmap and parallel work. The next engineering feature is the Unified Capability Execution Bridge, on branch `feature/unified-capability-execution-bridge-20261217`.
+
+The current source already contains the unified capability catalog, deterministic resolver, AgentToolRegistry, AgentTaskPlanValidator, AgentTaskExecutor, owner approval, provenance and durable idempotency. The bridge must reuse these authorities. Its first adapter is deliberately limited to exact current READY built-in/native/device registry tools; provider inference remains on the existing provider path, and MCP/A2A/AppFunctions/connected-service descriptors require their own reviewed host-authored adapters. Dispatch must re-resolve and compare exact IDs/registry metadata, check owner executability, validate arguments, use the task executor and require independent result verification.
+
+Design: `docs/superpowers/specs/2026-12-17-unified-capability-execution-bridge-design.md`. Plan: `docs/superpowers/plans/2026-12-17-unified-capability-execution-bridge.md`. Owner approval includes Android/installed-app interoperability, permission intelligence, MCP, A2A, local intelligence, low-power background operation and final GUI/release polish as sequenced roadmap workstreams.
