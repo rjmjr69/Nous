@@ -15,6 +15,11 @@ import java.util.Locale
  * the static provider catalog alone is never treated as proof that a key, free tier,
  * endpoint or route is configured and healthy.
  */
+/**
+ * Projects provider metadata without assuming that a configured provider makes every preset ready.
+ * The host supplies exact configured model IDs and, where needed, a per-model runtime readiness callback.
+ * Remote providers and Android-managed models remain unavailable unless their exact state is supplied.
+ */
 class ProviderCatalogCapabilitySource(
     private val stateForModel: ((ProviderSpec, ModelPreset) -> CapabilityState)? = null,
     configuredModelIds: Map<String, Set<String>> = emptyMap(),
@@ -28,7 +33,7 @@ class ProviderCatalogCapabilitySource(
     private val endpointFingerprintForProvider: (ProviderSpec) -> String? = { null }
 ) : CapabilityCatalogSource {
     private val configuredModelIds = configuredModelIds.mapValues { (_, ids) ->
-        ids.map(String::trim).filter(String::isNotBlank).toSet()
+        ids.map(String::trim).filter(String::isNotBlank).toSortedSet()
     }
 
     override val sourceId: String = "provider_catalog"
@@ -44,6 +49,7 @@ class ProviderCatalogCapabilitySource(
                     listOf(ModelPreset(provider.defaultModel, provider.displayName, provider.isFreeTierDefault))
                 }
                 val additionalModels = configuredModelIds[provider.id].orEmpty()
+                    .sorted()
                     .filterNot { configuredId -> presetModels.any { it.id == configuredId } }
                     .map { configuredId -> ModelPreset(configuredId, configuredId, isFreeTier = local) }
                 (presetModels + additionalModels).map { model ->
