@@ -1,4 +1,41 @@
-# CURRENT RESUME POINTER — 2026-12-17
+# CURRENT RESUME POINTER — 2026-12-17 (Build380 APK recovery)
+
+**Canonical status:** PR [#210](https://github.com/rjmjr69/Nous/pull/210), branch `feature/unified-capability-catalog-20261216`, remains open and unmerged. Main is still `6c360b88e494770e09a364e6989e048a12eaa951`, Build378 / 1.10.324 / versionCode 378. Build380 is 1.10.326 / versionCode 380. Do not describe Build380 as integrated or owner-device accepted.
+
+**Current source checkpoint before this handoff edit:** `146452cd63251b78e8b2db2d754c85ce7f1f2987`. This commit corrects `docs/agent-state.json` to use the continuity validator's allowed evidence state and records the exact-head run outcomes. Re-fetch PR #210 after this docs commit to obtain the resulting head SHA.
+
+## Latest verified APK build evidence
+
+The earlier Android job `154402758596` on superseded head `43138cfb1bb467bd0a17dea940c7b398fddd17af` completed Gradle successfully: Full/Lite unit tests, Debug lint, release R8, Full/Lite Debug and Release APK assembly, and CycloneDX BOM all passed. It then failed only at the old Lite Debug size cap of 28 MiB. Actual Lite Debug was 31,137,659 bytes; Full Debug was about 50 MB; Lite Release about 4.7 MB; Full Release about 25 MB. The debug APKs were not uploaded because the post-build size validator stopped the job. The release APKs used an ephemeral CI signing key and are not owner-installable.
+
+The current branch already raises the Lite Debug test-build budget to 32 MiB (33,554,432 bytes), while keeping Lite Release at 16 MiB, Full Debug at 55 MiB and Full Release at 32 MiB. This is a bounded debug-test budget adjustment, not a claim that the Lite APK was reduced. Continue separate size optimization after delivering the test APK.
+
+## Gradle CDN infrastructure fix
+
+Commit `b5e56f65a0fefde009b75da2a9b46fc126e3fd1e` changes the Gradle 9.3.1 distribution URL from the redirecting services host to the official direct CDN `https://downloads.gradle.org/distributions/gradle-9.3.1-bin.zip`. The independently verified SHA-256 remains `b266d5ff6b90eada6dc3b20cb090e3731302e553a27c5d3e4df1f0d76beaff06`. Bootstrap security tests now require the direct CDN allowlist, checksum-before-promotion, bounded downloads and safe ZIP extraction.
+
+## Exact-head checks and ledger repair
+
+- On head `23e64d5f4c6c70d090de1698338ee76091be160d`, Android run `50089388662` failed before Gradle because services.gradle.org returned HTTP 403. The direct-CDN fix supersedes this infrastructure failure.
+- On head `a94971692751ba86795be5d07ef132c50fb6bc9e`, Docs hygiene run `50090046208` passed.
+- The same head's Android run `50090046433` and Continuity run `50090046462` stopped at the continuity validator because `active_integration_candidate.status` contained the unsupported value `BLOCKED_GRADLE_DISTRIBUTION_HTTP_403`. This was a documentation/ledger enum error; the Android Gradle build did not start.
+- Process-death run `50090046232` was in progress at last observation.
+- Commit `146452cd63251b78e8b2db2d754c85ce7f1f2987` repairs the ledger status and records the above exact-head evidence. Verify the new workflows triggered by this commit. Do not carry forward results from superseded heads.
+
+## Immediate test-APK execution order
+
+1. Fetch live PR #210 and latest workflow runs after the ledger correction. Confirm the exact head.
+2. Ensure continuity validation passes. If another ledger failure occurs, fix the enum/evidence fields rather than bypassing the validator.
+3. Complete Full/Lite unit tests, lint, R8, APK assembly, all four size budgets, SBOM and OSV on the exact same head.
+4. Ensure the Full/Lite Debug APK upload step executes. Download the artifact; do not substitute ephemeral-signed Release APKs.
+5. Verify package ID `com.aetherai.app`, version `1.10.326`, versionCode `380`, Full/Lite flavor, APK size, SHA-256, signing identity and 16 KB alignment. Record metadata.
+6. Archive APKs, source commit, test reports and checksums in Dropbox. Give the owner the Lite Debug APK first, with Full Debug as an optional comparison.
+7. Keep the known physical-device acceptance gaps visible: ordinary Q&A on ARM64, Gemini Nano runtime availability, Qwen3 local inference, memory/thermal/battery. Do not claim CI host tests prove these.
+
+**Owner's immediate request:** get an installable Build380 APK with the new GUI into the owner's hands for testing. Prioritize artifact retrieval over unrelated cleanup once exact-head CI passes. No merge or release claim until independent approval and owner-device acceptance.
+
+---
+
 
 **Latest application-source checkpoint:** `0f3c5a1c2f144cfbca93bcac4fe5c03b483177c8`. **Live PR #210 head before this CI-infrastructure fix:** `23e64d5f4c6c70d090de1698338ee76091be160d`. This next commit changes only the Gradle distribution host and its security test; the distribution checksum remains pinned.
 **Main:** `6c360b88e494770e09a364e6989e048a12eaa951`. Latest integrated app remains **Build378 / 1.10.324 / versionCode 378**.
