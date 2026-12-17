@@ -397,3 +397,7 @@ A repository audit found 130 app Kotlin source files and a 12,222-line / approxi
 Product direction: preserve the Android capability broker, task execution, owner authorization, encrypted storage/restore, local and keyless AI, MCP/AppFunctions interoperability, and process recovery. Reduce first-run setup to chat and contextual permission prompts. Move provider/API-key management under Advanced Connections. Treat Social Hub, GitHub App Factory, quantum teaching simulator, image generation and separate research workspace as optional or removable surface features. Consolidate trigger/heartbeat settings into one opt-in Automations capability.
 
 Do not delete implementation or data until call-site, test, backup/restore and migration impact is proven. Do not claim APK-size reduction from source cleanup alone. Capture exact-SHA Full/Lite APK Analyzer, R8, dependency, DEX/native/resource and manifest evidence before and after each change. LiteRT-LM remains Full-only; model weights remain outside the base APK. See the audit for the phased execution plan and guardrails.
+
+### First completed source-surface cut — quantum teaching demo (2026-12-17)
+
+The standalone classical quantum-circuit teaching simulator was removed from Explore, along with its implementation and dedicated tests. It had no remaining production call sites after the UI removal. This is a scope/clutter reduction, not a proven APK-size reduction; exact-head Full/Lite artifacts and R8 analysis are still required. See `docs/LEAN_CORE_AND_FEATURE_TRIM_PLAN_2026-12-17.md`.
