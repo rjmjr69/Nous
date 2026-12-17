@@ -218,3 +218,6 @@ The Android process-death test now installs the Lite debug variant instead of Fu
 
 - Follow-up hardening for the owner-reported navigation issue: dismissing the model guide leaves the transfer running in the parent screen scope, progress/failure/cancellation is mirrored into the persistent local-engine status, and the explicit action is labelled **Close · keep downloading** (not an OS-level background guarantee).
 - Starter-model downloads are serialized with a mutex. Reopening the guide and starting again while a transfer is active waits for the active transfer and reuses the verified model if it succeeds; it cannot delete or race the active partial file. Cancellation remains explicit and deletes the incomplete file.
+
+- Final download-navigation hardening: the dialog action is explicitly **Close · keep downloading**; download byte progress and failure/cancellation outcomes are also mirrored to the persistent local-engine status after the guide is dismissed.
+- A `LocalModelDownloadGate` serializes starter-model transfers. A second explicit start waits for the active transfer and then reuses the exact-size/SHA-256 verified file rather than deleting/racing the in-flight `.download` partial. A coroutine concurrency regression test covers the gate.
