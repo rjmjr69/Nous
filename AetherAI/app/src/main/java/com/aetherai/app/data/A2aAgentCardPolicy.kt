@@ -9,8 +9,8 @@ import org.json.JSONObject
 /**
  * Parses public A2A 1.0 Agent Cards as untrusted discovery metadata.
  *
- * This class deliberately performs no network I/O, credential acquisition, tool registration,
- * or remote execution. A valid card is not a trust grant and does not prove that an agent is free.
+ * Parsing performs no network I/O, credential acquisition, tool registration, or remote
+ * execution. A valid card is not a trust grant and does not prove that an agent is free.
  */
 object A2aAgentCardPolicy {
     const val MAX_CARD_BYTES = 64 * 1024
@@ -28,7 +28,9 @@ object A2aAgentCardPolicy {
         val id: String,
         val name: String,
         val description: String,
-        val tags: List<String>
+        val tags: List<String>,
+        val inputModes: List<String>,
+        val outputModes: List<String>
     )
 
     data class AgentCardProfile(
@@ -38,14 +40,16 @@ object A2aAgentCardPolicy {
         val providerOrganization: String?,
         val selectedInterface: AgentCardInterface,
         val skills: List<AgentCardSkill>,
+        val defaultInputModes: List<String>,
+        val defaultOutputModes: List<String>,
         val supportsStreaming: Boolean,
         val supportsPushNotifications: Boolean,
         val requiresAuthentication: Boolean,
-        val advertisedSecuritySchemeIds: Set<String>,
+        val advertisedSecuritySchemeTypes: Map<String, String>,
         val signaturePresentButUnverified: Boolean,
         val cardSha256: String
     ) {
-        /** A2A Agent Cards do not establish cost; pricing needs a separate trusted source. */
+        /** An Agent Card does not establish cost; pricing needs a separate trusted source. */
         val costIsVerifiedFree: Boolean = false
 
         /** Parsing metadata never grants the remote agent execution or owner-data access. */
@@ -61,7 +65,7 @@ object A2aAgentCardPolicy {
         val root = JSONObject(json)
 
         val name = readRequiredString(root, "name", 128)
-        val description = readOptionalString(root, "description", 1_024)
+        val description = readRequiredString(root, "description", 1_024)
         val version = readRequiredString(root, "version", 64)
         val providerOrganization = root.optJSONObject("provider")
             ?.let { readOptionalString(it, "organization", 128) }
@@ -70,29 +74,50 @@ object A2aAgentCardPolicy {
         val interfaces = readInterfaces(root.optJSONArray("supportedInterfaces"), cardUri)
         val selected = interfaces.firstOrNull {
             it.protocolBinding == JSON_RPC_BINDING && it.protocolVersion == A2A_VERSION
-        } ?: throw IllegalArgumentException("Agent Card does not advertise a supported A2A 1.0 JSONRPC interface.")
+        } ?: throw IllegalArgumentException(
+            "Agent Card does not advertise a supported A2A 1.0 JSONRPC interface."
+        )
 
-        val skills = readSkills(root.optJSONArray("skills"))
-        val securitySchemeIds = readSecuritySchemeIds(root)
-        val securityRequirements = root.optJSONArray("security")
-        val requiresAuthentication = securityRequirements != null && securityRequirements.length() > 0
-        if (requiresAuthentication) {
-            for (index in 0 until securityRequirements!!.length()) {
-                val requirement = securityRequirements.optJSONObject(index)
-                    ?: throw IllegalArgumentException("Agent Card contains an invalid security requirement.")
-                val keys = requirement.keys()
-                while (keys.hasNext()) {
-                    val schemeId = keys.next()
-                    require(schemeId in securitySchemeIds) {
-                        "Agent Card security requirement references an undeclared scheme."
-                    }
-                }
-            }
+        val defaultInputModes = readStringArray(
+            root.optJSONArray("defaultInputModes"),
+            maxItems = 16,
+            maxLength = 128,
+            required = true,
+            field = "defaultInputModes"
+        )
+        val defaultOutputModes = readStringArray(
+            root.optJSONArray("defaultOutputModes"),
+            maxItems = 16,
+            maxLength = 128,
+            required = true,
+            field = "defaultOutputModes"
+        )
+        require((defaultInputModes + defaultOutputModes).all(::isMediaType)) {
+            "Agent Card default input/output modes must be valid media types."
         }
 
+        val skills = readSkills(root.optJSONArray("skills"))
+        val securitySchemeTypes = readSecuritySchemes(root.optJSONObject("securitySchemes"))
+        val securityRequirements = readSecurityRequirements(
+            root.optJSONArray("securityRequirements"),
+            securitySchemeTypes.keys
+        )
+
         val capabilities = root.optJSONObject("capabilities")
+            ?: throw IllegalArgumentException("Agent Card must declare capabilities.")
         val supportsStreaming = readOptionalBoolean(capabilities, "streaming")
         val supportsPushNotifications = readOptionalBoolean(capabilities, "pushNotifications")
+        readOptionalBoolean(capabilities, "extendedAgentCard")
+
+        root.opt("documentationUrl")?.let {
+            require(it is String) { "Agent Card documentationUrl must be text." }
+            requireHttpsUri(it, "Agent Card documentation URL")
+        }
+        root.opt("iconUrl")?.let {
+            require(it is String) { "Agent Card iconUrl must be text." }
+            requireHttpsUri(it, "Agent Card icon URL")
+        }
+
         val signaturePresent = root.optJSONArray("signatures")?.length()?.let { it > 0 } ?: false
 
         return AgentCardProfile(
@@ -102,10 +127,12 @@ object A2aAgentCardPolicy {
             providerOrganization = providerOrganization,
             selectedInterface = selected,
             skills = skills,
+            defaultInputModes = defaultInputModes,
+            defaultOutputModes = defaultOutputModes,
             supportsStreaming = supportsStreaming,
             supportsPushNotifications = supportsPushNotifications,
-            requiresAuthentication = requiresAuthentication,
-            advertisedSecuritySchemeIds = securitySchemeIds,
+            requiresAuthentication = securityRequirements.isNotEmpty(),
+            advertisedSecuritySchemeTypes = securitySchemeTypes,
             signaturePresentButUnverified = signaturePresent,
             cardSha256 = sha256(bytes)
         )
@@ -116,6 +143,7 @@ object A2aAgentCardPolicy {
             "Agent Card must advertise between 1 and $MAX_INTERFACES supported interfaces."
         }
         val result = mutableListOf<AgentCardInterface>()
+        val seen = mutableSetOf<Triple<String, String, String>>()
         for (index in 0 until array.length()) {
             val item = array.optJSONObject(index)
                 ?: throw IllegalArgumentException("Agent Card contains an invalid interface.")
@@ -126,46 +154,131 @@ object A2aAgentCardPolicy {
             }
             val binding = readRequiredString(item, "protocolBinding", 64)
             val version = readRequiredString(item, "protocolVersion", 32)
-            result += AgentCardInterface(endpoint, binding, version)
+            val identity = Triple(uri.toASCIIString(), binding, version)
+            require(seen.add(identity)) { "Agent Card contains duplicate interfaces." }
+            result += AgentCardInterface(uri.toASCIIString(), binding, version)
         }
         return result
     }
 
     private fun readSkills(array: JSONArray?): List<AgentCardSkill> {
-        if (array == null) return emptyList()
-        require(array.length() <= MAX_SKILLS) { "Agent Card advertises too many skills." }
+        require(array != null && array.length() in 1..MAX_SKILLS) {
+            "Agent Card must declare between 1 and $MAX_SKILLS skills."
+        }
         val seenIds = mutableSetOf<String>()
         val result = mutableListOf<AgentCardSkill>()
         for (index in 0 until array.length()) {
             val item = array.optJSONObject(index)
                 ?: throw IllegalArgumentException("Agent Card contains an invalid skill.")
             val id = readRequiredString(item, "id", 96)
+            require(SKILL_ID.matches(id)) { "Agent Card skill ID has an invalid format." }
             require(seenIds.add(id)) { "Agent Card contains duplicate skill IDs." }
             val name = readRequiredString(item, "name", 96)
-            val description = readOptionalString(item, "description", 512)
-            val tags = readStringArray(item.optJSONArray("tags"), 16, 48)
-            result += AgentCardSkill(id, name, description, tags)
+            val description = readRequiredString(item, "description", 512)
+            val tags = readStringArray(
+                item.optJSONArray("tags"), 16, 48, required = true, field = "skill tags"
+            )
+            val inputModes = readStringArray(
+                item.optJSONArray("inputModes"), 16, 128, required = false, field = "skill inputModes"
+            )
+            val outputModes = readStringArray(
+                item.optJSONArray("outputModes"), 16, 128, required = false, field = "skill outputModes"
+            )
+            val examples = readStringArray(
+                item.optJSONArray("examples"), 8, 256, required = false, field = "skill examples"
+            )
+            require((inputModes + outputModes).all(::isMediaType)) {
+                "Agent Card skill input/output modes must be valid media types."
+            }
+            result += AgentCardSkill(id, name, description, tags, inputModes, outputModes)
+            // Examples are validated and bounded even though the first NOUS profile does not expose them.
+            examples.size
         }
         return result
     }
 
-    private fun readSecuritySchemeIds(root: JSONObject): Set<String> {
-        val schemes = root.optJSONObject("securitySchemes") ?: return emptySet()
-        require(schemes.length() <= MAX_SECURITY_SCHEMES) {
+    private fun readSecuritySchemes(root: JSONObject?): Map<String, String> {
+        if (root == null) return emptyMap()
+        require(root.length() <= MAX_SECURITY_SCHEMES) {
             "Agent Card advertises too many security schemes."
         }
-        return schemes.keys().asSequence().toSet()
+        val allowed = listOf(
+            "apiKeySecurityScheme",
+            "httpAuthSecurityScheme",
+            "oauth2SecurityScheme",
+            "openIdConnectSecurityScheme",
+            "mtlsSecurityScheme"
+        )
+        val result = linkedMapOf<String, String>()
+        val keys = root.keys()
+        while (keys.hasNext()) {
+            val id = keys.next()
+            require(SECURITY_SCHEME_ID.matches(id)) {
+                "Agent Card security scheme ID has an invalid format."
+            }
+            val scheme = root.optJSONObject(id)
+                ?: throw IllegalArgumentException("Agent Card security scheme must be an object.")
+            val present = allowed.filter { scheme.has(it) && !scheme.isNull(it) }
+            require(present.size == 1) {
+                "Each Agent Card security scheme must contain exactly one supported scheme definition."
+            }
+            require(scheme.optJSONObject(present.single()) != null) {
+                "Agent Card security scheme definition must be an object."
+            }
+            result[id] = present.single()
+        }
+        return result
     }
 
-    private fun readStringArray(array: JSONArray?, maxItems: Int, maxLength: Int): List<String> {
-        if (array == null) return emptyList()
-        require(array.length() <= maxItems) { "Agent Card contains too many list entries." }
+    private fun readSecurityRequirements(
+        requirements: JSONArray?,
+        declaredSchemeIds: Set<String>
+    ): Set<String> {
+        if (requirements == null) return emptySet()
+        require(requirements.length() <= MAX_SECURITY_SCHEMES) {
+            "Agent Card declares too many security requirements."
+        }
+        val required = linkedSetOf<String>()
+        for (index in 0 until requirements.length()) {
+            val entry = requirements.optJSONObject(index)
+                ?: throw IllegalArgumentException("Agent Card contains an invalid security requirement.")
+            val schemes = entry.optJSONObject("schemes")
+                ?: throw IllegalArgumentException("Agent Card security requirement must declare schemes.")
+            val keys = schemes.keys()
+            var count = 0
+            while (keys.hasNext()) {
+                val id = keys.next()
+                require(id in declaredSchemeIds) {
+                    "Agent Card security requirement references an undeclared scheme."
+                }
+                count++
+                required += id
+            }
+            require(count > 0) { "Agent Card security requirement cannot be empty." }
+        }
+        return required
+    }
+
+    private fun readStringArray(
+        array: JSONArray?,
+        maxItems: Int,
+        maxLength: Int,
+        required: Boolean,
+        field: String
+    ): List<String> {
+        if (array == null) {
+            require(!required) { "Agent Card is missing required array '$field'." }
+            return emptyList()
+        }
+        require(array.length() <= maxItems && (!required || array.length() > 0)) {
+            "Agent Card array '$field' is empty or exceeds its item limit."
+        }
         return (0 until array.length()).map { index ->
             val value = array.opt(index)
-            require(value is String) { "Agent Card list entries must be strings." }
+            require(value is String) { "Agent Card array '$field' entries must be strings." }
             value.trim().also {
-                require(it.isNotEmpty() && it.length <= maxLength) {
-                    "Agent Card list entry is blank or too long."
+                require(it.isNotEmpty() && it.length <= maxLength && it.none(Char::isISOControl)) {
+                    "Agent Card array '$field' contains an invalid value."
                 }
             }
         }
@@ -177,15 +290,18 @@ object A2aAgentCardPolicy {
         }
 
     private fun readOptionalString(root: JSONObject, key: String, maxLength: Int): String {
-        val value = root.opt(key) ?: return ""
+        if (!root.has(key)) return ""
+        val value = root.opt(key)
         require(value is String) { "Agent Card field '$key' must be text." }
-        val trimmed = value.trim()
-        require(trimmed.length <= maxLength) { "Agent Card field '$key' exceeds the supported length." }
-        return trimmed
+        return value.trim().also {
+            require(it.length <= maxLength && it.none(Char::isISOControl)) {
+                "Agent Card field '$key' exceeds the supported length or contains control characters."
+            }
+        }
     }
 
-    private fun readOptionalBoolean(root: JSONObject?, key: String): Boolean {
-        if (root == null || !root.has(key)) return false
+    private fun readOptionalBoolean(root: JSONObject, key: String): Boolean {
+        if (!root.has(key) || root.isNull(key)) return false
         val value = root.opt(key)
         require(value is Boolean) { "Agent Card capability '$key' must be a boolean." }
         return value
@@ -217,9 +333,16 @@ object A2aAgentCardPolicy {
 
     private fun effectivePort(uri: URI): Int = if (uri.port == -1) 443 else uri.port
 
-    private fun sha256(bytes: ByteArray): String =
-        MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+    private fun isMediaType(value: String): Boolean = MEDIA_TYPE.matches(value)
 
+    private fun sha256(bytes: ByteArray): String =
+        MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") {
+            (it.toInt() and 0xff).toString(16).padStart(2, '0')
+        }
+
+    private val SKILL_ID = Regex("[A-Za-z0-9][A-Za-z0-9._-]{0,95}")
+    private val SECURITY_SCHEME_ID = Regex("[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
+    private val MEDIA_TYPE = Regex("[A-Za-z0-9!#$&^_.+-]+/[A-Za-z0-9!#$&^_.+-]+")
     private const val JSON_RPC_BINDING = "JSONRPC"
     private const val A2A_VERSION = "1.0"
 }
