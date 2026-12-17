@@ -1,46 +1,39 @@
 # CURRENT RESUME POINTER — 2026-12-17
 
-**Last verified:** 2026-12-17 14:47 UTC. GitHub live main and PR #210 were checked.
-**Owner mission:** NOUS must be install-and-use with minimal visual/permission setup; no user-entered API keys as a first-run requirement. Prefer Android-managed and local intelligence, deterministic device capabilities, and interoperable capability discovery. Remote inference must disclose egress and remain Free Only unless the owner explicitly approves paid use. No embedded shared secrets, hidden permissions, automatic model downloads or discovery-as-execution authority.
+**Last verified checkpoint:** 2026-12-17 15:02 UTC. Main and PR #210 were checked against live GitHub.
+**Owner mission:** install-and-use with minimal visual/permission setup; no user-entered AI API keys as a first-run requirement. Prefer deterministic Android capabilities, Android-managed inference and local models. Remote inference discloses data egress and remains Free Only unless the owner explicitly approves paid use. No embedded shared secrets, hidden permissions, silent model downloads or discovery-as-execution authority.
 
 ## Mainline and release baseline
 
 - Main: `6c360b88e494770e09a364e6989e048a12eaa951`.
 - Latest integrated app: **Build378 / 1.10.324 / versionCode 378**, source `b3f969c62f8faea92257b52856cb43a7dbda673f`.
-- Latest successful mainline Android CI recorded in the ledger: run `49701934173`, source `d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed`, artifact `16956102362`.
-- No Build380 APK is verified; do not offer it as a test build yet.
+- Build378 Full/Lite remain the last verified integrated APKs. No Build380 APK is verified or ready for device testing.
 
 ## Active Build380 integration
 
 - PR [#210](https://github.com/rjmjr69/Nous/pull/210), branch `feature/unified-capability-catalog-20261216`.
-- Live PR head: `599af8255e7c2fde94967dd63085d1dfbeb27321`; base/main `6c360b88e494770e09a364e6989e048a12eaa951`; PR description reports 376 ahead / 0 behind and mergeable. Candidate **Build380 / 1.10.326 / versionCode 380**. Open, unmerged.
+- PR head at this checkpoint: `94faea99fd8240217a1212572044491e92344419`; base main `6c360b88e494770e09a364e6989e048a12eaa951`. Candidate **Build380 / 1.10.326 / versionCode 380**. Open and unmerged.
 - PR #210 consolidates stale-tool-transcript reliability work from #207; do not merge #207 separately.
-- Keyless-first implementation: ML Kit Prompt API / Android AICore Gemini Nano (runtime-gated, not guaranteed on Galaxy S23 Ultra); optional owner-confirmed Qwen3 0.6B INT4 local model; unified read-only capability catalog for local/provider/AppFunctions/MCP; private model-vault checks; serialized LiteRT-LM lifecycle; explicit network consent; lean-core cleanup.
-- Kotlin 2.5.0 is a follow-up isolated canary, not yet the production compiler upgrade. Current implementation baseline remains Kotlin 2.4.21, AGP 9.1.1, Gradle 9.3.1, KSP 2.3.15, JDK 21.
+- Build380 includes keyless-first Gemini Nano via ML Kit Prompt API/AICore (runtime gated), optional owner-confirmed Qwen3 0.6B INT4, unified read-only capability catalog (local/provider/AppFunctions/MCP), private model-vault containment, serialized LiteRT-LM lifecycle, explicit metered-download consent and lean-core cleanup.
+- Kotlin 2.5.0 remains an isolated canary after Build380 stabilizes. Current baseline: Kotlin 2.4.21, AGP 9.1.1, Gradle 9.3.1, KSP 2.3.15, JDK 21.
 
-## Exact-head CI — all target `599af8255e7c2fde94967dd63085d1dfbeb27321`
+## Exact-head failure analysis and repairs
 
-| Gate | Run | Result |
-|---|---:|---|
-| Android Full/Lite, lint, R8, APK, SBOM/OSV | 49988088708 | **FAILED** — Full tests: 930 completed, 3 failed |
-| Process-death/no-replay | 49988088671 | **PASSED** |
-| Docs hygiene | 49988088744 | **PASSED** |
-| Continuity | 49988088784 | **PASSED** |
+Original exact-head Android run `49988088708` on `599af8255e7c2fde94967dd85d1dfbeb27321` failed 3 of 930 Full unit tests. Diagnostics artifact `17086430675` established:
+1. Robolectric's `Config.NONE` application had a null `nativeLibraryDir`; production runtime introspection dereferenced it. Fixed with a null-safe empty-path fallback in `LocalDeviceProvider.kt`.
+2. Streaming router fallback used `isQuotaOrAvailabilityIssue`, unlike non-streaming's `isFallbackEligible`; this excluded `UNSUPPORTED_CAPABILITY` for unsupported Gemini Nano. Fixed to use the same fallback eligibility predicate before the first emitted chunk.
+3. Both fallback tests used Pollinations without a credential, but the provider catalog correctly requires one. The test fixtures now provide a fake test-only Pollinations key; production key requirements are unchanged.
 
-Failed Full tests:
-1. `LocalDeviceProviderTest.localRuntimeAvailabilityMatchesFlavorImplementation` — NullPointerException at test line 74.
-2. `OpenRouterAccountQuotaFallbackTest.streamingUnsupportedOnDeviceModelFallsBackBeforeFirstChunk` — ProviderException at test line 135.
-3. `OpenRouterAccountQuotaFallbackTest.unsupportedOnDeviceModelFallsBackToFreeCloudProvider` — ProviderException at test line 109.
-
-Android CI job: `154085005764`. Diagnostics artifact: `17086430675`. The failure is a real test-suite failure, not an emulator/process-death infrastructure issue. No APK artifact is verified from this run.
+These repairs are committed on the existing PR branch. They are **not yet verified** until the latest exact-head CI passes. The original exact-head process-death `49988088671`, docs hygiene `49988088744`, and continuity `49988088784` passed. Subsequent docs ledger commits temporarily failed continuity because the machine ledger had an invalid candidate status, missing process_registry job IDs/start timestamps and a malformed historical SHA. The validator output was inspected and the ledger schema repaired; a new exact-head continuity pass is still required.
 
 ## Next exact action
 
-Download and inspect diagnostics artifact `17086430675` for XML stack traces and failure causes. Fix the three tests or production behavior on this same PR branch without weakening assertions. Commit, freeze the new exact head, and rerun Full/Lite, lint, R8, APK, SBOM/OSV, process-death, docs hygiene and continuity. After a green exact head, verify APK package/version/size/SHA-256/provenance and 16 KB alignment; then arrange physical ARM64 testing for ordinary Q&A, keyless Gemini Nano availability/fallback, Qwen inference and thermals.
+Poll the latest PR branch workflows for the current head. Confirm continuity passes after the ledger repair; finish Full/Lite tests, lint, R8, APK assembly, SBOM/OSV and process-death on the latest source. Inspect any new failure logs and repair on this same branch. After green exact-head validation, verify APK package/version/size/SHA-256/provenance and 16 KB alignment; then arrange physical ARM64 tests for ordinary Q&A, Gemini Nano availability/fallback, Qwen inference and thermals.
 
 ## Documentation obligations
 
-Keep `docs/agent-state.json`, this handoff, `docs/ROADMAP.md`, `docs/KEYLESS_AI_AND_KOTLIN_MODERNIZATION.md`, `docs/NOUS_PROJECT_MAP.md`, and `README.md` synchronized whenever implementation, dependencies, build identity, validation or product direction changes. Preserve prior queues and never mark branch-only code integrated. Dropbox Paper mirror is stale (last recorded December 15); sync only after this checkpoint is stable and verify the Paper revision.
+Keep `docs/agent-state.json`, this handoff, `docs/ROADMAP.md`, `docs/KEYLESS_AI_AND_KOTLIN_MODERNIZATION.md`, `docs/NOUS_PROJECT_MAP.md`, and `README.md` synchronized when product direction, code, dependencies, build identity or validation changes. Dropbox Paper mirror remains stale (last recorded December 15); sync after this checkpoint stabilizes and verify the Paper revision.
+
 
 ---
 
