@@ -14,6 +14,10 @@ The current mainline app is Build378 / 1.10.324. It includes the existing Androi
 
 Build380 work is in open PR #210, not main: keyless Gemini Nano where Android AICore supports it, an optional verified Qwen3 local-model download, and the unified read-only capability catalog. These are not released or device-accepted. FunctionGemma routing and outbound AppFunctions diagnostics are separate experimental PRs. See [the live handoff](docs/ACTIVE_HANDOFF.md) for exact heads and validation gates.
 
+## 2026-12-17 development checkpoint
+
+Build378 is still the latest verified mainline release. Build380 is being validated in PR #210. PR #211 FunctionGemma and PR #212 Android assistant/AppFunctions diagnostics remain experimental and are not enabled by default. The active handoff and machine-readable ledger are the source of truth for exact branch heads and CI runs.
+
 ## Mandatory agent entry point
 
 Every human and AI agent must read these files before editing:
