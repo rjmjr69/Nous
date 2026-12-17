@@ -1721,7 +1721,7 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("API Key & Sign-In", color = OnInk, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text("Optional Provider Connections", color = OnInk, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             if (authMeta.apiKeysPortalUrl.isNotBlank() || authMeta.keySetupSteps.isNotEmpty()) {
                 TextButton(
                     onClick = { showSetupGuide = !showSetupGuide },
@@ -8877,13 +8877,13 @@ exportTarget?.let { (chatTitle, chatMessages) ->
             title = {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     NousLogoMark(size = 24.dp)
-                    Text("Set Up or Restore API Keys", color = OnInk, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                    Text("Start NOUS Without API Keys", color = OnInk, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                 }
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
-                        "No API keys are loaded in this install yet. Restore an existing NOUS System Backup file in one tap, or open Settings to add your Pollinations / Gemini / OpenAI keys.",
+                        "NOUS is designed to start without user-entered AI keys. It checks whether Android-managed on-device AI is available; if not, you can optionally install a local model or configure a provider later. Paid providers remain disabled unless you explicitly approve them. Restore an existing NOUS backup if you already have one.",
                         color = Muted,
                         fontSize = 13.sp,
                         lineHeight = 18.sp
@@ -8910,7 +8910,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(10.dp)
                     ) {
-                        Text("Enter New API Key in Settings", color = Cyan, fontSize = 13.sp)
+                        Text("Configure Optional Providers", color = Cyan, fontSize = 13.sp)
                     }
                 }
             },
@@ -8918,7 +8918,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                 TextButton(onClick = {
                     SecureKeyVault.setFirstLaunchRestorePromptDismissed(prefs, true)
                     showFirstLaunchKeyPrompt = false
-                }) { Text("Use Keyless Free Mode", color = Muted) }
+                }) { Text("Start without API keys", color = Muted) }
             }
         )
     }
