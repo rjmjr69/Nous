@@ -1,3 +1,23 @@
+## AI backend interoperability research checkpoint — 2026-12-17
+
+Research report: [Free AI Backends and Chatbot Interoperability](FREE_AI_BACKENDS_AND_CHATBOT_INTEROP_RESEARCH_2026-12-17.md).
+
+**Recommended architecture:** NOUS remains the only user-facing assistant and owns routing, task context, authorization, execution and verification. Model providers are replaceable collaborators. Do not automate consumer Gemini/ChatGPT app UIs or rely on private app endpoints.
+
+**Provider direction:**
+1. ML Kit GenAI / Gemini Nano via AICore where the handset runtime reports support (keyless/local; not guaranteed on Galaxy S23 / SM-S911U1).
+2. Existing LiteRT-LM open-weight route for offline/private inference (optional user-approved model download; no auto-download; tool calling remains manual and registry-mediated).
+3. Firebase AI Logic + Gemini Developer API on Spark as the preferred official cloud Gemini experiment (managed authorization and App Check, no API key embedded in APK; strict no-billing and data-egress gates).
+4. Optional OpenRouter free variants / Cloudflare Workers AI only with explicit owner account setup, free-model allowlists, hard quota ceilings and no shared credentials in APK.
+5. Optional owner-paired Ollama/LM Studio/llama.cpp host over a separately authorized private-LAN policy.
+6. ChatGPT consumer subscription is not a free API; OpenAI API billing is separate. No hidden UI automation.
+
+**Implementation sequence:** runtime-probe AICore; complete current Build380 provider/capability foundation; make an isolated Firebase AI Logic proof of concept behind AiProvider; measure LiteRT-LM on the actual handset; later evaluate paired LAN hosts and ADK Kotlin. Keep AppFunctions directionality clear: Gemini/system assistants may call authorized NOUS functions through Connected Apps; ordinary NOUS apps cannot assume privileged cross-app invocation.
+
+No provider, Firebase project, API key, cloud billing, new permission or backend was enabled by the research. All model tool calls remain proposals routed through AgentToolRegistry and the owner approval gates. Documentation-only commits on PR #210 require fresh exact-head validation.
+
+---
+
 # NOUS Roadmap v2 — Build System That Cannot Drift
 
 ## Live Build380 checkpoint — 2026-12-17 15:33 UTC
