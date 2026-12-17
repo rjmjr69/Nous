@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T22:10:00Z",
+  "updated_at_utc": "2026-12-17T22:20:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "7cefca9e03a797d2144b97d18b7510fdf09941b3",
+    "latest_observed_main_sha": "84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -31,47 +31,46 @@
       "conclusion": "success",
       "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "PR #231 A2A Agent Card parser merged as 4826a13fee72ac86221b42ac6c851c64f49a6ac3. Main security clarification commit 238b3829ecd442484d4668d15eb1a720cda45abc and A2A research documentation commit 7cefca9e03a797d2144b97d18b7510fdf09941b3 are committed; Android CI for the parser/security code is pending. Build378 (1.10.324 / versionCode 378) remains the last verified integrated APK pair. Build381 is still a PR candidate."
+    "note": "Main checkpoint before this ledger correction: 84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac. PR #231 A2A Agent Card parser merged as 4826a13fee72ac86221b42ac6c851c64f49a6ac3; DNS validation scope clarified in 238b3829ecd442484d4668d15eb1a720cda45abc and documented in 7cefca9e03a797d2144b97d18b7510fdf09941b3. Build378 remains last verified integrated APK pair. Build381 PR #230 is undergoing exact-head validation."
   },
   "active_integration_candidate": {
     "pr": 230,
     "url": "https://github.com/rjmjr69/Nous/pull/230",
     "branch": "feature/gui-redesign-20261217",
-    "head_sha": "62fc60e52711e415a04f3f2e191c984cc2fd5d6a",
-    "code_head_before_ledger_commit": "62fc60e52711e415a04f3f2e191c984cc2fd5d6a",
+    "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
+    "code_head_before_ledger_commit": "88de50aead49e562c18f8421b2c5cea3853b7911",
     "base": "main",
-    "base_sha": "7cefca9e03a797d2144b97d18b7510fdf09941b3",
+    "base_sha": "84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac",
     "main_is_ancestor": true,
     "purpose": "Build381 Adaptive Flow GUI and owner-initiated Copy Chat source/tool provenance with bounded credential redaction.",
-    "status": "EXACT_HEAD_FULL_LITE_AND_PROCESS_DEATH_RUNNING",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "ahead_behind": {
-      "ahead": 56,
+      "ahead": 59,
       "behind": 0
     },
     "checks": [
       {
         "name": "Android Full/Lite tests, lint and APK assembly",
         "status": "in_progress",
-        "head_sha": "62fc60e52711e415a04f3f2e191c984cc2fd5d6a",
-        "run_id": "50168960088"
+        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
+        "run_id": "50169318390"
       },
       {
         "name": "Process-death/no-replay",
         "status": "in_progress",
-        "head_sha": "62fc60e52711e415a04f3f2e191c984cc2fd5d6a",
-        "run_id": "50168960050"
+        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
+        "run_id": "50169318494"
       },
       {
         "name": "Docs hygiene",
         "status": "success",
-        "head_sha": "62fc60e52711e415a04f3f2e191c984cc2fd5d6a",
-        "run_id": "50168960012"
+        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
+        "run_id": "50169318473"
       },
       {
         "name": "Agent continuity",
-        "status": "success",
-        "head_sha": "62fc60e52711e415a04f3f2e191c984cc2fd5d6a",
-        "run_id": "50168960041"
+        "status": "in_progress",
+        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911"
       }
     ],
     "owner_gates": [
@@ -1799,23 +1798,23 @@
     {
       "pr": 230,
       "branch": "feature/gui-redesign-20261217",
-      "head_sha": "62fc60e52711e415a04f3f2e191c984cc2fd5d6a",
+      "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
       "status": "exact_head_validation_running",
-      "base_sha": "7cefca9e03a797d2144b97d18b7510fdf09941b3"
+      "base_sha": "84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac"
     },
     {
       "pr": 232,
       "branch": "integration/functiongemma-router-mainline-20261217",
-      "head_sha": "34b9ace0230bc8736b8afbabd03b896875eaf1aa",
+      "head_sha": "f0f0cde3c43f6dd5ab2f26ceae22d2bcd0833515",
       "status": "exact_head_validation_running",
-      "base_sha": "7cefca9e03a797d2144b97d18b7510fdf09941b3"
+      "base_sha": "84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac"
     },
     {
       "pr": 233,
       "branch": "integration/adb-readiness-recovery-mainline-20261217",
-      "head_sha": "f278a6e185995f1d4564923284b6644ffd35e75c",
+      "head_sha": "fde6f3768e6157adcd36f5de9f9549369fd3ed0f",
       "status": "process_death_running_docs_continuity_passed",
-      "base_sha": "7cefca9e03a797d2144b97d18b7510fdf09941b3"
+      "base_sha": "84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac"
     },
     {
       "pr": 221,
