@@ -44,6 +44,12 @@ The current user's Galaxy S23 Ultra therefore cannot be assumed to use this rout
 - The bootloader must be locked for supported operation.
 - The model's limited context/output and device support make this a local-first route, not a replacement for every cloud model.
 
+## Optional local starter model — Qwen3 0.6B INT4
+
+Build380 adds an optional owner-confirmed download of the Qwen3 0.6B INT4 NO-THINK LiteRT-LM artifact. The exact file is 347,251,840 bytes and the upstream SHA-256 is pinned. It is distributed separately from the APK, stored in app-private storage, and rejected if size or digest verification fails. The user can cancel the download; cancellation disconnects the active HTTP connection and deletes the partial file.
+
+The model card describes an embedded KV-cache limit of 1,280 tokens. The Full-flavor engine therefore selects a 1,280-token limit for this artifact instead of its generic 2,048-token context setting. LiteRT-LM model load, generation quality, memory and thermals still require physical-device validation. This is a small local Q&A option, not a universal replacement for larger reasoning models. Lite excludes the native LiteRT-LM runtime.
+
 ## Keyless interoperability options
 
 | Option | User setup | Availability | NOUS decision |
