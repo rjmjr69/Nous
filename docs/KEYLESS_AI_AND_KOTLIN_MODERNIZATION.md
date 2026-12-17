@@ -262,16 +262,24 @@ The unified provider catalog accepts host-supplied exact configured model IDs an
 
 ## Deep research refresh — 2026-12-17
 
-### Kotlin 2.5.0 and KSP compatibility: upgrade is blocked, not merely untested
+### Kotlin 2.5.0 and KSP 2.3.15: official documentation is inconsistent; run a canary
 
-Kotlin 2.5.0 is the latest stable Kotlin release (released 2026-12-02). The current project baseline remains KGP/Compose 2.4.21, AGP 9.1.1, Gradle 9.3.1, KSP 2.3.15 and JDK 21.
+Kotlin 2.5.0 is stable (2026-12-02). The current project baseline is KGP/Compose 2.4.21, AGP 9.1.1, Gradle 9.3.1, KSP 2.3.15 and JDK 21. The existing Gradle/AGP pair is within the KGP 2.4.21 supported matrix.
 
-The official compatibility matrix confirms:
-- KGP 2.4.20–2.4.21 supports Gradle 7.6.3–9.7.0 and AGP 8.5.2–9.3.1. The current Gradle 9.3.1 / AGP 9.1.1 pair is inside this range.
-- KGP 2.5.0 supports Gradle 8.14–9.8.1 and AGP 8.8.2–9.4.1. The current Gradle and AGP versions also fit this range.
-- **KSP 2.3.15 currently documents KGP support only through 2.4.x.** Therefore KSP 2.3.15 is not yet a supported pairing with Kotlin 2.5.0, despite Gradle/AGP being compatible. The AppFunctions KSP processor is a critical generated-code path.
+The KSP evidence is contradictory:
+- The official KSP quickstart explicitly shows Kotlin Gradle Plugin 2.5.0 with KSP 2.3.15.
+- The KSP 2.3.15 release/tag documentation says KSP2 versioning is decoupled from Kotlin and requires KGP 2.2.10+ and Gradle 8.13+.
+- The KSP overview compatibility table still lists KGP 2.3.20–2.4.x as the supported range for KSP 2.3.15.
+- The KSP command-line guide also uses KSP 2.3.15 with kotlin-stdlib 2.5.0 and language/api version 2.5.
 
-Decision: do not bump Kotlin alone. Wait for a KSP release explicitly supporting KGP 2.5.x, then upgrade Kotlin + KSP together in a dedicated commit and run AppFunctions code generation, Full/Lite tests, lint, R8, SBOM/OSV, process-death and device acceptance. The current integration should stay on Kotlin 2.4.21 until that gate is met. JDK 21 already satisfies Kotlin 2.5's JDK 17 minimum.
+Therefore, KSP 2.3.15 is **not a confirmed blocker**, but the overview table means the exact Android project and AppFunctions processor combination still needs an integration test. Do not declare the pair incompatible or upgrade production based only on one documentation page.
+
+**Canary plan:** after Build380 is green, test KGP + Compose compiler plugin 2.5.0 with the current AGP 9.1.1, Gradle 9.3.1, KSP 2.3.15 and JDK 21. Verify AppFunctions KSP code generation, Full/Lite compilation and unit tests, lint, R8, release APK size, SBOM/OSV and process-death. If green, promote Kotlin/Compose 2.5.0 in a dedicated modernization commit. If the AppFunctions processor or compiler fails, keep 2.4.21 and isolate the processor compatibility issue.
+
+AGP 9.6.0 is now the newest stable AGP release and requires Gradle 9.9.3 / Build Tools 37.0.0; its release notes default built-in Kotlin to KGP 2.5.0 and set KGP 2.2.10 as the minimum. However, the KGP compatibility matrix currently lists AGP only through 9.4.1 for Kotlin 2.5.0. Do not combine AGP 9.6 / Gradle 9.9.3 with the first Kotlin canary. Test that toolchain separately after the current Android build is stable.
+
+JDK 21 already satisfies Kotlin 2.5's JDK 17 minimum. The project already uses AGP 9 built-in Kotlin support and does not need the deprecated kotlin-android plugin removed.
+
 
 ### LiteRT-LM: separate upstream source release from Android Maven artifact
 
