@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-16T02:29:06.471Z",
+  "updated_at_utc": "2026-12-17T19:55:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "7d06a77497857bd26da3e9e8b5d0810e89c4528c",
+    "latest_observed_main_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -1778,5 +1778,36 @@
     "interpretation": "PR199 has 17/17 and PR203 9/9 inline threads resolved; PR205 has 3/3 resolved; PR204 has no current review evidence. Resolved comments are not approvals. Both active candidates require fresh independent review and an authorized approval. Branch-protection API read returned 403.",
     "latest_review_state": "COMMENTED/REVIEW_IN_PROGRESS",
     "approvals_current_candidates": 0
+  },
+  "gui_candidate": {
+    "branch": "feature/adaptive-flow-gui-20261217",
+    "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
+    "status": "IN_PROGRESS_EXACT_HEAD_VALIDATION_PENDING",
+    "source_commits": [
+      "95817d235e512dd05fd12c84a528ccd4e5f26076",
+      "24c3d117c13752b03db274f38a9fd0b12abc5ffd"
+    ],
+    "docs_commits": [
+      "3bd709c85cdb07fb2991991b3c37d087151a0507",
+      "7fcc8235543fa3005d51047c302ebc3d42ab4c9b",
+      "2f698c139258ecf077f57035eaa166c44bffcc61",
+      "e2d1e17f1176666cc154db2a9327796416b3746e"
+    ],
+    "implementation": "One-shot orbital signal mark on empty-chat welcome surface; respects Android animator-duration setting; no new dependencies or persistent animation.",
+    "validation": "Exact-head Android Full/Lite, lint, R8, size, docs hygiene, continuity and process-death checks pending; owner ARM64 visual acceptance pending.",
+    "next_action": "Open/refresh GUI PR, inspect exact-head workflow runs and logs, repair any failure, then deliver the exact verified Full/Lite test APK and capture visual acceptance."
+  },
+  "conversation_archive_inventory": {
+    "checkpoint_utc": "2026-12-17T19:52:00Z",
+    "github_main_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
+    "github_file_count": 624,
+    "explicit_conversation_transcript_files": 0,
+    "conversation_related_source_or_test_files": 4,
+    "dropbox_folder": "/NOUS",
+    "dropbox_recursive_entry_count": 92,
+    "dropbox_handoff_documents": 3,
+    "explicit_dropbox_conversation_transcripts_found": 0,
+    "canonical_archive_path": "docs/conversations/",
+    "note": "ChatGPT conversation history is not automatically available to GitHub or Dropbox; only exported/saved project transcripts can be indexed."
   }
 }
