@@ -19,7 +19,7 @@ class AndroidAgentCapabilityProbeTest {
             sdkInt = sdk,
             appFunctionsApiAvailable = api,
             ownAppFunctionServiceDeclared = service,
-            ownAppFunctionsCurrentlyEnabled = ownEnabled,
+            ownAppFunctionsRuntimeGateOpen = ownEnabled,
             assistantRoleAvailable = roleAvailable,
             assistantRoleHeld = roleHeld,
             executeAppFunctionsPermissionGranted = executeFunctions,
@@ -32,7 +32,7 @@ class AndroidAgentCapabilityProbeTest {
         val status = probe(executeFunctions = false).inspect()
 
         assertTrue(status.ownAppFunctionServiceAvailable)
-        assertFalse(status.ownAppFunctionsCurrentlyEnabled)
+        assertFalse(status.ownAppFunctionsRuntimeGateOpen)
         assertFalse(status.canInvokeOtherAppFunctions)
     }
 
@@ -57,7 +57,7 @@ class AndroidAgentCapabilityProbeTest {
         assertFalse(probe(api = false, service = true).inspect().ownAppFunctionServiceAvailable)
         assertFalse(probe(api = true, service = false).inspect().ownAppFunctionServiceAvailable)
         assertTrue(probe(api = true, service = true).inspect().ownAppFunctionServiceAvailable)
-        assertTrue(probe(api = true, service = true, ownEnabled = true).inspect().ownAppFunctionsCurrentlyEnabled)
+        assertTrue(probe(api = true, service = true, ownEnabled = true).inspect().ownAppFunctionsRuntimeGateOpen)
     }
 
     @Test
