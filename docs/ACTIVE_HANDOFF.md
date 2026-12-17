@@ -828,3 +828,11 @@ Follow-up regression coverage: the pre-API-36 fail-closed test now sets both App
 3. Rebase/merge #232 and #233 onto the resulting main commit, rerun exact-head checks, and merge only after their gates pass.
 4. Port #223 permission-safe messaging and Bluetooth work onto the new mainline GUI; then selectively recover #221 unified capability execution.
 5. Update this handoff and agent-state after each merge. Build378 remains the release checkpoint until the above evidence is complete.
+
+## Permission-safe SMS and Bluetooth integration — stacked Build381 work
+
+PR #234 (`integration/android-permission-safety-build381-20261217`) ports the permission-safe messaging and Bluetooth work from the preserved PR #223 branch onto the Build381 GUI candidate. It removes unnecessary RECEIVE_SMS/SEND_SMS/RECORD_AUDIO/SET_ALARM declarations, gates READ_SMS on NOUS holding Android's default Assistant role and an explicit owner task, removes the direct SmsManager send path, and uses an editable owner-confirmed notification reply or Android Messages draft. Bluetooth adapter state reads are guarded by BLUETOOTH_CONNECT on Android 12+.
+
+The integration includes the owner-session-bound SMS dispatcher, role/permission policy, manifest and capability registry updates, tests for permission matrices and messaging fallback, and the missing confirmation dialog wired into the Build381 MainActivity. The old PR #223 remains Draft and preserved; this stacked branch is the current integration candidate.
+
+Exact-head Full/Lite CI, Android Lint, process-death/no-replay, docs hygiene and continuity are required. The PR is stacked on Build381 and must be rebased onto main after PR #230 is merged. Galaxy S23 acceptance must verify role-gated inbox access, denied-permission fallback, notification reply confirmation, composer handoff without auto-send, stale owner-session rejection and Bluetooth access behavior.
