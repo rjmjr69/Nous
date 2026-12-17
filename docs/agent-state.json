@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T23:18:00Z",
+  "updated_at_utc": "2026-12-17T23:25:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1533,11 +1533,18 @@
     "inventory_items": 86,
     "complete_threads_enumerable": false,
     "known_transcript_read_full": [
-      "NOUS Development Conversation Transcript (1).pdf"
-    ],
-    "pending_sources": [
+      "NOUS Development Conversation Transcript (1).pdf",
       "Where's the link for addons_573692481487092549.pdf"
     ],
-    "note": "Project chat threads are not fully enumerable via available tools. Owner-exported full transcripts must be added to project Library."
+    "pending_sources": [],
+    "note": "Two historical NOUS conversation PDFs were read in full. Remaining ChatGPT project threads are not fully enumerable via available tools; owner-exported transcripts must be added to project Library.",
+    "extracted_historical_security_invariants": [
+      "approval token bound to tool name and argument hash, expiry and one-time use",
+      "recheck permission at execution time to close check-then-act race",
+      "rethrow CancellationException from suspend functions",
+      "sanitize model-facing tool errors",
+      "reject NaN and infinity; bound string arguments and validate per-tool ranges/enums",
+      "unknown cost is blocked unless explicit owner policy permits it"
+    ]
   }
 }
