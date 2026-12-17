@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T19:02:00Z",
+  "updated_at_utc": "2026-12-17T19:08:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -467,7 +467,7 @@
         "artifact_id": "17149445918",
         "diagnostics_artifact_id": "17149555731",
         "archive_size_bytes": 70387719,
-        "archive_sha256": "6c8d9d6d5c25eb1d9bbfc19a80a8f0a9e9e7e1a35e9f0e89d0b7d4c8d6a5b7c2",
+        "archive_sha256": "a8477d30e747ae69a52c7422ce0bd1743b4c5d5231a4a5ef0d2000ebba5e7998",
         "version_name": "1.10.326",
         "version_code": 380,
         "classification": "DEBUG_TEST_ONLY",
@@ -494,37 +494,39 @@
     {
       "pr": 223,
       "branch": "feature/android-permission-safety-sms-flow-20261217",
-      "head": "27e7c53d148f3e0c2a2a899ca19d2cc1b8c7575c",
+      "head": "864476257ebab44992fe684a47052669df9230d3",
       "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
       "ahead_behind": {
         "ahead": 4,
         "behind": 0
       },
-      "status": "AOSP_ATD_RUNNER_FIX_COMMITTED_EXACT_HEAD_VALIDATION_PENDING",
+      "status": "AOSP_ATD_LITE_PROBE_COMMITTED_CONTINUITY_LEDGER_REPAIR_REQUIRED",
       "checks": [
         {
           "name": "Android Full/Lite tests, lint, R8, APK assembly, SBOM and OSV",
-          "status": "unverified",
-          "head_sha": null,
-          "run_id": null
+          "status": "failure",
+          "head_sha": "864476257ebab44992fe684a47052669df9230d3",
+          "run_id": "50131988214",
+          "note": "Failed at source verification because the continuity ledger referenced a stale workstream SHA; Android unit tests/build did not run."
         },
         {
-          "name": "Process-death/no-replay on AOSP ATD API 30",
-          "status": "unverified",
-          "head_sha": null,
-          "run_id": null
+          "name": "Process-death/no-replay using AOSP ATD API 30 and Lite variant",
+          "status": "in_progress",
+          "head_sha": "864476257ebab44992fe684a47052669df9230d3",
+          "run_id": "50131988139"
         },
         {
           "name": "Docs hygiene",
           "status": "success",
-          "head_sha": "4726c51febaa94882b3833c5c7a7ad9ec84e6704",
-          "run_id": "50131244561"
+          "head_sha": "864476257ebab44992fe684a47052669df9230d3",
+          "run_id": "50131988137"
         },
         {
           "name": "Agent continuity",
-          "status": "success",
-          "head_sha": "4726c51febaa94882b3833c5c7a7ad9ec84e6704",
-          "run_id": "50131244489"
+          "status": "failure",
+          "head_sha": "864476257ebab44992fe684a47052669df9230d3",
+          "run_id": "50131988035",
+          "note": "The PR223 workstream check entries 2 and 3 still pointed to the prior workflow commit instead of the exact workstream head."
         }
       ],
       "owner_gates": [
@@ -536,7 +538,7 @@
         "Physical-device tests on Galaxy S23 Ultra and Android 17-compatible emulator before merge.",
         "Independent human review and exact-head Full/Lite/process-death/docs/continuity checks."
       ],
-      "next": "AOSP ATD runner change is present (commit 4726c51); previous API35 process-death attempt failed from emulator com.android.phone ANR/system_server saturation, not a NOUS assertion. Trigger fresh exact-head CI and process-death after this documentation commit, then verify SMS/notification/Bluetooth permission gates."
+      "next": "Repair the PR223 continuity ledger so every completed/in-progress check carries this exact workstream head SHA. Rerun source verification, Full/Lite tests, lint, assembly and process-death; the current Android CI failure is a ledger gate, not an app compile/test failure."
     },
     {
       "pr": 211,
@@ -700,7 +702,7 @@
     "PR #223 permission-safe messaging work must pass exact-head Full/Lite and process-death; SMS inbox requests remain role-gated and direct SMS permission is removed.",
     "No production release or merge without independent human review and exact-head gates."
   ],
-  "next_action": "Poll PR #221 A2A HTTP fetcher exact-head CI and process-death. Trigger PR #223 exact-head checks on the AOSP ATD runner after this continuity update. Poll PR #212 AOSP ATD checks. Then harden existing OpenRouter PKCE no-manual-key flow and continue local-agent pairing design.",
+  "next_action": "Correct the PR223 check head_sha fields to the exact code head, rerun the continuity gate, then rerun Android Full/Lite and process-death. Continue PR221 A2A HTTP fetcher validation and PR212 assistant-role diagnostics in parallel.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -758,12 +760,12 @@
     }
   },
   "last_completed": {
-    "action": "Replaced the unstable API35 emulator configuration with the tested API30 AOSP ATD runner for PR #223; recorded emulator-only failure evidence and refreshed parallel workstream status.",
+    "action": "Identified and isolated PR223 CI failure to stale exact-head references in the continuity ledger; recorded the tested AOSP ATD/Lite process-death runner changes.",
     "evidence": [
-      "PR #223 process-death run 50128804021 failed during emulator boot with ANR in com.android.phone and heavy system_server CPU; this is an emulator/system-service failure, not a NOUS replay assertion.",
-      "PR #211 exact-head Android CI 50127768124 and process-death 50127768262 both passed with the AOSP ATD runner.",
-      "PR #212 and PR #223 now use the AOSP ATD runner; exact-head checks are running or pending.",
-      "Build380 artifact 17149445918 was downloaded and independently verified: Full/Lite 970 tests each, zero failures/errors/skips; SHA-256 recorded in PR #221 workstream."
+      "PR223 commit 326e9d3 exports the bounded ADB wrapper to the child process, uses Lite for the process-death probe, and applies bounded package-manager install retries.",
+      "Android CI 50131988214 failed at source verification before Gradle tests because other_workstreams[7].checks[2/3] had stale head SHA values.",
+      "Continuity run 50131988035 reported the same two stale head references; docs hygiene 50131988137 passed.",
+      "Process-death run 50131988139 is still running on AOSP ATD API30 and Lite."
     ]
   },
   "mainline_validation": {

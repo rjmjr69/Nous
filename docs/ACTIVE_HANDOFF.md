@@ -1,3 +1,14 @@
+## PR223 exact-head continuity repair — 2026-12-17
+
+- Current PR #223 code head: 864476257ebab44992fe684a47052669df9230d3.
+- The process-death workflow now uses API30 AOSP ATD and the Lite package. Commit 326e9d3 also exports the bounded ADB wrapper into the child script, assembles Lite separately, and bounds PackageManager/install retries.
+- The previous API35 process-death run failed because the emulator's com.android.phone entered ANR while system_server was saturated; the test did not reach a NOUS replay assertion.
+- The AOSP ATD/Lite process-death run 50131988139 is in progress.
+- Android CI run 50131988214 failed at source verification before Gradle tests because the PR223 entries in docs/agent-state.json still referenced stale head SHAs for docs hygiene/continuity. Continuity run 50131988035 reported the same two fields; docs hygiene 50131988137 passed.
+- This is a continuity-ledger defect, not an app source/test failure. The current commit updates the recorded PR223 code head and check SHAs; exact-head CI must rerun.
+
+---
+
 ## Live project continuation — 2026-12-17
 
 - Main remains Build378 (`6c360b88e494770e09a364e6989e048a12eaa951`); Build380 remains unmerged in PR #210.
