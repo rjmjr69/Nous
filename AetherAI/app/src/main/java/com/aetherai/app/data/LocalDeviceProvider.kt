@@ -248,75 +248,75 @@ class LocalDeviceProvider(
             onProgress: (downloadedBytes: Long, totalBytes: Long) -> Unit = { _, _ -> }
         ): Result<LocalModelFileInfo> = starterDownloadGate.withExclusiveDownload {
             withContext(Dispatchers.IO) {
-            val modelDirectory = modelsDirectory(context)
-            val target = File(modelDirectory, STARTER_MODEL_FILE_NAME)
-            val partial = File(modelDirectory, "$STARTER_MODEL_FILE_NAME.download")
-            var connection: HttpURLConnection? = null
-            var cancellationRegistration: DisposableHandle? = null
-            try {
-                if (target.isFile && target.length() == STARTER_MODEL_SIZE_BYTES &&
-                    sha256Hex(target).equals(STARTER_MODEL_SHA256, ignoreCase = true)
-                ) {
-                    return@withContext Result.success(
-                        LocalModelFileInfo(target.name, target.absolutePath, target.length())
-                    )
-                }
-                if (target.exists()) check(target.delete()) { "An unverified existing model file could not be replaced." }
-                val freeBytes = android.os.StatFs(context.filesDir.absolutePath).availableBytes
-                require(freeBytes >= STARTER_MODEL_SIZE_BYTES + 512L * 1024L * 1024L) {
-                    "Not enough free internal storage. Keep at least 347 MB plus a 512 MB safety buffer available."
-                }
-                val isUnmetered = hasUnmeteredNetwork(context)
-                require(isStarterDownloadNetworkAllowed(isUnmetered, allowMetered)) {
-                    "A Wi-Fi or unmetered connection is required by default. Explicitly choose the mobile-data download option to use a metered connection."
-                }
-                if (partial.exists()) partial.delete()
-                val activeConnection = (URL(STARTER_MODEL_DOWNLOAD_URL).openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 20_000
-                    readTimeout = 45_000
-                    instanceFollowRedirects = true
-                    useCaches = false
-                    setRequestProperty("Accept-Encoding", "identity")
-                    setRequestProperty("User-Agent", "NOUS-Android")
-                }
-                connection = activeConnection
-                cancellationRegistration = currentCoroutineContext().job.invokeOnCompletion { cause ->
-                    if (cause is CancellationException) activeConnection.disconnect()
-                }
-                val responseCode = activeConnection.responseCode
-                require(responseCode == HttpURLConnection.HTTP_OK) {
-                    "Model download server returned HTTP $responseCode."
-                }
-                require(activeConnection.url.protocol.equals("https", ignoreCase = true)) {
-                    "Model download redirected to a non-HTTPS address; download was blocked."
-                }
-                val responseLength = activeConnection.contentLengthLong
-                require(responseLength <= 0L || responseLength == STARTER_MODEL_SIZE_BYTES) {
-                    "Model download size does not match the verified release manifest."
-                }
-
-                val digest = MessageDigest.getInstance("SHA-256")
-                var downloaded = 0L
-                var lastProgress = 0L
-                BufferedInputStream(activeConnection.inputStream).use { input ->
-                    BufferedOutputStream(FileOutputStream(partial)).use { output ->
-                        val buffer = ByteArray(64 * 1024)
-                        while (true) {
-                            currentCoroutineContext().ensureActive()
-                            val read = input.read(buffer)
-                            if (read < 0) break
-                            downloaded += read
-                            require(downloaded <= STARTER_MODEL_SIZE_BYTES) {
-                                "Model download exceeded the verified file size."
-                            }
-                            digest.update(buffer, 0, read)
-                            output.write(buffer, 0, read)
-                            if (downloaded - lastProgress >= 512L * 1024L) {
-                                val progressValue = downloaded
-                                withContext(kotlinx.coroutines.Dispatchers.Main.immediate) {
-                                    onProgress(progressValue, STARTER_MODEL_SIZE_BYTES)
+                val modelDirectory = modelsDirectory(context)
+                val target = File(modelDirectory, STARTER_MODEL_FILE_NAME)
+                val partial = File(modelDirectory, "$STARTER_MODEL_FILE_NAME.download")
+                var connection: HttpURLConnection? = null
+                var cancellationRegistration: DisposableHandle? = null
+                try {
+                    if (target.isFile && target.length() == STARTER_MODEL_SIZE_BYTES &&
+                        sha256Hex(target).equals(STARTER_MODEL_SHA256, ignoreCase = true)
+                    ) {
+                        return@withContext Result.success(
+                            LocalModelFileInfo(target.name, target.absolutePath, target.length())
+                        )
+                    }
+                    if (target.exists()) check(target.delete()) { "An unverified existing model file could not be replaced." }
+                    val freeBytes = android.os.StatFs(context.filesDir.absolutePath).availableBytes
+                    require(freeBytes >= STARTER_MODEL_SIZE_BYTES + 512L * 1024L * 1024L) {
+                        "Not enough free internal storage. Keep at least 347 MB plus a 512 MB safety buffer available."
+                    }
+                    val isUnmetered = hasUnmeteredNetwork(context)
+                    require(isStarterDownloadNetworkAllowed(isUnmetered, allowMetered)) {
+                        "A Wi-Fi or unmetered connection is required by default. Explicitly choose the mobile-data download option to use a metered connection."
+                    }
+                    if (partial.exists()) partial.delete()
+                    val activeConnection = (URL(STARTER_MODEL_DOWNLOAD_URL).openConnection() as HttpURLConnection).apply {
+                        connectTimeout = 20_000
+                        readTimeout = 45_000
+                        instanceFollowRedirects = true
+                        useCaches = false
+                        setRequestProperty("Accept-Encoding", "identity")
+                        setRequestProperty("User-Agent", "NOUS-Android")
+                    }
+                    connection = activeConnection
+                    cancellationRegistration = currentCoroutineContext().job.invokeOnCompletion { cause ->
+                        if (cause is CancellationException) activeConnection.disconnect()
+                    }
+                    val responseCode = activeConnection.responseCode
+                    require(responseCode == HttpURLConnection.HTTP_OK) {
+                        "Model download server returned HTTP $responseCode."
+                    }
+                    require(activeConnection.url.protocol.equals("https", ignoreCase = true)) {
+                        "Model download redirected to a non-HTTPS address; download was blocked."
+                    }
+                    val responseLength = activeConnection.contentLengthLong
+                    require(responseLength <= 0L || responseLength == STARTER_MODEL_SIZE_BYTES) {
+                        "Model download size does not match the verified release manifest."
+                    }
+    
+                    val digest = MessageDigest.getInstance("SHA-256")
+                    var downloaded = 0L
+                    var lastProgress = 0L
+                    BufferedInputStream(activeConnection.inputStream).use { input ->
+                        BufferedOutputStream(FileOutputStream(partial)).use { output ->
+                            val buffer = ByteArray(64 * 1024)
+                            while (true) {
+                                currentCoroutineContext().ensureActive()
+                                val read = input.read(buffer)
+                                if (read < 0) break
+                                downloaded += read
+                                require(downloaded <= STARTER_MODEL_SIZE_BYTES) {
+                                    "Model download exceeded the verified file size."
                                 }
-                                lastProgress = downloaded
+                                digest.update(buffer, 0, read)
+                                output.write(buffer, 0, read)
+                                if (downloaded - lastProgress >= 512L * 1024L) {
+                                    val progressValue = downloaded
+                                    withContext(kotlinx.coroutines.Dispatchers.Main.immediate) {
+                                        onProgress(progressValue, STARTER_MODEL_SIZE_BYTES)
+                                    }
+                                    lastProgress = downloaded
                             }
                         }
                         output.flush()
