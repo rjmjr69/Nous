@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T21:35:00Z",
+  "updated_at_utc": "2026-12-17T21:45:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1436,21 +1436,78 @@
     "adoption": "Research/adapt patterns only; no third-party agent runtime dependency approved."
   },
   "latest_pr210_validation": {
-    "head_sha": "28f27dadd10f6c7f7f1eb8dd325d6a5b580e752d",
-    "android_ci_run": "50099018644",
-    "process_death_run": "50099018578",
-    "docs_hygiene_run": "50099019249",
-    "continuity_run": "50099018553",
-    "all_conclusions": "success",
-    "apk_artifact": "17137514165",
-    "note": "Exact-head branch workflows all passed. Confirm artifact's source tree includes the latest persistent model-download guide fixes before claiming that fix is testable from this APK. PR remains unmerged."
+    "head_sha": "f6d70fa79fb06f6c1df0388d6c12eef29131b05b",
+    "android_ci_run": "50138945179",
+    "process_death_run": "50138945238",
+    "docs_hygiene_run": "50138945180",
+    "continuity_run": "50138945229",
+    "android_status": "queued",
+    "process_death_status": "in_progress",
+    "docs_hygiene_status": "success",
+    "continuity_status": "success",
+    "current_head_apk_artifact": null,
+    "prior_artifact_not_current": "17137514165",
+    "note": "The previous APK archive predates the persistent download-guide dismissal/progress code. Do not present it as the new test APK. Await exact-head CI on this code/docs candidate and verify artifact provenance."
   },
   "next_actions": [
-    "Resolve PR #210 source-head chronology across PR body, handoff and ledger; verify whether artifact 17137514165 contains the latest download-guide fix.",
-    "Refresh exact branch SHAs and exact-head workflows for #221, #223, #212, #211 and #222; advance each independent lane.",
-    "Reconcile unique Gradle bootstrap work in #205 and combined security/restore work in #204 with current main; preserve unique commits and rerun exact-head gates.",
-    "Review #199 parser and #203 progressive GUI changes for targeted ports to current integration candidate; do not merge highly divergent histories blindly.",
-    "Review dependency PRs #213–#220 individually; keep AGP major update behind a dedicated compatibility canary.",
-    "Keep Firebase Spark proof of concept disabled until developer project, production App Check, privacy/cloud-egress consent and no-billing enforcement are in place."
-  ]
+    "Poll PR #210 exact-head Android and process-death workflows; retrieve and verify fresh Full/Lite artifacts only after both pass, including SHA-256, package/version and source provenance.",
+    "Poll PR #211 FunctionGemma and #212 AppFunctions exact-head CI; fix any compile/test/process-death regressions before review.",
+    "Poll PR #205 Linux/Windows bootstrap, Android and process-death after the ADB readiness port; inspect logs and correct any failures.",
+    "Advance PR #221 execution bridge and #223 permission-safety toward independent review; do not self-approve or bypass branch protection.",
+    "Reconcile PR #204 security/restore work with current main; preserve unique commits and run fresh exact-head CI.",
+    "Port PR #199 HTML/CDATА linear parser and PR #203 GUI/provider-attribution fixes selectively after file-level conflict and regression review.",
+    "Evaluate dependency PRs individually; keep AGP major upgrade isolated behind a dedicated canary.",
+    "Keep Firebase Spark POC disabled until developer project, production App Check, owner-approved cloud egress and zero-billing guard are in place."
+  ],
+  "parallel_branch_status": {
+    "205": {
+      "head": "010db9204dc105273b7400a18213dd8a5168d9fd",
+      "android": "in_progress",
+      "process_death": "in_progress",
+      "linux_bootstrap": "success",
+      "windows_bootstrap": "success",
+      "docs": "success",
+      "continuity": "success",
+      "changes": "ported bounded ADB-offline recovery helper and regression test from #222; switched process-death emulator to API30 AOSP ATD"
+    },
+    "211": {
+      "head": "f1ac97d52f65e66285d2282340a9f43e6d9e943b",
+      "android": "in_progress",
+      "process_death": "in_progress",
+      "docs": "success",
+      "continuity": "success",
+      "changes": "bounded FunctionGemma intent; reject multiple raw model tool calls before filtering; add regression test"
+    },
+    "212": {
+      "head": "b6c2231393d1a1b1469516a8ee13f55771fc7f2a",
+      "android": "in_progress",
+      "process_death": "in_progress",
+      "docs": "success",
+      "continuity": "success",
+      "changes": "runtime-probe AppFunctionManager availability; include system execution permission in cross-app eligibility; add regression test"
+    },
+    "221": {
+      "head": "6f4dff46ddd1d8dfc3585372915f06676312736a",
+      "android": "success",
+      "process_death": "success",
+      "docs": "success",
+      "continuity": "success",
+      "review": "independent human approval still required"
+    },
+    "222": {
+      "head": "517549971097750ce3ea48b60307a30ef56eb07d",
+      "android": "not_applicable",
+      "process_death": "success",
+      "docs": "success",
+      "continuity": "success"
+    },
+    "223": {
+      "head": "a5bb978ff250d0521528d6795062e215bd6ff0d4",
+      "android": "success",
+      "process_death": "success",
+      "docs": "success",
+      "continuity": "success",
+      "review": "independent human approval still required"
+    }
+  }
 }
