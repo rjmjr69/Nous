@@ -27,6 +27,16 @@ class DiagnosticExportRedactorTest {
     }
 
     @Test
+    fun redactsGenericTokensSecretsPrivateKeysAndSessionIds() {
+        val safe = DiagnosticExportRedactor.redact(
+            "token=generic-secret secret:another-secret private_key=key-material " +
+                "session_id=session-value X-API-Key: provider-secret"
+        )
+        listOf("generic-secret", "another-secret", "key-material", "session-value", "provider-secret")
+            .forEach { assertFalse("Expected credential to be redacted: $it", safe.contains(it)) }
+    }
+
+    @Test
     fun redactsCommonProviderAndGitTokensAndJwt() {
         val safe = DiagnosticExportRedactor.redact(
             "AIza123456789012345678901234 ghp_123456789012345678901234 " +
