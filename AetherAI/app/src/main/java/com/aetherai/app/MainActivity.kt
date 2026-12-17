@@ -3364,6 +3364,7 @@ private fun BehaviorSettingsSection(bindings: BehaviorSettingsBindings) {
             }
         }
 }
+}
 
 @Composable
 private fun NousApp(
