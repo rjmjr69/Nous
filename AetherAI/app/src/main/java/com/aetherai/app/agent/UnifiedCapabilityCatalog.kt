@@ -1,5 +1,7 @@
 package com.aetherai.app.agent
 
+import java.util.Collections
+
 /**
  * Read-only projection of capabilities already owned by the app or explicitly connected by the owner.
  * Sources must be host-authored adapters that return cached/current metadata; discovery and network I/O
@@ -62,7 +64,7 @@ class UnifiedCapabilityCatalog(
         val statuses = mutableListOf<CapabilitySourceStatus>()
         sources.sortedBy { it.sourceId }.forEach { source ->
             try {
-                val sourceDescriptors = source.snapshot().toList()
+                val sourceDescriptors = source.snapshot().map { it.detachedSnapshot() }
                 require(sourceDescriptors.map { it.id }.distinct().size == sourceDescriptors.size) {
                     "Source '${source.sourceId}' returned duplicate capability IDs."
                 }
@@ -87,8 +89,8 @@ class UnifiedCapabilityCatalog(
         }
         return CapabilityCatalogSnapshot(
             observedAtMillis = clock(),
-            capabilities = descriptors.sortedBy { it.id },
-            sourceStatuses = statuses.sortedBy { it.sourceId }
+            capabilities = Collections.unmodifiableList(descriptors.sortedBy { it.id }),
+            sourceStatuses = Collections.unmodifiableList(statuses.sortedBy { it.sourceId })
         )
     }
 }
@@ -100,3 +102,12 @@ class AgentToolRegistryCapabilitySource(
     override val sourceId: String = "agent_tool_registry"
     override fun snapshot(): Collection<CapabilityDescriptor> = registry.capabilityCatalog()
 }
+
+private fun CapabilityDescriptor.detachedSnapshot(): CapabilityDescriptor = copy(
+    tags = Collections.unmodifiableSet(LinkedHashSet(tags)),
+    requiredConnections = Collections.unmodifiableSet(LinkedHashSet(requiredConnections)),
+    requiredPermissions = Collections.unmodifiableSet(LinkedHashSet(requiredPermissions)),
+    alternativeFor = Collections.unmodifiableSet(LinkedHashSet(alternativeFor)),
+    requiredAuthScopes = Collections.unmodifiableSet(LinkedHashSet(requiredAuthScopes)),
+    supportedModalities = Collections.unmodifiableSet(LinkedHashSet(supportedModalities))
+)
