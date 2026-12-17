@@ -417,3 +417,7 @@ Removed the embedded login/session browser, WebView cookies, authenticated scrap
 ### Remove unused prompt-template catalogue — 2026-12-17
 
 Removed `PromptTemplateLibrary.kt` after confirming its symbols had no production call sites. The static template catalogue duplicated the chat-first dynamic capability-discovery model. Underlying workflows remain. Actual APK savings require R8 and artifact evidence.
+
+### Lean-core measurement checkpoint — 2026-12-17
+
+After the first five trims, production Kotlin files decreased from 130 to 127 and MainActivity decreased from 692,335 to 686,715 bytes. Removed files: quantum simulator, unused GitHub App Factory and unused PromptTemplateLibrary. Social integrations now use native sharing only. No direct runtime dependency was proven unused in the first pass. These figures measure source only; do not claim APK-size savings until Full/Lite R8 and artifact breakdowns are captured.
