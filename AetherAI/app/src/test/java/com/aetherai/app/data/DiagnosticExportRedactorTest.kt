@@ -46,6 +46,18 @@ class DiagnosticExportRedactorTest {
     }
 
     @Test
+    fun redactsDeviceDerivedLocationFromDurableSourceTrace() {
+        val safe = DiagnosticExportRedactor.redact(
+            "Verified Reverse-Geocoded Address: 123 Private Road, Melrose, FL\\nlatitude=29.7001 longitude=-82.0456"
+        )
+        assertFalse(safe.contains("123 Private Road"))
+        assertFalse(safe.contains("29.7001"))
+        assertFalse(safe.contains("-82.0456"))
+        assertTrue(safe.contains("[REDACTED LOCATION]"))
+        assertTrue(safe.contains("[REDACTED COORDINATE]"))
+    }
+
+    @Test
     fun redactsCommonProviderAndGitTokensAndJwt() {
         val safe = DiagnosticExportRedactor.redact(
             "AIza123456789012345678901234 ghp_123456789012345678901234 " +
