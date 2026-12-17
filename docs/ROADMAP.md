@@ -1,5 +1,12 @@
 # NOUS Roadmap v2 — Build System That Cannot Drift
 
+## Live Build380 repair checkpoint — 2026-12-17 15:02 UTC
+
+Main `6c360b88e494770e09a364e6989e048a12eaa951` remains Build378 / 1.10.324 / versionCode 378. PR #210 is the active Build380 / 1.10.326 candidate. Its prior exact-head Android run `49988088708` failed 3/930 Full tests; diagnostics artifact `17086430675` confirmed (a) Robolectric null `nativeLibraryDir`, (b) streaming router excluded unsupported-capability fallback, and (c) Pollinations test fixtures omitted a credential required by ProviderCatalog. All three have been repaired on the same branch: null-safe native-library path, streaming uses `isFallbackEligible`, and tests supply a fake Pollinations key. These are awaiting exact-head CI and are not yet verified.
+
+The ledger/continuity documentation was also repaired after a validator run exposed invalid candidate status, missing process-registry job IDs/start timestamps and malformed historical SHA. Exact-head continuity must pass before merge. Build378 remains the last verified integrated APK; no Build380 APK is ready.
+
+
 ## Live checkpoint — 2026-12-17 14:47 UTC
 
 Main `6c360b88e494770e09a364e6989e048a12eaa951` remains Build378 / 1.10.324 / versionCode 378. Build380 candidate PR #210 is open on exact head `599af8255e7c2fde94967dd63085d1dfbeb27321` (base main; 376 ahead / 0 behind; unmerged). Exact-head process-death `49988088671`, docs hygiene `49988088744`, and continuity `49988088784` passed. Android CI `49988088708` failed: 930 Full tests completed, 3 failed — one LocalDeviceProvider runtime-availability NPE and two unsupported-on-device fallback ProviderExceptions. Job `154085005764`; diagnostics artifact `17086430675`. No Build380 APK is verified. Next: inspect XML stack traces, repair without weakening tests, then rerun all exact-head gates.
