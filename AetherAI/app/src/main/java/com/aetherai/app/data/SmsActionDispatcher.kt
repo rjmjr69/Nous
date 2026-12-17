@@ -24,12 +24,16 @@ data class SmsActionDispatchResult(
  * to the system SMS composer; NOUS never sends an SMS through SmsManager.
  */
 object SmsActionDispatcher {
+    const val MAX_MESSAGE_LENGTH = 700
+
     fun normalizePhoneNumber(raw: String?): String {
         val value = raw.orEmpty().trim()
+        val allowed = "0123456789+()- ."
+        if (value.any { it !in allowed }) return ""
         val cleaned = value.filter { it.isDigit() || it == '+' }
         if (cleaned.isBlank()) return ""
         if (cleaned.count { it == '+' } > 1 || (cleaned.contains('+') && !cleaned.startsWith('+'))) return ""
-        if (cleaned.count(Char::isDigit) < 3) return ""
+        if (cleaned.count { it.isDigit() } < 3) return ""
         return cleaned
     }
 
@@ -44,6 +48,12 @@ object SmsActionDispatcher {
         val body = request.messageBody.trim()
         if (body.isBlank()) {
             return SmsActionDispatchResult(SmsActionDispatchStatus.FAILED, "Message text cannot be empty.")
+        }
+        if (body.length > MAX_MESSAGE_LENGTH) {
+            return SmsActionDispatchResult(SmsActionDispatchStatus.FAILED, "Message exceeds the 700-character safety limit.")
+        }
+        if (body.any { it.isISOControl() && it != '\n' && it != '\t' }) {
+            return SmsActionDispatchResult(SmsActionDispatchStatus.FAILED, "Message contains unsupported control characters.")
         }
 
         fun ownerSessionMatches(): Boolean = runCatching {

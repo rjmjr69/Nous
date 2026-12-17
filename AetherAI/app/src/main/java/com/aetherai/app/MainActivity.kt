@@ -5466,12 +5466,17 @@ private fun NousApp(
                     Text("Review the exact text below. NOUS will not send a direct SMS through SmsManager.", color = Muted)
                     OutlinedTextField(
                         value = editableSmsBody,
-                        onValueChange = { editableSmsBody = it.take(700) },
+                        onValueChange = { editableSmsBody = it },
                         label = { Text("Message") },
                         modifier = Modifier.fillMaxWidth(),
                         minLines = 3,
                         maxLines = 5,
                         singleLine = false
+                    )
+                    Text(
+                        "Maximum ${SmsActionDispatcher.MAX_MESSAGE_LENGTH} characters. Blank or oversized drafts cannot continue.",
+                        color = Muted,
+                        style = MaterialTheme.typography.labelSmall
                     )
                     Text(
                         if (sms.confirmSmsAlertId != null) {
@@ -5484,7 +5489,10 @@ private fun NousApp(
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
+                TextButton(
+                    enabled = editableSmsBody.isNotBlank() &&
+                        editableSmsBody.length <= SmsActionDispatcher.MAX_MESSAGE_LENGTH,
+                    onClick = {
                     val result = SmsActionDispatcher.dispatch(
                         request = SmsActionRequest(
                             notificationAlertId = sms.confirmSmsAlertId,
@@ -13597,13 +13605,22 @@ private fun buildNousRouteDiagnostics(
             outcome.updatedFlashlightState?.let { flashlightEnabled = it }
             if (outcome.requestContactsPermission) {
                 contactsPermissionLauncher.launch(PhoneCommandExecutor.contactsPermission)
+            }
             if (outcome.requestSmsPermissions) {
-                smsPermissionsLauncher.launch(DeviceCapabilities.smsReadSendPermissions)
+                if (NousAssistantRoleController.status(context) == NousAssistantRoleStatus.SELECTED) {
+                    smsPermissionsLauncher.launch(DeviceCapabilities.smsReadPermissions)
+                } else {
+                    messages.add(ChatMessage(
+                        text = "Full SMS inbox access requires NOUS to be selected as your Android Assistant. No SMS permission was requested. You can still enable Notification Access for recent message notifications.",
+                        fromUser = false,
+                        modelId = "sms"
+                    ))
+                }
             }
             if (outcome.confirmSmsNumber != null || outcome.confirmSmsAlertId != null) {
                 editableSmsBody = outcome.confirmSmsBody
+                pendingSmsOwnerSessionId = com.aetherai.app.data.OwnerAccessController.currentOwnerSessionId(context)
                 pendingSmsConfirmation = outcome
-            }
             }
             if (outcome.requestLocationPermission) {
                 locationPermissionLauncher.launch(DeviceCapabilities.locationPermissions)
@@ -21742,13 +21759,22 @@ private fun buildNousRouteDiagnostics(
             outcome.updatedFlashlightState?.let { flashlightEnabled = it }
             if (outcome.requestContactsPermission) {
                 contactsPermissionLauncher.launch(PhoneCommandExecutor.contactsPermission)
+            }
             if (outcome.requestSmsPermissions) {
-                smsPermissionsLauncher.launch(DeviceCapabilities.smsReadSendPermissions)
+                if (NousAssistantRoleController.status(context) == NousAssistantRoleStatus.SELECTED) {
+                    smsPermissionsLauncher.launch(DeviceCapabilities.smsReadPermissions)
+                } else {
+                    messages.add(ChatMessage(
+                        text = "Full SMS inbox access requires NOUS to be selected as your Android Assistant. No SMS permission was requested. You can still enable Notification Access for recent message notifications.",
+                        fromUser = false,
+                        modelId = "sms"
+                    ))
+                }
             }
             if (outcome.confirmSmsNumber != null || outcome.confirmSmsAlertId != null) {
                 editableSmsBody = outcome.confirmSmsBody
+                pendingSmsOwnerSessionId = com.aetherai.app.data.OwnerAccessController.currentOwnerSessionId(context)
                 pendingSmsConfirmation = outcome
-            }
             }
             if (outcome.requestLocationPermission) {
                 locationPermissionLauncher.launch(DeviceCapabilities.locationPermissions)

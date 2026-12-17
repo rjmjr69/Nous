@@ -85,13 +85,18 @@ class SmsActionDispatcherTest {
 
     @Test
     fun blankBodyAndMalformedNumbersAreRejected() {
-        assertEquals(
-            SmsActionDispatchStatus.FAILED,
-            dispatch(SmsActionRequest(null, "3525550199", " ")).status
-        )
+        assertEquals(SmsActionDispatchStatus.FAILED, dispatch(SmsActionRequest(null, "3525550199", " ")).status)
         assertEquals("", SmsActionDispatcher.normalizePhoneNumber("352+5550199"))
         assertEquals("", SmsActionDispatcher.normalizePhoneNumber("1-800-FLOWERS"))
         assertFalse(SmsActionDispatcher.normalizePhoneNumber("3525550199").isBlank())
+    }
+
+    @Test
+    fun oversizedAndControlCharacterMessagesAreRejected() {
+        val oversized = dispatch(SmsActionRequest(null, "3525550199", "x".repeat(SmsActionDispatcher.MAX_MESSAGE_LENGTH + 1)))
+        val control = dispatch(SmsActionRequest(null, "3525550199", "hello" + 0.toChar() + "world"))
+        assertEquals(SmsActionDispatchStatus.FAILED, oversized.status)
+        assertEquals(SmsActionDispatchStatus.FAILED, control.status)
     }
 
     @Test
