@@ -450,3 +450,8 @@ Latest code commit: `c2e407f6a1ab7137e16eb1fd5d791261539f1a63`. The subsequent c
 ## Build380 visual CI failure and correction — 2026-12-17
 
 Exact visual source checkpoint `9146c33d035d3b80eb53211dcc6c3ba8128cf65d` failed Kotlin compilation in `CustomBrandGraphics.kt`: the `InfiniteTransition.animateFloat` extension was not imported. Source verification, repository bootstrap and signing setup passed; compilation failed before unit tests, lint, APK assembly, metadata, SBOM and Full/Lite artifacts. Android CI run `50140236781`; process-death run `50140237391` was still running at the time of this note. No APK was produced from this checkpoint. Add the missing Compose animation extension import, then rerun exact-head Full/Lite, process-death/no-replay, docs hygiene and continuity. Do not offer the prior Build380 artifact as containing this new visual work.
+
+
+## December 17 visual-reference reconciliation
+
+Inspected all three Library GUI concepts. The intended visual direction is now Quiet Core + Quiet Signal: near-black OLED surface, a large original luminous glass orb, fluid cyan/teal/violet light, calm chat-first composition and stable navigation. Context Appears is used only for task-relevant suggestions, not a permanent card grid. The first thin Aether Sigil was replaced by a more substantial original fluid Aether Orb built from Compose Canvas paths and gradients. Source commit: ad175105755098fabce0c6625871a3bdc88039af. Exact-head CI is pending.
