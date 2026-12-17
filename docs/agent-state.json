@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T03:47:16.569Z",
+  "updated_at_utc": "2026-12-17T03:51:53.228Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -174,7 +174,9 @@
       "MCP Context7 and Penpot composite workflow approvals/fingerprints.",
       "AppFunction and built-in web-search/source-preview egress classifications.",
       "Model-specific provider readiness and effective Free Only billing classification, including OpenRouter openrouter/free alias.",
-      "HTTPS origin structural validation and accurate constraint-mismatch diagnostics."
+      "HTTPS origin structural validation and accurate constraint-mismatch diagnostics.",
+      "Exact configured model readiness: no provider-wide READY state leaks to unconfigured sibling presets; custom local IDs are projected explicitly.",
+      "Penpot bridge definition changes alter the inspection fingerprint and require owner decision."
     ],
     "duplicate_pr207_ledger_cleanup": "complete: no duplicate PR #207 entry exists in other_workstreams; retain active_routing_repair and its verified Build379 artifact evidence.",
     "stale_scope_review": "The earlier CodeRabbit #207-scope pre-merge finding is stale for PR #210; capability catalog and keyless AI changes are the intended PR #210 scope. Re-review current head rather than reverting these files."
@@ -1871,7 +1873,9 @@
       "Context7 composite query-docs/resolver approval and fingerprint; Penpot fixed-script execute_code bridge approval and fingerprint.",
       "Ready eligible routes preferred over blocked, unreviewed or unknown-egress alternatives; locality and constraint diagnostics corrected.",
       "HTTPS origin validation; network egress classifications for built-in web search and source preview; model-specific provider readiness and effective billing classification.",
-      "Build380 / 1.10.326 version bump and dedicated BUILD380_CHANGELOG.md."
+      "Build380 / 1.10.326 version bump and dedicated BUILD380_CHANGELOG.md.",
+      "Provider catalog accepts host-supplied exact configured model IDs and per-model readiness; custom IDs are surfaced and unconfigured presets remain unavailable.",
+      "Penpot inspection composite fingerprint includes the fixed execute_code bridge definition and owner approval; schema changes require renewed owner review."
     ],
     "known_limits": [
       "Gemini Nano is device/system-image dependent; do not claim S23/S23 Ultra Gemini Nano support.",
