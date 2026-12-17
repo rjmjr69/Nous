@@ -248,7 +248,7 @@ class OpenRouterChatToolLoopCoordinator(
                     else -> ""
                 }
                 toolTrace += buildString {
-                    append("${call.name}: ${result.status} — ${result.message.take(240)}")
+                    append("${call.name}: ${result.status} — result payload omitted unless explicitly classified public.")
                     if (publicSourceDetails.isNotBlank()) {
                         append("\nPublic source trace:\n")
                         append(publicSourceDetails)
