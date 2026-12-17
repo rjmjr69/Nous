@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T15:07:00Z",
+  "updated_at_utc": "2026-12-17T15:12:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -38,7 +38,7 @@
     "pr": 210,
     "url": "https://github.com/rjmjr69/Nous/pull/210",
     "branch": "feature/unified-capability-catalog-20261216",
-    "head_sha": "b27393ac1175a6468d1b20610bfa50fdcc0020c1",
+    "head_sha": "80db290884277465b8266f5f41cf7459933c236f",
     "code_head_before_ledger_commit": "3094de6ab7afbacad41096752e69249830dd79cd",
     "base": "main",
     "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
@@ -46,7 +46,7 @@
     "purpose": "Build380 interoperable assistant integration: keyless Android-managed/local AI, unified read-only capability catalog, hardened private model vault, serialized LiteRT-LM lifecycle, SoC-matched NPU routing and native multi-turn Gemini Nano requests.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "ahead_behind": {
-      "ahead": 391,
+      "ahead": 395,
       "behind": 0
     },
     "changed_files": 68,
@@ -54,30 +54,29 @@
       {
         "name": "Android Full/Lite tests, lint, R8 APK assembly, SBOM/OSV",
         "status": "pending",
-        "head_sha": "b27393ac1175a6468d1b20610bfa50fdcc0020c1",
-        "run_id": 50080657108
+        "head_sha": "80db290884277465b8266f5f41cf7459933c236f",
+        "run_id": 50080919817
       },
       {
         "name": "Process-death/no-replay",
         "status": "in_progress",
-        "head_sha": "b27393ac1175a6468d1b20610bfa50fdcc0020c1",
-        "run_id": 50080656858,
-        "job_id": 154400226266
+        "head_sha": "80db290884277465b8266f5f41cf7459933c236f",
+        "run_id": 50080919861,
+        "job_id": 154401173764
       },
       {
         "name": "Docs hygiene",
         "status": "success",
-        "head_sha": "b27393ac1175a6468d1b20610bfa50fdcc0020c1",
-        "run_id": 50080657025,
-        "job_id": 154400180339
+        "head_sha": "80db290884277465b8266f5f41cf7459933c236f",
+        "run_id": 50080919877,
+        "job_id": 154401157792
       },
       {
         "name": "Continuity",
-        "status": "failure",
-        "head_sha": "b27393ac1175a6468d1b20610bfa50fdcc0020c1",
-        "run_id": 50080657011,
-        "job_id": 154400180356,
-        "note": "Validator found stale/malformed candidate checks and duplicate process_registry entries; repair now being applied."
+        "status": "success",
+        "head_sha": "80db290884277465b8266f5f41cf7459933c236f",
+        "run_id": 50080919806,
+        "job_id": 154401138054
       }
     ],
     "owner_gates": [
@@ -90,7 +89,7 @@
       "PR #210 consolidates PR #207; do not merge both.",
       "Resolve outdated review threads only after mapping each finding to a current code fix or test."
     ],
-    "next": "Repair the continuity ledger by rebuilding exact-head checks and deduplicating process_registry; then verify continuity on the new head, finish Android CI and process-death, and inspect any new test failures."
+    "next": "Wait for Android Full/Lite run 50080919817 and process-death run 50080919861 on the repaired source head; inspect failures, then verify APK metadata, SBOM/OSV and 16 KB alignment."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -465,7 +464,7 @@
     "Independent human approval is required before merge.",
     "Do not merge PR #207 separately; it is consolidated into PR #210."
   ],
-  "next_action": "Repair the continuity ledger by rebuilding exact-head checks and deduplicating process_registry; then verify continuity on the new head, finish Android CI and process-death, and inspect any new test failures.",
+  "next_action": "Wait for Android Full/Lite run 50080919817 and process-death run 50080919861 on the repaired source head; inspect failures, then verify APK metadata, SBOM/OSV and 16 KB alignment.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -604,7 +603,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Repair the continuity ledger by rebuilding exact-head checks and deduplicating process_registry; then verify continuity on the new head, finish Android CI and process-death, and inspect any new test failures.",
+  "next": "Wait for Android Full/Lite run 50080919817 and process-death run 50080919861 on the repaired source head; inspect failures, then verify APK metadata, SBOM/OSV and 16 KB alignment.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -2026,6 +2025,51 @@
       "started_at": "2026-12-17T14:50:56Z",
       "last_checked_at": "2026-12-17T15:05:00Z",
       "next_action": "Process-death/no-replay is running on the current candidate head."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50080919806",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "3d33a61ab51961bbcd6e1d6607c54034fa0e0f2b",
+      "workflow": "NOUS Agent Continuity Gate",
+      "job_ids": [
+        "154401138054"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-17T14:52:14Z",
+      "last_checked_at": "2026-12-17T15:12:00Z",
+      "next_action": "Continuity passed on exact Build380 candidate checkpoint."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50080919861",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "3d33a61ab51961bbcd6e1d6607c54034fa0e0f2b",
+      "workflow": "NOUS Android agent process-death recovery test",
+      "job_ids": [
+        "154401173764"
+      ],
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-12-17T14:52:14Z",
+      "last_checked_at": "2026-12-17T15:12:00Z",
+      "next_action": "Process-death/no-replay is in progress on exact Build380 candidate checkpoint."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50080919877",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "3d33a61ab51961bbcd6e1d6607c54034fa0e0f2b",
+      "workflow": "Docs hygiene",
+      "job_ids": [
+        "154401157792"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-17T14:52:14Z",
+      "last_checked_at": "2026-12-17T15:12:00Z",
+      "next_action": "Docs hygiene passed on exact Build380 candidate checkpoint."
     }
   ],
   "deferred_workstreams": [
