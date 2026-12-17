@@ -11695,11 +11695,12 @@ private fun ToolsScreen(
                         ) {
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(spec.name, color = OnInk, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                                Text(spec.description, color = Muted, fontSize = 10.sp, lineHeight = 14.sp)
+                                Text("${spec.description} · ${spec.risk}" + if (spec.requiresApproval) " · owner approval required" else "", color = Muted, fontSize = 10.sp, lineHeight = 14.sp)
                             }
                             Text(
                                 when {
                                     guestMode -> "Guest blocked"
+                                    executable && spec.requiresApproval -> "Approval per action"
                                     executable -> "Ready"
                                     activeOwnerSession.isBlank() -> "Locked"
                                     spec.availability == com.aetherai.app.agent.AgentToolAvailability.NEEDS_CONNECTION -> "Connect"
@@ -12345,6 +12346,7 @@ internal fun isNousToolInventoryQuestion(prompt: String): Boolean {
     val q = prompt.trim().lowercase().replace(Regex("\\s+"), " ")
     return q.length <= 180 && (
         Regex("\\bwhat (?:tools|capabilities) (?:does|do) nous (?:have|possess|include|support)\\b").containsMatchIn(q) ||
+        Regex("\\bwhat (?:tools|capabilities) nous (?:has|have|possess|include|support)\\b").containsMatchIn(q) ||
         Regex("\\bwhat tools (?:do you|can you) (?:have|use|possess)\\b").containsMatchIn(q) ||
         Regex("\\b(?:list|show|describe) (?:the )?(?:available )?(?:nous )?(?:tools|capabilities)\\b").containsMatchIn(q) ||
         Regex("\\bwhat can nous do\\b").containsMatchIn(q) ||
