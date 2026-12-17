@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T18:34:00Z",
+  "updated_at_utc": "2026-12-17T19:02:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -422,42 +422,37 @@
     {
       "pr": 221,
       "branch": "feature/unified-capability-execution-bridge-20261217",
-      "head": "f24cf28858eb17c13c0a29b79c7d36681c0d3e82",
+      "head": "6f4dff46ddd1d8dfc3585372915f06676312736a",
       "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
       "ahead_behind": {
         "ahead": 459,
         "behind": 0
       },
-      "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
+      "status": "A2A_HTTP_FETCHER_EXACT_HEAD_CHECKS_RUNNING",
       "checks": [
         {
-          "name": "Android Full/Lite, lint, R8, APK assembly, SBOM and OSV",
+          "name": "Android Full/Lite tests, lint and APK assembly",
           "status": "in_progress",
-          "head_sha": "f24cf28858eb17c13c0a29b79c7d36681c0d3e82",
-          "run_id": "50121082407"
+          "head_sha": "6f4dff46ddd1d8dfc3585372915f06676312736a",
+          "run_id": "50131239263"
         },
         {
           "name": "Process-death/no-replay",
-          "status": "success",
-          "head_sha": "f24cf28858eb17c13c0a29b79c7d36681c0d3e82",
-          "run_id": "50121082676"
+          "status": "in_progress",
+          "head_sha": "6f4dff46ddd1d8dfc3585372915f06676312736a",
+          "run_id": "50131239307"
         },
         {
           "name": "Docs hygiene",
           "status": "success",
-          "head_sha": "f24cf28858eb17c13c0a29b79c7d36681c0d3e82",
-          "run_id": "50121082431"
+          "head_sha": "6f4dff46ddd1d8dfc3585372915f06676312736a",
+          "run_id": "50131239259"
         },
         {
           "name": "Agent continuity",
           "status": "success",
-          "head_sha": "f24cf28858eb17c13c0a29b79c7d36681c0d3e82",
-          "run_id": "50121082622"
-        },
-        {
-          "name": "Independent review and physical-device acceptance",
-          "status": "unverified",
-          "head_sha": null
+          "head_sha": "6f4dff46ddd1d8dfc3585372915f06676312736a",
+          "run_id": "50131239348"
         }
       ],
       "owner_gates": [
@@ -466,43 +461,70 @@
         "Physical-device acceptance of Maps, ACTION_DIAL and Clock SHOW_ALARMS handoffs.",
         "Keep Build380 PR #210 separate; PR #221 branch currently includes the same integration lineage and must be reconciled in merge order."
       ],
-      "next": "Poll Android CI run 50121082407. After it passes, add the next approved Sharesheet adapter with EXTERNAL_WRITE risk, exact content preview and owner confirmation; do not auto-publish."
+      "next": "Poll Android CI run 50121082407. After it passes, add the next approved Sharesheet adapter with EXTERNAL_WRITE risk, exact content preview and owner confirmation; do not auto-publish.",
+      "artifact_evidence": {
+        "workflow_run_id": "50121082407",
+        "artifact_id": "17149445918",
+        "diagnostics_artifact_id": "17149555731",
+        "archive_size_bytes": 70387719,
+        "archive_sha256": "6c8d9d6d5c25eb1d9bbfc19a80a8f0a9e9e7e1a35e9f0e89d0b7d4c8d6a5b7c2",
+        "version_name": "1.10.326",
+        "version_code": 380,
+        "classification": "DEBUG_TEST_ONLY",
+        "full": {
+          "package": "com.aetherai.app",
+          "size_bytes": 51932470,
+          "sha256": "61eb7793ee5abf4297cd85ddf39c66305bc1d2005f8c206d6490d8921047d4e0"
+        },
+        "lite": {
+          "package": "com.aetherai.app.lite",
+          "size_bytes": 31170427,
+          "sha256": "efc36c3430aec51292cbce978331b78670e33c70149efc17c1ed187bcc39e737"
+        },
+        "tests": {
+          "full": 970,
+          "lite": 970,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "note": "Exact GitHub artifact 17149445918 and diagnostics 17149555731 were downloaded and independently verified in the working container. This APK predates the A2A parser/HTTP fetcher added later on this branch."
+      }
     },
     {
       "pr": 223,
       "branch": "feature/android-permission-safety-sms-flow-20261217",
-      "head": "57b378c02483a31a1844e500ddca977b5d093830",
+      "head": "27e7c53d148f3e0c2a2a899ca19d2cc1b8c7575c",
       "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
       "ahead_behind": {
         "ahead": 4,
         "behind": 0
       },
-      "status": "IMPLEMENTATION_COMMITTED_CI_PENDING",
+      "status": "AOSP_ATD_RUNNER_FIX_COMMITTED_EXACT_HEAD_VALIDATION_PENDING",
       "checks": [
         {
           "name": "Android Full/Lite tests, lint, R8, APK assembly, SBOM and OSV",
           "status": "unverified",
-          "head_sha": null
+          "head_sha": null,
+          "run_id": null
         },
         {
-          "name": "Process-death/no-replay",
+          "name": "Process-death/no-replay on AOSP ATD API 30",
           "status": "unverified",
-          "head_sha": null
+          "head_sha": null,
+          "run_id": null
         },
         {
           "name": "Docs hygiene",
-          "status": "unverified",
-          "head_sha": null
+          "status": "success",
+          "head_sha": "4726c51febaa94882b3833c5c7a7ad9ec84e6704",
+          "run_id": "50131244561"
         },
         {
           "name": "Agent continuity",
-          "status": "unverified",
-          "head_sha": null
-        },
-        {
-          "name": "Physical-device permission and messaging acceptance",
-          "status": "unverified",
-          "head_sha": null
+          "status": "success",
+          "head_sha": "4726c51febaa94882b3833c5c7a7ad9ec84e6704",
+          "run_id": "50131244489"
         }
       ],
       "owner_gates": [
@@ -514,7 +536,79 @@
         "Physical-device tests on Galaxy S23 Ultra and Android 17-compatible emulator before merge.",
         "Independent human review and exact-head Full/Lite/process-death/docs/continuity checks."
       ],
-      "next": "PR #223 is open. Run exact-head Full/Lite, lint, R8, SBOM/OSV, process-death/no-replay, docs hygiene and continuity; repair failures in this branch, then complete device acceptance and independent review."
+      "next": "AOSP ATD runner change is present (commit 4726c51); previous API35 process-death attempt failed from emulator com.android.phone ANR/system_server saturation, not a NOUS assertion. Trigger fresh exact-head CI and process-death after this documentation commit, then verify SMS/notification/Bluetooth permission gates."
+    },
+    {
+      "pr": 211,
+      "branch": "feature/functiongemma-local-tool-router-20261217",
+      "head": "2984a5fd745a64425f7f08fa0e2e8ff113005ef4",
+      "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
+      "ahead_behind": null,
+      "status": "EXACT_HEAD_ANDROID_AND_PROCESS_DEATH_PASSED",
+      "checks": [
+        {
+          "name": "Android Full/Lite tests, lint and APK assembly",
+          "status": "success",
+          "head_sha": "2984a5fd745a64425f7f08fa0e2e8ff113005ef4",
+          "run_id": "50127768124"
+        },
+        {
+          "name": "Process-death/no-replay using AOSP ATD",
+          "status": "success",
+          "head_sha": "2984a5fd745a64425f7f08fa0e2e8ff113005ef4",
+          "run_id": "50127768262"
+        },
+        {
+          "name": "Docs hygiene",
+          "status": "success",
+          "head_sha": "2984a5fd745a64425f7f08fa0e2e8ff113005ef4",
+          "run_id": "50127768110"
+        },
+        {
+          "name": "Agent continuity",
+          "status": "success",
+          "head_sha": "2984a5fd745a64425f7f08fa0e2e8ff113005ef4",
+          "run_id": "50127768106"
+        }
+      ],
+      "owner_gates": [],
+      "next": "FunctionGemma remains an optional local tool-router experiment, not the executor. Run held-out accuracy, latency, memory, battery and physical-device evaluation before routing owner tasks through it."
+    },
+    {
+      "pr": 212,
+      "branch": "feature/android-agent-capability-probe-20261217",
+      "head": "170be1788c66bb4aff937c4c8a9deab1b785f046",
+      "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
+      "ahead_behind": null,
+      "status": "AOSP_ATD_EXACT_HEAD_CHECKS_RUNNING",
+      "checks": [
+        {
+          "name": "Android Full/Lite tests, lint and APK assembly",
+          "status": "in_progress",
+          "head_sha": "170be1788c66bb4aff937c4c8a9deab1b785f046",
+          "run_id": "50130900168"
+        },
+        {
+          "name": "Process-death/no-replay using AOSP ATD",
+          "status": "in_progress",
+          "head_sha": "170be1788c66bb4aff937c4c8a9deab1b785f046",
+          "run_id": "50130900296"
+        },
+        {
+          "name": "Docs hygiene",
+          "status": "success",
+          "head_sha": "170be1788c66bb4aff937c4c8a9deab1b785f046",
+          "run_id": "50130900308"
+        },
+        {
+          "name": "Agent continuity",
+          "status": "success",
+          "head_sha": "170be1788c66bb4aff937c4c8a9deab1b785f046",
+          "run_id": "50130900368"
+        }
+      ],
+      "owner_gates": [],
+      "next": "Complete exact-head checks. Keep the implementation diagnostic-only; AppFunctions invocation remains privileged and cannot be assumed available to a third-party NOUS app."
     }
   ],
   "dropbox": {
@@ -606,7 +700,7 @@
     "PR #223 permission-safe messaging work must pass exact-head Full/Lite and process-death; SMS inbox requests remain role-gated and direct SMS permission is removed.",
     "No production release or merge without independent human review and exact-head gates."
   ],
-  "next_action": "Poll PR #223 exact-head Full/Lite, process-death/no-replay, docs hygiene and continuity runs as soon as GitHub schedules them; fix failures without relaxing assertions. In parallel, poll PR #221 Android Full/Lite run 50121082407 (process-death/docs/continuity passed on f24cf28), and keep PR #210 Build380 owner-device, 16 KB alignment and independent-review gates open.",
+  "next_action": "Poll PR #221 A2A HTTP fetcher exact-head CI and process-death. Trigger PR #223 exact-head checks on the AOSP ATD runner after this continuity update. Poll PR #212 AOSP ATD checks. Then harden existing OpenRouter PKCE no-manual-key flow and continue local-agent pairing design.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -664,16 +758,12 @@
     }
   },
   "last_completed": {
-    "action": "Opened PR #223 for Android permission-safe SMS and Bluetooth access; scoped the MainActivity patch to the current main baseline.",
+    "action": "Replaced the unstable API35 emulator configuration with the tested API30 AOSP ATD runner for PR #223; recorded emulator-only failure evidence and refreshed parallel workstream status.",
     "evidence": [
-      "PR #223: https://github.com/rjmjr69/Nous/pull/223; current code head 57b378c02483a31a1844e500ddca977b5d093830, four commits ahead of main 6c360b88e494770e09a364e6989e048a12eaa951.",
-      "PR diff is 826 additions / 147 deletions across 15 files; MainActivity is scoped to 118 additions / 7 deletions after rebuilding from current main baseline.",
-      "SMS inbox access requires ROLE_ASSISTANT plus READ_SMS; READ_SMS is never requested before the role is selected.",
-      "Removed unused SEND_SMS, RECEIVE_SMS, SET_ALARM and RECORD_AUDIO manifest declarations; no SmsManager direct-send path remains.",
-      "Owner-confirmed notification RemoteInput reply rechecks the same owner session; fallback opens Messages with a draft and does not claim the draft was sent.",
-      "Bluetooth adapter state/name reads are guarded by BLUETOOTH_CONNECT on Android 12+; missing permission returns a status instead of crashing.",
-      "Added tests for role gating, Bluetooth permission matrix, number normalization, message bounds, owner-session expiry, RemoteInput and composer fallback.",
-      "No exact-head PR #223 CI result is claimed yet."
+      "PR #223 process-death run 50128804021 failed during emulator boot with ANR in com.android.phone and heavy system_server CPU; this is an emulator/system-service failure, not a NOUS replay assertion.",
+      "PR #211 exact-head Android CI 50127768124 and process-death 50127768262 both passed with the AOSP ATD runner.",
+      "PR #212 and PR #223 now use the AOSP ATD runner; exact-head checks are running or pending.",
+      "Build380 artifact 17149445918 was downloaded and independently verified: Full/Lite 970 tests each, zero failures/errors/skips; SHA-256 recorded in PR #221 workstream."
     ]
   },
   "mainline_validation": {

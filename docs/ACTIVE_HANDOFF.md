@@ -1,3 +1,22 @@
+## Live project continuation — 2026-12-17
+
+- Main remains Build378 (`6c360b88e494770e09a364e6989e048a12eaa951`); Build380 remains unmerged in PR #210.
+- Exact Build380 Full/Lite debug APK artifact `17149445918` and diagnostics `17149555731` were downloaded and independently verified. Full 51,932,470 bytes SHA-256 `61eb7793ee5abf4297cd85ddf39c66305bc1d2005f8c206d6490d8921047d4e0`; Lite 31,170,427 bytes SHA-256 `efc36c3430aec51292cbce978331b78670e33c70149efc17c1ed187bcc39e737`. Both version 1.10.326 / code 380; 970 Full and 970 Lite tests, zero failures/errors/skips. Debug-only; not production signed or physical-device accepted. The exact APKs are available as `NOUS-Build380-PR221-Full-debug.apk`, `NOUS-Build380-PR221-Lite-debug.apk` and the artifact ZIP in the ChatGPT handoff.
+- PR #221 A2A/capability branch current exact code head `6f4dff46ddd1d8dfc3585372915f06676312736a`; Android CI `50131239263` and process-death `50131239307` in progress; docs hygiene `50131239259` and continuity `50131239348` passed. The A2A HTTP fetcher is metadata-only and does not execute remote tasks.
+- PR #223 permission-safety branch uses the AOSP ATD API30 emulator runner. Its prior API35 process-death run `50128804021` failed because the emulator booted into a com.android.phone ANR and system_server saturation; no NOUS replay assertion was reached. The runner fix is in commit `4726c51`; exact-head checks must be rerun after this continuity update.
+- PR #211 FunctionGemma exact-head Android CI `50127768124` and process-death `50127768262` passed on AOSP ATD. It remains an optional local tool-router experiment pending held-out accuracy and device resource tests.
+- PR #212 assistant-role/AppFunctions probe uses the AOSP ATD runner; Android CI `50130900168` and process-death `50130900296` are in progress; docs `50130900308` and continuity `50130900368` passed.
+- OpenRouter OAuth PKCE is already wired into NOUS settings and stores the minted user credential in SecureKeyVault; no manual copy/paste is needed. Harden session persistence/expiry, 30-day NOUS key label, unlink semantics and advanced-only manual key entry. Free Only must keep verified $0 model filtering and no paid fallback.
+
+## Next actions
+1. Finish PR #221 exact-head Full/Lite and process-death; repair any test/compile failures without weakening DNS, size or redirect protections.
+2. Trigger/finish PR #223 exact-head checks with AOSP ATD; verify permission behavior and cancellation-safe SMS flow.
+3. Finish PR #212 AOSP ATD checks; keep AppFunctions probe diagnostic-only.
+4. Continue OpenRouter PKCE hardening and the Android 17 NSD/QR-paired local agent bridge.
+5. Keep PR #210/Build380 merge gates separate: fresh independent review, mainline reconciliation, owner-device acceptance, production signing and 16 KB page-size verification.
+
+---
+
 # Active NOUS Agent Handoff
 
 **Live checkpoint:** 2026-12-16 02:28 UTC, verified against live GitHub refs, Actions and build artifacts.
