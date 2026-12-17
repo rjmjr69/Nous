@@ -19,6 +19,36 @@
 - Discovery does not grant trust. All external agent outputs remain untrusted. No remote credentials are forwarded. Free Only, data minimization, owner-only authorization, approval and independent verification apply to every route.
 - See [Android Agent Bridge Research](ANDROID_AGENT_BRIDGE_RESEARCH.md) for the current technical survey, ecosystem review and acceptance plan.
 
+## Superseding live checkpoint — 2026-12-17 04:57 UTC
+
+**Main baseline:** `d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed`; latest integrated app is Build378 / 1.10.324 / code378. Build380 is branch-only in PR #210.
+
+- **PR #210 Build380 candidate:** head `e8bd1e0f1149b3dc590c7bea028cb977303fd657`, 228 ahead / 0 behind main, 54 changed files. Branch version is 1.10.326 / code380. It consolidates PR #207's Build379 chat reliability fixes and adds Gemini Nano, a unified read-only capability catalog, optional verified Qwen3 starter download, and removal of obsolete App Factory/social WebView code. Exact-head Android CI run `49978446626` and process-death run `49978446492` are in progress. Docs hygiene `49978446596` and continuity `49978446515` passed on this code head. One current review thread remains; independent approval and physical device acceptance are outstanding.
+- **PR #208 mission/research docs:** head `477021cf1f43eb5d548001036105f86ddcefdc18`; docs hygiene `49978347405` and continuity `49978347584` passed on that head. Eleven current review threads remain. The new ACTIVE_HANDOFF and agent-state updates create a new documentation head, so rerun both checks before merge.
+- **PR #211 FunctionGemma POC:** Android Full/Lite CI `49958367897` passed; process-death `49958367812` failed at ADB/emulator foreground-probe/system-process startup, not a reported NOUS assertion. Do not call the process-death gate passed. Keep proposal-only/manual tool-call; no automatic execution. Accuracy and device benchmarks remain mandatory.
+- **PR #212 AppFunctions/assistant-role probe:** previous Android CI `49960149795` failed lint because RoleManager API 29 access was not guarded in a way lint recognized. Fixed in `65d91bfdcd71361607512215c831da43b6dc3da6`; exact-head reruns are pending. Process-death `49960149758` failed with emulator/foreground-probe instability.
+- **No Build380 APK is verified or released.** Do not merge PR #210 until exact-head Full/Lite tests, lint, APK provenance/hashes, process-death/no-replay, independent review and owner-device acceptance gates are satisfied.
+- **GitHub cleanup:** PR #210 supersedes #207; #209 is closed. #205 and #204 remain separate open candidates. #203/#199/#201/#200/#195 require careful scope reconciliation/supersession. Do not mass-delete branches or close unique work before comparing their commits with current main and validated replacements.
+
+### Immediate priorities
+
+1. Finish Build380 Full/Lite CI and process-death validation; repair actual code defects on PR #210 and verify model artifact hash/licence/runtime compatibility.
+2. Resolve the remaining current review finding only after validating the fix; inspect outdated findings for still-present root causes.
+3. Finish PR #212 exact-head lint/test reruns; keep its role probe diagnostics-only and never request a role/permission automatically.
+4. Repair the 11 current PR #208 documentation review findings and rerun docs hygiene/continuity on its final head.
+5. Stabilize the emulator foreground probe separately from product tests; rerun process-death on PR #211/#212 once the infrastructure issue is addressed.
+6. Reconcile old PRs/branches with a preserve-first approach. Merge only one replacement candidate for duplicated code.
+7. After #210 is independently approved and merged, validate the resulting main SHA, retrieve Full/Lite APKs, verify version/package/size/SHA-256 and perform owner-device testing.
+
+### Keyless AI direction
+
+- Gemini Nano via ML Kit Prompt API/AICore is keyless and local but device-limited; runtime capability checks are mandatory. Do not promise S23/S23 Ultra support without runtime/device proof.
+- Firebase AI Logic remains the preferred candidate for a cross-device keyless cloud fallback, but it needs a real owner-managed Firebase project, Firebase config and App Check setup. Never invent config or expose developer secrets. End users must not paste provider API keys.
+- Qwen3 0.6B INT4 is a small optional local starter. Its download is explicit and checksum-pinned; model loading/inference must be proven before selecting it as a production provider.
+- Keep Kotlin 2.5 modernization isolated until KSP compatibility is verified and the provider integration is stable.
+
+---
+
 ## Superseding live checkpoint — 2026-12-17 01:47 UTC
 
 - Main baseline remains `d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed`; latest integrated app remains Build378 / 1.10.324 / versionCode 378.
