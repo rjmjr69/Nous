@@ -20,25 +20,6 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.concurrent.Executors
 
-internal class LocalEngineSessionGate {
-    private val mutex = Mutex()
-    private var closed = false
-
-    suspend fun <T> withOpenSession(block: suspend () -> T): T = mutex.withLock {
-        check(!closed) { "The on-device model session is closed." }
-        block()
-    }
-
-    suspend fun close(block: suspend () -> Unit) {
-        mutex.withLock {
-            if (!closed) {
-                closed = true
-                block()
-            }
-        }
-    }
-}
-
 object LocalEngineHolder {
     val isAvailable: Boolean = true
 
