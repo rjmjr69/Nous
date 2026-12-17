@@ -1,110 +1,51 @@
-# Decision 0001 — NOUS is an interoperable agent orchestrator
+# 0001 — NOUS Interoperable Agent Orchestrator
 
-**Status:** Accepted by the project owner on 2026-12-16. Governing product direction.
-**Scope:** Product mission, system architecture, integration policy and development priorities.
-**Supersedes:** Any provider-centric description that treats NOUS primarily as a chat client or a fixed list of model providers. It does not supersede owner-only security, Free Only defaults, privacy, least privilege, low-resource operation or release acceptance gates.
+**Status:** ACCEPTED — binding owner-approved product and engineering decision  
+**Date:** 2026-12-17  
+**Applies to:** all branches, PRs, builds, runtime integrations, documentation and future agents working in rjmjr69/Nous.
 
-## The new mission
+## Context
+The owner wants an install-and-use Android assistant with one front-facing conversation experience. NOUS should draw on legitimate local models, online models, Android capabilities, remote agents and external tools without requiring the owner to open separate chatbot apps or manually configure provider keys. Consumer Gemini and ChatGPT apps do not expose supported free background inference APIs to third-party apps.
 
-> **NOUS is an intelligent, secure, interoperable Android assistant and agent orchestrator. Its purpose is to understand what the owner wants accomplished, discover the best legitimate capabilities available on the device or online, coordinate those capabilities, obtain authorization where required, execute the task, verify the outcome, and deliver the result through one unified assistant.**
+## Decision
+NOUS is the sole user-facing assistant and trusted orchestration authority. It selects and coordinates legitimate capabilities behind one interface. External models, chatbots, agent frameworks, MCP servers and remote services are replaceable collaborators, never competing front ends or authorization authorities.
 
-The owner should not need to know which model, agent, provider, protocol, application or service is best. NOUS should discover and select the best eligible route, explain important limitations, ask for authorization at the correct boundary, and prove what happened.
+## Binding requirements
+1. Install-and-use first: normal installation must not require the owner to create, paste or manage model API keys. Setup is limited to essential visual choices and just-in-time Android permission grants.
+2. Local/free-first: probe Android AICore / ML Kit GenAI at runtime; use only when actually supported. Preserve LiteRT-LM as the portable opt-in local fallback. Never promise Gemini Nano on every handset.
+3. One front end: all provider and agent responses return to NOUS chat; do not require Gemini, ChatGPT or another assistant app to open for normal inference.
+4. No consumer-app impersonation: no chatbot UI automation, accessibility scraping of consumer app screens, session-cookie reuse, private endpoints or reverse-engineered protocols.
+5. Cloud is explicit and bounded: Firebase AI Logic + Gemini Developer API Spark is the preferred official Gemini cloud POC only after developer project setup, production App Check, privacy disclosure, cloud-egress consent, model allowlisting, quota limits and enforceable no-billing/zero-Blaze guardrails.
+6. Optional hosted providers: OpenRouter free variants and Cloudflare Workers AI require owner-authorized account/service setup, free-model allowlists, quota/cost caps, credential isolation and diagnostics. Free labels do not authorize spend.
+7. Remote local hosts: Ollama, llama.cpp, LM Studio and Open WebUI may be paired as private-LAN resources. Pair explicitly; authenticate and encrypt where possible; never scan arbitrary networks or expose unauthenticated endpoints.
+8. Agent interoperability is core: reuse NOUS provider abstractions, MCP client, AppFunctions foundation and app-owned capability catalog. Add A2A or another bridge only for a measured gap; do not duplicate agent runtimes.
+9. NOUS alone authorizes actions: models/agents return untrusted proposals. Execution must pass AgentToolRegistry / AgentTaskExecutor, exact capability re-resolution, argument validation, active owner-session checks, risk policy, approvals, idempotency/cancellation and independent result verification. No model self-authorization.
+10. Least privilege/privacy: minimize prompt context; sensitive content stays local by default; disclose and obtain consent before cloud egress. No permission sweep, resident agent loop, polling or wake lock. Background work is scheduled, bounded and owner-controlled.
+11. No hidden cost or secrets: never embed provider secrets in APK/repository. Free Only is default. Paid APIs require separate explicit owner approval and never serve as silent fallback.
+12. Small modular delivery: model weights remain outside APK and downloads are explicit, hashed, cancellable and license-reviewed. Keep Lite free of unnecessary heavy runtimes. Measure APK size, RAM, startup, thermal and battery impact before adding dependencies.
+13. Evidence governs claims: test availability, privacy, authorization, fallback, cancellation, quotas and result verification. Delivery requires merge to main, exact-main CI, verified artifact provenance and applicable device acceptance.
 
-## What this means
+## Preferred capability order
+1. Supported keyless Gemini Nano / AICore through ML Kit.
+2. Existing optional LiteRT-LM local models; FunctionGemma only as a specialized proposal router after held-out evaluation.
+3. Firebase AI Logic + Gemini Developer API Spark, gated as above.
+4. Owner-enabled OpenRouter free variants / Cloudflare Workers AI with hard quota and credential controls.
+5. Owner-paired Ollama / llama.cpp / LM Studio / Open WebUI host.
+6. Other official APIs, including OpenAI API, only after separate owner approval and billing consent. ChatGPT subscription is not API entitlement.
 
-NOUS is not just a model client. Models are replaceable reasoning engines. Agents are potential collaborators. Tools and applications are capabilities. Android and online services are execution environments. NOUS owns the task context, policy decision, authorization boundary, coordination, result verification and user experience.
+This is a preference, not blind failover: sensitivity, availability, capability fit, quota, latency and owner policy decide each route. If no permitted route exists, NOUS explains the limitation.
 
-NOUS may coordinate:
-- On-device models and agents, including optional LiteRT-LM models and supported Android system AI.
-- Cloud model providers and hosted agent runtimes.
-- Independent remote agents using A2A or other documented agent APIs.
-- Remote tools and data services using MCP.
-- Android applications through documented intents, deep links, AppFunctions when authorized, and supported APIs.
-- Connected services and devices through scoped OAuth integrations.
-- Existing installed or connected services when they provide a documented and authorized interface.
+## External project adoption
+Study PalmClaw, Kiora, Jandal AI, Droy, MagicPhone, Mobile Agent and Mobilerun for patterns and tests. Do not copy code or add dependencies without license, security, maintenance, APK-size and device-performance review. PalmClaw is AGPL-3.0 dual-licensed; Mobilerun is MIT but hosted phone usage can cost money. Other projects have independent license and maturity constraints. Prefer ideas implemented against NOUS-owned interfaces.
 
-## Governing architecture
+## Implementation gates
+- G0: inventory all branches and preserve existing work; no duplicate frameworks.
+- G1: complete Build380 provider/capability foundation and execution bridge with exact-head tests.
+- G2: runtime-probe the owner's handset for AICore; measure LiteRT-LM and download UX.
+- G3: Firebase Spark-only POC behind AiProvider, production App Check and no-billing tests; disabled until owner authorizes project/privacy setup.
+- G4: complete AppFunctions inbound exposure; evaluate A2A and paired local-host adapters.
+- G5: evaluate FunctionGemma and specialist models on held-out tests; not default general chat.
+- G6: exact-main CI, security/review gates, artifact checksums/SBOM, install compatibility and device acceptance.
 
-1. **Intent and task understanding.** Convert the owner's request into an outcome, constraints, acceptance criteria and data-sensitivity classification.
-2. **Capability discovery.** Find candidate capabilities from the local catalog, installed Android surfaces, owner-connected integrations, curated MCP servers, configured A2A agents and available model providers.
-3. **Capability evaluation.** Check actual availability, declared skill, compatibility, health, cost, privacy/data egress, permissions, owner grants, time limits and reliability. A listing is not proof that a capability is callable.
-4. **Policy and authorization.** Apply owner/guest state, Free Only, least privilege, exact-action approval, capability grants, consent, credential audience and revocation. Models and remote agents cannot grant themselves authority.
-5. **Coordination and execution.** Delegate bounded subtasks to selected capabilities, keep a single NOUS task record, handle progress/cancellation/timeouts, and prevent unsafe retries or duplicate side effects.
-6. **Independent verification.** Check service responses, returned artifacts, state read-back, citations, provenance and task completion. An agent's natural-language claim is not proof.
-7. **Unified delivery.** Present one coherent answer in NOUS, with concise attribution when useful and clear disclosure of failures, partial completion, costs and approvals.
-
-## Interoperability contract
-
-| Surface | Primary role | NOUS policy |
-|---|---|---|
-| Model/provider adapters | Generate, reason, classify and propose tool calls | Models are interchangeable; no model owns authorization. |
-| Android AppFunctions | Expose selected NOUS capabilities to authorized Android/system agents | Default-off, minimal, read-only at first; Android privilege boundaries remain authoritative. |
-| MCP | Connect agents to tools, data and service capabilities | Reuse the existing Kotlin client; host-authored profiles only; pin reviewed definitions; authorize every execution. |
-| A2A | Delegate tasks to independent remote agents | Curated/pinned agents, bounded task lifecycle, authenticated HTTPS, untrusted results. |
-| Android intents/deep links | Handoff to applications using public platform contracts | Launch/share only what the receiving app documents; do not infer a result unless it is returned and verified. |
-| Official service APIs/OAuth | Use connected accounts, applications and devices | Explicit scoped consent, encrypted tokens, revocation and exact action approval. |
-| Local model runtime | Provide private/offline inference and tool proposals | No automatic model download; no automatic tool execution; Full/Lite resource discipline. |
-
-## Non-negotiable invariants
-
-- **Owner remains the authority.** Owner lock, guest mode, revocation and session expiry block owner-only actions.
-- **Discovery is not trust.** Package names, Agent Cards, MCP registries, model output, tool descriptions and remote metadata do not confer permission.
-- **No self-authorization.** Models, agents, plugins and external services may propose; only NOUS policy and owner approval authorize.
-- **Free-first.** Free Only is the default. Paid APIs, models, agent services, usage tiers or overage require explicit owner approval before use.
-- **Data minimization.** Send only the context required for the delegated task. Private chat, credentials, files, location and account data are not forwarded by default.
-- **Credential isolation.** Never forward a model-provider key or one service's token to another agent. Use endpoint-specific, audience-bound credentials.
-- **Least privilege.** Start with read-only capabilities. Writes, messages, purchases, deletion, device state changes and other consequential operations require exact-scope approval and durable idempotency.
-- **Fail closed.** Unknown cost, unavailable capability, changed tool definition, invalid auth, unresolved execution state or unverifiable outcome cannot silently escalate to a more powerful route.
-- **No false completion.** A successful model response is not proof that an action succeeded. Verify through a trusted result.
-- **Lightweight by design.** Discover on demand, cache bounded metadata, avoid resident agent loops, avoid unnecessary polling, and keep model weights optional and user-initiated.
-- **One assistant experience.** Specialist agents work behind NOUS; the user should not have to navigate a confusing collection of provider-specific chats.
-
-## Existing implementation foundation
-
-Source inspection on 2026-12-16 confirms NOUS already contains CapabilityManager.kt (CapabilityDescriptor, CapabilityRequirement, CapabilityResolution, CapabilityGapAnalyzer and CapabilityProposal), AgentToolRegistry.capabilityCatalog() for registered tools, and NousCapabilityRegistry.kt for Android permission/access policy. These are separate but complementary registries. The new mission requires extending and composing them, not creating duplicate catalog, resolver or permission types. The current gap is that provider routes, local model/agent capabilities, AppFunctions, MCP servers, A2A agents and connected-service adapters are not yet represented together in one current availability view.
-
-## Implementation policy
-
-- Extend existing NOUS components before adding frameworks: AgentToolRegistry, AgentTaskExecutor, NousAgentToolRuntime, provider adapters, McpSdkConnectorClient, McpToolApprovalStore, AppFunctions exposure policy, owner-session gates and encrypted credential stores.
-- Keep adapters thin. Protocol libraries transport data; the NOUS registry remains the only authority for local actions.
-- Evaluate external frameworks such as Google ADK Kotlin as optional adapters or isolated prototypes. Do not replace the existing planner/executor or add a dependency until a measured capability gap, compatibility, security and APK/runtime cost are demonstrated.
-- Start with a Full-only local manual-tool-call adapter using LiteRT-LM and the existing registry. Do not enable LiteRT-LM automatic tool execution.
-- Add remote A2A support only after the capability descriptor, trust, consent, task lifecycle and artifact validation contracts are defined.
-- Preserve the existing AppFunctions surface and complete actual device/Gemini Connected Apps acceptance; do not assume AppFunctions grants ordinary apps cross-package agent access.
-- Implement app/service integrations one at a time using official interfaces and owner-controlled OAuth scopes.
-
-## Definition of success
-
-A request such as “research this, compare the options, and prepare the result” can be decomposed and routed to suitable local, online or remote capabilities; the owner sees the plan and any required approvals; each delegate receives only necessary context; NOUS collects and independently verifies the outputs; and the user receives one coherent result.
-
-A request requiring an action can only be completed when the appropriate capability is genuinely available, authorized and independently verified. If no legitimate route exists, NOUS explains the specific gap and offers the safest available handoff rather than pretending it executed the task.
-
-## Decision history
-
-- 2026-12-16 — Owner explicitly approved this mission and directed that the project documents and implementation plan be updated. This decision governs future product and architecture work.
-
-## Implementation status — 2026-12-17
-
-PR #209 begins the first code implementation as a draft dependent on Build379 PR #207. It extends the existing capability descriptor/resolver, introduces a read-only unified catalog and provider/tool source adapters, and adds unit tests. The PR has not yet received exact-head CI because its base is the parent feature branch. No production runtime behavior or dependencies change in this first increment. Further stages are AppFunctions/MCP catalog sources, a FunctionGemma local tool-router POC, and a bounded A2A client.
-
-
-### Additional source adapters — PR #209
-
-The draft implementation now composes the existing AgentToolRegistry, ProviderCatalog, AppFunctions exposure policy and cached MCP definitions. AppFunctions remain owner-session gated and explicitly allowlisted. MCP definition approval is not execution permission: only host-authored Context7/Penpot read-only adapters are eligible, while unknown tools remain NEEDS_IMPLEMENTATION. Exact PR #209 head is `90a9aeaf0d18f283298af54b820cd24101d9be3a`; automated checks are pending on the dependent branch.
-
-
-## Implementation update — 2026-12-17
-
-The first consolidated code candidate is PR #210, which contains Build379 reliability changes and the unified capability catalog with provider, local-tool, AppFunctions and MCP sources. Its first CI run found a nullable fingerprint assertion in a new test; that assertion was corrected on head `c2ab9d1b96265b20fb6b04e65bfd89a3bccea40f`, and exact-head Full/Lite and process-death workflows are rerunning.
-
-A separate Full-only FunctionGemma local tool-router POC is underway in PR #211. It reuses the existing FunctionGemma 270M catalog entry and LiteRT-LM 0.20.1, uses CPU/manual tool calling, never executes tools itself, and requires the trusted NOUS runtime to validate/execute proposals. It is not yet wired into MainActivity and has no download or settings UI. Exact-head CI is running.
-
-
-## Android and remote-agent constraints — 2026-12-17
-
-AppFunctions must be treated directionally: NOUS can expose its owner-gated functions to Gemini/authorized assistants, but NOUS cannot assume it may invoke every other app's AppFunctions. The current AOSP permission reference indicates system/trusted-assistant restrictions; a device-level permission/role probe is required before implementation. A2A Java SDK now has a dedicated Android HTTP/SSE client worth evaluating for dependency/DEX impact before selecting a custom Ktor client. Bixby has no general reverse-control API identified; SmartThings is a possible optional OAuth integration but requires a public HTTPS service endpoint and paid Developer/Business plan for production. These constraints preserve the free-first, least-privilege mission.
-
-
-## A2A transport and AppFunctions direction decision — 2026-12-17
-
-NOUS will initially implement A2A 1.0 JSON-RPC/SSE over the existing Ktor transport, not add the official A2A Java SDK dependency. The official SDK Android transport is useful protocol reference but does not expose a public custom DNS resolver and delegates authentication/TLS/SecurityScheme enforcement to the host; its Android redirect regression was fixed in 1.3.2.Final. The custom adapter must add strict URL/origin parsing, DNS/IP destination validation (reject loopback, private, link-local and reserved addresses), redirect rejection or revalidation after every hop, TLS validation, bounded payloads, task deadlines and cancellation; Ktor timeouts and redirect defaults alone are not a complete SSRF defense. AppFunctions remains a supported inbound Gemini-to-NOUS integration; outbound cross-app invocation requires a runtime-confirmed privileged permission. PR #212 adds a diagnostics-only probe and never requests the role or permission.
+## Enforcement
+This decision is binding across all branches and supersedes conflicting integration suggestions. Any exception requires a new explicit owner decision in a numbered record. See [Free AI Backends and Chatbot Interoperability Research](../FREE_AI_BACKENDS_AND_CHATBOT_INTEROP_RESEARCH_2026-12-17.md) and [Universal Intelligence & Android Agent Bridge](../ANDROID_AGENT_BRIDGE_RESEARCH.md).
