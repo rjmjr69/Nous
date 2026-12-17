@@ -76,7 +76,7 @@ Repository baseline on the active implementation branch:
 
 Kotlin 2.5.0 is the latest stable release (December 2, 2026). Its documented fully supported matrix is Gradle 8.14–9.8.1 and AGP 8.8.2–9.4.1. The repository's Gradle 9.3.1 and AGP 9.1.1 fit those ranges. Kotlin 2.5.0 also requires the compiler to run on JDK 17 or later; CI already uses JDK 21.
 
-Do not combine a Kotlin compiler upgrade with the initial Gemini Nano integration. First get the new provider and unified catalog green on the existing compiler. Then test Kotlin 2.5.0 on an isolated modernization commit, including KSP, Compose compiler plugin, AGP 9.1.1, R8, Full/Lite unit tests, lint, APK size budgets and process-death tests. Check KSP 2.3.15 compatibility independently before changing it. Do not add Kotlin's optional ecosystem settings plugin; it is unrelated to the Android app's immediate needs.
+Do not combine a Kotlin compiler upgrade with the initial Gemini Nano integration. First get the new provider and unified catalog green on the existing compiler. Then test Kotlin 2.5.0 on an isolated modernization commit, including KSP, Compose compiler plugin, AGP 9.1.1, R8, Full/Lite unit tests, lint, APK size budgets and process-death tests. The official KSP quickstart now demonstrates Kotlin 2.5.0 with KSP 2.3.15, so KSP 2.3.15 is a supported starting point for the isolated upgrade. Still validate the AppFunctions processor's generated sources and Full/Lite builds; processor-specific compatibility is a separate test from KSP's Kotlin compatibility. Do not add Kotlin's optional ecosystem settings plugin; it is unrelated to the Android app's immediate needs.
 
 ## Next engineering steps
 
