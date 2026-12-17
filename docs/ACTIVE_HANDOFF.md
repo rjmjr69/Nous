@@ -26,7 +26,7 @@ A source/manifest inventory is recorded in `docs/LEAN_CORE_AND_FEATURE_TRIM_PLAN
 
 Do not claim size savings from source-file removal. First capture exact-SHA Full/Lite APK Analyzer, R8 usage, resolved runtime dependency, DEX/native/resource and manifest evidence. Keep LiteRT-LM Full-only and keep model weights out of the base APK. The first implementation pass should simplify Explore/navigation and consolidate automation controls without changing execution/security behavior.
 
-**Current Build380 code-validation source SHA:** `d5916299ee9ba7d628936220edb2c16a96656ed3` (quantum demo and unreachable GitHub App Factory removed; Explore compacted). The agent-state repair is committed at `921b52aadaa71cc1010311347af4d8b1bcd89fc5`; it fixes empty job identifiers in four process-registry records. Earlier exact-head source verification/continuity failures on `d591629` and `914fef9` were caused by that ledger schema issue, not a confirmed Kotlin compile failure. Fresh validation must run on the latest state-repair head; no Build380 APK is verified yet.
+**Current Build380 code-validation source SHA:** `1d578ec7b1b24fdba9e122e5d839b3550af80658` (quantum demo and unreachable App Factory removed; Explore compacted; social login/session browser reduced to native share handoff). The continuity ledger job-ID repair is in `921b52aadaa71cc1010311347af4d8b1bcd89fc5`; continuity passed on that repaired state at run `49973752753`. Latest observed docs/state checkpoint before this handoff edit is `791a0ba54dd46b7a14590a856e60295ca6d6a7da`; exact-head Full/Lite Android CI run `49973805126` and process-death run `49973805102` are queued/pending on that snapshot. No Build380 APK is verified yet.
 
 ## First lean-core source cut — 2026-12-17
 
