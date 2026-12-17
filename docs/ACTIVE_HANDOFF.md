@@ -28,6 +28,10 @@ Do not claim size savings from source-file removal. First capture exact-SHA Full
 
 **Current Build380 code-validation source SHA:** `afe731b1941bc7be1f1c9ea075866f30755e7b28`. Docs-only audit commits follow this code head; exact branch head must be re-fetched before new code edits. Android CI run `49972352890` and process-death run `49972352726` are in progress on that source SHA. Docs hygiene `49972352754` and continuity `49972352781` passed on the same SHA. No Build380 APK is verified yet.
 
+## First lean-core source cut — 2026-12-17
+
+The quantum teaching simulator was removed from the Explore screen and source tree, including its dedicated tests and stale prompt/import references. After the UI removal, repository code search found no remaining production call sites. This is an intentional product-scope reduction; packaged APK savings are unverified until exact-head Full/Lite artifacts and R8 reports are inspected. No owner/security/task/backup behavior was intentionally changed. Full audit and next trim candidates: `docs/LEAN_CORE_AND_FEATURE_TRIM_PLAN_2026-12-17.md`.
+
 ## Build380 implementation checkpoint
 
 PR #210 carries forward the Build379 reliability baseline from the separate PR #207 workstream and adds:
