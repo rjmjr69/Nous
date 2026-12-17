@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T06:05:00Z",
+  "updated_at_utc": "2026-12-17T14:47:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -38,55 +38,57 @@
     "pr": 210,
     "url": "https://github.com/rjmjr69/Nous/pull/210",
     "branch": "feature/unified-capability-catalog-20261216",
-    "head_sha": "d953f5dd690e30b2a4b241b427d2a0023d623874",
-    "code_head_before_ledger_commit": "d953f5dd690e30b2a4b241b427d2a0023d623874",
+    "head_sha": "599af8255e7c2fde94967dd63085d1dfbeb27321",
+    "code_head_before_ledger_commit": "599af8255e7c2fde94967dd63085d1dfbeb27321",
     "base": "main",
     "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
     "main_is_ancestor": true,
     "purpose": "Build380 interoperable assistant integration: keyless Android-managed/local AI, unified read-only capability catalog, hardened private model vault, serialized LiteRT-LM lifecycle, SoC-matched NPU routing and native multi-turn Gemini Nano requests.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
+    "status": "BLOCKED_EXACT_HEAD_ANDROID_UNIT_TEST_FAILURES",
     "ahead_behind": {
-      "ahead": 375,
+      "ahead": 376,
       "behind": 0
     },
     "changed_files": 68,
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8 APK assembly, SBOM/OSV",
-        "status": "in_progress",
-        "head_sha": "d953f5dd690e30b2a4b241b427d2a0023d623874",
-        "run_id": 49987602120
+        "status": "failure",
+        "head_sha": "599af8255e7c2fde94967dd63085d1dfbeb27321",
+        "run_id": 49988088708,
+        "job_id": 154085005764,
+        "note": "Full unit tests: 930 completed, 3 failed. LocalDeviceProviderTest.localRuntimeAvailabilityMatchesFlavorImplementation (NPE line 74); OpenRouterAccountQuotaFallbackTest.streamingUnsupportedOnDeviceModelFallsBackBeforeFirstChunk (ProviderException line 135); unsupportedOnDeviceModelFallsBackToFreeCloudProvider (ProviderException line 109). Diagnostics artifact 17086430675."
+      },
+      {
+        "name": "Process-death/no-replay",
+        "status": "success",
+        "head_sha": "599af8255e7c2fde94967dd63085d1dfbeb27321",
+        "run_id": 49988088671
       },
       {
         "name": "Docs hygiene",
         "status": "success",
-        "head_sha": "d953f5dd690e30b2a4b241b427d2a0023d623874",
-        "run_id": 49987602074
+        "head_sha": "599af8255e7c2fde94967dd63085d1dfbeb27321",
+        "run_id": 49988088744
       },
       {
         "name": "Continuity",
         "status": "success",
-        "head_sha": "d953f5dd690e30b2a4b241b427d2a0023d623874",
-        "run_id": 49987602097
-      },
-      {
-        "name": "Process-death/no-replay",
-        "status": "in_progress",
-        "head_sha": "d953f5dd690e30b2a4b241b427d2a0023d623874",
-        "run_id": 49987602045
+        "head_sha": "599af8255e7c2fde94967dd63085d1dfbeb27321",
+        "run_id": 49988088784
       }
     ],
     "owner_gates": [
+      "Repair the three exact-head Full unit-test failures without weakening assertions; retrieve diagnostics artifact 17086430675 for XML stack traces.",
+      "Rerun exact-head Full/Lite, lint, R8, APK assembly, SBOM/OSV and process-death after the repair commit.",
       "Independent human approval is required; automated review is not approval.",
-      "No Build380 APK artifact is verified; check Full/Lite identity, versionCode, size, SHA-256 and provenance.",
-      "Physical ARM64 installation, ordinary-question acceptance and Qwen3 inference/thermal acceptance remain pending.",
-      "Verify 16 KB ELF and APK ZIP alignment for every native dependency.",
-      "Firebase AI Logic requires owner-controlled project/App Check configuration; do not enable paid billing or ask users for Gemini keys.",
+      "No Build380 APK is verified; inspect package identity, versionCode, size, SHA-256, signing/provenance and 16 KB native/ZIP alignment after CI passes.",
+      "Physical ARM64 install, ordinary-question acceptance, Gemini Nano runtime status and Qwen3 inference/thermal acceptance remain pending.",
+      "Firebase AI Logic requires owner-controlled project/App Check setup; do not enable paid billing or ask users for Gemini keys.",
       "PR #210 consolidates PR #207; do not merge both.",
-      "Unsupported-capability fallback is implemented and has regression coverage; exact-head CI and physical-device response acceptance remain pending.",
-      "Resolve outdated inline review threads only after mapping each finding to a current code fix or test."
+      "Resolve outdated review threads only after mapping each finding to a current code fix or test."
     ],
-    "next": "Poll exact-head Full/Lite, lint/R8, APK, SBOM/OSV and process-death runs 49987602120/49987602045. Retrieve artifacts only after CI passes; update docs with final metadata and physical-device acceptance status."
+    "next": "Download diagnostics artifact 17086430675 and inspect the three failing Full tests; repair the underlying test/source defects, commit to this same PR branch, then rerun exact-head validation."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -461,7 +463,7 @@
     "Independent human approval is required before merge.",
     "Do not merge PR #207 separately; it is consolidated into PR #210."
   ],
-  "next_action": "Poll exact-head Full/Lite, lint/R8, APK, SBOM/OSV and process-death runs 49987602120/49987602045. Retrieve artifacts only after CI passes; update docs with final metadata and physical-device acceptance status.",
+  "next_action": "Download diagnostics artifact 17086430675 and inspect the three failing Full tests; repair the underlying test/source defects, commit to this same PR branch, then rerun exact-head validation.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -600,7 +602,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Poll exact-head Android Full/Lite tests, lint, R8, APK assembly, SBOM/OSV and Lite-variant process-death/no-replay. Repair failures without weakening assertions, then verify APK metadata and physical ARM64 Q&A. Continue the isolated Kotlin/Compose/AGP dependency canary and obtain owner Firebase project/App Check setup before implementing cloud fallback.",
+  "next": "Repair Build380 PR #210's three failing Full unit tests on the existing branch; inspect diagnostics artifact 17086430675 for stack traces, rerun all exact-head gates, then verify Full/Lite APK metadata and continue physical ARM64 keyless Q&A testing. Keep Kotlin 2.5.0 as an isolated canary after Build380 is stable.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -1918,6 +1920,59 @@
       "started_at": "2026-12-17T05:15:35Z",
       "last_checked_at": "2026-12-17T05:16:00Z",
       "next_action": "Continuity gate passed on the exact PR #210 documentation checkpoint."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49988088708",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "599af8255e7c2fde94967dd63085d1dfbeb27321",
+      "workflow": "NOUS Android CI — committed source",
+      "job_ids": [
+        "154085005764"
+      ],
+      "status": "completed",
+      "conclusion": "failure",
+      "artifact_ids": [
+        "17086430675"
+      ],
+      "last_checked_at": "2026-12-17T14:47:00Z",
+      "next_action": "Inspect diagnostics artifact; fix 3 failing Full unit tests and rerun."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49988088671",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "599af8255e7c2fde94967dd63085d1dfbeb27321",
+      "workflow": "NOUS Android agent process-death recovery test",
+      "job_ids": [],
+      "status": "completed",
+      "conclusion": "success",
+      "last_checked_at": "2026-12-17T14:47:00Z",
+      "next_action": "Process-death/no-replay passed on exact PR head."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49988088744",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "599af8255e7c2fde94967dd63085d1dfbeb27321",
+      "workflow": "Docs hygiene",
+      "job_ids": [],
+      "status": "completed",
+      "conclusion": "success",
+      "last_checked_at": "2026-12-17T14:47:00Z",
+      "next_action": "Docs hygiene passed on exact PR head."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49988088784",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "599af8255e7c2fde94967dd85d1dfbeb27321",
+      "workflow": "NOUS Agent Continuity Gate",
+      "job_ids": [],
+      "status": "completed",
+      "conclusion": "success",
+      "last_checked_at": "2026-12-17T14:47:00Z",
+      "next_action": "Continuity passed on exact PR head."
     }
   ],
   "deferred_workstreams": [
