@@ -15,7 +15,7 @@
 - Treat models as replaceable reasoning engines, agents as untrusted collaborators, tools/apps/services as capabilities, and NOUS as the policy and execution authority.
 - Establish a common capability descriptor and resolver above existing providers, AgentToolRegistry, AgentTaskExecutor, AppFunctions, MCP and service connectors.
 - Reuse current implementations. Do not replace the existing planner/executor with ADK or another framework without an isolated compatibility, security and APK/runtime-cost proof.
-- Prioritize: (1) Build379 ordinary-chat acceptance; (2) Full-only LiteRT-LM manual tool-call adapter routed through AgentToolRegistry; (3) AppFunctions/Gemini Connected Apps device acceptance; (4) curated MCP adapters; (5) bounded A2A client; (6) optional Android/SmartThings/Bixby/service adapters.
+- Prioritize: (1) Build379 ordinary-chat acceptance; (2) Full-only FunctionGemma 270M local tool-router POC (LiteRT-LM, manual parsing, AgentToolRegistry; optional user-initiated model/LoRA download) and generic LiteRT-LM manual tool-call adapter; (3) AppFunctions/Gemini Connected Apps device acceptance; (4) curated MCP adapters; (5) bounded A2A client; (6) optional Android/SmartThings/Bixby/service adapters.
 - Discovery does not grant trust. All external agent outputs remain untrusted. No remote credentials are forwarded. Free Only, data minimization, owner-only authorization, approval and independent verification apply to every route.
 - See [Android Agent Bridge Research](ANDROID_AGENT_BRIDGE_RESEARCH.md) for the current technical survey, ecosystem review and acceptance plan.
 
