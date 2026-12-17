@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T18:54:00Z",
+  "updated_at_utc": "2026-12-17T19:20:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -38,13 +38,13 @@
     "pr": 210,
     "url": "https://github.com/rjmjr69/Nous/pull/210",
     "branch": "feature/unified-capability-catalog-20261216",
-    "head_sha": "4d4937f321f6f28086b5ff888f9475e3174c48a8",
-    "code_head_before_ledger_commit": "f28d4eff7fd92d5c262d390c2e5c204aad9141ea",
+    "head_sha": "7e63f29e639da8ce4e978156091c2c934ed332d1",
+    "code_head_before_ledger_commit": "c2e407f6a1ab7137e16eb1fd5d791261539f1a63",
     "base": "main",
     "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
     "main_is_ancestor": true,
     "purpose": "Build380 keyless-first Android assistant: Gemini Nano where runtime-supported, Full-only optional Qwen3 local inference, safe saved-provider normalization and one-time setup prompt, unified read-only capability catalog, hardened model vault and serialized LiteRT-LM lifecycle.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_PASSED",
+    "status": "DOWNLOAD_PANEL_EXIT_DEFECT_REPORTED_FIX_COMMITTED_VALIDATION_PENDING",
     "ahead_behind": {
       "ahead": 439,
       "behind": 0
@@ -52,63 +52,51 @@
     "changed_files": 74,
     "checks": [
       {
-        "name": "Android Full/Lite tests, lint, R8, Debug/Release APK assembly, size budgets, SBOM/OSV",
+        "name": "Owner ordinary Q&A on Build380 Full",
         "status": "success",
-        "run_id": "50108339412",
-        "note": "Exact candidate head 4d4937f; Full/Lite tests, lint, debug APK assembly, release R8/size budgets, CycloneDX SBOM and OSV passed.",
-        "head_sha": "4d4937f321f6f28086b5ff888f9475e3174c48a8"
+        "note": "Owner explicitly reports Full APK works fine."
+      },
+      {
+        "name": "Download panel close/exit",
+        "status": "failed_owner_acceptance",
+        "head_sha": "c2e407f6a1ab7137e16eb1fd5d791261539f1a63",
+        "note": "Owner reports no usable exit; panel remains on screen. Previous fix not accepted."
+      },
+      {
+        "name": "Prominent top-right CLOSE and Android Back priority correction",
+        "status": "implemented_validation_pending",
+        "head_sha": "c2e407f6a1ab7137e16eb1fd5d791261539f1a63",
+        "note": "New close control in dialog title; app-level BackHandler now prioritizes showLocalModelGuideDialog; separate Cancel download retained."
+      },
+      {
+        "name": "Exact-head Full/Lite CI",
+        "status": "pending"
       },
       {
         "name": "Process-death/no-replay",
-        "status": "success",
-        "run_id": "50108339315",
-        "note": "Exact candidate head 4d4937f; passed.",
-        "head_sha": "4d4937f321f6f28086b5ff888f9475e3174c48a8"
+        "status": "pending"
       },
       {
         "name": "Docs hygiene",
-        "status": "success",
-        "run_id": "50108339471",
-        "note": "Exact candidate head 4d4937f; passed.",
-        "head_sha": "4d4937f321f6f28086b5ff888f9475e3174c48a8"
+        "status": "pending"
       },
       {
         "name": "Continuity",
-        "status": "success",
-        "run_id": "50108339357",
-        "note": "Exact candidate head 4d4937f; passed.",
-        "head_sha": "4d4937f321f6f28086b5ff888f9475e3174c48a8"
+        "status": "pending"
       },
       {
-        "name": "Verified Full/Lite debug APK artifact",
-        "status": "success",
-        "artifact_id": "17143677746",
-        "note": "Retrieved and inspected; versionName 1.10.326, versionCode 380, DEBUG_TEST_ONLY. Full 51,916,086 bytes SHA-256 39df8840a71168a99a05c71196f1d98d2f2c044f9d0691f9966ed4ce8e20c2bf; Lite 31,137,659 bytes SHA-256 6b98bc03867e0160a9493dae648086142f452d7226b2866d44c2af8e4c45d74c.",
-        "head_sha": "4d4937f321f6f28086b5ff888f9475e3174c48a8"
-      },
-      {
-        "name": "Model download guide Back/Close, persistent progress and Cancel after reopening",
-        "status": "unverified",
-        "head_sha": "4d4937f321f6f28086b5ff888f9475e3174c48a8",
-        "note": "Back/outside dismissal and Close · keep downloading preserve active transfer; progress/status persist in parent NOUS state; Cancel remains explicit after reopening."
-      },
-      {
-        "name": "Serialized starter model transfer and concurrent-start regression",
-        "status": "success",
-        "head_sha": "4d4937f321f6f28086b5ff888f9475e3174c48a8",
-        "note": "LocalModelDownloadGate and starterModelDownloadGateSerializesConcurrentTransfers are included and passed Full/Lite exact-head CI."
+        "name": "Fresh Build380 APK and owner device acceptance",
+        "status": "pending"
       }
     ],
     "owner_gates": [
-      "Physical-device verify Back/Close during Qwen3 transfer, continued progress after guide closes and reopens, Cancel/partial cleanup, and duplicate-download prevention.",
-      "Test optional Qwen3 0.6B local setup/inference; Gemini Nano direct support is not listed for Galaxy S23 Ultra.",
-      "Verify signing/install compatibility and 16 KB alignment; test answer correctness, RAM, thermal and battery behavior.",
-      "Obtain independent human approval; automated COMMENTED reviews do not satisfy approval.",
-      "Bind Context7 query-docs and resolve-library-id review/fingerprints together, and bind Penpot inspection approval/fingerprint to the actual fixed bridge definition.",
-      "Archive the verified Full/Lite APKs, source, diagnostics and SBOM in Dropbox.",
-      "After owner/device and review gates, merge PR #210, verify resulting main SHA, and run post-merge main CI before declaring Build380 integrated."
+      "Owner reports Full APK ordinary Q&A works, but download panel still has no usable exit and remains on screen; earlier fix failed owner acceptance.",
+      "Validate c2e407f6a1ab7137e16eb1fd5d791261539f1a63: top-right CLOSE, Android Back priority, download continuation after close, reopen/progress and explicit Cancel/partial cleanup.",
+      "Run exact-head Full/Lite Android CI, process-death/no-replay, docs hygiene and continuity after all current source/docs commits.",
+      "Retrieve and inspect a fresh Build380 Full/Lite APK artifact and checksums; owner installs and verifies the actual panel.",
+      "Keep 16 KB compatibility, signing/install compatibility, independent review and Dropbox artifact archiving as open release gates."
     ],
-    "next": "Owner: install the latest Build380 Full APK from artifact 17143677746 and test the model-download guide Back/Close, progress after reopening, Cancel/partial cleanup and duplicate-start behavior. In parallel, obtain independent review and archive the verified APK/source/diagnostics/SBOM in Dropbox. Do not merge until device acceptance, review, 16 KB alignment and signing/install compatibility gates are resolved.",
+    "next": "Run exact-head Full/Lite Android CI, process-death/no-replay, docs hygiene and continuity on the latest PR #210 head. Retrieve a fresh APK, then owner retests top-right CLOSE and Android Back while the model transfer is active; verify transfer continues after closing, progress on reopen, and explicit Cancel cleanup. Do not mark this defect fixed until owner confirms.",
     "artifact_evidence": {
       "workflow_run_id": "50108339412",
       "workflow_run_number": 4228,
@@ -732,7 +720,7 @@
     "Independent human approval is required before merge.",
     "Do not merge PR #207 separately; it is consolidated into PR #210."
   ],
-  "next_action": "Owner tests the retrieved Build380 Full APK's model-download Back/Close, progress after reopening, Cancel/partial cleanup and duplicate-start behavior. Engineering archives the verified APK/source/diagnostics/SBOM in Dropbox and obtains independent review; then resolve 16 KB alignment and signing/install compatibility before merge.",
+  "next_action": "Run exact-head Full/Lite Android CI, process-death/no-replay, docs hygiene and continuity on the latest PR #210 head. Retrieve a fresh APK, then owner retests top-right CLOSE and Android Back while the model transfer is active; verify transfer continues after closing, progress on reopen, and explicit Cancel cleanup. Do not mark this defect fixed until owner confirms.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
