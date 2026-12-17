@@ -83,7 +83,7 @@ object NousCapabilityRegistry {
             NousCapabilityId.MICROPHONE_CAPTURE, "Microphone capture",
             AndroidAccessClass.RUNTIME_PERMISSION, listOf("android.permission.RECORD_AUDIO"),
             sensitivity = CapabilitySensitivity.VERY_HIGH, requiresPerActionApproval = true,
-            rationale = "Capture speech or audio only for an owner-started voice task."
+            rationale = "Current voice recognition is delegated to the system recognizer; do not request RECORD_AUDIO until NOUS implements in-app audio capture."
         ),
         NousCapabilityDescriptor(
             NousCapabilityId.CONTACTS_READ, "Read contacts",
@@ -102,21 +102,21 @@ object NousCapabilityRegistry {
             AndroidAccessClass.RUNTIME_PERMISSION, listOf("android.permission.READ_SMS"),
             sensitivity = CapabilitySensitivity.VERY_HIGH, requiresPerActionApproval = true,
             distributionReviewRequired = true,
-            rationale = "Read message content only for an explicitly requested task."
+            rationale = "Read the SMS inbox only while NOUS holds Android default Assistant role and the owner has granted READ_SMS; otherwise use Notification Access."
         ),
         NousCapabilityDescriptor(
             NousCapabilityId.SMS_RECEIVE, "Receive SMS events",
             AndroidAccessClass.RUNTIME_PERMISSION, listOf("android.permission.RECEIVE_SMS"),
             sensitivity = CapabilitySensitivity.VERY_HIGH, requiresPerActionApproval = true,
             distributionReviewRequired = true,
-            rationale = "Receive SMS events only when the owner has enabled a specific feature."
+            rationale = "Reserved for a future SMS receiver. No SMS_RECEIVED receiver is currently implemented; do not declare or request this permission until a reviewed feature exists."
         ),
         NousCapabilityDescriptor(
             NousCapabilityId.SMS_SEND, "Send SMS messages",
             AndroidAccessClass.RUNTIME_PERMISSION, listOf("android.permission.SEND_SMS"),
             sensitivity = CapabilitySensitivity.VERY_HIGH, requiresPerActionApproval = true,
             distributionReviewRequired = true,
-            rationale = "Send a message only after reviewing its exact recipient and contents."
+            rationale = "Current messaging uses the system ACTION_SENDTO composer or an owner-confirmed notification reply; no direct SEND_SMS permission is needed."
         ),
         NousCapabilityDescriptor(
             NousCapabilityId.BLUETOOTH_CONNECT, "Connect to Bluetooth devices",
@@ -164,7 +164,7 @@ object NousCapabilityRegistry {
             AndroidAccessClass.NORMAL_PERMISSION,
             listOf("com.android.alarm.permission.SET_ALARM"),
             sensitivity = CapabilitySensitivity.LOW, requiresPerActionApproval = false,
-            rationale = "Create an alarm in response to an owner request."
+            rationale = "Current Clock integration only opens the alarm list. Add SET_ALARM only with a verified alarm-create handler."
         )
     )
 

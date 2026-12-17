@@ -1,0 +1,124 @@
+package com.aetherai.app.data
+
+data class SmsActionRequest(
+    val notificationAlertId: String?,
+    val phoneNumber: String?,
+    val messageBody: String
+)
+
+enum class SmsActionDispatchStatus {
+    NOTIFICATION_REPLY_SENT,
+    SMS_COMPOSER_OPENED,
+    FAILED
+}
+
+data class SmsActionDispatchResult(
+    val status: SmsActionDispatchStatus,
+    val message: String
+)
+
+/**
+ * Executes an explicitly confirmed SMS action.
+ *
+ * A live notification reply is attempted first when available. Otherwise the user is handed
+ * to the system SMS composer; NOUS never sends an SMS through SmsManager.
+ */
+object SmsActionDispatcher {
+    fun normalizePhoneNumber(raw: String?): String {
+        val value = raw.orEmpty().trim()
+        val cleaned = value.filter { it.isDigit() || it == '+' }
+        if (cleaned.isBlank()) return ""
+        if (cleaned.count { it == '+' } > 1 || (cleaned.contains('+') && !cleaned.startsWith('+'))) return ""
+        if (cleaned.count(Char::isDigit) < 3) return ""
+        return cleaned
+    }
+
+    fun dispatch(
+        request: SmsActionRequest,
+        expectedOwnerSessionId: String,
+        isOwnerSessionActive: () -> Boolean,
+        currentOwnerSessionId: () -> String,
+        sendNotificationReply: (alertId: String, body: String, ownerSessionId: String) -> Result<String>,
+        openSmsComposer: (phoneNumber: String, body: String) -> Boolean
+    ): SmsActionDispatchResult {
+        val body = request.messageBody.trim()
+        if (body.isBlank()) {
+            return SmsActionDispatchResult(SmsActionDispatchStatus.FAILED, "Message text cannot be empty.")
+        }
+
+        fun ownerSessionMatches(): Boolean = runCatching {
+            expectedOwnerSessionId.isNotBlank() &&
+                isOwnerSessionActive() &&
+                currentOwnerSessionId() == expectedOwnerSessionId
+        }.getOrDefault(false)
+
+        if (!ownerSessionMatches()) {
+            return SmsActionDispatchResult(
+                SmsActionDispatchStatus.FAILED,
+                "The NOUS owner session changed. Unlock NOUS and review the message again."
+            )
+        }
+
+        val alertId = request.notificationAlertId?.takeIf { it.isNotBlank() }
+        if (alertId != null) {
+            val reply = try {
+                sendNotificationReply(alertId, body, expectedOwnerSessionId)
+            } catch (failure: Throwable) {
+                Result.failure(failure)
+            }
+            if (reply.isSuccess) {
+                return SmsActionDispatchResult(
+                    SmsActionDispatchStatus.NOTIFICATION_REPLY_SENT,
+                    reply.getOrNull() ?: "Reply sent through the original app."
+                )
+            }
+
+            val number = normalizePhoneNumber(request.phoneNumber)
+            if (number.isBlank()) {
+                return SmsActionDispatchResult(
+                    SmsActionDispatchStatus.FAILED,
+                    reply.exceptionOrNull()?.message
+                        ?: "The notification no longer has a usable reply action or verified phone number."
+                )
+            }
+            if (!ownerSessionMatches()) {
+                return SmsActionDispatchResult(
+                    SmsActionDispatchStatus.FAILED,
+                    "The NOUS owner session changed before Messages could be opened."
+                )
+            }
+            val opened = runCatching { openSmsComposer(number, body) }.getOrDefault(false)
+            return if (opened) {
+                SmsActionDispatchResult(
+                    SmsActionDispatchStatus.SMS_COMPOSER_OPENED,
+                    "Opened Messages with the draft. It has not been sent; review it and tap Send there."
+                )
+            } else {
+                SmsActionDispatchResult(SmsActionDispatchStatus.FAILED, "Could not open the SMS composer.")
+            }
+        }
+
+        val number = normalizePhoneNumber(request.phoneNumber)
+        if (number.isBlank()) {
+            return SmsActionDispatchResult(
+                SmsActionDispatchStatus.FAILED,
+                "A verified phone number is required before opening Messages."
+            )
+        }
+        if (!ownerSessionMatches()) {
+            return SmsActionDispatchResult(
+                SmsActionDispatchStatus.FAILED,
+                "The NOUS owner session changed before Messages could be opened."
+            )
+        }
+        val opened = runCatching { openSmsComposer(number, body) }.getOrDefault(false)
+        return if (opened) {
+            SmsActionDispatchResult(
+                SmsActionDispatchStatus.SMS_COMPOSER_OPENED,
+                "Opened Messages with the draft. It has not been sent; review it and tap Send there."
+            )
+        } else {
+            SmsActionDispatchResult(SmsActionDispatchStatus.FAILED, "Could not open the SMS composer.")
+        }
+    }
+}
