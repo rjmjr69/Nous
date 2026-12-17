@@ -2,6 +2,7 @@ package com.aetherai.app.data
 
 import com.aetherai.app.agent.AgentToolResult
 import com.aetherai.app.agent.AgentToolResultStatus
+import com.aetherai.app.agent.AgentDataSensitivity
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collect
@@ -225,7 +226,34 @@ class OpenRouterChatToolLoopCoordinator(
                     break
                 }
 
-                toolTrace += "${call.name}: ${result.status} — ${result.message.take(240)}"
+                val publicSourceDetails = when (call.name) {
+                    "nous.web_search" -> {
+                        val citations = (result.output["citations"] as? List<*>)?.mapNotNull { item ->
+                            val citation = item as? Map<*, *> ?: return@mapNotNull null
+                            val title = citation["title"]?.toString().orEmpty().take(180)
+                            val url = citation["url"]?.toString().orEmpty().take(1_000)
+                            if (url.isBlank()) null else "- ${title.ifBlank { "Public source" }}: $url"
+                        }?.take(8).orEmpty()
+                        citations.joinToString("\\n").take(2_400)
+                    }
+                    "nous.fetch_source_preview" -> {
+                        listOf("title", "finalUrl", "excerpt").mapNotNull { key ->
+                            val provenance = result.outputProvenance[key]
+                            val value = result.output[key]?.toString()?.take(if (key == "excerpt") 700 else 1_000)
+                            if (provenance?.sensitivity == AgentDataSensitivity.PUBLIC && !value.isNullOrBlank()) {
+                                "$key: $value"
+                            } else null
+                        }.joinToString("\\n").take(2_400)
+                    }
+                    else -> ""
+                }
+                toolTrace += buildString {
+                    append("${call.name}: ${result.status} — ${result.message.take(240)}")
+                    if (publicSourceDetails.isNotBlank()) {
+                        append("\\nPublic source trace:\\n")
+                        append(publicSourceDetails)
+                    }
+                }.take(2_800)
                 val payload = runCatching {
                     JSONObject()
                         .put("status", result.status.name)
