@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-16T20:16:00Z",
+  "updated_at_utc": "2026-12-17T03:45:04.838Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -167,7 +167,16 @@
       "Continuity validator tests reject missing and stale completed-check head SHAs."
     ],
     "pr156_inline_threads": "all four inline threads resolved at last check",
-    "outstanding": "At candidate code head 7bc4fd508c587edf799cc18262865d0ba27e721d, PR #171 has 53 review threads: 47 resolved, 6 unresolved (5 outdated, 1 current). The current AppFunctions expiry finding is addressed by keying the effect to owner-session identity/expiry, looping across session renewal and always submitting revocation at expiry; a renewal regression test is included. Exact-head Android CI #3067 is pending, process-death #350 and Penpot #243 are in progress, continuity #142 and release validation #77 passed. Fresh CodeRabbit review requested."
+    "outstanding": "At candidate code head 7bc4fd508c587edf799cc18262865d0ba27e721d, PR #171 has 53 review threads: 47 resolved, 6 unresolved (5 outdated, 1 current). The current AppFunctions expiry finding is addressed by keying the effect to owner-session identity/expiry, looping across session renewal and always submitting revocation at expiry; a renewal regression test is included. Exact-head Android CI #3067 is pending, process-death #350 and Penpot #243 are in progress, continuity #142 and release validation #77 passed. Fresh CodeRabbit review requested.",
+    "capability_catalog_findings_fixed": [
+      "Immutable capability snapshot metadata and duplicate definition/ID fail-closed behavior.",
+      "Constraint-aware route selection and locality diagnostics; eligible local routes are not vetoed by blocked/unreviewed/unknown-egress alternatives.",
+      "MCP Context7 and Penpot composite workflow approvals/fingerprints.",
+      "AppFunction and built-in web-search/source-preview egress classifications.",
+      "Model-specific provider readiness and effective Free Only billing classification, including OpenRouter openrouter/free alias.",
+      "HTTPS origin structural validation and accurate constraint-mismatch diagnostics."
+    ],
+    "duplicate_pr207_ledger_cleanup": "complete: no duplicate PR #207 entry exists in other_workstreams; retain active_routing_repair and its verified Build379 artifact evidence."
   },
   "other_workstreams": [
     {
@@ -453,7 +462,7 @@
     "Independent human approval remains required; automated review is not approval.",
     "Owner ARM64 installation and ordinary-question/interrupted-turn acceptance remain pending."
   ],
-  "next_action": "Resolve CodeRabbit's stale handoff and duplicate-ledger findings, rerun exact-head Docs hygiene/Continuity/Android CI on the refreshed checkpoint, then provide Build379 debug APKs for physical ARM64 owner acceptance. Keep main untouched until independent approval and owner acceptance.",
+  "next_action": "Re-fetch PR #210's exact latest head and poll Build380 Full/Lite CI, process-death, docs hygiene and continuity. Repair failures, verify APK metadata/SHA-256/SBOM/OSV/provenance, then implement the keyless local-model download/import UX. Keep main untouched until independent review and owner acceptance.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -590,7 +599,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "PR #207 already contains the combined Build379 GUI/provenance and stale-transcript routing repair. Do not port PR #203 again. Resolve docs findings, rerun gates, then obtain independent approval and physical ARM64 owner acceptance.",
+  "next": "PR #210 is the active Build380 / 1.10.326 capability workstream. Validate its exact current head, fix failures, verify Full/Lite APK artifacts and then implement the official local-model download/import flow. PR #207 remains the separate Build379 routing-repair artifact/owner-acceptance record; do not duplicate or delete it.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -1746,7 +1755,7 @@
     "approvals_current_candidates": 0
   },
   "active_routing_repair": {
-    "status": "BUILD379_APP_CODE_VALIDATED_DOCS_CHECKPOINT_REFRESHED_PENDING_RERUN",
+    "status": "BUILD379_ARTIFACT_VERIFIED_OWNER_QA_FAILED_RETEST_PENDING",
     "branch": "fix/stale-tool-transcript-routing-mainline-20261216",
     "pr_number": 207,
     "base_branch": "main",
@@ -1830,14 +1839,60 @@
       "note": "Exact tested PR checkpoint Build379 debug APKs; Android Full/Lite, lint, SBOM/OSV and process-death CI passed. Debug builds are for owner testing, not production release. Physical ARM64 install and ordinary-question acceptance remain pending."
     },
     "owner_gates": [
-      "Rerun Android Full/Lite, Docs hygiene and Continuity on the latest documentation-only checkpoint; preserve the Build379 app-code SHA and do not alter routing policy.",
-      "Resolve the two current CodeRabbit documentation findings and obtain fresh review; COMMENTED is not approval.",
-      "Obtain independent human approval; do not merge or bypass branch protection.",
-      "Owner installs Full or Lite on physical ARM64 Android device and tests ordinary questions after stale tool history, fallback/provider attribution, interrupted-turn recovery and no replay.",
-      "Only after independent approval and owner acceptance may PR #207 be merged; then verify main SHA and archive the exact artifacts."
+      "Preserve the exact Build379 artifact evidence and hashes recorded below; do not relabel it as Build380.",
+      "Owner Build379 feedback: GUI looked acceptable, ordinary questions still failed. Retest ordinary Q&A on Build380; Build379 is not accepted.",
+      "No duplicate PR #207 entry exists in other_workstreams; duplicate-ledger cleanup is complete.",
+      "Independent human approval remains required; automated review is not approval.",
+      "Do not merge PR #207 or bypass branch protection without the applicable independent review and owner acceptance."
     ],
-    "next_action": "Resolve CodeRabbit's stale handoff and duplicate-ledger findings, rerun exact-head Docs hygiene/Continuity/Android CI on the refreshed checkpoint, then provide Build379 debug APKs for physical ARM64 owner acceptance. Keep main untouched until independent approval and owner acceptance.",
+    "next_action": "Keep PR #207 as the separate Build379 / 1.10.325 routing-repair record. Its exact-head debug Full/Lite artifacts and hashes remain verified. The owner reported GUI acceptable but ordinary questions still failed, so Q&A acceptance remains failed pending Build380 retest. There is no duplicate PR #207 entry in other_workstreams; duplicate-ledger cleanup is complete and no historical artifact evidence should be deleted. Obtain independent review and owner acceptance before any merge.",
     "verified_app_code_sha": "9c114e9efe7edef94d5c92d9208a9bcf083b479b",
     "latest_pr_head_before_ledger_commit": "ed7d278d30411d2b393d046adfb8509309c0f91c"
+  },
+  "active_capability_workstream": {
+    "status": "BUILD380_VALIDATION_PENDING",
+    "pr_number": 210,
+    "url": "https://github.com/rjmjr69/Nous/pull/210",
+    "branch": "feature/unified-capability-catalog-20261216",
+    "base_branch": "main",
+    "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
+    "latest_observed_head_sha": "1dd23bc1ce6518a9dc64ca232317d1f3feadec67",
+    "latest_source_head_sha": "47a32e61ee409a4dcdbaf52f6a1d049f507f2ca8",
+    "version_commit_sha": "54d21434ca72ac5d4d07cdd1bdfb8e482989d5f5",
+    "build_number": 380,
+    "version_name": "1.10.326",
+    "main_baseline": "Build378 / 1.10.324",
+    "merge_state": "open; mergeable; not merged",
+    "purpose": "Interoperable Android assistant and task-execution orchestrator with keyless Android-managed/local inference and a unified read-only capability catalog. First-run setup must not require user-entered AI API keys.",
+    "implementation": [
+      "Gemini Nano ML Kit Prompt API 1.0.0 / Android AICore provider: no user key, no bundled model weights, runtime availability gating, no silent model download, bounded history, system-prompt preservation, cancellation propagation and client cleanup.",
+      "Unified capability catalog over local tools, provider metadata, Android AppFunctions and owner-reviewed MCP definitions; immutable snapshots and duplicate rejection.",
+      "Context7 composite query-docs/resolver approval and fingerprint; Penpot fixed-script execute_code bridge approval and fingerprint.",
+      "Ready eligible routes preferred over blocked, unreviewed or unknown-egress alternatives; locality and constraint diagnostics corrected.",
+      "HTTPS origin validation; network egress classifications for built-in web search and source preview; model-specific provider readiness and effective billing classification.",
+      "Build380 / 1.10.326 version bump and dedicated BUILD380_CHANGELOG.md."
+    ],
+    "known_limits": [
+      "Gemini Nano is device/system-image dependent; do not claim S23/S23 Ultra Gemini Nano support.",
+      "Full flavor LiteRT-LM currently requires manual .litertlm import; no in-app official model download handoff yet.",
+      "Google documents an SM8550 Gemma 3 1B NPU model (~657 MB / 1,280 context) and generic CPU/GPU model (~584 MB), gated by Gemma terms/Hugging Face login.",
+      "Matching Qualcomm QAIRT/QNN/dispatch libraries are not packaged; NPU acceleration is not claimed. Validate generic GPU/CPU inference on physical device.",
+      "Firebase AI Logic remains research-only; no owner-controlled Firebase project/App Check configuration exists in repository.",
+      "Kotlin 2.5.0 upgrade is deferred pending KSP/Compose compatibility."
+    ],
+    "owner_feedback": "User installed prior Build379 candidate: GUI looked acceptable, but ordinary questions still failed. Treat Q&A as an unpassed acceptance gate; do not conflate this with the separate ChatGPT-client crash report.",
+    "validation": {
+      "previous_head": "8c5a465f2eacd7b67c1db05c4873872be624dcbc",
+      "previous_android_run": 49968920259,
+      "previous_android_result": "failed one Lite unit test: OpenRouter openrouter/free billing alias expected FREE_TIER_LIMITED but classified UNKNOWN; fixed in 9b0c774c3dd89cc930b8403a4b5e2c2f0a4312cf and regression-tested in 53c6e38aadc505c94feaad4360685e02de46837a.",
+      "source_head_before_build_bump": "47a32e61ee409a4dcdbaf52f6a1d049f507f2ca8",
+      "source_head_docs_hygiene_run": 49969806299,
+      "source_head_docs_hygiene": "success",
+      "source_head_continuity_run": 49969806479,
+      "source_head_continuity": "success",
+      "build380_exact_head": "pending; re-fetch latest PR head and poll all current workflows",
+      "apk_artifacts": "none verified for Build380"
+    },
+    "next_action": "Re-fetch PR #210 and poll exact-head Build380 Full/Lite CI, process-death, docs hygiene and continuity. Fix any failures. If green, retrieve and verify Full/Lite APKs, version metadata, SHA-256, SBOM/OSV and provenance. Then implement official Gemma 3 1B browser download/import handoff and validate GPU/CPU inference on the owner device."
   }
 }
