@@ -221,3 +221,4 @@ The Android process-death test now installs the Lite debug variant instead of Fu
 
 - Final download-navigation hardening: the dialog action is explicitly **Close · keep downloading**; download byte progress and failure/cancellation outcomes are also mirrored to the persistent local-engine status after the guide is dismissed.
 - A `LocalModelDownloadGate` serializes starter-model transfers. A second explicit start waits for the active transfer and then reuses the exact-size/SHA-256 verified file rather than deleting/racing the in-flight `.download` partial. A coroutine concurrency regression test covers the gate.
+- The active starter-download Job, progress bytes and status are now hoisted to the parent NOUS screen state. Closing and reopening the guide preserves the live progress and Cancel download control; a second transfer remains serialized behind the first.
