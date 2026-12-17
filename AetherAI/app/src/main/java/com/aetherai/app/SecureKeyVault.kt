@@ -1,5 +1,7 @@
 package com.aetherai.app
 
+import com.aetherai.app.data.HeartbeatOccurrenceStore
+import com.aetherai.app.data.NousTriggerEngine
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Base64
@@ -23,9 +25,212 @@ import com.aetherai.app.data.LinkedProviderAccount
  * Google Tink AES256-GCM backed by the Android Keystore, and migrates any legacy
  * plaintext entries out of SharedPreferences on first read.
  */
+internal object AetherSettingsPreferenceWriteLock {
+    val monitor = Any()
+    @Volatile internal var beforeWriteForTests: (() -> Unit)? = null
+    @Volatile internal var beforeLockAttemptForTests: ((Thread) -> Unit)? = null
+
+    /**
+     * One reentrant monitor fences credential reads, snapshots, writes and rollback.
+     * The optional test observer runs immediately before acquisition so concurrency tests
+     * can prove a competing thread is BLOCKED on this exact monitor before releasing a writer.
+     */
+    internal fun <T> withLock(block: () -> T): T {
+        beforeLockAttemptForTests?.invoke(Thread.currentThread())
+        return synchronized(monitor) { block() }
+    }
+
+    private class LockedSharedPreferences(
+        private val delegate: SharedPreferences
+    ) : SharedPreferences by delegate {
+        override fun edit(): SharedPreferences.Editor = LockedEditor(delegate.edit())
+    }
+
+    private class LockedEditor(
+        private val delegate: SharedPreferences.Editor
+    ) : SharedPreferences.Editor {
+        override fun putString(key: String, value: String?): SharedPreferences.Editor {
+            delegate.putString(key, value)
+            return this
+        }
+
+        override fun putStringSet(key: String, values: Set<String>?): SharedPreferences.Editor {
+            delegate.putStringSet(key, values)
+            return this
+        }
+
+        override fun putInt(key: String, value: Int): SharedPreferences.Editor {
+            delegate.putInt(key, value)
+            return this
+        }
+
+        override fun putLong(key: String, value: Long): SharedPreferences.Editor {
+            delegate.putLong(key, value)
+            return this
+        }
+
+        override fun putFloat(key: String, value: Float): SharedPreferences.Editor {
+            delegate.putFloat(key, value)
+            return this
+        }
+
+        override fun putBoolean(key: String, value: Boolean): SharedPreferences.Editor {
+            delegate.putBoolean(key, value)
+            return this
+        }
+
+        override fun remove(key: String): SharedPreferences.Editor {
+            delegate.remove(key)
+            return this
+        }
+
+        override fun clear(): SharedPreferences.Editor {
+            delegate.clear()
+            return this
+        }
+
+        override fun commit(): Boolean = AetherSettingsPreferenceWriteLock.withLock {
+            AetherSettingsPreferenceWriteLock.beforeWriteForTests?.invoke()
+            delegate.commit()
+        }
+
+        override fun apply() {
+            AetherSettingsPreferenceWriteLock.withLock {
+                AetherSettingsPreferenceWriteLock.beforeWriteForTests?.invoke()
+                delegate.apply()
+            }
+        }
+    }
+
+    fun wrap(preferences: SharedPreferences): SharedPreferences =
+        if (preferences is LockedSharedPreferences) preferences else LockedSharedPreferences(preferences)
+
+    fun commit(editor: SharedPreferences.Editor): Boolean =
+        if (editor is LockedEditor) editor.commit() else
+            withLock { beforeWriteForTests?.invoke(); editor.commit() }
+
+    fun apply(editor: SharedPreferences.Editor) {
+        if (editor is LockedEditor) {
+            editor.apply()
+        } else {
+            withLock { beforeWriteForTests?.invoke(); editor.apply() }
+        }
+    }
+
+    fun commitBoolean(preferences: SharedPreferences, key: String, value: Boolean): Boolean =
+        commit(preferences.edit().putBoolean(key, value))
+}
+
+
 class SecureVaultReadException(message: String, cause: Throwable? = null) : IllegalStateException(message, cause)
+class CredentialCommitNotDurableException(message: String, val rollbackDiskCommitSucceeded: Boolean) : IllegalStateException(message)
 
 object SecureKeyVault {
+    private fun backupPreferenceFile(context: Context, fileName: String): SharedPreferences {
+        val preferences = context.getSharedPreferences(fileName, Context.MODE_PRIVATE)
+        return if (fileName == "aether_settings") AetherSettingsPreferenceWriteLock.wrap(preferences) else preferences
+    }
+
+    /** Snapshot aether_settings under the same fence as credential commits and rollback. */
+    internal fun snapshotBackupPreferenceFile(context: Context, fileName: String): Map<String, *> {
+        val source = backupPreferenceFile(context, fileName)
+        return if (fileName == "aether_settings") {
+            AetherSettingsPreferenceWriteLock.withLock { source.all }
+        } else {
+            source.all
+        }
+    }
+
+    @Volatile internal var aeadForTests: Aead? = null
+    @Volatile internal var credentialBlobCommitForTests: ((SharedPreferences.Editor) -> Boolean)? = null
+    @Volatile internal var credentialBlobRollbackForTests: ((SharedPreferences.Editor) -> Boolean)? = null
+    @Volatile internal var beforeRestoreRollbackSnapshotPersistForTests: (() -> Unit)? = null
+
+    internal class CredentialCleanupException(message: String) : IllegalStateException(message)
+
+    fun shouldRefreshCredentialSnapshotAfterWriteFailure(error: Throwable): Boolean =
+        error !is CredentialCommitNotDurableException
+
+    internal fun credentialCommitFailureRequiresRecovery(error: Throwable): Boolean =
+        error is CredentialCommitNotDurableException && !error.rollbackDiskCommitSucceeded
+
+    private fun commitCredentialBlob(editor: SharedPreferences.Editor): Boolean =
+        credentialBlobCommitForTests?.invoke(editor) ?: AetherSettingsPreferenceWriteLock.commit(editor)
+
+    internal fun isDurableCredentialCleanupFailure(error: Throwable): Boolean =
+        error is CredentialCleanupException
+
+    internal fun restoreFailedCredentialBlobCache(
+        prefs: SharedPreferences,
+        blobKey: String,
+        previousBlobPresent: Boolean,
+        previousBlob: String?,
+        authoritativeKey: String,
+        previousAuthoritativePresent: Boolean,
+        previousAuthoritativeValue: Any?
+    ): Boolean {
+        val rollback = prefs.edit()
+        if (previousBlobPresent) rollback.putString(blobKey, previousBlob.orEmpty()) else rollback.remove(blobKey)
+        if (previousAuthoritativePresent) {
+            restoreRawPreferenceValue(rollback, authoritativeKey, previousAuthoritativeValue)
+        } else {
+            rollback.remove(authoritativeKey)
+        }
+        return runCatching {
+            credentialBlobRollbackForTests?.invoke(rollback) ?: AetherSettingsPreferenceWriteLock.commit(rollback)
+        }.getOrDefault(false)
+    }
+
+    private fun restoreRawPreferenceValue(editor: SharedPreferences.Editor, key: String, value: Any?) {
+        when (value) {
+            is Boolean -> editor.putBoolean(key, value)
+            is String -> editor.putString(key, value)
+            is Int -> editor.putInt(key, value)
+            is Long -> editor.putLong(key, value)
+            is Float -> editor.putFloat(key, value)
+            is Set<*> -> editor.putStringSet(key, value.filterIsInstance<String>().toSet())
+            null -> editor.remove(key)
+            else -> throw IllegalStateException("Unsupported SharedPreferences value type for credential authority marker.")
+        }
+    }
+
+    private fun readAuthoritativeMarker(prefs: SharedPreferences, key: String, credentialLabel: String): Boolean {
+        val raw = prefs.all[key] ?: return false
+        return raw as? Boolean ?: throw SecureVaultReadException(
+            "The $credentialLabel credential authority marker is malformed. Authenticate an owner-selected backup to repair this credential domain."
+        )
+    }
+
+    private fun persistCredentialBlob(
+        prefs: SharedPreferences,
+        blobKey: String,
+        authoritativeKey: String,
+        encryptedBlob: String,
+        credentialLabel: String
+    ) = AetherSettingsPreferenceWriteLock.withLock {
+        val previousBlobPresent = prefs.contains(blobKey)
+        val previousBlob = prefs.getString(blobKey, null)
+        val previousAuthoritativePresent = prefs.contains(authoritativeKey)
+        val previousAuthoritative = prefs.all[authoritativeKey]
+        val committed = commitCredentialBlob(
+            prefs.edit().putString(blobKey, encryptedBlob).putBoolean(authoritativeKey, true)
+        )
+        if (committed) return@withLock
+        val rollbackCommitted = restoreFailedCredentialBlobCache(
+            prefs, blobKey, previousBlobPresent, previousBlob,
+            authoritativeKey, previousAuthoritativePresent, previousAuthoritative
+        )
+        val recovery = if (rollbackCommitted) {
+            "The previous encrypted value and authority marker were restored."
+        } else {
+            "The in-memory preference cache was restored, but the disk rollback could not be confirmed; no further preference writes will be attempted in this save operation."
+        }
+        throw CredentialCommitNotDurableException(
+            "Android could not durably persist encrypted $credentialLabel credentials. $recovery",
+            rollbackDiskCommitSucceeded = rollbackCommitted
+        )
+    }
+
     private const val KEYSET_NAME = "aether_api_keys_keyset"
     private const val KEYSET_PREF_FILE = "aether_tink_keyset_prefs"
     private const val MASTER_KEY_URI = "android-keystore://aether_master_key_v1"
@@ -49,6 +254,9 @@ object SecureKeyVault {
         "provider_replacement_authoritative_v1", "linked_accounts_replacement_authoritative_v1",
         // Device-local owner access controls must never be imported from a backup.
         "owner_app_lock_enabled",
+        // Scheduler generation/pending markers are device-local transaction state, not policy.
+        // Older restore builds could write them as the wrong primitive type and break startup.
+        "scheduler_reconciliation_generation", "scheduler_reconciliation_pending",
         // Connected-assistant consent is device-local and must be granted again after restore.
         "android_assistant_bridge_enabled"
     )
@@ -73,6 +281,89 @@ object SecureKeyVault {
             .none { compact.contains(it) }
     }
 
+    private fun isSupportedRestorablePreferenceValue(value: Any?): Boolean = when (value) {
+        is Boolean, is Int, is Long, is Double, is Float, is String, is JSONArray -> true
+        else -> false
+    }
+
+    internal fun countRestorableSettings(settings: Map<String, Any>, selected: Boolean): Int =
+        if (!selected) 0 else settings.count { (key, value) ->
+            isRestorableBackupPreferenceKey(key) && isSupportedRestorablePreferenceValue(value)
+        }
+
+    /** Counts only values that the selected, allowlisted workspace-preference restore can apply. */
+    internal fun countRestorableWorkspacePreferenceValues(
+        rawJson: String,
+        restoreSettings: Boolean,
+        restoreAssistantData: Boolean
+    ): Int {
+        if (rawJson.isBlank()) return 0
+        val workspace = JSONObject(rawJson)
+        var count = if (restoreAssistantData && workspace.opt("persistentMemoryEnabled") is Boolean) 1 else 0
+        val files = workspace.optJSONObject("preferenceFiles") ?: return count
+        val names = files.keys()
+        while (names.hasNext()) {
+            val fileName = names.next()
+            if (!isRestorableBackupPreferenceFile(fileName)) continue
+            val selected = if (fileName == "aether_settings") restoreSettings else restoreAssistantData
+            if (!selected) continue
+            val values = files.optJSONObject(fileName) ?: continue
+            if (fileName == "nous_persistent_memory") {
+                if (values.opt("memory_enabled") is Boolean) count++
+                continue
+            }
+            val keys = values.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                if (isRestorableBackupPreferenceKey(key) &&
+                    isSupportedRestorablePreferenceValue(values.opt(key))
+                ) count++
+            }
+        }
+        return count
+    }
+
+    internal fun countRestorableMemoryFacts(rawJson: String, selected: Boolean): Int {
+        if (!selected || rawJson.isBlank()) return 0
+        val workspace = JSONObject(rawJson)
+        val currentFacts = workspace.optString("persistentMemoryJson", "")
+        val legacyFacts = workspace.optJSONObject("preferenceFiles")
+            ?.optJSONObject("nous_persistent_memory")
+            ?.optString("facts_json", "")
+            .orEmpty()
+        val facts = currentFacts.ifBlank { legacyFacts }
+        return if (facts.isBlank()) 0 else com.aetherai.app.data.NousMemoryStore.parseFactsJson(facts).size
+    }
+
+    /** Writes only allowlisted top-level settings and verifies every persisted value by read-back. */
+    internal fun restoreSettingsPreferenceValues(context: Context, settings: Map<String, Any?>): Int {
+        val prefs = backupPreferenceFile(context, "aether_settings")
+        val expected = linkedMapOf<String, Any>()
+        val editor = prefs.edit()
+        settings.forEach { (key, value) ->
+            if (!isRestorableBackupPreferenceKey(key)) return@forEach
+            when (value) {
+                is Boolean -> { editor.putBoolean(key, value); expected[key] = value }
+                is Int -> { editor.putInt(key, value); expected[key] = value }
+                is Long -> { editor.putLong(key, value); expected[key] = value }
+                is Double -> { val normalized = value.toFloat(); editor.putFloat(key, normalized); expected[key] = normalized }
+                is Float -> { editor.putFloat(key, value); expected[key] = value }
+                is String -> { editor.putString(key, value); expected[key] = value }
+                is JSONArray -> {
+                    val normalized = (0 until value.length()).map { value.optString(it) }.toSet()
+                    editor.putStringSet(key, normalized)
+                    expected[key] = normalized
+                }
+            }
+        }
+        check(editor.commit()) { "Restored settings could not be committed." }
+        val persisted = prefs.all
+        expected.forEach { (key, value) ->
+            check(persisted[key] == value) { "Restored setting $key failed read-back verification." }
+        }
+        return expected.size
+    }
+
     private const val ENCRYPTED_ACCOUNTS_BLOB = "encrypted_linked_accounts_b64"
     private const val LEGACY_ACCOUNTS_JSON = "linked_provider_accounts_json"
     private const val ACCOUNTS_ASSOCIATED_DATA = "com.aetherai.app.linked_accounts.v1"
@@ -81,8 +372,10 @@ object SecureKeyVault {
     private var cachedAead: Aead? = null
 
     private fun getOrInitAead(context: Context): Aead {
+        aeadForTests?.let { return it }
         cachedAead?.let { return it }
         return synchronized(this) {
+            aeadForTests?.let { return it }
             cachedAead?.let { return it }
             try {
                 AeadConfig.register()
@@ -230,13 +523,14 @@ object SecureKeyVault {
         }
     }
 
-    fun loadProviderKeys(context: Context, prefs: SharedPreferences): MutableMap<String, String> {
+    fun loadProviderKeys(context: Context, prefs: SharedPreferences): MutableMap<String, String> =
+        AetherSettingsPreferenceWriteLock.withLock {
         val encryptedBlob = prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty()
         val hasEncryptedBlob = prefs.contains(ENCRYPTED_KEYS_BLOB)
         requireValidEncryptedBlobPresence(hasEncryptedBlob, encryptedBlob, "provider")
         // Once an encrypted replacement and this marker are committed atomically,
         // any leftover plaintext is cleanup residue, never a source to resurrect.
-        val encryptedReplacementIsAuthoritative = prefs.getBoolean(PROVIDER_REPLACEMENT_AUTHORITATIVE, false)
+        val encryptedReplacementIsAuthoritative = readAuthoritativeMarker(prefs, PROVIDER_REPLACEMENT_AUTHORITATIVE, "provider")
         if (encryptedReplacementIsAuthoritative) {
             resumeLegacyProviderCredentialCleanupIfNeeded(prefs, getOrInitAead(context))
         }
@@ -244,7 +538,7 @@ object SecureKeyVault {
         val legacyGemini = if (encryptedReplacementIsAuthoritative) "" else prefs.getString("gemini_key", "").orEmpty()
         val legacyOpenAi = if (encryptedReplacementIsAuthoritative) "" else prefs.getString("openai_key", "").orEmpty()
         val hasLegacy = legacyJson.isNotBlank() || legacyGemini.isNotBlank() || legacyOpenAi.isNotBlank()
-        if (!hasEncryptedBlob && !hasLegacy) return mutableMapOf()
+        if (!hasEncryptedBlob && !hasLegacy) return@withLock mutableMapOf()
         val aead = getOrInitAead(context)
         val decryptedMap = if (hasEncryptedBlob) decodeProviderKeysBlob(aead, encryptedBlob) else mutableMapOf()
         if (legacyJson.isNotBlank()) {
@@ -259,7 +553,7 @@ object SecureKeyVault {
         if (legacyGemini.isNotBlank() && decryptedMap["gemini"].isNullOrBlank()) decryptedMap["gemini"] = legacyGemini
         if (legacyOpenAi.isNotBlank() && decryptedMap["openai"].isNullOrBlank()) decryptedMap["openai"] = legacyOpenAi
         if (hasLegacy) saveProviderKeys(context, prefs, decryptedMap)
-        return decryptedMap
+        return@withLock decryptedMap
     }
 
     /** Compares only nonblank provider credentials; never exposes or logs their values. */
@@ -366,7 +660,7 @@ object SecureKeyVault {
         allowUnreadableExisting: Boolean,
         startupReadFailureActive: Boolean,
         allowAuthenticatedRestoreTransaction: Boolean = false
-    ) {
+    ) = AetherSettingsPreferenceWriteLock.withLock {
         requireProviderKeyWriteAllowed(startupReadFailureActive, allowUnreadableExisting)
         requireCredentialWriteAllowedDuringRestore(
             allowAuthenticatedRestoreTransaction = allowAuthenticatedRestoreTransaction,
@@ -381,33 +675,35 @@ object SecureKeyVault {
             if (prefs.contains(ENCRYPTED_KEYS_BLOB)) decodeProviderKeysBlob(aead, existingBlob)
         }
         val encrypted = aead.encrypt(jsonPayload.toByteArray(Charsets.UTF_8), ASSOCIATED_DATA.toByteArray(Charsets.UTF_8))
-        check(prefs.edit()
-            .putString(ENCRYPTED_KEYS_BLOB, Base64.encodeToString(encrypted, Base64.NO_WRAP))
-            .putBoolean(PROVIDER_REPLACEMENT_AUTHORITATIVE, true)
-            .commit()) {
-            "Android could not persist encrypted provider credentials."
-        }
+        persistCredentialBlob(
+            prefs,
+            ENCRYPTED_KEYS_BLOB,
+            PROVIDER_REPLACEMENT_AUTHORITATIVE,
+            Base64.encodeToString(encrypted, Base64.NO_WRAP),
+            "provider"
+        )
         val persisted = decodeProviderKeysBlob(aead, prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty())
         check(providerKeyMapsMatch(cleanMap, persisted)) {
             "Encrypted provider credentials failed read-back verification. Legacy recovery values were preserved."
         }
-        check(prefs.edit().remove("provider_keys_json").remove("gemini_key").remove("openai_key").commit()) {
+        check(AetherSettingsPreferenceWriteLock.commit(prefs.edit().remove("provider_keys_json").remove("gemini_key").remove("openai_key"))) {
             "Encrypted provider credentials were verified, but legacy cleanup could not be committed."
         }
     }
 
-    fun loadLinkedAccountsJson(context: Context, prefs: SharedPreferences): String {
+    fun loadLinkedAccountsJson(context: Context, prefs: SharedPreferences): String =
+        AetherSettingsPreferenceWriteLock.withLock {
         val encryptedBlob = prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()
         val hasEncryptedBlob = prefs.contains(ENCRYPTED_ACCOUNTS_BLOB)
         requireValidEncryptedBlobPresence(hasEncryptedBlob, encryptedBlob, "linked-account")
-        val encryptedReplacementIsAuthoritative = prefs.getBoolean(ACCOUNTS_REPLACEMENT_AUTHORITATIVE, false)
+        val encryptedReplacementIsAuthoritative = readAuthoritativeMarker(prefs, ACCOUNTS_REPLACEMENT_AUTHORITATIVE, "linked-account")
         if (encryptedReplacementIsAuthoritative && prefs.contains(LEGACY_ACCOUNTS_JSON)) {
             // Run before the empty-domain fast path: an authoritative marker with a
             // leftover plaintext key must verify the encrypted replacement and finish cleanup.
             resumeLegacyLinkedAccountCleanupIfNeeded(prefs, getOrInitAead(context))
         }
         val legacyRaw = if (encryptedReplacementIsAuthoritative) "" else prefs.getString(LEGACY_ACCOUNTS_JSON, "").orEmpty()
-        if (!hasEncryptedBlob && legacyRaw.isBlank()) return "{}"
+        if (!hasEncryptedBlob && legacyRaw.isBlank()) return@withLock "{}"
         val aead = getOrInitAead(context)
         val decryptedJson = if (hasEncryptedBlob) decodeLinkedAccountsBlob(aead, encryptedBlob) else "{}"
         if (legacyRaw.isNotBlank()) {
@@ -429,9 +725,9 @@ object SecureKeyVault {
             } else {
                 saveLinkedAccountsJson(context, prefs, merged)
             }
-            return merged
+            return@withLock merged
         }
-        return decryptedJson
+        return@withLock decryptedJson
     }
 
     fun saveLinkedAccountsJson(
@@ -463,7 +759,7 @@ object SecureKeyVault {
         allowUnreadableExisting: Boolean,
         startupReadFailureActive: Boolean,
         allowAuthenticatedRestoreTransaction: Boolean = false
-    ) {
+    ) = AetherSettingsPreferenceWriteLock.withLock {
         requireProviderKeyWriteAllowed(startupReadFailureActive, allowUnreadableExisting)
         requireCredentialWriteAllowedDuringRestore(
             allowAuthenticatedRestoreTransaction = allowAuthenticatedRestoreTransaction,
@@ -480,15 +776,16 @@ object SecureKeyVault {
             throw IllegalArgumentException("Linked provider accounts must be a valid JSON object.", error)
         }
         val encrypted = aead.encrypt(cleanJson.toByteArray(Charsets.UTF_8), ACCOUNTS_ASSOCIATED_DATA.toByteArray(Charsets.UTF_8))
-        check(prefs.edit()
-            .putString(ENCRYPTED_ACCOUNTS_BLOB, Base64.encodeToString(encrypted, Base64.NO_WRAP))
-            .putBoolean(ACCOUNTS_REPLACEMENT_AUTHORITATIVE, true)
-            .commit()) {
-            "Android could not persist encrypted linked-account credentials."
-        }
+        persistCredentialBlob(
+            prefs,
+            ENCRYPTED_ACCOUNTS_BLOB,
+            ACCOUNTS_REPLACEMENT_AUTHORITATIVE,
+            Base64.encodeToString(encrypted, Base64.NO_WRAP),
+            "linked-account"
+        )
         val persisted = decodeLinkedAccountsBlob(aead, prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()).trim().ifBlank { "{}" }
         check(persisted == cleanJson) { "Encrypted linked-account credentials failed read-back verification. Legacy recovery values were preserved." }
-        check(prefs.edit().remove(LEGACY_ACCOUNTS_JSON).commit()) {
+        check(AetherSettingsPreferenceWriteLock.commit(prefs.edit().remove(LEGACY_ACCOUNTS_JSON))) {
             "Encrypted linked-account credentials were verified, but legacy cleanup could not be committed."
         }
     }
@@ -525,9 +822,9 @@ object SecureKeyVault {
         put("preferenceFiles", JSONObject().apply {
             listOf("aether_settings", "nous_skill_packs_v1", "nous_deep_control_guard_v1",
                 "nous_assistant_persona").forEach { fileName ->
-                val source = context.getSharedPreferences(fileName, Context.MODE_PRIVATE)
+                val source = snapshotBackupPreferenceFile(context, fileName)
                 val safe = JSONObject()
-                source.all.forEach { (key, value) ->
+                source.forEach { (key, value) ->
                     if (isRestorableBackupPreferenceKey(key)) when (value) {
                         is String, is Boolean, is Int, is Long, is Float -> safe.put(key, value)
                         is Set<*> -> safe.put(key, JSONArray(value.filterIsInstance<String>()))
@@ -563,8 +860,12 @@ object SecureKeyVault {
                     enabled = r.optBoolean("enabled", true)
                 )
             }
-            com.aetherai.app.data.NousTriggerEngine.saveRules(context, rules)
-            check(com.aetherai.app.data.NousTriggerEngine.loadRules(context) == rules) { "Restored trigger rules could not be verified." }
+            check(com.aetherai.app.data.NousTriggerEngine.saveRules(context, rules)) {
+                "Restored trigger rules could not be durably saved."
+            }
+            check(com.aetherai.app.data.NousTriggerEngine.loadRules(context) == rules) {
+                "Restored trigger rules could not be verified."
+            }
             val pendingArray = workspace.optJSONArray("pendingTriggerActions") ?: JSONArray()
             val pending = (0 until pendingArray.length()).mapNotNull { i ->
                 val a = pendingArray.optJSONObject(i) ?: return@mapNotNull null
@@ -574,10 +875,17 @@ object SecureKeyVault {
                     createdAtMillis = a.optLong("createdAtMillis", System.currentTimeMillis())
                 )
             }
-            com.aetherai.app.data.NousTriggerEngine.savePendingActions(context, pending)
-            check(com.aetherai.app.data.NousTriggerEngine.loadPendingActions(context) == pending.takeLast(25)) { "Restored pending trigger actions could not be verified." }
+            // Workspace restore is an import boundary: retain the newest bounded approvals.
+            // Live queue writes still reject overflow so a new draft cannot evict an existing one.
+            val retainedPending = pending.takeLast(com.aetherai.app.data.NousTriggerEngine.MAX_PENDING_ACTIONS)
+            check(com.aetherai.app.data.NousTriggerEngine.savePendingActions(context, retainedPending)) {
+                "Restored pending trigger actions could not be durably saved."
+            }
+            check(com.aetherai.app.data.NousTriggerEngine.loadPendingActions(context) == retainedPending) {
+                "Restored pending trigger actions could not be verified."
+            }
             rulesCount = rules.size
-            pendingCount = pending.size
+            pendingCount = retainedPending.size
         }
         val prefFiles = workspace.optJSONObject("preferenceFiles")
         if (prefFiles != null && (restoreSettings || restoreAssistantData)) {
@@ -592,32 +900,67 @@ object SecureKeyVault {
                     // Older backups stored legacy plaintext facts inside the outer encrypted envelope.
                     // Ignore any device-bound ciphertext from intermediate builds.
                     if (restoreAssistantData) {
-                        if (values.has("memory_enabled")) com.aetherai.app.data.NousMemoryStore.setMemoryEnabled(context, values.optBoolean("memory_enabled", true))
+                        if (values.has("memory_enabled")) {
+                            val expectedEnabled = values.optBoolean("memory_enabled", true)
+                            com.aetherai.app.data.NousMemoryStore.setMemoryEnabled(context, expectedEnabled)
+                            check(com.aetherai.app.data.NousMemoryStore.isMemoryEnabled(context) == expectedEnabled) {
+                                "Restored saved-memory setting failed read-back verification."
+                            }
+                        }
                         val legacyFacts = values.optString("facts_json", "")
-                        if (legacyFacts.isNotBlank()) com.aetherai.app.data.NousMemoryStore.restoreFactsJson(context, legacyFacts)
+                        if (legacyFacts.isNotBlank()) {
+                            com.aetherai.app.data.NousMemoryStore.restoreFactsJson(context, legacyFacts)
+                        }
                     }
                     return@forEach
                 }
-                val editor = context.getSharedPreferences(fileName, Context.MODE_PRIVATE).edit()
+                val expectedValues = linkedMapOf<String, Any>()
+                val editor = backupPreferenceFile(context, fileName).edit()
                 values.keys().forEach { key ->
                     if (!isRestorableBackupPreferenceKey(key)) return@forEach
-                    when (val value = values.opt(key)) {
-                        is Boolean -> editor.putBoolean(key, value)
-                        is Int -> editor.putInt(key, value)
-                        is Long -> editor.putLong(key, value)
-                        is Double -> editor.putFloat(key, value.toFloat())
-                        is String -> editor.putString(key, value)
-                        is JSONArray -> editor.putStringSet(key, (0 until value.length()).map { value.optString(it) }.toSet())
+                    val value = values.opt(key)
+                    if (fileName == "nous_deep_control_guard_v1" && key == "policy_json") {
+                        require(value is String) {
+                            "Restored Deep Control policy must be a JSON string; wrong primitive types are rejected before commit."
+                        }
+                        // Validate before the preference editor is committed so malformed backup
+                        // data cannot make the terminal restore marker point at an unreadable policy.
+                        org.json.JSONObject(value)
+                    }
+                    when (value) {
+                        is Boolean -> { editor.putBoolean(key, value); expectedValues[key] = value }
+                        is Int -> { editor.putInt(key, value); expectedValues[key] = value }
+                        is Long -> { editor.putLong(key, value); expectedValues[key] = value }
+                        is Double -> { val normalized = value.toFloat(); editor.putFloat(key, normalized); expectedValues[key] = normalized }
+                        is String -> { editor.putString(key, value); expectedValues[key] = value }
+                        is JSONArray -> {
+                            val normalized = (0 until value.length()).map { value.optString(it) }.toSet()
+                            editor.putStringSet(key, normalized)
+                            expectedValues[key] = normalized
+                        }
                     }
                 }
-                if (!editor.commit()) throw IllegalStateException("Could not persist restored preferences for $fileName.")
+                check(editor.commit()) { "Could not persist restored preferences for $fileName." }
+                val persistedValues = snapshotBackupPreferenceFile(context, fileName)
+                expectedValues.forEach { (key, expected) ->
+                    check(persistedValues[key] == expected) {
+                        "Restored preference $fileName/$key failed read-back verification."
+                    }
+                }
             }
         }
         if (restoreAssistantData && workspace.has("persistentMemoryJson")) {
             val memoryJson = workspace.optString("persistentMemoryJson", "")
-            if (memoryJson.isNotBlank()) com.aetherai.app.data.NousMemoryStore.restoreFactsJson(context, memoryJson)
-            if (workspace.has("persistentMemoryEnabled")) {
-                com.aetherai.app.data.NousMemoryStore.setMemoryEnabled(context, workspace.optBoolean("persistentMemoryEnabled", true))
+            if (memoryJson.isNotBlank()) {
+                com.aetherai.app.data.NousMemoryStore.restoreFactsJson(context, memoryJson)
+            }
+        }
+        // The enabled/disabled preference is independent of whether this backup contains facts.
+        if (restoreAssistantData && workspace.has("persistentMemoryEnabled")) {
+            val expectedEnabled = workspace.optBoolean("persistentMemoryEnabled", true)
+            com.aetherai.app.data.NousMemoryStore.setMemoryEnabled(context, expectedEnabled)
+            check(com.aetherai.app.data.NousMemoryStore.isMemoryEnabled(context) == expectedEnabled) {
+                "Restored saved-memory setting failed read-back verification."
             }
         }
         if (restoreConnectorTokens) {
@@ -1090,6 +1433,19 @@ object SecureKeyVault {
         val createdConversationIds: Set<String> = emptySet()
     )
 
+    private val systemRestoreLock = Any()
+
+    /**
+     * Global credential/restore lock order: preference-write monitor first, then restore journal.
+     * Credential writers use this same order when checking the unresolved restore marker.
+     */
+    private fun <T> withCredentialAndRestoreLock(block: () -> T): T =
+        AetherSettingsPreferenceWriteLock.withLock { synchronized(systemRestoreLock, block) }
+
+    /** Serialize policy readers/writers with restore journal inspection and rollback. */
+    internal fun <T> withSystemRestoreLock(block: () -> T): T =
+        synchronized(systemRestoreLock, block)
+
     private const val RESTORE_JOURNAL_FILENAME = "nous_restore_transaction_v1.enc"
     private const val RESTORE_JOURNAL_COMMIT_FILENAME = "nous_restore_transaction_v1.committed"
     private const val RESTORE_JOURNAL_PURPOSE = "system_restore_transaction_v1"
@@ -1102,6 +1458,7 @@ object SecureKeyVault {
         "nous_assistant_persona",
         "nous_persistent_memory",
         "nous_triggers_v1",
+        "nous_heartbeat_occurrences_v1",
         "nous_research_workspace"
     )
 
@@ -1220,31 +1577,33 @@ object SecureKeyVault {
         context: Context,
         snapshot: SystemRestoreRollbackSnapshot,
         conversationId: String
-    ): SystemRestoreRollbackSnapshot {
+    ): SystemRestoreRollbackSnapshot = AetherSettingsPreferenceWriteLock.withLock {
+        synchronized(systemRestoreLock) {
         require(com.aetherai.app.data.NousSecurityHardening.isValidConversationId(conversationId)) {
             "Restore attempted to register an invalid conversation identifier."
         }
         check(restoreJournalFile(context).exists() && !restoreJournalCommitFile(context).exists()) {
             "Secure restore journal is unavailable for imported conversation tracking."
         }
-        if (conversationId in snapshot.createdConversationIds) return snapshot
+        if (conversationId in snapshot.createdConversationIds) return@synchronized snapshot
         check(snapshot.createdConversationIds.size < 500) { "Restore exceeds the supported imported conversation count." }
         val updated = snapshot.copy(createdConversationIds = snapshot.createdConversationIds + conversationId)
         persistRestoreRollbackSnapshot(context, updated)
-        return updated
+        updated
+        }
     }
 
     fun captureSystemRestoreRollbackSnapshot(
         context: Context,
         store: ConversationStore
-    ): SystemRestoreRollbackSnapshot {
+    ): SystemRestoreRollbackSnapshot = withCredentialAndRestoreLock {
         val journal = restoreJournalFile(context)
         val commitMarker = restoreJournalCommitFile(context)
         check(!journal.exists() && !commitMarker.exists()) {
             "An earlier restore transaction still needs recovery before another restore can start."
         }
         val snapshots = RESTORE_ROLLBACK_PREFERENCE_FILES.associateWith { fileName ->
-            context.getSharedPreferences(fileName, Context.MODE_PRIVATE).all.mapValues { (_, value) ->
+            snapshotBackupPreferenceFile(context, fileName).mapValues { (_, value) ->
                 if (value is Set<*>) value.filterIsInstance<String>().toSet() else value
             }
         }
@@ -1256,22 +1615,26 @@ object SecureKeyVault {
             preferenceFiles = snapshots,
             conversationIds = existingConversations.map { it.id }.toSet()
         )
+        beforeRestoreRollbackSnapshotPersistForTests?.invoke()
         persistRestoreRollbackSnapshot(context, snapshot)
-        return snapshot
+        snapshot
     }
 
-    private fun markSystemRestoreTerminal(context: Context, state: String): Boolean = runCatching {
-        require(state in setOf("COMMITTED", "ROLLED_BACK"))
-        check(restoreJournalFile(context).exists()) { "Restore journal is missing." }
-        val marker = restoreJournalCommitFile(context)
-        val temporary = java.io.File(context.noBackupFilesDir, "$RESTORE_JOURNAL_COMMIT_FILENAME.tmp")
-        java.io.FileOutputStream(temporary).use { stream ->
-            stream.write(state.toByteArray(Charsets.UTF_8))
-            stream.fd.sync()
+    private fun markSystemRestoreTerminal(context: Context, state: String): Boolean =
+        synchronized(systemRestoreLock) {
+            runCatching {
+                require(state in setOf("COMMITTED", "ROLLED_BACK"))
+                check(restoreJournalFile(context).exists()) { "Restore journal is missing." }
+                val marker = restoreJournalCommitFile(context)
+                val temporary = java.io.File(context.noBackupFilesDir, "$RESTORE_JOURNAL_COMMIT_FILENAME.tmp")
+                java.io.FileOutputStream(temporary).use { stream ->
+                    stream.write(state.toByteArray(Charsets.UTF_8))
+                    stream.fd.sync()
+                }
+                check(temporary.renameTo(marker)) { "Could not atomically persist the restore terminal marker." }
+                true
+            }.getOrDefault(false)
         }
-        check(temporary.renameTo(marker)) { "Could not atomically persist the restore terminal marker." }
-        true
-    }.getOrDefault(false)
 
     fun markSystemRestoreCommitted(context: Context): Boolean =
         markSystemRestoreTerminal(context, "COMMITTED")
@@ -1279,61 +1642,88 @@ object SecureKeyVault {
     private fun markSystemRestoreRolledBack(context: Context): Boolean =
         markSystemRestoreTerminal(context, "ROLLED_BACK")
 
-    fun clearSystemRestoreRollbackSnapshot(context: Context): Boolean {
+    fun clearSystemRestoreRollbackSnapshot(context: Context): Boolean = synchronized(systemRestoreLock) {
         val journal = restoreJournalFile(context)
         val marker = restoreJournalCommitFile(context)
         // A valid commit marker must survive if the journal cannot be deleted.
         // Otherwise a later launch could mistake a committed restore for an interrupted one.
         val journalDeleted = !journal.exists() || journal.delete()
-        if (!journalDeleted) return false
+        if (!journalDeleted) return@synchronized false
         val markerDeleted = !marker.exists() || marker.delete()
-        return markerDeleted
+        markerDeleted
     }
 
-    fun hasUnresolvedSystemRestoreRollback(context: Context): Boolean {
+    fun hasUnresolvedSystemRestoreRollback(context: Context): Boolean = synchronized(systemRestoreLock) {
         val journal = restoreJournalFile(context)
-        if (!journal.exists()) return false
+        if (!journal.exists()) return@synchronized false
         val marker = restoreJournalCommitFile(context)
         val terminalState = if (marker.exists()) runCatching { marker.readText() }.getOrNull() else null
-        return terminalState !in setOf("COMMITTED", "ROLLED_BACK")
+        terminalState !in setOf("COMMITTED", "ROLLED_BACK")
     }
 
-    fun recoverPendingSystemRestore(context: Context, store: ConversationStore): String? {
-        val journal = restoreJournalFile(context)
-        val marker = restoreJournalCommitFile(context)
-        val terminalState = if (marker.exists()) runCatching { marker.readText() }.getOrNull() else null
-        if (terminalState in setOf("COMMITTED", "ROLLED_BACK")) {
-            clearSystemRestoreRollbackSnapshot(context)
-            return null
-        }
-        if (!journal.exists()) return null
-        return runCatching {
-            require(journal.length() <= 16L * 1024L * 1024L) { "Restore journal file exceeds the supported size." }
-            val encrypted = journal.readText()
-            val raw = decryptLocalData(context, RESTORE_JOURNAL_PURPOSE, encrypted)
-            val snapshot = decodeRestoreRollbackSnapshot(raw)
-            // rollbackSystemRestore owns the terminal marker and journal cleanup. Do not
-            // write a second marker after it has safely finalized and removed the journal.
-            val failures = rollbackSystemRestore(context, store, snapshot)
-            if (failures.isEmpty()) {
-                "An interrupted system restore was safely rolled back to the previous data."
-            } else {
-                "An interrupted system restore could not be fully rolled back: " + failures.joinToString(", ") + "."
+    fun recoverPendingSystemRestore(context: Context, store: ConversationStore): String? =
+        withCredentialAndRestoreLock {
+            val journal = restoreJournalFile(context)
+            val marker = restoreJournalCommitFile(context)
+            val terminalState = if (marker.exists()) runCatching { marker.readText() }.getOrNull() else null
+            if (terminalState in setOf("COMMITTED", "ROLLED_BACK")) {
+                clearSystemRestoreRollbackSnapshot(context)
+                NousTriggerEngine.reloadConfirmedSnapshotsFromStorage(context)
+                HeartbeatOccurrenceStore.reloadConfirmedStateFromStorage(context)
+                return@withCredentialAndRestoreLock null
             }
-        }.getOrElse {
-            "An interrupted system restore needs recovery, but the secure rollback journal could not be opened or finalized: " + (it.message ?: "secure storage unavailable") + "."
+            if (!journal.exists()) return@withCredentialAndRestoreLock null
+            runCatching {
+                require(journal.length() <= 16L * 1024L * 1024L) { "Restore journal file exceeds the supported size." }
+                val encrypted = journal.readText()
+                val raw = decryptLocalData(context, RESTORE_JOURNAL_PURPOSE, encrypted)
+                val snapshot = decodeRestoreRollbackSnapshot(raw)
+                // rollbackSystemRestore owns the terminal marker and journal cleanup. Do not
+                // write a second marker after it has safely finalized and removed the journal.
+                val failures = rollbackSystemRestore(context, store, snapshot)
+                if (failures.isEmpty() || failures.all { it == "restore_journal_cleanup" }) {
+                    // A durable ROLLED_BACK marker makes the preference snapshots authoritative
+                    // even when only journal-file deletion remains pending.
+                    NousTriggerEngine.reloadConfirmedSnapshotsFromStorage(context)
+                    HeartbeatOccurrenceStore.reloadConfirmedStateFromStorage(context)
+                    if (failures.isEmpty()) {
+                        "An interrupted system restore was safely rolled back to the previous data."
+                    } else {
+                        "The previous data was safely restored; secure journal cleanup remains pending."
+                    }
+                } else {
+                    "An interrupted system restore could not be fully rolled back: " + failures.joinToString(", ") + "."
+                }
+            }.getOrElse {
+                "An interrupted system restore needs recovery, but the secure rollback journal could not be opened or finalized: " + (it.message ?: "secure storage unavailable") + "."
+            }
         }
-    }
 
     fun rollbackSystemRestore(
         context: Context,
         store: ConversationStore,
         snapshot: SystemRestoreRollbackSnapshot
-    ): List<String> {
+    ): List<String> = withCredentialAndRestoreLock {
+        val terminalMarker = restoreJournalCommitFile(context)
+        val terminalState = runCatching {
+            if (terminalMarker.exists()) terminalMarker.readText() else null
+        }.getOrElse {
+            return@withCredentialAndRestoreLock listOf("restore_terminal_marker_unreadable")
+        }
+        when (terminalState) {
+            "COMMITTED" -> return@withCredentialAndRestoreLock listOf("restore_already_committed")
+            "ROLLED_BACK" -> return@withCredentialAndRestoreLock if (clearSystemRestoreRollbackSnapshot(context)) {
+                emptyList()
+            } else {
+                listOf("restore_journal_cleanup")
+            }
+            null -> Unit
+            else -> return@withCredentialAndRestoreLock listOf("restore_terminal_marker_invalid")
+        }
         val failures = mutableListOf<String>()
         for ((fileName, values) in snapshot.preferenceFiles) {
             runCatching {
-                val editor = context.getSharedPreferences(fileName, Context.MODE_PRIVATE).edit().clear()
+                val editor = backupPreferenceFile(context, fileName).edit().clear()
                 values.forEach { (key, value) ->
                     when (value) {
                         is String -> editor.putString(key, value)
@@ -1375,7 +1765,7 @@ object SecureKeyVault {
                 failures += "restore_journal_cleanup"
             }
         }
-        return failures
+        failures
     }
 
     private const val PREF_VAULT_URI = "persistent_vault_backup_uri"

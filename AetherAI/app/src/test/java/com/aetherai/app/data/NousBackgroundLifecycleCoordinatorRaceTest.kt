@@ -35,12 +35,16 @@ class NousBackgroundLifecycleCoordinatorRaceTest {
         val startupRead = CountDownLatch(1)
         val releaseStartup = CountDownLatch(1)
         val saveFinished = CountDownLatch(1)
+        val enabledPolicyScheduled = CountDownLatch(1)
         val scheduled = mutableListOf<DeepControlPolicy>()
         val recordSchedule = AtomicBoolean(false)
         val failure = AtomicReference<Throwable?>(null)
 
         NousBackgroundLifecycleCoordinator.schedulePolicyForTests = { _, policy ->
-            if (recordSchedule.get()) synchronized(scheduled) { scheduled += policy }
+            if (recordSchedule.get()) {
+                synchronized(scheduled) { scheduled += policy }
+                if (policy.scheduledHeartbeatEnabled) enabledPolicyScheduled.countDown()
+            }
         }
         NousBackgroundLifecycleCoordinator.afterStartupPolicyReadForTests = { policy ->
             // This hook can also observe the later async reconciliation. Only the first
@@ -78,6 +82,10 @@ class NousBackgroundLifecycleCoordinatorRaceTest {
 
         assertFalse("Startup thread did not finish.", startup.isAlive)
         assertFalse("Policy-save thread did not finish.", save.isAlive)
+        assertTrue(
+            "The asynchronous reconciliation never scheduled the owner-enabled policy.",
+            enabledPolicyScheduled.await(5, TimeUnit.SECONDS)
+        )
         failure.get()?.let { error ->
             throw AssertionError(
                 "Background reconciliation worker failed: ${error.javaClass.name}: ${error.message}",

@@ -276,7 +276,11 @@ object ProviderAccountLinker {
     fun validateOAuthState(returnedState: String?, expectedSession: PendingOAuthSession?): Boolean {
         val session = expectedSession ?: return false
         if (session.state.isBlank() || returnedState.isNullOrBlank()) return false
-        return returnedState.trim() == session.state.trim()
+        // OAuth state is an opaque nonce: compare exact UTF-8 bytes without normalization.
+        return MessageDigest.isEqual(
+            returnedState.toByteArray(Charsets.UTF_8),
+            session.state.toByteArray(Charsets.UTF_8)
+        )
     }
 
     fun launchCustomTab(context: Context, uri: Uri) {

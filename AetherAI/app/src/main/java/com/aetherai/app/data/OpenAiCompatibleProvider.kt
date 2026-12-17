@@ -548,9 +548,15 @@ class QuotaAwareRouter(
             } else route.isFreeTier || (!options.freeOnlyMode && options.allowPaidApi)
         }
         if (eligible.isEmpty()) {
-            throw IllegalStateException(
+            val geminiNeedsVerification = (options.freeOnlyMode || !options.allowPaidApi) &&
+                apiKeys["gemini"].orEmpty().isNotBlank() &&
+                routes.any { it.providerId == "gemini" && !it.isFreeTier }
+            val message = if (geminiNeedsVerification) {
+                "Gemini was blocked to protect you from unexpected charges: this API key's project Free Tier has not been confirmed. In Settings > Behavior, enable Gemini Free Tier Confirmed only after checking Google AI Studio shows Free Tier for this project. Otherwise configure a verified free route such as an OpenRouter :free model or an on-device model. Paid routes remain blocked."
+            } else {
                 "No eligible provider route is available. Paid providers remain blocked until Allow Paid Fallback is explicitly enabled."
-            )
+            }
+            throw IllegalStateException(message)
         }
         return eligible
     }

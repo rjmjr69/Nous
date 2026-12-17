@@ -1,6 +1,8 @@
 name: NOUS Android CI — committed source
 
-# Build368: validate the committed Android source tree on main and every PR targeting main.
+# Validate the committed Android source tree, Full/Lite tests, lint, APK assembly and size gates.
+# Every PR targeting main requires fresh exact-head evidence; stale branch runs are never reused.
+# This branch is mainline-synchronized; re-run Full/Lite after the scheduler and phone repairs.
 
 on:
   push:
