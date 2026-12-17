@@ -1,3 +1,65 @@
+# Consolidated implementation checkpoint — 2026-12-17 02:22 UTC
+
+## Mainline
+
+- Main remains `d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed`.
+- Build378 / 1.10.324 / code378 remains the latest integrated release.
+- Build379 is not merged or physically accepted yet.
+
+## PR #210 — consolidated integration candidate
+
+- PR #210 targets main; branch `feature/unified-capability-catalog-20261216`.
+- Exact head after the first CI fix: `c2ab9d1b96265b20fb6b04e65bfd89a3bccea40f`.
+- Consolidates all Build379 reliability work from PR #207 with the unified capability catalog and the four source adapters: AgentToolRegistry, ProviderCatalog, AppFunctions and MCP.
+- Initial Full/Lite CI failed at `UnifiedCapabilityCatalogTest.kt:443` because the new test treated optional `endpointFingerprint` as non-null. Fixed using a safe-call assertion in commit `c2ab9d1`.
+- Rerun Android CI: run `49958481870`, job `153987555678`, in progress.
+- Rerun process-death/no-replay: run `49958481920`, job `153987552224`, in progress.
+- Exact-head docs hygiene: run `49958481881`, job `153987548247`, passed.
+- Exact-head continuity: run `49958481879`, job `153987564142`, passed.
+- Do not merge until Android and process-death checks pass and an independent approving review is obtained.
+- PR #207 remains open only as the original Build379 review record; close it as superseded after PR #210 passes. Do not merge both.
+- PR #209 was closed as superseded; its code is preserved in PR #210.
+
+## PR #211 — FunctionGemma local tool-router POC
+
+- Branch `feature/functiongemma-local-tool-router-20261217`.
+- Exact head: `cd7a0a71732897ccc4a7e8bd2f6b58305484208a`.
+- Existing LocalDeviceProvider already lists FunctionGemma 270M in the recommended model catalog; no duplicate model entry was added.
+- Main-source proposal router validates owner session, app-private model path, current registered read-only tools, exactly one known call and bounded JSON; it does not execute.
+- Full-only LiteRT-LM adapter uses CPU, deterministic sampling, manual tool calls and closes the engine after one proposal. `automaticToolCalling=false`; the OpenApiTool executor throws if invoked.
+- All proposals must still pass through `NousAgentToolRuntime.executeReadOnlyCall`.
+- No UI, dedicated model-path preference, model download, automatic routing or MainActivity integration yet.
+- Android Full/Lite run `49958367897`, job `153987165872`, in progress.
+- Process-death/no-replay run `49958367812`, job `153987165511`, in progress.
+- Docs hygiene run `49958367783`, job `153987165592`, passed.
+- No physical Galaxy S23 acceptance is claimed.
+
+## PR #208 — mission/research documents
+
+- Latest documentation branch head before this handoff update: `ba56537cd0f3b94e0ffef00009f93025902c9122`.
+- Previous exact-head docs hygiene/continuity passed on `53b2666d55b1058b9eb220cc20b2c0dafc623e89`; later FunctionGemma and workstream ledger updates require fresh exact-head checks.
+- Manual agent-state continuity validation on the latest state JSON passed; CI rerun remains pending.
+
+## FunctionGemma evaluation requirements
+
+- FunctionGemma is a tool selector, not a general chat provider.
+- Base model accuracy is limited; do not enable automatic routing based on installation alone.
+- Build a NOUS-specific 300–500 example evaluation set; measure exact tool/argument accuracy, abstention and unsafe-proposal rates.
+- Benchmark cold/warm latency, peak memory, thermals and battery on the actual Galaxy S23. S23 Ultra public results are not a guarantee for the base S23.
+- Model weights remain optional, user-initiated and subject to Gemma terms. Start with engine unload after each proposal to preserve idle RAM.
+
+## Next actions
+
+1. Finish PR #210 Android Full/Lite and process-death reruns; fix failures immediately.
+2. Finish PR #211 Full/Lite and process-death checks.
+3. Obtain independent review; after PR #210 passes, merge it and close PR #207 as superseded.
+4. Verify resulting-main Full/Lite APK artifacts, version metadata and SHA-256; then perform actual Galaxy S23 installation and ordinary-question acceptance.
+5. Add dedicated FunctionGemma model-path import/settings and held-out evaluation; do not auto-download.
+6. Complete Connected Apps/Gemini AppFunctions device testing and implement bounded A2A client over existing Ktor.
+7. Rerun PR #208 docs hygiene and continuity on its latest final documentation head before merge.
+
+---
+
 # Implementation update — 2026-12-17 02:14 UTC
 
 - PR #208 mission/research branch latest head before this handoff update: `197d4b322d291e2923065fead21e42db45875fbd`. It now documents the four source adapters in PR #209. Previous exact-head docs hygiene/continuity passed on `53b2666d55b1058b9eb220cc20b2c0dafc623e89`; the later research/roadmap/decision/state updates require a fresh exact-head rerun.
