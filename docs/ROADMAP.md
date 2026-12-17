@@ -1,4 +1,11 @@
 # NOUS Roadmap v2 — Build System That Cannot Drift
+
+## Live checkpoint — 2026-12-17 14:47 UTC
+
+Main `6c360b88e494770e09a364e6989e048a12eaa951` remains Build378 / 1.10.324 / versionCode 378. Build380 candidate PR #210 is open on exact head `599af8255e7c2fde94967dd63085d1dfbeb27321` (base main; 376 ahead / 0 behind; unmerged). Exact-head process-death `49988088671`, docs hygiene `49988088744`, and continuity `49988088784` passed. Android CI `49988088708` failed: 930 Full tests completed, 3 failed — one LocalDeviceProvider runtime-availability NPE and two unsupported-on-device fallback ProviderExceptions. Job `154085005764`; diagnostics artifact `17086430675`. No Build380 APK is verified. Next: inspect XML stack traces, repair without weakening tests, then rerun all exact-head gates.
+
+The product direction remains keyless-first install-and-use: Android-managed inference where runtime-supported, optional user-approved local model, deterministic Android capabilities, unified interoperability, transparent remote egress and fail-closed Free Only. Kotlin 2.5.0 remains an isolated canary after Build380 stabilizes.
+
 ## 2026-12-17 implementation checkpoint — Build380 candidate
 
 **Active integration work:** PR #210, `feature/unified-capability-catalog-20261216`. The latest source changes include keyless Gemini Nano Prompt API support, a router fix that advances on `UNSUPPORTED_CAPABILITY`, native system instructions and bounded role-tagged history, optional verified Qwen3 0.6B local model download/import, serialized LiteRT-LM engine lifecycle, safe model deletion, and keyless-first onboarding. The broad application data-package R8 keep rule has been removed; release mapping/usage and reflection/JNI validation remain open.
