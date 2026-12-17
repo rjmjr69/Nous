@@ -7,6 +7,7 @@ import com.aetherai.app.data.LocalDeviceProvider
 import com.aetherai.app.data.ProviderCatalog
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -187,7 +188,7 @@ class LocalDeviceProviderTest {
     }
 
     @Test
-    fun modelVaultDeletionCannotDeleteFilesOutsideItsPrivateDirectory() {
+    fun modelVaultDeletionCannotDeleteFilesOutsideItsPrivateDirectory() = runBlocking {
         val context = org.robolectric.RuntimeEnvironment.getApplication()
         val outside = java.io.File(context.filesDir, "keep-me.litertlm").apply {
             writeBytes(ByteArray(2048) { 3 })
