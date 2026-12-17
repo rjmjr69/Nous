@@ -92,3 +92,17 @@ Use spring-based motion for gesture-driven changes; use short tweens for simple 
 - Inspect exact-head artifact provenance, package/version, APK size and SHA-256.
 - Owner physically installs the exact ARM64 artifact and checks idle, chat, voice, task, navigation, keyboard, large font and reduced motion.
 - Only call the GUI integrated after merge and exact-main validation. A mockup or branch artifact is not an integrated release.
+
+
+## Owner-selected assistant identity — Aether Seed hybrid
+
+The owner selected a hybrid of face concepts 2 and 3, with the external rings/orbits from concept 3 removed. Implemented in `CustomBrandGraphics.kt` as the ringless **Aether Seed** vector mark.
+
+- Combines concept 3's poised, vertical seed silhouette with concept 2's connected, three-turn ribbon/current.
+- No external ring, orbit, circular enclosure, detached satellite dots, eyes, mouth, robot head or stock chatbot symbol.
+- Uses the existing restrained cyan/ice-blue and violet palette with an internal glass highlight; no new asset, font, library, permission or network dependency.
+- Preserves a single 1.35-second entrance and a fully static resting state; Android animator-off/reduced-motion remains settled.
+- Existing `NousAetherSigil` call sites retain the same API, so welcome, compact identity and message use remain compatible.
+- This is an original NOUS vector design goal, not a claim that no similar shape exists anywhere. A prior-art/trademark review is required before any uniqueness guarantee.
+
+Next GUI work: use the same design grammar to refine the original Chat/Tasks/Search/More glyph family and composer/send/voice controls; test 24dp/32dp/88dp rendering, contrast, TalkBack labels, 48dp touch targets, dark/light mode, frame time and screenshots on the owner handset. Do not add persistent controls or decorative animation.
