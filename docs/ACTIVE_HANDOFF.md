@@ -1,17 +1,38 @@
-# Build380 compile-repair checkpoint — 2026-12-17T15:50:49Z
+# Build380 exact-head APK checkpoint — 2026-12-17T16:18:00Z
 
-**Live main:** `6c360b88e494770e09a364e6989e048a12eaa951` (Build378 / 1.10.324 / versionCode 378). **Active candidate:** PR [#210](https://github.com/rjmjr69/Nous/pull/210), branch `feature/unified-capability-catalog-20261216`, Build380 / 1.10.326 / versionCode 380. Candidate remains open, unmerged and not device-accepted.
+**Mainline truth:** `main` remains `6c360b88e494770e09a364e6989e048a12eaa951`, Build378 / 1.10.324 / versionCode 378. Build380 / 1.10.326 / versionCode 380 remains open and unmerged in PR [#210](https://github.com/rjmjr69/Nous/pull/210).
 
-**Current exact source head:** `6ca598a93878cd0bd210d0e1b2df37a40e48c760` (418 ahead / 0 behind main). This commit adds the missing closing brace at the end of `BehaviorSettingsSection` in `AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt`, restoring `NousApp` and the subsequent composables to top-level scope. The repair is minimal; no test was weakened.
+**Candidate:** branch `feature/unified-capability-catalog-20261216`; exact PR head `0fd362f38b9c93e9f62a6b4fa3e0ad7e758b4133`; application-source compile repair `6ca598a93878cd0bd210d0e1b2df37a40e48c760`. Android CI run `50093596931` built PR merge ref `210/merge`, source commit `1456bba8a2638dfcf5a94849c4ac7628e31500e2`, with PR head `0fd362f38b9c93e9f62a6b4fa3e0ad7e758b4133`.
 
-**Forensic failure evidence:** Android run `50092448802`, job `154442088622`, failed on superseded head `e087daafa47b8507c0b73e451b5b2e89a58f6436`. The root compiler finding was `Modifier 'private' is not applicable to 'local function'` at line 3369 and final `Expecting '}'` at line 11993. The unresolved `NousApp`, composable and callback errors were parser-scope cascades from that missing brace. The exact-head Android build must rerun on `6ca598a` before this repair is considered verified.
+**Compile failure and repair:** run `50092448802` failed on superseded source `e087daafa47b8507c0b73e451b5b2e89a58f6436` because `BehaviorSettingsSection` lacked a closing brace before `NousApp`. Commit `6ca598a` repaired the scope error; no tests were weakened. The repaired source passed the new Full/Lite build.
 
-- Old-head process-death run `50092448536`, job `154442043497`, was still in progress at last query on `e087da`; let it finish and retain it as historical evidence only.
-- Old-head Docs hygiene `50092448641` and Continuity `50092448541` passed, but do not validate the new source commit.
-- No workflow run was visible yet for `6ca598a` when this checkpoint was written. Query both PR and push events; if no fresh run appears, trigger the normal exact-head workflows without bypassing required gates.
-- Earlier main Build378 APKs are available but are not Build380 and do not contain this candidate's keyless AI/interoperability changes.
+## Exact-head validation — all automated gates passed
 
-**Next action:** obtain fresh Full/Lite tests, lint, R8, APK assembly, four size gates, SBOM/OSV, process-death/no-replay, docs hygiene and continuity on the current exact PR head; then download and verify the Full/Lite Debug APKs. Keep the PR body and machine ledger synchronized with the live SHA.
+- Android Full/Lite tests, lint, R8, Debug/Release APK assembly, four APK size budgets, CycloneDX SBOM and OSV: run `50093596931`, job `154446296779` — **success**.
+- Process-death/no-replay: run `50093596889`, job `154446117846` — **success**.
+- Docs hygiene: run `50093597137` — **success**.
+- Continuity: run `50093596886` — **success**.
+- Diagnostics XML: 944 Full unit tests and 944 Lite unit tests; zero failures, errors or skips. OSV returned no findings.
+
+## Verified Build380 test artifacts
+
+- Full Debug: 51,916,086 bytes; package `com.aetherai.app`; SHA-256 `679b168e29517df69fec49cb6e816fe239953a077e1321cc7d10c17f66b4447a`.
+- Lite Debug: 31,137,659 bytes; package `com.aetherai.app.lite`; SHA-256 `ec29a0fa68466d4a28734055aad0ce6493a59d1f8e48d4098dfdbea78039547d`.
+- VersionName `1.10.326`, versionCode `380`; package IDs are confirmed by `AetherAI/app/build.gradle.kts`.
+- Full Release: 25,420,373 bytes; Lite Release: 4,871,357 bytes. Both passed R8 and their 32 MiB / 16 MiB release budgets.
+- Debug APKs are `DEBUG_TEST_ONLY`; release signing and artifact attestations are deferred until a production release. Do not describe these as production-signed release APKs.
+- Artifact IDs: APK archive `17134889059`; diagnostics `17134878919`; source archive `17135119942`; supply-chain evidence `17135224690`. The APK archive SHA-256 is `5e4327d0e675cd03653f143b87262efbb67b840f5238bb33e5919ebf3b8acf80`.
+- SBOM: CycloneDX 1.6, 316 components, SHA-256 `052f1bd7158157e168f0ce43d9ddd5e3975a86a55ab63e6bbbc61e97062c41a6`. OSV findings: zero.
+
+## Owner/device and review gates still open
+
+- Physical Galaxy S23 Ultra install and ordinary-Q&A acceptance are not yet performed. Use Full first: S23 Ultra is not on Google's published direct Gemini Nano support list; test the optional Qwen3 0.6B local setup/inference. Lite excludes LiteRT-LM and is suitable for GUI-only comparison on this device.
+- Verify install/signature compatibility and 16 KB alignment; neither is claimed from this CI result. Test inference correctness, RAM, thermal and battery behavior.
+- PR #210 remains open/unmerged. All 23 inline review threads are resolved, but recorded automated reviews are COMMENTED, not an independent human approval.
+- Before any production caller relies on catalog readiness, bind Context7's query-docs and resolve-library-id approval/fingerprints together and bind Penpot inspection approval/fingerprint to the actual fixed bridge definition. Keep discovery separate from execution authority.
+- Do not remove the unified capability catalog or keyless changes in response to the automated #207 out-of-scope warning; these are the explicit Build380/#210 mission.
+
+**Next action:** deliver the verified Full Debug APK for physical Q&A testing; in parallel, complete the Context7/Penpot compound approval review, obtain independent approval, and archive the verified Build380 APKs, source, diagnostics and SBOM in Dropbox. Build378 remains the last integrated mainline release until #210 is approved, merged and post-merge main CI passes.
 
 ---
 
