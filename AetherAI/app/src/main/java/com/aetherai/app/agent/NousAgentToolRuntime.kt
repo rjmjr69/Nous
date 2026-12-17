@@ -71,7 +71,10 @@ class NousAgentToolRuntime private constructor(
         return UnifiedCapabilityCatalog(
             listOf(
                 AgentToolRegistryCapabilitySource(registry),
-                ProviderCatalogCapabilitySource(\n                    stateForModel = providerStateForModel,\n                    configuredModelIds = configuredProviderModelIds\n                ),
+                ProviderCatalogCapabilitySource(
+                    stateForModel = providerStateForModel,
+                    configuredModelIds = configuredProviderModelIds
+                ),
                 appFunctions,
                 McpCapabilityCatalogSource(mcpEntries)
             )
