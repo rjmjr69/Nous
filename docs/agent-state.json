@@ -1419,15 +1419,19 @@
     "status": "ACCEPTED_BINDING",
     "path": "docs/decisions/0001-interoperable-agent-orchestrator.md",
     "scope": "All branches, PRs, builds, runtime integrations, docs and future agents",
-    "summary": "NOUS is the sole front-facing assistant and trusted orchestration authority; local/free-first; supported APIs only; no consumer chatbot UI automation, embedded secrets, silent billing, model self-authorization or unapproved cloud egress.",
+    "summary": "NOUS is the sole front-facing assistant and trusted orchestration authority; local/free-first; supported APIs only; no consumer chatbot UI automation, embedded secrets, silent billing, model self-authorization or unapproved cloud egress. Priority references: Knotwork typed pipeline/MCP/approval; Mobile Agent verified model catalog and WorkManager download; PokeClaw keyless Gemma4 local proof; EdgeCat planner/evaluator; MCP-Phone-Use test-only relay.",
     "comparative_projects": [
+      "Knotwork",
+      "Mobile Agent",
+      "PokeClaw",
+      "EdgeCat",
       "PalmClaw",
       "Kiora",
       "Jandal AI",
       "Droy",
       "MagicPhone",
-      "Mobile Agent",
-      "Mobilerun"
+      "Mobilerun",
+      "MCP-Phone-Use"
     ],
     "adoption": "Research/adapt patterns only; no third-party agent runtime dependency approved."
   },
