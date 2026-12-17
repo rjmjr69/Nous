@@ -106,3 +106,8 @@ The owner selected a hybrid of face concepts 2 and 3, with the external rings/or
 - This is an original NOUS vector design goal, not a claim that no similar shape exists anywhere. A prior-art/trademark review is required before any uniqueness guarantee.
 
 Next GUI work: use the same design grammar to refine the original Chat/Tasks/Search/More glyph family and composer/send/voice controls; test 24dp/32dp/88dp rendering, contrast, TalkBack labels, 48dp touch targets, dark/light mode, frame time and screenshots on the owner handset. Do not add persistent controls or decorative animation.
+
+
+## Header and glyph refinement — 2026-12-17
+
+The active ChatTopBar now uses the ringless Aether Seed directly at 36dp, removing the enclosing circular frame, decorative glints and continuously animated logo glow. The More action uses the bespoke NOUS three-node glyph and a 48dp touch target. The menu's functional destinations remain unchanged. This is a visual simplification, not a navigation removal. Exact-head CI and physical-device inspection are pending.
