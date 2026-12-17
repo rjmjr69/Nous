@@ -403,3 +403,14 @@ Latest code commit: `c2e407f6a1ab7137e16eb1fd5d791261539f1a63`. The subsequent c
 - Changelog and continuity ledger updated. First continuity run `50133915603` failed because the ledger used unsupported custom status labels and omitted exact-head fields. The state schema was repaired in commit `ce04ac12353c570455f2ddaacff933d7b4edbf6e`; a fresh continuity/docs run is required.
 - Android Full/Lite run `50133915691` and process-death run `50133915503` were in progress on the preceding PR head. Check the latest exact-head runs before any APK claim.
 - Required acceptance remains: fresh APK after this code change; owner verifies top-right CLOSE and Android Back while transfer is active, transfer continues after close, guide can reopen with progress retained, and Cancel removes the incomplete file. Do not call fixed before the physical-device retest.
+
+## CI findings after AI interoperability research documentation — 2026-12-17
+
+- Latest PR #210 source/docs head before this handoff note: `0153e27fb4e7df095113ec70b856e9ff7fd21885`.
+- Docs hygiene run `50136439594` (#1467) passed on `6affabf23772c19ac77e51423c657c77e62155b6`.
+- Android CI run `50136439631` (#4277) failed in the committed-source verification step before Gradle tests/build. Its source-tree/bootstrap checks passed, but the integrated continuity validator rejected `active_integration_candidate.checks[2..6].head_sha` because those fields still referenced stale `7c196b2` while the candidate checkpoint had advanced to `782b220`. Gradle tests, lint, APK assembly, SBOM and OSV were skipped. This is a documentation-ledger validation failure, not an observed Kotlin compile/test failure.
+- Continuity run `50136439596` (#1487) reported the same stale SHA mismatch. Commit `0153e27fb4e7df095113ec70b856e9ff7fd21885` aligns the five check entries to candidate checkpoint `6affabf23772c19ac77e51423c657c77e62155b6`.
+- Process-death run `50136439724` (#1470) was still running at the last observation; its job `154597169590` must be polled.
+- New exact-head CI after the ledger correction is required. No current-head Full/Lite build or fresh APK is verified. Do not use the older Build380 artifact as evidence for the download-panel fix or research update.
+
+**Next action:** obtain fresh workflow runs for the corrected candidate, confirm continuity passes, then finish Full/Lite and process-death. Only after a successful current-head Android run should the Full/Lite artifacts be retrieved and inspected.
