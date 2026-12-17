@@ -364,7 +364,7 @@ private fun isValidHttpsOrigin(raw: String?): Boolean {
     return uri.isAbsolute &&
         uri.scheme.equals("https", ignoreCase = true) &&
         !uri.host.isNullOrBlank() &&
-        uri.port in -1..65535 &&
+        (uri.port == -1 || uri.port in 1..65535) &&
         uri.rawUserInfo == null &&
         uri.rawPath.orEmpty() in setOf("", "/") &&
         uri.rawQuery == null &&
