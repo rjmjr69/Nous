@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T06:20:00Z",
+  "updated_at_utc": "2026-12-17T06:25:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -2401,6 +2401,15 @@
     "firebaseAiLogic": {
       "status": "research-only",
       "blocker": "owner-controlled Firebase project and production App Check configuration are not present"
-    }
+    },
+    "decisions": [
+      "Kotlin 2.5.0 is compatible with the current KGP matrix for AGP 9.1.1 and Gradle 9.3.1; official KSP quickstart pairs Kotlin 2.5.0 with KSP 2.3.15.",
+      "After Build380 stabilizes, test Kotlin/Compose plugin 2.5.0 + KSP 2.3.15 as an isolated canary; keep AGP/Gradle unchanged unless a separate compatibility issue requires it.",
+      "Upgrade Compose BOM separately from the Kotlin compiler and provider changes.",
+      "Use Firebase AI Logic only after owner project/App Check setup and Free Only guard.",
+      "Benchmark alternate quantized models on physical device before replacing Qwen starter.",
+      "Verify 16 KB alignment before release."
+    ],
+    "summary": "Kotlin 2.5.0 + KSP 2.3.15 compatibility; Compose BOM 2026.12.00; ML Kit Prompt/Decisions/Agent; Firebase AI Logic no-user-key cloud fallback; LiteRT-LM 0.20.2 source vs 0.20.1 Android AAR; INT4 model/KV cache; R8/native/ABI/16 KB alignment; baseline profiles; battery/network efficiency."
   }
 }
