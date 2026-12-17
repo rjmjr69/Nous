@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T04:13:30Z",
+  "updated_at_utc": "2026-12-17T04:15:30Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -467,7 +467,7 @@
     "Independent human approval remains required; automated review is not approval.",
     "Owner ARM64 installation and ordinary-question/interrupted-turn acceptance remain pending."
   ],
-  "next_action": "Poll run 49973692030. Confirm whether the social native-share simplification compiles and tests; rerun process-death on final exact head. Then inspect artifacts and R8 size breakdown before further cuts.",
+  "next_action": "Poll run 49974119233 for tests/lint/APK assembly; query latest branch ref and poll the process-death workflow triggered after the latest docs commit. Once green, verify APK hashes/sizes and compare R8/Dex/native/resource breakdowns.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -604,7 +604,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Finish exact-head Build380 validation and inspect Full/Lite size evidence. Continue reducing optional surfaces safely, then merge only after all required gates and independent review.",
+  "next": "Complete Build380 exact-head Full/Lite validation and process-death. Inspect artifact size breakdowns before any further dependency or permission removal. Continue optional feature review; keep main unchanged.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -1804,6 +1804,66 @@
       "started_at": "2026-12-17T04:11:36Z",
       "last_checked_at": "2026-12-17T04:13:30Z",
       "next_action": "Passed on exact source head."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49974119233",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "b7f4edd1fc45ccc1f31ea9f6bf0def7d7244c5eb",
+      "workflow": "NOUS Android CI — committed source",
+      "job_ids": [
+        "154039282776"
+      ],
+      "status": "in_progress",
+      "conclusion": null,
+      "started_at": "2026-12-17T04:14:45Z",
+      "last_checked_at": "2026-12-17T04:15:30Z",
+      "next_action": "Poll Full/Lite unit tests, lint, APK assembly, size evidence and SBOM/OSV."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49974119243",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "b7f4edd1fc45ccc1f31ea9f6bf0def7d7244c5eb",
+      "workflow": "NOUS Android agent process-death recovery test",
+      "job_ids": [
+        "154039284951"
+      ],
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-12-17T04:14:45Z",
+      "last_checked_at": "2026-12-17T04:15:30Z",
+      "next_action": "Cancelled by subsequent docs sync; rerun on latest exact head."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49974119267",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "b7f4edd1fc45ccc1f31ea9f6bf0def7d7244c5eb",
+      "workflow": "Docs hygiene",
+      "job_ids": [
+        "154039274388"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-17T04:14:45Z",
+      "last_checked_at": "2026-12-17T04:15:30Z",
+      "next_action": "Passed on current handoff checkpoint."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49974119155",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "b7f4edd1fc45ccc1f31ea9f6bf0def7d7244c5eb",
+      "workflow": "NOUS Agent Continuity Gate",
+      "job_ids": [
+        "154039274059"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-17T04:14:45Z",
+      "last_checked_at": "2026-12-17T04:15:30Z",
+      "next_action": "Passed on current handoff checkpoint."
     }
   ],
   "deferred_workstreams": [
@@ -2101,8 +2161,8 @@
     "branch": "feature/unified-capability-catalog-20261216",
     "base_branch": "main",
     "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
-    "latest_observed_head_sha": "a9e5ad76f363f4f4cef5297f12d582b8910349ce",
-    "latest_source_head_sha": "1d578ec7b1b24fdba9e122e5d839b3550af80658",
+    "latest_observed_head_sha": "20999160e5b9231b64891ce1a7541e9e5d8d9fff",
+    "latest_source_head_sha": "7f43aa89400bf387bff81166ba2b8d9e88f4f795",
     "version_commit_sha": "54d21434ca72ac5d4d07cdd1bdfb8e482989d5f5",
     "build_number": 380,
     "version_name": "1.10.326",
@@ -2139,7 +2199,7 @@
       "source_head_docs_hygiene": "success",
       "source_head_continuity_run": 49969806479,
       "source_head_continuity": "success",
-      "build380_exact_head": "Android CI run 49973692030 is in progress on source SHA 1d578ec7b1b24fdba9e122e5d839b3550af80658; docs hygiene 49973692013 and continuity 49973691985 passed on the same SHA. Process-death 49973692074 was cancelled by the next docs sync; rerun exact latest head. No APK yet.",
+      "build380_exact_head": "Android CI run 49974119233 is in progress on docs head b7f4edd1fc45ccc1f31ea9f6bf0def7d7244c5eb, with source head 7f43aa89400bf387bff81166ba2b8d9e88f4f795; docs hygiene 49974119267 and continuity 49974119155 passed. Process-death 49974119243 was cancelled by a later docs sync. Re-fetch latest branch head and require fresh process-death.",
       "apk_artifacts": "none verified for Build380",
       "build380_source_verification_failure": {
         "head_sha": "1dd23bc1ce6518a9dc64ca232317d1f3feadec67",
@@ -2149,7 +2209,7 @@
         "repair": "ci/test_build378_acceptance_contract.py now requires versionCode 380 and versionName 1.10.326"
       }
     },
-    "next_action": "Poll 49973692030; inspect compile/tests/lint and artifacts. Rerun process-death on the final exact head. After successful Full/Lite artifacts, compare APK Analyzer/R8 reports and continue image/research/background feature impact audit.",
+    "next_action": "Poll exact-head Android CI after source verification. Re-run process-death on latest head. On green tests, inspect Full/Lite APK Analyzer/R8/dependency and artifact size evidence; continue auditing image generation, research workspace and background automation.",
     "source_head_after_ci_contract_fix": "2701ee7b796242569b263227aa0a17ad0c9ae072",
     "latest_docs_checkpoint_sha": "e330028e506484ed805f847a2942e0c8fa5ab3f1",
     "review_context": "An earlier CodeRabbit pre-merge check still described PR #207 scope and suggested moving the capability catalog/keyless files to PR #210. Those changes are intentionally in this PR because #210 is the current capability/keyless mission. Do not remove them as out of scope; re-run review on the current PR head. The Gemini Nano lifecycle/prompt findings and Penpot bridge approval/fingerprint finding have been addressed.",
@@ -2158,13 +2218,13 @@
   "lean_core_audit": {
     "audit_date": "2026-12-17",
     "document": "docs/LEAN_CORE_AND_FEATURE_TRIM_PLAN_2026-12-17.md",
-    "status": "INITIAL_AUDIT_COMPLETE; FOUR_LOW_RISK_TRIMS_COMMITTED; EXACT_HEAD_ANDROID_VALIDATION_IN_PROGRESS; APK_SIZE_ATTRIBUTION_PENDING",
+    "status": "INITIAL_AUDIT_COMPLETE; FIVE_LOW_RISK_TRIMS_COMMITTED; EXACT_HEAD_ANDROID_VALIDATION_IN_PROGRESS; APK_SIZE_ATTRIBUTION_PENDING",
     "branch": "feature/unified-capability-catalog-20261216",
-    "code_source_sha": "1d578ec7b1b24fdba9e122e5d839b3550af80658",
+    "code_source_sha": "7f43aa89400bf387bff81166ba2b8d9e88f4f795",
     "observed_metrics": {
-      "kotlin_main_source_files": 130,
-      "main_activity_lines": 12222,
-      "main_activity_bytes": 692335,
+      "kotlin_main_source_files": 128,
+      "main_activity_lines": 12140,
+      "main_activity_bytes": 686715,
       "direct_runtime_dependency_declarations": 16,
       "built_in_provider_entries": 11,
       "full_only_local_runtime": "com.google.ai.edge.litertlm:litertlm-android:0.20.1"
@@ -2197,7 +2257,9 @@
       "Material icons, Guava/AppFunctions, WorkManager and native/DEX contribution need exact APK Analyzer/R8 evidence before removal.",
       "Manifest permissions are optional capability declarations; request only contextually and do not delete before tracing use.",
       "The first continuity run after the trim failed because four new process_registry records had empty job_ids; actual job identifiers and results have now been recorded. The source-verification failure on the same head was the same ledger validation failure, not an identified Kotlin compile failure.",
-      "Social integration was reduced to native ACTION_SEND/share-sheet handoff. The old session UI no longer existed, yet stale OpenSocialSession commands still promised it; these paths and WebView cookie APIs are now removed."
+      "Social integration was reduced to native ACTION_SEND/share-sheet handoff. The old session UI no longer existed, yet stale OpenSocialSession commands still promised it; these paths and WebView cookie APIs are now removed.",
+      "The direct runtime dependencies inspected all have active call sites: DataStore for durable agent grants/idempotency, Ktor for MCP SDK transport, OkHttp for provider/network clients, WorkManager for scheduled automation, Tink for encrypted vault/skill storage, AndroidX Browser for OAuth Custom Tabs, and ML Kit for keyless Gemini Nano. No direct runtime dependency was identified as obviously unused.",
+      "ACCESS_WIFI_STATE is used indirectly through WifiManager; BLUETOOTH_CONNECT is used through BluetoothManager and declared in the capability registry. Do not remove these permissions based only on a search for the literal permission string in source."
     ],
     "next_actions": [
       "Poll Android Full/Lite tests, lint, APK assembly and process-death/no-replay on the latest source head.",
@@ -2225,6 +2287,11 @@
       {
         "change": "Removed embedded social login/session browser, WebView cookies, authenticated scraping compatibility and stale OpenSocialSession command; preserved owner-reviewed native share handoff.",
         "commit": "1d578ec7b1b24fdba9e122e5d839b3550af80658",
+        "apk_size_impact": "UNVERIFIED"
+      },
+      {
+        "change": "Removed unused PromptTemplateLibrary.kt after confirming no production call sites for NousPromptTemplate, builtInTemplates or formatCatalogMarkdown.",
+        "commit": "7f43aa89400bf387bff81166ba2b8d9e88f4f795",
         "apk_size_impact": "UNVERIFIED"
       }
     ]
