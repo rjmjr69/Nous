@@ -37,7 +37,9 @@ class NousAgentToolRuntime private constructor(
      */
     fun capabilityCatalogSnapshot(
         appFunctionsEnabled: Boolean = false,
-        mcpEntries: () -> Collection<McpCapabilityCatalogEntry> = { emptyList() }
+        mcpEntries: () -> Collection<McpCapabilityCatalogEntry> = { emptyList() },
+        configuredProviderModelIds: Map<String, Set<String>> = emptyMap(),
+        providerStateForModel: ((ProviderSpec, ModelPreset) -> CapabilityState)? = null
     ): CapabilityCatalogSnapshot {
         val owner = currentOwnerSessionId()
         val ownerUnlocked = owner.isNotBlank() && hasOwnerTaskAccess()
@@ -69,7 +71,7 @@ class NousAgentToolRuntime private constructor(
         return UnifiedCapabilityCatalog(
             listOf(
                 AgentToolRegistryCapabilitySource(registry),
-                ProviderCatalogCapabilitySource(),
+                ProviderCatalogCapabilitySource(\n                    stateForModel = providerStateForModel,\n                    configuredModelIds = configuredProviderModelIds\n                ),
                 appFunctions,
                 McpCapabilityCatalogSource(mcpEntries)
             )
