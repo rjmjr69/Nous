@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T18:20:00Z",
+  "updated_at_utc": "2026-12-17T18:34:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -471,10 +471,10 @@
     {
       "pr": 223,
       "branch": "feature/android-permission-safety-sms-flow-20261217",
-      "head": "f72dc98295f103f66f1cca0b98b92eee80b6adab",
+      "head": "57b378c02483a31a1844e500ddca977b5d093830",
       "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
       "ahead_behind": {
-        "ahead": 2,
+        "ahead": 4,
         "behind": 0
       },
       "status": "IMPLEMENTATION_COMMITTED_CI_PENDING",
@@ -514,19 +514,19 @@
         "Physical-device tests on Galaxy S23 Ultra and Android 17-compatible emulator before merge.",
         "Independent human review and exact-head Full/Lite/process-death/docs/continuity checks."
       ],
-      "next": "Open PR #223, run exact-head CI, repair failures in this branch, then complete device acceptance and review. Continue the Sharesheet adapter after this permission-safe messaging slice is validated."
+      "next": "PR #223 is open. Run exact-head Full/Lite, lint, R8, SBOM/OSV, process-death/no-replay, docs hygiene and continuity; repair failures in this branch, then complete device acceptance and independent review."
     }
   ],
   "dropbox": {
     "latest_archived_apk_set": "Build378 exact-main APK archive from workflow 49412900410; four canonical Dropbox archive files confirmed by metadata and content_hash.",
     "build377_gui_run_2810_archived": false,
     "combined_pr166_artifacts_archived": false,
-    "status": "Dropbox Paper revisions 117/289/216/213 are synchronized to main 4426258. Refresh the Paper checkpoint after the timezone-import repair and successful continuity validation on the new main SHA; Build378 archive remains verified.",
+    "status": "Dropbox master handoff and continuation handoff were updated through revisions 205 and 142 with Build380 and PR #221 status. PR #223 permission-safety update is being added next. Build380 APKs remain verified GitHub artifacts; Build380 APK/source/diagnostics have not yet been archived as a new Dropbox artifact set.",
     "document_sync": {
-      "checked_at_utc": "2026-12-16T02:21:06.913Z",
+      "checked_at_utc": "2026-12-17T18:34:00Z",
       "handoff": {
         "title": "NOUS CONTINUATION HANDOFF — December 15, 2026",
-        "revision": "117",
+        "revision": "142",
         "file_id": "id:neeG4a7ngUAAAAAAAAAAXQ"
       },
       "control_center": {
@@ -544,7 +544,12 @@
         "revision": "213",
         "file_id": "id:neeG4a7ngUAAAAAAAAAAWw"
       },
-      "main_sha": "4426258fd7fae34c0ec6582d7c872f554bf93f74"
+      "main_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
+      "master_handoff": {
+        "title": "NOUS CURRENT MASTER HANDOFF — December 6 2026",
+        "revision": "205",
+        "file_id": "id:neeG4a7ngUAAAAAAAAAAVw"
+      }
     },
     "build378_artifacts": [
       {
@@ -563,7 +568,14 @@
         "path": "/NOUS/Builds/Diagnostics/NOUS-Build378-supply-chain-evidence-run3554.zip",
         "size_bytes": 67012076
       }
-    ]
+    ],
+    "build380_artifacts_archived": false,
+    "build380_artifact_checkpoint": {
+      "github_actions_artifact_id": "17143677746",
+      "archive_sha256": "e7e5b6da7febbf2440f7702413f565743886b103a0862e1811a5055b560e0940",
+      "classification": "DEBUG_TEST_ONLY",
+      "dropbox_archive_status": "pending"
+    }
   },
   "known_diagnoses_do_not_repeat": [
     "Build376 changed idle welcome/navigation but not active-chat header; owner correctly reported installed GUI looked unchanged.",
@@ -594,7 +606,7 @@
     "PR #223 permission-safe messaging work must pass exact-head Full/Lite and process-death; SMS inbox requests remain role-gated and direct SMS permission is removed.",
     "No production release or merge without independent human review and exact-head gates."
   ],
-  "next_action": "Open PR #223 from feature/android-permission-safety-sms-flow-20261217 and run exact-head Full/Lite, process-death/no-replay, docs hygiene and continuity. In parallel, poll PR #221 Android CI run 50121082407; its process-death/docs/continuity checks already passed. Keep Build380 PR #210's verified debug APKs available while its owner-device, alignment and independent-review gates remain open.",
+  "next_action": "Poll PR #223 exact-head Full/Lite, process-death/no-replay, docs hygiene and continuity runs as soon as GitHub schedules them; fix failures without relaxing assertions. In parallel, poll PR #221 Android Full/Lite run 50121082407 (process-death/docs/continuity passed on f24cf28), and keep PR #210 Build380 owner-device, 16 KB alignment and independent-review gates open.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -652,16 +664,16 @@
     }
   },
   "last_completed": {
-    "action": "Committed a parallel Android permission-safety and owner-confirmed messaging workstream on feature/android-permission-safety-sms-flow-20261217.",
+    "action": "Opened PR #223 for Android permission-safe SMS and Bluetooth access; scoped the MainActivity patch to the current main baseline.",
     "evidence": [
-      "Code commit f72dc98295f103f66f1cca0b98b92eee80b6adab; two commits ahead of main 6c360b88e494770e09a364e6989e048a12eaa951.",
-      "SMS inbox access now requires both ROLE_ASSISTANT selection and READ_SMS; no permission prompt is issued before the role is held.",
-      "Removed unused SEND_SMS, RECEIVE_SMS, SET_ALARM and RECORD_AUDIO manifest declarations; legacy BLUETOOTH is maxSdkVersion 30.",
-      "Removed direct SmsManager sending. SMS drafts open ACTION_SENDTO after preview; notification replies use RemoteInput only after confirmation and same-owner-session recheck.",
-      "Added a visible editable SMS confirmation dialog, separated Contacts and SMS permission requests, and fixed the unconsumed pendingSmsConfirmation state.",
-      "Bluetooth system status now returns Permission not granted unless BLUETOOTH_CONNECT is held on Android 12+; it no longer reads protected adapter fields without the runtime grant.",
-      "Added SmsAccessPolicy, BluetoothStatusAccessPolicy, SmsActionDispatcher and unit tests for role gating, number normalization, owner-session expiry, notification reply fallback and composer outcomes.",
-      "Exact-head CI has not yet run on PR #223; no build success is claimed."
+      "PR #223: https://github.com/rjmjr69/Nous/pull/223; current code head 57b378c02483a31a1844e500ddca977b5d093830, four commits ahead of main 6c360b88e494770e09a364e6989e048a12eaa951.",
+      "PR diff is 826 additions / 147 deletions across 15 files; MainActivity is scoped to 118 additions / 7 deletions after rebuilding from current main baseline.",
+      "SMS inbox access requires ROLE_ASSISTANT plus READ_SMS; READ_SMS is never requested before the role is selected.",
+      "Removed unused SEND_SMS, RECEIVE_SMS, SET_ALARM and RECORD_AUDIO manifest declarations; no SmsManager direct-send path remains.",
+      "Owner-confirmed notification RemoteInput reply rechecks the same owner session; fallback opens Messages with a draft and does not claim the draft was sent.",
+      "Bluetooth adapter state/name reads are guarded by BLUETOOTH_CONNECT on Android 12+; missing permission returns a status instead of crashing.",
+      "Added tests for role gating, Bluetooth permission matrix, number normalization, message bounds, owner-session expiry, RemoteInput and composer fallback.",
+      "No exact-head PR #223 CI result is claimed yet."
     ]
   },
   "mainline_validation": {
@@ -759,7 +771,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "Open PR #223 from feature/android-permission-safety-sms-flow-20261217 and run exact-head Full/Lite, process-death/no-replay, docs hygiene and continuity. In parallel, poll PR #221 Android CI run 50121082407; its process-death/docs/continuity checks already passed. Keep Build380 PR #210's verified debug APKs available while its owner-device, alignment and independent-review gates remain open.",
+  "next": "Poll PR #223 exact-head Full/Lite, process-death/no-replay, docs hygiene and continuity runs as soon as GitHub schedules them; fix failures without relaxing assertions. In parallel, poll PR #221 Android Full/Lite run 50121082407 (process-death/docs/continuity passed on f24cf28), and keep PR #210 Build380 owner-device, 16 KB alignment and independent-review gates open.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
