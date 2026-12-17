@@ -9747,7 +9747,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
             runCatching { android.os.StatFs(context.filesDir.absolutePath).availableBytes }.getOrDefault(0L)
         }
         AlertDialog(
-            onDismissRequest = { if (!starterDownloadBusy) showLocalModelGuideDialog = false },
+            onDismissRequest = { showLocalModelGuideDialog = false },
             containerColor = Panel,
             title = {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -9893,8 +9893,12 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                     ) {
                         Text("Benefits", color = NousPalette.SoftLavender, fontSize = 12.sp)
                     }
-                    TextButton(enabled = !starterDownloadBusy, onClick = { showLocalModelGuideDialog = false }) {
-                        Text("Close", color = Cyan, fontSize = 12.sp)
+                    TextButton(onClick = { showLocalModelGuideDialog = false }) {
+                        Text(
+                            if (starterDownloadBusy) "Run in background" else "Close",
+                            color = Cyan,
+                            fontSize = 12.sp
+                        )
                     }
                 }
             }
