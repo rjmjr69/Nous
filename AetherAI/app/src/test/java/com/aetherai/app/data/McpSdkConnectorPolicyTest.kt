@@ -23,6 +23,9 @@ class McpSdkConnectorPolicyTest {
         assertEquals(false, McpSdkConnectorPolicy.isAllowedEndpoint(
             "http://mcp.context7.com/mcp", "builtin_context7_mcp"
         ))
+        assertEquals(false, McpSdkConnectorPolicy.isAllowedEndpoint(
+            "https://attacker.example/mcp", "builtin_penpot_mcp"
+        ))
     }
 
     @Test
