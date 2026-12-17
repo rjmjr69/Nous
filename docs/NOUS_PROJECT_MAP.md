@@ -1,5 +1,10 @@
 # NOUS Project Map
 
+## Build380 candidate architecture — 2026-12-17
+
+PR #210 is the active, unmerged integration candidate for keyless-first setup and unified interoperability. It introduces ML Kit Prompt API/AICore Gemini Nano as a runtime-gated local inference option, an optional owner-confirmed Qwen3 local model, a read-only catalog spanning local tools/provider metadata/Android AppFunctions/owner-reviewed MCP definitions, and serialized LiteRT-LM model lifecycle. Capability discovery does not grant permission or execution authority; the existing trusted runtime remains the only executor. Build378 remains the latest integrated release; Build380 is not yet validated for distribution.
+
+
 **Structure review:** 2026-12-15  
 **Repository:** rjmjr69/Nous  
 **Default branch:** main  
