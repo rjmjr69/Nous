@@ -162,3 +162,17 @@ The existing LiteRT-LM integration already provides a local inference engine in 
 - LiteRT-LM Android guide and model delivery notes: https://developers.google.com/edge/litert-lm/android
 - LiteRT-LM Kotlin API guide: https://github.com/google-ai-edge/LiteRT-LM/blob/main/docs/api/kotlin/getting_started.md
 - LiteRT model and runtime overview: https://developers.google.com/edge/litert
+
+
+## SM8550 / Snapdragon 8 Gen 2 local-model path
+
+Google's LiteRT-LM Android NPU guide lists a Gemma 3 1B quantized model for Qualcomm SM8550 / Snapdragon 8 Gen 2: approximately 657 MB with a 1,280-token context. The same official model family has a generic CPU/GPU LiteRT-LM file around 584 MB. The Hugging Face repository is gated by Gemma terms and requires a Hugging Face account plus one-time licence acceptance. This is not a Gemini API key and NOUS should never ask the user to paste a provider token.
+
+**Current implementation reality:** Full flavor has LiteRT-LM and manual .litertlm import, but the app Gradle dependencies do not include the matching Qualcomm QAIRT/QNN runtime or LiteRT Qualcomm dispatch libraries. LocalEngineHolder can attempt an NPU backend and fall back, but that is not proof that the NPU backend is installed, compatible or correct. Do not claim SM8550 NPU acceleration until the exact LiteRT-LM, dispatch, QAIRT/QNN versions, model file and actual-device output are validated. The generic CPU/GPU model is the safer immediate test path.
+
+The current local-model catalog is not yet aligned with this source: its Gemma 3 1B size estimate is stale, and the 8-GB recommendation threshold currently selects a larger Gemma 4 E2B model. The next implementation milestone must correct the file name/size, recommend the 1B model for 6–9 GB devices, reserve E2B for higher-memory devices, and provide an in-app browser handoff to the official model page. After browser download, NOUS must still require the owner to select/import the file and confirm the internal copy. No token scraping, license bypass, silent download or automatic external-file import.
+
+### Device-specific references
+- LiteRT-LM Android/NPU model compatibility and SM8550 table: https://developers.google.com/edge/litert-lm/android
+- Official gated Gemma 3 1B LiteRT-LM repository and files: https://huggingface.co/litert-community/Gemma3-1B-IT
+- Google Play AI packs for a future Play Store release: https://developer.android.com/google/play/on-device-ai
