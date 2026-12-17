@@ -158,7 +158,7 @@ class CapabilityGapAnalyzer {
         val unknownEgress = relevant.firstOrNull { (capability, _) ->
             capability.executionLocation == CapabilityExecutionLocation.REMOTE &&
                 capability.dataEgress == CapabilityDataEgress.UNKNOWN &&
-                meetsNonTrustRequirements(capability, requirement)
+                meetsNonTrustRequirements(capability, requirement, ignoreDataEgress = true)
         }?.first
         if (unknownEgress != null) {
             return CapabilityResolution(requirement.id, CapabilityResolutionKind.NEEDS_OWNER_ACTION, unknownEgress,
@@ -231,7 +231,8 @@ class CapabilityGapAnalyzer {
 
     private fun meetsNonTrustRequirements(
         capability: CapabilityDescriptor,
-        requirement: CapabilityRequirement
+        requirement: CapabilityRequirement,
+        ignoreDataEgress: Boolean = false
     ): Boolean {
         if (capability.trust == CapabilityTrust.BLOCKED) return false
         if (requirement.requireLocalExecution && capability.executionLocation == CapabilityExecutionLocation.REMOTE) return false
@@ -239,7 +240,7 @@ class CapabilityGapAnalyzer {
         if (requirement.requiredModalities.isNotEmpty() &&
             !capability.supportedModalities.containsAll(requirement.requiredModalities)) return false
         if (requirement.maximumRisk != null && capability.risk.ordinal > requirement.maximumRisk.ordinal) return false
-        if (requirement.maximumDataEgress != null &&
+        if (!ignoreDataEgress && requirement.maximumDataEgress != null &&
             (capability.dataEgress == CapabilityDataEgress.UNKNOWN ||
                 capability.dataEgress.ordinal > requirement.maximumDataEgress.ordinal)) return false
         if (requirement.maximumLatencyMillis != null &&
