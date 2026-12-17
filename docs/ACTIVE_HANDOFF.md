@@ -1,3 +1,15 @@
+# Owner device acceptance and local-model navigation fix — 2026-12-17
+
+**Owner acceptance:** Build380 Full installed and successfully answered ordinary questions on the owner's phone. The owner also confirmed that NOUS exposed its actions/recovery path, including agent rollbacks. This is the first physical-device Q&A acceptance for the Full test APK. It does not establish local Qwen3 inference on this device.
+
+**New defect reported:** On a phone that cannot use the built-in on-device model, the optional Qwen3 347 MB download guide had no way to exit after choosing Wi-Fi or explicitly approved mobile data.
+
+**Fix committed:** `be60b7320fde798cb4dd5656b26950807111edab` in PR #210 changes the model guide so Android Back/outside dismissal closes it during an active transfer, and the explicit action reads **Run in background** while downloading. The download coroutine is launched in the parent NOUS screen scope, so dismissing the guide does not cancel the transfer. **Cancel download** remains a separate action that cancels and discards the partial file. The existing completion/error status is retained. Changelog commit: `47057013834dfd297958648b0a3367f9b0fa9ed9`.
+
+**Validation status:** This UI fix has not yet received a fresh Android CI run or physical-device verification. Verify that the download continues after closing the guide, can be cancelled from the guide if reopened, reports success/failure, and does not start a duplicate transfer if the guide is reopened while the first download is active. Reopen-state progress tracking is a follow-up if needed; do not claim it is solved without testing.
+
+---
+
 # Build380 exact-head APK checkpoint — 2026-12-17T16:18:00Z
 
 **Mainline truth:** `main` remains `6c360b88e494770e09a364e6989e048a12eaa951`, Build378 / 1.10.324 / versionCode 378. Build380 / 1.10.326 / versionCode 380 remains open and unmerged in PR [#210](https://github.com/rjmjr69/Nous/pull/210).
