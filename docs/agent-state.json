@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T05:51:19.330Z",
+  "updated_at_utc": "2026-12-17T06:05:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -32,21 +32,21 @@
       "artifact_id": "16956102362",
       "note": "Exact-main push CI passed source verification, Full/Lite unit tests, lint, R8 release minification, APK assembly, size checks, SBOM and OSV on d0370f8. Application identity remains Build378 / 1.10.324 / versionCode 378 / app source b3f969c62f8faea92257b52856cb43a7dbda673f."
     },
-    "note": "Live main 6c360b88e494770e09a364e6989e048a12eaa951 remains Build378 / 1.10.324 / versionCode 378. Two housekeeping commits briefly added then removed an unintegrated Gemini Nano test file; comparison against the previous main checkpoint shows no net source-file changes. Latest successful integrated Android CI remains run 49701934173 on d0370f8 with artifact 16956102362."
+    "note": "Live main 6c360b88e494770e09a364e6989e048a12eaa951 remains Build378 / 1.10.324 / versionCode 378. Latest verified mainline Android CI is run 49701934173 on source d0370f8 with artifact 16956102362. Build380 remains unmerged."
   },
   "active_integration_candidate": {
     "pr": 210,
     "url": "https://github.com/rjmjr69/Nous/pull/210",
     "branch": "feature/unified-capability-catalog-20261216",
-    "head_sha": "eb1c214abff3165f23f017216bbc9f8cd29182f3",
-    "code_head_before_ledger_commit": "eb1c214abff3165f23f017216bbc9f8cd29182f3",
+    "head_sha": "d953f5dd690e30b2a4b241b427d2a0023d623874",
+    "code_head_before_ledger_commit": "d953f5dd690e30b2a4b241b427d2a0023d623874",
     "base": "main",
     "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
     "main_is_ancestor": true,
     "purpose": "Build380 interoperable assistant integration: keyless Android-managed/local AI, unified read-only capability catalog, hardened private model vault, serialized LiteRT-LM lifecycle, SoC-matched NPU routing and native multi-turn Gemini Nano requests.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "ahead_behind": {
-      "ahead": 370,
+      "ahead": 375,
       "behind": 0
     },
     "changed_files": 68,
@@ -54,38 +54,39 @@
       {
         "name": "Android Full/Lite tests, lint, R8 APK assembly, SBOM/OSV",
         "status": "in_progress",
-        "head_sha": "eb1c214abff3165f23f017216bbc9f8cd29182f3",
-        "run_id": 49986895678
+        "head_sha": "d953f5dd690e30b2a4b241b427d2a0023d623874",
+        "run_id": 49987602120
       },
       {
         "name": "Docs hygiene",
         "status": "success",
-        "head_sha": "eb1c214abff3165f23f017216bbc9f8cd29182f3",
-        "run_id": 49986895634
+        "head_sha": "d953f5dd690e30b2a4b241b427d2a0023d623874",
+        "run_id": 49987602074
       },
       {
         "name": "Continuity",
         "status": "success",
-        "head_sha": "eb1c214abff3165f23f017216bbc9f8cd29182f3",
-        "run_id": 49986895741
+        "head_sha": "d953f5dd690e30b2a4b241b427d2a0023d623874",
+        "run_id": 49987602097
       },
       {
         "name": "Process-death/no-replay",
         "status": "in_progress",
-        "head_sha": "eb1c214abff3165f23f017216bbc9f8cd29182f3",
-        "run_id": 49986895790
+        "head_sha": "d953f5dd690e30b2a4b241b427d2a0023d623874",
+        "run_id": 49987602045
       }
     ],
     "owner_gates": [
       "Independent human approval is required; automated review is not approval.",
-      "No Build380 APK artifact is verified; check Full/Lite identity, package/versionCode, size, SHA-256 and provenance.",
+      "No Build380 APK artifact is verified; check Full/Lite identity, versionCode, size, SHA-256 and provenance.",
       "Physical ARM64 installation, ordinary-question acceptance and Qwen3 inference/thermal acceptance remain pending.",
       "Verify 16 KB ELF and APK ZIP alignment for every native dependency.",
       "Firebase AI Logic requires owner-controlled project/App Check configuration; do not enable paid billing or ask users for Gemini keys.",
       "PR #210 consolidates PR #207; do not merge both.",
-      "Confirm the unsupported-capability router fallback tests pass on exact head before claiming Q&A fixed."
+      "Unsupported-capability fallback is implemented and has regression coverage; exact-head CI and physical-device response acceptance remain pending.",
+      "Resolve outdated inline review threads only after mapping each finding to a current code fix or test."
     ],
-    "next": "Poll exact-head Full/Lite, lint/R8, APK, SBOM/OSV and process-death. Verify artifact metadata, native alignment, and device Q&A. Keep Firebase AI Logic disabled until a real Spark project and App Check configuration are owner-approved."
+    "next": "Poll exact-head Full/Lite, lint/R8, APK, SBOM/OSV and process-death runs 49987602120/49987602045. Retrieve artifacts only after CI passes; update docs with final metadata and physical-device acceptance status."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -460,7 +461,7 @@
     "Independent human approval is required before merge.",
     "Do not merge PR #207 separately; it is consolidated into PR #210."
   ],
-  "next_action": "Poll exact-head Android Full/Lite tests, lint, R8, APK assembly, SBOM/OSV and Lite-variant process-death/no-replay. Repair failures without weakening assertions, then verify APK metadata and physical ARM64 Q&A. Continue the isolated Kotlin/Compose/AGP dependency canary and obtain owner Firebase project/App Check setup before implementing cloud fallback.",
+  "next_action": "Poll exact-head Full/Lite, lint/R8, APK, SBOM/OSV and process-death runs 49987602120/49987602045. Retrieve artifacts only after CI passes; update docs with final metadata and physical-device acceptance status.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",

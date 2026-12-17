@@ -194,3 +194,11 @@ The Android process-death test now installs the Lite debug variant instead of Fu
 - Gemini Nano Prompt API requests use bounded typed USER/MODEL turns, a separate SystemInstruction, a maximum 10-turn/8,000-character history, and a 1,024-token output ceiling. Tool/protocol transcripts are excluded.
 - Local LiteRT-LM prompt history now uses the same safety limits and excludes tool/protocol transcripts. The system instruction is passed separately through ConversationConfig rather than mixed into ordinary user content.
 - The unsupported-device fallback is a code-level fix; it is not considered accepted until exact-head tests pass and a real device returns an answer.
+
+
+## Exact-head compile repair and validation checkpoint — 2026-12-17
+
+- Android CI on Build380 source checkpoint `400aa9c` identified two Kotlin compile errors before tests ran: the ML Kit opt-in annotation was imported from the Prompt package instead of `com.google.mlkit.genai.common`, and the local model delete action wrote to an out-of-scope UI error state.
+- Corrected the annotation import in `c428c081`; model deletion failure now updates the model-status display in `d953f5d`. No test was weakened.
+- Current source head: `d953f5dd690e30b2a4b241b427d2a0023d623874`. Exact-head Docs Hygiene `49987602074` and Continuity `49987602097` passed; Android Full/Lite `49987602120` and Lite process-death/no-replay `49987602045` are in progress.
+- No Build380 APK is verified yet. The previous failed run skipped APK metadata, APK upload, SBOM and OSV; only diagnostics were uploaded. Do not distribute it as a test build.
