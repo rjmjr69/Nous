@@ -1,3 +1,15 @@
+# Implementation update — 2026-12-17 02:14 UTC
+
+- PR #208 mission/research branch latest head before this handoff update: `197d4b322d291e2923065fead21e42db45875fbd`. It now documents the four source adapters in PR #209. Previous exact-head docs hygiene/continuity passed on `53b2666d55b1058b9eb220cc20b2c0dafc623e89`; the later research/roadmap/decision/state updates require a fresh exact-head rerun.
+- PR #209 latest head: `90a9aeaf0d18f283298af54b820cd24101d9be3a`, draft and dependent on PR #207. Six changed files now cover CapabilityManager, UnifiedCapabilityCatalog, ProviderCatalogCapabilitySource, AppFunctionCapabilityCatalogSource, McpCapabilityCatalogSource and focused tests.
+- AppFunctions source only projects current, owner-authorized, explicitly allowlisted, read-only/free capabilities with no extra permissions or connections.
+- MCP source consumes cached, owner-reviewed definition snapshots and pins the complete tool definition. It exposes only the host-authored Context7 documentation workflow and Penpot read-only inspection operations; internal Penpot `execute_code` is never exposed. Unknown tools remain `NEEDS_IMPLEMENTATION` even after definition approval.
+- PR #209 has not received exact-head CI because its base remains PR #207's feature branch. No tests or APK are claimed as passed for this PR.
+- The resolver now filters cost approval requests to capabilities that otherwise meet requirements; an unimplemented tool cannot trigger an irrelevant payment-approval prompt.
+- Next local-agent candidate remains FunctionGemma 270M as a small, optional function router; use current LiteRT-LM 0.20.1 and the existing trusted registry. Keep model and LoRA downloads explicit and user-initiated.
+
+---
+
 # Final documentation gate checkpoint — 2026-12-17 02:12 UTC
 
 - PR #208 exact-head docs hygiene passed on `53b2666d55b1058b9eb220cc20b2c0dafc623e89`: run `49956717381`, job `153981625508`.
