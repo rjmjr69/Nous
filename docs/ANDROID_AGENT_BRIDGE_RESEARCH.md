@@ -17,7 +17,7 @@
 
 ### Fresh code and toolchain decisions
 
-- Kotlin 2.5.0 is stable; current KSP 2.3.15 documents KGP compatibility through 2.4.x only. Defer compiler upgrade.
+- Kotlin 2.5.0 is stable. KSP's official quickstart pairs it with KSP 2.3.15, while the overview table still lists KGP through 2.4.x. Treat this as a documentation inconsistency; test the exact AppFunctions/Compose build in an isolated canary after Build380.
 - LiteRT-LM upstream 0.20.2 is newer, but the verified Android Maven artifact remains 0.20.1; keep the pin.
 - Qwen3 no-think model file: 347,251,840 bytes, SHA-256 2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139. It is an optional, explicit download; local inference is not yet physically validated on the owner's Galaxy S23 Ultra.
 - FunctionGemma is a specialized 270M tool-calling model, not a universal answer model. Google's reported Mobile Actions score rises from 58% baseline to 85% after task-specific fine-tuning; NOUS must create its own held-out evaluation and obtain explicit Gemma terms acknowledgement before a user-facing downloader.
