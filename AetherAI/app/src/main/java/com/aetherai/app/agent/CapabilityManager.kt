@@ -253,7 +253,8 @@ class CapabilityGapAnalyzer {
     ): Boolean {
         if (capability.trust == CapabilityTrust.BLOCKED ||
             capability.state == CapabilityState.BLOCKED_BY_POLICY_OR_LAW ||
-            capability.state == CapabilityState.NOT_FEASIBLE) return false
+            capability.state == CapabilityState.NOT_FEASIBLE ||
+            capability.state == CapabilityState.NEEDS_IMPLEMENTATION) return false
         if (requirement.requireLocalExecution && capability.executionLocation == CapabilityExecutionLocation.REMOTE) return false
         if (requirement.allowedSources.isNotEmpty() && capability.source !in requirement.allowedSources) return false
         if (requirement.requiredModalities.isNotEmpty() &&
