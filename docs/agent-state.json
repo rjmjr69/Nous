@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T02:25:24.941Z",
+  "updated_at_utc": "2026-12-17T04:46:30.554Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,55 +37,51 @@
     "pr": 210,
     "url": "https://github.com/rjmjr69/Nous/pull/210",
     "branch": "feature/unified-capability-catalog-20261216",
-    "head_sha": "c2ab9d1b96265b20fb6b04e65bfd89a3bccea40f",
-    "code_head_before_ledger_commit": "c2ab9d1b96265b20fb6b04e65bfd89a3bccea40f",
+    "head_sha": "6545304136ca08cf3bc471dfdf94d76c3b11d686",
+    "code_head_before_ledger_commit": "6545304136ca08cf3bc471dfdf94d76c3b11d686",
     "base": "main",
     "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
     "main_is_ancestor": true,
     "purpose": "Consolidated Build379 chat-reliability fixes and owner-approved interoperable capability catalog across local tools, providers, AppFunctions and MCP.",
-    "status": "OPEN_EXACT_HEAD_CI_RUNNING_AFTER_NULLABLE_TEST_FIX",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "ahead_behind": {
-      "ahead": 50,
+      "ahead": 227,
       "behind": 0
     },
     "checks": [
       {
-        "name": "Android Full/Lite unit tests, lint, APK assembly and SBOM/OSV",
-        "status": "in_progress",
-        "head_sha": "c2ab9d1b96265b20fb6b04e65bfd89a3bccea40f",
-        "run_id": "49958481870",
-        "job_id": "153987555678"
+        "name": "Android Full/Lite tests, lint, APK assembly and SBOM/OSV",
+        "status": "pending",
+        "head_sha": "6545304136ca08cf3bc471dfdf94d76c3b11d686",
+        "run_id": 49978176079
       },
       {
         "name": "Docs hygiene",
-        "status": "success",
-        "head_sha": "c2ab9d1b96265b20fb6b04e65bfd89a3bccea40f",
-        "run_id": "49958481881",
-        "job_id": "153987548247"
+        "status": "in_progress",
+        "head_sha": "6545304136ca08cf3bc471dfdf94d76c3b11d686",
+        "run_id": 49978176099
       },
       {
         "name": "Continuity",
-        "status": "success",
-        "head_sha": "c2ab9d1b96265b20fb6b04e65bfd89a3bccea40f",
-        "run_id": "49958481879",
-        "job_id": "153987564142"
+        "status": "in_progress",
+        "head_sha": "6545304136ca08cf3bc471dfdf94d76c3b11d686",
+        "run_id": 49978176101
       },
       {
         "name": "Process-death/no-replay",
-        "status": "in_progress",
-        "head_sha": "c2ab9d1b96265b20fb6b04e65bfd89a3bccea40f",
-        "run_id": "49958481920",
-        "job_id": "153987552224"
+        "status": "queued",
+        "head_sha": "6545304136ca08cf3bc471dfdf94d76c3b11d686",
+        "run_id": 49978176112
       }
     ],
     "owner_gates": [
-      "Initial exact-head Android CI failed only at UnifiedCapabilityCatalogTest.kt:443 because endpointFingerprint is nullable; fixed with a safe-call assertion on c2ab9d1. Rerun is in progress.",
       "PR #210 consolidates PR #207's Build379 reliability work; do not merge #207 separately.",
       "Independent approving review is still required; author cannot self-approve.",
       "Physical Galaxy S23 install and ordinary-question acceptance remain pending.",
-      "Do not claim an APK release until Full/Lite build, artifact hashes, resulting-main CI and owner-device acceptance are verified."
+      "Do not claim an APK release until Full/Lite build, artifact hashes, resulting-main CI and owner-device acceptance are verified.",
+      "Build380 includes the new keyless Qwen3 0.6B INT4 verified download handoff and the removal of obsolete GitHub App Factory/social WebView code; exact-head CI and physical-device inference remain pending."
     ],
-    "next": "Wait for exact-head Android Full/Lite and process-death reruns. Fix any remaining failures immediately; if all pass, obtain independent review, merge #210, close #207 as superseded, then verify resulting-main artifacts."
+    "next": "Wait for exact-head Build380 Full/Lite tests, lint, APK assembly, SBOM/OSV and process-death/no-replay. Repair failures and refresh the ledger before any merge."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -671,7 +667,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "PR #210 Full/Lite and process-death validation continues on exact head c2ab9d1; PR #211 FunctionGemma Full/Lite and process-death validation continues on exact head cd7a0a7. The latest PR #208 documentation head 9cbe76e needs exact-head docs hygiene and continuity. Research has clarified AppFunctions permission directionality and identified an official A2A Java Android transport to evaluate.",
+  "next_action": "Wait for exact-head Build380 Full/Lite tests, lint, APK assembly, SBOM/OSV and process-death/no-replay. Repair failures and refresh the ledger before any merge.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
