@@ -1,9 +1,20 @@
 # NOUS Roadmap v2 — Build System That Cannot Drift
 
 **Status:** canonical roadmap; it supersedes the archived `NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md` checkpoint stack and coordinates with `README.md`
-**Last synchronized against main:** `7d06a77497857bd26da3e9e8b5d0810e89c4528c` (2026-12-16)
+**Last synchronized against main:** `d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed` (2026-12-16)
 **Owner:** repository owner
 **Rule of this document:** a rule that has no enforcement mechanism is deleted, not written down.
+
+
+## Superseding live checkpoint — 2026-12-17 01:47 UTC
+
+- Main baseline remains `d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed`; latest integrated app remains Build378 / 1.10.324 / versionCode 378.
+- PR #207 (`fix/stale-tool-transcript-routing-mainline-20261216`) is the current Build379 candidate at exact head `7f8a2c6f14ef5829aee0b41ba64833934c686ca4`, base d0370f8. Exact-head Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV, docs hygiene, continuity and process-death/no-replay all passed (Android run 49894030739; docs 49894027785; continuity 49894027734; process-death 49894028081). Six of six review threads are resolved; no independent approving review is recorded. Do not merge or call it a released build yet.
+- Build379 CI artifact 17045626048 contains debug-only Full/Lite APKs, version 1.10.325 / versionCode 379. Full 49,988,742 bytes, SHA-256 `a7e11c7d807bbcc4fa363219f1210d8557f463e97dad4040135b3abd54ddb6a3`; Lite 28,936,336 bytes, SHA-256 `d31ad2ff3a466213eebef93e7c53afbd5dc849d2ba3a3e9844220f414b7cbc5a`. These are CI debug artifacts, not production-signed or owner-device accepted.
+- PR #208 (`research/agent-interop-refresh-20261216`) is a documentation-only refresh of the existing Android Agent Bridge research. It preserves the current AppFunctions/MCP implementations and adds S23/SM8550 local LiteRT-LM, ML Kit AICore support limits, A2A-vs-MCP boundaries, Samsung integration limits and concrete implementation gates. Exact current branch details are recorded in `docs/agent-state.json`.
+- The recommended implementation order is: finish and device-test Build379; build a Full-only LiteRT-LM manual-tool-call adapter through `AgentToolRegistry`; verify AppFunctions/Gemini Connected Apps enrollment; add only host-authored MCP profiles for concrete services; then add a curated A2A client. No new permission, automatic model download, arbitrary MCP execution or credential forwarding is authorized by this research.
+
+Historical checkpoint entries below are retained as history; this section is the superseding live status.
 
 ## Live integration order — 2026-12-16 (verified current checkpoint)
 
