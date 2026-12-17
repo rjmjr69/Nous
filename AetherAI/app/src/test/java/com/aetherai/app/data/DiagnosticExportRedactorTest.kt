@@ -1,0 +1,46 @@
+package com.aetherai.app.data
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class DiagnosticExportRedactorTest {
+    @Test
+    fun redactsBearerAndNamedCredentialAssignments() {
+        val safe = DiagnosticExportRedactor.redact(
+            "Authorization: Bearer abcdefghijklmnop API_KEY=sk-12345678901234567890 password=hunter2"
+        )
+        assertFalse(safe.contains("abcdefghijklmnop"))
+        assertFalse(safe.contains("sk-12345678901234567890"))
+        assertFalse(safe.contains("hunter2"))
+        assertTrue(safe.contains("[REDACTED]"))
+    }
+
+    @Test
+    fun redactsCommonProviderAndGitTokensAndJwt() {
+        val safe = DiagnosticExportRedactor.redact(
+            "AIza123456789012345678901234 ghp_123456789012345678901234 " +
+                "eyJabcdefgh.eyJabcdefgh.eyJabcdefgh"
+        )
+        assertFalse(safe.contains("AIza123456789012345678901234"))
+        assertFalse(safe.contains("ghp_123456789012345678901234"))
+        assertFalse(safe.contains("eyJabcdefgh"))
+    }
+
+    @Test
+    fun redactsPrivateKeyBlocks() {
+        val safe = DiagnosticExportRedactor.redact(
+            "-----BEGIN PRIVATE KEY-----\\nsecret-material\\n-----END PRIVATE KEY-----"
+        )
+        assertFalse(safe.contains("secret-material"))
+        assertTrue(safe.contains("[REDACTED PRIVATE KEY]"))
+    }
+
+    @Test
+    fun enforcesTotalExportLimitAndMarksTruncation() {
+        val safe = DiagnosticExportRedactor.redact("x".repeat(200), maxChars = 80)
+        assertEquals(80, safe.length)
+        assertTrue(safe.endsWith("[Diagnostic export truncated at the safety limit.]"))
+    }
+}
