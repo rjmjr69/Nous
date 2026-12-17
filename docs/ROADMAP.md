@@ -13,7 +13,7 @@ Exact-head evidence: Android Full/Lite `49984720735` and process-death/no-replay
 
 Current implementation includes keyless Gemini Nano, verified optional Qwen3 INT4 starter, explicit unmetered-by-default model downloads, bounded manual import, canonical private model-vault path containment, serialized LiteRT-LM Engine/Conversation lifecycle and cancellation, model/runtime-aware Qualcomm NPU gating, unified read-only capability catalog, App Factory/social WebView cleanup, R8 keep-rule narrowing experiment and minified Full/Lite release-size measurement.
 
-The current modernization research is in `docs/KEYLESS_AI_AND_KOTLIN_MODERNIZATION.md`. Decisions: defer Kotlin 2.5 until KSP compatibility is confirmed; upgrade Compose BOM separately; retain LiteRT-LM Android 0.20.1 until 0.20.2 is published to Maven; evaluate Firebase AI Logic only after owner App Check setup; verify 16 KB native alignment before release.
+The current modernization research is in `docs/KEYLESS_AI_AND_KOTLIN_MODERNIZATION.md`. Decisions: run a Kotlin 2.5.0 + KSP 2.3.15 canary after Build380 because official KSP quickstart and overview compatibility table conflict; upgrade Compose BOM separately; retain LiteRT-LM Android 0.20.1 until 0.20.2 is published to Maven; evaluate Firebase AI Logic only after owner App Check setup; verify 16 KB native alignment before release.
 
 
 ## Live Build380 continuation checkpoint — 2026-12-17
@@ -32,7 +32,7 @@ The current modernization research is in `docs/KEYLESS_AI_AND_KOTLIN_MODERNIZATI
 **Latest code changes:** Build380 includes the unified read-only capability catalog, Gemini Nano/AICore keyless provider, optional Qwen3 0.6B INT4 model download, safe feature trims, and a Wi-Fi/unmetered-by-default download guard with explicit mobile-data consent. The model download remains optional and Full-flavor inference requires physical-device validation.
 
 **Research decisions:**
-- Kotlin 2.5.0 is stable, but KSP 2.3.15 documents KGP compatibility only through 2.4.x. Defer Kotlin 2.5 until a compatible KSP release exists.
+- Kotlin 2.5.0 is stable. KSP quickstart explicitly pairs KGP 2.5.0 with KSP 2.3.15, while the overview table still lists 2.4.x. This is a documentation inconsistency, not a confirmed blocker; test the exact AppFunctions/Compose combination in a disposable canary after Build380.
 - LiteRT-LM upstream v0.20.2 is newer, but the latest Android Maven artifact currently verified is 0.20.1. Keep the pinned dependency.
 - AGP 9.1.1 already enables optimized resource shrinking and default R8 class repackaging. The broad data-package ProGuard keep rule is a priority audit candidate; narrow only after reflection, persistence and backup/restore contracts are mapped.
 - Play AI packs are a future Play App Bundle distribution path, not a direct GitHub APK solution. Keep model weights outside the base APK.
