@@ -789,9 +789,9 @@ internal fun loadMessages(raw: String): List<ChatMessage> = runCatching {
             completionTokens = if(item.has("completionTokens")&&!item.isNull("completionTokens")) item.optLong("completionTokens") else null,
             totalTokens = if(item.has("totalTokens")&&!item.isNull("totalTokens")) item.optLong("totalTokens") else null,
             costCredits = item.optString("costCredits", ""),
-            sourceContextSummary = item.optString("sourceContextSummary", "").take(12_000),
-            toolExecutionTrace = item.optString("toolExecutionTrace", "").take(4_000),
-            toolProposalTrace = item.optString("toolProposalTrace", "").take(2_000)
+            sourceContextSummary = com.aetherai.app.data.DiagnosticExportRedactor.redact(item.optString("sourceContextSummary", ""), maxChars = 12_000),
+            toolExecutionTrace = com.aetherai.app.data.DiagnosticExportRedactor.redact(item.optString("toolExecutionTrace", ""), maxChars = 4_000),
+            toolProposalTrace = com.aetherai.app.data.DiagnosticExportRedactor.redact(item.optString("toolProposalTrace", ""), maxChars = 2_000)
         ).takeIf { it.text.isNotBlank() || it.images.isNotEmpty() }
     }
 }.getOrDefault(emptyList())
@@ -5005,8 +5005,8 @@ private fun NousApp(
                             requestId = event.requestId, promptTokens = event.promptTokens,
                             completionTokens = event.completionTokens, totalTokens = event.totalTokens,
                             costCredits = event.costCredits,
-                            sourceContextSummary = com.aetherai.app.data.DiagnosticExportRedactor.redact(webContextText.orEmpty()).take(12_000),
-                            toolProposalTrace = observedToolCalls.distinctBy { it.id }.joinToString("; ") { call -> "${call.name} [callId=${call.id}]" }.take(2_000),
+                            sourceContextSummary = com.aetherai.app.data.DiagnosticExportRedactor.redact(webContextText.orEmpty(), maxChars = 12_000),
+                            toolProposalTrace = com.aetherai.app.data.DiagnosticExportRedactor.redact(observedToolCalls.distinctBy { it.id }.joinToString("; ") { call -> "${call.name} [callId=${call.id}]" }, maxChars = 2_000),
                             reasoningText = event.reasoningText,
                             reasoningDetailsJson = event.reasoningDetailsJson,
                             reasoningDetailsComplete = event.reasoningDetailsComplete
@@ -5027,7 +5027,7 @@ private fun NousApp(
                 if (loopResult.toolTrace.isNotEmpty()) {
                     val resultIndex = messages.indexOfLast { it.id == streamMsgId }
                     if (resultIndex >= 0) messages[resultIndex] = messages[resultIndex].copy(
-                        toolExecutionTrace = loopResult.toolTrace.joinToString("\\n").take(4_000)
+                        toolExecutionTrace = com.aetherai.app.data.DiagnosticExportRedactor.redact(loopResult.toolTrace.joinToString("\\n"), maxChars = 4_000)
                     )
                 }
                 if (!guestMode && com.aetherai.app.agent.AgentLocalNoteIntentPolicy.isExplicitNoteRequest(latestUserQuery) &&
