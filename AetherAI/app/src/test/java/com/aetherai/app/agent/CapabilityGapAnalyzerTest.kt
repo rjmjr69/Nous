@@ -226,11 +226,16 @@ class CapabilityGapAnalyzerTest {
             endpointOrigin = null,
             executionLocation = CapabilityExecutionLocation.LOCAL_NETWORK
         )
-        val device = remote.copy(
+        val device = CapabilityDescriptor(
             id = "device.default.egress",
-            endpointOrigin = null,
+            title = "Device capability",
+            description = "Device descriptor without explicit egress metadata.",
+            tags = setOf("research"),
+            state = CapabilityState.READY,
+            source = CapabilitySource.BUILT_IN_TOOL,
             protocol = CapabilityProtocol.NATIVE,
-            executionLocation = CapabilityExecutionLocation.DEVICE
+            executionLocation = CapabilityExecutionLocation.DEVICE,
+            trust = CapabilityTrust.BUILT_IN
         )
 
         assertEquals(CapabilityDataEgress.UNKNOWN, remote.dataEgress)
