@@ -12,7 +12,7 @@
 ## Active Build380 integration
 
 - PR [#210](https://github.com/rjmjr69/Nous/pull/210), branch `feature/unified-capability-catalog-20261216`.
-- Latest PR branch head: `3d33a61ab51961bbcd6e1d6607c54034fa0e0f2b`; latest application source/test repair commit: `3094de6ab7afbacad41096752e69249830dd79cd`; base main `6c360b88e494770e09a364e6989e048a12eaa951`. Candidate **Build380 / 1.10.326 / versionCode 380**, open and unmerged.
+- Latest validated code/test checkpoint: `3d33a61ab51961bbcd6e1d6607c54034fa0e0f2b`; latest application source/test repair commit: `3094de6ab7afbacad41096752e69249830dd79cd`. Subsequent commits `80db290`, `e97d9f4` and `b8c0cf4` are documentation/ledger-only and do not change application code; base main `6c360b88e494770e09a364e6989e048a12eaa951`. Candidate **Build380 / 1.10.326 / versionCode 380**, open and unmerged.
 - PR #210 consolidates stale-tool-transcript reliability work from #207; do not merge #207 separately.
 - Build380 includes keyless-first Gemini Nano via ML Kit Prompt API/AICore (runtime gated), optional owner-confirmed Qwen3 0.6B INT4, unified read-only capability catalog (local/provider/AppFunctions/MCP), private model-vault containment, serialized LiteRT-LM lifecycle, explicit metered-download consent and lean-core cleanup.
 - Kotlin 2.5.0 remains an isolated canary after Build380 stabilizes. Current baseline: Kotlin 2.4.21, AGP 9.1.1, Gradle 9.3.1, KSP 2.3.15, JDK 21.
