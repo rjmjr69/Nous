@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T23:58:00Z",
+  "updated_at_utc": "2026-12-17T22:10:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "7620309b892801d5dce76bdd8e264dc3afe0a248",
+    "latest_observed_main_sha": "7cefca9e03a797d2144b97d18b7510fdf09941b3",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -31,67 +31,54 @@
       "conclusion": "success",
       "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "2026-12-17 handset compatibility research committed as 7620309b892801d5dce76bdd8e264dc3afe0a248; Build378 remains last verified integrated APK pair pending owner physical-device feedback and later integrated build."
+    "note": "PR #231 A2A Agent Card parser merged as 4826a13fee72ac86221b42ac6c851c64f49a6ac3. Main security clarification commit 238b3829ecd442484d4668d15eb1a720cda45abc and A2A research documentation commit 7cefca9e03a797d2144b97d18b7510fdf09941b3 are committed; Android CI for the parser/security code is pending. Build378 (1.10.324 / versionCode 378) remains the last verified integrated APK pair. Build381 is still a PR candidate."
   },
   "active_integration_candidate": {
-    "pr": 204,
-    "url": "https://github.com/rjmjr69/Nous/pull/204",
-    "branch": "integration/pr195-combined-mainline-20261215",
-    "head_sha": "440d28c0885295b76febd6d562bcd5cfdceb038f",
-    "code_head_before_ledger_commit": "440d28c0885295b76febd6d562bcd5cfdceb038f",
+    "pr": 230,
+    "url": "https://github.com/rjmjr69/Nous/pull/230",
+    "branch": "feature/gui-redesign-20261217",
+    "head_sha": "62fc60e52711e415a04f3f2e191c984cc2fd5d6a",
+    "code_head_before_ledger_commit": "62fc60e52711e415a04f3f2e191c984cc2fd5d6a",
     "base": "main",
-    "base_sha": "4426258fd7fae34c0ec6582d7c872f554bf93f74",
-    "main_is_ancestor": false,
-    "purpose": "Combined security and reliability candidate consolidating scheduler/restore/owner actions, credential durability, and shared-preference write serialization.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
+    "base_sha": "7cefca9e03a797d2144b97d18b7510fdf09941b3",
+    "main_is_ancestor": true,
+    "purpose": "Build381 Adaptive Flow GUI and owner-initiated Copy Chat source/tool provenance with bounded credential redaction.",
+    "status": "EXACT_HEAD_FULL_LITE_AND_PROCESS_DEATH_RUNNING",
     "ahead_behind": {
-      "ahead": 54,
-      "behind": 24
+      "ahead": 56,
+      "behind": 0
     },
     "checks": [
       {
-        "name": "Android Full/Lite",
+        "name": "Android Full/Lite tests, lint and APK assembly",
         "status": "in_progress",
-        "head_sha": "440d28c0885295b76febd6d562bcd5cfdceb038f",
-        "run_id": "49699092316",
-        "job_id": "153091685546",
-        "note": "Exact-head Android Full/Lite validation is running after correcting the restore-policy test to expect IllegalArgumentException, matching the production require() contract."
+        "head_sha": "62fc60e52711e415a04f3f2e191c984cc2fd5d6a",
+        "run_id": "50168960088"
       },
       {
         "name": "Process-death/no-replay",
-        "status": "success",
-        "head_sha": "440d28c0885295b76febd6d562bcd5cfdceb038f",
-        "run_id": "49699092336",
-        "job_id": "153091686972"
+        "status": "in_progress",
+        "head_sha": "62fc60e52711e415a04f3f2e191c984cc2fd5d6a",
+        "run_id": "50168960050"
       },
       {
         "name": "Docs hygiene",
         "status": "success",
-        "head_sha": "440d28c0885295b76febd6d562bcd5cfdceb038f",
-        "run_id": "49699092307",
-        "job_id": "153091685586"
+        "head_sha": "62fc60e52711e415a04f3f2e191c984cc2fd5d6a",
+        "run_id": "50168960012"
       },
       {
-        "name": "Continuity",
+        "name": "Agent continuity",
         "status": "success",
-        "head_sha": "440d28c0885295b76febd6d562bcd5cfdceb038f",
-        "run_id": "49699092247",
-        "job_id": "153091685449"
-      },
-      {
-        "name": "Gemini final-router regression",
-        "status": "unverified",
-        "head_sha": "440d28c0885295b76febd6d562bcd5cfdceb038f",
-        "note": "Included in source but no separately identified execution evidence yet."
+        "head_sha": "62fc60e52711e415a04f3f2e191c984cc2fd5d6a",
+        "run_id": "50168960041"
       }
     ],
     "owner_gates": [
-      "Finish exact-head Android Full/Lite tests, lint, R8, APK size and SBOM/OSV review.",
-      "Reconcile 24 current-main commits without overwriting candidate code, then rerun exact-head gates.",
-      "Do not merge PR #195 or #200 independently; both are superseded by this combined candidate.",
-      "Obtain fresh independent review and verify review/branch-protection requirements before merge.",
-      "Physical ARM64 restore and owner-authorization acceptance remains mandatory.",
-      "Build379 Full/Lite verification and Dropbox archive are post-merge gates."
+      "Finish exact-head Full/Lite tests, lint, APK assembly and process-death/no-replay.",
+      "Retrieve Full/Lite APKs and verify package identity, version metadata, sizes, SHA-256 and artifact provenance.",
+      "Merge only after checks pass; verify exact resulting main SHA CI and APKs.",
+      "Physical Galaxy S23 acceptance remains separate from CI."
     ]
   },
   "component_branch_evidence": {
@@ -1801,5 +1788,49 @@
       "upper-midrange Android",
       "4-6 GB RAM budget Android"
     ]
-  }
+  },
+  "active_workstreams": [
+    {
+      "pr": 231,
+      "status": "merged",
+      "merge_sha": "4826a13fee72ac86221b42ac6c851c64f49a6ac3",
+      "summary": "Bounded A2A Agent Card metadata parser and tests; no network discovery or remote execution."
+    },
+    {
+      "pr": 230,
+      "branch": "feature/gui-redesign-20261217",
+      "head_sha": "62fc60e52711e415a04f3f2e191c984cc2fd5d6a",
+      "status": "exact_head_validation_running",
+      "base_sha": "7cefca9e03a797d2144b97d18b7510fdf09941b3"
+    },
+    {
+      "pr": 232,
+      "branch": "integration/functiongemma-router-mainline-20261217",
+      "head_sha": "34b9ace0230bc8736b8afbabd03b896875eaf1aa",
+      "status": "exact_head_validation_running",
+      "base_sha": "7cefca9e03a797d2144b97d18b7510fdf09941b3"
+    },
+    {
+      "pr": 233,
+      "branch": "integration/adb-readiness-recovery-mainline-20261217",
+      "head_sha": "f278a6e185995f1d4564923284b6644ffd35e75c",
+      "status": "process_death_running_docs_continuity_passed",
+      "base_sha": "7cefca9e03a797d2144b97d18b7510fdf09941b3"
+    },
+    {
+      "pr": 221,
+      "status": "draft_stale_branch_preserved",
+      "next_action": "selectively port capability runtime after Build381 GUI integration"
+    },
+    {
+      "pr": 223,
+      "status": "draft_stale_branch_preserved",
+      "next_action": "port SMS/Bluetooth permission safety onto validated Build381 MainActivity"
+    },
+    {
+      "pr": 222,
+      "status": "closed_superseded_by_pr_233",
+      "branch_preserved": true
+    }
+  ]
 }
