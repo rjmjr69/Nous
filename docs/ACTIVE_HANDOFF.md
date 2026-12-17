@@ -1,3 +1,20 @@
+# Build380 compile-repair checkpoint — 2026-12-17T15:50:49Z
+
+**Live main:** `6c360b88e494770e09a364e6989e048a12eaa951` (Build378 / 1.10.324 / versionCode 378). **Active candidate:** PR [#210](https://github.com/rjmjr69/Nous/pull/210), branch `feature/unified-capability-catalog-20261216`, Build380 / 1.10.326 / versionCode 380. Candidate remains open, unmerged and not device-accepted.
+
+**Current exact source head:** `6ca598a93878cd0bd210d0e1b2df37a40e48c760` (418 ahead / 0 behind main). This commit adds the missing closing brace at the end of `BehaviorSettingsSection` in `AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt`, restoring `NousApp` and the subsequent composables to top-level scope. The repair is minimal; no test was weakened.
+
+**Forensic failure evidence:** Android run `50092448802`, job `154442088622`, failed on superseded head `e087daafa47b8507c0b73e451b5b2e89a58f6436`. The root compiler finding was `Modifier 'private' is not applicable to 'local function'` at line 3369 and final `Expecting '}'` at line 11993. The unresolved `NousApp`, composable and callback errors were parser-scope cascades from that missing brace. The exact-head Android build must rerun on `6ca598a` before this repair is considered verified.
+
+- Old-head process-death run `50092448536`, job `154442043497`, was still in progress at last query on `e087da`; let it finish and retain it as historical evidence only.
+- Old-head Docs hygiene `50092448641` and Continuity `50092448541` passed, but do not validate the new source commit.
+- No workflow run was visible yet for `6ca598a` when this checkpoint was written. Query both PR and push events; if no fresh run appears, trigger the normal exact-head workflows without bypassing required gates.
+- Earlier main Build378 APKs are available but are not Build380 and do not contain this candidate's keyless AI/interoperability changes.
+
+**Next action:** obtain fresh Full/Lite tests, lint, R8, APK assembly, four size gates, SBOM/OSV, process-death/no-replay, docs hygiene and continuity on the current exact PR head; then download and verify the Full/Lite Debug APKs. Keep the PR body and machine ledger synchronized with the live SHA.
+
+---
+
 # CURRENT RESUME POINTER — 2026-12-17 (Build380 APK recovery)
 
 **Canonical status:** PR [#210](https://github.com/rjmjr69/Nous/pull/210), branch `feature/unified-capability-catalog-20261216`, remains open and unmerged. Main is still `6c360b88e494770e09a364e6989e048a12eaa951`, Build378 / 1.10.324 / versionCode 378. Build380 is 1.10.326 / versionCode 380. Do not describe Build380 as integrated or owner-device accepted.
