@@ -151,3 +151,13 @@ After the five source/UI trims, the app production Kotlin file count is 127 (bas
 - Documented Google Play services LiteRT runtime for compact CPU/GPU models; it may save up to ~8 MB of runtime/accelerator payload, but it is not a replacement for LiteRT-LM's LLM runtime or standalone NPU path.
 - Play for On-device AI packs are now the preferred model-weight delivery option for a future Play App Bundle release. The explicit verified download/import route remains necessary for GitHub APK/sideload installs.
 - KSP 2.3.15's official compatibility matrix explicitly stops at Kotlin Gradle Plugin 2.4.x; Kotlin 2.5.0 remains deferred until a compatible KSP release exists.
+
+
+## LiteRT-LM lifecycle and model-vault hardening — 2026-12-17
+
+- LiteRT-LM Engine initialization, Conversation creation/streaming and Engine.close now run on one dedicated single-thread executor for the lifetime of the loaded model, matching the upstream Kotlin API's thread-confined lifecycle guidance.
+- A session operation gate serializes generation against unload/model replacement. Unload waits for an active conversation to finish; new work is rejected after close begins; the executor is shut down after engine close.
+- Engine initialization cancellation now propagates immediately instead of being swallowed as a backend failure and falling through to another accelerator.
+- Deleting a selected model first clears the selected path, then waits for the engine to unload before deleting the file from the private vault. This prevents the UI from starting another generation against a file being deleted.
+- Added a regression test for the session gate: close waits for active generation, then rejects late work. The gate is shared source so Full and Lite unit-test compilation can both exercise it.
+- Engine initialization uses the app cache directory for LiteRT-LM compiled/cache data; model weights remain in app-private files storage and outside the APK.
