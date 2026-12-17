@@ -757,3 +757,8 @@ A final display-sink audit found two raw provider-name outputs remaining after t
 - No exact-head CI or process-death result found for this PR; all sanitizer changes remain unvalidated.
 - PR #199 latest head remains `6a01e1395d7212dcb689efd45cfadd7b53f606e3`, 121 ahead / 94 behind; bounded archive extraction repair is unvalidated.
 - PR #204/#205 exact-head workflows remain in progress. Do not close the draft legacy PRs or publish Build379.
+
+
+## 2026-12-17 FunctionGemma context and proposal hardening
+
+Commits `46982ef4adaf7ec67122353eebea624672ca7364`, `dbf5f9a112c86778e580533d5f4acd71d6f99114`, `8379e163836d5c27d006ae0ae61c2cf631eac77e` and `c3b3409a7fc9343efb928efcc23e1938f28e9365` add a conservative preflight budget for FunctionGemma's 512-token context, reserve 64 output tokens plus a safety margin, bound accepted intent to 256 characters and tool declarations to two, and reject oversized prompt/tool schemas before inference. The shared system instruction is used by both router and LiteRT adapter. Raw multi-call batches are rejected before filtering, cancellation propagates, and the model remains proposal-only. Exact-head Android and process-death checks are pending; Docs and continuity passed.
