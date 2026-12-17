@@ -7,7 +7,7 @@
 
 ## 1. Objective
 
-Create a provider-neutral, app-owned execution engine that can turn a natural-language goal into a bounded plan, request permission at the correct point, execute trusted app tools, verify outcomes, recover safely and report progress.
+Implement NOUS as the trusted interoperability orchestrator: turn the owner's desired outcome into a bounded plan, discover and select legitimate local or remote capabilities, coordinate approved agents and tools, request permission at the correct point, execute through app-owned authority, independently verify outcomes, recover safely and report progress.
 
 The model is an untrusted planner and argument proposer. It is never the authorization authority and never the source of truth for whether an external action succeeded.
 
