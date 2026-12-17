@@ -1,5 +1,10 @@
 package com.aetherai.app.agent
 
+import android.os.Build
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -84,4 +89,16 @@ class AndroidAgentCapabilityProbeTest {
 
         assertTrue(status.limitations.any { it.contains("must never happen automatically") })
     }
+    @RunWith(RobolectricTestRunner::class)
+    @Config(sdk = [28])
+    @Test
+    fun contextProbeDoesNotResolveAssistantRoleManagerBelowApi29() {
+        val context = RuntimeEnvironment.getApplication()
+        val status = AndroidAgentCapabilityProbe.forContext(context).inspect()
+
+        assertFalse(status.assistantRoleAvailable)
+        assertFalse(status.assistantRoleHeld)
+        assertFalse(status.canInvokeOtherAppFunctions)
+    }
+
 }
