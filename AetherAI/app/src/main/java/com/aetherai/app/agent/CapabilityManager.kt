@@ -245,6 +245,27 @@ class CapabilityGapAnalyzer {
             return CapabilityResolution(requirement.id, CapabilityResolutionKind.NOT_FEASIBLE,
                 explanation = "Only remote capabilities match, but this task requires local execution.")
         }
+        val needsImplementation = relevant.firstOrNull { (capability, _) ->
+            capability.state == CapabilityState.NEEDS_IMPLEMENTATION &&
+                meetsNonTrustRequirements(
+                    capability.copy(state = CapabilityState.NEEDS_OWNER_DECISION),
+                    requirement
+                ) &&
+                (capability.executionLocation != CapabilityExecutionLocation.REMOTE ||
+                    capability.trust == CapabilityTrust.OWNER_APPROVED) &&
+                (capability.cost != CapabilityCost.PAID || requirement.paidUseAuthorized) &&
+                (capability.cost != CapabilityCost.UNKNOWN || requirement.paidUseAuthorized) &&
+                (requirement.allowLimitedFreeTier || capability.cost != CapabilityCost.FREE_TIER_LIMITED)
+        }?.first
+        if (needsImplementation != null) {
+            return CapabilityResolution(
+                requirement.id,
+                CapabilityResolutionKind.NEEDS_IMPLEMENTATION,
+                selected = needsImplementation,
+                explanation = "A matching capability is registered, but its host-owned execution adapter is not implemented."
+            )
+        }
+
         val missing = requirement.tags - catalog.flatMap { it.tags }.toSet()
         return CapabilityResolution(requirement.id, CapabilityResolutionKind.NEEDS_IMPLEMENTATION,
             missingTags = missing.ifEmpty { requirement.tags },
