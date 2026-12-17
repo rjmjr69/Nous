@@ -14,8 +14,8 @@ import java.util.Locale
  * endpoint or route is configured and healthy.
  */
 class ProviderCatalogCapabilitySource(
-    private val stateForProvider: (ProviderSpec) -> CapabilityState = {
-        if (it.id in setOf("local_device", "gemini_nano")) CapabilityState.NEEDS_MODULE else CapabilityState.NEEDS_CONNECTION
+    private val stateForModel: (ProviderSpec, ModelPreset) -> CapabilityState = { provider, _ ->
+        if (provider.id in setOf("local_device", "gemini_nano")) CapabilityState.NEEDS_MODULE else CapabilityState.NEEDS_CONNECTION
     },
     private val trustForProvider: (ProviderSpec) -> CapabilityTrust = {
         if (it.id in setOf("local_device", "gemini_nano")) CapabilityTrust.BUILT_IN else CapabilityTrust.REVIEW_REQUIRED
@@ -38,7 +38,7 @@ class ProviderCatalogCapabilitySource(
                 val models = provider.presetModels.ifEmpty {
                     listOf(ModelPreset(provider.defaultModel, provider.displayName, provider.isFreeTierDefault))
                 }
-                models.map { model -> providerCapability(provider, model, local, endpoint) }
+                models.map { model -> providerCapability(provider, model, local, endpoint, stateForModel(provider, model)) }
             }
         }
 
@@ -46,7 +46,8 @@ class ProviderCatalogCapabilitySource(
         provider: ProviderSpec,
         model: ModelPreset,
         local: Boolean,
-        endpoint: String?
+        endpoint: String?,
+        modelState: CapabilityState
     ): CapabilityDescriptor {
         val modelId = model.id.trim()
         val safeModel = modelId.lowercase(Locale.ROOT)
@@ -65,18 +66,21 @@ class ProviderCatalogCapabilitySource(
             if (provider.supportsWebSearch) add("web_search")
             if (modelId.contains("code", ignoreCase = true) || modelId.contains("coder", ignoreCase = true)) add("coding")
         }
-        val cost = when {
-            local -> CapabilityCost.FREE
-            provider.isCustomEndpoint -> CapabilityCost.UNKNOWN
-            !model.isFreeTier -> CapabilityCost.PAID
-            else -> CapabilityCost.FREE_TIER_LIMITED
+        val cost = if (local) {
+            CapabilityCost.FREE
+        } else {
+            when (NousSecurityHardening.classifyModelBillingTier(provider.id, modelId)) {
+                ModelBillingTier.FREE -> CapabilityCost.FREE_TIER_LIMITED
+                ModelBillingTier.PAID -> CapabilityCost.PAID
+                ModelBillingTier.UNKNOWN -> CapabilityCost.UNKNOWN
+            }
         }
         return CapabilityDescriptor(
             id = "provider.${provider.id}.${safeModel}-${suffix}",
             title = "${provider.displayName}: ${model.label}",
             description = "Model capability for chat and reasoning through ${provider.displayName}.",
             tags = tags,
-            state = stateForProvider(provider),
+            state = modelState,
             risk = CapabilityRisk.READ_ONLY,
             cost = cost,
             requiredConnections = if (provider.requiresApiKey) setOf(provider.id) else emptySet(),
