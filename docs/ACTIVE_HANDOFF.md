@@ -16,6 +16,18 @@ NOUS is an interoperable Android assistant and task-execution orchestrator, not 
 
 All code, directives, build numbers, validation findings and decisions must be documented in the project files. Continue the existing PR/branch; do not recreate prior work or leave a new branch idle.
 
+## Lean core audit checkpoint — 2026-12-17
+
+A source/manifest inventory is recorded in `docs/LEAN_CORE_AND_FEATURE_TRIM_PLAN_2026-12-17.md` and summarized in the roadmap/changelog. The audit found 130 Kotlin app source files and a 12,222-line / approximately 692 KB `MainActivity.kt`; these are maintainability indicators, not APK-size measurements. The app has 16 direct runtime dependency declarations, a broad set of optional capability permissions/services, and 11 built-in provider entries plus custom endpoint support.
+
+**Keep:** chat/history, owner authorization, encrypted credential and restore integrity, capability discovery/routing, task executor/idempotency/recovery, local/keyless AI, MCP/AppFunctions interoperability, privacy-safe diagnostics and owner-enabled bounded background work.
+
+**Demote or remove from the default product surface:** embedded Social Hub, GitHub App Factory, quantum teaching simulator, cloud image generation, separate research workspace, provider/API-key configuration and separate heartbeat/trigger controls. These are candidates for optional extensions, consolidation or native Android intents; no source or user data was deleted in the audit-only commit. Provider configuration belongs under Advanced Connections. Runtime permissions should be requested only when the owner invokes the relevant capability.
+
+Do not claim size savings from source-file removal. First capture exact-SHA Full/Lite APK Analyzer, R8 usage, resolved runtime dependency, DEX/native/resource and manifest evidence. Keep LiteRT-LM Full-only and keep model weights out of the base APK. The first implementation pass should simplify Explore/navigation and consolidate automation controls without changing execution/security behavior.
+
+**Current Build380 code-validation source SHA:** `afe731b1941bc7be1f1c9ea075866f30755e7b28`. Docs-only audit commits follow this code head; exact branch head must be re-fetched before new code edits. Android CI run `49972352890` and process-death run `49972352726` are in progress on that source SHA. Docs hygiene `49972352754` and continuity `49972352781` passed on the same SHA. No Build380 APK is verified yet.
+
 ## Build380 implementation checkpoint
 
 PR #210 carries forward the Build379 reliability baseline from the separate PR #207 workstream and adds:
