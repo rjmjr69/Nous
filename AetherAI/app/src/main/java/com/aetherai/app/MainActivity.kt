@@ -12602,7 +12602,16 @@ private fun buildConversationClipboard(messages: List<ChatMessage>): String = co
             if (message.eligibleRouteCount > 0) trace += "Eligible routes: ${message.eligibleRouteCount}"
             if (message.plannedRouteOrder.isNotBlank()) trace += "Planned route order: ${message.plannedRouteOrder}"
             if (message.routeExecutionTrace.isNotBlank()) trace += "Actual route attempts: ${message.routeExecutionTrace}"
-            trace += "Fallback used: ${message.didFailOver}"
+            val hasFallbackEvidence = message.routingModeLabel.isNotBlank() ||
+                message.plannedRouteOrder.isNotBlank() ||
+                message.routeExecutionTrace.isNotBlank() ||
+                message.fallbackReason.isNotBlank() ||
+                message.eligibleRouteCount > 0
+            trace += if (hasFallbackEvidence) {
+                "Fallback used: ${message.didFailOver}"
+            } else {
+                "Fallback status: not recorded"
+            }
             if (message.fallbackReason.isNotBlank()) trace += "Fallback reason: ${message.fallbackReason}"
             val usage = listOfNotNull(
                 message.promptTokens?.let { "input=$it" },
