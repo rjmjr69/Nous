@@ -1532,7 +1532,7 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                                 }
                                 TextButton(
                                     onClick = {
-                                        LocalDeviceProvider.deleteImportedModel(fileInfo.absolutePath)
+                                        LocalDeviceProvider.deleteImportedModel(context, fileInfo.absolutePath)
                                         if (localModelPath == fileInfo.absolutePath) {
                                             localModelPath = ""
                                             prefs.edit().remove("local_model_path").apply()
