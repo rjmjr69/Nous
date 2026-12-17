@@ -49,18 +49,25 @@ object LocalEngineHolder {
                     samplerConfig = SamplerConfig(topK = 24, topP = 0.92, temperature = 0.7)
                 )
                 engine.createConversation(config).use { conversation ->
-                    conversation.sendMessageAsync(promptText)
-                        .catch { cause ->
-                            if (cause is CancellationException) throw cause
-                            throw ProviderException(
-                                providerId = "local_device",
-                                model = File(modelPath).name + " [" + activeBackendLabel + "]",
-                                kind = ProviderFailureKind.NETWORK_OR_OTHER,
-                                message = "On-device inference error (" + activeBackendLabel + "): " + (cause.message ?: "unknown"),
-                                cause = cause
-                            )
-                        }
-                        .collect { chunk -> emit(chunk.toString()) }
+                    try {
+                        conversation.sendMessageAsync(promptText)
+                            .catch { cause ->
+                                if (cause is CancellationException) throw cause
+                                throw ProviderException(
+                                    providerId = "local_device",
+                                    model = File(modelPath).name + " [" + activeBackendLabel + "]",
+                                    kind = ProviderFailureKind.NETWORK_OR_OTHER,
+                                    message = "On-device inference error (" + activeBackendLabel + "): " + (cause.message ?: "unknown"),
+                                    cause = cause
+                                )
+                            }
+                            .collect { chunk -> emit(chunk.toString()) }
+                    } catch (cancelled: CancellationException) {
+                        // LiteRT-LM 0.20.1's callbackFlow does not cancel native generation on collector
+                        // cancellation. Stop native work before the conversation and engine are closed.
+                        runCatching { conversation.cancelProcess() }
+                        throw cancelled
+                    }
                 }
             }
         }.flowOn(dispatcher)
