@@ -1,5 +1,13 @@
 # NOUS Project Map
 
+## Keyless startup and Full/Lite inference boundary — 2026-12-17
+
+- Startup provider policy: missing credentials for the saved cloud provider fall back to keyless Gemini Nano without silently switching to another cloud service.
+- On a qualifying unsupported-Nano or missing-local-model failure, Full offers a one-time owner-approved Qwen3 local setup path. It never downloads automatically.
+- Full includes LiteRT-LM; Lite intentionally excludes the runtime, hides local model import/download controls and reports the limitation clearly. Gemini Nano remains runtime-gated and may work in either flavor on supported devices.
+- The Qwen3 starter artifact is fixed-source, exact-size/SHA verified, app-private, Wi-Fi-first and owner-consented. The catalog remains read-only; model availability does not grant tool execution authority.
+
+
 ## Build380 candidate architecture — 2026-12-17
 
 PR #210 is the active, unmerged integration candidate for keyless-first setup and unified interoperability. It introduces ML Kit Prompt API/AICore Gemini Nano as a runtime-gated local inference option, an optional owner-confirmed Qwen3 local model, a read-only catalog spanning local tools/provider metadata/Android AppFunctions/owner-reviewed MCP definitions, and serialized LiteRT-LM model lifecycle. Capability discovery does not grant permission or execution authority; the existing trusted runtime remains the only executor. Build378 remains the latest integrated release; Build380 is not yet validated for distribution.

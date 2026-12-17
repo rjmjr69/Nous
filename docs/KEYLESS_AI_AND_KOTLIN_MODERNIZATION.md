@@ -380,3 +380,19 @@ The first exact-head Full test run (`49988088708`, source `599af8255e7c2fde94967
 - `unsupportedOnDeviceModelFallsBackToFreeCloudProvider`: the test's Pollinations route omitted a credential even though the provider catalog requires one. The fake test route now supplies a dummy test credential; production credential policy is unchanged.
 
 These source/test changes are committed on PR #210. The fixes are pending exact-head Full/Lite, lint, R8, APK, SBOM/OSV and process-death validation. They must not be described as passing until the latest branch SHA has green evidence.
+
+
+## Keyless startup policy and Full/Lite runtime split — 2026-12-17
+
+- `ProviderCatalog.resolveStartupProvider()` normalizes an invalid/unknown saved provider and any selected provider that requires a missing credential to `gemini_nano`. It does not silently select another cloud provider. Configured provider credentials remain available to the router's explicit Free Only fallback policy.
+- `KeylessSetupPromptPolicy` offers setup only for unsupported Gemini Nano or a missing local_device model, only when Full's LiteRT-LM runtime is available, no model is already present, and the one-time prompt has not already been shown.
+- MainActivity now opens the setup dialog after the first qualifying failed request. The dialog points to the existing Qwen3 starter guide; it does not download automatically.
+- Lite's `LocalEngineHolder.isAvailable` is false by design. Lite now hides local-model controls and explains that offline model execution requires Full. The automatic setup prompt is also suppressed in Lite to avoid offering a download the Lite runtime cannot execute.
+- Regression tests cover fresh install, missing saved provider credential, preservation of explicitly configured provider selection, unknown provider, prompt eligibility, existing model, repeated prompt suppression, downloadable Gemini Nano, remote provider failures and Lite runtime gating.
+- The current source checkpoint is `2acd46b7d785daa28d2590c74e61bdc792931ebb`. Exact-head CI has not yet been run after this final Full/Lite gate; do not claim these new tests pass until the next Android workflow completes.
+
+## APK size budget decision — 2026-12-17
+
+The previous Build380 run completed Full/Lite tests, lint, R8 and all four APK assemblies. Only Lite Debug failed its old 28 MiB cap: 31,137,659 bytes versus Build378's 28,936,332. Lite Release was 4.7 MB and Full Release 25 MB. The added ML Kit GenAI Prompt client is part of the keyless Android-managed path and is largely removed/trimmed in R8 release output.
+
+The CI policy now uses separate caps for unshrunk debug and optimized release: Lite Debug 32 MiB, Lite Release 16 MiB, Full Debug 55 MiB, Full Release 32 MiB. This is not a claim that the debug APK shrank; the release limits remain strict. The next exact-head run must verify all four size reports and upload the APK artifacts.

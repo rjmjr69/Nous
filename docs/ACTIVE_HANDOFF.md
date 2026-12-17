@@ -1,38 +1,70 @@
 # CURRENT RESUME POINTER — 2026-12-17
 
-**Last verified checkpoint:** 2026-12-17 15:10 UTC. Main and PR #210 were checked against live GitHub.
-**Owner mission:** install-and-use with minimal visual/permission setup; no user-entered AI API keys as a first-run requirement. Prefer deterministic Android capabilities, Android-managed inference and local models. Remote inference discloses data egress and remains Free Only unless the owner explicitly approves paid use. No embedded shared secrets, hidden permissions, silent model downloads or discovery-as-execution authority.
+**Last verified checkpoint:** 2026-12-17 15:17 UTC. This pointer records the latest application-source checkpoint. Later documentation-only commits may advance the live PR head; always check PR #210 before making new source changes.
+**Owner mission:** install-and-use with visual/permission setup, no user-pasted AI API keys as a first-run requirement. Prefer deterministic Android capabilities, Android-managed inference and local models. Remote inference discloses data egress and remains Free Only unless the owner explicitly approves paid use. No embedded shared secrets, hidden permissions, silent model downloads or discovery-as-execution authority.
 
 ## Mainline and release baseline
 
 - Main: `6c360b88e494770e09a364e6989e048a12eaa951`.
 - Latest integrated app: **Build378 / 1.10.324 / versionCode 378**, source `b3f969c62f8faea92257b52856cb43a7dbda673f`.
-- Build378 Full/Lite remain the last verified integrated APKs. No Build380 APK is verified or ready for device testing.
+- Build378 Full/Lite are the last verified integrated APKs. No Build380 APK is currently verified or ready for distribution.
 
 ## Active Build380 integration
 
 - PR [#210](https://github.com/rjmjr69/Nous/pull/210), branch `feature/unified-capability-catalog-20261216`.
-- Latest validated code/test checkpoint: `3d33a61ab51961bbcd6e1d6607c54034fa0e0f2b`; latest application source/test repair commit: `3094de6ab7afbacad41096752e69249830dd79cd`. Subsequent commits `80db290`, `e97d9f4` and `b8c0cf4` are documentation/ledger-only and do not change application code; base main `6c360b88e494770e09a364e6989e048a12eaa951`. Candidate **Build380 / 1.10.326 / versionCode 380**, open and unmerged.
-- PR #210 consolidates stale-tool-transcript reliability work from #207; do not merge #207 separately.
-- Build380 includes keyless-first Gemini Nano via ML Kit Prompt API/AICore (runtime gated), optional owner-confirmed Qwen3 0.6B INT4, unified read-only capability catalog (local/provider/AppFunctions/MCP), private model-vault containment, serialized LiteRT-LM lifecycle, explicit metered-download consent and lean-core cleanup.
-- Kotlin 2.5.0 remains an isolated canary after Build380 stabilizes. Current baseline: Kotlin 2.4.21, AGP 9.1.1, Gradle 9.3.1, KSP 2.3.15, JDK 21.
+- Latest application-source checkpoint: `2acd46b7d785daa28d2590c74e61bdc792931ebb`; base main `6c360b88e494770e09a364e6989e048a12eaa951`; at this source checkpoint 401 ahead / 0 behind, 71 changed files.
+- Candidate **Build380 / 1.10.326 / versionCode 380**, open and unmerged.
+- Source/test fixes: `3094de6ab7afbacad41096752e69249830dd79cd` and `021cea08bbefa7a8d1f2eb75b2e68bb9b14d58f4`; latest Full/Lite runtime-gating fix: `2acd46b7d785daa28d2590c74e61bdc792931ebb`.
+- PR #210 consolidates stale-tool-transcript reliability work from #207 with keyless AI and unified interoperability; do not merge #207 separately.
 
-## Regression triage and repair
+## Keyless AI and Full/Lite behavior
 
-Original exact-head Android run `49988088708` on `599af8255e7c2fde94967dd85d1dfbeb27321` failed 3 of 930 Full tests. Diagnostics artifact `17086430675` established:
-1. Robolectric's `Config.NONE` application had a null `nativeLibraryDir`; fixed with a null-safe empty-path fallback in `LocalDeviceProvider.kt`.
-2. Streaming router fallback used `isQuotaOrAvailabilityIssue`, excluding `UNSUPPORTED_CAPABILITY`; fixed to use `isFallbackEligible`, matching non-streaming behavior.
-3. Pollinations fallback fixtures omitted a credential required by ProviderCatalog; both fake test routes now use a dummy test-only key. Production credential policy is unchanged.
+- New installs default to Gemini Nano through ML Kit GenAI Prompt API / Android AICore; no Gemini API key is required. Runtime `checkStatus()` is authoritative.
+- Existing saved provider selections requiring a missing API key now normalize to keyless Gemini Nano. This avoids retaining a broken cloud provider or silently switching the user's selected provider to another cloud service.
+- If Gemini Nano is unsupported and no local model exists, Full flavor's first failed request offers a one-time local setup prompt that opens the existing verified Qwen3 starter guide. No model is downloaded automatically.
+- Full includes LiteRT-LM 0.20.1 and can run the optional Qwen3 0.6B INT4 no-think model. Lite intentionally excludes the local inference runtime; its local-model controls are hidden and the UI explains that Full is required. Gemini Nano may still work on supported devices in Lite.
+- Qwen3 starter: 347,251,840 bytes, Apache-2.0, pinned SHA-256 `2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139`; explicit owner action, Wi-Fi-first, metered download separately approved, app-private storage. No API key or model-hosting account required.
+- Google's published direct-model support matrix lists Galaxy S25/S26 devices but not Galaxy S23; never assume availability from brand/model. Official docs: https://developers.google.com/ml-kit/genai/
+- Kotlin 2.5.0 remains an isolated canary. Direct ML Kit Prompt API requires Kotlin 2.0+, so Kotlin 2.5 is not a prerequisite.
 
-These repairs are committed on the same PR branch. The continuity ledger had duplicate/malformed historical process records and stale check SHAs; those were removed/rebuilt. Continuity now passes on branch head `3d33a61` (run `50080919806`, job `154401138054`); docs hygiene passes on the same head (run `50080919877`, job `154401157792`). Process-death run `50080919861` is in progress (job `154401173764`). Android CI run `50080919817` is pending and has not yet produced a job or artifact.
+## APK size policy and validation history
 
-## Next exact action
+The prior exact-head Android run `50081177875` on `43138cfb1bb467bd0a17dea940c7b398fddd17af` passed Full/Lite unit tests, lint, R8, all four APK assemblies and SBOM generation, then failed only the old Lite Debug size cap: 31,137,659 bytes versus 29,360,128. Build378 Lite Debug was 28,936,332 bytes. Full Debug was 50 MB within its cap; release metadata showed Lite Release 4.7 MB and Full Release 25 MB.
 
-Finish current exact-head Android Full/Lite, lint, R8, APK assembly, SBOM/OSV and process-death checks. Inspect any new failures and repair on this same branch. After green exact-head validation, verify APK package/version/size/SHA-256/provenance and 16 KB alignment; then arrange physical ARM64 tests for ordinary Q&A, Gemini Nano availability/fallback, Qwen inference and thermals. Do not merge or offer Build380 as a test APK until artifact verification is complete.
+The size policy now distinguishes unshrunk debug from optimized release:
+- Lite Debug: 32 MiB test-build budget.
+- Lite Release: 16 MiB strict distribution budget.
+- Full Debug: 55 MiB.
+- Full Release: 32 MiB strict distribution budget.
 
-## Documentation obligations
+The run on head `62488f2330cf8d484f6ab5c7a8203f6708d5520d` was cancelled after the subsequent Full/Lite runtime-gating source commit. Its docs/continuity checks passed but do not validate the latest source. **No exact-head CI run has yet validated source checkpoint `2acd46b`.**
 
-Keep `docs/agent-state.json`, this handoff, `docs/ROADMAP.md`, `docs/KEYLESS_AI_AND_KOTLIN_MODERNIZATION.md`, `docs/NOUS_PROJECT_MAP.md`, and `README.md` synchronized when product direction, code, dependencies, build identity or validation changes. Dropbox Paper mirror remains stale (last recorded December 15); sync after this checkpoint stabilizes and verify the Paper revision.
+## Dropbox continuity mirror
+
+Both Dropbox Paper handoffs are current as of this checkpoint:
+- December 6 Master Handoff: revision **186**.
+- December 15 Continuation Handoff: revision **123**.
+GitHub remains the canonical engineering record; Dropbox is the continuity mirror. Preserve older sections as history.
+
+## Review and remaining gates
+
+- 20 of 21 previously unresolved inline review threads were resolved after mapping findings to current code/tests or documentation. One remaining thread asks for the current source checkpoint in this handoff; this pointer addresses it.
+- CodeRabbit reviews are comments, not independent human approval. No independent approving review is recorded.
+- [ ] Trigger and pass exact-head Full/Lite tests, lint, R8, APK assembly, size budgets, SBOM/OSV, process-death/no-replay, docs hygiene and continuity after the handoff/ledger update.
+- [ ] Retrieve artifacts; verify package IDs, versionName/versionCode, variant, size, SHA-256, signing/provenance and 16 KB alignment.
+- [ ] Physical ARM64 install and acceptance: ordinary Q&A, Gemini Nano availability/fallback, Qwen inference, memory, thermal and battery behavior.
+- [ ] Independent human approval, then merge PR #210, rerun CI on resulting main SHA and archive verified Full/Lite APKs.
+
+## Other open workstreams
+
+- PR #211 FunctionGemma local tool-router POC: optional, not integrated; evaluate model footprint, latency and tool accuracy before production consideration.
+- PR #212 Android assistant-role/AppFunctions capability probe: related interoperability diagnostics; branch is 16 ahead / 2 behind main and requires current-main reconciliation and exact-head validation.
+- Dependabot PRs #213–#220 remain separate compatibility/security updates. Keep Kotlin Compose plugin 2.5.0 (#217) and AGP 9.5.3 (#219) isolated until Build380 is stable. Review the remaining action, JSON, coroutines and AndroidX updates individually.
+- Older draft branches #195/#199/#200/#201/#203/#205 remain separate reconciliation/cleanup workstreams. Do not close them until their coherent scope is integrated or formally superseded.
+
+## Immediate next action
+
+Commit the updated continuity docs, trigger new exact-head workflows on the latest code checkpoint, inspect all results, fix any failures without weakening tests, then retrieve and verify the APK artifacts. Do not merge or distribute Build380 before those gates pass.
 
 
 ---

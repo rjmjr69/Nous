@@ -1,11 +1,21 @@
 # NOUS Roadmap v2 — Build System That Cannot Drift
 
-## Live Build380 checkpoint — 2026-12-17 15:10 UTC
+## Live Build380 checkpoint — 2026-12-17 15:17 UTC
 
-Main `6c360b88e494770e09a364e6989e048a12eaa951` remains Build378 / 1.10.324 / versionCode 378. PR #210 is open and unmerged; latest branch head `3d33a61ab51961bbcd6e1d6607c54034fa0e0f2b`, application source/test repair commit `3094de6ab7afbacad41096752e69249830dd79cd`, candidate Build380 / 1.10.326 / versionCode 380.
+Main `6c360b88e494770e09a364e6989e048a12eaa951` remains Build378 / 1.10.324 / versionCode 378. PR #210 is open and unmerged; latest application source checkpoint `2acd46b7d785daa28d2590c74e61bdc792931ebb`, 401 ahead / 0 behind, 71 changed files. Candidate Build380 / 1.10.326 / versionCode 380. No Build380 APK is verified.
 
-The first exact-head Full run `49988088708` failed 3/930 tests. Artifact `17086430675` identified a null Robolectric nativeLibraryDir dereference, streaming fallback's exclusion of unsupported-capability failures, and test fixtures missing a required Pollinations credential. All three were repaired on the same branch; production credential requirements were not relaxed. The continuity ledger was rebuilt after validator findings; latest continuity run `50080919806` passed and docs hygiene run `50080919877` passed on head `3d33a61`. Process-death run `50080919861` remains in progress. Android run `50080919817` is pending. No Build380 APK is verified; Build378 remains the latest integrated release.
+Recent implementation:
+- Missing credentials for a saved cloud provider now normalize to keyless Gemini Nano; no silent switch to a different cloud provider.
+- Full flavor's first failed request offers a one-time verified Qwen3 setup prompt only when Gemini Nano is unsupported or local_device has no model. The prompt is gated by Full LiteRT-LM runtime availability.
+- Lite flavor hides local model import/download controls and explains that local inference requires Full. Gemini Nano may still run on supported devices in either flavor.
+- Qwen3 starter remains explicit-consent, Wi-Fi-first, private-storage, exact-size/hash verified; no automatic download.
+- APK size budgets are split: Lite Debug 32 MiB, Lite Release 16 MiB, Full Debug 55 MiB, Full Release 32 MiB. The Lite Release cap remains strict.
 
+Previous Android run `50081177875` on head `43138cf` passed Full/Lite unit tests, lint, R8, APK assembly and SBOM generation, but failed only the old Lite Debug 28 MiB budget (actual 31,137,659 bytes; Build378 was 28,936,332). Release metadata showed Lite Release 4.7 MB and Full Release 25 MB. The subsequent run on `62488f2` was cancelled when the Full/Lite runtime-gating fix was committed. Fresh exact-head validation for `2acd46b` is pending and must be triggered after the handoff/ledger update.
+
+Dropbox continuity mirrors are current: Master Handoff revision 186 and December 15 Continuation Handoff revision 123. 20/21 prior inline review threads are resolved; one exact-head handoff thread remains. No independent human approval or physical ARM64 acceptance is recorded.
+
+Next: trigger exact-head Full/Lite, lint, R8, APK size, SBOM/OSV, process-death, docs and continuity checks; inspect artifacts and hashes; then test ordinary Q&A, Gemini Nano fallback and Qwen3 on ARM64. Keep PRs #211/#212 separate and review Dependabot #213–#220 individually. Kotlin Compose 2.5.0 and AGP 9.5.3 remain isolated canaries.
 
 ## Live Build380 repair checkpoint — 2026-12-17 15:02 UTC
 

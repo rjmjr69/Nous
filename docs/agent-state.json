@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T15:13:00Z",
+  "updated_at_utc": "2026-12-17T15:17:03Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -38,58 +38,53 @@
     "pr": 210,
     "url": "https://github.com/rjmjr69/Nous/pull/210",
     "branch": "feature/unified-capability-catalog-20261216",
-    "head_sha": "3d33a61ab51961bbcd6e1d6607c54034fa0e0f2b",
-    "code_head_before_ledger_commit": "3094de6ab7afbacad41096752e69249830dd79cd",
+    "head_sha": "2acd46b7d785daa28d2590c74e61bdc792931ebb",
+    "code_head_before_ledger_commit": "2acd46b7d785daa28d2590c74e61bdc792931ebb",
     "base": "main",
     "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
     "main_is_ancestor": true,
-    "purpose": "Build380 interoperable assistant integration: keyless Android-managed/local AI, unified read-only capability catalog, hardened private model vault, serialized LiteRT-LM lifecycle, SoC-matched NPU routing and native multi-turn Gemini Nano requests.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
+    "purpose": "Build380 keyless-first Android assistant: Gemini Nano where runtime-supported, Full-only optional Qwen3 local inference, safe saved-provider normalization and one-time setup prompt, unified read-only capability catalog, hardened model vault and serialized LiteRT-LM lifecycle.",
+    "status": "INTEGRATION_CANDIDATE_EXACT_HEAD_VALIDATION_PENDING",
     "ahead_behind": {
-      "ahead": 393,
+      "ahead": 401,
       "behind": 0
     },
-    "changed_files": 68,
+    "changed_files": 71,
     "checks": [
       {
-        "name": "Android Full/Lite tests, lint, R8 APK assembly, SBOM/OSV",
+        "name": "Android Full/Lite tests, lint, R8 APK assembly, APK size budgets, SBOM/OSV",
         "status": "pending",
-        "head_sha": "3d33a61ab51961bbcd6e1d6607c54034fa0e0f2b",
-        "run_id": 50080919817
+        "head_sha": "2acd46b7d785daa28d2590c74e61bdc792931ebb"
       },
       {
         "name": "Process-death/no-replay",
-        "status": "in_progress",
-        "head_sha": "3d33a61ab51961bbcd6e1d6607c54034fa0e0f2b",
-        "run_id": 50080919861,
-        "job_id": 154401173764
+        "status": "pending",
+        "head_sha": "2acd46b7d785daa28d2590c74e61bdc792931ebb"
       },
       {
         "name": "Docs hygiene",
-        "status": "success",
-        "head_sha": "3d33a61ab51961bbcd6e1d6607c54034fa0e0f2b",
-        "run_id": 50080919877,
-        "job_id": 154401157792
+        "status": "pending",
+        "head_sha": "2acd46b7d785daa28d2590c74e61bdc792931ebb"
       },
       {
         "name": "Continuity",
-        "status": "success",
-        "head_sha": "3d33a61ab51961bbcd6e1d6607c54034fa0e0f2b",
-        "run_id": 50080919806,
-        "job_id": 154401138054
+        "status": "pending",
+        "head_sha": "2acd46b7d785daa28d2590c74e61bdc792931ebb"
       }
     ],
     "owner_gates": [
-      "Repair the three exact-head Full unit-test failures without weakening assertions; retrieve diagnostics artifact 17086430675 for XML stack traces.",
-      "Rerun exact-head Full/Lite, lint, R8, APK assembly, SBOM/OSV and process-death after the repair commit.",
+      "Run exact-head Full/Lite unit tests and lint for saved-provider normalization, keyless setup prompt policy, Full/Lite runtime gating and capability catalog; do not weaken assertions.",
+      "Complete R8, APK assembly, split Lite/Full debug/release size budgets, SBOM and OSV scan on the current source checkpoint.",
+      "Complete process-death/no-replay, docs hygiene and continuity on the current source checkpoint.",
+      "Retrieve exact Full/Lite APK artifacts; verify package IDs, versionName/versionCode, size, SHA-256, signing/provenance and 16 KB native/ZIP alignment.",
+      "Physical ARM64 testing remains required for ordinary Q&A, Nano runtime availability/fallback, Qwen3 local inference, memory, thermal and battery behavior.",
       "Independent human approval is required; automated review is not approval.",
-      "No Build380 APK is verified; inspect package identity, versionCode, size, SHA-256, signing/provenance and 16 KB native/ZIP alignment after CI passes.",
-      "Physical ARM64 install, ordinary-question acceptance, Gemini Nano runtime status and Qwen3 inference/thermal acceptance remain pending.",
-      "Firebase AI Logic requires owner-controlled project/App Check setup; do not enable paid billing or ask users for Gemini keys.",
-      "PR #210 consolidates PR #207; do not merge both.",
-      "Resolve outdated review threads only after mapping each finding to a current code fix or test."
+      "PR #210 consolidates PR #207; do not merge #207 separately.",
+      "20 of 21 previously unresolved inline review threads are resolved; the final active-handoff pointer is updated in this checkpoint.",
+      "Dropbox Paper continuity mirror is current: master revision 186 and continuation revision 123.",
+      "Keep Kotlin Compose 2.5.0 and AGP 9.5.3 as isolated compatibility canaries until Build380 stabilizes."
     ],
-    "next": "Wait for Android Full/Lite run 50080919817 and process-death run 50080919861 on the repaired source head; inspect failures, then verify APK metadata, SBOM/OSV and 16 KB alignment."
+    "next": "Trigger fresh exact-head Android Full/Lite, process-death, docs hygiene and continuity workflows after the documentation checkpoint; inspect failures, then verify APK artifacts and physical-device acceptance."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -383,6 +378,214 @@
       },
       "mergeable": true,
       "mergeable_state": "blocked"
+    },
+    {
+      "pr": 211,
+      "branch": "feature/functiongemma-local-tool-router-20261217",
+      "head": "c10ff22abc6a4ae345e3722557ec62c2cf71ed22",
+      "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
+      "status": "OPTIONAL_LOCAL_TOOL_ROUTER_POC_NOT_INTEGRATED",
+      "ahead_behind": {
+        "ahead": 11,
+        "behind": 2
+      },
+      "checks": [
+        {
+          "name": "Android Full/Lite",
+          "status": "unverified",
+          "head_sha": null
+        },
+        {
+          "name": "Device inference/latency",
+          "status": "unverified",
+          "head_sha": null
+        }
+      ],
+      "owner_gates": [
+        "Keep separate from Build380 core; this is an optional FunctionGemma local tool-router POC.",
+        "Reconcile against current main after PR #210 stabilizes; verify model footprint, on-device latency, tool accuracy and safe executor integration."
+      ],
+      "next": "Review POC model/runtime details and decide whether to rebase onto current main or retain as an isolated research branch."
+    },
+    {
+      "pr": 212,
+      "branch": "feature/android-agent-capability-probe-20261217",
+      "head": "7d499de37ea8026be9f06d6c7ec7e25d787bd982",
+      "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
+      "status": "INTEROPERABILITY_DIAGNOSTIC_REQUIRES_CURRENT_MAIN_RECONCILIATION",
+      "ahead_behind": {
+        "ahead": 16,
+        "behind": 2
+      },
+      "checks": [
+        {
+          "name": "Android Full/Lite",
+          "status": "unverified",
+          "head_sha": null
+        },
+        {
+          "name": "Process-death/no-replay",
+          "status": "unverified",
+          "head_sha": null
+        }
+      ],
+      "owner_gates": [
+        "Diagnostics-only probe for Android assistant role and AppFunctions privileges; does not request privileges or execute actions.",
+        "Reconcile against current main and validate API-level/RoleManager guards before merge."
+      ],
+      "next": "Reconcile current main, run exact-head Full/Lite and process-death tests, then merge as a separate interoperability diagnostic if green."
+    },
+    {
+      "pr": 213,
+      "branch": "dependabot/github_actions/actions/upload-artifact-7.0.2",
+      "head": "387a26a64b5b43503d3adab886195d94c7479aad",
+      "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
+      "status": "PENDING_INDIVIDUAL_DEPENDENCY_REVIEW",
+      "ahead_behind": null,
+      "checks": [
+        {
+          "name": "Exact-head CI",
+          "status": "unverified",
+          "head_sha": null
+        }
+      ],
+      "owner_gates": [
+        "Review this dependency/action update independently and run the appropriate workflow before merge."
+      ],
+      "next": "Review after Build380 stabilization; do not merge a dependency batch without exact-head validation."
+    },
+    {
+      "pr": 214,
+      "branch": "dependabot/github_actions/actions/setup-java-6.3.0",
+      "head": "54307830e0cd1ccc299134fc782a3e8a471a4be7",
+      "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
+      "status": "PENDING_INDIVIDUAL_DEPENDENCY_REVIEW",
+      "ahead_behind": null,
+      "checks": [
+        {
+          "name": "Exact-head CI",
+          "status": "unverified",
+          "head_sha": null
+        }
+      ],
+      "owner_gates": [
+        "Review this dependency/action update independently and run the appropriate workflow before merge."
+      ],
+      "next": "Review after Build380 stabilization; do not merge a dependency batch without exact-head validation."
+    },
+    {
+      "pr": 215,
+      "branch": "dependabot/github_actions/gradle/actions/setup-gradle-6.5.0",
+      "head": "9981d5ea9454d8a2e6344803240dc9016747466c",
+      "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
+      "status": "PENDING_INDIVIDUAL_DEPENDENCY_REVIEW",
+      "ahead_behind": null,
+      "checks": [
+        {
+          "name": "Exact-head CI",
+          "status": "unverified",
+          "head_sha": null
+        }
+      ],
+      "owner_gates": [
+        "Review this dependency/action update independently and run the appropriate workflow before merge."
+      ],
+      "next": "Review after Build380 stabilization; do not merge a dependency batch without exact-head validation."
+    },
+    {
+      "pr": 216,
+      "branch": "dependabot/gradle/AetherAI/org.json-json-20261213",
+      "head": "3384af4a801f7c055d5ac55082a6cf9bdfec1929",
+      "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
+      "status": "PENDING_INDIVIDUAL_DEPENDENCY_REVIEW",
+      "ahead_behind": null,
+      "checks": [
+        {
+          "name": "Exact-head CI",
+          "status": "unverified",
+          "head_sha": null
+        }
+      ],
+      "owner_gates": [
+        "Review this dependency/action update independently and run the appropriate workflow before merge."
+      ],
+      "next": "Review after Build380 stabilization; do not merge a dependency batch without exact-head validation."
+    },
+    {
+      "pr": 217,
+      "branch": "dependabot/gradle/AetherAI/org.jetbrains.kotlin.plugin.compose-2.5.0",
+      "head": "dbacca2dabaeac9e8a806cc962c776d419702ae3",
+      "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
+      "status": "ISOLATED_COMPATIBILITY_CANARY_HOLD",
+      "ahead_behind": null,
+      "checks": [
+        {
+          "name": "Exact-head CI",
+          "status": "unverified",
+          "head_sha": null
+        }
+      ],
+      "owner_gates": [
+        "Keep Kotlin Compose plugin 2.5.0 isolated until compiler/plugin compatibility is tested."
+      ],
+      "next": "Review after Build380 stabilization; do not merge a dependency batch without exact-head validation."
+    },
+    {
+      "pr": 218,
+      "branch": "dependabot/gradle/AetherAI/org.jetbrains.kotlinx-kotlinx-coroutines-android-1.11.0",
+      "head": "9a5e9f6b613882e311a34a9bd1321e05e6ca667e",
+      "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
+      "status": "PENDING_INDIVIDUAL_DEPENDENCY_REVIEW",
+      "ahead_behind": null,
+      "checks": [
+        {
+          "name": "Exact-head CI",
+          "status": "unverified",
+          "head_sha": null
+        }
+      ],
+      "owner_gates": [
+        "Review this dependency/action update independently and run the appropriate workflow before merge."
+      ],
+      "next": "Review after Build380 stabilization; do not merge a dependency batch without exact-head validation."
+    },
+    {
+      "pr": 219,
+      "branch": "dependabot/gradle/AetherAI/com.android.application-9.5.3",
+      "head": "82c0d7b638a82588e1d79d9ca470f987dccd8f01",
+      "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
+      "status": "ISOLATED_COMPATIBILITY_CANARY_HOLD",
+      "ahead_behind": null,
+      "checks": [
+        {
+          "name": "Exact-head CI",
+          "status": "unverified",
+          "head_sha": null
+        }
+      ],
+      "owner_gates": [
+        "Keep AGP 9.5.3 isolated until Kotlin, Gradle and Android toolchain compatibility is tested."
+      ],
+      "next": "Review after Build380 stabilization; do not merge a dependency batch without exact-head validation."
+    },
+    {
+      "pr": 220,
+      "branch": "dependabot/gradle/AetherAI/androidx.browser-browser-1.10.0",
+      "head": "38e6d83eec9bd38aea6ff6427a1ef919a30cd229",
+      "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
+      "status": "PENDING_INDIVIDUAL_DEPENDENCY_REVIEW",
+      "ahead_behind": null,
+      "checks": [
+        {
+          "name": "Exact-head CI",
+          "status": "unverified",
+          "head_sha": null
+        }
+      ],
+      "owner_gates": [
+        "Review this dependency/action update independently and run the appropriate workflow before merge."
+      ],
+      "next": "Review after Build380 stabilization; do not merge a dependency batch without exact-head validation."
     }
   ],
   "dropbox": {
@@ -464,7 +667,7 @@
     "Independent human approval is required before merge.",
     "Do not merge PR #207 separately; it is consolidated into PR #210."
   ],
-  "next_action": "Wait for Android Full/Lite run 50080919817 and process-death run 50080919861 on the repaired source head; inspect failures, then verify APK metadata, SBOM/OSV and 16 KB alignment.",
+  "next_action": "Trigger fresh exact-head Android Full/Lite, process-death, docs hygiene and continuity workflows after the documentation checkpoint; inspect failures, then verify APK artifacts and physical-device acceptance.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -603,7 +806,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Wait for Android Full/Lite run 50080919817 and process-death run 50080919861 on the repaired source head; inspect failures, then verify APK metadata, SBOM/OSV and 16 KB alignment.",
+  "next": "Trigger fresh exact-head Android Full/Lite, process-death, docs hygiene and continuity workflows after the documentation checkpoint; inspect failures, then verify APK artifacts and physical-device acceptance.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -2070,6 +2273,111 @@
       "started_at": "2026-12-17T14:52:14Z",
       "last_checked_at": "2026-12-17T15:12:00Z",
       "next_action": "Docs hygiene passed on exact Build380 candidate checkpoint."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50085503356",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "62488f2330cf8d484f6ab5c7a8203f6708d5520d",
+      "workflow": "NOUS Android CI — committed source",
+      "job_ids": [
+        "154417312821"
+      ],
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-12-17T15:13:39Z",
+      "last_checked_at": "2026-12-17T15:17:03Z",
+      "next_action": "Superseded by Full/Lite runtime-gating source change; cancelled before validation completed."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50085503461",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "62488f2330cf8d484f6ab5c7a8203f6708d5520d",
+      "workflow": "NOUS Android agent process-death recovery test",
+      "job_ids": [
+        "154417376670"
+      ],
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-12-17T15:13:39Z",
+      "last_checked_at": "2026-12-17T15:17:03Z",
+      "next_action": "Superseded by Full/Lite runtime-gating source change; cancelled before validation completed."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50085503760",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "62488f2330cf8d484f6ab5c7a8203f6708d5520d",
+      "workflow": "Docs hygiene",
+      "job_ids": [
+        "154417314391"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-17T15:13:39Z",
+      "last_checked_at": "2026-12-17T15:17:03Z",
+      "next_action": "Docs hygiene passed on source checkpoint 62488; latest source is 2acd46b and needs fresh validation."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50085503460",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "62488f2330cf8d484f6ab5c7a8203f6708d5520d",
+      "workflow": "NOUS Agent Continuity Gate",
+      "job_ids": [
+        "154417313713"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-17T15:13:39Z",
+      "last_checked_at": "2026-12-17T15:17:03Z",
+      "next_action": "Continuity passed on source checkpoint 62488; latest source is 2acd46b and needs fresh validation."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50085428758",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "021cea08bbefa7a8d1f2eb75b2e68bb9b14d58f4",
+      "workflow": "Docs hygiene",
+      "job_ids": [
+        "154417054203"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-17T15:13:18Z",
+      "last_checked_at": "2026-12-17T15:17:03Z",
+      "next_action": "Docs hygiene passed on initial keyless startup patch checkpoint; superseded by later Full/Lite runtime gate."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50085424443",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "021cea08bbefa7a8d1f2eb75b2e68bb9b14d58f4",
+      "workflow": "NOUS Android agent process-death recovery test",
+      "job_ids": [
+        "154417032437"
+      ],
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-12-17T15:13:17Z",
+      "last_checked_at": "2026-12-17T15:17:03Z",
+      "next_action": "Cancelled after subsequent branch commit."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50085418823",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "021cea08bbefa7a8d1f2eb75b2e68bb9b14d58f4",
+      "workflow": "NOUS Agent Continuity Gate",
+      "job_ids": [
+        "154417014308"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-17T15:13:16Z",
+      "last_checked_at": "2026-12-17T15:17:03Z",
+      "next_action": "Continuity passed on initial keyless startup patch checkpoint; superseded by later Full/Lite runtime gate."
     }
   ],
   "deferred_workstreams": [

@@ -67,3 +67,11 @@ Before installing or sharing an APK, verify its source SHA, workflow run, artifa
 Use the existing living [Dropbox handoff folder](https://www.dropbox.com/home/NOUS/Documentation/Handoffs) as a mirror. Update the same handoff rather than creating per-session files. If Dropbox is unavailable, update and commit `docs/agent-state.json`; reconcile the ledger into the existing Paper handoff when Dropbox returns.
 
 Historical checkpoints are retained in Git for traceability. Do not delete or rewrite them to make the current state appear cleaner.
+
+## Keyless AI setup
+
+New installs default to Android Gemini Nano through ML Kit GenAI where the device's AICore runtime supports it; no Gemini API key is required. Availability is checked at runtime and is not assumed for every Android phone.
+
+For devices without Gemini Nano, **NOUS Full** includes the optional LiteRT-LM runtime and can download the verified Qwen3 0.6B INT4 starter model (about 347 MB). The owner explicitly approves setup; Wi-Fi is the default, metered downloads require separate approval, and the model is stored in app-private storage. No API key or model-hosting account is required. **NOUS Lite** excludes local model execution to keep the APK smaller; it explains this limitation rather than offering a model download it cannot run.
+
+Cloud providers are optional advanced integrations. Credentials are never bundled, missing saved credentials fall back to the keyless route, remote data egress is disclosed, and Free Only remains the default. Physical ARM64 acceptance and exact Build380 CI/artifact verification are still required before this candidate can be called release-ready.
