@@ -1,6 +1,6 @@
 # CURRENT RESUME POINTER — 2026-12-17
 
-**Last verified checkpoint:** 2026-12-17 15:02 UTC. Main and PR #210 were checked against live GitHub.
+**Last verified checkpoint:** 2026-12-17 15:10 UTC. Main and PR #210 were checked against live GitHub.
 **Owner mission:** install-and-use with minimal visual/permission setup; no user-entered AI API keys as a first-run requirement. Prefer deterministic Android capabilities, Android-managed inference and local models. Remote inference discloses data egress and remains Free Only unless the owner explicitly approves paid use. No embedded shared secrets, hidden permissions, silent model downloads or discovery-as-execution authority.
 
 ## Mainline and release baseline
@@ -12,23 +12,23 @@
 ## Active Build380 integration
 
 - PR [#210](https://github.com/rjmjr69/Nous/pull/210), branch `feature/unified-capability-catalog-20261216`.
-- PR head at this checkpoint: `94faea99fd8240217a1212572044491e92344419`; base main `6c360b88e494770e09a364e6989e048a12eaa951`. Candidate **Build380 / 1.10.326 / versionCode 380**. Open and unmerged.
+- Latest PR branch head: `3d33a61ab51961bbcd6e1d6607c54034fa0e0f2b`; latest application source/test repair commit: `3094de6ab7afbacad41096752e69249830dd79cd`; base main `6c360b88e494770e09a364e6989e048a12eaa951`. Candidate **Build380 / 1.10.326 / versionCode 380**, open and unmerged.
 - PR #210 consolidates stale-tool-transcript reliability work from #207; do not merge #207 separately.
 - Build380 includes keyless-first Gemini Nano via ML Kit Prompt API/AICore (runtime gated), optional owner-confirmed Qwen3 0.6B INT4, unified read-only capability catalog (local/provider/AppFunctions/MCP), private model-vault containment, serialized LiteRT-LM lifecycle, explicit metered-download consent and lean-core cleanup.
 - Kotlin 2.5.0 remains an isolated canary after Build380 stabilizes. Current baseline: Kotlin 2.4.21, AGP 9.1.1, Gradle 9.3.1, KSP 2.3.15, JDK 21.
 
-## Exact-head failure analysis and repairs
+## Regression triage and repair
 
-Original exact-head Android run `49988088708` on `599af8255e7c2fde94967dd85d1dfbeb27321` failed 3 of 930 Full unit tests. Diagnostics artifact `17086430675` established:
-1. Robolectric's `Config.NONE` application had a null `nativeLibraryDir`; production runtime introspection dereferenced it. Fixed with a null-safe empty-path fallback in `LocalDeviceProvider.kt`.
-2. Streaming router fallback used `isQuotaOrAvailabilityIssue`, unlike non-streaming's `isFallbackEligible`; this excluded `UNSUPPORTED_CAPABILITY` for unsupported Gemini Nano. Fixed to use the same fallback eligibility predicate before the first emitted chunk.
-3. Both fallback tests used Pollinations without a credential, but the provider catalog correctly requires one. The test fixtures now provide a fake test-only Pollinations key; production key requirements are unchanged.
+Original exact-head Android run `49988088708` on `599af8255e7c2fde94967dd85d1dfbeb27321` failed 3 of 930 Full tests. Diagnostics artifact `17086430675` established:
+1. Robolectric's `Config.NONE` application had a null `nativeLibraryDir`; fixed with a null-safe empty-path fallback in `LocalDeviceProvider.kt`.
+2. Streaming router fallback used `isQuotaOrAvailabilityIssue`, excluding `UNSUPPORTED_CAPABILITY`; fixed to use `isFallbackEligible`, matching non-streaming behavior.
+3. Pollinations fallback fixtures omitted a credential required by ProviderCatalog; both fake test routes now use a dummy test-only key. Production credential policy is unchanged.
 
-These repairs are committed on the existing PR branch. They are **not yet verified** until the latest exact-head CI passes. The original exact-head process-death `49988088671`, docs hygiene `49988088744`, and continuity `49988088784` passed. Subsequent docs ledger commits temporarily failed continuity because the machine ledger had an invalid candidate status, missing process_registry job IDs/start timestamps and a malformed historical SHA. The validator output was inspected and the ledger schema repaired; a new exact-head continuity pass is still required.
+These repairs are committed on the same PR branch. The continuity ledger had duplicate/malformed historical process records and stale check SHAs; those were removed/rebuilt. Continuity now passes on branch head `3d33a61` (run `50080919806`, job `154401138054`); docs hygiene passes on the same head (run `50080919877`, job `154401157792`). Process-death run `50080919861` is in progress (job `154401173764`). Android CI run `50080919817` is pending and has not yet produced a job or artifact.
 
 ## Next exact action
 
-Poll the latest PR branch workflows for the current head. Confirm continuity passes after the ledger repair; finish Full/Lite tests, lint, R8, APK assembly, SBOM/OSV and process-death on the latest source. Inspect any new failure logs and repair on this same branch. After green exact-head validation, verify APK package/version/size/SHA-256/provenance and 16 KB alignment; then arrange physical ARM64 tests for ordinary Q&A, Gemini Nano availability/fallback, Qwen inference and thermals.
+Finish current exact-head Android Full/Lite, lint, R8, APK assembly, SBOM/OSV and process-death checks. Inspect any new failures and repair on this same branch. After green exact-head validation, verify APK package/version/size/SHA-256/provenance and 16 KB alignment; then arrange physical ARM64 tests for ordinary Q&A, Gemini Nano availability/fallback, Qwen inference and thermals. Do not merge or offer Build380 as a test APK until artifact verification is complete.
 
 ## Documentation obligations
 
