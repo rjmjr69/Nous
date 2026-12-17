@@ -53,6 +53,30 @@ class SmsActionDispatcherTest {
     }
 
     @Test
+    fun notificationFallbackRecipientCannotBeReplacedByDifferentInboxMatch() {
+        assertEquals(
+            "352-555-0101",
+            SmsActionDispatcher.fallbackRecipient(
+                liveNotificationSender = "352-555-0101",
+                inboxAddress = "904-555-0199",
+                target = "latest text"
+            )
+        )
+    }
+
+    @Test
+    fun inboxRecipientIsUsedOnlyWhenNoLiveNotificationWasReviewed() {
+        assertEquals(
+            "904-555-0199",
+            SmsActionDispatcher.fallbackRecipient(
+                liveNotificationSender = null,
+                inboxAddress = "904-555-0199",
+                target = "latest text"
+            )
+        )
+    }
+
+    @Test
     fun noReplyHandleAndNoVerifiedNumberFailsWithoutOpeningComposer() {
         var composerCalls = 0
         val result = dispatch(
