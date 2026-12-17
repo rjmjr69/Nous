@@ -1782,8 +1782,8 @@
   "latest_owner_update": {
     "date": "2026-12-17",
     "pr": 230,
-    "branch_head": "7fa008df3be0fcfbae8641e3184529fb68f0b8db",
-    "summary": "Build381 GUI branch now includes a local NOUS capability inventory path and copyable chat provenance (source context, route/provider/model/request/fallback, proposed tools and tool outcomes). Prior intermediate compile failure from missing AnimatedVisibility import was corrected. Latest exact-head CI and process-death are pending; no APK or visual acceptance claim.",
+    "branch_head": "e855448955669c0649b792c7e85785b6455f2353",
+    "summary": "Build381 now includes shared workspace headers, a live Tools registry panel, collapsible local shortcut categories, 48dp primary controls, local deterministic capability inventory and copyable source/routing/tool provenance. A2A and optional FunctionGemma work have clean main-based draft PRs. Exact-head CI, process-death, screenshots and owner device acceptance remain pending; no APK is available.",
     "exact_head_validation": "pending"
   },
   "latest_observed_main_sha": "6f70a8c2a7ccaeb24b012d4a715aa7434e0065fa",
@@ -1806,17 +1806,24 @@
     "status": "active_unvalidated",
     "branch": "feature/gui-redesign-20261217",
     "pr": 230,
-    "head_sha": "7fa008df3be0fcfbae8641e3184529fb68f0b8db",
+    "head_sha": "e855448955669c0649b792c7e85785b6455f2353",
     "base_main_sha": "6f70a8c2a7ccaeb24b012d4a715aa7434e0065fa",
+    "ahead": 30,
+    "behind": 0,
     "build_version": "1.10.327",
     "version_code": 381,
     "implemented": [
-      "Compose chat header, welcome/empty state and contextual composer changes",
+      "Chat top bar and empty-state redesign",
+      "Shared compact workspace header across non-chat destinations",
+      "Contextual composer with consolidated attachment/tool menu",
       "Progressive route-details disclosure",
-      "Local capability-inventory intent path backed by AgentToolRegistry and NousCapabilityRegistry",
-      "Conversation clipboard provenance: provider/model/request/route/fallback/token/cost, tool proposal and outcome trace, source context",
-      "Persist source and tool provenance through conversation serialization",
-      "Regression tests for inventory intent and provenance serialization"
+      "Tools screen live AgentToolRegistry panel with owner/guest and approval status",
+      "27 local app/device shortcuts grouped into collapsible categories",
+      "Local capability-inventory intent backed by live AgentToolRegistry and NousCapabilityRegistry",
+      "Copy conversation provenance including source context, provider/model/request/route/fallback/token/cost, tool proposals and tool outcomes",
+      "Public citations from agent web-search/source-preview results retained in copy trace",
+      "Provenance serialization and regression tests",
+      "48dp primary top-bar and composer touch targets"
     ],
     "validation": {
       "android_ci": "pending_exact_latest_head",
@@ -1827,7 +1834,25 @@
       "galaxy_s23_acceptance": "pending",
       "apk": "not_available"
     },
-    "known_prior_failure": "Intermediate Build381 head failed Full/Lite Kotlin compilation because AnimatedVisibility import was missing; import added. Latest exact-head CI must confirm.",
-    "next_action": "Complete exact-head CI and process-death; inspect latest logs; capture real same-viewport before/after screenshots; continue navigation/motion/accessibility GUI work; port other branch work only through small clean main-based PRs."
+    "known_prior_failure": "Intermediate Build381 head failed Full/Lite Kotlin compilation due to missing AnimatedVisibility import; import added. Latest exact-head CI must confirm.",
+    "next_action": "Complete exact-head Full/Lite CI and process-death/no-replay; inspect failures; capture actual same-viewport screenshots; finish detailed Tasks/Research/Explore/History/Work Center visual polish and accessibility QA; do not merge before owner acceptance."
+  },
+  "integration_candidates": {
+    "a2a": {
+      "pr": 231,
+      "branch": "integration/a2a-agent-card-mainline-20261217",
+      "scope": "HTTPS Agent Card parsing and tests only; no remote invocation",
+      "status": "draft_validation_pending"
+    },
+    "functiongemma": {
+      "pr": 232,
+      "branch": "integration/functiongemma-router-mainline-20261217",
+      "scope": "optional Full-only local tool-selection POC; not wired to default route",
+      "status": "draft_validation_pending"
+    },
+    "android_capability_probe": {
+      "status": "already_present_on_main",
+      "verification": "main and old branch files byte-identical"
+    }
   }
 }
