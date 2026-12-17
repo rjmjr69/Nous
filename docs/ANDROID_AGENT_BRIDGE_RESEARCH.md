@@ -334,9 +334,18 @@ This research now implements [Decision 0001 — NOUS is an interoperable agent o
 - The Linux Foundation reported more than 150 A2A-supporting organizations in April 2026, including AWS, Cisco, Google, IBM, Microsoft, Salesforce, SAP and ServiceNow, with production use in several enterprise verticals. This establishes meaningful ecosystem support, not universal interoperability or a guarantee that a particular vendor endpoint is open to consumers.
 - The official MCP Registry is a discovery catalog and API, not a trust certification. A listing, publisher namespace or active status does not prove code safety, ownership, privacy or tool correctness. Registry results must be screened, source/version pinned where possible, and activated only after owner review.
 
-### Capability catalog and resolver — proposed internal contract
+### Existing capability foundation and unified resolver extension
 
-Every discovered capability should normalize into a host-owned descriptor with at least:
+NOUS already has an app-owned foundation that must be extended rather than replaced:
+
+- CapabilityManager.kt defines CapabilityDescriptor, CapabilityRequirement, CapabilityResolution, CapabilityGapAnalyzer and reviewable CapabilityProposal. The resolver is deterministic and side-effect-free; it cannot install code, execute tools or authorize permissions.
+- AgentToolRegistry.capabilityCatalog() already projects registered tool specifications into CapabilityDescriptor entries with state, risk, cost, required connections and required permissions. Its current catalog covers registered agent tools, not every provider, local model, remote agent or Android app.
+- NousCapabilityRegistry.kt is a separate typed registry of Android platform capabilities and permission/access classes (location, camera, microphone, contacts, calls, SMS, Bluetooth, notification listener, accessibility, user-selected files, package install, alarms). It is a permission-policy catalog, not a registry of executable agents.
+- CapabilityGapAnalyzer currently ranks by tag overlap and state priority and blocks paid/unknown-cost routes without authorization. This is a good deterministic baseline but does not yet model endpoint trust, data-egress class, protocol version, health, latency, modality or owner-approved agent identity.
+
+The next implementation should build a unified read-only catalog projection from these existing sources. Extend the current descriptor with backward-compatible optional metadata (source type, publisher, protocol/version, endpoint origin/fingerprint, execution location, data-egress classification, health/last-verified time and capability-specific auth scopes). Extend CapabilityRequirement and the deterministic resolver with offline/local-only constraints, sensitivity ceiling, modality, latency budget and explicit user-authorized cost. Do not create a second CapabilityDescriptor or a parallel resolver.
+
+Every discovered capability should normalize into the existing host-owned descriptor with at least:
 
 - Stable capability ID and adapter type (provider, local agent, A2A agent, MCP tool, AppFunction, Android intent, service API).
 - Publisher/owner identity, endpoint/package, protocol and supported version.
@@ -348,7 +357,7 @@ Every discovered capability should normalize into a host-owned descriptor with a
 - Health/latency estimate, timeouts, cancellation behavior and idempotency properties.
 - Trust state (built-in, owner-approved, review-required, blocked) and fingerprint/version pin.
 
-The catalog is metadata only. It cannot hold arbitrary executable lambdas supplied by a model, server, package or registry. Only compiled host adapters can bind descriptors to trusted handlers.
+The unified catalog remains metadata only. It cannot hold arbitrary executable lambdas supplied by a model, server, package or registry. Only compiled host adapters can bind descriptors to trusted handlers. The existing AgentToolRegistry remains the local action authority; NousCapabilityRegistry remains the Android permission policy authority.
 
 ### Capability lifecycle
 
