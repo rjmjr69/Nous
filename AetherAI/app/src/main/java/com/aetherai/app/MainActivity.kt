@@ -5497,6 +5497,7 @@ private fun NousApp(
 
     BackHandler(enabled = !showExitConfirmDialog) {
         when {
+            showLocalModelGuideDialog -> showLocalModelGuideDialog = false
             guestMode -> endGuestSession()
             pendingCall != null -> pendingCall = null
             exportTarget != null -> exportTarget = null
@@ -9752,9 +9753,25 @@ exportTarget?.let { (chatTitle, chatMessages) ->
             onDismissRequest = { showLocalModelGuideDialog = false },
             containerColor = Panel,
             title = {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     NousLogoMark(size = 24.dp)
-                    Text("Offline Model Sizes & Device Guide", color = OnInk, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text(
+                        "Offline Model Sizes & Device Guide",
+                        color = OnInk,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp,
+                        modifier = Modifier.weight(1f)
+                    )
+                    TextButton(
+                        onClick = { showLocalModelGuideDialog = false },
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                    ) {
+                        Text("CLOSE", color = Cyan, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
                 }
             },
             text = {
@@ -9794,6 +9811,12 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             color = Cyan,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            "You can close this panel at any time. The download continues while NOUS remains open; use Cancel download to stop it.",
+                            color = Muted,
+                            fontSize = 11.sp,
+                            lineHeight = 15.sp
                         )
                         LinearProgressIndicator(
                             progress = { (starterDownloadProgressBytes.toFloat() / LocalDeviceProvider.STARTER_MODEL_SIZE_BYTES.toFloat()).coerceIn(0f, 1f) },
@@ -9895,12 +9918,11 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                     ) {
                         Text("Benefits", color = NousPalette.SoftLavender, fontSize = 12.sp)
                     }
-                    TextButton(onClick = { showLocalModelGuideDialog = false }) {
-                        Text(
-                            if (starterDownloadBusy) "Close · keep downloading" else "Close",
-                            color = Cyan,
-                            fontSize = 12.sp
-                        )
+                    TextButton(
+                        onClick = { showLocalModelGuideDialog = false },
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                    ) {
+                        Text("Close", color = Cyan, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
