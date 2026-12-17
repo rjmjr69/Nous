@@ -4,11 +4,33 @@
 **Repository:** https://github.com/rjmjr69/Nous  
 **Active PR:** [#210](https://github.com/rjmjr69/Nous/pull/210)  
 **Branch:** `feature/unified-capability-catalog-20261216` → `main`  
-**Latest source/code-contract head at this checkpoint:** `2701ee7b796242569b263227aa0a17ad0c9ae072` (Build380 acceptance contract). Re-fetch PR #210 for the latest docs-only head before acting.  
+**Latest source-code head at this checkpoint:** `c8b9f1e0b2ad77dc550e220add4346dfcae7e7fa` (Build380; includes Wi-Fi/mobile-data consent, R8 keep-rule experiment, release APK size validation workflow and capability diagnostic fix). Re-fetch PR #210 for the latest documentation head before acting.  
 **Earlier source-code head before exact-model readiness work:** `47a32e61ee409a4dcdbaf52f6a1d049f507f2ca8`  
 **Build:** **380 / 1.10.326** (version bump commit `54d21434ca72ac5d4d07cdd1bdfb8e482989d5f5`)  
 **Main baseline:** `d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed`, Build378 / 1.10.324.  
 **Merge state:** PR #210 is open and mergeable; it has not been merged. No Build380 APK is yet verified.
+
+## Latest source and CI checkpoint — 2026-12-17 05:20 UTC
+
+**Current code head:** c8b9f1e0b2ad77dc550e220add4346dfcae7e7fa on PR #210. The branch remains open and unmerged. Build380 / 1.10.326 is still an integration candidate; Build378 is the latest verified integrated APK baseline.
+
+**Exact-head evidence for c8b9f1e:**
+- Docs hygiene run 49982693077, job 154067305395: passed.
+- Continuity run 49982693143, job 154067305541: passed.
+- Android Full/Lite run 49982693050: pending/queued at last check; no artifact yet.
+- Process-death/no-replay run 49982693079, job 154067337581: in progress.
+- Previous run 49982501254? was superseded by subsequent source commits; do not use it as current evidence.
+
+**Code work since the previous checkpoint:**
+- Qwen3 download now requires Wi-Fi/unmetered by default and a distinct explicit mobile-data consent action for the 347 MB transfer.
+- Added regression coverage for the metered-download policy.
+- Removed the blanket keep-all rule for the entire app data package. This is a test-backed R8 experiment, pending release minification and APK size results.
+- Updated Android CI to generate a short-lived CI-only signing key and assemble Full/Lite minified release APKs for real R8 size analysis. Only debug APKs are uploaded as owner-test artifacts; CI-signed release APKs are never published.
+- Clarified capability diagnostics so handlerless registered tools remain visible as NEEDS_IMPLEMENTATION without becoming executable or bypassing paid authorization.
+
+**Research correction:** The selected Qwen3 no-think model file is confirmed on Hugging Face at 347,251,840 bytes with SHA-256 2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139. A separate 328 MiB dynamic INT4 GPU-composite Qwen3 model is a future benchmark candidate, not a replacement until it passes S23 Ultra memory, quality and backend testing.
+
+**Next:** finish current exact-head CI, inspect debug and release APK size categories, R8 mapping/usage and SBOM/OSV, then continue physical-device local inference and capability interoperability acceptance. Do not merge or publish before all gates and owner testing pass.
 
 ## Live exact-head update — 2026-12-17 04:30 UTC
 
