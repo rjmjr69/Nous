@@ -374,3 +374,12 @@ Source correction: commit `c2e407f6a1ab7137e16eb1fd5d791261539f1a63` in `MainAct
 The source correction is not yet validated. Require exact-head Full/Lite Android CI, process-death/no-replay, docs hygiene and continuity; retrieve a fresh Build380 APK; owner must install it and verify top-right CLOSE, Android Back, transfer continuation after closing, reopening/progress, and explicit Cancel/partial cleanup. Do not mark the bug fixed or owner-accepted before that device test.
 
 Latest code commit: `c2e407f6a1ab7137e16eb1fd5d791261539f1a63`. The subsequent changelog commit is `a5f9f20dfee6b539f0a1777a4c5f37d33ae34efd`; exact current PR head and CI runs must be refreshed after all documentation updates.
+
+
+## Follow-up correction and validation state — 2026-12-17 19:22 UTC
+
+- Owner's latest feedback: Build380 Full Q&A works; the optional local-model download panel still has no usable exit and remains visible. Prior UI fix is not accepted.
+- Code correction: `c2e407f6a1ab7137e16eb1fd5d791261539f1a63` adds a top-right CLOSE action and gives the guide priority in the app-level BackHandler. Closing the panel leaves the download running while NOUS remains open; Cancel remains a separate explicit stop action.
+- Changelog and continuity ledger updated. First continuity run `50133915603` failed because the ledger used unsupported custom status labels and omitted exact-head fields. The state schema was repaired in commit `ce04ac12353c570455f2ddaacff933d7b4edbf6e`; a fresh continuity/docs run is required.
+- Android Full/Lite run `50133915691` and process-death run `50133915503` were in progress on the preceding PR head. Check the latest exact-head runs before any APK claim.
+- Required acceptance remains: fresh APK after this code change; owner verifies top-right CLOSE and Android Back while transfer is active, transfer continues after close, guide can reopen with progress retained, and Cancel removes the incomplete file. Do not call fixed before the physical-device retest.
