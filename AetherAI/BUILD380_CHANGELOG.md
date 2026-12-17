@@ -1,0 +1,80 @@
+# NOUS Build380 — 1.10.326
+
+**Status:** Integration candidate on PR #210; not merged or released.  
+**Base:** main / Build378 / 1.10.324.  
+**Purpose:** Carry forward the Build379 reliability baseline while adding the interoperable capability catalog and keyless local AI route.
+
+## Mission and install experience
+
+NOUS is an interoperable Android assistant and task-execution orchestrator. The target first-run experience is install-and-use with visual/permission-based setup, not manual provider-key entry. Deterministic local capabilities and Android-managed inference are preferred. Remote services must disclose data egress and require owner authorization. Free Only remains fail-closed; no hidden paid route or embedded shared provider secret is permitted.
+
+## Included implementation
+
+### Keyless Android-managed inference
+
+- Added Gemini Nano through ML Kit GenAI Prompt API 1.0.0 and Android AICore.
+- Provider requires no user Gemini API key and bundles no model weights.
+- Runtime status is checked before inference. DOWNLOADABLE and DOWNLOADING states are reported without silently starting a large model download; unsupported devices fail with a clear explanation.
+- Streaming uses the existing AiProvider contract; prompt history is bounded, stale tool-protocol transcripts are excluded, system instructions are reserved during truncation, cancellation propagates, unknown runtime statuses fail closed, and the ML Kit client is closed in finally.
+- Gemini Nano is local-only and Free Only. Published device support is authoritative; Galaxy S23/S23 Ultra are not on the currently published direct Gemini Nano device list.
+
+### Unified capability catalog and orchestration metadata
+
+- Compose local tool registry, provider catalog, Android AppFunctions and owner-reviewed MCP profiles into one deterministic read-only catalog.
+- Catalog snapshots detach and freeze mutable metadata; duplicate source IDs and duplicate projected IDs fail closed.
+- Capability metadata includes publisher, protocol/version, endpoint origin/fingerprint, execution location, data-egress class, trust, auth scopes, modalities, cost, latency, verification and idempotency context.
+- Capability discovery does not grant execution authority. AgentToolRegistry and AgentTaskExecutor remain the local execution authorities.
+- Context7 query-docs descriptors bind both query-docs and resolve-library-id definitions, approval, connection state, cost, auth scopes and fingerprints.
+- Penpot read-only inspection descriptors bind the fixed host-script execute_code bridge and its approval/fingerprint; the bridge itself is not exposed as a model-callable capability.
+- Unknown egress, unapproved endpoints, paid/unknown-cost routes, and unsupported adapters remain fail-closed.
+
+### Routing and privacy hardening
+
+- Eligible ready local/approved routes are preferred before blocked, unreviewed or unknown-egress alternatives are surfaced.
+- Local-only diagnostics verify all other constraints before reporting a remote-only match.
+- Registered but unimplemented candidates remain visible in diagnostics; constraint mismatches are not mislabeled as missing tags.
+- Remote endpoint origins are structurally parsed and reject malformed HTTPS URLs, credentials, paths, queries and fragments.
+- Built-in web search and source preview correctly declare owner-data egress, including AppFunction exposure.
+- Provider readiness is model-specific. Billing metadata uses the effective security billing classifier; the OpenRouter openrouter/free alias is explicitly recognized as free-tier, while unknown account-level billing remains UNKNOWN.
+
+### Kotlin and platform baseline
+
+- Baseline remains Kotlin Compose 2.4.21, AGP 9.1.1, Gradle 9.3.1, KSP 2.3.15 and JDK 21 CI.
+- Kotlin 2.5.0 research is documented. Upgrade remains isolated until KSP/Compose compatibility is independently verified and the current integration is green.
+- Process-death CI uses API 30 AOSP ATD x86_64 on the hosted Linux runner; physical ARM64 owner-device acceptance remains separate.
+
+## Keyless model strategy and known limitations
+
+- Android AICore/Gemini Nano is the zero-key local route where the runtime reports AVAILABLE.
+- For Snapdragon 8 Gen 2 / SM8550, Google LiteRT-LM documents a Gemma 3 1B NPU variant (~657 MB, 1,280-token context); the generic CPU/GPU model is about 584 MB. Model access is gated by Gemma terms/Hugging Face login, not a Gemini API key.
+- The Full flavor has LiteRT-LM and manual model import. It does not currently package the matching Qualcomm QAIRT/QNN runtime and dispatch libraries; NPU acceleration is not claimed. The next local-AI milestone is a low-friction, explicit official model download/import flow and actual-device GPU/CPU validation.
+- Google Play AI packs are a future Play Store distribution option, not a direct GitHub APK solution.
+- Firebase AI Logic is the candidate hosted cross-device fallback, but it is research-only until an owner-controlled Firebase project, production App Check, quotas, privacy consent and Free Only enforcement are configured.
+- No placeholder Firebase config, debug App Check token, provider secret or paid route may be shipped.
+
+## Regression coverage added
+
+- Gemini Nano lifecycle, status, prompt and cancellation handling.
+- Provider identity, exact-model readiness and effective billing classification.
+- Capability catalog composition, immutable snapshots and duplicate rejection.
+- AppFunction and built-in network egress classification.
+- MCP Context7/Penpot composite workflow approval and fingerprinting.
+- Route preference, locality, risk, modality, latency, endpoint validation and implementation-gap diagnostics.
+
+## Validation and release gates
+
+- Exact-head Full/Lite tests, lint, R8, APK assembly, size budgets, SBOM and OSV.
+- Exact-head process-death/no-replay, docs hygiene and continuity.
+- Independent review and approval.
+- Verify Full/Lite APK version metadata, sizes, SHA-256 and provenance.
+- Physical ARM64 install and owner acceptance. User's prior Build379 feedback was that the GUI looked acceptable but ordinary questions still failed; this is not considered passed until Build380 is tested.
+- Do not merge or call this a release until every gate passes.
+
+## References
+
+- Android ML Kit Prompt API: https://developers.google.com/ml-kit/genai/prompt/android
+- AICore device support: https://developers.google.com/ml-kit/genai/prompt/android/get-started
+- Firebase AI Logic: https://firebase.google.com/docs/ai-logic
+- LiteRT-LM Android: https://developers.google.com/edge/litert-lm/android
+- Google Play AI packs: https://developer.android.com/google/play/on-device-ai
+- Kotlin 2.5.0 compatibility: https://kotlinlang.org/docs/gradle-configure-project.html
