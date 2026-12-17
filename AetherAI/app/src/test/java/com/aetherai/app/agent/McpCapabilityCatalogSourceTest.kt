@@ -114,4 +114,26 @@ class McpCapabilityCatalogSourceTest {
         const val CONTEXT7 = "https://mcp.context7.com/mcp"
         const val PENPOT = "https://design.penpot.app/mcp/stream"
     }
+    @Test
+    fun penpotInspectionApprovalIsBoundToLiveBridgeDefinitionFingerprint() {
+        val inspection = entry("builtin_penpot_mcp", McpContext.PENPOT, "nous_penpot_file_overview")
+        val approvedBridge = entry("builtin_penpot_mcp", McpContext.PENPOT, "execute_code")
+        val approved = McpCapabilityCatalogSource { listOf(inspection, approvedBridge) }
+            .snapshot().single()
+
+        val changedBridgeDefinition = approvedBridge.definition.copy(
+            inputSchemaJson = """{"type":"object","properties":{"code":{"type":"string"},"sessionId":{"type":"string"},"newField":{"type":"string"}}"""
+        )
+        val changedBridge = approvedBridge.copy(
+            definition = changedBridgeDefinition,
+            ownerApproved = false
+        )
+        val changed = McpCapabilityCatalogSource { listOf(inspection, changedBridge) }
+            .snapshot().single()
+
+        assertEquals(CapabilityState.READY, approved.state)
+        assertEquals(CapabilityState.NEEDS_OWNER_DECISION, changed.state)
+        assertFalse(approved.endpointFingerprint == changed.endpointFingerprint)
+    }
+
 }
