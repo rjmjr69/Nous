@@ -87,12 +87,11 @@ NOUS owns capability discovery, policy, authorization, coordination and verifica
 
 ## Live implementation checkpoint — 2026-12-17
 
-The owner-approved interoperable-agent mission is documented in Decision 0001. PR #209 (draft, dependent on PR #207) begins the code implementation: CapabilityDescriptor/CapabilityGapAnalyzer metadata and trust gates, UnifiedCapabilityCatalog, AgentToolRegistryCapabilitySource and ProviderCatalogCapabilitySource, with focused tests. Exact-head CI is pending because PR #209 targets the PR #207 branch. No runtime behavior or dependencies have changed yet. See [Android Agent Bridge Research](ANDROID_AGENT_BRIDGE_RESEARCH.md).
+The accepted interoperable-agent mission is documented in Decision 0001. PR #210 is the active Build380 consolidated candidate based directly on main; it includes the Build379 chat-reliability work formerly in PR #207 plus the unified capability catalog and keyless AI changes. Exact head, CI and review status are maintained in `docs/agent-state.json` and the top of `docs/ACTIVE_HANDOFF.md`. No PR #210 code is merged or device-accepted yet.
 
+## Unified capability catalog — PR #210
 
-## Additional capability sources in draft PR #209
-
-The unified catalog now has source adapters for the existing AgentToolRegistry, ProviderCatalog, NOUS AppFunctions exposure policy and cached MCP definitions. AppFunctions are projected only after a live exposure authorization callback and repeat the read-only/free/allowlist restrictions. MCP metadata is pinned by complete definition fingerprint; only the host-authored Context7 docs workflow and Penpot read-only inspection operations are marked executable. Unknown MCP tools remain NEEDS_IMPLEMENTATION, even if owner-reviewed. PR #209 exact head: `90a9aeaf0d18f283298af54b820cd24101d9be3a` (draft, dependent on PR #207; CI pending).
+The unified catalog projects the existing AgentToolRegistry, ProviderCatalog, NOUS AppFunctions exposure policy and cached MCP definitions. It is read-only metadata: discovery does not grant execution, permission, owner approval or payment authority. AppFunctions include metadata listing plus bounded search and preview. MCP metadata is pinned by complete definition fingerprint; only host-authored Context7 and Penpot read-only workflows can be executable. Unknown or unpriced candidates remain visible for review but are not executable without a host adapter and explicit authorization. PR #209 was closed as superseded; its implementation is carried in PR #210.
 
 
 ## FunctionGemma local-router POC
