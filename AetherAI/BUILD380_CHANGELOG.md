@@ -231,3 +231,19 @@ The owner approved the staged NOUS roadmap and parallel work. The next engineeri
 The current source already contains the unified capability catalog, deterministic resolver, AgentToolRegistry, AgentTaskPlanValidator, AgentTaskExecutor, owner approval, provenance and durable idempotency. The bridge must reuse these authorities. Its first adapter is deliberately limited to exact current READY built-in/native/device registry tools; provider inference remains on the existing provider path, and MCP/A2A/AppFunctions/connected-service descriptors require their own reviewed host-authored adapters. Dispatch must re-resolve and compare exact IDs/registry metadata, check owner executability, validate arguments, use the task executor and require independent result verification.
 
 Design: `docs/superpowers/specs/2026-12-17-unified-capability-execution-bridge-design.md`. Plan: `docs/superpowers/plans/2026-12-17-unified-capability-execution-bridge.md`. Owner approval includes Android/installed-app interoperability, permission intelligence, MCP, A2A, local intelligence, low-power background operation and final GUI/release polish as sequenced roadmap workstreams.
+
+
+## Android intent interoperability increment — 2026-12-17
+
+Forensic review found that DeviceCapabilities already wraps documented Android intents for dialer, Maps, Clock, SMS composer/direct SMS, settings and installed-app launching, while NousAgentToolRuntime registered only three tools (private notes, public web search and bounded source preview). The gap is registry integration, not a new Android intent framework.
+
+The first interoperability slice registers three host-owned tools through AndroidIntentCapabilityAdapter:
+- nous.android.maps.open — plain-text place/address query, trimmed, 1–160 characters, rejects control characters, never accepts an arbitrary URL.
+- nous.android.dialer.open — strict phone-number validation, opens ACTION_DIAL only, never places a call, and does not put the number in result output.
+- nous.android.clock.open — opens the alarm list only; does not create, modify or delete alarms.
+
+All three are free, read-only, owner-session gated by AgentToolRegistry, and use existing DeviceCapabilities wrappers. Chat verification checks that Android accepted the exact expected action. That proves the intent handoff, not that a user completed navigation or a call.
+
+Test-first specification was committed at 61ea4027f503fb2fd2304bce87d2b943ef71fd30. Production adapter and runtime wiring were committed at e0a119fdf58e6eb2981b1e4b0d16fa74c0740263. No local Gradle checkout is available in this session. PR #221 is stacked on PR #210, and the Android CI workflow only targets main, so the new adapter tests remain UNVERIFIED until PR #210 is integrated and this stack is retargeted to main.
+
+Explicitly excluded from this increment: direct calls, SMS read/send, contacts, settings writes, arbitrary package launch, document mutation, permission grants and background automation. Each needs a separate scoped risk, permission, approval and verification design.

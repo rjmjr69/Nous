@@ -11,7 +11,10 @@ NOUS is an install-and-use Android assistant and task-execution orchestrator. It
 ### 1. Unified Capability Execution Bridge — active next feature
 Connect the existing unified catalog to the existing trusted execution lifecycle. Re-resolve capabilities at dispatch; require exact IDs and current registry metadata; use host-authored adapters; enforce owner/session, permissions, cost, provenance, approval and idempotency; independently verify results. Initial slice supports only exact registered built-in native device tools. Other protocols remain explicitly unimplemented until dedicated adapters are reviewed.
 
-### 2. Android and installed-app interoperability
+### 2. Android and installed-app interoperability — active increment
+
+The first host-owned adapters are Maps search (bounded plain text only), dialer (ACTION_DIAL only; no call placed), and Clock (alarm list only; no alarm mutation). They reuse DeviceCapabilities through AndroidIntentCapabilityAdapter, are free/read-only/owner-gated, and add no permissions or dependencies. SMS, contacts, settings writes and arbitrary app launches remain separately scoped future features.
+
 Use supported Android intents, Sharesheet, alarms/reminders, maps/navigation, deep links and official app APIs. Audit every manifest permission against a real feature and request permissions just in time. Do not assume privileged AppFunctions invocation is available to third-party apps.
 
 ### 3. Permission and connection intelligence

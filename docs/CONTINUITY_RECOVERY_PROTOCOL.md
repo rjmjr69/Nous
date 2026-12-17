@@ -119,3 +119,19 @@ The owner approved continued development across independent workstreams. A block
 **First implementation boundary:** re-resolve the exact selected capability from a fresh snapshot; execute only a current exact-match READY built-in/native/device registry tool through the existing `AgentTaskExecutor`; delegate approval/idempotency/cancellation to existing authorities; require independent result verification. Provider, MCP, A2A, AppFunctions and other connected-service descriptors remain non-executable through this first adapter.
 
 **Build380 exact-head update:** PR #210 continuity head `4d4937f321f6f28086b5ff888f9475e3174c48a8` has Android CI run `50108339412` SUCCESS (Full/Lite, lint, R8, APK assembly, size, SBOM/OSV), process-death run `50108339315` SUCCESS, docs hygiene `50108339471` SUCCESS and continuity `50108339357` SUCCESS. Artifact IDs: APK archive `17143677746`, diagnostics `17141877853`, source archive `17144485387`, supply-chain evidence `17143887384`. Existing previously delivered APKs predate the download-guide fix; retrieve and verify these fresh artifacts before distribution. Physical-device close/reopen/cancel testing and independent review remain open.
+
+
+## Android intent interoperability increment — 2026-12-17
+
+Forensic review found that DeviceCapabilities already wraps documented Android intents for dialer, Maps, Clock, SMS composer/direct SMS, settings and installed-app launching, while NousAgentToolRuntime registered only three tools (private notes, public web search and bounded source preview). The gap is registry integration, not a new Android intent framework.
+
+The first interoperability slice registers three host-owned tools through AndroidIntentCapabilityAdapter:
+- nous.android.maps.open — plain-text place/address query, trimmed, 1–160 characters, rejects control characters, never accepts an arbitrary URL.
+- nous.android.dialer.open — strict phone-number validation, opens ACTION_DIAL only, never places a call, and does not put the number in result output.
+- nous.android.clock.open — opens the alarm list only; does not create, modify or delete alarms.
+
+All three are free, read-only, owner-session gated by AgentToolRegistry, and use existing DeviceCapabilities wrappers. Chat verification checks that Android accepted the exact expected action. That proves the intent handoff, not that a user completed navigation or a call.
+
+Test-first specification was committed at 61ea4027f503fb2fd2304bce87d2b943ef71fd30. Production adapter and runtime wiring were committed at e0a119fdf58e6eb2981b1e4b0d16fa74c0740263. No local Gradle checkout is available in this session. PR #221 is stacked on PR #210, and the Android CI workflow only targets main, so the new adapter tests remain UNVERIFIED until PR #210 is integrated and this stack is retargeted to main.
+
+Explicitly excluded from this increment: direct calls, SMS read/send, contacts, settings writes, arbitrary package launch, document mutation, permission grants and background automation. Each needs a separate scoped risk, permission, approval and verification design.
