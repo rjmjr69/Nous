@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T03:55:04.167Z",
+  "updated_at_utc": "2026-12-17T04:15:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -467,7 +467,7 @@
     "Independent human approval remains required; automated review is not approval.",
     "Owner ARM64 installation and ordinary-question/interrupted-turn acceptance remain pending."
   ],
-  "next_action": "Re-fetch PR #210's exact latest head and poll Build380 Full/Lite CI, process-death, docs hygiene and continuity. Repair failures, verify APK metadata/SHA-256/SBOM/OSV/provenance, then implement the keyless local-model download/import UX. Keep main untouched until independent review and owner acceptance.",
+  "next_action": "Poll workflow runs 49972352890 and 49972352726 on source SHA afe731b1941bc7be1f1c9ea075866f30755e7b28. When available, inspect APK Analyzer/R8/DEX/native/resource size data and complete feature dependency/restore compatibility mapping. Implement a behavior-preserving Explore/navigation simplification and one consolidated opt-in Automations entry in the same PR #210 branch.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -604,7 +604,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "PR #210 is the active Build380 / 1.10.326 capability workstream. Validate its exact current head, fix failures, verify Full/Lite APK artifacts and then implement the official local-model download/import flow. PR #207 remains the separate Build379 routing-repair artifact/owner-acceptance record; do not duplicate or delete it.",
+  "next": "Complete Build380 exact-head validation, obtain Full/Lite artifact size and dependency evidence, then execute the lean-core product-surface reduction plan on PR #210. Keep main unchanged until all existing integration gates pass.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -1564,6 +1564,66 @@
       "started_at": "2026-12-16T02:13:42Z",
       "last_checked_at": "2026-12-16T02:29:06.471Z",
       "next_action": "PR205 exact-head Linux bootstrap passed."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49972352890",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "afe731b1941bc7be1f1c9ea075866f30755e7b28",
+      "workflow": "NOUS Android CI — committed source",
+      "job_ids": [
+        "154033443280"
+      ],
+      "status": "in_progress",
+      "conclusion": null,
+      "started_at": "2026-12-17T03:57:00Z",
+      "last_checked_at": "2026-12-17T04:10:00Z",
+      "next_action": "Poll Full/Lite unit tests, lint and APK assembly; inspect artifact metadata and size breakdown when completed."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49972352726",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "afe731b1941bc7be1f1c9ea075866f30755e7b28",
+      "workflow": "NOUS Android agent process-death recovery test",
+      "job_ids": [
+        "154033444634"
+      ],
+      "status": "in_progress",
+      "conclusion": null,
+      "started_at": "2026-12-17T03:57:00Z",
+      "last_checked_at": "2026-12-17T04:10:00Z",
+      "next_action": "Poll emulator readiness and process-death/no-replay result."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49972352754",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "afe731b1941bc7be1f1c9ea075866f30755e7b28",
+      "workflow": "Docs hygiene",
+      "job_ids": [
+        "154033444801"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-17T03:57:00Z",
+      "last_checked_at": "2026-12-17T04:10:00Z",
+      "next_action": "Docs hygiene passed on exact source SHA."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49972352781",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "afe731b1941bc7be1f1c9ea075866f30755e7b28",
+      "workflow": "NOUS Agent Continuity Gate",
+      "job_ids": [
+        "154033445209"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-17T03:57:00Z",
+      "last_checked_at": "2026-12-17T04:10:00Z",
+      "next_action": "Continuity gate passed on exact source SHA."
     }
   ],
   "deferred_workstreams": [
@@ -1861,8 +1921,8 @@
     "branch": "feature/unified-capability-catalog-20261216",
     "base_branch": "main",
     "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
-    "latest_observed_head_sha": "f5fab65d32ca4b41ab2935b4d177e48ad4989739",
-    "latest_source_head_sha": "f5fab65d32ca4b41ab2935b4d177e48ad4989739",
+    "latest_observed_head_sha": "723de0aba0c8b785d2d55e5ee82f3915d4aee738",
+    "latest_source_head_sha": "afe731b1941bc7be1f1c9ea075866f30755e7b28",
     "version_commit_sha": "54d21434ca72ac5d4d07cdd1bdfb8e482989d5f5",
     "build_number": 380,
     "version_name": "1.10.326",
@@ -1899,7 +1959,7 @@
       "source_head_docs_hygiene": "success",
       "source_head_continuity_run": 49969806479,
       "source_head_continuity": "success",
-      "build380_exact_head": "pending after final HTTPS port validation; re-fetch live PR head and poll current workflows",
+      "build380_exact_head": "IN_PROGRESS: Android CI run 49972352890 and process-death run 49972352726 on source SHA afe731b1941bc7be1f1c9ea075866f30755e7b28; docs hygiene and continuity passed.",
       "apk_artifacts": "none verified for Build380",
       "build380_source_verification_failure": {
         "head_sha": "1dd23bc1ce6518a9dc64ca232317d1f3feadec67",
@@ -1909,10 +1969,59 @@
         "repair": "ci/test_build378_acceptance_contract.py now requires versionCode 380 and versionName 1.10.326"
       }
     },
-    "next_action": "Re-fetch PR #210 after the handoff/state refresh; poll exact-head Build380 source verification, Full/Lite tests, lint, R8, APK assembly, SBOM/OSV and process-death. Fix failures; then verify APK metadata/SHA-256/provenance and proceed to the local model download/import UX.",
+    "next_action": "Poll exact-source Build380 Android CI and process-death. After successful artifacts, inspect Full/Lite APK size breakdowns. Continue lean-core feature call-site/data-compatibility audit and implement safe Explore/automation UI simplification on this branch.",
     "source_head_after_ci_contract_fix": "2701ee7b796242569b263227aa0a17ad0c9ae072",
     "latest_docs_checkpoint_sha": "e330028e506484ed805f847a2942e0c8fa5ab3f1",
     "review_context": "An earlier CodeRabbit pre-merge check still described PR #207 scope and suggested moving the capability catalog/keyless files to PR #210. Those changes are intentionally in this PR because #210 is the current capability/keyless mission. Do not remove them as out of scope; re-run review on the current PR head. The Gemini Nano lifecycle/prompt findings and Penpot bridge approval/fingerprint finding have been addressed.",
     "source_head_exact_model_readiness": "d53126e31d704cec4990dd600cfcd88f290541a0"
+  },
+  "lean_core_audit": {
+    "audit_date": "2026-12-17",
+    "document": "docs/LEAN_CORE_AND_FEATURE_TRIM_PLAN_2026-12-17.md",
+    "status": "INITIAL_AUDIT_COMPLETE; PACKAGE_SIZE_BREAKDOWN_PENDING",
+    "branch": "feature/unified-capability-catalog-20261216",
+    "code_source_sha": "afe731b1941bc7be1f1c9ea075866f30755e7b28",
+    "observed_metrics": {
+      "kotlin_main_source_files": 130,
+      "main_activity_lines": 12222,
+      "main_activity_bytes": 692335,
+      "direct_runtime_dependency_declarations": 16,
+      "built_in_provider_entries": 11,
+      "full_only_local_runtime": "com.google.ai.edge.litertlm:litertlm-android:0.20.1"
+    },
+    "no_code_or_data_deleted": true,
+    "keep_core": [
+      "chat/history/attachments",
+      "owner authorization and guest isolation",
+      "encrypted credential vault and restore integrity",
+      "capability catalog and routing",
+      "task executor/idempotency/process-death recovery",
+      "keyless Gemini Nano and local AI adapter",
+      "MCP and Android AppFunctions interoperability",
+      "privacy-safe diagnostics and bounded owner-enabled automation"
+    ],
+    "demote_or_review": [
+      "embedded Social Hub",
+      "GitHub App Factory",
+      "quantum teaching simulator",
+      "cloud image generation",
+      "separate research workspace",
+      "provider/API-key setup screens",
+      "separate trigger and heartbeat controls",
+      "stale third-party package visibility queries"
+    ],
+    "key_findings": [
+      "MainActivity is a maintainability hotspot, not a direct APK-size measurement.",
+      "Ktor transport is used by McpSdkConnectorClient; do not remove it without a tested MCP transport replacement.",
+      "LiteRT-LM is already Full-only; preserve the Lite split.",
+      "Material icons, Guava/AppFunctions, WorkManager and native/DEX contribution need exact APK Analyzer/R8 evidence before removal.",
+      "Manifest permissions are optional capability declarations; request only contextually and do not delete before tracing use."
+    ],
+    "next_actions": [
+      "Poll Build380 exact-source Android CI and process-death runs.",
+      "Capture Full/Lite APK Analyzer, R8 usage, runtime dependency, DEX/native/resource and manifest evidence.",
+      "Create call-site, tests and backup/restore compatibility matrix for specialist features.",
+      "Implement low-risk Explore/navigation simplification and consolidate automation settings on existing PR #210 branch."
+    ]
   }
 }
