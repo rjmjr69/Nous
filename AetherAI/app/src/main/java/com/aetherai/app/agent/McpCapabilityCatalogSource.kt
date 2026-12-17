@@ -57,6 +57,12 @@ class McpCapabilityCatalogSource(
             it.definition.serverId == PENPOT_SERVER &&
                 McpSdkConnectorPolicy.isPenpotEndpoint(it.definition.endpointUrl)
         }.groupBy { it.definition.endpointUrl }
+        val context7Resolvers = context7Groups.mapValues { (_, group) ->
+            group.singleOrNull { it.definition.toolName == "resolve-library-id" }
+        }
+        val penpotBridges = penpotGroups.mapValues { (_, group) ->
+            group.singleOrNull { it.definition.toolName.equals("execute_code", ignoreCase = true) }
+        }
         return cached.mapNotNull { entry ->
             val definition = entry.definition
             require(McpSdkConnectorPolicy.isAllowedEndpoint(definition.endpointUrl, definition.serverId)) {
@@ -77,8 +83,7 @@ class McpCapabilityCatalogSource(
                 return@mapNotNull null
             }
 
-            val context7Helper = context7Groups[definition.endpointUrl].orEmpty()
-                .singleOrNull { it.definition.toolName == "resolve-library-id" }
+            val context7Helper = context7Resolvers[definition.endpointUrl]
             val isContext7Docs = definition.serverId == CONTEXT7_SERVER &&
                 definition.toolName == "query-docs" &&
                 context7Helper != null &&
@@ -90,8 +95,7 @@ class McpCapabilityCatalogSource(
                 McpSdkConnectorPolicy.isPenpotEndpoint(definition.endpointUrl) &&
                 PenpotReadOnlyInspectionPolicy.Operation.fromToolName(definition.toolName) != null
             val penpotBridge = if (isPenpotInspectionCandidate) {
-                penpotGroups[definition.endpointUrl].orEmpty()
-                    .singleOrNull { it.definition.toolName.equals("execute_code", ignoreCase = true) }
+                penpotBridges[definition.endpointUrl]
             } else null
             val isPenpotInspection = isPenpotInspectionCandidate &&
                 penpotBridge != null &&
