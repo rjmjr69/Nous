@@ -23,6 +23,8 @@
 
 ## Compatibility notes
 
+- The current published ML Kit device-support matrix does not list the Samsung Galaxy S23 among supported devices for direct Gemini Nano model access / agentic workflows; its Samsung Gemini Nano 4 list begins with Galaxy S25-family devices. Treat Gemini Nano availability on an S23 as **unconfirmed / likely unavailable for this API**, and rely on an explicit runtime feature probe rather than device-family assumptions. For an S23-class target, prioritize the existing LiteRT-LM Full-only path plus a truthful cloud fallback, while retaining a clean Lite experience. Recheck Google's matrix at build time because supported models change.
+
 - The current mainline build configuration uses Kotlin Compose plugin 2.4.21, minSdk 26 and Android compile/target SDK 37. These meet the documented Kotlin/minSdk floors for the ML Kit Agent API, but they do **not** establish that the current device has Gemini Nano 4 or AICore preview enrollment.
 - The app already includes Jetpack AppFunctions 1.0.0 and its KSP compiler. Preserve the existing runtime probe and caller-privilege distinction; AppFunctions discovery or service availability must not be represented as proof that an external caller is authorized.
 - ML Kit function calling is documented as experimental and Gemini Nano 4-dependent. Keep behind a feature flag / adapter and do not make it the sole assistant route.
