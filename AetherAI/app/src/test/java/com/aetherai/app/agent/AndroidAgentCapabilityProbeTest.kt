@@ -84,10 +84,11 @@ class AndroidAgentCapabilityProbeTest {
 
     @Test
     fun oldAndroidBuildFailsClosed() {
-        val status = probe(sdk = 35, api = false, service = true, executeFunctions = true).inspect()
+        val status = probe(sdk = 35, api = false, service = true, executeFunctions = true, executeSystem = true).inspect()
 
         assertFalse(status.ownAppFunctionServiceAvailable)
         assertFalse(status.canInvokeOtherAppFunctions)
+        assertFalse(status.canInvokeSystemAppFunctions)
         assertTrue(status.limitations.any { it.contains("API is not available") })
     }
 
