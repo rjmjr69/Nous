@@ -409,3 +409,7 @@ Explore now presents one Capabilities entry and one Skills/MCP/Playbooks destina
 ### Remove unreachable standalone App Factory — 2026-12-17
 
 Removed the dead standalone GitHub App Factory implementation and test after the Explore entry was removed and repository-wide code search found no production call sites. This does not remove GitHub repository/issue/PR interoperability. Actual APK savings remain unverified pending R8 and Full/Lite artifact analysis.
+
+### Social integration simplified to native Android sharing — 2026-12-17
+
+Removed the embedded login/session browser, WebView cookies, authenticated scraping compatibility and stale OpenSocialSession command. Keep only text-draft handoff to an installed social app or Android Sharesheet; the owner reviews and publishes in the destination app. This aligns NOUS with Android-native interoperability and reduces credential/session handling. Actual APK size savings require R8/artifact evidence.
