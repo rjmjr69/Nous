@@ -175,6 +175,8 @@ class LocalDeviceProvider(
 
     companion object {
         const val MIN_SAFE_FREE_RAM_MB = 1536L
+        const val DEFAULT_LOCAL_CONTEXT_TOKENS = 2048
+        const val QWEN3_06B_CONTEXT_TOKENS = 1280
 
         const val STARTER_MODEL_FILE_NAME = "qwen3_0.6b_nothink_q4_block32_ekv1280.litertlm"
         const val STARTER_MODEL_SIZE_BYTES = 347_251_840L
@@ -416,6 +418,13 @@ class LocalDeviceProvider(
                 recommendationNote = note
             )
         }
+
+        fun maxContextTokensForModel(fileName: String): Int =
+            if (fileName.lowercase(Locale.ROOT).contains("_ekv1280")) {
+                QWEN3_06B_CONTEXT_TOKENS
+            } else {
+                DEFAULT_LOCAL_CONTEXT_TOKENS
+            }
 
         fun isSupportedModelFileName(name: String): Boolean {
             val lower = name.trim().lowercase()
