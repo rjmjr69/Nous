@@ -361,3 +361,10 @@ MIT-licensed Python framework for Android/iOS local/cloud phone control through 
 7. **Droy** — useful product/task UX study, but AGPL-3.0, API-key setup and broad UI automation make it a lower-priority code reference.
 
 No code import or third-party runtime dependency is approved by this scan. Any adoption must pass license review, source/maintenance verification, security review, Android permission review, Full/Lite APK-size impact, device performance and exact-head CI.
+
+
+## OpenAI agent architecture research — December 17, 2026
+
+Added OPENAI_ANDROID_AGENT_ARCHITECTURE_RESEARCH_2026-12-17.md. Official OpenAI developer docs recommend Responses for new agent integrations and document multi-turn context, typed function calls, remote MCP and multimodal input. The Java SDK exists, but the official SDK index does not list a dedicated Android/Kotlin SDK; do not assume Java SDK equals Android support. Agents SDK is documented for TypeScript/Python. Realtime client sessions use short-lived server-issued ephemeral credentials. Apps SDK apps run inside ChatGPT and are not an embeddable consumer ChatGPT engine for NOUS. API access requires separate API credentials/billing; no keyless/free consumer-app passthrough exists.
+
+Adopt provider-neutral patterns only: typed tool-call items/results, explicit handoffs, server-side guardrails, durable trace/evaluation and owner authorization. NOUS remains the execution authority.
