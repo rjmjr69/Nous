@@ -1,0 +1,200 @@
+package com.aetherai.app.agent
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class UnifiedCapabilityCatalogTest {
+    private fun descriptor(
+        id: String,
+        source: CapabilitySource = CapabilitySource.LOCAL_AGENT,
+        location: CapabilityExecutionLocation = CapabilityExecutionLocation.DEVICE,
+        egress: CapabilityDataEgress = CapabilityDataEgress.LOCAL_ONLY,
+        trust: CapabilityTrust = CapabilityTrust.BUILT_IN,
+        cost: CapabilityCost = CapabilityCost.FREE,
+        risk: CapabilityRisk = CapabilityRisk.READ_ONLY,
+        state: CapabilityState = CapabilityState.READY,
+        modalities: Set<String> = setOf("text"),
+        latency: Long? = 100L
+    ) = CapabilityDescriptor(
+        id = id,
+        title = id,
+        description = "Test capability $id.",
+        tags = setOf("research", "read"),
+        state = state,
+        risk = risk,
+        cost = cost,
+        source = source,
+        protocol = if (source == CapabilitySource.A2A_AGENT) CapabilityProtocol.A2A else CapabilityProtocol.NATIVE,
+        protocolVersion = if (source == CapabilitySource.A2A_AGENT) "1.0.0" else null,
+        endpointOrigin = if (location == CapabilityExecutionLocation.REMOTE) "https://agent.example" else null,
+        endpointFingerprint = if (location == CapabilityExecutionLocation.REMOTE) "sha256:0123456789abcdef" else null,
+        executionLocation = location,
+        dataEgress = egress,
+        trust = trust,
+        supportedModalities = modalities,
+        estimatedLatencyMillis = latency,
+        idempotent = true
+    )
+
+    @Test
+    fun sourcesMergeInStableOrderAndReportAvailability() {
+        val catalog = UnifiedCapabilityCatalog(
+            sources = listOf(
+                object : CapabilityCatalogSource {
+                    override val sourceId = "z_remote"
+                    override fun snapshot() = listOf(
+                        descriptor("agent.remote", CapabilitySource.A2A_AGENT,
+                            CapabilityExecutionLocation.REMOTE, CapabilityDataEgress.PUBLIC_DATA_ONLY,
+                            CapabilityTrust.OWNER_APPROVED)
+                    )
+                },
+                object : CapabilityCatalogSource {
+                    override val sourceId = "a_local"
+                    override fun snapshot() = listOf(descriptor("local.search"))
+                },
+                object : CapabilityCatalogSource {
+                    override val sourceId = "m_unavailable"
+                    override fun snapshot(): Collection<CapabilityDescriptor> =
+                        error("This message must not be retained in the catalog.")
+                }
+            ),
+            clock = { 1234L }
+        )
+
+        val snapshot = catalog.snapshot()
+
+        assertEquals(1234L, snapshot.observedAtMillis)
+        assertEquals(listOf("agent.remote", "local.search"), snapshot.capabilities.map { it.id })
+        assertEquals(listOf("a_local", "m_unavailable", "z_remote"), snapshot.sourceStatuses.map { it.sourceId })
+        assertFalse(snapshot.sourceStatuses.first { it.sourceId == "m_unavailable" }.available)
+        assertEquals("IllegalStateException", snapshot.sourceStatuses.first { it.sourceId == "m_unavailable" }.errorType)
+        assertEquals(1, snapshot.sourceStatuses.first { it.sourceId == "a_local" }.capabilityCount)
+    }
+
+    @Test
+    fun duplicateCapabilityIdsAcrossSourcesFailClosed() {
+        val duplicate = descriptor("tool.search")
+        val catalog = UnifiedCapabilityCatalog(listOf(
+            object : CapabilityCatalogSource {
+                override val sourceId = "source_one"
+                override fun snapshot() = listOf(duplicate)
+            },
+            object : CapabilityCatalogSource {
+                override val sourceId = "source_two"
+                override fun snapshot() = listOf(duplicate.copy(title = "Shadow capability"))
+            }
+        ))
+
+        val error = runCatching { catalog.snapshot() }.exceptionOrNull()
+        assertTrue(error is IllegalArgumentException)
+        assertTrue(error?.message.orEmpty().contains("same IDs"))
+    }
+
+    @Test
+    fun localExecutionRequirementNeverSelectsRemoteAgent() {
+        val remote = descriptor(
+            "agent.remote", CapabilitySource.A2A_AGENT,
+            CapabilityExecutionLocation.REMOTE, CapabilityDataEgress.PUBLIC_DATA_ONLY,
+            CapabilityTrust.OWNER_APPROVED
+        )
+        val result = CapabilityGapAnalyzer().analyze(
+            CapabilityRequirement("req.local", "Keep research local", setOf("research"), requireLocalExecution = true),
+            listOf(remote)
+        )
+
+        assertEquals(CapabilityResolutionKind.NOT_FEASIBLE, result.kind)
+        assertNull(result.selected)
+        assertTrue(result.explanation.contains("requires local execution"))
+    }
+
+    @Test
+    fun remoteCapabilityRequiresOwnerApproval() {
+        val remote = descriptor(
+            "agent.review", CapabilitySource.A2A_AGENT,
+            CapabilityExecutionLocation.REMOTE, CapabilityDataEgress.PUBLIC_DATA_ONLY,
+            CapabilityTrust.REVIEW_REQUIRED
+        )
+        val result = CapabilityGapAnalyzer().analyze(
+            CapabilityRequirement("req.remote", "Research remotely", setOf("research")),
+            listOf(remote)
+        )
+
+        assertEquals(CapabilityResolutionKind.NEEDS_OWNER_ACTION, result.kind)
+        assertEquals("agent.review", result.selected?.id)
+        assertTrue(result.explanation.contains("not been approved"))
+    }
+
+    @Test
+    fun unknownRemoteDataEgressRequiresReviewBeforeSelection() {
+        val remote = descriptor(
+            "agent.unknown", CapabilitySource.A2A_AGENT,
+            CapabilityExecutionLocation.REMOTE, CapabilityDataEgress.UNKNOWN,
+            CapabilityTrust.OWNER_APPROVED
+        )
+        val result = CapabilityGapAnalyzer().analyze(
+            CapabilityRequirement(
+                "req.private", "Use a privacy-classified route", setOf("research"),
+                maximumDataEgress = CapabilityDataEgress.PUBLIC_DATA_ONLY
+            ),
+            listOf(remote)
+        )
+
+        assertEquals(CapabilityResolutionKind.NEEDS_OWNER_ACTION, result.kind)
+        assertEquals("agent.unknown", result.selected?.id)
+        assertTrue(result.explanation.contains("data handling is unknown"))
+    }
+
+    @Test
+    fun blockedPublisherNeverBecomesEligible() {
+        val blocked = descriptor(
+            "agent.blocked", CapabilitySource.A2A_AGENT,
+            CapabilityExecutionLocation.REMOTE, CapabilityDataEgress.PUBLIC_DATA_ONLY,
+            CapabilityTrust.BLOCKED
+        )
+        val result = CapabilityGapAnalyzer().analyze(
+            CapabilityRequirement("req.blocked", "Research", setOf("research")),
+            listOf(blocked)
+        )
+
+        assertEquals(CapabilityResolutionKind.BLOCKED, result.kind)
+        assertEquals("agent.blocked", result.selected?.id)
+    }
+
+    @Test
+    fun localFreeCapabilityWinsEquivalentRemoteRoute() {
+        val remote = descriptor(
+            "agent.remote", CapabilitySource.A2A_AGENT,
+            CapabilityExecutionLocation.REMOTE, CapabilityDataEgress.PUBLIC_DATA_ONLY,
+            CapabilityTrust.OWNER_APPROVED
+        )
+        val local = descriptor("local.search")
+        val result = CapabilityGapAnalyzer().analyze(
+            CapabilityRequirement("req.best", "Research", setOf("research")),
+            listOf(remote, local)
+        )
+
+        assertEquals(CapabilityResolutionKind.READY, result.kind)
+        assertEquals("local.search", result.selected?.id)
+    }
+
+    @Test
+    fun resolverHonorsRiskModalityAndLatencyConstraints() {
+        val local = descriptor("local.voice", risk = CapabilityRisk.LOCAL_WRITE,
+            modalities = setOf("text", "audio"), latency = 900L)
+        val result = CapabilityGapAnalyzer().analyze(
+            CapabilityRequirement(
+                "req.safe", "Read text", setOf("research"),
+                maximumRisk = CapabilityRisk.READ_ONLY,
+                requiredModalities = setOf("text"),
+                maximumLatencyMillis = 500L
+            ),
+            listOf(local)
+        )
+
+        assertEquals(CapabilityResolutionKind.NEEDS_IMPLEMENTATION, result.kind)
+        assertNull(result.selected)
+    }
+}
