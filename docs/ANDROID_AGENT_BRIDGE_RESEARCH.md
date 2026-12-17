@@ -187,3 +187,64 @@ Official Android platform contract: AppFunctionService is system-bound using the
 ## Consolidation note — 2026-12-13 UTC
 
 The AppFunctions runtime, Android manifest registration, exposure policy, owner-session gating and tests from PRs #169/#170 have been carried into the single Build378 integration candidate PR #171. The external Google Connected Apps preview, Play listing linkage, tester enrollment and physical Android 16+ acceptance remain unverified owner/platform gates; implementation of AppFunctions alone does not establish Gemini availability on a device.
+
+## 2026-12-16 update: zero-key, install-and-use product direction
+
+**Owner decision:** NOUS must be install-and-use with minimal setup. No user should need to create developer accounts, obtain Gemini/OpenAI/OpenRouter keys, paste secrets, choose a model, or configure a provider just to ask ordinary questions. First-run setup should be limited to a short visual introduction and optional, contextual Android permission prompts. Provider discovery, routing, fallback, model lifecycle, and interoperability belong behind the scenes.
+
+### Keyless capability hierarchy
+
+1. **Built-in deterministic capabilities:** work immediately after install and require no AI key. Examples: local notes, app settings, alarms/reminders where allowed, local search/indexing, device status, app navigation and Android intents. Ask for each Android permission only when the owner invokes a capability that needs it.
+2. **Preinstalled Android intelligence:** probe Android AICore / Gemini Nano using supported ML Kit APIs. Query actual availability at runtime; do not infer from device brand/model. If available, use on-device inference with no developer API key. If unavailable, fail over without blocking chat. AICore may download/update models and can require network during provisioning; this is not guaranteed offline first-launch.
+3. **NOUS-managed local model:** use LiteRT-LM with an optional on-demand model pack. Never bundle hundreds of MB of weights in the base APK. Explain model size/storage and obtain consent before download. The model is optional, not a requirement to install/use NOUS.
+4. **Owner-connected remote agent/service:** accept OAuth/account linking, Android system-mediated access, or user-configured MCP/A2A endpoints only when genuinely required. Use least-privilege scopes, encrypted token storage, explicit per-capability consent and clear data-egress labels. Do not ask for raw API keys as default onboarding.
+5. **Public no-key remote capability:** allow only legitimate documented public endpoints with known rate limits and data policy. No hidden proxy, shared developer key, credential scraping or assumption of unlimited free inference. Public endpoints are optional and must not receive private owner data by default.
+
+### Google ML Kit GenAI / AICore findings (checked 2026-12-16)
+
+- Official docs expose com.google.mlkit:genai-agent:1.0.0-alpha2, Agent and AgentRunner, with multi-step agentic tool workflows. AgentRunner(agent) obtains the default Generation.getClient(); a configured GenerativeModel can be passed for preview/model selection.
+- Documented baseline: Android 14/API 34+ and Kotlin 2.1.20+ for genai-agent; supported device/model availability still applies. Android 17 AppFunctions integration is optional and requires compatible AndroidX AppFunctions (docs show 1.0.0-rc01; release notes say Prompt/Agent APIs integrate with AppFunctions 1.0.0-beta01+).
+- Prompt API com.google.mlkit:genai-prompt:1.0.0 is GA for direct on-device generation, while function calling and structured output remain experimental/opt-in in current release notes. Agent API remains alpha; isolate behind an adapter and retain fallback.
+- AICore manages model provisioning and hardware execution. Check feature status before invocation; handle AVAILABLE, DOWNLOADABLE, DOWNLOADING and UNAVAILABLE. AICore may be uninitialized immediately after device setup/reset, unsupported on a device or unlocked bootloader, or temporarily unable to resolve/download a model. These conditions must not become generic chat failures.
+- Gemini Nano inference is on-device after model provisioning. Provisioning/updates can still require network.
+- Do not assume Galaxy S23 eligibility. Device support lists and runtime checkStatus() must decide. Test the owner's exact S23 variant and OS build.
+- Recommendation: build optional AndroidAICoreAgentProvider adapter in Full first, guarded by runtime capability probe. No key field or provider setup screen. Keep out of Lite until dependency size/compatibility is measured. Do not add alpha dependency to mainline until isolated compile, APK-size, device availability and chat regression gates pass.
+
+### Kotlin and dependency compatibility
+
+- Current repository build: AGP 9.1.1, Kotlin Compose plugin 2.4.21, KSP 2.3.15 and Gradle 9.3.1.
+- Kotlin 2.5.0 was released 2026-12-02. Kotlin's compatibility matrix reports KGP 2.5.0 compatible with Gradle 8.14–9.8.1 and AGP 8.8.2–9.4.1. Project AGP 9.1.1 is within that range, but KSP, Compose compiler plugin, Room/KSP processors, AndroidX AppFunctions and LiteRT-LM must be verified together.
+- LiteRT-LM Kotlin API docs warn that versions 0.17.0–0.18.1 carry Kotlin metadata 2.4.0 and require Kotlin 2.3+; 0.16.1 requires Kotlin 2.2+. NOUS uses LiteRT-LM 0.20.1, so verify its published metadata before changing Kotlin.
+- Decision: retain Kotlin 2.4.21 for production; create an isolated Kotlin 2.5.0 compatibility experiment with Full/Lite compile, KSP, Compose, unit, lint, R8, SBOM and APK-size gates. Do not combine compiler upgrade with AICore alpha integration.
+
+### Remove API-key onboarding
+
+- Remove API-key setup as a required first-run or chat prerequisite. Preserve backward compatibility for existing users; do not delete or transmit existing secrets.
+- Replace provider-first setup with hidden capability resolution. Default path: built-in/local, then eligible preinstalled Android intelligence, then explicitly connected remote capabilities.
+- Keep provider diagnostics in an advanced diagnostics surface, not ordinary home.
+- Never prompt for an API key when a no-key local route can fulfill the task. If no route exists, explain the specific gap and offer a permission, system capability, optional model download or account connection only when necessary.
+- Do not use a shared NOUS cloud key/proxy as a workaround; that creates undisclosed service cost, central secret, privacy risk and operational dependency.
+- Free Only remains: no paid inference or metered service unless owner explicitly approves the specific cost.
+
+### Acceptance criteria
+
+1. Fresh install with no provider secrets can open chat and complete supported deterministic tasks.
+2. On AICore-supported devices, NOUS detects model availability and answers locally without a developer key.
+3. On unsupported devices, chat remains usable through configured local model or truthful capability-gap response; no crash, spinner hang or misleading success.
+4. No automatic key, account or provider setup prompt during onboarding.
+5. Every remote route discloses destination, data class, account/cost requirements and requires owner approval before owner data leaves device.
+6. Revoking permission/disconnecting account removes route from live catalog immediately.
+7. Full and Lite remain installable; Lite must not acquire heavy optional AI dependencies or weights.
+8. Model download is user-initiated, resumable, storage-aware and removable without losing chat history.
+9. No background model initialization or repeated discovery while idle; cache state and refresh on demand, app resume or bounded connectivity events.
+
+### Source links
+- https://developer.android.com/ai/gemini-nano
+- https://developer.android.com/ai
+- https://developers.google.com/ml-kit/genai/agent/android/get-started
+- https://developers.google.com/ml-kit/genai/prompt/android/get-started
+- https://developers.google.com/ml-kit/release-notes
+- https://developer.android.com/ai/appfunctions
+- https://kotlinlang.org/docs/gradle-configure-project.html
+- https://kotlinlang.org/releases.html
+- https://github.com/google-ai-edge/LiteRT-LM/blob/main/docs/api/kotlin/getting_started.md
