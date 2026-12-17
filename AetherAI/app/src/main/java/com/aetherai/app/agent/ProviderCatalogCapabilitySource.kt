@@ -1,0 +1,116 @@
+package com.aetherai.app.agent
+
+import com.aetherai.app.data.ModelPreset
+import com.aetherai.app.data.ProviderCatalog
+import com.aetherai.app.data.ProviderSpec
+import java.net.URI
+import java.util.Locale
+
+/**
+ * Projects the built-in model/provider catalog into capability metadata.
+ *
+ * Availability, owner trust and data egress are supplied by the host at snapshot time;
+ * the static provider catalog alone is never treated as proof that a key, free tier,
+ * endpoint or route is configured and healthy.
+ */
+class ProviderCatalogCapabilitySource(
+    private val stateForProvider: (ProviderSpec) -> CapabilityState = {
+        if (it.id == "local_device") CapabilityState.NEEDS_MODULE else CapabilityState.NEEDS_CONNECTION
+    },
+    private val trustForProvider: (ProviderSpec) -> CapabilityTrust = {
+        if (it.id == "local_device") CapabilityTrust.BUILT_IN else CapabilityTrust.REVIEW_REQUIRED
+    },
+    private val dataEgressForProvider: (ProviderSpec) -> CapabilityDataEgress = {
+        if (it.id == "local_device") CapabilityDataEgress.LOCAL_ONLY else CapabilityDataEgress.UNKNOWN
+    },
+    private val endpointOriginForProvider: (ProviderSpec) -> String? = ::defaultEndpointOrigin,
+    private val endpointFingerprintForProvider: (ProviderSpec) -> String? = { null }
+) : CapabilityCatalogSource {
+    override val sourceId: String = "provider_catalog"
+
+    override fun snapshot(): Collection<CapabilityDescriptor> =
+        ProviderCatalog.builtIn.flatMap { provider ->
+            val local = provider.id == "local_device"
+            val endpoint = if (local) null else endpointOriginForProvider(provider)
+            if (!local && endpoint.isNullOrBlank()) {
+                emptyList()
+            } else {
+                val models = provider.presetModels.ifEmpty {
+                    listOf(ModelPreset(provider.defaultModel, provider.displayName, provider.isFreeTierDefault))
+                }
+                models.map { model -> providerCapability(provider, model, local, endpoint) }
+            }
+        }
+
+    private fun providerCapability(
+        provider: ProviderSpec,
+        model: ModelPreset,
+        local: Boolean,
+        endpoint: String?
+    ): CapabilityDescriptor {
+        val modelId = model.id.trim()
+        val safeModel = modelId.lowercase(Locale.ROOT)
+            .replace(Regex("[^a-z0-9_.-]+"), "-")
+            .trim('-')
+            .take(32)
+            .ifBlank { "default" }
+        val suffix = modelId.hashCode().toUInt().toString(16)
+        val images = ProviderCatalog.supportsImagesForModel(provider.id, modelId)
+        val tags = buildSet {
+            add("chat")
+            add("reasoning")
+            add("text")
+            add("provider_${provider.id}")
+            if (images) add("image")
+            if (provider.supportsWebSearch) add("web_search")
+            if (modelId.contains("code", ignoreCase = true) || modelId.contains("coder", ignoreCase = true)) add("coding")
+        }
+        val cost = when {
+            local -> CapabilityCost.FREE
+            provider.isCustomEndpoint -> CapabilityCost.UNKNOWN
+            !model.isFreeTier -> CapabilityCost.PAID
+            else -> CapabilityCost.FREE_TIER_LIMITED
+        }
+        return CapabilityDescriptor(
+            id = "provider.${provider.id}.${safeModel}-${suffix}",
+            title = "${provider.displayName}: ${model.label}",
+            description = "Model capability for chat and reasoning through ${provider.displayName}.",
+            tags = tags,
+            state = stateForProvider(provider),
+            risk = CapabilityRisk.READ_ONLY,
+            cost = cost,
+            requiredConnections = if (provider.requiresApiKey) setOf(provider.id) else emptySet(),
+            source = if (local) CapabilitySource.LOCAL_AGENT else CapabilitySource.MODEL_PROVIDER,
+            publisherId = provider.id,
+            protocol = if (local) CapabilityProtocol.NATIVE else CapabilityProtocol.MODEL_API,
+            protocolVersion = if (local) null else "provider-adapter",
+            endpointOrigin = endpoint,
+            endpointFingerprint = if (local) null else endpointFingerprintForProvider(provider),
+            executionLocation = if (local) CapabilityExecutionLocation.DEVICE else CapabilityExecutionLocation.REMOTE,
+            dataEgress = dataEgressForProvider(provider),
+            trust = trustForProvider(provider),
+            supportedModalities = buildSet {
+                add("text")
+                if (images) add("image")
+                if (provider.supportsWebSearch) add("web_search")
+            },
+            idempotent = true
+        )
+    }
+
+    companion object {
+        private fun defaultEndpointOrigin(provider: ProviderSpec): String? {
+            val knownUrl = provider.chatCompletionsUrl.takeIf { it.isNotBlank() } ?: when (provider.id) {
+                "gemini" -> "https://generativelanguage.googleapis.com"
+                "anthropic" -> "https://api.anthropic.com"
+                else -> null
+            }
+            return runCatching {
+                val uri = URI(knownUrl ?: return null)
+                val scheme = uri.scheme?.lowercase(Locale.ROOT)
+                val host = uri.host?.lowercase(Locale.ROOT)
+                if (scheme != "https" || host.isNullOrBlank()) null else "https://$host"
+            }.getOrNull()
+        }
+    }
+}
