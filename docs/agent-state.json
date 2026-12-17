@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T05:16:00Z",
+  "updated_at_utc": "2026-12-17T05:57:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -35,66 +35,52 @@
     "note": "Live main d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed: Docs hygiene 49701934161, Continuity 49701934152, Recovery Snapshot 49701934136 and Android CI 49701934173 all passed. Latest integrated app remains Build378 / 1.10.324 / versionCode 378; successful main CI artifact 16956102362. No Build379 GUI release is verified."
   },
   "active_integration_candidate": {
-    "pr": 204,
-    "url": "https://github.com/rjmjr69/Nous/pull/204",
-    "branch": "integration/pr195-combined-mainline-20261215",
-    "head_sha": "440d28c0885295b76febd6d562bcd5cfdceb038f",
-    "code_head_before_ledger_commit": "440d28c0885295b76febd6d562bcd5cfdceb038f",
+    "pr": 210,
+    "url": "https://github.com/rjmjr69/Nous/pull/210",
+    "branch": "feature/unified-capability-catalog-20261216",
+    "head_sha": "e25d3b70c356586c7eed59a4188e7d43329dbdfb",
+    "code_head_before_ledger_commit": "e25d3b70c356586c7eed59a4188e7d43329dbdfb",
     "base": "main",
     "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
-    "main_is_ancestor": false,
-    "purpose": "Combined security and reliability candidate consolidating scheduler/restore/owner actions, credential durability, and shared-preference write serialization.",
-    "status": "BLOCKED",
+    "main_is_ancestor": true,
+    "purpose": "Build380 interoperable assistant integration: keyless Android-managed/local AI, unified read-only capability catalog, hardened private model vault and serialized LiteRT-LM lifecycle.",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "ahead_behind": {
-      "ahead": 54,
-      "behind": 29
+      "ahead": 309,
+      "behind": 0
     },
+    "changed_files": 63,
     "checks": [
       {
-        "name": "Android Full/Lite",
-        "status": "in_progress",
-        "head_sha": "440d28c0885295b76febd6d562bcd5cfdceb038f",
-        "run_id": "49699092316",
-        "job_id": "153091685546",
-        "note": "Exact-head Android Full/Lite validation is running after correcting the restore-policy test to expect IllegalArgumentException, matching the production require() contract."
-      },
-      {
-        "name": "Process-death/no-replay",
-        "status": "success",
-        "head_sha": "440d28c0885295b76febd6d562bcd5cfdceb038f",
-        "run_id": "49699092336",
-        "job_id": "153091686972"
+        "name": "Android Full/Lite tests, lint, R8 APK assembly, SBOM/OSV",
+        "status": "pending",
+        "head_sha": "e25d3b70c356586c7eed59a4188e7d43329dbdfb"
       },
       {
         "name": "Docs hygiene",
-        "status": "success",
-        "head_sha": "440d28c0885295b76febd6d562bcd5cfdceb038f",
-        "run_id": "49699092307",
-        "job_id": "153091685586"
+        "status": "pending",
+        "head_sha": "e25d3b70c356586c7eed59a4188e7d43329dbdfb"
       },
       {
         "name": "Continuity",
-        "status": "success",
-        "head_sha": "440d28c0885295b76febd6d562bcd5cfdceb038f",
-        "run_id": "49699092247",
-        "job_id": "153091685449"
+        "status": "pending",
+        "head_sha": "e25d3b70c356586c7eed59a4188e7d43329dbdfb"
       },
       {
-        "name": "Gemini final-router regression",
-        "status": "unverified",
-        "head_sha": "440d28c0885295b76febd6d562bcd5cfdceb038f",
-        "note": "Included in source but no separately identified execution evidence yet."
+        "name": "Process-death/no-replay",
+        "status": "pending",
+        "head_sha": "e25d3b70c356586c7eed59a4188e7d43329dbdfb"
       }
     ],
     "owner_gates": [
-      "Finish exact-head Android Full/Lite tests, lint, R8, APK size and SBOM/OSV review.",
-      "Reconcile 24 current-main commits without overwriting candidate code, then rerun exact-head gates.",
-      "Do not merge PR #195 or #200 independently; both are superseded by this combined candidate.",
-      "Obtain fresh independent review and verify review/branch-protection requirements before merge.",
-      "Physical ARM64 restore and owner-authorization acceptance remains mandatory.",
-      "Build379 Full/Lite verification and Dropbox archive are post-merge gates.",
-      "Current main d0370f8 is 29 commits ahead of this candidate's merge base; reconcile before merge and rerun all exact-head gates."
-    ]
+      "Independent human approval is required; automated review is not approval.",
+      "No Build380 APK artifact is verified; check Full/Lite identity, package/versionCode, size, SHA-256 and provenance.",
+      "Physical ARM64 installation, ordinary-question acceptance and Qwen3 inference/thermal acceptance remain pending.",
+      "Verify 16 KB ELF and APK ZIP alignment for every native dependency.",
+      "Firebase AI Logic requires owner-controlled project/App Check configuration; do not enable paid billing or ask users for Gemini keys.",
+      "PR #210 consolidates PR #207; do not merge both."
+    ],
+    "next": "Rerun exact-head Full/Lite, docs hygiene, continuity and process-death on the refreshed source/docs head. Inspect APK/R8/SBOM/OSV/16 KB evidence, complete physical-device acceptance and obtain independent approval before merge."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -461,14 +447,15 @@
     "PR #166 updater Install Upgrade was enabled solely by a nonblank URL. Commit 5c86e2dc2e70ff15ca8afb6236631355e046099b now requires a newer update plus a trusted cached SHA-256 and clears eligibility when the URL changes."
   ],
   "owner_gates": [
-    "Fresh exact-head Android Full/Lite unit tests, lint, R8, APK assembly, size budgets, SBOM and OSV must pass.",
-    "Fresh exact-head process-death/no-replay must pass; distinguish emulator infrastructure failures from NOUS assertions.",
-    "Fresh docs hygiene and continuity must pass after the final ledger update.",
-    "Independent human approval remains required; automated review is not approval.",
-    "Owner ARM64 installation, ordinary-question acceptance, and local-model inference/thermal acceptance remain pending.",
-    "Do not claim APK-size savings until exact Full/Lite APK Analyzer and R8 evidence is compared with Build378."
+    "Fresh exact-head Build380 Full/Lite tests, lint, R8, APK assembly, SBOM and OSV must pass.",
+    "Fresh exact-head process-death/no-replay must pass; cancelled emulator runs are not passes.",
+    "Verify 16 KB native-library and APK ZIP alignment.",
+    "Verify Full/Lite APK artifacts, package/versionCode, size, SHA-256 and provenance.",
+    "Physical ARM64 installation and ordinary-question acceptance remain mandatory.",
+    "Independent human approval is required before merge.",
+    "Do not merge PR #207 separately; it is consolidated into PR #210."
   ],
-  "next_action": "Poll PR #210 exact-head Android Full/Lite and process-death workflows. Inspect Full/Lite APK artifacts, hashes, R8 usage/mapping, DEX/native/resource breakdown, SBOM and OSV. Continue the R8 keep-rule audit and physical-device local inference validation without waiting idle for CI.",
+  "next_action": "Rerun exact-head Full/Lite, docs hygiene, continuity and process-death on the refreshed source/docs head. Inspect APK/R8/SBOM/OSV/16 KB evidence, complete physical-device acceptance and obtain independent approval before merge.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -526,15 +513,13 @@
     }
   },
   "last_completed": {
-    "action": "Added owner-explicit metered-data consent to the Qwen3 starter download and documented current Kotlin/KSP, LiteRT-LM, Play AI pack and R8 optimization research.",
+    "action": "Updated Build380 handoff and prepared exact-head validation after local model vault, import and LiteRT-LM lifecycle hardening.",
     "evidence": [
-      "code:6996cdfe74fdcca5911733760cf5a6789a285a5e",
-      "test:LocalDeviceProviderTest.starterDownloadRequiresUnmeteredNetworkUnlessOwnerExplicitlyAllowsMetered",
-      "docs:d63ee51da404baa8149e074573dd8f3912953e58",
-      "docs:846c3b6a090685be507397d60c54c0f75d044b97",
-      "docs:ff6e84bb1f36f9d423a9b1ebc10e738c8e30c7a0",
-      "docs:345012791c285c67a409b61685de76b8ab7592e8",
-      "docs:e1c0ae0efc69bc2ea6f3dd36c8f46e068b947efc"
+      "source:e25d3b70c356586c7eed59a4188e7d43329dbdfb",
+      "tests:LocalDeviceProviderTest.modelVaultRejectsPathsOutsideItsCanonicalPrivateDirectory",
+      "tests:LocalDeviceProviderTest.modelVaultDeletionCannotDeleteFilesOutsideItsPrivateDirectory",
+      "docs:AetherAI/BUILD380_CHANGELOG.md",
+      "docs:docs/KEYLESS_AI_AND_KOTLIN_MODERNIZATION.md"
     ]
   },
   "mainline_validation": {
@@ -608,7 +593,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Complete Build380 exact-head gates, then make only evidence-backed R8/dependency optimizations and continue maintainability work. Keep main untouched until review, owner acceptance and merge gates are met.",
+  "next": "Rerun exact-head Full/Lite, docs hygiene, continuity and process-death on the refreshed source/docs head. Inspect APK/R8/SBOM/OSV/16 KB evidence, complete physical-device acceptance and obtain independent approval before merge.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -2122,7 +2107,7 @@
     "approvals_current_candidates": 0
   },
   "active_routing_repair": {
-    "status": "BUILD379_ARTIFACT_VERIFIED_OWNER_QA_FAILED_RETEST_PENDING",
+    "status": "CONSOLIDATED_IN_PR210_PENDING_VALIDATION",
     "branch": "fix/stale-tool-transcript-routing-mainline-20261216",
     "pr_number": 207,
     "base_branch": "main",
@@ -2212,9 +2197,10 @@
       "Independent human approval remains required; automated review is not approval.",
       "Do not merge PR #207 or bypass branch protection without the applicable independent review and owner acceptance."
     ],
-    "next_action": "Keep PR #207 as the separate Build379 / 1.10.325 routing-repair record. Its exact-head debug Full/Lite artifacts and hashes remain verified. The owner reported GUI acceptable but ordinary questions still failed, so Q&A acceptance remains failed pending Build380 retest. There is no duplicate PR #207 entry in other_workstreams; duplicate-ledger cleanup is complete and no historical artifact evidence should be deleted. Obtain independent review and owner acceptance before any merge.",
+    "next_action": "Do not merge PR #207 independently. Its stale-tool-transcript routing repair is consolidated in PR #210; preserve Build379 artifact evidence and retest ordinary Q&A on Build380.",
     "verified_app_code_sha": "9c114e9efe7edef94d5c92d9208a9bcf083b479b",
-    "latest_pr_head_before_ledger_commit": "ed7d278d30411d2b393d046adfb8509309c0f91c"
+    "latest_pr_head_before_ledger_commit": "ed7d278d30411d2b393d046adfb8509309c0f91c",
+    "superseded_by_pr": 210
   },
   "active_capability_workstream": {
     "status": "BUILD380_EXACT_HEAD_VALIDATION_RUNNING",
@@ -2223,13 +2209,13 @@
     "branch": "feature/unified-capability-catalog-20261216",
     "base_branch": "main",
     "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
-    "latest_observed_head_sha": "e1c0ae0efc69bc2ea6f3dd36c8f46e068b947efc",
-    "latest_source_head_sha": "6996cdfe74fdcca5911733760cf5a6789a285a5e",
+    "latest_observed_head_sha": "e25d3b70c356586c7eed59a4188e7d43329dbdfb",
+    "latest_source_head_sha": "e25d3b70c356586c7eed59a4188e7d43329dbdfb",
     "version_commit_sha": "54d21434ca72ac5d4d07cdd1bdfb8e482989d5f5",
     "build_number": 380,
     "version_name": "1.10.326",
     "main_baseline": "Build378 / 1.10.324",
-    "merge_state": "open; mergeable; not merged",
+    "merge_state": "open; mergeable; blocked; not merged",
     "purpose": "Interoperable Android assistant and task-execution orchestrator with keyless Android-managed/local inference and a unified read-only capability catalog. First-run setup must not require user-entered AI API keys.",
     "implementation": [
       "Gemini Nano ML Kit Prompt API 1.0.0 / Android AICore provider: no user key, no bundled model weights, runtime availability gating, no silent model download, bounded history, system-prompt preservation, cancellation propagation and client cleanup.",
@@ -2274,27 +2260,19 @@
         "repair": "ci/test_build378_acceptance_contract.py now requires versionCode 380 and versionName 1.10.326"
       },
       "current_exact_head": {
-        "head_sha": "e1c0ae0efc69bc2ea6f3dd36c8f46e068b947efc",
-        "code_head_sha": "6996cdfe74fdcca5911733760cf5a6789a285a5e",
+        "head_sha": "e25d3b70c356586c7eed59a4188e7d43329dbdfb",
+        "code_head_sha": "e25d3b70c356586c7eed59a4188e7d43329dbdfb",
         "docs_hygiene": {
-          "run_id": 49982210152,
-          "job_id": 154065704508,
-          "status": "success"
+          "status": "pending"
         },
         "continuity": {
-          "run_id": 49982210101,
-          "job_id": 154065704818,
-          "status": "success"
+          "status": "pending"
         },
         "android_full_lite": {
-          "run_id": 49982210075,
-          "job_id": 154065712068,
-          "status": "in_progress"
+          "status": "pending"
         },
         "process_death_no_replay": {
-          "run_id": 49982210193,
-          "job_id": 154065728889,
-          "status": "in_progress"
+          "status": "pending"
         },
         "apk_artifacts": "not yet produced or verified"
       }
