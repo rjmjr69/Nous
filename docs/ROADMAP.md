@@ -357,3 +357,11 @@ Enforced by: (test path, CI check, or setting)
 4. `source-limits` — file size and banned patterns.
 5. `docs-hygiene` — banned filename families, single-role documents, link check.
 6. `release` — tag-triggered, produces signed artifacts with checksums and attestation.
+
+
+## Live interoperability implementation checkpoint — 2026-12-17
+
+- **PR #208:** accepted mission and deeper ecosystem research; exact-head docs hygiene and continuity gates passed (runs 49955097232 and 49955097252).
+- **PR #209:** first code foundation, draft dependent on PR #207. Extends existing CapabilityDescriptor/CapabilityGapAnalyzer, adds UnifiedCapabilityCatalog plus AgentToolRegistry and ProviderCatalog sources, and adds trust/privacy/availability tests. Exact-head CI pending until parent PR #207 is merged and this PR is retargeted to main.
+- **Next:** AppFunctions and MCP cached catalog sources; optional FunctionGemma 270M local tool-router POC; then bounded A2A client. Do not add ADK Kotlin modules to the APK until LiteRT-LM/MCP dependency versions and Android target support are compatible.
+- **Release discipline:** Build378 remains latest integrated release; Build379 is a CI-passing candidate but still requires independent review and physical Galaxy S23 acceptance.
