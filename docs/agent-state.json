@@ -1781,12 +1781,12 @@
   },
   "latest_owner_update": {
     "date": "2026-12-17",
-    "pr": 212,
-    "branch_head": "updated_by_followup_commit",
-    "summary": "## 2026-12-17 AppFunctions privilege probe correction  Commits `0ca66165f2e3d21c8a40882e0731cabe19990adb` and `e59cea9474ba76c61533a14e022b8702a765fca4` correct the diagnostic so a held assistant role plus `EXECUTE_APP_FUNCTIONS_SYSTEM` is not falsely reported as lacking cross-app invocation privilege. Runtime availability is based on `AppFunctionManager.getInstance(appContext)` rather than AndroidX class presence alone; system privilege still does not bypass NOUS host-adapter or owner-authorization gates. Exact-head Android and process-death checks are pending; Docs and continuity passed.",
+    "pr": 230,
+    "branch_head": "7fa008df3be0fcfbae8641e3184529fb68f0b8db",
+    "summary": "Build381 GUI branch now includes a local NOUS capability inventory path and copyable chat provenance (source context, route/provider/model/request/fallback, proposed tools and tool outcomes). Prior intermediate compile failure from missing AnimatedVisibility import was corrected. Latest exact-head CI and process-death are pending; no APK or visual acceptance claim.",
     "exact_head_validation": "pending"
   },
-  "latest_observed_main_sha": "7620309b892801d5dce76bdd8e264dc3afe0a248",
+  "latest_observed_main_sha": "6f70a8c2a7ccaeb24b012d4a715aa7434e0065fa",
   "handset_compatibility_research": {
     "document": "docs/HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md",
     "decision": "Lite is the lean model-independent default; Full is optional enhanced local-inference edition with separately downloaded models; no large model bundled.",
@@ -1801,5 +1801,33 @@
       "upper-midrange Android",
       "4-6 GB RAM budget Android"
     ]
+  },
+  "gui_redesign_workstream": {
+    "status": "active_unvalidated",
+    "branch": "feature/gui-redesign-20261217",
+    "pr": 230,
+    "head_sha": "7fa008df3be0fcfbae8641e3184529fb68f0b8db",
+    "base_main_sha": "6f70a8c2a7ccaeb24b012d4a715aa7434e0065fa",
+    "build_version": "1.10.327",
+    "version_code": 381,
+    "implemented": [
+      "Compose chat header, welcome/empty state and contextual composer changes",
+      "Progressive route-details disclosure",
+      "Local capability-inventory intent path backed by AgentToolRegistry and NousCapabilityRegistry",
+      "Conversation clipboard provenance: provider/model/request/route/fallback/token/cost, tool proposal and outcome trace, source context",
+      "Persist source and tool provenance through conversation serialization",
+      "Regression tests for inventory intent and provenance serialization"
+    ],
+    "validation": {
+      "android_ci": "pending_exact_latest_head",
+      "process_death": "pending_exact_latest_head",
+      "docs_hygiene": "pending_exact_latest_head",
+      "continuity": "pending_exact_latest_head",
+      "visual_screenshots": "not_obtained",
+      "galaxy_s23_acceptance": "pending",
+      "apk": "not_available"
+    },
+    "known_prior_failure": "Intermediate Build381 head failed Full/Lite Kotlin compilation because AnimatedVisibility import was missing; import added. Latest exact-head CI must confirm.",
+    "next_action": "Complete exact-head CI and process-death; inspect latest logs; capture real same-viewport before/after screenshots; continue navigation/motion/accessibility GUI work; port other branch work only through small clean main-based PRs."
   }
 }
