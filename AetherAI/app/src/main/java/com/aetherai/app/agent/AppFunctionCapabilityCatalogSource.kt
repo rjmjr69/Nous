@@ -36,7 +36,10 @@ class AppFunctionCapabilityCatalogSource(
                     publisherId = "nous",
                     protocol = CapabilityProtocol.APP_FUNCTIONS,
                     executionLocation = CapabilityExecutionLocation.DEVICE,
-                    dataEgress = CapabilityDataEgress.PUBLIC_DATA_ONLY,
+                    dataEgress = when (tool.name) {
+                        "nous.web_search", "nous.fetch_source_preview" -> CapabilityDataEgress.OWNER_DATA_ALLOWED
+                        else -> CapabilityDataEgress.LOCAL_ONLY
+                    },
                     trust = CapabilityTrust.BUILT_IN,
                     supportedModalities = setOf("text"),
                     idempotent = true
