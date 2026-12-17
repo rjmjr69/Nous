@@ -4,6 +4,7 @@ package com.aetherai.app.data
  * Defense-in-depth sanitizer for owner-initiated diagnostic clipboard exports.
  * This is not a substitute for source sensitivity classification: private source
  * payloads must not be passed into diagnostic summaries in the first place.
+ * Callers apply this before durable provenance storage and again at clipboard export.
  */
 object DiagnosticExportRedactor {
     private const val MAX_EXPORT_CHARS = 48_000
