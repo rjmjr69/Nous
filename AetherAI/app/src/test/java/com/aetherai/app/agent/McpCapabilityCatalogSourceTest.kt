@@ -122,7 +122,7 @@ class McpCapabilityCatalogSourceTest {
             .snapshot().single()
 
         val changedBridgeDefinition = approvedBridge.definition.copy(
-            inputSchemaJson = """{"type":"object","properties":{"code":{"type":"string"},"sessionId":{"type":"string"},"newField":{"type":"string"}}"""
+            inputSchemaJson = """{"type":"object","properties":{"code":{"type":"string"},"sessionId":{"type":"string"},"newField":{"type":"string"}}}}"""
         )
         val changedBridge = approvedBridge.copy(
             definition = changedBridgeDefinition,
