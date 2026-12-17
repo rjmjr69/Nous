@@ -40,12 +40,21 @@ class LocalDeviceProviderTest {
         )
         assertEquals(listOf(LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU), autoChainWithoutRuntime)
 
-        val autoChainWithQnn = LocalDeviceProvider.buildBackendCandidates(
+        val autoChainWithQnnButGenericModel = LocalDeviceProvider.buildBackendCandidates(
             LocalAcceleratorMode.AUTO,
             socHint = "Qualcomm SM8550",
-            npuRuntimeAvailable = true
+            npuRuntimeAvailable = true,
+            npuModelCompatible = false
         )
-        assertEquals(listOf(LocalAcceleratorMode.NPU, LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU), autoChainWithQnn)
+        assertEquals(listOf(LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU), autoChainWithQnnButGenericModel)
+
+        val autoChainWithMatchingNpuModel = LocalDeviceProvider.buildBackendCandidates(
+            LocalAcceleratorMode.AUTO,
+            socHint = "Qualcomm SM8550",
+            npuRuntimeAvailable = true,
+            npuModelCompatible = true
+        )
+        assertEquals(listOf(LocalAcceleratorMode.NPU, LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU), autoChainWithMatchingNpuModel)
 
         val explicitNpuWithoutRuntime = LocalDeviceProvider.buildBackendCandidates(
             LocalAcceleratorMode.NPU,
@@ -86,6 +95,22 @@ class LocalDeviceProviderTest {
         assertTrue(formatted.contains("User: Hello"))
         assertTrue(formatted.contains("Assistant: Hi there!"))
         assertTrue(formatted.endsWith("User: Summarize quantum entanglement."))
+    }
+
+    @Test
+    fun npuModelMustMatchTheExactQualcommSoc() {
+        assertTrue(LocalDeviceProvider.isNpuOptimizedModel(
+            "Gemma3-1B-IT_q4_ekv1280_sm8550.litertlm",
+            "Qualcomm SM8550"
+        ))
+        assertTrue(!LocalDeviceProvider.isNpuOptimizedModel(
+            "Gemma3-1B-IT_q4_ekv1280_sm8650.litertlm",
+            "Qualcomm SM8550"
+        ))
+        assertTrue(!LocalDeviceProvider.isNpuOptimizedModel(
+            LocalDeviceProvider.STARTER_MODEL_FILE_NAME,
+            "Qualcomm SM8550"
+        ))
     }
 
     @Test
