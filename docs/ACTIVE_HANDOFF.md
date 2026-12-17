@@ -1,3 +1,29 @@
+# Live checkpoint update — 2026-12-17 01:48 UTC
+
+**Main baseline:** `d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed`. Latest integrated application is Build378 / 1.10.324 / versionCode 378.
+
+## Build379 candidate — PR #207
+- Branch: `fix/stale-tool-transcript-routing-mainline-20261216`
+- Exact head: `7f8a2c6f14ef5829aee0b41ba64833934c686ca4`; base: d0370f8.
+- Android Full/Lite CI 49894030739 passed: unit tests, lint, R8, APK assembly, size budgets, SBOM and OSV. Docs hygiene 49894027785, continuity 49894027734 and process-death/no-replay 49894028081 passed on the exact head.
+- Six of six review threads are resolved. No independent approving review is recorded. PR remains open and unmerged.
+- Debug APK artifact 17045626048 was downloaded and inspected. Full: 49,988,742 bytes, SHA-256 `a7e11c7d807bbcc4fa363219f1210d8557f463e97dad4040135b3abd54ddb6a3`. Lite: 28,936,336 bytes, SHA-256 `d31ad2ff3a466213eebef93e7c53afbd5dc849d2ba3a3e9844220f414b7cbc5a`. Version 1.10.325 / versionCode 379. Debug-only; not production signed and not owner-device accepted.
+
+## Agent interoperability research — PR #208
+- Branch: `research/agent-interop-refresh-20261216`; PR #208; base d0370f8.
+- Current code/doc checkpoint before the final structured ledger update: `5d35013d6b1f9ae7b427e9f13e1b7055f8ab5b4f`.
+- Documentation only: refreshed `docs/ANDROID_AGENT_BRIDGE_RESEARCH.md`, added official source references, and synchronized the roadmap. No application code, dependencies, permissions, provider settings, model downloads or runtime behavior changed.
+- Findings: AppFunctions and the MCP Kotlin client are already on main; the current local LiteRT-LM chat runtime does not yet route model tool calls through AgentToolRegistry; A2A is not yet implemented. On the Galaxy S23 / Snapdragon 8 Gen 2 (SM8550), Google's LiteRT-LM Qualcomm table lists a Gemma 3 1B 4-bit bundle around 657 MB; this is a separate model download and the exact NPU runtime must be verified on-device. ML Kit Gemini Nano AgentRunner's published device list does not currently include the S23.
+- Recommended next implementation: Full-only local LiteRT-LM adapter with automatic tool execution disabled, manually validating tool calls and routing them through AgentToolRegistry/AgentTaskExecutor. Then verify AppFunctions + Gemini Connected Apps enrollment, add only concrete host-authored MCP profiles, and implement a curated A2A client. See the research document for security and acceptance gates.
+
+## Immediate gates
+1. Obtain fresh independent approval for PR #207 and perform physical S23 installation/ordinary-question acceptance before merge/release.
+2. Run exact-head docs hygiene and continuity on PR #208 after the final ledger update; obtain independent review before merge.
+3. Keep Build378 as the latest integrated release until Build379 is merged, exact resulting main CI passes, artifacts are reverified, and owner-device acceptance is recorded.
+4. Do not duplicate AppFunctions/MCP foundations, expose arbitrary remote tools, auto-download model weights, or bypass owner/guest/approval controls.
+
+---
+
 # Active NOUS Agent Handoff
 
 **Live checkpoint:** 2026-12-16 02:28 UTC, verified against live GitHub refs, Actions and build artifacts.
