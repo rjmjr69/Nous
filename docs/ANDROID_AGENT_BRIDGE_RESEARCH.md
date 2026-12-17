@@ -3,7 +3,27 @@
 **Date:** 2026-12-17 UTC  
 **Workstream:** PR #210 Build380 candidate, PR #211 FunctionGemma POC, PR #212 Android capability probe  
 **Main baseline:** `d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed`  
-**Status:** The capability catalog and keyless AI changes are branch-only in PR #210. Exact-head Full/Lite CI and process-death checks are running. PR #211 Full/Lite CI passed but its process-death run failed on emulator/ADB foreground-probe infrastructure. PR #212's API-29 RoleManager lint guard has been fixed and exact-head reruns are pending. No branch is represented as merged or device-accepted.
+**Status:** Build380 is branch-only in PR #210. PR #211 FunctionGemma and PR #212 Android capability probe are separate experimental PRs with current exact-head CI running. The accepted interoperable orchestrator mission is recorded in Decision 0001. No branch is merged or device-accepted.
+
+## Latest implementation and research checkpoint — 2026-12-17
+
+**PR #210:** Build380 candidate; source code checkpoint c8b9f1e0b2ad77dc550e220add4346dfcae7e7fa. The docs from accepted Decision 0001 / PR #208 have now been ported into this branch; PR #210's current branch head will advance with these documentation commits. Build378 remains the latest verified mainline APK.
+
+**PR #211 FunctionGemma:** source code checkpoint 8c944d1d497765c7aba55e06dcdd870b167ce42d, documentation checkpoint 921c1976ee760968235d0bf1d90f564072708a52. The router now propagates coroutine cancellation and rejects non-FunctionGemma model filenames. Exact-head Android Full/Lite CI run 49983052062 and process-death run 49983052280 are in progress; docs hygiene 49983051990 and continuity 49983052003 passed. The model remains a gated Gemma-licensed POC, not a general chat provider or default route.
+
+**PR #212 Android capability probe:** current head 18d8a4f5ae7f47aedc8e607bccafeac1c770f453. Docs hygiene 49983124913 and continuity 49983124610 passed; Android Full/Lite run 49983124611 and process-death run 49983124589 are in progress. Earlier source head 26b9c48aac7a21854202145afb556a0e82341952 passed Android Full/Lite, lint, APK assembly, size budgets and SBOM/OSV (run 49980150781). Its process-death failure was caused by repeated emulator ANRs in com.android.phone; a failed-job retry was requested. The probe remains diagnostics-only.
+
+**PR #207:** its head is an ancestor of PR #210 (PR #210 contains the entire PR #207 commit history). Its stale draft can be closed as superseded after final CI review; no code is being discarded.
+
+### Fresh code and toolchain decisions
+
+- Kotlin 2.5.0 is stable; current KSP 2.3.15 documents KGP compatibility through 2.4.x only. Defer compiler upgrade.
+- LiteRT-LM upstream 0.20.2 is newer, but the verified Android Maven artifact remains 0.20.1; keep the pin.
+- Qwen3 no-think model file: 347,251,840 bytes, SHA-256 2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139. It is an optional, explicit download; local inference is not yet physically validated on the owner's Galaxy S23 Ultra.
+- FunctionGemma is a specialized 270M tool-calling model, not a universal answer model. Google's reported Mobile Actions score rises from 58% baseline to 85% after task-specific fine-tuning; NOUS must create its own held-out evaluation and obtain explicit Gemma terms acknowledgement before a user-facing downloader.
+- Android CI now builds minified Full/Lite release APKs with an ephemeral CI-only signing key to measure R8 output. Only debug APKs are uploaded as owner-test artifacts. The release APKs signed by the temporary key are never published.
+- The blanket keep-all rule for the data package has been removed as a controlled experiment. Accept only after release R8, regression tests and category-level APK reports pass.
+- The existing CI WebP transform is lossless and pixel-identical, with a regression assertion of more than 100 KB total savings from two brand images.
 
 ## Objective
 
