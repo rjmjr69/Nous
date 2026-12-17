@@ -10,8 +10,8 @@ NOUS is an interoperable Android assistant and task-execution orchestrator. The 
 
 - Main: `d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed`. Exact-main Build378 Android CI run `49701934173` passed on that SHA.
 - Latest integrated app: **Build378 / 1.10.324 / versionCode 378**. No Build380 APK is merged, artifact-verified or owner-device accepted.
-- **PR #210 — active Build380 integration candidate:** branch `feature/unified-capability-catalog-20261216`, exact head **`f121747149a7e89e19427750fb2bc572d8f6527c`**, base main, **279 ahead / 0 behind**, 62 changed files, merge base `d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed`. Candidate version **1.10.326 / versionCode 380**.
-- Exact-head checks on #210: Android Full/Lite CI `49983443887` **in progress**; process-death/no-replay `49983443815` **in progress**; Docs hygiene `49983443833` **passed**; Continuity `49983443939` **passed**. These results apply only to `f121747...`.
+- **PR #210 — active Build380 integration candidate:** branch `feature/unified-capability-catalog-20261216`, exact head **`d7c8aff30479dfb6bac470d56dbe202a3c36b4c8`**, base main, **286 ahead / 0 behind**, 62 changed files, merge base `d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed`. Candidate version **1.10.326 / versionCode 380**.
+- Exact-head checks on #210: Android Full/Lite CI `49983861308` **in progress**; process-death/no-replay `49983861288` **in progress**; Docs hygiene `49983861358` **in progress**; Continuity `49983861270` **in progress**. These results apply only to `f121747...`.
 - All remaining #210 inline review threads observed in the previous snapshot were outdated; no current non-outdated unresolved thread was returned. Recheck before merge.
 - #210 includes the Build379 stale-tool-transcript/chat-reliability work originally in #207. Do not merge #207 separately. Preserve #207 until #210 passes and is integrated, then close it as superseded.
 
@@ -38,7 +38,7 @@ NOUS is an interoperable Android assistant and task-execution orchestrator. The 
 
 ## Parallel pull requests
 
-- **PR #208 — mission and research docs:** branch `research/agent-interop-refresh-20261216`, exact head `ef8a623f7ddadca5472050a9c04635af1d244a14`. Docs hygiene `49983355011` and Continuity `49983355273` passed on that exact head before this handoff refresh. This new handoff/ledger edit requires fresh exact-head checks.
+- **PR #208 — mission and research docs:** branch ref currently points to `acccee6453d41778c2accd9c8e4a75508661a6c3`, containing the new deep Android runtime/compression research and linked roadmap/README. The PR API still reports head `7a23accc99acefadc322feb594dd55be9d267ede`; treat this ref/head mismatch as a synchronization blocker and do not merge until the PR head catches up and docs/continuity pass on the actual PR head.
 - **PR #211 — FunctionGemma local tool-router POC:** head `921c1976ee760968235d0bf1d90f564072708a52`. Full/Lite CI `49983052062` and process-death `49983052280` are in progress; Docs `49983051990` and Continuity `49983052003` passed. Keep it proposal-only; require held-out 300–500 example evaluation, zero unsafe dispatches and physical-device resource testing.
 - **PR #212 — Android assistant-role/AppFunctions probe:** head `18d8a4f5ae7f47aedc8e607bccafeac1c770f453`. Android CI `49983124611` and process-death `49983124589` are in progress; Docs `49983124913` and Continuity `49983124610` passed. Diagnostics only; do not request assistant role or privileged permissions.
 - PR #205/#204 remain draft integration candidates requiring current-main reconciliation and exact-head validation. PR #199 contains unique parser/archive fixes; preserve and port only after reviewing overlap. PR #203 progressive route-details work must be compared with #210. PR #195/#200/#201 are historical sources for #204/#205; do not merge separately.
