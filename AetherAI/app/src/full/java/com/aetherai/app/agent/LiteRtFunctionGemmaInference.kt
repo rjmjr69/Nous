@@ -41,6 +41,7 @@ class LiteRtFunctionGemmaInference(
         require(FunctionGemmaPromptBudget.fits(userIntent, tools)) { "FunctionGemma prompt exceeds the safe 512-token context budget." }
         require(userIntent.isNotBlank() && userIntent.length <= FunctionGemmaToolRouter.MAX_INTENT_CHARS)
         require(modelFile.isFile && modelFile.extension.equals("litertlm", ignoreCase = true))
+        require(modelFile.length() in FunctionGemmaToolRouter.MIN_MODEL_BYTES..FunctionGemmaToolRouter.MAX_MODEL_BYTES)
 
         cacheDirectory.mkdirs()
         val dispatcher = Executors.newSingleThreadExecutor { runnable ->
