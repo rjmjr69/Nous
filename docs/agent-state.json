@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T15:36:00Z",
+  "updated_at_utc": "2026-12-17T15:38:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -38,7 +38,7 @@
     "pr": 210,
     "url": "https://github.com/rjmjr69/Nous/pull/210",
     "branch": "feature/unified-capability-catalog-20261216",
-    "head_sha": "a94971692751ba86795be5d07ef132c50fb6bc9e",
+    "head_sha": "a3aea508a0bae56709a7995e77cea0b504c8d475",
     "code_head_before_ledger_commit": "0f3c5a1c2f144cfbca93bcac4fe5c03b483177c8",
     "base": "main",
     "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
@@ -53,31 +53,23 @@
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly, size budgets, SBOM/OSV",
-        "status": "failure",
-        "head_sha": "a94971692751ba86795be5d07ef132c50fb6bc9e",
-        "run_id": 50090046433,
-        "note": "Current-head workflow stopped at source verification because the ledger used a non-allowed status value; Gradle build did not start. Prior head built all four APK variants; old 28 MiB Lite Debug cap failed, now corrected to 32 MiB."
+        "status": "unverified",
+        "note": "Fresh exact-head run required after direct Gradle CDN fix, 32 MiB Lite Debug budget and ledger repair."
       },
       {
         "name": "Process-death/no-replay",
-        "status": "in_progress",
-        "head_sha": "a94971692751ba86795be5d07ef132c50fb6bc9e",
-        "run_id": 50090046232,
-        "note": "Current-head emulator job was still running at last check."
+        "status": "unverified",
+        "note": "Fresh exact-head emulator result required."
       },
       {
         "name": "Docs hygiene",
-        "status": "success",
-        "head_sha": "a94971692751ba86795be5d07ef132c50fb6bc9e",
-        "run_id": 50090046208,
-        "note": "Passed on current head."
+        "status": "unverified",
+        "note": "Fresh exact-head result required after current handoff and ledger updates."
       },
       {
         "name": "Continuity",
-        "status": "failure",
-        "head_sha": "a94971692751ba86795be5d07ef132c50fb6bc9e",
-        "run_id": 50090046462,
-        "note": "Failed only because active_integration_candidate.status used an unrecognized state value; ledger correction in progress."
+        "status": "unverified",
+        "note": "Fresh exact-head result required; prior failure was unsupported status enum, now corrected."
       }
     ],
     "owner_gates": [
@@ -91,7 +83,7 @@
       "Dropbox Paper mirrors are current: master revision 191 and continuation revision 128.",
       "Keep Kotlin Compose 2.5.0 and AGP 9.5.3 isolated until Build380 stabilizes."
     ],
-    "next": "After the ledger status is corrected, rerun exact-head Android Full/Lite build and process-death checks; retrieve and verify debug APK artifacts, then archive the test APKs and evidence in Dropbox."
+    "next": "Poll the workflows triggered by the current Build380 docs/ledger repair, then retrieve exact-head Full/Lite Debug APK artifacts and verify package identity, version, size, checksums, signing and provenance."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -674,7 +666,7 @@
     "Independent human approval is required before merge.",
     "Do not merge PR #207 separately; it is consolidated into PR #210."
   ],
-  "next_action": "After the ledger status is corrected, rerun exact-head Android Full/Lite build and process-death checks; retrieve and verify debug APK artifacts, then archive the test APKs and evidence in Dropbox.",
+  "next_action": "Poll the workflows triggered by the current Build380 docs/ledger repair, then retrieve exact-head Full/Lite Debug APK artifacts and verify package identity, version, size, checksums, signing and provenance.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
