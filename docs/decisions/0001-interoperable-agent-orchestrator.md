@@ -86,3 +86,8 @@ A request requiring an action can only be completed when the appropriate capabil
 ## Implementation status — 2026-12-17
 
 PR #209 begins the first code implementation as a draft dependent on Build379 PR #207. It extends the existing capability descriptor/resolver, introduces a read-only unified catalog and provider/tool source adapters, and adds unit tests. The PR has not yet received exact-head CI because its base is the parent feature branch. No production runtime behavior or dependencies change in this first increment. Further stages are AppFunctions/MCP catalog sources, a FunctionGemma local tool-router POC, and a bounded A2A client.
+
+
+### Additional source adapters — PR #209
+
+The draft implementation now composes the existing AgentToolRegistry, ProviderCatalog, AppFunctions exposure policy and cached MCP definitions. AppFunctions remain owner-session gated and explicitly allowlisted. MCP definition approval is not execution permission: only host-authored Context7/Penpot read-only adapters are eligible, while unknown tools remain NEEDS_IMPLEMENTATION. Exact PR #209 head is `90a9aeaf0d18f283298af54b820cd24101d9be3a`; automated checks are pending on the dependent branch.
