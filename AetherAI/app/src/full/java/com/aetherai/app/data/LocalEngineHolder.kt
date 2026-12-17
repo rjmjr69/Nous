@@ -8,6 +8,9 @@ import com.google.ai.edge.litertlm.EngineConfig
 import com.google.ai.edge.litertlm.SamplerConfig
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.ExecutorCoroutineDispatcher
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
@@ -123,22 +126,33 @@ object LocalEngineHolder {
             var lastError: Throwable? = null
             for ((label, backend) in candidates) {
                 val initialized: Result<Engine> = try {
-                    Result.success(
-                        withContext(dispatcher) {
-                            val engine = Engine(
-                                EngineConfig(
-                                    modelPath = modelPath,
-                                    backend = backend,
-                                    maxNumTokens = LocalDeviceProvider.maxContextTokensForModel(File(modelPath).name),
-                                    cacheDir = context.cacheDir.absolutePath
-                                )
+                    val callerContext = currentCoroutineContext()
+                    callerContext.ensureActive()
+                    val engine = withContext(NonCancellable + dispatcher) {
+                        val candidate = Engine(
+                            EngineConfig(
+                                modelPath = modelPath,
+                                backend = backend,
+                                maxNumTokens = LocalDeviceProvider.maxContextTokensForModel(File(modelPath).name),
+                                cacheDir = context.cacheDir.absolutePath
                             )
-                            // Upstream LiteRT-LM requires failed initialization to be discarded;
-                            // Engine.close() is valid only after initialize() succeeds.
-                            engine.initialize()
-                            engine
+                        )
+                        // Upstream LiteRT-LM requires failed initialization to be discarded;
+                        // Engine.close() is valid only after initialize() succeeds.
+                        candidate.initialize()
+                        candidate
+                    }
+                    try {
+                        callerContext.ensureActive()
+                    } catch (cancelled: CancellationException) {
+                        // initialize() is blocking/non-interruptible. If cancellation arrived
+                        // during it, close the successfully initialized engine on its owner thread.
+                        runCatching {
+                            withContext(NonCancellable + dispatcher) { engine.close() }
                         }
-                    )
+                        throw cancelled
+                    }
+                    Result.success(engine)
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (failure: Exception) {
