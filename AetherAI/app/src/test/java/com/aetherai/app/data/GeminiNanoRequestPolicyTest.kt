@@ -1,7 +1,5 @@
 package com.aetherai.app.data
 
-import com.google.mlkit.genai.prompt.Content
-import com.google.mlkit.genai.prompt.TextPart
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -9,7 +7,7 @@ import org.junit.Test
 
 class GeminiNanoRequestPolicyTest {
     @Test
-    fun conversationUsesNativeUserAndModelRolesAndDropsToolTranscripts() {
+    fun conversationUsesExplicitRolesAndDropsToolTranscripts() {
         val history = listOf(
             ChatMessage(text = "What time is it?", fromUser = true),
             ChatMessage(text = "I cannot read the clock.", fromUser = false),
@@ -21,16 +19,11 @@ class GeminiNanoRequestPolicyTest {
             )
         )
 
-        val contents = GeminiNanoRequestPolicy.buildContents(history)
+        val conversation = GeminiNanoRequestPolicy.buildConversationText(history)
 
-        assertEquals(2, contents.size)
-        assertEquals(Content.Role.USER, contents[0].role)
-        assertEquals("What time is it?", (contents[0].parts.single() as TextPart).textString)
-        assertEquals(Content.Role.MODEL, contents[1].role)
-        assertEquals("I cannot read the clock.", (contents[1].parts.single() as TextPart).textString)
-        assertFalse(contents.any { item ->
-            item.parts.filterIsInstance<TextPart>().any { it.textString.contains("tool output") }
-        })
+        assertTrue(conversation.startsWith("User: What time is it?"))
+        assertTrue(conversation.contains("\nAssistant: I cannot read the clock."))
+        assertFalse(conversation.contains("tool output must not be replayed"))
     }
 
     @Test
@@ -39,13 +32,11 @@ class GeminiNanoRequestPolicyTest {
             ChatMessage(text = "turn-$index " + "x".repeat(1_500), fromUser = index % 2 == 0)
         }
 
-        val contents = GeminiNanoRequestPolicy.buildContents(history)
-        val allText = contents.flatMap { it.parts.filterIsInstance<TextPart>() }
-            .joinToString("\n") { it.textString }
+        val conversation = GeminiNanoRequestPolicy.buildConversationText(history)
 
-        assertTrue(allText.length <= GeminiNanoRequestPolicy.MAX_HISTORY_CHARS)
-        assertTrue(allText.contains("turn-9"))
-        assertFalse(allText.contains("turn-0"))
+        assertTrue(conversation.length <= GeminiNanoRequestPolicy.MAX_HISTORY_CHARS)
+        assertTrue(conversation.contains("turn-9"))
+        assertFalse(conversation.contains("turn-0"))
     }
 
     @Test
