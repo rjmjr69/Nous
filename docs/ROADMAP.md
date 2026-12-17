@@ -595,3 +595,12 @@ The permission readiness foundation now includes a live Android snapshot provide
 The first exact-head CI attempt exposed two compile defects; both were corrected, and a regression test was added for the notification-listener settings key. Current exact-head Full/Lite CI is pending on `52dc137e23a6f77ae29a460638e945a66f197fb0`. The earlier compile failure and separate emulator system-service failure are retained in the handoff; neither is misreported as a passing check.
 
 Next parallel work: contextual permission explanation UI, instrumentation for special Settings access and URI grants, manifest permission audit, Sharesheet adapter design/tests, plus continued Build380 artifact/device acceptance and FunctionGemma evaluation.
+
+
+## Agent resource discovery and A2A validation — 2026-12-17
+
+The full interoperability research matrix is recorded in [docs/AGENT_INTEROPERABILITY_RESEARCH_2026-12-17.md](AGENT_INTEROPERABILITY_RESEARCH_2026-12-17.md). It adds Android Computer Control, AppFunctions, AGNTCY Directory, local Ollama/LM Studio/Open WebUI, MCP, A2A, Nearby Connections, local NSD discovery and managed on-device agent APIs to the roadmap. The key platform constraint is that Android Computer Control is a preview for OEM-preloaded assistants with privileged ACCESS_COMPUTER_CONTROL and explicit per-app system consent; NOUS must not treat it as available to a normal Play-installed app. AGNTCY is a federated discovery registry, not a free compute pool; a local Directory setup requires a separate host/runtime and its own taxonomy model.
+
+PR #221 has added a pure A2A 1.0 Agent Card parser and adversarial unit tests in commit 5f80c6ba83ba671ff332ee014230746f64be1b11. It accepts only bounded metadata, a supported JSONRPC 1.0 interface, HTTPS and same-origin endpoint URLs; it reports authentication and signature presence but does not verify signatures, prove cost is free, obtain credentials, register tools or execute agents. Exact-head Android Full/Lite and process-death checks are running; docs hygiene and continuity have passed. No network retrieval is included yet.
+
+The Build380 Full/Lite debug APK pair from source head f24cf28 remains available for device testing; it predates the A2A parser. A fresh APK from the A2A parser head must be retrieved after its exact-head CI succeeds.

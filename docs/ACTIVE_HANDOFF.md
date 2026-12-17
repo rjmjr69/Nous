@@ -509,3 +509,31 @@ Current exact-head Android CI run `50118459444` is pending and docs hygiene `501
 The separate emulator-readiness PR #222 passed its shell-policy regression but its exact emulator job still failed after the emulator reported booted: Android Settings/Input services returned Broken pipe. Do not classify that as an app process-death assertion. Continue diagnosis independently.
 
 Next: verify current Full/Lite CI and process-death; then build one just-in-time permission explanation in chat (never a first-launch permission sweep), add device instrumentation for special access and selected URI state, audit manifest permissions, and extend interoperability with a Sharesheet adapter that previews exact outgoing data and requires owner confirmation. Device acceptance of Maps/dialer/Clock remains pending.
+
+
+## Current checkpoint — 2026-12-17 18:40 UTC
+
+### Verified Build380 APKs
+
+A fresh Build380 1.10.326 versionCode 380 Full/Lite debug APK pair was retrieved from CI run 50121082407, artifact 17149445918, source head f24cf28858eb17c13c0a29b79c7d36681c0d3e82. Full is 51,932,470 bytes (SHA-256 61eb7793ee5abf4297cd85ddf39c66305bc1d2005f8c206d6490d8921047d4e0); Lite is 31,170,427 bytes (SHA-256 efc36c3430aec51292cbce978331b78670e33c70149efc17c1ed187bcc39e737). Exact-head Full/Lite tests, lint, R8, debug/release assembly, APK size gates, SBOM/OSV and process-death/no-replay passed. Release variants were ephemeral CI-signed and not uploaded; the downloadable archive contains debug APKs only. Owner device acceptance remains pending. Full debug update signature must not be assumed compatible with the owner's installed copy; Lite uses a separate package ID.
+
+### A2A and agent resource research
+
+Research is in docs/AGENT_INTEROPERABILITY_RESEARCH_2026-12-17.md. It evaluates Android AppFunctions, Android Computer Control, intents/Sharesheet, local Ollama/LM Studio/Open WebUI, MCP, A2A 1.0, AGNTCY Directory, Nearby Connections, NSD and managed on-device Agent APIs. NOUS already exposes a limited owner-controlled read-only AppFunctions surface. Android Computer Control is restricted to OEM-preloaded assistants holding ACCESS_COMPUTER_CONTROL and per-app consent; it is not an ordinary app integration route. AGNTCY discovers records; it does not provide free inference. Local Ollama/Open WebUI/LM Studio on an owner PC is the best optional no-cloud-key compute route.
+
+PR #221 commit 5f80c6ba83ba671ff332ee014230746f64be1b11 adds pure A2A 1.0 Agent Card parsing and tests. It is metadata-only: no network fetch, credentials, registration, cost authorization or execution. Current exact-head Android CI run 50127396977 and process-death run 50127397081 are in progress; docs hygiene 50127397077 and continuity 50127397090 passed. Do not call the A2A client integrated until transport, endpoint/DNS validation, pairing, authorization and task lifecycle are implemented and tested.
+
+### Parallel work
+
+- PR #211 FunctionGemma: original process-death run 49984411434 failed because the Android emulator's telephony/system process did not become ready; this was infrastructure timeout, not a FunctionGemma assertion. Ported the API 30 AOSP ATD process-death runner and bounded ADB/test scripts in commit 2984a5fd745a64425f7f08fa0e2e8ff113005ef4. Exact-head Android CI 50127768124 and process-death 50127768262 are running. FunctionGemma remains an optional Full-only tool selector; it is not an executor.
+- PR #223 permission safety: latest head 1ebf1542c2abb270acdab5492829331cd6be7fd2. Android Full/Lite 50127057773 and process-death 50127057810 are running; docs hygiene 50127057830 and continuity 50127057821 passed. Previous duplicate-annotation compile failure is superseded by the new head.
+- PR #221 A2A parser CI is running as above. Do not wait for one lane; continue separate adapter research and source review.
+
+### Next actions
+
+1. Poll PR #221 Android CI/process-death; fix parser or test failures without relaxing validation.
+2. Implement bounded Agent Card retrieval as a separate slice: 64 KiB cap, no redirects initially, short timeouts, HTTPS only, DNS/IP classification and pinning, no credentials during discovery, no unpaired private-network endpoints.
+3. Build owner-configured local Ollama/LM Studio/Open WebUI connection using existing OpenAI-compatible and MCP transports; test local auth and cost/egress display. Add NSD only after owner action and authenticated pairing.
+4. Poll PR #211 and #223; inspect exact logs and repair failures independently.
+5. Get owner device acceptance of the downloaded Build380 Full/Lite APK pair; then rebuild and retrieve a fresh APK after A2A parser integration if CI passes.
+6. PR #221 is still a large stacked integration over PR #210. PR #210 must merge first; do not merge #221 ahead of it. Independent review and owner device acceptance remain required.

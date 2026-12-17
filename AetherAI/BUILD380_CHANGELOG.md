@@ -282,3 +282,12 @@ The Build380 versionCode 380 Full/Lite debug test APKs were built from the PR #2
 - VersionName `1.10.326`, versionCode `380`. Debug builds are not production-signed; release variants were size-checked but not delivered in this archive.
 
 Owner-device acceptance remains pending. The A2A/agent interoperability research is documented separately; this candidate does not yet contain a working A2A network client or local Ollama/LM Studio pairing.
+
+
+## Fresh Build380 artifact — exact-head evidence
+
+The uploaded artifact 17149445918 from run 50121082407 contains Full/Lite debug APKs built from PR #221 head f24cf28858eb17c13c0a29b79c7d36681c0d3e82. VersionName 1.10.326, versionCode 380. Full: 51,932,470 bytes, SHA-256 61eb7793ee5abf4297cd85ddf39c66305bc1d2005f8c206d6490d8921047d4e0. Lite: 31,170,427 bytes, SHA-256 efc36c3430aec51292cbce978331b78670e33c70149efc17c1ed187bcc39e737. Archive SHA-256 a8477d30e747ae69a52c7422ce0bd1743b4c5d5231a4a5ef0d2000ebba5e7998. Full/Lite unit tests, lint, R8, debug/release assembly, size gates, SBOM/OSV and process-death/no-replay passed. Release outputs were signed with an ephemeral CI key and are not uploaded; only debug APKs are owner-testable from this artifact. Device acceptance remains pending.
+
+## A2A Agent Card validation increment — 2026-12-17
+
+Commit 5f80c6ba83ba671ff332ee014230746f64be1b11 adds a pure Kotlin A2A 1.0 public Agent Card parser and adversarial unit tests. It validates bounded JSON, HTTPS/same-origin interface URLs, JSONRPC 1.0, bounded skill metadata and declared security scheme references. Signature presence is explicitly unverified; cost is not proven free; execution is not authorized. No network or credential flow is included. Exact-head Android CI 50127396977 and process-death 50127397081 are in progress; docs hygiene and continuity passed. Next slice must separately implement bounded HTTPS retrieval and DNS/SSRF protections before pairing or execution.

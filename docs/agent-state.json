@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T18:35:00Z",
+  "updated_at_utc": "2026-12-17T18:42:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -443,40 +443,33 @@
     {
       "pr": 211,
       "branch": "feature/functiongemma-local-tool-router-20261217",
-      "head": "c10ff22abc6a4ae345e3722557ec62c2cf71ed22",
+      "head": "2984a5fd745a64425f7f08fa0e2e8ff113005ef4",
       "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
-      "status": "ANDROID_CI_PASSED_PROCESS_DEATH_EMULATOR_FAILURE",
+      "status": "PROCESS_DEATH_EMULATOR_PROFILE_REPAIR_IN_PROGRESS",
       "ahead_behind": {
         "ahead": 11,
         "behind": 2
       },
       "checks": [
         {
-          "name": "Android CI run 49984411343",
-          "status": "success",
-          "head_sha": "c10ff22abc6a4ae345e3722557ec62c2cf71ed22"
+          "name": "Android Full/Lite CI",
+          "run_id": "50127768124",
+          "status": "in_progress",
+          "head_sha": "2984a5fd745a64425f7f08fa0e2e8ff113005ef4"
         },
         {
-          "name": "Process-death run 49984411434",
-          "status": "failure",
-          "head_sha": "c10ff22abc6a4ae345e3722557ec62c2cf71ed22"
-        },
-        {
-          "name": "Docs hygiene run 49984411484",
-          "status": "success",
-          "head_sha": "c10ff22abc6a4ae345e3722557ec62c2cf71ed22"
-        },
-        {
-          "name": "Continuity run 49984411355",
-          "status": "success",
-          "head_sha": "c10ff22abc6a4ae345e3722557ec62c2cf71ed22"
+          "name": "Process-death/no-replay",
+          "run_id": "50127768262",
+          "status": "in_progress",
+          "head_sha": "2984a5fd745a64425f7f08fa0e2e8ff113005ef4"
         }
       ],
       "owner_gates": [
         "Keep separate from Build380 core; this is an optional FunctionGemma local tool-router POC.",
-        "Reconcile against current main after PR #210 stabilizes; verify model footprint, on-device latency, tool accuracy and safe executor integration."
+        "Reconcile against current main after PR #210 stabilizes; verify model footprint, on-device latency, tool accuracy and safe executor integration.",
+        "The earlier process-death failure was an emulator telephony/system-service startup timeout, not a FunctionGemma assertion. AOSP ATD API 30 profile and bounded runner scripts were ported in 2984a5f; require fresh exact-head pass."
       ],
-      "next": "Keep FunctionGemma optional; inspect the failed process-death logs and rerun after hosted emulator reliability is corrected; benchmark accuracy/latency/RAM on a real ARM64 device."
+      "next": "Poll current Android CI and process-death runs; if the emulator still fails, capture system-service logs and keep FunctionGemma optional."
     },
     {
       "pr": 212,
@@ -755,30 +748,34 @@
     {
       "pr": 221,
       "branch": "feature/unified-capability-execution-bridge-20261217",
-      "head": "f24cf28858eb17c13c0a29b79c7d36681c0d3e82",
+      "head": "5f80c6ba83ba671ff332ee014230746f64be1b11",
       "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
       "ahead_behind": null,
-      "status": "EXACT_HEAD_CHECKS_PASSED_PENDING_DEVICE_ACCEPTANCE",
+      "status": "A2A_AGENT_CARD_PARSER_CI_IN_PROGRESS",
       "checks": [
         {
-          "name": "Android Full/Lite CI run 50121082407",
-          "status": "success",
-          "head_sha": "f24cf28858eb17c13c0a29b79c7d36681c0d3e82"
+          "name": "Android Full/Lite tests, lint, R8, APK assembly, SBOM/OSV",
+          "run_id": "50127396977",
+          "status": "in_progress",
+          "head_sha": "5f80c6ba83ba671ff332ee014230746f64be1b11"
         },
         {
-          "name": "Process-death/no-replay run 50121082676",
-          "status": "success",
-          "head_sha": "f24cf28858eb17c13c0a29b79c7d36681c0d3e82"
+          "name": "Process-death/no-replay",
+          "run_id": "50127397081",
+          "status": "in_progress",
+          "head_sha": "5f80c6ba83ba671ff332ee014230746f64be1b11"
         },
         {
-          "name": "Docs hygiene run 50121082431",
+          "name": "Docs hygiene",
+          "run_id": "50127397077",
           "status": "success",
-          "head_sha": "f24cf28858eb17c13c0a29b79c7d36681c0d3e82"
+          "head_sha": "5f80c6ba83ba671ff332ee014230746f64be1b11"
         },
         {
-          "name": "Continuity run 50121082622",
+          "name": "Agent continuity",
+          "run_id": "50127397090",
           "status": "success",
-          "head_sha": "f24cf28858eb17c13c0a29b79c7d36681c0d3e82"
+          "head_sha": "5f80c6ba83ba671ff332ee014230746f64be1b11"
         }
       ],
       "owner_gates": [
@@ -788,7 +785,7 @@
         "Task-time permission readiness must not be confused with NOUS owner consent.",
         "Independent human review before merge."
       ],
-      "next": "Implement pure A2A Agent Card validation and tests; then bounded HTTPS retrieval and local agent pairing."
+      "next": "Poll A2A parser exact-head CI; if green proceed to bounded HTTPS retrieval and local endpoint pairing."
     },
     {
       "pr": 223,
@@ -796,26 +793,30 @@
       "head": "1ebf1542c2abb270acdab5492829331cd6be7fd2",
       "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
       "ahead_behind": null,
-      "status": "FIX_COMMITTED_EXACT_HEAD_VALIDATION_REQUIRED",
+      "status": "EXACT_HEAD_CI_IN_PROGRESS",
       "checks": [
         {
           "name": "Android Full/Lite",
-          "status": "pending",
+          "run_id": "50127057773",
+          "status": "in_progress",
           "head_sha": "1ebf1542c2abb270acdab5492829331cd6be7fd2"
         },
         {
           "name": "Process-death/no-replay",
-          "status": "pending",
+          "run_id": "50127057810",
+          "status": "in_progress",
           "head_sha": "1ebf1542c2abb270acdab5492829331cd6be7fd2"
         },
         {
           "name": "Docs hygiene",
-          "status": "pending",
+          "run_id": "50127057830",
+          "status": "success",
           "head_sha": "1ebf1542c2abb270acdab5492829331cd6be7fd2"
         },
         {
-          "name": "Agent continuity",
-          "status": "pending",
+          "name": "Continuity",
+          "run_id": "50127057821",
+          "status": "success",
           "head_sha": "1ebf1542c2abb270acdab5492829331cd6be7fd2"
         }
       ],
@@ -825,7 +826,7 @@
         "Bluetooth state must be read only after BLUETOOTH_CONNECT check.",
         "Physical Galaxy S23 Ultra test and Play restricted-permission policy review."
       ],
-      "next": "Verify exact-head CI after 1ebf154 Bluetooth refactor; fix any new failures without weakening security."
+      "next": "Poll latest exact-head CI and process-death checks; review the Bluetooth runtime permission refactor and SMS role gating before merge."
     }
   ],
   "dropbox": {
@@ -907,7 +908,7 @@
     "Independent human approval is required before merge.",
     "Do not merge PR #207 separately; it is consolidated into PR #210."
   ],
-  "next_action": "Continue the independent PR #223 permission-safety build and process-death checks. On PR #221, implement the pure A2A 1.0 Agent Card parser and tests from the new design/plan; then build bounded HTTPS discovery and a paired Ollama/LM Studio endpoint adapter without adding a second agent runtime. Keep owner-device testing of the delivered Build380 Full/Lite APKs, PR #210 integration, FunctionGemma evaluation and emulator reliability investigation moving in parallel.",
+  "next_action": "Poll PR #221, #211 and #223 exact-head CI/process-death results. Fix each lane independently. After A2A parser CI passes, add bounded HTTPS Agent Card retrieval with DNS/IP pinning and SSRF protection; in parallel implement owner-paired Ollama/LM Studio/Open WebUI connector and a previewed Sharesheet adapter. Obtain owner device acceptance of the Build380 Full/Lite debug APK pair. PR #221 must not merge before PR #210.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -965,12 +966,12 @@
     }
   },
   "last_completed": {
-    "action": "Retrieved and verified Build380 PR #221 Full/Lite debug APKs; completed current agent interoperability research and started A2A Agent Card validation foundation.",
+    "action": "Delivered fresh Build380 APKs; completed exact-head capability bridge CI; researched local/online agent interoperability; added A2A metadata-only parser; repaired FunctionGemma process-death emulator profile.",
     "evidence": [
-      "PR #221 head f24cf28858eb17c13c0a29b79c7d36681c0d3e82",
-      "Android CI run 50121082407 success; process-death run 50121082676 success; docs hygiene 50121082431 success; continuity 50121082622 success.",
-      "Artifact 17149445918; diagnostics 17149555731; Full/Lite SHA-256 values recorded in pr_test_artifact.",
-      "PR #223 duplicate Bluetooth annotation compile error fixed in 326b93758013c82054094c735fdd260863e5f35c; exact-head Android/process-death runs 50126637021 and 50126636937 are in progress."
+      "Build380 artifact 17149445918 from source f24cf28; Android CI 50121082407 and process-death 50121082676 passed.",
+      "PR #221 new head 5f80c6ba83ba671ff332ee014230746f64be1b11 adds pure A2A 1.0 Agent Card parser/tests; Android CI 50127396977 and process-death 50127397081 in progress; docs and continuity passed.",
+      "PR #211 original process-death failure 49984411434 was an emulator telephony/system-service startup timeout; new runner profile commit 2984a5fd745a64425f7f08fa0e2e8ff113005ef4; Android CI 50127768124 and process-death 50127768262 in progress.",
+      "PR #223 head 1ebf1542c2abb270acdab5492829331cd6be7fd2; Android CI 50127057773 and process-death 50127057810 in progress; docs and continuity passed."
     ]
   },
   "mainline_validation": {
@@ -1044,7 +1045,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Continue permission intelligence: implement live snapshot provider and contextual task-time UI; audit manifest permissions against actual code and distribution policy. In parallel, finish Android adapter CI after PR #210 merge, verify Build380 APK on device, and resolve emulator process-death ADB reliability PR #222.",
+  "next": "Poll PR #221, #211 and #223 exact-head CI/process-death results. Fix each lane independently. After A2A parser CI passes, add bounded HTTPS Agent Card retrieval with DNS/IP pinning and SSRF protection; in parallel implement owner-paired Ollama/LM Studio/Open WebUI connector and a previewed Sharesheet adapter. Obtain owner device acceptance of the Build380 Full/Lite debug APK pair. PR #221 must not merge before PR #210.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -1510,11 +1511,11 @@
     "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
     "design": "docs/superpowers/specs/2026-12-17-unified-capability-execution-bridge-design.md",
     "plan": "docs/superpowers/plans/2026-12-17-unified-capability-execution-bridge.md",
-    "status": "EXACT_HEAD_CHECKS_PASSED_PENDING_DEVICE_ACCEPTANCE",
+    "status": "A2A_AGENT_CARD_VALIDATION_CI_IN_PROGRESS",
     "scope": "Thin bridge for exact current READY built-in/native/device capabilities into AgentTaskExecutor; no provider/MCP/A2A/AppFunctions generic execution in the first slice.",
-    "next": "Implement the pure A2A 1.0 public Agent Card parser and adversarial unit tests only; no network retrieval or execution in this slice. Then add bounded HTTPS retrieval and owner pairing as a separate reviewed increment. Obtain Galaxy S23 Ultra device acceptance for the current Build380 APK before treating this feature as delivered.",
+    "next": "Poll exact-head Android CI 50127396977 and process-death 50127397081. If green, implement bounded HTTPS Agent Card retrieval with DNS/IP pinning and SSRF protections as a separate slice; then owner-paired local Ollama/LM Studio/MCP endpoint adapter.",
     "pr": 221,
-    "head_sha": "f24cf28858eb17c13c0a29b79c7d36681c0d3e82",
+    "head_sha": "5f80c6ba83ba671ff332ee014230746f64be1b11",
     "completed": [
       "UnifiedCapabilityExecutionBridge connected to AgentTaskExecutor and AgentToolRegistry",
       "Six bridge regression tests",
@@ -1523,34 +1524,35 @@
       "Live Android capability access snapshot provider and parser tests",
       "Runtime per-capability readiness API",
       "Full/Lite exact-head CI, process-death/no-replay, docs hygiene and continuity passed on f24cf28",
-      "Build380 Full/Lite debug APKs retrieved, extracted and independently hashed against CI supply-chain evidence"
+      "Build380 Full/Lite debug APKs retrieved, extracted and independently hashed against CI supply-chain evidence",
+      "Pure A2A 1.0 Agent Card parser and adversarial tests added in 5f80c6ba83ba671ff332ee014230746f64be1b11; parser is metadata-only and does not fetch, authenticate, register or execute remote agents."
     ],
     "pr_base": "main",
-    "code_head": "f24cf28858eb17c13c0a29b79c7d36681c0d3e82",
+    "code_head": "5f80c6ba83ba671ff332ee014230746f64be1b11",
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly, SBOM/OSV",
-        "run_id": "50121082407",
-        "status": "success",
-        "head_sha": "f24cf28858eb17c13c0a29b79c7d36681c0d3e82"
+        "run_id": "50127396977",
+        "status": "in_progress",
+        "head_sha": "5f80c6ba83ba671ff332ee014230746f64be1b11"
       },
       {
         "name": "Process-death/no-replay",
-        "run_id": "50121082676",
-        "status": "success",
-        "head_sha": "f24cf28858eb17c13c0a29b79c7d36681c0d3e82"
+        "run_id": "50127397081",
+        "status": "in_progress",
+        "head_sha": "5f80c6ba83ba671ff332ee014230746f64be1b11"
       },
       {
         "name": "Docs hygiene",
-        "run_id": "50121082431",
+        "run_id": "50127397077",
         "status": "success",
-        "head_sha": "f24cf28858eb17c13c0a29b79c7d36681c0d3e82"
+        "head_sha": "5f80c6ba83ba671ff332ee014230746f64be1b11"
       },
       {
         "name": "Agent continuity",
-        "run_id": "50121082622",
+        "run_id": "50127397090",
         "status": "success",
-        "head_sha": "f24cf28858eb17c13c0a29b79c7d36681c0d3e82"
+        "head_sha": "5f80c6ba83ba671ff332ee014230746f64be1b11"
       }
     ]
   },
@@ -1690,7 +1692,7 @@
     "branch": "feature/unified-capability-execution-bridge-20261217",
     "test_first_commit": "61ea4027f503fb2fd2304bce87d2b943ef71fd30",
     "implementation_commit": "e0a119fdf58e6eb2981b1e4b0d16fa74c0740263",
-    "status": "EXACT_HEAD_CI_PASSED_PENDING_DEVICE_ACCEPTANCE",
+    "status": "A2A_AGENT_CARD_PARSER_CI_IN_PROGRESS",
     "tools": [
       "nous.android.maps.open",
       "nous.android.dialer.open",
@@ -1704,7 +1706,7 @@
       "Existing AgentToolRegistry owner/guest gates retained",
       "No new permissions or dependencies"
     ],
-    "next": "Owner-test Maps search, ACTION_DIAL and Clock SHOW_ALARMS on the Build380 PR #221 APK. Next add Sharesheet with explicit preview/owner confirmation; then continue local Ollama/LM Studio paired endpoint integration.",
+    "next": "After parser CI, implement separate bounded HTTPS retrieval and endpoint identity validation; proceed with Sharesheet and local endpoint connector in parallel.",
     "design": "docs/superpowers/specs/2026-12-17-android-intent-capability-adapter-design.md",
     "plan_task": "Task 4 in docs/superpowers/plans/2026-12-17-unified-capability-execution-bridge.md",
     "compile_fix_commit": "6e1f692943ed4b2bcfd72cf0e68c61c8b4a235ea",
@@ -1728,16 +1730,16 @@
   "parallel_ci": {
     "emulator_reliability_pr": 222,
     "emulator_reliability_head": "c802e2ee5e8e34d3038a26203ff8f014012fffe0",
-    "process_death_run_id": "50121082676",
-    "process_death_status": "success",
+    "process_death_run_id": "50127397081",
+    "process_death_status": "in_progress",
     "adb_policy_test": "PASS",
     "pr221_base": "main",
-    "pr221_head": "f24cf28858eb17c13c0a29b79c7d36681c0d3e82",
-    "docs_hygiene_run_id": "50121082431",
+    "pr221_head": "5f80c6ba83ba671ff332ee014230746f64be1b11",
+    "docs_hygiene_run_id": "50127397077",
     "docs_hygiene_status": "success",
-    "android_ci_status": "success",
+    "android_ci_status": "in_progress",
     "emulator_reliability_run_id": "50115361935",
-    "android_ci_run_id": "50121082407",
+    "android_ci_run_id": "50127396977",
     "prior_compile_failure_run_id": "50117525760",
     "prior_compile_failure_head": "887bbeda590e7c860abd8c5c607d8ce75280fc6f",
     "prior_compile_failure_summary": "Kotlin unresolved references for unqualified MAX_MAP_QUERY_CHARS and Settings.Secure.ENABLED_NOTIFICATION_LISTENERS; fixed in 6e1f692 and regression test added in 52dc137.",
@@ -1745,7 +1747,7 @@
     "emulator_reliability_status": "FAILED_EMULATOR_SYSTEM_SERVICE_BROKEN_PIPE",
     "emulator_reliability_note": "ADB reconnect policy unit tests passed; exact-head emulator run still failed after boot because Android Settings/Input services returned Broken pipe. This is a separate emulator/runtime reliability issue, not an application assertion failure.",
     "pr223": 223,
-    "continuity_run_id": "50121082622",
+    "continuity_run_id": "50127397090",
     "continuity_status": "success",
     "pr223_head": "326b93758013c82054094c735fdd260863e5f35c",
     "pr223_android_ci_run_id": "50126637021",
@@ -1797,5 +1799,53 @@
     },
     "release_apk_uploaded": false,
     "device_acceptance": "PENDING"
+  },
+  "latest_test_apk": {
+    "build": "Build380",
+    "version_name": "1.10.326",
+    "version_code": 380,
+    "source_sha": "f24cf28858eb17c13c0a29b79c7d36681c0d3e82",
+    "branch": "feature/unified-capability-execution-bridge-20261217",
+    "pr": 221,
+    "workflow_run_id": "50121082407",
+    "workflow_run_number": 4236,
+    "process_death_run_id": "50121082676",
+    "artifact_id": "17149445918",
+    "archive_bytes": 70387719,
+    "archive_sha256": "a8477d30e747ae69a52c7422ce0bd1743b4c5d5231a4a5ef0d2000ebba5e7998",
+    "debug_only": true,
+    "owner_device_acceptance": "PENDING",
+    "full": {
+      "package": "com.aetherai.app",
+      "file": "NOUS-v1.10.326-full-debug.apk",
+      "bytes": 51932470,
+      "sha256": "61eb7793ee5abf4297cd85ddf39c66305bc1d2005f8c206d6490d8921047d4e0"
+    },
+    "lite": {
+      "package": "com.aetherai.app.lite",
+      "file": "NOUS-v1.10.326-lite-debug.apk",
+      "bytes": 31170427,
+      "sha256": "efc36c3430aec51292cbce978331b78670e33c70149efc17c1ed187bcc39e737"
+    },
+    "release_measurements": {
+      "full_bytes_rounded": "25 MiB",
+      "full_sha256": "cd468fdd7688365bd7e36cc6504b0ceb5a273d401bbd8a4f5e57650525448124",
+      "lite_bytes_rounded": "4.7 MiB",
+      "lite_sha256": "e600ac4628bc310b9981eff62d65c8058f21368d37990f29018cf28a41b78670",
+      "signing": "ephemeral CI-only; not uploaded"
+    }
+  },
+  "agent_interoperability_research": {
+    "document": "docs/AGENT_INTEROPERABILITY_RESEARCH_2026-12-17.md",
+    "status": "RESEARCH_COMPLETE_A2A_PARSER_IMPLEMENTED",
+    "conclusions": [
+      "NOUS already exposes a small owner-controlled read-only AppFunctions surface; cross-app AppFunctions requires privileged execution permission.",
+      "Android Computer Control is preview-only for OEM-preloaded assistants with ACCESS_COMPUTER_CONTROL and per-app system consent; not a normal third-party integration.",
+      "Best optional no-cloud-key compute is an owner-hosted Ollama/LM Studio/Open WebUI server; local network connection needs explicit pairing/authentication.",
+      "MCP is tool/resource protocol; A2A 1.0 is delegated-agent protocol; AGNTCY Directory is a federated metadata discovery system, not free compute.",
+      "Nearby Connections supports encrypted offline P2P with both peers accepting; Android NSD is local service discovery only.",
+      "OpenRouter free variants require an API key and are capped at 20/minute and 50/day unless the account has purchased credits; Hugging Face free users have no included inference credits."
+    ],
+    "next": "Complete A2A bounded HTTPS retrieval, local endpoint connector and optional LAN discovery; keep paid/unknown-cost services blocked in Free Only."
   }
 }
