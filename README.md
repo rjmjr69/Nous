@@ -77,6 +77,6 @@ For devices without Gemini Nano, **NOUS Full** includes the optional LiteRT-LM r
 Cloud providers are optional advanced integrations. Credentials are never bundled, missing saved credentials fall back to the keyless route, remote data egress is disclosed, and Free Only remains the default. Physical ARM64 acceptance and exact Build380 CI/artifact verification are still required before this candidate can be called release-ready.
 
 
-**Engineering checkpoint (2026-12-17):** Build380 application source checkpoint `7beaf12e27ffb626e2ff30e11cd769e17b11ecb9`; Dropbox continuity mirrors: master revision 188, continuation revision 125. Check PR #210 for the live branch head and latest validation runs.
+**Engineering checkpoint (2026-12-17):** Build380 application source checkpoint `0f3c5a1c2f144cfbca93bcac4fe5c03b483177c8`; Dropbox continuity mirrors: master revision 190, continuation revision 127. Check PR #210 for the live branch head and latest validation runs.
 
 **Exact-source validation trigger:** application code checkpoint `7beaf12e27ffb626e2ff30e11cd769e17b11ecb9`; handoff/ledger checkpoint `a77b373e0c83b4ae622cea8342b7a090db58b02a`. This final README-only commit changes no application code; fresh CI must run on its resulting PR head.

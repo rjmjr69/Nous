@@ -401,3 +401,17 @@ The CI policy now uses separate caps for unshrunk debug and optimized release: L
 ## Full/Lite runtime-gate compile correction — 2026-12-17
 
 The first compile attempt after adding the Full/Lite local-model UI gate failed on an extra closing brace in MainActivity.kt at line 3085. The nesting was corrected in source commit `7beaf12e27ffb626e2ff30e11cd769e17b11ecb9`. The new exact-head Android run `50087650210` and process-death run `50087650250` are in progress; docs hygiene `50087650306` and continuity `50087650574` passed on this source head. Do not mark the new UI/runtime gate validated until both running checks complete.
+
+
+## Lite provider-surface hardening — 2026-12-17
+
+The Full/Lite audit found that Lite still displayed the `local_device` provider chip and could restore a saved `local_device` provider even though the Lite `LocalEngineHolder` stub reports `isAvailable=false`. This could expose an unusable route despite hiding local-model settings.
+
+Source commit `0f3c5a1c2f144cfbca93bcac4fe5c03b483177c8` now:
+- Hides `local_device` from provider chips and automatic fallback choices when Full's runtime is unavailable.
+- Excludes local_device from route construction and offline-local preference in Lite.
+- Normalizes a saved local_device selection to keyless Gemini Nano when the Full runtime is unavailable.
+- Preserves local_device selection and fallback in Full when the runtime is available.
+- Adds regression coverage for both Full-preserve and Lite-fallback startup selection.
+
+This supersedes the earlier current-head workflow set on `19850934824ae0d7172f6a8a6330e7da4a5680a3`. Fresh exact-head CI is required after the handoff/ledger update.

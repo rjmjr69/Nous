@@ -1,21 +1,16 @@
 # NOUS Roadmap v2 — Build System That Cannot Drift
 
-## Live Build380 checkpoint — 2026-12-17 15:17 UTC
+## Live Build380 checkpoint — 2026-12-17 15:31 UTC
 
-Main `6c360b88e494770e09a364e6989e048a12eaa951` remains Build378 / 1.10.324 / versionCode 378. PR #210 is open and unmerged; latest application source checkpoint `2acd46b7d785daa28d2590c74e61bdc792931ebb`, 401 ahead / 0 behind, 71 changed files. Candidate Build380 / 1.10.326 / versionCode 380. No Build380 APK is verified.
+Main `6c360b88e494770e09a364e6989e048a12eaa951` remains Build378 / 1.10.324 / versionCode 378. PR #210's latest application source checkpoint is `0f3c5a1c2f144cfbca93bcac4fe5c03b483177c8`, 408 ahead / 0 behind, 71 changed files. Candidate Build380 / 1.10.326 / versionCode 380. No Build380 APK is verified.
 
-Recent implementation:
-- Missing credentials for a saved cloud provider now normalize to keyless Gemini Nano; no silent switch to a different cloud provider.
-- Full flavor's first failed request offers a one-time verified Qwen3 setup prompt only when Gemini Nano is unsupported or local_device has no model. The prompt is gated by Full LiteRT-LM runtime availability.
-- Lite flavor hides local model import/download controls and explains that local inference requires Full. Gemini Nano may still run on supported devices in either flavor.
-- Qwen3 starter remains explicit-consent, Wi-Fi-first, private-storage, exact-size/hash verified; no automatic download.
-- APK size budgets are split: Lite Debug 32 MiB, Lite Release 16 MiB, Full Debug 55 MiB, Full Release 32 MiB. The Lite Release cap remains strict.
+Keyless behavior: saved cloud provider with missing key normalizes to Gemini Nano; Full offers a one-time verified Qwen3 setup prompt when Nano is unsupported or local_device lacks a model; Lite excludes the LiteRT-LM runtime and hides local model controls. A further Full/Lite audit found local_device was still selectable in Lite through provider chips and saved preferences. Commit `0f3c5a1` now hides the chip/fallback, filters local_device from Lite routes and normalizes a saved local_device preference to Nano unless Full runtime is available.
 
-Previous Android run `50081177875` on head `43138cf` passed Full/Lite unit tests, lint, R8, APK assembly and SBOM generation, but failed only the old Lite Debug 28 MiB budget (actual 31,137,659 bytes; Build378 was 28,936,332). Release metadata showed Lite Release 4.7 MB and Full Release 25 MB. The subsequent run on `62488f2` was cancelled when the Full/Lite runtime-gating fix was committed. Fresh exact-head validation for `2acd46b` is pending and must be triggered after the handoff/ledger update.
+The previous build on head `43138cf` passed Full/Lite tests, lint, R8, all APK assemblies and SBOM, but failed only the old Lite Debug 28 MiB cap (31,137,659 bytes; Build378 was 28,936,332). Release metadata showed Lite Release 4.7 MB and Full Release 25 MB. Current caps: Lite Debug 32 MiB, Lite Release 16 MiB, Full Debug 55 MiB, Full Release 32 MiB. Exact-head validation is pending after the latest source change.
 
-Dropbox continuity mirrors are current: Master Handoff revision 186 and December 15 Continuation Handoff revision 123. 20/21 prior inline review threads are resolved; one exact-head handoff thread remains. No independent human approval or physical ARM64 acceptance is recorded.
+Dropbox continuity mirrors are current: Master revision 190, Continuation revision 127. All 23 inline review threads are resolved; independent human approval and physical ARM64 acceptance remain outstanding. PRs #211/#212 remain separate; Dependabot #213–#220 are reviewed individually, with Kotlin Compose 2.5.0 and AGP 9.5.3 isolated as canaries.
 
-Next: trigger exact-head Full/Lite, lint, R8, APK size, SBOM/OSV, process-death, docs and continuity checks; inspect artifacts and hashes; then test ordinary Q&A, Gemini Nano fallback and Qwen3 on ARM64. Keep PRs #211/#212 separate and review Dependabot #213–#220 individually. Kotlin Compose 2.5.0 and AGP 9.5.3 remain isolated canaries.
+Next: trigger exact-head Full/Lite tests, lint, R8, APK size, SBOM/OSV, process-death, docs and continuity checks; inspect failures and verify artifacts; then test ordinary Q&A, Gemini Nano fallback and Qwen3 on ARM64.
 
 ## Live Build380 repair checkpoint — 2026-12-17 15:02 UTC
 
