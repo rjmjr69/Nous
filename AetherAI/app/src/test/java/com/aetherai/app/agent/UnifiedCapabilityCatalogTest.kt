@@ -197,4 +197,57 @@ class UnifiedCapabilityCatalogTest {
         assertEquals(CapabilityResolutionKind.NEEDS_IMPLEMENTATION, result.kind)
         assertNull(result.selected)
     }
+    @Test
+    fun providerCatalogDoesNotTreatProviderPresenceAsAvailabilityOrConsent() {
+        val providers = ProviderCatalogCapabilitySource().snapshot()
+        val gemini = providers.first { it.publisherId == "gemini" }
+        val local = providers.first { it.publisherId == "local_device" }
+
+        assertEquals(CapabilityState.NEEDS_CONNECTION, gemini.state)
+        assertEquals(CapabilityTrust.REVIEW_REQUIRED, gemini.trust)
+        assertEquals(CapabilityDataEgress.UNKNOWN, gemini.dataEgress)
+        assertEquals(CapabilityExecutionLocation.REMOTE, gemini.executionLocation)
+        assertEquals("https://generativelanguage.googleapis.com", gemini.endpointOrigin)
+
+        assertEquals(CapabilityState.NEEDS_MODULE, local.state)
+        assertEquals(CapabilityTrust.BUILT_IN, local.trust)
+        assertEquals(CapabilityDataEgress.LOCAL_ONLY, local.dataEgress)
+        assertEquals(CapabilityExecutionLocation.DEVICE, local.executionLocation)
+        assertEquals(CapabilityCost.FREE, local.cost)
+    }
+
+    @Test
+    fun providerCatalogAcceptsExplicitOwnerStateWithoutReadingCredentials() {
+        val providers = ProviderCatalogCapabilitySource(
+            stateForProvider = { if (it.id == "gemini") CapabilityState.READY else CapabilityState.NEEDS_CONNECTION },
+            trustForProvider = { if (it.id == "gemini") CapabilityTrust.OWNER_APPROVED else CapabilityTrust.REVIEW_REQUIRED },
+            dataEgressForProvider = {
+                if (it.id == "gemini") CapabilityDataEgress.OWNER_DATA_ALLOWED else CapabilityDataEgress.UNKNOWN
+            }
+        ).snapshot()
+        val gemini = providers.first { it.publisherId == "gemini" }
+
+        assertEquals(CapabilityState.READY, gemini.state)
+        assertEquals(CapabilityTrust.OWNER_APPROVED, gemini.trust)
+        assertEquals(CapabilityDataEgress.OWNER_DATA_ALLOWED, gemini.dataEgress)
+        assertTrue(gemini.supportedModalities.contains("image"))
+        assertTrue(gemini.supportedModalities.contains("web_search"))
+    }
+
+    @Test
+    fun providerCatalogPreservesPaidAndFreeTierModelCosts() {
+        val providers = ProviderCatalogCapabilitySource().snapshot()
+        val paidOpenAi = providers.first { it.publisherId == "openai" }
+        val freeOpenRouter = providers.first { it.publisherId == "openrouter" }
+
+        assertEquals(CapabilityCost.PAID, paidOpenAi.cost)
+        assertEquals(CapabilityCost.FREE_TIER_LIMITED, freeOpenRouter.cost)
+    }
+
+    @Test
+    fun unconfiguredCustomEndpointIsNotAdvertisedAsCallable() {
+        val providers = ProviderCatalogCapabilitySource().snapshot()
+        assertTrue(providers.none { it.publisherId == "custom" })
+    }
+
 }
