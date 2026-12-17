@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T15:38:00Z",
+  "updated_at_utc": "2026-12-17T15:50:49Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -38,15 +38,15 @@
     "pr": 210,
     "url": "https://github.com/rjmjr69/Nous/pull/210",
     "branch": "feature/unified-capability-catalog-20261216",
-    "head_sha": "a3aea508a0bae56709a7995e77cea0b504c8d475",
-    "code_head_before_ledger_commit": "0f3c5a1c2f144cfbca93bcac4fe5c03b483177c8",
+    "head_sha": "6ca598a93878cd0bd210d0e1b2df37a40e48c760",
+    "code_head_before_ledger_commit": "6ca598a93878cd0bd210d0e1b2df37a40e48c760",
     "base": "main",
     "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
     "main_is_ancestor": true,
     "purpose": "Build380 keyless-first Android assistant: Gemini Nano where runtime-supported, Full-only optional Qwen3 local inference, safe saved-provider normalization and one-time setup prompt, unified read-only capability catalog, hardened model vault and serialized LiteRT-LM lifecycle.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "ahead_behind": {
-      "ahead": 410,
+      "ahead": 418,
       "behind": 0
     },
     "changed_files": 71,
@@ -54,36 +54,35 @@
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly, size budgets, SBOM/OSV",
         "status": "unverified",
-        "note": "Fresh exact-head run required after direct Gradle CDN fix, 32 MiB Lite Debug budget and ledger repair."
+        "note": "Previous exact-head run 50092448802 failed on e087da due to a missing closing brace in MainActivity.kt. Repair committed as 6ca598a; fresh validation is required."
       },
       {
         "name": "Process-death/no-replay",
         "status": "unverified",
-        "note": "Fresh exact-head emulator result required."
+        "note": "Old-head run 50092448536 remains in progress on e087da; it is historical only. Run on 6ca598a."
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "note": "Fresh exact-head result required after current handoff and ledger updates."
+        "note": "Fresh exact-head result required after this handoff and ledger update."
       },
       {
         "name": "Continuity",
         "status": "unverified",
-        "note": "Fresh exact-head result required; prior failure was unsupported status enum, now corrected."
+        "note": "Fresh exact-head result required after this handoff and ledger update."
       }
     ],
     "owner_gates": [
-      "Correct the machine-readable status enum and keep the ledger/handoff aligned to the current PR head.",
-      "Rerun exact-head Full/Lite tests, lint, R8, APK assembly, split size budgets, SBOM and OSV after the ledger correction.",
-      "Complete process-death/no-replay on the current exact PR head.",
-      "Retrieve exact Full/Lite debug APK artifacts; verify package IDs, versionName/versionCode, variant, size, SHA-256, signing/provenance and 16 KB alignment.",
+      "Run fresh exact-head Android Full/Lite tests, lint, R8, APK assembly, four APK size budgets, SBOM and OSV on 6ca598a.",
+      "Complete process-death/no-replay, docs hygiene and continuity on the exact current head.",
+      "Retrieve exact Full/Lite Debug APK artifacts; verify package IDs, versionName/versionCode, flavor, size, SHA-256, signing/provenance and 16 KB alignment.",
       "Physical ARM64 testing remains required for ordinary Q&A, Gemini Nano availability/fallback, Qwen3 local inference, memory, thermal and battery behavior.",
       "Independent human approval is required; automated review is not approval.",
-      "All 23 inline review threads are resolved; do not reopen without a new actionable finding.",
-      "Dropbox Paper mirrors are current: master revision 191 and continuation revision 128.",
+      "All 23 inline review threads were resolved on the previous head; re-check any new findings on the current head.",
+      "Archive verified Full/Lite APKs, source, diagnostics and SBOM evidence in Dropbox after artifact verification.",
       "Keep Kotlin Compose 2.5.0 and AGP 9.5.3 isolated until Build380 stabilizes."
     ],
-    "next": "Poll the workflows triggered by the current Build380 docs/ledger repair, then retrieve exact-head Full/Lite Debug APK artifacts and verify package identity, version, size, checksums, signing and provenance."
+    "next": "Query workflows for exact PR #210 head 6ca598a; if absent, trigger fresh exact-head Android and process-death validation, then retrieve and verify Full/Lite Debug APK artifacts."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -666,7 +665,7 @@
     "Independent human approval is required before merge.",
     "Do not merge PR #207 separately; it is consolidated into PR #210."
   ],
-  "next_action": "Poll the workflows triggered by the current Build380 docs/ledger repair, then retrieve exact-head Full/Lite Debug APK artifacts and verify package identity, version, size, checksums, signing and provenance.",
+  "next_action": "Query workflows for exact PR #210 head 6ca598a; if absent, trigger fresh exact-head Android and process-death validation, then retrieve and verify Full/Lite Debug APK artifacts.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -724,14 +723,13 @@
     }
   },
   "last_completed": {
-    "action": "Completed keyless first-run default, native multi-turn Gemini Nano request construction, bounded prompt policy, model-vault and LiteRT-LM lifecycle hardening, SoC-matched NPU gating, and lean Lite process-death CI.",
+    "action": "Diagnosed and repaired the Build380 MainActivity.kt scope/brace compilation blocker.",
     "evidence": [
-      "source:243402cbcf1f0b67d9cc2d0163d89aefc34928a6",
-      "main:6c360b88e494770e09a364e6989e048a12eaa951",
-      "tests:GeminiNanoRequestPolicyTest.conversationUsesNativeUserAndModelRolesAndDropsToolTranscripts",
-      "tests:GeminiNanoRequestPolicyTest.consecutiveSameRoleTurnsAreCoalescedAndHistoryStartsWithUser",
-      "tests:LocalDeviceProviderTest.modelVaultRejectsPathsOutsideItsCanonicalPrivateDirectory",
-      "ci:scripts/run-agent-process-death-ci.sh assembles and installs Lite flavor"
+      "commit:6ca598a93878cd0bd210d0e1b2df37a40e48c760",
+      "failed_android_run:50092448802",
+      "failed_android_job:154442088622",
+      "failed_head:e087daafa47b8507c0b73e451b5b2e89a58f6436",
+      "fix:added_missing_closing_brace_after_BehaviorSettingsSection_before_NousApp"
     ]
   },
   "mainline_validation": {
@@ -2614,6 +2612,35 @@
       "started_at": "2026-12-17T15:31:33Z",
       "last_checked_at": "2026-12-17T15:33:00Z",
       "next_action": "Continuity passed on exact PR head."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50092448802",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "e087daafa47b8507c0b73e451b5b2e89a58f6436",
+      "workflow": "NOUS Android CI — committed source",
+      "job_ids": [
+        "154442088622"
+      ],
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-12-17T15:45:43Z",
+      "last_checked_at": "2026-12-17T15:50:49Z",
+      "next_action": "Historical exact-head build failed from a missing closing brace in MainActivity.kt; repaired on 6ca598a. Do not reuse as validation for the repair."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50092448536",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "e087daafa47b8507c0b73e451b5b2e89a58f6436",
+      "workflow": "NOUS Android agent process-death recovery test",
+      "job_ids": [
+        "154442043497"
+      ],
+      "status": "in_progress",
+      "started_at": "2026-12-17T15:45:43Z",
+      "last_checked_at": "2026-12-17T15:50:49Z",
+      "next_action": "Allow old-head process-death run to finish; retain as historical evidence only and rerun on current source 6ca598a."
     }
   ],
   "deferred_workstreams": [
