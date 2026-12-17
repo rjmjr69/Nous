@@ -89,6 +89,15 @@ NOUS owns capability discovery, policy, authorization, coordination and verifica
 
 The accepted interoperable-agent mission is documented in Decision 0001. PR #210 is the active Build380 consolidated candidate based directly on main; it includes the Build379 chat-reliability work formerly in PR #207 plus the unified capability catalog and keyless AI changes. Exact head, CI and review status are maintained in `docs/agent-state.json` and the top of `docs/ACTIVE_HANDOFF.md`. No PR #210 code is merged or device-accepted yet.
 
+## Current live branch map — 2026-12-17
+
+- **PR #210 — primary Build380 candidate:** includes the ordinary-chat reliability work from PR #207, unified capability catalog, Gemini Nano keyless local route, optional verified Qwen3 download, metered-data consent, R8 narrowing experiment and CI release-size measurement.
+- **PR #211 — experimental FunctionGemma router:** Full-only local proposal model; no execution authority, no download UI, no license acknowledgement workflow and no physical-device validation. Cancellation and model-name checks are included; exact-head CI is running.
+- **PR #212 — Android capability probe:** diagnostics-only ROLE_ASSISTANT / AppFunctions permission status. Android CI passed on source head 26b9c48; later documentation follow-up has exact-head CI running. Process-death previously failed due emulator com.android.phone ANRs, not a NOUS assertion.
+- **PR #208 — accepted mission documentation:** its Decision 0001, AGENTS, README, ChatGPT instructions, continuity protocol, execution design, project map and Android bridge research were ported into PR #210. It is a documentation-only duplicate candidate for closure once final checks pass.
+- **PR #204 / #205:** still contain unique security/restore and Gradle bootstrap work not included in PR #210. Keep these drafts preserved; do not close or delete until their unique changes are independently ported or superseded.
+- **PR #207:** its complete head is an ancestor of PR #210. It is superseded by the consolidated PR #210 candidate.
+
 ## Unified capability catalog — PR #210
 
 The unified catalog projects the existing AgentToolRegistry, ProviderCatalog, NOUS AppFunctions exposure policy and cached MCP definitions. It is read-only metadata: discovery does not grant execution, permission, owner approval or payment authority. AppFunctions include metadata listing plus bounded search and preview. MCP metadata is pinned by complete definition fingerprint; only host-authored Context7 and Penpot read-only workflows can be executable. Unknown or unpriced candidates remain visible for review but are not executable without a host adapter and explicit authorization. PR #209 was closed as superseded; its implementation is carried in PR #210.
