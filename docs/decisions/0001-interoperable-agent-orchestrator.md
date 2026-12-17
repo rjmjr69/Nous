@@ -98,3 +98,8 @@ The draft implementation now composes the existing AgentToolRegistry, ProviderCa
 The first consolidated code candidate is PR #210, which contains Build379 reliability changes and the unified capability catalog with provider, local-tool, AppFunctions and MCP sources. Its first CI run found a nullable fingerprint assertion in a new test; that assertion was corrected on head `c2ab9d1b96265b20fb6b04e65bfd89a3bccea40f`, and exact-head Full/Lite and process-death workflows are rerunning.
 
 A separate Full-only FunctionGemma local tool-router POC is underway in PR #211. It reuses the existing FunctionGemma 270M catalog entry and LiteRT-LM 0.20.1, uses CPU/manual tool calling, never executes tools itself, and requires the trusted NOUS runtime to validate/execute proposals. It is not yet wired into MainActivity and has no download or settings UI. Exact-head CI is running.
+
+
+## Android and remote-agent constraints — 2026-12-17
+
+AppFunctions must be treated directionally: NOUS can expose its owner-gated functions to Gemini/authorized assistants, but NOUS cannot assume it may invoke every other app's AppFunctions. The current AOSP permission reference indicates system/trusted-assistant restrictions; a device-level permission/role probe is required before implementation. A2A Java SDK now has a dedicated Android HTTP/SSE client worth evaluating for dependency/DEX impact before selecting a custom Ktor client. Bixby has no general reverse-control API identified; SmartThings is a possible optional OAuth integration but requires a public HTTPS service endpoint and paid Developer/Business plan for production. These constraints preserve the free-first, least-privilege mission.
