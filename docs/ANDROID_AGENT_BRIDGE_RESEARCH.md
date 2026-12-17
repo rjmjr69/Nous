@@ -1,9 +1,9 @@
 # NOUS Universal Intelligence & Android Agent Bridge
 
-**Date:** 2026-12-12 UTC  
-**Workstream:** consolidated Build378 candidate PR #171 (`integration/build377-appfunctions-mcp`)  
-**Base:** `main` at `d4e5adbcf14ac20e2be0045ac2134fd35b4acea0`  
-**Status:** Research and implementation are consolidated into PR #171. Exact-head CI is being rerun after review fixes; Android 16+ device acceptance and Google's Connected Apps preview enrollment remain separate owner/platform gates.
+**Date:** 2026-12-17 UTC  
+**Workstream:** PR #210 Build380 candidate, PR #211 FunctionGemma POC, PR #212 Android capability probe  
+**Main baseline:** `d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed`  
+**Status:** The capability catalog and keyless AI changes are branch-only in PR #210. Exact-head Full/Lite CI and process-death checks are running. PR #211 Full/Lite CI passed but its process-death run failed on emulator/ADB foreground-probe infrastructure. PR #212's API-29 RoleManager lint guard has been fixed and exact-head reruns are pending. No branch is represented as merged or device-accepted.
 
 ## Objective
 
@@ -15,7 +15,7 @@ Make NOUS interoperable in both directions:
 
 NOUS itself is the coordinator. It can use local or remote agent runtimes as collaborators, but it must not install a competing autonomous framework unless a measured gap justifies the added complexity.
 
-## Verified existing foundation (main @ d4e5adbcf14ac20e2be0045ac2134fd35b4acea0)
+## Verified existing foundation (main @ d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed)
 
 - Android app uses `compileSdk = 37`, `targetSdk = 37`, `minSdk = 26`, AGP 9.1.1, Kotlin 2.4.21, KSP 2.3.15, Gradle 9.3.1, and Java 21 CI.
 - App module already declares `androidx.appfunctions:appfunctions:1.0.0`, its KSP compiler and test artifact. This is a compile-time foundation, not proof that a service is registered.
@@ -46,7 +46,7 @@ NOUS itself is the coordinator. It can use local or remote agent runtimes as col
 
 ### Phase A — safe local AppFunctions (initial adapter implemented on feature branch; validation pending)
 
-- Implemented in the consolidated Build378 candidate: generated `AppFunctionService` exposes `listAvailableResearchFunctions`, `searchPublicWeb`, and `previewPublicSource`; the two execution functions call the existing NOUS registry/runtime. Exact-head CI/device validation is pending.
+- Implemented on main: generated `AppFunctionService` exposes `listAvailableResearchFunctions` (metadata listing), `searchPublicWeb` and `previewPublicSource`; the two execution functions call the existing NOUS registry/runtime. Listing metadata does not grant execution permission. Android 16+ device and Gemini Connected Apps validation remain separate gates.
 - Register a generated `AppFunctionService` only for API 36+ devices.
 - Start with read-only, no-connection, zero-cost functions: public web search and bounded public source preview, plus a minimal capability/status function that reveals no private state.
 - Gate exposure and every invocation on: feature enabled, active owner session, no guest session, explicit allowlist, executable registry handler, current availability, zero cost and read-only risk.
@@ -208,7 +208,7 @@ The AppFunctions runtime, Android manifest registration, exposure policy, owner-
 - The current NOUS model catalog already lists Gemma 3 1B as a 6–8 GB RAM class local model. Full flavor is required; Lite flavor intentionally omits the local inference runtime.
 - The current `LocalEngineHolder` tries NPU, then GPU, then CPU for AUTO on Qualcomm, but the exact NPU result depends on compatible QNN/QAIRT runtime libraries and the exact model bundle. Verify actual backend initialization and sustained thermals on the S23; do not label NPU acceleration based only on SoC detection.
 - Keep model import owner-initiated, opt-in and storage/RAM-preflighted. Default install remains zero model weights. Do not auto-download a 657 MB model.
-- The current FunctionGemma 270M catalog entry says “Fast tool & command execution”. Google's LiteRT-LM model table describes FunctionGemma-270M as a base model requiring fine-tuning; the downloadable TinyGarden-270M is a demo. Correct the catalog description or clearly label this as experimental until the exact model card and tool-call quality are verified.
+- FunctionGemma 270M is an experimental local function-router candidate, not a general chat model or production-ready tool executor. Base-model quality is not sufficient evidence for automatic routing. PR #211 is proposal-only and requires a NOUS-specific held-out evaluation before any routing decision.
 
 ### Safe local-agent adapter
 
@@ -578,21 +578,17 @@ These services are useful potential remote integration sources, but none is a ma
 - https://github.com/google-ai-edge/LiteRT-LM/issues/2202
 
 
-## Implementation status — 2026-12-17
+## Current implementation and validation status — 2026-12-17
 
-The first code work has started separately in dependent draft PR #209, based on Build379 PR #207 so the stale-transcript reliability fix remains the parent.
-
-- CapabilityDescriptor now carries source, publisher, protocol/version, HTTPS endpoint origin/fingerprint, execution location, data-egress class, trust state, required auth scopes, modalities, estimated latency, last verification time and idempotency metadata.
-- CapabilityRequirement now supports local-only execution, allowed sources, required modalities, maximum risk, maximum data egress and latency limits.
-- CapabilityGapAnalyzer now deterministically prefers local/private/free/low-latency eligible options and fails closed for blocked publishers, unapproved remote capabilities, unknown remote data handling, non-HTTPS endpoints, and remote MCP/A2A descriptors without protocol-version and endpoint-fingerprint pins.
-- UnifiedCapabilityCatalog merges host-authored cached sources, reports per-source failures without hiding healthy sources, sorts deterministically and rejects duplicate capability IDs.
-- AgentToolRegistryCapabilitySource reuses the existing trusted tool catalog. ProviderCatalogCapabilitySource projects built-in providers/models but defaults remote providers to NEEDS_CONNECTION, REVIEW_REQUIRED and UNKNOWN data egress; the static provider list is not treated as proof of credentials, health, free-tier status or owner consent. Local-device models are FREE but NEEDS_MODULE until a model is actually available.
-- Tests cover source merging/failure, duplicate IDs, local-only constraints, remote owner approval, unknown egress, blocked publishers, risk/modality/latency, provider costs, custom endpoint omission, HTTPS and MCP/A2A pins.
-- PR #209 is draft and dependent on PR #207. Automated checks have not yet run on its exact head because its base is the parent feature branch rather than main. Do not report tests as passed until the dependent PR is retargeted after PR #207 merges and exact-head CI succeeds.
-- No new dependencies, Android permissions, credentials, provider endpoints, model downloads or runtime execution paths are introduced by PR #209. The unified catalog is metadata-only at this stage.
-
-**Next implementation:** add concrete sources for the existing AppFunctions registry and cached MCP connection profiles; then add an optional FunctionGemma 270M local function-router POC. Keep the remote A2A adapter separate and use a minimal Android-compatible Ktor client unless a compatible Android SDK variant is verified.
-
+- PR #210 is the active consolidated Build380 candidate. It includes the capability metadata model, deterministic resolver, unified read-only catalog, provider/AppFunctions/MCP adapters, Gemini Nano keyless local provider, Qwen3 optional starter-model download, and cleanup of the obsolete App Factory/social WebView callsites. Its exact head, version, CI and review status are maintained in `docs/agent-state.json`.
+- The catalog is a metadata projection only. It does not grant tool execution, permission, owner approval, payment authority or credential access.
+- Unknown-cost candidates should remain visible for owner review but must not be selected for execution until cost authorization is explicit. Unknown remote data egress remains ineligible.
+- PR #210 Build380 uses versionName 1.10.326 / versionCode 380; main remains Build378 / 1.10.324 / versionCode 378 until the candidate is merged and post-merge validated.
+- Gemini Nano via ML Kit Prompt API is keyless, on-device and runtime/device-dependent. It is not guaranteed on Galaxy S23/S23 Ultra. The AICore device status is authoritative.
+- Qwen3 0.6B INT4 is an optional 347 MB local starter model. Download requires explicit owner confirmation and a pinned SHA-256 check. A successful download is not proof that LiteRT-LM can load or execute that model; physical-device load/inference remains a gate.
+- PR #211 FunctionGemma POC Android Full/Lite CI passed; its process-death run failed due to emulator/ADB foreground-probe startup instability. It remains proposal-only, not wired as automatic routing.
+- PR #212 adds a diagnostics-only Android role/AppFunctions probe. Its prior lint failure on RoleManager API 29 was fixed with a direct API-level guard; rerun exact-head CI before acceptance.
+- PR #207's chat reliability work is consolidated in PR #210. Do not merge #207 separately. PR #209 is closed as superseded.
 
 ### PR #209 adapter coverage expanded — 2026-12-17
 
@@ -607,7 +603,7 @@ The MCP source uses the complete definition fingerprint (server ID, endpoint, na
 
 The test suite now covers AppFunctions exposure filtering, Context7's compound workflow, Penpot read-only allowlisting, blocked internal code execution, and the rule that an unknown but owner-reviewed MCP tool is still not executable without a host adapter.
 
-**Current draft PR:** #209, head `90a9aeaf0d18f283298af54b820cd24101d9be3a`, base PR #207 branch. Automated checks remain pending until it is retargeted to main after its parent is accepted.
+**Current consolidated PR:** #210. The latest exact head and check outcomes are maintained in `docs/agent-state.json`; this document is a technical design record, not a live CI status source.
 
 
 ## FunctionGemma local-router implementation — PR #211
@@ -622,7 +618,7 @@ A separate POC has been started in PR #211:
 - Full-only `LiteRtFunctionGemmaInference` uses the already bundled LiteRT-LM 0.20.1 dependency, CPU backend, deterministic sampling, manual tool calling and an on-demand Engine that closes after one proposal.
 - `automaticToolCalling=false`; the OpenApiTool.execute method throws if invoked. The local model can propose only. NOUS must still pass the proposal through `NousAgentToolRuntime.executeReadOnlyCall`.
 - A Full-only factory wires the router to the existing runtime. No new dependencies, model weights, download behavior, permissions, settings UI or MainActivity integration are added in this POC.
-- PR #211 exact head: `cd7a0a71732897ccc4a7e8bd2f6b58305484208a`; Android Full/Lite build and process-recovery workflows are running, docs hygiene passed. Do not claim CI complete yet.
+- PR #211 Android Full/Lite CI passed on `cd7a0a71732897ccc4a7e8bd2f6b58305484208a`; process-death run failed because ADB/emulator system-process startup and the foreground probe timed out. This is not a product assertion pass. Fix runner instability and rerun before claiming process-death validation.
 
 ### LiteRT-LM API verification
 
@@ -664,11 +660,11 @@ A critical distinction has emerged between exposing NOUS AppFunctions to an exte
 
 Further research found an official Java SDK with a dedicated Android HTTP client module.
 
-- The A2A Java SDK documentation describes an Android-specific HTTP client backed by `HttpURLConnection`, with SSE support, redirects disabled, 15-second connect timeout, 60-second read timeout and a 10 MB response limit.
+- The A2A Java SDK documentation describes an Android-specific HTTP client backed by `HttpURLConnection`, with SSE support, redirects disabled, 15-second connect timeout, 60-second read timeout and a 10 MB response limit. This SDK evaluation was considered, but the later Decision 0001 selected a minimal host-owned A2A 1.0 JSON-RPC/SSE adapter over the existing Ktor stack to avoid dependency/DEX duplication and retain NOUS transport control.
 - The Android HTTP client module's POM depends on the SDK HTTP-client abstraction and A2A spec module, and does not declare external runtime dependencies itself. The core client/JSON-RPC modules still need a full transitive dependency and DEX-size review.
 - The SDK is Java 17+ and Apache-2.0. The current docs surfaced v1.5.0; Maven Central reports v1.5.1.Final. Verify exact artifact coordinates and API before adding.
-- This changes the research recommendation: evaluate the official A2A Java client + Android transport before writing a custom Ktor protocol client. If the dependency graph, DEX impact, R8 behavior or Android compatibility is poor, implement the minimal A2A 1.0 JSON-RPC/SSE subset over NOUS's existing Ktor stack.
-- Required NOUS constraints remain: owner-approved HTTPS Agent Cards, pinned card/endpoint identity, auth scopes, bounded message/task payloads, task deadline and cancellation, no implicit agent chaining, artifact MIME/size validation, and no remote tool execution without a separate host adapter.
+- This earlier SDK-first recommendation is superseded by Decision 0001: implement the minimal A2A 1.0 JSON-RPC/SSE subset over NOUS's existing Ktor stack. Keep the SDK as protocol reference and reconsider it only if the custom adapter proves incomplete or unsafe.
+- Required NOUS constraints remain: owner-approved HTTPS Agent Cards, pinned card/endpoint identity, auth scopes, strict URL parsing, DNS/IP destination policy to block loopback/private/link-local/reserved targets, redirect rejection or revalidation at every hop, TLS validation, bounded message/task payloads, task deadline and cancellation, no implicit agent chaining, artifact MIME/size validation, and no remote tool execution without a separate host adapter. Existing Ktor timeout/redirect configuration alone does not provide DNS destination protection.
 
 ### Samsung and SmartThings
 
