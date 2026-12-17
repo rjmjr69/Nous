@@ -16,9 +16,8 @@ import java.util.Locale
  * endpoint or route is configured and healthy.
  */
 class ProviderCatalogCapabilitySource(
-    private val stateForModel: (ProviderSpec, ModelPreset) -> CapabilityState = { provider, _ ->
-        if (provider.id in setOf("local_device", "gemini_nano")) CapabilityState.NEEDS_MODULE else CapabilityState.NEEDS_CONNECTION
-    },
+    private val stateForModel: ((ProviderSpec, ModelPreset) -> CapabilityState)? = null,
+    configuredModelIds: Map<String, Set<String>> = emptyMap(),
     private val trustForProvider: (ProviderSpec) -> CapabilityTrust = {
         if (it.id in setOf("local_device", "gemini_nano")) CapabilityTrust.BUILT_IN else CapabilityTrust.REVIEW_REQUIRED
     },
@@ -28,6 +27,10 @@ class ProviderCatalogCapabilitySource(
     private val endpointOriginForProvider: (ProviderSpec) -> String? = ::defaultEndpointOrigin,
     private val endpointFingerprintForProvider: (ProviderSpec) -> String? = { null }
 ) : CapabilityCatalogSource {
+    private val configuredModelIds = configuredModelIds.mapValues { (_, ids) ->
+        ids.map(String::trim).filter(String::isNotBlank).toSet()
+    }
+
     override val sourceId: String = "provider_catalog"
 
     override fun snapshot(): Collection<CapabilityDescriptor> =
@@ -37,10 +40,21 @@ class ProviderCatalogCapabilitySource(
             if (!local && endpoint.isNullOrBlank()) {
                 emptyList()
             } else {
-                val models = provider.presetModels.ifEmpty {
+                val presetModels = provider.presetModels.ifEmpty {
                     listOf(ModelPreset(provider.defaultModel, provider.displayName, provider.isFreeTierDefault))
                 }
-                models.map { model -> providerCapability(provider, model, local, endpoint, stateForModel(provider, model)) }
+                val additionalModels = configuredModelIds[provider.id].orEmpty()
+                    .filterNot { configuredId -> presetModels.any { it.id == configuredId } }
+                    .map { configuredId -> ModelPreset(configuredId, configuredId, isFreeTier = local) }
+                (presetModels + additionalModels).map { model ->
+                    val configured = model.id in configuredModelIds[provider.id].orEmpty()
+                    val modelState = stateForModel?.invoke(provider, model) ?: when {
+                        provider.id == "local_device" && configured -> CapabilityState.READY
+                        provider.id in setOf("local_device", "gemini_nano") -> CapabilityState.NEEDS_MODULE
+                        else -> CapabilityState.NEEDS_CONNECTION
+                    }
+                    providerCapability(provider, model, local, endpoint, modelState)
+                }
             }
         }
 
