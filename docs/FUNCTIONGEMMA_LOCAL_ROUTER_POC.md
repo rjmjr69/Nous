@@ -1,6 +1,6 @@
 # FunctionGemma local tool-router POC
 
-**Status:** experimental PR #211; not merged, not enabled by default, not a chat provider, and not a production capability yet.
+**Status:** experimental PR #232; not merged, not enabled by default, not a chat provider, and not a production capability yet.
 
 ## Purpose
 
@@ -13,7 +13,7 @@ The LiteRT-LM Kotlin API supports manual tool calling with automaticToolCalling=
 - Full-flavor-only LiteRT-LM adapter. Lite flavor does not gain the native inference runtime.
 - CPU backend is the compatibility baseline.
 - Creates an engine on demand and closes it after a proposal to avoid persistent idle RAM usage.
-- Only reads tool definitions whose registered risk is READ_ONLY; caps the proposal list at four.
+- Only reads tool definitions whose registered risk is READ_ONLY; caps the proposal list at two.
 - Requires an active owner session both before and after inference.
 - Rejects missing/out-of-scope model files, non-FunctionGemma filenames, invalid file sizes, malformed/oversized arguments, unknown tool names, write-capable tools and ambiguous multi-call responses.
 - CancellationException is propagated; it is not converted into a no-proposal result.
@@ -23,7 +23,7 @@ The LiteRT-LM Kotlin API supports manual tool calling with automaticToolCalling=
 
 Google announced FunctionGemma on 2025-12-18 as a specialized version of Gemma 3 270M tuned for function calling. Google describes it as a base for further domain-specific fine-tuning, not as a universal assistant model. In Google's Mobile Actions evaluation, reported accuracy improved from 58% baseline to 85% after fine-tuning; this is evidence that domain-specific training matters.
 
-The LiteRT-LM FunctionGemma model is approximately 284–289 MB with a 1,024-token context. Google/LiteRT model pages show a 270M model benchmark on Galaxy S25 Ultra at approximately 2,238 tokens/sec prefill, 154 tokens/sec decode and about 510 MB peak RSS for the fine-tuned Mobile Actions variant. These are upstream model-card results, not NOUS or Galaxy S23 Ultra measurements.
+The LiteRT-LM FunctionGemma model is approximately 284–289 MB with a 512-token context budget in this NOUS adapter. Google/LiteRT model pages show a 270M model benchmark on Galaxy S25 Ultra at approximately 2,238 tokens/sec prefill, 154 tokens/sec decode and about 510 MB peak RSS for the fine-tuned Mobile Actions variant. These are upstream model-card results, not NOUS or Galaxy S23 Ultra measurements.
 
 Gemma model weights are governed by the Gemma Terms of Use and some Hugging Face model repositories are gated. NOUS must not silently download or redistribute the model. Before adding a user-facing downloader, show and record the applicable license/terms acceptance, use a pinned official artifact/revision and SHA-256, explain storage and RAM requirements, and require owner confirmation. No model weights are bundled in this POC.
 
