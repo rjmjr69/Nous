@@ -37,3 +37,12 @@
 ## First validation repair
 
 The initial combined candidate failed Kotlin compilation due to a duplicated provider badge and an extra closing brace in `MainActivity.kt`; both are corrected. Provider metadata is labelled as the responding adapter, not as the configured primary provider. The first process-death emulator never booted because its ARM64 system image was incompatible with the x86_64 hosted runner; the CI image is corrected to x86_64 AOSP ATD. Fresh exact-head validation is required.
+
+
+## Keyless Android AI integration (in progress)
+
+- Added an Android AICore-backed Gemini Nano provider using ML Kit GenAI Prompt API 1.0.0.
+- The provider does not require an API key or bundle model weights; it checks system runtime availability and streams responses through the existing provider contract.
+- Added Free Only/local-only classification and unified capability metadata.
+- Device support remains runtime-dependent. Galaxy S23 Ultra is not on the current official published Gemini Nano direct-model-access list.
+- This is a candidate integration, not a release claim. Exact-head Full/Lite validation and physical device acceptance are pending.
