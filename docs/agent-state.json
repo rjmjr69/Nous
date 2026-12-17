@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T16:50:00Z",
+  "updated_at_utc": "2026-12-17T23:45:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -978,5 +978,12 @@
     "open_prs": 6,
     "active_jobs_at_snapshot": 11,
     "artifact_retention_expires_at": "2027-01-14T02:13:58Z"
+  },
+  "latest_owner_update": {
+    "date": "2026-12-17",
+    "pr": 199,
+    "branch_head": "updated_by_followup_commit",
+    "summary": "## 2026-12-17 follow-up — malformed HTML metadata regression  Added regression test `rejectedUnterminatedAttributeCannotContributeMetadataSummary` on commit `c9ebbb25c5de06127e0e8e8ff3423afb390ad448`. It asserts that an unterminated quoted attribute containing a fake meta-description tag cannot inject an unsafe Summary into the accepted safe prefix. The parser already returns no metadata when a tag boundary is malformed; this test pins that behavior. Branch remains highly divergent from main; exact-head Full/Lite, process-death where required, docs hygiene, continuity and fresh review are still required before integration.",
+    "exact_head_validation": "pending"
   }
 }
