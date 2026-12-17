@@ -3968,24 +3968,32 @@ private fun NousApp(
     var pendingSmsOwnerSessionId by remember { mutableStateOf("") }
     var editableSmsBody by remember { mutableStateOf("") }
     var smsConfirmationError by remember { mutableStateOf<String?>(null) }
+    var pendingSmsReadFilter by remember { mutableStateOf("") }
+    var pendingSmsReadOwnerSessionId by remember { mutableStateOf("") }
     val smsPermissionsLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { grantedMap ->
         val readGranted = grantedMap[Manifest.permission.READ_SMS] == true
         val assistantRoleHeld = NousAssistantRoleController.status(context) == NousAssistantRoleStatus.SELECTED
-        if (readGranted && assistantRoleHeld) {
-            val msgs = DeviceCapabilities.readSmsInbox(context, limit = 6)
+        val ownerReadSessionValid =
+            com.aetherai.app.data.OwnerAccessController.isOwnerSessionActive(context) &&
+                com.aetherai.app.data.OwnerAccessController.currentOwnerSessionId(context) == pendingSmsReadOwnerSessionId
+        if (readGranted && assistantRoleHeld && ownerReadSessionValid) {
+            val filter = pendingSmsReadFilter
+            val msgs = DeviceCapabilities.readSmsInbox(context, limit = 6, filterQuery = filter)
             val summary = if (msgs.isNotEmpty()) {
-                "SMS inbox access granted. Recent messages:\n" + msgs.joinToString("\n") { "• ${it.address}: ${it.body}" }
+                "SMS inbox access granted. Matching recent messages:\n" + msgs.joinToString("\n") { "• ${it.address}: ${it.body}" }
             } else {
-                "SMS inbox access granted. No inbox messages found."
+                "SMS inbox access granted. No matching inbox messages found."
             }
             messages.add(ChatMessage(text = summary, fromUser = false, modelId = "sms"))
-        } else if (!assistantRoleHeld) {
+        } else if (!assistantRoleHeld || !ownerReadSessionValid) {
             error = "NOUS is no longer the selected Android Assistant. SMS inbox access was not used; recent messages can still be read through Notification Access."
         } else {
             error = "Android did not grant READ_SMS. Recent message notifications remain available through Notification Access."
         }
+        pendingSmsReadFilter = ""
+        pendingSmsReadOwnerSessionId = ""
     }
 
     val contactsPermissionLauncher = rememberLauncherForActivityResult(
@@ -5404,6 +5412,8 @@ private fun NousApp(
             }
             if (outcome.requestSmsPermissions) {
                 if (NousAssistantRoleController.status(context) == NousAssistantRoleStatus.SELECTED) {
+                    pendingSmsReadFilter = outcome.smsReadFilter
+                    pendingSmsReadOwnerSessionId = com.aetherai.app.data.OwnerAccessController.currentOwnerSessionId(context)
                     smsPermissionsLauncher.launch(DeviceCapabilities.smsReadPermissions)
                 } else {
                     messages.add(ChatMessage(
