@@ -176,6 +176,8 @@ class CapabilityCatalogIntegrationTest {
         )
         val result = registry.resolveToolCapability(registry.find("mail.stub")!!)
         assertEquals(CapabilityResolutionKind.NEEDS_IMPLEMENTATION, result.kind)
+        assertEquals("mail.stub", result.selected?.id)
+        assertTrue(result.explanation.contains("execution adapter is not implemented"))
     }
     @Test fun networkBackedBuiltInToolsDeclareOwnerDataEgress() {
         val registry = registry()
