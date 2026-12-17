@@ -93,3 +93,8 @@ The owner-approved interoperable-agent mission is documented in Decision 0001. P
 ## Additional capability sources in draft PR #209
 
 The unified catalog now has source adapters for the existing AgentToolRegistry, ProviderCatalog, NOUS AppFunctions exposure policy and cached MCP definitions. AppFunctions are projected only after a live exposure authorization callback and repeat the read-only/free/allowlist restrictions. MCP metadata is pinned by complete definition fingerprint; only the host-authored Context7 docs workflow and Penpot read-only inspection operations are marked executable. Unknown MCP tools remain NEEDS_IMPLEMENTATION, even if owner-reviewed. PR #209 exact head: `90a9aeaf0d18f283298af54b820cd24101d9be3a` (draft, dependent on PR #207; CI pending).
+
+
+## FunctionGemma local-router POC
+
+PR #211 adds a Full-only on-demand CPU LiteRT-LM FunctionGemma inference adapter and a main-source owner-gated proposal router. It reuses the existing FunctionGemma 270M model-catalog entry, existing LiteRT-LM 0.20.1 dependency and existing AgentToolRegistry/NousAgentToolRuntime. The router never executes tools, requires one known read-only proposal and app-private model storage. Settings UI, dedicated model path persistence, download and MainActivity integration are not included yet. Exact head `cd7a0a71732897ccc4a7e8bd2f6b58305484208a`; Full/Lite CI and process-recovery tests are running.
