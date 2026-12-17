@@ -10578,7 +10578,7 @@ private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,onNew
             IconButton(
                 onClick = { menu = true },
                 modifier = Modifier
-                    .size(44.dp)
+                    .size(48.dp)
                     .clip(CircleShape)
                     .background(ui.panelColor.copy(alpha = 0.72f))
                     .border(1.dp, ui.borderColor.copy(alpha = 0.72f), CircleShape)
@@ -10660,7 +10660,7 @@ private fun Header(
             }
             IconButton(
                 onClick = { menuExpanded = true },
-                modifier = Modifier.size(44.dp)
+                modifier = Modifier.size(48.dp)
                     .clip(CircleShape)
                     .background(ui.panelColor.copy(alpha = 0.72f))
                     .border(1.dp, ui.borderColor.copy(alpha = 0.72f), CircleShape)
@@ -11178,7 +11178,7 @@ private fun Composer(
                             onClick = { actionMenuExpanded = true },
                             enabled = enabled,
                             modifier = Modifier
-                                .size(44.dp)
+                                .size(48.dp)
                                 .clip(CircleShape)
                                 .background(ui.bgColor.copy(alpha = 0.62f))
                         ) {
@@ -11245,14 +11245,14 @@ private fun Composer(
                         NousVectorIcon(icon = NousExtraIcon.CLEAR, tint = ui.textMuted, size = 16.dp)
                     }
                 }
-                IconButton(onClick = onVoice, enabled = enabled, modifier = Modifier.size(42.dp)) {
+                IconButton(onClick = onVoice, enabled = enabled, modifier = Modifier.size(48.dp)) {
                     NousCustomIcon(type = NousIconType.MIC, tint = ui.textPrimary, size = 20.dp)
                 }
                 if (isBusy) {
                     IconButton(
                         onClick = onStop,
                         modifier = Modifier
-                            .size(46.dp)
+                            .size(48.dp)
                             .background(Color(0xFFB32632), CircleShape)
                     ) {
                         NousVectorIcon(icon = NousExtraIcon.STOP, tint = Color.White, size = 18.dp)
@@ -11262,7 +11262,7 @@ private fun Composer(
                         onClick = onSend,
                         enabled = enabled && (value.isNotBlank() || pendingImages.isNotEmpty()),
                         modifier = Modifier
-                            .size(46.dp)
+                            .size(48.dp)
                             .background(
                                 Brush.linearGradient(listOf(ui.accentColor, ui.primaryColor)),
                                 CircleShape
