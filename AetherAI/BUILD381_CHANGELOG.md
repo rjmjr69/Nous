@@ -46,3 +46,14 @@ This pass starts the composer and conversation-surface implementation. Navigatio
 - Added tests for local capability-intent classification and provenance serialization round-trip.
 - Fixed the first Build381 compile failure: imported Compose AnimatedVisibility, which had been used without its animation import.
 - Current source head and exact-head validation are recorded in the live PR/CI; no APK is claimed until the latest exact-head Full/Lite CI and process-death gates pass.
+
+## 2026-12-17 screen-level continuation
+
+- Replaced the generic non-chat header across workspace destinations with the same compact NOUS hierarchy used by Chat: workspace eyebrow, active destination title, one contextual options control and a restrained accent separator.
+- Tools & Utilities now opens with a live runtime panel showing registered agent handlers, owner/guest execution state, per-action approval status, declared Android access surfaces and the number of local shortcuts.
+- Tool categories are collapsible, with a compact row treatment and finite disclosure motion to reduce the long, crowded Tools screen while keeping every shortcut reachable.
+- Chat and workspace options expose "Copy conversation + source trace" so the new provenance export is discoverable.
+- Primary top-bar and composer controls were raised to 48dp targets, including clear, microphone, stop, send and options controls.
+- The local tool inventory explicitly distinguishes inference providers from autonomous agents; it reports that A2A is not connected to the default runtime and FunctionGemma remains a separate Full-only POC.
+- Agent-initiated web search and source-preview tool outcomes now preserve bounded public source titles/URLs in the copy trace. Private output is excluded by provenance sensitivity.
+- Added a coordinator regression test proving that public search citations survive into the copied execution trace.
