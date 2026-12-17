@@ -168,6 +168,17 @@ object ProviderCatalog {
             isFreeTierDefault = false
         ),
         ProviderSpec(
+            id = "gemini_nano",
+            displayName = "Android On-Device AI (Gemini Nano)",
+            chatCompletionsUrl = "",
+            defaultModel = "gemini-nano-system",
+            presetModels = listOf(ModelPreset("gemini-nano-system", "Android-managed Gemini Nano", isFreeTier = true)),
+            isFreeTierDefault = true,
+            supportsImages = false,
+            supportsWebSearch = false,
+            requiresApiKey = false
+        ),
+        ProviderSpec(
             id = "local_device",
             displayName = "On-Device Local AI (NPU / GPU)",
             chatCompletionsUrl = "",
