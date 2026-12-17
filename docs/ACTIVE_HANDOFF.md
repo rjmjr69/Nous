@@ -1,56 +1,48 @@
 # CURRENT RESUME POINTER — 2026-12-17
 
-**This section is the authoritative resume point.** Older sections below are retained as history; verify live refs and exact-head checks before resuming.
+**Last verified:** 2026-12-17 14:47 UTC. GitHub live main and PR #210 were checked.
+**Owner mission:** NOUS must be install-and-use with minimal visual/permission setup; no user-entered API keys as a first-run requirement. Prefer Android-managed and local intelligence, deterministic device capabilities, and interoperable capability discovery. Remote inference must disclose egress and remain Free Only unless the owner explicitly approves paid use. No embedded shared secrets, hidden permissions, automatic model downloads or discovery-as-execution authority.
 
-## Mission and operating contract
+## Mainline and release baseline
 
-NOUS is an interoperable Android assistant and task-execution orchestrator. The owner states an outcome; NOUS discovers legitimate capabilities, applies policy, requests authorization at the right boundary, executes bounded work and verifies the result. First run should be install-and-use with visual/permission setup, not user-pasted AI API keys. Prefer deterministic local capabilities and Android-managed inference. Remote services disclose data egress and remain Free Only unless the owner explicitly approves paid use. No embedded shared secrets, automatic model downloads, hidden permissions, remote credential forwarding or arbitrary tool execution. Discovery is never execution authority.
+- Main: `6c360b88e494770e09a364e6989e048a12eaa951`.
+- Latest integrated app: **Build378 / 1.10.324 / versionCode 378**, source `b3f969c62f8faea92257b52856cb43a7dbda673f`.
+- Latest successful mainline Android CI recorded in the ledger: run `49701934173`, source `d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed`, artifact `16956102362`.
+- No Build380 APK is verified; do not offer it as a test build yet.
 
-## Mainline and active integration
+## Active Build380 integration
 
-- **Main:** `6c360b88e494770e09a364e6989e048a12eaa951`; latest integrated app remains **Build378 / 1.10.324 / versionCode 378**.
-- **Active PR:** [#210](https://github.com/rjmjr69/Nous/pull/210), branch `feature/unified-capability-catalog-20261216`.
-- **Current PR/source head:** `d953f5dd690e30b2a4b241b427d2a0023d623874`; base main; **375 ahead / 0 behind**, 68 changed files. Candidate **Build380 / 1.10.326 / versionCode 380**.
-- Main is an ancestor; no merge has occurred. PR #210 remains open and mergeable, but independent human approval is still required.
-- PR #210 consolidates the stale-tool-transcript reliability slice from PR #207. Do not merge #207 separately.
+- PR [#210](https://github.com/rjmjr69/Nous/pull/210), branch `feature/unified-capability-catalog-20261216`.
+- Live PR head: `599af8255e7c2fde94967dd63085d1dfbeb27321`; base/main `6c360b88e494770e09a364e6989e048a12eaa951`; PR description reports 376 ahead / 0 behind and mergeable. Candidate **Build380 / 1.10.326 / versionCode 380**. Open, unmerged.
+- PR #210 consolidates stale-tool-transcript reliability work from #207; do not merge #207 separately.
+- Keyless-first implementation: ML Kit Prompt API / Android AICore Gemini Nano (runtime-gated, not guaranteed on Galaxy S23 Ultra); optional owner-confirmed Qwen3 0.6B INT4 local model; unified read-only capability catalog for local/provider/AppFunctions/MCP; private model-vault checks; serialized LiteRT-LM lifecycle; explicit network consent; lean-core cleanup.
+- Kotlin 2.5.0 is a follow-up isolated canary, not yet the production compiler upgrade. Current implementation baseline remains Kotlin 2.4.21, AGP 9.1.1, Gradle 9.3.1, KSP 2.3.15, JDK 21.
 
-## Exact-head validation at this checkpoint
+## Exact-head CI — all target `599af8255e7c2fde94967dd63085d1dfbeb27321`
 
-All run IDs below target source head `d953f5dd690e30b2a4b241b427d2a0023d623874`:
+| Gate | Run | Result |
+|---|---:|---|
+| Android Full/Lite, lint, R8, APK, SBOM/OSV | 49988088708 | **FAILED** — Full tests: 930 completed, 3 failed |
+| Process-death/no-replay | 49988088671 | **PASSED** |
+| Docs hygiene | 49988088744 | **PASSED** |
+| Continuity | 49988088784 | **PASSED** |
 
-- Android Full/Lite unit tests, lint, R8 and APK assembly: run `49987602120` — **in progress**.
-- Process-death/no-replay on Lite: run `49987602045` — **in progress**.
-- Docs hygiene: run `49987602074` — **passed**.
-- Continuity: run `49987602097` — **passed**.
-- Earlier source head `400aa9c` failed compilation on two issues (wrong ML Kit opt-in import and an out-of-scope UI error state). Both were fixed in `c428c081` and `d953f5d`; the new exact-head build is the validation run.
-- **No Build380 APK is verified or ready yet.** Build378 remains the latest integrated app.
+Failed Full tests:
+1. `LocalDeviceProviderTest.localRuntimeAvailabilityMatchesFlavorImplementation` — NullPointerException at test line 74.
+2. `OpenRouterAccountQuotaFallbackTest.streamingUnsupportedOnDeviceModelFallsBackBeforeFirstChunk` — ProviderException at test line 135.
+3. `OpenRouterAccountQuotaFallbackTest.unsupportedOnDeviceModelFallsBackToFreeCloudProvider` — ProviderException at test line 109.
 
-## Build380 implementation
+Android CI job: `154085005764`. Diagnostics artifact: `17086430675`. The failure is a real test-suite failure, not an emulator/process-death infrastructure issue. No APK artifact is verified from this run.
 
-- Keyless Android-managed Gemini Nano through ML Kit Prompt API 1.0.0 / AICore. No user Gemini API key or model weights bundled. Runtime availability checks are authoritative; do not claim Galaxy S23/S23 Ultra support without a positive runtime result.
-- First-run presents keyless mode by default; provider credentials are optional advanced configuration. No paid route is enabled without owner approval.
-- Gemini Nano uses native USER/MODEL content turns, a separate system instruction, bounded history/output and tool-transcript filtering. Tool execution remains in NOUS's trusted runtime, not the model.
-- Optional Qwen3 0.6B INT4 NO-THINK starter model: 347,251,840 bytes, Apache-2.0, pinned SHA-256. Download requires owner confirmation, defaults to unmetered network, supports progress/cancellation, writes to private model storage and verifies exact size/hash before acceptance. Manual import is bounded and vault-contained.
-- LiteRT-LM engine/Conversation lifecycle is serialized; cancellation and model-vault containment are covered by tests. Qualcomm NPU selection requires the matching SoC, packaged QNN/HTP runtime and exact SoC model match; otherwise AUTO falls back to GPU/CPU.
-- Unsupported local capability is fallback-eligible only to another already-eligible route. This does not bypass Free Only, provider credentials, egress classification or owner consent. Firebase AI Logic remains the recommended no-user-key cloud fallback, but requires one-time owner-side Firebase project/App Check configuration; no project config exists in the repo.
-- Unified read-only capability catalog composes local tools, provider metadata, Android AppFunctions and owner-reviewed MCP definitions. Discovery does not grant execution, permission, payment or approval authority.
-- Lean-core cleanup removed the obsolete GitHub App Factory UI/token-draft helper, old social WebView/session flow, unused PromptTemplateLibrary and classical quantum teaching simulator. Native Android sharing replaces embedded social sessions. No APK size reduction is claimed until release artifacts/R8 reports are inspected.
+## Next exact action
 
-## GitHub cleanup and parallel workstreams
+Download and inspect diagnostics artifact `17086430675` for XML stack traces and failure causes. Fix the three tests or production behavior on this same PR branch without weakening assertions. Commit, freeze the new exact head, and rerun Full/Lite, lint, R8, APK, SBOM/OSV, process-death, docs hygiene and continuity. After a green exact head, verify APK package/version/size/SHA-256/provenance and 16 KB alignment; then arrange physical ARM64 testing for ordinary Q&A, keyless Gemini Nano availability/fallback, Qwen inference and thermals.
 
-- PR #210 is the primary Build380 integration candidate.
-- PR #211 (FunctionGemma local tool-router POC) and #212 (Android assistant-role/AppFunctions privilege probe) remain separate experiments; neither is merged or assumed production-ready.
-- Draft PRs #195, #199, #200, #201, #203, #204 and #205 contain separate scheduler, parser, credential durability, bootstrap, chat UI and integration work. Their branches diverge; do not delete or close them as duplicates without a commit-level port/reconciliation review.
-- PR #210 currently has 21 unresolved inline threads, all outdated, and zero non-outdated active threads. Recheck each finding against current code/tests before resolving; do not bulk-resolve merely because a line moved.
-- The Dropbox Paper continuation handoff is dated December 15 and the master handoff December 6. GitHub docs are the current engineering source; syncing the Dropbox copies requires a separate confirmed Dropbox edit.
+## Documentation obligations
 
-## Immediate next actions
+Keep `docs/agent-state.json`, this handoff, `docs/ROADMAP.md`, `docs/KEYLESS_AI_AND_KOTLIN_MODERNIZATION.md`, `docs/NOUS_PROJECT_MAP.md`, and `README.md` synchronized whenever implementation, dependencies, build identity, validation or product direction changes. Preserve prior queues and never mark branch-only code integrated. Dropbox Paper mirror is stale (last recorded December 15); sync only after this checkpoint is stable and verify the Paper revision.
 
-1. Finish exact-head Android Full/Lite, R8, APK, SBOM/OSV and process-death gates; repair failures on the same branch without weakening assertions.
-2. Retrieve and inspect Full/Lite artifacts: package IDs, version, size, SHA-256, signing/provenance, SBOM/OSV and 16 KB native/ZIP alignment.
-3. Install on physical ARM64 owner device; test ordinary Q&A, Gemini Nano availability/fallback, Qwen load/inference, thermal behavior and GUI.
-4. Reconcile the remaining open workstreams by porting minimal tested changes; preserve unique branches until their work is integrated.
-5. Keep Kotlin 2.5.0/KSP and Firebase AI Logic as isolated follow-up gates; do not mix them into an unverified release.
+---
 
 
 ---
