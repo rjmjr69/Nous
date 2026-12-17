@@ -181,19 +181,37 @@ class UnifiedCapabilityCatalogTest {
     }
 
     @Test
-    fun resolverHonorsRiskModalityAndLatencyConstraints() {
-        val local = descriptor("local.voice", risk = CapabilityRisk.LOCAL_WRITE,
-            modalities = setOf("text", "audio"), latency = 900L)
+    fun resolverRejectsCapabilityThatExceedsRiskLimit() {
+        val local = descriptor("local.risk", risk = CapabilityRisk.LOCAL_WRITE)
         val result = CapabilityGapAnalyzer().analyze(
-            CapabilityRequirement(
-                "req.safe", "Read text", setOf("research"),
-                maximumRisk = CapabilityRisk.READ_ONLY,
-                requiredModalities = setOf("text"),
-                maximumLatencyMillis = 500L
-            ),
+            CapabilityRequirement("req.risk", "Read safely", setOf("research"),
+                maximumRisk = CapabilityRisk.READ_ONLY),
             listOf(local)
         )
+        assertEquals(CapabilityResolutionKind.NEEDS_IMPLEMENTATION, result.kind)
+        assertNull(result.selected)
+    }
 
+    @Test
+    fun resolverRejectsCapabilityMissingRequiredModality() {
+        val local = descriptor("local.modality", modalities = setOf("text"))
+        val result = CapabilityGapAnalyzer().analyze(
+            CapabilityRequirement("req.modality", "Process audio", setOf("research"),
+                requiredModalities = setOf("audio")),
+            listOf(local)
+        )
+        assertEquals(CapabilityResolutionKind.NEEDS_IMPLEMENTATION, result.kind)
+        assertNull(result.selected)
+    }
+
+    @Test
+    fun resolverRejectsCapabilityThatExceedsLatencyLimit() {
+        val local = descriptor("local.latency", latency = 900L)
+        val result = CapabilityGapAnalyzer().analyze(
+            CapabilityRequirement("req.latency", "Respond quickly", setOf("research"),
+                maximumLatencyMillis = 500L),
+            listOf(local)
+        )
         assertEquals(CapabilityResolutionKind.NEEDS_IMPLEMENTATION, result.kind)
         assertNull(result.selected)
     }
@@ -293,6 +311,7 @@ class UnifiedCapabilityCatalogTest {
                 state = CapabilityState.READY,
                 source = CapabilitySource.A2A_AGENT,
                 protocol = CapabilityProtocol.A2A,
+                protocolVersion = "1.0.0",
                 endpointOrigin = "https://agent.example",
                 executionLocation = CapabilityExecutionLocation.REMOTE,
                 dataEgress = CapabilityDataEgress.PUBLIC_DATA_ONLY,
@@ -304,6 +323,28 @@ class UnifiedCapabilityCatalogTest {
         assertTrue(error?.message.orEmpty().contains("protocol version"))
     }
 
+
+    @Test
+    fun remoteA2ACapabilityMustDeclareProtocolVersionEvenWhenPinned() {
+        val error = runCatching {
+            CapabilityDescriptor(
+                id = "agent.unversioned",
+                title = "Unversioned remote agent",
+                description = "Remote A2A endpoint with a fingerprint but no version.",
+                tags = setOf("research"),
+                state = CapabilityState.READY,
+                source = CapabilitySource.A2A_AGENT,
+                protocol = CapabilityProtocol.A2A,
+                endpointOrigin = "https://agent.example",
+                endpointFingerprint = "sha256:0123456789abcdef",
+                executionLocation = CapabilityExecutionLocation.REMOTE,
+                dataEgress = CapabilityDataEgress.PUBLIC_DATA_ONLY,
+                trust = CapabilityTrust.OWNER_APPROVED
+            )
+        }.exceptionOrNull()
+        assertTrue(error is IllegalArgumentException)
+        assertTrue(error?.message.orEmpty().contains("protocol version"))
+    }
     @Test
     fun remoteCapabilitiesRejectNonHttpsEndpoints() {
         val error = runCatching {
@@ -367,7 +408,16 @@ class UnifiedCapabilityCatalogTest {
                     appFunctionTool("nous.not_ready", availability = AgentToolAvailability.NEEDS_IMPLEMENTATION)
                 )
             },
-            isExposureAuthorized = { true }
+            isExposureAuthorized = { true },
+            explicitlyAllowlistedNames = setOf(
+                "nous.web_search",
+                "nous.fetch_source_preview",
+                "nous.delete_file",
+                "nous.paid_search",
+                "nous.needs_permission",
+                "nous.needs_connection",
+                "nous.not_ready"
+            )
         )
 
         val tools = source.snapshot()
