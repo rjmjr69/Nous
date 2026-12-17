@@ -46,3 +46,15 @@ The initial combined candidate failed Kotlin compilation due to a duplicated pro
 - Added Free Only/local-only classification and unified capability metadata.
 - Device support remains runtime-dependent. Galaxy S23 Ultra is not on the current official published Gemini Nano direct-model-access list.
 - This is a candidate integration, not a release claim. Exact-head Full/Lite validation and physical device acceptance are pending.
+
+
+## Exact-head CI failure and repair — 2026-12-17
+
+Exact-head validation for SHA 8faa32372ed41ee762785c6e92ff86d9e71e65b9 exposed a compile defect in GeminiNanoProvider.kt:
+- FeatureStatus belongs to com.google.mlkit.genai.common, not com.google.mlkit.genai.prompt.
+- Kotlin Sequence does not provide the List takeLast() operation; materialize the filtered history before bounding it.
+- The subsequent unresolved ChatMessage lambda members were cascading inference failures from the sequence operation.
+
+Corrected in commit 4c2c8df6cd4189411fd87da479cc9b1ff98c6b18: import the documented common-package annotation/constants and call toList() before takeLast(). Both Full and Lite compilation failed on the previous head; process-death CI also failed while compiling the same source. The process-death failure is therefore not evidence of a newly discovered lifecycle/replay defect. Fresh exact-head validation is mandatory.
+
+Official API confirmation: https://developers.google.com/android/reference/com/google/mlkit/genai/common/FeatureStatus and https://developers.google.com/ml-kit/genai/prompt/android/get-started.
