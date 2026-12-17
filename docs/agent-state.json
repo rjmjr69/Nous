@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T20:12:00Z",
+  "updated_at_utc": "2026-12-17T20:14:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -41,13 +41,13 @@
     "pr": 210,
     "url": "https://github.com/rjmjr69/Nous/pull/210",
     "branch": "feature/unified-capability-catalog-20261216",
-    "head_sha": "d4302659d71492cfeb8430da3edfacea892e3f78",
+    "head_sha": "05b5832d16c8616d2443d022ef423a3b7c216ec3",
     "code_head_before_ledger_commit": "20f22da7b6bc852910fc457a5b09497727b49c6b",
     "base": "main",
     "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
     "main_is_ancestor": true,
     "purpose": "Build380 keyless-first Android assistant: Gemini Nano where runtime-supported, Full-only optional Qwen3 local inference, safe saved-provider normalization and one-time setup prompt, unified read-only capability catalog, hardened model vault and serialized LiteRT-LM lifecycle.",
-    "status": "BLOCKED",
+    "status": "exact_head_full_lite_and_process_death_running",
     "ahead_behind": {
       "ahead": 530,
       "behind": 0
@@ -55,53 +55,54 @@
     "changed_files": 74,
     "checks": [
       {
-        "name": "Android Full/Lite build, unit tests, lint and R8",
-        "status": "failure",
-        "head_sha": "d4302659d71492cfeb8430da3edfacea892e3f78",
-        "run_id": "50146426079",
-        "job_id": "154632212331",
-        "note": "Stopped in source verification because agent-state.json contained unsupported statuses and stale/missing exact-head SHA evidence; Gradle build tasks did not execute."
+        "name": "Android Full/Lite build, unit tests, lint, R8 and APK assembly",
+        "status": "in_progress",
+        "head_sha": "05b5832d16c8616d2443d022ef423a3b7c216ec3",
+        "run_id": "50146925897",
+        "job_id": "154633950261",
+        "note": "Source verification passed; Full/Lite unit tests, lint, R8 and APK assembly are running."
       },
       {
         "name": "Continuity ledger validation",
-        "status": "failure",
-        "head_sha": "d4302659d71492cfeb8430da3edfacea892e3f78",
-        "run_id": "50146426148",
-        "job_id": "154632217606",
-        "note": "Same ledger schema/evidence mismatch; correcting schema and exact-head references."
+        "status": "success",
+        "head_sha": "05b5832d16c8616d2443d022ef423a3b7c216ec3",
+        "run_id": "50146925959",
+        "job_id": "154633951560",
+        "note": "Passed after correcting evidence-state schema."
       },
       {
         "name": "Docs hygiene",
         "status": "success",
-        "head_sha": "d4302659d71492cfeb8430da3edfacea892e3f78",
-        "run_id": "50146426108",
-        "note": "Passed on this PR validation event."
+        "head_sha": "05b5832d16c8616d2443d022ef423a3b7c216ec3",
+        "run_id": "50146925930",
+        "job_id": "154633950640",
+        "note": "Passed on current PR validation event."
       },
       {
         "name": "Process-death/no-replay",
         "status": "in_progress",
-        "head_sha": "d4302659d71492cfeb8430da3edfacea892e3f78",
-        "run_id": "50146426189",
-        "job_id": "154632212816",
-        "note": "Emulator job still running at last poll."
+        "head_sha": "05b5832d16c8616d2443d022ef423a3b7c216ec3",
+        "run_id": "50146925911",
+        "job_id": "154634019765",
+        "note": "Emulator process-death test still running."
       },
       {
         "name": "Independent PR review",
         "status": "unverified",
-        "note": "23 inline review threads were reported unresolved and latest reviews were COMMENTED; review approval gate remains open."
+        "note": "23 review threads remain unresolved; independent approval not recorded."
       },
       {
         "name": "Fresh Full/Lite APK and owner device acceptance",
         "status": "unverified",
-        "note": "Requires successful current candidate build artifact and device validation."
+        "note": "Await successful build and exact-head artifacts; physical handset validation remains pending."
       }
     ],
     "owner_gates": [
-      "Fix the agent-state schema/evidence validation and rerun exact-head Android Full/Lite and continuity gates.",
-      "Poll process-death/no-replay run 50146426189 to terminal state.",
-      "Resolve all live PR #210 review threads and obtain independent approval.",
-      "Retrieve current-head APKs, inspect package/version/size/SHA-256 and verify on owner handset.",
-      "Preserve Build380 as a debug/test candidate until all release and security gates pass."
+      "Complete current-head Full/Lite unit tests, lint, R8 and APK assembly.",
+      "Complete process-death/no-replay emulator test.",
+      "Retrieve APKs and verify application IDs, version, sizes and SHA-256 before device testing.",
+      "Resolve 23 PR #210 review threads and obtain independent approval.",
+      "Keep Build380 debug/test-only until all acceptance and release gates pass."
     ],
     "next": "Fix candidate SHA alignment in check entries [2..6], rerun continuity and Android Full/Lite; poll process-death. Then retrieve a fresh Build380 artifact and complete owner device acceptance. Keep the AI interoperability research implementation stages owner-gated.",
     "artifact_evidence": {
@@ -753,7 +754,7 @@
     "Independent human approval is required before merge.",
     "Do not merge PR #207 separately; it is consolidated into PR #210."
   ],
-  "next_action": "Correct the continuity ledger to use only allowed evidence states and exact candidate-head SHA values; then rerun Android Full/Lite and continuity, poll process-death/no-replay, and retrieve the newly built Full/Lite APK artifacts only after successful completion.",
+  "next_action": "Poll the current Full/Lite Android CI and process-death emulator jobs to completion; if both pass, download and inspect the exact-head APK artifacts, then continue branch-by-branch reconciliation and review cleanup.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -893,7 +894,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Correct the continuity ledger to use only allowed evidence states and exact candidate-head SHA values; then rerun Android Full/Lite and continuity, poll process-death/no-replay, and retrieve the newly built Full/Lite APK artifacts only after successful completion.",
+  "next": "Poll the current Full/Lite Android CI and process-death emulator jobs to completion; if both pass, download and inspect the exact-head APK artifacts, then continue branch-by-branch reconciliation and review cleanup.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
