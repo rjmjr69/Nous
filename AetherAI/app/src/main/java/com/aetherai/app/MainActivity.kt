@@ -9844,58 +9844,72 @@ exportTarget?.let { (chatTitle, chatMessages) ->
             }
         )
         if (showStarterDownloadConfirm) {
+            fun startStarterDownload(allowMetered: Boolean) {
+                if (!allowMetered && !LocalDeviceProvider.hasUnmeteredNetwork(context)) {
+                    starterDownloadStatus = "No Wi-Fi/unmetered connection detected. Connect to Wi-Fi or explicitly choose Use mobile data (347 MB)."
+                    return
+                }
+                showStarterDownloadConfirm = false
+                starterDownloadBusy = true
+                starterDownloadProgressBytes = 0L
+                starterDownloadStatus = "Preparing secure download…"
+                starterDownloadJob = scope.launch {
+                    try {
+                        LocalDeviceProvider.downloadVerifiedStarterModel(
+                            context = context,
+                            allowMetered = allowMetered
+                        ) { downloaded, total ->
+                            starterDownloadProgressBytes = downloaded
+                            starterDownloadStatus =
+                                "Downloading ${LocalDeviceProvider.formatByteSize(downloaded)} of ${LocalDeviceProvider.formatByteSize(total)}"
+                        }.onSuccess { info ->
+                            localModelPath = info.absolutePath
+                            localFallbackEnabled = true
+                            selectedProvider = "local_device"
+                            prefs.edit()
+                                .putString("local_model_path", info.absolutePath)
+                                .putBoolean("local_ai_fallback_enabled", true)
+                                .putString("provider", "local_device")
+                                .apply()
+                            importedLocalModels = LocalDeviceProvider.listImportedModels(context)
+                            localEngineStatus = "Ready: ${info.name} (${info.sizeFormatted}) · SHA-256 verified"
+                            starterDownloadStatus = "Ready: ${info.name} installed and verified."
+                        }.onFailure { failure ->
+                            starterDownloadStatus = failure.message ?: "Starter model download failed."
+                            error = starterDownloadStatus
+                        }
+                    } catch (cancelled: CancellationException) {
+                        starterDownloadStatus = "Download cancelled. The incomplete file was discarded."
+                        throw cancelled
+                    } finally {
+                        starterDownloadBusy = false
+                        starterDownloadJob = null
+                    }
+                }
+            }
             AlertDialog(
                 onDismissRequest = { if (!starterDownloadBusy) showStarterDownloadConfirm = false },
                 containerColor = Panel,
                 title = { Text("Download the Qwen3 starter model?", color = Cyan, fontWeight = FontWeight.Bold) },
                 text = {
                     Text(
-                        "Download 347 MB over the current connection and store it in NOUS's private model folder. The file is Apache 2.0 and its exact size and SHA-256 are verified before it is accepted. Wi-Fi is recommended. No API key or account is required.",
+                        "Download 347 MB into NOUS's private model folder. By default this is Wi-Fi/unmetered only. Mobile data is a separate explicit choice and may consume 347 MB of your plan. The Apache 2.0 file is checked against its exact size and SHA-256. No API key or account is required.",
                         color = Muted,
                         fontSize = 12.sp,
                         lineHeight = 18.sp
                     )
                 },
                 confirmButton = {
-                    TextButton(
-                        enabled = !starterDownloadBusy,
-                        onClick = {
-                            showStarterDownloadConfirm = false
-                            starterDownloadBusy = true
-                            starterDownloadProgressBytes = 0L
-                            starterDownloadStatus = "Preparing secure download…"
-                            starterDownloadJob = scope.launch {
-                                try {
-                                    LocalDeviceProvider.downloadVerifiedStarterModel(context) { downloaded, total ->
-                                        starterDownloadProgressBytes = downloaded
-                                        starterDownloadStatus =
-                                            "Downloading ${LocalDeviceProvider.formatByteSize(downloaded)} of ${LocalDeviceProvider.formatByteSize(total)}"
-                                    }.onSuccess { info ->
-                                        localModelPath = info.absolutePath
-                                        localFallbackEnabled = true
-                                        selectedProvider = "local_device"
-                                        prefs.edit()
-                                            .putString("local_model_path", info.absolutePath)
-                                            .putBoolean("local_ai_fallback_enabled", true)
-                                            .putString("provider", "local_device")
-                                            .apply()
-                                        importedLocalModels = LocalDeviceProvider.listImportedModels(context)
-                                        localEngineStatus = "Ready: ${info.name} (${info.sizeFormatted}) · SHA-256 verified"
-                                        starterDownloadStatus = "Ready: ${info.name} installed and verified."
-                                    }.onFailure { failure ->
-                                        starterDownloadStatus = failure.message ?: "Starter model download failed."
-                                        error = starterDownloadStatus
-                                    }
-                                } catch (cancelled: CancellationException) {
-                                    starterDownloadStatus = "Download cancelled. The incomplete file was discarded."
-                                    throw cancelled
-                                } finally {
-                                    starterDownloadBusy = false
-                                    starterDownloadJob = null
-                                }
-                            }
-                        }
-                    ) { Text("Confirm download", color = Cyan) }
+                    Column(horizontalAlignment = Alignment.End) {
+                        TextButton(
+                            enabled = !starterDownloadBusy,
+                            onClick = { startStarterDownload(allowMetered = false) }
+                        ) { Text("Download on Wi-Fi", color = Cyan) }
+                        TextButton(
+                            enabled = !starterDownloadBusy,
+                            onClick = { startStarterDownload(allowMetered = true) }
+                        ) { Text("Use mobile data · 347 MB", color = Color(0xFFFBBF24)) }
+                    }
                 },
                 dismissButton = {
                     TextButton(
