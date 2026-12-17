@@ -413,3 +413,7 @@ Removed the dead standalone GitHub App Factory implementation and test after the
 ### Social integration simplified to native Android sharing — 2026-12-17
 
 Removed the embedded login/session browser, WebView cookies, authenticated scraping compatibility and stale OpenSocialSession command. Keep only text-draft handoff to an installed social app or Android Sharesheet; the owner reviews and publishes in the destination app. This aligns NOUS with Android-native interoperability and reduces credential/session handling. Actual APK size savings require R8/artifact evidence.
+
+### Remove unused prompt-template catalogue — 2026-12-17
+
+Removed `PromptTemplateLibrary.kt` after confirming its symbols had no production call sites. The static template catalogue duplicated the chat-first dynamic capability-discovery model. Underlying workflows remain. Actual APK savings require R8 and artifact evidence.
