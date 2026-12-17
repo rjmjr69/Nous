@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T23:16:35.796Z",
+  "updated_at_utc": "2026-12-17T23:27:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -42,7 +42,7 @@
     "base_sha": "5a9aebe42ba0887e8b9835565b41ee45b9c7fadc",
     "main_is_ancestor": true,
     "purpose": "Build381 Adaptive Flow conversation/composer, local capability inventory, Copy Chat provenance and bounded redaction.",
-    "status": "BRANCH_VERIFIED_PENDING_INDEPENDENT_REVIEW_AND_OWNER_DEVICE_ACCEPTANCE",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_PASSED",
     "ahead_behind": {
       "ahead": 65,
       "behind": 0
@@ -86,7 +86,8 @@
       "Independent review and blocking-finding disposition.",
       "Inspect Full/Lite APK artifact and verify provenance, package IDs, version metadata, sizes and SHA-256.",
       "Owner visual/accessibility acceptance on Galaxy S23 remains separate from CI."
-    ]
+    ],
+    "code_head_before_ledger_commit": "e02b20e4865c157c4923abfd9d4552ac06e24bca"
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -455,7 +456,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Poll exact-head CI for PR234 after the documentation checkpoint; inspect remaining CodeRabbit findings; download and verify PR230 Build381 Full/Lite artifacts; obtain independent review and owner device acceptance; then integrate PR230 first, PR233/232 as reviewed independent candidates, and rebase PR234 onto the resulting main before its final Build382 validation.",
+  "next_action": "Rerun exact-head Full/Lite CI, process-death/no-replay, docs hygiene and continuity for PR234 after the SMS status import and ledger-schema repair; then port the verified PR233 ADB readiness recovery into the stacked branch if emulator readiness remains the only process-death blocker. Inspect PR230 artifact 17170987493, obtain independent review and Galaxy S23 visual/accessibility acceptance, then merge PR230 before rebasing and validating PR234.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
