@@ -1,3 +1,23 @@
+# NOUS AI backend interoperability research — 2026-12-17
+
+**Owner direction:** Research other free/on-device/online AI resources that can complement NOUS while NOUS remains the sole front-facing assistant and users do not need to open Gemini/ChatGPT apps. Findings and staged recommendations are documented in [FREE_AI_BACKENDS_AND_CHATBOT_INTEROP_RESEARCH_2026-12-17.md](FREE_AI_BACKENDS_AND_CHATBOT_INTEROP_RESEARCH_2026-12-17.md) and summarized in [ANDROID_AGENT_BRIDGE_RESEARCH.md](ANDROID_AGENT_BRIDGE_RESEARCH.md).
+
+**Key findings:**
+- No supported free background API exists for silently querying the consumer ChatGPT or Gemini apps. Do not scrape their UIs, reuse sessions/cookies or call private endpoints.
+- Best keyless local route: ML Kit GenAI / Gemini Nano via Android AICore when runtime-supported. The project handset is Galaxy S23 class / SM-S911U1; current research says direct Gemini Nano support is not listed for this device, so runtime probing and fallback are mandatory.
+- Existing LiteRT-LM + optional open-weight model work remains the reliable offline path; keep model weights opt-in and manual tool proposals only.
+- Best official cloud Gemini candidate: Firebase AI Logic with Gemini Developer API on Spark. It avoids embedding a Gemini API key in the APK through Google's managed authorization/App Check, but needs a developer-owned Firebase project, production App Check, cloud-egress consent and strict no-billing guardrails.
+- OpenRouter free variants and Cloudflare Workers AI are quota-limited, account/service-dependent optional routes; Hugging Face currently lists no included Inference Provider credits for Free users.
+- ChatGPT subscription is separate from OpenAI API billing; do not claim ChatGPT Free/Plus provides a free NOUS API.
+- Android AppFunctions is the supported Gemini/system-assistant-to-NOUS bridge after Connected Apps requirements. It does not grant NOUS ordinary cross-app AppFunctions privileges.
+- Google ADK Kotlin is a POC candidate only; it must not replace AgentToolRegistry, AgentTaskExecutor or existing provider abstractions.
+
+**Recommended sequence:** preserve the current ML Kit and LiteRT-LM adapters; verify AICore on the actual handset; prototype Firebase AI Logic behind AiProvider with Spark-only/no-billing enforcement; then optionally test paired Ollama/LM Studio LAN endpoints. Keep OpenRouter/Cloudflare optional and credential/quota gated. All models/agents remain untrusted proposers; NOUS owns authorization and execution.
+
+**Current candidate:** PR #210 / Build380 remains unmerged. The documentation-only research update changes the PR head and requires exact-head docs hygiene, continuity, Android Full/Lite and process-death reruns before treating the candidate as validated. No cloud provider, API key, Firebase project, billing account, permission, endpoint or background service was enabled by this research.
+
+---
+
 # Build380 owner feedback — model-download navigation and persistent transfer controls — 2026-12-17
 
 **Owner device acceptance:** The owner installed Build380 Full and confirmed ordinary questions return answers. The owner also confirmed NOUS visibly reports its actions/recovery path, including agent rollbacks. This confirms ordinary Full Q&A on the owner's phone; optional Qwen3 local inference remains unverified.
