@@ -187,3 +187,80 @@ Official Android platform contract: AppFunctionService is system-bound using the
 ## Consolidation note — 2026-12-13 UTC
 
 The AppFunctions runtime, Android manifest registration, exposure policy, owner-session gating and tests from PRs #169/#170 have been carried into the single Build378 integration candidate PR #171. The external Google Connected Apps preview, Play listing linkage, tester enrollment and physical Android 16+ acceptance remain unverified owner/platform gates; implementation of AppFunctions alone does not establish Gemini availability on a device.
+
+
+## Current implementation and interoperability revalidation — 2026-12-16
+
+**Baseline checked:** main `d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed`; current app baseline Build378 / versionCode 378. This section supersedes older statements in this document that the AppFunctions service or MCP client are only present on a feature branch.
+
+### Findings from the current main source
+
+- AppFunctions is already implemented on main. `BaseNousAppFunctionService` exposes only bounded public read-only search and HTTPS source preview; `NousAppFunctionExposurePolicy` requires API 36+, explicit allowlisting, an executable registry handler, free/zero-cost status, read-only risk, no capability requirements, no extra permissions/connections, an unlocked owner session, non-guest mode and the default-off owner setting.
+- The AppFunctions service routes through `NousAgentToolRuntime` and repeats authorization immediately before dispatch and before returning results. Do not duplicate this service or widen its exposure as part of the next phase.
+- The app already depends on the official Kotlin MCP SDK and uses `McpSdkConnectorClient`. Context7 and Penpot have host-authored profiles; generic MCP endpoints are discovery-only. `McpToolApprovalStore` pins reviewed tool definitions, but a pin is not an execution grant and does not create a generic adapter.
+- The Full flavor already includes LiteRT-LM and `LocalDeviceProvider`; `LocalEngineHolder` selects NPU/GPU/CPU and streams local inference. The current local conversation path does not yet bridge model-generated tool calls into `AgentToolRegistry`.
+- A2A is not currently implemented as an agent-client protocol. Add it as a separate remote-agent adapter; do not conflate A2A task delegation with MCP tool invocation.
+
+### Device-specific local inference: Galaxy S23 / Snapdragon 8 Gen 2
+
+- The owner test device identifier observed in the ChatGPT Android session is Galaxy S23 class (SM-S911U1); its Qualcomm platform is Snapdragon 8 Gen 2 / SM8550.
+- Google's LiteRT-LM Qualcomm NPU guide lists a Gemma 3 1B 4-bit model for SM8550 at approximately 657 MB and an optimized 1,280-token context. Use only the matching chipset bundle; model packages are downloaded/imported separately and must never be bundled in the APK.
+- The current NOUS model catalog already lists Gemma 3 1B as a 6–8 GB RAM class local model. Full flavor is required; Lite flavor intentionally omits the local inference runtime.
+- The current `LocalEngineHolder` tries NPU, then GPU, then CPU for AUTO on Qualcomm, but the exact NPU result depends on compatible QNN/QAIRT runtime libraries and the exact model bundle. Verify actual backend initialization and sustained thermals on the S23; do not label NPU acceleration based only on SoC detection.
+- Keep model import owner-initiated, opt-in and storage/RAM-preflighted. Default install remains zero model weights. Do not auto-download a 657 MB model.
+- The current FunctionGemma 270M catalog entry says “Fast tool & command execution”. Google's LiteRT-LM model table describes FunctionGemma-270M as a base model requiring fine-tuning; the downloadable TinyGarden-270M is a demo. Correct the catalog description or clearly label this as experimental until the exact model card and tool-call quality are verified.
+
+### Safe local-agent adapter
+
+1. Use the existing Full-flavor LiteRT-LM engine and a model validated for tool calling (first candidate: the SM8550 Gemma 3 1B bundle).
+2. Register only a bounded set of tool schemas derived from the existing `AgentToolRegistry`; never let a model create/register handlers.
+3. Set LiteRT-LM `ConversationConfig.automaticToolCalling = false`. Parse returned tool calls in NOUS, validate tool name and JSON arguments, then dispatch only through `AgentToolRegistry` / `AgentTaskExecutor`.
+4. Apply owner-session, guest, capability, permission, cost, provenance and approval checks at final handler entry. Read-only tools can be available within the normal policy; local writes and external communication require exact-action owner approval.
+5. Bound tool rounds, input/output bytes, tokens, time and memory. Reject malformed/unknown calls and return a safe tool error to the model. Never execute a model-proposed Android intent directly.
+6. Test with airplane mode on, cold start, model unload/reload, low RAM, app backgrounding, owner lock, guest mode, malformed arguments, repeated calls and cancellation.
+
+### AICore / Gemini Nano agent API
+
+- ML Kit GenAI AgentRunner provides a separate on-device agent loop powered by Gemini Nano, with typed tools, session management and bounded turns. It is a preview API and Google requires the device/account to meet the current AICore eligibility requirements.
+- The current published direct model/agent support list does not include the Galaxy S23 / SM8550. Do not make it a required runtime or advertise it as available on this device. Add only a capability-probed optional adapter if Samsung/Google later add explicit support.
+- Galaxy AI availability in Samsung's consumer UI is not evidence that third-party applications can call a general Galaxy AI model API.
+
+### Android cross-app capabilities
+
+- AppFunctions is primarily a provider surface: NOUS can expose its own approved functions to an authorized system agent. It does not grant an ordinary third-party NOUS process blanket permission to discover/execute every other app's functions.
+- Cross-package discovery/execution requires the platform's AppFunctions permission and package visibility/runtime allowlisting. A manifest permission declaration alone is not proof of access. Do not bypass Android's system-assistant trust model.
+- For app-specific operations without an AppFunctions grant, use documented Android intents, deep links, shortcuts or vendor APIs. Use the system chooser/confirmation for consequential actions. Accessibility automation is not a substitute for a supported app API and must remain a separately consented, narrow capability.
+
+### Remote agents: A2A and MCP are complementary
+
+- Use **A2A** when delegating a goal to an independent agent. Discover a user-approved HTTPS Agent Card (well-known `/.well-known/agent-card.json` or a pinned URL), inspect its skills and authentication requirements, submit a task, then consume task state, streaming updates and artifacts. Authentication remains transport-level OAuth/API-key policy; the Agent Card is discovery metadata, not proof of trust.
+- Use **MCP** when an agent/model needs a specific tool or data source. Continue the existing Kotlin SDK client and host-authored connector profiles. Generic discovery must not become arbitrary execution. Require HTTPS, OAuth 2.1/PKCE S256 and resource-bound tokens where supported, strict endpoint/DNS/redirect policy, tool-definition fingerprint pins, argument validation, provenance and execution-time owner authorization.
+- Do not forward Gemini/OpenRouter/API keys to a remote agent. Each agent/server gets its own audience-bound credential, held in the encrypted vault and sent only to its registered endpoint.
+- A2A task outputs are untrusted proposals/evidence. They cannot grant permissions, change routing policy, register tools, or directly invoke phone actions. NOUS verifies artifacts and sources and asks the owner before consequential local actions.
+- Start with a curated, owner-configured agent list rather than an open public agent marketplace. Unknown agents are inspect-only until reviewed.
+
+### Samsung-specific integration
+
+- There is no verified generic third-party API in the reviewed Samsung documentation for NOUS to invoke the Galaxy AI model itself on an S23.
+- Bixby supports capsules and remote HTTP endpoints; this is a way to expose selected NOUS capabilities *to Bixby*, not a general API for NOUS to commandeer Bixby's reasoning. Treat as a later optional integration requiring a Samsung capsule and hosted endpoint.
+- SmartThings offers a documented cloud API with OAuth 2.0 and granular scopes for locations/devices/commands. It is the supported route for Samsung smart-home device control; use narrow read scopes first and ask for explicit owner approval before command scopes. The service-integration app registration requires developer-console setup and a publicly reachable HTTPS callback; confirm current program/account eligibility before committing to it.
+- For native phone functions, prefer Android platform intents and explicitly permissioned APIs over screen scraping.
+
+### Recommended implementation order
+
+1. Preserve Build379 chat recovery and verify it on the owner's S23; do not combine that release repair with new agent protocol code.
+2. Add a Full-only local LiteRT-LM manual-tool-call adapter backed by `AgentToolRegistry`; import the matching SM8550 Gemma 3 1B bundle only after explicit owner consent. This is the first practical offline agent path.
+3. Complete the existing AppFunctions device test on Android 16+ and test Gemini Connected Apps preview enrollment; keep the exposed functions read-only and default-off.
+4. Extend the existing MCP client with one additional host-authored read-only profile only when there is a concrete service/use case and a documented auth path.
+5. Add a minimal A2A client for pinned Agent Cards, one task at a time, polling first and streaming second. Keep remote delegation read-only and bounded initially.
+6. Evaluate SmartThings OAuth and Bixby capsule integration as separate optional workstreams after the core routing and local agent pass acceptance.
+
+### Acceptance gates
+
+- Offline chat returns a real answer with Wi-Fi/mobile data disabled.
+- Local model calls a registered read-only tool; NOUS manually validates and dispatches it through the registry; unknown tools and malformed arguments are rejected.
+- Owner lock, guest mode, revocation, and cancellation stop calls at final handler entry.
+- No credentials appear in model context, logs, diagnostics, or A2A/MCP payloads except the endpoint-specific token in the HTTPS authorization header.
+- S23 telemetry records actual backend (NPU/GPU/CPU), model file fingerprint, cold-start time, first-token latency, tokens/sec, peak memory and thermal behavior.
+- Remote A2A tests cover Agent Card spoofing, endpoint changes, TLS failure, auth-required state, timeout, cancellation, duplicate/replayed task, oversized artifacts and malicious instructions in returned content.
+- Full/Lite builds, unit tests, lint, SBOM/OSV, exact-head CI and owner-device acceptance pass before release claims.
