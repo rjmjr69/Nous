@@ -18,7 +18,8 @@ data class OpenRouterToolLoopResult(
     val lastEvent: StreamRouteEvent?,
     val toolRounds: Int,
     val toolCallsExecuted: Int,
-    val stopReason: String? = null
+    val stopReason: String? = null,
+    val toolTrace: List<String> = emptyList()
 )
 
 /**
@@ -65,6 +66,7 @@ class OpenRouterChatToolLoopCoordinator(
         var callsExecuted = 0
         var localNoteActionExecuted = false
         var aggregateOutputChars = 0
+        val toolTrace = mutableListOf<String>()
         var lastProviderId = ""
         var lastEvent: StreamRouteEvent? = null
         val usedCallIds = mutableSetOf<String>()
@@ -113,7 +115,7 @@ class OpenRouterChatToolLoopCoordinator(
             }
             val calls = finalEvent.toolCalls
             if (calls.isEmpty()) {
-                return OpenRouterToolLoopResult(lastProviderId, lastEvent, rounds, callsExecuted)
+                return OpenRouterToolLoopResult(lastProviderId, lastEvent, rounds, callsExecuted, toolTrace = toolTrace.toList())
             }
             if (activeOptions.toolDefinitions.isEmpty()) {
                 return OpenRouterToolLoopResult(
@@ -223,6 +225,7 @@ class OpenRouterChatToolLoopCoordinator(
                     break
                 }
 
+                toolTrace += "${call.name}: ${result.status} — ${result.message.take(240)}"
                 val payload = runCatching {
                     JSONObject()
                         .put("status", result.status.name)
@@ -271,7 +274,7 @@ class OpenRouterChatToolLoopCoordinator(
 
             if (stopAfterResults != null) {
                 return OpenRouterToolLoopResult(
-                    lastProviderId, lastEvent, rounds, callsExecuted, stopAfterResults
+                    lastProviderId, lastEvent, rounds, callsExecuted, stopAfterResults, toolTrace.toList()
                 )
             }
             if (!OpenRouterToolTranscript.canContinue(rounds, callsExecuted)) {
