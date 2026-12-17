@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T17:05:00Z",
+  "updated_at_utc": "2026-12-17T17:25:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -38,13 +38,13 @@
     "pr": 210,
     "url": "https://github.com/rjmjr69/Nous/pull/210",
     "branch": "feature/unified-capability-catalog-20261216",
-    "head_sha": "363e0209dda2e2f14630cf6a7e424b4e8cd01baa",
-    "code_head_before_ledger_commit": "be60b7320fde798cb4dd5656b26950807111edab",
+    "head_sha": "7161061312fd5b250ac53c0192ed961d7a8c2ddb",
+    "code_head_before_ledger_commit": "1bdf303d36d2d8633d2aabbaf7844521e39dc914",
     "base": "main",
     "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
     "main_is_ancestor": true,
     "purpose": "Build380 keyless-first Android assistant: Gemini Nano where runtime-supported, Full-only optional Qwen3 local inference, safe saved-provider normalization and one-time setup prompt, unified read-only capability catalog, hardened model vault and serialized LiteRT-LM lifecycle.",
-    "status": "OWNER_FULL_QA_ACCEPTED_DOWNLOAD_NAVIGATION_FIX_AWAITING_CI",
+    "status": "OWNER_FULL_QA_ACCEPTED_DOWNLOAD_FIX_IMPLEMENTED_PENDING_VALIDATION",
     "ahead_behind": {
       "ahead": 421,
       "behind": 0
@@ -86,18 +86,25 @@
         "status": "implemented_pending_ci_and_device_test",
         "head_sha": "be60b7320fde798cb4dd5656b26950807111edab",
         "note": "Android Back/outside dismissal and explicit Run in background action close the guide while download coroutine remains in parent screen scope. Cancel download remains separate. Physical transfer-continuity test is pending."
+      },
+      {
+        "name": "Dismissible model download guide, persistent progress, serialized transfer and concurrency test",
+        "status": "implemented_pending_exact_head_ci_and_device_test",
+        "head_sha": "1bdf303d36d2d8633d2aabbaf7844521e39dc914",
+        "note": "Back/outside dismissal and Close · keep downloading action close guide while transfer continues in parent NOUS screen scope. Progress/failure/cancellation mirrored to localEngineStatus. LocalModelDownloadGate serializes transfers; concurrency unit test added. Fresh CI/device acceptance not yet observed."
       }
     ],
     "owner_gates": [
-      "Verify the model-download guide can be closed during Wi-Fi and owner-approved mobile-data transfers, download continues, cancel still cancels, completion/error is visible, and reopening cannot launch a duplicate transfer.",
-      "Test optional Qwen3 0.6B local setup/inference on the S23 Ultra; Gemini Nano direct support is not listed for this device.",
+      "Physical-device verify Back/Close during Qwen3 transfer, continued progress after guide closes, cancel/partial cleanup, reopening and duplicate-download prevention.",
+      "Run exact-head Full/Lite Android CI, lint/R8/size/SBOM/OSV and process-death/no-replay for the serialized download/navigation fix.",
+      "Test optional Qwen3 0.6B local setup/inference; Gemini Nano direct support is not listed for Galaxy S23 Ultra.",
       "Verify signing/install compatibility and 16 KB alignment; test answer correctness, RAM, thermal and battery behavior.",
-      "Obtain independent human approval; automated COMMENTED reviews do not satisfy approval. All 23 inline review threads were previously resolved.",
+      "Obtain independent human approval; automated COMMENTED reviews do not satisfy approval.",
       "Bind Context7 query-docs and resolve-library-id review/fingerprints together, and bind Penpot inspection approval/fingerprint to the actual fixed bridge definition.",
-      "Archive verified Full/Lite APKs, source, diagnostics and SBOM in Dropbox.",
+      "Archive the updated verified Full/Lite APKs, source, diagnostics and SBOM in Dropbox.",
       "After owner/device and review gates, merge PR #210, verify resulting main SHA, and run post-merge main CI before declaring Build380 integrated."
     ],
-    "next": "Run fresh Full/Lite Android CI and process-death tests on the download-guide fix; then verify on owner device that closing the guide leaves the download active, cancellation works, and reopen does not permit duplicate download. Continue Context7/Penpot approval review and integration gates.",
+    "next": "Obtain fresh exact-head CI for the model download navigation/serialization changes; verify physical-device close/continue/cancel/reopen behavior; produce a new Full/Lite test APK. Then complete remaining Context7/Penpot approval, independent review and merge gates.",
     "artifact_evidence": {
       "workflow_run_id": "50093596931",
       "workflow_run_number": 4214,
@@ -150,12 +157,12 @@
       "attestation": "DEFERRED_UNTIL_RELEASE"
     },
     "owner_device_acceptance": {
-      "status": "PASS",
+      "status": "PASS_FOR_FULL_QA",
       "build": "Build380 Full Debug",
       "version": "1.10.326",
       "package": "com.aetherai.app",
-      "owner_feedback": "Installed successfully; ordinary questions return answers; NOUS visibly reports its actions/recovery activity including agent rollbacks.",
-      "limitations": "Does not prove local Qwen3 inference or Gemini Nano availability on the device."
+      "owner_feedback": "Installed successfully; ordinary questions return answers; NOUS visibly reports its actions/recovery path including agent rollbacks.",
+      "limitations": "Does not establish Qwen3 local inference, Gemini Nano availability, or acceptance of the new download-navigation fix."
     }
   },
   "component_branch_evidence": {
@@ -739,7 +746,7 @@
     "Independent human approval is required before merge.",
     "Do not merge PR #207 separately; it is consolidated into PR #210."
   ],
-  "next_action": "Validate Build380 download-guide navigation fix with exact-head Full/Lite Android CI and physical device transfer-continuity/cancellation/reopen tests. Do not merge until review and remaining acceptance gates pass.",
+  "next_action": "Run fresh exact-head Full/Lite Android CI and process-death validation for model download guide dismissal, persistent status, serialized transfer and regression test; then physical-device verify and produce updated APK.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -797,13 +804,14 @@
     }
   },
   "last_completed": {
-    "action": "Owner physically installed Build380 Full, confirmed ordinary Q&A works and agent/recovery actions are visible; fixed inability to leave optional model download guide while download is active.",
+    "action": "Owner confirmed Build380 Full ordinary Q&A and agent/recovery reporting; fixed optional model guide exit, persistent download status, and duplicate-download race protection with concurrency test.",
     "evidence": [
       "owner_device_acceptance:Build380_Full_QA_PASS",
-      "pr:210",
-      "ui_fix_commit:be60b7320fde798cb4dd5656b26950807111edab",
-      "changelog_commit:47057013834dfd297958648b0a3367f9b0fa9ed9",
-      "active_handoff_commit:363e0209dda2e2f14630cf6a7e424b4e8cd01baa"
+      "ui_fix:be60b7320fde798cb4dd5656b26950807111edab",
+      "download_gate:1bdf303d36d2d8633d2aabbaf7844521e39dc914",
+      "concurrency_test:LocalDeviceProviderTest.starterModelDownloadGateSerializesConcurrentTransfers",
+      "changelog:6e2e5ab2e086faea73f3c71eb2c39eed667cc02f",
+      "handoff:7161061312fd5b250ac53c0192ed961d7a8c2ddb"
     ]
   },
   "mainline_validation": {
@@ -877,7 +885,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Validate Build380 download-guide navigation fix with exact-head Full/Lite Android CI and physical device transfer-continuity/cancellation/reopen tests. Do not merge until review and remaining acceptance gates pass.",
+  "next": "Run fresh exact-head Full/Lite Android CI and process-death validation for model download guide dismissal, persistent status, serialized transfer and regression test; then physical-device verify and produce updated APK.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
