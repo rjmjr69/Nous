@@ -252,3 +252,12 @@ Owner selected a hybrid of concepts 2 and 3, with concept 3's outer rings remove
 ## Header refinement — 2026-12-17
 
 ChatTopBar now presents the ringless Aether Seed without an enclosing circular frame or detached glints, removes the continuous idle logo-glow loop, and uses the original NOUS More glyph with a 48dp target. Existing menu actions are preserved. Exact-head validation and physical-device visual/accessibility acceptance are pending.
+
+
+## 2026-12-17 — fresh validation restart after continuity-ledger correction
+
+- The first current Build380 Android CI attempt reached source verification and was stopped by an invalid `docs/agent-state.json` evidence schema; no Gradle compile/test result was produced by that attempt.
+- Corrected the ledger to use validator-approved statuses and exact candidate-head references. The continuity gate subsequently passed; docs hygiene also passed.
+- A later PR-head update superseded/cancelled the in-flight Android and process-death jobs before APK assembly and emulator completion. No APK artifact was produced by that attempt.
+- This changelog commit deliberately restarts exact-head Android validation after the GUI and continuity changes. Do not treat earlier Build380 APK artifacts as containing the Aether Seed header refinement.
+- Release remains blocked on Full/Lite unit tests, lint, R8, APK size/metadata, process-death/no-replay, review resolution and physical-device acceptance.
