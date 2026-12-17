@@ -184,3 +184,13 @@ After the five source/UI trims, the app production Kotlin file count is 127 (bas
 ## Process-death CI emulator reliability — 2026-12-17
 
 The Android process-death test now installs the Lite debug variant instead of Full. The probe exercises the shared agent/process-lifecycle code and does not need LiteRT-LM; installing Full pulled in large x86_64 LiteRT native libraries and repeatedly stalled PackageManager on the API 30 AOSP test emulator before the probe could run. Lite keeps the same debug-only agent crash-probe service/activity but removes the unrelated local-inference native payload. The install preflight now has a bounded 45-second window and up to three attempts; APK install is bounded at 120 seconds. The test package ID is com.aetherai.app.lite while component class names remain in the com.aetherai.app namespace. This is an infrastructure correction, not a skipped or weakened process-death assertion.
+
+
+## Question-routing and keyless onboarding repair — 2026-12-17
+
+- Provider failure policy now distinguishes retry/failover eligibility from quota/availability classification. `UNSUPPORTED_CAPABILITY` advances to the next eligible provider when automatic fallback is enabled; this fixes the Gemini Nano-unavailable-on-device case that previously stopped before Pollinations could answer.
+- Added regression tests for both one-shot and streaming routes: Gemini Nano returns unsupported capability, then the free Pollinations route succeeds before any partial answer is emitted.
+- First-run onboarding now presents keyless mode as the default. Provider credentials are explicitly optional advanced configuration; no paid route is enabled without owner approval.
+- Gemini Nano Prompt API requests use bounded typed USER/MODEL turns, a separate SystemInstruction, a maximum 10-turn/8,000-character history, and a 1,024-token output ceiling. Tool/protocol transcripts are excluded.
+- Local LiteRT-LM prompt history now uses the same safety limits and excludes tool/protocol transcripts. The system instruction is passed separately through ConversationConfig rather than mixed into ordinary user content.
+- The unsupported-device fallback is a code-level fix; it is not considered accepted until exact-head tests pass and a real device returns an answer.
