@@ -609,3 +609,165 @@ private fun Modifier.androidx_graphics_clip(cut: Dp): Modifier {
     }
     return this.then(Modifier.clip(chamferShape))
 }
+
+
+/**
+ * Original NOUS identity mark: the Aether Sigil.
+ *
+ * Drawn from vector primitives at runtime (no stock icon/font/image dependency).
+ * Motion is intentionally low-frequency and confined to the idle welcome state.
+ */
+@Composable
+fun NousAetherSigil(
+    modifier: Modifier = Modifier,
+    size: Dp = 116.dp,
+    accent: Color = Color(0xFF58E6F2),
+    secondary: Color = Color(0xFFB58CFF)
+) {
+    val motion = androidx.compose.animation.core.rememberInfiniteTransition(label = "nous-aether-sigil")
+    val orbit by motion.animateFloat(
+        initialValue = -24f,
+        targetValue = 336f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            animation = androidx.compose.animation.core.tween(28000, easing = androidx.compose.animation.core.LinearEasing),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Restart
+        ),
+        label = "sigil-orbit"
+    )
+    val breathe by motion.animateFloat(
+        initialValue = 0.78f,
+        targetValue = 1f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            animation = androidx.compose.animation.core.tween(2400, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
+        ),
+        label = "sigil-breathe"
+    )
+    Canvas(modifier = modifier.size(size)) {
+        val center = Offset(this.size.width * 0.5f, this.size.height * 0.5f)
+        val unit = minOf(this.size.width, this.size.height)
+        val outer = unit * 0.43f
+        val glowRadius = outer * 1.42f
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(accent.copy(alpha = 0.20f * breathe), secondary.copy(alpha = 0.075f * breathe), Color.Transparent),
+                center = center,
+                radius = glowRadius
+            ),
+            radius = glowRadius,
+            center = center
+        )
+        drawCircle(
+            color = accent.copy(alpha = 0.15f),
+            radius = outer * 0.91f,
+            center = center,
+            style = Stroke(width = unit * 0.006f)
+        )
+        drawArc(
+            brush = Brush.sweepGradient(listOf(accent.copy(alpha = 0.95f), secondary.copy(alpha = 0.88f), accent.copy(alpha = 0.18f), accent.copy(alpha = 0.95f)), center),
+            startAngle = orbit,
+            sweepAngle = 218f,
+            useCenter = false,
+            topLeft = Offset(center.x - outer, center.y - outer),
+            size = androidx.compose.ui.geometry.Size(outer * 2f, outer * 2f),
+            style = Stroke(width = unit * 0.026f, cap = StrokeCap.Round)
+        )
+        drawArc(
+            color = secondary.copy(alpha = 0.62f),
+            startAngle = orbit + 168f,
+            sweepAngle = 142f,
+            useCenter = false,
+            topLeft = Offset(center.x - outer * 0.70f, center.y - outer * 0.70f),
+            size = androidx.compose.ui.geometry.Size(outer * 1.40f, outer * 1.40f),
+            style = Stroke(width = unit * 0.012f, cap = StrokeCap.Round)
+        )
+        val weave = Path().apply {
+            moveTo(center.x - outer * 0.48f, center.y + outer * 0.18f)
+            cubicTo(center.x - outer * 0.72f, center.y - outer * 0.40f, center.x + outer * 0.12f, center.y - outer * 0.76f, center.x + outer * 0.46f, center.y - outer * 0.18f)
+            cubicTo(center.x + outer * 0.78f, center.y + outer * 0.38f, center.x - outer * 0.06f, center.y + outer * 0.76f, center.x - outer * 0.48f, center.y + outer * 0.18f)
+        }
+        drawPath(
+            path = weave,
+            brush = Brush.linearGradient(listOf(accent, secondary, accent), start = Offset(center.x - outer, center.y - outer), end = Offset(center.x + outer, center.y + outer)),
+            style = Stroke(width = unit * 0.033f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        )
+        drawCircle(
+            brush = Brush.radialGradient(listOf(Color.White.copy(alpha = 0.98f), accent.copy(alpha = 0.90f), secondary.copy(alpha = 0.72f))),
+            radius = outer * 0.115f * breathe,
+            center = center
+        )
+        val sparkAngles = listOf(orbit + 18f, orbit + 146f, orbit + 248f)
+        sparkAngles.forEachIndexed { index, angle ->
+            val radians = Math.toRadians(angle.toDouble())
+            val distance = outer * if (index == 1) 0.96f else 0.82f
+            val point = Offset(center.x + kotlin.math.cos(radians).toFloat() * distance, center.y + kotlin.math.sin(radians).toFloat() * distance)
+            val radius = unit * if (index == 1) 0.020f else 0.014f
+            drawCircle(color = if (index == 1) Color.White.copy(alpha = 0.82f * breathe) else accent.copy(alpha = 0.78f * breathe), radius = radius, center = point)
+            drawLine(Color.White.copy(alpha = 0.36f * breathe), Offset(point.x - radius * 1.8f, point.y), Offset(point.x + radius * 1.8f, point.y), strokeWidth = unit * 0.004f, cap = StrokeCap.Round)
+            drawLine(Color.White.copy(alpha = 0.36f * breathe), Offset(point.x, point.y - radius * 1.8f), Offset(point.x, point.y + radius * 1.8f), strokeWidth = unit * 0.004f, cap = StrokeCap.Round)
+        }
+    }
+}
+
+enum class NousOriginalGlyphType { CHAT, TASKS, SEARCH, MORE }
+
+/** A small original glyph family for NOUS navigation; not a Material/Lucide icon wrapper. */
+@Composable
+fun NousOriginalGlyph(
+    type: NousOriginalGlyphType,
+    tint: Color,
+    modifier: Modifier = Modifier,
+    size: Dp = 21.dp
+) {
+    Canvas(modifier = modifier.size(size)) {
+        val w = this.size.width
+        val h = this.size.height
+        val sw = (w * 0.085f).coerceAtLeast(1.6f)
+        val line = Stroke(width = sw, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        when (type) {
+            NousOriginalGlyphType.CHAT -> {
+                val shell = Path().apply {
+                    moveTo(w * 0.18f, h * 0.24f)
+                    cubicTo(w * 0.18f, h * 0.14f, w * 0.30f, h * 0.10f, w * 0.42f, h * 0.10f)
+                    lineTo(w * 0.72f, h * 0.10f)
+                    cubicTo(w * 0.84f, h * 0.10f, w * 0.90f, h * 0.22f, w * 0.90f, h * 0.34f)
+                    lineTo(w * 0.90f, h * 0.58f)
+                    cubicTo(w * 0.90f, h * 0.72f, w * 0.80f, h * 0.80f, w * 0.66f, h * 0.80f)
+                    lineTo(w * 0.40f, h * 0.80f)
+                    lineTo(w * 0.22f, h * 0.94f)
+                    lineTo(w * 0.27f, h * 0.76f)
+                    cubicTo(w * 0.18f, h * 0.70f, w * 0.12f, h * 0.62f, w * 0.12f, h * 0.48f)
+                    close()
+                }
+                drawPath(shell, tint, style = line)
+                drawCircle(tint, w * 0.045f, Offset(w * 0.38f, h * 0.46f))
+                drawCircle(tint, w * 0.045f, Offset(w * 0.55f, h * 0.46f))
+                drawCircle(tint, w * 0.045f, Offset(w * 0.72f, h * 0.46f))
+            }
+            NousOriginalGlyphType.TASKS -> {
+                val spine = Path().apply {
+                    moveTo(w * 0.24f, h * 0.18f)
+                    cubicTo(w * 0.10f, h * 0.32f, w * 0.10f, h * 0.68f, w * 0.24f, h * 0.82f)
+                    moveTo(w * 0.76f, h * 0.18f)
+                    cubicTo(w * 0.90f, h * 0.32f, w * 0.90f, h * 0.68f, w * 0.76f, h * 0.82f)
+                }
+                drawPath(spine, tint.copy(alpha = 0.72f), style = line)
+                listOf(0.30f, 0.50f, 0.70f).forEachIndexed { i, y ->
+                    val x = if (i == 1) 0.50f else 0.46f
+                    drawCircle(tint, w * 0.075f, Offset(w * x, h * y))
+                    drawLine(tint, Offset(w * 0.60f, h * y), Offset(w * 0.78f, h * y), sw, cap = StrokeCap.Round)
+                }
+            }
+            NousOriginalGlyphType.SEARCH -> {
+                drawArc(tint, 38f, 286f, false, Offset(w * 0.12f, h * 0.10f), androidx.compose.ui.geometry.Size(w * 0.68f, h * 0.68f), style = line)
+                drawLine(tint, Offset(w * 0.68f, h * 0.68f), Offset(w * 0.90f, h * 0.90f), sw * 1.35f, cap = StrokeCap.Round)
+                drawCircle(tint.copy(alpha = 0.82f), w * 0.055f, Offset(w * 0.42f, h * 0.43f))
+            }
+            NousOriginalGlyphType.MORE -> {
+                val centers = listOf(Offset(w * 0.22f, h * 0.50f), Offset(w * 0.50f, h * 0.50f), Offset(w * 0.78f, h * 0.50f))
+                drawLine(tint.copy(alpha = 0.52f), centers.first(), centers.last(), sw, cap = StrokeCap.Round)
+                centers.forEachIndexed { i, point -> drawCircle(if (i == 1) tint else tint.copy(alpha = 0.76f), w * if (i == 1) 0.095f else 0.075f, point) }
+            }
+        }
+    }
+}
