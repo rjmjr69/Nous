@@ -138,12 +138,10 @@ import com.aetherai.app.data.PenpotMcpClipboard
 import com.aetherai.app.data.PenpotBridgeManifestChecker
 import com.aetherai.app.data.SocialHubHelper
 import com.aetherai.app.data.ProviderAuthSupportMode
-import com.aetherai.app.data.GitHubAppBuilder
 import android.speech.tts.UtteranceProgressListener
 import com.aetherai.app.data.ImageAspectPreset
 import com.aetherai.app.data.ImageGeneratorService
 import com.aetherai.app.data.LocalCodeSandbox
-import com.aetherai.app.data.PromptTemplateLibrary
 import com.aetherai.app.data.ImageStylePreset
 import com.aetherai.app.data.ProviderCatalog
 import com.aetherai.app.data.ProviderRouteOptimizer
@@ -3499,8 +3497,6 @@ private fun NousApp(
     var textScale by textScaleState
     val accentColorState = remember { mutableStateOf(initialAccentColor) }
     var accentColor by accentColorState
-    var appFactoryMode by remember { mutableStateOf(false) }
-    var showAppFactoryDialog by remember { mutableStateOf(false) }
     var showSocialHubDialog by remember { mutableStateOf(false) }
 
     val focusManager = LocalFocusManager.current
@@ -4921,9 +4917,7 @@ private fun NousApp(
                     pendingTriggerActions = NousTriggerEngine.loadPendingActions(context)
                 }
                 val skillPackContextText = skillPackResolution?.injectedSystemBlock
-                val liveInternetCapabilityNote = if (appFactoryMode) {
-                    GitHubAppBuilder.buildAppFactorySystemPrompt()
-                } else if (options.webSearch) {
+                val liveInternetCapabilityNote = if (options.webSearch) {
                     "You are running inside NOUS with live internet search and Android GPS hardware integration enabled. Answer real-time questions directly using the provided live web/weather/GPS context. NEVER invent or guess GPS coordinates, counties, Plus Codes, or street intersections that are not explicitly given in context."
                 } else {
                     "You are running inside NOUS. NEVER invent or guess GPS coordinates, counties, Plus Codes, or street intersections that are not explicitly provided."
@@ -5338,17 +5332,6 @@ private fun NousApp(
             }
             return
         }
-        if (userText.trim().equals("/templates", ignoreCase = true)) {
-            messages.add(
-                ChatMessage(
-                    text = PromptTemplateLibrary.formatCatalogMarkdown(),
-                    fromUser = false,
-                    providerName = "NOUS Prompt Library",
-                    modelId = "templates"
-                )
-            )
-            return
-        }
         val sandboxOutcome = if (guestMode) null else LocalCodeSandbox.tryExecuteCommand(userText)
         if (sandboxOutcome != null) {
             messages.add(
@@ -5470,7 +5453,6 @@ private fun NousApp(
             guestMode -> endGuestSession()
             pendingCall != null -> pendingCall = null
             exportTarget != null -> exportTarget = null
-            showAppFactoryDialog -> if (!appFactoryBusy) showAppFactoryDialog = false
             showSettings -> {
                 showSettings = false
                 if (selectedTab == "Settings") {
@@ -5878,132 +5860,61 @@ private fun NousApp(
             }
         }
         var selectedSocialPlatform by remember { mutableStateOf(SocialHubHelper.platforms.first()) }
-        var socialBrowserUrl by remember { mutableStateOf(SocialHubHelper.platforms.first().loginUrl) }
         var socialPostDraft by remember { mutableStateOf("") }
-        var activeSocialWebView by remember { mutableStateOf<WebView?>(null) }
         if (showSocialHubDialog) {
             AlertDialog(
                 onDismissRequest = { showSocialHubDialog = false },
                 containerColor = Panel,
-                title = {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text("Social Session Browser & Post", color = Cyan, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                        TextButton(onClick = {
-                            SocialHubHelper.clearAllSocialSessions()
-                            activeSocialWebView?.reload()
-                            android.widget.Toast.makeText(context, "Cleared social session cookies", android.widget.Toast.LENGTH_SHORT).show()
-                        }) {
-                            Text("Logout All", color = Color(0xFFFF9B9B), fontSize = 11.sp)
-                        }
-                    }
-                },
+                title = { Text("Share a draft", color = Cyan, fontSize = 15.sp, fontWeight = FontWeight.Bold) },
                 text = {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(
+                            "NOUS never signs in to social accounts or publishes automatically. Choose a destination and review the draft in its app.",
+                            color = Muted,
+                            fontSize = 12.sp
+                        )
                         Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .horizontalScroll(rememberScrollState()),
+                            modifier = Modifier.horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             SocialHubHelper.platforms.forEach { spec ->
                                 FilterChip(
                                     selected = selectedSocialPlatform.id == spec.id,
-                                    onClick = {
-                                        selectedSocialPlatform = spec
-                                        socialBrowserUrl = spec.loginUrl
-                                        activeSocialWebView?.loadUrl(spec.loginUrl)
-                                    },
+                                    onClick = { selectedSocialPlatform = spec },
                                     label = { Text(spec.name, fontSize = 11.sp) }
                                 )
-                            }
-                        }
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(250.dp)
-                        ) {
-                            AndroidView(
-                                factory = { ctx ->
-                                    WebView(ctx).also { webView ->
-                                        SocialHubHelper.configureSecureSocialWebView(webView, socialBrowserUrl)
-                                        activeSocialWebView = webView
-                                    }
-                                },
-                                modifier = Modifier.fillMaxSize()
-                            )
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Button(
-                                onClick = {
-                                    val wv = activeSocialWebView
-                                    if (wv != null) {
-                                        val currentUrl = wv.url ?: socialBrowserUrl
-                                        wv.evaluateJavascript("(function(){return document.body ? document.body.innerText : '';})();") { rawText ->
-                                            val cleaned = rawText
-                                                ?.trim('"')
-                                                ?.replace("\\n", "\n")
-                                                ?.replace("\\t", " ")
-                                                ?.replace("\\\"", "\"")
-                                                ?.take(3200)
-                                                .orEmpty()
-                                            draft = "Analyze this logged-in ${selectedSocialPlatform.name} page ($currentUrl):\n\n$cleaned"
-                                            showSocialHubDialog = false
-                                        }
-                                    }
-                                },
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text("Scrape Page to Chat", fontSize = 11.sp)
                             }
                         }
                         OutlinedTextField(
                             value = socialPostDraft,
                             onValueChange = { socialPostDraft = it },
                             modifier = Modifier.fillMaxWidth(),
-                            placeholder = { Text("Write or paste post text for ${selectedSocialPlatform.name}…", fontSize = 12.sp) },
-                            maxLines = 3
+                            placeholder = { Text("Write or paste your post…", fontSize = 12.sp) },
+                            minLines = 3,
+                            maxLines = 6
                         )
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Button(
-                                onClick = {
-                                    val textToPost = socialPostDraft.ifBlank { draft }
-                                    val (ok, msg) = SocialHubHelper.shareToSocialPlatform(context, selectedSocialPlatform.id, textToPost)
-                                    android.widget.Toast.makeText(context, msg, android.widget.Toast.LENGTH_SHORT).show()
-                                    if (ok) showSocialHubDialog = false
-                                },
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text("Post via App", fontSize = 11.sp)
-                            }
-                            Button(
-                                onClick = {
-                                    val textToPost = socialPostDraft.ifBlank { draft }
-                                    val composeUrl = SocialHubHelper.buildComposeUrl(selectedSocialPlatform, textToPost)
-                                    activeSocialWebView?.loadUrl(composeUrl)
-                                },
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text("Post in Web Session", fontSize = 11.sp)
-                            }
-                        }
                     }
                 },
                 confirmButton = {
+                    TextButton(
+                        enabled = socialPostDraft.isNotBlank(),
+                        onClick = {
+                            val (ok, message) = SocialHubHelper.shareToSocialPlatform(
+                                context,
+                                selectedSocialPlatform.id,
+                                socialPostDraft
+                            )
+                            android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_SHORT).show()
+                            if (ok) {
+                                showSocialHubDialog = false
+                                socialPostDraft = ""
+                            }
+                        }
+                    ) { Text("Open destination app", color = Cyan) }
+                },
+                dismissButton = {
                     TextButton(onClick = { showSocialHubDialog = false }) {
-                        Text("Close", color = Cyan)
+                        Text("Cancel", color = Muted)
                     }
                 }
             )
@@ -6932,7 +6843,6 @@ private fun NousApp(
                         contactsPermissionLauncher.launch(Manifest.permission.READ_CONTACTS)
                     },
                     onOpenSocialHub = { showSocialHubDialog = true },
-                    onOpenAppFactory = { showAppFactoryDialog = true },
                     onOpenLocalModelGuide = { showLocalModelGuideDialog = true },
                     onOpenTriggerManager = { showTriggerManagerDialog = true },
                     onOpenDeepControl = { showDeepControlDialog = true },
@@ -6944,7 +6854,7 @@ private fun NousApp(
                     },
                     onReportError = { msg -> error = msg }
                 )
-                "Explore" -> ExploreScreen(onChoose = { navigateToTab("Chat"); draft = it }, onOpenAppFactory = { showAppFactoryDialog = true }, onOpenSkillPacks = { showSkillPackDialog = true })
+                "Explore" -> ExploreScreen(onOpenSkillPacks = { showSkillPackDialog = true })
                 "Work Center" -> {
                     val latestAssistant = messages.lastOrNull { !it.fromUser }
                     val activeStatuses = setOf(
@@ -9448,196 +9358,6 @@ exportTarget?.let { (chatTitle, chatMessages) ->
         )
     }
 
-    if (showAppFactoryDialog) {
-        val latestAssistantMsg = remember { derivedStateOf { messages.lastOrNull { !it.fromUser }?.text.orEmpty() } }.value
-        val parsedBundle = remember(latestAssistantMsg) {
-            GitHubAppBuilder.parseAppBundle(latestAssistantMsg)
-        }
-        AlertDialog(
-            onDismissRequest = { if (!appFactoryBusy) showAppFactoryDialog = false },
-            containerColor = NousPalette.MidnightPearlDark,
-            title = {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    NousLogoMark(size = 26.dp)
-                    Text("GitHub App Factory", color = OnInk, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                }
-            },
-            text = {
-                Column(
-                    modifier = Modifier.verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Text(
-                        "Build separate standalone Android APKs in your own GitHub repo (`apps/<app-name>/`) via GitHub Actions without modifying NOUS.",
-                        color = Muted,
-                        fontSize = 12.sp
-                    )
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Column(Modifier.weight(1f)) {
-                            Text("App Factory Prompt Mode", color = OnInk, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-                            Text("Format replies as full multi-file Android projects", color = Muted, fontSize = 11.sp)
-                        }
-                        Switch(checked = appFactoryMode, onCheckedChange = { appFactoryMode = it })
-                    }
-                    OutlinedTextField(
-                        value = ghFactoryRepo,
-                        onValueChange = { ghFactoryRepo = it },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text("GitHub Repo (owner/repo)") }
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(
-                            value = ghFactoryBranch,
-                            onValueChange = { ghFactoryBranch = it },
-                            singleLine = true,
-                            modifier = Modifier.weight(1f),
-                            label = { Text("Branch") }
-                        )
-                        OutlinedTextField(
-                            value = ghFactoryWorkflow,
-                            onValueChange = { ghFactoryWorkflow = it },
-                            singleLine = true,
-                            modifier = Modifier.weight(1.4f),
-                            label = { Text("Workflow file") }
-                        )
-                    }
-                    OutlinedTextField(
-                        value = ghFactoryToken,
-                        onValueChange = { ghFactoryToken = it },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text("Fine-grained GitHub Token") }
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(
-                            onClick = {
-                                prefs.edit()
-                                    .putString("gh_factory_repo", ghFactoryRepo.trim())
-                                    .putString("gh_factory_branch", ghFactoryBranch.trim().ifBlank { "main" })
-                                    .putString("gh_factory_workflow", ghFactoryWorkflow.trim().ifBlank { "build-app.yml" })
-                                    .apply()
-                                val updatedKeys = if (ghFactoryToken.isBlank()) {
-                                    providerKeys - "github_factory"
-                                } else {
-                                    providerKeys + ("github_factory" to ghFactoryToken.trim())
-                                }
-                                runCatching {
-                                    SecureKeyVault.saveProviderKeys(
-                                        context, prefs, updatedKeys,
-                                        startupReadFailureActive = !isProviderKeysVaultReadable()
-                                    )
-                                    providerKeys = updatedKeys
-                                    verifiedProviderKeysSnapshot.value = updatedKeys.toMap()
-                                    appFactoryStatus = "Saved GitHub App Factory settings."
-                                }.onFailure { err ->
-                                    appFactoryStatus = err.message ?: "Encryption unavailable; token not saved."
-                                }
-                            },
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text("Save Config", fontSize = 12.sp)
-                        }
-                        OutlinedButton(
-                            onClick = {
-                                copyText(GitHubAppBuilder.starterFactoryWorkflowYaml())
-                                appFactoryStatus = "Copied .github/workflows/build-app.yml to clipboard."
-                            },
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text("Copy Workflow YAML", fontSize = 12.sp)
-                        }
-                    }
-
-                    if (parsedBundle != null) {
-                        Text(
-                            "Detected generated project: ${parsedBundle.appSlug} (${parsedBundle.files.size} files)",
-                            color = Cyan,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Button(
-                            enabled = !appFactoryBusy,
-                            onClick = {
-                                appFactoryBusy = true
-                                appFactoryStatus = "Pushing ${parsedBundle.files.size} files to GitHub and triggering APK build…"
-                                scope.launch {
-                                    runCatching {
-                                        GitHubAppBuilder.pushBundleAndTriggerBuild(
-                                            ownerRepo = ghFactoryRepo,
-                                            branch = ghFactoryBranch,
-                                            githubToken = ghFactoryToken,
-                                            bundle = parsedBundle,
-                                            workflowFileName = ghFactoryWorkflow
-                                        )
-                                    }.onSuccess { res ->
-                                        appFactoryStatus = res.summary
-                                    }.onFailure { err ->
-                                        appFactoryStatus = err.message ?: "Failed to push project to GitHub."
-                                    }
-                                    appFactoryBusy = false
-                                }
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(if (appFactoryBusy) "Building on GitHub…" else "Push & Build APK on GitHub")
-                        }
-                    } else {
-                        Text(
-                            "Turn on App Factory Prompt Mode, then ask in Chat (e.g. \"Build me a weather lookup Android app\") to generate a pushable project bundle.",
-                            color = Muted,
-                            fontSize = 11.sp
-                        )
-                    }
-
-                    OutlinedButton(
-                        enabled = !appFactoryBusy && ghFactoryRepo.isNotBlank() && ghFactoryToken.isNotBlank(),
-                        onClick = {
-                            appFactoryBusy = true
-                            scope.launch {
-                                runCatching {
-                                    GitHubAppBuilder.fetchLatestRunStatus(ghFactoryRepo, ghFactoryToken)
-                                }.onSuccess { status ->
-                                    appFactoryStatus = status
-                                }.onFailure { err ->
-                                    appFactoryStatus = err.message ?: "Could not check GitHub Actions runs."
-                                }
-                                appFactoryBusy = false
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("Check Latest GitHub APK Runs", fontSize = 12.sp)
-                    }
-
-                    appFactoryStatus?.let { st ->
-                        Text(st, color = Cyan, fontSize = 12.sp)
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    enabled = !appFactoryBusy,
-                    onClick = {
-                        appFactoryMode = true
-                        showAppFactoryDialog = false
-                        navigateToTab("Chat")
-                        if (draft.isBlank()) {
-                            draft = "Build me a standalone Android app that looks up live weather by city or GPS."
-                        }
-                    }
-                ) {
-                    Text("Start Building in Chat", color = Cyan)
-                }
-            },
-            dismissButton = {
-                TextButton(enabled = !appFactoryBusy, onClick = { showAppFactoryDialog = false }) {
-                    Text("Close", color = Muted)
-                }
-            }
-        )
-    }
-
     if (showUpdateChecker) {
         var serviceUrlInput by remember(upgradeServiceUrl) { mutableStateOf(upgradeServiceUrl) }
         var checkingUpdate by remember { mutableStateOf(false) }
@@ -11215,7 +10935,6 @@ private fun ToolsScreen(
     onRequestLocationPermission: () -> Unit,
     onRequestContactsPermission: () -> Unit,
     onOpenSocialHub: () -> Unit,
-    onOpenAppFactory: () -> Unit,
     onOpenLocalModelGuide: () -> Unit = {},
     onOpenTriggerManager: () -> Unit = {},
     onOpenDeepControl: () -> Unit = {},
@@ -11402,15 +11121,6 @@ private fun ToolsScreen(
             icon = Icons.Default.Memory,
             onClick = onOpenLocalModelGuide
         ),
-        ToolShortcutItem(
-            title = "GitHub App Factory",
-            subtitle = "Generate and push Android/Kotlin project files directly to your GitHub repository",
-            category = "Research, Writing & Office",
-            badge = "Builder",
-            icon = Icons.Default.Build,
-            onClick = onOpenAppFactory
-        ),
-
         // Hardware, Sensors & Phone Utilities
         ToolShortcutItem(
             title = "Voice Command",
