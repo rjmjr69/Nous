@@ -14,23 +14,9 @@ test -f "$ROOT/scripts/test-agent-process-death.sh"
 # Bash process. The emulator action tears down the device when its script ends.
 # The emulator action owns the ADB server. Do not kill/restart it here:
 # doing so can detach the booted emulator and destabilize Android system services.
-# Wait for the existing emulator connection and completed boot without resetting ADB.
-adb devices -l || true
-ready=false
-for attempt in $(seq 1 120); do
-  device_state="$(adb -s emulator-5554 get-state 2>/dev/null || true)"
-  boot_state=""
-  if [[ "$device_state" == "device" ]]; then
-    boot_state="$(timeout --signal=TERM --kill-after=2s 5s adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -cd '[:print:]' || true)"
-  fi
-  if [[ "$device_state" == "device" && "$boot_state" == "1" ]]; then
-    ready=true
-    break
-  fi
-  sleep 5
-done
-
-if [[ "$ready" != true ]]; then
+# Recover transient offline transports without killing the emulator-owned ADB server.
+source "$ROOT/scripts/lib/android-emulator-readiness.sh"
+if ! wait_for_android_emulator emulator-5554; then
   adb devices -l || true
   adb -s emulator-5554 logcat -d -v time -t 3000 2>/dev/null | tail -n 300 || true
   echo "Emulator did not become fully online; process-death test not executed." >&2
@@ -56,14 +42,27 @@ adb -s emulator-5554 shell settings put global window_animation_scale 0 || true
 adb -s emulator-5554 shell settings put global transition_animation_scale 0 || true
 adb -s emulator-5554 shell settings put global animator_duration_scale 0 || true
 
-cd "$ROOT/AetherAI"
-# Assemble separately from device installation. Gradle's install task has no retry
-# boundary if Android's package service drops while the APK is being built.
-bash ./gradlew assembleFullDebug --project-prop=nousHostEmulator=true --no-daemon --console=plain --stacktrace
-apk="$(find "$ROOT/AetherAI/app/build/outputs/apk/full/debug" -maxdepth 1 -type f -name '*-full-debug.apk' -print -quit)"
-if [[ ! -s "$apk" ]]; then
-  echo "Full debug APK was not produced at the expected path: $apk" >&2
-  exit 1
+apk_dir="$ROOT/AetherAI/app/build/outputs/apk/full/debug"
+apk=""
+if [[ "${NOUS_USE_PREBUILT_APK:-false}" == "true" ]]; then
+  # CI opts in only after its fresh assembleFullDebug step has succeeded.
+  if [[ -d "$apk_dir" ]]; then
+    apk="$(find "$apk_dir" -maxdepth 1 -type f -name '*-full-debug.apk' -print -quit || true)"
+  fi
+  if [[ ! -s "$apk" ]]; then
+    echo "CI selected a prebuilt APK, but the fresh Full debug output is missing." >&2
+    exit 1
+  fi
+else
+  # Manual/local invocation always assembles the current source; never reuse a stale APK.
+  (cd "$ROOT/AetherAI" && bash ./gradlew assembleFullDebug --project-prop=nousHostEmulator=true --no-daemon --console=plain --stacktrace)
+  if [[ -d "$apk_dir" ]]; then
+    apk="$(find "$apk_dir" -maxdepth 1 -type f -name '*-full-debug.apk' -print -quit || true)"
+  fi
+  if [[ ! -s "$apk" ]]; then
+    echo "Fresh Full debug APK was not produced in $apk_dir." >&2
+    exit 1
+  fi
 fi
 
 # Android 15 can expose a ready-looking device before PackageManager/StorageManager

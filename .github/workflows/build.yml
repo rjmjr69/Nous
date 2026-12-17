@@ -105,7 +105,7 @@ jobs:
             assembleFullDebug \
             assembleLiteDebug \
             cyclonedxBom \
-            --no-daemon --max-workers=2 --console=plain --stacktrace \
+            --no-daemon --max-workers=2 --console=plain --stacktrace --warning-mode=all \
             2>&1 | tee ../diagnostics/gradle-build.log
           result=${PIPESTATUS[0]}
           set -e
@@ -115,6 +115,16 @@ jobs:
             exit "$result"
           fi
           echo "Full/Lite tests, lint, R8 release minification, APK assembly, APK size budgets and CycloneDX SBOM generation passed." | tee ../diagnostics/build-result.txt
+
+      - name: Summarize Gradle compatibility warnings
+        if: always()
+        run: |
+          set -euo pipefail
+          if [[ -f diagnostics/gradle-build.log ]]; then
+            grep -Ein 'deprecated|unsupported|not supported|maximum supported|minimum supported|will be removed' diagnostics/gradle-build.log > diagnostics/gradle-warnings.txt || true
+            printf 'warning_lines=%s\n' "$(wc -l < diagnostics/gradle-warnings.txt)" > diagnostics/gradle-warning-summary.txt
+            cat diagnostics/gradle-warning-summary.txt >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Record APK metadata
         if: success()

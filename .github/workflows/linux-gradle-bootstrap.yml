@@ -1,0 +1,105 @@
+name: NOUS Linux Gradle Bootstrap
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'AetherAI/gradlew'
+      - 'AetherAI/gradle/wrapper/gradle-wrapper.properties'
+      - 'ci/gradle_download_driver.py'
+      - 'ci/test_gradle_bootstrap.py'
+      - '.github/workflows/linux-gradle-bootstrap.yml'
+  pull_request:
+    paths:
+      - 'AetherAI/gradlew'
+      - 'AetherAI/gradle/wrapper/gradle-wrapper.properties'
+      - 'ci/gradle_download_driver.py'
+      - 'ci/test_gradle_bootstrap.py'
+      - '.github/workflows/linux-gradle-bootstrap.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-gradle-bootstrap-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux-gradle-bootstrap:
+    name: POSIX bounded download, atomic cache promotion and warm launch
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Check POSIX wrapper syntax
+        run: sh -n AetherAI/gradlew
+
+      - name: Run portable bootstrap contract and retry tests
+        run: python ci/test_gradle_bootstrap.py
+
+      - name: Exercise cold concurrent install, damaged-cache repair and warm lock
+        shell: bash
+        run: |
+          set -euo pipefail
+          export GRADLE_USER_HOME="${RUNNER_TEMP}/nous-gradle-bootstrap"
+          rm -rf "$GRADLE_USER_HOME"
+          mkdir -p "$GRADLE_USER_HOME"
+          cd AetherAI
+
+          ./gradlew --version > "${RUNNER_TEMP}/cold-first.log" 2>&1 &
+          first=$!
+          ./gradlew --version > "${RUNNER_TEMP}/cold-second.log" 2>&1 &
+          second=$!
+          wait "$first"
+          wait "$second"
+
+          cache="$GRADLE_USER_HOME/wrapper/dists/gradle-9.9.4-bin/gradle-9.9.4"
+          test -x "$cache/bin/gradle"
+          test -s "$cache/lib/gradle-launcher-9.9.4.jar"
+
+          # Keep the executable but remove the versioned launcher JAR. A warm
+          # cache must be treated as corrupt and atomically repaired.
+          rm "$cache/lib/gradle-launcher-9.9.4.jar"
+          ./gradlew --version > "${RUNNER_TEMP}/damaged-cache-repair.log" 2>&1
+          test -s "$cache/lib/gradle-launcher-9.9.4.jar"
+
+          # Hold the install lock while a warm-cache launch starts. It must
+          # wait for the lock instead of bypassing it because gradle exists.
+          lock="$GRADLE_USER_HOME/wrapper/dists/gradle-9.9.4-bin/.gradle-9.9.4.install.lock"
+          (
+            mkdir "$lock"
+            printf '%s\n' "$$" > "$lock/pid"
+            sleep 3
+            rm -f "$lock/pid"
+            rmdir "$lock"
+          ) &
+          holder=$!
+          for _ in $(seq 1 100); do
+            [ -f "$lock/pid" ] && break
+            sleep 0.05
+          done
+          test -f "$lock/pid"
+          start_ms=$(date +%s%3N)
+          ./gradlew --version > "${RUNNER_TEMP}/warm-lock.log" 2>&1
+          end_ms=$(date +%s%3N)
+          wait "$holder"
+          elapsed_ms=$((end_ms - start_ms))
+          if [ "$elapsed_ms" -lt 2000 ]; then
+            echo "Warm-cache launch bypassed the installer lock (${elapsed_ms}ms)." >&2
+            exit 1
+          fi
+          test ! -d "$lock"

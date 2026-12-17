@@ -20,67 +20,164 @@ case "$DIST_URL" in
     ;;
 esac
 
-DIST_DIR="$HOME/.gradle/wrapper/dists/gradle-${GRADLE_VER}-bin"
-GRADLE_BIN="$DIST_DIR/gradle-${GRADLE_VER}/bin/gradle"
+GRADLE_USER_HOME="${GRADLE_USER_HOME:-$HOME/.gradle}"
+DIST_DIR="$GRADLE_USER_HOME/wrapper/dists/gradle-${GRADLE_VER}-bin"
+GRADLE_HOME="$DIST_DIR/gradle-${GRADLE_VER}"
+GRADLE_BIN="$GRADLE_HOME/bin/gradle"
+GRADLE_LAUNCHER_JAR="$GRADLE_HOME/lib/gradle-launcher-${GRADLE_VER}.jar"
+ZIP_FILE="$DIST_DIR/gradle-${GRADLE_VER}-bin.zip"
+LOCK_DIR="$DIST_DIR/.gradle-${GRADLE_VER}.install.lock"
+LOCK_TIMEOUT_SECONDS=300
+LOCK_START="$(date +%s)"
+LOCK_ACQUIRED=0
+TMP_ZIP=""
+STAGE_DIR=""
+BACKUP_HOME=""
+HAD_BACKUP=0
 
-if [ ! -x "$GRADLE_BIN" ]; then
-  mkdir -p "$DIST_DIR"
-  ZIP_FILE="$DIST_DIR/gradle-${GRADLE_VER}-bin.zip"
-  TMP_ZIP="$(mktemp "$DIST_DIR/gradle-${GRADLE_VER}-bin.zip.part.XXXXXX")"
-  cleanup_tmp_zip() { rm -f "$TMP_ZIP"; }
-  trap cleanup_tmp_zip EXIT
-  echo "Downloading Gradle ${GRADLE_VER} with bounded network timeouts..."
-  if command -v curl >/dev/null 2>&1; then
-    curl --connect-timeout 15 --max-time 300 --retry 2 --retry-all-errors --retry-delay 2 -fsSL "$DIST_URL" -o "$TMP_ZIP"
-  elif command -v wget >/dev/null 2>&1; then
-    timeout --signal=TERM --kill-after=5s 300s wget --timeout=30 --tries=3 --waitretry=2 -q "$DIST_URL" -O "$TMP_ZIP"
-  else
-    timeout --signal=TERM --kill-after=5s 300s python3 - "$DIST_URL" "$TMP_ZIP" <<'PY'
-import shutil
-import sys
-import urllib.request
-
-with urllib.request.urlopen(sys.argv[1], timeout=30) as response, open(sys.argv[2], "wb") as output:
-    shutil.copyfileobj(response, output)
-PY
+cleanup() {
+  if [ -n "$TMP_ZIP" ]; then rm -f "$TMP_ZIP"; fi
+  if [ -n "$STAGE_DIR" ]; then rm -rf "$STAGE_DIR"; fi
+  if [ "$LOCK_ACQUIRED" -eq 1 ]; then
+    rm -f "$LOCK_DIR/pid"
+    rmdir "$LOCK_DIR" 2>/dev/null || true
+    LOCK_ACQUIRED=0
   fi
+}
+trap cleanup EXIT
+trap 'exit 1' HUP INT TERM
 
-  EXPECTED_SHA="$(sed -n 's/^distributionSha256Sum=//p' "$PROPS" | head -n1)"
-  if ! printf '%s' "$EXPECTED_SHA" | grep -Eq '^[[:xdigit:]]{64}$'; then
-    echo "A valid 64-character distributionSha256Sum is required." >&2
+mkdir -p "$DIST_DIR"
+
+# Atomic mkdir serializes every cold or warm launch. Recover only a lock whose
+# recorded owner is gone; rename first so competing waiters cannot delete a new lock.
+while ! mkdir "$LOCK_DIR" 2>/dev/null; do
+  if [ -f "$LOCK_DIR/pid" ]; then
+    LOCK_OWNER="$(cat "$LOCK_DIR/pid" 2>/dev/null || true)"
+    case "$LOCK_OWNER" in
+      ''|*[!0-9]*) ;;
+      *)
+        if ! kill -0 "$LOCK_OWNER" 2>/dev/null; then
+          STALE_LOCK="${LOCK_DIR}.stale.$$"
+          if mv "$LOCK_DIR" "$STALE_LOCK" 2>/dev/null; then
+            rm -rf "$STALE_LOCK"
+          fi
+        fi
+        ;;
+    esac
+  fi
+  NOW="$(date +%s)"
+  if [ $((NOW - LOCK_START)) -ge "$LOCK_TIMEOUT_SECONDS" ]; then
+    echo "Timed out waiting for the Gradle bootstrap lock." >&2
     exit 1
   fi
+  sleep 1
+done
+LOCK_ACQUIRED=1
+printf '%s\n' "$$" > "$LOCK_DIR/pid"
 
-  ACTUAL_SHA="$(python3 -c "import hashlib,sys; h=hashlib.sha256(); f=open(sys.argv[1],'rb'); [h.update(c) for c in iter(lambda:f.read(1048576),b'')]; f.close(); print(h.hexdigest())" "$TMP_ZIP")"
-  if [ "$ACTUAL_SHA" != "$EXPECTED_SHA" ]; then
-    echo "Gradle distribution SHA-256 mismatch." >&2
-    exit 1
-  fi
+# A launch script without its versioned launcher JAR is an incomplete cache.
+if [ -x "$GRADLE_BIN" ] && [ -s "$GRADLE_LAUNCHER_JAR" ]; then
+  cleanup
+  trap - EXIT HUP INT TERM
+  exec "$GRADLE_BIN" -p "$APP_HOME" "$@"
+fi
 
-  mv -f "$TMP_ZIP" "$ZIP_FILE"
-  python3 - "$ZIP_FILE" "$DIST_DIR" <<'PY'
+TMP_ZIP="$(mktemp "$DIST_DIR/gradle-${GRADLE_VER}-bin.zip.part.XXXXXX")"
+STAGE_DIR="$(mktemp -d "$DIST_DIR/.gradle-${GRADLE_VER}.stage.XXXXXX")"
+echo "Downloading Gradle ${GRADLE_VER} with bounded network timeouts..."
+
+# Python owns the total download deadline, retry budget and streaming byte cap.
+python3 "$APP_HOME/../ci/gradle_download_driver.py" "$DIST_URL" "$TMP_ZIP"
+EXPECTED_SHA="$(sed -n 's/^distributionSha256Sum=//p' "$PROPS" | head -n1)"
+if ! printf '%s' "$EXPECTED_SHA" | grep -Eq '^[[:xdigit:]]{64}$'; then
+  echo "A valid 64-character distributionSha256Sum is required." >&2
+  exit 1
+fi
+
+ACTUAL_SHA="$(python3 -c "import hashlib,sys; h=hashlib.sha256(); f=open(sys.argv[1],'rb'); [h.update(c) for c in iter(lambda:f.read(1048576),b'')]; f.close(); print(h.hexdigest())" "$TMP_ZIP")"
+if [ "$ACTUAL_SHA" != "$EXPECTED_SHA" ]; then
+  echo "Gradle distribution SHA-256 mismatch." >&2
+  exit 1
+fi
+
+# Retain the verified archive for diagnostics, but do not expose an extracted
+# home until every entry has passed path, type, count and expanded-size checks.
+mv -f "$TMP_ZIP" "$ZIP_FILE"
+TMP_ZIP=""
+
+python3 - "$ZIP_FILE" "$STAGE_DIR" "gradle-${GRADLE_VER}" <<'PY'
 import pathlib
 import stat
 import sys
 import zipfile
 
 archive = pathlib.Path(sys.argv[1])
-destination = pathlib.Path(sys.argv[2]).resolve()
+stage_root = pathlib.Path(sys.argv[2]).resolve()
+expected_top = sys.argv[3]
 with zipfile.ZipFile(archive) as zf:
     members = zf.infolist()
     if len(members) > 10000 or sum(x.file_size for x in members) > 1024 * 1024 * 1024:
         raise SystemExit("Gradle archive exceeds extraction safety limits.")
+    seen = set()
     for item in members:
         name = pathlib.PurePosixPath(item.filename)
         mode = item.external_attr >> 16
         if name.is_absolute() or ".." in name.parts or stat.S_ISLNK(mode):
             raise SystemExit("Gradle archive contains an unsafe path or symlink.")
-        target = (destination / pathlib.Path(*name.parts)).resolve()
-        if target != destination and destination not in target.parents:
-            raise SystemExit("Gradle archive path escapes the extraction directory.")
-    zf.extractall(destination)
+        if not name.parts or name.parts[0] != expected_top:
+            raise SystemExit("Gradle archive has an unexpected top-level directory.")
+        normalized = "/".join(name.parts)
+        if normalized in seen:
+            raise SystemExit("Gradle archive contains a duplicate path.")
+        seen.add(normalized)
+        target = (stage_root / pathlib.Path(*name.parts)).resolve()
+        if target != stage_root and stage_root not in target.parents:
+            raise SystemExit("Gradle archive path escapes the staging directory.")
+    zf.extractall(stage_root)
+
+stage_home = stage_root / expected_top
+stage_bin = stage_home / "bin" / "gradle"
+stage_launcher = stage_home / "lib" / ("gradle-launcher-" + expected_top[len("gradle-"):] + ".jar")
+if not stage_bin.is_file() or not stage_launcher.is_file() or stage_launcher.stat().st_size <= 0:
+    raise SystemExit("Verified Gradle archive does not contain a complete launcher.")
 PY
-  chmod +x "$GRADLE_BIN"
+
+STAGE_GRADLE_HOME="$STAGE_DIR/gradle-${GRADLE_VER}"
+STAGE_GRADLE_BIN="$STAGE_GRADLE_HOME/bin/gradle"
+chmod +x "$STAGE_GRADLE_BIN"
+
+if [ -e "$GRADLE_HOME" ]; then
+  BACKUP_HOME="$DIST_DIR/.gradle-${GRADLE_VER}.backup.$$"
+  mv "$GRADLE_HOME" "$BACKUP_HOME"
+  HAD_BACKUP=1
 fi
 
+if ! mv "$STAGE_GRADLE_HOME" "$GRADLE_HOME"; then
+  if [ "$HAD_BACKUP" -eq 1 ] && [ -e "$BACKUP_HOME" ] && [ ! -e "$GRADLE_HOME" ]; then
+    mv "$BACKUP_HOME" "$GRADLE_HOME" || true
+  fi
+  echo "Could not atomically promote the verified Gradle home." >&2
+  exit 1
+fi
+
+if [ ! -x "$GRADLE_BIN" ] || [ ! -s "$GRADLE_LAUNCHER_JAR" ]; then
+  rm -rf "$GRADLE_HOME"
+  if [ "$HAD_BACKUP" -eq 1 ] && [ -e "$BACKUP_HOME" ]; then
+    mv "$BACKUP_HOME" "$GRADLE_HOME" || true
+  fi
+  echo "Promoted Gradle home failed its launcher integrity check." >&2
+  exit 1
+fi
+
+# Promotion is now the commit point. Backup cleanup is best-effort and must
+# never withdraw a valid home after the installer lock is released.
+if [ "$HAD_BACKUP" -eq 1 ] && [ -e "$BACKUP_HOME" ]; then
+  if ! rm -rf "$BACKUP_HOME"; then
+    echo "WARNING: verified Gradle home is ready; stale backup cleanup is deferred: $BACKUP_HOME" >&2
+  fi
+fi
+
+cleanup
+trap - EXIT HUP INT TERM
 exec "$GRADLE_BIN" -p "$APP_HOME" "$@"

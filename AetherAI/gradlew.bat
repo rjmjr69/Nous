@@ -2,6 +2,8 @@
 setlocal EnableExtensions
 
 set "APP_HOME=%~dp0"
+set "APP_HOME_FOR_GRADLE=%APP_HOME%"
+if "%APP_HOME_FOR_GRADLE:~-1%"=="\" set "APP_HOME_FOR_GRADLE=%APP_HOME_FOR_GRADLE:~0,-1%"
 set "WRAPPER_PROPERTIES=%APP_HOME%gradle\wrapper\gradle-wrapper.properties"
 if not exist "%WRAPPER_PROPERTIES%" (
     echo ERROR: Missing Gradle wrapper properties: %WRAPPER_PROPERTIES%
@@ -28,14 +30,18 @@ set "DIST_CACHE=%GRADLE_USER_HOME%\wrapper\dists\%DIST_FOLDER%\nous"
 set "GRADLE_HOME=%DIST_CACHE%\%GRADLE_HOME_NAME%"
 set "GRADLE_BIN=%GRADLE_HOME%\bin\gradle.bat"
 
-if not exist "%GRADLE_BIN%" (
-    set "NOUS_GRADLE_CACHE=%DIST_CACHE%"
-    powershell -NoProfile -ExecutionPolicy Bypass -Command ^
-      "$ErrorActionPreference='Stop'; $props=$env:NOUS_WRAPPER_PROPERTIES; $cache=$env:NOUS_GRADLE_CACHE; $url=$env:NOUS_GRADLE_URL; New-Item -ItemType Directory -Force -Path $cache | Out-Null; $zip=Join-Path $cache ('distribution-' + [guid]::NewGuid().ToString('N') + '.zip'); try { Invoke-WebRequest -Uri $url -OutFile $zip; $sumLine=Get-Content -LiteralPath $props | Where-Object { $_ -match '^distributionSha256Sum=' } | Select-Object -First 1; if (-not $sumLine) { throw 'distributionSha256Sum is required' }; $expected=($sumLine -split '=',2)[1].Trim().ToLowerInvariant(); $actual=(Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant(); if ($actual -ne $expected) { throw 'Gradle distribution SHA-256 mismatch' }; Expand-Archive -LiteralPath $zip -DestinationPath $cache -Force } finally { if (Test-Path $zip) { Remove-Item -LiteralPath $zip -Force } }"
-    if errorlevel 1 (
-        echo ERROR: Could not download, verify or extract the pinned Gradle distribution.
-        exit /b 1
-    )
+rem Always enter the installer lock, even for an apparently warm cache.
+rem This prevents a concurrent launcher from observing a home that is still subject to rollback.
+powershell -NoProfile -ExecutionPolicy Bypass -File "%APP_HOME%ci\gradle_download_bootstrap.ps1" ^
+  -DistributionUrl "%NOUS_GRADLE_URL%" ^
+  -PropertiesPath "%WRAPPER_PROPERTIES%" ^
+  -CacheRoot "%DIST_CACHE%" ^
+  -GradleHomeName "%GRADLE_HOME_NAME%" ^
+  -TimeoutSeconds 300 ^
+  -MaxDownloadBytes 268435456
+if errorlevel 1 (
+    echo ERROR: Could not download, verify or extract the pinned Gradle distribution.
+    exit /b 1
 )
 
 if not exist "%GRADLE_BIN%" (
@@ -43,5 +49,5 @@ if not exist "%GRADLE_BIN%" (
     exit /b 1
 )
 
-call "%GRADLE_BIN%" -p "%APP_HOME%" %*
+call "%GRADLE_BIN%" -p "%APP_HOME_FOR_GRADLE%" %*
 exit /b %ERRORLEVEL%

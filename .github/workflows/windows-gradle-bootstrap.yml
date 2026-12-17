@@ -1,0 +1,108 @@
+name: NOUS Windows Gradle Bootstrap
+
+on:
+  pull_request:
+    paths:
+      - "AetherAI/gradlew"
+      - "AetherAI/gradlew.bat"
+      - "AetherAI/ci/gradle_download_bootstrap.ps1"
+      - "AetherAI/gradle/wrapper/gradle-wrapper.properties"
+      - "ci/gradle_download_driver.py"
+      - "ci/gradle_download_driver.py"
+      - "ci/test_gradle_bootstrap.py"
+      - ".github/workflows/windows-gradle-bootstrap.yml"
+  push:
+    branches: [main]
+    paths:
+      - "AetherAI/gradlew"
+      - "AetherAI/gradlew.bat"
+      - "AetherAI/ci/gradle_download_bootstrap.ps1"
+      - "AetherAI/gradle/wrapper/gradle-wrapper.properties"
+      - "ci/gradle_download_driver.py"
+      - "ci/gradle_download_driver.py"
+      - "ci/test_gradle_bootstrap.py"
+      - ".github/workflows/windows-gradle-bootstrap.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-gradle-bootstrap-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows-gradle-bootstrap:
+    name: Windows bounded download, cache promotion and launch
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Run portable bootstrap contract and retry tests
+        run: python ci/test_gradle_bootstrap.py
+
+      - name: Exercise concurrent Windows bootstrap and Gradle launch
+        shell: pwsh
+        run: |
+          $first = Start-Process -FilePath $env:ComSpec -ArgumentList @('/c', 'AetherAI\gradlew.bat --version') -PassThru -NoNewWindow
+          & AetherAI\gradlew.bat --version
+          $first.WaitForExit()
+          if ($first.ExitCode -ne 0) {
+            throw "Concurrent Windows Gradle bootstrap exited with code $($first.ExitCode)."
+          }
+
+      - name: Verify warm-cache launch waits for the installer lock
+        shell: pwsh
+        run: |
+          $cacheRoot = Join-Path $env:USERPROFILE '.gradle\wrapper\dists\gradle-9.9.4-bin\nous'
+          $lockPath = Join-Path $cacheRoot '.gradle-bootstrap.lock'
+          $wrapper = Join-Path $env:GITHUB_WORKSPACE 'AetherAI\gradlew.bat'
+          if (-not (Test-Path -LiteralPath (Join-Path $cacheRoot 'gradle-9.9.4\bin\gradle.bat'))) {
+            throw 'The preceding cold-cache launch did not leave a Gradle installation.'
+          }
+          $readyPath = Join-Path $env:RUNNER_TEMP 'installer-lock-held.txt'
+          Remove-Item -LiteralPath $readyPath -Force -ErrorAction SilentlyContinue
+          $holder = Start-Job -ScriptBlock {
+            param($Path, $ReadyPath)
+            $stream = [System.IO.File]::Open(
+              $Path,
+              [System.IO.FileMode]::OpenOrCreate,
+              [System.IO.FileAccess]::ReadWrite,
+              [System.IO.FileShare]::None
+            )
+            try {
+              Set-Content -LiteralPath $ReadyPath -Value 'held'
+              Start-Sleep -Seconds 3
+            } finally { $stream.Dispose() }
+          } -ArgumentList $lockPath, $readyPath
+          $lockWait = [System.Diagnostics.Stopwatch]::StartNew()
+          while (-not (Test-Path -LiteralPath $readyPath)) {
+            if ($lockWait.Elapsed.TotalSeconds -gt 10) { throw 'Timed out waiting for the test process to hold the installer lock.' }
+            Start-Sleep -Milliseconds 50
+          }
+          $timer = [System.Diagnostics.Stopwatch]::StartNew()
+          & $wrapper --version | Out-File -FilePath (Join-Path $env:RUNNER_TEMP 'warm-cache-gradle.txt')
+          $exitCode = $LASTEXITCODE
+          $timer.Stop()
+          Wait-Job -Job $holder -Timeout 10 | Out-Null
+          Receive-Job -Job $holder -ErrorAction Stop | Out-Null
+          Remove-Job -Job $holder -Force
+          if ($exitCode -ne 0) {
+            throw "Warm-cache Gradle launch exited with code $exitCode."
+          }
+          if ($timer.Elapsed.TotalSeconds -lt 2) {
+            throw 'Warm-cache Gradle launch bypassed the installer lock while it was held.'
+          }

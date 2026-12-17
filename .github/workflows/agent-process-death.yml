@@ -22,11 +22,18 @@ on:
       - 'AetherAI/app/src/main/AndroidManifest.xml'
       - 'AetherAI/app/src/debug/AndroidManifest.xml'
       - 'AetherAI/gradlew'
+      - 'AetherAI/gradlew.bat'
+      - 'AetherAI/ci/gradle_download_bootstrap.ps1'
+      - 'ci/gradle_download_driver.py'
+      - 'ci/test_gradle_bootstrap.py'
+      - 'docs/GRADLE_BOOTSTRAP_HARDENING.md'
       - 'AetherAI/gradle/wrapper/gradle-wrapper.jar'
       - 'AetherAI/gradle/wrapper/gradle-wrapper.properties'
       - '.github/workflows/agent-process-death.yml'
       - 'scripts/test-agent-process-death.sh'
       - 'scripts/run-agent-process-death-ci.sh'
+      - 'scripts/lib/android-emulator-readiness.sh'
+      - 'scripts/test-agent-emulator-readiness.sh'
   pull_request:
     branches:
       - main
@@ -43,12 +50,19 @@ on:
       - 'AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt'
       - 'AetherAI/app/src/main/AndroidManifest.xml'
       - 'AetherAI/app/src/debug/AndroidManifest.xml'
+      - 'docs/GRADLE_BOOTSTRAP_HARDENING.md'
       - 'AetherAI/gradlew'
+      - 'AetherAI/gradlew.bat'
+      - 'AetherAI/ci/gradle_download_bootstrap.ps1'
+      - 'ci/gradle_download_driver.py'
+      - 'ci/test_gradle_bootstrap.py'
       - 'AetherAI/gradle/wrapper/gradle-wrapper.jar'
       - 'AetherAI/gradle/wrapper/gradle-wrapper.properties'
       - '.github/workflows/agent-process-death.yml'
       - 'scripts/test-agent-process-death.sh'
       - 'scripts/run-agent-process-death-ci.sh'
+      - 'scripts/lib/android-emulator-readiness.sh'
+      - 'scripts/test-agent-emulator-readiness.sh'
   workflow_dispatch:
 permissions:
   contents: read
@@ -80,25 +94,33 @@ jobs:
       - name: Set up Gradle wrapper cache
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
+      - name: Test emulator ADB readiness recovery policy
+        run: bash scripts/test-agent-emulator-readiness.sh
+
       - name: Prepare host process-death report
         run: |
           mkdir -p AetherAI/app/build/reports
           printf '%s\\n' "Test output has not been produced; inspect emulator and host-script logs for the failure point." > AetherAI/app/build/reports/agent-process-death-host.log
+
+      - name: Assemble Full debug APK before emulator boot
+        working-directory: AetherAI
+        run: bash ./gradlew assembleFullDebug --project-prop=nousHostEmulator=true --no-daemon --console=plain --stacktrace
 
       - name: Boot emulator, verify readiness and run process-death test
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         # Run all device interaction inside the action script, before its emulator teardown.
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
+          NOUS_USE_PREBUILT_APK: "true"
         with:
-          api-level: 35
-          target: default
+          api-level: 30
+          target: aosp_atd
           arch: x86_64
           cores: 4
           profile: pixel_2
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-audio -no-boot-anim -memory 4096 -cores 4 -no-skin -camera-back none -camera-front none
           emulator-boot-timeout: 900
-          disable-animations: false
+          disable-animations: true
           script: bash "$GITHUB_WORKSPACE/scripts/run-agent-process-death-ci.sh"
 
       - name: Upload host process-death test report
