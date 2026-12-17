@@ -65,6 +65,14 @@ These are foundational and should not be cut to reduce the feature list:
 
 **Expected benefit:** less UI clutter and fewer redundant navigation surfaces; no APK-size saving is claimed. Exact-head Full/Lite CI and visual acceptance are required.
 
+## Third completed trim — remove unreachable GitHub App Factory
+
+**Removed:** `GitHubAppBuilder.kt` (304 lines) and its dedicated `GitHubAppBuilderTest.kt`. The App Factory card had already been removed from Explore. A repository-wide code search found no production call sites for `GitHubAppBuilder`, `GeneratedAppBundle` or `buildAppFactorySystemPrompt`; after removing the UI entry, the implementation and tests were unreachable. The GitHub App Factory was a separate APK generator, not the GitHub repository/issue/PR interoperability capability required by NOUS.
+
+**Preserved:** no GitHub repository, issue, pull-request, workflow or source-control connector was removed. No credentials, user data or backup formats were changed.
+
+**Expected benefit:** approximately 304 fewer production Kotlin source lines plus its test, less dead maintenance surface. Actual APK savings remain UNVERIFIED until exact-SHA R8 and Full/Lite artifacts are inspected.
+
 ## Dependency and APK optimization priorities
 
 1. **Measure before cutting.** Capture Full and Lite APK sizes, APK Analyzer/Dex/native/resource breakdowns, dependency graph and R8 usage report from the exact same source SHA. Record per-flavor numbers.
