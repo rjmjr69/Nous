@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T03:45:04.838Z",
+  "updated_at_utc": "2026-12-17T03:46:21.141Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1856,7 +1856,7 @@
     "branch": "feature/unified-capability-catalog-20261216",
     "base_branch": "main",
     "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
-    "latest_observed_head_sha": "1dd23bc1ce6518a9dc64ca232317d1f3feadec67",
+    "latest_observed_head_sha": "9b4874005c5ce1bf1782935dd06ed9d5bf3cc1d0",
     "latest_source_head_sha": "47a32e61ee409a4dcdbaf52f6a1d049f507f2ca8",
     "version_commit_sha": "54d21434ca72ac5d4d07cdd1bdfb8e482989d5f5",
     "build_number": 380,
@@ -1890,9 +1890,17 @@
       "source_head_docs_hygiene": "success",
       "source_head_continuity_run": 49969806479,
       "source_head_continuity": "success",
-      "build380_exact_head": "pending; re-fetch latest PR head and poll all current workflows",
-      "apk_artifacts": "none verified for Build380"
+      "build380_exact_head": "pending after Build380 acceptance-contract repair; re-fetch live PR head and poll newest runs",
+      "apk_artifacts": "none verified for Build380",
+      "build380_source_verification_failure": {
+        "head_sha": "1dd23bc1ce6518a9dc64ca232317d1f3feadec67",
+        "run_id": 49970128394,
+        "result": "failed before Gradle tests; source-verification contract still expected Build379 / 1.10.325",
+        "fixed_in": "2701ee7b796242569b263227aa0a17ad0c9ae072",
+        "repair": "ci/test_build378_acceptance_contract.py now requires versionCode 380 and versionName 1.10.326"
+      }
     },
-    "next_action": "Re-fetch PR #210 and poll exact-head Build380 Full/Lite CI, process-death, docs hygiene and continuity. Fix any failures. If green, retrieve and verify Full/Lite APKs, version metadata, SHA-256, SBOM/OSV and provenance. Then implement official Gemma 3 1B browser download/import handoff and validate GPU/CPU inference on the owner device."
+    "next_action": "Re-fetch PR #210 after this handoff/state update; poll exact-head Build380 source verification, Full/Lite tests, lint, R8, APK assembly, SBOM/OSV and process-death. Fix failures; then verify APK metadata/SHA-256/provenance and proceed to the local model download/import UX.",
+    "source_head_after_ci_contract_fix": "2701ee7b796242569b263227aa0a17ad0c9ae072"
   }
 }
