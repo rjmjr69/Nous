@@ -161,3 +161,12 @@ After the five source/UI trims, the app production Kotlin file count is 127 (bas
 - Deleting a selected model first clears the selected path, then waits for the engine to unload before deleting the file from the private vault. This prevents the UI from starting another generation against a file being deleted.
 - Added a regression test for the session gate: close waits for active generation, then rejects late work. The gate is shared source so Full and Lite unit-test compilation can both exercise it.
 - Engine initialization uses the app cache directory for LiteRT-LM compiled/cache data; model weights remain in app-private files storage and outside the APK.
+
+
+## Gemini Nano request quality and bounded context — 2026-12-17
+
+- Updated the keyless Prompt API provider to use native USER/MODEL conversation turns and GA SystemInstruction rather than concatenating owner instructions into ordinary user prompt text.
+- Provider protocol/tool-call transcripts are filtered from the local conversation history. History is bounded to 10 messages / 8,000 characters, individual turns to 1,800 characters, and output to 1,024 tokens to stay within the typical AICore context budget.
+- Owner preferences are separated from user content and capped; the system instruction explicitly states that model output cannot authorize or execute tools. NOUS's own capability/approval runtime remains authoritative.
+- Added unit tests for role mapping, tool transcript exclusion, history trimming, instruction bounds and request output limits.
+- This is a Prompt API GA feature; experimental function calling, structured output, session caching and AgentRunner remain out of the production dependency path.
