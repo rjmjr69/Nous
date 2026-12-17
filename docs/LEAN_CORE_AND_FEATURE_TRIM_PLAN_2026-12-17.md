@@ -171,3 +171,36 @@ These are foundational and should not be cut to reduce the feature list:
 2. Capture APK Analyzer / dependency / R8 size breakdowns from the successful run artifacts.
 3. Build a call-site and data-compatibility matrix for Social Hub, GitHub App Factory, quantum simulator, image generation, research workspace and background automation.
 4. Implement the first approved low-risk UI simplification in the existing PR #210 branch, not a new orphan branch.
+
+
+## Deep optimization research — 2026-12-17
+
+### High-priority R8 audit candidate
+
+The current AetherAI/app/proguard-rules.pro includes the broad rule **-keep class com.aetherai.app.data.** { *; }**. This keeps all classes and all members in the app's data package. It is likely broader than the actual reflection/serialization/JNI contract and can suppress useful R8 shrinking, optimization and obfuscation. It is **not yet removed**. Before narrowing it:
+1. Inventory every reflective lookup, serializer, persisted type discriminator, JNI/native entry point and backup/restore contract.
+2. Identify classes whose names or members are externally persisted or referenced by platform/library reflection.
+3. Add explicit narrow keep rules only for those types/members.
+4. Run Full/Lite release minification and all backup/restore, credential, AppFunctions, MCP and local-model tests.
+5. Compare R8 usage, mapping, DEX and native/resource sizes against the previous exact-head artifact.
+6. Reject any change that saves bytes but breaks restore compatibility, dynamic discovery, owner authorization or native inference.
+
+### Current toolchain and release facts
+
+- Kotlin 2.5.0 is stable, but KSP 2.3.15 only documents KGP compatibility through 2.4.x. Do not upgrade the app compiler until KSP explicitly supports KGP 2.5.x.
+- LiteRT-LM upstream v0.20.2 is newer than the Android Maven artifact currently listed (0.20.1). Keep the pinned Android artifact until Google publishes/validates 0.20.2 for Android.
+- AGP 9.1.1 already enables optimized resource shrinking and default R8 class repackaging. Do not adopt AGP 9.3-only DSL prematurely.
+- Model weights remain outside APKs. The Qwen3 starter is quantized INT4 and is now Wi-Fi/unmetered by default; mobile data requires a separate explicit 347 MB consent action.
+- Play AI packs are a future Play App Bundle path (install-time, fast-follow, on-demand, device/RAM targeting); they do not solve direct GitHub APK model distribution.
+- APK Analyzer, R8 usage, DEX/native/resource attribution and Full/Lite artifact comparison are required before claiming APK-size reductions.
+
+### Compression / footprint work queue
+
+1. **P0 — prove the broad data-package keep rule is needed, then narrow it safely.** This has the strongest potential size impact and highest compatibility risk.
+2. **P1 — measure native runtime cost by flavor.** Confirm Lite contains no LiteRT-LM native binaries and Full contains only ARM64 production libraries. Keep x86_64 as CI-only.
+3. **P1 — inspect dependency graph and duplicate classes.** Do not remove Ktor/MCP, WorkManager, Tink, DataStore, Browser or ML Kit without call-site and behavior evidence.
+4. **P2 — evaluate Material Icons Extended and unused resources** using APK Analyzer and R8 reports; replace only when measurable.
+5. **P2 — add App Bundle splits / Play AI packs** only when a Play distribution track exists; retain direct APK outputs for current owner testing.
+6. **P3 — add Baseline Profiles** to improve startup and common interaction latency after correctness and crash stability are green.
+
+No APK-size saving is claimed by this audit. Current Build378 verified sizes remain the comparison baseline until Build380 artifacts complete.
