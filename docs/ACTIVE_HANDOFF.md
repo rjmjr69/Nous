@@ -430,3 +430,6 @@ Latest code commit: `c2e407f6a1ab7137e16eb1fd5d791261539f1a63`. The subsequent c
 - New exact-head CI after the ledger correction is required. No current-head Full/Lite build or fresh APK is verified. Do not use the older Build380 artifact as evidence for the download-panel fix or research update.
 
 **Next action:** obtain fresh workflow runs for the corrected candidate, confirm continuity passes, then finish Full/Lite and process-death. Only after a successful current-head Android run should the Full/Lite artifacts be retrieved and inspected.
+
+
+**Additional priority projects found:** Knotwork (Apache-2.0; local LiteRT-LM + typed pipeline graph + MCP + execution-side approval), PokeClaw (Apache-2.0; keyless Gemma 4 E2B local phone agent but Accessibility-based and latency-heavy), EdgeCat (Apache-2.0; LiteRT-LM planner/executor/evaluator, status note dated May 2026), Mobile Agent (MIT; WorkManager downloads with SHA-256/size/min-RAM catalog and MCP catalog fallback), and MCP-Phone-Use (self-hosted public HTTPS relay + Accessibility; test harness only). Full comparison and NOUS actions are in the research report. Knotwork and Mobile Agent are the highest-priority architecture/download references; no code import is approved.
