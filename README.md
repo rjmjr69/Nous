@@ -8,6 +8,12 @@ The accepted mission and architecture are defined in [Decision 0001 — Interope
 
 The implementation research and phased integration plan are in [Android Agent Bridge Research](docs/ANDROID_AGENT_BRIDGE_RESEARCH.md).
 
+## Current implementation status
+
+The current mainline app is Build378 / 1.10.324. It includes the existing Android assistant UI, provider routing, local-model import/runtime path in the Full flavor, bounded owner-approved tool execution, backup/restore and the current inbound AppFunctions/MCP foundations. Cloud-provider use may still require an optional account or credential; local model execution requires an imported compatible model. The app does not yet provide universal keyless cloud inference or unrestricted cross-app agent control.
+
+Build380 work is in open PR #210, not main: keyless Gemini Nano where Android AICore supports it, an optional verified Qwen3 local-model download, and the unified read-only capability catalog. These are not released or device-accepted. FunctionGemma routing and outbound AppFunctions diagnostics are separate experimental PRs. See [the live handoff](docs/ACTIVE_HANDOFF.md) for exact heads and validation gates.
+
 ## Mandatory agent entry point
 
 Every human and AI agent must read these files before editing:
