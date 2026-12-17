@@ -3,11 +3,6 @@ package com.aetherai.app.agent
 import android.content.Context
 import com.aetherai.app.data.ModelPreset
 import com.aetherai.app.data.DeviceCapabilities
-import com.aetherai.app.data.AndroidCapabilityAccessSnapshot
-import com.aetherai.app.data.AndroidCapabilityAccessSnapshotProvider
-import com.aetherai.app.data.AndroidCapabilityReadiness
-import com.aetherai.app.data.AndroidCapabilityReadinessResolver
-import com.aetherai.app.data.NousCapabilityId
 import com.aetherai.app.data.OwnerAccessController
 import com.aetherai.app.data.ProviderSpec
 import com.aetherai.app.data.ProviderToolDefinition
@@ -37,14 +32,6 @@ class NousAgentToolRuntime private constructor(
     private val localNoteStore: OwnerLocalNoteStore
 ) {
     fun currentOwnerSessionId(): String = ownerSessionIdProvider()
-
-    /** Current Android prerequisite snapshot; it never requests permissions or changes settings. */
-    fun androidCapabilityAccessSnapshot(): AndroidCapabilityAccessSnapshot =
-        AndroidCapabilityAccessSnapshotProvider.snapshot(appContext)
-
-    /** Task-time readiness for one capability, kept separate from NOUS owner authorization. */
-    fun androidCapabilityReadiness(capabilityId: NousCapabilityId): AndroidCapabilityReadiness =
-        AndroidCapabilityReadinessResolver.resolve(capabilityId, androidCapabilityAccessSnapshot())
 
     /**
      * Produces one host-owned, read-only capability view for planning and diagnostics.

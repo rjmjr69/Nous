@@ -254,10 +254,3 @@ Explicitly excluded from this increment: direct calls, SMS read/send, contacts, 
 The typed NousCapabilityRegistry contains 17 capability descriptors; NousCapabilityAuthorizationPolicy and the encrypted grant store already enforce owner policy. A separate pure AndroidCapabilityReadinessResolver now distinguishes Android prerequisites from owner consent: READY, NEEDS_RUNTIME_PERMISSION, NEEDS_SPECIAL_SETTINGS_ACCESS, NEEDS_SYSTEM_BOUND_SERVICE, NEEDS_USER_SELECTION, MISSING_MANIFEST_DECLARATION and UNSUPPORTED_API. It reports exact missing permissions/settings action/rationale and per-action approval metadata but never prompts, opens Settings or grants access.
 
 Test-first contract: 23bef2c8f9218743e6b6cffea8cfdc2de21855b4. Implementation and plan/docs follow in this branch. The resolver is policy-only and not yet wired to a UI or live Android snapshot provider. Next: implement the host snapshot provider, add task-time contextual GUI prompts, and complete manifest-to-feature/distribution review. Do not introduce a first-launch permission sweep.
-
-
-## Android prerequisite readiness — live host snapshot
-
-- Added `AndroidCapabilityAccessSnapshotProvider` to read manifest declarations, runtime grants, notification-listener/accessibility/package-install special access and persisted URI grant presence. The provider does not prompt or change settings.
-- Exposed `androidCapabilityAccessSnapshot()` and `androidCapabilityReadiness(capabilityId)` from the app-owned runtime so the task/UI layer can explain the single missing prerequisite only when needed.
-- Added pure regression tests for flattened service component parsing. Exact-head Android CI and platform instrumentation remain pending; a persisted URI grant is only coarse evidence and does not authorize access to a particular file.

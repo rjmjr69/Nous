@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T19:20:00Z",
+  "updated_at_utc": "2026-12-17T20:05:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -630,37 +630,86 @@
     {
       "name": "Android and installed-app interoperability",
       "status": "PLANNED",
-      "next": "Audit supported intents, Sharesheet, alarms/reminders, maps/navigation and app APIs against manifest permissions."
+      "next": "Audit supported intents, Sharesheet, alarms/reminders, maps/navigation and app APIs against manifest permissions.",
+      "branch": null,
+      "pr": null,
+      "head": null,
+      "base_sha": null,
+      "ahead_behind": null,
+      "checks": [],
+      "owner_gates": []
     },
     {
       "name": "FunctionGemma local tool selector",
       "status": "IN_PROGRESS",
-      "next": "Inspect and repair PR #211 process-death failure; keep optional and evaluate tool-selection quality/resource use."
+      "next": "Inspect and repair PR #211 process-death failure; keep optional and evaluate tool-selection quality/resource use.",
+      "branch": null,
+      "pr": null,
+      "head": null,
+      "base_sha": null,
+      "ahead_behind": null,
+      "checks": [],
+      "owner_gates": []
     },
     {
       "name": "Android AppFunctions diagnostics",
       "status": "IN_PROGRESS",
-      "next": "Continue PR #212 runtime/permission diagnostics; do not assume privileged cross-app invocation."
+      "next": "Continue PR #212 runtime/permission diagnostics; do not assume privileged cross-app invocation.",
+      "branch": null,
+      "pr": null,
+      "head": null,
+      "base_sha": null,
+      "ahead_behind": null,
+      "checks": [],
+      "owner_gates": []
     },
     {
       "name": "MCP/A2A interoperability",
       "status": "RESEARCH_AND_DESIGN",
-      "next": "Audit MCP SDK/protocol compatibility; design bounded A2A discovery/task/artifact lifecycle and threat tests."
+      "next": "Audit MCP SDK/protocol compatibility; design bounded A2A discovery/task/artifact lifecycle and threat tests.",
+      "branch": null,
+      "pr": null,
+      "head": null,
+      "base_sha": null,
+      "ahead_behind": null,
+      "checks": [],
+      "owner_gates": []
     },
     {
       "name": "Local intelligence and model routing",
       "status": "IN_PROGRESS",
-      "next": "Validate device runtime availability, optional Qwen3 inference, FunctionGemma selector, free fallback, RAM/thermal/battery."
+      "next": "Validate device runtime availability, optional Qwen3 inference, FunctionGemma selector, free fallback, RAM/thermal/battery.",
+      "branch": null,
+      "pr": null,
+      "head": null,
+      "base_sha": null,
+      "ahead_behind": null,
+      "checks": [],
+      "owner_gates": []
     },
     {
       "name": "Low-power background intelligence",
       "status": "PLANNED",
-      "next": "Audit WorkManager/lifecycle recovery and event-driven triggers; preserve no-replay and avoid polling."
+      "next": "Audit WorkManager/lifecycle recovery and event-driven triggers; preserve no-replay and avoid polling.",
+      "branch": null,
+      "pr": null,
+      "head": null,
+      "base_sha": null,
+      "ahead_behind": null,
+      "checks": [],
+      "owner_gates": []
     },
     {
       "name": "GUI/product completion",
       "status": "IN_PROGRESS",
-      "next": "Continue minimal conversation-first polish and task/approval status without adding first-run clutter."
+      "next": "Continue minimal conversation-first polish and task/approval status without adding first-run clutter.",
+      "branch": null,
+      "pr": null,
+      "head": null,
+      "base_sha": null,
+      "ahead_behind": null,
+      "checks": [],
+      "owner_gates": []
     }
   ],
   "dropbox": {
@@ -742,7 +791,7 @@
     "Independent human approval is required before merge.",
     "Do not merge PR #207 separately; it is consolidated into PR #210."
   ],
-  "next_action": "PR #221 is now retargeted to main. Push a documentation-only sync commit to trigger exact-head Full/Lite Android CI and process-death; independently await PR #222 process-death run 50115361935 and verify Build380 artifact 17143677746.",
+  "next_action": "Commit the continuity-ledger schema repair, rerun exact-head source verification and Android Full/Lite CI, then inspect the permission snapshot provider and Android intent adapter compile/test results; continue parallel FunctionGemma and Build380 artifact work without waiting on this gate.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -800,15 +849,12 @@
     }
   },
   "last_completed": {
-    "action": "Owner confirmed Build380 Full ordinary Q&A and visible agent/recovery reporting. Implemented dismissible model guide, persistent download status/Job across close/reopen, serialized transfers and concurrency regression test.",
+    "action": "Forensic review of exact-head CI failures and continuity ledger schema repair prepared.",
     "evidence": [
-      "owner_device_acceptance:Build380_Full_QA_PASS",
-      "ui_fix:be60b7320fde798cb4dd5656b26950807111edab",
-      "download_gate:1bdf303d36d2d8633d2aabbaf7844521e39dc914",
-      "persistent_download_state:f28d4eff7fd92d5c262d390c2e5c204aad9141ea",
-      "concurrency_test:LocalDeviceProviderTest.starterModelDownloadGateSerializesConcurrentTransfers",
-      "changelog:3ac948f8a653de49d860f058054fcc03a8fd8577",
-      "handoff:d6ac27235a26197c5710f47c1831b0b50e908502"
+      "Branch head before repair: 9fd318abfc3f61fadacdde9285bc8acdcfa96742",
+      "Android CI run 50117021390 failed during committed-source verification because workstream records 16-22 omitted required nullable tracking fields; Android compilation/tests were skipped.",
+      "Continuity run 50117022090 failed on the same missing fields.",
+      "No source-code failure has yet been established by this run."
     ]
   },
   "mainline_validation": {
