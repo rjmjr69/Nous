@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T06:35:00Z",
+  "updated_at_utc": "2026-12-17T06:45:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -38,42 +38,42 @@
     "pr": 210,
     "url": "https://github.com/rjmjr69/Nous/pull/210",
     "branch": "feature/unified-capability-catalog-20261216",
-    "head_sha": "2a0bc09b4d901d94b7f9a0ed0e0b811bf3a1b62d",
-    "code_head_before_ledger_commit": "76b154b7d5f16736d0d40eddb8a34ae44fef0b0f",
+    "head_sha": "243402cbcf1f0b67d9cc2d0163d89aefc34928a6",
+    "code_head_before_ledger_commit": "243402cbcf1f0b67d9cc2d0163d89aefc34928a6",
     "base": "main",
     "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
     "main_is_ancestor": true,
     "purpose": "Build380 interoperable assistant integration: keyless Android-managed/local AI, unified read-only capability catalog, hardened private model vault, serialized LiteRT-LM lifecycle, SoC-matched NPU routing and native multi-turn Gemini Nano requests.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "ahead_behind": {
-      "ahead": 355,
+      "ahead": 360,
       "behind": 0
     },
     "changed_files": 65,
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8 APK assembly, SBOM/OSV",
-        "status": "pending",
-        "head_sha": "2a0bc09b4d901d94b7f9a0ed0e0b811bf3a1b62d",
-        "run_id": 49986003381
+        "status": "in_progress",
+        "head_sha": "243402cbcf1f0b67d9cc2d0163d89aefc34928a6",
+        "run_id": 49986292334
       },
       {
         "name": "Docs hygiene",
         "status": "pending",
-        "head_sha": "2a0bc09b4d901d94b7f9a0ed0e0b811bf3a1b62d",
-        "run_id": 49986003340
+        "head_sha": "243402cbcf1f0b67d9cc2d0163d89aefc34928a6",
+        "run_id": 49986292300
       },
       {
         "name": "Continuity",
-        "status": "queued",
-        "head_sha": "2a0bc09b4d901d94b7f9a0ed0e0b811bf3a1b62d",
-        "run_id": 49986003442
+        "status": "success",
+        "head_sha": "243402cbcf1f0b67d9cc2d0163d89aefc34928a6",
+        "run_id": 49986292303
       },
       {
         "name": "Process-death/no-replay",
         "status": "pending",
-        "head_sha": "2a0bc09b4d901d94b7f9a0ed0e0b811bf3a1b62d",
-        "run_id": 49986003409
+        "head_sha": "243402cbcf1f0b67d9cc2d0163d89aefc34928a6",
+        "run_id": 49986292304
       }
     ],
     "owner_gates": [
@@ -84,7 +84,7 @@
       "Firebase AI Logic requires owner-controlled project/App Check configuration; do not enable paid billing or ask users for Gemini keys.",
       "PR #210 consolidates PR #207; do not merge both."
     ],
-    "next": "Poll exact-head #210 Full/Lite, process-death/no-replay, docs and continuity. Verify APK/R8/SBOM/OSV/16 KB evidence, complete physical-device acceptance and obtain independent approval before merge."
+    "next": "Poll exact-head #210 Android Full/Lite, process-death/no-replay, docs and continuity. Verify APK/R8/SBOM/OSV/16 KB evidence, complete physical-device acceptance and obtain independent approval before merge."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -459,7 +459,7 @@
     "Independent human approval is required before merge.",
     "Do not merge PR #207 separately; it is consolidated into PR #210."
   ],
-  "next_action": "Poll exact-head #210 Full/Lite, process-death/no-replay, docs and continuity. Verify APK/R8/SBOM/OSV/16 KB evidence, complete physical-device acceptance and obtain independent approval before merge.",
+  "next_action": "Poll exact-head #210 Android Full/Lite, process-death/no-replay, docs and continuity. Verify APK/R8/SBOM/OSV/16 KB evidence, complete physical-device acceptance and obtain independent approval before merge.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -517,14 +517,14 @@
     }
   },
   "last_completed": {
-    "action": "Completed keyless first-run onboarding default, native multi-turn Gemini Nano request construction, model-vault and LiteRT-LM lifecycle hardening, SoC-matched NPU gating, and Lite-flavor process-death CI isolation.",
+    "action": "Completed keyless first-run default, native multi-turn Gemini Nano request construction, bounded prompt policy, model-vault and LiteRT-LM lifecycle hardening, SoC-matched NPU gating, and lean Lite process-death CI.",
     "evidence": [
-      "source:76b154b7d5f16736d0d40eddb8a34ae44fef0b0f",
-      "pr_head_before_ledger_refresh:2a0bc09b4d901d94b7f9a0ed0e0b811bf3a1b62d",
+      "source:243402cbcf1f0b67d9cc2d0163d89aefc34928a6",
       "main:6c360b88e494770e09a364e6989e048a12eaa951",
       "tests:GeminiNanoRequestPolicyTest.conversationUsesNativeUserAndModelRolesAndDropsToolTranscripts",
+      "tests:GeminiNanoRequestPolicyTest.consecutiveSameRoleTurnsAreCoalescedAndHistoryStartsWithUser",
       "tests:LocalDeviceProviderTest.modelVaultRejectsPathsOutsideItsCanonicalPrivateDirectory",
-      "ci:Lite APK process-death runner uses com.aetherai.app.lite"
+      "ci:scripts/run-agent-process-death-ci.sh assembles and installs Lite flavor"
     ]
   },
   "mainline_validation": {
@@ -598,7 +598,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Poll exact-head #210 Full/Lite, process-death/no-replay, docs and continuity. Verify APK/R8/SBOM/OSV/16 KB evidence, complete physical-device acceptance and obtain independent approval before merge.",
+  "next": "Poll exact-head #210 Android Full/Lite, process-death/no-replay, docs and continuity. Verify APK/R8/SBOM/OSV/16 KB evidence, complete physical-device acceptance and obtain independent approval before merge.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -2214,8 +2214,8 @@
     "branch": "feature/unified-capability-catalog-20261216",
     "base_branch": "main",
     "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
-    "latest_observed_head_sha": "2a0bc09b4d901d94b7f9a0ed0e0b811bf3a1b62d",
-    "latest_source_head_sha": "76b154b7d5f16736d0d40eddb8a34ae44fef0b0f",
+    "latest_observed_head_sha": "243402cbcf1f0b67d9cc2d0163d89aefc34928a6",
+    "latest_source_head_sha": "243402cbcf1f0b67d9cc2d0163d89aefc34928a6",
     "version_commit_sha": "54d21434ca72ac5d4d07cdd1bdfb8e482989d5f5",
     "build_number": 380,
     "version_name": "1.10.326",
@@ -2265,22 +2265,22 @@
         "repair": "ci/test_build378_acceptance_contract.py now requires versionCode 380 and versionName 1.10.326"
       },
       "current_exact_head": {
-        "head_sha": "2a0bc09b4d901d94b7f9a0ed0e0b811bf3a1b62d",
-        "code_head_sha": "76b154b7d5f16736d0d40eddb8a34ae44fef0b0f",
+        "head_sha": "243402cbcf1f0b67d9cc2d0163d89aefc34928a6",
+        "code_head_sha": "243402cbcf1f0b67d9cc2d0163d89aefc34928a6",
         "docs_hygiene": {
-          "run_id": 49986003340,
+          "run_id": 49986292300,
           "status": "pending"
         },
         "continuity": {
-          "run_id": 49986003442,
-          "status": "queued"
+          "run_id": 49986292303,
+          "status": "success"
         },
         "android_full_lite": {
-          "run_id": 49986003381,
-          "status": "pending"
+          "run_id": 49986292334,
+          "status": "in_progress"
         },
         "process_death_no_replay": {
-          "run_id": 49986003409,
+          "run_id": 49986292304,
           "status": "pending"
         },
         "apk_artifacts": "not yet produced or verified"
