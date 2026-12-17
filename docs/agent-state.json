@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T02:22:31.639Z",
+  "updated_at_utc": "2026-12-17T02:25:24.941Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -430,9 +430,9 @@
       "pr": 208,
       "workstream": "Android and remote agent interoperability research refresh",
       "branch": "research/agent-interop-refresh-20261216",
-      "head": "ba56537cd0f3b94e0ffef00009f93025902c9122",
-      "head_sha": "ba56537cd0f3b94e0ffef00009f93025902c9122",
-      "code_head_before_ledger_commit": "ba56537cd0f3b94e0ffef00009f93025902c9122",
+      "head": "9cbe76e5217da5134a5702f238bd1d0a668490cf",
+      "head_sha": "9cbe76e5217da5134a5702f238bd1d0a668490cf",
+      "code_head_before_ledger_commit": "9cbe76e5217da5134a5702f238bd1d0a668490cf",
       "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
       "status": "DOCS_ONLY_OPEN_EXACT_HEAD_RECHECK_PENDING",
       "ahead_behind": {
@@ -443,17 +443,17 @@
         {
           "name": "Docs hygiene",
           "status": "unverified",
-          "head_sha": "ba56537cd0f3b94e0ffef00009f93025902c9122"
+          "head_sha": "9cbe76e5217da5134a5702f238bd1d0a668490cf"
         },
         {
           "name": "Continuity",
           "status": "unverified",
-          "head_sha": "ba56537cd0f3b94e0ffef00009f93025902c9122"
+          "head_sha": "9cbe76e5217da5134a5702f238bd1d0a668490cf"
         },
         {
           "name": "Android Full/Lite",
           "status": "not_required",
-          "head_sha": "ba56537cd0f3b94e0ffef00009f93025902c9122"
+          "head_sha": "9cbe76e5217da5134a5702f238bd1d0a668490cf"
         }
       ],
       "owner_gates": [
@@ -461,7 +461,7 @@
         "Obtain independent review; no application code, dependencies, permissions, credentials or runtime behavior are changed by this PR.",
         "Merge the documentation decision before treating it as mainline policy."
       ],
-      "next": "The previous exact-head docs/continuity pass was on 53b2666; this branch has since added the FunctionGemma POC and CI checkpoint. Rerun docs hygiene and continuity on the latest exact head before merge."
+      "next": "Latest mission, research, agent entry, continuity and project map updates advanced the branch to 9cbe76e. Rerun docs hygiene and continuity on the final exact head before merge."
     },
     {
       "pr": 209,
@@ -671,7 +671,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "PR #210 Full/Lite and process-death validation is rerunning after fixing a nullable test assertion; PR #211 FunctionGemma Full/Lite and process-death validation is also running. Continue resolving failures, then obtain independent review and merge #210 before closing #207. PR #208 latest docs updates require exact-head hygiene/continuity rerun.",
+  "next_action": "PR #210 Full/Lite and process-death validation continues on exact head c2ab9d1; PR #211 FunctionGemma Full/Lite and process-death validation continues on exact head cd7a0a7. The latest PR #208 documentation head 9cbe76e needs exact-head docs hygiene and continuity. Research has clarified AppFunctions permission directionality and identified an official A2A Java Android transport to evaluate.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -729,14 +729,14 @@
     }
   },
   "last_completed": {
-    "action": "Consolidated Build379 reliability and interoperable capability catalog into PR #210; started separate FunctionGemma local tool-router POC in PR #211; documented both.",
+    "action": "Expanded mission governance and project map; researched AppFunctions system-permission boundary, Android assistant role, A2A Java Android transport and Samsung SmartThings/Bixby integration constraints.",
     "evidence": [
-      "PR #210 exact head c2ab9d1b96265b20fb6b04e65bfd89a3bccea40f",
-      "PR #211 exact head cd7a0a71732897ccc4a7e8bd2f6b58305484208a",
-      "FunctionGemmaToolRouter",
-      "LiteRtFunctionGemmaInference",
-      "McpCapabilityCatalogSource",
-      "AppFunctionCapabilityCatalogSource"
+      "docs/ANDROID_AGENT_BRIDGE_RESEARCH.md",
+      "docs/decisions/0001-interoperable-agent-orchestrator.md",
+      "AGENTS.md",
+      "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
+      "PR #210",
+      "PR #211"
     ]
   },
   "mainline_validation": {
@@ -2145,7 +2145,7 @@
     "status": "UNIFIED_CAPABILITY_CATALOG_AND_FUNCTIONGEMMA_POC_IN_CI",
     "docs_pr": 208,
     "docs_branch": "research/agent-interop-refresh-20261216",
-    "docs_head": "ba56537cd0f3b94e0ffef00009f93025902c9122",
+    "docs_head": "9cbe76e5217da5134a5702f238bd1d0a668490cf",
     "code_pr": 210,
     "code_branch": "feature/unified-capability-catalog-20261216",
     "code_head": "c2ab9d1b96265b20fb6b04e65bfd89a3bccea40f",
@@ -2167,7 +2167,9 @@
       "Add dedicated FunctionGemma model-path settings/import using the existing catalog entry; keep model download explicit and user initiated.",
       "Build a NOUS-specific held-out tool-routing evaluation dataset and benchmark the actual Galaxy S23 for cold load, warm latency, PSS/RSS, thermal behavior and battery.",
       "Complete Google Connected Apps registration and test Gemini invoking NOUS AppFunctions on Android 16+.",
-      "Implement a bounded Android-compatible A2A v1.0.0 client using existing Ktor stack; keep ADK Kotlin server/JVM-only until dependency/Android compatibility is proven."
+      "Implement a bounded Android-compatible A2A v1.0.0 client using existing Ktor stack; keep ADK Kotlin server/JVM-only until dependency/Android compatibility is proven.",
+      "Add diagnostics-only probe for Android EXECUTE_APP_FUNCTIONS permission, ROLE_ASSISTANT availability/held state and AppFunctionManager; do not assume default-assistant role grants cross-app function access.",
+      "Evaluate official A2A Java SDK Android transport dependency graph/DEX/R8 against a minimal Ktor A2A client before choosing implementation."
     ],
     "research_facts": [
       "FunctionGemma 270M is a specialized local function selector, not a general chat model; Google reports 58% base and 85% after task-specific Mobile Actions fine-tuning.",
@@ -2175,7 +2177,12 @@
       "The FunctionGemma 270M model is already listed in NOUS LocalDeviceProvider's recommended catalog; PR #211 does not add a duplicate model entry.",
       "LiteRT-LM 0.20.1 documentation is not indexed; official v0.20.0 Kotlin docs were used as the closest version and document manual tool calls with automaticToolCalling=false.",
       "ADK Kotlin 2.1.0 pins LiteRT-LM 0.16.1 and MCP Kotlin 0.15.0, conflicting with NOUS's 0.20.1 and 0.16.0; issue #738 documents a runtime mismatch crash.",
-      "AppFunctions metadata discovery does not guarantee Gemini invokes a function; Connected Apps and physical Android 16+ acceptance remain external gates."
+      "AppFunctions metadata discovery does not guarantee Gemini invokes a function; Connected Apps and physical Android 16+ acceptance remain external gates.",
+      "Android AppFunctions directionality: NOUS can expose its own AppFunctions to Gemini/authorized assistants, but third-party invocation of other apps' AppFunctions cannot be assumed. Current AOSP source describes EXECUTE_APP_FUNCTIONS as restricted to preinstalled/system trusted assistants; runtime permission and RoleManager checks on the actual S23/Android 17 build are required.",
+      "Android ROLE_ASSISTANT can be requested by apps implementing VoiceInteractionService or ACTION_ASSIST, but this does not prove the app receives EXECUTE_APP_FUNCTIONS. Treat assistant-role integration as optional and permission-probe first.",
+      "Official A2A Java SDK has a dedicated Android HTTP/SSE transport backed by HttpURLConnection, redirects disabled and bounded timeouts; evaluate its core dependency graph, R8/ServiceLoader behavior and DEX impact against a minimal Ktor implementation before adding it.",
+      "SmartThings production service integration uses OAuth 2.0, public HTTPS callback/server and paid Developer/Business plan; personal access tokens are short-lived and testing-only. Keep it optional and outside the free-first baseline.",
+      "Bixby Automation Studio can orchestrate Bixby, SmartThings and third-party APIs, but no general public reverse-control API was found for NOUS to submit arbitrary Bixby prompts and receive answers."
     ]
   }
 }
