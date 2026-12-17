@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T21:45:00Z",
+  "updated_at_utc": "2026-12-17T21:52:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1857,54 +1857,64 @@
   },
   "copy_chat_diagnostics": {
     "policy": "docs/COPY_CHAT_DIAGNOSTICS_POLICY.md",
-    "owner_direction": "Explicit Copy Chat export is for testing/research/diagnostics; diagnostic payload is hidden from ordinary chat UI.",
+    "owner_direction": "Copy Chat is an explicit testing export; diagnostic metadata is hidden from ordinary conversation display.",
     "candidate_pr": 230,
-    "candidate_branch": "feature/gui-redesign-20261217",
-    "candidate_head_before_checkpoint": "8a35d8244a27602923d3842a18063c3b71c8c0ec",
+    "branch": "feature/gui-redesign-20261217",
+    "current_branch_head": "5614e41ae2caca267b025c596c538e3c831ef22d",
+    "last_code_commit": "152c552c3f5c967b48509495b385074adb97b807",
     "candidate_build": "Build381",
     "version_name": "1.10.327",
     "version_code": 381,
-    "checks_before_checkpoint": {
-      "android_full_lite": {
-        "run_id": "50161919679",
-        "status": "in_progress",
-        "head_sha": "8a35d8244a27602923d3842a18063c3b71c8c0ec"
+    "implementation": [
+      "Redacts bearer credentials, named credential assignments, common provider/Git tokens, JWTs and PEM private-key blocks.",
+      "Sanitizes source context before persistence, on deserialization and in final copy export.",
+      "Bounds source context to 12,000 chars, execution trace to 4,000, proposal trace to 2,000, and complete clipboard export to 48,000 with truncation markers.",
+      "Excludes tool arguments and omits non-public tool result payload text from copy trace.",
+      "Includes public web-search/source-preview metadata only when explicitly classified PUBLIC."
+    ],
+    "tests_added": [
+      "bearer/API key/password",
+      "common provider/Git tokens",
+      "JWT",
+      "PEM private key",
+      "quoted credentials",
+      "URL credential parameters",
+      "total export truncation"
+    ],
+    "validation": {
+      "android_run": {
+        "run_id": "50165992036",
+        "status": "cancelled",
+        "head_sha": "152c552c3f5c967b48509495b385074adb97b807"
       },
-      "process_death": {
-        "run_id": "50161919786",
-        "status": "success",
-        "head_sha": "8a35d8244a27602923d3842a18063c3b71c8c0ec"
+      "process_death_run": {
+        "run_id": "50165991970",
+        "status": "cancelled",
+        "head_sha": "152c552c3f5c967b48509495b385074adb97b807"
       },
-      "docs_hygiene": {
-        "run_id": "50161920078",
+      "continuity_run": {
+        "run_id": "50165992005",
         "status": "success",
-        "head_sha": "8a35d8244a27602923d3842a18063c3b71c8c0ec"
+        "head_sha": "152c552c3f5c967b48509495b385074adb97b807"
       },
-      "continuity": {
-        "run_id": "50161919745",
-        "status": "success",
-        "head_sha": "8a35d8244a27602923d3842a18063c3b71c8c0ec"
+      "latest_docs_hygiene": {
+        "run_id": "50166035602",
+        "status": "queued",
+        "head_sha": "5614e41ae2caca267b025c596c538e3c831ef22d"
+      },
+      "latest_continuity": {
+        "run_id": "50166035409",
+        "status": "queued",
+        "head_sha": "5614e41ae2caca267b025c596c538e3c831ef22d"
       }
     },
-    "known_fields": [
-      "configured/requested provider and model",
-      "actual serving provider/model when reported",
-      "request ID",
-      "routing mode and planned/actual attempts",
-      "fallback status and reason",
-      "token/cost metadata when reported",
-      "source context supplied to model",
-      "model-proposed tool names/call IDs",
-      "app-recorded tool outcomes",
-      "public source references"
-    ],
-    "unresolved_gates": [
-      "comprehensive secret redaction",
-      "private connector/document payload handling",
-      "total export bound and explicit truncation marker",
-      "normal transcript/accessibility tree exclusion",
-      "fresh exact-head Full/Lite and process-death checks after docs commit",
-      "independent review and owner Galaxy S23 acceptance"
+    "remaining_gates": [
+      "exact-head Android Full/Lite",
+      "exact-head process-death/no-replay",
+      "independent review",
+      "visual/accessibility QA",
+      "owner Galaxy S23 acceptance",
+      "verify normal transcript and accessibility tree contain no diagnostic dump"
     ]
   }
 }
