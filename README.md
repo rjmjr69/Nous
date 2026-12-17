@@ -1,6 +1,6 @@
 # NOUS
 
-NOUS is an intelligent, secure, interoperable Android assistant and agent orchestrator. It discovers and coordinates legitimate capabilities available on the device or online, obtains authorization where required, executes tasks, independently verifies outcomes and delivers results through one unified assistant. It remains local-first, free-first, owner-controlled, privacy-preserving and lightweight.
+NOUS is an Android assistant and agent-orchestration project built around local-first, free-first, owner-controlled and privacy-preserving design. Its accepted mission is to discover legitimate capabilities, route work under explicit policy, obtain authorization, coordinate bounded execution and verify outcomes. The complete interoperable orchestration vision is a development target; availability varies by Android version, device support, configured integrations and the validation status of each feature.
 
 ## Governing product mission
 
