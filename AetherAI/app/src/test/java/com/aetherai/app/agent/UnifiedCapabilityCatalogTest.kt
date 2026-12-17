@@ -340,6 +340,9 @@ class UnifiedCapabilityCatalogTest {
     ) = AgentToolSpec(
         name = name,
         description = "AppFunction $name.",
+        argumentTypes = if (risk == AgentActionRisk.READ_ONLY) emptyMap() else mapOf("target" to AgentArgumentType.STRING),
+        requiredArguments = if (risk == AgentActionRisk.READ_ONLY) emptySet() else setOf("target"),
+        targetArgument = if (risk == AgentActionRisk.READ_ONLY) null else "target",
         risk = risk,
         availability = availability,
         capabilityTags = setOf("research", "read"),
