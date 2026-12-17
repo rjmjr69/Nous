@@ -30,6 +30,19 @@ Repository tree and source review on the active branch found:
 - Several standalone features compete for first-class UI space: Social Hub (embedded social login/posting), GitHub App Factory (builds separate Android apps), a quantum-circuit teaching simulator, image generation, and a research workspace. These are not all part of the essential first-run assistant loop.
 - The active process has exact-head Android Full/Lite CI and process-death tests running on source SHA `afe731b1941bc7be1f1c9ea075866f30755e7b28`; Docs hygiene and Continuity passed on that SHA. No new APK or package-size reduction is claimed.
 
+## Post-trim source metrics — 2026-12-17
+
+A fresh recursive Git tree check after the five trims reports:
+
+- Kotlin app production source files: **127**, down from the baseline **130**.
+- `MainActivity.kt`: **686,715 bytes**, down from the baseline **692,335 bytes** (5,620 source bytes removed from the activity through Explore simplification).
+- Removed production files: `QuantumCircuitSimulator.kt`, `GitHubAppBuilder.kt`, and `PromptTemplateLibrary.kt`.
+- The native social-share adapter was reduced from a WebView/session browser helper to a small ACTION_SEND/Sharesheet adapter; the stale OpenSocialSession execution path was removed.
+- The direct runtime dependency count remains 16. Inspection found active call sites for DataStore, Ktor/MCP, OkHttp, WorkManager, Tink, AndroidX Browser and ML Kit GenAI. No dependency is currently proven unused.
+- `ACCESS_WIFI_STATE` is used indirectly through `WifiManager`; `BLUETOOTH_CONNECT` is used through `BluetoothManager` and capability metadata. Do not remove either based only on literal permission-string searches.
+
+These are source-tree metrics only. Full/Lite APK size, DEX, native-library, resources, R8 usage and dependency contribution remain **UNVERIFIED** until exact-head build artifacts and reports are available.
+
 ## Keep in the NOUS core
 
 These are foundational and should not be cut to reduce the feature list:
