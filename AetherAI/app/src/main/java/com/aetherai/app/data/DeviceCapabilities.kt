@@ -2,7 +2,6 @@ package com.aetherai.app.data
 
 import android.Manifest
 import android.annotation.SuppressLint
-import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothManager
 import android.content.Context
 import android.content.Intent
@@ -313,21 +312,6 @@ object DeviceCapabilities {
     }
 
     @SuppressLint("MissingPermission")
-    private fun readBluetoothStatus(context: Context, adapter: BluetoothAdapter?): String {
-        if (adapter == null) return "Unavailable"
-        val hasConnectPermission = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
-            ContextCompat.checkSelfPermission(
-                context,
-                Manifest.permission.BLUETOOTH_CONNECT
-            ) == PackageManager.PERMISSION_GRANTED
-        if (!BluetoothStatusAccessPolicy.canReadAdapterState(Build.VERSION.SDK_INT, hasConnectPermission)) {
-            return "Permission not granted"
-        }
-        return runCatching {
-            if (adapter.isEnabled) "Enabled (${adapter.name ?: "Device"})" else "Disabled"
-        }.getOrDefault("Unavailable")
-    }
-
     fun readSystemStatus(context: Context): PhoneSystemStatus {
         val batteryIntent = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         val level = batteryIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
@@ -356,8 +340,24 @@ object DeviceCapabilities {
         }
 
         val btManager = context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
-        val btAdapter = runCatching { btManager?.adapter }.getOrNull()
-        val bluetoothState = readBluetoothStatus(context, btAdapter)
+        val hasConnectPermission = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.BLUETOOTH_CONNECT
+            ) == PackageManager.PERMISSION_GRANTED
+        val bluetoothState = when {
+            btManager == null -> "Unavailable"
+            !BluetoothStatusAccessPolicy.canReadAdapterState(Build.VERSION.SDK_INT, hasConnectPermission) ->
+                "Permission not granted"
+            else -> runCatching {
+                val btAdapter = btManager.adapter
+                when {
+                    btAdapter == null -> "Unavailable"
+                    btAdapter.isEnabled -> "Enabled (${btAdapter.name ?: "Device"})"
+                    else -> "Disabled"
+                }
+            }.getOrDefault("Unavailable")
+        }
 
         val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
         val ringerMode = when (audioManager?.ringerMode) {
