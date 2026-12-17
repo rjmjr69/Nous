@@ -2,6 +2,7 @@ package com.aetherai.app.agent
 
 import android.content.Context
 import com.aetherai.app.data.ModelPreset
+import com.aetherai.app.data.DeviceCapabilities
 import com.aetherai.app.data.OwnerAccessController
 import com.aetherai.app.data.ProviderSpec
 import com.aetherai.app.data.ProviderToolDefinition
@@ -359,6 +360,8 @@ class NousAgentToolRuntime private constructor(
                         "nous.fetch_source_preview" -> (result.output["finalUrl"] as? String)?.startsWith("https://", true) == true &&
                             !(result.output["excerpt"] as? String).isNullOrBlank() &&
                             (result.output["contentSha256"] as? String)?.matches(Regex("[a-fA-F0-9]{64}")) == true
+                        "nous.android.maps.open", "nous.android.dialer.open", "nous.android.clock.open" ->
+                            AndroidIntentCapabilityPolicy.isVerifiedLaunch(step.toolName, result)
                         else -> false
                     }
                 },
@@ -583,6 +586,13 @@ class NousAgentToolRuntime private constructor(
                         )
                     }
                 }
+            )
+
+            AndroidIntentCapabilityAdapter.register(
+                registry = registry,
+                openMapsSearch = { query -> DeviceCapabilities.openMapsSearch(appContext, query) },
+                openDialer = { number -> DeviceCapabilities.openDialer(appContext, number) },
+                openClock = { DeviceCapabilities.openClockApp(appContext) }
             )
 
             val approvalInbox = AgentApprovalInboxController(
