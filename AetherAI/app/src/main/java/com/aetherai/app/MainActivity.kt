@@ -6633,11 +6633,11 @@ private fun NousApp(
                     onClick = { showNavigationOverflow = true },
                     icon = {
                         Box {
-                            Icon(
-                                Icons.Default.MoreHoriz,
-                                contentDescription = "More destinations",
+                            NousOriginalGlyph(
+                                type = NousOriginalGlyphType.MORE,
                                 tint = if (com.aetherai.app.data.NousNavigationPolicy.isOverflowSelected(selectedTab)) Cyan else Muted,
-                                modifier = Modifier.size(21.dp)
+                                size = 21.dp,
+                                modifier = Modifier.semantics { contentDescription = "More destinations" }
                             )
                             DropdownMenu(
                                 expanded = showNavigationOverflow,
