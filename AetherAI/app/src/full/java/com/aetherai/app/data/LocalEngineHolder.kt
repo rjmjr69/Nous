@@ -6,6 +6,7 @@ import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
 import com.google.ai.edge.litertlm.SamplerConfig
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -34,6 +35,7 @@ object LocalEngineHolder {
             engine.createConversation(config).use { conversation ->
                 conversation.sendMessageAsync(promptText)
                     .catch { cause ->
+                        if (cause is CancellationException) throw cause
                         throw ProviderException(
                             providerId = "local_device",
                             model = File(modelPath).name + " [" + activeBackendLabel + "]",
@@ -88,7 +90,13 @@ object LocalEngineHolder {
         var lastError: Throwable? = null
         for ((label, backend) in candidates) {
             val initialized = runCatching {
-                Engine(EngineConfig(modelPath = modelPath, backend = backend, maxNumTokens = 2048))
+                Engine(
+                    EngineConfig(
+                        modelPath = modelPath,
+                        backend = backend,
+                        maxNumTokens = LocalDeviceProvider.maxContextTokensForModel(File(modelPath).name)
+                    )
+                )
                     .also { it.initialize() }
             }
             if (initialized.isSuccess) {
