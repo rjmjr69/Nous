@@ -36,8 +36,10 @@ data class A2AAgentCardSnapshot(
 )
 
 /**
- * Conservative endpoint policy for owner-added A2A Agent Cards.
- * Discovery is HTTPS-only, public-DNS-only, same-origin and does not follow redirects.
+ * Conservative URL-shape policy for owner-added A2A Agent Cards.
+ * This parser checks hostname syntax only; it does not resolve DNS or make network requests.
+ * Any future HTTP client must independently block private/reserved resolved IPs, revalidate
+ * redirects and DNS answers, and enforce same-origin policy at connection time.
  */
 object A2AEndpointPolicy {
     fun normalizeBaseUrl(raw: String): String? = runCatching {
@@ -52,7 +54,7 @@ object A2AEndpointPolicy {
         ) return null
 
         val host = IDN.toASCII(uri.host, IDN.USE_STD3_ASCII_RULES).lowercase(Locale.ROOT)
-        if (!isPublicDnsName(host)) return null
+        if (!isPublicDnsHostname(host)) return null
         "https://$host"
     }.getOrNull()
 
