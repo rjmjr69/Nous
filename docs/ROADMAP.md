@@ -350,3 +350,10 @@ Release gates: exact-head Full/Lite unit tests, lint, R8, APK assembly and size 
 The first combined Build379 CI run exposed a duplicated Compose provider badge and an extra closing brace in `MessageBubble`; both have been removed while preserving the original badge and the remaining message content inside its `Column`. The badge uses 11sp. Provider attribution now says `Responding provider` because the stored `providerName` identifies the adapter that returned the response, not necessarily the configured primary provider.
 
 The process-death emulator failed before test execution because an arm64-v8a AOSP ATD image cannot boot under QEMU on the x86_64 GitHub-hosted runner. The CI image is changed to x86_64 API 30 AOSP ATD. Physical ARM64 installation remains a separate owner gate.
+
+
+## Zero-key install-and-use direction — 2026-12-16
+
+Owner-approved product direction: NOUS must not require users to obtain or paste Gemini/OpenAI/OpenRouter developer API keys to use ordinary chat or core capabilities. First-run setup should be visual and permission-focused. Default execution order: deterministic built-in/device capabilities -> eligible preinstalled Android AICore/Gemini Nano -> optional user-approved LiteRT-LM model -> owner-connected remote services. No hidden shared API key/proxy, no paid route without explicit authorization, and no automatic upload of private owner data. See Android Agent Bridge Research for exact Kotlin/ML Kit versions, risks and acceptance gates.
+
+Implementation sequence: (1) finish unified read-only capability catalog and resolver constraints, reusing CapabilityDescriptor, CapabilityGapAnalyzer, AgentToolRegistry and NousCapabilityRegistry; (2) add runtime AICore probe behind Full-only adapter; (3) remove mandatory provider/API-key onboarding while preserving existing saved settings; (4) add optional model-pack acquisition with consent/storage checks/removal; (5) test Kotlin 2.5.0 separately; (6) validate zero-key fresh install, Full/Lite size, offline behavior, permission revocation, privacy and physical Galaxy S23.
