@@ -108,8 +108,8 @@ class AndroidAgentCapabilityProbe(
                     assistantAvailable && roleManager?.isRoleHeld(RoleManager.ROLE_ASSISTANT) == true
                 }.getOrDefault(false)
                 val apiAvailable = sdkInt >= MIN_APP_FUNCTIONS_API &&
-                    classAvailable("android.app.appfunctions.AppFunctionManager") &&
-                    classAvailable("android.app.appfunctions.AppFunctionService")
+                    classAvailable("androidx.appfunctions.AppFunctionManager") &&
+                    classAvailable("androidx.appfunctions.AppFunctionService")
                 val serviceDeclared = runCatching {
                     appContext.packageManager.getServiceInfo(
                         ComponentName(appContext, NOUS_APP_FUNCTION_SERVICE),
