@@ -774,3 +774,10 @@ Key conclusions:
 - Android AppFunctions supports the inbound Gemini/system-assistant → NOUS direction when Connected Apps requirements are met. Cross-app invocation by ordinary NOUS processes remains privilege-restricted.
 
 No provider, cloud account, key, billing, permission or background service was enabled by this research. Follow the new report's staged implementation plan and preserve the owner approval gates.
+
+
+## Comparative agent-framework scan — 2026-12-17
+
+Reviewed PalmClaw, Kiora, Jandal AI, Droy, MagicPhone, Mobile Agent and Mobilerun. Useful patterns, source links and maturity/license constraints are in the comparative appendix of [FREE_AI_BACKENDS_AND_CHATBOT_INTEROP_RESEARCH_2026-12-17.md](FREE_AI_BACKENDS_AND_CHATBOT_INTEROP_RESEARCH_2026-12-17.md) and binding [Decision 0001](decisions/0001-interoperable-agent-orchestrator.md).
+
+**Disposition:** research/adapt patterns only. NOUS already owns its provider router, capability catalog, MCP client and AgentToolRegistry/AgentTaskExecutor execution boundary. Do not import a second agent runtime. Evaluate A2A Agent Cards and deterministic macro replay as targeted interoperability/testing improvements. No external dependency adoption is approved.
