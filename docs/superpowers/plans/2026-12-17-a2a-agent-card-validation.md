@@ -52,3 +52,12 @@
 - Exact-head Full/Lite tests, lint, R8, APK assembly/size budgets, SBOM/OSV, docs hygiene, continuity and process-death/no-replay.
 - Test TLS failure, DNS rebinding, cross-origin endpoint, malicious card strings, expired OAuth, owner-session change, timeout, cancellation, duplicate task submission and oversized artifact.
 - Device acceptance on Galaxy S23 Ultra and at least one local server on a separate PC before claiming local agent interoperability is delivered.
+
+
+## Task 3 — bounded HTTPS retrieval progress
+
+- Implemented an OkHttp-based fetcher with no cookies or credentials, no system proxy, redirects disabled, 5s connect / 8s read / 15s call timeouts, JSON-only content type and a hard 64 KiB decoded-body cap.
+- Remote A2A DNS lookups reuse `NousEndpointDnsPolicy` with provider ID `a2a`; every returned address must be public and the validated address list is returned unchanged to OkHttp for the connection attempt. Local/private endpoints are deliberately excluded from this remote card-fetch path and require a separate owner-paired policy.
+- Added HTTPS MockWebServer tests for successful retrieval, no auth/cookies, redirects, content type, size limits, invalid URL rejection, DNS private/mixed answer rejection and secure-client defaults.
+- Added a regression block for the deprecated 192.88.99.0/24 6to4 relay-anycast range.
+- Current implementation remains discovery-only: it does not register remote tools, authenticate to the agent, send tasks or mark cost/trust as verified.

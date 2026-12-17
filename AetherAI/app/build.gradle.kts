@@ -136,6 +136,8 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.1")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1")
     implementation("com.squareup.okhttp3:okhttp:5.5.1")
+    testImplementation("com.squareup.okhttp3:mockwebserver3:5.5.1")
+    testImplementation("com.squareup.okhttp3:okhttp-tls:5.5.1")
     implementation("io.ktor:ktor-client-okhttp:3.6.2")
     implementation("io.modelcontextprotocol:kotlin-sdk-client:0.16.0")
     // Android-managed Gemini Nano inference; no user API key or bundled model weights.

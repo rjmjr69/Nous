@@ -56,6 +56,10 @@ object A2aAgentCardPolicy {
         val executionAuthorized: Boolean = false
     }
 
+    /** Validates a user-supplied public card URL before any network request is made. */
+    fun validatePublicCardUrl(cardUrl: String): String =
+        requireHttpsUri(cardUrl, "Agent Card URL").toASCIIString()
+
     fun parsePublicAgentCard(json: String, cardUrl: String): AgentCardProfile {
         val bytes = json.toByteArray(StandardCharsets.UTF_8)
         require(bytes.isNotEmpty() && bytes.size <= MAX_CARD_BYTES) {
