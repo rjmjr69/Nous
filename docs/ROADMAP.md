@@ -13,7 +13,7 @@ Exact-head CI on the source head is being refreshed after the native multi-turn 
 
 Current implementation includes keyless Gemini Nano with native USER/MODEL turns, separate system instructions and bounded context; optional verified Qwen3 INT4 starter; explicit unmetered-by-default downloads and bounded model import; canonical private model-vault path containment; serialized LiteRT-LM Engine/Conversation lifecycle and cancellation; Qualcomm NPU routing gated by packaged QNN/HTP runtime plus exact SoC model matching; unified read-only capability catalog; R8 keep-rule narrowing and minified Full/Lite release-size measurement.
 
-Current modernization research is in `docs/KEYLESS_AI_AND_KOTLIN_MODERNIZATION.md`. Defer Kotlin 2.5 pending verified KSP compatibility; update Compose BOM separately; retain LiteRT-LM Android 0.20.1 until 0.20.2 is published to Maven; implement Firebase AI Logic only after owner App Check setup; verify 16 KB native alignment before release.
+Current modernization research is in `docs/KEYLESS_AI_AND_KOTLIN_MODERNIZATION.md`. Kotlin 2.5.0 + KSP 2.3.15 is now an officially documented combination; test Kotlin/Compose plugin 2.5.0 as an isolated canary on current AGP 9.1.1/Gradle 9.3.1 after Build380 stabilizes; update Compose BOM separately; retain LiteRT-LM Android 0.20.1 until 0.20.2 is published to Maven; implement Firebase AI Logic only after owner App Check setup; verify 16 KB native alignment before release.
 
 
 ## Live Build380 continuation checkpoint — 2026-12-17
