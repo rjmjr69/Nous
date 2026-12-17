@@ -1,5 +1,12 @@
 # NOUS Roadmap v2 — Build System That Cannot Drift
 
+## Live Build380 checkpoint — 2026-12-17 15:10 UTC
+
+Main `6c360b88e494770e09a364e6989e048a12eaa951` remains Build378 / 1.10.324 / versionCode 378. PR #210 is open and unmerged; latest branch head `3d33a61ab51961bbcd6e1d6607c54034fa0e0f2b`, application source/test repair commit `3094de6ab7afbacad41096752e69249830dd79cd`, candidate Build380 / 1.10.326 / versionCode 380.
+
+The first exact-head Full run `49988088708` failed 3/930 tests. Artifact `17086430675` identified a null Robolectric nativeLibraryDir dereference, streaming fallback's exclusion of unsupported-capability failures, and test fixtures missing a required Pollinations credential. All three were repaired on the same branch; production credential requirements were not relaxed. The continuity ledger was rebuilt after validator findings; latest continuity run `50080919806` passed and docs hygiene run `50080919877` passed on head `3d33a61`. Process-death run `50080919861` remains in progress. Android run `50080919817` is pending. No Build380 APK is verified; Build378 remains the latest integrated release.
+
+
 ## Live Build380 repair checkpoint — 2026-12-17 15:02 UTC
 
 Main `6c360b88e494770e09a364e6989e048a12eaa951` remains Build378 / 1.10.324 / versionCode 378. PR #210 is the active Build380 / 1.10.326 candidate. Its prior exact-head Android run `49988088708` failed 3/930 Full tests; diagnostics artifact `17086430675` confirmed (a) Robolectric null `nativeLibraryDir`, (b) streaming router excluded unsupported-capability fallback, and (c) Pollinations test fixtures omitted a credential required by ProviderCatalog. All three have been repaired on the same branch: null-safe native-library path, streaming uses `isFallbackEligible`, and tests supply a fake Pollinations key. These are awaiting exact-head CI and are not yet verified.
