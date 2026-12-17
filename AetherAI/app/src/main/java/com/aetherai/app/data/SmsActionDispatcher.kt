@@ -56,7 +56,7 @@ object SmsActionDispatcher {
         sendNotificationReply: (alertId: String, body: String, ownerSessionId: String) -> Result<String>,
         openSmsComposer: (phoneNumber: String, body: String) -> Boolean
     ): SmsActionDispatchResult {
-        val body = request.messageBody.trim()
+        val body = request.messageBody
         if (body.isBlank()) {
             return SmsActionDispatchResult(SmsActionDispatchStatus.FAILED, "Message text cannot be empty.")
         }
