@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T03:53:56.939Z",
+  "updated_at_utc": "2026-12-17T03:54:12.669Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1860,7 +1860,7 @@
     "branch": "feature/unified-capability-catalog-20261216",
     "base_branch": "main",
     "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
-    "latest_observed_head_sha": "69cb2835c53a84a0fc911408f237c8accdde1bd2",
+    "latest_observed_head_sha": "e330028e506484ed805f847a2942e0c8fa5ab3f1",
     "latest_source_head_sha": "69cb2835c53a84a0fc911408f237c8accdde1bd2",
     "version_commit_sha": "54d21434ca72ac5d4d07cdd1bdfb8e482989d5f5",
     "build_number": 380,
@@ -1909,7 +1909,7 @@
     },
     "next_action": "Re-fetch PR #210 after the handoff/state refresh; poll exact-head Build380 source verification, Full/Lite tests, lint, R8, APK assembly, SBOM/OSV and process-death. Fix failures; then verify APK metadata/SHA-256/provenance and proceed to the local model download/import UX.",
     "source_head_after_ci_contract_fix": "2701ee7b796242569b263227aa0a17ad0c9ae072",
-    "latest_docs_checkpoint_sha": "73584907deacb99d4040a788aa5dc8f9445105c2",
+    "latest_docs_checkpoint_sha": "e330028e506484ed805f847a2942e0c8fa5ab3f1",
     "review_context": "An earlier CodeRabbit pre-merge check still described PR #207 scope and suggested moving the capability catalog/keyless files to PR #210. Those changes are intentionally in this PR because #210 is the current capability/keyless mission. Do not remove them as out of scope; re-run review on the current PR head. The Gemini Nano lifecycle/prompt findings and Penpot bridge approval/fingerprint finding have been addressed.",
     "source_head_exact_model_readiness": "d53126e31d704cec4990dd600cfcd88f290541a0"
   }
