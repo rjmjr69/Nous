@@ -398,4 +398,98 @@ class UnifiedCapabilityCatalogTest {
         assertTrue(source.snapshot().isEmpty())
     }
 
+    private fun mcpEntry(
+        serverId: String,
+        endpoint: String,
+        toolName: String,
+        ownerApproved: Boolean = true,
+        connectionReady: Boolean = true,
+        cost: CapabilityCost = CapabilityCost.FREE
+    ) = McpCapabilityCatalogEntry(
+        definition = com.aetherai.app.data.McpToolDefinitionSnapshot(
+            serverId = serverId,
+            endpointUrl = endpoint,
+            toolName = toolName,
+            description = "Remote server supplied description is untrusted.",
+            inputSchemaJson = """{"type":"object","properties":{}}"""
+        ),
+        protocolVersion = "2025-11-25",
+        connectionReady = connectionReady,
+        ownerApproved = ownerApproved,
+        cost = cost
+    )
+
+    @Test
+    fun mcpCatalogExposesOnlyTheHostAuthoredContext7CompoundWorkflow() {
+        val source = McpCapabilityCatalogSource {
+            listOf(
+                mcpEntry("builtin_context7_mcp", "https://mcp.context7.com/mcp", "resolve-library-id"),
+                mcpEntry("builtin_context7_mcp", "https://mcp.context7.com/mcp", "query-docs")
+            )
+        }
+
+        val tools = source.snapshot()
+
+        assertEquals(1, tools.size)
+        val docs = tools.single()
+        assertEquals("Context7 documentation search", docs.title)
+        assertEquals(CapabilityState.READY, docs.state)
+        assertEquals(CapabilityRisk.READ_ONLY, docs.risk)
+        assertEquals(CapabilityTrust.OWNER_APPROVED, docs.trust)
+        assertEquals(CapabilityDataEgress.PUBLIC_DATA_ONLY, docs.dataEgress)
+        assertEquals(CapabilityProtocol.MCP, docs.protocol)
+        assertEquals("2025-11-25", docs.protocolVersion)
+        assertEquals("https://mcp.context7.com", docs.endpointOrigin)
+        assertTrue(docs.endpointFingerprint.startsWith("sha256:"))
+    }
+
+    @Test
+    fun mcpCatalogRequiresBothContext7ToolsBeforeAdvertisingDocsSearch() {
+        val source = McpCapabilityCatalogSource {
+            listOf(mcpEntry("builtin_context7_mcp", "https://mcp.context7.com/mcp", "query-docs"))
+        }
+
+        val descriptor = source.snapshot().single()
+
+        assertEquals(CapabilityState.NEEDS_IMPLEMENTATION, descriptor.state)
+        assertEquals(CapabilityRisk.DESTRUCTIVE, descriptor.risk)
+        assertEquals(CapabilityDataEgress.UNKNOWN, descriptor.dataEgress)
+    }
+
+    @Test
+    fun mcpCatalogProjectsOnlyHostAuthoredPenpotReadOnlyOperations() {
+        val source = McpCapabilityCatalogSource {
+            listOf(
+                mcpEntry("builtin_penpot_mcp", "https://design.penpot.app/mcp/stream", "high_level_overview"),
+                mcpEntry("builtin_penpot_mcp", "https://design.penpot.app/mcp/stream", "nous_penpot_file_overview"),
+                mcpEntry("builtin_penpot_mcp", "https://design.penpot.app/mcp/stream", "execute_code")
+            )
+        }
+
+        val tools = source.snapshot()
+
+        assertEquals(2, tools.size)
+        assertTrue(tools.all { it.state == CapabilityState.READY })
+        assertTrue(tools.all { it.risk == CapabilityRisk.READ_ONLY })
+        assertTrue(tools.all { it.dataEgress == CapabilityDataEgress.OWNER_DATA_ALLOWED })
+        assertTrue(tools.none { it.title.contains("execute_code") })
+    }
+
+    @Test
+    fun unrecognizedMcpToolRemainsUnimplementedEvenAfterDefinitionApproval() {
+        val source = McpCapabilityCatalogSource {
+            listOf(mcpEntry("thirdparty_docs", "https://mcp.example.com/mcp", "delete_all"))
+        }
+        val descriptor = source.snapshot().single()
+        val resolution = CapabilityGapAnalyzer().analyze(
+            CapabilityRequirement("req.mcp", "Use an MCP tool", setOf("mcp", "unclassified")),
+            listOf(descriptor)
+        )
+
+        assertEquals(CapabilityState.NEEDS_IMPLEMENTATION, descriptor.state)
+        assertEquals(CapabilityRisk.DESTRUCTIVE, descriptor.risk)
+        assertEquals(CapabilityDataEgress.UNKNOWN, descriptor.dataEgress)
+        assertEquals(CapabilityResolutionKind.NEEDS_IMPLEMENTATION, resolution.kind)
+    }
+
 }
