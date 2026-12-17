@@ -35,7 +35,7 @@ NOUS is an interoperable Android assistant and task-execution orchestrator. The 
 - Registered but unimplemented candidates remain visible in diagnostics; constraint mismatches are not mislabeled as missing tags.
 - Remote endpoint origins are structurally parsed and reject malformed HTTPS URLs, credentials, paths, queries and fragments.
 - Built-in web search and source preview correctly declare owner-data egress, including AppFunction exposure.
-- Provider readiness is model-specific. Billing metadata uses the effective security billing classifier; the OpenRouter openrouter/free alias is explicitly recognized as free-tier, while unknown account-level billing remains UNKNOWN.
+- Provider readiness is model-specific: the host can supply exact configured model IDs and a per-model readiness callback; unconfigured presets remain NEEDS_MODULE and custom local model IDs are surfaced without marking sibling presets ready. Billing metadata uses the effective security billing classifier; the OpenRouter openrouter/free alias is explicitly recognized as free-tier, while unknown account-level billing remains UNKNOWN.
 
 ### Kotlin and platform baseline
 
@@ -58,7 +58,8 @@ NOUS is an interoperable Android assistant and task-execution orchestrator. The 
 - Provider identity, exact-model readiness and effective billing classification.
 - Capability catalog composition, immutable snapshots and duplicate rejection.
 - AppFunction and built-in network egress classification.
-- MCP Context7/Penpot composite workflow approval and fingerprinting.
+- MCP Context7/Penpot composite workflow approval and fingerprinting, including invalidation when the Penpot bridge definition changes.
+- Exact local model readiness, including custom configured IDs without provider-wide readiness leakage.
 - Route preference, locality, risk, modality, latency, endpoint validation and implementation-gap diagnostics.
 
 ## Validation and release gates
