@@ -32,7 +32,7 @@ class CapabilityCatalogIntegrationTest {
             clock = { 123L }
         ).snapshot()
 
-        val nano = snapshot.capabilities.single { it.id == "gemini_nano" }
+        val nano = snapshot.capabilities.single { it.publisherId == "gemini_nano" }
         assertEquals(123L, snapshot.observedAtMillis)
         assertEquals(CapabilityState.NEEDS_MODULE, nano.state)
         assertEquals(CapabilityExecutionLocation.DEVICE, nano.executionLocation)
@@ -178,3 +178,46 @@ class CapabilityCatalogIntegrationTest {
         assertEquals(CapabilityResolutionKind.NEEDS_IMPLEMENTATION, result.kind)
     }
 }
+    @Test fun networkBackedBuiltInToolsDeclareOwnerDataEgress() {
+        val registry = registry()
+        listOf("nous.web_search", "nous.fetch_source_preview").forEach { name ->
+            registry.register(
+                AgentToolSpec(
+                    name = name,
+                    description = "Read public web content.",
+                    availability = AgentToolAvailability.AVAILABLE,
+                    capabilityTags = setOf("research", "read"),
+                    estimatedCostMicros = 0L,
+                    cost = CapabilityCost.FREE
+                ),
+                AgentToolHandler { AgentToolResult(AgentToolResultStatus.SUCCEEDED, "ok") }
+            )
+        }
+        val descriptors = registry.capabilityCatalog().associateBy { it.id }
+        listOf("nous.web_search", "nous.fetch_source_preview").forEach { name ->
+            assertEquals(CapabilityExecutionLocation.DEVICE, descriptors.getValue(name).executionLocation)
+            assertEquals(CapabilityDataEgress.OWNER_DATA_ALLOWED, descriptors.getValue(name).dataEgress)
+        }
+    }
+
+    @Test fun exposedNetworkAppFunctionsDeclareOwnerDataEgress() {
+        val tools = listOf("nous.web_search", "nous.fetch_source_preview").map { name ->
+            AgentToolSpec(
+                name = name,
+                description = "Read public web content.",
+                availability = AgentToolAvailability.AVAILABLE,
+                estimatedCostMicros = 0L,
+                cost = CapabilityCost.FREE
+            )
+        }
+        val descriptors = AppFunctionCapabilityCatalogSource(
+            eligibleTools = { tools },
+            isExposureAuthorized = { true }
+        ).snapshot().associateBy { it.title }
+        tools.forEach { tool ->
+            val descriptor = descriptors.getValue(tool.name)
+            assertEquals(CapabilityExecutionLocation.DEVICE, descriptor.executionLocation)
+            assertEquals(CapabilityDataEgress.OWNER_DATA_ALLOWED, descriptor.dataEgress)
+        }
+    }
+
