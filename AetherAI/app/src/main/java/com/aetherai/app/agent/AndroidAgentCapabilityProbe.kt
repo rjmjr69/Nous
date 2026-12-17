@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.app.role.RoleManager
 import androidx.annotation.RequiresApi
+import androidx.appfunctions.AppFunctionManager
 
 data class AndroidAgentPlatformFacts(
     val sdkInt: Int,
@@ -45,7 +46,7 @@ class AndroidAgentCapabilityProbe(
             facts.appFunctionsApiAvailable
         val ownServiceAvailable = apiAvailable && facts.ownAppFunctionServiceDeclared
         val ownFunctionsEnabled = ownServiceAvailable && facts.ownAppFunctionsRuntimeGateOpen
-        val canInvokeOther = apiAvailable && facts.executeAppFunctionsPermissionGranted
+        val canInvokeOther = apiAvailable && (facts.executeAppFunctionsPermissionGranted || facts.executeSystemAppFunctionsPermissionGranted)
         val canInvokeSystem = apiAvailable && facts.executeSystemAppFunctionsPermissionGranted
         val limitations = buildList {
             if (!apiAvailable) add("Android AppFunctions API is not available on this device build.")
@@ -62,7 +63,7 @@ class AndroidAgentCapabilityProbe(
             }
             if (facts.assistantRoleHeld && !facts.executeAppFunctionsPermissionGranted) {
                 add("The assistant role is held, but EXECUTE_APP_FUNCTIONS was not granted; cross-app AppFunctions invocation is unavailable.")
-            } else if (apiAvailable && !facts.executeAppFunctionsPermissionGranted) {
+            } else if (apiAvailable && !facts.executeAppFunctionsPermissionGranted && !facts.executeSystemAppFunctionsPermissionGranted) {
                 add("Cross-app AppFunctions invocation is unavailable; use approved MCP, A2A or official application APIs.")
             }
             if (canInvokeOther) {
@@ -103,9 +104,10 @@ class AndroidAgentCapabilityProbe(
                     } else {
                         false to false
                     }
+                // The AndroidX class may be packaged in a work profile where the platform
+                // service is unavailable. Ask the manager for actual user/profile support.
                 val apiAvailable = sdkInt >= MIN_APP_FUNCTIONS_API &&
-                    classAvailable("androidx.appfunctions.AppFunctionManager") &&
-                    classAvailable("androidx.appfunctions.AppFunctionService")
+                    runCatching { AppFunctionManager.getInstance(appContext) != null }.getOrDefault(false)
                 val serviceDeclared = runCatching {
                     appContext.packageManager.getServiceInfo(
                         ComponentName(appContext, NOUS_APP_FUNCTION_SERVICE),
@@ -139,7 +141,5 @@ class AndroidAgentCapabilityProbe(
             return available to held
         }
 
-        private fun classAvailable(name: String): Boolean =
-            runCatching { Class.forName(name) }.isSuccess
     }
 }
