@@ -146,7 +146,6 @@ import com.aetherai.app.data.LocalCodeSandbox
 import com.aetherai.app.data.PromptTemplateLibrary
 import com.aetherai.app.data.ImageStylePreset
 import com.aetherai.app.data.ProviderCatalog
-import com.aetherai.app.data.QuantumCircuitSimulator
 import com.aetherai.app.data.ProviderRouteOptimizer
 import com.aetherai.app.data.RouteTelemetry
 import com.aetherai.app.data.RouteSelectionMode
@@ -11741,14 +11740,6 @@ private fun ToolsScreen(
 
 @Composable
 private fun ExploreScreen(onChoose: (String) -> Unit, onOpenAppFactory: () -> Unit = {}, onOpenSkillPacks: () -> Unit = {}) {
-    var selectedPreset by remember { mutableStateOf("Bell (2q)") }
-    val simResult = remember(selectedPreset) {
-        when (selectedPreset) {
-            "GHZ (3q)" -> QuantumCircuitSimulator.simulate(3, QuantumCircuitSimulator.ghzStateCircuit(3))
-            "Superposition (1q)" -> QuantumCircuitSimulator.simulate(1, listOf(com.aetherai.app.data.QuantumGate.H(0)))
-            else -> QuantumCircuitSimulator.simulate(2, QuantumCircuitSimulator.bellStateCircuit())
-        }
-    }
     Column(
         Modifier
             .fillMaxSize()
@@ -11757,39 +11748,6 @@ private fun ExploreScreen(onChoose: (String) -> Unit, onOpenAppFactory: () -> Un
     ) {
         Text("Explore tools", color = OnInk, fontSize = 24.sp, fontWeight = FontWeight.Bold)
         Text("Your AI workspace, ready to expand.", color = Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 5.dp, bottom = 14.dp))
-
-        // On-device quantum circuit simulator card
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Panel, RoundedCornerShape(16.dp))
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text("Quantum Circuit Simulator (On-Device)", color = Cyan, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-            Text("A classical simulation of 1 to 6 qubits on your phone. No quantum hardware is involved.", color = Muted, fontSize = 11.sp)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("Superposition (1q)", "Bell (2q)", "GHZ (3q)").forEach { label ->
-                    val active = selectedPreset == label
-                    FilterChip(
-                        selected = active,
-                        onClick = { selectedPreset = label },
-                        label = { Text(label, fontSize = 11.sp) }
-                    )
-                }
-            }
-            Text(simResult.summaryText, color = OnInk, fontSize = 12.sp)
-            TextButton(
-                onClick = {
-                    onChoose(
-                        "Analyze this on-device quantum statevector simulation (${simResult.summaryText}) and show how to implement it in Qiskit with measurement shots."
-                    )
-                }
-            ) {
-                Text("Ask NOUS about this circuit →", color = Cyan, fontSize = 12.sp)
-            }
-        }
-        Spacer(Modifier.height(12.dp))
 
         // Skill Packs, Remote MCP Connectors & UI Playbooks card
         Surface(
@@ -11854,16 +11812,7 @@ private fun ExploreScreen(onChoose: (String) -> Unit, onOpenAppFactory: () -> Un
                 }
             }
         }
-        QuantumCircuitSimulator.quantumPrompts().forEach { (qTitle, qPrompt) ->
-            Surface(onClick = { onChoose(qPrompt) }, color = Panel, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
-                Row(Modifier.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(42.dp).background(Color(0xFF243653), RoundedCornerShape(13.dp)), contentAlignment = Alignment.Center) { Icon(Icons.Default.Code, null, tint = Violet) }
-                    Spacer(Modifier.width(13.dp)); Column(Modifier.weight(1f)) { Text(qTitle, color = OnInk, fontWeight = FontWeight.SemiBold, fontSize = 14.sp); Text("Quantum circuit & AI workflow prompt", color = Muted, fontSize = 11.sp) }
-                    Text("›", color = Muted, fontSize = 24.sp)
-                }
-            }
-        }
-        Text("Image understanding and voice dictation are available from the chat composer. Research, document, and quantum cards run locally or launch guided prompts.", color = Muted, fontSize = 10.sp, modifier = Modifier.padding(top = 5.dp))
+        Text("Image understanding and voice dictation are available from the chat composer. Other capabilities are discovered when a task needs them.", color = Muted, fontSize = 10.sp, modifier = Modifier.padding(top = 5.dp))
     }
 }
 
