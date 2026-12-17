@@ -363,3 +363,14 @@ Diagnostics artifact `17141877853`; source archive `17144485387`; supply-chain e
 **Remaining gates:** physical test Back/Close during transfer, progress after guide close/reopen, Cancel and partial-file cleanup, and duplicate-download prevention; verify install/signature compatibility and 16 KB alignment; obtain independent human approval; archive APK/source/diagnostics/SBOM in Dropbox; then merge only after all gates and verify exact-main post-merge CI. Context7 compound-tool and Penpot inspection approval/fingerprint bindings remain required before production use.
 
 **Next action:** owner tests the Full APK transfer flow while engineering continues independent review, Dropbox artifact archiving and the separate Android permission-safety / capability-bridge workstreams. Do not call Build380 integrated until merged and exact-main CI passes.
+
+
+## Owner-reported download panel exit defect — 2026-12-17 (latest)
+
+Owner confirms Build380 Full works for ordinary questions, but the optional local-model download panel still stays visible with no usable exit. Treat the earlier download-guide dismissal work as **FAILED OWNER ACCEPTANCE**, not resolved.
+
+Source correction: commit `c2e407f6a1ab7137e16eb1fd5d791261539f1a63` in `MainActivity.kt` adds a prominent top-right CLOSE control, explicitly prioritizes `showLocalModelGuideDialog` in the app-level Android BackHandler, retains Cancel download as a separate stop action, and explains that the transfer continues while NOUS remains open after closing the panel.
+
+The source correction is not yet validated. Require exact-head Full/Lite Android CI, process-death/no-replay, docs hygiene and continuity; retrieve a fresh Build380 APK; owner must install it and verify top-right CLOSE, Android Back, transfer continuation after closing, reopening/progress, and explicit Cancel/partial cleanup. Do not mark the bug fixed or owner-accepted before that device test.
+
+Latest code commit: `c2e407f6a1ab7137e16eb1fd5d791261539f1a63`. The subsequent changelog commit is `a5f9f20dfee6b539f0a1777a4c5f37d33ae34efd`; exact current PR head and CI runs must be refreshed after all documentation updates.
