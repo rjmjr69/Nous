@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T23:58:00Z",
+  "updated_at_utc": "2026-12-17T21:45:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "7620309b892801d5dce76bdd8e264dc3afe0a248",
+    "latest_observed_main_sha": "6f70a8c2a7ccaeb24b012d4a715aa7434e0065fa",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -31,7 +31,7 @@
       "conclusion": "success",
       "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "2026-12-17 handset compatibility research committed as 7620309b892801d5dce76bdd8e264dc3afe0a248; Build378 remains last verified integrated APK pair pending owner physical-device feedback and later integrated build."
+    "note": "2026-12-17 handset compatibility research committed as 7620309b892801d5dce76bdd8e264dc3afe0a248; Build378 remains last verified integrated APK pair pending owner physical-device feedback and later integrated build. Live main was re-verified at 6f70a8c2a7ccaeb24b012d4a715aa7434e0065fa; Build378 remains last verified integrated APK pair."
   },
   "active_integration_candidate": {
     "pr": 204,
@@ -1854,5 +1854,57 @@
       "status": "already_present_on_main",
       "verification": "main and old branch files byte-identical"
     }
+  },
+  "copy_chat_diagnostics": {
+    "policy": "docs/COPY_CHAT_DIAGNOSTICS_POLICY.md",
+    "owner_direction": "Explicit Copy Chat export is for testing/research/diagnostics; diagnostic payload is hidden from ordinary chat UI.",
+    "candidate_pr": 230,
+    "candidate_branch": "feature/gui-redesign-20261217",
+    "candidate_head_before_checkpoint": "8a35d8244a27602923d3842a18063c3b71c8c0ec",
+    "candidate_build": "Build381",
+    "version_name": "1.10.327",
+    "version_code": 381,
+    "checks_before_checkpoint": {
+      "android_full_lite": {
+        "run_id": "50161919679",
+        "status": "in_progress",
+        "head_sha": "8a35d8244a27602923d3842a18063c3b71c8c0ec"
+      },
+      "process_death": {
+        "run_id": "50161919786",
+        "status": "success",
+        "head_sha": "8a35d8244a27602923d3842a18063c3b71c8c0ec"
+      },
+      "docs_hygiene": {
+        "run_id": "50161920078",
+        "status": "success",
+        "head_sha": "8a35d8244a27602923d3842a18063c3b71c8c0ec"
+      },
+      "continuity": {
+        "run_id": "50161919745",
+        "status": "success",
+        "head_sha": "8a35d8244a27602923d3842a18063c3b71c8c0ec"
+      }
+    },
+    "known_fields": [
+      "configured/requested provider and model",
+      "actual serving provider/model when reported",
+      "request ID",
+      "routing mode and planned/actual attempts",
+      "fallback status and reason",
+      "token/cost metadata when reported",
+      "source context supplied to model",
+      "model-proposed tool names/call IDs",
+      "app-recorded tool outcomes",
+      "public source references"
+    ],
+    "unresolved_gates": [
+      "comprehensive secret redaction",
+      "private connector/document payload handling",
+      "total export bound and explicit truncation marker",
+      "normal transcript/accessibility tree exclusion",
+      "fresh exact-head Full/Lite and process-death checks after docs commit",
+      "independent review and owner Galaxy S23 acceptance"
+    ]
   }
 }
