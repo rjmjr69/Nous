@@ -81,6 +81,14 @@ These are foundational and should not be cut to reduce the feature list:
 
 **Expected benefit:** less source and WebView/session complexity; fewer credential/session surfaces. No special Android permission is required for native text sharing. Actual APK-size savings are UNVERIFIED until R8 and APK analysis.
 
+## Fifth completed trim — remove unused prompt-template catalogue
+
+**Removed:** `PromptTemplateLibrary.kt`, including `NousPromptTemplate`, `builtInTemplates` and `formatCatalogMarkdown()`. Repository-wide code search found no production call sites for any of these symbols outside the file. The current product already accepts natural-language requests in chat and routes capabilities dynamically; this static catalogue was redundant metadata.
+
+**Preserved:** the actual chat, skill-pack engine, research, image generation, local calculation and capability implementations. No task execution or user data was changed.
+
+**Expected benefit:** removes unreachable source and prevents the old prompt-tile model from returning as a second capability-discovery mechanism. APK-size impact is unverified pending R8/artifact analysis.
+
 ## Dependency and APK optimization priorities
 
 1. **Measure before cutting.** Capture Full and Lite APK sizes, APK Analyzer/Dex/native/resource breakdowns, dependency graph and R8 usage report from the exact same source SHA. Record per-flavor numbers.
