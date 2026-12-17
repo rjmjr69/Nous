@@ -82,3 +82,7 @@ A request requiring an action can only be completed when the appropriate capabil
 ## Decision history
 
 - 2026-12-16 — Owner explicitly approved this mission and directed that the project documents and implementation plan be updated. This decision governs future product and architecture work.
+
+## Implementation status — 2026-12-17
+
+PR #209 begins the first code implementation as a draft dependent on Build379 PR #207. It extends the existing capability descriptor/resolver, introduces a read-only unified catalog and provider/tool source adapters, and adds unit tests. The PR has not yet received exact-head CI because its base is the parent feature branch. No production runtime behavior or dependencies change in this first increment. Further stages are AppFunctions/MCP catalog sources, a FunctionGemma local tool-router POC, and a bounded A2A client.
