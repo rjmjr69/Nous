@@ -155,12 +155,15 @@ jobs:
           full_release_apk="$(find "$apk_dir/full/release" -maxdepth 1 -type f -name '*.apk' -print -quit)"
           test -n "$lite_apk" && test -n "$full_apk"
           test -n "$lite_release_apk" && test -n "$full_release_apk"
-          python3 ci/analyze_apk_size.py --apk "$lite_apk" --max-bytes 29360128 --output diagnostics/lite-debug-apk-size.json
+          # Lite debug retains unshrunk GenAI client wrappers; keep a bounded 32 MiB test-build budget.
+python3 ci/analyze_apk_size.py --apk "$lite_apk" --max-bytes 33554432 --output diagnostics/lite-debug-apk-size.json
           python3 ci/analyze_apk_size.py --apk "$full_apk" --max-bytes 57671680 --output diagnostics/full-debug-apk-size.json
           # Release variants are signed only with the ephemeral CI key above. They are
           # measured for R8/size evidence and are never uploaded as owner-installable APKs.
-          python3 ci/analyze_apk_size.py --apk "$lite_release_apk" --max-bytes 29360128 --output diagnostics/lite-release-apk-size.json
-          python3 ci/analyze_apk_size.py --apk "$full_release_apk" --max-bytes 57671680 --output diagnostics/full-release-apk-size.json
+          # Optimized Lite release remains tightly capped at 16 MiB.
+python3 ci/analyze_apk_size.py --apk "$lite_release_apk" --max-bytes 16777216 --output diagnostics/lite-release-apk-size.json
+          # Optimized Full release remains capped at 32 MiB.
+python3 ci/analyze_apk_size.py --apk "$full_release_apk" --max-bytes 33554432 --output diagnostics/full-release-apk-size.json
 
       - name: Create committed source archive and manifest
         if: success()

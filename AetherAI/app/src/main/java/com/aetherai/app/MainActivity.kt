@@ -476,12 +476,10 @@ class MainActivity : ComponentActivity() {
                 accentId = accentColorState
             ) {
                 NousApp(
-                    initialProvider = prefs.getString("provider", "gemini_nano").orEmpty().ifBlank { "gemini_nano" }.let { savedProv ->
-                        if (savedProv == "pollinations" && savedKeys["pollinations"].isNullOrBlank()) {
-                            listOf("gemini", "openrouter", "groq", "cerebras", "mistral", "openai", "anthropic")
-                                .firstOrNull { !savedKeys[it].isNullOrBlank() } ?: "gemini_nano"
-                        } else savedProv
-                    },
+                    initialProvider = ProviderCatalog.resolveStartupProvider(
+                        savedProviderId = prefs.getString("provider", "gemini_nano"),
+                        configuredKeys = savedKeys
+                    ),
                     initialProviderKeys = savedKeys,
                     initialLinkedAccounts = savedLinkedAccounts,
                     initialProviderModels = savedModels,
@@ -5054,10 +5052,31 @@ private fun NousApp(
                     )
                 }
             } catch (e: Exception) {
-                (e as? com.aetherai.app.data.ProviderException)?.let { providerFailure ->
-                    providerLiveErrors[providerFailure.providerId] = (providerLiveErrors[providerFailure.providerId] ?: 0) + 1
+                val providerFailure = e as? com.aetherai.app.data.ProviderException
+                providerFailure?.let { failure ->
+                    providerLiveErrors[failure.providerId] = (providerLiveErrors[failure.providerId] ?: 0) + 1
                 }
-                error = e.message ?: "Something went wrong."
+                val localModelAvailable = runCatching {
+                    LocalDeviceProvider.resolveModelFilePath(
+                        context,
+                        localModelPath,
+                        providerModels["local_device"].orEmpty()
+                    ) != null
+                }.getOrDefault(false)
+                val offerKeylessSetup = providerFailure?.let { failure ->
+                    com.aetherai.app.data.KeylessSetupPromptPolicy.shouldOfferLocalModelSetup(
+                        failure = failure,
+                        localModelAvailable = localModelAvailable,
+                        alreadyPrompted = prefs.getBoolean("keyless_local_setup_prompt_seen", false)
+                    )
+                } == true
+                if (offerKeylessSetup) {
+                    prefs.edit().putBoolean("keyless_local_setup_prompt_seen", true).apply()
+                    showLocalAiSetupPromptDialog = true
+                    error = null
+                } else {
+                    error = e.message ?: "Something went wrong."
+                }
             } finally {
                 busy = false
                 activeReplyJob = null
@@ -9951,7 +9970,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
-                        "NOUS checked your storage and didn't find a local .litertlm model file yet, so On-Device NPU/GPU mode couldn't be turned on automatically.",
+                        "Android's built-in Gemini Nano isn't available on every device. If this phone can't use it and no local model is installed, the verified Qwen3 starter can provide keyless on-device chat. The optional download is 347 MB, Wi-Fi-first, and needs no API key or model-hosting account.",
                         color = Muted,
                         fontSize = 13.sp,
                         lineHeight = 18.sp
@@ -9985,7 +10004,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(10.dp)
                     ) {
-                        Text("Model Sizes & Device Requirements Guide", color = Cyan, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Download Keyless Starter · 347 MB", color = Cyan, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     }
                     OutlinedButton(
                         onClick = {

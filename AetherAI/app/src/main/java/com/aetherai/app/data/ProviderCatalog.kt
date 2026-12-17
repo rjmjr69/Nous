@@ -238,6 +238,28 @@ object ProviderCatalog {
         }
     }
 
+    /**
+     * Resolve a saved provider selection without leaving a provider selected when its
+     * required credential is missing. Never silently switch to a different cloud provider:
+     * the keyless Gemini Nano route is the safe startup fallback, while configured routes
+     * remain eligible for the router's explicit Free Only fallback policy.
+     */
+    fun resolveStartupProvider(
+        savedProviderId: String?,
+        configuredKeys: Map<String, String>
+    ): String {
+        val requestedId = savedProviderId
+            ?.trim()
+            ?.takeIf { candidate -> candidate.isNotEmpty() && builtIn.any { it.id == candidate } }
+            ?: "gemini_nano"
+        val requested = builtIn.firstOrNull { it.id == requestedId } ?: return "gemini_nano"
+        return if (requested.requiresApiKey && configuredKeys[requestedId].isNullOrBlank()) {
+            "gemini_nano"
+        } else {
+            requestedId
+        }
+    }
+
     fun byId(id: String): ProviderSpec =
         builtIn.firstOrNull { it.id == id } ?: builtIn.first()
 
