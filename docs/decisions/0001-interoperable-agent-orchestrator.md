@@ -36,7 +36,7 @@ NOUS is the sole user-facing assistant and trusted orchestration authority. It s
 This is a preference, not blind failover: sensitivity, availability, capability fit, quota, latency and owner policy decide each route. If no permitted route exists, NOUS explains the limitation.
 
 ## External project adoption
-Study PalmClaw, Kiora, Jandal AI, Droy, MagicPhone, Mobile Agent and Mobilerun for patterns and tests. Do not copy code or add dependencies without license, security, maintenance, APK-size and device-performance review. PalmClaw is AGPL-3.0 dual-licensed; Mobilerun is MIT but hosted phone usage can cost money. Other projects have independent license and maturity constraints. Prefer ideas implemented against NOUS-owned interfaces.
+Study Knotwork, Mobile Agent, PokeClaw, EdgeCat, PalmClaw, Kiora, Jandal AI, Droy, MagicPhone, Mobilerun and MCP-Phone-Use for patterns and tests. Do not copy code or add dependencies without license, security, maintenance, APK-size and device-performance review. PalmClaw is AGPL-3.0 dual-licensed; Mobilerun is MIT but hosted phone usage can cost money. Other projects have independent license and maturity constraints. Prefer ideas implemented against NOUS-owned interfaces.
 
 ## Implementation gates
 - G0: inventory all branches and preserve existing work; no duplicate frameworks.
