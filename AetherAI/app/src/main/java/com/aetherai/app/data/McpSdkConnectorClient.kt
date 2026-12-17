@@ -29,9 +29,11 @@ object McpSdkConnectorPolicy {
             uri.rawUserInfo == null && uri.rawQuery == null && uri.rawFragment == null
     } catch (_: Exception) { false }
 
-    fun isAllowedEndpoint(candidate: String, connectorId: String): Boolean =
-        isSecureEndpoint(candidate) &&
-            (connectorId != "builtin_context7_mcp" || isContext7Endpoint(candidate))
+    fun isAllowedEndpoint(candidate: String, connectorId: String): Boolean = when (connectorId) {
+        "builtin_context7_mcp" -> isContext7Endpoint(candidate)
+        "builtin_penpot_mcp" -> isPenpotEndpoint(candidate)
+        else -> isSecureEndpoint(candidate)
+    }
 
     fun isPenpotHost(candidate: String): Boolean = try {
         URI(candidate).host.equals("design.penpot.app", ignoreCase = true)
