@@ -653,26 +653,66 @@ class LocalDeviceProvider(
             return imported.first().absolutePath
         }
 
+        fun sanitizeImportedModelName(displayName: String?): String {
+            val candidate = displayName?.trim().takeUnless { it.isNullOrBlank() }
+                ?: "local-model-${System.currentTimeMillis()}.litertlm"
+            return candidate.substringAfterLast('/').substringAfterLast('\\')
+                .replace(Regex("[^a-zA-Z0-9._-]"), "_")
+                .take(160)
+                .ifBlank { "local-model-${System.currentTimeMillis()}.litertlm" }
+        }
+
+        fun availableImportedModelName(directory: File, requestedName: String): String {
+            if (!File(directory, requestedName).exists()) return requestedName
+            val extension = requestedName.substringAfterLast('.', "")
+            val stem = requestedName.removeSuffix(".$extension")
+            var suffix = 2
+            while (true) {
+                val candidate = "$stem ($suffix).$extension"
+                if (!File(directory, candidate).exists()) return candidate
+                suffix++
+            }
+        }
+
         suspend fun importModelFromUri(context: Context, uri: Uri, displayName: String? = null): Result<LocalModelFileInfo> =
             withContext(Dispatchers.IO) {
-                runCatching {
-                    val safeName = (displayName?.trim().takeUnless { it.isNullOrBlank() } ?: "local-model-${System.currentTimeMillis()}.litertlm")
-                        .replace(Regex("[^a-zA-Z0-9._-]"), "_")
+                var temporaryFile: File? = null
+                try {
+                    val safeName = sanitizeImportedModelName(displayName)
                     require(safeName.endsWith(".litertlm", ignoreCase = true) || safeName.endsWith(".task", ignoreCase = true)) {
                         "Select a .litertlm (or .task) quantized model file."
                     }
-                    val targetFile = File(modelsDirectory(context), safeName)
-                    context.contentResolver.openInputStream(uri)?.use { input ->
-                        targetFile.outputStream().use { output ->
-                            input.copyTo(output, bufferSize = 64 * 1024)
+                    val directory = modelsDirectory(context)
+                    val targetName = availableImportedModelName(directory, safeName)
+                    val targetFile = File(directory, targetName)
+                    temporaryFile = File.createTempFile("nous-import-", ".part", directory)
+                    val input = context.contentResolver.openInputStream(uri)
+                        ?: error("Could not read selected model file.")
+                    input.use { source ->
+                        temporaryFile!!.outputStream().buffered().use { output ->
+                            source.copyTo(output, bufferSize = 64 * 1024)
                         }
-                    } ?: error("Could not read selected model file.")
-                    require(targetFile.length() > 1024L) { "Imported model file is empty." }
+                    }
+                    currentCoroutineContext().ensureActive()
+                    require(temporaryFile!!.length() > 1024L) { "Imported model file is empty or incomplete." }
+                    check(temporaryFile!!.renameTo(targetFile)) {
+                        "Imported model could not be safely moved into NOUS storage."
+                    }
                     LocalModelFileInfo(
                         name = targetFile.name,
                         absolutePath = targetFile.absolutePath,
                         sizeBytes = targetFile.length()
                     )
+                } catch (cancelled: CancellationException) {
+                    temporaryFile?.delete()
+                    throw cancelled
+                } catch (failure: Exception) {
+                    currentCoroutineContext().ensureActive()
+                    temporaryFile?.delete()
+                    Result.failure(failure)
+                }.let { result ->
+                    if (result is Result<*>) result as Result<LocalModelFileInfo>
+                    else Result.success(result as LocalModelFileInfo)
                 }
             }
 
