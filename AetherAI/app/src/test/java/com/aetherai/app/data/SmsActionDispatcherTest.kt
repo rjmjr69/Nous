@@ -3,6 +3,8 @@ package com.aetherai.app.data
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertSame
+import java.util.concurrent.CancellationException
 import org.junit.Test
 
 class SmsActionDispatcherTest {
@@ -104,4 +106,65 @@ class SmsActionDispatcherTest {
         val result = dispatch(SmsActionRequest(null, "3525550199", "Hello"), ownerActive = false)
         assertEquals(SmsActionDispatchStatus.FAILED, result.status)
     }
+ 
+    @Test
+    fun cancellationFromNotificationReplyPropagatesWithoutOpeningComposer() {
+        val cancellation = CancellationException("owner task cancelled")
+        var composerCalls = 0
+        val thrown = runCatching {
+            dispatch(
+                SmsActionRequest("alert-1", "3525550199", "Hello"),
+                reply = { _, _, _ -> throw cancellation },
+                composer = { _, _ -> composerCalls++; true }
+            )
+        }.exceptionOrNull()
+        assertSame(cancellation, thrown)
+        assertEquals(0, composerCalls)
+    }
+
+    @Test
+    fun cancellationReturnedAsNotificationFailurePropagatesWithoutFallback() {
+        val cancellation = CancellationException("notification action cancelled")
+        var composerCalls = 0
+        val thrown = runCatching {
+            dispatch(
+                SmsActionRequest("alert-1", "3525550199", "Hello"),
+                reply = { _, _, _ -> Result.failure(cancellation) },
+                composer = { _, _ -> composerCalls++; true }
+            )
+        }.exceptionOrNull()
+        assertSame(cancellation, thrown)
+        assertEquals(0, composerCalls)
+    }
+
+    @Test
+    fun cancellationFromOwnerSessionProbePropagates() {
+        val cancellation = CancellationException("session probe cancelled")
+        var composerCalls = 0
+        val thrown = runCatching {
+            SmsActionDispatcher.dispatch(
+                request = SmsActionRequest(null, "3525550199", "Hello"),
+                expectedOwnerSessionId = "owner",
+                isOwnerSessionActive = { throw cancellation },
+                currentOwnerSessionId = { "owner" },
+                sendNotificationReply = { _, _, _ -> Result.failure(IllegalStateException()) },
+                openSmsComposer = { _, _ -> composerCalls++; true }
+            )
+        }.exceptionOrNull()
+        assertSame(cancellation, thrown)
+        assertEquals(0, composerCalls)
+    }
+
+    @Test
+    fun cancellationFromComposerPropagatesInsteadOfBeingReportedAsOrdinaryFailure() {
+        val cancellation = CancellationException("composer cancelled")
+        val thrown = runCatching {
+            dispatch(
+                SmsActionRequest(null, "3525550199", "Hello"),
+                composer = { _, _ -> throw cancellation }
+            )
+        }.exceptionOrNull()
+        assertSame(cancellation, thrown)
+    }
+
 }

@@ -1,5 +1,7 @@
 package com.aetherai.app.data
 
+import java.util.concurrent.CancellationException
+
 data class SmsActionRequest(
     val notificationAlertId: String?,
     val phoneNumber: String?,
@@ -56,11 +58,15 @@ object SmsActionDispatcher {
             return SmsActionDispatchResult(SmsActionDispatchStatus.FAILED, "Message contains unsupported control characters.")
         }
 
-        fun ownerSessionMatches(): Boolean = runCatching {
+        fun ownerSessionMatches(): Boolean = try {
             expectedOwnerSessionId.isNotBlank() &&
                 isOwnerSessionActive() &&
                 currentOwnerSessionId() == expectedOwnerSessionId
-        }.getOrDefault(false)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            false
+        }
 
         if (!ownerSessionMatches()) {
             return SmsActionDispatchResult(
@@ -73,9 +79,12 @@ object SmsActionDispatcher {
         if (alertId != null) {
             val reply = try {
                 sendNotificationReply(alertId, body, expectedOwnerSessionId)
-            } catch (failure: Throwable) {
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
                 Result.failure(failure)
             }
+            (reply.exceptionOrNull() as? CancellationException)?.let { throw it }
             if (reply.isSuccess) {
                 return SmsActionDispatchResult(
                     SmsActionDispatchStatus.NOTIFICATION_REPLY_SENT,
@@ -87,8 +96,7 @@ object SmsActionDispatcher {
             if (number.isBlank()) {
                 return SmsActionDispatchResult(
                     SmsActionDispatchStatus.FAILED,
-                    reply.exceptionOrNull()?.message
-                        ?: "The notification no longer has a usable reply action or verified phone number."
+                    "The original app's reply action is no longer available, and no verified phone number is available."
                 )
             }
             if (!ownerSessionMatches()) {
@@ -97,7 +105,13 @@ object SmsActionDispatcher {
                     "The NOUS owner session changed before Messages could be opened."
                 )
             }
-            val opened = runCatching { openSmsComposer(number, body) }.getOrDefault(false)
+            val opened = try {
+                openSmsComposer(number, body)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                false
+            }
             return if (opened) {
                 SmsActionDispatchResult(
                     SmsActionDispatchStatus.SMS_COMPOSER_OPENED,
@@ -121,7 +135,13 @@ object SmsActionDispatcher {
                 "The NOUS owner session changed before Messages could be opened."
             )
         }
-        val opened = runCatching { openSmsComposer(number, body) }.getOrDefault(false)
+        val opened = try {
+            openSmsComposer(number, body)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            false
+        }
         return if (opened) {
             SmsActionDispatchResult(
                 SmsActionDispatchStatus.SMS_COMPOSER_OPENED,
