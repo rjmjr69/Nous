@@ -8,8 +8,8 @@ import com.google.mlkit.genai.prompt.text
 /**
  * Bounds and structures requests for the stateless ML Kit Prompt API.
  *
- * System instructions are sent separately at higher priority. Conversation turns retain their
- * native USER/MODEL roles; provider tool transcripts are deliberately excluded.
+ * System instructions are sent separately at higher priority. Conversation turns retain explicit
+ * User/Assistant role labels; provider tool transcripts are deliberately excluded.
  */
 internal object GeminiNanoRequestPolicy {
     const val MAX_HISTORY_MESSAGES = 10
@@ -65,6 +65,6 @@ internal object GeminiNanoRequestPolicy {
         if (totalChars > MAX_HISTORY_CHARS && selected.isNotEmpty()) {
             selected[selected.lastIndex] = selected.last().takeLast(MAX_HISTORY_CHARS)
         }
-        return selected.joinToString("\\n")
+        return selected.joinToString("\n")
     }
 }
