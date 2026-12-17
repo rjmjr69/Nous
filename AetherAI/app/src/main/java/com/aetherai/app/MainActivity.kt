@@ -11670,7 +11670,7 @@ private fun ToolsScreen(
                     Column(Modifier.weight(1f)) {
                         Text("NOUS agent runtime", color = OnInk, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                         Text(
-                            "${registeredAgentTools.size} registered handlers · ${com.aetherai.app.data.NousCapabilityRegistry.all.size} declared Android access surfaces",
+                            "${registeredAgentTools.size} registered handlers · ${com.aetherai.app.data.NousCapabilityRegistry.all.size} declared Android access surfaces · ${allTools.size} local shortcuts",
                             color = Muted, fontSize = 11.sp
                         )
                     }
@@ -12404,6 +12404,7 @@ private fun buildNousToolInventory(
     appendLine("- A listed Android capability is not the same thing as an executable agent tool.")
     appendLine("- Android permission, owner grant, account connection, tool registration and per-action approval are separate gates.")
     appendLine("- The model cannot create new tools or grant itself permissions. Tool calls are proposals validated by NOUS's app-owned registry.")
+    appendLine("- The Tools & Utilities screen separately exposes local app/device shortcuts; installed-app availability and Android permissions are device-specific.")
     appendLine("- This inventory covers the current registered agent handlers and declared Android access surfaces; it is not a claim that NOUS can operate every app or use every Android API.")
     appendLine("- Background scheduling is not a continuously running autonomous agent; queued work is surfaced for owner review.")
     appendLine("- Provider/model routes are inference backends, not independent autonomous agents. The current client-side tool loop advertises registered tools only on eligible OpenRouter tool-capable routes.")
