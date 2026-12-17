@@ -359,3 +359,13 @@ The separate litert-community/Qwen3-0.6B repository now recommends a newer 328 M
 ### R8 rule status
 
 The blanket data-package keep rule was removed in commit f08fdef17bc9103b6b48247bd8966af2db21ab86. This is a measured-build experiment, not yet an accepted optimization. The exact-head pipeline runs Full/Lite release lint and R8 minification, then produces debug APKs with category-level size reports. Accept the change only if R8 completes and the complete regression suite remains green; then compare the new reports with Build378 and the pre-change Build380 checkpoint. If R8 reports a concrete missing reflective entry point, add only the narrow rule needed and a regression test.
+
+
+## Exact-head CI failure record — 2026-12-17 14:47 UTC
+
+Build380 PR #210 head `599af8255e7c2fde94967dd63085d1dfbeb27321` failed Android CI run `49988088708` (job `154085005764`). Full unit tests completed 930 tests with 3 failures:
+- `LocalDeviceProviderTest.localRuntimeAvailabilityMatchesFlavorImplementation`: NullPointerException at test line 74.
+- `OpenRouterAccountQuotaFallbackTest.streamingUnsupportedOnDeviceModelFallsBackBeforeFirstChunk`: ProviderException at test line 135.
+- `OpenRouterAccountQuotaFallbackTest.unsupportedOnDeviceModelFallsBackToFreeCloudProvider`: ProviderException at test line 109.
+
+The failure is test-suite failure evidence; do not infer whether the defect is test fixture or production routing until the diagnostics XML stack traces are inspected. Diagnostics artifact: `17086430675`. Exact-head process-death run `49988088671`, docs hygiene `49988088744`, and continuity `49988088784` passed. No Build380 APK is verified. Repair the underlying causes without weakening assertions and rerun the complete gate set on the new exact head.
