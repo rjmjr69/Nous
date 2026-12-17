@@ -30,7 +30,7 @@ class SmsActionDispatcherTest {
             SmsActionRequest("alert-1", null, " Thanks! "),
             reply = { id, body, owner ->
                 assertEquals("alert-1", id)
-                assertEquals("Thanks!", body)
+                assertEquals(" Thanks! ", body)
                 assertEquals("owner", owner)
                 Result.success("Reply sent.")
             },
@@ -74,6 +74,25 @@ class SmsActionDispatcherTest {
                 target = "latest text"
             )
         )
+    }
+
+    @Test
+    fun notificationAndComposerDispatchPreserveExactReviewedWhitespace() {
+        var sent = ""
+        val notification = dispatch(
+            SmsActionRequest("alert-1", null, "  Reviewed text  "),
+            reply = { _, body, _ -> sent = body; Result.success("Reply sent.") }
+        )
+        assertEquals(SmsActionDispatchStatus.NOTIFICATION_REPLY_SENT, notification.status)
+        assertEquals("  Reviewed text  ", sent)
+
+        var opened = ""
+        val composer = dispatch(
+            SmsActionRequest(null, "3525550199", "  Draft text  "),
+            composer = { _, body -> opened = body; true }
+        )
+        assertEquals(SmsActionDispatchStatus.SMS_COMPOSER_OPENED, composer.status)
+        assertEquals("  Draft text  ", opened)
     }
 
     @Test
