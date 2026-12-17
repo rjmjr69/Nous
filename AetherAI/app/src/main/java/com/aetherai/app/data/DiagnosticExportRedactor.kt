@@ -15,7 +15,7 @@ object DiagnosticExportRedactor {
     )
     private val bearerCredential = Regex("(?i)\\b(Bearer\\s+)[A-Za-z0-9._~+/=-]{8,}")
     private val credentialAssignment = Regex(
-        "(?i)\\b(api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|passwd|authorization|cookie|set-cookie)\\b(\\s*[:=]\\s*)([\"']?)[^\\s,;\"'<>]+"
+        "(?i)\\b(api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|passwd|authorization|cookie|set-cookie)\\b(\\s*[:=]\\s*)(?:\"[^\"]*\"|'[^']*'|[^\\s,;<>]+)"
     )
     private val queryCredential = Regex(
         "(?i)([?&](?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|token|password)=)[^&#\\s]+"
