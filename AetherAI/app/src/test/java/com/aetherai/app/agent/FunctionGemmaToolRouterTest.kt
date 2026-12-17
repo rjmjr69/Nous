@@ -91,6 +91,13 @@ class FunctionGemmaToolRouterTest {
     }
 
     @Test
+    fun promptBudgetRejectsOversizedToolSchemasBeforeInference() {
+        val oversized = definition().copy(description = "x".repeat(1_500))
+        assertTrue(!FunctionGemmaPromptBudget.fits("Search this", listOf(oversized)))
+        assertTrue(FunctionGemmaPromptBudget.fits("Search this", listOf(definition())))
+    }
+
+    @Test
     fun returnsOneRegisteredReadOnlyProposalWithoutExecutingIt() = runBlocking {
         val inference = FakeInference(
             listOf(ProviderToolCall("model-id", "nous.web_search", """{"query":"when is Christmas"}"""))
@@ -164,6 +171,7 @@ class FunctionGemmaToolRouterTest {
         val inference = FakeInference(listOf(ProviderToolCall("id", "nous.web_search", """{"query":"x"}""")))
         assertNull(router(inference, file = { null }).proposeReadOnlyCall("Search this"))
         assertNull(router(inference).proposeReadOnlyCall("x".repeat(FunctionGemmaToolRouter.MAX_INTENT_CHARS + 1)))
+        assertNull(router(inference, tools = { listOf(definition().copy(description = "x".repeat(1_500))) }).proposeReadOnlyCall("Search this"))
         assertEquals(0, inference.invocationCount)
     }
 
