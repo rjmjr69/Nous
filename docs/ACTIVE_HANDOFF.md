@@ -1,3 +1,13 @@
+## Kotlin 2.5.0 compatibility review — 2026-12-17
+
+- PR #217 upgrades Compose/Kotlin plugin 2.4.21 → 2.5.0.
+- Project toolchain: AGP 9.1.1, Gradle 9.3.1, JDK 21, KSP 2.3.15. These versions fall within Kotlin 2.5.0's published compatibility range; KSP 2.3+ is decoupled from Kotlin version.
+- Original CI failed in the explicit source-baseline guard before Gradle compilation. The guard is updated on this validation branch; exact-head Full/Lite CI and process-death checks decide acceptance.
+- App already has LiteRT-LM Android 0.20.1 on Full flavor. Do not add duplicate runtime. NPU support is model/SoC specific; Galaxy S23 Ultra requires an SM8550-tested model before any Qualcomm NPU claim.
+- Research: `docs/research/2026-12-17-kotlin-2.5-android-compatibility.md`.
+
+---
+
 # Active NOUS Agent Handoff
 
 **Live checkpoint:** 2026-12-16 02:28 UTC, verified against live GitHub refs, Actions and build artifacts.

@@ -1,3 +1,7 @@
+## Kotlin 2.5.0 platform update — 2026-12-17
+
+Kotlin 2.5.0 is the validation target for the current Android toolchain. AGP 9.1.1, Gradle 9.3.1 and JDK 21 are within its published compatibility matrix; KSP 2.3.15 is independently versioned. The CI source guard is updated from the 2.4.21 pin only on this validation branch. See `docs/research/2026-12-17-kotlin-2.5-android-compatibility.md`. This compiler update is not a runtime-inference performance claim. The app already includes LiteRT-LM 0.20.1 in Full; benchmark CPU/GPU and only pursue Qualcomm NPU with an SM8550-specific model artifact.
+
 # NOUS Roadmap v2 — Build System That Cannot Drift
 
 **Status:** canonical roadmap; it supersedes the archived `NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md` checkpoint stack and coordinates with `README.md`

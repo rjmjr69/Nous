@@ -85,8 +85,10 @@ for marker in ("explicitLimitSourceOverridesLegacyProviderCode", "unknownLimitSo
 
 if 'id("com.android.application") version "9.1.1" apply false' not in root_gradle:
     raise SystemExit("Android Gradle Plugin version is not the reviewed 9.1.1 baseline.")
-if 'id("org.jetbrains.kotlin.plugin.compose") version "2.4.21" apply false' not in root_gradle:
-    raise SystemExit("Kotlin Compose plugin version is not the reviewed 2.4.21 baseline.")
+if 'id("org.jetbrains.kotlin.plugin.compose") version "2.5.0" apply false' not in root_gradle:
+    raise SystemExit("Kotlin Compose plugin version is not the reviewed 2.5.0 baseline.")
+if 'id("com.google.devtools.ksp") version "2.3.15" apply false' not in root_gradle:
+    raise SystemExit("KSP version is not the reviewed 2.3.15 baseline.")
 if "gradle-9.3.1-bin.zip" not in wrapper:
     raise SystemExit("Gradle wrapper is not pinned to 9.3.1.")
 
@@ -97,4 +99,4 @@ print("Full/Lite flavors: present")
 print("Compose ChatTabContent extraction and Crossfade height contract: present")
 print("OpenRouter limit_source classification and regression tests: present")
 print("Legacy root ZIP inputs and ZIP/patcher workflows: absent")
-print("AGP 9.1.1 / Compose plugin 2.4.21 / Gradle 9.3.1: pinned")
+print("AGP 9.1.1 / Compose plugin 2.5.0 / KSP 2.3.15 / Gradle 9.3.1: pinned")
