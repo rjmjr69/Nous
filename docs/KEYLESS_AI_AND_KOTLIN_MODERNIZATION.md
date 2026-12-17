@@ -88,7 +88,44 @@ Do not combine a Kotlin compiler upgrade with the initial Gemini Nano integratio
 6. Keep FunctionGemma as an optional tool-router experiment only; it is not a general chat model and must not require manual model import for the default experience.
 7. Evaluate Kotlin 2.5.0 separately after the provider integration is stable.
 
+
+## New Android on-device AI options — 2026-12-17
+
+### ML Kit GenAI Decisions API (Alpha; research candidate only)
+
+Google published the GenAI Decisions API (com.google.mlkit:genai-decision:1.0.0-alpha1) on December 8. It exposes typed Boolean, Choice (2–26 options) and Score (2–10 levels) decisions with calibrated probabilities and confidence, using a single prefill pass rather than free-form token generation. Multiple questions can share one state pass. The API is Kotlin-first and accepts text and image state.
+
+**Potential NOUS use:** fast intent classification, capability-category routing, deciding whether a short request can be handled by a deterministic built-in function, and deciding whether an uncertain request should be clarified or escalated to a stronger model. A confidence threshold can prevent low-confidence routing.
+
+**Hard boundaries:** the API is Alpha, has no SLA, and the current supported-device requirement is Gemini Nano 4. It must runtime-check availability. A model decision is only a suggestion: it must never grant permissions, approve a task, choose a paid route, bypass capability policy, or execute a tool. The existing owner authorization, approval, provenance and host execution gates remain authoritative. Do not add the dependency to the production app until the Android-managed Prompt API integration is stable and a supported physical device is available for measurement.
+
+### LiteRT runtime through Google Play services
+
+The current Android developer guidance also offers a LiteRT CompiledModel runtime delivered by Google Play services. CPU/GPU runtime and accelerator binaries are not bundled in the APK; Google's published estimate is up to about 8 MB saved compared with bundling the LiteRT runtime and GPU accelerator. The Google Play services runtime is updated independently of NOUS releases. NPU acceleration remains available in standalone LiteRT; the Play-services NPU path is described as forthcoming.
+
+This is a promising route for compact non-LLM models such as embeddings, classifiers and other structured local features. It is not a drop-in replacement for LiteRT-LM's Kotlin LLM runtime, and it does not automatically provide the same NPU path. Evaluate only against a concrete model/use case and benchmark CPU/GPU latency, memory, thermal behavior, API availability and APK delta. Keep the existing Full-only LiteRT-LM dependency until a tested replacement exists.
+
+### Model delivery decision
+
+For a future Google Play release, prefer Play for On-device AI packs for large .litertlm weights. The base app stays lean; the pack can be delivered install-time, fast-follow or on-demand and targeted to device classes. The LiteRT-LM documentation describes up to 1.5 GB compressed per AI pack. On-demand delivery can surface size/progress and connectivity consent. This is the preferred low-friction path for Play installs once the owner has configured the Play Console App Bundle and AI pack modules.
+
+For direct GitHub APK/sideload distribution, Play AI packs are not a general download mechanism. Keep the explicit, cancellable, checksum-verified external model download/import route as a separate sideload fallback. Never bundle the 347 MB or multi-GB weights inside the base APK.
+
+### LiteRT-LM upstream release clarification
+
+Upstream LiteRT-LM v0.20.2 was released December 9, 2026. Its release notes describe a patch for OSS Bazel source builds and Apple Silicon Metal GPU execution; the release page states the Android x86_64 CLI prebuilt is included, while Swift XCFrameworks and C API archives remain at v0.20.1. The current Android Maven dependency in NOUS is 0.20.1. Do not change it to 0.20.2 until the Android Maven artifact is published, its POM/transitives are verified, and Full/Lite plus physical-device tests pass.
+
+### Kotlin 2.5 / KSP compatibility correction
+
+The current official KSP compatibility page explicitly lists KSP 2.3.15 as supporting Kotlin Gradle Plugin 2.3.20–2.4.x, not 2.5.0. Therefore, although Kotlin 2.5.0's Gradle/AGP matrix includes this repository's AGP 9.1.1 and Gradle 9.3.1, the present KSP pin is a blocker. Keep Kotlin 2.4.21 / KSP 2.3.15 until a KSP release explicitly supports KGP 2.5.0, then test the compiler/KSP/Compose combination in an isolated modernization change.
+
 ## References
+
+- ML Kit GenAI Decisions API (Alpha): https://developers.google.com/ml-kit/genai/decision/android
+- LiteRT on Android / Play services runtime: https://developer.android.com/ai/custom
+- LiteRT-LM Kotlin API and Play AI packs: https://github.com/google-ai-edge/LiteRT-LM/blob/main/docs/api/kotlin/getting_started.md
+- LiteRT-LM releases: https://github.com/google-ai-edge/LiteRT-LM/releases
+- KSP compatibility matrix: https://kotlinlang.org/docs/ksp-overview.html
 
 - Kotlin 2.5.0 release and compatibility: https://kotlinlang.org/docs/whatsnew25.html and https://kotlinlang.org/docs/gradle-configure-project.html
 - ML Kit Prompt API: https://developers.google.com/ml-kit/genai/prompt/android
