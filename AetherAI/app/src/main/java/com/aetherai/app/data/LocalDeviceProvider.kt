@@ -195,7 +195,7 @@ class LocalDeviceProvider(
 
         val requestedBackend = acceleratorModeProvider()
         val session = LocalEngineHolder.getOrInitialize(appContext, file.absolutePath, requestedBackend)
-        val promptText = buildConversationPrompt(history, options.systemPrompt)
+        val promptText = buildConversationPrompt(history)
         var accumulated = ""
         session.streamReply(promptText, options.systemPrompt).collect { piece ->
             if (piece.isNotEmpty()) {
@@ -892,17 +892,29 @@ class LocalDeviceProvider(
             }
         }
 
-        fun buildConversationPrompt(history: List<ChatMessage>, systemPrompt: String): String {
-            val recent = history.takeLast(12).filter { it.text.isNotBlank() }
-            if (recent.size <= 1) {
-                return recent.lastOrNull()?.text.orEmpty()
-            }
-            return buildString {
-                for (msg in recent.dropLast(1)) {
-                    val role = if (msg.fromUser) "User" else "Assistant"
-                    append(role).append(": ").append(msg.text.trim()).append("\n\n")
+        fun buildConversationPrompt(history: List<ChatMessage>): String {
+            val recent = history
+                .filter {
+                    it.protocolRole.isBlank() &&
+                        it.toolCallId.isBlank() &&
+                        it.toolCalls.isEmpty() &&
+                        it.text.isNotBlank()
                 }
-                append("User: ").append(recent.last().text.trim())
+                .takeLast(10)
+                .map { it.fromUser to it.text.trim().take(1_800) }
+                .toMutableList()
+
+            var totalChars = recent.sumOf { it.second.length }
+            while (totalChars > 8_000 && recent.size > 1) {
+                totalChars -= recent.removeAt(0).second.length
+            }
+            if (totalChars > 8_000 && recent.isNotEmpty()) {
+                val last = recent.last()
+                recent[recent.lastIndex] = last.first to last.second.takeLast(8_000)
+            }
+
+            return recent.joinToString("\n\n") { (fromUser, text) ->
+                (if (fromUser) "User: " else "Assistant: ") + text
             }
         }
     }
