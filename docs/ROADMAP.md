@@ -379,3 +379,11 @@ The capability catalog draft now includes AppFunctions and MCP sources in additi
 - **PR #207:** original Build379 reliability PR remains open pending PR #210 validation; if #210 passes, close #207 as superseded to avoid duplicate merges.
 - **PR #208:** mission/research documentation; latest docs-only ledger/handoff changes need exact-head rerun before merge.
 - **Next:** finish both PR validations, add dedicated FunctionGemma model-path settings/import and benchmark gates, then continue A2A v1.0.0 and Google Connected Apps device acceptance.
+
+
+## Additional interoperability constraints — 2026-12-17
+
+- AppFunctions is a supported inbound path for Gemini/authorized assistants to invoke NOUS. Do not assume a third-party NOUS installation can invoke other apps' AppFunctions; Android/AOSP permission protection is restricted to trusted/system assistant contexts. Add a runtime permission/role probe on the actual device before any outbound AppFunctions implementation.
+- A2A research found an official Java SDK with a dedicated Android HttpURLConnection/SSE client. Evaluate its transitive dependencies, R8 behavior and DEX/APK size before deciding between that SDK and a minimal client over existing Ktor.
+- Bixby has no general public reverse-control API found. SmartThings REST/OAuth is possible but production service integration requires a public HTTPS callback/server and paid Developer/Business plan; keep it optional and not in the free-first baseline.
+- Android App Actions are assistant-to-app deep-link invocations, not a general way for NOUS to query another assistant.
