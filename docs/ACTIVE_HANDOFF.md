@@ -1,70 +1,62 @@
 # CURRENT RESUME POINTER — 2026-12-17
 
-**Last verified checkpoint:** 2026-12-17 15:17 UTC. This pointer records the latest application-source checkpoint. Later documentation-only commits may advance the live PR head; always check PR #210 before making new source changes.
+**Last verified source checkpoint:** `7beaf12e27ffb626e2ff30e11cd769e17b11ecb9`. This is the exact application-source head being validated by the current Full/Lite and process-death workflows. The continuity documentation update in this commit is docs-only and does not change application source.
+**Main:** `6c360b88e494770e09a364e6989e048a12eaa951`. Latest integrated app remains **Build378 / 1.10.324 / versionCode 378**.
 **Owner mission:** install-and-use with visual/permission setup, no user-pasted AI API keys as a first-run requirement. Prefer deterministic Android capabilities, Android-managed inference and local models. Remote inference discloses data egress and remains Free Only unless the owner explicitly approves paid use. No embedded shared secrets, hidden permissions, silent model downloads or discovery-as-execution authority.
-
-## Mainline and release baseline
-
-- Main: `6c360b88e494770e09a364e6989e048a12eaa951`.
-- Latest integrated app: **Build378 / 1.10.324 / versionCode 378**, source `b3f969c62f8faea92257b52856cb43a7dbda673f`.
-- Build378 Full/Lite are the last verified integrated APKs. No Build380 APK is currently verified or ready for distribution.
 
 ## Active Build380 integration
 
 - PR [#210](https://github.com/rjmjr69/Nous/pull/210), branch `feature/unified-capability-catalog-20261216`.
-- Latest application-source checkpoint: `2acd46b7d785daa28d2590c74e61bdc792931ebb`; base main `6c360b88e494770e09a364e6989e048a12eaa951`; at this source checkpoint 401 ahead / 0 behind, 71 changed files.
-- Candidate **Build380 / 1.10.326 / versionCode 380**, open and unmerged.
-- Source/test fixes: `3094de6ab7afbacad41096752e69249830dd79cd` and `021cea08bbefa7a8d1f2eb75b2e68bb9b14d58f4`; latest Full/Lite runtime-gating fix: `2acd46b7d785daa28d2590c74e61bdc792931ebb`.
-- PR #210 consolidates stale-tool-transcript reliability work from #207 with keyless AI and unified interoperability; do not merge #207 separately.
+- Exact application-source checkpoint: `7beaf12e27ffb626e2ff30e11cd769e17b11ecb9`; base main `6c360b88e494770e09a364e6989e048a12eaa951`; 405 ahead / 0 behind; 71 changed files.
+- Candidate **Build380 / 1.10.326 / versionCode 380**, open and unmerged. No Build380 APK is verified yet.
+- Source work includes missing-key startup normalization, first-use keyless setup prompt, Full-only LiteRT-LM runtime gating, Lite local-model UI suppression, unified read-only capability catalog and earlier reliability/security hardening.
+- PR #210 consolidates PR #207 stale-tool-transcript reliability work; do not merge #207 separately.
 
 ## Keyless AI and Full/Lite behavior
 
-- New installs default to Gemini Nano through ML Kit GenAI Prompt API / Android AICore; no Gemini API key is required. Runtime `checkStatus()` is authoritative.
-- Existing saved provider selections requiring a missing API key now normalize to keyless Gemini Nano. This avoids retaining a broken cloud provider or silently switching the user's selected provider to another cloud service.
-- If Gemini Nano is unsupported and no local model exists, Full flavor's first failed request offers a one-time local setup prompt that opens the existing verified Qwen3 starter guide. No model is downloaded automatically.
-- Full includes LiteRT-LM 0.20.1 and can run the optional Qwen3 0.6B INT4 no-think model. Lite intentionally excludes the local inference runtime; its local-model controls are hidden and the UI explains that Full is required. Gemini Nano may still work on supported devices in Lite.
+- New installs default to Android Gemini Nano through ML Kit GenAI Prompt API / Android AICore; no Gemini API key is required. Runtime `checkStatus()` is authoritative.
+- Existing saved provider selections requiring a missing key now normalize to keyless Gemini Nano. The app does not silently switch the selected provider to a different cloud provider.
+- In Full, if Gemini Nano is unsupported and no local model exists, or local_device is selected with no model, the first qualifying failed request offers a one-time local setup prompt. It opens the verified Qwen3 starter guide; it does not download automatically.
+- Full includes LiteRT-LM 0.20.1 and can run optional Qwen3 0.6B INT4 no-think. Lite intentionally excludes local inference, hides local-model import/download controls and explains that Full is required. Gemini Nano may still work in Lite on supported devices.
 - Qwen3 starter: 347,251,840 bytes, Apache-2.0, pinned SHA-256 `2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139`; explicit owner action, Wi-Fi-first, metered download separately approved, app-private storage. No API key or model-hosting account required.
-- Google's published direct-model support matrix lists Galaxy S25/S26 devices but not Galaxy S23; never assume availability from brand/model. Official docs: https://developers.google.com/ml-kit/genai/
-- Kotlin 2.5.0 remains an isolated canary. Direct ML Kit Prompt API requires Kotlin 2.0+, so Kotlin 2.5 is not a prerequisite.
+- Google's published direct-model support matrix lists Galaxy S25/S26 devices but not Galaxy S23. Runtime support must never be assumed. https://developers.google.com/ml-kit/genai/
+- Kotlin 2.5.0 remains an isolated canary; ML Kit Prompt API requires Kotlin 2.0+, so Kotlin 2.5 is not a prerequisite.
 
 ## APK size policy and validation history
 
-The prior exact-head Android run `50081177875` on `43138cfb1bb467bd0a17dea940c7b398fddd17af` passed Full/Lite unit tests, lint, R8, all four APK assemblies and SBOM generation, then failed only the old Lite Debug size cap: 31,137,659 bytes versus 29,360,128. Build378 Lite Debug was 28,936,332 bytes. Full Debug was 50 MB within its cap; release metadata showed Lite Release 4.7 MB and Full Release 25 MB.
+- Prior head `43138cf` passed Full/Lite unit tests, lint, R8, all four APK assemblies and SBOM generation, but failed the old Lite Debug 28 MiB cap: 31,137,659 bytes versus 29,360,128. Build378 Lite Debug was 28,936,332 bytes. Full Debug was 50 MB within its cap; release metadata showed Lite Release 4.7 MB and Full Release 25 MB.
+- Budgets are now separated by artifact type: Lite Debug 32 MiB, Lite Release 16 MiB, Full Debug 55 MiB, Full Release 32 MiB. Release caps remain strict.
+- The first compile of the Full/Lite runtime-gating UI caught an extra closing brace at MainActivity.kt:3085; fixed in `7beaf12`. Do not claim the new source compiles until the current run completes.
 
-The size policy now distinguishes unshrunk debug from optimized release:
-- Lite Debug: 32 MiB test-build budget.
-- Lite Release: 16 MiB strict distribution budget.
-- Full Debug: 55 MiB.
-- Full Release: 32 MiB strict distribution budget.
+## Exact-head CI on `7beaf12e27ffb626e2ff30e11cd769e17b11ecb9`
 
-The run on head `62488f2330cf8d484f6ab5c7a8203f6708d5520d` was cancelled after the subsequent Full/Lite runtime-gating source commit. Its docs/continuity checks passed but do not validate the latest source. **No exact-head CI run has yet validated source checkpoint `2acd46b`.**
+- Android Full/Lite tests, lint, R8, APK assembly, size budgets, SBOM/OSV: run `50087650210`, job `154425001526` — **in progress**.
+- Process-death/no-replay: run `50087650250`, job `154425078476` — **in progress**.
+- Docs hygiene: run `50087650306`, job `154425002673` — **passed**.
+- Continuity: run `50087650574`, job `154425002773` — **passed**.
+- Previous compile run `50086719740` failed only on the extra brace; superseded by the corrected source checkpoint above. The prior process-death run was cancelled when the source fix was committed.
 
 ## Dropbox continuity mirror
 
-Both Dropbox Paper handoffs are current as of this checkpoint:
-- December 6 Master Handoff: revision **186**.
-- December 15 Continuation Handoff: revision **123**.
-GitHub remains the canonical engineering record; Dropbox is the continuity mirror. Preserve older sections as history.
-
-## Review and remaining gates
-
-- 20 of 21 previously unresolved inline review threads were resolved after mapping findings to current code/tests or documentation. One remaining thread asks for the current source checkpoint in this handoff; this pointer addresses it.
-- CodeRabbit reviews are comments, not independent human approval. No independent approving review is recorded.
-- [ ] Trigger and pass exact-head Full/Lite tests, lint, R8, APK assembly, size budgets, SBOM/OSV, process-death/no-replay, docs hygiene and continuity after the handoff/ledger update.
-- [ ] Retrieve artifacts; verify package IDs, versionName/versionCode, variant, size, SHA-256, signing/provenance and 16 KB alignment.
-- [ ] Physical ARM64 install and acceptance: ordinary Q&A, Gemini Nano availability/fallback, Qwen inference, memory, thermal and battery behavior.
-- [ ] Independent human approval, then merge PR #210, rerun CI on resulting main SHA and archive verified Full/Lite APKs.
+Both Paper handoffs are current as of this checkpoint:
+- December 6 Master Handoff: revision **188**.
+- December 15 Continuation Handoff: revision **125**.
+GitHub remains the canonical engineering record; Dropbox is the continuity mirror. Preserve historical sections.
 
 ## Other open workstreams
 
-- PR #211 FunctionGemma local tool-router POC: optional, not integrated; evaluate model footprint, latency and tool accuracy before production consideration.
-- PR #212 Android assistant-role/AppFunctions capability probe: related interoperability diagnostics; branch is 16 ahead / 2 behind main and requires current-main reconciliation and exact-head validation.
-- Dependabot PRs #213–#220 remain separate compatibility/security updates. Keep Kotlin Compose plugin 2.5.0 (#217) and AGP 9.5.3 (#219) isolated until Build380 is stable. Review the remaining action, JSON, coroutines and AndroidX updates individually.
+- PR #211 FunctionGemma local tool-router POC: optional, not integrated; evaluate footprint, latency and tool accuracy before production.
+- PR #212 Android assistant-role/AppFunctions capability probe: related interoperability diagnostics; 16 ahead / 2 behind main, requires current-main reconciliation and exact-head validation.
+- Dependabot PRs #213–#220 remain separate. Kotlin Compose 2.5.0 (#217) and AGP 9.5.3 (#219) stay isolated compatibility canaries. Review other action, JSON, coroutines and AndroidX updates individually.
 - Older draft branches #195/#199/#200/#201/#203/#205 remain separate reconciliation/cleanup workstreams. Do not close them until their coherent scope is integrated or formally superseded.
 
-## Immediate next action
+## Remaining gates and next action
 
-Commit the updated continuity docs, trigger new exact-head workflows on the latest code checkpoint, inspect all results, fix any failures without weakening tests, then retrieve and verify the APK artifacts. Do not merge or distribute Build380 before those gates pass.
+- 20 of 21 previously unresolved inline review threads have been resolved; this exact-source handoff update addresses the final pointer request. No independent human approval is recorded.
+- Wait for the current exact-head Android and process-death workflows. Inspect any failures without weakening tests.
+- Retrieve Full/Lite APK artifacts; verify package IDs, versionName/versionCode, size, SHA-256, signing/provenance and 16 KB alignment.
+- Physical ARM64 acceptance remains required for ordinary Q&A, Gemini Nano availability/fallback, Qwen3 inference, memory, thermal and battery behavior.
+- Obtain independent human approval, merge PR #210 only after gates pass, rerun CI on resulting main SHA, and archive verified APKs in Dropbox.
 
 
 ---

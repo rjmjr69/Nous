@@ -396,3 +396,8 @@ These source/test changes are committed on PR #210. The fixes are pending exact-
 The previous Build380 run completed Full/Lite tests, lint, R8 and all four APK assemblies. Only Lite Debug failed its old 28 MiB cap: 31,137,659 bytes versus Build378's 28,936,332. Lite Release was 4.7 MB and Full Release 25 MB. The added ML Kit GenAI Prompt client is part of the keyless Android-managed path and is largely removed/trimmed in R8 release output.
 
 The CI policy now uses separate caps for unshrunk debug and optimized release: Lite Debug 32 MiB, Lite Release 16 MiB, Full Debug 55 MiB, Full Release 32 MiB. This is not a claim that the debug APK shrank; the release limits remain strict. The next exact-head run must verify all four size reports and upload the APK artifacts.
+
+
+## Full/Lite runtime-gate compile correction — 2026-12-17
+
+The first compile attempt after adding the Full/Lite local-model UI gate failed on an extra closing brace in MainActivity.kt at line 3085. The nesting was corrected in source commit `7beaf12e27ffb626e2ff30e11cd769e17b11ecb9`. The new exact-head Android run `50087650210` and process-death run `50087650250` are in progress; docs hygiene `50087650306` and continuity `50087650574` passed on this source head. Do not mark the new UI/runtime gate validated until both running checks complete.
