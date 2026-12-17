@@ -1344,6 +1344,8 @@
       "Existing AgentToolRegistry owner/guest gates retained",
       "No new permissions or dependencies"
     ],
-    "next": "Run Android CI on main-target PR after PR #210 merge; then verify on physical Android device. Add Sharesheet/app launch only after separate policy and test coverage."
+    "next": "Run Android CI on main-target PR after PR #210 merge; then verify on physical Android device. Add Sharesheet/app launch only after separate policy and test coverage.",
+    "design": "docs/superpowers/specs/2026-12-17-android-intent-capability-adapter-design.md",
+    "plan_task": "Task 4 in docs/superpowers/plans/2026-12-17-unified-capability-execution-bridge.md"
   }
 }

@@ -410,3 +410,6 @@ Do not publish an APK until the current Build380 head passes and its artifacts, 
 - `docs/GUI_RESEARCH_AND_DIRECTION.md`
 - `AetherAI/BUILD379_CHANGELOG.md` (historical)
 - `AetherAI/BUILD380_CHANGELOG.md` (current candidate)
+
+
+Android intent adapter design and implementation plan are recorded at docs/superpowers/specs/2026-12-17-android-intent-capability-adapter-design.md and Task 4 in docs/superpowers/plans/2026-12-17-unified-capability-execution-bridge.md. The adapter code commit is e0a119fdf58e6eb2981b1e4b0d16fa74c0740263; tests-first commit is 61ea4027f503fb2fd2304bce87d2b943ef71fd30. Android CI is pending because PR #221 is stacked on PR #210 and build.yml targets main only.

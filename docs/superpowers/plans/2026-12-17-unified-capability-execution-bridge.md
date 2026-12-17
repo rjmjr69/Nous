@@ -82,3 +82,22 @@
 ## Execution Notes
 
 The current tool session can update GitHub repository objects and trigger CI but does not have a checked-out local Android/Gradle workspace. If local test execution is unavailable, record that limitation and use exact-head GitHub Actions as the executable verification gate; do not claim an observed local RED run. Tests must be authored before the production bridge implementation.
+
+
+### Task 4: Add the first Android intent interoperability adapter
+
+**Files:**
+- Create: AetherAI/app/src/main/java/com/aetherai/app/agent/AndroidIntentCapabilityAdapter.kt
+- Modify: AetherAI/app/src/main/java/com/aetherai/app/agent/NousAgentToolRuntime.kt
+- Test: AetherAI/app/src/test/java/com/aetherai/app/agent/AndroidIntentCapabilityAdapterTest.kt
+- Design: docs/superpowers/specs/2026-12-17-android-intent-capability-adapter-design.md
+
+- [x] Add tests first for free/read-only registry descriptors, Maps query validation, dialer normalization, exact action verification and launcher failure.
+- [x] Implement Maps, dialer (ACTION_DIAL only) and Clock alarm-list adapters using injected app-owned launch functions.
+- [x] Register the adapters in NousAgentToolRuntime and extend read-only task result verification.
+- [x] Update handoff, roadmap, agent-state and changelog.
+- [ ] Run exact-head Full/Lite unit tests, lint, R8 and process-death after PR #210 is merged and this stacked PR targets main.
+- [ ] Verify Maps/dialer/Clock handoffs on the owner's Android device.
+- [ ] Only then extend the adapter set to Sharesheet and allowlisted installed-app launch, with separate data-egress and approval tests.
+
+**Execution note:** tests were committed before production code. No local Gradle checkout is available in this session, and PR #221 targets the PR #210 feature branch; the repository build workflow only runs for pull requests targeting main. The new Android tests therefore remain unverified until the stack is retargeted to main.
