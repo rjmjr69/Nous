@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T21:45:00Z",
+  "updated_at_utc": "2026-12-17T23:18:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -14,9 +14,12 @@
       "README.md",
       "Dropbox living engineering handoff",
       "docs/NOUS_HANDOFF_2026-12-12_BUILD378_COMBINED.md",
-      "docs/ACTIVE_HANDOFF.md"
+      "docs/ACTIVE_HANDOFF.md",
+      "docs/PROJECT_CHAT_INGESTION_PROTOCOL.md",
+      "docs/PROJECT_CHAT_INGESTION_REGISTER.md",
+      "docs/OPENAI_ANDROID_AGENT_ARCHITECTURE_RESEARCH_2026-12-17.md"
     ],
-    "rule": "Read AGENTS.md, docs/AGENT_CONTINUITY_PROTOCOL.md, docs/INTEGRATION_ACCEPTANCE_POLICY.md, docs/GUI_RESEARCH_AND_DIRECTION.md, docs/agent-state.json, docs/ROADMAP.md and docs/ACTIVE_HANDOFF.md; then verify live refs and exact-head checks. Resume next_action. Do not recreate completed investigations, invent status, or call branch-only work integrated.",
+    "rule": "Read AGENTS.md, docs/AGENT_CONTINUITY_PROTOCOL.md, docs/INTEGRATION_ACCEPTANCE_POLICY.md, docs/GUI_RESEARCH_AND_DIRECTION.md, docs/agent-state.json, docs/ROADMAP.md and docs/ACTIVE_HANDOFF.md; then verify live refs and exact-head checks. Resume next_action. Do not recreate completed investigations, invent status, or call branch-only work integrated. Read the project chat ingestion protocol/register, scan accessible project Library files and current conversation attachments, read every registered pending source, and never claim complete project-chat coverage when threads are not exported or accessible.",
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
@@ -1509,5 +1512,32 @@
       "continuity": "success",
       "review": "independent human approval still required"
     }
+  },
+  "gui_visual_reset": {
+    "status": "implemented_on_pr210_branch_pending_ci",
+    "branch": "feature/unified-capability-catalog-20261216",
+    "commits": [
+      "0f1aaa4b724d113ca44311876474ab60e81c9956",
+      "6c843f52f19ae58dcbef9a3004ca537293af9440"
+    ],
+    "features": [
+      "original Aether Sigil Canvas mark",
+      "slow orbit/breathe/sparkle animation on idle welcome",
+      "original Chat/Tasks/Search navigation glyphs"
+    ],
+    "acceptance": "owner screenshot/device acceptance pending; reduced-motion/background lifecycle and exact-head CI pending"
+  },
+  "project_chat_ingestion": {
+    "protocol": "docs/PROJECT_CHAT_INGESTION_PROTOCOL.md",
+    "register": "docs/PROJECT_CHAT_INGESTION_REGISTER.md",
+    "inventory_items": 86,
+    "complete_threads_enumerable": false,
+    "known_transcript_read_full": [
+      "NOUS Development Conversation Transcript (1).pdf"
+    ],
+    "pending_sources": [
+      "Where's the link for addons_573692481487092549.pdf"
+    ],
+    "note": "Project chat threads are not fully enumerable via available tools. Owner-exported full transcripts must be added to project Library."
   }
 }
