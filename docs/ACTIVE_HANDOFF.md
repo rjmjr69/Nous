@@ -4,7 +4,7 @@
 **Repository:** https://github.com/rjmjr69/Nous  
 **Active PR:** [#210](https://github.com/rjmjr69/Nous/pull/210)  
 **Branch:** `feature/unified-capability-catalog-20261216` → `main`  
-**Latest observed branch head before this handoff update:** `ba46ed71ca60845c984f89634d898ce855c6d227`  
+**Latest source/code-contract head at this checkpoint:** `2701ee7b796242569b263227aa0a17ad0c9ae072` (Build380 acceptance contract). Re-fetch PR #210 for the latest docs-only head before acting.  
 **Latest source-code head:** `47a32e61ee409a4dcdbaf52f6a1d049f507f2ca8`  
 **Build:** **380 / 1.10.326** (version bump commit `54d21434ca72ac5d4d07cdd1bdfb8e482989d5f5`)  
 **Main baseline:** `d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed`, Build378 / 1.10.324.  
@@ -34,7 +34,7 @@ The prior exact-head run on source SHA `8c5a465f2eacd7b67c1db05c4873872be624dcbc
 
 On source SHA `47a32e61ee409a4dcdbaf52f6a1d049f507f2ca8`, Docs hygiene and the continuity gate passed; Android CI and process-death were still running when the version was advanced. Those runs are superseded by Build380 and must not be treated as Build380 validation.
 
-The branch was then advanced to Build380 / 1.10.326 and the Build379 changelog restored from the separate PR #207 branch. Fresh exact-head Build380 validation is required. Poll the newest workflows attached to the current PR head, not the superseded runs above. Required gates:
+The branch was then advanced to Build380 / 1.10.326 and the Build379 changelog restored from the separate PR #207 branch. A Build380 source-verification run on SHA `1dd23bc1ce6518a9dc64ca232317d1f3feadec67` then failed because `ci/test_build378_acceptance_contract.py` still asserted Build379 / 1.10.325. Updated the acceptance contract to Build380 / 1.10.326 in commit `2701ee7b796242569b263227aa0a17ad0c9ae072`; the changelog records the change. Fresh exact-head Build380 validation is required. Poll the newest workflows attached to the current PR head, not the superseded runs above. Required gates:
 
 1. Full and Lite unit tests, lint, R8 and APK assembly.
 2. APK size budgets, version metadata and SHA-256.
