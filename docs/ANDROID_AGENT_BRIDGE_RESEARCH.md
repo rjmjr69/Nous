@@ -645,3 +645,38 @@ The POC uses these documented APIs but still needs exact Full/Lite CI and physic
 - Benchmark cold-load, warm inference, peak PSS/RSS, thermal behavior, battery per batch and coexistence with the selected chat provider on the actual S23.
 - Model weights are optional and governed by Gemma terms. No automatic download. Initially unload after each proposal to preserve idle RAM; only consider a short foreground cache if measurements justify it.
 - Add a dedicated model-path preference/import UI in a later increment; do not reuse the general chat model path because FunctionGemma is a function selector, not a conversational model.
+
+
+## Additional Android and A2A integration constraints — 2026-12-17
+
+### AppFunctions is primarily an inbound integration for NOUS
+
+A critical distinction has emerged between exposing NOUS AppFunctions to an external assistant and NOUS invoking AppFunctions published by other apps.
+
+- NOUS's existing AppFunctionService and Connected Apps path can expose a small, owner-gated NOUS capability surface for Gemini or another authorized assistant to invoke.
+- Invoking another app's AppFunctions requires `EXECUTE_APP_FUNCTIONS` / trusted-assistant access. Android documentation and AOSP manifest references are not perfectly aligned on protection level; current AOSP source describes the permission as internal/role and restricted to preinstalled/system assistants. A third-party app must not assume that requesting `ROLE_ASSISTANT` grants this permission.
+- Before implementing outbound AppFunctions discovery, add a runtime diagnostic probe on the actual Android build: API level, `RoleManager.isRoleHeld(ROLE_ASSISTANT)`, `checkSelfPermission(EXECUTE_APP_FUNCTIONS)`, and AppFunctionManager availability. Do not request hidden/system permissions or treat a role request as sufficient.
+- Until the device proves otherwise, use AppFunctions for the supported inbound direction (Gemini → NOUS), and use MCP/A2A/official APIs/intents for NOUS → other apps.
+- Android App Actions are a different mechanism: Assistant invokes an app's declared built-in intent/deep link. They are not a general API for NOUS to query or control another assistant.
+- `ROLE_ASSISTANT` can be requested by an app that implements VoiceInteractionService or handles ACTION_ASSIST, but it is optional and has sensitive role implications. Do not request it automatically; first implement a diagnostics-only capability probe and explain the user-facing effects.
+
+### A2A Java SDK: a concrete Android client candidate
+
+Further research found an official Java SDK with a dedicated Android HTTP client module.
+
+- The A2A Java SDK documentation describes an Android-specific HTTP client backed by `HttpURLConnection`, with SSE support, redirects disabled, 15-second connect timeout, 60-second read timeout and a 10 MB response limit.
+- The Android HTTP client module's POM depends on the SDK HTTP-client abstraction and A2A spec module, and does not declare external runtime dependencies itself. The core client/JSON-RPC modules still need a full transitive dependency and DEX-size review.
+- The SDK is Java 17+ and Apache-2.0. The current docs surfaced v1.5.0; Maven Central reports v1.5.1.Final. Verify exact artifact coordinates and API before adding.
+- This changes the research recommendation: evaluate the official A2A Java client + Android transport before writing a custom Ktor protocol client. If the dependency graph, DEX impact, R8 behavior or Android compatibility is poor, implement the minimal A2A 1.0 JSON-RPC/SSE subset over NOUS's existing Ktor stack.
+- Required NOUS constraints remain: owner-approved HTTPS Agent Cards, pinned card/endpoint identity, auth scopes, bounded message/task payloads, task deadline and cancellation, no implicit agent chaining, artifact MIME/size validation, and no remote tool execution without a separate host adapter.
+
+### Samsung and SmartThings
+
+- No generally available API was found for NOUS to submit arbitrary prompts to Bixby and capture a conversational response. Bixby capsules/remote endpoints are a way for Bixby to invoke a developer's service, not a general reverse-control API.
+- Samsung Automation Studio (beta) can combine Bixby, SmartThings and third-party APIs, but is not a stable embedded Bixby agent API for NOUS.
+- SmartThings provides a documented REST API with OAuth 2.0 scopes for device discovery, status, commands, scenes and routines. Production Service Integrations require an API Access App, a publicly reachable HTTPS OAuth callback/server, and a paid Developer or Business plan. Personal Access Tokens are for short-term testing and normally expire after 24 hours.
+- Recommendation: keep SmartThings as an optional, later integration. Do not add a backend or paid developer plan to the default/free-first build. Start with user-triggered Android intents/deep links where sufficient.
+
+### Updated direction
+
+NOUS should treat Android AppFunctions as a valuable way to be called by other assistants, not as a guaranteed way to call every other app. Outbound interoperability is based on MCP, A2A, official app APIs/OAuth, and supported Android intents. Every route must be capability-probed on the actual device and fail closed when platform privileges are unavailable.
