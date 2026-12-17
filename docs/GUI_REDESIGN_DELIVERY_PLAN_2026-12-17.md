@@ -60,3 +60,16 @@ A clean work branch `feature/gui-redesign-20261217` was created from current mai
 ## Honesty rule
 
 A source diff is not proof of a visual improvement. CI is not proof of visual quality. A design mock is not app implementation. Report each separately and only claim the evidence actually obtained.
+
+## Added functional transparency requirement — 2026-12-17
+
+The GUI redesign includes a trustworthy capability-discovery and conversation handoff path:
+
+- A direct "What tools does NOUS possess?" request must be answered locally from the live app registries, not sent to public web search.
+- Separate executable registered agent handlers from Android permission surfaces, optional provider/model functions, unimplemented features and planned integrations.
+- Show the current execution gates (owner session, guest state, Android permission, account connection, capability grant and per-action approval) without claiming that a declared capability is enabled.
+- Copy Conversation must preserve the answer plus source context actually passed to the model, requested/serving provider and model, request ID, route order and attempts, fallback reason, tool proposals, actual tool outcomes and token/cost data when present.
+- Missing provenance must be labelled "not recorded"; never infer an agent, source or successful tool execution from a search result or model statement.
+- Tool arguments are excluded from the copy trace by default; user data should not be copied into diagnostics unnecessarily.
+
+The implementation is on the Build381 branch. The local inventory and clipboard trace are functional source changes, but their exact-head tests, screenshot review and physical Galaxy S23 acceptance remain mandatory.
