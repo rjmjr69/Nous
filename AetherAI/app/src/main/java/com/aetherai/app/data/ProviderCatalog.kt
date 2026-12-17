@@ -246,13 +246,15 @@ object ProviderCatalog {
      */
     fun resolveStartupProvider(
         savedProviderId: String?,
-        configuredKeys: Map<String, String>
+        configuredKeys: Map<String, String>,
+        localRuntimeAvailable: Boolean = false
     ): String {
         val requestedId = savedProviderId
             ?.trim()
             ?.takeIf { candidate -> candidate.isNotEmpty() && builtIn.any { it.id == candidate } }
             ?: "gemini_nano"
         val requested = builtIn.firstOrNull { it.id == requestedId } ?: return "gemini_nano"
+        if (requestedId == "local_device" && !localRuntimeAvailable) return "gemini_nano"
         return if (requested.requiresApiKey && configuredKeys[requestedId].isNullOrBlank()) {
             "gemini_nano"
         } else {

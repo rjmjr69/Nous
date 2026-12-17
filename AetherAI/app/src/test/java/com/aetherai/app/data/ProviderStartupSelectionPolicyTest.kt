@@ -43,10 +43,26 @@ class ProviderStartupSelectionPolicyTest {
     }
 
     @Test
-    fun savedKeylessLocalProviderIsPreserved() {
+    fun savedKeylessLocalProviderIsPreservedWhenFullRuntimeExists() {
         assertEquals(
             "local_device",
-            ProviderCatalog.resolveStartupProvider(savedProviderId = "local_device", configuredKeys = emptyMap())
+            ProviderCatalog.resolveStartupProvider(
+                savedProviderId = "local_device",
+                configuredKeys = emptyMap(),
+                localRuntimeAvailable = true
+            )
+        )
+    }
+
+    @Test
+    fun LiteRuntimeFallsBackFromSavedLocalProviderToGeminiNano() {
+        assertEquals(
+            "gemini_nano",
+            ProviderCatalog.resolveStartupProvider(
+                savedProviderId = "local_device",
+                configuredKeys = emptyMap(),
+                localRuntimeAvailable = false
+            )
         )
     }
 

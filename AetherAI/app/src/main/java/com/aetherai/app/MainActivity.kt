@@ -478,7 +478,8 @@ class MainActivity : ComponentActivity() {
                 NousApp(
                     initialProvider = ProviderCatalog.resolveStartupProvider(
                         savedProviderId = prefs.getString("provider", "gemini_nano"),
-                        configuredKeys = savedKeys
+                        configuredKeys = savedKeys,
+                        localRuntimeAvailable = LocalEngineHolder.isAvailable
                     ),
                     initialProviderKeys = savedKeys,
                     initialLinkedAccounts = savedLinkedAccounts,
@@ -1140,7 +1141,7 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
             Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            ProviderCatalog.builtIn.forEach { spec ->
+            ProviderCatalog.builtIn.filter { it.id != "local_device" || LocalEngineHolder.isAvailable }.forEach { spec ->
                 val hasKey = !providerKeys[spec.id].isNullOrBlank()
                 FilterChip(
                     selected = selectedProvider == spec.id,
@@ -2830,6 +2831,7 @@ private fun BehaviorSettingsSection(bindings: BehaviorSettingsBindings) {
         if (automaticFallback) {
             val availableBackups = ProviderCatalog.builtIn.filter { spec ->
                 spec.id != selectedProvider &&
+                    (spec.id != "local_device" || LocalEngineHolder.isAvailable) &&
                     (!spec.isCustomEndpoint || customEndpointUrl.isNotBlank()) &&
                     (!spec.requiresApiKey || !providerKeys[spec.id].isNullOrBlank() || linkedAccounts.containsKey(spec.id))
             }
@@ -4632,7 +4634,7 @@ private fun NousApp(
                     }
                     val hasValidCustomUrl = customEndpointUrl.isNotBlank() &&
                         !customEndpointUrl.contains("api.example.com", ignoreCase = true)
-                    val hasLocalModelReady = localFallbackEnabled && LocalDeviceProvider.resolveModelFilePath(
+                    val hasLocalModelReady = localFallbackEnabled && LocalEngineHolder.isAvailable && LocalDeviceProvider.resolveModelFilePath(
                         context,
                         localModelPath,
                         providerModels["local_device"].orEmpty()
@@ -4642,7 +4644,7 @@ private fun NousApp(
                             spec.id != primarySpec.id &&
                                 (!spec.requiresApiKey || !providerKeys[spec.id].isNullOrBlank()) &&
                                 (!spec.isCustomEndpoint || hasValidCustomUrl) &&
-                                (spec.id != "local_device" || hasLocalModelReady)
+                                (spec.id != "local_device" || (LocalEngineHolder.isAvailable && hasLocalModelReady))
                         }
                         .map { spec ->
                             val modelId = providerModels[spec.id].orEmpty().ifBlank { spec.defaultModel }
@@ -4699,7 +4701,7 @@ private fun NousApp(
                         hasApiKey = !providerKeys[spec.id].isNullOrBlank()
                     )
                 }
-                val isOfflineWithLocal = localFallbackEnabled && LocalDeviceProvider.isDeviceOffline(context) &&
+                val isOfflineWithLocal = LocalEngineHolder.isAvailable && localFallbackEnabled && LocalDeviceProvider.isDeviceOffline(context) &&
                     LocalDeviceProvider.resolveModelFilePath(context, localModelPath, providerModels["local_device"].orEmpty()) != null
                 val baseRoutes = if (isOfflineWithLocal) {
                     val localRoute = ProviderRoute(
@@ -4716,7 +4718,7 @@ private fun NousApp(
                     val sp = ProviderCatalog.byId(r.providerId)
                     !sp.isCustomEndpoint || (customEndpointUrl.isNotBlank() && !customEndpointUrl.contains("api.example.com", ignoreCase = true))
                 }.ifEmpty {
-                    val fallbackFree = ProviderCatalog.builtIn.firstOrNull { !it.requiresApiKey && !it.isCustomEndpoint } ?: ProviderCatalog.byId("pollinations")
+                    val fallbackFree = ProviderCatalog.builtIn.firstOrNull { !it.requiresApiKey && !it.isCustomEndpoint && (it.id != "local_device" || LocalEngineHolder.isAvailable) } ?: ProviderCatalog.byId("pollinations")
                     listOf(
                         ProviderRoute(
                             providerId = fallbackFree.id,
