@@ -98,3 +98,16 @@ The unified catalog now has source adapters for the existing AgentToolRegistry, 
 ## FunctionGemma local-router POC
 
 PR #211 adds a Full-only on-demand CPU LiteRT-LM FunctionGemma inference adapter and a main-source owner-gated proposal router. It reuses the existing FunctionGemma 270M model-catalog entry, existing LiteRT-LM 0.20.1 dependency and existing AgentToolRegistry/NousAgentToolRuntime. The router never executes tools, requires one known read-only proposal and app-private model storage. Settings UI, dedicated model path persistence, download and MainActivity integration are not included yet. Exact head `cd7a0a71732897ccc4a7e8bd2f6b58305484208a`; Full/Lite CI and process-recovery tests are running.
+
+
+## Live interoperability code map — 2026-12-17
+
+- `agent/CapabilityManager.kt` — expanded capability metadata and deterministic fail-closed gap resolution (PR #210).
+- `agent/UnifiedCapabilityCatalog.kt` — deterministic read-only source merge (PR #210).
+- `agent/ProviderCatalogCapabilitySource.kt` — provider/model capability projection (PR #210).
+- `agent/AppFunctionCapabilityCatalogSource.kt` — owner-authorized inbound NOUS AppFunctions projection (PR #210).
+- `agent/McpCapabilityCatalogSource.kt` — cached MCP definition projection; only host-authored Context7/Penpot read-only adapters can be executable (PR #210).
+- `agent/FunctionGemmaToolRouter.kt` — owner-gated local function proposal contract (PR #211).
+- `agent/LiteRtFunctionGemmaInference.kt` and `FunctionGemmaToolRouterFactory.kt` under `src/full` — Full-only CPU LiteRT-LM inference, manual tool proposals, on-demand engine lifecycle (PR #211).
+- `agent/FunctionGemmaToolRouterTest.kt` — fail-closed proposal tests (PR #211).
+- A2A client adapter is not implemented yet. Evaluate the official A2A Java Android HTTP/SSE client against a minimal Ktor adapter before adding dependencies.
