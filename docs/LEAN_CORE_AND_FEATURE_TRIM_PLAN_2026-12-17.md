@@ -76,6 +76,16 @@ These are foundational and should not be cut to reduce the feature list:
 - Display a single optional capability center with simple enable/disable controls and truthful readiness. No capability is READY merely because its permission is declared.
 - Avoid package-wide app scanning. Use intents and user-selected URI grants wherever possible.
 
+## First completed trim — 2026-12-17
+
+**Removed:** the standalone on-device quantum teaching simulator from the Explore screen, its 182-line implementation file `AetherAI/app/src/main/java/com/aetherai/app/data/QuantumCircuitSimulator.kt`, and its dedicated test file `AetherAI/app/src/test/java/com/aetherai/app/QuantumCircuitSimulatorTest.kt`. The stale import, three-qubit/Bell/superposition demo card, quantum prompt list and Explore footer claim were removed from `MainActivity.kt`.
+
+**Why:** this was an isolated educational demo, not a capability needed for the new assistant/orchestrator mission. A repository-wide code search showed no remaining production references after the UI removal; the remaining references were confined to the implementation and its test. No user data, task execution, provider routing, owner authorization or backup schema was changed.
+
+**Expected benefit:** smaller source surface and less first-class UI clutter. Packaged APK savings are UNVERIFIED and likely modest because this was a small pure-Kotlin component; compare exact-SHA Full/Lite artifacts and R8 output before claiming a size improvement.
+
+**Validation:** source edits are committed on the existing PR #210 branch. Exact-head Android tests, lint, APK assembly, process-death, docs hygiene and continuity must pass on the new source head before this trim is considered validated.
+
 ## Execution plan
 
 ### Phase 1 — low-risk cleanup and proof
