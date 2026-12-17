@@ -67,10 +67,10 @@ class AndroidAgentCapabilityProbeTest {
     }
 
     @Test
-    fun systemFunctionPermissionIsReportedSeparately() {
+    fun systemFunctionPermissionAlsoAuthorizesCrossAppCallsOnSupportedBuilds() {
         val status = probe(executeFunctions = false, executeSystem = true).inspect()
 
-        assertFalse(status.canInvokeOtherAppFunctions)
+        assertTrue(status.canInvokeOtherAppFunctions)
         assertTrue(status.canInvokeSystemAppFunctions)
         assertTrue(status.limitations.any { it.contains("System AppFunctions permission is present") })
     }
