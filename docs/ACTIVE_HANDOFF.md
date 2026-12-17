@@ -1,13 +1,40 @@
-# Latest checkpoint — 2026-12-17 20:00 UTC
+# Latest checkpoint — 2026-12-17 — Owner-selected GUI identity
 
-**Live main:** `6c360b88e494770e09a364e6989e048a12eaa951` — Build378 / 1.10.324 / versionCode 378.
-**Active Build380 integration candidate:** PR #210, branch `feature/unified-capability-catalog-20261216`. Current source already includes keyless-first provider routing, optional local inference, unified capability discovery and the original Aether Sigil. A new GUI pass replaces its three infinite idle animations with one finite entrance and reduces the idle mark from 132dp to 88dp. New spec: `docs/NOUS_ADAPTIVE_FLOW_GUI_SPEC_2026-12-17.md`.
-**GUI validation:** exact-head Android Full/Lite, docs hygiene, continuity and process-death checks must run on the resulting PR #210 head. Prior Build380 APK artifacts are branch-only and must not be reused as evidence for this new GUI head. No new APK is yet verified.
-**Project conversation archive:** the canonical `PROJECT_CHAT_INGESTION_PROTOCOL.md` and `PROJECT_CHAT_INGESTION_REGISTER.md` already exist. Files Library inventory: 86 items, 2 unique conversation export/capture documents, both read in full. The second is a mixed six-page chat capture. Unexported ChatGPT project threads remain not enumerable; request owner exports rather than claiming complete coverage. Dropbox `/NOUS` is a separate 92-entry folder inventory and must not be confused with the ChatGPT project Library.
-**GUI design thesis:** Quiet Core + Adaptive Flow + Quiet Signal. Keep chat central, reveal tools contextually, use restrained cyan/violet, moderate curvature, one-shot identity motion, and active-state motion only when real runtime work is occurring.
-**PR #224 disposition:** the separate Build378-based GUI PR is being superseded; port the approved design and low-idle implementation into Build380 PR #210 to avoid competing GUI branches.
+**Live main:** `6c360b88e494770e09a364e6989e048a12eaa951` — Build378 / 1.10.324 / versionCode 378.  
+**Active candidate:** PR #210, `feature/unified-capability-catalog-20261216`, latest head `28b9829f94305dafc1be544c402d9d49b8058c6a` (Build380 / 1.10.326 / versionCode 380; branch-only, not integrated).
 
----
+## Owner GUI decision and implementation
+
+The owner selected a hybrid of concepts 2 and 3 and specifically requested removal of concept 3's outer rings. Implemented as the **ringless Aether Seed** in `CustomBrandGraphics.kt`:
+- A compact, asymmetric seed silhouette with a connected three-turn luminous current.
+- No external ring/orbit, circular enclosure, detached satellites, robot head, eyes or mouth.
+- Existing cyan/ice-blue and violet palette; existing `NousAetherSigil` API and call sites preserved.
+- Finite 1.35-second entrance, then static; respects Android animator settings.
+- No new image asset, library, permission, font or network dependency.
+- Code commit: `3188a6a59832a98e2670069811a0c4955d591e07`.
+- Design spec, GUI research and Build380 changelog updated in commits `ec1c8d4`, `1aaf10d`, `28b9829`.
+
+Originality is a design goal; no global uniqueness guarantee is made without visual prior-art/trademark review.
+
+## Current-head validation and process recovery
+
+Latest known workflow attempts were launched on earlier source head `436e3d75ad2cd03a80678de371f23bcbb54b6b74`, then superseded by the commits above:
+- Android Full/Lite run `50144560886`, job `154625649089`: **cancelled**.
+- Process-death/no-replay run `50144560823`, job `154625685840`: **cancelled**.
+- Docs hygiene run `50144560915`, job `154625633082`: **passed** on the earlier head.
+- Continuity run `50144560866`, job `154625632258`: **passed** on the earlier head.
+- No exact-head validation is yet established for `28b9829`; prior APKs do not contain Aether Seed and must not be offered as the new GUI build.
+
+PR #210 remains open and unmerged. Its 23 inline review threads currently appear unresolved in the live review-thread query, despite older handoff prose claiming they were resolved. Latest review submissions are automated COMMENTED entries, not an independent human approval. Resolve this discrepancy before merge; do not merge.
+
+## Next executable actions
+
+1. Trigger and complete exact-head Full/Lite source verification, unit tests, lint, R8, APK assembly/size, SBOM/OSV, process-death/no-replay, docs hygiene and continuity on `28b9829` or its newest descendant.
+2. Continue the GUI pass: refine the original Chat/Tasks/Search/More glyph family and composer/send/voice control shapes in the same visual grammar, without adding persistent dashboard clutter.
+3. Inspect 24dp/32dp/88dp rendering, large font, TalkBack, 48dp touch targets, contrast, reduced motion, frame time and idle battery on the physical owner device.
+4. Retrieve a fresh exact-head Build380 Full/Lite APK, verify package/version/size/SHA-256 and archive it in Dropbox. Earlier Build380 APKs are stale for this visual change.
+5. Reconcile PR #210 review threads, obtain independent approval, then merge only after all exact-head gates pass. Verify resulting main CI before calling Build380 integrated.
+
 
 # Latest exact-head status — December 17, 2026, 21:45 UTC
 
