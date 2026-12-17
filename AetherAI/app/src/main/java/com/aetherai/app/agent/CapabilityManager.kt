@@ -215,6 +215,14 @@ class CapabilityGapAnalyzer {
             return CapabilityResolution(requirement.id, CapabilityResolutionKind.NEEDS_OWNER_ACTION, paidOnly,
                 explanation = "The matching route may incur charges or has unknown cost; explicit owner authorization is required before use.")
         }
+        val remoteOnly = relevant.firstOrNull {
+            requirement.requireLocalExecution &&
+                it.first.executionLocation == CapabilityExecutionLocation.REMOTE
+        }?.first
+        if (remoteOnly != null) {
+            return CapabilityResolution(requirement.id, CapabilityResolutionKind.NOT_FEASIBLE,
+                explanation = "Only remote capabilities match, but this task requires local execution.")
+        }
         val missing = requirement.tags - catalog.flatMap { it.tags }.toSet()
         return CapabilityResolution(requirement.id, CapabilityResolutionKind.NEEDS_IMPLEMENTATION,
             missingTags = missing.ifEmpty { requirement.tags },
