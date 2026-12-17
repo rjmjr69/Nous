@@ -630,10 +630,11 @@ fun NousAetherSigil(
     modifier: Modifier = Modifier,
     size: Dp = 116.dp,
     accent: Color = Color(0xFF58E6F2),
-    secondary: Color = Color(0xFFB58CFF)
+    secondary: Color = Color(0xFFB58CFF),
+    animated: Boolean = true
 ) {
     val motion = androidx.compose.animation.core.rememberInfiniteTransition(label = "nous-aether-orb")
-    val motionEnabled = android.animation.ValueAnimator.areAnimatorsEnabled()
+    val motionEnabled = animated && android.animation.ValueAnimator.areAnimatorsEnabled()
     val orbit = if (motionEnabled) {
         val animated by motion.animateFloat(
             initialValue = -24f,
