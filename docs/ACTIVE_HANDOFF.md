@@ -386,3 +386,8 @@ Do not ask the owner to repeat this operating directive. It is persistent projec
 - Uploaded build diagnostics at `/NOUS/Builds/Diagnostics/NOUS-Build378-diagnostics-run3554.zip` (86,297,085 bytes).
 - Uploaded supply-chain evidence at `/NOUS/Builds/Diagnostics/NOUS-Build378-supply-chain-evidence-run3554.zip` (67,012,076 bytes).
 - All four Dropbox uploads returned `completed`; the existing archive folders were used, and no new folder structure was created.
+
+
+## 2026-12-17 follow-up — malformed HTML metadata regression
+
+Added regression test `rejectedUnterminatedAttributeCannotContributeMetadataSummary` on commit `c9ebbb25c5de06127e0e8e8ff3423afb390ad448`. It asserts that an unterminated quoted attribute containing a fake meta-description tag cannot inject an unsafe Summary into the accepted safe prefix. The parser already returns no metadata when a tag boundary is malformed; this test pins that behavior. Branch remains highly divergent from main; exact-head Full/Lite, process-death where required, docs hygiene, continuity and fresh review are still required before integration.
