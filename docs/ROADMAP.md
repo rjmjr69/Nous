@@ -1,3 +1,7 @@
+## Visual identity reset and continuity ingestion — 2026-12-17
+
+The owner reports the GUI remains stale, bland and non-fluid. PR #210 now includes an original animated Aether Sigil and original Canvas navigation glyphs. See GUI_RESEARCH_AND_DIRECTION.md for implementation and screenshot/device acceptance. PROJECT_CHAT_INGESTION_PROTOCOL.md and PROJECT_CHAT_INGESTION_REGISTER.md establish auditable history review; project chat threads are not guaranteed enumerable, so full owner-exported transcripts must be added to the project Library.
+
 ## Binding NOUS interoperability decision — 2026-12-17
 
 [Decision 0001 — NOUS Interoperable Agent Orchestrator](decisions/0001-interoperable-agent-orchestrator.md) is ACCEPTED and binding across all branches. NOUS remains the single front-facing assistant and trusted orchestration/execution authority. Local/free-first; no consumer-app UI automation; no embedded secrets; no silent billing or paid fallback; explicit cloud-egress consent; external agents are untrusted proposers; all actions pass AgentToolRegistry/AgentTaskExecutor. Provider order and integration gates are defined in the decision record.
