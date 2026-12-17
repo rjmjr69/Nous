@@ -5,6 +5,30 @@
 **Owner:** repository owner
 **Rule of this document:** a rule that has no enforcement mechanism is deleted, not written down.
 
+## Live Build380 continuation checkpoint — 2026-12-17
+
+**Active capability PR:** #210, feature/unified-capability-catalog-20261216 → main. Current source checkpoint before this documentation refresh: 6996cdfe74fdcca5911733760cf5a6789a285a5e. Base/main: d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed. PR is open, GitHub reports mergeable, and no merge is claimed.
+
+**Build candidate:** Build380 / 1.10.326 / versionCode 380. Build378 remains the last verified integrated Full/Lite APK release. Build380 APKs are not yet verified.
+
+**Exact-head workflows on source checkpoint 6996cdfe:**
+- Continuity run 49981979323: passed.
+- Android Full/Lite tests, lint, R8/assembly and SBOM/OSV run 49981979388, job 154064991840: in progress.
+- Process-death/no-replay run 49981979183, job 154064991707: in progress.
+- Docs hygiene run 49981979167, job 154064964817: pending/completed state must be refreshed after documentation writes.
+- Earlier RoleManager API 29 lint failure was from an older ancestor SHA and is not evidence about the current 6996cdfe source. The current exact-head Android run must decide lint status.
+
+**Latest code changes:** Build380 includes the unified read-only capability catalog, Gemini Nano/AICore keyless provider, optional Qwen3 0.6B INT4 model download, safe feature trims, and a Wi-Fi/unmetered-by-default download guard with explicit mobile-data consent. The model download remains optional and Full-flavor inference requires physical-device validation.
+
+**Research decisions:**
+- Kotlin 2.5.0 is stable, but KSP 2.3.15 documents KGP compatibility only through 2.4.x. Defer Kotlin 2.5 until a compatible KSP release exists.
+- LiteRT-LM upstream v0.20.2 is newer, but the latest Android Maven artifact currently verified is 0.20.1. Keep the pinned dependency.
+- AGP 9.1.1 already enables optimized resource shrinking and default R8 class repackaging. The broad data-package ProGuard keep rule is a priority audit candidate; narrow only after reflection, persistence and backup/restore contracts are mapped.
+- Play AI packs are a future Play App Bundle distribution path, not a direct GitHub APK solution. Keep model weights outside the base APK.
+- Firebase AI Logic remains blocked on owner-controlled Firebase project configuration, production App Check, quotas, privacy consent and Free Only enforcement.
+
+**Next:** finish current exact-head Full/Lite checks and process-death; inspect APK Analyzer/R8/dependency/SBOM evidence; then continue a test-backed keep-rule audit and MainActivity modularization. Do not merge or publish on stale checks.
+
 ## Live integration order — 2026-12-16 (verified current checkpoint)
 
 **Verified release baseline:** Build378 / 1.10.324 / versionCode 378 / app source b3f969c62f8faea92257b52856cb43a7dbda673f. Full/Lite APK hashes and sizes are recorded in agent-state.json. No Build379 mainline artifact or physical ARM64 acceptance is verified.
