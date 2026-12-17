@@ -248,3 +248,10 @@ The AppFunctions runtime, Android manifest registration, exposure policy, owner-
 - https://kotlinlang.org/docs/gradle-configure-project.html
 - https://kotlinlang.org/releases.html
 - https://github.com/google-ai-edge/LiteRT-LM/blob/main/docs/api/kotlin/getting_started.md
+
+
+## Keyless on-device generative AI update — December 16, 2026
+
+The ML Kit GenAI Prompt API 1.0.0 is now Generally Available for direct Gemini Nano model access. It supports custom text generation and streaming through Android AICore without an owner-provided Gemini API key. AICore manages model distribution outside the app, which avoids bundling weights in NOUS. Device support is selective, status must be checked at runtime, inference quotas apply, and interactive GenAI APIs must remain foreground-only. The Galaxy S23 Ultra is absent from the current official direct-model-access support list, so it must not be treated as an available keyless route on that device.
+
+Implementation candidate: `GeminiNanoProvider.kt` on PR #210. See `docs/KEYLESS_AI_AND_KOTLIN_MODERNIZATION.md` for the staged design and Kotlin 2.5.0 compatibility analysis.
