@@ -1,4 +1,21 @@
 # NOUS Roadmap v2 — Build System That Cannot Drift
+## 2026-12-17 implementation checkpoint — Build380 candidate
+
+**Active integration work:** PR #210, `feature/unified-capability-catalog-20261216`. The latest source changes include keyless Gemini Nano Prompt API support, a router fix that advances on `UNSUPPORTED_CAPABILITY`, native system instructions and bounded role-tagged history, optional verified Qwen3 0.6B local model download/import, serialized LiteRT-LM engine lifecycle, safe model deletion, and keyless-first onboarding. The broad application data-package R8 keep rule has been removed; release mapping/usage and reflection/JNI validation remain open.
+
+**Validation is not complete.** Exact-head Full/Lite tests, lint/R8, APK assembly, SBOM/OSV and Lite-variant process-death/no-replay must all pass on the final source head. Build380 APKs have not yet been retrieved or verified. Physical ARM64 installation, ordinary-question acceptance, Qwen quality/thermal behavior and 16 KB native alignment remain owner acceptance gates.
+
+**Keyless architecture:** prefer Android-managed Gemini Nano/AICore when runtime-supported; otherwise use the optional local Qwen starter or a configured free route. Gemini Nano is not listed for Galaxy S23 Ultra, so fallback behavior is essential. Firebase AI Logic using `gemini-3.5-flash-lite` is the recommended no-user-key cloud fallback, but it requires one-time owner-side Firebase project registration and App Check; no Firebase project config exists in this repository. Do not enable Blaze billing or paid routes without explicit owner approval.
+
+**Next assigned work:**
+1. Finish exact-head Build380 Full/Lite and process-death gates; fix failures without weakening tests.
+2. Retrieve Full/Lite APKs and verify application IDs, versionName/versionCode, file size, SHA-256, signing identity, SBOM/OSV and 16 KB native/ZIP alignment; archive exact artifacts.
+3. Test the keyless fallback on an ARM64 device, especially the Galaxy S23 Ultra path: unsupported Gemini Nano must fail over to a free provider, and local Qwen must load/run only after owner confirmation.
+4. Prepare Firebase AI Logic integration behind a configuration gate; request the owner's one-time Spark project/App Check setup before enabling it.
+5. Run an isolated toolchain canary: Kotlin/Compose 2.5.0, KSP 2.3.15, AGP 9.4.1 and Gradle 9.8.1 first; test AGP 9.6.0/Gradle 9.9.3 separately. Do not mix this with the Build380 release gate.
+6. Refresh outdated AndroidX dependencies (Compose BOM 2026.12.00, coroutines 1.11.0, Core 1.20.0, Browser 1.10.0) only in the canary and measure Full/Lite release sizes before/after.
+7. Continue branch/PR audit; close or delete only work proven superseded or merged, preserving unique unmerged changes.
+
 
 **Status:** canonical roadmap; it supersedes the archived `NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md` checkpoint stack and coordinates with `README.md`
 **Last synchronized against main:** `d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed` (2026-12-16)
