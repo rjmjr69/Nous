@@ -205,3 +205,7 @@ Owner feedback is explicit: the GUI still feels stale, non-fluid, bland and visu
 4. 320dp/360dp/393dp widths, landscape, large font scale and dark/light theme.
 5. Reduced-motion and background/foreground lifecycle checks.
 6. Owner review that the result looks visibly different from the stale GUI and feels fluid without becoming busy.
+
+## Build380 visual CI failure and correction — 2026-12-17
+
+Exact visual source checkpoint `9146c33d035d3b80eb53211dcc6c3ba8128cf65d` failed Kotlin compilation in `CustomBrandGraphics.kt`: the `InfiniteTransition.animateFloat` extension was not imported. Source verification, repository bootstrap and signing setup passed; compilation failed before unit tests, lint, APK assembly, metadata, SBOM and Full/Lite artifacts. Android CI run `50140236781`; process-death run `50140237391` was still running at the time of this note. No APK was produced from this checkpoint. Add the missing Compose animation extension import, then rerun exact-head Full/Lite, process-death/no-replay, docs hygiene and continuity. Do not offer the prior Build380 artifact as containing this new visual work.
