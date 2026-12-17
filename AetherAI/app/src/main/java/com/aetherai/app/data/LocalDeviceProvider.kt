@@ -193,6 +193,13 @@ class LocalDeviceProvider(
         fun isStarterDownloadNetworkAllowed(isUnmetered: Boolean, allowMetered: Boolean): Boolean =
             isUnmetered || allowMetered
 
+        fun hasUnmeteredNetwork(context: Context): Boolean {
+            val connectivity = context.getSystemService(ConnectivityManager::class.java) ?: return false
+            val activeNetwork = connectivity.activeNetwork ?: return false
+            return connectivity.getNetworkCapabilities(activeNetwork)
+                ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) == true
+        }
+
         suspend fun downloadVerifiedStarterModel(
             context: Context,
             allowMetered: Boolean = false,
@@ -216,12 +223,7 @@ class LocalDeviceProvider(
                 require(freeBytes >= STARTER_MODEL_SIZE_BYTES + 512L * 1024L * 1024L) {
                     "Not enough free internal storage. Keep at least 347 MB plus a 512 MB safety buffer available."
                 }
-                val connectivity = context.getSystemService(ConnectivityManager::class.java)
-                val activeNetwork = connectivity?.activeNetwork
-                val isUnmetered = activeNetwork?.let { network ->
-                    connectivity.getNetworkCapabilities(network)
-                        ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
-                } == true
+                val isUnmetered = hasUnmeteredNetwork(context)
                 require(isStarterDownloadNetworkAllowed(isUnmetered, allowMetered)) {
                     "A Wi-Fi or unmetered connection is required by default. Explicitly choose the mobile-data download option to use a metered connection."
                 }
