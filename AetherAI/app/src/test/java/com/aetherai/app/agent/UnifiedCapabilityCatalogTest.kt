@@ -282,4 +282,50 @@ class UnifiedCapabilityCatalogTest {
         assertTrue(catalog.sourceStatuses.all { it.available })
     }
 
+    @Test
+    fun remoteA2ACapabilityMustDeclareVersionAndEndpointFingerprint() {
+        val error = runCatching {
+            CapabilityDescriptor(
+                id = "agent.unpinned",
+                title = "Unpinned remote agent",
+                description = "Remote A2A endpoint without a reviewed identity.",
+                tags = setOf("research"),
+                state = CapabilityState.READY,
+                source = CapabilitySource.A2A_AGENT,
+                protocol = CapabilityProtocol.A2A,
+                endpointOrigin = "https://agent.example",
+                executionLocation = CapabilityExecutionLocation.REMOTE,
+                dataEgress = CapabilityDataEgress.PUBLIC_DATA_ONLY,
+                trust = CapabilityTrust.OWNER_APPROVED
+            )
+        }.exceptionOrNull()
+
+        assertTrue(error is IllegalArgumentException)
+        assertTrue(error?.message.orEmpty().contains("protocol version"))
+    }
+
+    @Test
+    fun remoteCapabilitiesRejectNonHttpsEndpoints() {
+        val error = runCatching {
+            CapabilityDescriptor(
+                id = "agent.insecure",
+                title = "Insecure remote agent",
+                description = "Remote HTTP endpoint.",
+                tags = setOf("research"),
+                state = CapabilityState.READY,
+                source = CapabilitySource.A2A_AGENT,
+                protocol = CapabilityProtocol.A2A,
+                protocolVersion = "1.0.0",
+                endpointOrigin = "http://agent.example",
+                endpointFingerprint = "sha256:0123456789abcdef",
+                executionLocation = CapabilityExecutionLocation.REMOTE,
+                dataEgress = CapabilityDataEgress.PUBLIC_DATA_ONLY,
+                trust = CapabilityTrust.OWNER_APPROVED
+            )
+        }.exceptionOrNull()
+
+        assertTrue(error is IllegalArgumentException)
+        assertTrue(error?.message.orEmpty().contains("HTTPS"))
+    }
+
 }
