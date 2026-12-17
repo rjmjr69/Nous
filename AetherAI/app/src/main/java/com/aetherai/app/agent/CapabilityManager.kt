@@ -67,6 +67,12 @@ data class CapabilityDescriptor(
         require(publisherId == null || publisherId.isNotBlank())
         require(protocolVersion == null || protocolVersion.isNotBlank())
         require(endpointOrigin == null || endpointOrigin.isNotBlank())
+        require(executionLocation != CapabilityExecutionLocation.REMOTE || endpointOrigin?.startsWith("https://") == true) {
+            "Remote capability endpoints must use HTTPS."
+        }
+        require(endpointFingerprint == null || endpointOrigin != null) {
+            "An endpoint fingerprint must be bound to an endpoint origin."
+        }
         require(endpointFingerprint == null || endpointFingerprint.length in 8..256)
         require(requiredAuthScopes.none { it.isBlank() })
         require(supportedModalities.none { it.isBlank() })
@@ -146,10 +152,11 @@ class CapabilityGapAnalyzer {
                 explanation = "The capability publisher or endpoint is blocked by owner policy; it will not be used.")
         }
 
-        val needsReview = relevant.firstOrNull { (capability, _) ->
-            capability.trust == CapabilityTrust.REVIEW_REQUIRED &&
+        val needsReview = if (requirement.requireOwnerApprovedRemote) relevant.firstOrNull { (capability, _) ->
+            capability.executionLocation == CapabilityExecutionLocation.REMOTE &&
+                capability.trust == CapabilityTrust.REVIEW_REQUIRED &&
                 meetsNonTrustRequirements(capability, requirement)
-        }?.first
+        }?.first else null
         if (needsReview != null) {
             return CapabilityResolution(requirement.id, CapabilityResolutionKind.NEEDS_OWNER_ACTION, needsReview,
                 explanation = "A matching capability exists, but its publisher or endpoint has not been approved by the owner.")
