@@ -14,23 +14,9 @@ test -f "$ROOT/scripts/test-agent-process-death.sh"
 # Bash process. The emulator action tears down the device when its script ends.
 # The emulator action owns the ADB server. Do not kill/restart it here:
 # doing so can detach the booted emulator and destabilize Android system services.
-# Wait for the existing emulator connection and completed boot without resetting ADB.
-adb devices -l || true
-ready=false
-for attempt in $(seq 1 120); do
-  device_state="$(adb -s emulator-5554 get-state 2>/dev/null || true)"
-  boot_state=""
-  if [[ "$device_state" == "device" ]]; then
-    boot_state="$(timeout --signal=TERM --kill-after=2s 5s adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -cd '[:print:]' || true)"
-  fi
-  if [[ "$device_state" == "device" && "$boot_state" == "1" ]]; then
-    ready=true
-    break
-  fi
-  sleep 5
-done
-
-if [[ "$ready" != true ]]; then
+# Recover transient offline transports without killing the emulator-owned ADB server.
+source "$ROOT/scripts/lib/android-emulator-readiness.sh"
+if ! wait_for_android_emulator emulator-5554; then
   adb devices -l || true
   adb -s emulator-5554 logcat -d -v time -t 3000 2>/dev/null | tail -n 300 || true
   echo "Emulator did not become fully online; process-death test not executed." >&2
