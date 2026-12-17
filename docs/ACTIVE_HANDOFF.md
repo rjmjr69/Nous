@@ -1,3 +1,14 @@
+# Latest checkpoint — 2026-12-17 20:00 UTC
+
+**Live main:** `6c360b88e494770e09a364e6989e048a12eaa951` — Build378 / 1.10.324 / versionCode 378.
+**Active Build380 integration candidate:** PR #210, branch `feature/unified-capability-catalog-20261216`. Current source already includes keyless-first provider routing, optional local inference, unified capability discovery and the original Aether Sigil. A new GUI pass replaces its three infinite idle animations with one finite entrance and reduces the idle mark from 132dp to 88dp. New spec: `docs/NOUS_ADAPTIVE_FLOW_GUI_SPEC_2026-12-17.md`.
+**GUI validation:** exact-head Android Full/Lite, docs hygiene, continuity and process-death checks must run on the resulting PR #210 head. Prior Build380 APK artifacts are branch-only and must not be reused as evidence for this new GUI head. No new APK is yet verified.
+**Project conversation archive:** the canonical `PROJECT_CHAT_INGESTION_PROTOCOL.md` and `PROJECT_CHAT_INGESTION_REGISTER.md` already exist. Files Library inventory: 86 items, 2 unique conversation export/capture documents, both read in full. The second is a mixed six-page chat capture. Unexported ChatGPT project threads remain not enumerable; request owner exports rather than claiming complete coverage. Dropbox `/NOUS` is a separate 92-entry folder inventory and must not be confused with the ChatGPT project Library.
+**GUI design thesis:** Quiet Core + Adaptive Flow + Quiet Signal. Keep chat central, reveal tools contextually, use restrained cyan/violet, moderate curvature, one-shot identity motion, and active-state motion only when real runtime work is occurring.
+**PR #224 disposition:** the separate Build378-based GUI PR is being superseded; port the approved design and low-idle implementation into Build380 PR #210 to avoid competing GUI branches.
+
+---
+
 # Latest exact-head status — December 17, 2026, 21:45 UTC
 
 **Current PR #210 documentation head:** `f6d70fa79fb06f6c1df0388d6c12eef29131b05b`. Binding Decision 0001 and expanded project scan are now recorded in this branch. On this head, Docs hygiene run `50138945180` and Continuity run `50138945229` passed; Android Full/Lite run `50138945179` was queued and process-death run `50138945238` was in progress at last observation. Do not use older artifact `17137514165` as proof of the download-guide fix; it predates the current code checkpoint. A fresh exact-head artifact is not yet verified.
