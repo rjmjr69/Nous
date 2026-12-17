@@ -1,3 +1,19 @@
+# Live checkpoint — 2026-12-17 Copy Chat diagnostic implementation
+
+**Observed main:** `6f70a8c2a7ccaeb24b012d4a715aa7434e0065fa`; Build378 remains the latest verified integrated APK pair.
+**Active candidate:** PR [#230](https://github.com/rjmjr69/Nous/pull/230), branch `feature/gui-redesign-20261217`.
+**Current branch head at this checkpoint:** `5614e41ae2caca267b025c596c538e3c831ef22d`. Last code-bearing commit: `152c552c3f5c967b48509495b385074adb97b807`; later commits update documentation only.
+**Build candidate:** Build381 / versionName `1.10.327` / versionCode `381`; branch-only, not released.
+**Owner direction:** Copy Chat is an explicit testing export. Research/diagnostic metadata is hidden from normal conversation display and is not part of ordinary assistant answers.
+**New policy:** [COPY_CHAT_DIAGNOSTICS_POLICY.md](COPY_CHAT_DIAGNOSTICS_POLICY.md).
+**Code added:** `DiagnosticExportRedactor` redacts bearer credentials, named credential assignments, common provider/Git tokens, JWTs and PEM private-key blocks; source context is sanitized before persistence and again on load/export; source/tool/proposal fields have marked per-field limits; complete clipboard export is capped at 48,000 characters with an explicit truncation marker. Tool arguments are excluded. Non-public tool result payload text is omitted from copied execution trace; only execution status is retained, with public web-search/source-preview metadata included only when sensitivity is explicitly PUBLIC.
+**Regression tests added:** bearer/API key/password, common provider/Git token, JWT, PEM key, quoted credential, URL credential parameter and total-export truncation tests.
+**Validation evidence:** prior code runs on rapidly superseded commits were cancelled: Android run `50165992036` and process-death run `50165991970` on `152c552`; continuity run `50165992005` passed. The current docs-only head `5614e41` has docs hygiene `50166035602` and continuity `50166035409` queued. Do not treat cancelled Android/process-death runs as passes. Freeze commits after the next code checkpoint so exact-head Android Full/Lite and process-death gates can complete.
+**Remaining gates:** exact-head Full/Lite compile/tests/lint/R8/APK size/SBOM, process-death/no-replay, docs hygiene, continuity, independent review, same-viewport screenshots, TalkBack/font/reduced-motion checks and owner Galaxy S23 acceptance. Verify that normal transcript/accessibility UI does not expose diagnostic fields. The redactor is defense in depth, not a substitute for sensitivity classification.
+**Next action:** make one final small code checkpoint only if necessary, then leave CI running without superseding commits; inspect all failed steps/logs and fix on the same candidate workflow cadence. Do not merge until exact-head checks, review and owner acceptance are complete. Build378 remains the last verified installable baseline.
+
+---
+
 # Live checkpoint — 2026-12-17 Copy Chat diagnostics policy and Build381 GUI
 
 **Observed main:** `6f70a8c2a7ccaeb24b012d4a715aa7434e0065fa`.
