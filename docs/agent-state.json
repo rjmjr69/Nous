@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T23:25:00Z",
+  "updated_at_utc": "2026-12-18T00:05:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1564,5 +1564,13 @@
       "NOUS: Three AI Assistant Design Directions.png",
       "Three NOUS App UI Concepts.png"
     ]
+  },
+  "gui_direction": {
+    "status": "binding",
+    "system": "Aether Flow",
+    "source_commit": "f311892318eed90c92d547a670734268c15661c4",
+    "research_document": "docs/GUI_RESEARCH_AND_DIRECTION.md",
+    "validation": "pending_exact_head_full_lite_and_process_death",
+    "owner_feedback": "Existing GUI remains stale/bland; preserve minimal layout but substantially improve original visual identity and purposeful fluid motion."
   }
 }
