@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T22:22:00Z",
+  "updated_at_utc": "2026-12-17T22:25:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -34,50 +34,47 @@
     "note": "Main checkpoint before this ledger correction: 84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac. PR #231 A2A Agent Card parser merged as 4826a13fee72ac86221b42ac6c851c64f49a6ac3; DNS validation scope clarified in 238b3829ecd442484d4668d15eb1a720cda45abc and documented in 7cefca9e03a797d2144b97d18b7510fdf09941b3. Build378 remains last verified integrated APK pair. Build381 PR #230 is undergoing exact-head validation."
   },
   "active_integration_candidate": {
-    "pr": 230,
-    "url": "https://github.com/rjmjr69/Nous/pull/230",
-    "branch": "feature/gui-redesign-20261217",
-    "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
-    "code_head_before_ledger_commit": "88de50aead49e562c18f8421b2c5cea3853b7911",
+    "pr": 234,
+    "url": "https://github.com/rjmjr69/Nous/pull/234",
+    "branch": "integration/android-permission-safety-build381-20261217",
+    "head_sha": "a9fd77ec2346e2dc856dacb140dc1d5d9d9443f3",
+    "code_head_before_ledger_commit": "a9fd77ec2346e2dc856dacb140dc1d5d9d9443f3",
     "base": "main",
-    "base_sha": "84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac",
+    "base_sha": "e522a9ecc825a305616356fc1c9da143e8b1ae4b",
     "main_is_ancestor": true,
-    "purpose": "Build381 Adaptive Flow GUI and owner-initiated Copy Chat source/tool provenance with bounded credential redaction.",
+    "purpose": "Port permission-safe SMS/Bluetooth handling and owner-confirmed messaging onto the Build381 GUI candidate.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "ahead_behind": {
-      "ahead": 59,
+      "ahead": 72,
       "behind": 0
     },
     "checks": [
       {
         "name": "Android Full/Lite tests, lint and APK assembly",
-        "status": "in_progress",
-        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
-        "run_id": "50169318390"
+        "status": "queued",
+        "head_sha": "a9fd77ec2346e2dc856dacb140dc1d5d9d9443f3"
       },
       {
         "name": "Process-death/no-replay",
-        "status": "in_progress",
-        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
-        "run_id": "50169318494"
+        "status": "queued",
+        "head_sha": "a9fd77ec2346e2dc856dacb140dc1d5d9d9443f3"
       },
       {
         "name": "Docs hygiene",
-        "status": "success",
-        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
-        "run_id": "50169318473"
+        "status": "queued",
+        "head_sha": "a9fd77ec2346e2dc856dacb140dc1d5d9d9443f3"
       },
       {
         "name": "Agent continuity",
-        "status": "in_progress",
-        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911"
+        "status": "queued",
+        "head_sha": "a9fd77ec2346e2dc856dacb140dc1d5d9d9443f3"
       }
     ],
     "owner_gates": [
-      "Finish exact-head Full/Lite tests, lint, APK assembly and process-death/no-replay.",
-      "Retrieve Full/Lite APKs and verify package identity, version metadata, sizes, SHA-256 and artifact provenance.",
-      "Merge only after checks pass; verify exact resulting main SHA CI and APKs.",
-      "Physical Galaxy S23 acceptance remains separate from CI."
+      "Pass exact-head Full/Lite tests, Android Lint and APK assembly.",
+      "Pass process-death/no-replay and docs/continuity gates.",
+      "Rebase onto main after Build381 PR #230 merges and rerun all exact-head checks.",
+      "Physical Galaxy S23 acceptance of role-gated SMS, notification reply, composer no-auto-send, owner-session invalidation and Bluetooth behavior."
     ]
   },
   "component_branch_evidence": {
@@ -1830,6 +1827,13 @@
       "pr": 222,
       "status": "closed_superseded_by_pr_233",
       "branch_preserved": true
+    },
+    {
+      "pr": 234,
+      "branch": "integration/android-permission-safety-build381-20261217",
+      "head_sha": "a9fd77ec2346e2dc856dacb140dc1d5d9d9443f3",
+      "status": "stacked_on_build381_pending_exact_head_validation",
+      "base_sha": "e522a9ecc825a305616356fc1c9da143e8b1ae4b"
     }
   ],
   "gui_redesign_workstream": {
@@ -1927,6 +1931,33 @@
       "visual/accessibility QA",
       "owner Galaxy S23 acceptance",
       "verify normal transcript and accessibility tree contain no diagnostic dump"
+    ]
+  },
+  "permission_safe_messaging": {
+    "source_pr": 223,
+    "active_candidate_pr": 234,
+    "branch": "integration/android-permission-safety-build381-20261217",
+    "status": "ported_onto_build381_pending_exact_head_validation",
+    "implemented": [
+      "READ_SMS only while default Assistant role held and owner task requests inbox",
+      "no RECEIVE_SMS or SEND_SMS permission",
+      "no SmsManager direct-send path",
+      "editable owner-confirmed notification reply or ACTION_SENDTO draft",
+      "owner-session identity captured and rechecked",
+      "Bluetooth adapter state guarded by BLUETOOTH_CONNECT on API 31+"
+    ],
+    "tests": [
+      "Android permission usage policy matrix",
+      "SMS notification reply success and expired fallback",
+      "composer handoff",
+      "invalid recipient/content",
+      "owner-session change and inactive owner"
+    ],
+    "remaining_gates": [
+      "exact-head Full/Lite CI",
+      "process-death/no-replay",
+      "Galaxy S23 owner acceptance",
+      "Play distribution-policy review for READ_SMS"
     ]
   }
 }
