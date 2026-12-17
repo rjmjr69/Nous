@@ -383,6 +383,36 @@ class UnifiedCapabilityCatalogTest {
         assertTrue(error?.message.orEmpty().contains("HTTPS"))
     }
 
+
+    @Test
+    fun remoteCapabilitiesRejectMalformedHttpsOrigins() {
+        val invalidOrigins = listOf(
+            "https://",
+            "https://example.com/private/path",
+            "https://user:pass@example.com",
+            "https://example.com?token=secret",
+            "https://example.com#fragment"
+        )
+        invalidOrigins.forEachIndexed { index, origin ->
+            val error = runCatching {
+                CapabilityDescriptor(
+                    id = "agent.bad$index",
+                    title = "Malformed endpoint",
+                    description = "Not a valid HTTPS origin.",
+                    tags = setOf("research"),
+                    state = CapabilityState.READY,
+                    source = CapabilitySource.CONNECTED_SERVICE,
+                    protocol = CapabilityProtocol.HTTPS_API,
+                    endpointOrigin = origin,
+                    executionLocation = CapabilityExecutionLocation.REMOTE,
+                    dataEgress = CapabilityDataEgress.OWNER_DATA_ALLOWED,
+                    trust = CapabilityTrust.OWNER_APPROVED
+                )
+            }.exceptionOrNull()
+            assertTrue("Expected invalid origin to be rejected: $origin", error is IllegalArgumentException)
+        }
+    }
+
     private fun appFunctionTool(
         name: String,
         risk: AgentActionRisk = AgentActionRisk.READ_ONLY,
