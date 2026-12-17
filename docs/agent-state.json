@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T22:15:00Z",
+  "updated_at_utc": "2026-12-17T22:22:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "7cefca9e03a797d2144b97d18b7510fdf09941b3",
+    "latest_observed_main_sha": "84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -31,47 +31,46 @@
       "conclusion": "success",
       "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "PR #231 A2A Agent Card parser merged as 4826a13fee72ac86221b42ac6c851c64f49a6ac3. Main security clarification commit 238b3829ecd442484d4668d15eb1a720cda45abc and A2A research documentation commit 7cefca9e03a797d2144b97d18b7510fdf09941b3 are committed; Android CI for the parser/security code is pending. Build378 (1.10.324 / versionCode 378) remains the last verified integrated APK pair. Build381 is still a PR candidate."
+    "note": "Main checkpoint before this ledger correction: 84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac. PR #231 A2A Agent Card parser merged as 4826a13fee72ac86221b42ac6c851c64f49a6ac3; DNS validation scope clarified in 238b3829ecd442484d4668d15eb1a720cda45abc and documented in 7cefca9e03a797d2144b97d18b7510fdf09941b3. Build378 remains last verified integrated APK pair. Build381 PR #230 is undergoing exact-head validation."
   },
   "active_integration_candidate": {
     "pr": 230,
     "url": "https://github.com/rjmjr69/Nous/pull/230",
     "branch": "feature/gui-redesign-20261217",
-    "head_sha": "62fc60e52711e415a04f3f2e191c984cc2fd5d6a",
-    "code_head_before_ledger_commit": "62fc60e52711e415a04f3f2e191c984cc2fd5d6a",
+    "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
+    "code_head_before_ledger_commit": "88de50aead49e562c18f8421b2c5cea3853b7911",
     "base": "main",
-    "base_sha": "7cefca9e03a797d2144b97d18b7510fdf09941b3",
+    "base_sha": "84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac",
     "main_is_ancestor": true,
     "purpose": "Build381 Adaptive Flow GUI and owner-initiated Copy Chat source/tool provenance with bounded credential redaction.",
-    "status": "EXACT_HEAD_FULL_LITE_AND_PROCESS_DEATH_RUNNING",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "ahead_behind": {
-      "ahead": 56,
+      "ahead": 59,
       "behind": 0
     },
     "checks": [
       {
         "name": "Android Full/Lite tests, lint and APK assembly",
         "status": "in_progress",
-        "head_sha": "62fc60e52711e415a04f3f2e191c984cc2fd5d6a",
-        "run_id": "50168960088"
+        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
+        "run_id": "50169318390"
       },
       {
         "name": "Process-death/no-replay",
         "status": "in_progress",
-        "head_sha": "62fc60e52711e415a04f3f2e191c984cc2fd5d6a",
-        "run_id": "50168960050"
+        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
+        "run_id": "50169318494"
       },
       {
         "name": "Docs hygiene",
         "status": "success",
-        "head_sha": "62fc60e52711e415a04f3f2e191c984cc2fd5d6a",
-        "run_id": "50168960012"
+        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
+        "run_id": "50169318473"
       },
       {
         "name": "Agent continuity",
-        "status": "success",
-        "head_sha": "62fc60e52711e415a04f3f2e191c984cc2fd5d6a",
-        "run_id": "50168960041"
+        "status": "in_progress",
+        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911"
       }
     ],
     "owner_gates": [
@@ -1799,23 +1798,23 @@
     {
       "pr": 230,
       "branch": "feature/gui-redesign-20261217",
-      "head_sha": "62fc60e52711e415a04f3f2e191c984cc2fd5d6a",
+      "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
       "status": "exact_head_validation_running",
-      "base_sha": "7cefca9e03a797d2144b97d18b7510fdf09941b3"
+      "base_sha": "84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac"
     },
     {
       "pr": 232,
       "branch": "integration/functiongemma-router-mainline-20261217",
-      "head_sha": "34b9ace0230bc8736b8afbabd03b896875eaf1aa",
+      "head_sha": "f0f0cde3c43f6dd5ab2f26ceae22d2bcd0833515",
       "status": "exact_head_validation_running",
-      "base_sha": "7cefca9e03a797d2144b97d18b7510fdf09941b3"
+      "base_sha": "84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac"
     },
     {
       "pr": 233,
       "branch": "integration/adb-readiness-recovery-mainline-20261217",
-      "head_sha": "f278a6e185995f1d4564923284b6644ffd35e75c",
+      "head_sha": "fde6f3768e6157adcd36f5de9f9549369fd3ed0f",
       "status": "process_death_running_docs_continuity_passed",
-      "base_sha": "7cefca9e03a797d2144b97d18b7510fdf09941b3"
+      "base_sha": "84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac"
     },
     {
       "pr": 221,
@@ -1837,9 +1836,9 @@
     "status": "active_exact_head_validation",
     "branch": "feature/gui-redesign-20261217",
     "pr": 230,
-    "head_sha": "62fc60e52711e415a04f3f2e191c984cc2fd5d6a",
-    "base_main_sha": "84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac",
-    "ahead": 56,
+    "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
+    "base_main_sha": "e522a9ecc825a305616356fc1c9da143e8b1ae4b",
+    "ahead": 59,
     "behind": 0,
     "build_version": "1.10.327",
     "version_code": 381,
@@ -1858,52 +1857,25 @@
     ],
     "validation": {
       "android_ci": "in_progress",
-      "android_run_id": "50168960088",
+      "android_run_id": "50169318390",
       "process_death": "in_progress",
-      "process_death_run_id": "50168960050",
+      "process_death_run_id": "50169318494",
       "docs_hygiene": "success",
-      "docs_run_id": "50168960012",
-      "continuity": "success",
-      "continuity_run_id": "50168960041",
+      "docs_run_id": "50169318473",
+      "continuity": "in_progress",
       "visual_screenshots": "not_obtained",
       "galaxy_s23_acceptance": "pending",
       "apk": "not_available"
     },
-    "known_prior_failure": "Intermediate Build381 head failed Full/Lite Kotlin compilation due to a missing AnimatedVisibility import; corrected before the current validation head. Current exact-head CI is authoritative.",
-    "next_action": "Finish exact-head Full/Lite CI and process-death/no-replay; retrieve and verify Full/Lite APK artifacts; perform screenshot/accessibility QA and owner Galaxy S23 acceptance."
-  },
-  "integration_candidates": {
-    "a2a": {
-      "pr": 231,
-      "merge_sha": "4826a13fee72ac86221b42ac6c851c64f49a6ac3",
-      "status": "merged",
-      "scope": "bounded HTTPS Agent Card metadata parser and tests only; no network invocation"
-    },
-    "functiongemma": {
-      "pr": 232,
-      "branch": "integration/functiongemma-router-mainline-20261217",
-      "head_sha": "34b9ace0230bc8736b8afbabd03b896875eaf1aa",
-      "scope": "optional Full-only local tool-selection POC; not wired to default route",
-      "status": "exact_head_validation_running"
-    },
-    "adb_readiness": {
-      "pr": 233,
-      "branch": "integration/adb-readiness-recovery-mainline-20261217",
-      "head_sha": "f278a6e185995f1d4564923284b6644ffd35e75c",
-      "scope": "bounded emulator ADB recovery helper and CI integration",
-      "status": "process_death_running_docs_continuity_passed"
-    },
-    "android_capability_probe": {
-      "status": "already_present_on_main",
-      "verification": "main and old branch files byte-identical"
-    }
+    "known_prior_failure": "Intermediate Build381 head failed Full/Lite Kotlin compilation due to a missing AnimatedVisibility import; corrected before current exact-head validation.",
+    "next_action": "Complete exact-head Full/Lite CI and process-death/no-replay; retrieve and verify Full/Lite APK artifacts; perform screenshot/accessibility QA and owner Galaxy S23 acceptance."
   },
   "copy_chat_diagnostics": {
     "policy": "docs/COPY_CHAT_DIAGNOSTICS_POLICY.md",
     "owner_direction": "Copy Chat is an explicit testing export; diagnostic metadata is hidden from ordinary conversation display.",
     "candidate_pr": 230,
     "branch": "feature/gui-redesign-20261217",
-    "current_branch_head": "62fc60e52711e415a04f3f2e191c984cc2fd5d6a",
+    "current_branch_head": "88de50aead49e562c18f8421b2c5cea3853b7911",
     "latest_redactor_commit": "a112374c8644074431c4f51547723771e928cefd",
     "latest_redactor_test_commit": "f184085f4929eec47183c53afc0a582d9a90840d",
     "latest_policy_doc_commit": "62fc60e52711e415a04f3f2e191c984cc2fd5d6a",
@@ -1929,24 +1901,23 @@
     ],
     "validation": {
       "android_run": {
-        "run_id": "50168960088",
+        "run_id": "50169318390",
         "status": "in_progress",
-        "head_sha": "62fc60e52711e415a04f3f2e191c984cc2fd5d6a"
+        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911"
       },
       "process_death_run": {
-        "run_id": "50168960050",
+        "run_id": "50169318494",
         "status": "in_progress",
-        "head_sha": "62fc60e52711e415a04f3f2e191c984cc2fd5d6a"
+        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911"
       },
       "docs_hygiene": {
-        "run_id": "50168960012",
+        "run_id": "50169318473",
         "status": "success",
-        "head_sha": "62fc60e52711e415a04f3f2e191c984cc2fd5d6a"
+        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911"
       },
       "continuity": {
-        "run_id": "50168960041",
-        "status": "success",
-        "head_sha": "62fc60e52711e415a04f3f2e191c984cc2fd5d6a"
+        "status": "in_progress",
+        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911"
       }
     },
     "remaining_gates": [
