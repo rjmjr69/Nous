@@ -9,6 +9,39 @@ class CapabilityCatalogIntegrationTest {
     private fun registry(): AgentToolRegistry =
         AgentToolRegistry(GuestSessionManager(), AgentApprovalGrantManager({ it == "owner" })) { it == "owner" }
 
+    @Test fun unifiedCatalogCombinesLocalToolsWithKeylessAndroidAiMetadata() {
+        val registry = registry()
+        registry.register(
+            AgentToolSpec(
+                name = "local.read",
+                description = "Read a local item.",
+                argumentTypes = mapOf("id" to AgentArgumentType.STRING),
+                requiredArguments = setOf("id"),
+                availability = AgentToolAvailability.AVAILABLE,
+                capabilityTags = setOf("local", "read"),
+                cost = CapabilityCost.FREE
+            ),
+            AgentToolHandler { AgentToolResult(AgentToolResultStatus.SUCCEEDED, "ok") }
+        )
+
+        val snapshot = UnifiedCapabilityCatalog(
+            listOf(
+                AgentToolRegistryCapabilitySource(registry),
+                com.aetherai.app.agent.ProviderCatalogCapabilitySource()
+            ),
+            clock = { 123L }
+        ).snapshot()
+
+        val nano = snapshot.capabilities.single { it.id == "gemini_nano" }
+        assertEquals(123L, snapshot.observedAtMillis)
+        assertEquals(CapabilityState.NEEDS_MODULE, nano.state)
+        assertEquals(CapabilityExecutionLocation.DEVICE, nano.executionLocation)
+        assertEquals(CapabilityDataEgress.LOCAL_ONLY, nano.dataEgress)
+        assertEquals(CapabilityTrust.BUILT_IN, nano.trust)
+        assertEquals(CapabilityCost.FREE, nano.cost)
+        assertTrue(snapshot.capabilities.any { it.id == "local.read" })
+    }
+
     @Test fun catalogReflectsToolAvailabilityRiskCostAndPrerequisites() {
         val registry = registry()
         registry.register(
