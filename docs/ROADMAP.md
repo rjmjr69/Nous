@@ -405,3 +405,7 @@ The standalone classical quantum-circuit teaching simulator was removed from Exp
 ### Compact capability discovery UI — 2026-12-17
 
 Explore now presents one Capabilities entry and one Skills/MCP/Playbooks destination instead of duplicate task prompt tiles and a standalone App Factory card. Research, writing, coding, images, documents and voice remain available directly from chat. Underlying optional integrations are preserved; this is a UI decluttering change and does not claim APK-size reduction. Exact-head CI and device visual acceptance remain required.
+
+### Remove unreachable standalone App Factory — 2026-12-17
+
+Removed the dead standalone GitHub App Factory implementation and test after the Explore entry was removed and repository-wide code search found no production call sites. This does not remove GitHub repository/issue/PR interoperability. Actual APK savings remain unverified pending R8 and Full/Lite artifact analysis.
