@@ -5,6 +5,15 @@
 **Base:** `main` at `d4e5adbcf14ac20e2be0045ac2134fd35b4acea0`  
 **Status:** Research and implementation are consolidated into PR #171. Exact-head CI is being rerun after review fixes; Android 16+ device acceptance and Google's Connected Apps preview enrollment remain separate owner/platform gates.
 
+
+## Android assistant-role capability probe — 2026-12-17
+
+The diagnostics-only AndroidAgentCapabilityProbe is intentionally read-only: it reports the default-assistant role and the two AppFunctions execution permissions separately. Holding the assistant role is not evidence that Android granted EXECUTE_APP_FUNCTIONS; NOUS must never request the role automatically or treat it as permission to call arbitrary app functions.
+
+A current Full/Lite CI lint run found that RoleManager (API 29) was referenced in the general forContext method even though the call was guarded by an SDK check. The runtime lookup is now isolated in a private @RequiresApi(Q) helper, and the API 28 Robolectric regression test verifies the old-platform path does not report assistant-role availability. This keeps minSdk = 26 intact and avoids class/API access on Android 8–9.
+
+Validation is pending on the new PR #212 head. The previous lint failure is confirmed as a concrete NewApi issue, not a Gradle or Kotlin compiler failure. The process-death workflow is a separate emulator-based gate; it must remain independent and must not be declared passed because lint is fixed.
+
 ## Objective
 
 Make NOUS interoperable in both directions:
