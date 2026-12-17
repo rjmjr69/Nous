@@ -401,3 +401,7 @@ Do not delete implementation or data until call-site, test, backup/restore and m
 ### First completed source-surface cut — quantum teaching demo (2026-12-17)
 
 The standalone classical quantum-circuit teaching simulator was removed from Explore, along with its implementation and dedicated tests. It had no remaining production call sites after the UI removal. This is a scope/clutter reduction, not a proven APK-size reduction; exact-head Full/Lite artifacts and R8 analysis are still required. See `docs/LEAN_CORE_AND_FEATURE_TRIM_PLAN_2026-12-17.md`.
+
+### Compact capability discovery UI — 2026-12-17
+
+Explore now presents one Capabilities entry and one Skills/MCP/Playbooks destination instead of duplicate task prompt tiles and a standalone App Factory card. Research, writing, coding, images, documents and voice remain available directly from chat. Underlying optional integrations are preserved; this is a UI decluttering change and does not claim APK-size reduction. Exact-head CI and device visual acceptance remain required.
