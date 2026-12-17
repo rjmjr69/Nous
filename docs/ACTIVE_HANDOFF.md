@@ -28,7 +28,7 @@ NOUS is an interoperable Android assistant and task-execution orchestrator. The 
 ## Research decisions
 
 - Current research is in `docs/KEYLESS_AI_AND_KOTLIN_MODERNIZATION.md` and PR #208's companion Android runtime/compression report.
-- Kotlin 2.5.0 is current stable, but KGP 2.5.0's published AGP ceiling is 9.4.1 and KSP 2.3.15 has no explicit Kotlin 2.5 compatibility confirmation. Defer the compiler upgrade.
+- Kotlin 2.5.0 is current stable. KSP evidence is contradictory: the official quickstart uses KGP 2.5.0 + KSP 2.3.15, while the overview table still lists KGP through 2.4.x. Treat this as an integration-test question, not a confirmed blocker; run a disposable KGP/Compose 2.5.0 + current AGP/Gradle/KSP canary after Build380 is green.
 - Compose BOM remains 2024.12.01 while current stable is 2026.12.00; upgrade separately after Build380 stabilization.
 - LiteRT-LM upstream source is v0.20.2, but latest verified Android Maven AAR is 0.20.1; keep the pin until 0.20.2 is published.
 - ML Kit GenAI Decisions API Alpha is a possible intent classifier on Gemini Nano 4 only; never use it to authorize permissions, paid routes or tool execution.
@@ -104,7 +104,7 @@ Read repository instructions, continuity/acceptance/security docs, agent-state l
 ### Latest code and research decisions
 
 - Qwen3 starter download now defaults to Wi-Fi/unmetered networks. A separate explicit "Use mobile data · 347 MB" action is required on metered networks. The downloader enforces the rule independently of UI state; regression coverage exercises all three policy cases.
-- Kotlin 2.5.0 is stable, but KSP 2.3.15 only documents KGP compatibility through 2.4.x. Do not upgrade Kotlin until a compatible KSP release is published.
+- Kotlin 2.5.0 + KSP 2.3.15 is shown in the official KSP quickstart, but the KSP overview table remains narrower. Run the exact AppFunctions/Compose canary; do not claim incompatibility or upgrade production without evidence.
 - LiteRT-LM upstream v0.20.2 is available, but the latest Android Maven artifact currently verified is v0.20.1. Keep the reproducible Android dependency pin.
 - The broad data-package R8 keep rule is a high-value size audit candidate. Do not remove until reflection, persisted types, serializers, JNI, and backup/restore contracts are mapped; then narrow with tests and compare R8/DEX outputs.
 - Play AI packs are for Play App Bundle distribution, not direct GitHub APK delivery. Keep model weights out of the base APK.
@@ -170,7 +170,7 @@ PR #210 carries forward the Build379 reliability baseline from the separate PR #
 - **Routing safety:** ready eligible local/approved routes are preferred before blocked, unreviewed or unknown-egress alternatives; local-only diagnosis checks all other constraints; registered-but-unimplemented candidates remain visible; constraint mismatches are not mislabeled as missing tags.
 - **Egress and endpoint safety:** web search/source preview declare owner-data egress, including AppFunction exposure. Non-device descriptors default to UNKNOWN egress; known network-backed built-ins explicitly declare OWNER_DATA_ALLOWED and on-device handlers remain LOCAL_ONLY. Remote endpoint origins are structurally validated as HTTPS origins without credentials, paths, queries, fragments or invalid ports.
 - **Provider metadata:** readiness is model-specific. The host can supply exact configured model IDs and a per-model readiness callback; unconfigured presets remain NEEDS_MODULE and custom local IDs are surfaced without marking sibling presets READY. Billing uses the effective security classifier; OpenRouter's `openrouter/free` alias is classified as free-tier, while unknown account-level billing remains UNKNOWN. The runtime catalog composition method exposes these host-supplied inputs.
-- **Kotlin baseline:** Kotlin Compose 2.4.21, AGP 9.1.1, Gradle 9.3.1, KSP 2.3.15, JDK 21. Kotlin 2.5.0 research is documented, but the upgrade remains isolated until KSP/Compose compatibility is independently verified.
+- **Kotlin baseline:** Kotlin Compose 2.4.21, AGP 9.1.1, Gradle 9.3.1, KSP 2.3.15, JDK 21. Kotlin 2.5.0 canary is planned after Build380; official KSP pages conflict, so validate the exact AppFunctions processor rather than treating KSP as a confirmed blocker.
 
 ## Validation history and current gate
 
