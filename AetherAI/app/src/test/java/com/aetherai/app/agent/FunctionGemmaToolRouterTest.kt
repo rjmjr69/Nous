@@ -84,6 +84,13 @@ class FunctionGemmaToolRouterTest {
     )
 
     @Test
+    fun rawModelResponseMustContainExactlyOneCallBeforeFiltering() {
+        assertEquals(listOf("valid"), exactlyOneFunctionGemmaProposal(listOf("valid")))
+        assertTrue(exactlyOneFunctionGemmaProposal(listOf("valid", "undeclared")).isEmpty())
+        assertTrue(exactlyOneFunctionGemmaProposal(emptyList<String>()).isEmpty())
+    }
+
+    @Test
     fun returnsOneRegisteredReadOnlyProposalWithoutExecutingIt() = runBlocking {
         val inference = FakeInference(
             listOf(ProviderToolCall("model-id", "nous.web_search", """{"query":"when is Christmas"}"""))
