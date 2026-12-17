@@ -38,6 +38,7 @@ class LiteRtFunctionGemmaInference(
         tools: List<ProviderToolDefinition>
     ): List<ProviderToolCall> {
         require(tools.isNotEmpty() && tools.size <= FunctionGemmaToolRouter.MAX_TOOLS)
+        require(FunctionGemmaPromptBudget.fits(userIntent, tools)) { "FunctionGemma prompt exceeds the safe 512-token context budget." }
         require(userIntent.isNotBlank() && userIntent.length <= FunctionGemmaToolRouter.MAX_INTENT_CHARS)
         require(modelFile.isFile && modelFile.extension.equals("litertlm", ignoreCase = true))
 
@@ -51,7 +52,7 @@ class LiteRtFunctionGemmaInference(
                     EngineConfig(
                         modelPath = modelFile.absolutePath,
                         backend = Backend.CPU(),
-                        maxNumTokens = 512,
+                        maxNumTokens = FunctionGemmaPromptBudget.CONTEXT_TOKENS,
                         cacheDir = cacheDirectory.absolutePath
                     )
                 )
@@ -74,7 +75,7 @@ class LiteRtFunctionGemmaInference(
                         try {
                             conversation.sendMessageAsync(
                                 userIntent,
-                                maxOutputToken = MAX_OUTPUT_TOKENS
+                                maxOutputToken = FunctionGemmaPromptBudget.RESERVED_OUTPUT_TOKENS
                             ).collect { message ->
                                 messages += message
                             }
@@ -139,7 +140,7 @@ class LiteRtFunctionGemmaInference(
 
     private companion object {
         const val MAX_ARGUMENTS_CHARS = 16_384
-        const val MAX_OUTPUT_TOKENS = 256
+        const val MAX_OUTPUT_TOKENS = 64
         const val SYSTEM_INSTRUCTION =
             "You are a local function-selection model for NOUS. Choose at most one listed function only when it directly helps fulfill the user's request. Never invent function names or arguments. Do not execute actions, claim an action was completed, or provide a normal chat answer. If no listed function clearly applies or required arguments are missing, return no function call. The NOUS host will validate and authorize any proposal."
     }
