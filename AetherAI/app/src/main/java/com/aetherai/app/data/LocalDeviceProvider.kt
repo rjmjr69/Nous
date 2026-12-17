@@ -14,6 +14,15 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.BufferedInputStream
+import java.io.BufferedOutputStream
+import java.io.FileOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import java.security.MessageDigest
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 
 enum class LocalAcceleratorMode(val id: String, val label: String) {
     AUTO("auto", "Auto (NPU -> GPU -> CPU)"),
@@ -166,6 +175,121 @@ class LocalDeviceProvider(
 
     companion object {
         const val MIN_SAFE_FREE_RAM_MB = 1536L
+
+        const val STARTER_MODEL_FILE_NAME = "qwen3_0.6b_nothink_q4_block32_ekv1280.litertlm"
+        const val STARTER_MODEL_SIZE_BYTES = 347_251_840L
+        const val STARTER_MODEL_SHA256 = "2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139"
+        const val STARTER_MODEL_DOWNLOAD_URL = "https://huggingface.co/litert-community/Qwen3-0.6B-int4/resolve/main/qwen3_0.6b_nothink_q4_block32_ekv1280.litertlm"
+
+        /**
+         * Downloads the Apache-2.0 Qwen3 0.6B INT4 no-think starter model only after an
+         * explicit owner action. A fixed HTTPS source, exact byte count and SHA-256 pin
+         * prevent partial, substituted or corrupted artifacts from entering the model vault.
+         */
+        suspend fun downloadVerifiedStarterModel(
+            context: Context,
+            onProgress: (downloadedBytes: Long, totalBytes: Long) -> Unit = { _, _ -> }
+        ): Result<LocalModelFileInfo> = withContext(Dispatchers.IO) {
+            val modelDirectory = modelsDirectory(context)
+            val target = File(modelDirectory, STARTER_MODEL_FILE_NAME)
+            val partial = File(modelDirectory, "$STARTER_MODEL_FILE_NAME.download")
+            var connection: HttpURLConnection? = null
+            try {
+                if (target.isFile && target.length() == STARTER_MODEL_SIZE_BYTES &&
+                    sha256Hex(target).equals(STARTER_MODEL_SHA256, ignoreCase = true)
+                ) {
+                    return@withContext Result.success(
+                        LocalModelFileInfo(target.name, target.absolutePath, target.length())
+                    )
+                }
+                if (target.exists()) check(target.delete()) { "An unverified existing model file could not be replaced." }
+                val freeBytes = android.os.StatFs(context.filesDir.absolutePath).availableBytes
+                require(freeBytes >= STARTER_MODEL_SIZE_BYTES + 512L * 1024L * 1024L) {
+                    "Not enough free internal storage. Keep at least 347 MB plus a 512 MB safety buffer available."
+                }
+                if (partial.exists()) partial.delete()
+                connection = (URL(STARTER_MODEL_DOWNLOAD_URL).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 20_000
+                    readTimeout = 45_000
+                    instanceFollowRedirects = true
+                    useCaches = false
+                    setRequestProperty("Accept-Encoding", "identity")
+                    setRequestProperty("User-Agent", "NOUS-Android/Build380")
+                }
+                val responseCode = connection.responseCode
+                require(responseCode == HttpURLConnection.HTTP_OK) {
+                    "Model download server returned HTTP $responseCode."
+                }
+                require(connection.url.protocol.equals("https", ignoreCase = true)) {
+                    "Model download redirected to a non-HTTPS address; download was blocked."
+                }
+                val responseLength = connection.contentLengthLong
+                require(responseLength <= 0L || responseLength == STARTER_MODEL_SIZE_BYTES) {
+                    "Model download size does not match the verified release manifest."
+                }
+
+                val digest = MessageDigest.getInstance("SHA-256")
+                var downloaded = 0L
+                var lastProgress = 0L
+                BufferedInputStream(connection.inputStream).use { input ->
+                    BufferedOutputStream(FileOutputStream(partial)).use { output ->
+                        val buffer = ByteArray(64 * 1024)
+                        while (true) {
+                            currentCoroutineContext().ensureActive()
+                            val read = input.read(buffer)
+                            if (read < 0) break
+                            downloaded += read
+                            require(downloaded <= STARTER_MODEL_SIZE_BYTES) {
+                                "Model download exceeded the verified file size."
+                            }
+                            digest.update(buffer, 0, read)
+                            output.write(buffer, 0, read)
+                            if (downloaded - lastProgress >= 512L * 1024L) {
+                                val progressValue = downloaded
+                                withContext(kotlinx.coroutines.Dispatchers.Main.immediate) {
+                                    onProgress(progressValue, STARTER_MODEL_SIZE_BYTES)
+                                }
+                                lastProgress = downloaded
+                            }
+                        }
+                        output.flush()
+                    }
+                }
+                require(downloaded == STARTER_MODEL_SIZE_BYTES) {
+                    "Model download was incomplete ($downloaded of $STARTER_MODEL_SIZE_BYTES bytes)."
+                }
+                val actualHash = digest.digest().joinToString("") { "%02x".format(it) }
+                require(actualHash.equals(STARTER_MODEL_SHA256, ignoreCase = true)) {
+                    "Model SHA-256 verification failed. The downloaded file was discarded."
+                }
+                check(partial.renameTo(target)) { "Verified model could not be moved into NOUS storage." }
+                withContext(kotlinx.coroutines.Dispatchers.Main.immediate) {
+                    onProgress(STARTER_MODEL_SIZE_BYTES, STARTER_MODEL_SIZE_BYTES)
+                }
+                Result.success(LocalModelFileInfo(target.name, target.absolutePath, target.length()))
+            } catch (cancelled: CancellationException) {
+                partial.delete()
+                throw cancelled
+            } catch (failure: Exception) {
+                partial.delete()
+                Result.failure(failure)
+            } finally {
+                connection?.disconnect()
+            }
+        }
+
+        private fun sha256Hex(file: File): String {
+            val digest = MessageDigest.getInstance("SHA-256")
+            file.inputStream().buffered().use { input ->
+                val buffer = ByteArray(64 * 1024)
+                while (true) {
+                    val read = input.read(buffer)
+                    if (read < 0) break
+                    digest.update(buffer, 0, read)
+                }
+            }
+            return digest.digest().joinToString("") { "%02x".format(it) }
+        }
 
         data class AutoSetupOutcome(
             val autoConfigured: Boolean,
