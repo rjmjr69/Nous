@@ -67,7 +67,7 @@ internal object GeminiNanoRequestPolicy {
                     message.text.take(MAX_MESSAGE_CHARS)
             }
 
-        val groups = mutableListOf<Pair<Content.Role, MutableList<String>>>()
+        val groups = mutableListOf<Pair<Int, MutableList<String>>>()
         selected.forEach { (role, text) ->
             val previous = groups.lastOrNull()
             if (previous?.first == role) {
@@ -81,7 +81,7 @@ internal object GeminiNanoRequestPolicy {
             groups.removeAt(0)
         }
 
-        fun groupLength(group: Pair<Content.Role, MutableList<String>>): Int =
+        fun groupLength(group: Pair<Int, MutableList<String>>): Int =
             group.second.sumOf { it.length } + (group.second.size - 1).coerceAtLeast(0)
 
         var totalChars = groups.sumOf(::groupLength)
