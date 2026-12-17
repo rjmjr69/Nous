@@ -190,8 +190,12 @@ class LocalDeviceProvider(
          * explicit owner action. A fixed HTTPS source, exact byte count and SHA-256 pin
          * prevent partial, substituted or corrupted artifacts from entering the model vault.
          */
+        fun isStarterDownloadNetworkAllowed(isUnmetered: Boolean, allowMetered: Boolean): Boolean =
+            isUnmetered || allowMetered
+
         suspend fun downloadVerifiedStarterModel(
             context: Context,
+            allowMetered: Boolean = false,
             onProgress: (downloadedBytes: Long, totalBytes: Long) -> Unit = { _, _ -> }
         ): Result<LocalModelFileInfo> = withContext(Dispatchers.IO) {
             val modelDirectory = modelsDirectory(context)
@@ -211,6 +215,15 @@ class LocalDeviceProvider(
                 val freeBytes = android.os.StatFs(context.filesDir.absolutePath).availableBytes
                 require(freeBytes >= STARTER_MODEL_SIZE_BYTES + 512L * 1024L * 1024L) {
                     "Not enough free internal storage. Keep at least 347 MB plus a 512 MB safety buffer available."
+                }
+                val connectivity = context.getSystemService(ConnectivityManager::class.java)
+                val activeNetwork = connectivity?.activeNetwork
+                val isUnmetered = activeNetwork?.let { network ->
+                    connectivity.getNetworkCapabilities(network)
+                        ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
+                } == true
+                require(isStarterDownloadNetworkAllowed(isUnmetered, allowMetered)) {
+                    "A Wi-Fi or unmetered connection is required by default. Explicitly choose the mobile-data download option to use a metered connection."
                 }
                 if (partial.exists()) partial.delete()
                 val activeConnection = (URL(STARTER_MODEL_DOWNLOAD_URL).openConnection() as HttpURLConnection).apply {
