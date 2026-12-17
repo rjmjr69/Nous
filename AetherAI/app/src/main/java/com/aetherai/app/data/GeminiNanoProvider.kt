@@ -2,6 +2,10 @@ package com.aetherai.app.data
 
 import com.google.mlkit.genai.common.FeatureStatus
 import com.google.mlkit.genai.prompt.Generation
+import com.google.mlkit.genai.prompt.GenerateContentRequest
+import com.google.mlkit.genai.prompt.SystemInstruction
+import com.google.mlkit.genai.prompt.TextPart
+import com.google.mlkit.genai.prompt.content
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -84,10 +88,10 @@ class GeminiNanoProvider : AiProvider {
                 else -> throw unavailable("Android AICore returned an unknown availability status.", IllegalStateException("Unknown FeatureStatus: $status"))
             }
 
-            val prompt = buildPrompt(history, options.systemPrompt)
+            val request = GeminiNanoRequestPolicy.buildRequest(history, options.systemPrompt)
             var accumulated = ""
             try {
-                generativeModel.generateContentStream(prompt).collect { chunk ->
+                generativeModel.generateContentStream(request).collect { chunk ->
                     val piece = chunk.candidates.firstOrNull()?.text.orEmpty()
                     if (piece.isNotEmpty()) {
                         accumulated += piece
@@ -105,48 +109,6 @@ class GeminiNanoProvider : AiProvider {
             // ML Kit recommends closing the client when its request scope is finished.
             generativeModel.close()
         }
-    }
-
-    private fun buildPrompt(history: List<ChatMessage>, systemPrompt: String): String {
-        val selected = history
-            .asSequence()
-            // Never feed provider protocol/tool transcripts into a fresh model session.
-            .filter { it.protocolRole.isBlank() && it.toolCallId.isBlank() && it.toolCalls.isEmpty() }
-            .toList()
-            .takeLast(MAX_HISTORY_MESSAGES)
-
-        // Reserve the instruction prefix and response marker first. Truncation must only
-        // discard old conversation text, never the system instructions or response boundary.
-        val prefix = buildString {
-            appendLine("You are NOUS, a helpful Android assistant.")
-            if (systemPrompt.isNotBlank()) {
-                appendLine()
-                appendLine("## Assistant instructions")
-                appendLine(systemPrompt.take(MAX_SYSTEM_PROMPT_CHARS))
-            }
-            appendLine()
-            appendLine("## Conversation")
-        }
-        val suffix = "\n## Response"
-        val availableConversationChars =
-            (MAX_TOTAL_PROMPT_CHARS - prefix.length - suffix.length).coerceAtLeast(0)
-        val retained = mutableListOf<String>()
-        var usedChars = 0
-        for (message in selected.asReversed()) {
-            val line = (if (message.fromUser) "User: " else "Assistant: ") +
-                message.text.take(MAX_MESSAGE_CHARS)
-            val extraChars = line.length + if (retained.isEmpty()) 0 else 1
-            if (usedChars + extraChars <= availableConversationChars) {
-                retained.add(0, line)
-                usedChars += extraChars
-            } else {
-                if (retained.isEmpty() && availableConversationChars > 0) {
-                    retained.add(line.takeLast(availableConversationChars))
-                }
-                break
-            }
-        }
-        return prefix + retained.joinToString("\n") + suffix
     }
 
     private fun unavailable(message: String, cause: Throwable): ProviderException =
