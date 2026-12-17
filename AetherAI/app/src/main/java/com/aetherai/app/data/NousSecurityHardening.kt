@@ -35,7 +35,10 @@ object NousSecurityHardening {
         if (cleanModel.isBlank()) return ModelBillingTier.UNKNOWN
         val spec = ProviderCatalog.byId(providerId)
         if (!spec.id.equals(providerId.trim(), ignoreCase = true)) return ModelBillingTier.UNKNOWN
-        if (spec.id == "openrouter") return OpenRouterModelCatalog.tierFor(cleanModel)
+        if (spec.id == "openrouter") {
+            if (cleanModel == "openrouter/free") return ModelBillingTier.FREE
+            return OpenRouterModelCatalog.tierFor(cleanModel)
+        }
         if (spec.id == "gemini_nano") return ModelBillingTier.FREE
         // These API providers have account-level billing modes or usage balances.
         // Static model presets cannot prove that this exact API key is on a free plan.
