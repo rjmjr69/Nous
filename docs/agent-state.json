@@ -1439,21 +1439,23 @@
     "adoption": "Research/adapt patterns only; no third-party agent runtime dependency approved."
   },
   "latest_pr210_validation": {
-    "head_sha": "f6d70fa79fb06f6c1df0388d6c12eef29131b05b",
-    "android_ci_run": "50138945179",
-    "process_death_run": "50138945238",
-    "docs_hygiene_run": "50138945180",
-    "continuity_run": "50138945229",
-    "android_status": "queued",
-    "process_death_status": "in_progress",
+    "head_sha": "9146c33d035d3b80eb53211dcc6c3ba8128cf65d",
+    "android_ci_run": "50140236781",
+    "process_death_run": "50140237391",
+    "docs_hygiene_run": "50140236683",
+    "continuity_run": "50140236682",
+    "android_status": "failure_compile_missing_animateFloat_extension_import",
+    "process_death_status": "in_progress_at_last_poll",
     "docs_hygiene_status": "success",
     "continuity_status": "success",
     "current_head_apk_artifact": null,
-    "prior_artifact_not_current": "17137514165",
-    "note": "The previous APK archive predates the persistent download-guide dismissal/progress code. Do not present it as the new test APK. Await exact-head CI on this code/docs candidate and verify artifact provenance."
+    "diagnostics_artifact": "17157700969",
+    "diagnosis": "CustomBrandGraphics.kt missing androidx.compose.animation.core.animateFloat import; build failed before tests/lint/APK/SBOM; no APK produced."
   },
   "next_actions": [
-    "Poll PR #210 exact-head Android and process-death workflows; retrieve and verify fresh Full/Lite artifacts only after both pass, including SHA-256, package/version and source provenance.",
+    "Add missing Compose animateFloat extension import in CustomBrandGraphics.kt; rerun exact-head Full/Lite and process-death/no-replay.",
+    "Inspect new visual CI for additional Compose Canvas/API issues, fix and rerun until exact head passes.",
+    "Complete physical-device screenshots and owner acceptance; do not reuse older Build380 APK as proof of new visual work.",
     "Poll PR #211 FunctionGemma and #212 AppFunctions exact-head CI; fix any compile/test/process-death regressions before review.",
     "Poll PR #205 Linux/Windows bootstrap, Android and process-death after the ADB readiness port; inspect logs and correct any failures.",
     "Advance PR #221 execution bridge and #223 permission-safety toward independent review; do not self-approve or bypass branch protection.",
