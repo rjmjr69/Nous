@@ -258,7 +258,7 @@ class CapabilityGapAnalyzer {
         if (requirement.maximumLatencyMillis != null &&
             (capability.estimatedLatencyMillis == null ||
                 capability.estimatedLatencyMillis > requirement.maximumLatencyMillis)) return false
-        if (capability.executionLocation == CapabilityExecutionLocation.REMOTE &&
+        if (!ignoreDataEgress && capability.executionLocation == CapabilityExecutionLocation.REMOTE &&
             capability.dataEgress == CapabilityDataEgress.UNKNOWN) return false
         return true
     }
