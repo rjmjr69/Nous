@@ -179,3 +179,8 @@ After the five source/UI trims, the app production Kotlin file count is 127 (bas
 - Qualcomm NPU routing now requires all three conditions: a Qualcomm SoC, the packaged QNN/HTP runtime and a model artifact explicitly matched to that SoC. AUTO falls back to GPU then CPU otherwise. This prevents generic Qwen/Gemma models from being incorrectly advertised as NPU-ready.
 - Added regression coverage for exact SoC model matching, packaged QNN/HTP library presence, and non-Qualcomm fallback. Actual NPU execution remains a device acceptance item.
 - These safeguards are included in the Build380 candidate; exact-head Full/Lite CI and physical-device validation remain required.
+
+
+## Process-death CI emulator reliability — 2026-12-17
+
+The Android process-death test now installs the Lite debug variant instead of Full. The probe exercises the shared agent/process-lifecycle code and does not need LiteRT-LM; installing Full pulled in large x86_64 LiteRT native libraries and repeatedly stalled PackageManager on the API 30 AOSP test emulator before the probe could run. Lite keeps the same debug-only agent crash-probe service/activity but removes the unrelated local-inference native payload. The install preflight now has a bounded 45-second window and up to three attempts; APK install is bounded at 120 seconds. The test package ID is com.aetherai.app.lite while component class names remain in the com.aetherai.app namespace. This is an infrastructure correction, not a skipped or weakened process-death assertion.
