@@ -49,48 +49,54 @@ class GeminiNanoProvider : AiProvider {
             throw unavailable("Android AICore could not be initialized on this device.", error)
         }
 
-        val status = try {
-            generativeModel.checkStatus()
-        } catch (error: Exception) {
-            throw unavailable("Android AICore availability could not be checked.", error)
-        }
-
-        when (status) {
-            FeatureStatus.AVAILABLE -> Unit
-            FeatureStatus.DOWNLOADABLE -> throw ProviderException(
-                providerId = id,
-                model = model,
-                kind = ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE,
-                message = "Android on-device AI is supported but its system-managed model is not ready yet. Connect to Wi-Fi and finish the Android AICore model setup, then try again."
-            )
-            FeatureStatus.DOWNLOADING -> throw ProviderException(
-                providerId = id,
-                model = model,
-                kind = ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE,
-                message = "Android is still preparing its on-device AI model. Try again when setup finishes."
-            )
-            FeatureStatus.UNAVAILABLE -> throw ProviderException(
-                providerId = id,
-                model = model,
-                kind = ProviderFailureKind.UNSUPPORTED_CAPABILITY,
-                message = "This device does not currently expose a supported Gemini Nano model to Android apps."
-            )
-        }
-
-        val prompt = buildPrompt(history, options.systemPrompt)
-        var accumulated = ""
         try {
-            generativeModel.generateContentStream(prompt).collect { chunk ->
-                val piece = chunk.candidates.firstOrNull()?.text.orEmpty()
-                if (piece.isNotEmpty()) {
-                    accumulated += piece
-                    emit(accumulated)
-                }
+            val status = try {
+                generativeModel.checkStatus()
+            } catch (error: Exception) {
+                throw unavailable("Android AICore availability could not be checked.", error)
             }
-        } catch (error: ProviderException) {
-            throw error
-        } catch (error: Exception) {
-            throw unavailable("Android on-device AI could not complete this request.", error)
+
+            when (status) {
+                FeatureStatus.AVAILABLE -> Unit
+                FeatureStatus.DOWNLOADABLE -> throw ProviderException(
+                    providerId = id,
+                    model = model,
+                    kind = ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE,
+                    message = "Android on-device AI is supported but its system-managed model is not ready yet. Connect to Wi-Fi and finish the Android AICore model setup, then try again."
+                )
+                FeatureStatus.DOWNLOADING -> throw ProviderException(
+                    providerId = id,
+                    model = model,
+                    kind = ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE,
+                    message = "Android is still preparing its on-device AI model. Try again when setup finishes."
+                )
+                FeatureStatus.UNAVAILABLE -> throw ProviderException(
+                    providerId = id,
+                    model = model,
+                    kind = ProviderFailureKind.UNSUPPORTED_CAPABILITY,
+                    message = "This device does not currently expose a supported Gemini Nano model to Android apps."
+                )
+                else -> throw unavailable("Android AICore returned an unknown availability status.", IllegalStateException("Unknown FeatureStatus: $status"))
+            }
+
+            val prompt = buildPrompt(history, options.systemPrompt)
+            var accumulated = ""
+            try {
+                generativeModel.generateContentStream(prompt).collect { chunk ->
+                    val piece = chunk.candidates.firstOrNull()?.text.orEmpty()
+                    if (piece.isNotEmpty()) {
+                        accumulated += piece
+                        emit(accumulated)
+                    }
+                }
+            } catch (error: ProviderException) {
+                throw error
+            } catch (error: Exception) {
+                throw unavailable("Android on-device AI could not complete this request.", error)
+            }
+        } finally {
+            // ML Kit recommends closing the client when its request scope is finished.
+            generativeModel.close()
         }
     }
 
