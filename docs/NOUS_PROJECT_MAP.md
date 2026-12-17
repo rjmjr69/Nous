@@ -78,3 +78,8 @@ Older project-map snapshots are retained in docs/archive/NOUS_PROJECT_MAP_HISTOR
 - The app has a broad device-permission surface. Keep each permission tied to a documented core capability, owner authorization and a negative test.
 - The project has separate provider and MCP networking stacks. Apply the same credential, redirect, timeout and DNS policy to every stack.
 - Mainline CI and GitHub branch protection are distinct. A passing workflow is not a merge barrier unless the repository rules require its check.
+
+
+## Interoperability and agent orchestration
+
+NOUS owns capability discovery, policy, authorization, coordination and verification across local and remote systems. Existing providers, AgentToolRegistry, AgentTaskExecutor, NousAgentToolRuntime, McpSdkConnectorClient, McpToolApprovalStore, AppFunctions and Android intents are adapters or execution surfaces; they do not create independent permission authorities. The first optional local agent-router candidate is FunctionGemma 270M through LiteRT-LM, with owner-controlled model acquisition and a NOUS-specific evaluation gate. A2A remote-agent support and a normalized resolver projection are planned, not yet implemented. Canonical mission: [Decision 0001](decisions/0001-interoperable-agent-orchestrator.md). Detailed compatibility and phased implementation: [Android Agent Bridge Research](ANDROID_AGENT_BRIDGE_RESEARCH.md).
