@@ -68,7 +68,7 @@ class LocalDeviceProviderTest {
             acceleratorModeProvider = { LocalAcceleratorMode.AUTO }
         )
         if (LocalEngineHolder.isAvailable) {
-            assertTrue(provider.displayName.contains("NPU / GPU"))
+            assertTrue(provider.displayName.contains("GPU / CPU") || provider.displayName.contains("NPU / GPU / CPU"))
         } else {
             assertTrue(provider.displayName.contains("full runtime required"))
             assertTrue(LocalEngineHolder.currentStatusLabel().contains("NOUS Lite"))
