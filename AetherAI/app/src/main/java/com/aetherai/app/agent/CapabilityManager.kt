@@ -107,8 +107,7 @@ data class CapabilityRequirement(
     val requiredModalities: Set<String> = emptySet(),
     val maximumRisk: CapabilityRisk? = null,
     val maximumDataEgress: CapabilityDataEgress? = null,
-    val maximumLatencyMillis: Long? = null,
-    val requireOwnerApprovedRemote: Boolean = true
+    val maximumLatencyMillis: Long? = null
 ) {
     init {
         require(id.isNotBlank() && goal.isNotBlank())
@@ -164,11 +163,11 @@ class CapabilityGapAnalyzer {
                 explanation = "The capability publisher or endpoint is blocked by owner policy; it will not be used.")
         }
 
-        val needsReview = if (requirement.requireOwnerApprovedRemote) relevant.firstOrNull { (capability, _) ->
+        val needsReview = relevant.firstOrNull { (capability, _) ->
             capability.executionLocation == CapabilityExecutionLocation.REMOTE &&
                 capability.trust == CapabilityTrust.REVIEW_REQUIRED &&
                 meetsNonTrustRequirements(capability, requirement)
-        }?.first else null
+        }?.first
         if (needsReview != null) {
             return CapabilityResolution(requirement.id, CapabilityResolutionKind.NEEDS_OWNER_ACTION, needsReview,
                 explanation = "A matching capability exists, but its publisher or endpoint has not been approved by the owner.")
@@ -186,8 +185,7 @@ class CapabilityGapAnalyzer {
 
         val eligible = relevant.filter { (capability, _) ->
             meetsNonTrustRequirements(capability, requirement) &&
-                (!requirement.requireOwnerApprovedRemote ||
-                    capability.executionLocation != CapabilityExecutionLocation.REMOTE ||
+                (capability.executionLocation != CapabilityExecutionLocation.REMOTE ||
                     capability.trust == CapabilityTrust.OWNER_APPROVED) &&
                 capability.state != CapabilityState.BLOCKED_BY_POLICY_OR_LAW &&
                 capability.state != CapabilityState.NOT_FEASIBLE &&
