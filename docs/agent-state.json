@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T04:15:30Z",
+  "updated_at_utc": "2026-12-17T04:16:30Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -467,7 +467,7 @@
     "Independent human approval remains required; automated review is not approval.",
     "Owner ARM64 installation and ordinary-question/interrupted-turn acceptance remain pending."
   ],
-  "next_action": "Poll run 49974119233 for tests/lint/APK assembly; query latest branch ref and poll the process-death workflow triggered after the latest docs commit. Once green, verify APK hashes/sizes and compare R8/Dex/native/resource breakdowns.",
+  "next_action": "Fetch the latest PR #210 head and poll its Android CI and process-death workflows. Verify APK artifacts and size reports before claiming any APK-size improvement. Continue auditing remaining specialist features and consolidate background automation controls.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -604,7 +604,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Complete Build380 exact-head Full/Lite validation and process-death. Inspect artifact size breakdowns before any further dependency or permission removal. Continue optional feature review; keep main unchanged.",
+  "next": "Complete exact-head Build380 Full/Lite CI and process-death, inspect APK Analyzer/R8 evidence, then decide the next optional feature trim. Keep main untouched.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -2161,7 +2161,7 @@
     "branch": "feature/unified-capability-catalog-20261216",
     "base_branch": "main",
     "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
-    "latest_observed_head_sha": "20999160e5b9231b64891ce1a7541e9e5d8d9fff",
+    "latest_observed_head_sha": "57f3b0b5a8186f2e2c3d08ff676773dd24a505c1",
     "latest_source_head_sha": "7f43aa89400bf387bff81166ba2b8d9e88f4f795",
     "version_commit_sha": "54d21434ca72ac5d4d07cdd1bdfb8e482989d5f5",
     "build_number": 380,
@@ -2199,7 +2199,7 @@
       "source_head_docs_hygiene": "success",
       "source_head_continuity_run": 49969806479,
       "source_head_continuity": "success",
-      "build380_exact_head": "Android CI run 49974119233 is in progress on docs head b7f4edd1fc45ccc1f31ea9f6bf0def7d7244c5eb, with source head 7f43aa89400bf387bff81166ba2b8d9e88f4f795; docs hygiene 49974119267 and continuity 49974119155 passed. Process-death 49974119243 was cancelled by a later docs sync. Re-fetch latest branch head and require fresh process-death.",
+      "build380_exact_head": "Docs hygiene and continuity passed on prior exact docs head 564dc811437534b0bfc98a5e55ecc98cc59683f4; Android CI and process-death were in progress on that head but are superseded by later documentation commits. Fresh exact-head workflows are required for current PR head. No APK verified.",
       "apk_artifacts": "none verified for Build380",
       "build380_source_verification_failure": {
         "head_sha": "1dd23bc1ce6518a9dc64ca232317d1f3feadec67",
@@ -2209,7 +2209,7 @@
         "repair": "ci/test_build378_acceptance_contract.py now requires versionCode 380 and versionName 1.10.326"
       }
     },
-    "next_action": "Poll exact-head Android CI after source verification. Re-run process-death on latest head. On green tests, inspect Full/Lite APK Analyzer/R8/dependency and artifact size evidence; continue auditing image generation, research workspace and background automation.",
+    "next_action": "Poll fresh Android CI and process-death workflows for the current PR head. Inspect Full/Lite APK metadata, size breakdown, R8 and SBOM/OSV; then continue safe review of image generation, research workspace and automation.",
     "source_head_after_ci_contract_fix": "2701ee7b796242569b263227aa0a17ad0c9ae072",
     "latest_docs_checkpoint_sha": "e330028e506484ed805f847a2942e0c8fa5ab3f1",
     "review_context": "An earlier CodeRabbit pre-merge check still described PR #207 scope and suggested moving the capability catalog/keyless files to PR #210. Those changes are intentionally in this PR because #210 is the current capability/keyless mission. Do not remove them as out of scope; re-run review on the current PR head. The Gemini Nano lifecycle/prompt findings and Penpot bridge approval/fingerprint finding have been addressed.",
@@ -2218,11 +2218,11 @@
   "lean_core_audit": {
     "audit_date": "2026-12-17",
     "document": "docs/LEAN_CORE_AND_FEATURE_TRIM_PLAN_2026-12-17.md",
-    "status": "INITIAL_AUDIT_COMPLETE; FIVE_LOW_RISK_TRIMS_COMMITTED; EXACT_HEAD_ANDROID_VALIDATION_IN_PROGRESS; APK_SIZE_ATTRIBUTION_PENDING",
+    "status": "INITIAL_AUDIT_COMPLETE; FIVE_LOW_RISK_TRIMS_COMMITTED; SOURCE_METRICS_RECORDED; APK_SIZE_ATTRIBUTION_PENDING",
     "branch": "feature/unified-capability-catalog-20261216",
     "code_source_sha": "7f43aa89400bf387bff81166ba2b8d9e88f4f795",
     "observed_metrics": {
-      "kotlin_main_source_files": 128,
+      "kotlin_main_source_files": 127,
       "main_activity_lines": 12140,
       "main_activity_bytes": 686715,
       "direct_runtime_dependency_declarations": 16,
@@ -2259,7 +2259,8 @@
       "The first continuity run after the trim failed because four new process_registry records had empty job_ids; actual job identifiers and results have now been recorded. The source-verification failure on the same head was the same ledger validation failure, not an identified Kotlin compile failure.",
       "Social integration was reduced to native ACTION_SEND/share-sheet handoff. The old session UI no longer existed, yet stale OpenSocialSession commands still promised it; these paths and WebView cookie APIs are now removed.",
       "The direct runtime dependencies inspected all have active call sites: DataStore for durable agent grants/idempotency, Ktor for MCP SDK transport, OkHttp for provider/network clients, WorkManager for scheduled automation, Tink for encrypted vault/skill storage, AndroidX Browser for OAuth Custom Tabs, and ML Kit for keyless Gemini Nano. No direct runtime dependency was identified as obviously unused.",
-      "ACCESS_WIFI_STATE is used indirectly through WifiManager; BLUETOOTH_CONNECT is used through BluetoothManager and declared in the capability registry. Do not remove these permissions based only on a search for the literal permission string in source."
+      "ACCESS_WIFI_STATE is used indirectly through WifiManager; BLUETOOTH_CONNECT is used through BluetoothManager and declared in the capability registry. Do not remove these permissions based only on a search for the literal permission string in source.",
+      "Post-trim recursive Git tree confirms 127 production Kotlin files versus baseline 130; MainActivity is 686,715 bytes versus baseline 692,335 bytes. This is not APK-size evidence."
     ],
     "next_actions": [
       "Poll Android Full/Lite tests, lint, APK assembly and process-death/no-replay on the latest source head.",
