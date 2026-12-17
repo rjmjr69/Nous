@@ -84,6 +84,15 @@ data class CapabilityDescriptor(
         require(executionLocation != CapabilityExecutionLocation.REMOTE || trust != CapabilityTrust.BUILT_IN) {
             "Remote capabilities must be explicitly owner-approved or held for review."
         }
+        if (executionLocation == CapabilityExecutionLocation.REMOTE &&
+            protocol in setOf(CapabilityProtocol.MCP, CapabilityProtocol.A2A)) {
+            require(!protocolVersion.isNullOrBlank()) {
+                "Remote MCP/A2A capabilities must declare the protocol version they were reviewed against."
+            }
+            require(!endpointFingerprint.isNullOrBlank()) {
+                "Remote MCP/A2A capabilities must be bound to a reviewed endpoint fingerprint."
+            }
+        }
     }
 }
 
