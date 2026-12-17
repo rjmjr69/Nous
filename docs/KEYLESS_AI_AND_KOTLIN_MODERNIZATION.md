@@ -258,3 +258,20 @@ Firebase AI Logic's current Android setup uses Firebase BoM 35.3.0 and com.googl
 - Play for On-device AI: https://developer.android.com/google/play/on-device-ai
 - Firebase AI Logic Android setup: https://firebase.google.com/docs/ai-logic/get-started
 - Firebase App Check: https://firebase.google.com/docs/ai-logic/app-check
+
+
+## Model artifact verification and R8 update — 2026-12-17
+
+The selected Qwen3 no-think artifact was verified against its exact Hugging Face file page:
+- Repository: litert-community/Qwen3-0.6B-int4 (Apache 2.0).
+- File: qwen3_0.6b_nothink_q4_block32_ekv1280.litertlm.
+- Size: 347 MB / 347,251,840 bytes.
+- SHA-256: 2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139.
+- Its model card describes dynamic INT4 block-32 weights, FP32 activations, a 1,280-token KV cache, multiple prefill signatures and a no-think prompt template. The no-think variant is intended for concise, fast replies rather than complex multi-step reasoning.
+- Community measurements on a Galaxy S26 show 47.2–47.3 tokens/sec CPU decode and 44.2–50.0 tokens/sec GPU decode, with approximately 1.0 GB peak RSS; these are upstream measurements on a different device/runtime and must not be treated as an S23 Ultra or NOUS benchmark.
+
+The separate litert-community/Qwen3-0.6B repository now recommends a newer 328 MiB dynamic INT4 GPU-composite model with a 4,096-token context. It requires LiteRT-LM 0.19.0+ for its GPU path and has documented template/runtime edge cases. This is a future A/B candidate, not an automatic replacement: benchmark quality, memory, startup and GPU compatibility on the target Snapdragon device before switching.
+
+### R8 rule status
+
+The blanket data-package keep rule was removed in commit f08fdef17bc9103b6b48247bd8966af2db21ab86. This is a measured-build experiment, not yet an accepted optimization. The exact-head pipeline runs Full/Lite release lint and R8 minification, then produces debug APKs with category-level size reports. Accept the change only if R8 completes and the complete regression suite remains green; then compare the new reports with Build378 and the pre-change Build380 checkpoint. If R8 reports a concrete missing reflective entry point, add only the narrow rule needed and a regression test.
