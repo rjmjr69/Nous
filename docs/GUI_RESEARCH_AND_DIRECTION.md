@@ -224,3 +224,7 @@ The initial thin woven Aether Sigil was a first implementation, not the intended
 The next GUI iteration must carry the orb language into the app's visual hierarchy without turning the chat into a dashboard: subtle light field, better depth/material treatment, clear active/idle states, and context-sensitive tools. Keep the screen calm and highly legible. Do not copy the reference mockups pixel-for-pixel; use them as design intent and create NOUS-owned geometry and transitions.
 
 Current Aether Orb source commit: ad175105755098fabce0c6625871a3bdc88039af. Exact-head Full/Lite and process-death CI are pending; do not offer an APK until they pass and artifact provenance is verified.
+
+
+### Shared identity treatment
+The Aether Orb is the single NOUS identity mark. Use a low-frequency animated treatment only on the visible idle welcome surface; use a static vector treatment in the app header, guest-session bar and small assistant identity surfaces. This avoids multiple concurrent animations while making the visual language consistent. A separate audit will replace remaining generic navigation/action symbols with NOUS-owned glyphs where they are part of the primary interface.
