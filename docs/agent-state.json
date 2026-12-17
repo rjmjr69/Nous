@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T04:56:00Z",
+  "updated_at_utc": "2026-12-17T05:05:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,13 +37,13 @@
     "pr": 210,
     "url": "https://github.com/rjmjr69/Nous/pull/210",
     "branch": "feature/unified-capability-catalog-20261216",
-    "head_sha": "e8bd1e0f1149b3dc590c7bea028cb977303fd657",
-    "code_head_before_ledger_commit": "e8bd1e0f1149b3dc590c7bea028cb977303fd657",
+    "head_sha": "64ae1204a905cdc05e2a1217d25ee7a97505c08f",
+    "code_head_before_ledger_commit": "64ae1204a905cdc05e2a1217d25ee7a97505c08f",
     "base": "main",
     "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
     "main_is_ancestor": true,
     "purpose": "Consolidated Build379 chat-reliability fixes and owner-approved interoperable capability catalog across local tools, providers, AppFunctions and MCP.",
-    "status": "BUILD380_EXACT_HEAD_VALIDATION_RUNNING",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "ahead_behind": {
       "ahead": 228,
       "behind": 0
@@ -51,29 +51,27 @@
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, APK assembly, SBOM/OSV",
-        "status": "in_progress",
-        "head_sha": "e8bd1e0f1149b3dc590c7bea028cb977303fd657",
-        "run_id": 49978446626,
-        "job_id": 154054250055
+        "status": "pending",
+        "head_sha": "64ae1204a905cdc05e2a1217d25ee7a97505c08f",
+        "run_id": 49979646249
       },
       {
         "name": "Docs hygiene",
-        "status": "passed",
-        "head_sha": "e8bd1e0f1149b3dc590c7bea028cb977303fd657",
-        "run_id": 49978446596
+        "status": "in_progress",
+        "head_sha": "64ae1204a905cdc05e2a1217d25ee7a97505c08f",
+        "run_id": 49979646239
       },
       {
         "name": "Continuity",
-        "status": "passed",
-        "head_sha": "e8bd1e0f1149b3dc590c7bea028cb977303fd657",
-        "run_id": 49978446515
+        "status": "success",
+        "head_sha": "64ae1204a905cdc05e2a1217d25ee7a97505c08f",
+        "run_id": 49979646167
       },
       {
         "name": "Process-death/no-replay",
         "status": "in_progress",
-        "head_sha": "e8bd1e0f1149b3dc590c7bea028cb977303fd657",
-        "run_id": 49978446492,
-        "job_id": 154053506186
+        "head_sha": "64ae1204a905cdc05e2a1217d25ee7a97505c08f",
+        "run_id": 49979646387
       }
     ],
     "owner_gates": [
@@ -81,9 +79,9 @@
       "Physical Galaxy S23 install and ordinary-question acceptance remain pending.",
       "Do not claim an APK release until Full/Lite build, artifact hashes, resulting-main CI and owner-device acceptance are verified.",
       "PR #210 consolidates PR #207; do not merge both. Close #207 only after #210 validation.",
-      "Build380 includes keyless Gemini Nano, verified optional Qwen3 0.6B INT4 download, unified capability catalog, and removal of obsolete App Factory/social WebView callsites. Runtime model-load/inference proof remains outstanding."
+      "Build380 includes keyless Gemini Nano, verified optional Qwen3 0.6B INT4 download, unified capability catalog, and obsolete App Factory/social WebView cleanup. Runtime model-load/inference proof remains outstanding."
     ],
-    "next": "Poll exact-head Build380 Full/Lite and process-death runs; repair source failures; independently verify Qwen artifact hash/licence and model-load compatibility; resolve current review thread; keep PR #208 docs review fixes and PR #212 API-guard rerun moving in parallel."
+    "next": "Poll exact-head Build380 Full/Lite run 49979646249 and process-death run 49979646387; repair source failures, resolve the current review finding after proof, and validate the Qwen model on-device."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -669,7 +667,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Poll exact-head Build380 Full/Lite and process-death runs; repair source failures; independently verify Qwen artifact hash/licence and model-load compatibility; resolve current review thread; keep PR #208 docs review fixes and PR #212 API-guard rerun moving in parallel.",
+  "next_action": "Poll exact-head Build380 Full/Lite run 49979646249 and process-death run 49979646387; repair source failures, resolve the current review finding after proof, and validate the Qwen model on-device.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -2269,5 +2267,12 @@
       "#201/#200/#195 are historic/superseded candidates that require explicit preservation checks before closure."
     ],
     "cleanup_policy": "No mass branch deletion. Preserve unique unmerged commits, compare against main/replacement PRs, then close superseded PRs and delete branches only after validated replacement and artifact/doc preservation."
-  }
+  },
+  "post_merge_validation_order": [
+    "First require all exact-PR-head Full/Lite tests, lint, R8/APK assembly, SBOM/OSV, process-death/no-replay, docs hygiene, continuity, independent approval and owner-device acceptance.",
+    "Only after those pre-merge gates pass, merge the approved PR into main.",
+    "Fetch the resulting main SHA and run Full/Lite CI, lint, R8/APK assembly, SBOM/OSV, docs hygiene, continuity and recovery/process-death checks on that exact resulting SHA.",
+    "Download only artifacts produced by that resulting-main SHA; verify package identity, versionCode/versionName, file sizes, SHA-256 and source provenance.",
+    "Record owner-device install/ordinary-question acceptance separately. Only then mark the build integrated/released and archive exact artifacts in Dropbox."
+  ]
 }
