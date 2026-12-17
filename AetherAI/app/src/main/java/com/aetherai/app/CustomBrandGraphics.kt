@@ -633,46 +633,30 @@ fun NousAetherSigil(
     secondary: Color = Color(0xFFB58CFF),
     animated: Boolean = true
 ) {
-    val motion = androidx.compose.animation.core.rememberInfiniteTransition(label = "nous-aether-orb")
+    // One-shot entrance motion only: the sigil settles after appearing and does not
+    // continuously animate while the app is idle. Respect Android's animator setting.
     val motionEnabled = animated && android.animation.ValueAnimator.areAnimatorsEnabled()
-    val orbit = if (motionEnabled) {
-        val animated by motion.animateFloat(
-            initialValue = -24f,
-            targetValue = 336f,
-            animationSpec = androidx.compose.animation.core.infiniteRepeatable(
-                animation = androidx.compose.animation.core.tween(28000, easing = androidx.compose.animation.core.LinearEasing),
-                repeatMode = androidx.compose.animation.core.RepeatMode.Restart
-            ),
-            label = "orb-orbit"
-        )
-        animated
-    } else -24f
-    val breathe = if (motionEnabled) {
-        val animated by motion.animateFloat(
-            initialValue = 0.90f,
-            targetValue = 1f,
-            animationSpec = androidx.compose.animation.core.infiniteRepeatable(
-                animation = androidx.compose.animation.core.tween(3600, easing = androidx.compose.animation.core.FastOutSlowInEasing),
-                repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
-            ),
-            label = "orb-breathe"
-        )
-        animated
-    } else 1f
-    // A small phase shift bends the ribbons rather than spinning the whole mark.
-    // This creates a living, liquid-glass effect without moving the layout or text.
-    val flow = if (motionEnabled) {
-        val animated by motion.animateFloat(
-            initialValue = -1f,
-            targetValue = 1f,
-            animationSpec = androidx.compose.animation.core.infiniteRepeatable(
-                animation = androidx.compose.animation.core.tween(5200, easing = androidx.compose.animation.core.FastOutSlowInEasing),
-                repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
-            ),
-            label = "orb-flow"
-        )
-        animated
-    } else 0f
+    val entrance = androidx.compose.runtime.remember {
+        androidx.compose.animation.core.Animatable(if (motionEnabled) 0f else 1f)
+    }
+    androidx.compose.runtime.LaunchedEffect(motionEnabled) {
+        if (motionEnabled) {
+            entrance.animateTo(
+                targetValue = 1f,
+                animationSpec = androidx.compose.animation.core.tween(
+                    durationMillis = 1450,
+                    easing = androidx.compose.animation.core.FastOutSlowInEasing
+                )
+            )
+        } else {
+            entrance.snapTo(1f)
+        }
+    }
+    val progress = entrance.value.coerceIn(0f, 1f)
+    val orbit = -24f + (360f * progress)
+    val breathe = 0.90f + (0.10f * progress)
+    // The ribbons gently resolve into their resting shape during the same entrance.
+    val flow = -1f + (1f * progress)
 
     Canvas(modifier = modifier.size(size)) {
         val center = Offset(this.size.width * 0.5f, this.size.height * 0.5f)
