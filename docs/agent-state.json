@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T15:05:00Z",
+  "updated_at_utc": "2026-12-17T15:07:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1982,18 +1982,6 @@
       "started_at": "2026-12-17T05:59:20Z",
       "last_checked_at": "2026-12-17T15:05:00Z",
       "next_action": "Continuity passed on the original exact candidate head."
-    },
-    {
-      "kind": "github_actions",
-      "id": "50080657108",
-      "branch": "feature/unified-capability-catalog-20261216",
-      "head_sha": "b27393ac1175a6468d1b20610bfa50fdcc0020c1",
-      "workflow": "NOUS Android CI — committed source",
-      "job_ids": [],
-      "status": "pending",
-      "started_at": "2026-12-17T14:50:56Z",
-      "last_checked_at": "2026-12-17T15:05:00Z",
-      "next_action": "Android CI is pending on the current candidate head."
     },
     {
       "kind": "github_actions",
