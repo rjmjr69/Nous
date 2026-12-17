@@ -100,3 +100,7 @@ Replaced the Explore tool catalogue with a compact Capabilities screen. Removed 
 ## Lean-core trim 3 — 2026-12-17
 
 Removed the unreachable standalone GitHub App Factory implementation and its test (304 production source lines plus test). The Explore entry was removed in the compact capability UI, and repository-wide code search found no remaining production call sites. This does not remove GitHub interoperability; repository/issue/PR workflows remain separate capabilities. Packaged APK impact is unverified pending exact-head R8 and artifact analysis.
+
+## Lean-core trim 4 — 2026-12-17
+
+Removed the obsolete embedded social login/session browser and cookie/scraping compatibility APIs. Social post drafting remains supported through native app-targeted Android shares or the Sharesheet, with owner review/publishing in the destination app. Removed the stale OpenSocialSession command that referenced a no-longer-existing UI. Updated tests. This reduces session/WebView security surface; APK-size savings remain unverified.
