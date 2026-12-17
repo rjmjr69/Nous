@@ -289,3 +289,105 @@ Next steps:
 - Qwen3 0.6B INT4 artifact/model card: https://huggingface.co/litert-community/Qwen3-0.6B-int4
 
 **Research discipline:** recheck release pages before changing dependencies. Pin versions; never use `latest.release` for reproducible production builds. Re-run the full acceptance suite on the exact changed SHA.
+
+
+## 11. Source-level implementation audit — 2026-12-17
+
+This section supplements the release survey with a direct comparison of the current Build380 candidate and Google's current Android sample implementations. These are engineering findings, not device-acceptance claims.
+
+### 11.1 Existing Android sample: Google AI Edge Gallery
+
+Reference implementation:
+- https://github.com/google-ai-edge/gallery/blob/main/Android/src/app/src/main/java/com/google/ai/edge/gallery/ui/llmchat/LlmChatModelHelper.kt
+- https://github.com/google-ai-edge/gallery/blob/main/Android/src/app/src/main/java/com/google/ai/edge/gallery/common/metrics/MetricsTracker.kt
+- LiteRT-LM v0.20.1 API source: https://github.com/google-ai-edge/LiteRT-LM/blob/v0.20.1/kotlin/java/com/google/ai/edge/litertlm/Conversation.kt and Config.kt
+
+Useful patterns observed:
+- One single-thread executor owns native Engine and Conversation operations; this prevents UI-thread blocking and cross-thread lifecycle races.
+- A chat session keeps a Conversation alive across turns rather than creating a new native conversation for every user message.
+- Cancellation calls Conversation.cancelProcess() before closing the conversation. The v0.20.1 sendMessageAsync Flow wrapper uses callbackFlow and its awaitClose block does not itself cancel native generation; host code must cancel the native process.
+- The sample measures time-to-first-token, prefill throughput, decode throughput and peak memory instead of judging performance by model file size or one anecdotal response.
+
+Build380 now has a serialized LocalEngineSessionGate, dedicated dispatcher, cancellation-to-native-cancel handling, and cancellation-safe shutdown. This addresses the most important lifecycle hazards found in the comparison. However, LocalDeviceProvider.buildConversationPrompt() still flattens recent history into one text string with literal "User:"/"Assistant:" labels, uses only the last 12 nonblank messages without a total character/token budget, and does not filter tool-protocol messages. LocalEngineHolder still creates a new Conversation per request. This is a safe first baseline but is not yet the best prefill/KV-cache design.
+
+**Assigned runtime follow-up (P1):**
+1. Replace flattened role-labelled prompt text with structured LiteRT-LM Message.user()/Message.model() entries in ConversationConfig.initialMessages, keeping the latest user turn as the actual sendMessageAsync input.
+2. Filter tool-call/tool-response protocol transcripts before constructing model history.
+3. Bound retained history to the model's context budget and set an explicit maxOutputToken appropriate to the 1,280-token starter model. Prefer tokenizer-derived limits if a supported tokenizer API is exposed; otherwise use conservative, tested bounds and surface truncation.
+4. Benchmark a reconstructed conversation against a persistent per-chat Conversation. Preserve deterministic process-death recovery; do not add a long-lived session until chat switching, cancellation, engine eviction and process restart are tested.
+5. Add low-overhead per-request metrics: engine initialization time, TTFT, prefill/decode tokens per second, response length, selected backend, and peak/available memory. Sample only around inference; do not poll continuously in the background.
+
+### 11.2 Qwen model choices: keep the current starter, benchmark the next candidate
+
+The active Build380 download is the Apache-2.0 no-think file:
+- https://huggingface.co/litert-community/Qwen3-0.6B-int4
+- `qwen3_0.6b_nothink_q4_block32_ekv1280.litertlm`
+- 347,251,840 bytes; SHA-256 `2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139`.
+- Dynamic INT4 block-32 weights, FP32 activations, 1,280-token KV cache, prefill signatures 8/64/128/256/512/1024. The no-think variant is designed for short, direct responses and avoids the thinking-on template path.
+
+The model card reports community measurements on a Galaxy S26 (Snapdragon 8 Elite Gen 5), not the owner's S23 Ultra: no-think GPU/OpenCL prefill 1,404–1,416 tokens/s, decode 44.2–50.0 tokens/s, TTFT 0.17 s, peak RSS 761–770 MB; CPU/XNNPACK decode 47.2–47.3 tokens/s and peak RSS 1,032–1,036 MB. GPU engine initialization was 2.7–5.6 s versus 0.9–1.3 s on CPU. Treat these as upstream reference data, not a NOUS or S23 Ultra benchmark.
+
+A second candidate is available:
+- https://huggingface.co/litert-community/Qwen3-0.6B
+- `Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm`, 328 MiB, dynamic INT4 block-32, 4,096-token context, GPU composite operations and external weights. Its GPU path requires LiteRT-LM 0.19.0 or newer; the project currently pins Android AAR 0.20.1, which meets that minimum.
+- Community tests on a Galaxy S26 report 1,024-token prefill at 3,442 tokens/s and decode at 81.4 tokens/s on GPU, but with a 2,048-token KV cache peak RSS around 2.0–2.1 GB. It is not a free speed win: the longer context and fused GPU composites cost materially more memory, and the standard Qwen3 template has documented typed-content/empty-message edge cases.
+
+**Decision:** do not replace the 347 MB no-think starter until both artifacts are tested on the target S23 Ultra with the exact NOUS runtime and real prompts. The current model is a smaller-memory/short-context baseline. The 328 MiB artifact is a future A/B candidate for users with more RAM and a need for longer context. A vendor-specific MediaTek MT6993 NPU artifact also exists (992 MB, A16W8, 4,096 context); support requires verified MediaTek runtime/model compatibility and must not be inferred from a generic NPU label.
+
+### 11.3 Accelerator policy
+
+Build380 now gates Qualcomm NPU use on three facts: a Qualcomm SoC, the required packaged QNN/QAIRT libraries in the app's nativeLibraryDir, and a model filename/variant matching the exact SM#### SoC. If those facts are absent, AUTO selects GPU then CPU. This is correct for the current Qwen starter and the Galaxy S23 Ultra: do not claim Snapdragon NPU acceleration merely because the phone has a Qualcomm chipset. The current model is not an SM8550-targeted QNN model, and no QNN runtime is packaged in the current app.
+
+Future accelerator work must add explicit per-vendor/per-SoC model metadata, runtime-library checks, and a real device benchmark. Never infer NPU compatibility from a marketing brand, CPU architecture, or a generic `Backend.NPU` enum.
+
+### 11.4 Android 17 local-network permission and MCP interoperability
+
+The current app targets API 37 and declares `android.permission.ACCESS_LOCAL_NETWORK`. Android's official guidance says that starting in Android 17, apps targeting API 37+ must request this runtime permission before TCP/UDP traffic to LAN addresses; the enforcement applies to OkHttp and other networking libraries, not only raw sockets. A user-selected NSD service picker can avoid the broad permission for supported discovery flows; otherwise ask only when the owner connects a local service. Source: https://developer.android.com/privacy-and-security/local-network-permission
+
+Source audit found two gaps in the current MCP path:
+- `McpSdkConnectorClient.isSecureEndpoint()` accepts only HTTPS URLs with no explicit port. This excludes many user-hosted local MCP services that use a non-default port.
+- The MCP connection path does not yet check/request ACCESS_LOCAL_NETWORK before attempting a private LAN endpoint.
+
+**Assigned interoperability follow-up (P1):**
+1. Add an explicit local-endpoint classification and a just-in-time API-37 permission gate before a LAN connection; do not request this permission on first launch.
+2. Keep public endpoints HTTPS-only. Permit a local endpoint only after explicit owner selection/approval, and retain DNS rebinding protection, private-address validation, redirect blocking, endpoint pinning and timeouts.
+3. Decide whether the first supported local mode is HTTPS on a custom port only, or whether a tightly scoped loopback-only HTTP exception can be supported without enabling global cleartext traffic. Do not set `usesCleartextTraffic=true` globally.
+4. Consider Android 17's system-mediated NSD picker for discovery; it can grant access to a user-selected service without broad local-network permission. Do not scan the LAN silently.
+
+### 11.5 Permission minimization and a verified SMS request-flow defect
+
+The current Android source declares READ_SMS, RECEIVE_SMS, SEND_SMS, READ_CONTACTS and ACCESS_LOCAL_NETWORK. The phone-command UI currently nests the SMS permission request inside the contacts-permission branch: when an outcome requests SMS permission but not contacts permission, the SMS permission launcher is never invoked. This is a control-flow defect to repair with a regression test.
+
+The current SMS permission array requests READ_SMS + RECEIVE_SMS + SEND_SMS together. Source search found no production call site for `DeviceCapabilities.sendDirectSms()`; outbound message actions use the Android SMS composer intent. Incoming notification summaries are handled by TextNotificationListenerService, not an SMS broadcast receiver. READ_SMS is used only for optional inbox context. Therefore RECEIVE_SMS and SEND_SMS appear unnecessary for the active flows and should be removed only after a full-repository call-site and manifest audit; keep READ_SMS an explicit optional capability or replace it with a notification-only experience where possible. This also reduces restricted-permission and Play policy exposure.
+
+**Assigned permission follow-up (P1):**
+- Move contacts, SMS and location permission launches into independent outcome branches and test each branch separately.
+- Remove unused SEND_SMS/RECEIVE_SMS manifest declarations and the unused direct-send helper if the full call-site audit confirms no execution path depends on them.
+- Preserve SMS composition through ACTION_SENDTO; request READ_SMS only when the owner explicitly asks to search the inbox.
+- Prefer a system contact picker for one-off contact selection; keep broad READ_CONTACTS access an optional capability.
+- Add a just-in-time local-network prompt for local MCP only. Do not add a first-run permission bundle.
+
+### 11.6 Current branch snapshot and parallel work
+
+Snapshot at 2026-12-17 05:42 UTC (refresh before any merge or release):
+- Main: `6c360b88e494770e09a364e6989e048a12eaa951`; latest integrated app remains Build378 / 1.10.324 / code378.
+- PR #210: current observed candidate head `2105b878e2cbb8ccc2d2d467ef1819256ae6a79f` at the time of the first status read; subsequent exact-head run was created after another branch update. The current PR head must be re-fetched before resuming. PR #210 remains branch-only, with Android Full/Lite and process-death checks in progress and no verified Build380 APK.
+- PR #208: docs/research branch is ahead of the PR API's reported head by five commits. This ref/PR-head mismatch is a synchronization blocker; do not merge until the PR reflects the branch tip and docs/continuity pass on that exact head.
+- PR #211: FunctionGemma is proposal-only and must not dispatch tools. It currently owns a separate LiteRT-LM engine; production integration must share an engine/memory arbiter or evict the chat model before loading a second model.
+- PR #212: AppFunctions/assistant-role probing is diagnostics-only; it must not request assistant role or privileged cross-app permissions.
+
+### 11.7 Assigned work queue
+
+| Priority | Workstream | Acceptance evidence |
+|---|---|---|
+| P0 | Build380 exact-head Full/Lite tests, lint, R8, APK assembly, SBOM/OSV, process-death/no-replay | All exact-head checks green; APK package/version/size/SHA-256/provenance recorded |
+| P0 | Repair continuity ledger and handoff to the actual live PR #210 head | agent-state.json, ACTIVE_HANDOFF and roadmap agree on main, candidate head, run IDs and status |
+| P1 | Structured local-model conversation history, prompt bounds and output cap | Unit tests for role preservation, tool transcript exclusion, truncation, and real-device ordinary Q&A |
+| P1 | Android 17 local MCP permission and endpoint policy | API-37 permission-denied/granted tests; HTTPS/private-address/DNS-rebinding tests; no global cleartext |
+| P1 | Permission request-flow repair and dead SMS permission removal | Independent contacts/SMS/location permission tests; manifest/call-site audit |
+| P1 | Firebase AI Logic managed cloud fallback | Owner-controlled Firebase project, production App Check, privacy consent, Free Only quota enforcement; no user Gemini key |
+| P2 | Qwen model A/B and inference metrics | S23 Ultra measurements for TTFT, prefill/decode, peak RSS, initialization, battery/thermal and answer quality |
+| P2 | FunctionGemma evaluation and memory arbitration | 300–500 held-out tasks, zero unsafe proposals, no automatic execution, bounded peak RAM |
+| P2 | Kotlin/AGP/Compose modernization | Isolated canary with KSP/AppFunctions generation, R8, Full/Lite tests and size comparison |
+
+No lane is marked complete by a research result alone. Physical-device measurements and exact-head CI remain separate acceptance gates.
