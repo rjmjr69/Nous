@@ -2,8 +2,6 @@ package com.aetherai.app
 
 import java.util.Locale
 
-import androidx.compose.animation.core.animateFloat
-
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.shape.CircleShape
@@ -652,13 +650,14 @@ fun NousAetherSigil(
             entrance.snapTo(1f)
         }
     }
-    val progress = entrance.value.coerceIn(0f, 1f)
-    val orbit = -24f + (360f * progress)
-    val breathe = 0.90f + (0.10f * progress)
-    // The ribbons gently resolve into their resting shape during the same entrance.
-    val flow = -1f + (1f * progress)
-
     Canvas(modifier = modifier.size(size)) {
+        // Read animation state in the draw phase so the welcome text/layout is not
+        // recomposed for every animation frame.
+        val progress = entrance.value.coerceIn(0f, 1f)
+        val orbit = -24f + (360f * progress)
+        val breathe = 0.90f + (0.10f * progress)
+        // The ribbons gently resolve into their resting shape during the same entrance.
+        val flow = -1f + (1f * progress)
         val center = Offset(this.size.width * 0.5f, this.size.height * 0.5f)
         val unit = minOf(this.size.width, this.size.height)
         val radius = unit * 0.355f
