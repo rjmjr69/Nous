@@ -1,0 +1,83 @@
+package com.aetherai.app.agent
+
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class AndroidAgentCapabilityProbeTest {
+    private fun probe(
+        sdk: Int = 36,
+        api: Boolean = true,
+        service: Boolean = true,
+        roleAvailable: Boolean = true,
+        roleHeld: Boolean = false,
+        executeFunctions: Boolean = false,
+        executeSystem: Boolean = false
+    ) = AndroidAgentCapabilityProbe {
+        AndroidAgentPlatformFacts(
+            sdkInt = sdk,
+            appFunctionsApiAvailable = api,
+            ownAppFunctionServiceDeclared = service,
+            assistantRoleAvailable = roleAvailable,
+            assistantRoleHeld = roleHeld,
+            executeAppFunctionsPermissionGranted = executeFunctions,
+            executeSystemAppFunctionsPermissionGranted = executeSystem
+        )
+    }
+
+    @Test
+    fun appCanExposeItsOwnFunctionsWithoutCrossAppExecutionPermission() {
+        val status = probe(executeFunctions = false).inspect()
+
+        assertTrue(status.canExposeOwnAppFunctions)
+        assertFalse(status.canInvokeOtherAppFunctions)
+    }
+
+    @Test
+    fun assistantRoleDoesNotImplyCrossAppAppFunctionsPermission() {
+        val status = probe(roleHeld = true, executeFunctions = false).inspect()
+
+        assertTrue(status.assistantRoleHeld)
+        assertFalse(status.canInvokeOtherAppFunctions)
+        assertTrue(status.limitations.any { it.contains("assistant role is held") })
+    }
+
+    @Test
+    fun otherAppFunctionsRequireApiAndExplicitPlatformPermission() {
+        assertFalse(probe(api = false, executeFunctions = true).inspect().canInvokeOtherAppFunctions)
+        assertFalse(probe(executeFunctions = false).inspect().canInvokeOtherAppFunctions)
+        assertTrue(probe(executeFunctions = true).inspect().canInvokeOtherAppFunctions)
+    }
+
+    @Test
+    fun ownFunctionsRequireApiAndDeclaredService() {
+        assertFalse(probe(api = false, service = true).inspect().canExposeOwnAppFunctions)
+        assertFalse(probe(api = true, service = false).inspect().canExposeOwnAppFunctions)
+        assertTrue(probe(api = true, service = true).inspect().canExposeOwnAppFunctions)
+    }
+
+    @Test
+    fun systemFunctionPermissionIsReportedSeparately() {
+        val status = probe(executeFunctions = false, executeSystem = true).inspect()
+
+        assertFalse(status.canInvokeOtherAppFunctions)
+        assertTrue(status.canInvokeSystemAppFunctions)
+        assertTrue(status.limitations.any { it.contains("System AppFunctions permission is present") })
+    }
+
+    @Test
+    fun oldAndroidBuildFailsClosed() {
+        val status = probe(sdk = 35, api = false, service = true, executeFunctions = true).inspect()
+
+        assertFalse(status.canExposeOwnAppFunctions)
+        assertFalse(status.canInvokeOtherAppFunctions)
+        assertTrue(status.limitations.any { it.contains("API is not available") })
+    }
+
+    @Test
+    fun assistantRoleRequestIsOnlyDescribedAsOptional() {
+        val status = probe(roleAvailable = true, roleHeld = false).inspect()
+
+        assertTrue(status.limitations.any { it.contains("must never happen automatically") })
+    }
+}
