@@ -228,3 +228,36 @@ Current Aether Orb source commit: ad175105755098fabce0c6625871a3bdc88039af. Exac
 
 ### Shared identity treatment
 The Aether Orb is the single NOUS identity mark. Use a low-frequency animated treatment only on the visible idle welcome surface; use a static vector treatment in the app header, guest-session bar and small assistant identity surfaces. This avoids multiple concurrent animations while making the visual language consistent. A separate audit will replace remaining generic navigation/action symbols with NOUS-owned glyphs where they are part of the primary interface.
+
+
+## 2026-12-17 — human-perception research and visual direction (binding)
+
+Owner feedback supersedes the earlier "calm but restrained" visual execution: the existing GUI is still perceived as stale, bland and insufficiently fluid. Preserve the minimal interaction model, but increase the quality and personality of the visual system. Do not add more permanent controls or dashboard cards to achieve visual richness.
+
+### Research reviewed
+
+- Google Gemini's 2026 Neural Expressive visual language uses luminous gradients, a floating composer, rich answer layouts and a dynamic thinking state. Independent hands-on review praised the appearance and criticized burying functions in an overloaded combined menu and reported perceived lag. Sources: Android Authority, 2026-05-22, https://www.androidauthority.com/gemini-neural-expressive-android-app-hands-on-3668985/ ; Google's official presentation, https://www.youtube.com/watch?v=fQqDN-3dfB4 .
+- ChatGPT and Claude current Play Store listings were reviewed as references for conversation-first composition, rich content, voice and tool discovery. NOUS must not copy their branding or icons.
+- MobileHCI 2020 visual-saliency work studied 193 mobile UIs and 30 participants; expected placement, text and imagery influenced attention strongly, while color and size alone were weaker predictors. Video/presentation: https://www.youtube.com/watch?v=8Z0iLxUKUU4 .
+- Eye-tracking study on mobile app attention: https://link.springer.com/article/10.1007/s11571-021-09760-4 .
+- 2026 study on mobile animation and cognition/emotion found relevant dynamic stimuli can capture attention faster, but irrelevant motion distracts; transitions evoke different affective responses: https://www.tandfonline.com/doi/full/10.1080/10447318.2026.2630289 .
+- Nielsen Norman Group motion guidance: https://www.nngroup.com/articles/animation-duration/ . Motion should have a trigger and purpose, natural easing and duration, and respect accessibility.
+- 2026 mobile-display research found readability/comfort depend on screen luminance, ambient light and adaptation: https://library.imaging.org/ei/articles/38/10/HVEI-223 ; additional psychophysical study: https://onlinelibrary.wiley.com/doi/full/10.1002/col.22820 .
+
+### Binding design system: Aether Flow
+
+1. Keep the compact-phone home as one conversation surface. No permanent capability-card grid, provider chips, diagnostics dashboard or duplicate toolbars.
+2. Use a dark ink/graphite base with restrained deep-blue depth, cool cyan as the primary energy, violet as the secondary spectral edge, and tiny warm-white/amber glints only for focal highlights. Keep large text and reading surfaces low-glare and high contrast.
+3. Make NOUS identity original: custom vector Aether Sigil and a coherent hand-drawn glyph family. No stock icon packs, Material icons, emoji glyphs or copied competitor marks in branded identity/navigation.
+4. Motion has three intentional modes: IDLE (slow organic ribbon breathing and sparse glints), THINKING (one directional luminous current with a progress cue), RESULT (brief light convergence then settle). Never continuously animate the whole screen while the user reads.
+5. Transitions use continuity and spatial meaning: composer expands into voice/task modes; contextual sheets emerge from the initiating control; navigation transitions preserve orientation. Use short, eased transitions; avoid spring overshoot and long decorative travel.
+6. Reduce-motion/system animator-off must produce a complete static design. Avoid flashes, rapid hue cycling, parallax and high-frequency particles.
+7. Use motion to signal state, not to increase perceived waiting. The user must be able to read, copy, cancel, navigate and close without waiting for animation.
+8. Adapt using window size and accessibility settings; keep touch targets, font scaling, TalkBack semantics, contrast and keyboard behavior intact.
+
+### Current implementation checkpoint
+
+- PR #210 contains the original Aether Sigil and original Chat/Tasks/Search/More navigation glyphs.
+- Commit `f311892318eed90c92d547a670734268c15661c4` adds a slow, bounded organic ribbon morph (5.2 s ease-in-out, reverse) and softens the breathing cycle to 3.6 s. It bends the two original vector ribbons rather than rotating the entire mark. Existing 28 s orbit remains subtle. System animator disable remains honored.
+- This is a source-level visual enhancement, not a claim of successful compile, frame-time validation, or physical-device acceptance. Exact-head Full/Lite, process-death, docs and continuity gates must pass. Then inspect screenshots on the actual Galaxy S23-class test handset, especially at 360–400 dp width and larger font scale.
+- Generated concept reference is an exploratory mockup only; it is not a screenshot of the current APK and is not yet the final production layout.
