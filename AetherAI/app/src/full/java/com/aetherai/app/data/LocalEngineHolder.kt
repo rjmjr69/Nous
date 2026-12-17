@@ -20,6 +20,25 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.concurrent.Executors
 
+internal class LocalEngineSessionGate {
+    private val mutex = Mutex()
+    private var closed = false
+
+    suspend fun <T> withOpenSession(block: suspend () -> T): T = mutex.withLock {
+        check(!closed) { "The on-device model session is closed." }
+        block()
+    }
+
+    suspend fun close(block: suspend () -> Unit) {
+        mutex.withLock {
+            if (!closed) {
+                closed = true
+                block()
+            }
+        }
+    }
+}
+
 object LocalEngineHolder {
     val isAvailable: Boolean = true
 
@@ -35,12 +54,10 @@ object LocalEngineHolder {
         val engine: Engine,
         val dispatcher: ExecutorCoroutineDispatcher
     ) : LocalInferenceSession {
-        private val operationMutex = Mutex()
-        private var closed = false
+        private val operationGate = LocalEngineSessionGate()
 
         override fun streamReply(promptText: String, systemPrompt: String): Flow<String> = flow {
-            operationMutex.withLock {
-                check(!closed) { "The on-device model was unloaded before this request started." }
+            operationGate.withOpenSession {
                 val config = ConversationConfig(
                     systemInstruction = systemPrompt.trim().takeIf { it.isNotBlank() }?.let {
                         com.google.ai.edge.litertlm.Contents.of(it)
@@ -66,12 +83,9 @@ object LocalEngineHolder {
 
         suspend fun closeSafely() {
             try {
-                operationMutex.withLock {
-                    if (!closed) {
-                        closed = true
-                        withContext(dispatcher) {
-                            engine.close()
-                        }
+                operationGate.close {
+                    withContext(dispatcher) {
+                        engine.close()
                     }
                 }
             } finally {
