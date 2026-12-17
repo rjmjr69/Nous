@@ -7,6 +7,7 @@ import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
 import com.google.ai.edge.litertlm.SamplerConfig
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExecutorCoroutineDispatcher
 import kotlinx.coroutines.asCoroutineDispatcher
@@ -62,11 +63,11 @@ object LocalEngineHolder {
             }
         }.flowOn(dispatcher)
 
-        suspend fun closeSafely() {
+        suspend fun closeSafely() = withContext(NonCancellable) {
             try {
                 operationGate.close {
                     withContext(dispatcher) {
-                        engine.close()
+                        runCatching { engine.close() }
                     }
                 }
             } finally {
@@ -122,30 +123,32 @@ object LocalEngineHolder {
             }
             var lastError: Throwable? = null
             for ((label, backend) in candidates) {
+                var candidateEngine: Engine? = null
                 val initialized: Result<Engine> = try {
                     Result.success(
                         withContext(dispatcher) {
-                            val engine = Engine(
+                            Engine(
                                 EngineConfig(
                                     modelPath = modelPath,
                                     backend = backend,
                                     maxNumTokens = LocalDeviceProvider.maxContextTokensForModel(File(modelPath).name),
                                     cacheDir = context.cacheDir.absolutePath
                                 )
-                            )
-                            try {
+                            ).also { engine ->
+                                candidateEngine = engine
                                 engine.initialize()
-                                engine
-                            } catch (failure: Exception) {
-                                // Initialization can allocate native state before failing or being cancelled.
-                                runCatching { engine.close() }
-                                throw failure
                             }
                         }
                     )
                 } catch (cancelled: CancellationException) {
+                    candidateEngine?.let { engine ->
+                        withContext(NonCancellable + dispatcher) { runCatching { engine.close() } }
+                    }
                     throw cancelled
                 } catch (failure: Exception) {
+                    candidateEngine?.let { engine ->
+                        withContext(NonCancellable + dispatcher) { runCatching { engine.close() } }
+                    }
                     Result.failure(failure)
                 }
                 if (initialized.isSuccess) {
