@@ -96,13 +96,13 @@ class AndroidAgentCapabilityProbe(
             val appContext = context.applicationContext
             return AndroidAgentCapabilityProbe {
                 val sdkInt = Build.VERSION.SDK_INT
-                val roleManager = if (sdkInt >= 29) {
+                val roleManager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     appContext.getSystemService(RoleManager::class.java)
                 } else {
                     null
                 }
                 val assistantAvailable = runCatching {
-                    sdkInt >= 29 && roleManager?.isRoleAvailable(RoleManager.ROLE_ASSISTANT) == true
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && roleManager?.isRoleAvailable(RoleManager.ROLE_ASSISTANT) == true
                 }.getOrDefault(false)
                 val assistantHeld = runCatching {
                     assistantAvailable && roleManager?.isRoleHeld(RoleManager.ROLE_ASSISTANT) == true
