@@ -73,6 +73,14 @@ These are foundational and should not be cut to reduce the feature list:
 
 **Expected benefit:** approximately 304 fewer production Kotlin source lines plus its test, less dead maintenance surface. Actual APK savings remain UNVERIFIED until exact-SHA R8 and Full/Lite artifacts are inspected.
 
+## Fourth completed trim — remove embedded social login/session browser
+
+**Changed:** `SocialHubHelper` is now a small native Android sharing adapter. Removed WebView login/session configuration, cookie read/delete APIs, third-party-cookie handling, authenticated-page scraping compatibility, URL allowlists, login URL metadata, compose URL construction that had no production caller, and the stale `OpenSocialSession` command/executor path. Updated tests to cover social share command parsing and platform resolution.
+
+**Preserved:** drafting a social post and handing it to a selected installed social app or Android Sharesheet remains supported. NOUS does not attempt to log in to social networks, retain their cookies, scrape authenticated pages, or publish without the owner reviewing in the destination app. This also removes a stale command response that referred to a Social Session UI which no longer existed.
+
+**Expected benefit:** less source and WebView/session complexity; fewer credential/session surfaces. No special Android permission is required for native text sharing. Actual APK-size savings are UNVERIFIED until R8 and APK analysis.
+
 ## Dependency and APK optimization priorities
 
 1. **Measure before cutting.** Capture Full and Lite APK sizes, APK Analyzer/Dex/native/resource breakdowns, dependency graph and R8 usage report from the exact same source SHA. Record per-flavor numbers.
