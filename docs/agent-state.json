@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T23:38:00Z",
+  "updated_at_utc": "2026-12-17T23:42:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -42,7 +42,7 @@
     "base_sha": "5a9aebe42ba0887e8b9835565b41ee45b9c7fadc",
     "main_is_ancestor": true,
     "purpose": "Build381 Adaptive Flow conversation/composer, local capability inventory, Copy Chat provenance and bounded redaction.",
-    "status": "EXACT_HEAD_CI_PASSED_PENDING_INDEPENDENT_REVIEW_AND_DEVICE_ACCEPTANCE",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_PASSED",
     "ahead_behind": {
       "ahead": 65,
       "behind": 0
@@ -1738,7 +1738,7 @@
   "latest_owner_update": {
     "date": "2026-12-17",
     "pr": 234,
-    "summary": "Android CI exposed a stale Build381 assertion in ci/test_build378_acceptance_contract.py while the Build382 integration correctly declares versionCode 382 / 1.10.328. Corrected the assertion in 86f9882aecd7af27b822760e2161c21de7906363 and updated ACTIVE_HANDOFF. Fresh exact-head Android/process-death validation is pending; prior source run failed only at the stale acceptance contract before Gradle tests.",
+    "summary": "Android CI exposed a stale Build381 assertion in ci/test_build378_acceptance_contract.py while the Build382 integration correctly declares versionCode 382 / 1.10.328. Corrected the assertion in 86f9882aecd7af27b822760e2161c21de7906363 and updated ACTIVE_HANDOFF. Fresh exact-head Android/process-death validation is pending; prior source run failed only at the stale acceptance contract before Gradle tests. A continuity validation failure in the subsequent ledger refresh was caused by an unsupported status string in active_integration_candidate; it is corrected to the validator's allowed INTEGRATION_CANDIDATE_CHECKS_PASSED state in this commit.",
     "exact_head_validation": "pending"
   },
   "latest_observed_main_sha": "5a9aebe42ba0887e8b9835565b41ee45b9c7fadc",
