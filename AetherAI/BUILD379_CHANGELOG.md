@@ -58,3 +58,8 @@ Exact-head validation for SHA 8faa32372ed41ee762785c6e92ff86d9e71e65b9 exposed a
 Corrected in commit 4c2c8df6cd4189411fd87da479cc9b1ff98c6b18: import the documented common-package annotation/constants and call toList() before takeLast(). Both Full and Lite compilation failed on the previous head; process-death CI also failed while compiling the same source. The process-death failure is therefore not evidence of a newly discovered lifecycle/replay defect. Fresh exact-head validation is mandatory.
 
 Official API confirmation: https://developers.google.com/android/reference/com/google/mlkit/genai/common/FeatureStatus and https://developers.google.com/ml-kit/genai/prompt/android/get-started.
+
+
+## AICore resource lifecycle hardening — 2026-12-17
+
+The Gemini Nano provider now closes the ML Kit GenerativeModel client in a finally block after status checks/inference, including unavailable/downloadable/error paths, and fails closed on unknown future FeatureStatus values. This follows the official API lifecycle contract and avoids retaining inference resources between requests. See https://developers.google.com/android/reference/kotlin/com/google/mlkit/genai/prompt/GenerativeModel.
