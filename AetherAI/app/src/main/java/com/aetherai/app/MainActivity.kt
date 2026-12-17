@@ -10415,20 +10415,6 @@ private fun GuestSessionTopBar(remainingSeconds: Long, onEnd: () -> Unit) {
 private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,onNewChat:()->Unit,onHistory:()->Unit,onNavigateTab:(String)->Unit,onSettings:()->Unit,onCopyChat:()->Unit,onExport:()->Unit,onLock:()->Unit={},onGrantGuest:()->Unit={},onToggleExpand:()->Unit) {
     val ui = LocalNousUi.current
     var menu by remember { mutableStateOf(false) }
-    // Respect Android's system animation switch; keep a stable static treatment
-    // when the user has disabled animator motion for accessibility or comfort.
-    val animationsEnabled = remember {
-        runCatching { ValueAnimator.areAnimatorsEnabled() }.getOrDefault(true)
-    }
-    val logoGlowAlpha = if (animationsEnabled) {
-        val logoMotion = rememberInfiniteTransition(label = "nous-logo-glow")
-        logoMotion.animateFloat(
-            initialValue = 0.42f,
-            targetValue = 0.88f,
-            animationSpec = infiniteRepeatable(animation = tween(2800), repeatMode = RepeatMode.Reverse),
-            label = "logo-glow-alpha"
-        ).value
-    } else 0.52f
     val barShape = RoundedCornerShape(22.dp)
     Row(
         modifier = Modifier
@@ -10449,46 +10435,18 @@ private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,onNew
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(CircleShape)
-                .background(
-                    Brush.radialGradient(
-                        listOf(ui.accentColor.copy(alpha = logoGlowAlpha), ui.primaryColor.copy(alpha = 0.10f), Color.Transparent)
-                    )
-                )
-                .border(
-                    1.dp,
-                    Brush.linearGradient(listOf(ui.accentColor.copy(alpha = 0.42f), ui.primaryColor.copy(alpha = 0.16f))),
-                    CircleShape
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            NousAetherSigil(size = 34.dp, accent = ui.accentColor, secondary = ui.primaryColor, animated = false)
-            // Two restrained glints add a little polish without a continuous particle effect.
-            Box(
-                Modifier
-                    .size(4.dp)
-                    .align(Alignment.TopEnd)
-                    .offset(x = (-3).dp, y = 4.dp)
-                    .background(Color.White.copy(alpha = (logoGlowAlpha * 0.72f).coerceIn(0.28f, 0.66f)), CircleShape)
-            )
-            Box(
-                Modifier
-                    .size(2.5.dp)
-                    .align(Alignment.BottomStart)
-                    .offset(x = 5.dp, y = (-5).dp)
-                    .background(ui.accentColor.copy(alpha = (logoGlowAlpha * 0.78f).coerceIn(0.30f, 0.70f)), CircleShape)
-            )
-        }
+        // The identity mark stands on its own: no rotating halo, enclosing ring or particles.
+        NousAetherSigil(size = 36.dp, accent = ui.accentColor, secondary = ui.primaryColor, animated = false)
         Spacer(Modifier.width(11.dp))
         Column(Modifier.weight(1f)) {
             Text("NOUS", color = ui.textPrimary, fontWeight = FontWeight.Bold, fontSize = 17.sp, letterSpacing = 1.0.sp)
             Text("Your assistant", color = ui.textMuted, fontSize = 11.sp, maxLines = 1)
         }
-        IconButton(onClick = { menu = true }, modifier = Modifier.size(42.dp)) {
-            Icon(Icons.Default.MoreHoriz, contentDescription = "More options", tint = ui.textPrimary)
+        IconButton(
+            onClick = { menu = true },
+            modifier = Modifier.size(48.dp).semantics { contentDescription = "More options" }
+        ) {
+            NousOriginalGlyph(type = NousOriginalGlyphType.MORE, tint = ui.textPrimary, size = 22.dp)
         }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             DropdownMenuItem(text = { Text("New chat") }, leadingIcon = { Icon(Icons.Default.Add, null) }, onClick = { menu = false; onNewChat() })
