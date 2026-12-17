@@ -653,7 +653,7 @@ fun NousAetherSigil(
     Canvas(modifier = modifier.size(size)) {
         // Read progress in the draw phase: animation does not recompose surrounding UI.
         val progress = entrance.value.coerceIn(0f, 1f)
-        val settle = androidx.compose.ui.util.lerp(0.90f, 1f, progress)
+        val settle = 0.90f + (0.10f * progress)
         val unit = minOf(this.size.width, this.size.height)
         val center = Offset(this.size.width * 0.5f, this.size.height * 0.5f)
         val s = unit * 0.43f * settle
