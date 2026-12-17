@@ -764,12 +764,15 @@ class LocalDeviceProvider(
                 }
             }
 
-        fun deleteImportedModel(context: Context, absolutePath: String): Boolean {
+        suspend fun deleteImportedModel(context: Context, absolutePath: String): Boolean {
             val ownedFile = managedModelFile(context, absolutePath) ?: return false
             if (LocalEngineHolder.currentModelPath() == ownedFile.absolutePath) {
+                // Wait for any active conversation to finish before deleting its model file.
                 LocalEngineHolder.unload()
             }
-            return runCatching { ownedFile.delete() }.getOrDefault(false)
+            return withContext(Dispatchers.IO) {
+                runCatching { ownedFile.delete() }.getOrDefault(false)
+            }
         }
 
         fun inspectHardware(context: Context): LocalDeviceHardwareReport {
