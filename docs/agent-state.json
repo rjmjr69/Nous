@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T02:09:10.408Z",
+  "updated_at_utc": "2026-12-17T02:14:05.725Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -440,11 +440,11 @@
       "pr": 208,
       "workstream": "Android and remote agent interoperability research refresh",
       "branch": "research/agent-interop-refresh-20261216",
-      "head": "53b2666d55b1058b9eb220cc20b2c0dafc623e89",
-      "head_sha": "53b2666d55b1058b9eb220cc20b2c0dafc623e89",
-      "code_head_before_ledger_commit": "53b2666d55b1058b9eb220cc20b2c0dafc623e89",
+      "head": "197d4b322d291e2923065fead21e42db45875fbd",
+      "head_sha": "197d4b322d291e2923065fead21e42db45875fbd",
+      "code_head_before_ledger_commit": "197d4b322d291e2923065fead21e42db45875fbd",
       "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
-      "status": "DOCS_ONLY_OPEN_EXACT_HEAD_GATES_PASSED",
+      "status": "DOCS_ONLY_OPEN_EXACT_HEAD_RECHECK_PENDING",
       "ahead_behind": {
         "ahead": 4,
         "behind": 0
@@ -452,22 +452,18 @@
       "checks": [
         {
           "name": "Docs hygiene",
-          "status": "success",
-          "head_sha": "53b2666d55b1058b9eb220cc20b2c0dafc623e89",
-          "run_id": "49956717381",
-          "job_id": "153981625508"
+          "status": "unverified",
+          "head_sha": "197d4b322d291e2923065fead21e42db45875fbd"
         },
         {
           "name": "Continuity",
-          "status": "success",
-          "head_sha": "53b2666d55b1058b9eb220cc20b2c0dafc623e89",
-          "run_id": "49956717373",
-          "job_id": "153981625355"
+          "status": "unverified",
+          "head_sha": "197d4b322d291e2923065fead21e42db45875fbd"
         },
         {
           "name": "Android Full/Lite",
           "status": "not_required",
-          "head_sha": "53b2666d55b1058b9eb220cc20b2c0dafc623e89"
+          "head_sha": "197d4b322d291e2923065fead21e42db45875fbd"
         }
       ],
       "owner_gates": [
@@ -475,14 +471,14 @@
         "Obtain independent review; no application code, dependencies, permissions, credentials or runtime behavior are changed by this PR.",
         "Merge the documentation decision before treating it as mainline policy."
       ],
-      "next": "Exact-head docs hygiene and continuity passed on 53b2666. Await independent review; PR remains documentation-only."
+      "next": "The previous exact-head gates passed on 53b2666, but the latest research/roadmap/decision updates advanced this branch to 197d4b3. Rerun docs hygiene and continuity on the final head before merge."
     },
     {
       "pr": 209,
       "workstream": "Unified capability catalog and deterministic remote trust constraints",
       "branch": "feature/unified-capability-catalog-20261216",
-      "head": "eb5af7171ddb642c5eca669ab8dc20701253833a",
-      "head_sha": "eb5af7171ddb642c5eca669ab8dc20701253833a",
+      "head": "90a9aeaf0d18f283298af54b820cd24101d9be3a",
+      "head_sha": "90a9aeaf0d18f283298af54b820cd24101d9be3a",
       "base_branch": "fix/stale-tool-transcript-routing-mainline-20261216",
       "base_sha": "7f8a2c6f14ef5829aee0b41ba64833934c686ca4",
       "status": "DRAFT_DEPENDENT_ON_PR_207_EXACT_HEAD_CI_PENDING",
@@ -494,17 +490,17 @@
         {
           "name": "Android Full/Lite",
           "status": "unverified",
-          "head_sha": "eb5af7171ddb642c5eca669ab8dc20701253833a"
+          "head_sha": "90a9aeaf0d18f283298af54b820cd24101d9be3a"
         },
         {
           "name": "Docs hygiene",
           "status": "unverified",
-          "head_sha": "eb5af7171ddb642c5eca669ab8dc20701253833a"
+          "head_sha": "90a9aeaf0d18f283298af54b820cd24101d9be3a"
         },
         {
           "name": "Continuity",
           "status": "unverified",
-          "head_sha": "eb5af7171ddb642c5eca669ab8dc20701253833a"
+          "head_sha": "90a9aeaf0d18f283298af54b820cd24101d9be3a"
         }
       ],
       "owner_gates": [
@@ -512,7 +508,8 @@
         "After PR #207 is accepted and merged, retarget PR #209 to main and run exact-head Full/Lite tests, lint, APK assembly, SBOM/OSV, docs hygiene and continuity.",
         "No new dependencies, Android permissions, credentials, network endpoints, model downloads or runtime execution paths are introduced."
       ],
-      "next": "Complete source-level audit and exact-head test run after the parent branch is merged; then add AppFunctions/MCP cached sources and a separate FunctionGemma POC."
+      "next": "Complete source-level audit of the six changed files; after PR #207 merges, retarget to main and run exact-head CI. Next increment is FunctionGemma local tool-router POC.",
+      "code_head_before_ledger_commit": "90a9aeaf0d18f283298af54b820cd24101d9be3a"
     }
   ],
   "dropbox": {
@@ -590,7 +587,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "PR #208 documentation gates passed on exact head 53b2666; obtain independent review. Continue PR #209 source-level review and, after parent PR #207 merges, retarget it to main for exact-head Full/Lite CI. Next feature increment: AppFunctions/MCP catalog sources and a FunctionGemma local tool-router POC.",
+  "next_action": "Rerun docs hygiene and continuity on PR #208's latest exact head 197d4b3. Complete the source-level audit of draft PR #209 head 90a9aeaf; after parent PR #207 merges, retarget #209 to main and run exact-head Full/Lite CI. Next feature: optional FunctionGemma 270M local tool-router POC.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -648,13 +645,14 @@
     }
   },
   "last_completed": {
-    "action": "Published the owner-approved interoperability mission and deep ecosystem research; began the first code implementation in dependent draft PR #209.",
+    "action": "Expanded draft unified capability catalog with AppFunctions and cached MCP source adapters; updated mission, research and roadmap documentation.",
     "evidence": [
-      "PR #208 mission/research branch",
-      "PR #209 unified capability catalog branch",
-      "CapabilityDescriptor and CapabilityGapAnalyzer",
-      "UnifiedCapabilityCatalog and ProviderCatalogCapabilitySource",
-      "FunctionGemma 270M and Soniqo S23 Ultra field report"
+      "PR #208 head 197d4b322d291e2923065fead21e42db45875fbd",
+      "PR #209 head 90a9aeaf0d18f283298af54b820cd24101d9be3a",
+      "AppFunctionCapabilityCatalogSource",
+      "McpCapabilityCatalogSource",
+      "ProviderCatalogCapabilitySource",
+      "UnifiedCapabilityCatalogTest"
     ]
   },
   "mainline_validation": {
@@ -1952,30 +1950,30 @@
     ]
   },
   "interoperability_workstream": {
-    "status": "MISSION_DOCUMENTED_AND_CAPABILITY_CATALOG_IMPLEMENTATION_STARTED",
+    "status": "CAPABILITY_CATALOG_FOUNDATION_AND_APPFUNCTIONS_MCP_SOURCES_IN_DRAFT",
     "docs_pr": 208,
     "docs_branch": "research/agent-interop-refresh-20261216",
-    "docs_head": "53b2666d55b1058b9eb220cc20b2c0dafc623e89",
+    "docs_head": "197d4b322d291e2923065fead21e42db45875fbd",
     "code_pr": 209,
     "code_branch": "feature/unified-capability-catalog-20261216",
-    "code_head": "eb5af7171ddb642c5eca669ab8dc20701253833a",
+    "code_head": "90a9aeaf0d18f283298af54b820cd24101d9be3a",
     "code_base_pr": 207,
     "decision": "docs/decisions/0001-interoperable-agent-orchestrator.md",
     "research_document": "docs/ANDROID_AGENT_BRIDGE_RESEARCH.md",
     "completed": [
       "Owner-approved mission and decision record.",
-      "Deeper research of FunctionGemma, ADK Kotlin, LiteRT-LM, AppFunctions, MCP, A2A, Samsung, OpenAI Agents SDK and hosted integration platforms.",
-      "Existing CapabilityDescriptor/CapabilityGapAnalyzer extended with protocol, trust, privacy, location and endpoint identity metadata.",
+      "Deep research across FunctionGemma, ADK Kotlin, LiteRT-LM, AppFunctions, MCP, A2A, Samsung, OpenAI Agents SDK and hosted integration platforms.",
+      "Existing CapabilityDescriptor/CapabilityGapAnalyzer extended with source, protocol, trust, privacy, location and endpoint identity metadata.",
       "Read-only UnifiedCapabilityCatalog plus AgentToolRegistryCapabilitySource and ProviderCatalogCapabilitySource.",
-      "Unit tests added for deterministic merging and remote capability trust/privacy constraints."
+      "AppFunctionCapabilityCatalogSource repeats explicit exposure authorization and read-only/free/allowlist restrictions.",
+      "McpCapabilityCatalogSource projects cached definition fingerprints; only host-authored Context7/Penpot read-only workflows are eligible; unknown tools remain NEEDS_IMPLEMENTATION."
     ],
     "next_steps": [
-      "PR #208 exact-head docs hygiene and continuity passed on 53b2666; obtain independent review and merge.",
-      "PR #209 is a draft dependent on PR #207; finish source review, then retarget to main after PR #207 merges and run exact-head Full/Lite CI.",
-      "Add cached AppFunctions and MCP connection-profile catalog sources using existing registries and SDK.",
-      "Build an optional Full-only FunctionGemma 270M local function-router POC using LiteRT-LM 0.20.1 and AgentToolRegistry.",
-      "Implement a bounded Android-compatible A2A v1.0.0 client using the existing Ktor stack.",
-      "Keep ADK Kotlin as a server/JVM POC unless Android artifact and dependency compatibility are proven."
+      "Rerun PR #208 docs hygiene and continuity on latest exact head 197d4b3.",
+      "Complete PR #209 source review; after PR #207 merges, retarget to main and run exact-head Full/Lite CI.",
+      "Build optional Full-only FunctionGemma 270M local function-router POC using LiteRT-LM 0.20.1 and AgentToolRegistry; no automatic model/LoRA download.",
+      "Implement a bounded Android-compatible A2A v1.0.0 client using existing Ktor stack.",
+      "Evaluate ADK Kotlin only as an isolated/server-side POC; its 0.16.1 LiteRT-LM and 0.15.0 MCP dependencies conflict with NOUS's 0.20.1 and 0.16.0."
     ],
     "research_facts": [
       "FunctionGemma 270M is a specialized local function-calling model, not a general chat model; Google reports 58% base and 85% task-fine-tuned Mobile Actions accuracy.",
