@@ -5,15 +5,15 @@
 **Owner:** repository owner
 **Rule of this document:** a rule that has no enforcement mechanism is deleted, not written down.
 
-## Current Build380 code checkpoint — 2026-12-17 06:05 UTC
+## Current Build380 code checkpoint — 2026-12-17 06:15 UTC
 
-PR #210 source head at this checkpoint: `e114ce115f7294ecbfb67adae5a663bb916f9207`, 321 ahead / 0 behind main. Build380 / 1.10.326 remains unmerged; Build378 / 1.10.324 remains the latest integrated app.
+PR #210 source head at this checkpoint: `5c5e5a70d67f77fc8192f39e38eef644e9cdce19`, 339 ahead / 0 behind current main `6c360b88e494770e09a364e6989e048a12eaa951`. The feature branch has been reconciled with main; the merge commit preserves the newer native-role Gemini Nano request-policy tests. Build380 / 1.10.326 remains unmerged; Build378 / 1.10.324 remains the latest integrated app.
 
-Exact-head evidence: Android Full/Lite `49984720735` and process-death/no-replay `49984720730` are in progress; Docs hygiene `49984720798` and Continuity `49984720778` passed. No Build380 APK artifact is verified.
+Exact-head CI on the source head is being refreshed after the native multi-turn Prompt API correction: Docs hygiene `49985370515` and Continuity `49985370549` are in progress; Android Full/Lite `49985370522` and process-death/no-replay `49985370464` are pending. No Build380 APK artifact is verified.
 
-Current implementation includes keyless Gemini Nano, verified optional Qwen3 INT4 starter, explicit unmetered-by-default model downloads, bounded manual import, canonical private model-vault path containment, serialized LiteRT-LM Engine/Conversation lifecycle and cancellation, model/runtime-aware Qualcomm NPU gating, unified read-only capability catalog, App Factory/social WebView cleanup, R8 keep-rule narrowing experiment and minified Full/Lite release-size measurement.
+Current implementation includes keyless Gemini Nano with native USER/MODEL turns, separate system instructions and bounded context; optional verified Qwen3 INT4 starter; explicit unmetered-by-default downloads and bounded model import; canonical private model-vault path containment; serialized LiteRT-LM Engine/Conversation lifecycle and cancellation; Qualcomm NPU routing gated by packaged QNN/HTP runtime plus exact SoC model matching; unified read-only capability catalog; R8 keep-rule narrowing and minified Full/Lite release-size measurement.
 
-The current modernization research is in `docs/KEYLESS_AI_AND_KOTLIN_MODERNIZATION.md`. Decisions: run a Kotlin 2.5.0 + KSP 2.3.15 canary after Build380 because official KSP quickstart and overview compatibility table conflict; upgrade Compose BOM separately; retain LiteRT-LM Android 0.20.1 until 0.20.2 is published to Maven; evaluate Firebase AI Logic only after owner App Check setup; verify 16 KB native alignment before release.
+Current modernization research is in `docs/KEYLESS_AI_AND_KOTLIN_MODERNIZATION.md`. Defer Kotlin 2.5 pending verified KSP compatibility; update Compose BOM separately; retain LiteRT-LM Android 0.20.1 until 0.20.2 is published to Maven; implement Firebase AI Logic only after owner App Check setup; verify 16 KB native alignment before release.
 
 
 ## Live Build380 continuation checkpoint — 2026-12-17
