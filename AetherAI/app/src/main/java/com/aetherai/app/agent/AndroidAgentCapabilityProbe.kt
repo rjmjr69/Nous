@@ -10,7 +10,7 @@ data class AndroidAgentPlatformFacts(
     val sdkInt: Int,
     val appFunctionsApiAvailable: Boolean,
     val ownAppFunctionServiceDeclared: Boolean,
-    val ownAppFunctionsCurrentlyEnabled: Boolean,
+    val ownAppFunctionsRuntimeGateOpen: Boolean,
     val assistantRoleAvailable: Boolean,
     val assistantRoleHeld: Boolean,
     val executeAppFunctionsPermissionGranted: Boolean,
@@ -20,7 +20,7 @@ data class AndroidAgentPlatformFacts(
 data class AndroidAgentCapabilityStatus(
     val sdkInt: Int,
     val ownAppFunctionServiceAvailable: Boolean,
-    val ownAppFunctionsCurrentlyEnabled: Boolean,
+    val ownAppFunctionsRuntimeGateOpen: Boolean,
     val canInvokeOtherAppFunctions: Boolean,
     val canInvokeSystemAppFunctions: Boolean,
     val assistantRoleAvailable: Boolean,
@@ -43,7 +43,7 @@ class AndroidAgentCapabilityProbe(
         val apiAvailable = facts.sdkInt >= MIN_APP_FUNCTIONS_API &&
             facts.appFunctionsApiAvailable
         val ownServiceAvailable = apiAvailable && facts.ownAppFunctionServiceDeclared
-        val ownFunctionsEnabled = ownServiceAvailable && facts.ownAppFunctionsCurrentlyEnabled
+        val ownFunctionsEnabled = ownServiceAvailable && facts.ownAppFunctionsRuntimeGateOpen
         val canInvokeOther = apiAvailable && facts.executeAppFunctionsPermissionGranted
         val canInvokeSystem = apiAvailable && facts.executeSystemAppFunctionsPermissionGranted
         val limitations = buildList {
@@ -51,7 +51,7 @@ class AndroidAgentCapabilityProbe(
             if (apiAvailable && !facts.ownAppFunctionServiceDeclared) {
                 add("NOUS AppFunctionService is not declared in the installed package.")
             }
-            if (ownServiceAvailable && !facts.ownAppFunctionsCurrentlyEnabled) {
+            if (ownServiceAvailable && !facts.ownAppFunctionsRuntimeGateOpen) {
                 add("NOUS AppFunctions are installed but disabled by owner policy or the current process authorization gate.")
             }
             if (!facts.assistantRoleAvailable) {
@@ -74,7 +74,7 @@ class AndroidAgentCapabilityProbe(
         return AndroidAgentCapabilityStatus(
             sdkInt = facts.sdkInt,
             ownAppFunctionServiceAvailable = ownServiceAvailable,
-            ownAppFunctionsCurrentlyEnabled = ownFunctionsEnabled,
+            ownAppFunctionsRuntimeGateOpen = ownFunctionsEnabled,
             canInvokeOtherAppFunctions = canInvokeOther,
             canInvokeSystemAppFunctions = canInvokeSystem,
             assistantRoleAvailable = facts.assistantRoleAvailable,
@@ -121,7 +121,7 @@ class AndroidAgentCapabilityProbe(
                     sdkInt = sdkInt,
                     appFunctionsApiAvailable = apiAvailable,
                     ownAppFunctionServiceDeclared = serviceDeclared,
-                    ownAppFunctionsCurrentlyEnabled = runCatching {
+                    ownAppFunctionsRuntimeGateOpen = runCatching {
                         NousAppFunctionRuntimeBridge.isEnabled(appContext)
                     }.getOrDefault(false),
                     assistantRoleAvailable = assistantAvailable,
