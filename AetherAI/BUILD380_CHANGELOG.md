@@ -150,7 +150,7 @@ After the five source/UI trims, the app production Kotlin file count is 127 (bas
 - Documented ML Kit GenAI Decisions API Alpha as a future structured intent/capability router only. It is supported on Gemini Nano 4 devices, has no SLA, and cannot grant permissions or execute tasks. No Alpha dependency is added to production.
 - Documented Google Play services LiteRT runtime for compact CPU/GPU models; it may save up to ~8 MB of runtime/accelerator payload, but it is not a replacement for LiteRT-LM's LLM runtime or standalone NPU path.
 - Play for On-device AI packs are now the preferred model-weight delivery option for a future Play App Bundle release. The explicit verified download/import route remains necessary for GitHub APK/sideload installs.
-- KSP 2.3.15's official compatibility matrix explicitly stops at Kotlin Gradle Plugin 2.4.x; Kotlin 2.5.0 remains deferred until a compatible KSP release exists.
+- Kotlin/KSP research was corrected: KSP 2.3.15 is version-decoupled and the official quickstart explicitly shows Kotlin 2.5.0 + KSP 2.3.15, while the KSP overview compatibility table still lists 2.4.x as its maximum. This is a documentation inconsistency, not a confirmed blocker; test the full project and processors in an isolated canary before production upgrade. AGP 9.6.0 is newest stable but requires Gradle 9.9.3; AGP 9.4.0 + Gradle 9.6.0 is the safer first Kotlin 2.5 canary because it fits the published KGP matrix.
 
 
 ## LiteRT-LM lifecycle and model-vault hardening — 2026-12-17
