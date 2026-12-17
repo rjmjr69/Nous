@@ -14,6 +14,9 @@ import java.util.UUID
  * to NousAgentToolRuntime.executeReadOnlyCall, which independently checks owner session, guest
  * state, registration, risk, schema, original intent, approval and result verification.
  */
+internal fun <T> exactlyOneFunctionGemmaProposal(calls: List<T>): List<T> =
+    if (calls.size == 1) calls else emptyList()
+
 fun interface FunctionGemmaInference {
     suspend fun propose(
         modelFile: File,
@@ -76,7 +79,7 @@ class FunctionGemmaToolRouter(
     }.getOrDefault(false)
 
     companion object {
-        const val MAX_INTENT_CHARS = 4_000
+        const val MAX_INTENT_CHARS = 512
         const val MAX_TOOLS = 4
         const val MIN_MODEL_BYTES = 1_000_000L
         const val MAX_MODEL_BYTES = 1_000_000_000L
