@@ -40,7 +40,7 @@ class A2aAgentCardHttpClientTest {
             .build()
 
         server = MockWebServer()
-        server.useHttps(serverCertificates.sslSocketFactory(), false)
+        server.useHttps(serverCertificates.sslSocketFactory())
         server.start()
         cardUrl = "https://agent.example.com:${server.port}/.well-known/agent-card.json"
         client = OkHttpClient.Builder()
@@ -56,7 +56,7 @@ class A2aAgentCardHttpClientTest {
 
     @After
     fun tearDown() {
-        server.shutdown()
+        server.close()
     }
 
     @Test
@@ -75,9 +75,9 @@ class A2aAgentCardHttpClientTest {
         assertEquals("Research Agent", profile.name)
         assertNotNull(request)
         assertEquals("GET", request?.method)
-        assertEquals("application/json", request?.getHeader("Accept"))
-        assertNull(request?.getHeader("Authorization"))
-        assertNull(request?.getHeader("Cookie"))
+        assertEquals("application/json", request?.headers?.get("Accept"))
+        assertNull(request?.headers?.get("Authorization"))
+        assertNull(request?.headers?.get("Cookie"))
         assertFalse(profile.executionAuthorized)
         assertFalse(profile.costIsVerifiedFree)
     }
