@@ -19,7 +19,7 @@
 - Continuity run 49982693143, job 154067305541: passed.
 - Android Full/Lite run 49982693050: pending/queued at last check; no artifact yet.
 - Process-death/no-replay run 49982693079, job 154067337581: in progress.
-- Previous run 49982501254? was superseded by subsequent source commits; do not use it as current evidence.
+- Earlier checks on c96bb847 were superseded by the later CI workflow and capability-diagnostic source commits; use only exact-head evidence for the latest branch commit.
 
 **Code work since the previous checkpoint:**
 - Qwen3 download now requires Wi-Fi/unmetered by default and a distinct explicit mobile-data consent action for the 347 MB transfer.
