@@ -78,3 +78,8 @@ Older project-map snapshots are retained in docs/archive/NOUS_PROJECT_MAP_HISTOR
 - The app has a broad device-permission surface. Keep each permission tied to a documented core capability, owner authorization and a negative test.
 - The project has separate provider and MCP networking stacks. Apply the same credential, redirect, timeout and DNS policy to every stack.
 - Mainline CI and GitHub branch protection are distinct. A passing workflow is not a merge barrier unless the repository rules require its check.
+
+
+## Zero-key install-and-use mission (2026-12-16)
+
+NOUS must work after installation without requiring developer API keys or provider configuration. First-run setup is visual and permission-focused. Prefer deterministic built-in/device functions, then runtime-detected Android AICore/Gemini Nano, then an optional user-approved LiteRT-LM model, then owner-connected remote services. Remote data egress, account requirements and costs must be explicit and authorized. No hidden shared API key/proxy. See Android Agent Bridge Research and Roadmap for compatibility and acceptance gates.
