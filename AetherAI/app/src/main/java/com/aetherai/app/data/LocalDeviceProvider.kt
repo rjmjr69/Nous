@@ -30,8 +30,8 @@ import kotlinx.coroutines.job
 import kotlinx.coroutines.ensureActive
 
 enum class LocalAcceleratorMode(val id: String, val label: String) {
-    AUTO("auto", "Auto (available accelerators)"),
-    NPU("npu", "NPU (requires Qualcomm QAIRT / QNN runtime)"),
+    AUTO("auto", "Auto (model/runtime-aware)"),
+    NPU("npu", "NPU (requires QAIRT / QNN and a matching SoC model)"),
     GPU("gpu", "GPU (OpenCL)"),
     CPU("cpu", "CPU (ARM NEON)");
 
@@ -864,15 +864,22 @@ class LocalDeviceProvider(
                 names.any { it.startsWith("libQnnHtp") && it.endsWith("Stub.so") }
         }
 
+        fun isNpuOptimizedModel(fileName: String, socHint: String): Boolean {
+            val deviceSoc = Regex("sm\\d{4}").find(socHint.lowercase())?.value ?: return false
+            val modelSoc = Regex("sm\\d{4}").find(fileName.lowercase())?.value ?: return false
+            return deviceSoc == modelSoc
+        }
+
         fun buildBackendCandidates(
             mode: LocalAcceleratorMode,
             socHint: String = "",
-            npuRuntimeAvailable: Boolean = false
+            npuRuntimeAvailable: Boolean = false,
+            npuModelCompatible: Boolean = false
         ): List<LocalAcceleratorMode> {
             val socLower = socHint.lowercase()
             val isQualcomm = socLower.contains("qualcomm") ||
                 socLower.contains("sm8") || socLower.contains("snapdragon")
-            val useNpu = npuRuntimeAvailable && isQualcomm
+            val useNpu = npuRuntimeAvailable && isQualcomm && npuModelCompatible
             val acceleratedCandidates = if (useNpu) {
                 listOf(LocalAcceleratorMode.NPU, LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU)
             } else {
