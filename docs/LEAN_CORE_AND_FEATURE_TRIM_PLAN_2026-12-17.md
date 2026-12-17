@@ -216,3 +216,10 @@ The current AetherAI/app/proguard-rules.pro includes the broad rule **-keep clas
 6. **P3 — add Baseline Profiles** to improve startup and common interaction latency after correctness and crash stability are green.
 
 No APK-size saving is claimed by this audit. Current Build378 verified sizes remain the comparison baseline until Build380 artifacts complete.
+
+
+## LiteRT-LM engine and model-vault safety audit — 2026-12-17
+
+Upstream Android guidance requires Engine and Conversation thread confinement. Build380 now owns each loaded LiteRT-LM Engine on one dedicated single-thread dispatcher; model initialization, Conversation creation/streaming and Engine.close are serialized. Unload waits for active generation, new work is rejected after close starts, initialization cancellation propagates, and the dispatcher is shut down after close. A failed initialize() is discarded rather than closed, matching the documented AutoCloseable contract.
+
+Model import is cancellable between 64 KB chunks, capped at 6 GB, and preserves 512 MB free internal storage. Deleting a selected model clears its selected path and waits for engine shutdown before removing the file from the private vault. A regression test covers close waiting for active work and rejecting later operations. This is reliability and lifecycle hardening; no APK-size savings are claimed.
