@@ -2,7 +2,8 @@
 set -euo pipefail
 
 PKG="${1:-com.aetherai.app}"
-COMPONENT="$PKG/.agent.AgentCrashProbeService"
+COMPONENT="$PKG/com.aetherai.app.agent.AgentCrashProbeService"
+LAUNCHER="$PKG/com.aetherai.app.agent.AgentCrashProbeLauncherActivity"
 RUN_ID="$(python3 -c 'import uuid; print(uuid.uuid4())')"
 NO_BACKUP="no_backup"
 FIRST_FILE="agent_process_death_probe_${RUN_ID}_first.result"
@@ -56,7 +57,7 @@ wait_for_launcher() {
 start_probe() {
   local action="$1"
   local activity_output
-  if ! activity_output="$(ADB_TIMEOUT_SECONDS=60 adb shell am start -W -n "$PKG/.agent.AgentCrashProbeLauncherActivity" --es probe_action "$action" --es run_id "$RUN_ID" 2>&1)"; then
+  if ! activity_output="$(ADB_TIMEOUT_SECONDS=60 adb shell am start -W -n "$LAUNCHER" --es probe_action "$action" --es run_id "$RUN_ID" 2>&1)"; then
     echo "Unable to launch the debug-only foreground probe bridge: $activity_output" >&2
     capture_diagnostics
     return 1
@@ -79,11 +80,16 @@ start_probe() {
 }
 wait_for_result() {
   local file="$1"
-  local attempt
-  for attempt in $(seq 1 120); do
-    if adb shell run-as "$PKG" /system/bin/ls "$NO_BACKUP/$file" >/dev/null 2>&1; then
-      adb shell run-as "$PKG" /system/bin/cat "$NO_BACKUP/$file"
-      return 0
+  local deadline=$((SECONDS + 120))
+  while (( SECONDS < deadline )); do
+    if ADB_TIMEOUT_SECONDS=5 adb shell run-as "$PKG" /system/bin/ls "$NO_BACKUP/$file" >/dev/null 2>&1; then
+      local result=""
+      # A result-file read can time out after the existence probe succeeds. Do not
+      # turn a failed cat into an empty successful command-substitution result.
+      if result="$(ADB_TIMEOUT_SECONDS=5 adb shell run-as "$PKG" /system/bin/cat "$NO_BACKUP/$file" 2>/dev/null)" && [[ -n "$result" ]]; then
+        printf '%s\n' "$result"
+        return 0
+      fi
     fi
     sleep 1
   done
