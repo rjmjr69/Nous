@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T23:16:00Z",
+  "updated_at_utc": "2026-12-17T23:45:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1108,5 +1108,12 @@
     },
     "branch_protection_read": "403 resource not accessible by integration; verify approval requirement in GitHub repository settings",
     "interpretation": "Live GitHub thread query confirms all 158 inline threads are resolved (87/17/19/26/9). Latest review submissions are COMMENTED, with zero approvals on current heads. Resolved threads are not approval of the current head."
+  },
+  "latest_owner_update": {
+    "date": "2026-12-17",
+    "pr": 205,
+    "branch_head": "updated_by_followup_commit",
+    "summary": "## 2026-12-17 process-death harness hardening  Commits `1311f7ed70e00aa64ae7f8dbaeef79836cbef0a9` and `87121399d419146ec2b8f225b59b24c143ae4737` correct three harness issues: manual invocation always assembles the current Full APK and never silently reuses a stale APK; CI must explicitly set `NOUS_USE_PREBUILT_APK=true` after its fresh prebuild and fails if the APK is absent; missing output directories are handled safely. The PR path filter now includes the Gradle bootstrap document and ADB-readiness helper/tests. Process-death uses API 30 AOSP ATD to avoid the prior Android 15 system-process startup failures. Linux bootstrap and Docs hygiene passed; Android, process-death and Windows checks were running on the exact head at last observation.",
+    "exact_head_validation": "pending"
   }
 }
