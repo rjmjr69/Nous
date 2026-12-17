@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T14:47:00Z",
+  "updated_at_utc": "2026-12-17T14:55:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -38,13 +38,13 @@
     "pr": 210,
     "url": "https://github.com/rjmjr69/Nous/pull/210",
     "branch": "feature/unified-capability-catalog-20261216",
-    "head_sha": "599af8255e7c2fde94967dd63085d1dfbeb27321",
-    "code_head_before_ledger_commit": "599af8255e7c2fde94967dd63085d1dfbeb27321",
+    "head_sha": "3094de6ab7afbacad41096752e69249830dd79cd",
+    "code_head_before_ledger_commit": "3094de6ab7afbacad41096752e69249830dd79cd",
     "base": "main",
     "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
     "main_is_ancestor": true,
     "purpose": "Build380 interoperable assistant integration: keyless Android-managed/local AI, unified read-only capability catalog, hardened private model vault, serialized LiteRT-LM lifecycle, SoC-matched NPU routing and native multi-turn Gemini Nano requests.",
-    "status": "BLOCKED_EXACT_HEAD_ANDROID_UNIT_TEST_FAILURES",
+    "status": "BLOCKED",
     "ahead_behind": {
       "ahead": 376,
       "behind": 0
@@ -53,7 +53,7 @@
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8 APK assembly, SBOM/OSV",
-        "status": "failure",
+        "status": "failed",
         "head_sha": "599af8255e7c2fde94967dd63085d1dfbeb27321",
         "run_id": 49988088708,
         "job_id": 154085005764,
@@ -76,6 +76,28 @@
         "status": "success",
         "head_sha": "599af8255e7c2fde94967dd63085d1dfbeb27321",
         "run_id": 49988088784
+      },
+      {
+        "name": "Android Full/Lite, lint, R8 APK assembly, SBOM/OSV",
+        "status": "in_progress",
+        "head_sha": "3094de6ab7afbacad41096752e69249830dd79cd",
+        "run_id": 50080316450,
+        "job_id": 154398975291
+      },
+      {
+        "name": "Continuity",
+        "status": "in_progress",
+        "head_sha": "53a68f93a0952af6882f6b877c7f51a60b2ba191",
+        "run_id": 50080316437,
+        "job_id": 154398976810,
+        "note": "Failed due to state schema issue; latest state commit repairs candidate status and process_registry records."
+      },
+      {
+        "name": "Process-death/no-replay",
+        "status": "cancelled",
+        "head_sha": "53a68f93a0952af6882f6b877c7f51a60b2ba191",
+        "run_id": 50080316682,
+        "job_id": 154399038610
       }
     ],
     "owner_gates": [
@@ -88,7 +110,7 @@
       "PR #210 consolidates PR #207; do not merge both.",
       "Resolve outdated review threads only after mapping each finding to a current code fix or test."
     ],
-    "next": "Download diagnostics artifact 17086430675 and inspect the three failing Full tests; repair the underlying test/source defects, commit to this same PR branch, then rerun exact-head validation."
+    "next": "Verify the continuity repair, finish the new exact-head Android Full/Lite CI, inspect any new failures, and rerun process-death/docs checks on the latest branch head."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -463,7 +485,7 @@
     "Independent human approval is required before merge.",
     "Do not merge PR #207 separately; it is consolidated into PR #210."
   ],
-  "next_action": "Download diagnostics artifact 17086430675 and inspect the three failing Full tests; repair the underlying test/source defects, commit to this same PR branch, then rerun exact-head validation.",
+  "next_action": "Verify the continuity repair, finish the new exact-head Android Full/Lite CI, inspect any new failures, and rerun process-death/docs checks on the latest branch head.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -602,7 +624,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Repair Build380 PR #210's three failing Full unit tests on the existing branch; inspect diagnostics artifact 17086430675 for stack traces, rerun all exact-head gates, then verify Full/Lite APK metadata and continue physical ARM64 keyless Q&A testing. Keep Kotlin 2.5.0 as an isolated canary after Build380 is stable.",
+  "next": "Verify the continuity repair, finish the new exact-head Android Full/Lite CI, inspect any new failures, and rerun process-death/docs checks on the latest branch head.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -1973,6 +1995,144 @@
       "conclusion": "success",
       "last_checked_at": "2026-12-17T14:47:00Z",
       "next_action": "Continuity passed on exact PR head."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49988088708",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "599af8255e7c2fde94967dd63085d1dfbeb27321",
+      "workflow": "NOUS Android CI — committed source",
+      "job_ids": [
+        "154085005764"
+      ],
+      "status": "completed",
+      "conclusion": "failure",
+      "artifact_ids": [
+        "17086430675"
+      ],
+      "started_at": "2026-12-17T05:59:20Z",
+      "last_checked_at": "2026-12-17T14:55:00Z",
+      "next_action": "Three failing Full unit tests diagnosed; fixes committed to the same PR branch, await fresh exact-head CI."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49988088671",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "599af8255e7c2fde94967dd63085d1dfbeb27321",
+      "workflow": "NOUS Android agent process-death recovery test",
+      "job_ids": [
+        "154085004998"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-17T05:59:20Z",
+      "last_checked_at": "2026-12-17T14:55:00Z",
+      "next_action": "Process-death/no-replay passed on exact PR head."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49988088744",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "599af8255e7c2fde94967dd63085d1dfbeb27321",
+      "workflow": "Docs hygiene",
+      "job_ids": [
+        "154085005110"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-17T05:59:20Z",
+      "last_checked_at": "2026-12-17T14:55:00Z",
+      "next_action": "Docs hygiene passed on exact PR head."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49988088784",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "599af8255e7c2fde94967ddd1dfbeb27321",
+      "workflow": "NOUS Agent Continuity Gate",
+      "job_ids": [
+        "154085005119"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-17T05:59:20Z",
+      "last_checked_at": "2026-12-17T14:55:00Z",
+      "next_action": "Continuity passed on exact PR head."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50080162178",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "73d8e5a6ebb9cb8a60585a3948202fd21ff67b82",
+      "workflow": "NOUS Android CI — committed source",
+      "job_ids": [
+        "154398420912"
+      ],
+      "status": "completed",
+      "conclusion": "failure",
+      "artifact_ids": [],
+      "started_at": "2026-12-17T14:48:33Z",
+      "last_checked_at": "2026-12-17T14:55:00Z",
+      "next_action": "Docs-only commit triggered Android workflow; source verification failed because of malformed continuity ledger, not app source."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50080162228",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "73d8e5a6ebb9cb8a60585a3948202fd21ff67b82",
+      "workflow": "NOUS Agent Continuity Gate",
+      "job_ids": [
+        "154398421472"
+      ],
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-12-17T14:48:33Z",
+      "last_checked_at": "2026-12-17T14:55:00Z",
+      "next_action": "Continuity failure identified: invalid candidate status, missing process_registry started_at/job_ids and one malformed SHA. Corrected in the latest ledger update."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50080316437",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "53a68f93a0952af6882f6b877c7f51a60b2ba191",
+      "workflow": "NOUS Agent Continuity Gate",
+      "job_ids": [
+        "154398976810"
+      ],
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-12-17T14:49:18Z",
+      "last_checked_at": "2026-12-17T14:55:00Z",
+      "next_action": "Same ledger schema failure as run 50080162228; corrected in subsequent state update."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50080316450",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "53a68f93a0952af6882f6b877c7f51a60b2ba191",
+      "workflow": "NOUS Android CI — committed source",
+      "job_ids": [
+        "154398975291"
+      ],
+      "status": "in_progress",
+      "started_at": "2026-12-17T14:49:18Z",
+      "last_checked_at": "2026-12-17T14:55:00Z",
+      "next_action": "Recheck after ledger fix; prior source verification may fail on malformed state."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50080316682",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "53a68f93a0952af6882f6b877c7f51a60b2ba191",
+      "workflow": "NOUS Android agent process-death recovery test",
+      "job_ids": [
+        "154399038610"
+      ],
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-12-17T14:49:18Z",
+      "last_checked_at": "2026-12-17T14:55:00Z",
+      "next_action": "Cancelled by workflow concurrency after newer branch commit; rerun on latest head."
     }
   ],
   "deferred_workstreams": [
