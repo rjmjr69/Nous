@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T20:08:00Z",
+  "updated_at_utc": "2026-12-17T20:12:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -41,80 +41,67 @@
     "pr": 210,
     "url": "https://github.com/rjmjr69/Nous/pull/210",
     "branch": "feature/unified-capability-catalog-20261216",
-    "head_sha": "8c7eea8fc7486dbc78e2e4f9fd30d06c9e0fb8c7",
+    "head_sha": "d4302659d71492cfeb8430da3edfacea892e3f78",
     "code_head_before_ledger_commit": "20f22da7b6bc852910fc457a5b09497727b49c6b",
     "base": "main",
     "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
     "main_is_ancestor": true,
     "purpose": "Build380 keyless-first Android assistant: Gemini Nano where runtime-supported, Full-only optional Qwen3 local inference, safe saved-provider normalization and one-time setup prompt, unified read-only capability catalog, hardened model vault and serialized LiteRT-LM lifecycle.",
-    "status": "GUI_IMPLEMENTED_REVIEW_AND_EXACT_HEAD_CI_REQUIRED",
+    "status": "BLOCKED",
     "ahead_behind": {
-      "ahead": 439,
+      "ahead": 530,
       "behind": 0
     },
     "changed_files": 74,
     "checks": [
       {
-        "name": "Owner ordinary Q&A on Build380 Full",
-        "status": "success",
-        "note": "Owner previously confirmed ordinary questions work on an installed Build380 Full artifact; that artifact predates the new GUI identity."
+        "name": "Android Full/Lite build, unit tests, lint and R8",
+        "status": "failure",
+        "head_sha": "d4302659d71492cfeb8430da3edfacea892e3f78",
+        "run_id": "50146426079",
+        "job_id": "154632212331",
+        "note": "Stopped in source verification because agent-state.json contained unsupported statuses and stale/missing exact-head SHA evidence; Gradle build tasks did not execute."
       },
       {
-        "name": "Aether Seed hybrid identity",
-        "status": "implemented",
-        "head_sha": "20f22da7b6bc852910fc457a5b09497727b49c6b",
-        "note": "Owner-selected concepts 2+3 hybrid; outer rings removed; header simplified; no compile/device verification yet."
-      },
-      {
-        "name": "Android Full/Lite CI",
-        "status": "cancelled",
-        "head_sha": "436e3d75ad2cd03a80678de371f23bcbb54b6b74",
-        "run_id": "50144560886",
-        "job_id": "154625649089",
-        "note": "Cancelled after newer commits superseded the workflow head. No exact-head run visible for 8c7eea8."
-      },
-      {
-        "name": "Process-death/no-replay",
-        "status": "cancelled",
-        "head_sha": "436e3d75ad2cd03a80678de371f23bcbb54b6b74",
-        "run_id": "50144560823",
-        "job_id": "154625685840",
-        "note": "Cancelled after newer commits superseded the workflow head. No exact-head run visible for 8c7eea8."
+        "name": "Continuity ledger validation",
+        "status": "failure",
+        "head_sha": "d4302659d71492cfeb8430da3edfacea892e3f78",
+        "run_id": "50146426148",
+        "job_id": "154632217606",
+        "note": "Same ledger schema/evidence mismatch; correcting schema and exact-head references."
       },
       {
         "name": "Docs hygiene",
         "status": "success",
-        "head_sha": "436e3d75ad2cd03a80678de371f23bcbb54b6b74",
-        "run_id": "50144560915",
-        "job_id": "154625633082",
-        "note": "Passed on earlier head only; must rerun on current head."
+        "head_sha": "d4302659d71492cfeb8430da3edfacea892e3f78",
+        "run_id": "50146426108",
+        "note": "Passed on this PR validation event."
       },
       {
-        "name": "Continuity",
-        "status": "success",
-        "head_sha": "436e3d75ad2cd03a80678de371f23bcbb54b6b74",
-        "run_id": "50144560866",
-        "job_id": "154625632258",
-        "note": "Passed on earlier head only; must rerun on current head."
+        "name": "Process-death/no-replay",
+        "status": "in_progress",
+        "head_sha": "d4302659d71492cfeb8430da3edfacea892e3f78",
+        "run_id": "50146426189",
+        "job_id": "154632212816",
+        "note": "Emulator job still running at last poll."
       },
       {
-        "name": "PR #210 independent review",
-        "status": "blocked",
-        "note": "Live review query returns 23/23 unresolved inline threads and only COMMENTED review submissions; independent human approval is absent."
-      },
-      {
-        "name": "Fresh Build380 APK and owner visual/accessibility acceptance",
+        "name": "Independent PR review",
         "status": "unverified",
-        "note": "Requires exact-head APK containing Aether Seed, metadata/checksum verification, and physical owner-device inspection."
+        "note": "23 inline review threads were reported unresolved and latest reviews were COMMENTED; review approval gate remains open."
+      },
+      {
+        "name": "Fresh Full/Lite APK and owner device acceptance",
+        "status": "unverified",
+        "note": "Requires successful current candidate build artifact and device validation."
       }
     ],
     "owner_gates": [
-      "The current candidate's source correction c2e407f6a1ab7137e16eb1fd5d791261539f1a63 requires a fresh Full/Lite build and owner device acceptance.",
-      "Current docs hygiene passed at 6affabf; continuity and Android CI failed because five ledger check entries had stale head SHA 7c196b2 instead of 782b220. Ledger alignment fix and exact-head reruns are required.",
-      "Process-death/no-replay run 50136439724 was still running at last observation; poll its final result.",
-      "After successful current-head Full/Lite CI, retrieve and inspect a fresh Build380 APK artifact; owner verifies top-right CLOSE, Back, transfer continuation, reopen/progress and explicit Cancel/partial cleanup.",
-      "Research Firebase AI Logic only as a Spark/no-billing POC after owner approval; no cloud egress, billing or credentials are enabled.",
-      "Keep 16 KB compatibility, signing/install compatibility, independent review and Dropbox artifact archiving as open release gates."
+      "Fix the agent-state schema/evidence validation and rerun exact-head Android Full/Lite and continuity gates.",
+      "Poll process-death/no-replay run 50146426189 to terminal state.",
+      "Resolve all live PR #210 review threads and obtain independent approval.",
+      "Retrieve current-head APKs, inspect package/version/size/SHA-256 and verify on owner handset.",
+      "Preserve Build380 as a debug/test candidate until all release and security gates pass."
     ],
     "next": "Fix candidate SHA alignment in check entries [2..6], rerun continuity and Android Full/Lite; poll process-death. Then retrieve a fresh Build380 artifact and complete owner device acceptance. Keep the AI interoperability research implementation stages owner-gated.",
     "artifact_evidence": {
@@ -766,7 +753,7 @@
     "Independent human approval is required before merge.",
     "Do not merge PR #207 separately; it is consolidated into PR #210."
   ],
-  "next_action": "Rerun exact-head continuity and Android Full/Lite after aligning active_integration_candidate.checks[2..6].head_sha to the candidate checkpoint. Poll process-death run 50136439724. Then retrieve fresh APKs if CI passes and continue device acceptance.",
+  "next_action": "Correct the continuity ledger to use only allowed evidence states and exact candidate-head SHA values; then rerun Android Full/Lite and continuity, poll process-death/no-replay, and retrieve the newly built Full/Lite APK artifacts only after successful completion.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -906,7 +893,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Validate the low-idle Aether Sigil change on exact PR #210 head. Poll Full/Lite Android CI and process-death; if green, inspect fresh Build380 APK artifact and metadata, then owner installs on ARM64 device. Continue independent #212/#221/#223 interoperability and permission workstreams; do not let PR #224 compete with #210.",
+  "next": "Correct the continuity ledger to use only allowed evidence states and exact candidate-head SHA values; then rerun Android Full/Lite and continuity, poll process-death/no-replay, and retrieve the newly built Full/Lite APK artifacts only after successful completion.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -927,68 +914,67 @@
   },
   "process_registry": [
     {
-      "kind": "GitHub Actions",
-      "id": "50144560886",
+      "kind": "github_actions",
+      "id": "50146426079",
       "branch": "feature/unified-capability-catalog-20261216",
-      "head_sha": "436e3d75ad2cd03a80678de371f23bcbb54b6b74",
+      "head_sha": "d4302659d71492cfeb8430da3edfacea892e3f78",
       "pr": 210,
       "workflow": "NOUS Android CI — committed source",
       "job_ids": [
-        "154625649089"
+        "154632212331"
       ],
       "status": "completed",
-      "conclusion": "cancelled",
-      "started_at": "2026-12-17T19:59:17Z",
-      "last_checked_at": "2026-12-17T20:07:02Z",
-      "next_action": "rerun against latest PR head after design changes"
+      "conclusion": "failure",
+      "started_at": "2026-12-17T20:08:42Z",
+      "last_checked_at": "2026-12-17T20:12:00Z",
+      "next_action": "Rerun on the corrected continuity ledger."
     },
     {
-      "kind": "GitHub Actions",
-      "id": "50144560823",
+      "kind": "github_actions",
+      "id": "50146426148",
       "branch": "feature/unified-capability-catalog-20261216",
-      "head_sha": "436e3d75ad2cd03a80678de371f23bcbb54b6b74",
-      "pr": 210,
-      "workflow": "NOUS Android agent process-death recovery test",
-      "job_ids": [
-        "154625685840"
-      ],
-      "status": "completed",
-      "conclusion": "cancelled",
-      "started_at": "2026-12-17T19:59:17Z",
-      "last_checked_at": "2026-12-17T20:06:45Z",
-      "next_action": "rerun against latest PR head"
-    },
-    {
-      "kind": "GitHub Actions",
-      "id": "50144560915",
-      "branch": "feature/unified-capability-catalog-20261216",
-      "head_sha": "436e3d75ad2cd03a80678de371f23bcbb54b6b74",
-      "pr": 210,
-      "workflow": "Docs hygiene",
-      "job_ids": [
-        "154625633082"
-      ],
-      "status": "completed",
-      "conclusion": "success",
-      "started_at": "2026-12-17T19:59:17Z",
-      "last_checked_at": "2026-12-17T20:07:02Z",
-      "next_action": "rerun against latest PR head"
-    },
-    {
-      "kind": "GitHub Actions",
-      "id": "50144560866",
-      "branch": "feature/unified-capability-catalog-20261216",
-      "head_sha": "436e3d75ad2cd03a80678de371f23bcbb54b6b74",
+      "head_sha": "d4302659d71492cfeb8430da3edfacea892e3f78",
       "pr": 210,
       "workflow": "NOUS Agent Continuity Gate",
       "job_ids": [
-        "154625632258"
+        "154632217606"
+      ],
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-12-17T20:08:42Z",
+      "last_checked_at": "2026-12-17T20:12:00Z",
+      "next_action": "Rerun after correcting candidate status/check evidence schema."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50146426108",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "d4302659d71492cfeb8430da3edfacea892e3f78",
+      "pr": 210,
+      "workflow": "Docs hygiene",
+      "job_ids": [
+        "154632214004"
       ],
       "status": "completed",
       "conclusion": "success",
-      "started_at": "2026-12-17T19:59:17Z",
-      "last_checked_at": "2026-12-17T19:59:27Z",
-      "next_action": "rerun against latest PR head"
+      "started_at": "2026-12-17T20:08:42Z",
+      "last_checked_at": "2026-12-17T20:12:00Z",
+      "next_action": "No action; passed on the candidate head."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50146426189",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "d4302659d71492cfeb8430da3edfacea892e3f78",
+      "pr": 210,
+      "workflow": "NOUS Android agent process-death recovery test",
+      "job_ids": [
+        "154632212816"
+      ],
+      "status": "in_progress",
+      "started_at": "2026-12-17T20:08:42Z",
+      "last_checked_at": "2026-12-17T20:12:00Z",
+      "next_action": "Poll emulator process-death/no-replay result."
     }
   ],
   "deferred_workstreams": [
