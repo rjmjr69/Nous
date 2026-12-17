@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T19:22:00Z",
+  "updated_at_utc": "2026-12-17T20:30:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -38,7 +38,7 @@
     "pr": 210,
     "url": "https://github.com/rjmjr69/Nous/pull/210",
     "branch": "feature/unified-capability-catalog-20261216",
-    "head_sha": "7c196b23388e3d0723231e45492a03dc537d2e48",
+    "head_sha": "782b220d5377eb5c6db089e73f60bc99007c8b9b",
     "code_head_before_ledger_commit": "c2e407f6a1ab7137e16eb1fd5d791261539f1a63",
     "base": "main",
     "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
@@ -104,7 +104,7 @@
       "Retrieve and inspect a fresh Build380 Full/Lite APK artifact and checksums; owner installs and verifies the actual panel.",
       "Keep 16 KB compatibility, signing/install compatibility, independent review and Dropbox artifact archiving as open release gates."
     ],
-    "next": "Rerun docs hygiene and continuity after the state-ledger schema repair; wait for Android Full/Lite CI and process-death on this exact PR head. Fix any failures, retrieve a fresh APK, then owner verifies the actual download panel exits using top-right CLOSE and Android Back while transfer continues; test reopen/progress and explicit Cancel cleanup.",
+    "next": "Rerun exact-head docs hygiene, continuity, Android Full/Lite, and process-death after the new interoperability research documentation commits. Then continue Build380 artifact/device acceptance; separately implement a runtime AICore capability probe and prepare an isolated Firebase AI Logic Spark-only proof of concept after owner approval.",
     "artifact_evidence": {
       "workflow_run_id": "50108339412",
       "workflow_run_number": 4228,
@@ -145,6 +145,31 @@
       "package": "com.aetherai.app",
       "owner_feedback": "Installed successfully; ordinary questions return answers; NOUS visibly reports its actions/recovery path including agent rollbacks.",
       "limitations": "Does not establish Qwen3 local inference, Gemini Nano availability, or acceptance of the new download-navigation fix."
+    },
+    "documentation_commit_sha": "782b220d5377eb5c6db089e73f60bc99007c8b9b",
+    "research_checkpoint": {
+      "date": "2026-12-17",
+      "report": "docs/FREE_AI_BACKENDS_AND_CHATBOT_INTEROP_RESEARCH_2026-12-17.md",
+      "report_commit": "02f7a0a3f1f90815d09274e04fa4faad37749270",
+      "bridge_research_commit": "1b13e22748d699854fc5b005469c8bfeb391950f",
+      "active_handoff_commit": "4c0d23c373fa045bed1b2c0499ecdf392aac0d55",
+      "roadmap_commit": "782b220d5377eb5c6db089e73f60bc99007c8b9b",
+      "conclusions": [
+        "No supported free background API exists for silently invoking consumer Gemini or ChatGPT app sessions.",
+        "Gemini Nano through ML Kit/AICore is keyless and local only where device runtime supports it; owner handset must be probed and cannot be assumed supported.",
+        "LiteRT-LM remains the local/offline fallback; model downloads remain explicit and tool proposals must be manually mediated by AgentToolRegistry.",
+        "Firebase AI Logic with Gemini Developer API on Spark is the strongest official cloud Gemini candidate without an API key embedded in the APK; App Check, owner cloud-egress consent and no-billing guardrails are required.",
+        "OpenRouter free and Cloudflare Workers AI are limited optional routes; ChatGPT subscription does not include free API usage.",
+        "AppFunctions is an inbound Gemini/system-agent to NOUS bridge; ordinary cross-app invocation remains privileged."
+      ],
+      "implementation_sequence": [
+        "Runtime-probe Gemini Nano/AICore on the actual handset.",
+        "Finish exact-head Build380 validation and owner test.",
+        "Prototype Firebase AI Logic behind AiProvider with Spark-only and hard no-billing enforcement.",
+        "Benchmark LiteRT-LM on-device and retain manual tool-call mediation.",
+        "Later evaluate owner-paired Ollama/LM Studio LAN endpoints and ADK Kotlin as isolated experiments."
+      ],
+      "guardrails": "No provider, Firebase project, key, billing account, permission, endpoint or background service was enabled by research. Consumer-app UI automation, private endpoints, session/cookie reuse and hidden paid fallbacks are prohibited."
     }
   },
   "component_branch_evidence": {
@@ -728,7 +753,7 @@
     "Independent human approval is required before merge.",
     "Do not merge PR #207 separately; it is consolidated into PR #210."
   ],
-  "next_action": "Rerun docs hygiene and continuity after the state-ledger schema repair; wait for Android Full/Lite CI and process-death on this exact PR head. Fix any failures, retrieve a fresh APK, then owner verifies the actual download panel exits using top-right CLOSE and Android Back while transfer continues; test reopen/progress and explicit Cancel cleanup.",
+  "next_action": "Validate the new research documentation at the exact current PR #210 head, then continue Build380 Full/Lite APK and device acceptance. In parallel, prepare an owner-gated AICore runtime probe and Firebase AI Logic Spark-only POC plan; do not enable cloud egress or billing without explicit approval.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
