@@ -9,9 +9,9 @@ NOUS is an interoperable Android assistant and task-execution orchestrator. The 
 ## Mainline and Build380 candidate
 
 - Main: `6c360b88e494770e09a364e6989e048a12eaa951`; latest integrated app remains **Build378 / 1.10.324 / versionCode 378**.
-- Active code PR: [#210](https://github.com/rjmjr69/Nous/pull/210), branch `feature/unified-capability-catalog-20261216`, current PR head **`7e2fea97c4bbcf55ae17d7036839ab57459b02e5`** (documentation refresh), latest source-code head **`5c5e5a70d67f77fc8192f39e38eef644e9cdce19`**, base main, **342 ahead / 0 behind**, 65 changed files. Candidate **Build380 / 1.10.326 / versionCode 380**.
+- Active code PR: [#210](https://github.com/rjmjr69/Nous/pull/210), branch `feature/unified-capability-catalog-20261216`, current PR head **`2105b878e2cbb8ccc2d2d467ef1819256ae6a79f`**, latest source-code head **`5c5e5a70d67f77fc8192f39e38eef644e9cdce19`**, base main, **349 ahead / 0 behind**, 65 changed files. Candidate **Build380 / 1.10.326 / versionCode 380**.
 - Main history is reconciled. The merge commit retains the newer native-role Gemini Nano request-policy tests and the branch is 0 commits behind main.
-- Exact-head CI on `7e2fea97c4bbcf55ae17d7036839ab57459b02e5`: Android Full/Lite `49985496230` **in progress**; process-death/no-replay `49985496429` **in progress**; Docs hygiene `49985496254` **passed**; Continuity `49985496247` **queued**.
+- Exact-head CI on `2105b878e2cbb8ccc2d2d467ef1819256ae6a79f`: Android Full/Lite `49985856556` **in progress**; process-death/no-replay `49985856600` **in progress**; Docs hygiene `49985856536` **passed**; Continuity `49985856609` **in progress**.
 - PR #210 remains open and unmerged. No Build380 APK artifact is verified. Independent human approval remains required.
 
 ## Build380 implementation
