@@ -34,6 +34,8 @@ data class ChatMessage(
     val sourceContextSummary: String = "",
     /** Bounded tool handler outcomes recorded by the app-owned execution loop. */
     val toolExecutionTrace: String = "",
+    /** Tool names and call IDs proposed during this reply; arguments are intentionally excluded. */
+    val toolProposalTrace: String = "",
     /** Ephemeral OpenAI-compatible transcript role; blank preserves legacy behavior. */
     val protocolRole: String = "",
     val toolCalls: List<ProviderToolCall> = emptyList(),
