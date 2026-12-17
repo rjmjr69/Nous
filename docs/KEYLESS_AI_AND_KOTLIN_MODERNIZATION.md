@@ -182,3 +182,79 @@ The unified provider catalog accepts host-supplied exact configured model IDs an
 - LiteRT-LM Android/NPU model compatibility and SM8550 table: https://developers.google.com/edge/litert-lm/android
 - Official gated Gemma 3 1B LiteRT-LM repository and files: https://huggingface.co/litert-community/Gemma3-1B-IT
 - Google Play AI packs for a future Play Store release: https://developer.android.com/google/play/on-device-ai
+
+
+## Deep research refresh — 2026-12-17
+
+### Kotlin 2.5.0 and KSP compatibility: upgrade is blocked, not merely untested
+
+Kotlin 2.5.0 is the latest stable Kotlin release (released 2026-12-02). The current project baseline remains KGP/Compose 2.4.21, AGP 9.1.1, Gradle 9.3.1, KSP 2.3.15 and JDK 21.
+
+The official compatibility matrix confirms:
+- KGP 2.4.20–2.4.21 supports Gradle 7.6.3–9.7.0 and AGP 8.5.2–9.3.1. The current Gradle 9.3.1 / AGP 9.1.1 pair is inside this range.
+- KGP 2.5.0 supports Gradle 8.14–9.8.1 and AGP 8.8.2–9.4.1. The current Gradle and AGP versions also fit this range.
+- **KSP 2.3.15 currently documents KGP support only through 2.4.x.** Therefore KSP 2.3.15 is not yet a supported pairing with Kotlin 2.5.0, despite Gradle/AGP being compatible. The AppFunctions KSP processor is a critical generated-code path.
+
+Decision: do not bump Kotlin alone. Wait for a KSP release explicitly supporting KGP 2.5.x, then upgrade Kotlin + KSP together in a dedicated commit and run AppFunctions code generation, Full/Lite tests, lint, R8, SBOM/OSV, process-death and device acceptance. The current integration should stay on Kotlin 2.4.21 until that gate is met. JDK 21 already satisfies Kotlin 2.5's JDK 17 minimum.
+
+### LiteRT-LM: separate upstream source release from Android Maven artifact
+
+- The latest upstream LiteRT-LM source release observed is **v0.20.2 (2026-12-09)**. Its published notes describe OSS Bazel source-build and Apple Silicon Metal fixes; the release notes say Android CLI prebuilts are available, while the Swift/C API assets remain on v0.20.1.
+- The latest Android Gradle artifact found in Google's Maven listing is **com.google.ai.edge.litertlm:litertlm-android:0.20.1**. There is no confirmed 0.20.2 Android Maven artifact in the repository at this checkpoint.
+- The app already pins 0.20.1 in Full-only dependencies. Keep this explicit pin; do not use latest.release in a production build because that makes dependency resolution non-reproducible.
+- LiteRT runtime 2.4.2 is a separate project/release line from LiteRT-LM 0.20.1. Do not replace the LM dependency with the core runtime version.
+- LiteRT-LM Android initialization can take several seconds and must remain on a background dispatcher. Always close engines and conversations; cache reuse must be keyed to the exact model path and backend. The current LocalEngineHolder uses a mutex and caches the active engine by model path/backend.
+
+### Model compression and distribution strategy
+
+The Qwen3 0.6B INT4 starter remains a separate 347,251,840-byte .litertlm artifact. It is already quantized; wrapping it in another ZIP/GZIP layer does not make the model itself smaller when the inference engine needs the original file, and bundling it in the APK would increase install size. Keep model weights outside the base APK.
+
+The owner-confirmed download now defaults to Wi-Fi/unmetered only. A separate, explicit **Use mobile data · 347 MB** action is required to proceed on a metered connection. Size, SHA-256, storage preflight, cancellation and partial-file cleanup remain mandatory.
+
+For a future Google Play release, Play for On-device AI (beta) can deliver AI packs at install-time, fast-follow or on-demand, with device/RAM targeting and differential updates. Individual AI packs can be up to 1.5 GB compressed. AI packs contain model assets only; Kotlin/native runtime libraries stay in the base or feature modules. This is a Play App Bundle delivery path, not a solution for direct GitHub APK distribution. Keep the verified in-app download/import path for sideloaded test builds until a first-party Play distribution exists.
+
+Model-side size/performance levers, in order:
+1. Select an appropriately sized model per device tier; do not ship a 3–4 GB model to every device.
+2. Use supported weight quantization (INT4 where quality permits) and verify the exact model's runtime/backend compatibility.
+3. Bound context/KV cache to the model's embedded metadata; Qwen3 starter uses 1,280 tokens, not the generic 2,048-token setting.
+4. Avoid loading multiple model engines simultaneously; unload/release the previous engine and cap background inference.
+5. Use Play AI pack targeting for Play releases; use a pinned manifest + digest + explicit download consent for sideloaded releases.
+6. Measure quality, peak RSS, first-token latency, tokens/sec, thermal throttling and battery on physical devices before declaring a model a recommended default.
+
+### APK / DEX / native size optimization findings
+
+The current app already enables release R8 minification and resource shrinking, and has an ARM64-only production ABI filter. The Full flavor alone includes LiteRT-LM; Lite excludes that runtime. Preserve those boundaries.
+
+Important current R8 finding: AetherAI/app/proguard-rules.pro contains the broad rule **-keep class com.aetherai.app.data.** { *; }**. This retains every class and member in the data package and can prevent R8 from removing or optimizing otherwise unreachable code. It is a high-value audit target, but **must not be deleted blindly**: first inventory reflection, persisted class-name references, serializers, encrypted backup/restore schemas, and native/JNI entry points; replace it with narrow keep rules backed by tests; compare mapping/usage reports and run Full/Lite release tests before accepting the size change.
+
+Current AGP 9.1 already benefits from R8 class repackaging by default. AGP 9.0+ performs optimized resource shrinking when release resource shrinking is enabled. Do not copy the newer AGP 9.3 optimization DSL into the current AGP 9.1 build; upgrade AGP separately if/when that DSL is adopted.
+
+Further safe measurement-led levers:
+- Use APK Analyzer / apkanalyzer to attribute DEX, resources, assets and native libraries; compare Full vs Lite and previous release.
+- Inspect the resolved runtime dependency graph and duplicate transitive artifacts before removing any direct dependency. Ktor is currently required by the MCP SDK transport; WorkManager backs scheduled automation; DataStore, Tink, AndroidX Browser and ML Kit have active call sites.
+- Keep debug symbols in diagnostic artifacts, not release native libraries; validate any native stripping against crash diagnostics and 16 KB page-size requirements.
+- Consider App Bundle ABI/density/language splits for Play distribution. Continue publishing direct Full/Lite APKs for GitHub/sideload testing.
+- Avoid frame-by-frame bitmap animation and oversized bitmap resources; use vector assets where practical. Do not mistake source-file byte reductions for packaged APK savings.
+- Add Baseline Profiles for startup/interaction performance after the build stabilizes; this is primarily a performance improvement, not a substitute for size analysis.
+- Keep printusage and printseeds evidence, but use generated R8 usage/mapping output to justify any new keep-rule narrowing.
+
+### Firebase AI Logic and ownerless key setup
+
+Firebase AI Logic's current Android setup uses Firebase BoM 35.3.0 and com.google.firebase:firebase-ai; the official setup also includes App Check. App Check was automatically enforced for Firebase AI Logic projects on 2026-11-02. This remains a possible managed-proxy route without per-user Gemini API keys, but requires a real owner-controlled Firebase project, app registration, production attestation, quotas, privacy controls and Free Only enforcement. No placeholder Firebase config or debug App Check token may be committed. The repository has no verified Firebase project configuration, so implementation remains blocked on owner-provided project setup.
+
+### Primary sources
+
+- Kotlin release history: https://kotlinlang.org/releases.html
+- Kotlin Gradle compatibility matrix: https://kotlinlang.org/docs/gradle-configure-project.html
+- Kotlin 2.5.0 changes: https://kotlinlang.org/docs/whatsnew25.html
+- KSP supported KGP matrix: https://kotlinlang.org/docs/ksp-overview.html
+- KSP releases: https://github.com/google/ksp/releases
+- LiteRT-LM releases: https://github.com/google-ai-edge/LiteRT-LM/releases
+- LiteRT-LM Android Gradle setup and lifecycle: https://developers.google.com/edge/litert-lm/android
+- Android R8 optimization: https://developer.android.com/topic/performance/app-optimization/enable-app-optimization
+- Android app size reduction: https://developer.android.com/topic/performance/reduce-apk-size
+- APK Analyzer: https://developer.android.com/studio/debug/apk-analyzer
+- Baseline Profiles: https://developer.android.com/topic/performance/baselineprofiles/overview
+- Play for On-device AI: https://developer.android.com/google/play/on-device-ai
+- Firebase AI Logic Android setup: https://firebase.google.com/docs/ai-logic/get-started
+- Firebase App Check: https://firebase.google.com/docs/ai-logic/app-check
