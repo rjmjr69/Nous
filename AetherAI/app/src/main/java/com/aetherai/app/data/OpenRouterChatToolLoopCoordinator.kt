@@ -234,7 +234,7 @@ class OpenRouterChatToolLoopCoordinator(
                             val url = citation["url"]?.toString().orEmpty().take(1_000)
                             if (url.isBlank()) null else "- ${title.ifBlank { "Public source" }}: $url"
                         }?.take(8).orEmpty()
-                        citations.joinToString("\\n").take(2_400)
+                        citations.joinToString("\n").take(2_400)
                     }
                     "nous.fetch_source_preview" -> {
                         listOf("title", "finalUrl", "excerpt").mapNotNull { key ->
@@ -243,14 +243,14 @@ class OpenRouterChatToolLoopCoordinator(
                             if (provenance?.sensitivity == AgentDataSensitivity.PUBLIC && !value.isNullOrBlank()) {
                                 "$key: $value"
                             } else null
-                        }.joinToString("\\n").take(2_400)
+                        }.joinToString("\n").take(2_400)
                     }
                     else -> ""
                 }
                 toolTrace += buildString {
                     append("${call.name}: ${result.status} — ${result.message.take(240)}")
                     if (publicSourceDetails.isNotBlank()) {
-                        append("\\nPublic source trace:\\n")
+                        append("\nPublic source trace:\n")
                         append(publicSourceDetails)
                     }
                 }.take(2_800)
