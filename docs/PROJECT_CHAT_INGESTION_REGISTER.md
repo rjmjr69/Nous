@@ -14,6 +14,16 @@ Last inventory: 2026-12-17. Scope: ChatGPT project Library visible to Files; 86 
 | FREE_AI_BACKENDS_AND_CHATBOT_INTEROP_RESEARCH_2026-12-17.md | Repository source; 2026-12-17 | READ_FULL | Binding local/free-first interoperability direction and Android agent project comparisons. |
 | OpenAI official API docs: Responses, Agents, Java SDK, Realtime and Apps SDK | Retrieved 2026-12-17 | READ_FULL | Responses is the agentic API; Java SDK exists but no dedicated Android/Kotlin SDK is listed; Realtime uses short-lived server-issued credentials; Apps SDK runs inside ChatGPT, not as a consumer ChatGPT engine for NOUS. |
 
+## Additional project artifacts and visual sources reviewed
+
+
+| NOUS_Build140_Change_Report_ChatGPT_GPT6.pdf | 2026-11-29; 5 pages | READ_FULL | Build140 changed vault/key/connector security and signing workflow; explicitly documented no Gradle compile, no APK, no device test. Highlighted missing MCP schema discovery/validation, per-tool risk, exact argument review, phone-control call-path and emergency-disarm testing. |
+| AETHER_AI_PROJECT_CHECKPOINT_v1.4.0.md | 2026-11-26; project checkpoint | READ_FULL | Earlier AetherAI baseline: Kotlin/Compose, image streaming bounded at 50MiB, provider capability contract, retry preserving composer, camera saveable state; static checks only, no Gradle build/APK/device test. |
+| AetherAI-v1.4.0-TEST-REPORT.json | 2026-11-26; 12 static checks | READ_FULL | 12 static/archive/config checks passed; build_status NOT RUN. No Android build or APK evidence. |
+| NOUS Futuristic Assistant Showcase.png | 2026-12-05; 1536×1024 | READ_FULL (visual) | Dark OLED-like surface, central luminous glass orb, cyan/teal liquid reflections, minimal chat-first controls. |
+| NOUS: Three AI Assistant Design Directions.png | 2026-12-05; 1672×941 | READ_FULL (visual) | Quiet Core, Context Appears, Quiet Signal. Best direction is Quiet Core + Quiet Signal with Context Appears actions revealed only when task context justifies them. |
+| Three NOUS App UI Concepts.png | 2026-12-05; 1536×1024 | READ_FULL (visual) | Idle prompt, simple composer and stable bottom navigation; contextual suggestions only when useful; preserve clear ready/working status. |
+
 ## Known historical source not yet read
 
 | Source | State | Next action |
