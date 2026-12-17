@@ -313,24 +313,23 @@ class LocalDeviceProviderTest {
 
     @Test
     fun localPromptExcludesToolProtocolAndBoundsHistory() {
-        val history = listOf(
-            ChatMessage(text = "old turn", fromUser = true),
+        val history = (0 until 9).map { index ->
+            ChatMessage(text = "turn-$index " + "x".repeat(1_500), fromUser = index % 2 == 0)
+        } + listOf(
             ChatMessage(
                 text = "secret tool result",
                 fromUser = false,
                 protocolRole = "tool",
                 toolCallId = "call-1"
-            )
-        ) + (0 until 10).map { index ->
-            ChatMessage(text = "turn-$index " + "x".repeat(1_500), fromUser = index % 2 == 0)
-        }
+            ),
+            ChatMessage(text = "current question", fromUser = true)
+        )
 
         val prompt = LocalDeviceProvider.buildConversationPrompt(history)
 
         assertTrue(prompt.length <= 8_000)
-        assertTrue(prompt.contains("turn-9"))
+        assertTrue(prompt.contains("current question"))
         assertTrue(!prompt.contains("secret tool result"))
-        assertTrue(!prompt.contains("old turn"))
     }
 
 }
