@@ -65,7 +65,7 @@ class LiteRtFunctionGemmaInference(
                     currentCoroutineContext().ensureActive()
 
                     val config = ConversationConfig(
-                        systemInstruction = Contents.of(SYSTEM_INSTRUCTION),
+                        systemInstruction = Contents.of(FunctionGemmaPromptBudget.SYSTEM_INSTRUCTION),
                         tools = tools.map { tool(ProposalOnlyOpenApiTool(it)) },
                         automaticToolCalling = false,
                         samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.0)
@@ -140,8 +140,5 @@ class LiteRtFunctionGemmaInference(
 
     private companion object {
         const val MAX_ARGUMENTS_CHARS = 16_384
-        const val MAX_OUTPUT_TOKENS = 64
-        const val SYSTEM_INSTRUCTION =
-            "You are a local function-selection model for NOUS. Choose at most one listed function only when it directly helps fulfill the user's request. Never invent function names or arguments. Do not execute actions, claim an action was completed, or provide a normal chat answer. If no listed function clearly applies or required arguments are missing, return no function call. The NOUS host will validate and authorize any proposal."
     }
 }
