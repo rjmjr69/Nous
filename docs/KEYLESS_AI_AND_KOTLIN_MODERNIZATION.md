@@ -126,7 +126,21 @@ A review against Google's current LiteRT-LM Kotlin Android guide and Android ski
 
 The model vault also waits for any active conversation to finish before unloading/deleting the selected model. It clears the selected path before deletion so a new request cannot select the file while deletion is pending. Model import checks cancellation between 64 KB chunks, enforces a 6 GB ceiling and preserves 512 MB free internal storage.
 
+
+## Latest Google AI Edge Gallery / Prompt API implementation patterns — 2026-12-17
+
+Google AI Edge Gallery Android 1.0.24 (released December 8) is the current reference app release surfaced in the upstream releases page. It now includes Decision Lab, MedGemma 2 and model-management improvements. Its Android MainActivity is about 9 KB / 246 lines and delegates model management, session management, AICore integration and task-specific decisions to dedicated ViewModels and services. NOUS's MainActivity remains substantially larger; the long-term refactor should follow the same separation (UI shell, model manager, provider/session layer, feature ViewModels), not attempt another all-at-once rewrite.
+
+The current ML Kit Prompt API 1.0.0 is GA for streaming, multi-turn content, native system instructions, thinking mode, token counting and model selection. Structured output, function calling and session/prefix caching remain Experimental. NOUS now builds native USER/MODEL Content turns, sends the owner's bounded preferences through SystemInstruction (separate and higher priority than the user message), caps the retained history to 8,000 characters / 10 messages and bounds generated output to 1,024 tokens. Tool/protocol transcripts are excluded from local chat history. This keeps the local model's instruction hierarchy explicit and prevents old tool output from being replayed as user conversation.
+
+Do not adopt ML Kit AgentRunner or Prompt API function calling as the NOUS execution authority. Google AI Edge Gallery's examples show how to connect AppFunctions, but NOUS must continue routing every proposed action through its own capability catalog, owner approval, permission grant, provenance and idempotency gates. AICore can generate or suggest; it must not become the permission broker.
+
 ## References
+
+- Google AI Edge Gallery 1.0.24 release: https://github.com/google-ai-edge/gallery/releases
+- Gallery AICore integration sample: https://github.com/google-ai-edge/gallery/blob/main/Android/src/app/src/main/java/com/google/ai/edge/gallery/runtime/aicore/AICoreModelHelper.kt
+- ML Kit Prompt API GA capabilities and system instructions: https://developers.google.com/ml-kit/genai/prompt/android
+- ML Kit Prompt API request reference: https://developers.google.com/android/reference/kotlin/com/google/mlkit/genai/prompt/GenerateContentRequest
 
 - LiteRT-LM Android lifecycle skill: https://developer.android.com/agents/skills/device-ai/litert/litert-lm/skill
 
