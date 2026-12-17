@@ -127,17 +127,23 @@ object LocalEngineHolder {
             }
             var lastError: Throwable? = null
             for ((label, backend) in candidates) {
-                val initialized = runCatching {
-                    withContext(dispatcher) {
-                        Engine(
-                            EngineConfig(
-                                modelPath = modelPath,
-                                backend = backend,
-                                maxNumTokens = LocalDeviceProvider.maxContextTokensForModel(File(modelPath).name),
-                                cacheDir = context.cacheDir.absolutePath
-                            )
-                        ).also { it.initialize() }
-                    }
+                val initialized: Result<Engine> = try {
+                    Result.success(
+                        withContext(dispatcher) {
+                            Engine(
+                                EngineConfig(
+                                    modelPath = modelPath,
+                                    backend = backend,
+                                    maxNumTokens = LocalDeviceProvider.maxContextTokensForModel(File(modelPath).name),
+                                    cacheDir = context.cacheDir.absolutePath
+                                )
+                            ).also { it.initialize() }
+                        }
+                    )
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (failure: Exception) {
+                    Result.failure(failure)
                 }
                 if (initialized.isSuccess) {
                     val session = ActiveSession(
