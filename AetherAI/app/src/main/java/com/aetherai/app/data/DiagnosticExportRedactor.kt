@@ -30,11 +30,11 @@ object DiagnosticExportRedactor {
         val safeLimit = maxChars.coerceAtLeast(TRUNCATION_MARKER.length)
         var safe = value
             .replace(pemPrivateKey, "[REDACTED PRIVATE KEY]")
-            .replace(bearerCredential, "$1[REDACTED]")
+            .replace(bearerCredential) { match -> match.groupValues[1] + "[REDACTED]" }
             .replace(credentialAssignment) { match ->
                 match.groupValues[1] + match.groupValues[2] + "[REDACTED]"
             }
-            .replace(queryCredential, "$1[REDACTED]")
+            .replace(queryCredential) { match -> match.groupValues[1] + "[REDACTED]" }
             .replace(jwt, "[REDACTED JWT]")
             .replace(recognizableToken, "[REDACTED TOKEN]")
         if (safe.length > safeLimit) {
