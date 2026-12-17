@@ -150,6 +150,11 @@ object LocalEngineHolder {
                         withContext(NonCancellable + dispatcher) { runCatching { engine.close() } }
                     }
                     Result.failure(failure)
+                } catch (failure: Throwable) {
+                    candidateEngine?.let { engine ->
+                        withContext(NonCancellable + dispatcher) { runCatching { engine.close() } }
+                    }
+                    throw failure
                 }
                 if (initialized.isSuccess) {
                     val session = ActiveSession(
