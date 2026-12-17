@@ -17,7 +17,10 @@ The first host-owned adapters are Maps search (bounded plain text only), dialer 
 
 Use supported Android intents, Sharesheet, alarms/reminders, maps/navigation, deep links and official app APIs. Audit every manifest permission against a real feature and request permissions just in time. Do not assume privileged AppFunctions invocation is available to third-party apps.
 
-### 3. Permission and connection intelligence
+### 3. Permission and connection intelligence — policy foundation active
+
+A pure AndroidCapabilityReadinessResolver now distinguishes Android runtime permissions, special Settings access, system-bound services, user-selected URI grants, missing manifest declarations and unsupported API levels. It does not request permissions or grant owner authorization. Next add the live host snapshot provider and contextual task-time UI; never use a first-launch permission sweep.
+
 Detect missing access at task time; explain the reason; request minimum scope; support allow/deny per capability and temporary grants; detect revocation; never make first launch a permission dump.
 
 ### 4. MCP interoperability

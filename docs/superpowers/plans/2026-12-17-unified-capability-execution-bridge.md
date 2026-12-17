@@ -101,3 +101,19 @@ The current tool session can update GitHub repository objects and trigger CI but
 - [ ] Only then extend the adapter set to Sharesheet and allowlisted installed-app launch, with separate data-egress and approval tests.
 
 **Execution note:** tests were committed before production code. No local Gradle checkout is available in this session, and PR #221 targets the PR #210 feature branch; the repository build workflow only runs for pull requests targeting main. The new Android tests therefore remain unverified until the stack is retargeted to main.
+
+
+### Task 5: Add just-in-time Android permission readiness policy
+
+**Files:**
+- Create: AetherAI/app/src/main/java/com/aetherai/app/data/AndroidCapabilityReadinessResolver.kt
+- Test: AetherAI/app/src/test/java/com/aetherai/app/data/AndroidCapabilityReadinessResolverTest.kt
+- Design: docs/superpowers/specs/2026-12-17-android-permission-readiness-design.md
+
+- [x] Specify pure tests for manifest declaration, runtime grant, special settings, system-bound service, user-selected URI and minimum API state.
+- [x] Implement immutable AndroidCapabilityAccessSnapshot and pure AndroidCapabilityReadinessResolver.
+- [x] Keep Android readiness separate from owner grants and the trusted execution registry.
+- [ ] Add a host snapshot provider that reads current package/runtime/special-access state without requesting anything.
+- [ ] Connect task-time readiness results to a single contextual permission explanation in the minimal GUI.
+- [ ] Add instrumentation tests for notification listener, accessibility, unknown-source package install and selected document URI state.
+- [ ] Audit every manifest permission against actual code usage and distribution policy before removing or retaining it.

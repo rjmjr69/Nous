@@ -742,7 +742,7 @@
     "Independent human approval is required before merge.",
     "Do not merge PR #207 separately; it is consolidated into PR #210."
   ],
-  "next_action": "Continue parallel project work: (1) retrieve and verify Build380 Full/Lite artifact 17143677746; (2) finish exact-head bridge/Android adapter CI when PR #210 is integrated; (3) inspect PR #211 process-death failure; (4) continue PR #212 AppFunctions diagnostics; (5) develop next safe Android handoff (Sharesheet) with its own policy tests.",
+  "next_action": "Continue permission intelligence: implement live snapshot provider and contextual task-time UI; audit manifest permissions against actual code and distribution policy. In parallel, finish Android adapter CI after PR #210 merge, verify Build380 APK on device, and resolve emulator process-death ADB reliability PR #222.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -882,7 +882,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Continue parallel project work: (1) retrieve and verify Build380 Full/Lite artifact 17143677746; (2) finish exact-head bridge/Android adapter CI when PR #210 is integrated; (3) inspect PR #211 process-death failure; (4) continue PR #212 AppFunctions diagnostics; (5) develop next safe Android handoff (Sharesheet) with its own policy tests.",
+  "next": "Continue permission intelligence: implement live snapshot provider and contextual task-time UI; audit manifest permissions against actual code and distribution policy. In parallel, finish Android adapter CI after PR #210 merge, verify Build380 APK on device, and resolve emulator process-death ADB reliability PR #222.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -1347,5 +1347,13 @@
     "next": "Run Android CI on main-target PR after PR #210 merge; then verify on physical Android device. Add Sharesheet/app launch only after separate policy and test coverage.",
     "design": "docs/superpowers/specs/2026-12-17-android-intent-capability-adapter-design.md",
     "plan_task": "Task 4 in docs/superpowers/plans/2026-12-17-unified-capability-execution-bridge.md"
+  },
+  "active_permission_readiness_workstream": {
+    "branch": "feature/unified-capability-execution-bridge-20261217",
+    "tests_first_commit": "23bef2c8f9218743e6b6cffea8cfdc2de21855b4",
+    "status": "POLICY_IMPLEMENTED_CI_UNVERIFIED",
+    "design": "docs/superpowers/specs/2026-12-17-android-permission-readiness-design.md",
+    "plan_task": "Task 5 in docs/superpowers/plans/2026-12-17-unified-capability-execution-bridge.md",
+    "next": "Add a live Android access snapshot provider, then wire one just-in-time permission explanation to the conversation UI; do not request permissions automatically."
   }
 }
