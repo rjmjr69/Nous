@@ -3,6 +3,8 @@
 **Observed main:** `5a9aebe42ba0887e8b9835565b41ee45b9c7fadc` (protected; verified from live GitHub).  
 **Latest integrated app:** Build378 / `1.10.324` / versionCode `378`. Build381 and Build382 remain branch candidates, not mainline releases.
 
+**PR #234 checkpoint refs:** code/test correction commit `86f9882aecd7af27b822760e2161c21de7906363`; follow-up handoff documentation commit `ab31c4a5466d16d05103d47c5bdc8ab59bdcce03`. The next workflow run must validate the current PR merge ref, not either older candidate SHA in isolation.
+
 **Latest CI remediation — 2026-12-17 23:28 UTC:** PR #234 exact-head Android CI run `50182812125` failed in the committed-source contract suite before Gradle tests because `ci/test_build378_acceptance_contract.py` still asserted Build381 / `1.10.327`, while the stacked integration's `AetherAI/app/build.gradle.kts` is Build382 / `1.10.328`. Updated the contract in commit `86f9882aecd7af27b822760e2161c21de7906363` to assert versionCode 382 and versionName 1.10.328. Docs hygiene `50182812117`, continuity `50182812155`, and process-death `50182812150` passed on the prior code head `9a8d1f5f89be381dc43320927175274fcda153c0`; rerun all exact-head gates on the new commit. This is a stale acceptance-test expectation, not an Android compilation or app runtime failure.
 
 ## Current-main descendants
