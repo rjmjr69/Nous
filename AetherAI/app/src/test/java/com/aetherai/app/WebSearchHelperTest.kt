@@ -6,6 +6,18 @@ import org.junit.Test
 
 class WebSearchHelperTest {
     @Test
+    fun rejectedUnterminatedAttributeCannotContributeMetadataSummary() {
+        val html = "<p>safe prefix</p><div title='unterminated <meta name='description' content='unsafe suffix'>"
+
+        val result = WebSearchHelper.htmlToReadableTextWithStatus(html)
+
+        assertTrue(result.malformedInput)
+        assertTrue(result.text.contains("safe prefix"))
+        assertFalse(result.text.contains("unsafe suffix"))
+        assertFalse(result.text.contains("Summary:"))
+    }
+
+    @Test
     fun commentMarkersInsideQuotedAttributesDoNotRemoveVisibleText() {
         val html = """<img alt="<!--"><p>visible</p><img alt="-->">"""
         val readable = WebSearchHelper.htmlToReadableText(html)
