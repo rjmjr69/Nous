@@ -12234,7 +12234,7 @@ private fun NousAdaptiveContextInspector(
     }
 }
 
-private fun isNousToolInventoryQuestion(prompt: String): Boolean {
+internal fun isNousToolInventoryQuestion(prompt: String): Boolean {
     val q = prompt.trim().lowercase().replace(Regex("\\s+"), " ")
     return q.length <= 180 && (
         Regex("\\bwhat (?:tools|capabilities) (?:does|do) nous (?:have|possess|include|support)\\b").containsMatchIn(q) ||
