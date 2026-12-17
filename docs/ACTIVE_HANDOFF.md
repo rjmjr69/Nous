@@ -1,3 +1,9 @@
+# Latest exact-head status — December 17, 2026, 21:45 UTC
+
+**Current PR #210 documentation head:** `f6d70fa79fb06f6c1df0388d6c12eef29131b05b`. Binding Decision 0001 and expanded project scan are now recorded in this branch. On this head, Docs hygiene run `50138945180` and Continuity run `50138945229` passed; Android Full/Lite run `50138945179` was queued and process-death run `50138945238` was in progress at last observation. Do not use older artifact `17137514165` as proof of the download-guide fix; it predates the current code checkpoint. A fresh exact-head artifact is not yet verified.
+
+**Other exact-head lanes:** #221 and #223 all four gates passed. #211 and #212 contain review-driven code changes and have Android Full/Lite and process-death checks in progress; docs and continuity passed. #205 now includes the #222 emulator ADB recovery helper and test; Linux and Windows bootstrap gates, docs and continuity passed, while Android and process-death were in progress. #222's process-death/docs/continuity gates passed.
+
 # NOUS current binding decision and comparative research — 2026-12-17
 
 **Binding owner decision:** [Decision 0001 — NOUS Interoperable Agent Orchestrator](decisions/0001-interoperable-agent-orchestrator.md). It applies across every branch and supersedes conflicting integration suggestions.
