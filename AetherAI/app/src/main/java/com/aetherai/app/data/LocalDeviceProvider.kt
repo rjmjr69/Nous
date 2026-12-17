@@ -21,6 +21,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.DisposableHandle
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
@@ -196,6 +197,7 @@ class LocalDeviceProvider(
             val target = File(modelDirectory, STARTER_MODEL_FILE_NAME)
             val partial = File(modelDirectory, "$STARTER_MODEL_FILE_NAME.download")
             var connection: HttpURLConnection? = null
+            var cancellationRegistration: DisposableHandle? = null
             try {
                 if (target.isFile && target.length() == STARTER_MODEL_SIZE_BYTES &&
                     sha256Hex(target).equals(STARTER_MODEL_SHA256, ignoreCase = true)
@@ -219,6 +221,9 @@ class LocalDeviceProvider(
                     setRequestProperty("User-Agent", "NOUS-Android")
                 }
                 connection = activeConnection
+                cancellationRegistration = currentCoroutineContext().job.invokeOnCompletion { cause ->
+                    if (cause is CancellationException) activeConnection.disconnect()
+                }
                 val responseCode = activeConnection.responseCode
                 require(responseCode == HttpURLConnection.HTTP_OK) {
                     "Model download server returned HTTP $responseCode."
@@ -274,9 +279,11 @@ class LocalDeviceProvider(
                 partial.delete()
                 throw cancelled
             } catch (failure: Exception) {
+                currentCoroutineContext().ensureActive()
                 partial.delete()
                 Result.failure(failure)
             } finally {
+                cancellationRegistration?.dispose()
                 connection?.disconnect()
             }
         }
