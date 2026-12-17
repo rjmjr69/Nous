@@ -380,3 +380,12 @@ Routing target: deterministic local capabilities -> runtime-available AICore/Gem
 ## Local model delivery without manual file import
 
 The Full flavor already has LiteRT-LM but currently requires the owner to import a .litertlm file manually. For the eventual Google Play release, evaluate Play for On-device AI (beta) AI packs with on-demand delivery and device/RAM targeting. This keeps model weights out of the base APK, supports managed updates and shows download state; model packs may be hundreds of MB, so expose exact size, storage/RAM preflight and explicit cellular consent. AI packs are Play App Bundle delivery only and do not solve direct GitHub APK sideloading. Keep manual import for now; add a separate verified SHA-256/license manifest download path only after its hosting, authenticity and consent design are ready. Gemini Nano/AICore remains the first local route when runtime AVAILABLE. No Galaxy S23 Ultra compatibility claim without on-device testing.
+
+
+## Build380 immediate keyless-device milestone
+
+For Qualcomm SM8550 / Snapdragon 8 Gen 2 devices, Google LiteRT-LM documents a Gemma 3 1B NPU model (~657 MB, 1,280-token context) and a generic CPU/GPU model (~584 MB). The official Hugging Face model is gated by Gemma terms/account acceptance, not by a Gemini API key. Current NOUS does not package matching QAIRT/QNN/Qualcomm dispatch libraries, so NPU execution is not yet supported/claimed. Prioritize a browser handoff to the official model page and explicit model import, then validate generic GPU/CPU inference on the owner device.
+
+Correct the local model catalog before recommending it: replace the stale Gemma 3 1B size estimate with the official generic model file/size; recommend the 1B model for 6–9 GB devices, Gemma 4 E2B only for higher-memory devices, and E4B only for very high-memory devices. Show licence requirement, exact file size, storage/RAM preflight and explicit import consent. Keep model weights outside the base APK. The current manual import path remains until the new flow is implemented and tested.
+
+Build380 / 1.10.326 is the active PR #210 candidate. Build379 / 1.10.325 remains the separate PR #207 routing-repair artifact. Do not reuse Build379 version metadata for Build380.
