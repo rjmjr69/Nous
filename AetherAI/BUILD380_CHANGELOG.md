@@ -119,3 +119,13 @@ Removed the unused PromptTemplateLibrary source file after repository-wide code 
 ## Lean-core source metrics — 2026-12-17
 
 After the five source/UI trims, the app production Kotlin file count is 127 (baseline 130), and MainActivity is 686,715 bytes (baseline 692,335). Deleted production files: QuantumCircuitSimulator.kt, GitHubAppBuilder.kt and PromptTemplateLibrary.kt. SocialHubHelper now provides native text sharing only. Direct runtime dependency declarations remain 16; reviewed dependencies have active call sites. These are source metrics, not APK size savings. Full/Lite APK Analyzer, R8, DEX/native/resource breakdown and exact artifact hashes remain pending.
+
+
+## 2026-12-17 follow-up hardening and research
+
+- Qwen3 starter downloads now require an unmetered network by default. The confirmation dialog offers a separate, explicit **Use mobile data · 347 MB** action. The downloader enforces this policy itself, so UI state alone cannot bypass the guard. A pure policy regression test covers unmetered, metered-denied and metered-owner-approved cases.
+- Cancellation disconnects the active HTTP connection, propagates coroutine cancellation, and deletes partial files. The exact byte count and SHA-256 remain required before the model is accepted.
+- Kotlin 2.5.0 remains deferred because KSP 2.3.15 currently documents compatibility only through Kotlin Gradle Plugin 2.4.x. Upgrade Kotlin and KSP together only after a KSP release explicitly supports 2.5.x.
+- LiteRT-LM 0.20.2 is the latest upstream source release, but the latest Android Maven artifact currently verified is 0.20.1; keep the pinned Android dependency until a 0.20.2 Android artifact is published.
+- A deep optimization audit identifies the broad data-package ProGuard keep rule as a likely R8 shrink blocker. It is intentionally not removed until reflection, serialization, backup/restore and native-entry contracts are mapped and regression-tested.
+- No Build380 APK size reduction or model inference success is claimed until exact-head APK Analyzer/R8 evidence and physical-device acceptance are available.
