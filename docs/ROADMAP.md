@@ -49,7 +49,7 @@
 
 ---
 
-## Superseding live checkpoint — 2026-12-17 01:47 UTC
+## Historical checkpoint — superseded by the 2026-12-17 04:57 UTC checkpoint
 
 - Main baseline remains `d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed`; latest integrated app remains Build378 / 1.10.324 / versionCode 378.
 - PR #207 (`fix/stale-tool-transcript-routing-mainline-20261216`) is the current Build379 candidate at exact head `7f8a2c6f14ef5829aee0b41ba64833934c686ca4`, base d0370f8. Exact-head Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV, docs hygiene, continuity and process-death/no-replay all passed (Android run 49894030739; docs 49894027785; continuity 49894027734; process-death 49894028081). Six of six review threads are resolved; no independent approving review is recorded. Do not merge or call it a released build yet.
@@ -389,26 +389,18 @@ Enforced by: (test path, CI check, or setting)
 6. `release` — tag-triggered, produces signed artifacts with checksums and attestation.
 
 
-## Live interoperability implementation checkpoint — 2026-12-17
+## Historical interoperability checkpoint — superseded 2026-12-17
 
-- **PR #208:** accepted mission and deeper ecosystem research; exact-head docs hygiene and continuity gates passed (runs 49955097232 and 49955097252).
-- **PR #209:** first code foundation, draft dependent on PR #207. Extends existing CapabilityDescriptor/CapabilityGapAnalyzer, adds UnifiedCapabilityCatalog plus AgentToolRegistry and ProviderCatalog sources, and adds trust/privacy/availability tests. Exact-head CI pending until parent PR #207 is merged and this PR is retargeted to main.
-- **Next:** AppFunctions and MCP cached catalog sources; optional FunctionGemma 270M local tool-router POC; then bounded A2A client. Do not add ADK Kotlin modules to the APK until LiteRT-LM/MCP dependency versions and Android target support are compatible.
-- **Release discipline:** Build378 remains latest integrated release; Build379 is a CI-passing candidate but still requires independent review and physical Galaxy S23 acceptance.
+The following PR #209 status was accurate when written but is no longer the live work queue. PR #209 was closed as superseded and its capability-catalog implementation is carried in PR #210. Do not retarget or wait for PR #209.
 
+## Current implementation status — live status is maintained above and in agent-state.json
 
-### PR #209 update — 2026-12-17
-
-The capability catalog draft now includes AppFunctions and MCP sources in addition to AgentToolRegistry and ProviderCatalog. The AppFunctions source repeats the live exposure gate and read-only/free/no-permission/no-connection filters. The MCP source uses cached definition fingerprints and only projects host-authored Context7/Penpot read-only workflows as executable; unknown tools remain unimplemented. Exact head `90a9aeaf0d18f283298af54b820cd24101d9be3a`, base PR #207; CI has not run yet.
-
-
-## Current implementation status — 2026-12-17
-
-- **PR #210:** consolidated Build379 reliability fixes with unified capability catalog and AgentToolRegistry, ProviderCatalog, AppFunctions and MCP source adapters. Initial compile failure in a nullable fingerprint assertion was fixed on exact head `c2ab9d1b96265b20fb6b04e65bfd89a3bccea40f`; Full/Lite CI and process-death recovery are rerunning. Docs hygiene and continuity pass on this head.
-- **PR #211:** separate optional FunctionGemma local-router POC. Existing FunctionGemma 270M catalog entry and LiteRT-LM 0.20.1 dependency reused. The local model can propose one read-only tool call only; NOUS remains the executor. Full/Lite CI and process-death recovery are running; docs hygiene passed.
-- **PR #207:** original Build379 reliability PR remains open pending PR #210 validation; if #210 passes, close #207 as superseded to avoid duplicate merges.
-- **PR #208:** mission/research documentation; latest docs-only ledger/handoff changes need exact-head rerun before merge.
-- **Next:** finish both PR validations, add dedicated FunctionGemma model-path settings/import and benchmark gates, then continue A2A v1.0.0 and Google Connected Apps device acceptance.
+- PR #210 is the active Build380 integration candidate; its exact head, version, CI runs and review status are recorded in the current top checkpoint and `docs/agent-state.json`.
+- PR #211 is a separate optional FunctionGemma proposal-only POC. Android Full/Lite CI passed on its recorded head; process-death failed because the hosted emulator/ADB foreground probe did not start reliably. It is not accepted for automatic routing.
+- PR #212 is a diagnostics-only Android assistant-role/AppFunctions probe. A RoleManager API-level lint issue was fixed; exact-head CI reruns are pending.
+- PR #207 is the original Build379 reliability PR whose work is consolidated into PR #210. Do not merge both.
+- PR #208 is the mission/research documentation PR; the exact tested SHA and current docs/continuity status are maintained in `docs/agent-state.json`. Earlier passing runs on older SHAs are historical evidence only.
+- **Next:** complete exact-head PR #210 validation and owner-device acceptance; keep PR #211/#212 independent checks moving; finish docs review remediation; then reconcile and close superseded PRs without deleting unique unmerged work.
 
 
 ## Additional interoperability constraints — 2026-12-17
