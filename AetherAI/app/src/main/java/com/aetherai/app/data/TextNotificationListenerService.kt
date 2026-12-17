@@ -58,9 +58,9 @@ class TextNotificationListenerService : NotificationListenerService() {
     override fun onNotificationRemoved(sbn: StatusBarNotification?) {
         super.onNotificationRemoved(sbn)
         sbn ?: return
-        val alertId = "${sbn.packageName.orEmpty()}|${sbn.key}"
-        alerts.removeAll { it.id == alertId }
-        replyHandles.remove(alertId)
+        val alertPrefix = "${sbn.packageName.orEmpty()}|${sbn.key}|"
+        alerts.removeAll { it.id.startsWith(alertPrefix) }
+        alerts.filter { it.id.startsWith(alertPrefix) }.forEach { replyHandles.remove(it.id) }
     }
 
     private fun recordNotification(sbn: StatusBarNotification) {
@@ -106,7 +106,7 @@ class TextNotificationListenerService : NotificationListenerService() {
             }
         }
 
-        val alertId = "${pkg}|${sbn.key}"
+        val alertId = "${pkg}|${sbn.key}|${sbn.postTime}"
         val alert = CapturedTextAlert(
             id = alertId,
             packageName = pkg,
