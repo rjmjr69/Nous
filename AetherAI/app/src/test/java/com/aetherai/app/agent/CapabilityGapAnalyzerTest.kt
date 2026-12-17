@@ -70,3 +70,59 @@ class CapabilityGapAnalyzerTest {
         }
     }
 }
+    @Test
+    fun remoteOnlyDiagnosisRequiresRemoteCandidateToMeetAllOtherConstraints() {
+        val remoteTextOnly = CapabilityDescriptor(
+            id = "audio.remote.text",
+            title = "Remote text model",
+            description = "Cannot process audio.",
+            tags = setOf("speech", "transcription"),
+            state = CapabilityState.READY,
+            source = CapabilitySource.CONNECTED_SERVICE,
+            protocol = CapabilityProtocol.HTTPS_API,
+            endpointOrigin = "https://api.example.com",
+            executionLocation = CapabilityExecutionLocation.REMOTE,
+            dataEgress = CapabilityDataEgress.OWNER_DATA_ALLOWED,
+            trust = CapabilityTrust.OWNER_APPROVED,
+            supportedModalities = setOf("text")
+        )
+        val requirement = CapabilityRequirement(
+            id = "audio.transcribe",
+            goal = "Transcribe audio locally",
+            tags = setOf("speech", "transcription"),
+            requireLocalExecution = true,
+            requiredModalities = setOf("audio")
+        )
+        val result = analyzer.analyze(requirement, listOf(remoteTextOnly))
+        assertEquals(CapabilityResolutionKind.NEEDS_IMPLEMENTATION, result.kind)
+        assertFalse(result.explanation.contains("Only remote capabilities match"))
+    }
+
+    @Test
+    fun remoteOnlyDiagnosisIsUsedWhenRemoteCandidateMeetsOtherConstraints() {
+        val remoteAudio = CapabilityDescriptor(
+            id = "audio.remote",
+            title = "Remote audio model",
+            description = "Can process audio.",
+            tags = setOf("speech", "transcription"),
+            state = CapabilityState.READY,
+            source = CapabilitySource.CONNECTED_SERVICE,
+            protocol = CapabilityProtocol.HTTPS_API,
+            endpointOrigin = "https://api.example.com",
+            executionLocation = CapabilityExecutionLocation.REMOTE,
+            dataEgress = CapabilityDataEgress.OWNER_DATA_ALLOWED,
+            trust = CapabilityTrust.OWNER_APPROVED,
+            supportedModalities = setOf("text", "audio")
+        )
+        val requirement = CapabilityRequirement(
+            id = "audio.transcribe",
+            goal = "Transcribe audio locally",
+            tags = setOf("speech", "transcription"),
+            requireLocalExecution = true,
+            requiredModalities = setOf("audio")
+        )
+        val result = analyzer.analyze(requirement, listOf(remoteAudio))
+        assertEquals(CapabilityResolutionKind.NOT_FEASIBLE, result.kind)
+        assertTrue(result.explanation.contains("Only remote capabilities match"))
+    }
+
