@@ -104,3 +104,7 @@ Removed the unreachable standalone GitHub App Factory implementation and its tes
 ## Lean-core trim 4 — 2026-12-17
 
 Removed the obsolete embedded social login/session browser and cookie/scraping compatibility APIs. Social post drafting remains supported through native app-targeted Android shares or the Sharesheet, with owner review/publishing in the destination app. Removed the stale OpenSocialSession command that referenced a no-longer-existing UI. Updated tests. This reduces session/WebView security surface; APK-size savings remain unverified.
+
+## Lean-core trim 5 — 2026-12-17
+
+Removed the unused PromptTemplateLibrary source file after repository-wide code search found no production references to its template model or catalog formatter. Chat and skill-pack capabilities remain; this deletes redundant static prompt metadata, not the underlying research/image/coding/local-calculation features. APK-size impact is unverified.
