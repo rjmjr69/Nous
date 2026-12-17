@@ -1,6 +1,6 @@
-# CURRENT RESUME POINTER — 2026-12-17 06:20 UTC
+# CURRENT RESUME POINTER — 2026-12-17 06:35 UTC
 
-**This section supersedes every historical checkpoint below.** Query live refs before acting.
+**This section supersedes every historical checkpoint below.** Query live refs and exact-head checks before resuming.
 
 ## Mission and constraints
 
@@ -9,26 +9,28 @@ NOUS is an interoperable Android assistant and task-execution orchestrator. The 
 ## Mainline and Build380 candidate
 
 - Main: `6c360b88e494770e09a364e6989e048a12eaa951`; latest integrated app remains **Build378 / 1.10.324 / versionCode 378**.
-- Active code PR: [#210](https://github.com/rjmjr69/Nous/pull/210), branch `feature/unified-capability-catalog-20261216`, current PR head **`2105b878e2cbb8ccc2d2d467ef1819256ae6a79f`**, latest source-code head **`5c5e5a70d67f77fc8192f39e38eef644e9cdce19`**, base main, **349 ahead / 0 behind**, 65 changed files. Candidate **Build380 / 1.10.326 / versionCode 380**.
-- Main history is reconciled. The merge commit retains the newer native-role Gemini Nano request-policy tests and the branch is 0 commits behind main.
-- Exact-head CI on `2105b878e2cbb8ccc2d2d467ef1819256ae6a79f`: Android Full/Lite `49985856556` **in progress**; process-death/no-replay `49985856600` **in progress**; Docs hygiene `49985856536` **passed**; Continuity `49985856609` **in progress**.
+- Active code PR: [#210](https://github.com/rjmjr69/Nous/pull/210), branch `feature/unified-capability-catalog-20261216`, PR head **`2a0bc09b4d901d94b7f9a0ed0e0b811bf3a1b62d`**, latest source-code head **`76b154b7d5f16736d0d40eddb8a34ae44fef0b0f`**, base main, **355 ahead / 0 behind**, 65 changed files. Candidate **Build380 / 1.10.326 / versionCode 380**.
+- Main history has been reconciled; the branch is 0 commits behind main.
+- Exact-head CI on `2a0bc09b4d901d94b7f9a0ed0e0b811bf3a1b62d`: Android Full/Lite `49986003381` **pending**; process-death/no-replay `49986003409` **pending**; Docs hygiene `49986003340` **pending**; Continuity `49986003442` **queued**.
 - PR #210 remains open and unmerged. No Build380 APK artifact is verified. Independent human approval remains required.
 
 ## Build380 implementation
 
 - Unified read-only capability catalog across local tools, provider metadata, Android AppFunctions and owner-reviewed MCP definitions. Discovery does not grant execution authority.
 - Keyless Gemini Nano through ML Kit GenAI Prompt API 1.0.0 / Android AICore. No user Gemini API key or bundled model weights; runtime support is device-specific.
-- Gemini Nano requests use native alternating ML Kit USER/MODEL content turns, separate system instructions, bounded history/output and tool-transcript filtering. Tests cover native roles, consecutive same-role turns, history limits and owner-instruction bounds.
+- First-run now presents the keyless route as the default: NOUS probes Android-managed AI, with optional local-model download or provider setup later. API-key connections are explicitly optional; paid routes remain disabled unless approved.
+- Gemini Nano requests use native alternating ML Kit USER/MODEL content turns, separate system instructions, bounded history/output and tool-transcript filtering.
 - Optional Qwen3 0.6B INT4 NO-THINK: 347,251,840 bytes, Apache-2.0, SHA-256 `2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139`. Download requires owner confirmation, unmetered network by default, exact size/hash verification, progress and cancellation. Manual import is storage-bounded with a 512 MB reserve and 6 GB ceiling.
 - Canonical model-vault path checks restrict resolution/deletion to direct child files in NOUS's private `filesDir/models`; tests cover traversal/outside paths and safe deletion.
 - LiteRT-LM Engine/Conversation work runs on a dedicated single-thread executor; a session gate serializes generation against unload/model replacement. Collector cancellation propagates; late work is rejected after close begins.
 - NPU routing requires a Qualcomm SoC, packaged QNN/HTP runtime and a model matched to that exact SoC. Otherwise AUTO uses GPU then CPU.
 - Full includes LiteRT-LM; Lite excludes the native inference runtime. Removed obsolete App Factory/token draft and embedded social WebView; social sharing uses Android's native handoff.
+- Process-death/no-replay CI now installs the lean Lite APK and resolves the Lite application ID explicitly. This validates the agent lifecycle path; Full-only local inference still has separate build/device acceptance.
 - R8 keep-rule narrowing and minified Full/Lite release APK size measurement remain under validation. No APK-size savings are claimed before reports are inspected.
 
 ## Research decisions
 
-- Kotlin 2.5.0 is current stable. The official KSP quickstart demonstrates Kotlin 2.5.0 with KSP 2.3.15; current AGP 9.1.1 and Gradle 9.3.1 are within the KGP 2.5.0 matrix. After Build380 stabilizes, test Kotlin/Compose plugin 2.5.0 + KSP 2.3.15 as an isolated canary without unnecessarily upgrading AGP or Gradle.
+- Kotlin 2.5.0 is current stable. The official KSP quickstart demonstrates Kotlin 2.5.0 with KSP 2.3.15; current AGP 9.1.1 and Gradle 9.3.1 fit the KGP matrix. After Build380 stabilizes, test Kotlin/Compose plugin 2.5.0 + KSP 2.3.15 as an isolated canary.
 - Compose BOM remains 2024.12.01 while current stable is 2026.12.00; upgrade separately after Build380 stabilization.
 - LiteRT-LM upstream source is v0.20.2, but latest verified Android Maven AAR is 0.20.1; keep the pin until 0.20.2 is published.
 - ML Kit GenAI Decisions API Alpha can classify/score on Gemini Nano 4 devices only; never use it to authorize permissions, paid routes or tools.
@@ -37,14 +39,14 @@ NOUS is an interoperable Android assistant and task-execution orchestrator. The 
 
 ## Parallel workstreams
 
-- PR #208 — mission/research docs, head `7a23accc99acefadc322feb594dd55be9d267ede`: Docs hygiene `49983600569` and Continuity `49983600583` passed. Reconcile branch ref and PR head before merge.
+- PR #208 — mission/research docs, PR head `7a23accc99acefadc322feb594dd55be9d267ede`: Docs hygiene `49983600569` and Continuity `49983600583` passed. Its branch ref has additional updates beyond the PR head; reconcile before merge.
 - PR #211 — FunctionGemma proposal-only POC, head `921c1976ee760968235d0bf1d90f564072708a52`: Android and process-death jobs were cancelled during branch churn; Docs/Continuity passed. Rerun on a stable head; require 300–500 held-out examples and zero unsafe dispatches.
 - PR #212 — assistant-role/AppFunctions diagnostics, head `18d8a4f5ae7f47aedc8e607bccafeac1c770f453`: Android Full/Lite `49983124611` passed; process-death `49983124589` in progress; Docs/Continuity passed. Diagnostics only; never request assistant role or privileged permissions.
 - PR #207 is consolidated into #210; do not merge separately.
 
 ## Next actions
 
-1. Complete exact-head #210 Full/Lite, lint, R8, APK assembly, SBOM/OSV and process-death/no-replay.
+1. Poll exact-head #210 Full/Lite, process-death/no-replay, docs and continuity.
 2. Inspect APK metadata, Full/Lite identity, size, SHA-256, R8 usage/mapping and APK Analyzer categories; verify 16 KB alignment.
 3. Test on physical ARM64: ordinary Q&A, Qwen3 load/inference, actual backend, RSS, first-token latency, tokens/sec, thermals and battery.
 4. Obtain independent approval; merge only after exact-head gates and device acceptance. Run all gates on resulting main and archive verified artifacts to Dropbox.
