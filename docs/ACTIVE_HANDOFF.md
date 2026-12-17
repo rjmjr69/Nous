@@ -1,3 +1,57 @@
+# Live checkpoint — 2026-12-17 02:10 UTC
+
+**Accepted mission:** NOUS is an interoperable agent orchestrator. Decision 0001 is owner-approved. The user asks for an outcome; NOUS discovers the best legitimate local/online capabilities, applies owner policy, delegates bounded work, verifies results and returns one unified answer.
+
+## Mainline and release state
+
+- Main: `d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed`; exact-main CI, docs hygiene, continuity and recovery snapshot passed.
+- Build378 / 1.10.324 / code378 remains the latest integrated release.
+- Build379 / 1.10.325 / code379 remains a CI-passing candidate in PR #207. Full/Lite artifacts and hashes are recorded below; independent review and physical Galaxy S23 acceptance remain outstanding. Do not describe Build379 as merged or device-accepted.
+
+## PR #208 — mission and deep interoperability research
+
+- Branch: `research/agent-interop-refresh-20261216`.
+- Latest ledger commit before this handoff update: `150f9e717383781f6bfcddbb46ad05ff8e206867`.
+- Base: main `d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed`.
+- Exact-head docs hygiene and continuity passed on the previous documentation head `e10a1215450d7539eb4dd19a96ef6653eb202890` (runs `49955097232` and `49955097252`). The later implementation-status docs and ledger updates require a fresh exact-head rerun.
+- This remains documentation-only. It changes no app runtime, permissions, dependencies, credentials or settings.
+- Canonical mission: `docs/decisions/0001-interoperable-agent-orchestrator.md`.
+- Research: `docs/ANDROID_AGENT_BRIDGE_RESEARCH.md`, now covering FunctionGemma, Soniqo's S23 Ultra demo, ADK Kotlin dependency conflicts, AppFunctions issues/skill, MCP/A2A, Samsung, OpenAI Agents SDK, Zapier, Pipedream, Composio and Nango.
+- Existing NOUS foundations recovered: CapabilityDescriptor, CapabilityGapAnalyzer, AgentToolRegistry.capabilityCatalog(), NousCapabilityRegistry, AgentTaskExecutor, MCP client and AppFunctions. Extend these; do not duplicate the permission or task-execution authorities.
+
+## PR #209 — first code implementation
+
+- Draft PR #209: `feature/unified-capability-catalog-20261216`.
+- Exact head: `eb5af7171ddb642c5eca669ab8dc20701253833a`.
+- Base: PR #207 branch `fix/stale-tool-transcript-routing-mainline-20261216`, exact base `7f8a2c6f14ef5829aee0b41ba64833934c686ca4`. It is deliberately dependent on PR #207.
+- Changed files: CapabilityManager.kt, UnifiedCapabilityCatalog.kt, ProviderCatalogCapabilitySource.kt and UnifiedCapabilityCatalogTest.kt.
+- Extends the existing descriptor/requirement/resolver with source, protocol/version, endpoint origin/fingerprint, execution location, data-egress, trust, auth-scope, modality, latency, verification and idempotency metadata.
+- Resolver now requires owner approval for remote capabilities, HTTPS origins, known data-egress, and version plus endpoint-fingerprint pins for remote MCP/A2A descriptors. It deterministically prefers local/private/free/low-latency eligible routes and blocks unapproved/blocked/unknown routes.
+- Adds a metadata-only catalog aggregator that reports individual source failures, sorts deterministically and rejects duplicate IDs; includes existing tool-registry and provider-catalog sources.
+- Provider source defaults are deliberately conservative: remote providers show NEEDS_CONNECTION, REVIEW_REQUIRED and UNKNOWN data egress until the host supplies current state. Static provider presence does not prove key availability, health, free tier, consent or privacy.
+- Tests have been authored for source merging, errors, duplicates, local-only constraints, owner approval, unknown egress, blocked publishers, risk/modality/latency, provider costs, custom endpoint omission, HTTPS and MCP/A2A pins.
+- **CI status:** not yet run on exact PR #209 head because its base is PR #207 rather than main. Do not claim tests passed. After PR #207 is accepted and merged, retarget PR #209 to main and run Full/Lite tests, lint, APK, SBOM/OSV, docs hygiene and continuity.
+- No new dependencies, permissions, credentials, network endpoints, model downloads or execution paths are added.
+
+## New research conclusion — FunctionGemma
+
+FunctionGemma 270M is the leading optional local tool-router candidate, not a replacement chat model. Google reports 58% base accuracy and 85% after task-specific Mobile Actions fine-tuning. The Soniqo speech-android Apache-2.0 project demonstrates a CPU-only FunctionGemma/LiteRT-LM implementation on Galaxy S23 Ultra with reported 294 ms mean tool-call latency and 1.1 GB app PSS. The exact base S23 still needs physical testing. Model weights are under Gemma terms and must remain an optional, owner-initiated download. Use a NOUS-specific evaluation set and route every proposal through AgentToolRegistry/AgentTaskExecutor.
+
+ADK Kotlin 2.1.0 is not a production APK dependency now: its version catalog pins LiteRT-LM 0.16.1 and MCP Kotlin SDK 0.15.0 versus NOUS's 0.20.1 and 0.16.0; issue #738 documents a runtime incompatibility crash. Its A2A module is JVM-targeted; use a minimal Android-compatible Ktor A2A client unless a supported Android variant is verified. ADK remains an optional server/JVM POC.
+
+## Next work sequence
+
+1. Rerun docs hygiene and continuity on the latest PR #208 exact head after the final handoff/state updates.
+2. Complete PR #209 source review. After PR #207 is accepted and merged, retarget #209 to main and run all exact-head CI.
+3. Add AppFunctions and cached MCP connection-profile catalog sources using existing registries and SDK.
+4. Build the optional Full-only FunctionGemma 270M local function-router POC; use the current LiteRT-LM 0.20.1 runtime, CPU first, no automatic download and no direct tool execution.
+5. Implement a bounded A2A v1.0.0 client over the existing Ktor stack, with owner-approved HTTPS Agent Cards, endpoint pins, task budgets, cancellation and artifact validation.
+6. Add vendor/app adapters only through official interfaces and explicit owner consent.
+
+**Immediate next action:** verify PR #208 exact-head docs/continuity after this handoff commit; then continue the source audit and prepare the FunctionGemma POC in a separate dependent workstream.
+
+---
+
 # Live checkpoint — 2026-12-17 01:57 UTC
 
 **Owner-approved mission:** NOUS is now formally governed by [Decision 0001 — Interoperable Agent Orchestrator](decisions/0001-interoperable-agent-orchestrator.md). NOUS discovers, evaluates and coordinates legitimate capabilities available on-device or online, obtains authorization, executes bounded tasks, independently verifies outcomes and returns one unified result. Models and external agents are collaborators, never authorization authorities.
