@@ -15,6 +15,7 @@ import android.animation.ValueAnimator
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -6740,7 +6741,7 @@ private fun NousApp(
             } else if (selectedTab == "Chat") {
                 ChatTopBar(title=currentChatTitle, hasMessages=messages.isNotEmpty(), isExpanded=chatFocusMode,
                     onNewChat={ if(busy) interruptThinking(); openChat(null) }, onHistory={ navigateToTab("History") }, onNavigateTab={ navigateToTab(it) }, onSettings={ showSettings=true },
-                    onCopyChat={ copyText(messages.joinToString("\n\n") { (if(it.fromUser) "You: " else "NOUS: ")+it.text }) },
+                    onCopyChat={ copyText(buildConversationClipboard(messages)) },
                     onExport={ exportTarget=currentChatTitle to messages.toList() },
                     onGrantGuest={ showGuestGrantDialog = true },
                     onLock={ com.aetherai.app.data.OwnerAccessController.clearSession(context); guestSessionManager.revokeSession(); ownerDataGate.ownerUnlocked=false; ownerDataGate.guestMode=false; ownerUnlocked=false },
@@ -6748,7 +6749,7 @@ private fun NousApp(
             } else {
                 Header(onSettings={showSettings=true}, canExport=messages.isNotEmpty(),
                     onExport={exportTarget=currentChatTitle to messages.toList()},
-                    onCopyChat={copyText(messages.joinToString("\n\n") { (if(it.fromUser) "You: " else "NOUS: ")+it.text })}, onLock={ com.aetherai.app.data.OwnerAccessController.clearSession(context); guestSessionManager.revokeSession(); ownerDataGate.ownerUnlocked=false; ownerDataGate.guestMode=false; ownerUnlocked=false; guestMode=false })
+                    onCopyChat={copyText(buildConversationClipboard(messages))}, onLock={ com.aetherai.app.data.OwnerAccessController.clearSession(context); guestSessionManager.revokeSession(); ownerDataGate.ownerUnlocked=false; ownerDataGate.guestMode=false; ownerUnlocked=false; guestMode=false })
             }
             if (flashlightEnabled) {
                 Surface(
@@ -12199,6 +12200,60 @@ private fun NousAdaptiveContextInspector(
     }
 }
 
+/**
+ * Clipboard export keeps the human-readable conversation together with only the
+ * routing/tool provenance actually retained by ChatMessage. Missing fields are
+ * called out as unrecorded rather than guessed.
+ */
+private fun buildConversationClipboard(messages: List<ChatMessage>): String = buildString {
+    appendLine("NOUS conversation + execution trace")
+    appendLine("The trace below contains metadata retained by this conversation; it does not invent missing agent or source records.")
+    appendLine()
+    messages.forEachIndexed { index, message ->
+        val role = when {
+            message.fromUser -> "YOU"
+            message.protocolRole.equals("tool", ignoreCase = true) -> "TOOL RESULT" + message.toolName.takeIf { it.isNotBlank() }?.let { " ($it)" }.orEmpty()
+            else -> "NOUS"
+        }
+        appendLine("[$index] $role")
+        appendLine(message.text)
+        if (!message.fromUser) {
+            val trace = mutableListOf<String>()
+            if (message.providerName.isNotBlank()) trace += "Requested/selected provider: ${message.providerName}"
+            if (message.modelId.isNotBlank()) trace += "Requested model: ${message.modelId}"
+            if (message.actualProviderName.isNotBlank()) trace += "Serving provider: ${message.actualProviderName}"
+            if (message.actualModelId.isNotBlank()) trace += "Serving model: ${message.actualModelId}"
+            if (message.requestId.isNotBlank()) trace += "Request ID: ${message.requestId}"
+            if (message.routingModeLabel.isNotBlank()) trace += "Routing mode: ${message.routingModeLabel}"
+            if (message.eligibleRouteCount > 0) trace += "Eligible routes: ${message.eligibleRouteCount}"
+            if (message.plannedRouteOrder.isNotBlank()) trace += "Planned route order: ${message.plannedRouteOrder}"
+            if (message.routeExecutionTrace.isNotBlank()) trace += "Actual route attempts: ${message.routeExecutionTrace}"
+            trace += "Fallback used: ${message.didFailOver}"
+            if (message.fallbackReason.isNotBlank()) trace += "Fallback reason: ${message.fallbackReason}"
+            val usage = listOfNotNull(
+                message.promptTokens?.let { "input=$it" },
+                message.completionTokens?.let { "output=$it" },
+                message.totalTokens?.let { "total=$it" }
+            ).joinToString(", ")
+            if (usage.isNotBlank()) trace += "Token usage: $usage"
+            if (message.costCredits.isNotBlank()) trace += "Reported cost: ${message.costCredits}"
+            if (message.protocolRole.isNotBlank()) trace += "Protocol role: ${message.protocolRole}"
+            if (message.toolName.isNotBlank()) trace += "Tool handler/result name: ${message.toolName}"
+            if (message.toolCallId.isNotBlank()) trace += "Tool call ID: ${message.toolCallId}"
+            if (message.toolCalls.isNotEmpty()) {
+                trace += "Model-proposed tool calls (proposal is not proof of execution): " +
+                    message.toolCalls.joinToString("; ") { call -> "${call.name} [callId=${call.id}]" }
+            }
+            if (trace.isEmpty()) trace += "Provider, agent, tool and routing provenance: not recorded for this message."
+            appendLine()
+            appendLine("EXECUTION PROVENANCE")
+            trace.forEach { appendLine("- $it") }
+            appendLine("Source/citation note: URLs and citations present in the response text above are preserved. This message record has no separate structured source list, so sources not included in the response text cannot be reconstructed here.")
+        }
+        appendLine()
+    }
+}
+ 
 private fun buildNousRouteDiagnostics(
     message: ChatMessage?,
     primaryProvider: String,
