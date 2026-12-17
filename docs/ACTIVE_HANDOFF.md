@@ -1,3 +1,52 @@
+# AUTHORITATIVE LIVE CHECKPOINT — 2026-12-17
+
+**Repository:** rjmjr69/Nous  
+**Active integration:** PR #210 (https://github.com/rjmjr69/Nous/pull/210), branch feature/unified-capability-catalog-20261216, base main.  
+**Previously verified PR head:** 8faa32372ed41ee762785c6e92ff86d9e71e65b9.  
+**Latest source repair commit:** 4c2c8df6cd4189411fd87da479cc9b1ff98c6b18.  
+**Main:** unchanged at d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed; integrated baseline remains Build378 / 1.10.324.  
+**Build379 / 1.10.325:** candidate only; no verified APK from PR #210 and no release claim.
+
+## Mission and product contract
+
+NOUS is an interoperable Android assistant and task-execution orchestrator, not a provider-picker UI. Install-and-use is the target: no user-entered AI API keys as a first-run requirement; setup should primarily be visual and permission-based. Prefer deterministic on-device capabilities, Android-managed intelligence and local models. Remote services are optional, disclose data egress, and require owner authorization. Free Only remains fail-closed; paid or unknown-cost inference must never be selected without explicit approval. No embedded shared provider secrets.
+
+## Current implementation checkpoint
+
+- PR #210 combines Build379 chat reliability/provenance changes with the unified read-only capability catalog and Gemini Nano keyless provider.
+- Gemini Nano adapter uses ML Kit GenAI Prompt API 1.0.0 / Android AICore. It is local-only, has no user API-key path, bundles no model weights and does not silently start model download.
+- Runtime AICore status is authoritative. The published device list does not establish support for Galaxy S23 Ultra; do not claim it is supported without a runtime/device test.
+- Unified catalog combines local tools, provider metadata, Android AppFunctions and owner-reviewed MCP profiles. Catalog discovery does not grant execution authority.
+- Kotlin baseline remains Kotlin Compose 2.4.21, AGP 9.1.1, Gradle 9.3.1, KSP 2.3.15, Java 21 CI. Kotlin 2.5.0 modernization remains isolated until provider integration is green and KSP/Compose compatibility is tested.
+- Firebase AI Logic research is documented as the candidate cross-device keyless hosted fallback. It is not implemented or configured: no Firebase project config/App Check setup exists in the repo. Do not add placeholder config or enable billable inference.
+
+## Exact-head validation — observed failure and repair
+
+Runs on prior head 8faa32372ed41ee762785c6e92ff86d9e71e65b9:
+- Docs hygiene run 49965102989: passed.
+- Continuity run 49965102959: passed.
+- Android Full/Lite CI run 49965102976: failed Kotlin compilation.
+- Process-death/no-replay run 49965102988: failed while compiling the same Kotlin source; this is not evidence of an independent replay/lifecycle regression.
+
+Compiler findings in GeminiNanoProvider.kt:
+1. FeatureStatus was imported from the wrong package. Official API defines it in com.google.mlkit.genai.common.
+2. Filtered history was still a Sequence, which has no takeLast(); materialize before taking the bounded tail.
+3. Lambda/member unresolved references were cascading from the sequence inference failure.
+
+Repair committed as 4c2c8df6cd4189411fd87da479cc9b1ff98c6b18: corrected import and converted filtered sequence to a list before takeLast(). This repair has not yet been validated. Launch/inspect fresh exact-head Full/Lite, process-death, docs hygiene and continuity checks. Do not publish an APK until the exact current head passes all gates and artifact metadata/hash/provenance are verified.
+
+## Next execution order
+
+1. Re-fetch PR #210 and confirm current head after documentation commits; never rely on a stale SHA.
+2. Run exact-head validation for Full/Lite compile/tests, lint, R8, APK assembly/size, SBOM/OSV, process-death, docs hygiene and continuity.
+3. Repair every source/test/harness defect in the same active branch; preserve the existing implementation and avoid duplicate branches.
+4. Update this checkpoint, roadmap, Build379 changelog and PR body with the exact resulting SHA and truthful CI state after each material checkpoint.
+5. Continue keyless first-run work: make provider selection an internal routing detail, expose only concise capability readiness and required permission controls, and keep API-key setup advanced/optional.
+6. Keep Firebase AI Logic as a gated research candidate until the owner-controlled Firebase project and production App Check configuration are supplied.
+7. Do not merge, bypass review, or call a debug APK a release. Obtain fresh independent review and owner-device acceptance.
+
+---
+
 ## Keyless AI bootstrap checkpoint — 2026-12-16
 
 - Owner direction: NOUS should install and work with minimal setup; API keys and developer accounts are optional advanced integrations, not first-run requirements.
