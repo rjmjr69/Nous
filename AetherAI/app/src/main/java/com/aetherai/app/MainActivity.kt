@@ -6781,7 +6781,7 @@ private fun NousApp(
                     onLock={ com.aetherai.app.data.OwnerAccessController.clearSession(context); guestSessionManager.revokeSession(); ownerDataGate.ownerUnlocked=false; ownerDataGate.guestMode=false; ownerUnlocked=false },
                     onToggleExpand={ chatFocusMode=!chatFocusMode; if(chatFocusMode){showPhoneShortcuts=false;showSystemShortcuts=false} })
             } else {
-                Header(onSettings={showSettings=true}, canExport=messages.isNotEmpty(),
+                Header(title = selectedTab, onSettings={showSettings=true}, canExport=messages.isNotEmpty(),
                     onExport={exportTarget=currentChatTitle to messages.toList()},
                     onCopyChat={copyText(buildConversationClipboard(messages))}, onLock={ com.aetherai.app.data.OwnerAccessController.clearSession(context); guestSessionManager.revokeSession(); ownerDataGate.ownerUnlocked=false; ownerDataGate.guestMode=false; ownerUnlocked=false; guestMode=false })
             }
@@ -10621,6 +10621,7 @@ private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,onNew
 
 @Composable
 private fun Header(
+    title: String = "Workspace",
     onSettings: () -> Unit,
     canExport: Boolean = false,
     onExport: () -> Unit = {},
@@ -10631,47 +10632,87 @@ private fun Header(
     onToggleExpand: () -> Unit = {}
 ) {
     val ui = LocalNousUi.current
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .background(ui.bgColor)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
+    var menuExpanded by remember { mutableStateOf(false) }
+    Column(
+        modifier = Modifier.fillMaxWidth().background(ui.bgColor)
     ) {
-        NousLogoMark(size = 38.dp)
-        Spacer(Modifier.width(12.dp))
-        Text(
-            "NOUS",
-            color = OnInk,
-            fontWeight = FontWeight.ExtraBold,
-            fontSize = 18.sp,
-            letterSpacing = 1.2.sp,
-            modifier = Modifier.weight(1f)
-        )
-        if (showExpandToggle) {
-            IconButton(onClick = onToggleExpand) {
-                Icon(
-                    imageVector = if (isExpanded) Icons.Default.FullscreenExit else Icons.Default.Fullscreen,
-                    contentDescription = if (isExpanded) "Exit full-screen chat" else "Expand chat to full screen",
-                    tint = Cyan,
-                    modifier = Modifier.size(22.dp)
+        Row(
+            modifier = Modifier.fillMaxWidth()
+                .padding(start = 22.dp, end = 12.dp, top = 14.dp, bottom = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    "NOUS / WORKSPACE",
+                    color = ui.accentColor,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 9.sp,
+                    letterSpacing = 2.1.sp
+                )
+                Text(
+                    title.ifBlank { "Workspace" },
+                    color = ui.textPrimary,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 17.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            IconButton(
+                onClick = { menuExpanded = true },
+                modifier = Modifier.size(44.dp)
+                    .clip(CircleShape)
+                    .background(ui.panelColor.copy(alpha = 0.72f))
+                    .border(1.dp, ui.borderColor.copy(alpha = 0.72f), CircleShape)
+            ) {
+                Icon(Icons.Default.MoreHoriz, contentDescription = "More workspace options", tint = ui.textPrimary)
+            }
+            DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                if (showExpandToggle) {
+                    DropdownMenuItem(
+                        text = { Text(if (isExpanded) "Exit full screen" else "Full-screen view") },
+                        leadingIcon = { Icon(Icons.Default.Fullscreen, null) },
+                        onClick = { menuExpanded = false; onToggleExpand() }
+                    )
+                }
+                if (canExport) {
+                    DropdownMenuItem(
+                        text = { Text("Copy conversation + source trace") },
+                        leadingIcon = { Icon(Icons.Default.ContentCopy, null) },
+                        onClick = { menuExpanded = false; onCopyChat() }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Export conversation") },
+                        leadingIcon = { Icon(Icons.Default.FileDownload, null) },
+                        onClick = { menuExpanded = false; onExport() }
+                    )
+                    HorizontalDivider()
+                }
+                DropdownMenuItem(
+                    text = { Text("Settings & models") },
+                    leadingIcon = { Icon(Icons.Default.Tune, null) },
+                    onClick = { menuExpanded = false; onSettings() }
+                )
+                DropdownMenuItem(
+                    text = { Text("Lock NOUS") },
+                    leadingIcon = { Icon(Icons.Default.Lock, null) },
+                    onClick = { menuExpanded = false; onLock() }
                 )
             }
         }
-        if (canExport) {
-            IconButton(onClick = onCopyChat) {
-                NousCustomIcon(type = NousIconType.COPY, tint = Muted, size = 21.dp)
-            }
-            IconButton(onClick = onExport) {
-                NousCustomIcon(type = NousIconType.EXPORT, tint = Muted, size = 21.dp)
-            }
-        }
-        IconButton(onClick = onLock) { Icon(Icons.Default.Lock, contentDescription = "Lock NOUS", tint = Muted, modifier = Modifier.size(20.dp)) }
-        IconButton(onClick = onSettings) {
-            NousCustomIcon(type = NousIconType.TUNE, tint = Muted, size = 21.dp)
-        }
+        Box(
+            Modifier.fillMaxWidth().height(1.dp).background(
+                Brush.horizontalGradient(
+                    listOf(
+                        Color.Transparent,
+                        ui.accentColor.copy(alpha = 0.32f),
+                        ui.primaryColor.copy(alpha = 0.24f),
+                        Color.Transparent
+                    )
+                )
+            )
+        )
     }
-    HorizontalDivider(color = Color(0xFF202B43))
 }
 
 @Suppress("UNUSED_PARAMETER")
