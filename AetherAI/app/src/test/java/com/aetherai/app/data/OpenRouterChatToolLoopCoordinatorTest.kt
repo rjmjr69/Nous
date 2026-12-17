@@ -583,4 +583,56 @@ class OpenRouterChatToolLoopCoordinatorTest {
         assertEquals(0, result.toolCallsExecuted)
     }
 
+
+    @Test
+    fun publicSearchCitationsAreRetainedInExecutionTraceForCopyExport() = runBlocking {
+        var requests = 0
+        val coordinator = OpenRouterChatToolLoopCoordinator(
+            stream = { _, _, _ ->
+                requests += 1
+                flow {
+                    if (requests == 1) {
+                        emit(StreamRouteEvent(
+                            providerId = "openrouter", providerName = "OpenRouter",
+                            modelId = "free-tool-model", didFailOver = false,
+                            accumulatedText = "", isDone = true, toolCalls = listOf(call),
+                            reasoningDetailsJson = """[{"type":"reasoning.text","text":"search","signature":"sig-1","id":"r1"}]"""
+                        ))
+                    } else {
+                        emit(StreamRouteEvent(
+                            providerId = "openrouter", providerName = "OpenRouter",
+                            modelId = "free-tool-model", didFailOver = false,
+                            accumulatedText = "Found the source.", isDone = true
+                        ))
+                    }
+                }
+            },
+            currentOwnerSessionId = { "owner-session-1" },
+            isGuestSession = { false },
+            executeToolCall = { _, _, _ ->
+                AgentToolResult(
+                    AgentToolResultStatus.SUCCEEDED,
+                    "Retrieved public sources.",
+                    mapOf("citations" to listOf(mapOf(
+                        "title" to "Official documentation",
+                        "url" to "https://example.org/docs",
+                        "domain" to "example.org"
+                    )))
+                )
+            }
+        )
+
+        val result = coordinator.execute(
+            initialHistory = listOf(ChatMessage(text = "Find official docs", fromUser = true)),
+            modeRoutes = ordinaryRoutes,
+            toolCapableRoutes = toolRoutes,
+            initialOptions = toolOptions
+        )
+
+        assertEquals(1, result.toolTrace.size)
+        assertTrue(result.toolTrace.single().contains("Public source trace"))
+        assertTrue(result.toolTrace.single().contains("https://example.org/docs"))
+    }
+
+
 }
