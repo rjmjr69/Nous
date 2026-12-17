@@ -1,34 +1,3 @@
-# Live checkpoint — 2026-12-17 Copy Chat diagnostic implementation
-
-**Observed main:** `6f70a8c2a7ccaeb24b012d4a715aa7434e0065fa`; Build378 remains the latest verified integrated APK pair.
-**Active candidate:** PR [#230](https://github.com/rjmjr69/Nous/pull/230), branch `feature/gui-redesign-20261217`.
-**Current branch head at this checkpoint:** `5614e41ae2caca267b025c596c538e3c831ef22d`. Last code-bearing commit: `152c552c3f5c967b48509495b385074adb97b807`; later commits update documentation only.
-**Build candidate:** Build381 / versionName `1.10.327` / versionCode `381`; branch-only, not released.
-**Owner direction:** Copy Chat is an explicit testing export. Research/diagnostic metadata is hidden from normal conversation display and is not part of ordinary assistant answers.
-**New policy:** [COPY_CHAT_DIAGNOSTICS_POLICY.md](COPY_CHAT_DIAGNOSTICS_POLICY.md).
-**Code added:** `DiagnosticExportRedactor` redacts bearer credentials, named credential assignments, common provider/Git tokens, JWTs and PEM private-key blocks; source context is sanitized before persistence and again on load/export; source/tool/proposal fields have marked per-field limits; complete clipboard export is capped at 48,000 characters with an explicit truncation marker. Tool arguments are excluded. Non-public tool result payload text is omitted from copied execution trace; only execution status is retained, with public web-search/source-preview metadata included only when sensitivity is explicitly PUBLIC.
-**Regression tests added:** bearer/API key/password, common provider/Git token, JWT, PEM key, quoted credential, URL credential parameter and total-export truncation tests.
-**Validation evidence:** prior code runs on rapidly superseded commits were cancelled: Android run `50165992036` and process-death run `50165991970` on `152c552`; continuity run `50165992005` passed. The current docs-only head `5614e41` has docs hygiene `50166035602` and continuity `50166035409` queued. Do not treat cancelled Android/process-death runs as passes. Freeze commits after the next code checkpoint so exact-head Android Full/Lite and process-death gates can complete.
-**Remaining gates:** exact-head Full/Lite compile/tests/lint/R8/APK size/SBOM, process-death/no-replay, docs hygiene, continuity, independent review, same-viewport screenshots, TalkBack/font/reduced-motion checks and owner Galaxy S23 acceptance. Verify that normal transcript/accessibility UI does not expose diagnostic fields. The redactor is defense in depth, not a substitute for sensitivity classification.
-**Next action:** make one final small code checkpoint only if necessary, then leave CI running without superseding commits; inspect all failed steps/logs and fix on the same candidate workflow cadence. Do not merge until exact-head checks, review and owner acceptance are complete. Build378 remains the last verified installable baseline.
-
----
-
-# Live checkpoint — 2026-12-17 Copy Chat diagnostics policy and Build381 GUI
-
-**Observed main:** `6f70a8c2a7ccaeb24b012d4a715aa7434e0065fa`.
-**Active GUI candidate:** PR [#230](https://github.com/rjmjr69/Nous/pull/230), branch `feature/gui-redesign-20261217`.
-**Candidate head before this documentation checkpoint:** `8a35d8244a27602923d3842a18063c3b71c8c0ec`.
-**Candidate build metadata:** Build381 / versionName `1.10.327` / versionCode `381`; branch-only, not a release.
-**Exact-head checks observed before this documentation checkpoint:** Android Full/Lite run `50161919679` IN PROGRESS; process-death/no-replay run `50161919786` PASSED; docs hygiene run `50161920078` PASSED; continuity run `50161919745` PASSED. All refer to candidate head `8a35d8244a27602923d3842a18063c3b71c8c0ec`; new documentation commits require fresh checks.
-**Owner direction:** Copy Chat is an explicit testing export. Diagnostic/source/agent metadata is hidden from normal conversation display and used only for testing, research and troubleshooting. Keep normal chat clean; do not delete evidence needed to diagnose routing/tool behavior.
-**Policy:** [COPY_CHAT_DIAGNOSTICS_POLICY.md](COPY_CHAT_DIAGNOSTICS_POLICY.md) records required behavior, export fields, privacy/redaction rules and regression gates.
-**Known implementation:** PR #230 stores bounded source context, requested/actual provider/model metadata, request/routing/fallback metadata, tool proposal names/call IDs and app-recorded tool outcomes; explicit Copy Conversation + Source Trace includes these fields. Tool arguments are excluded; public-source details are sensitivity-gated.
-**Open verification:** comprehensive secret redaction; private connector/document payload handling; total export-size cap and visible truncation marker; verify no diagnostic dump appears in normal transcript/accessibility tree. Do not claim these are complete without source/test evidence.
-**Next actions:** (1) inspect/fix export redaction and private-source handling on this existing branch; (2) verify exact-head Full/Lite and process-death checks after this docs commit; (3) review all Build381 screen-level changes and accessibility/visual evidence; (4) obtain independent review and owner Galaxy S23 acceptance; (5) merge only after all gates, then verify exact-main APK provenance, size and hashes. Continue independent project lanes while CI runs.
-
----
-
 # Live checkpoint — 2026-12-17 handset research and APK direction
 
 **Main at research start:** `69684f4ec729465f2bf2d26651dd1b39f794cf97`.
@@ -830,73 +799,42 @@ A final display-sink audit found two raw provider-name outputs remaining after t
 Commits `0ca66165f2e3d21c8a40882e0731cabe19990adb` and `e59cea9474ba76c61533a14e022b8702a765fca4` correct the diagnostic so a held assistant role plus `EXECUTE_APP_FUNCTIONS_SYSTEM` is not falsely reported as lacking cross-app invocation privilege. Runtime availability is based on `AppFunctionManager.getInstance(appContext)` rather than AndroidX class presence alone; system privilege still does not bypass NOUS host-adapter or owner-authorization gates. Exact-head Android and process-death checks are pending; Docs and continuity passed.
 
 Follow-up regression coverage: the pre-API-36 fail-closed test now sets both AppFunctions execution permission facts to granted and still asserts cross-app/system invocation remains unavailable when the platform API/runtime is unsupported.
-## 2026-12-17 Build381 GUI and capability-transparency continuation
 
-Owner feedback: Build380 appeared unchanged except for the new assistant icon. The earlier claim that Build380 was built from the wrong branch was incorrect; artifact provenance showed Build380 came from candidate branch feature/unified-capability-catalog-20261216 at 97a1d96131198044daa4a6a6f944d7f6d5e31349. The actual failure was superficial visual scope and lack of same-viewport before/after screenshot acceptance evidence.
+## Live integration checkpoint — 2026-12-17 (22:10 UTC)
 
-A clean GUI branch was created from current main 6f70a8c2a7ccaeb24b012d4a715aa7434e0065fa:
-- Branch: feature/gui-redesign-20261217
-- PR: https://github.com/rjmjr69/Nous/pull/230
-- Build candidate: 1.10.327 / versionCode 381
-- Latest recorded head before this documentation update: 29f3a2b2adaefbae7eaf59bce7dd96fa75200ef5
+**Verified main:** `7cefca9e03a797d2144b97d18b7510fdf09941b3`. Build378 (`1.10.324`, versionCode 378) remains the last verified integrated Full/Lite APK pair. Do not describe Build381 as a mainline release or claim a downloadable APK until its exact-head CI artifacts are retrieved and checked.
 
-### Functional changes in progress
+### Completed integration
 
-- Chat top bar, welcome/empty state and composer controls have a real Compose implementation pass; this is not yet a complete screen-level redesign.
-- Route/provider diagnostics are collapsed behind a progressive disclosure rather than occupying persistent transcript space.
-- Copy Conversation now carries retained execution provenance: requested/actual provider and model, request ID, route order, attempts, fallback, token/cost fields, proposed tool names/call IDs, app-recorded tool outcomes, and the source/context block actually supplied to the model.
-- Provenance fields are persisted in conversation serialization. Tool arguments are intentionally excluded from the proposal trace.
-- "What tools does NOUS possess?" and related inventory phrasing is intercepted locally and answered from the live AgentToolRegistry plus the declared Android capability registry. It must not trigger DuckDuckGo/web search.
-- The inventory distinguishes registered tool handlers from permission/access categories; it does not claim every declared Android surface is implemented or granted.
-- Regression tests were added for inventory-intent classification and provenance serialization.
+- PR #231 merged to main as `4826a13fee72ac86221b42ac6c851c64f49a6ac3`: bounded A2A Agent Card metadata parser and unit tests (2 new files, 303 additions). The parser performs no network access or remote execution. A follow-up main commit clarified that hostname syntax checks do not constitute DNS resolution or SSRF protection.
+- Main documentation now records the A2A parser's scope and the security requirements for any future HTTP discovery client.
 
-### CI and defects
+### Active exact-head work
 
-- Earlier Build381 exact-head run 50158095901 failed both Full and Lite Kotlin compilation due to missing AnimatedVisibility import. Import was added.
-- Earlier CI on intermediate heads was superseded/cancelled by follow-up commits.
-- Latest code/test head 29f3a2b2adaefbae7eaf59bce7dd96fa75200ef5 has fresh Android CI, process-death, continuity and docs checks queued/running; record final outcomes after completion.
-- Do not distribute an APK or claim Build381 complete until exact-head Full/Lite tests, lint, assembly, process-death/no-replay, docs/continuity and artifact provenance pass.
-- No same-viewport before/after app screenshots or Galaxy S23 acceptance have been obtained. Do not claim visual acceptance.
-- No separate human coding team has been assigned. The GUI, agent bridge, permission and local-model workstreams are separately tracked; parallel issue structure is not evidence of staffed agents.
+- PR #230 — Build381 GUI / Copy Chat provenance. Branch `feature/gui-redesign-20261217`; head `62fc60e52711e415a04f3f2e191c984cc2fd5d6a`; base main `7cefca9e03a797d2144b97d18b7510fdf09941b3`. Version `1.10.327`, code 381. Docs and continuity pass; Full/Lite Android CI and process-death are running. The diagnostic redactor now covers generic tokens/secrets, private keys, session IDs and X-API-Key in addition to bearer credentials, passwords, cookies, JWTs and common provider tokens. The feature remains owner-initiated; source and tool provenance are not shown in ordinary chat.
+- PR #232 — optional Full-only FunctionGemma local tool router. Head `34b9ace0230bc8736b8afbabd03b896875eaf1aa`; base current main. Docs and continuity pass; Full/Lite Android CI and process-death are running. It remains a non-default, owner-imported model POC that proposes at most one registered read-only tool; it is not a chat provider or executor.
+- PR #233 — current-main emulator ADB readiness recovery. Head `f278a6e185995f1d4564923284b6644ffd35e75c`; base current main. Docs and continuity pass; process-death is running. It adds bounded offline-transport reconnect, host-side success/failure tests and workflow integration. The local host-side test passed.
 
-### Live branch triage
+### Preserved work awaiting clean integration
 
-- #230 GUI redesign: clean current-main branch; active implementation.
-- #221 capability execution bridge: 468 commits ahead / 8 behind and divergent; do not merge wholesale. Port only reviewed, unique current-main-safe units.
-- #223 permission-safe SMS/Bluetooth: 16 ahead / 8 behind and divergent; exact-head rebase/validation still required.
-- #211 FunctionGemma local router: 28 ahead / 10 behind and divergent; POC only, no production routing claim.
-- #210 Build380: 533 ahead / 8 behind and divergent; not a safe integration candidate.
-- #203 progressive route metadata: 76 ahead / 117 behind and divergent; cherry-pick only unique formatter/tests if not superseded by #230.
-- A2A Agent Card branch: 3 ahead / 10 behind, source + tests only; validate independently before integration.
-- Android capability probe: 25 ahead / 10 behind; review platform gating and tests before porting.
-- Process-death emulator recovery: 5 ahead / 8 behind; validate script changes independently.
-- #204/#205 integration candidates and older security/dependency branches remain separate; their large divergence means no blind merge.
+- PR #221 unified capability execution: now Draft. Its old branch is 9 commits behind and carries a broad 468-commit divergent history plus MainActivity changes that overlap Build381. Do not merge it directly; selectively port the runtime and tests after Build381 is integrated.
+- PR #223 Android permission-safe SMS/Bluetooth: now Draft. Keep its source and tests; port onto the validated Build381 MainActivity after #230 merges, then run exact-head Full/Lite and process-death checks.
+- PR #222 emulator recovery: closed as superseded by #233. Its original branch remains preserved.
 
-### Next actions
+### Next sequence
 
-1. Finish exact-head Build381 CI and process-death tests; fix failures without weakening gates.
-2. Add same-viewport actual app screenshots for idle, active conversation, composer/keyboard, attachment, voice/task state and navigation.
-3. Continue the remaining GUI work packages: navigation/adaptive screen flow, runtime-bound voice/task states, motion, 48dp touch targets, TalkBack, font scale, contrast and reduced motion.
-4. Port safe capability-probe/A2A/SMS/FunctionGemma work independently onto clean main-based branches with tests; keep each PR small and merge-ready.
-5. Refresh Dropbox handoff artifacts only after the canonical GitHub state is stable.
+1. Finish #230 exact-head Full/Lite tests, lint, APK assembly and process-death/no-replay. Retrieve both APKs and verify package IDs, version metadata, sizes, SHA-256 and artifact provenance.
+2. Merge #230 only after those checks pass; verify resulting main CI and retrieve the mainline Build381 APK pair.
+3. Rebase/merge #232 and #233 onto the resulting main commit, rerun exact-head checks, and merge only after their gates pass.
+4. Port #223 permission-safe messaging and Bluetooth work onto the new mainline GUI; then selectively recover #221 unified capability execution.
+5. Update this handoff and agent-state after each merge. Build378 remains the release checkpoint until the above evidence is complete.
 
-## Build381 screen-level GUI and source-trace expansion — December 17, 2026
+## Build381 GUI and Copy Chat diagnostics — refreshed 2026-12-17
 
-Latest GUI source work (branch feature/gui-redesign-20261217, PR #230) expands beyond the original Chat-only polish:
-- Shared non-chat workspace header now uses the same compact NOUS hierarchy as Chat, with one contextual overflow menu and active destination title.
-- Tools & Utilities has a live AgentToolRegistry panel; it distinguishes registered handlers from Android permission/access categories and reports owner/guest execution state and per-action approval requirements.
-- The 27 local app/device shortcuts are grouped into collapsible categories with compact rows; no shortcut callback was intentionally removed.
-- Chat and workspace menus label the action "Copy conversation + source trace."
-- Copy export retains source context actually sent to the model, provider/model/request ID, planned and actual route, fallback, token/cost, proposed tool names/call IDs, and app-recorded execution outcomes. Agent web-search and source-preview results now include bounded public citation URLs/titles in tool execution trace; private output is excluded by sensitivity.
-- Provenance is persisted in conversation serialization. Tool arguments are not copied.
-- Primary top-bar and composer touch targets were normalized to 48dp.
-- Tests cover inventory intent classification, provenance serialization and public-source citation trace.
+PR #230 (`feature/gui-redesign-20261217`) carries the Build381 candidate (`1.10.327`, versionCode 381). It includes the Adaptive Flow conversation/composer redesign, shared compact workspace header, contextual overflow actions, grouped app/device shortcuts, a live AgentToolRegistry capability panel, and retained source/tool provenance for owner-initiated copying. The diagnostic trace is not displayed in ordinary chat.
 
-Current integration candidates:
-- PR #230 GUI: 34 commits ahead / 0 behind main at SHA 6f70a8c2; draft, mergeable; exact-head validation and screenshot/owner acceptance still pending.
-- PR #231 A2A Agent Card parser: clean branch from main, 2 files; parser/test only, no remote agent invocation.
-- PR #232 FunctionGemma: clean branch from main, 5 files; optional Full-only local model POC, not wired into default routing.
-- AndroidAgentCapabilityProbe source/test/docs were compared with main and are byte-identical; capability probe work is already on main and should not be duplicated.
-- SMS/permission PR #223 remains 16 ahead / 8 behind and divergent; do not overwrite current main files or merge wholesale.
-- Capability execution bridge PR #221 and Build380 PR #210 remain very large and divergent; only port individually reviewed units.
-- FunctionGemma and A2A candidates must pass exact-head Full/Lite CI and review before integration.
+Copy export preserves provider/model/request metadata, routing and fallback evidence, source context actually sent to the model, tool proposals and app-recorded execution outcomes. It does not include tool arguments or private tool result payloads. Source context is bounded and sanitized before persistence, on restore, and again at clipboard export.
+
+The credential redactor now handles bearer credentials, API keys including X-API-Key, generic token/secret assignments, private-key assignments and PEM blocks, session IDs, passwords, cookies, JWTs, and common provider/Git tokens. The export remains bounded to 48,000 characters with an explicit truncation marker. Tests cover these credential classes, quoted values, URL parameters, provenance serialization, source trace and truncation.
+
+**Current exact head:** `62fc60e52711e415a04f3f2e191c984cc2fd5d6a`; base main `84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac`. Docs hygiene and continuity passed; Full/Lite Android CI and process-death/no-replay are running. Version metadata is confirmed in Gradle, but no Build381 APK is yet verified or published. Visual screenshots/accessibility QA and Galaxy S23 owner acceptance remain separate gates.
