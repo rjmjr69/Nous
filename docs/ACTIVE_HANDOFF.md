@@ -757,3 +757,10 @@ A final display-sink audit found two raw provider-name outputs remaining after t
 - No exact-head CI or process-death result found for this PR; all sanitizer changes remain unvalidated.
 - PR #199 latest head remains `6a01e1395d7212dcb689efd45cfadd7b53f606e3`, 121 ahead / 94 behind; bounded archive extraction repair is unvalidated.
 - PR #204/#205 exact-head workflows remain in progress. Do not close the draft legacy PRs or publish Build379.
+
+
+## 2026-12-17 AppFunctions privilege probe correction
+
+Commits `0ca66165f2e3d21c8a40882e0731cabe19990adb` and `e59cea9474ba76c61533a14e022b8702a765fca4` correct the diagnostic so a held assistant role plus `EXECUTE_APP_FUNCTIONS_SYSTEM` is not falsely reported as lacking cross-app invocation privilege. Runtime availability is based on `AppFunctionManager.getInstance(appContext)` rather than AndroidX class presence alone; system privilege still does not bypass NOUS host-adapter or owner-authorization gates. Exact-head Android and process-death checks are pending; Docs and continuity passed.
+
+Follow-up regression coverage: the pre-API-36 fail-closed test now sets both AppFunctions execution permission facts to granted and still asserts cross-app/system invocation remains unavailable when the platform API/runtime is unsupported.
