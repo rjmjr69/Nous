@@ -12,6 +12,8 @@ import io.modelcontextprotocol.kotlin.sdk.client.StreamableHttpClientTransport
 import io.modelcontextprotocol.kotlin.sdk.types.Implementation
 import io.modelcontextprotocol.kotlin.sdk.types.TextContent
 import java.net.URI
+import java.net.InetAddress
+import okhttp3.Dns
 
 /** Host policy for generic MCP discovery and two pre-verified read-only profiles. */
 object McpSdkConnectorPolicy {
@@ -52,6 +54,12 @@ object McpSdkConnectorPolicy {
             uri.rawQuery == null && uri.rawFragment == null &&
             uri.path == "/mcp"
     } catch (_: Exception) { false }
+
+    fun validateResolvedAddresses(
+        hostname: String,
+        connectorId: String,
+        addresses: List<InetAddress>
+    ): List<InetAddress> = NousEndpointDnsPolicy.validateResolvedAddresses(hostname, connectorId, addresses)
 
     fun isPenpotReadOnlyTool(name: String): Boolean =
         name in penpotReadOnlyTools || PenpotReadOnlyInspectionPolicy.Operation.fromToolName(name) != null
@@ -94,7 +102,7 @@ class McpSdkConnectorClient {
             }
         }
 
-        return withClient(endpointUrl, bearerToken) { client ->
+        return withClient(endpointUrl, bearerToken, connectorId) { client ->
             val isPenpot = McpSdkConnectorPolicy.isPenpotEndpoint(endpointUrl)
             if (isPenpot) {
                 require(ownerDataGate?.canAccessOwnerData() == true) {
@@ -319,11 +327,26 @@ class McpSdkConnectorClient {
     private suspend fun <T> withClient(
         endpointUrl: String,
         bearerToken: String,
+        connectorId: String,
         block: suspend (Client) -> T
     ): T {
         val http = HttpClient(OkHttp) {
             // Connector bearer tokens must never be forwarded to a redirect target.
             followRedirects = false
+            engine {
+                config {
+                    followRedirects(false)
+                    followSslRedirects(false)
+                    dns(object : Dns {
+                        override fun lookup(hostname: String): List<InetAddress> =
+                            McpSdkConnectorPolicy.validateResolvedAddresses(
+                                hostname,
+                                connectorId,
+                                Dns.SYSTEM.lookup(hostname)
+                            )
+                    })
+                }
+            }
             install(SSE)
             install(HttpTimeout) {
                 connectTimeoutMillis = 15_000
