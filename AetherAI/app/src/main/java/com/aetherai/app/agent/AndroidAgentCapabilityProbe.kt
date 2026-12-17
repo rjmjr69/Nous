@@ -97,14 +97,9 @@ class AndroidAgentCapabilityProbe(
             val appContext = context.applicationContext
             return AndroidAgentCapabilityProbe {
                 val sdkInt = Build.VERSION.SDK_INT
-                val roleManager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    appContext.getSystemService(RoleManager::class.java)
-                } else {
-                    null
-                }
                 val (assistantAvailable, assistantHeld) =
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                        runCatching { readAssistantRole(roleManager) }.getOrDefault(false to false)
+                        runCatching { readAssistantRole(appContext) }.getOrDefault(false to false)
                     } else {
                         false to false
                     }
@@ -136,8 +131,9 @@ class AndroidAgentCapabilityProbe(
         }
 
         @RequiresApi(Build.VERSION_CODES.Q)
-        private fun readAssistantRole(roleManager: RoleManager?): Pair<Boolean, Boolean> {
-            val manager = roleManager ?: return false to false
+        private fun readAssistantRole(context: Context): Pair<Boolean, Boolean> {
+            val manager = context.getSystemService(RoleManager::class.java)
+                ?: return false to false
             val available = manager.isRoleAvailable(RoleManager.ROLE_ASSISTANT)
             val held = available && manager.isRoleHeld(RoleManager.ROLE_ASSISTANT)
             return available to held
