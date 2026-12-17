@@ -101,4 +101,15 @@ class LocalDeviceProviderTest {
             "/nonexistent/path/model.litertlm"
         ))
     }
+    @Test
+    fun starterModelHasPinnedHttpsArtifactAndExactCatalogMatch() {
+        assertTrue(LocalDeviceProvider.STARTER_MODEL_DOWNLOAD_URL.startsWith("https://"))
+        assertEquals(347_251_840L, LocalDeviceProvider.STARTER_MODEL_SIZE_BYTES)
+        assertEquals(64, LocalDeviceProvider.STARTER_MODEL_SHA256.length)
+        assertEquals(
+            "qwen3-0.6b-int4-starter",
+            LocalDeviceProvider.matchCatalogByFileName(LocalDeviceProvider.STARTER_MODEL_FILE_NAME)?.id
+        )
+    }
+
 }
