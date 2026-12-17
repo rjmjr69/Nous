@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T23:45:00Z",
+  "updated_at_utc": "2026-12-18T00:12:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1785,5 +1785,12 @@
     "branch_head": "updated_by_followup_commit",
     "summary": "## 2026-12-17 FunctionGemma context and proposal hardening  Commits `46982ef4adaf7ec67122353eebea624672ca7364`, `dbf5f9a112c86778e580533d5f4acd71d6f99114`, `8379e163836d5c27d006ae0ae61c2cf631eac77e` and `c3b3409a7fc9343efb928efcc23e1938f28e9365` add a conservative preflight budget for FunctionGemma's 512-token context, reserve 64 output tokens plus a safety margin, bound accepted intent to 256 characters and tool declarations to two, and reject oversized prompt/tool schemas before inference. The shared system instruction is used by both router and LiteRT adapter. Raw multi-call batches are rejected before filtering, cancellation propagates, and the model remains proposal-only. Exact-head Android and process-death checks are pending; Docs and continuity passed.",
     "exact_head_validation": "pending"
+  },
+  "latest_ci_diagnosis": {
+    "run_id": "50141383827",
+    "result": "failure_lite_unit_test_fixture",
+    "failure": "Prompt budget test created invalid ProviderToolDefinition description length",
+    "fix_commit": "dd30bdb801d8a923db3178b67b2e80dcaf7aa023",
+    "validation": "pending_exact_head_rerun"
   }
 }
