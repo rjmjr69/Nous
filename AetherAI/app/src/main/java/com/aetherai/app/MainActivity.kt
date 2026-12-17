@@ -5020,7 +5020,19 @@ private fun NousApp(
                             requestId = event.requestId, promptTokens = event.promptTokens,
                             completionTokens = event.completionTokens, totalTokens = event.totalTokens,
                             costCredits = event.costCredits,
-                            sourceContextSummary = com.aetherai.app.data.DiagnosticExportRedactor.redact(webContextText.orEmpty(), maxChars = 12_000),
+                            sourceContextSummary = com.aetherai.app.data.DiagnosticExportRedactor.redact(
+                                buildString {
+                                    documentContextText?.takeIf { it.isNotBlank() }?.let {
+                                        appendLine("Attached document context supplied to the model:")
+                                        appendLine(it)
+                                    }
+                                    webContextText?.takeIf { it.isNotBlank() }?.let {
+                                        appendLine("Web/source context supplied to the model:")
+                                        appendLine(it)
+                                    }
+                                }.trim(),
+                                maxChars = 12_000
+                            ),
                             toolProposalTrace = com.aetherai.app.data.DiagnosticExportRedactor.redact(observedToolCalls.distinctBy { it.id }.joinToString("; ") { call -> "${call.name} [callId=${call.id}]" }, maxChars = 2_000),
                             reasoningText = event.reasoningText,
                             reasoningDetailsJson = event.reasoningDetailsJson,
