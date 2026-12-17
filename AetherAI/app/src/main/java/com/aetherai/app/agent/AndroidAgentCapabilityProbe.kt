@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.app.role.RoleManager
+import androidx.annotation.RequiresApi
 
 data class AndroidAgentPlatformFacts(
     val sdkInt: Int,
@@ -101,12 +102,12 @@ class AndroidAgentCapabilityProbe(
                 } else {
                     null
                 }
-                val assistantAvailable = runCatching {
-                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && roleManager?.isRoleAvailable(RoleManager.ROLE_ASSISTANT) == true
-                }.getOrDefault(false)
-                val assistantHeld = runCatching {
-                    assistantAvailable && roleManager?.isRoleHeld(RoleManager.ROLE_ASSISTANT) == true
-                }.getOrDefault(false)
+                val (assistantAvailable, assistantHeld) =
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        runCatching { readAssistantRole(roleManager) }.getOrDefault(false to false)
+                    } else {
+                        false to false
+                    }
                 val apiAvailable = sdkInt >= MIN_APP_FUNCTIONS_API &&
                     classAvailable("androidx.appfunctions.AppFunctionManager") &&
                     classAvailable("androidx.appfunctions.AppFunctionService")
@@ -132,6 +133,14 @@ class AndroidAgentCapabilityProbe(
                         appContext.checkSelfPermission(EXECUTE_SYSTEM_APP_FUNCTIONS_PERMISSION) == PackageManager.PERMISSION_GRANTED
                 )
             }
+        }
+
+        @RequiresApi(Build.VERSION_CODES.Q)
+        private fun readAssistantRole(roleManager: RoleManager?): Pair<Boolean, Boolean> {
+            val manager = roleManager ?: return false to false
+            val available = manager.isRoleAvailable(RoleManager.ROLE_ASSISTANT)
+            val held = available && manager.isRoleHeld(RoleManager.ROLE_ASSISTANT)
+            return available to held
         }
 
         private fun classAvailable(name: String): Boolean =
