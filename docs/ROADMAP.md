@@ -6,6 +6,19 @@
 **Rule of this document:** a rule that has no enforcement mechanism is deleted, not written down.
 
 
+## Governing product mission — accepted 2026-12-16
+
+**NOUS is an intelligent, secure, interoperable Android assistant and agent orchestrator.** The owner's goal is the source of truth; NOUS discovers, evaluates and coordinates the best legitimate capabilities available locally or online, obtains authorization, executes bounded work, independently verifies outcomes and returns one unified result. The canonical mission, non-negotiable invariants and definition of success are in [Decision 0001](decisions/0001-interoperable-agent-orchestrator.md).
+
+### Architecture direction
+
+- Treat models as replaceable reasoning engines, agents as untrusted collaborators, tools/apps/services as capabilities, and NOUS as the policy and execution authority.
+- Establish a common capability descriptor and resolver above existing providers, AgentToolRegistry, AgentTaskExecutor, AppFunctions, MCP and service connectors.
+- Reuse current implementations. Do not replace the existing planner/executor with ADK or another framework without an isolated compatibility, security and APK/runtime-cost proof.
+- Prioritize: (1) Build379 ordinary-chat acceptance; (2) Full-only LiteRT-LM manual tool-call adapter routed through AgentToolRegistry; (3) AppFunctions/Gemini Connected Apps device acceptance; (4) curated MCP adapters; (5) bounded A2A client; (6) optional Android/SmartThings/Bixby/service adapters.
+- Discovery does not grant trust. All external agent outputs remain untrusted. No remote credentials are forwarded. Free Only, data minimization, owner-only authorization, approval and independent verification apply to every route.
+- See [Android Agent Bridge Research](ANDROID_AGENT_BRIDGE_RESEARCH.md) for the current technical survey, ecosystem review and acceptance plan.
+
 ## Superseding live checkpoint — 2026-12-17 01:47 UTC
 
 - Main baseline remains `d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed`; latest integrated app remains Build378 / 1.10.324 / versionCode 378.
