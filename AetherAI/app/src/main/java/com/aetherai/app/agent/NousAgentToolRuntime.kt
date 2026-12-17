@@ -83,6 +83,49 @@ class NousAgentToolRuntime private constructor(
         ).snapshot()
     }
 
+    /**
+     * Executes one exact catalog-selected built-in capability through the existing trusted task
+     * executor. The bridge re-resolves current metadata; this runtime supplies the owner gate and
+     * the app-owned approval inbox. The caller must independently verify the tool result.
+     */
+    suspend fun executeCapability(
+        requirement: CapabilityRequirement,
+        capabilityId: String,
+        arguments: Map<String, Any?>,
+        taskId: String,
+        stepId: String,
+        intent: String,
+        resultVerifier: AgentToolResultVerifier,
+        trustedIntent: AgentTrustedTaskIntent? = null,
+        onEvent: suspend (AgentExecutionEvent) -> Unit = {}
+    ): CapabilityExecutionOutcome {
+        val owner = currentOwnerSessionId().takeIf { hasOwnerTaskAccess() }.orEmpty()
+        val bridge = UnifiedCapabilityExecutionBridge(
+            catalogProvider = { capabilityCatalogSnapshot() },
+            registry = registry,
+            taskExecutor = taskExecutor
+        )
+        return bridge.executeSelected(
+            requirement = requirement,
+            capabilityId = capabilityId,
+            arguments = arguments,
+            ownerSessionId = owner,
+            taskId = taskId,
+            stepId = stepId,
+            intent = intent,
+            approvalRequester = AgentApprovalRequester { request ->
+                if (owner.isBlank() || currentOwnerSessionId() != owner || !hasOwnerTaskAccess()) {
+                    null
+                } else {
+                    approvalInboxController.requestApproval(request, owner)
+                }
+            },
+            resultVerifier = resultVerifier,
+            trustedIntent = trustedIntent,
+            onEvent = onEvent
+        )
+    }
+
     val pendingApprovals: kotlinx.coroutines.flow.StateFlow<List<AgentApprovalRequest>>
         get() = approvalInboxController.pendingRequests
 
