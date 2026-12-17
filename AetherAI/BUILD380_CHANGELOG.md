@@ -247,3 +247,8 @@ Owner selected a hybrid of concepts 2 and 3, with concept 3's outer rings remove
 - One-shot 1.35s entrance; static at rest; Android animator-off path settles immediately.
 - Existing cyan/ice-blue + violet language; no dependency, permission or image asset added.
 - This source change is not yet compile-verified or present in a new APK. Exact-head Full/Lite, lint, R8, size, process-death and docs/continuity checks are required.
+
+
+## Header refinement — 2026-12-17
+
+ChatTopBar now presents the ringless Aether Seed without an enclosing circular frame or detached glints, removes the continuous idle logo-glow loop, and uses the original NOUS More glyph with a 48dp target. Existing menu actions are preserved. Exact-head validation and physical-device visual/accessibility acceptance are pending.
