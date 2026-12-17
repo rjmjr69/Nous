@@ -4367,13 +4367,37 @@ private fun NousApp(
     val exportFileLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { uri: Uri? ->
         if (uri != null && pendingExportContent.isNotEmpty()) {
             runCatching {
-                context.contentResolver.openOutputStream(uri)?.use { out ->
-                    out.write(pendingExportContent.toByteArray(Charsets.UTF_8))
-                }
+                val output = context.contentResolver.openOutputStream(uri)
+                    ?: error("Android could not open the selected destination.")
+                output.use { out -> out.write(pendingExportContent.toByteArray(Charsets.UTF_8)) }
                 android.widget.Toast.makeText(context, "Conversation exported", android.widget.Toast.LENGTH_SHORT).show()
             }.onFailure {
                 error = it.message ?: "Could not save exported conversation."
             }
+        }
+    }
+    var pendingCodeExportContent by remember { mutableStateOf("") }
+    val codeExportFileLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { uri: Uri? ->
+        if (uri != null && pendingCodeExportContent.isNotEmpty()) {
+            runCatching {
+                val output = context.contentResolver.openOutputStream(uri)
+                    ?: error("Android could not open the selected destination.")
+                output.use { out -> out.write(pendingCodeExportContent.toByteArray(Charsets.UTF_8)) }
+                android.widget.Toast.makeText(context, "File saved successfully", android.widget.Toast.LENGTH_SHORT).show()
+            }.onFailure { err ->
+                error = err.message ?: "Could not save generated file."
+            }
+        }
+        pendingCodeExportContent = ""
+    }
+    val saveCodeFile: (String, String) -> Unit = { language, code ->
+        val extension = com.aetherai.app.data.CodeCanvasExporter.fileExtensionForLanguage(language, code)
+        pendingCodeExportContent = code
+        runCatching {
+            codeExportFileLauncher.launch("NOUS-${System.currentTimeMillis()}.$extension")
+        }.onFailure { err ->
+            pendingCodeExportContent = ""
+            error = err.message ?: "Could not open Android's file-save dialog."
         }
     }
     var busy by remember { mutableStateOf(false) }
@@ -5669,15 +5693,7 @@ private fun NousApp(
                         onPreviewCode = { lang, code ->
                             canvasPreviewSnippet = lang to code
                         },
-                        onSaveCode = if (guestMode) null else { lang, code ->
-                            com.aetherai.app.data.CodeCanvasExporter.exportCodeSnippet(context, lang, code)
-                                .onSuccess { (file, uri) ->
-                                    com.aetherai.app.data.CodeCanvasExporter.shareExportedFile(context, file, uri)
-                                }
-                                .onFailure { err ->
-                                    error = err.message ?: "Could not export code file."
-                                }
-                        },
+                        onSaveCode = if (guestMode) null else { lang, code -> saveCodeFile(lang, code) },
                         onOpenImage = { bmp, title -> expandedImagePreview = bmp to title }
                     )
                 }
@@ -7113,15 +7129,7 @@ private fun NousApp(
                                 modifier = Modifier.weight(1f)
                             )
                             TextButton(
-                                onClick = {
-                                    com.aetherai.app.data.CodeCanvasExporter.exportCodeSnippet(context, snippetLang, snippetCode)
-                                        .onSuccess { (file, uri) ->
-                                            com.aetherai.app.data.CodeCanvasExporter.shareExportedFile(context, file, uri)
-                                        }
-                                        .onFailure { err ->
-                                            error = err.message ?: "Could not export file."
-                                        }
-                                }
+                                onClick = { saveCodeFile(snippetLang, snippetCode) }
                             ) {
                                 Text("Export", color = Cyan, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
