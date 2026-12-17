@@ -162,4 +162,45 @@ class LocalDeviceProviderTest {
         }
     }
 
+    @Test
+    fun modelVaultRejectsPathsOutsideItsCanonicalPrivateDirectory() {
+        val context = org.robolectric.RuntimeEnvironment.getApplication()
+        val outside = java.io.File(context.filesDir, "outside-model.litertlm").apply {
+            writeBytes(ByteArray(2048) { 1 })
+        }
+        val managedDirectory = LocalDeviceProvider.modelsDirectory(context)
+        val managed = java.io.File(managedDirectory, "owned-model.litertlm").apply {
+            writeBytes(ByteArray(2048) { 2 })
+        }
+
+        assertNull(LocalDeviceProvider.managedModelFile(context, outside.absolutePath))
+        assertNull(
+            LocalDeviceProvider.managedModelFile(
+                context,
+                java.io.File(managedDirectory, "../outside-model.litertlm").path
+            )
+        )
+        assertEquals(
+            managed.canonicalPath,
+            LocalDeviceProvider.managedModelFile(context, managed.absolutePath)?.canonicalPath
+        )
+    }
+
+    @Test
+    fun modelVaultDeletionCannotDeleteFilesOutsideItsPrivateDirectory() {
+        val context = org.robolectric.RuntimeEnvironment.getApplication()
+        val outside = java.io.File(context.filesDir, "keep-me.litertlm").apply {
+            writeBytes(ByteArray(2048) { 3 })
+        }
+
+        assertTrue(!LocalDeviceProvider.deleteImportedModel(context, outside.absolutePath))
+        assertTrue(outside.exists())
+
+        val managed = java.io.File(LocalDeviceProvider.modelsDirectory(context), "delete-me.litertlm").apply {
+            writeBytes(ByteArray(2048) { 4 })
+        }
+        assertTrue(LocalDeviceProvider.deleteImportedModel(context, managed.absolutePath))
+        assertTrue(!managed.exists())
+    }
+
 }
