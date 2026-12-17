@@ -10509,98 +10509,76 @@ private fun GuestSessionTopBar(remainingSeconds: Long, onEnd: () -> Unit) {
 private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,onNewChat:()->Unit,onHistory:()->Unit,onNavigateTab:(String)->Unit,onSettings:()->Unit,onCopyChat:()->Unit,onExport:()->Unit,onLock:()->Unit={},onGrantGuest:()->Unit={},onToggleExpand:()->Unit) {
     val ui = LocalNousUi.current
     var menu by remember { mutableStateOf(false) }
-    // Respect Android's system animation switch; keep a stable static treatment
-    // when the user has disabled animator motion for accessibility or comfort.
-    val animationsEnabled = remember {
-        runCatching { ValueAnimator.areAnimatorsEnabled() }.getOrDefault(true)
-    }
-    val logoGlowAlpha = if (animationsEnabled) {
-        val logoMotion = rememberInfiniteTransition(label = "nous-logo-glow")
-        logoMotion.animateFloat(
-            initialValue = 0.42f,
-            targetValue = 0.88f,
-            animationSpec = infiniteRepeatable(animation = tween(2800), repeatMode = RepeatMode.Reverse),
-            label = "logo-glow-alpha"
-        ).value
-    } else 0.52f
-    val barShape = RoundedCornerShape(22.dp)
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(
-                Brush.verticalGradient(
-                    listOf(ui.panelColor.copy(alpha = 0.98f), ui.bgColor, ui.bgColor)
-                ),
-                barShape
-            )
-            .border(
-                1.dp,
-                Brush.horizontalGradient(
-                    listOf(ui.accentColor.copy(alpha = 0.12f), ui.primaryColor.copy(alpha = 0.34f), ui.accentColor.copy(alpha = 0.12f))
-                ),
-                barShape
-            )
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .background(ui.bgColor)
     ) {
-        Box(
+        Row(
             modifier = Modifier
-                .size(40.dp)
-                .clip(CircleShape)
+                .fillMaxWidth()
+                .padding(start = 22.dp, end = 12.dp, top = 14.dp, bottom = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    "NOUS",
+                    color = ui.accentColor,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 10.sp,
+                    letterSpacing = 2.6.sp
+                )
+                Text(
+                    title.ifBlank { "New conversation" },
+                    color = ui.textPrimary,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 17.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            IconButton(
+                onClick = { menu = true },
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .background(ui.panelColor.copy(alpha = 0.72f))
+                    .border(1.dp, ui.borderColor.copy(alpha = 0.72f), CircleShape)
+            ) {
+                Icon(Icons.Default.MoreHoriz, contentDescription = "More conversation options", tint = ui.textPrimary)
+            }
+            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                DropdownMenuItem(text = { Text("New chat") }, leadingIcon = { Icon(Icons.Default.Add, null) }, onClick = { menu = false; onNewChat() })
+                DropdownMenuItem(text = { Text("Conversation history") }, leadingIcon = { Icon(Icons.Default.History, null) }, onClick = { menu = false; onHistory() })
+                DropdownMenuItem(text = { Text("Explore") }, leadingIcon = { Icon(Icons.Default.Explore, null) }, onClick = { menu = false; onNavigateTab("Explore") })
+                DropdownMenuItem(text = { Text("Phone tools") }, leadingIcon = { Icon(Icons.Default.Build, null) }, onClick = { menu = false; onNavigateTab("Tools") })
+                DropdownMenuItem(text = { Text(if (isExpanded) "Exit full screen" else "Full-screen chat") }, leadingIcon = { Icon(Icons.Default.Fullscreen, null) }, onClick = { menu = false; onToggleExpand() })
+                if (hasMessages) {
+                    DropdownMenuItem(text = { Text("Copy conversation") }, leadingIcon = { Icon(Icons.Default.ContentCopy, null) }, onClick = { menu = false; onCopyChat() })
+                    DropdownMenuItem(text = { Text("Export conversation") }, leadingIcon = { Icon(Icons.Default.FileDownload, null) }, onClick = { menu = false; onExport() })
+                }
+                HorizontalDivider()
+                DropdownMenuItem(text = { Text("Settings & models") }, leadingIcon = { Icon(Icons.Default.Tune, null) }, onClick = { menu = false; onSettings() })
+                DropdownMenuItem(text = { Text("Grant temporary guest access") }, leadingIcon = { Icon(Icons.Default.PersonAdd, null) }, onClick = { menu = false; onGrantGuest() })
+                DropdownMenuItem(text = { Text("Lock NOUS") }, leadingIcon = { Icon(Icons.Default.Lock, null) }, onClick = { menu = false; onLock() })
+            }
+        }
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(1.dp)
                 .background(
-                    Brush.radialGradient(
-                        listOf(ui.accentColor.copy(alpha = logoGlowAlpha), ui.primaryColor.copy(alpha = 0.10f), Color.Transparent)
+                    Brush.horizontalGradient(
+                        listOf(
+                            Color.Transparent,
+                            ui.accentColor.copy(alpha = 0.32f),
+                            ui.primaryColor.copy(alpha = 0.24f),
+                            Color.Transparent
+                        )
                     )
                 )
-                .border(
-                    1.dp,
-                    Brush.linearGradient(listOf(ui.accentColor.copy(alpha = 0.42f), ui.primaryColor.copy(alpha = 0.16f))),
-                    CircleShape
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            NousLogoMark(size = 34.dp)
-            // Two restrained glints add a little polish without a continuous particle effect.
-            Box(
-                Modifier
-                    .size(4.dp)
-                    .align(Alignment.TopEnd)
-                    .offset(x = (-3).dp, y = 4.dp)
-                    .background(Color.White.copy(alpha = (logoGlowAlpha * 0.72f).coerceIn(0.28f, 0.66f)), CircleShape)
-            )
-            Box(
-                Modifier
-                    .size(2.5.dp)
-                    .align(Alignment.BottomStart)
-                    .offset(x = 5.dp, y = (-5).dp)
-                    .background(ui.accentColor.copy(alpha = (logoGlowAlpha * 0.78f).coerceIn(0.30f, 0.70f)), CircleShape)
-            )
-        }
-        Spacer(Modifier.width(11.dp))
-        Column(Modifier.weight(1f)) {
-            Text("NOUS", color = ui.textPrimary, fontWeight = FontWeight.Bold, fontSize = 17.sp, letterSpacing = 1.0.sp)
-            Text("Your assistant", color = ui.textMuted, fontSize = 11.sp, maxLines = 1)
-        }
-        IconButton(onClick = { menu = true }, modifier = Modifier.size(42.dp)) {
-            Icon(Icons.Default.MoreHoriz, contentDescription = "More options", tint = ui.textPrimary)
-        }
-        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-            DropdownMenuItem(text = { Text("New chat") }, leadingIcon = { Icon(Icons.Default.Add, null) }, onClick = { menu = false; onNewChat() })
-            DropdownMenuItem(text = { Text("Conversation history") }, leadingIcon = { Icon(Icons.Default.History, null) }, onClick = { menu = false; onHistory() })
-            DropdownMenuItem(text = { Text("Explore") }, leadingIcon = { Icon(Icons.Default.Explore, null) }, onClick = { menu = false; onNavigateTab("Explore") })
-            DropdownMenuItem(text = { Text("Phone tools") }, leadingIcon = { Icon(Icons.Default.Build, null) }, onClick = { menu = false; onNavigateTab("Tools") })
-            DropdownMenuItem(text = { Text(if (isExpanded) "Exit full screen" else "Full-screen chat") }, leadingIcon = { Icon(Icons.Default.Fullscreen, null) }, onClick = { menu = false; onToggleExpand() })
-            if (hasMessages) {
-                DropdownMenuItem(text = { Text("Copy conversation") }, leadingIcon = { Icon(Icons.Default.ContentCopy, null) }, onClick = { menu = false; onCopyChat() })
-                DropdownMenuItem(text = { Text("Export conversation") }, leadingIcon = { Icon(Icons.Default.FileDownload, null) }, onClick = { menu = false; onExport() })
-            }
-            HorizontalDivider()
-            DropdownMenuItem(text = { Text("Settings & models") }, leadingIcon = { Icon(Icons.Default.Tune, null) }, onClick = { menu = false; onSettings() })
-            DropdownMenuItem(text = { Text("Grant temporary guest access") }, leadingIcon = { Icon(Icons.Default.PersonAdd, null) }, onClick = { menu = false; onGrantGuest() })
-            DropdownMenuItem(text = { Text("Lock NOUS") }, leadingIcon = { Icon(Icons.Default.Lock, null) }, onClick = { menu = false; onLock() })
-        }
+        )
     }
-    HorizontalDivider(color = ui.borderColor.copy(alpha = 0.65f))
 }
 
 @Composable
@@ -10671,28 +10649,73 @@ private fun WelcomeScreen(
 ) {
     val ui = LocalNousUi.current
     Column(
-        modifier = modifier.fillMaxWidth().fillMaxHeight()
+        modifier = modifier
+            .fillMaxWidth()
+            .fillMaxHeight()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp, vertical = 20.dp),
+            .padding(horizontal = 28.dp, vertical = 30.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        NousLogoMark(size = 54.dp)
-        Spacer(Modifier.height(18.dp))
+        Box(
+            modifier = Modifier.size(136.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(132.dp)
+                    .background(
+                        Brush.radialGradient(
+                            listOf(
+                                ui.accentColor.copy(alpha = 0.22f),
+                                ui.primaryColor.copy(alpha = 0.10f),
+                                Color.Transparent
+                            )
+                        ),
+                        CircleShape
+                    )
+            )
+            Box(
+                modifier = Modifier
+                    .size(96.dp)
+                    .clip(RoundedCornerShape(34.dp))
+                    .background(
+                        Brush.linearGradient(
+                            listOf(
+                                ui.panelColor.copy(alpha = 0.94f),
+                                ui.bgColor.copy(alpha = 0.86f)
+                            )
+                        )
+                    )
+                    .border(
+                        1.dp,
+                        Brush.linearGradient(
+                            listOf(ui.accentColor.copy(alpha = 0.42f), ui.primaryColor.copy(alpha = 0.28f))
+                        ),
+                        RoundedCornerShape(34.dp)
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                NousLogoMark(size = 68.dp)
+            }
+        }
+        Spacer(Modifier.height(24.dp))
         Text(
             "How can I help?",
             modifier = Modifier.semantics { heading() },
             color = ui.textPrimary,
-            fontSize = 28.sp,
-            lineHeight = 34.sp,
+            fontSize = 30.sp,
+            lineHeight = 36.sp,
             fontWeight = FontWeight.SemiBold,
+            letterSpacing = (-0.7).sp,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(9.dp))
         Text(
-            "Your assistant is ready.",
+            "Ask, create, plan, or get something done.",
             color = ui.textMuted,
             fontSize = 14.sp,
+            lineHeight = 20.sp,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
     }
@@ -10718,6 +10741,7 @@ private fun MessageBubble(
     onSaveCode: ((String, String) -> Unit)? = null,
     onOpenImage: ((androidx.compose.ui.graphics.ImageBitmap, String) -> Unit)? = null
 ) {
+    var routeDetailsExpanded by remember(message.id) { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (message.fromUser) Arrangement.End else Arrangement.Start) {
         val bubbleMod = Modifier.fillMaxWidth(if (message.fromUser) 0.90f else 1f).widthIn(max = 780.dp)
         val bubbleShape = RoundedCornerShape(if (message.fromUser) 22.dp else 18.dp)
@@ -10777,7 +10801,37 @@ private fun MessageBubble(
                     }
                 }
                 if (!message.fromUser && message.routingModeLabel.isNotBlank()) {
-                    Text(
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable { routeDetailsExpanded = !routeDetailsExpanded }
+                            .padding(vertical = 5.dp, horizontal = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            if (routeDetailsExpanded) "Hide route details" else "Route details",
+                            color = Muted,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                        Spacer(Modifier.width(7.dp))
+                        Text(
+                            if (message.didFailOver) "Fallback used" else "Route selected",
+                            color = if (message.didFailOver) Color(0xFFFFC078) else Muted.copy(alpha = 0.8f),
+                            fontSize = 10.sp
+                        )
+                        Spacer(Modifier.weight(1f))
+                        Icon(
+                            if (routeDetailsExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                            contentDescription = if (routeDetailsExpanded) "Hide route details" else "Show route details",
+                            tint = Muted,
+                            modifier = Modifier.size(17.dp)
+                        )
+                    }
+                    AnimatedVisibility(visible = routeDetailsExpanded) {
+                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(
                         text = "Route: ${message.routingModeLabel} · ${message.eligibleRouteCount} routes eligible · ${if (message.didFailOver) "fallback used" else "first route succeeded"}",
                         color = Muted,
                         fontSize = 10.sp
@@ -10797,6 +10851,8 @@ private fun MessageBubble(
                     }
                     if (message.fallbackReason.isNotBlank()) {
                         Text("Fallback reason: ${message.fallbackReason}", color = Color(0xFFFFC078), fontSize = 10.sp, lineHeight = 14.sp, maxLines = 3)
+                    }
+                        }
                     }
                 }
                 Spacer(Modifier.height(6.dp))
@@ -10961,35 +11017,40 @@ private fun Composer(
     allowAttachments: Boolean = true,
     allowTools: Boolean = true
 ) {
-    var attachMenuExpanded by remember { mutableStateOf(false) }
-    val composerShape = RoundedCornerShape(if (compactMode) 22.dp else 26.dp)
+    var actionMenuExpanded by remember { mutableStateOf(false) }
+    val ui = LocalNousUi.current
     Surface(
-        color = Panel.copy(alpha = 0.98f),
-        shape = composerShape,
-        shadowElevation = 4.dp,
+        color = ui.panelColor.copy(alpha = 0.97f),
+        shape = RoundedCornerShape(28.dp),
+        shadowElevation = 8.dp,
         border = BorderStroke(
             1.dp,
             Brush.linearGradient(
                 listOf(
-                    Cyan.copy(alpha = 0.54f),
-                    Color(0xFF34425D).copy(alpha = 0.82f),
-                    Violet.copy(alpha = 0.42f)
+                    ui.accentColor.copy(alpha = 0.50f),
+                    ui.borderColor.copy(alpha = 0.76f),
+                    ui.primaryColor.copy(alpha = 0.38f)
                 )
             )
         ),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = if (compactMode) 10.dp else 16.dp, vertical = if (compactMode) 6.dp else 9.dp)
+            .padding(horizontal = if (compactMode) 12.dp else 20.dp, vertical = if (compactMode) 7.dp else 10.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 10.dp, vertical = 8.dp)
+                .padding(horizontal = 10.dp, vertical = 9.dp)
         ) {
             if (pendingImages.isNotEmpty()) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("${pendingImages.size}/$MAX_IMAGES_PER_PROMPT attachments", color = Cyan, fontSize = 12.sp, modifier = Modifier.weight(1f))
-                    Text("Tap × to remove", color = Muted, fontSize = 11.sp)
+                    Text(
+                        "${pendingImages.size}/$MAX_IMAGES_PER_PROMPT attachments",
+                        color = ui.accentColor,
+                        fontSize = 11.sp,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Text("Tap × to remove", color = ui.textMuted, fontSize = 10.sp)
                 }
                 Row(
                     Modifier
@@ -11002,39 +11063,77 @@ private fun Composer(
                         Box {
                             val bytes = remember(image.previewBase64) { Base64.decode(image.previewBase64, Base64.DEFAULT) }
                             val bitmap = remember(image.previewBase64) { BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap() }
-                            if (!image.mimeType.startsWith("image/")) DocChip(image.label, image.mimeType)
-                            else if (bitmap != null) Image(bitmap, contentDescription = "Selected image ${index + 1}", modifier = Modifier.size(72.dp).background(Color(0xFF243653), RoundedCornerShape(10.dp)))
-                            IconButton(onClick = { onRemoveImage(index) }, modifier = Modifier.align(Alignment.TopEnd).size(24.dp).background(Color(0xDD0B1020), CircleShape)) {
+                            if (!image.mimeType.startsWith("image/")) {
+                                DocChip(image.label, image.mimeType)
+                            } else if (bitmap != null) {
+                                Image(
+                                    bitmap,
+                                    contentDescription = "Selected image ${index + 1}",
+                                    modifier = Modifier
+                                        .size(68.dp)
+                                        .clip(RoundedCornerShape(13.dp))
+                                        .background(ui.bgColor)
+                                )
+                            }
+                            IconButton(
+                                onClick = { onRemoveImage(index) },
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .size(25.dp)
+                                    .background(Color(0xDD0B1020), CircleShape)
+                            ) {
                                 NousVectorIcon(icon = NousExtraIcon.CLEAR, tint = Color.White, size = 13.dp)
                             }
                         }
                     }
                 }
+                Spacer(Modifier.height(3.dp))
             }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (allowAttachments) Box {
-                    IconButton(onClick = { attachMenuExpanded = true }, enabled = enabled, modifier = Modifier.size(38.dp)) {
-                        Icon(Icons.Default.AttachFile, contentDescription = "Attach photos or files", tint = OnInk, modifier = Modifier.size(20.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                if (allowAttachments || allowTools) {
+                    Box {
+                        IconButton(
+                            onClick = { actionMenuExpanded = true },
+                            enabled = enabled,
+                            modifier = Modifier
+                                .size(44.dp)
+                                .clip(CircleShape)
+                                .background(ui.bgColor.copy(alpha = 0.62f))
+                        ) {
+                            NousVectorIcon(
+                                icon = if (toolsExpanded) NousExtraIcon.CLEAR else NousExtraIcon.ADD,
+                                tint = if (toolsExpanded) ui.accentColor else ui.textPrimary,
+                                size = 21.dp
+                            )
+                        }
+                        DropdownMenu(
+                            expanded = actionMenuExpanded,
+                            onDismissRequest = { actionMenuExpanded = false }
+                        ) {
+                            if (allowAttachments) {
+                                DropdownMenuItem(
+                                    text = { Text("Photos and images") },
+                                    leadingIcon = { Icon(Icons.Default.Image, null) },
+                                    onClick = { actionMenuExpanded = false; onPickImages() }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("Files and documents") },
+                                    leadingIcon = { Icon(Icons.Default.Description, null) },
+                                    onClick = { actionMenuExpanded = false; onPickFiles() }
+                                )
+                            }
+                            if (allowTools) {
+                                DropdownMenuItem(
+                                    text = { Text("Tools and shortcuts") },
+                                    leadingIcon = { Icon(Icons.Default.Build, null) },
+                                    onClick = { actionMenuExpanded = false; onOpenTools() }
+                                )
+                            }
+                        }
                     }
-                    DropdownMenu(expanded = attachMenuExpanded, onDismissRequest = { attachMenuExpanded = false }) {
-                        DropdownMenuItem(
-                            text = { Text("Photos and images") },
-                            leadingIcon = { Icon(Icons.Default.Image, null) },
-                            onClick = { attachMenuExpanded = false; onPickImages() }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Files and documents") },
-                            leadingIcon = { Icon(Icons.Default.Description, null) },
-                            onClick = { attachMenuExpanded = false; onPickFiles() }
-                        )
-                    }
-                }
-                if (allowTools) IconButton(onClick = onOpenTools, enabled = enabled, modifier = Modifier.size(38.dp)) {
-                    NousVectorIcon(
-                        icon = if (toolsExpanded) NousExtraIcon.CLEAR else NousExtraIcon.ADD,
-                        tint = if (toolsExpanded) Cyan else OnInk,
-                        size = 20.dp
-                    )
                 }
                 BasicTextField(
                     value = value,
@@ -11042,29 +11141,41 @@ private fun Composer(
                     modifier = Modifier
                         .weight(1f)
                         .focusRequester(focusRequester)
-                        .padding(horizontal = 4.dp, vertical = 12.dp),
-                    textStyle = androidx.compose.ui.text.TextStyle(color = OnInk, fontSize = (16f * LocalNousUi.current.fontScale).sp),
-                    cursorBrush = Brush.linearGradient(listOf(Cyan, Violet)),
+                        .padding(horizontal = 5.dp, vertical = 12.dp),
+                    textStyle = androidx.compose.ui.text.TextStyle(
+                        color = ui.textPrimary,
+                        fontSize = (16f * ui.fontScale).sp
+                    ),
+                    cursorBrush = Brush.linearGradient(listOf(ui.accentColor, ui.primaryColor)),
                     maxLines = 5,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                     keyboardActions = KeyboardActions(onSend = { onSend() }),
                     decorationBox = { inner ->
                         if (value.isEmpty()) {
-                            Text("Message NOUS…", color = Muted, fontSize = (16f * LocalNousUi.current.fontScale).sp)
+                            Text("Message NOUS", color = ui.textMuted, fontSize = (16f * ui.fontScale).sp)
                         }
                         inner()
                     }
                 )
                 if (value.isNotEmpty()) {
-                    IconButton(onClick = { onValueChange("") }, enabled = enabled, modifier = Modifier.size(34.dp)) {
-                        NousVectorIcon(icon = NousExtraIcon.CLEAR, tint = Muted, size = 16.dp)
+                    IconButton(
+                        onClick = { onValueChange("") },
+                        enabled = enabled,
+                        modifier = Modifier.size(34.dp)
+                    ) {
+                        NousVectorIcon(icon = NousExtraIcon.CLEAR, tint = ui.textMuted, size = 16.dp)
                     }
                 }
-                IconButton(onClick = onVoice, enabled = enabled, modifier = Modifier.size(38.dp)) {
-                    NousCustomIcon(type = NousIconType.MIC, tint = OnInk, size = 20.dp)
+                IconButton(onClick = onVoice, enabled = enabled, modifier = Modifier.size(42.dp)) {
+                    NousCustomIcon(type = NousIconType.MIC, tint = ui.textPrimary, size = 20.dp)
                 }
                 if (isBusy) {
-                    IconButton(onClick = onStop, modifier = Modifier.size(44.dp).background(Color(0xFFB71C1C), CircleShape)) {
+                    IconButton(
+                        onClick = onStop,
+                        modifier = Modifier
+                            .size(46.dp)
+                            .background(Color(0xFFB32632), CircleShape)
+                    ) {
                         NousVectorIcon(icon = NousExtraIcon.STOP, tint = Color.White, size = 18.dp)
                     }
                 } else {
@@ -11072,8 +11183,11 @@ private fun Composer(
                         onClick = onSend,
                         enabled = enabled && (value.isNotBlank() || pendingImages.isNotEmpty()),
                         modifier = Modifier
-                            .size(44.dp)
-                            .background(Brush.linearGradient(listOf(Cyan, Violet)), CircleShape)
+                            .size(46.dp)
+                            .background(
+                                Brush.linearGradient(listOf(ui.accentColor, ui.primaryColor)),
+                                CircleShape
+                            )
                     ) {
                         NousCustomIcon(type = NousIconType.SEND, tint = Color.White, size = 19.dp)
                     }
