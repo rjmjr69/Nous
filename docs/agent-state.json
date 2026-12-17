@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T14:55:00Z",
+  "updated_at_utc": "2026-12-17T14:57:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1966,7 +1966,9 @@
       "branch": "feature/unified-capability-catalog-20261216",
       "head_sha": "599af8255e7c2fde94967dd63085d1dfbeb27321",
       "workflow": "NOUS Android agent process-death recovery test",
-      "job_ids": [],
+      "job_ids": [
+        "154084917502"
+      ],
       "status": "completed",
       "conclusion": "success",
       "last_checked_at": "2026-12-17T14:47:00Z",
@@ -1978,7 +1980,9 @@
       "branch": "feature/unified-capability-catalog-20261216",
       "head_sha": "599af8255e7c2fde94967dd63085d1dfbeb27321",
       "workflow": "Docs hygiene",
-      "job_ids": [],
+      "job_ids": [
+        "154084886685"
+      ],
       "status": "completed",
       "conclusion": "success",
       "last_checked_at": "2026-12-17T14:47:00Z",
@@ -1988,9 +1992,11 @@
       "kind": "github_actions",
       "id": "49988088784",
       "branch": "feature/unified-capability-catalog-20261216",
-      "head_sha": "599af8255e7c2fde94967dd85d1dfbeb27321",
+      "head_sha": "599af8255e7c2fde94967ddd1dfbeb27321",
       "workflow": "NOUS Agent Continuity Gate",
-      "job_ids": [],
+      "job_ids": [
+        "154084886864"
+      ],
       "status": "completed",
       "conclusion": "success",
       "last_checked_at": "2026-12-17T14:47:00Z",
@@ -2021,7 +2027,7 @@
       "head_sha": "599af8255e7c2fde94967dd63085d1dfbeb27321",
       "workflow": "NOUS Android agent process-death recovery test",
       "job_ids": [
-        "154085004998"
+        "154084917502"
       ],
       "status": "completed",
       "conclusion": "success",
@@ -2036,7 +2042,7 @@
       "head_sha": "599af8255e7c2fde94967dd63085d1dfbeb27321",
       "workflow": "Docs hygiene",
       "job_ids": [
-        "154085005110"
+        "154084886685"
       ],
       "status": "completed",
       "conclusion": "success",
@@ -2051,7 +2057,7 @@
       "head_sha": "599af8255e7c2fde94967ddd1dfbeb27321",
       "workflow": "NOUS Agent Continuity Gate",
       "job_ids": [
-        "154085005119"
+        "154084886864"
       ],
       "status": "completed",
       "conclusion": "success",
