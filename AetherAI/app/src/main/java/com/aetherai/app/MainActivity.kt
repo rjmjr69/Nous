@@ -60,6 +60,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.focus.FocusRequester
@@ -5027,7 +5028,7 @@ private fun NousApp(
                 if (loopResult.toolTrace.isNotEmpty()) {
                     val resultIndex = messages.indexOfLast { it.id == streamMsgId }
                     if (resultIndex >= 0) messages[resultIndex] = messages[resultIndex].copy(
-                        toolExecutionTrace = com.aetherai.app.data.DiagnosticExportRedactor.redact(loopResult.toolTrace.joinToString("\\n"), maxChars = 4_000)
+                        toolExecutionTrace = com.aetherai.app.data.DiagnosticExportRedactor.redact(loopResult.toolTrace.joinToString("\n"), maxChars = 4_000)
                     )
                 }
                 if (!guestMode && com.aetherai.app.agent.AgentLocalNoteIntentPolicy.isExplicitNoteRequest(latestUserQuery) &&
@@ -11179,6 +11180,7 @@ private fun Composer(
                             enabled = enabled,
                             modifier = Modifier
                                 .size(48.dp)
+                                .semantics { contentDescription = "Attachments and tools" }
                                 .clip(CircleShape)
                                 .background(ui.bgColor.copy(alpha = 0.62f))
                         ) {
@@ -12389,7 +12391,7 @@ internal fun isNousToolInventoryQuestion(prompt: String): Boolean {
         Regex("\\bwhat (?:tools|capabilities) (?:does|do) nous (?:have|possess|include|support)\\b").containsMatchIn(q) ||
         Regex("\\bwhat (?:tools|capabilities) nous (?:has|have|possess|include|support)\\b").containsMatchIn(q) ||
         Regex("\\bwhat tools (?:do you|can you) (?:have|use|possess)\\b").containsMatchIn(q) ||
-        Regex("\\b(?:list|show|describe) (?:the )?(?:available )?(?:nous )?(?:tools|capabilities)\\b").containsMatchIn(q) ||
+        Regex("^\\s*(?:list|show|describe) (?:the )?(?:available )?(?:nous )?(?:tools|capabilities)(?: (?:available|in nous|for nous))?\\s*[?.!]*$").matches(q) ||
         Regex("\\bwhat can nous do\\b").containsMatchIn(q) ||
         Regex("\\bwhat are your tools\\b").containsMatchIn(q)
     )
