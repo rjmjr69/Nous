@@ -33,7 +33,7 @@ NOUS is an interoperable Android assistant and task-execution orchestrator. The 
 - Eligible ready local/approved routes are preferred before blocked, unreviewed or unknown-egress alternatives are surfaced.
 - Local-only diagnostics verify all other constraints before reporting a remote-only match.
 - Registered but unimplemented candidates remain visible in diagnostics; constraint mismatches are not mislabeled as missing tags.
-- Remote endpoint origins are structurally parsed and reject malformed HTTPS URLs, credentials, paths, queries and fragments. Non-device descriptors default to UNKNOWN egress; known network-backed built-ins explicitly declare OWNER_DATA_ALLOWED, while on-device handlers retain LOCAL_ONLY.
+- Remote endpoint origins are structurally parsed and reject malformed HTTPS URLs, credentials, paths, queries, fragments and invalid ports (zero/out-of-range). Non-device descriptors default to UNKNOWN egress; known network-backed built-ins explicitly declare OWNER_DATA_ALLOWED, while on-device handlers retain LOCAL_ONLY.
 - Built-in web search and source preview correctly declare owner-data egress, including AppFunction exposure.
 - Provider readiness is model-specific: the host can supply exact configured model IDs and a per-model readiness callback; unconfigured presets remain NEEDS_MODULE and custom local model IDs are surfaced without marking sibling presets ready. Billing metadata uses the effective security billing classifier; the OpenRouter openrouter/free alias is explicitly recognized as free-tier, while unknown account-level billing remains UNKNOWN.
 
