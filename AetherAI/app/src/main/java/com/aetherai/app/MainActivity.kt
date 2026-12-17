@@ -1416,8 +1416,10 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                             onClick = {
                                 localAcceleratorId = mode.id
                                 prefs.edit().putString("local_accelerator_mode", mode.id).apply()
-                                LocalEngineHolder.unload()
-                                localEngineStatus = LocalEngineHolder.currentStatusLabel()
+                                scope.launch {
+                                    LocalEngineHolder.unload()
+                                    localEngineStatus = LocalEngineHolder.currentStatusLabel()
+                                }
                             },
                             label = { Text(mode.label, fontSize = 11.sp) }
                         )
@@ -1435,9 +1437,11 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                     }
                     OutlinedButton(
                         onClick = {
-                            LocalEngineHolder.unload()
-                            localEngineStatus = LocalEngineHolder.currentStatusLabel()
-                            android.widget.Toast.makeText(context, "Local model unloaded from RAM", android.widget.Toast.LENGTH_SHORT).show()
+                            scope.launch {
+                                LocalEngineHolder.unload()
+                                localEngineStatus = LocalEngineHolder.currentStatusLabel()
+                                android.widget.Toast.makeText(context, "Local model unloaded from RAM", android.widget.Toast.LENGTH_SHORT).show()
+                            }
                         }
                     ) {
                         Text("Unload RAM", fontSize = 12.sp, color = Cyan)
@@ -1532,13 +1536,16 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                                 }
                                 TextButton(
                                     onClick = {
-                                        LocalDeviceProvider.deleteImportedModel(context, fileInfo.absolutePath)
-                                        if (localModelPath == fileInfo.absolutePath) {
-                                            localModelPath = ""
-                                            prefs.edit().remove("local_model_path").apply()
+                                        scope.launch {
+                                            val deleted = LocalDeviceProvider.deleteImportedModel(context, fileInfo.absolutePath)
+                                            if (deleted && localModelPath == fileInfo.absolutePath) {
+                                                localModelPath = ""
+                                                prefs.edit().remove("local_model_path").apply()
+                                            }
+                                            importedLocalModels = LocalDeviceProvider.listImportedModels(context)
+                                            localEngineStatus = LocalEngineHolder.currentStatusLabel()
+                                            if (!deleted) error = "Could not delete that model from NOUS private storage."
                                         }
-                                        importedLocalModels = LocalDeviceProvider.listImportedModels(context)
-                                        localEngineStatus = LocalEngineHolder.currentStatusLabel()
                                     }
                                 ) {
                                     Text("Delete", color = Color(0xFFF87171), fontSize = 11.sp)
@@ -3009,8 +3016,10 @@ private fun BehaviorSettingsSection(bindings: BehaviorSettingsBindings) {
                         } else {
                             localFallbackEnabled = false
                             prefs.edit().putBoolean("local_ai_fallback_enabled", false).apply()
-                            LocalEngineHolder.unload()
-                            localEngineStatus = LocalEngineHolder.currentStatusLabel()
+                            scope.launch {
+                                LocalEngineHolder.unload()
+                                localEngineStatus = LocalEngineHolder.currentStatusLabel()
+                            }
                         }
                     }
                 )
