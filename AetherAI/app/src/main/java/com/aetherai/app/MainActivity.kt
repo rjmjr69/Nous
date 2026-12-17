@@ -110,6 +110,7 @@ import com.aetherai.app.data.OpenRouterChatToolLoopCoordinator
 import com.aetherai.app.data.ImageAttachment
 import com.aetherai.app.data.ApiKeyClipboard
 import com.aetherai.app.data.PollinationsDeviceAuth
+import com.aetherai.app.data.GeminiNanoProvider
 import com.aetherai.app.data.GeminiProvider
 import com.aetherai.app.data.LocalAcceleratorMode
 import com.aetherai.app.data.LocalDeviceProvider
