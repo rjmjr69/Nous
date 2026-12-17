@@ -214,7 +214,7 @@ class LocalDeviceProvider(
                     instanceFollowRedirects = true
                     useCaches = false
                     setRequestProperty("Accept-Encoding", "identity")
-                    setRequestProperty("User-Agent", "NOUS-Android/Build380")
+                    setRequestProperty("User-Agent", "NOUS-Android")
                 }
                 val responseCode = connection.responseCode
                 require(responseCode == HttpURLConnection.HTTP_OK) {
@@ -481,6 +481,16 @@ class LocalDeviceProvider(
                 minTotalRamGb = 12,
                 capabilities = "Deep reasoning, multimodal & long context",
                 bestFor = "12 GB+ RAM devices (S24/S25/S26 Ultra, Pixel Pro)"
+            ),
+            LocalModelCatalogSpec(
+                id = "qwen3-0.6b-int4-starter",
+                name = "Qwen3 0.6B INT4 (NO-THINK starter)",
+                fileNameHint = STARTER_MODEL_FILE_NAME,
+                approxSizeLabel = "347 MB",
+                approxSizeBytes = STARTER_MODEL_SIZE_BYTES,
+                minTotalRamGb = 6,
+                capabilities = "Fast, concise offline chat and everyday Q&A",
+                bestFor = "6–8 GB+ RAM devices as a small keyless starter model"
             )
         )
 
@@ -493,6 +503,7 @@ class LocalDeviceProvider(
         fun matchCatalogByFileName(fileName: String): LocalModelCatalogSpec? {
             val lower = fileName.lowercase()
             return when {
+                lower == STARTER_MODEL_FILE_NAME.lowercase() -> recommendedCatalog.first { it.id == "qwen3-0.6b-int4-starter" }
                 lower.contains("functiongemma") || lower.contains("270m") -> recommendedCatalog[0]
                 lower.contains("0.6b") || lower.contains("0.5b") -> recommendedCatalog[1]
                 lower.contains("gemma3-1b") || lower.contains("gemma-3-1b") || lower.contains("1b") -> recommendedCatalog[2]
