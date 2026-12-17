@@ -15,7 +15,7 @@ class UnifiedCapabilityExecutionBridgeTest {
         val wasInvoked: () -> Boolean
     )
 
-    private fun fixture(ownerActive: () -> Boolean = { true }): Fixture {
+    private fun fixture(ownerActive: (String) -> Boolean = { true }): Fixture {
         var invoked = false
         val registry = AgentToolRegistry(
             guestSessionManager = GuestSessionManager(),

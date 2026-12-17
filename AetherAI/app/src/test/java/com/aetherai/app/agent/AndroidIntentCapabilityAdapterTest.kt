@@ -8,7 +8,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AndroidIntentCapabilityAdapterTest {
-    private fun registry() = AgentToolRegistry(GuestSessionManager(), AgentApprovalGrantManager { it == "owner" }, isOwnerSessionActive = { it == "owner" })
+    private fun registry() = AgentToolRegistry(GuestSessionManager(), AgentApprovalGrantManager(isOwnerSessionActive = { candidate -> candidate == "owner" }), isOwnerSessionActive = { it == "owner" })
 
     @Test fun registersOnlyFreeReadOnlyAndroidLaunchCapabilities() {
         val registry = registry()
