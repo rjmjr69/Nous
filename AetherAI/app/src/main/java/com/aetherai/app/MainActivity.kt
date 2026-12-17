@@ -1547,7 +1547,7 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                                             importedLocalModels = LocalDeviceProvider.listImportedModels(context)
                                             localEngineStatus = LocalEngineHolder.currentStatusLabel()
                                             if (!deleted) {
-                                                error = "Could not delete that model from NOUS private storage."
+                                                localEngineStatus = "Could not delete that model from NOUS private storage."
                                             }
                                         }
                                     }
