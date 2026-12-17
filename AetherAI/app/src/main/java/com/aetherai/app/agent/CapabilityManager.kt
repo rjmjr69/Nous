@@ -269,9 +269,14 @@ class CapabilityGapAnalyzer {
         }
 
         val missing = requirement.tags - catalog.flatMap { it.tags }.toSet()
+        val explanation = if (missing.isEmpty()) {
+            "Matching capabilities are registered, but none satisfy all requested risk, modality, latency, data-egress or execution constraints."
+        } else {
+            "Missing capabilities: " + missing.joinToString()
+        }
         return CapabilityResolution(requirement.id, CapabilityResolutionKind.NEEDS_IMPLEMENTATION,
-            missingTags = missing.ifEmpty { requirement.tags },
-            explanation = "No eligible capability matches this goal. A legitimate implementation route must be researched.")
+            missingTags = missing,
+            explanation = explanation)
     }
 
     private fun meetsNonTrustRequirements(
