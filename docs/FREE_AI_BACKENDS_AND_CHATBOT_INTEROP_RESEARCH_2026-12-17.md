@@ -314,3 +314,50 @@ MIT-licensed Python framework for Android/iOS local/cloud phone control through 
 - NOUS already owns the critical trust boundary through its capability catalog and AgentToolRegistry/AgentTaskExecutor. Preserve that differentiator instead of importing a competing agent loop.
 - Next targeted evaluations: A2A Agent Cards as a complement to MCP; deterministic macros for repeatable device acceptance; richer model capability/availability metadata; local semantic retrieval only if current search/storage shows a measurable gap.
 - No third-party runtime dependency is approved by this scan. Check license, maintenance, security, artifact provenance, device performance and overlap before adoption.
+
+
+## Priority additional projects discovered — 2026-12-17
+
+### Knotwork — closest architecture benchmark for NOUS
+- Repository: https://github.com/alexeyw/knotwork
+- F-Droid: https://f-droid.org/en/packages/app.knotwork.android/
+- Apache-2.0; version 0.15.0 is published in F-Droid (November 2026). Android 14+, about 2 GB free RAM for inference.
+- Local-first LiteRT-LM, optional user-configured cloud providers, MCP tools, typed editable pipeline graph (14 node types), tool risk levels, execution-side allowlists and explicit confirmation for sensitive/destructive actions—including when triggered in background. Supports triggers, share target, Quick Settings and Tasker/MacroDroid entry points, with the external automation contract opt-in and pipeline-scoped.
+- Why it matters: this validates an internal typed execution graph, local/cloud routing, MCP, persistent memory, event triggers and consent-first approvals as a cohesive Android design. It also reinforces that AppFunctions exposure is possible while outbound AppFunctions privileges remain restricted for ordinary apps.
+- NOUS action: benchmark its graph schema, execution-time allowlist enforcement, background approval notification, run trace and FOSS/Full flavor split. Keep NOUS's simpler chat as the front end; do not replace it with a drag-and-drop builder or copy its entire pipeline engine.
+
+### PokeClaw / PocketClaw — keyless local phone-agent proof
+- Repository: https://github.com/agents-io/PokeClaw
+- Apache-2.0; current repository describes a local-first Android prototype using Gemma 4 E2B and LiteRT-LM native tool calling. Local mode needs no account or API key; cloud mode is optional and uses provider credentials.
+- Uses generic screen/gesture/app tools plus reusable skill recipes. Its README reports local CPU/GPU testing on Pixel 8 Pro; short quick-task cold starts average roughly 2.5 minutes, demonstrating real local capability but also the latency and hardware trade-offs of small phone models.
+- Risk/limit: phone operation relies on accessibility/UI control and includes potentially persistent auto-reply/monitoring workflows. These are not automatically safe or appropriate for NOUS; no broad accessibility scope or background monitoring is approved.
+- NOUS action: study the local model bootstrap, generic tool + skill approach, explicit model mode and device QA evidence. Benchmark its Gemma 4 E2B on target hardware only if model/license/runtime compatibility and thermal limits are verified; keep NOUS's native APIs/AppFunctions ahead of screen automation.
+
+### EdgeCat — planner/executor/evaluator around LiteRT-LM
+- Repository: https://github.com/blayer/EdgeCat
+- Apache-2.0, built on Google AI Edge Gallery. Its documented status is dated 2026-05-01, so current maintenance/activity must be checked before adoption.
+- Offline Android/iOS agent using a planner that emits typed DAG execution plans, native tools, WebView JS skills and LLM-only skills. It defers long skill descriptions until needed, routes simple chat through deterministic fast paths, batches independent actions in parallel, serializes model conversations, and verifies outcomes with a self-evaluator that requires quoted evidence.
+- NOUS action: high-value pattern review for compact tool catalogs, DAG execution, parallel independent read-only actions, deterministic chat fast paths and evidence-based completion. Reuse existing NOUS task executor; do not create a second planner/executor.
+
+### MCP-Phone-Use — external phone-control bridge
+- Repository: https://github.com/nic01asFr/MCP-Phone-Use
+- Self-hosted MCP relay with a ready-to-install Android client. Exposes UI tree, screenshot and tap/swipe/type/launch actions to an external assistant.
+- Requires a separately hosted public HTTPS relay and uses Accessibility. This adds a network trust boundary and high-privilege UI access; it is not a no-setup, on-device inference solution.
+- NOUS action: optional lab/test harness only. If evaluated, isolate on a trusted endpoint, authenticate, use TLS, disclose screen/data egress, restrict allowed actions and require owner approval. Native NOUS APIs remain preferred.
+
+### Mobile Agent — precise model-download/catalog patterns
+- Source: https://github.com/TecnicalBot/mobile-agent
+- Documentation: https://mobile-agent.vercel.app/docs/getting-started/introduction
+- MIT-licensed local-first Android agent. Local runtime, memory, skills, tools, workspace and SQLite store live in-app; on-device LiteRT-LM models are catalogued with exact SHA-256, size and minimum RAM metadata, downloaded with WorkManager and verified before loading. It also exposes a remote MCP-server catalog with a bundled offline fallback and 30-minute cache. Cloud providers remain optional BYOK; no proxy is used.
+- NOUS action: adopt the model-catalog integrity pattern (immutable version, URL, byte size, SHA-256, min RAM, license, runtime compatibility), download through WorkManager, verify before activation, preserve cancellation/resume state and bundled offline fallback. Do not adopt its BYOK cloud model as the NOUS default.
+
+### Revised project ranking for NOUS research
+1. **Knotwork** — closest end-to-end architecture reference for local-first Android + MCP + typed pipeline + confirmation.
+2. **Mobile Agent** — strongest model catalog/download integrity and local workspace/skills reference.
+3. **PokeClaw** — practical proof that a keyless on-device model can perform phone tasks; measure latency and accessibility risk.
+4. **EdgeCat** — strong planner/evaluator and skill-budgeting patterns, but verify maintenance because its status note is older.
+5. **PalmClaw / Kiora** — native runtime and A2A collaboration patterns; both add valuable architectural evidence but carry AGPL / experimental maturity considerations respectively.
+6. **Mobilerun / MCP-Phone-Use / MagicPhone** — external automation harnesses, not core NOUS runtime dependencies.
+7. **Droy** — useful product/task UX study, but AGPL-3.0, API-key setup and broad UI automation make it a lower-priority code reference.
+
+No code import or third-party runtime dependency is approved by this scan. Any adoption must pass license review, source/maintenance verification, security review, Android permission review, Full/Lite APK-size impact, device performance and exact-head CI.
