@@ -2,11 +2,11 @@ package com.aetherai.app.agent
 
 /** Strict input and result policy for the first Android intent adapters. */
 object AndroidIntentCapabilityPolicy {
-    const val MAX_MAP_QUERY_CHARS = 160
+    const val AndroidIntentCapabilityPolicy.MAX_MAP_QUERY_CHARS = 160
 
     fun normalizeMapsQuery(value: String?): String? {
         val query = value?.trim() ?: return null
-        if (query.isEmpty() || query.length > MAX_MAP_QUERY_CHARS || query.any { it.isISOControl() }) return null
+        if (query.isEmpty() || query.length > AndroidIntentCapabilityPolicy.MAX_MAP_QUERY_CHARS || query.any { it.isISOControl() }) return null
         return query
     }
 
@@ -53,13 +53,13 @@ object AndroidIntentCapabilityAdapter {
                 capabilityTags = setOf("android", "maps", "navigation", "read_only"),
                 cost = CapabilityCost.FREE,
                 estimatedCostMicros = 0L,
-                argumentMaxLengths = mapOf("query" to MAX_MAP_QUERY_CHARS)
+                argumentMaxLengths = mapOf("query" to AndroidIntentCapabilityPolicy.MAX_MAP_QUERY_CHARS)
             ),
             AgentToolHandler { arguments ->
                 val query = AndroidIntentCapabilityPolicy.normalizeMapsQuery(arguments["query"] as? String)
                     ?: return@AgentToolHandler AgentToolResult(
                         AgentToolResultStatus.INVALID_ARGUMENTS,
-                        "Enter a place or address using no more than $MAX_MAP_QUERY_CHARS characters."
+                        "Enter a place or address using no more than $AndroidIntentCapabilityPolicy.MAX_MAP_QUERY_CHARS characters."
                     )
                 if (!openMapsSearch(query)) {
                     AgentToolResult(AgentToolResultStatus.FAILED, "Android could not open a Maps search.")

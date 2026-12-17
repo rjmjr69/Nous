@@ -11,6 +11,7 @@ import androidx.core.content.ContextCompat
  * or creates NOUS owner grants. The result is a point-in-time readiness snapshot only.
  */
 object AndroidCapabilityAccessSnapshotProvider {
+    internal const val ENABLED_NOTIFICATION_LISTENERS_SETTING = "enabled_notification_listeners"
     fun snapshot(context: Context): AndroidCapabilityAccessSnapshot {
         val apiLevel = Build.VERSION.SDK_INT
         val packageInfo = runCatching {
@@ -33,7 +34,7 @@ object AndroidCapabilityAccessSnapshotProvider {
             val notificationListeners = runCatching {
                 Settings.Secure.getString(
                     context.contentResolver,
-                    Settings.Secure.ENABLED_NOTIFICATION_LISTENERS
+                    ENABLED_NOTIFICATION_LISTENERS_SETTING
                 )
             }.getOrNull()
             if (containsEnabledComponent(
