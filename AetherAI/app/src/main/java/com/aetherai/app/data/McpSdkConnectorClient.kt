@@ -219,7 +219,7 @@ class McpSdkConnectorClient {
         require(PenpotSessionRegistry.isValidSessionId(sessionId)) {
             "Paste the 10-character session ID copied from the Penpot MCP menu."
         }
-        return withClient(endpointUrl, bearerToken) { client ->
+        return withClient(endpointUrl, bearerToken, "builtin_penpot_mcp") { client ->
             // This server-side overview is static guidance and does not route to a design tab.
             try {
                 extractPenpotToolText(client.callTool("high_level_overview", emptyMap()), sessionId)
