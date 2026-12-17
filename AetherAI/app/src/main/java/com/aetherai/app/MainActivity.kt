@@ -751,6 +751,9 @@ internal fun serializeMessages(messages: List<ChatMessage>): String {
                 .put("completionTokens", message.completionTokens)
                 .put("totalTokens", message.totalTokens)
                 .put("costCredits", message.costCredits)
+                .put("sourceContextSummary", message.sourceContextSummary)
+                .put("toolExecutionTrace", message.toolExecutionTrace)
+                .put("toolCalls", JSONArray().apply { message.toolCalls.forEach { call -> put(JSONObject().put("id", call.id).put("name", call.name)) } })
         )
     }
     return array.toString()
@@ -785,7 +788,16 @@ internal fun loadMessages(raw: String): List<ChatMessage> = runCatching {
             promptTokens = if(item.has("promptTokens")&&!item.isNull("promptTokens")) item.optLong("promptTokens") else null,
             completionTokens = if(item.has("completionTokens")&&!item.isNull("completionTokens")) item.optLong("completionTokens") else null,
             totalTokens = if(item.has("totalTokens")&&!item.isNull("totalTokens")) item.optLong("totalTokens") else null,
-            costCredits = item.optString("costCredits", "")
+            costCredits = item.optString("costCredits", ""),
+            sourceContextSummary = item.optString("sourceContextSummary", "").take(12_000),
+            toolExecutionTrace = item.optString("toolExecutionTrace", "").take(4_000),
+            toolCalls = (item.optJSONArray("toolCalls") ?: JSONArray()).let { calls ->
+                (0 until calls.length()).mapNotNull { i -> calls.optJSONObject(i)?.let { call ->
+                    val id = call.optString("id", "")
+                    val name = call.optString("name", "")
+                    if (id.isNotBlank() && name.isNotBlank()) com.aetherai.app.data.ProviderToolCall(id, name, "{}") else null
+                } }
+            }
         ).takeIf { it.text.isNotBlank() || it.images.isNotEmpty() }
     }
 }.getOrDefault(emptyList())
@@ -4953,6 +4965,7 @@ private fun NousApp(
                 }
                 val requestStartMs = android.os.SystemClock.elapsedRealtime()
                 var lastAnsweredProviderId = selectedProvider
+                val observedToolCalls = mutableListOf<com.aetherai.app.data.ProviderToolCall>()
                 val coordinator = OpenRouterChatToolLoopCoordinator(
                     stream = { routes, history, options -> router.streamExecute(routes, history, options) },
                     currentOwnerSessionId = { agentToolRuntime?.currentOwnerSessionId().orEmpty() },
@@ -4972,6 +4985,7 @@ private fun NousApp(
                     initialOptions = executionOptions,
                     onStreamEvent = { event ->
                         lastAnsweredProviderId = event.providerId
+                        if (event.toolCalls.isNotEmpty()) observedToolCalls.addAll(event.toolCalls)
                         if (!guestMode && event.isDone && event.providerId == "openrouter") {
                             openRouterUsageLedger.record(com.aetherai.app.data.OpenRouterUsageEntry(
                                 timestamp = System.currentTimeMillis(), model = event.actualModelId.ifBlank { event.modelId },
@@ -4997,6 +5011,8 @@ private fun NousApp(
                             requestId = event.requestId, promptTokens = event.promptTokens,
                             completionTokens = event.completionTokens, totalTokens = event.totalTokens,
                             costCredits = event.costCredits,
+                            sourceContextSummary = webContextText.orEmpty().take(12_000),
+                            toolCalls = observedToolCalls.distinctBy { it.id },
                             reasoningText = event.reasoningText,
                             reasoningDetailsJson = event.reasoningDetailsJson,
                             reasoningDetailsComplete = event.reasoningDetailsComplete
@@ -5014,6 +5030,12 @@ private fun NousApp(
                         if (idx >= 0) messages[idx] = messages[idx].copy(text = progress)
                     }
                 )
+                if (loopResult.toolTrace.isNotEmpty()) {
+                    val resultIndex = messages.indexOfLast { it.id == streamMsgId }
+                    if (resultIndex >= 0) messages[resultIndex] = messages[resultIndex].copy(
+                        toolExecutionTrace = loopResult.toolTrace.joinToString("\\n").take(4_000)
+                    )
+                }
                 if (!guestMode && com.aetherai.app.agent.AgentLocalNoteIntentPolicy.isExplicitNoteRequest(latestUserQuery) &&
                     loopResult.toolCallsExecuted > 0) {
                     recoveredOwnerNotes = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -12323,6 +12345,7 @@ private fun buildConversationClipboard(messages: List<ChatMessage>): String = bu
             if (message.protocolRole.isNotBlank()) trace += "Protocol role: ${message.protocolRole}"
             if (message.toolName.isNotBlank()) trace += "Tool handler/result name: ${message.toolName}"
             if (message.toolCallId.isNotBlank()) trace += "Tool call ID: ${message.toolCallId}"
+            if (message.toolExecutionTrace.isNotBlank()) trace += "Tool execution outcomes: ${message.toolExecutionTrace}"
             if (message.toolCalls.isNotEmpty()) {
                 trace += "Model-proposed tool calls (proposal is not proof of execution): " +
                     message.toolCalls.joinToString("; ") { call -> "${call.name} [callId=${call.id}]" }
@@ -12331,7 +12354,12 @@ private fun buildConversationClipboard(messages: List<ChatMessage>): String = bu
             appendLine()
             appendLine("EXECUTION PROVENANCE")
             trace.forEach { appendLine("- $it") }
-            appendLine("Source/citation note: URLs and citations present in the response text above are preserved. This message record has no separate structured source list, so sources not included in the response text cannot be reconstructed here.")
+            if (message.sourceContextSummary.isNotBlank()) {
+                appendLine("SOURCE CONTEXT SENT TO THE MODEL")
+                appendLine(message.sourceContextSummary)
+            } else {
+                appendLine("Source context: no separate source/context block was recorded for this message; any citations in the answer text above are preserved.")
+            }
         }
         appendLine()
     }
