@@ -37,6 +37,27 @@ class DiagnosticExportRedactorTest {
     }
 
     @Test
+    fun redactsBasicAuthorizationCompleteCookieHeadersAndQuotedJsonKeys() {
+        val safe = DiagnosticExportRedactor.redact(
+            """Authorization: Basic dXNlcjpwYXNzd29yZA==\nCookie: session=first-secret; csrf=second-secret\nSet-Cookie: refresh=third-secret; HttpOnly\n{"api_key":"fourth-secret","access_token":"fifth-secret"}"""
+        )
+        listOf("dXNlcjpwYXNzd29yZA==", "first-secret", "second-secret", "third-secret", "fourth-secret", "fifth-secret")
+            .forEach { assertFalse("Expected credential to be redacted: $it", safe.contains(it)) }
+    }
+
+    @Test
+    fun redactsDeviceDerivedLocationFromDurableSourceTrace() {
+        val safe = DiagnosticExportRedactor.redact(
+            "Verified Reverse-Geocoded Address: 123 Private Road, Melrose, FL\nlatitude=29.7001 longitude=-82.0456"
+        )
+        assertFalse(safe.contains("123 Private Road"))
+        assertFalse(safe.contains("29.7001"))
+        assertFalse(safe.contains("-82.0456"))
+        assertTrue(safe.contains("[REDACTED LOCATION]"))
+        assertTrue(safe.contains("[REDACTED COORDINATE]"))
+    }
+
+    @Test
     fun redactsCommonProviderAndGitTokensAndJwt() {
         val safe = DiagnosticExportRedactor.redact(
             "AIza123456789012345678901234 ghp_123456789012345678901234 " +
