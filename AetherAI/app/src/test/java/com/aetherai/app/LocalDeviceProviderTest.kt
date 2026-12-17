@@ -131,4 +131,35 @@ class LocalDeviceProviderTest {
         assertTrue(LocalDeviceProvider.isStarterDownloadNetworkAllowed(isUnmetered = false, allowMetered = true))
     }
 
+    @Test
+    fun importedModelNameCannotEscapePrivateModelDirectory() {
+        assertEquals(
+            "qwen_model.litertlm",
+            LocalDeviceProvider.sanitizeImportedModelName("../../qwen model.litertlm")
+        )
+        assertEquals(
+            "qwen_model.litertlm",
+            LocalDeviceProvider.sanitizeImportedModelName("..\\\\qwen model.litertlm")
+        )
+    }
+
+    @Test
+    fun importingSameModelNamePreservesExistingFileAndChoosesNewName() {
+        val directory = java.io.File(
+            org.robolectric.RuntimeEnvironment.getApplication().cacheDir,
+            "model-import-name-test-${System.nanoTime()}"
+        ).apply { mkdirs() }
+        try {
+            java.io.File(directory, "qwen.litertlm").writeText("existing")
+            java.io.File(directory, "qwen (2).litertlm").writeText("also existing")
+
+            assertEquals(
+                "qwen (3).litertlm",
+                LocalDeviceProvider.availableImportedModelName(directory, "qwen.litertlm")
+            )
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
 }
