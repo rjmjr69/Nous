@@ -366,3 +366,12 @@ Implementation sequence: (1) finish unified read-only capability catalog and res
 - Treat Galaxy S23 Ultra support as unverified/unsupported by the current published direct-model-access list; query AICore at runtime.
 - Research a privacy-preserving hosted inference relay for devices without local AI, without embedding provider secrets in the APK.
 - Test Kotlin 2.5.0 separately after the active capability-catalog implementation is green; current Kotlin 2.4.21 / AGP 9.1.1 / Gradle 9.3.1 matrix can be upgraded but KSP compatibility and size/performance must be measured.
+
+
+## Keyless AI cross-device fallback — Firebase AI Logic research (2026-12-16)
+
+Gemini Nano/AICore remains the preferred inference route where the device runtime reports AVAILABLE. For devices outside that support envelope, Firebase AI Logic is the leading candidate for a hosted Gemini fallback that does not ask end users to provision Gemini API keys. This is not enabled yet: the repository has no Firebase project configuration or App Check setup.
+
+Required owner/developer setup before implementation can be validated: register the Android app in an owner-controlled Firebase project, enable Firebase AI Logic, add the real project configuration, configure production App Check (Play Integrity or another supported attestation), and verify Spark/free-tier quotas and billing state. Debug App Check tokens must never ship. Firebase's managed proxy does not remove the need for privacy disclosure, abuse protection, quotas, and explicit cost controls.
+
+Routing target: deterministic local capabilities -> runtime-available AICore/Gemini Nano -> Firebase AI Logic only with explicit remote-data consent and Free Only/quota enforcement -> owner-connected optional providers. Never embed a shared provider key or silently switch to a billable plan. See docs/KEYLESS_AI_AND_KOTLIN_MODERNIZATION.md for the architecture and acceptance gates.
