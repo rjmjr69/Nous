@@ -137,3 +137,17 @@ After the five source/UI trims, the app production Kotlin file count is 127 (bas
 - The current Qwen3 no-think model file is verified against the upstream manifest: 347,251,840 bytes, Apache 2.0, SHA-256 2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139.
 - CI already performs a deterministic, pixel-identical lossless WebP conversion for the two largest brand PNGs and checks for more than 100 KB combined savings.
 - The CI APK analyzer attributes compressed/uncompressed sizes by DEX, native libraries, resources, assets and other entries; Build380 results remain pending.
+
+
+## Import safety follow-up — 2026-12-17
+
+- Manual model import now checks available internal storage before copying, preserves a 512 MB free-space reserve during the transfer, enforces a 6 GB maximum, and checks coroutine cancellation between 64 KB read chunks. Partial files are deleted on failure/cancellation; successful imports are still atomically moved into the private model vault.
+- The 6 GB cap is deliberately above the largest currently listed catalog model (~3.65 GB). It is a safety ceiling, not a claim that every device can load a model of that size; RAM/accelerator preflight and physical-device validation remain necessary.
+- Added regression coverage that the import ceiling accommodates the catalog's largest model and retains the storage reserve.
+
+## New Android AI research — 2026-12-17
+
+- Documented ML Kit GenAI Decisions API Alpha as a future structured intent/capability router only. It is supported on Gemini Nano 4 devices, has no SLA, and cannot grant permissions or execute tasks. No Alpha dependency is added to production.
+- Documented Google Play services LiteRT runtime for compact CPU/GPU models; it may save up to ~8 MB of runtime/accelerator payload, but it is not a replacement for LiteRT-LM's LLM runtime or standalone NPU path.
+- Play for On-device AI packs are now the preferred model-weight delivery option for a future Play App Bundle release. The explicit verified download/import route remains necessary for GitHub APK/sideload installs.
+- KSP 2.3.15's official compatibility matrix explicitly stops at Kotlin Gradle Plugin 2.4.x; Kotlin 2.5.0 remains deferred until a compatible KSP release exists.
