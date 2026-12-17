@@ -3768,6 +3768,12 @@ private fun NousApp(
         if (guestMode) PendingAttachmentStore.clear(context) else PendingAttachmentStore.save(context, pendingImages)
     }
     val scope = rememberCoroutineScope()
+    // Keep the optional model transfer state above the dismissible guide so closing/reopening
+    // the guide never loses progress or the active Job/cancel handle.
+    var starterDownloadBusy by remember { mutableStateOf(false) }
+    var starterDownloadJob by remember { mutableStateOf<Job?>(null) }
+    var starterDownloadProgressBytes by remember { mutableStateOf(0L) }
+    var starterDownloadStatus by remember { mutableStateOf<String?>(null) }
     var showSettings by remember { mutableStateOf(false) }
     var showPenpotKeyCopyDialog by remember { mutableStateOf(false) }
     var penpotBridgeCheckLoading by remember { mutableStateOf(false) }
@@ -9735,10 +9741,6 @@ exportTarget?.let { (chatTitle, chatMessages) ->
 
     if (showLocalModelGuideDialog) {
         var showStarterDownloadConfirm by remember { mutableStateOf(false) }
-        var starterDownloadBusy by remember { mutableStateOf(false) }
-        var starterDownloadJob by remember { mutableStateOf<Job?>(null) }
-        var starterDownloadProgressBytes by remember { mutableStateOf(0L) }
-        var starterDownloadStatus by remember { mutableStateOf<String?>(null) }
         val hwReport = remember { LocalDeviceProvider.inspectHardware(context) }
         val recommendedSpec = remember(hwReport.totalRamMb) {
             LocalDeviceProvider.recommendedTierForDevice(hwReport.totalRamMb)
