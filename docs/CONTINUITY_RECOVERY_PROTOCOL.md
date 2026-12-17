@@ -104,8 +104,7 @@ The machine ledger validator enforces the following for every process_registry e
 - A cancelled run that never received a job ID must not be represented as a GitHub Actions process_registry record. Preserve its history in the workstream notes instead of inventing a job ID or start time.
 
 
-## Active workstream pointer precedence
 
-When resuming, inspect `active_capability_workstream` in `docs/agent-state.json` before following legacy integration/routing pointers. The active capability workstream may be a separate PR from the historical routing repair; do not assume PR #207 and PR #210 are duplicate records. Preserve the PR #207 Build379 artifact evidence and its owner-acceptance status. The duplicate-ledger cleanup is complete: there is no duplicate PR #207 entry in `other_workstreams`, so do not delete or recreate one.
+## Mission continuity across agent handoffs
 
-For the current Build380 candidate, recover PR number, branch, latest observed head, version/build number, validation run IDs, known limitations and next action from `active_capability_workstream`. Re-fetch GitHub before acting because the state file's recorded SHA is a checkpoint, not a substitute for live PR/workflow state.
+The governing product mission is now [Decision 0001 — Interoperable Agent Orchestrator](decisions/0001-interoperable-agent-orchestrator.md). A new agent must resume this mission, not revert to a single-provider assistant design. Read `docs/ANDROID_AGENT_BRIDGE_RESEARCH.md` and reconcile PR #210 (unified capability catalog), PR #211 (FunctionGemma POC), PR #208 (mission/research docs), and the exact current state ledger. AppFunctions directionality, Android permission limits, A2A SDK evaluation, local model licensing and device compatibility are explicit constraints. Never treat an external model/agent as a permission authority or assume that discovering an app means it can be programmatically invoked.
