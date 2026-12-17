@@ -105,19 +105,25 @@ class McpCapabilityCatalogSource(
             val workflowApproved = workflowEntries.all { it.ownerApproved }
             val workflowConnectionReady = workflowEntries.all { it.connectionReady }
             val workflowCost = workflowEntries.maxByOrNull { it.cost.ordinal }?.cost ?: entry.cost
+            val definitionFingerprint = McpToolTrustFingerprint.compute(definition)
+            val dependencyFingerprint = workflowDependency?.let {
+                McpToolTrustFingerprint.compute(it.definition)
+            }
             val workflowFingerprint = buildString {
                 append("sha256:")
-                append(McpToolTrustFingerprint.compute(definition))
-                workflowDependency?.let {
+                append(definitionFingerprint)
+                dependencyFingerprint?.let {
                     append("|dependency-sha256:")
-                    append(McpToolTrustFingerprint.compute(it.definition))
+                    append(it)
                 }
             }
+            val idFingerprint = definitionFingerprint.take(12) +
+                dependencyFingerprint?.take(12).orEmpty()
             val uri = URI(definition.endpointUrl)
             val origin = "${uri.scheme.lowercase(Locale.ROOT)}://${uri.host.lowercase(Locale.ROOT)}"
             val serverSlug = safeSlug(definition.serverId, 18)
             val toolSlug = safeSlug(definition.toolName, 18)
-            val id = "mcp.$serverSlug.$toolSlug-${workflowFingerprint.hashCode().toUInt().toString(16)}"
+            val id = "mcp.$serverSlug.$toolSlug-$idFingerprint"
             val title: String
             val description: String
             val tags: Set<String>
