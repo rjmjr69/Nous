@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T03:54:12.669Z",
+  "updated_at_utc": "2026-12-17T03:55:04.167Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -177,7 +177,8 @@
       "HTTPS origin structural validation and accurate constraint-mismatch diagnostics.",
       "Exact configured model readiness: no provider-wide READY state leaks to unconfigured sibling presets; custom local IDs are projected explicitly.",
       "Penpot bridge definition changes alter the inspection fingerprint and require owner decision.",
-      "Fail-closed egress defaults: remote/local-network descriptors default UNKNOWN; web search/source preview explicitly declare owner-data egress."
+      "Fail-closed egress defaults: remote/local-network descriptors default UNKNOWN; web search/source preview explicitly declare owner-data egress.",
+      "HTTPS origin validation rejects invalid zero/out-of-range ports."
     ],
     "duplicate_pr207_ledger_cleanup": "complete: no duplicate PR #207 entry exists in other_workstreams; retain active_routing_repair and its verified Build379 artifact evidence.",
     "stale_scope_review": "The earlier CodeRabbit #207-scope pre-merge finding is stale for PR #210; capability catalog and keyless AI changes are the intended PR #210 scope. Re-review current head rather than reverting these files."
@@ -1860,8 +1861,8 @@
     "branch": "feature/unified-capability-catalog-20261216",
     "base_branch": "main",
     "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
-    "latest_observed_head_sha": "e330028e506484ed805f847a2942e0c8fa5ab3f1",
-    "latest_source_head_sha": "69cb2835c53a84a0fc911408f237c8accdde1bd2",
+    "latest_observed_head_sha": "f5fab65d32ca4b41ab2935b4d177e48ad4989739",
+    "latest_source_head_sha": "f5fab65d32ca4b41ab2935b4d177e48ad4989739",
     "version_commit_sha": "54d21434ca72ac5d4d07cdd1bdfb8e482989d5f5",
     "build_number": 380,
     "version_name": "1.10.326",
@@ -1877,7 +1878,8 @@
       "Build380 / 1.10.326 version bump and dedicated BUILD380_CHANGELOG.md.",
       "Provider catalog accepts host-supplied exact configured model IDs and per-model readiness; custom IDs are surfaced and unconfigured presets remain unavailable.",
       "Penpot inspection composite fingerprint includes the fixed execute_code bridge definition and owner approval; schema changes require renewed owner review.",
-      "Non-device capability descriptors default to UNKNOWN data egress; network-backed built-ins explicitly declare OWNER_DATA_ALLOWED and device-local tools declare LOCAL_ONLY."
+      "Non-device capability descriptors default to UNKNOWN data egress; network-backed built-ins explicitly declare OWNER_DATA_ALLOWED and device-local tools declare LOCAL_ONLY.",
+      "HTTPS origin validation rejects zero and out-of-range ports in addition to malformed hosts, credentials, paths, queries and fragments."
     ],
     "known_limits": [
       "Gemini Nano is device/system-image dependent; do not claim S23/S23 Ultra Gemini Nano support.",
@@ -1897,7 +1899,7 @@
       "source_head_docs_hygiene": "success",
       "source_head_continuity_run": 49969806479,
       "source_head_continuity": "success",
-      "build380_exact_head": "pending after exact-model readiness, Penpot bridge fingerprint and fail-closed egress-default changes; re-fetch live PR head and poll current workflows",
+      "build380_exact_head": "pending after final HTTPS port validation; re-fetch live PR head and poll current workflows",
       "apk_artifacts": "none verified for Build380",
       "build380_source_verification_failure": {
         "head_sha": "1dd23bc1ce6518a9dc64ca232317d1f3feadec67",
