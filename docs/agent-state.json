@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T22:22:00Z",
+  "updated_at_utc": "2026-12-17T22:35:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac",
+    "latest_observed_main_sha": "5a9aebe42ba0887e8b9835565b41ee45b9c7fadc",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -31,46 +31,47 @@
       "conclusion": "success",
       "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "Main checkpoint before this ledger correction: 84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac. PR #231 A2A Agent Card parser merged as 4826a13fee72ac86221b42ac6c851c64f49a6ac3; DNS validation scope clarified in 238b3829ecd442484d4668d15eb1a720cda45abc and documented in 7cefca9e03a797d2144b97d18b7510fdf09941b3. Build378 remains last verified integrated APK pair. Build381 PR #230 is undergoing exact-head validation."
+    "note": "Current main before this Build381 ledger refresh: 5a9aebe42ba0887e8b9835565b41ee45b9c7fadc. A2A Agent Card parser merged in PR #231; hostname validation is syntax-only and the Kotlin helper declaration/call now match. Build378 remains last verified integrated APK pair."
   },
   "active_integration_candidate": {
     "pr": 230,
     "url": "https://github.com/rjmjr69/Nous/pull/230",
     "branch": "feature/gui-redesign-20261217",
-    "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
-    "code_head_before_ledger_commit": "88de50aead49e562c18f8421b2c5cea3853b7911",
+    "head_sha": "07bd07bd15e1cd559b855c493c1f49680ff0af7c",
+    "code_head_before_ledger_commit": "07bd07bd15e1cd559b855c493c1f49680ff0af7c",
     "base": "main",
-    "base_sha": "84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac",
+    "base_sha": "5a9aebe42ba0887e8b9835565b41ee45b9c7fadc",
     "main_is_ancestor": true,
     "purpose": "Build381 Adaptive Flow GUI and owner-initiated Copy Chat source/tool provenance with bounded credential redaction.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "ahead_behind": {
-      "ahead": 59,
+      "ahead": 63,
       "behind": 0
     },
     "checks": [
       {
         "name": "Android Full/Lite tests, lint and APK assembly",
         "status": "in_progress",
-        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
-        "run_id": "50169318390"
+        "head_sha": "07bd07bd15e1cd559b855c493c1f49680ff0af7c",
+        "run_id": "50170713523"
       },
       {
         "name": "Process-death/no-replay",
         "status": "in_progress",
-        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
-        "run_id": "50169318494"
+        "head_sha": "07bd07bd15e1cd559b855c493c1f49680ff0af7c",
+        "run_id": "50170713087"
       },
       {
         "name": "Docs hygiene",
         "status": "success",
-        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
-        "run_id": "50169318473"
+        "head_sha": "07bd07bd15e1cd559b855c493c1f49680ff0af7c",
+        "run_id": "50170713634"
       },
       {
         "name": "Agent continuity",
-        "status": "in_progress",
-        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911"
+        "status": "success",
+        "head_sha": "07bd07bd15e1cd559b855c493c1f49680ff0af7c",
+        "run_id": "50170713445"
       }
     ],
     "owner_gates": [
@@ -1798,9 +1799,9 @@
     {
       "pr": 230,
       "branch": "feature/gui-redesign-20261217",
-      "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
+      "head_sha": "07bd07bd15e1cd559b855c493c1f49680ff0af7c",
       "status": "exact_head_validation_running",
-      "base_sha": "84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac"
+      "base_sha": "5a9aebe42ba0887e8b9835565b41ee45b9c7fadc"
     },
     {
       "pr": 232,
@@ -1836,9 +1837,9 @@
     "status": "active_exact_head_validation",
     "branch": "feature/gui-redesign-20261217",
     "pr": 230,
-    "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
-    "base_main_sha": "e522a9ecc825a305616356fc1c9da143e8b1ae4b",
-    "ahead": 59,
+    "head_sha": "07bd07bd15e1cd559b855c493c1f49680ff0af7c",
+    "base_main_sha": "5a9aebe42ba0887e8b9835565b41ee45b9c7fadc",
+    "ahead": 63,
     "behind": 0,
     "build_version": "1.10.327",
     "version_code": 381,
@@ -1857,12 +1858,12 @@
     ],
     "validation": {
       "android_ci": "in_progress",
-      "android_run_id": "50169318390",
+      "android_run_id": "50170713523",
       "process_death": "in_progress",
-      "process_death_run_id": "50169318494",
+      "process_death_run_id": "50170713087",
       "docs_hygiene": "success",
       "docs_run_id": "50169318473",
-      "continuity": "in_progress",
+      "continuity": "success",
       "visual_screenshots": "not_obtained",
       "galaxy_s23_acceptance": "pending",
       "apk": "not_available"
@@ -1875,7 +1876,7 @@
     "owner_direction": "Copy Chat is an explicit testing export; diagnostic metadata is hidden from ordinary conversation display.",
     "candidate_pr": 230,
     "branch": "feature/gui-redesign-20261217",
-    "current_branch_head": "88de50aead49e562c18f8421b2c5cea3853b7911",
+    "current_branch_head": "07bd07bd15e1cd559b855c493c1f49680ff0af7c",
     "latest_redactor_commit": "a112374c8644074431c4f51547723771e928cefd",
     "latest_redactor_test_commit": "f184085f4929eec47183c53afc0a582d9a90840d",
     "latest_policy_doc_commit": "62fc60e52711e415a04f3f2e191c984cc2fd5d6a",
@@ -1901,23 +1902,24 @@
     ],
     "validation": {
       "android_run": {
-        "run_id": "50169318390",
+        "run_id": "50170713523",
         "status": "in_progress",
-        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911"
+        "head_sha": "07bd07bd15e1cd559b855c493c1f49680ff0af7c"
       },
       "process_death_run": {
-        "run_id": "50169318494",
+        "run_id": "50170713087",
         "status": "in_progress",
-        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911"
+        "head_sha": "07bd07bd15e1cd559b855c493c1f49680ff0af7c"
       },
       "docs_hygiene": {
-        "run_id": "50169318473",
+        "run_id": "50170713634",
         "status": "success",
-        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911"
+        "head_sha": "07bd07bd15e1cd559b855c493c1f49680ff0af7c"
       },
       "continuity": {
-        "status": "in_progress",
-        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911"
+        "run_id": "50170713445",
+        "status": "success",
+        "head_sha": "07bd07bd15e1cd559b855c493c1f49680ff0af7c"
       }
     },
     "remaining_gates": [
