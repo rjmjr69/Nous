@@ -3731,7 +3731,7 @@ private fun NousApp(
 
     // Lite has no bundled LiteRT-LM runtime. If there is no owner-configured provider,
     // explain the supported keyless and free-provider setup paths on first launch.
-    val isLiteEdition = BuildConfig.FLAVOR == "lite"
+    val isLiteEdition = context.packageName.endsWith(".lite")
     LaunchedEffect(isLiteEdition, hasConfiguredFirstRunProvider) {
         val alreadyPrompted = prefs.getBoolean("lite_provider_setup_prompt_seen", false)
         if (isLiteEdition && !showLiteProviderSetupPromptDialog && KeylessSetupPromptPolicy.shouldOfferFirstRunLiteProviderSetup(
