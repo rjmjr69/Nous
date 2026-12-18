@@ -5542,9 +5542,20 @@ private fun NousApp(
                 }
             }
             if (outcome.confirmSmsNumber != null || outcome.confirmSmsAlertId != null) {
-                editableSmsBody = outcome.confirmSmsBody
-                pendingSmsOwnerSessionId = OwnerAccessController.currentOwnerSessionId(context)
-                pendingSmsConfirmation = outcome
+                if (OwnerAccessController.isOwnerSessionActive(context)) {
+                    editableSmsBody = outcome.confirmSmsBody
+                    pendingSmsOwnerSessionId = OwnerAccessController.currentOwnerSessionId(context)
+                    pendingSmsConfirmation = outcome
+                } else {
+                    messages.add(
+                        ChatMessage(
+                            text = "Unlock the NOUS owner session before confirming a text action. No message was sent or opened.",
+                            fromUser = false,
+                            providerName = "NOUS Messaging Safety",
+                            modelId = "sms-owner-session-required"
+                        )
+                    )
+                }
             }
             if (outcome.requestLocationPermission) {
                 locationPermissionLauncher.launch(DeviceCapabilities.locationPermissions)
