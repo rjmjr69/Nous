@@ -49,3 +49,12 @@ No Build387 APK is claimed available until exact-head CI uploads it and artifact
 - Conversation switches now cancel the active reply before replacing the transcript.
 - Cancellation and exception recovery update paused text, errors and busy state only when the originating conversation is still active, preventing an old request from writing into or changing the state of a newly opened chat.
 - The conversation-switch save/load warning remains visible, and optional provenance is discarded before transcript data when storage limits require it.
+
+
+## 2026-12-18 follow-up: failed-save conversation switch guard
+
+- Fixed the conversation switch path to abort navigation when saving the active transcript fails or reports a store error.
+- Keeps the current conversation ID and in-memory transcript intact, surfaces the save failure, and allows the owner to retry instead of silently abandoning unsaved messages.
+- This is distinct from preserving the warning after a successful destination load: failed persistence now prevents the destination load/switch entirely.
+- Commit: `74f5ffda692571474efb2758cdb6a8c1ae39dd48`.
+- Exact-head Full/Lite tests, lint, APK assembly, process-death/no-replay, docs hygiene and continuity are pending for this new commit. No APK is verified from it.
