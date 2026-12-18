@@ -24,6 +24,12 @@ class SecureConversationCipher(context: Context) : ConversationCipher {
 class ConversationStoreReadException(message: String, cause: Throwable) : IllegalStateException(message, cause)
 data class ConversationInfo(val id: String, val title: String, val updatedAt: Long)
 
+/** Pure guard used by chat navigation to avoid abandoning an unsaved active transcript. */
+internal object ConversationSwitchPolicy {
+    fun shouldAbortAfterSave(saveSucceeded: Boolean, storeError: String?): Boolean =
+        !saveSucceeded || storeError != null
+}
+
 /** Device-bound encrypted chat files. Portable backup uses the passphrase-encrypted System Backup. */
 class ConversationStore(
     root: File,
