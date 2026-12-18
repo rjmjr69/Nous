@@ -1,3 +1,13 @@
+# Official product direction — Android-first JARVIS
+
+The governing mission is [NOUS Android JARVIS Mission Directive](NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md). It supersedes earlier broad JARVIS wording and defines NOUS as a practical Android-native personal intelligence and task-execution system that is free-first, local/resource-aware, owner-controlled and honest about platform limits.
+
+Use Android and deterministic local capabilities first, optional local models and open-source components next, then eligible free AI resources. Paid services require explicit owner approval. Minimize battery, RAM, thermals, storage, bandwidth and APK size; respect Android permission/background restrictions; preserve reliable Q&A and verify consequential actions. Free development-time model review is advisory only and governed by [FREE_AI_DEVELOPMENT_ASSISTANCE.md](FREE_AI_DEVELOPMENT_ASSISTANCE.md).
+
+The cinematic JARVIS concept is inspiration, not a requirement for cloud-heavy or fictional capabilities. Android-first implementation governs scope.
+
+---
+
 # Live integration update — 2026-12-17 handset compatibility and APK tiers
 
 See [HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md](HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md) for the full device matrix, market context and packaging decision.
