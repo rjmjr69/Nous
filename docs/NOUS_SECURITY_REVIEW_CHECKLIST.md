@@ -93,3 +93,11 @@ Use this checklist for every substantive NOUS change. If an item is not applicab
 - [ ] Process-death tests distinguish emulator/ADB/system-image startup failures from NOUS replay assertions. Infrastructure failures are not counted as passes or product failures.
 - [ ] Actual upstream provider/model provenance is not inferred from configured routing metadata; missing upstream fields are shown as “not reported”.
 - [ ] Every repaired review finding links to a regression test and is rechecked on the exact current PR head before the thread is resolved.
+
+
+## Runtime anonymous free-model adapters
+- [ ] Default-off explicit owner consent; enabling requires an active owner session; guest sessions cannot use the adapter.
+- [ ] Live catalog proves the exact model is free, including every reported billable price dimension; stale, missing, malformed or unknown prices fail closed.
+- [ ] Minimize external payloads: no prior transcript, private memory, device context, files, attachments or tool definitions unless a separately reviewed feature and consent explicitly allow them.
+- [ ] Preserve provider data-use flags such as prompt logging/training and display warnings before enabling.
+- [ ] Apply bounded local request limits; honor upstream 429/Retry-After; no unbounded retry or paid fallback.
