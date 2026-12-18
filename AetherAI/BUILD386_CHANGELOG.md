@@ -16,11 +16,11 @@
 
 - Remove unused `RECEIVE_SMS`, `SEND_SMS`, `RECORD_AUDIO` and `SET_ALARM` manifest declarations.
 - Keep `READ_SMS` only behind both NOUS holding Android's default Assistant role and the owner granting the runtime permission.
-- Remove direct `SmsManager` sending. Text actions require an explicit editable owner confirmation; use the original app's notification reply action only while the owner session remains valid, otherwise open Android Messages with a draft that the owner must send there.
+- Remove direct `SmsManager` sending from the command executor. All chat/voice/shortcut command entry paths use the same explicit editable owner confirmation; use the original app's notification reply action only while the owner session remains valid, otherwise open Android Messages with a draft that the owner must send there.
 - Revalidate owner-session identity at confirmation and dispatch time; clear pending SMS confirmation when the owner session ends or guest mode starts.
 - Gate Android 12+ Bluetooth adapter reads on `BLUETOOTH_CONNECT`; contain permission/security failures.
 - Restrict legacy `BLUETOOTH` permission to API 30 and earlier.
-- Add focused SMS policy/dispatcher tests and extend the emulator workflow path filters for permission-safety changes.
+- Add focused SMS policy/dispatcher tests, a Python source-contract guard for the manifest and owner-session flow, and extend emulator workflow path filters for permission-safety changes.
 
 ## Validation status
 
