@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T01:20:00Z",
+  "updated_at_utc": "2026-12-18T01:36:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -43,7 +43,7 @@
     "base_sha": "5a9aebe42ba0887e8b9835565b41ee45b9c7fadc",
     "main_is_ancestor": true,
     "purpose": "Build381 Adaptive Flow GUI, owner-initiated Copy Chat provenance and forensic repair of route errors/tool outcome/source trace/redaction.",
-    "status": "exact_head_full_lite_and_process_death_running",
+    "status": "Free Only test corrected; keyless-first regression port pending; exact-head CI required",
     "ahead_behind": {
       "ahead": 88,
       "behind": 0
@@ -51,23 +51,23 @@
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8 and APK assembly",
-        "status": "pending",
-        "head_sha": "48cf0eab43d41bd96906e8b6905ee484ca07193c"
+        "status": "pending after test correction",
+        "head_sha": "a25cb2bdf830a006e406aec04ef72a64f64ea3b4"
       },
       {
         "name": "Process-death/no-replay",
-        "status": "pending",
-        "head_sha": "48cf0eab43d41bd96906e8b6905ee484ca07193c"
+        "status": "prior head passed; rerun after code integration",
+        "head_sha": "9110d7120c77ec6e55a4f0bc25cf107a02f61f2d"
       },
       {
         "name": "Docs hygiene",
-        "status": "pending",
-        "head_sha": "48cf0eab43d41bd96906e8b6905ee484ca07193c"
+        "status": "prior head passed; rerun after code integration",
+        "head_sha": "9110d7120c77ec6e55a4f0bc25cf107a02f61f2d"
       },
       {
         "name": "Agent continuity",
-        "status": "pending",
-        "head_sha": "48cf0eab43d41bd96906e8b6905ee484ca07193c"
+        "status": "prior head passed; rerun after code integration",
+        "head_sha": "9110d7120c77ec6e55a4f0bc25cf107a02f61f2d"
       }
     ],
     "artifacts": {
@@ -95,7 +95,13 @@
       "Resolve PR review/merge gates and merge only after current-main integration",
       "Run exact resulting-main checks and build mainline APKs"
     ],
-    "code_head_before_ledger_commit": "48cf0eab43d41bd96906e8b6905ee484ca07193c"
+    "code_head_before_ledger_commit": "48cf0eab43d41bd96906e8b6905ee484ca07193c",
+    "known_regressions": [
+      "Build381 lacks the Build380 Gemini Nano provider and keyless-first startup selection.",
+      "Build381 retains the local-model setup dialog but no longer calls KeylessSetupPromptPolicy from the normal chat failure path; the dialog trigger is unreachable.",
+      "Free Only must fail closed for Groq without verified account-level free billing; a test incorrectly expected its static presets to qualify."
+    ],
+    "next_action": "Port Gemini Nano/keyless-first provider, startup selection and failure recovery from PR210 onto PR230 without replacing the newer GUI or Free Only billing safeguards; add focused tests, rerun exact-head CI, then produce new Full/Lite APKs."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -1956,5 +1962,28 @@
       "owner Galaxy S23 acceptance",
       "verify normal transcript and accessibility tree contain no diagnostic dump"
     ]
+  },
+  "keyless_first_recovery": {
+    "source_pr": 210,
+    "source_branch": "feature/unified-capability-catalog-20261216",
+    "source_head": "97a1d96131198044daa4a6a6f944d7f6d5e31349",
+    "target_pr": 230,
+    "target_branch": "feature/gui-redesign-20261217",
+    "confirmed_missing": [
+      "GeminiNanoProvider integration",
+      "ProviderCatalog gemini_nano entry",
+      "ProviderCatalog.resolveStartupProvider",
+      "default gemini_nano startup selection",
+      "KeylessSetupPromptPolicy invocation in request failure handling"
+    ],
+    "target_preservation": [
+      "Build381 Adaptive Flow GUI",
+      "Copy Chat provenance",
+      "route diagnostics",
+      "Free Only fail-closed billing policy",
+      "automatic fallback disabled provider isolation"
+    ],
+    "status": "confirmed by source comparison; port not yet complete",
+    "do_not_merge_source_pr_wholesale": true
   }
 }
