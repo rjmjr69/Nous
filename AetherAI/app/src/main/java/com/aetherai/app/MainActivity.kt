@@ -4841,8 +4841,13 @@ private fun NousApp(
                 }
                 val modeRouteCandidates = (filteredRoutes + freeTierAlternates)
                     .distinctBy { it.providerId to it.model }
+                val candidatesRespectingFallbackSetting = if (modeOptions.automaticFallback) {
+                    modeRouteCandidates
+                } else {
+                    modeRouteCandidates.filter { it.providerId == selectedProvider }
+                }
                 val eligibleModeRoutes = ProviderRouteOptimizer.buildOptimizedRouteList(
-                    routes = modeRouteCandidates,
+                    routes = candidatesRespectingFallbackSetting,
                     primaryProviderId = selectedProvider,
                     telemetryByProvider = modeTelemetry,
                     options = modeOptions,
