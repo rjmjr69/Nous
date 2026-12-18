@@ -213,3 +213,17 @@ object KiloFreeQuotaManager {
         KiloFreeQuotaDecision(true)
     }
 }
+
+/** Prevent a Kilo-selected request from silently falling over to another provider. */
+object KiloFreeModelRoutingPolicy {
+    fun constrainRoutes(selectedProviderId: String, routes: List<ProviderRoute>): List<ProviderRoute> {
+        val verified = routes.filter { route ->
+            route.providerId != "kilo" || KiloFreeModelCatalog.isVerifiedFreeModel(route.model)
+        }
+        return if (selectedProviderId.equals("kilo", ignoreCase = true)) {
+            verified.filter { it.providerId == "kilo" }
+        } else {
+            verified
+        }
+    }
+}
