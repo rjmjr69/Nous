@@ -1,5 +1,16 @@
 # Build385 parallel chat-recovery workstream — 2026-12-18
 
+- Prepared branch `feature/build385-chat-routing-setup-20261218` from PR #230's Build384 candidate code; current code head before ledger update `360821bdd2da15492e5d6d7853895e497ee92ad9`. It is not promoted to PR #230 yet.
+- Build385 / `1.10.331` / versionCode `385` fixes a concrete failover defect: `UNSUPPORTED_CAPABILITY` from Gemini Nano now permits trying the next eligible owner-authorized route in both buffered and streaming paths. Free-only and paid authorization gates remain in force; fallback-disabled and partial-stream behavior are covered by tests.
+- Build385 restores reliable Full first-run local-model setup persistence and adds a distinct Lite first-run provider setup offer when no configured provider/account or valid custom endpoint exists. The Lite offer is gated by the installed `.lite` package identity and does not initiate downloads, connections, model requests or paid use.
+- PR #230 Build384 process-death/no-replay passed on the minified Lite debug APK; docs hygiene and continuity passed. Android Full/Lite tests, lint, APK assembly and size validation remain in progress.
+- After Build384 gates resolve, fast-forward PR #230 to Build385 and rerun all exact-head checks. Retrieve and verify Full/Lite APKs only after upload and metadata validation.
+- Permission-safety (#223/#234), capability execution/catalog (#221/#210), FunctionGemma (#232) and dependency PRs remain separate controlled integration streams; do not merge stale snapshots wholesale.
+
+---
+
+# Build385 parallel chat-recovery workstream — 2026-12-18
+
 - Prepared branch `feature/build385-chat-routing-setup-20261218` from PR #230's Build384 candidate code. It is not promoted to PR #230 yet; Build384 CI remains in progress.
 - Build385 / `1.10.331` / versionCode `385` fixes a concrete failover defect: `UNSUPPORTED_CAPABILITY` from Gemini Nano now permits trying the next eligible owner-authorized route in both buffered and streaming paths. Paid routes remain blocked in Free Only; fallback-disabled and partial-stream behavior remain protected by tests.
 - Build385 restores reliable first-run setup: Full persists the local-model prompt flag only after owner action; Lite offers a separate provider setup explanation when no configured provider/account or valid custom endpoint exists. No automatic downloads, account connections, model requests or paid use.
