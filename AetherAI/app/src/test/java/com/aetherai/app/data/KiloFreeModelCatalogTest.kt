@@ -11,15 +11,15 @@ class KiloFreeModelCatalogTest {
     @Test fun onlyExplicitFreeVariantsWithEveryPriceDimensionAtZeroAreEligible() {
         val json = """
             {"data":[
-              {"id":"solar/model:free","name":"Solar Free","isFree":true,"mayTrainOnYourPrompts":true,"pricing":{"prompt":"0","completion":"0","request":"0","image":"0"}},
+              {"id":"upstage/solar-mini-4-5-free","name":"Solar Free","isFree":true,"mayTrainOnYourPrompts":true,"pricing":{"prompt":"0","completion":"0","request":"0","image":"0"}},
               {"id":"paid/model:free","isFree":true,"pricing":{"prompt":"0","completion":"0","web_search":"0.01"}},
               {"id":"unverified/model:free","isFree":true,"pricing":{"prompt":"0","completion":"unknown"}},
-              {"id":"free-looking/model","isFree":true,"pricing":{"prompt":"0","completion":"0"}},
+              {"id":"kilo-auto/free","name":"Auto Free","isFree":true,"pricing":{"prompt":"0","completion":"0"}},
               {"id":"paid/model","isFree":false,"pricing":{"prompt":"0.000001","completion":"0.000002"}}
             ]}
         """.trimIndent()
         val models = KiloFreeModelCatalog.parseCatalog(json)
-        assertEquals(listOf("solar/model:free"), models.map { it.id })
+        assertEquals(listOf("upstage/solar-mini-4-5-free"), models.map { it.id })
         assertTrue(models.single().mayTrainOnYourPrompts)
     }
 
@@ -31,9 +31,20 @@ class KiloFreeModelCatalogTest {
         assertEquals(ModelBillingTier.UNKNOWN, KiloFreeModelCatalog.tierFor("solar/model:free", now + KiloFreeModelCatalog.MAX_AGE_MILLIS + 1))
     }
 
+    @Test fun restoredCatalogRevalidatesEveryPricingDimension() {
+        val valid = """[{\"id\":\"upstage/solar-mini-4-5-free\",\"name\":\"Solar\",\"isFree\":true,\"contextLength\":32000,\"maxCompletionTokens\":2048,\"mayTrainOnYourPrompts\":true,\"pricing\":{\"prompt\":\"0\",\"completion\":\"0\",\"request\":\"0\"}}]"""
+        assertEquals(listOf("upstage/solar-mini-4-5-free"), KiloFreeModelCatalog.parseCachedCatalog(valid).map { it.id })
+        val legacyWithoutPricing = """[{\"id\":\"solar/model:free\",\"name\":\"Solar\",\"isFree\":true}]"""
+        assertTrue(KiloFreeModelCatalog.parseCachedCatalog(legacyWithoutPricing).isEmpty())
+        val nowPaid = """[{\"id\":\"solar/model:free\",\"name\":\"Solar\",\"isFree\":true,\"pricing\":{\"prompt\":\"0\",\"completion\":\"0.00001\"}}]"""
+        assertTrue(KiloFreeModelCatalog.parseCachedCatalog(nowPaid).isEmpty())
+        val unknownPrice = """[{\"id\":\"solar/model:free\",\"name\":\"Solar\",\"isFree\":true,\"pricing\":{\"prompt\":\"0\",\"completion\":\"unknown\"}}]"""
+        assertTrue(KiloFreeModelCatalog.parseCachedCatalog(unknownPrice).isEmpty())
+    }
+
     @Test fun dynamicKiloAutoFreeRouterIsExcluded() {
         val models = KiloFreeModelCatalog.parseCatalog(
-            """{"data":[{"id":"kilo-auto/free","name":"Auto Free","isFree":true,"pricing":{"prompt":"0","completion":"0"}}]}"""
+            """{"data":[{"id":"kilo-auto/free","name":"Auto Free","isFree":true,"pricing":{"prompt":"0","completion":"0"}},{"id":"kilo-auto/efficient","name":"Auto Efficient","isFree":true,"pricing":{"prompt":"0","completion":"0"}}]}"""
         )
         assertTrue(models.isEmpty())
     }
