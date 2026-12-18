@@ -39,7 +39,8 @@ class OpenRouterChatToolLoopCoordinator(
         toolCapableRoutes: List<ProviderRoute>,
         initialOptions: ChatOptions,
         onStreamEvent: suspend (StreamRouteEvent) -> Unit = {},
-        onProgress: suspend (String) -> Unit = {}
+        onProgress: suspend (String) -> Unit = {},
+        onToolTrace: suspend (List<String>) -> Unit = {}
     ): OpenRouterToolLoopResult {
         // Tool protocol messages are scoped to this execute() call. A prior interrupted turn
         // must never force a new request onto an OpenRouter tool route or replay old tool calls.
@@ -198,6 +199,8 @@ class OpenRouterChatToolLoopCoordinator(
             for ((callIndex, call) in calls.withIndex()) {
                 usedCallIds += call.id
                 if (call.name == "nous.notes.create" && localNoteActionExecuted) {
+                    toolTrace += "nous.notes.create: SKIPPED — duplicate private-note proposal blocked; no arguments or private payload copied."
+                    onToolTrace(toolTrace.toList())
                     stopAfterResults = "Only one private note may be created per user request. NOUS stopped the additional note proposal."
                     break
                 }
@@ -233,6 +236,8 @@ class OpenRouterChatToolLoopCoordinator(
                 }
 
                 if (call.name == "nous.notes.create" && result.status != AgentToolResultStatus.SUCCEEDED) {
+                    toolTrace += "nous.notes.create: ${result.status} — note was not saved; arguments and private result payload were not copied."
+                    onToolTrace(toolTrace.toList())
                     stopAfterResults = "The owner did not approve this private note. NOUS will not retry or recreate it in this turn."
                     break
                 }
@@ -265,6 +270,7 @@ class OpenRouterChatToolLoopCoordinator(
                         append(publicSourceDetails)
                     }
                 }.take(2_800)
+                onToolTrace(toolTrace.toList())
                 val payload = runCatching {
                     JSONObject()
                         .put("status", result.status.name)
