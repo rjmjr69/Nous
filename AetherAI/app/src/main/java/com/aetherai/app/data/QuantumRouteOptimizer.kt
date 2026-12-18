@@ -108,6 +108,17 @@ object ProviderRouteOptimizer {
             .distinctBy { it.providerId to it.model }
     }
 
+    /** Keeps a disabled automatic-fallback setting scoped to the selected provider. */
+    fun applyFallbackPolicy(
+        routes: List<ProviderRoute>,
+        primaryProviderId: String,
+        automaticFallback: Boolean
+    ): List<ProviderRoute> = if (automaticFallback) {
+        routes
+    } else {
+        routes.filter { it.providerId == primaryProviderId }
+    }
+
     /**
      * Eligibility is applied before any mode-specific ranking. Missing credentials and unsupported
      * image requests are never promoted by FASTEST, REASONING, or SMART scoring.
