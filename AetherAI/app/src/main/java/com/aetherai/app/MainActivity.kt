@@ -5503,6 +5503,49 @@ private fun NousApp(
             return
         }
         val phoneCmd = if (guestMode) null else DeviceCapabilities.parseVoiceOrTextPhoneCommand(userText)
+        val androidIntentTask = phoneCmd?.let(com.aetherai.app.agent.AndroidPhoneCommandCapabilityRouter::resolve)
+        if (androidIntentTask != null) {
+            if (busy) return
+            busy = true
+            error = null
+            activeReplyJob = scope.launch {
+                try {
+                    val runtime = agentToolRuntime
+                    val resultText = when (androidIntentTask) {
+                        is com.aetherai.app.agent.AndroidPhoneIntentTask.MapsSearch ->
+                            runtime?.openMapsSearch(androidIntentTask.query)?.message
+                                ?: "The trusted Android task runtime is unavailable. No Maps action was dispatched."
+                        com.aetherai.app.agent.AndroidPhoneIntentTask.ClockAlarms ->
+                            runtime?.openClockAlarms()?.message
+                                ?: "The trusted Android task runtime is unavailable. No Clock action was dispatched."
+                    }
+                    messages.add(
+                        ChatMessage(
+                            text = resultText,
+                            fromUser = false,
+                            providerName = "NOUS Android Task",
+                            modelId = "android-task"
+                        )
+                    )
+                    if (speakPhoneCommands && ttsReady) speak(resultText)
+                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    messages.add(
+                        ChatMessage(
+                            text = "The Android task could not be completed. No unverified result will be reported as successful.",
+                            fromUser = false,
+                            providerName = "NOUS Android Task",
+                            modelId = "android-task"
+                        )
+                    )
+                } finally {
+                    busy = false
+                    activeReplyJob = null
+                }
+            }
+            return
+        }
         if (phoneCmd != null) {
             val outcome = PhoneCommandExecutor.execute(context, phoneCmd, flashlightEnabled)
             outcome.updatedFlashlightState?.let { flashlightEnabled = it }
