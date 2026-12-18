@@ -90,3 +90,10 @@ Still not complete:
 - Voice/listening/thinking/responding/task-progress motion states.
 - TalkBack order, contrast, 200% font scale, reduced motion and screen-reader verification.
 - Real same-viewport screenshots and owner Galaxy S23 acceptance.
+
+## 2026-12-18 chat-surface decluttering update
+
+- Removed the persistent response-routing selector row from the main chat surface.
+- Retained all four routing choices (Smart, Free Only, Fastest, Reasoning) inside the conversation overflow menu; the currently active choice is displayed as a disabled heading and selecting a mode preserves the existing state/persistence behavior.
+- This reduces always-visible controls without deleting a capability or changing provider routing semantics.
+- Still required: exact-head Full/Lite CI and APK size gates, process-death/no-replay, same-viewport screenshots, compact/expanded layout review, accessibility checks and physical Galaxy S23 owner acceptance.
