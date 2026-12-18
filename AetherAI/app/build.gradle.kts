@@ -12,8 +12,8 @@ android {
         applicationId = "com.aetherai.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 387
-        versionName = "1.10.333"
+        versionCode = 388
+        versionName = "1.10.334"
         ndk {
             abiFilters += listOf("arm64-v8a")
             // Host-only emulator test override; release and ordinary debug builds stay ARM64-only.
