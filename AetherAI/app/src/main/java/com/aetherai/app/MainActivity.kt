@@ -4825,18 +4825,35 @@ private fun NousApp(
                     "reasoning" -> RouteSelectionMode.REASONING
                     else -> RouteSelectionMode.SMART
                 }
-                val modeRoutes = if (modeOptions.automaticFallback) {
-                    ProviderRouteOptimizer.buildOptimizedRouteList(
-                        routes = filteredRoutes,
-                        primaryProviderId = selectedProvider,
-                        telemetryByProvider = modeTelemetry,
-                        options = modeOptions,
-                        requiresImages = hasImagesInPrompt,
-                        pinnedFallbackOrder = fallbackOrder,
-                        selectionMode = routeSelectionMode
+                // In Free Only, a saved paid/unknown model selection must not strand an
+                // otherwise configured provider. Add only catalogued free alternatives for
+                // providers with an existing owner credential or linked account.
+                val freeTierAlternates = if (modeOptions.freeOnlyMode || !modeOptions.allowPaidApi) {
+                    ProviderRouteOptimizer.buildFreeTierAlternates(
+                        configuredRoutes = filteredRoutes,
+                        credentialedProviderIds = modeTelemetry
+                            .filterValues { it.hasApiKey || it.isLinkedAccount }
+                            .keys,
+                        openRouterFreeModelIds = OpenRouterModelCatalog.verifiedFreeModels().map { it.id }
                     )
                 } else {
-                    optimizedRoutes
+                    emptyList()
+                }
+                val modeRouteCandidates = (filteredRoutes + freeTierAlternates)
+                    .distinctBy { it.providerId to it.model }
+                val eligibleModeRoutes = ProviderRouteOptimizer.buildOptimizedRouteList(
+                    routes = modeRouteCandidates,
+                    primaryProviderId = selectedProvider,
+                    telemetryByProvider = modeTelemetry,
+                    options = modeOptions,
+                    requiresImages = hasImagesInPrompt,
+                    pinnedFallbackOrder = fallbackOrder,
+                    selectionMode = routeSelectionMode
+                )
+                val modeRoutes = if (modeOptions.automaticFallback) {
+                    eligibleModeRoutes
+                } else {
+                    eligibleModeRoutes.take(1)
                 }
                 val diagnosticModeLabel = when (effectiveRoutingMode) {
                     "free_only" -> "Free Only"
