@@ -5011,11 +5011,15 @@ private fun NousApp(
                     pinnedFallbackOrder = fallbackOrder,
                     selectionMode = routeSelectionMode
                 )
-                val modeRoutes = if (modeOptions.automaticFallback) {
+                val selectedModeRoutes = if (modeOptions.automaticFallback) {
                     eligibleModeRoutes
                 } else {
                     eligibleModeRoutes.take(1)
                 }
+                val modeRoutes = com.aetherai.app.data.KiloFreeModelRoutingPolicy.constrainRoutes(
+                    selectedProvider,
+                    selectedModeRoutes
+                )
                 val diagnosticModeLabel = when (effectiveRoutingMode) {
                     "free_only" -> "Free Only"
                     "speed" -> "Fastest"
