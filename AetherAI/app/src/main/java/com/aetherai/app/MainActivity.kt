@@ -4986,11 +4986,11 @@ private fun NousApp(
                         add("DOCUMENT CONTEXT: supplied from ${recentDocumentAttachments.size} attachment(s); private document text omitted.")
                     }
                     if (!webContextText.isNullOrBlank()) {
-                        add("WEB SOURCE CONTEXT:\\n" + webContextText.take(8_000))
+                        add("WEB SOURCE CONTEXT:\n" + webContextText.take(8_000))
                     }
                     if (!skillPackContextText.isNullOrBlank()) add("SKILL PACK CONTEXT: matched skill guidance supplied; private skill payload omitted.")
                     if (!resumeInstruction.isNullOrBlank()) add("RESUME CONTEXT: a paused-response continuation instruction was supplied.")
-                }.joinToString("\\n\\n")
+                }.joinToString("\n\n")
                 val effectiveHistory = if (contextMessages.isNotEmpty()) {
                     contextMessages + baseHistory
                 } else {
@@ -5066,7 +5066,7 @@ private fun NousApp(
                         val idx = messages.indexOfLast { it.id == streamMsgId }
                         if (idx >= 0) messages[idx] = messages[idx].copy(
                             toolExecutionTrace = com.aetherai.app.data.DiagnosticExportRedactor.redact(
-                                trace.joinToString("\\n"), maxChars = 4_000
+                                trace.joinToString("\n"), maxChars = 4_000
                             )
                         )
                     }
