@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T23:08:00Z",
+  "updated_at_utc": "2026-12-18T23:10:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,7 +37,7 @@
     "pr": 238,
     "url": "https://github.com/rjmjr69/Nous/pull/238",
     "branch": "build381/recovery-candidate-20261218",
-    "head_sha": "7f7777daac9d3a2ec97877dfda1f9cfcfba7559b",
+    "head_sha": "2346efd08980daf9f3e35470b5c4d9517348cd4c",
     "code_head_before_ledger_commit": "e6e103d57269208c096a69fbe68724b54523fc70",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
@@ -82,6 +82,11 @@
         "name": "Post-signing-audit docs/continuity",
         "status": "PENDING",
         "note": "Fresh exact-head validation required after this documentation checkpoint."
+      },
+      {
+        "name": "Post-signing-audit docs/continuity",
+        "status": "PENDING",
+        "note": "New handoff/state/changelog commits require fresh exact-head docs hygiene and continuity. Android application code is unchanged."
       }
     ],
     "owner_gates": [
@@ -115,7 +120,8 @@
       "zip_sha256": "f26dfef359eac5f42886473863a8117b3fde1c50d09f69563bf57a418e696d8f",
       "sbom_components": 316,
       "osv_findings": 0,
-      "attestation_status": "DEFERRED_UNTIL_RELEASE"
+      "attestation_status": "DEFERRED_UNTIL_RELEASE",
+      "documentation_checkpoint_commit": "2346efd08980daf9f3e35470b5c4d9517348cd4c"
     },
     "signing_compatibility": {
       "status": "FAILED_INCOMPATIBLE",
@@ -125,7 +131,7 @@
       "reason": "Build381 debug APKs are signed with the default Android Debug key; Build380 APKs use the NOUS CI Validation certificate. Android will reject an in-place update.",
       "disposition": "Keep Build380 installed and protected. Do not install Build381 over it. The original Build380 ephemeral CI private key has not been found in repository or Dropbox search."
     },
-    "next_action": "Keep Build380 protected. Investigate whether the original Build380 private signing key exists in owner-controlled GitHub secrets/backups; otherwise present the owner with the exact reinstall/data-migration implications before any device action. Continue independent Android-first task-execution bridge reconciliation from PR #221."
+    "next_action": "Preserve Build380. Search owner-controlled GitHub secrets/backups for the original Build380 private keystore without exposing secret values. If unavailable, wait for explicit owner approval of a verified backup/reinstall migration. Continue PR221 Android-first task-execution bridge reconciliation."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -494,7 +500,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Protect Build380. Determine whether the original Build380 signing private key can be recovered from owner-controlled GitHub secrets or backups; otherwise wait for explicit owner migration/reinstall approval. In parallel, continue the existing Android-first trusted execution bridge from PR #221 without duplicating its implementation.",
+  "next_action": "Preserve Build380. Search owner-controlled GitHub secrets/backups for the original Build380 private keystore without exposing secret values. If unavailable, wait for explicit owner approval of a verified backup/reinstall migration. Continue PR221 Android-first task-execution bridge reconciliation.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -1843,9 +1849,9 @@
   "latest_owner_update": {
     "date": "2026-12-18",
     "pr": 238,
-    "branch_head": "7f7777daac9d3a2ec97877dfda1f9cfcfba7559b",
-    "summary": "Build381 exact-head Full/Lite CI, process-death, docs hygiene and continuity passed; both debug APKs retrieved and hashes verified. APK certificate mismatch against Build380 discovered and independently confirmed. Build381 is not safe as an in-place update; Build380 remains protected.",
-    "exact_head_validation": "CI passed on pre-signing-doc checkpoint; signing compatibility failed."
+    "branch_head": "2346efd08980daf9f3e35470b5c4d9517348cd4c",
+    "summary": "Build381 exact-head Full/Lite CI, process-death, docs hygiene and continuity passed. APKs retrieved and independently hashed. Signing mismatch with Build380 confirmed by APK v2 certificate extraction; Build381 is blocked as an in-place replacement. Build380 remains protected.",
+    "exact_head_validation": "Source/CI passed at 7f7777d; signing compatibility failed; post-audit docs/continuity pending."
   },
   "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
   "handset_compatibility_research": {
