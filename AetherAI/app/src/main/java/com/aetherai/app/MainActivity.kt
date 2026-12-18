@@ -4582,7 +4582,7 @@ private fun NousApp(
         pendingImages = emptyList(); draft = ""
         error = loadError ?: saveError
         if (selectedTab != "Chat") {
-            if (tabHistory.lastOrNull() != "Chat") tabHistory.add(selectedTab)
+            if (tabHistory.lastOrNull() != selectedTab) tabHistory.add(selectedTab)
             selectedTab = "Chat"
         }
         chats = store.list()
