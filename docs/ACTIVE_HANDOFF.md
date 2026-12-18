@@ -1,3 +1,24 @@
+# Live checkpoint — Android JARVIS mission adopted (2026-12-18)
+
+**Owner decision:** The official NOUS mission is now Android-first and free-first. The governing document is [NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md](NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md). It replaces the earlier broad JARVIS directive. Product scope is practical Android capabilities, local-first resource routing, free/open-source components and eligible free AI resources. Paid services require explicit owner approval; no mandatory cloud or subscription. Android permission and background limits, battery, RAM, storage, bandwidth and APK size are product constraints.
+
+**Active implementation PR:** [#230](https://github.com/rjmjr69/Nous/pull/230), branch `feature/gui-redesign-20261217`, Build388 / version `1.10.334` / versionCode `388`, pre-documentation head `ca6d11bccc619c97dcbd2a124837f7f0b4ec4c49`. Draft; do not merge before exact-head validation, independent review, current-main reconciliation and owner acceptance.
+
+**Build388 checks on that pre-documentation head:**
+- Android Full/Lite CI run [50405467784](https://github.com/rjmjr69/Nous/actions/runs/50405467784), job `155518399202`: **IN PROGRESS** at last live observation; no artifact available then.
+- Process-death/no-replay run [50405467686](https://github.com/rjmjr69/Nous/actions/runs/50405467686), job `155518410816`: **PASSED**.
+- Docs hygiene run [50405467682](https://github.com/rjmjr69/Nous/actions/runs/50405467682), job `155518413613`: **PASSED** on pre-directive docs.
+- Continuity run [50405467705](https://github.com/rjmjr69/Nous/actions/runs/50405467705), job `155518425371`: **PASSED** on pre-directive state.
+- This mission documentation adds commits and therefore requires fresh exact-head docs/continuity checks and may trigger a new Android workflow. Earlier checks do not validate the new head. No Build388 APK, signature compatibility, SHA-256 or device acceptance is claimed here.
+
+**Protected baseline:** Build380 / `1.10.326` / versionCode 380 remains the owner-tested known-good Q&A fallback. Do not replace it until a newer candidate preserves Q&A and setup behavior, passes exact-head gates, has verified APK provenance/signing/metadata, and is accepted on the owner's Android device.
+
+**Other recovery candidates:** PR #238 Build381 remains Draft and not release-ready; its Lite debug size gate previously exceeded budget. PR #237 is stacked on #230 and its model setup/download changes are not independently validated. Do not merge or promote either based on parent-branch checks.
+
+**Next actions:** (1) inspect fresh exact-head Build388 workflows after this documentation checkpoint; (2) continue independent Android-first capability architecture and GUI work without destabilizing Q&A; (3) resolve Build381 Lite size and Build387 setup recovery with exact-head evidence; (4) retain the free-first, no-paid-without-consent, local/resource-aware mission across all workstreams; (5) update the ledger and handoff at each material milestone.
+
+---
+
 # Live checkpoint — Build387 source repair and permission integration (2026-12-18)
 
 **PR:** [#230](https://github.com/rjmjr69/Nous/pull/230)  
