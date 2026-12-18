@@ -115,3 +115,8 @@ Voice input remains available from the same contextual attachments/tools menu wh
 This is a focused interaction refinement, not a complete visual acceptance milestone. No new dependencies or permissions were introduced. Existing NOUS identity remains unchanged; assistant-face selection is intentionally deferred to the owner. Exact-head CI, visual before/after captures, adaptive-size/accessibility checks and Galaxy S23 acceptance remain pending.
 
 - Follow-up edge case: the contextual action menu remains available in guest chat while the composer is enabled, so Voice input is not accidentally hidden when Photos, Files and Tools are restricted. Added regression coverage for guest and disabled states.
+
+
+## Build389 — conversation-bound asynchronous updates (2026-12-18)
+
+The active conversation is now checked before applying streamed response text, progress, tool-outcome callbacks, and post-coordinator results. This prevents a delayed callback from a request started in conversation A from mutating conversation B after navigation. A pure policy helper and regression tests cover current, switched and blank conversation IDs. No model routing, permissions, storage schema, or paid/free behavior changed. Exact-head Full/Lite CI and process-death validation remain required.
