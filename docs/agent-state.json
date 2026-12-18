@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T09:55:00Z",
+  "updated_at_utc": "2026-12-18T10:00:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,8 +37,8 @@
     "pr": 230,
     "url": "https://github.com/rjmjr69/Nous/pull/230",
     "branch": "feature/gui-redesign-20261217",
-    "head_sha": "bd4a643ea8885623a4742069649ccf2fd82da460",
-    "code_head": "bd4a643ea8885623a4742069649ccf2fd82da460",
+    "head_sha": "bd8eaecd4d4742948e974e262f57b4a58a4acc4d",
+    "code_head": "bd8eaecd4d4742948e974e262f57b4a58a4acc4d",
     "base": "main",
     "purpose": "Build387: Build385 chat routing/setup recovery plus cleanly integrated Build386 least-privilege messaging and minified Full/Lite test APKs.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
@@ -46,22 +46,22 @@
       {
         "name": "Android Full/Lite tests, lint, R8, APK size gate and artifact upload",
         "status": "queued",
-        "head_sha": "bd4a643ea8885623a4742069649ccf2fd82da460"
+        "head_sha": "bd8eaecd4d4742948e974e262f57b4a58a4acc4d"
       },
       {
         "name": "Process-death/no-replay",
         "status": "queued",
-        "head_sha": "bd4a643ea8885623a4742069649ccf2fd82da460"
+        "head_sha": "bd8eaecd4d4742948e974e262f57b4a58a4acc4d"
       },
       {
         "name": "Docs hygiene",
         "status": "queued",
-        "head_sha": "bd4a643ea8885623a4742069649ccf2fd82da460"
+        "head_sha": "bd8eaecd4d4742948e974e262f57b4a58a4acc4d"
       },
       {
         "name": "Agent continuity",
         "status": "queued",
-        "head_sha": "bd4a643ea8885623a4742069649ccf2fd82da460"
+        "head_sha": "bd8eaecd4d4742948e974e262f57b4a58a4acc4d"
       }
     ],
     "artifacts": {
@@ -74,12 +74,13 @@
       "build386_process_death_run": "50259356467",
       "build386_process_death_conclusion": "failure",
       "build387_repair": "Restored clean Build385 MainActivity and applied PR223's six focused SMS/owner-confirmation hunks.",
-      "build387_validation": "pending; earlier run on f9f7cf5789c0975052b2ea8edd5a93ee55103342 failed source/continuity validation because required exact-head ledger fields were missing. Ledger corrected for code head bd4a643ea8885623a4742069649ccf2fd82da460."
+      "build387_validation": "pending; earlier run on f9f7cf5789c0975052b2ea8edd5a93ee55103342 failed source/continuity validation because required exact-head ledger fields were missing. Ledger corrected for code head bd4a643ea8885623a4742069649ccf2fd82da460.",
+      "build387_version_contract": "Fixed stale versionName assertion to 1.10.333 after first exact-head test caught it."
     },
-    "code_head_before_ledger_commit": "bd4a643ea8885623a4742069649ccf2fd82da460",
+    "code_head_before_ledger_commit": "bd8eaecd4d4742948e974e262f57b4a58a4acc4d",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "ahead_behind": {
-      "ahead": 218,
+      "ahead": 220,
       "behind": 0
     },
     "owner_gates": [
@@ -1780,8 +1781,8 @@
   "latest_owner_update": {
     "date": "2026-12-18",
     "pr": 230,
-    "branch_head": "bd4a643ea8885623a4742069649ccf2fd82da460",
-    "summary": "Build387 source repair committed; exact-head CI initially stopped at continuity ledger validation, now corrected with required SHA, base, ahead/behind, checks and owner-gate fields.",
+    "branch_head": "bd8eaecd4d4742948e974e262f57b4a58a4acc4d",
+    "summary": "Build387 source repair committed; source contracts caught and fixed a stale Build386 versionName assertion. Exact-head build and process-death gates must rerun.",
     "exact_head_validation": "pending"
   },
   "latest_observed_main_sha": "7620309b892801d5dce76bdd8e264dc3afe0a248",
