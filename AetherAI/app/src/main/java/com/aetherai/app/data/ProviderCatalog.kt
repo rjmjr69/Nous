@@ -67,6 +67,17 @@ object ProviderCatalog {
             extraHeaders = mapOf("HTTP-Referer" to "https://github.com/rjmjr69/Nous", "X-Title" to "NOUS")
         ),
         ProviderSpec(
+            id = "kilo",
+            displayName = "Kilo Free Online Models",
+            chatCompletionsUrl = "https://ai-gateway.kilo.ai/api/v1/chat/completions",
+            defaultModel = "upstage/solar-mini-4-5-free",
+            presetModels = listOf(ModelPreset("upstage/solar-mini-4-5-free", "Solar Mini 4.5 (Free)", isFreeTier = true)),
+            isFreeTierDefault = true,
+            supportsImages = false,
+            supportsWebSearch = false,
+            requiresApiKey = false
+        ),
+        ProviderSpec(
             id = "groq",
             displayName = "Groq",
             chatCompletionsUrl = "https://api.groq.com/openai/v1/chat/completions",
