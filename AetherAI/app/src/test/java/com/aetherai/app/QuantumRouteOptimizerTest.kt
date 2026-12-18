@@ -309,4 +309,24 @@ class ProviderRouteOptimizerTest {
         assertTrue(alternates.isEmpty())
     }
 
+
+    @Test
+    fun disabledAutomaticFallbackKeepsOnlySelectedProviderCandidates() {
+        val routes = listOf(
+            ProviderRoute("gemini", "gemini-3.5-flash", isFreeTier = true),
+            ProviderRoute("groq", "llama-3.3-70b-versatile", isFreeTier = true)
+        )
+        val selectedOnly = ProviderRouteOptimizer.applyFallbackPolicy(
+            routes = routes,
+            primaryProviderId = "gemini",
+            automaticFallback = false
+        )
+        assertEquals(listOf("gemini"), selectedOnly.map { it.providerId })
+        assertEquals(routes, ProviderRouteOptimizer.applyFallbackPolicy(
+            routes = routes,
+            primaryProviderId = "gemini",
+            automaticFallback = true
+        ))
+    }
+
 }
