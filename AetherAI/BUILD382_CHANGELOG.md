@@ -11,7 +11,8 @@
 - Restored keyless-first startup resolution. A fresh install defaults to `gemini_nano`; a saved cloud provider with a missing key returns to the keyless route rather than silently selecting a different cloud provider. A saved local-device route falls back to Gemini Nano when the LiteRT-LM runtime is unavailable.
 - Restored a one-time first-run setup offer in Full when no imported local model exists. The owner can import a model, inspect the device guide, or dismiss the prompt. No picker, download, or storage write starts automatically.
 - Reconnected the chat failure handler to `KeylessSetupPromptPolicy`. When Gemini Nano is unsupported, or an imported local model is missing in Full, NOUS can offer the local-model setup dialog once.
-- Added startup-selection and setup-prompt policy regression tests.
+- Restored bounded Gemini Nano conversation request construction: native user/model turns, separate system instruction, bounded history/output, and exclusion of tool transcript messages.
+- Added startup-selection, request-policy and setup-prompt regression tests.
 - Preserved Build381 GUI, route diagnostics, copyable provenance, Free Only safeguards and fallback-disabled provider isolation.
 - Corrected a failing Free Only test: Groq static presets cannot be treated as free without account-level billing verification. The policy remains fail-closed.
 
