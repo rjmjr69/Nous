@@ -1,4 +1,34 @@
-[object Object]# Live checkpoint — 2026-12-17 handset research and APK direction
+# Live checkpoint — 2026-12-18 16:08 UTC — production flow correction
+
+**Live main SHA:** `40a2357c6f42c8086fbd89515502a6fa19c1250c`.
+**Integrated app baseline:** Build378 / 1.10.324 / versionCode 378. Main build.gradle confirms code378. Main push checks on this SHA: Agent Continuity `50198954252` PASS; Docs hygiene `50198954110` PASS; Recovery Snapshot `50198954166` PASS; process-death/no-replay `50198954207` PASS. No Android CI run was returned for this documentation checkpoint; last recorded integrated APK source remains Build378 source `b3f969c62f8faea92257b52856cb43a7dbda673f`, run `49412900410`.
+
+## Owner-confirmed working baseline
+- **Build380 Full / 1.10.326 / versionCode 380:** owner tested ordinary questions successfully. This is branch/test work, not merged mainline.
+- Reported issue: additional-files/offline-model download page bottom action buttons are jumbled.
+- Existing correction is committed on PR #210 branch `feature/unified-capability-catalog-20261216`; UI commit `451c25cc292b8ed9b49718b68b2c63684da1303a`; current PR head `14d6d424666387414b0ee97b68ca07d886ad6424`. No workflow runs were returned for this exact head. Source committed; exact-head CI and owner retest UNVERIFIED.
+- PR #210: 535 ahead / 27 behind main; merge base `6c360b88e494770e09a364e6989e048a12eaa951`; 81 files; Draft; mergeable=false. 23/23 review threads resolved/outdated; three review submissions are COMMENTED, not independent approvals.
+
+## Build387 regression — promotion blocked
+- PR #230 current head `acab360876118eb29a4bbbdb335b61256cfaaa50`, 259 ahead / 0 behind current main.
+- Exact-head Android `50325062790`, process-death `50325062579`, docs hygiene `50325063020`, continuity `50325062864`: all PASS.
+- Owner reported question/setup regressions. CI success does not override this result. Do not merge/promote until repaired and owner-retested.
+
+## Other open PRs — live inventory snapshot
+#234 `eaf3da9a615df7681999880fda18c19eb0a2c8d8` (SMS/Bluetooth port, mergeable); #232 `a6d5662485907de47f42ec9249d8714d27e6bec1` (FunctionGemma, mergeable); #223 `a5bb978ff250d0521528d6795062e215bd6ff0d4` (older SMS/Bluetooth, not mergeable); #221 `6f4dff46ddd1d8dfc3585372915f06676312736a` (capability executor bridge, not mergeable); #211 `246beb8a5cfc0a80c248eed2b43193eb25739958` (FunctionGemma POC, not mergeable); #205 `e5ae0686d15ce17bcfa68ce42af2b90dc4819631`; #204 `0e1f7061452a9126ec6a9d4eb2a335448048f88a`; #203 `f4a8af9510412269be7fd65f17b5ab15c9862a89`; #201 `7f99e3686626e800427afc4924feca4878f18e9f`; #200 `5c42af63696be24648852a03895c764683cd58c3`; #199 `56cf54c428b404ac5b585b23b1d5ef13fd751510`; #195 `c46f55e85e415367597187ac4a76dcedd5a6f5df`. These heads are a point-in-time snapshot; re-query before acting. Compare #234/#223, #232/#211 and #221/#210 before parallel integration.
+
+## Governance discrepancies and work
+- Main handoff/ledger were stale relative to live main and current PR heads.
+- Existing branch `governance/verified-integration-agent-rules-20261212` is 7 ahead / 257 behind and adds a second `docs/CONTINUITY.md`; do not merge wholesale. Relevant rules are consolidated here.
+- PR template had duplicate exact-head verification headings; corrected in this governance work.
+- Main branch-protection/ruleset settings remain UNVERIFIED; connected GitHub integration exposes no read/mutation action.
+- New governance branch: `governance/production-flow-control-20261218`, based on live main SHA above. Docs/directives/template only; no APK inputs changed.
+- **Next action:** finish the governance PR, run docs hygiene and continuity on its final exact head, obtain independent review, merge only after gates, then reconcile #210/#230 against the new main. Preserve Build380; keep Build387 blocked until accepted.
+- Dropbox mirror: PENDING; no sync claimed.
+
+---
+
+# Live checkpoint — 2026-12-17 handset research and APK direction
 
 **Main at research start:** `69684f4ec729465f2bf2d26651dd1b39f794cf97`.
 **Handset research:** [HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md](HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md).
