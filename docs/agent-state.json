@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T08:17:00Z",
+  "updated_at_utc": "2026-12-18T08:23:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -466,7 +466,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Monitor exact-head Build384 Android CI and process-death/no-replay on the minified debuggable APKs; inspect size and R8 diagnostics. If both APKs fit budget and all gates pass, download and verify package IDs, version, sizes and SHA-256, then continue controlled permission-safety and capability branch integration.",
+  "next_action": "Monitor PR230 Build384 CI and process-death. If it passes, fast-forward PR230 to feature/build385-chat-routing-setup-20261218, rerun all exact-head checks, retrieve and verify Full/Lite APKs, then port the focused permission-safety slice from PR234.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -1977,5 +1977,23 @@
     "status": "Gemini Nano provider/startup/request policy and first-run Full setup offer committed; Build384 minified debug packaging and CI guards committed; exact-head validation pending.",
     "do_not_merge_source_pr_wholesale": true,
     "target_head": "9dfd7cb86bc8175fb16d694edb1933a5906c0f3a"
+  },
+  "parallel_candidate": {
+    "branch": "feature/build385-chat-routing-setup-20261218",
+    "base_branch": "feature/gui-redesign-20261217",
+    "base_head": "225de2a2fbc90a8958a6c3a394f3b9cf947af34d",
+    "code_head_before_ledger_commit": "0a89133321adf795c3479f1f8f489619e322a09c",
+    "version": "1.10.331",
+    "version_code": 385,
+    "status": "PREPARED_NOT_PROMOTED",
+    "summary": "Adds unsupported-capability failover for buffered and streaming routes, preserves Free Only and automaticFallback gates, adds tests, restores Full first-run prompt persistence, and adds Lite first-run provider setup.",
+    "validation": {
+      "unit_tests": "pending",
+      "android_ci": "not_started",
+      "process_death": "not_started",
+      "apk": "not_built",
+      "galaxy_s23_acceptance": "pending"
+    },
+    "promotion_rule": "Wait for PR230 Build384 exact-head gates, then fast-forward PR230 to this branch and rerun all gates."
   }
 }
