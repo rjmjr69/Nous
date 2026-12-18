@@ -38,3 +38,5 @@ For each substantive external-model use, add:
 - **Verified policy consequence:** a catalog price of zero is not enough to establish anonymous access; a no-training flag does not mean the model is accessible without sign-in. Every candidate must pass live catalog, provider/privacy and actual anonymous request checks.
 - **User cost:** $0; no account, key, BYOK, credits or billing setup used.
 - **Disposition:** incorporated into the policy and handoff. No application code changed.
+
+- **Additional anonymous-access test:** `recursive/flint-v1.1` also returned HTTP 401 `PAID_MODEL_AUTH_REQUIRED` despite zero prompt/completion pricing and `mayTrainOnYourPrompts=false`. No account, key or BYOK was supplied. This second negative test confirms that no-training metadata alone does not make a model usable through anonymous access; it is not counted as a usable model request.
