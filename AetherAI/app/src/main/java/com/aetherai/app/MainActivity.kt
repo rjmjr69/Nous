@@ -478,12 +478,11 @@ class MainActivity : ComponentActivity() {
                 accentId = accentColorState
             ) {
                 NousApp(
-                    initialProvider = prefs.getString("provider", "pollinations").orEmpty().ifBlank { "pollinations" }.let { savedProv ->
-                        if (savedProv == "pollinations" && savedKeys["pollinations"].isNullOrBlank()) {
-                            listOf("gemini", "openrouter", "groq", "cerebras", "mistral", "openai", "anthropic")
-                                .firstOrNull { !savedKeys[it].isNullOrBlank() } ?: savedProv
-                        } else savedProv
-                    },
+                    initialProvider = ProviderCatalog.resolveStartupProvider(
+                        savedProviderId = prefs.getString("provider", "gemini_nano"),
+                        configuredKeys = savedKeys,
+                        localRuntimeAvailable = LocalEngineHolder.isAvailable
+                    ),
                     initialProviderKeys = savedKeys,
                     initialLinkedAccounts = savedLinkedAccounts,
                     initialProviderModels = savedModels,
@@ -3663,7 +3662,9 @@ private fun NousApp(
     var localAcceleratorId by localAcceleratorIdState
     val providersMap: Map<String, AiProvider> = remember(customEndpointUrl, localModelPath, localAcceleratorId) {
         ProviderCatalog.builtIn.associate { spec ->
-            spec.id to if (spec.id == "gemini") {
+            spec.id to if (spec.id == "gemini_nano") {
+                GeminiNanoProvider()
+            } else if (spec.id == "gemini") {
                 GeminiProvider()
             } else if (spec.id == "anthropic") {
                 AnthropicProvider()
@@ -5140,10 +5141,38 @@ private fun NousApp(
                     )
                 }
             } catch (e: Exception) {
-                (e as? com.aetherai.app.data.ProviderException)?.let { providerFailure ->
-                    providerLiveErrors[providerFailure.providerId] = (providerLiveErrors[providerFailure.providerId] ?: 0) + 1
+                val providerFailure = e as? com.aetherai.app.data.ProviderException
+                providerFailure?.let { failure ->
+                    providerLiveErrors[failure.providerId] = (providerLiveErrors[failure.providerId] ?: 0) + 1
                 }
-                error = e.message ?: "Something went wrong."
+                val localModelAvailable = runCatching {
+                    LocalDeviceProvider.resolveModelFilePath(
+                        context,
+                        localModelPath,
+                        providerModels["local_device"].orEmpty()
+                    ) != null
+                }.getOrDefault(false)
+                val offerKeylessSetup = providerFailure?.let { failure ->
+                    KeylessSetupPromptPolicy.shouldOfferLocalModelSetup(
+                        failure = failure,
+                        localRuntimeAvailable = LocalEngineHolder.isAvailable,
+                        localModelAvailable = localModelAvailable,
+                        alreadyPrompted = prefs.getBoolean("keyless_local_setup_prompt_seen", false)
+                    )
+                } == true
+                if (offerKeylessSetup) {
+                    prefs.edit().putBoolean("keyless_local_setup_prompt_seen", true).apply()
+                    showLocalAiSetupPromptDialog = true
+                    error = null
+                } else if (
+                    providerFailure?.providerId == "gemini_nano" &&
+                    providerFailure.kind == com.aetherai.app.data.ProviderFailureKind.UNSUPPORTED_CAPABILITY &&
+                    !LocalEngineHolder.isAvailable
+                ) {
+                    error = "Android on-device AI is not supported on this device. NOUS can use an imported local model in Full, or a configured cloud provider. Choose an option in Settings."
+                } else {
+                    error = e.message ?: "Something went wrong."
+                }
             } finally {
                 busy = false
                 activeReplyJob = null
