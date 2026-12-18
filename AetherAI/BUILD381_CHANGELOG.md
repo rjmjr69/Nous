@@ -126,3 +126,11 @@ The earlier Build381 source history was selectively reconstructed on current mai
 - No APK is claimed from this candidate until those checks pass and both APKs' version, package identity, sizes, SHA-256 and provenance are verified. Owner Galaxy device acceptance remains separate.
 
 The latest Build387 Qwen3 starter downloader is intentionally not included in this Build381 scope. The setup dialog retains import/guide actions; the next test should first establish Q&A and first-run recovery before expanding the download path.
+
+
+## 2026-12-18 — startup selection and owner-session guard
+
+- A genuinely unset/unknown provider preference now selects an already configured provider before falling back to keyless Gemini Nano. An explicit saved provider that lacks its own credential still fails closed to Gemini Nano; NOUS does not silently switch away from the owner's deliberate selection.
+- Added regression coverage for unset preference + configured Gemini, explicit unconfigured provider isolation, and no-credential Nano default.
+- First-run local setup offer is deferred until owner data access is active and guest mode is off.
+- These are part of candidate code head `16062dd423e967d0f77db86947772937a092d2d7`; exact-head checks remain pending/running. No build or device result is inferred from the source change.

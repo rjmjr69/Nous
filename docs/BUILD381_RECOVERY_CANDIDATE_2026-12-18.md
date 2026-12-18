@@ -24,4 +24,4 @@ Produce a genuine, install-over-Build380 test candidate at versionName 1.10.327 
 5. Owner handset acceptance: first launch prompt, ordinary Q&A, Nano supported/unavailable paths, free configured cloud fallback, and model guide button layout.
 
 ## Status
-Candidate source committed. Exact-head CI and all APK/device acceptance gates remain pending. No merge or release claim.
+Candidate source committed. Exact-head CI is running/pending on code head `16062dd423e967d0f77db86947772937a092d2d7`; all APK/device acceptance gates remain pending. No merge or release claim.
