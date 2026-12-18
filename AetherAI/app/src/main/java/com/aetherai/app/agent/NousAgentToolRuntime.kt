@@ -279,7 +279,12 @@ class NousAgentToolRuntime private constructor(
         val encoded = runCatching { JSONObject(step.output).toString() }.getOrDefault("{}")
         if (encoded.length > OpenRouterToolTranscript.MAX_RESULT_CHARS)
             return AgentToolResult(AgentToolResultStatus.FAILED, "Tool result exceeded the safe output limit.")
-        return AgentToolResult(AgentToolResultStatus.SUCCEEDED, step.message, step.output)
+        return AgentToolResult(
+            AgentToolResultStatus.SUCCEEDED,
+            step.message,
+            step.output,
+            outputProvenance = step.outputProvenance
+        )
     }
 
     /** Tools are not even advertised in guest mode or without a live owner session. */

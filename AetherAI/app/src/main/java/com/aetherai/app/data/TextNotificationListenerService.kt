@@ -58,9 +58,10 @@ class TextNotificationListenerService : NotificationListenerService() {
     override fun onNotificationRemoved(sbn: StatusBarNotification?) {
         super.onNotificationRemoved(sbn)
         sbn ?: return
-        val alertId = "${sbn.packageName.orEmpty()}|${sbn.key}"
-        alerts.removeAll { it.id == alertId }
-        replyHandles.remove(alertId)
+        val alertPrefix = "${sbn.packageName.orEmpty()}|${sbn.key}|"
+        val removedIds = alerts.filter { it.id.startsWith(alertPrefix) }.map { it.id }
+        alerts.removeAll { it.id.startsWith(alertPrefix) }
+        removedIds.forEach { replyHandles.remove(it) }
     }
 
     private fun recordNotification(sbn: StatusBarNotification) {
@@ -106,7 +107,7 @@ class TextNotificationListenerService : NotificationListenerService() {
             }
         }
 
-        val alertId = "${pkg}|${sbn.key}"
+        val alertId = "${pkg}|${sbn.key}|${sbn.postTime}"
         val alert = CapturedTextAlert(
             id = alertId,
             packageName = pkg,
@@ -210,7 +211,7 @@ class TextNotificationListenerService : NotificationListenerService() {
             replyText: String,
             expectedOwnerSessionId: String
         ): Result<String> {
-            val cleanReply = replyText.trim()
+            val cleanReply = replyText
             if (cleanReply.isBlank()) {
                 return Result.failure(IllegalArgumentException("Reply text cannot be empty."))
             }

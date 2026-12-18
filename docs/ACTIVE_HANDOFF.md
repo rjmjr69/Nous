@@ -1,3 +1,47 @@
+# Live checkpoint — 2026-12-17 Build381/Build382 integration recovery
+
+**Observed main:** `5a9aebe42ba0887e8b9835565b41ee45b9c7fadc` (protected; verified from live GitHub).  
+**Latest integrated app:** Build378 / `1.10.324` / versionCode `378`. Build381 and Build382 remain branch candidates, not mainline releases.
+
+**PR #234 checkpoint refs:** code/test correction commit `86f9882aecd7af27b822760e2161c21de7906363`; follow-up handoff documentation commit `ab31c4a5466d16d05103d47c5bdc8ab59bdcce03`. The next workflow run must validate the current PR merge ref, not either older candidate SHA in isolation.
+
+**Latest CI remediation — 2026-12-17 23:28 UTC:** PR #234 exact-head Android CI run `50182812125` failed in the committed-source contract suite before Gradle tests because `ci/test_build378_acceptance_contract.py` still asserted Build381 / `1.10.327`, while the stacked integration's `AetherAI/app/build.gradle.kts` is Build382 / `1.10.328`. Updated the contract in commit `86f9882aecd7af27b822760e2161c21de7906363` to assert versionCode 382 and versionName 1.10.328. Docs hygiene `50182812117`, continuity `50182812155`, and process-death `50182812150` passed on the prior code head `9a8d1f5f89be381dc43320927175274fcda153c0`; rerun all exact-head gates on the new commit. This is a stale acceptance-test expectation, not an Android compilation or app runtime failure.
+
+**Final checkpoint pointer — 2026-12-17 23:40 UTC:** Build382 source/test correction is commit `86f9882aecd7af27b822760e2161c21de7906363`; documentation checkpoints are `ab31c4a5466d16d05103d47c5bdc8ab59bdcce03`, `8304bf360d08ccd3f4bc5d26b683386471441fea`, and the agent-state refresh `b61251103160f44f3cc1d0a7d2af7d71c56dde88`. The most recent Android and process-death attempts on `8304bf3` were cancelled when the following docs-only checkpoint was pushed; source verification had passed before the Full/Lite test stage. The application source is unchanged after `86f9882`. Run all exact-head gates on the next checkpoint and do not count the cancelled jobs as passes.
+
+## Current-main descendants
+
+- **PR #230 — Build381 Adaptive Flow GUI / Copy Chat diagnostics:** branch `feature/gui-redesign-20261217`, head `857074515329a181a844e7198ea36bf16a620409`, 65 ahead / 0 behind. Exact-head Android Full/Lite CI `50171060639`, process-death `50171060398`, docs hygiene `50171060193`, and continuity `50171060359` all passed. Artifact ZIP `17170987493` (67,010,319 bytes) is available from run #4394; its APK contents, package metadata, per-APK sizes and SHA-256 still require inspection. No independent review or Galaxy S23 acceptance is recorded.
+- **PR #232 — optional Full-only FunctionGemma router:** head `100c13bcb4f4f0d2923cd54e60282aa14ca22625`, 11 ahead / 0 behind. Android Full/Lite, process-death, docs and continuity checks are recorded passed on this exact head. No independent review/approval is recorded. Keep it optional and never make it a Lite dependency or a release blocker.
+- **PR #233 — emulator ADB readiness recovery:** head `3447f4e9314902034d5be1656974721af80ea9c8`, 10 ahead / 0 behind. Process-death, docs hygiene and continuity checks are recorded passed on this exact head. This is workflow/test infrastructure; review its bounded retry/readiness logic before merge.
+- **PR #234 — Build382 permission-safe SMS/Bluetooth + diagnostics hardening:** branch `integration/android-permission-safety-build381-20261217`; code head before this documentation checkpoint `f68bff69c30544fbf457c6051a3585c2d726c692`, 0 behind main at its last compare. App identity is now `1.10.328` / versionCode `382`. Exact-head validation is being restarted after the final source and documentation commits; do not use earlier cancelled runs as evidence.
+
+## PR #234 remediation committed
+
+1. Notification reply approval now identifies a notification instance using package, notification key and post time; removal retires all matching handles.
+2. SMS fallback stays bound to the sender shown in the reviewed notification; an independent inbox search cannot substitute a different recipient.
+3. Exact reviewed SMS text is preserved through the dispatcher and RemoteInput; empty addressed drafts can be edited; correctable validation errors retain the draft.
+4. READ_SMS permission continuation retains the original filter and owner-session identity; a changed owner session or assistant role prevents inbox access.
+5. Optional source/tool diagnostics are dropped before a transcript when the per-conversation size limit would otherwise reject the conversation.
+6. Diagnostic redaction now covers Basic authorization, complete Cookie/Set-Cookie headers, quoted JSON credential keys, and device-derived address/GPS fields.
+7. Copy Chat source context now includes attached-document context and web/source context. Missing fallback metadata is reported as unrecorded.
+8. Verified source-preview provenance now survives task execution; failed private-note outcomes are recorded without note contents; early tool-loop exits preserve accumulated traces and truncation is marked.
+9. Deterministic capability-inventory retry remains local, and explicit `/imagine` commands take precedence over inventory intent.
+
+**Remaining PR #234 review work:** verify each finding against the new head, resolve only findings demonstrably fixed, and address any still-valid issues. A CodeRabbit review previously identified major concerns in notification action binding, transcript persistence, SMS recipient consistency, SMS permission filtering and local inventory retry; the first four and inventory retry now have corresponding source changes, but fresh review and exact-head CI are required. Additional remaining comments include source-trace truncation, preview provenance, denied note outcomes, empty SMS drafts, exact message preservation, attached document context, version identity and handoff pinning; corresponding fixes are committed above, but must be verified.
+
+## Merge and delivery order
+
+1. Inspect PR #230 artifact #17170987493 and complete independent review plus owner Galaxy S23 visual/accessibility acceptance. Merge only after branch-protection/review requirements and exact-head gates are satisfied.
+2. Review and merge PR #233 (emulator readiness) and PR #232 (optional Full-only FunctionGemma) as separate, independently validated changes.
+3. Rebase PR #234 onto the actual post-merge main SHA after PR #230; do not duplicate or overwrite GUI work. Rerun Build382 Full/Lite, lint/R8, size, process-death, docs and continuity gates on the rebased exact head.
+4. Retrieve and verify Build382 Full/Lite artifacts from exact main SHA; archive source, diagnostics and SBOM in Dropbox. Physical Galaxy S23 acceptance remains separate.
+5. Keep superseded branches #210/#211/#221/#222/#223 preserved until their replacement work is integrated; do not merge duplicate legacy PRs.
+
+**Owner acceptance remains pending. No PR in this sequence is claimed merged.**
+
+---
+
 # Live checkpoint — 2026-12-17 handset research and APK direction
 
 **Main at research start:** `69684f4ec729465f2bf2d26651dd1b39f794cf97`.
@@ -828,3 +872,11 @@ Follow-up regression coverage: the pre-API-36 fail-closed test now sets both App
 3. Rebase/merge #232 and #233 onto the resulting main commit, rerun exact-head checks, and merge only after their gates pass.
 4. Port #223 permission-safe messaging and Bluetooth work onto the new mainline GUI; then selectively recover #221 unified capability execution.
 5. Update this handoff and agent-state after each merge. Build378 remains the release checkpoint until the above evidence is complete.
+
+## Permission-safe SMS and Bluetooth integration — stacked Build381 work
+
+PR #234 (`integration/android-permission-safety-build381-20261217`, code head before the latest docs checkpoint `f68bff69c30544fbf457c6051a3585c2d726c692`) ports permission-safe messaging and Bluetooth work from the preserved PR #223 branch onto the Build381 GUI candidate and assigns Build382 / `1.10.328` / versionCode `382`. It removes unnecessary RECEIVE_SMS/SEND_SMS/RECORD_AUDIO/SET_ALARM declarations, gates READ_SMS on NOUS holding Android's default Assistant role and an explicit owner task, removes the direct SmsManager send path, and uses an editable owner-confirmed notification reply or Android Messages draft. Bluetooth adapter state reads are guarded by BLUETOOTH_CONNECT on Android 12+.
+
+The integration includes the owner-session-bound SMS dispatcher, role/permission policy, manifest and capability registry updates, tests for permission matrices and messaging fallback, and the missing confirmation dialog wired into the Build381 MainActivity. The old PR #223 remains Draft and preserved; this stacked branch is the current integration candidate.
+
+Exact-head Full/Lite CI, Android Lint, process-death/no-replay, docs hygiene and continuity are required. The PR is stacked on Build381 and must be rebased onto main after PR #230 is merged. Galaxy S23 acceptance must verify role-gated inbox access, denied-permission fallback, notification reply confirmation, composer handoff without auto-send, stale owner-session rejection and Bluetooth access behavior.

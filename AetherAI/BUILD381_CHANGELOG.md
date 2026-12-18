@@ -1,0 +1,59 @@
+# Build381 — GUI redesign first implementation pass
+**Date:** 2026-12-17  
+**Base:** main at `6f70a8c2a7ccaeb24b012d4a715aa7434e0065fa`  
+**Branch:** `feature/gui-redesign-20261217`  
+**Status:** Implementation committed; CI and device visual acceptance pending.
+
+## Owner-reported delivery failure
+
+The owner confirmed Build380 showed no meaningful GUI difference beyond the assistant identity mark. Build380's small welcome/header and animation changes did not satisfy the approved Adaptive Flow redesign. This build is a separate, clean GUI-only branch from current main; it does not merge the divergent Build380 PR.
+
+## Visible source changes in this pass
+
+- Reworked the Chat top bar into a flatter, lighter hierarchy: NOUS eyebrow, current conversation title, one compact options control, and a subtle gradient separator. Removed the large framed/gradient logo block and decorative glints from this header.
+- Rebuilt the empty-state welcome composition with a larger focal identity treatment, clearer headline hierarchy, and a more useful one-line explanation. The composer remains the primary action; no suggestion-card grid was added.
+- Consolidated attachment and tools entry into one contextual plus menu in the composer. Photo, document and tools actions remain available; the composer no longer dedicates separate persistent controls to both attachment and tools.
+- Collapsed provider route/attempt telemetry behind a deliberate “Route details” disclosure. Fallback status remains visible; detailed route/provider/token/cost/attempt information is retained when expanded.
+- Preserved existing callbacks for new chat, history, Explore, phone tools, full-screen, copy/export, settings, guest access and lock.
+- Bumped app version to `1.10.327`, versionCode `381`.
+
+## Validation still required
+
+- Exact-head Full/Lite compile, unit tests, lint, R8, APK assembly and size gates.
+- Process-death/no-replay, docs hygiene and continuity gates.
+- Verify composer menu paths, message route disclosure, long answers, TalkBack, font scale, dark/light and reduced-motion.
+- Capture actual before/after app screenshots at identical viewport sizes; no screenshots are claimed by this source commit.
+- Verify artifact commit, APK package/version/size/SHA-256 and owner Galaxy S23 installation.
+- Owner visual acceptance is separate from CI success. Do not merge or claim the redesign complete before acceptance.
+
+## Parallel work packages
+
+Master GUI delivery: https://github.com/rjmjr69/Nous/issues/225
+
+- Conversation surface: https://github.com/rjmjr69/Nous/issues/226
+- Composer/voice/input: https://github.com/rjmjr69/Nous/issues/227
+- Navigation/adaptive flow: https://github.com/rjmjr69/Nous/issues/228
+- Motion/accessibility/visual QA: https://github.com/rjmjr69/Nous/issues/229
+
+This pass starts the composer and conversation-surface implementation. Navigation, state-aware motion, adaptive layouts and full accessibility QA remain separate work packages.
+
+## 2026-12-17 follow-up: tool inventory and copyable provenance
+
+- Added a local intent path for questions such as "What tools does NOUS possess?" It answers from the live AgentToolRegistry and NousCapabilityRegistry; it does not call DuckDuckGo, a web provider or a model.
+- The inventory distinguishes registered agent handlers from declared Android access surfaces, and labels current owner/guest executability, risk, cost, required approval, permissions and connections. Declared permission surfaces are explicitly not represented as proof of implementation or access.
+- Copy Conversation now includes the conversation plus retained provider/model, request ID, route order, actual attempt/fallback metadata, token/cost metadata, model-proposed tool names/call IDs, app-recorded tool outcomes and the source/context block actually supplied to the model.
+- Source context, tool outcomes and tool proposal names are persisted through the existing conversation serialization path. Tool arguments are deliberately excluded from the proposal trace to avoid copying potentially sensitive user content.
+- Added tests for local capability-intent classification and provenance serialization round-trip.
+- Fixed the first Build381 compile failure: imported Compose AnimatedVisibility, which had been used without its animation import.
+- Current source head and exact-head validation are recorded in the live PR/CI; no APK is claimed until the latest exact-head Full/Lite CI and process-death gates pass.
+
+## 2026-12-17 screen-level continuation
+
+- Replaced the generic non-chat header across workspace destinations with the same compact NOUS hierarchy used by Chat: workspace eyebrow, active destination title, one contextual options control and a restrained accent separator.
+- Tools & Utilities now opens with a live runtime panel showing registered agent handlers, owner/guest execution state, per-action approval status, declared Android access surfaces and the number of local shortcuts.
+- Tool categories are collapsible, with a compact row treatment and finite disclosure motion to reduce the long, crowded Tools screen while keeping every shortcut reachable.
+- Chat and workspace options expose "Copy conversation + source trace" so the new provenance export is discoverable.
+- Primary top-bar and composer controls were raised to 48dp targets, including clear, microphone, stop, send and options controls.
+- The local tool inventory explicitly distinguishes inference providers from autonomous agents; it reports that A2A is not connected to the default runtime and FunctionGemma remains a separate Full-only POC.
+- Agent-initiated web search and source-preview tool outcomes now preserve bounded public source titles/URLs in the copy trace. Private output is excluded by provenance sensitivity.
+- Added a coordinator regression test proving that public search citations survive into the copied execution trace.

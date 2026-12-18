@@ -38,7 +38,8 @@ data class AgentStepExecutionResult(
     val resultStatus: AgentToolResultStatus,
     val verified: Boolean,
     val message: String,
-    val output: Map<String, Any?> = emptyMap()
+    val output: Map<String, Any?> = emptyMap(),
+    val outputProvenance: Map<String, AgentDataProvenanceDescriptor> = emptyMap()
 )
 
 data class AgentTaskExecutionResult(
@@ -216,7 +217,10 @@ class AgentTaskExecutor(
                     activeStepForOutcome = null
                     return fail(step.id, "Task time budget expired during result verification; the result was not accepted.")
                 }
-                results += AgentStepExecutionResult(step.id, step.toolName, result.status, verified, result.message, result.output)
+                results += AgentStepExecutionResult(
+                    step.id, step.toolName, result.status, verified, result.message,
+                    result.output, result.outputProvenance
+                )
                 if (!verified) {
                     registry.markActionOutcomeUnknown(plan.taskId, step.id, step.toolName)
                     activeStepForOutcome = null
