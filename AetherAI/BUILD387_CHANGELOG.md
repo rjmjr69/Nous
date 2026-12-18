@@ -26,3 +26,9 @@ Build386 Android CI run `50259356430` and process-death run `50259356467` failed
 - Galaxy S23 acceptance: ordinary question answering, first-run setup, Gemini Nano support/fallback, SMS role/permission prompts, owner-confirmed message draft/reply, Bluetooth status and backup restore.
 
 No Build387 APK is claimed available until exact-head CI uploads it and artifact verification completes.
+
+## 2026-12-18 follow-up reliability repair
+
+- Fixed conversation switching so a failed save or load remains visible after the destination conversation is opened.
+- Captures ConversationStore error state before subsequent reads can reset it; removes the unconditional error clear that previously hid a failed handoff.
+- Exact-head Full/Lite CI and process-death/no-replay must be rerun for this source change. Device acceptance remains pending.
