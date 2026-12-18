@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T23:20:00Z",
+  "updated_at_utc": "2026-12-18T23:45:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1809,9 +1809,9 @@
   "latest_owner_update": {
     "date": "2026-12-18",
     "pr": 230,
-    "branch_head": "b1cdb3a5315301bc2883e795aba025ea7fc1686f",
-    "summary": "Official Android-first/free-first JARVIS directive and free AI development-assistance policy synchronized across branch governance docs. Fixed malformed AGENTS/ChatGPT instruction formatting and repaired state ledger schema. Fresh validation pending.",
-    "exact_head_validation": "unverified after latest documentation commits"
+    "branch_head": "9c9dc557ed423e9e86230dd7df9758996a3587b5",
+    "summary": "Adopted active free-model/research workflow; separate documentation branch created to avoid invalidating Build388/Build381 Android CI.",
+    "exact_head_validation": "pending on documentation branch"
   },
   "latest_observed_main_sha": "7620309b892801d5dce76bdd8e264dc3afe0a248",
   "handset_compatibility_research": {
@@ -2118,5 +2118,38 @@
       "117535f255772683229f0c51e58018fe93015686"
     ],
     "latest_pr_head": "9ae04bfeb43d61a1f96ff415987cc360960d9f9f"
+  },
+  "development_ai_assistance": {
+    "policy_document": "docs/FREE_AI_DEVELOPMENT_ASSISTANCE.md",
+    "status": "ACTIVE_MANDATORY_FOR_SUBSTANTIAL_WORK_WHEN_MATERIALLY_USEFUL",
+    "operating_rule": "Use at least one eligible free model for substantial research/review tasks when it materially improves coverage; use two independent model families for high-risk work when safely available. Record non-use reasons. Verify all findings against exact source, tests, official documentation and CI.",
+    "available_resources": [
+      "Kilo anonymous free-model gateway (live catalog/privacy flags must be checked)",
+      "OpenRouter free variants",
+      "Groq Free",
+      "eligible Gemini API Free Tier",
+      "owner-operated GitHub Copilot Free",
+      "official Android/Kotlin/Gradle/provider documentation",
+      "Firecrawl/public web research"
+    ],
+    "privacy": "Kilo/free-provider prompts may be logged or used to improve services. Public/sanitized source only; never send credentials, secrets, private owner data, signing material, private conversations, backups or production diagnostics.",
+    "cost_policy": "No card, billing, purchased credits, auto-recharge, paid fallback or silent upgrade. Confirm per-request zero-cost/no-BYOK evidence where available.",
+    "authority_boundary": "Model output is advisory. No model receives repository credentials, write/merge authority, owner permission authority or control over Android runtime provider policy.",
+    "recorded_2026_12_18": {
+      "models": [
+        "upstage/solar-mini-4-5-free",
+        "recursive/flint-v1.1:free",
+        "nvidia/nemotron-3.5-lightning-free"
+      ],
+      "tasks": [
+        "Build388 composer source review",
+        "DiagnosticExportRedactor source/tests review",
+        "Build381 R8/debug shrink configuration review"
+      ],
+      "outcome": "Solar returned substantive but partly false-positive findings; source/tests and local Kotlin/JVM probe were used to verify or reject them. Flint/Nemotron outputs were truncated or unusable. No production code change was accepted solely on model advice.",
+      "gateway_evidence": "Successful responses reported cost=0 and is_byok=false.",
+      "data_sent": "Public/sanitized NOUS source excerpts only; no secrets or private owner data.",
+      "audit_note": "Exact per-packet source SHAs were not preserved in this summary; re-fetch and record exact SHAs for future reviews before treating model output as a code audit."
+    }
   }
 }

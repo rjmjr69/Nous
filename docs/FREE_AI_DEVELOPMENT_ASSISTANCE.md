@@ -1,6 +1,6 @@
 # Free AI assistance for NOUS development
 
-**Purpose:** Use eligible free online AI models as optional research and review assistants for NOUS engineering without introducing paid usage, compromising repository security, or making NOUS depend on another provider.
+**Purpose:** Use eligible free online AI models as an actively utilized, bounded research and independent-review resource for NOUS engineering whenever they materially improve a task, without introducing paid usage, compromising repository security, or making NOUS depend on another provider.
 
 **Scope:** Development-time assistance only. This does not authorize adding a provider to the Android runtime, transmitting private owner data, or changing app provider routing.
 
@@ -11,6 +11,14 @@ Use external models as bounded specialists: Android/Kotlin and Compose review; a
 A primary maintainer remains responsible for repository changes. Model outputs are untrusted advisory material. No external model receives repository write credentials, signing keys, provider secrets, backup keys, merge authority, or permission to approve its own tool actions.
 
 ## 2. Candidate free resources (recheck availability, quota and terms before use)
+
+### Kilo AI Gateway — anonymous free-model access
+Official documentation: https://kilo.ai/docs; OpenAI-compatible API: https://ai-gateway.kilo.ai/api/v1/chat/completions; model catalog: https://ai-gateway.kilo.ai/api/v1/models.
+
+Kilo provides an OpenAI-compatible gateway with anonymous access to eligible free model variants. Its published authentication guidance documents a limit of 100 requests/hour per IP for unauthenticated access; this is a ceiling, not a target. Confirm the live catalog, model-specific free status, provider terms, rate limits and privacy flags before each use. A successful response with cost=0 and is_byok=false is evidence that the request did not use the user's BYOK credentials or incur a model charge for that request; it does not prove every model or route will always remain free.
+
+**Privacy warning:** free routes can be logged by the gateway/provider and some model entries explicitly permit prompt use for service improvement or training. Do not send confidential code, unreleased security findings, credentials, owner data, private conversations, backups, device identifiers or production diagnostics. Use public repository source, minimal excerpts, synthetic cases and sanitized logs only. Prefer a model whose current catalog privacy flags are compatible with the specific packet. If flags/terms are missing or unclear, do not transmit the packet.
+
 
 ### OpenRouter free model variants
 Official catalog: https://openrouter.ai/collections/free-models
@@ -97,3 +105,29 @@ The Android app must not embed development-only provider keys or call a develope
 This capability is operational only when a truly no-payment source is verified for the intended task and account; terms, privacy, quotas and availability are recorded; a sanitized packet is used; output is independently checked against source and CI; no paid usage or credential exposure occurs; and the source SHA plus validation evidence are recorded in the handoff.
 
 **Governing rule:** Free AI models can increase the number of independent opinions available to NOUS development. They do not replace engineering judgment, source-of-truth documentation, automated tests, security review or owner authority.
+
+
+## 9. Mandatory operating practice — use the resources, don't merely list them
+
+This section is an operating requirement for every future NOUS engineering session and supersedes wording elsewhere that calls model assistance merely optional when a task materially benefits from it.
+
+1. **Decide deliberately at task start.** For substantial architecture, implementation, bug investigation, security, Android compatibility, test design or technical research, assess whether an independent model or external research source can materially improve coverage. If yes, use at least one currently eligible free model or explain in the handoff why none is safe/available/relevant. Do not burn quota on trivial edits or work a compiler/test can prove directly.
+2. **Use independent reviewers proportionately.** For security-sensitive, data-handling, permission, provider-routing, persistence, or high-impact architectural changes, use two distinct free model families when safely available. Ask focused, non-leading questions. A second model is an adversarial cross-check, not a vote. For routine bounded tasks, one model review is sufficient where useful.
+3. **Use Kilo anonymous free access when available.** Check the live model catalog and privacy flags first. Prefer explicit free model IDs and avoid auto-routing if its provider/data handling is opaque. The Kilo route is a development tool only; never add it to the Android runtime merely because it was useful here.
+4. **Use other eligible resources as complementary sources.** OpenRouter free variants, Groq Free, eligible Gemini API Free Tier, and owner-operated Copilot Free may be used when their current limits and terms fit. Official Android, Kotlin, Gradle, GitHub and provider documentation remains the source of truth for factual/platform claims. Firecrawl/browser research may retrieve official docs and public source material; it does not waive privacy restrictions.
+5. **Record every substantive use.** In the active handoff/state ledger, record date, task category, model ID/provider, whether the route reported zero cost/no BYOK, privacy caveat, request outcome, exact source SHA(s), and which findings were independently verified, rejected or left unresolved. Never log raw sensitive prompts, credentials, tokens or private payloads.
+6. **Verify before acting.** Re-open the exact source at the pinned commit, reproduce the issue, inspect relevant tests, run deterministic checks and exact-head CI. A model suggestion is not a defect until confirmed; a model's assurance is not proof of correctness or security. Keep false positives and useful findings distinguishable in review notes.
+7. **No unsafe delegation.** Models cannot write to the repository, receive GitHub credentials, approve PRs, merge, change owner settings, authorize Android permissions, choose paid services or make product decisions. The primary maintainer owns every change and action.
+8. **No-cost means no payment, not no privacy cost.** Never add a card, purchase credits, enable billing, use auto-recharge or invoke a paid fallback. If free quota is exhausted, continue local analysis, official-source research and CI; do not upgrade or silently switch to a paid endpoint.
+9. **Make the choice visible.** Each material milestone should say which model/resource was used, what it reviewed, and whether its advice changed the implementation. If no model was used despite likely benefit, record the reason.
+
+## 10. First recorded use of the expanded workflow — 2026-12-18
+
+During NOUS development, anonymous Kilo free-model inference was successfully exercised for bounded advisory reviews using these model IDs (availability is not guaranteed and must be rechecked):
+- upstage/solar-mini-4-5-free — substantive review of Build388 composer behavior and credential-redaction code/tests.
+- recursive/flint-v1.1:free — independent composer review and a Build381 R8/debug-shrinking review attempt; some output was truncated or unusable and was not treated as evidence.
+- nvidia/nemotron-3.5-lightning-free — a second composer review attempt; output was truncated/reasoning-only and yielded no accepted finding.
+
+The gateway responses for successful calls reported cost=0 and is_byok=false. Public NOUS source excerpts only were submitted; no secrets, private owner data, signing material or credentials were sent. The gateway/provider may log or use free prompts to improve services, so this workflow remains restricted to public/sanitized material. Solar's composer feedback included claims contradicted by the source (for example, the response-in-progress Stop state already exists); those were rejected after source inspection. Its redactor concerns were checked against the current regex/tests and a local Kotlin/JVM probe, which confirmed the tested Authorization, Cookie/Set-Cookie and quoted JSON credential cases were redacted. No production change was made solely because a model suggested one.
+
+This is a factual record of use, not a certification of model quality or an assertion that any of these IDs remain free. Exact source SHAs must be recorded with each future review packet; re-fetch a historical commit before using this record as a code-review audit trail.
