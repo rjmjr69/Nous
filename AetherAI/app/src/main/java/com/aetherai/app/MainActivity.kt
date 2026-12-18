@@ -5106,6 +5106,7 @@ private fun NousApp(
                     toolCapableRoutes = toolCapableRoutes,
                     initialOptions = executionOptions,
                     onStreamEvent = { event ->
+                        if (!shouldApplyConversationReplyUpdate(requestConversationId, conversationId)) return@execute
                         lastAnsweredProviderId = event.providerId
                         if (event.toolCalls.isNotEmpty()) observedToolCalls.addAll(event.toolCalls)
                         if (!guestMode && event.isDone && event.providerId == "openrouter") {
@@ -5148,10 +5149,12 @@ private fun NousApp(
                         }
                     },
                     onProgress = { progress ->
+                        if (!shouldApplyConversationReplyUpdate(requestConversationId, conversationId)) return@execute
                         val idx = messages.indexOfLast { it.id == streamMsgId }
                         if (idx >= 0) messages[idx] = messages[idx].copy(text = progress)
                     },
                     onToolTrace = { trace ->
+                        if (!shouldApplyConversationReplyUpdate(requestConversationId, conversationId)) return@execute
                         val idx = messages.indexOfLast { it.id == streamMsgId }
                         if (idx >= 0) messages[idx] = messages[idx].copy(
                             toolExecutionTrace = com.aetherai.app.data.DiagnosticExportRedactor.redact(
@@ -5160,6 +5163,7 @@ private fun NousApp(
                         )
                     }
                 )
+                if (!shouldApplyConversationReplyUpdate(requestConversationId, conversationId)) return@launch
                 if (loopResult.toolTrace.isNotEmpty()) {
                     val resultIndex = messages.indexOfLast { it.id == streamMsgId }
                     if (resultIndex >= 0) messages[resultIndex] = messages[resultIndex].copy(
