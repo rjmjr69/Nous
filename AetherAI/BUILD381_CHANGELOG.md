@@ -103,3 +103,11 @@ This pass starts the composer and conversation-surface implementation. Navigatio
 - Exact-head Full/Lite CI must be rerun after these code changes; no new APK is claimed for this follow-up yet.
 
 - When automatic fallback is disabled, the route candidate set is now restricted to the selected provider (while still allowing that provider's catalogued free model alternative under Free Only). A regression test proves that a configured secondary provider is not silently used.
+
+
+## 2026-12-18 Free Only billing regression correction
+
+- Exact-head Android CI run 4461 exposed one failing Full-flavor test: the test expected Groq's preset list to qualify as free even though the central billing policy intentionally classifies Groq as UNKNOWN until account-level free entitlement can be verified.
+- Corrected the regression test to assert fail-closed behavior: an API key proves authentication, not free billing eligibility. NOUS must not route a possibly paid provider/model under Free Only based only on a static preset label.
+- This is a test expectation correction, not a relaxation of billing policy. Exact-head Full/Lite CI is being rerun; no APK is claimed from the failed run.
+- Separate functional repair remains open: Build381 still lacks Build380's Gemini Nano startup/recovery integration and must receive that provider path plus the first-use setup offer before it can be considered restored.
