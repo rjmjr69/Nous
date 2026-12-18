@@ -57,3 +57,12 @@ This pass starts the composer and conversation-surface implementation. Navigatio
 - The local tool inventory explicitly distinguishes inference providers from autonomous agents; it reports that A2A is not connected to the default runtime and FunctionGemma remains a separate Full-only POC.
 - Agent-initiated web search and source-preview tool outcomes now preserve bounded public source titles/URLs in the copy trace. Private output is excluded by provenance sensitivity.
 - Added a coordinator regression test proving that public search citations survive into the copied execution trace.
+
+
+## 2026-12-17 provider-route failure correction
+
+- The tool-loop coordinator no longer reports an ordinary-chat empty-route failure as a missing tool transcript.
+- Empty route outcomes now distinguish ordinary provider unavailability, missing tool-capable routes, and an interrupted/pinned tool transcript.
+- The ordinary-chat message directs the owner to check provider account/API-key connectivity, Free Only model eligibility, image capability, or import a supported local model. Paid providers are never enabled as an automatic workaround.
+- Added a regression test proving an ordinary question with no eligible route does not invoke a provider or tool handler and returns an actionable provider-configuration error.
+- Exact-head Android, process-death, continuity and docs workflows were triggered for the follow-up commits; their outcomes must be checked before merge.
