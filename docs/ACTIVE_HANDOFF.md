@@ -886,3 +886,10 @@ The targeted restoration is now committed to `feature/gui-redesign-20261217` (PR
 The exact code candidate before the current ledger/doc sync is `84a94daa1400844528186288d22d59074ff64c6d`. It is now synced with main `40a2357c6f42c8086fbd89515502a6fa19c1250c` (main is an ancestor; zero commits behind). The docs/ledger commits after that code SHA are documentation-only. Latest CI must still validate the final PR merge ref; earlier workflow attempts were cancelled by newer commits, and the continuity gate exposed invalid evidence-state strings in the ledger, now corrected. No Build382 APK has yet passed CI or been produced.
 
 **Next:** allow the latest exact-head workflows to finish; inspect compile/test failures (especially ML Kit GenAI API and startup tests), fix them, then verify the produced Full/Lite APK metadata and hashes. Do not claim live handset QA; owner must still install and test ordinary questions and the first-run prompt.
+
+
+### 2026-12-18 follow-up — complete Gemini Nano request path
+
+- The Gemini Nano request policy and its tests were also absent from PR230 and are now restored from the Build380 source: `GeminiNanoRequestPolicy.kt` and `GeminiNanoRequestPolicyTest.kt`.
+- This bounds retained history and owner instructions, sends native USER/MODEL turns with a separate system instruction, drops tool-protocol transcripts, and caps output tokens. It does not replay tool results or allow this provider to execute tools.
+- These source additions are committed through `ee5a86db3b7ce383dc56d44b68b0ce58b49f0ac8`; Build382 changelog updated. Exact-head Android CI must validate the ML Kit GenAI API and these tests.
