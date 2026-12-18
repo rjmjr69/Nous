@@ -4554,12 +4554,15 @@ private fun NousApp(
     fun openChat(id: String?) {
         if (guestMode) return
         val saved = runCatching { store.save(conversationId, messages.toList()) }
-        if (saved.isFailure) error = saved.exceptionOrNull()?.message ?: "Conversation could not be saved."
+        // Capture the save result before load/list reset ConversationStore.lastReadError.
+        // A failed handoff must remain visible; silently clearing it can hide lost messages.
+        val saveError = saved.exceptionOrNull()?.message ?: store.lastReadError
         val loaded = if (id == null) emptyList() else store.load(id)
-        if (store.lastReadError != null) error = store.lastReadError
+        val loadError = store.lastReadError
         conversationId = id ?: store.newId()
         messages.clear(); messages.addAll(loaded)
-        pendingImages = emptyList(); draft = ""; error = null
+        pendingImages = emptyList(); draft = ""
+        error = loadError ?: saveError
         if (selectedTab != "Chat") {
             if (tabHistory.lastOrNull() != selectedTab) tabHistory.add(selectedTab)
             selectedTab = "Chat"
