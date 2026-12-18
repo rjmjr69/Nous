@@ -870,3 +870,12 @@ Follow-up regression coverage: the pre-API-36 fail-closed test now sets both App
 - Candidate dependency `com.google.mlkit:genai-prompt:1.0.0` is new relative to Build378 and is required for keyless Gemini Nano. Lite release R8 usage output shows GenAI implementation classes removed from release; debug is unminified. This is a plausible contributor to debug DEX growth, not yet a measured byte attribution. Do not remove keyless Lite Nano or move it to Full-only without an evidence-backed replacement.
 - Diagnostics artifact `17258429053` is available; it includes APK size breakdown and R8 mapping/usage files. No Full/Lite APK artifact was uploaded because the gate failed. No Build381 signature or Build380 update-compatibility claim is made.
 - Next: attribute Lite debug DEX size by dependency/package, then make a measured reduction while preserving functionality and the 28 MiB gate. Build380 remains protected and installed.
+
+
+## Build381 size-recovery experiment — 2026-12-18 22:00 UTC
+
+- Protected baseline remains Build380 (`1.10.326`, versionCode 380), owner-tested for working Q&A. No Build380 source, install, or data was changed.
+- PR #238 recovery candidate remains blocked: exact-head Android CI `50390898760` passed Full/Lite tests, lint, R8 release minification and APK assembly, but failed at the Lite **debug** APK size gate (31,203,195 bytes vs. 29,360,128; 1,843,067 over). Process-death `50390898706`, docs hygiene `50390898796`, and continuity `50390898758` passed. The APK upload was skipped; diagnostics only are available.
+- Created isolated branch `build381/lite-apk-size-recovery-20261218` from PR #238 head `3ef5f33a95d0e73aadc09b7bfc8dd9cc2cd4f86e`. Experiment commit `5b8768a3dacd8a597ed7ab668959e217bc40e35c` enables R8 minification/resource shrinking for debuggable Full/Lite debug variants using the release ProGuard configuration. Documentation and machine-readable state were updated through commit `0137984aff5c25deb6ab4459b1d5d8281174c3ab`.
+- This is an unvalidated experiment, not a fix or release. Next: open a stacked PR against the Build381 recovery branch, run exact-head Android/process-death/docs/continuity checks, inspect R8 mappings, and confirm install/launch/Q&A. If it passes, port the exact commit into PR #238 and repeat validation there.
+- No Build381 APK pair, signature match to Build380, owner-device acceptance, or merge is claimed.
