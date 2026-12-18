@@ -24,4 +24,12 @@ Produce a genuine, install-over-Build380 test candidate at versionName 1.10.327 
 5. Owner handset acceptance: first launch prompt, ordinary Q&A, Nano supported/unavailable paths, free configured cloud fallback, and model guide button layout.
 
 ## Status
-Candidate source committed. Initial exact-head Android run 50361638730 failed in Full unit tests: ProviderAccountLinkerTest.allBuiltInProvidersHaveAuthMetadata (ComparisonFailure at ProviderAccountLinkerTest.kt:25; 918 tests, 1 failure). The new built-in `gemini_nano` provider was missing its corresponding KEYLESS_FREE auth metadata entry, causing metadataFor() to return the custom-provider fallback. Fixed by adding explicit Gemini Nano auth metadata and a regression assertion in commits 7f8e945bdae7e55faa9f3072427c6cdb45c6116c and 0ba17f546ae49544db9e80f4d2bb228cf739ce96. Exact-head revalidation is required on the resulting documentation-synchronized head. Process-death/no-replay run 50361639063 remains in progress on the earlier candidate head. All APK/device acceptance gates remain pending. No merge or release claim.
+Candidate source is committed at exact PR head `a2df122fdf9379cb1050a33c927d74e377052683`.
+
+- Android CI run `50363082689`: **failed at the explicit Lite APK size gate**. Full/Lite unit tests, lint, R8 and APK assembly completed. Lite output is 31,203,195 bytes against a 29,360,128-byte budget (1,843,067 bytes over). Full output is below its 57,671,680-byte budget.
+- Build-log SHA-256: Full `ded36117478268c5c0bc73b2acb878144dd9cd6b99c632d1fb5ec28c11acc2fa`; Lite `6260b51d1146c61af9342011d1f545678af4dabe37440f18c7237d7e8c5d9524`. APKs were built in CI but the size-gate failure prevented their upload.
+- Diagnostics artifact `17257776531` is available. Process-death/no-replay run `50363082632` passed; artifact `17256469656`. Docs hygiene `50363083441` and continuity `50363082744` passed.
+- Package IDs, manifest version metadata and signing certificate have not yet been independently verified. In-place Build380 update compatibility is not established.
+- Next: reduce Lite DEX footprint without relaxing the size budget or dropping required functionality; rerun all exact-head checks. Then retrieve both APKs and verify package/version/signature/hash before owner device testing.
+
+No merge or release claim. Preserve the working Build380 installation and its data.
