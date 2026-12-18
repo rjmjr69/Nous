@@ -1,3 +1,19 @@
+# Build381 recovery checkpoint — 2026-12-18
+
+**Governing mission:** [NOUS Android JARVIS Mission Directive](NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md) is now synced to this recovery branch and supersedes the earlier broad JARVIS scope. Android-first, free-first, local/resource-aware and owner-controlled. Development-time free model assistance follows [FREE_AI_DEVELOPMENT_ASSISTANCE.md](FREE_AI_DEVELOPMENT_ASSISTANCE.md); use sanitized packets only, no secrets, no external model write/merge authority, and no paid fallback.
+
+**PR:** [#238](https://github.com/rjmjr69/Nous/pull/238), Draft, branch `build381/recovery-candidate-20261218`. Code/docs head before this handoff checkpoint: `588d20e6396e089e631c613c41af77436f421037`; base reported by PR: `40a2357c6f42c8086fbd89515502a6fa19c1250c`. Compare currently shows the branch ahead of main and not behind; this does not waive validation or owner gates.
+
+**Build381 candidate:** version `1.10.327`, versionCode `381`. Previous exact code head `e6e103d57269208c096a69fbe68724b54523fc70` produced debug-only Full/Lite artifacts in run [50402592669](https://github.com/rjmjr69/Nous/actions/runs/50402592669). Verified artifact IDs: APK archive `17273739654`, diagnostics `17274411891`, supply-chain `17273719845`, source archive `17274856110`. Full: 31,520,794 bytes, SHA-256 `4d55c7784e79f99ee21d2e767584dff05c87b2c4226ebc6499d860604229328e`. Lite: 10,938,998 bytes, SHA-256 `1ffb52512622a87b22b6da8ad9fa5dab7dd4461faa29dbe4c0c851c454e1599d`. SBOM: 316 components; OSV: zero findings.
+
+**BLOCKED — signing mismatch:** Do not install Build381 over Build380. Build381 debug APKs use the default Android Debug certificate, while the owner-tested Build380 APK uses the NOUS CI Validation certificate. SHA-256 certificate fingerprints differ: Build380 `9e394e5918c9445a42e797c55dd066ae3923b278b709fc255a17660e7c634f33`; Build381 `798502d52b036d512d5cdaeffefb238c4870adcd5c4296c3417812cd6866ef0d`. Android will reject an in-place update. The original Build380 ephemeral CI private key has not been found in the repository or Dropbox search. Preserve Build380; recover the owner-controlled signing key if possible, otherwise obtain explicit owner approval for a verified backup/reinstall/data migration.
+
+**Last validation on the pre-documentation head:** Android CI run [50407912828](https://github.com/rjmjr69/Nous/actions/runs/50407912828) and continuity [50407912798](https://github.com/rjmjr69/Nous/actions/runs/50407912798) failed at agent-state validation, not yet evidence of Gradle/test failure. Process-death run [50407912839](https://github.com/rjmjr69/Nous/actions/runs/50407912839) passed; docs hygiene [50407912760](https://github.com/rjmjr69/Nous/actions/runs/50407912760) passed. The ledger schema and mandatory pointers were repaired; fresh exact-head checks are required. No new APK is claimed for the documentation-updated head.
+
+**Next actions:** (1) verify latest exact-head continuity/docs/Android CI; (2) search owner-controlled GitHub secrets/backups for the original Build380 signing key without exposing secret values; (3) do not replace Build380 unless signing compatibility is restored or the owner explicitly approves a safe migration; (4) continue other Android-first workstreams in parallel.
+
+---
+
 # Live checkpoint — Build381 CI passed; signing compatibility BLOCKED (2026-12-18)
 
 ## State-ledger synchronization — 2026-12-18 23:10 UTC
