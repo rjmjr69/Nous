@@ -1,22 +1,23 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T22:20:00Z",
+  "updated_at_utc": "2026-12-18T23:16:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
     "required_reads": [
       "AGENTS.md",
+      "docs/ACTIVE_HANDOFF.md",
+      "docs/NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md",
+      "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
       "docs/AGENT_CONTINUITY_PROTOCOL.md",
       "docs/INTEGRATION_ACCEPTANCE_POLICY.md",
-      "docs/GUI_RESEARCH_AND_DIRECTION.md",
       "docs/agent-state.json",
       "docs/ROADMAP.md",
       "README.md",
-      "Dropbox living engineering handoff",
-      "docs/NOUS_HANDOFF_2026-12-12_BUILD378_COMBINED.md",
-      "docs/ACTIVE_HANDOFF.md"
+      "Relevant security, GUI, architecture and workstream documents",
+      "docs/GUI_RESEARCH_AND_DIRECTION.md"
     ],
-    "rule": "Read AGENTS.md, docs/AGENT_CONTINUITY_PROTOCOL.md, docs/INTEGRATION_ACCEPTANCE_POLICY.md, docs/GUI_RESEARCH_AND_DIRECTION.md, docs/agent-state.json, docs/ROADMAP.md and docs/ACTIVE_HANDOFF.md; then verify live refs and exact-head checks. Resume next_action. Do not recreate completed investigations, invent status, or call branch-only work integrated.",
+    "rule": "Read AGENTS.md, docs/ACTIVE_HANDOFF.md, docs/NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md, docs/CONTINUITY_RECOVERY_PROTOCOL.md, docs/AGENT_CONTINUITY_PROTOCOL.md, docs/INTEGRATION_ACCEPTANCE_POLICY.md, docs/agent-state.json, docs/ROADMAP.md and relevant security/GUI/architecture docs; then verify live refs and exact-head checks. The Android-first, free-first JARVIS mission is governing. Resume next_action; do not recreate completed investigations, invent status, or call branch-only work integrated.",
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
@@ -447,7 +448,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Verify docs hygiene, continuity and Android source verification on the new main SHA after importing timezone in ci/check_agent_state.py. Monitor PR204 Android 49699092316; its process-death test passed. Monitor PR205 process-death 49699616290; Android Full/Lite, Linux/Windows bootstrap, docs, continuity, SBOM and OSV passed. After all gates, reconcile #204/#205 with current main and obtain fresh independent review/approval. Dropbox Paper is synced to parent 4426258; refresh after main validator repair passes.",
+  "next_action": "Complete the docs-only Android-first JARVIS mission PR with exact-head docs hygiene/continuity and independent review. In parallel, preserve Build380, resolve its unrecoverable CI signing-key risk, and continue the existing Android-native capability execution bridge from PR #221 without duplicating it.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -1766,11 +1767,9 @@
     "approvals_current_candidates": 0
   },
   "latest_owner_update": {
-    "date": "2026-12-17",
-    "pr": 212,
-    "branch_head": "updated_by_followup_commit",
-    "summary": "## 2026-12-17 AppFunctions privilege probe correction  Commits `0ca66165f2e3d21c8a40882e0731cabe19990adb` and `e59cea9474ba76c61533a14e022b8702a765fca4` correct the diagnostic so a held assistant role plus `EXECUTE_APP_FUNCTIONS_SYSTEM` is not falsely reported as lacking cross-app invocation privilege. Runtime availability is based on `AppFunctionManager.getInstance(appContext)` rather than AndroidX class presence alone; system privilege still does not bypass NOUS host-adapter or owner-authorization gates. Exact-head Android and process-death checks are pending; Docs and continuity passed.",
-    "exact_head_validation": "pending"
+    "date": "2026-12-18",
+    "summary": "Owner approved narrowing JARVIS to realistic Android-first, free-first NOUS. A clean docs-only branch was created from main and the official directive, agent instructions, ChatGPT continuity instructions, roadmap and active handoff were synchronized. Build380 remains protected.",
+    "exact_head_validation": "pending on docs-only PR"
   },
   "latest_observed_main_sha": "7620309b892801d5dce76bdd8e264dc3afe0a248",
   "handset_compatibility_research": {
@@ -1831,5 +1830,53 @@
       "status": "closed_superseded_by_pr_233",
       "branch_preserved": true
     }
-  ]
+  ],
+  "product_mission": {
+    "canonical_document": "docs/NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md",
+    "status": "OFFICIAL_OWNER_APPROVED_GOVERNING_DIRECTION",
+    "adopted_at_utc": "2026-12-18T23:12:00Z",
+    "supersedes": "Earlier broad JARVIS directive implying cloud-heavy or multi-environment-first scope",
+    "summary": "Android-first, free-first personal intelligence and task execution. Prefer Android/local deterministic capabilities, optional local models, open-source components and eligible free AI resources. Paid services require explicit informed owner approval. Minimize battery, RAM, thermal load, storage, bandwidth and APK size; respect Android permissions/background limits; preserve owner authority and verify actions.",
+    "priorities": [
+      "Protect reliable Q&A and Build380 baseline",
+      "Android permission-aware task execution and verification",
+      "Local-first intelligent resource routing and free provider efficiency",
+      "Low-power event-driven awareness",
+      "Carefully selected free integrations",
+      "Advanced owner-controlled workflows"
+    ],
+    "non_goals_for_now": [
+      "Movie-level capabilities",
+      "Mandatory cloud infrastructure or subscriptions",
+      "Unrestricted cross-app/system access",
+      "Always-on surveillance",
+      "Large mandatory model downloads"
+    ],
+    "documentation_commits": [
+      "6760ed42019310947ada9197e909e1a67b68181e",
+      "cac88205c5f1c711b2395b7bcefb82d4c03f0ca3",
+      "175306c7e6c2375ca41662fa701b09628cd1cfd8",
+      "0e229564b37bc9131ab843ba2f66d8e5ccd9c1e3",
+      "34f35eba3ce1db3628f0a2dd08a11be604f1156e",
+      "abfbc00061a1e7b32154e5d391d317ff597188a7",
+      "b2132bda76c1eaccc4f1ae4f533a07d7def3acef",
+      "06181f3542399cfe21803afb074a9365afdb3376"
+    ]
+  },
+  "mission_docs_checkpoint": {
+    "branch": "docs/android-jarvis-mission-20261218",
+    "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+    "directive_commit": "6760ed42019310947ada9197e909e1a67b68181e",
+    "agents_commit": "cac88205c5f1c711b2395b7bcefb82d4c03f0ca3",
+    "chatgpt_instructions_commit": "175306c7e6c2375ca41662fa701b09628cd1cfd8",
+    "roadmap_commit": "0e229564b37bc9131ab843ba2f66d8e5ccd9c1e3",
+    "handoff_commit": "34f35eba3ce1db3628f0a2dd08a11be604f1156e",
+    "status": "DOCS_COMMITTED_CONTINUITY_FIX_PENDING",
+    "next_action": "Create docs-only PR against main; inspect exact-head docs hygiene and continuity runs; request independent review; do not merge without all required evidence.",
+    "branch_head_before_state_sync": "06181f3542399cfe21803afb074a9365afdb3376",
+    "readme_commit": "abfbc00061a1e7b32154e5d391d317ff597188a7",
+    "continuity_recovery_commit": "b2132bda76c1eaccc4f1ae4f533a07d7def3acef",
+    "agent_continuity_commit": "06181f3542399cfe21803afb074a9365afdb3376",
+    "continuity_failure": "First exact-head continuity run 50408105821 failed because authority.required_reads omitted docs/GUI_RESEARCH_AND_DIRECTION.md. Added the required file; rerun continuity on the corrected head."
+  }
 }
