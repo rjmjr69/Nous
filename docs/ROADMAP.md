@@ -1,3 +1,14 @@
+# Build386 parallel permission-safety workstream — 2026-12-18
+
+- Prepared branch `feature/build386-permission-safety-20261218` from Build385's chat-recovery candidate. Current code head before ledger update: `7184fad2e67d09e4fb061a7daecf505961f87fe0`. It is not promoted to PR #230 yet.
+- Build386 / `1.10.332` / versionCode `386` inherits Build385's unsupported-capability provider failover and Full/Lite first-run setup corrections.
+- Ported the focused permission-safety slice from PR #223: remove unused SMS/audio/alarm permissions; require NOUS default Assistant role plus explicit READ_SMS permission for inbox access; remove direct SmsManager sending; require editable owner-confirmed messaging bound to the active owner session; use notification reply or an unsent Messages draft; gate Android 12+ Bluetooth state on BLUETOOTH_CONNECT.
+- Added SMS access/dispatcher tests, a source-level manifest/flow contract, and emulator workflow path filters. Exact-head Build386 tests, lint, size audit, artifact upload, process-death, docs hygiene and continuity are pending.
+- PR #230 Build384 process-death/no-replay passed on the minified Lite debug APK; docs hygiene and continuity passed. Its Full/Lite Android CI and APK size gate remain in progress.
+- After Build384 resolves, promote Build386 to PR #230 and rerun all exact-head checks. Only then proceed to merge and retrieve verified APKs. Do not merge PR #223 or #234 wholesale.
+
+---
+
 # Build385 parallel chat-recovery workstream — 2026-12-18
 
 - Prepared branch `feature/build385-chat-routing-setup-20261218` from PR #230's Build384 candidate code; current code head before ledger update `360821bdd2da15492e5d6d7853895e497ee92ad9`. It is not promoted to PR #230 yet.
