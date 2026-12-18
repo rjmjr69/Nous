@@ -60,3 +60,11 @@ No Build387 APK is claimed available until exact-head CI uploads it and artifact
 - Exact-head Full/Lite tests, lint, APK assembly, process-death/no-replay, docs hygiene and continuity are pending for this new commit. No APK is verified from it.
 
 - Added `ConversationSwitchPolicy` and a regression test covering save exceptions, store-reported errors, and successful saves; MainActivity now uses the tested policy before loading another conversation.
+
+## 2026-12-18 GUI density refinement
+
+- Removed the always-visible response-routing mode row from the main conversation surface.
+- Moved Smart, Free Only, Fastest and Reasoning selection into the conversation overflow menu, with the active mode shown as a non-interactive menu heading.
+- Preserved the existing routing-mode state updates, including Free Only preference behavior; this is a presentation change, not a routing-policy change.
+- The goal is to keep the conversation and composer visually dominant while retaining access to advanced controls on demand.
+- Exact-head Android Full/Lite CI, lint, APK assembly/size checks, process-death/no-replay and screenshot/device acceptance are required; no visual acceptance is claimed from source changes alone.
