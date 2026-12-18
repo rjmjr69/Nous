@@ -39,10 +39,15 @@ class DiagnosticExportRedactorTest {
     @Test
     fun redactsBasicAuthorizationCompleteCookieHeadersAndQuotedJsonKeys() {
         val safe = DiagnosticExportRedactor.redact(
-            """Authorization: Basic dXNlcjpwYXNzd29yZA==\nCookie: session=first-secret; csrf=second-secret\nSet-Cookie: refresh=third-secret; HttpOnly\n{"api_key":"fourth-secret","access_token":"fifth-secret"}"""
+            """Authorization: Basic dXNlcjpwYXNzd29yZA==
+Cookie: session=first-secret; csrf=second-secret
+Set-Cookie: refresh=third-secret; HttpOnly
+{"api_key":"fourth-secret","access_token":"fifth-secret","password":"value with \\"quoted\\" secret"}"""
         )
-        listOf("dXNlcjpwYXNzd29yZA==", "first-secret", "second-secret", "third-secret", "fourth-secret", "fifth-secret")
-            .forEach { assertFalse("Expected credential to be redacted: $it", safe.contains(it)) }
+        listOf(
+            "dXNlcjpwYXNzd29yZA==", "first-secret", "second-secret",
+            "third-secret", "fourth-secret", "fifth-secret", "quoted", "value with"
+        ).forEach { assertFalse("Expected credential to be redacted: $it", safe.contains(it)) }
     }
 
     @Test
