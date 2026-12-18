@@ -71,6 +71,7 @@ jobs:
           python3 ci/test_check_agent_state.py
           python3 ci/test_build378_acceptance_contract.py
           python3 ci/test_apk_size_audit.py
+          python3 ci/test_minified_debug_apk_config.py AetherAI/app/build.gradle.kts
           # Lossless WebP keeps the artwork pixel-identical while shrinking APK resources.
           python3 -m pip install --disable-pip-version-check --no-input Pillow==11.3.0
           python3 ci/test_optimize_android_brand_assets.py
