@@ -247,10 +247,18 @@ object ProviderCatalog {
         configuredKeys: Map<String, String>,
         localRuntimeAvailable: Boolean = false
     ): String {
-        val requestedId = savedProviderId
-            ?.trim()
-            ?.takeIf { candidate -> candidate.isNotEmpty() && builtIn.any { it.id == candidate } }
-            ?: "gemini_nano"
+        val savedId = savedProviderId?.trim().orEmpty()
+        val requestedId = savedId.takeIf { candidate ->
+            candidate.isNotEmpty() && builtIn.any { it.id == candidate }
+        }
+        // A genuinely unset/unknown preference may use an already configured provider.
+        // An explicit saved provider that lacks its own key still fails closed to Nano;
+        // never silently switch away from an owner's deliberate provider selection.
+        if (requestedId == null) {
+            return builtIn.firstOrNull { spec ->
+                spec.requiresApiKey && !configuredKeys[spec.id].isNullOrBlank()
+            }?.id ?: "gemini_nano"
+        }
         val requested = builtIn.firstOrNull { it.id == requestedId } ?: return "gemini_nano"
         if (requestedId == "local_device" && !localRuntimeAvailable) return "gemini_nano"
         return if (requested.requiresApiKey && configuredKeys[requestedId].isNullOrBlank()) {

@@ -73,4 +73,35 @@ class ProviderStartupSelectionPolicyTest {
             ProviderCatalog.resolveStartupProvider(savedProviderId = "retired-provider", configuredKeys = emptyMap())
         )
     }
+
+    @Test
+    fun unsetProviderPreferenceUsesAnAlreadyConfiguredCloudProvider() {
+        assertEquals(
+            "gemini",
+            ProviderCatalog.resolveStartupProvider(
+                savedProviderId = null,
+                configuredKeys = mapOf("gemini" to "owner-key")
+            )
+        )
+    }
+
+    @Test
+    fun explicitUnconfiguredProviderDoesNotSilentlySwitchToAnotherCloudProvider() {
+        assertEquals(
+            "gemini_nano",
+            ProviderCatalog.resolveStartupProvider(
+                savedProviderId = "openrouter",
+                configuredKeys = mapOf("gemini" to "owner-key")
+            )
+        )
+    }
+
+    @Test
+    fun noSavedProviderAndNoCredentialsStillDefaultsToKeylessNano() {
+        assertEquals(
+            "gemini_nano",
+            ProviderCatalog.resolveStartupProvider(savedProviderId = null, configuredKeys = emptyMap())
+        )
+    }
+
 }

@@ -481,7 +481,7 @@ class MainActivity : ComponentActivity() {
             ) {
                 NousApp(
                     initialProvider = ProviderCatalog.resolveStartupProvider(
-                        savedProviderId = prefs.getString("provider", "gemini_nano"),
+                        savedProviderId = prefs.getString("provider", ""),
                         configuredKeys = savedKeys,
                         localRuntimeAvailable = LocalEngineHolder.isAvailable
                     ),
@@ -3712,7 +3712,8 @@ private fun NousApp(
 
     // Offer the local setup path on first Full launch, not only after a failed request.
     // The versioned seen flag is written only after the owner dismisses or chooses an action.
-    LaunchedEffect(LocalEngineHolder.isAvailable, importedLocalModels.isEmpty()) {
+    LaunchedEffect(LocalEngineHolder.isAvailable, importedLocalModels.isEmpty(), ownerDataGate.canAccessOwnerData(), guestMode) {
+        if (guestMode || !ownerDataGate.canAccessOwnerData()) return@LaunchedEffect
         val alreadyPrompted = prefs.getBoolean(KeylessSetupPromptPolicy.FULL_SETUP_PROMPT_SEEN_KEY, false)
         if (!showLocalAiSetupPromptDialog && KeylessSetupPromptPolicy.shouldOfferFirstRunLocalModelSetup(
                 localRuntimeAvailable = LocalEngineHolder.isAvailable,
