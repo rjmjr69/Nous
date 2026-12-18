@@ -1,3 +1,31 @@
+# Live checkpoint — Build387 source repair and permission integration (2026-12-18)
+
+**PR:** [#230](https://github.com/rjmjr69/Nous/pull/230)  
+**Branch:** `feature/gui-redesign-20261217`  
+**Build386 Android CI:** [50259356430](https://github.com/rjmjr69/Nous/actions/runs/50259356430) — Kotlin compile failure.  
+**Build386 process-death:** [50259356467](https://github.com/rjmjr69/Nous/actions/runs/50259356467) — compile failure.  
+**Build384 parent:** [all four core gates passed](https://github.com/rjmjr69/Nous/actions/runs/50254987344) on SHA `225de2a2fbc90a8958a6c3a394f3b9cf947af34d`; those artifacts do not include Build385/386 changes.
+
+## Build387 repair
+
+- Restored the clean Build385 chat/setup MainActivity and applied PR #223's six focused SMS/owner-confirmation hunks. This replaced the 30,312-line malformed Build386 file with a 12,831-line source.
+- Build387 identity: `1.10.333`, versionCode `387`.
+- Other Build386 files retain least-privilege manifest, Assistant-role + READ_SMS policy, no direct SmsManager send, owner-session-bound notification reply/Messages draft, Bluetooth CONNECT guard, dispatcher and tests.
+- Build384 R8/resource-shrunk debug Full/Lite APK packaging and size budgets are retained.
+
+## Validation status
+
+- Build387 exact-head Full/Lite CI, process-death/no-replay, docs hygiene and continuity are pending.
+- No Build387 APK is available yet. Do not distribute Build384 artifacts as though they include Build385/386 work.
+- Galaxy S23 owner acceptance remains pending.
+
+## Parallel streams
+
+- PR #223 remains the source of the focused permission-safety implementation; its stale branch is not merged wholesale.
+- PR #232 FunctionGemma remains experimental and disabled by default.
+- PRs #210/#221 and dependency updates require current-main reconciliation and exact-head validation.
+
+---
 # Parallel Build386 workstream — 2026-12-18
 
 **Branch:** `feature/build386-permission-safety-20261218`, based on Build385 chat-recovery branch `feature/build385-chat-routing-setup-20261218` at `caff1c24f9a3643c6b0b21508a977bb8247c6ccd`. Current Build386 code head before this handoff update: `7184fad2e67d09e4fb061a7daecf505961f87fe0`. It is prepared but not yet promoted to PR #230.
