@@ -3496,7 +3496,6 @@ private fun NousApp(
     var routingMode by remember {
         mutableStateOf(if (initialFreeOnlyMode) "free_only" else "auto")
     }
-    var showRoutingModeMenu by remember { mutableStateOf(false) }
     val fallbackOrderState = remember { mutableStateOf(initialFallbackOrder) }
     var fallbackOrder by fallbackOrderState
     val themeModeState = remember { mutableStateOf(initialThemeMode) }
@@ -10889,9 +10888,9 @@ private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,routi
                     else -> "Smart"
                 }
                 DropdownMenuItem(
+                    enabled = false,
                     text = { Text("Response mode · $currentModeLabel") },
-                    leadingIcon = { Icon(Icons.Default.Tune, null) },
-                    onClick = { menu = false; onSelectRoutingMode(routingMode) }
+                    onClick = {}
                 )
                 listOf(
                     "auto" to "Smart",
