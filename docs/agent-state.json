@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T23:27:00Z",
+  "updated_at_utc": "2026-12-18T23:30:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -39,7 +39,7 @@
     "pr": 238,
     "url": "https://github.com/rjmjr69/Nous/pull/238",
     "branch": "build381/recovery-candidate-20261218",
-    "head_sha": "9c0a2b072c1804745b0c9a17f2e7b7bc79263a20",
+    "head_sha": "929a29ff0b7e986775f5f783ce92a4da2aefe10f",
     "code_head_before_ledger_commit": "e6e103d57269208c096a69fbe68724b54523fc70",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
@@ -52,28 +52,28 @@
     },
     "checks": [
       {
-        "name": "Android Full/Lite tests, lint, R8, APK assembly, size and SBOM/OSV",
+        "name": "Android Full/Lite tests, lint, R8, APK assembly, size, SBOM/OSV",
         "status": "unverified",
-        "head_sha": "9c0a2b072c1804745b0c9a17f2e7b7bc79263a20",
-        "note": "Previous run 50407912828 failed at continuity validation in the source-tree step; fresh exact-head validation required after ledger repair."
+        "head_sha": "929a29ff0b7e986775f5f783ce92a4da2aefe10f",
+        "note": "Previous run 50407912828 failed at agent-state validation before Gradle tasks; fresh exact-head run required."
       },
       {
         "name": "Agent continuity gate",
         "status": "unverified",
-        "head_sha": "9c0a2b072c1804745b0c9a17f2e7b7bc79263a20",
-        "note": "Previous run 50407912798 failed due invalid candidate/check statuses and incomplete process timestamps; ledger repaired in this checkpoint."
+        "head_sha": "929a29ff0b7e986775f5f783ce92a4da2aefe10f",
+        "note": "Previous run 50407912798 failed on state metadata; current state was repaired and requires fresh validation."
       },
       {
         "name": "Process-death/no-replay",
         "status": "unverified",
-        "head_sha": "9c0a2b072c1804745b0c9a17f2e7b7bc79263a20",
-        "note": "Previous run 50407912839 passed on the pre-documentation head; rerun required for latest docs/ledger head."
+        "head_sha": "929a29ff0b7e986775f5f783ce92a4da2aefe10f",
+        "note": "Previous run 50407912839 passed on the pre-documentation head; latest head not validated."
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "head_sha": "9c0a2b072c1804745b0c9a17f2e7b7bc79263a20",
-        "note": "Previous run 50407912760 passed on the pre-documentation head; rerun required."
+        "head_sha": "929a29ff0b7e986775f5f783ce92a4da2aefe10f",
+        "note": "Previous run 50407912760 passed on the pre-documentation head; latest docs not validated."
       }
     ],
     "owner_gates": [
@@ -118,7 +118,7 @@
       "reason": "Build381 debug APKs are signed with the default Android Debug key; Build380 APKs use the NOUS CI Validation certificate. Android will reject an in-place update.",
       "disposition": "Keep Build380 installed and protected. Do not install Build381 over it. The original Build380 ephemeral CI private key has not been found in repository or Dropbox search."
     },
-    "next_action": "Verify the repaired ledger on the exact current PR head, then resolve the Build381 signing incompatibility with Build380 before any install/upgrade claim; do not replace the protected Build380 installation."
+    "next_action": "Run fresh exact-head validation after the mission/ledger documentation update. Separately recover the original Build380 signing key or await explicit owner approval for a verified backup/reinstall migration; do not install Build381 over Build380."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -487,7 +487,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Verify the repaired ledger on the exact current PR head, then resolve the Build381 signing incompatibility with Build380 before any install/upgrade claim; do not replace the protected Build380 installation.",
+  "next_action": "Run fresh exact-head validation after the mission/ledger documentation update. Separately recover the original Build380 signing key or await explicit owner approval for a verified backup/reinstall migration; do not install Build381 over Build380.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -1840,9 +1840,9 @@
   "latest_owner_update": {
     "date": "2026-12-18",
     "pr": 238,
-    "branch_head": "9c0a2b072c1804745b0c9a17f2e7b7bc79263a20",
-    "summary": "Synced official Android-first/free-first JARVIS mission and free AI development-assistance policy to Build381 recovery branch; repaired continuity ledger metadata. Build381 remains blocked because its debug signing certificate is incompatible with Build380 and latest checks need rerun.",
-    "exact_head_validation": "previous Android/continuity failures were ledger-validation failures; process-death and docs hygiene passed on pre-documentation head only."
+    "branch_head": "929a29ff0b7e986775f5f783ce92a4da2aefe10f",
+    "summary": "Synced Android-first/free-first JARVIS mission and free AI development-assistance policy across Build381 recovery docs. Repaired continuity ledger metadata. Build381 remains blocked by signing incompatibility with Build380; latest checks require rerun.",
+    "exact_head_validation": "previous Full/Lite and continuity failures were ledger validation; process-death and docs hygiene passed only on pre-documentation head."
   },
   "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
   "handset_compatibility_research": {
