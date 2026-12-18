@@ -828,3 +828,29 @@ Follow-up regression coverage: the pre-API-36 fail-closed test now sets both App
 3. Rebase/merge #232 and #233 onto the resulting main commit, rerun exact-head checks, and merge only after their gates pass.
 4. Port #223 permission-safe messaging and Bluetooth work onto the new mainline GUI; then selectively recover #221 unified capability execution.
 5. Update this handoff and agent-state after each merge. Build378 remains the release checkpoint until the above evidence is complete.
+
+
+---
+
+# Live checkpoint — 2026-12-18 00:55 UTC — Build381 forensic repair
+
+**Main remains:** `5a9aebe42ba0887e8b9835565b41ee45b9c7fadc` (Build378 / 1.10.324 / code 378 remains the last integrated mainline app build).
+
+**PR #230:** `feature/gui-redesign-20261217`, source head `c104c18cb61da0aa19af3cbe14ef4fe93af072aa`, based directly on the current main SHA above. All eight inline review threads are resolved. Exact-head pull-request checks passed:
+- Android Full/Lite source verification, 889 tests per flavor, lint, R8, APK assembly, size budgets and CycloneDX SBOM: run `50192955902`, success.
+- Process-death/no-replay: run `50192955832`, success.
+- Docs hygiene: run `50192955829`, success.
+- Agent continuity: run `50192955833`, success.
+
+**Verified Build381 test artifacts:** CI builds the PR merge commit `b71e24a15476869b8ec46557fbc39160b36b1fad`, whose parents are main `5a9aebe...` and PR head `c104c18...`. Build evidence confirms this merge tree contains the exact PR head. Artifact run 4435 / run ID `50192955902`:
+- Full debug APK: 50,037,894 bytes; SHA-256 `c3bf383a8579fa7da3d279edeb682bea78c6b91b00ca0c9bc3d7cfcecde786ae`.
+- Lite debug APK: 29,001,872 bytes; SHA-256 `0689677a1d6cc7bdccfccac43611869a53c62cd6391d9a4678d2f10a92f29c2e`.
+- Evidence class: DEBUG_TEST_ONLY; not production-signed. The artifact contains the two APKs and the diagnostics/source/supply-chain artifacts are retained in Actions.
+- Full and Lite each passed 889 unit tests with zero failures, errors or skips. Coordinator suite: 18 tests each; redactor suite: 8 tests each.
+- APKs have been downloaded and ZIP entries, sizes, hashes, version 1.10.327 / versionCode 381 and source provenance verified. Physical Galaxy S23 installation, live provider-answer test, visual screenshots and accessibility acceptance remain pending owner/device validation.
+
+**Repair changes in the Build381 source tree:** actionable empty-provider-route diagnostics; incremental settled tool outcome trace; status-only failed/declined/duplicate private-note trace; safe source-context manifest; explicit trace truncation and over-limit URL omission; escaped quoted credential redaction. These improvements are in a branch candidate, not main. The route message correction does not itself create a provider credential or guarantee a provider route; if no configured provider/local model is eligible, NOUS must explain the missing setup and must not silently enable paid services.
+
+**Other branches:** #232 FunctionGemma remains an experimental Full-only POC, disconnected from default chat, with no in-app model downloader. #233 ADB readiness recovery has exact-head process-death/docs/continuity passes and is a CI-only integration candidate. #234 permission safety has exact-head Android/process-death/docs/continuity passes but has diverged from #230 (51 commits ahead / 24 behind when compared directly); reconcile by merge/rebase/port and rerun exact-head CI before integration.
+
+**Owner gates:** no main merge or release claim for #230 yet. Obtain owner Galaxy S23 installation and ordinary-question/provider routing acceptance; verify source trace, copy diagnostics and GUI behavior on device; complete current-main integration/review; then merge and rerun all gates on resulting main SHA and build a mainline APK pair. Keep model downloader blocked until a NOUS-tool-schema model, immutable upstream revision, independently verified SHA-256, owner-visible license consent and safe staged download flow are ready.
