@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T22:00:00Z",
+  "updated_at_utc": "2026-12-18T22:20:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -79,7 +79,7 @@
       }
     ],
     "owner_gates": [
-      "Validate isolated R8 debug-size experiment on branch build381/lite-apk-size-recovery-20261218.",
+      "PR #239 exact-head Android Full/Lite CI and size experiment; Docs Hygiene is queued, other exact-head gates not yet observed.",
       "Confirm Full/Lite tests, lint, debug R8, APK assembly and unchanged size budgets pass on exact experiment head.",
       "Confirm process-death/no-replay, docs hygiene and continuity pass on exact experiment head.",
       "Inspect R8 mapping/usage outputs; verify debug remains debuggable and install/launch/Q&A behavior is preserved.",
@@ -1841,11 +1841,11 @@
       "signing_verification": "pending"
     },
     {
-      "pr": null,
+      "pr": 239,
       "branch": "build381/lite-apk-size-recovery-20261218",
-      "head_sha": "0137984aff5c25deb6ab4459b1d5d8281174c3ab",
+      "head_sha": "a59bb7ac37a943607d010317c55d235593a8441c",
       "base_branch": "build381/recovery-candidate-20261218",
-      "status": "isolated_r8_debug_size_experiment_unvalidated",
+      "status": "ready_for_validation_pr_open",
       "summary": "Enable R8 minification/resource shrinking for debuggable Full/Lite debug APKs to test reduction under the unchanged Lite size budget; exact-head CI pending."
     }
   ]
