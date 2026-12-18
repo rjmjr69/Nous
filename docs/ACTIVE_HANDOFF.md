@@ -1,5 +1,19 @@
 # Parallel Build385 workstream — 2026-12-18
 
+**Branch:** `feature/build385-chat-routing-setup-20261218`, based on PR #230 Build384 candidate code. Current Build385 code head before this ledger update: `360821bdd2da15492e5d6d7853895e497ee92ad9`. This is a prepared parallel candidate; it has not replaced PR #230 and has not been built or device-tested.
+
+**Chat routing:** The router previously allowed failover for quota, availability and missing-key failures, but not `UNSUPPORTED_CAPABILITY`. That made unsupported Android Gemini Nano terminal even when a configured free route existed. Build385 adds `isAutomaticFallbackEligible` and uses it in buffered and streaming routes. Free-only/paid authorization, fallback preferences, and no-switch-after-partial-output behavior remain enforced. Three regression tests cover buffered fallback, streaming fallback, and fallback-disabled behavior.
+
+**First-run setup:** Full no longer persists the local-model prompt's seen flag before the dialog renders; the flag is committed on owner dismissal/action. Lite now gets a separate first-run provider-setup offer if no owner-configured provider/account or valid custom endpoint exists. The Lite dialog is gated by the installed `.lite` package identity and explains the local-runtime boundary without automatically downloading, connecting, requesting, or charging.
+
+**Version:** `1.10.331`, versionCode `385`. See [BUILD385_CHANGELOG.md](../AetherAI/BUILD385_CHANGELOG.md).
+
+**Promotion gate:** PR #230 Build384 process-death/no-replay passed on exact PR head `225de2a2fbc90a8958a6c3a394f3b9cf947af34d` using the minified Lite debug APK. Docs hygiene and continuity also passed. Full/Lite tests, lint, APK assembly and size validation remain in progress. After the Build384 main build resolves, fast-forward PR #230 to this Build385 head and rerun all exact-head gates. No release APK is verified yet; Galaxy S23 acceptance remains owner-device work.
+
+---
+
+# Parallel Build385 workstream — 2026-12-18
+
 **Branch:** `feature/build385-chat-routing-setup-20261218`, based on PR #230 Build384 candidate code head `225de2a2fbc90a8958a6c3a394f3b9cf947af34d`. Current Build385 code head before this handoff update: `0a89133321adf795c3479f1f8f489619e322a09c`. This is a prepared parallel candidate; it has not replaced PR #230 and has not been built or device-tested.
 
 **Chat failure fix:** The router previously allowed failover for quota, availability and missing-key failures, but not `UNSUPPORTED_CAPABILITY`. That makes unsupported Android Gemini Nano terminal even when a configured free route exists. Build385 adds `isAutomaticFallbackEligible` and uses it in buffered and streaming routes. Free-only/paid authorization and owner fallback settings remain enforced. Three regression tests cover buffered fallback, streaming fallback, and fallback-disabled behavior.
