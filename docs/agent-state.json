@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T23:06:00Z",
+  "updated_at_utc": "2026-12-18T23:14:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -14,9 +14,10 @@
       "docs/agent-state.json",
       "docs/ROADMAP.md",
       "README.md",
-      "Relevant security, GUI, architecture and workstream documents"
+      "Relevant security, GUI, architecture and workstream documents",
+      "docs/GUI_RESEARCH_AND_DIRECTION.md"
     ],
-    "rule": "Read AGENTS.md, docs/ACTIVE_HANDOFF.md, docs/NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md, docs/CONTINUITY_RECOVERY_PROTOCOL.md, docs/AGENT_CONTINUITY_PROTOCOL.md, docs/INTEGRATION_ACCEPTANCE_POLICY.md, docs/agent-state.json, docs/ROADMAP.md and relevant security/GUI/architecture docs; then verify live refs and exact-head checks. The Android-first, free-first JARVIS mission is governing. Resume next_action; do not recreate completed investigations, invent status, or call branch-only work integrated.",
+    "rule": "Read AGENTS.md, docs/ACTIVE_HANDOFF.md, docs/NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md, docs/CONTINUITY_RECOVERY_PROTOCOL.md, docs/AGENT_CONTINUITY_PROTOCOL.md, docs/INTEGRATION_ACCEPTANCE_POLICY.md, docs/GUI_RESEARCH_AND_DIRECTION.md, docs/agent-state.json, docs/ROADMAP.md and relevant security/architecture/workstream docs. The Android-first, free-first JARVIS mission is governing. Resume the exact live next_action; verify refs and checks before relying on status.",
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
@@ -44,50 +45,48 @@
     "pr": 230,
     "url": "https://github.com/rjmjr69/Nous/pull/230",
     "branch": "feature/gui-redesign-20261217",
-    "head_sha": "9ae04bfeb43d61a1f96ff415987cc360960d9f9f",
+    "head_sha": "5be7b30eb0e0bcfdde8e8c9c01199875856b05ef",
     "code_head": "ca6d11bccc619c97dcbd2a124837f7f0b4ec4c49",
     "base": "main",
     "purpose": "Build388 GUI composer refinement and recovery candidate, now carrying the official Android-first free-first JARVIS mission documentation.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_PENDING_AFTER_DOCUMENTATION",
+    "status": "BLOCKED",
     "checks": [
       {
-        "name": "Android Full/Lite tests, lint, R8, APK size gate and artifact upload",
-        "status": "IN_PROGRESS",
-        "head_sha": "ca6d11bccc619c97dcbd2a124837f7f0b4ec4c49",
-        "run_id": "50405467784",
-        "job_id": "155518399202",
-        "note": "This run predates mission documentation commits; it does not validate the latest docs head."
+        "name": "Android Full/Lite source verification, unit tests, lint, R8, APK assembly and size",
+        "status": "failure",
+        "head_sha": "5be7b30eb0e0bcfdde8e8c9c01199875856b05ef",
+        "run_id": "50407262650",
+        "job_id": "155526452156",
+        "note": "Failed at committed source-tree continuity validation; inspect/fix ledger before interpreting Android build status."
+      },
+      {
+        "name": "Agent continuity gate",
+        "status": "failure",
+        "head_sha": "5be7b30eb0e0bcfdde8e8c9c01199875856b05ef",
+        "run_id": "50407262553",
+        "job_id": "155524574569",
+        "note": "Ledger schema errors: missing GUI research read pointer, invalid candidate status/check records, and four incomplete process records."
       },
       {
         "name": "Process-death/no-replay",
-        "status": "PASSED",
-        "head_sha": "ca6d11bccc619c97dcbd2a124837f7f0b4ec4c49",
-        "run_id": "50405467686",
-        "job_id": "155518410816",
-        "note": "Historical exact pre-documentation head."
+        "status": "in_progress",
+        "head_sha": "5be7b30eb0e0bcfdde8e8c9c01199875856b05ef",
+        "run_id": "50407262676",
+        "job_id": "155524523935"
       },
       {
         "name": "Docs hygiene",
-        "status": "PASSED",
-        "head_sha": "ca6d11bccc619c97dcbd2a124837f7f0b4ec4c49",
-        "run_id": "50405467682",
-        "job_id": "155518413613",
-        "note": "Historical exact pre-documentation head."
-      },
-      {
-        "name": "Agent continuity",
-        "status": "PASSED",
-        "head_sha": "ca6d11bccc619c97dcbd2a124837f7f0b4ec4c49",
-        "run_id": "50405467705",
-        "job_id": "155518425371",
-        "note": "Historical exact pre-documentation head."
+        "status": "success",
+        "head_sha": "5be7b30eb0e0bcfdde8e8c9c01199875856b05ef",
+        "run_id": "50407262739",
+        "job_id": "155524537838"
       }
     ],
     "artifacts": {
       "status": "NOT_VERIFIED",
       "note": "No Build388 APK artifact was returned at last poll."
     },
-    "next_action": "Re-query exact-head Actions workflows for the current PR tip after documentation synchronization. Earlier Build388 Android and process-death checks are pre-directive and must not be represented as current-head validation. If docs-only path filters did not trigger required checks, dispatch the repository's approved docs/continuity validation workflow or update the CI trigger safely.",
+    "next_action": "Repair agent-state.json against ci/check_agent_state.py without weakening the validator; rerun exact-head continuity and Android CI, then inspect CodeRabbit security findings and process-death result.",
     "last_validation": {
       "build386_android_run": "50259356430",
       "build386_android_conclusion": "failure",
@@ -107,7 +106,7 @@
     "code_head_before_ledger_commit": "919be3cdf61c423429c070f3fafeffebe2c6eb79",
     "base_sha": "5a9aebe42ba0887e8b9835565b41ee45b9c7fadc",
     "ahead_behind": {
-      "ahead": 269,
+      "ahead": 289,
       "behind": 0
     },
     "owner_gates": [
@@ -494,7 +493,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Verify fresh docs/continuity and Android workflow coverage for the latest PR230 head. Then continue Android-first task-execution architecture and keep Build380 protected.",
+  "next_action": "Repair agent-state.json against ci/check_agent_state.py without weakening the validator; rerun exact-head continuity and Android CI, then inspect CodeRabbit security findings and process-death result.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -1617,62 +1616,6 @@
       "started_at": "2026-12-16T02:13:42Z",
       "last_checked_at": "2026-12-16T02:29:06.471Z",
       "next_action": "PR205 exact-head Linux bootstrap passed."
-    },
-    {
-      "kind": "github_actions",
-      "id": "50405467784",
-      "branch": "feature/gui-redesign-20261217",
-      "head_sha": "ca6d11bccc619c97dcbd2a124837f7f0b4ec4c49",
-      "workflow": "NOUS Android CI — committed source",
-      "job_ids": [
-        "155518399202"
-      ],
-      "status": "in_progress",
-      "conclusion": null,
-      "last_checked_at": "2026-12-18T22:58:00Z",
-      "next_action": "Historical pre-directive Build388 Android run; inspect completion but rerun/verify latest documentation head."
-    },
-    {
-      "kind": "github_actions",
-      "id": "50405467686",
-      "branch": "feature/gui-redesign-20261217",
-      "head_sha": "ca6d11bccc619c97dcbd2a124837f7f0b4ec4c49",
-      "workflow": "NOUS Android agent process-death recovery test",
-      "job_ids": [
-        "155518410816"
-      ],
-      "status": "completed",
-      "conclusion": "success",
-      "last_checked_at": "2026-12-18T22:58:00Z",
-      "next_action": "Passed on pre-directive head only; require latest-head run."
-    },
-    {
-      "kind": "github_actions",
-      "id": "50405467682",
-      "branch": "feature/gui-redesign-20261217",
-      "head_sha": "ca6d11bccc619c97dcbd2a124837f7f0b4ec4c49",
-      "workflow": "Docs hygiene",
-      "job_ids": [
-        "155518413613"
-      ],
-      "status": "completed",
-      "conclusion": "success",
-      "last_checked_at": "2026-12-18T22:58:00Z",
-      "next_action": "Passed on pre-directive head only; require latest-head run."
-    },
-    {
-      "kind": "github_actions",
-      "id": "50405467705",
-      "branch": "feature/gui-redesign-20261217",
-      "head_sha": "ca6d11bccc619c97dcbd2a124837f7f0b4ec4c49",
-      "workflow": "NOUS Agent Continuity Gate",
-      "job_ids": [
-        "155518425371"
-      ],
-      "status": "completed",
-      "conclusion": "success",
-      "last_checked_at": "2026-12-18T22:58:00Z",
-      "next_action": "Passed on pre-directive head only; require latest-head run."
     }
   ],
   "deferred_workstreams": [
@@ -1871,10 +1814,9 @@
   "latest_owner_update": {
     "date": "2026-12-18",
     "pr": 230,
-    "branch_head": "9ae04bfeb43d61a1f96ff415987cc360960d9f9f",
-    "build": "Build388",
-    "summary": "Adopted the official Android-first, free-first JARVIS mission directive; synchronized repository instructions, roadmap and active handoff. Build380 remains protected fallback. Build388 composer changes remain in PR #230 Draft.",
-    "exact_head_validation": "pending after documentation sync; previous CI belongs to ca6d11b"
+    "branch_head": "5be7b30eb0e0bcfdde8e8c9c01199875856b05ef",
+    "summary": "Official Android-first/free-first JARVIS directive is documented on PR #230. Current exact-head CI found continuity-ledger schema errors; remediation is the immediate task. Build380 remains protected.",
+    "exact_head_validation": "Android CI and continuity failed due to ledger metadata, not yet evidence of a Gradle/test regression; process-death remains in progress; docs hygiene passed."
   },
   "latest_observed_main_sha": "7620309b892801d5dce76bdd8e264dc3afe0a248",
   "handset_compatibility_research": {
