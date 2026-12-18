@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T07:25:00Z",
+  "updated_at_utc": "2026-12-18T07:27:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,37 +37,37 @@
     "pr": 230,
     "url": "https://github.com/rjmjr69/Nous/pull/230",
     "branch": "feature/gui-redesign-20261217",
-    "head_sha": "6ccfca8473f2f694a4c2d77d65c3d54fd69f7cc5",
+    "head_sha": "10b89bf851357276fd5d14396e7dac62cfd67826",
     "code_head": "4f5fd5763166d68a472ab5ef8c5ddf023101fefc",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "main_is_ancestor": true,
     "purpose": "Build381 Adaptive Flow GUI, owner-initiated Copy Chat provenance and forensic repair of route errors/tool outcome/source trace/redaction.",
-    "status": "BUILD383_EXACT_HEAD_VALIDATION_REQUIRED",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "ahead_behind": {
-      "ahead": 138,
+      "ahead": 155,
       "behind": 0
     },
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8 and APK assembly",
-        "status": "pending",
-        "head_sha": "ee5a86db3b7ce383dc56d44b68b0ce58b49f0ac8"
+        "status": "queued",
+        "head_sha": "10b89bf851357276fd5d14396e7dac62cfd67826"
       },
       {
         "name": "Process-death/no-replay",
-        "status": "pending",
-        "head_sha": "ee5a86db3b7ce383dc56d44b68b0ce58b49f0ac8"
+        "status": "in_progress",
+        "head_sha": "10b89bf851357276fd5d14396e7dac62cfd67826"
       },
       {
         "name": "Docs hygiene",
-        "status": "pending",
-        "head_sha": "ee5a86db3b7ce383dc56d44b68b0ce58b49f0ac8"
+        "status": "queued",
+        "head_sha": "10b89bf851357276fd5d14396e7dac62cfd67826"
       },
       {
         "name": "Agent continuity",
-        "status": "pending",
-        "head_sha": "ee5a86db3b7ce383dc56d44b68b0ce58b49f0ac8"
+        "status": "failure",
+        "head_sha": "10b89bf851357276fd5d14396e7dac62cfd67826"
       }
     ],
     "artifacts": {
@@ -95,11 +95,11 @@
       "Resolve PR review/merge gates and merge only after current-main integration",
       "Run exact resulting-main checks and build mainline APKs"
     ],
-    "code_head_before_ledger_commit": "ee5a86db3b7ce383dc56d44b68b0ce58b49f0ac8",
+    "code_head_before_ledger_commit": "4f5fd5763166d68a472ab5ef8c5ddf023101fefc",
     "known_regressions": [
       "Free Only must fail closed for Groq without verified account-level free billing; a test incorrectly expected its static presets to qualify."
     ],
-    "next_action": "Run exact-head Build383 Full/Lite unit tests, lint, APK assembly, process-death/no-replay, docs hygiene and continuity. Inspect failures and only publish APKs after artifact provenance, package IDs, version, sizes and SHA-256 are verified. Keep PR draft/unmerged until all gates pass.",
+    "next_action": "Fix the agent-state schema mismatch by preserving allowed evidence status values and updating every check record to the exact candidate head; then rerun all Build383 exact-head gates and inspect APK artifacts before any merge or distribution.",
     "last_validation": {
       "build382_android_run": "50245287493",
       "conclusion": "success",
