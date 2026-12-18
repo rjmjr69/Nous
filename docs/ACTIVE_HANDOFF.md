@@ -1,3 +1,42 @@
+# Live checkpoint — Build381 CI passed; signing compatibility BLOCKED (2026-12-18)
+
+**PR:** [#238](https://github.com/rjmjr69/Nous/pull/238) — Draft, not merged.  
+**Branch head before this checkpoint refresh:** `9d59889b5ea20aec84251c7766b9d963de30063d`.  
+**Application code head:** `e6e103d57269208c096a69fbe68724b54523fc70`; PR head at the last validation checkpoint: `7f7777daac9d3a2ec97877dfda1f9cfcfba7559b`.  
+**Merge-ref source commit:** `511c0ee458ac320b5cca0e6724e8be53a8fb6de6`.  
+**Build identity:** 1.10.327 / versionCode 381.
+
+## Verified Build381 results
+
+- Android Full/Lite CI #4556 / run `50402592669`, job `155508641308`: passed unit tests, lint, R8, Full/Lite debug APK assembly, size checks and SBOM/OSV.
+- Process-death/no-replay #1751 / run `50402592666`, job `155508617427`: passed.
+- Docs hygiene #1788 / run `50402592748`, job `155508590509`: passed on pre-audit docs tip.
+- Continuity #1792 / run `50402592677`, job `155508590093`: passed on pre-audit docs tip.
+- Full APK: 31,520,794 bytes; SHA-256 `4d55c7784e79f99ee21d2e767584dff05c87b2c4226ebc6499d860604229328e`.
+- Lite APK: 10,938,998 bytes; SHA-256 `1ffb52512622a87b22b6da8ad9fa5dab7dd4461faa29dbe4c0c851c454e1599d`.
+- APK artifact `17273739654`; diagnostics `17274411891`; supply-chain evidence `17273719845`; source archive `17274856110`. APK ZIP SHA-256: `f26dfef359eac5f42886473863a8117b3fde1c50d09f69563bf57a418e696d8f`.
+- Build evidence marks these as DEBUG_TEST_ONLY, not production-signed. SBOM: 316 components; OSV findings: none.
+
+## Critical signing incompatibility
+
+APK v2 signing certificates were extracted independently from both Build380 and Build381 Full/Lite APKs:
+- Build380 installed baseline: `9e394e5918c9445a42e797c55dd066ae3923b278b709fc255a17660e7c634f33` (NOUS CI Validation).
+- Build381 candidate: `798502d52b036d512d5cdaeffefb238c4870adcd5c4296c3417812cd6866ef0d` (Android Debug).
+
+**Build381 cannot update the installed Build380 package in place.** The Build380 CI signing keystore was generated ephemerally and its private key was not found in the APK artifacts, repository, or Dropbox filename search. The public certificate embedded in an APK cannot recreate the private key.
+
+**Disposition:** keep Build380 installed and protected. Do not distribute Build381 as a replacement and do not ask the owner to uninstall Build380. A new stable owner-controlled key can sign future releases but will not match the existing Build380 install unless its original private key is recovered. Any uninstall/reinstall and data-migration plan requires explicit owner approval and a verified backup/restore path.
+
+## Next actions
+
+1. Check owner-controlled GitHub secrets/backups for the original Build380 private keystore; do not expose secret values.
+2. If it cannot be recovered, prepare a clear owner decision about retaining Build380 versus a planned reinstall/migration. No device action without approval.
+3. Continue the existing Android-first trusted execution bridge work from PR #221 as an independent stream; do not duplicate it or merge its 27-behind/468-ahead branch wholesale.
+4. After this documentation update, rerun docs hygiene and continuity on the new exact branch head. Android source validation remains valid for code head `e6e103d`, but must not be represented as a check on subsequent documentation commits.
+5. Keep PR #238 Draft; independent review, owner acceptance and signing compatibility are not satisfied.
+
+---
+
 # NOUS — active checkpoint 2026-12-18: Build381 recovery candidate
 
 **Main baseline:** `40a2357c6f42c8086fbd89515502a6fa19c1250c` — Build378 / versionCode 378.
