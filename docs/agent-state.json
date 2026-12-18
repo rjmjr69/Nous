@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T16:16:00Z",
+  "updated_at_utc": "2026-12-18T16:17:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -441,7 +441,7 @@
     "PR #230 Build387: repair owner-reported question/setup regression and obtain owner retest before promotion despite green CI.",
     "Keep Build378 as last verified integrated mainline APK baseline until a new mainline artifact is verified."
   ],
-  "next_action": "Verify docs hygiene and Agent Continuity Gate on PR #235's latest exact head; inspect validator output and correct any ledger/schema/link failures. Obtain independent human review. After merge, verify docs/continuity checks on the exact main merge SHA, then resume PR #210 Build380 and PR #230 Build387 forensic work.",
+  "next_action": "After the handoff/ledger checkpoint commit, query PR #235's new exact head and verify Docs hygiene and Agent Continuity Gate on that SHA. Keep PR Draft until both pass and an independent human reviewer approves. Then owner must confirm main branch protection/ruleset settings in GitHub; only then can this governance PR be merged.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -1832,9 +1832,9 @@
     {
       "pr": 235,
       "branch": "governance/production-flow-control-20261218",
-      "head_sha": "b7d4684b640a9d824e3074008e283f254c1dfc83",
+      "head_sha": "64f331ae4d634652e311aa34482418979ec5ac68",
       "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
-      "status": "draft_governance_pr_checks_pending",
+      "status": "pre_checkpoint_docs_continuity_passed_final_head_rerun_required",
       "summary": "Canonical production flow, synchronized agent directives/handoff/ledger and corrected PR template; docs-only."
     }
   ],
@@ -1843,7 +1843,7 @@
     "effective_utc": "2026-12-18T16:08:00Z",
     "governance_branch": "governance/production-flow-control-20261218",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
-    "status": "draft_pr_open_exact_head_checks_pending",
+    "status": "pre_checkpoint_docs_and_continuity_passed; final_head_rerun_required",
     "notes": [
       "Main handoff/ledger were stale relative to live main and PR heads.",
       "PR #210: 23/23 threads resolved/outdated, three reviews COMMENTED, exact-head workflows absent.",
@@ -1851,7 +1851,21 @@
       "Branch protection/ruleset is UNVERIFIED; connector has no read/mutation action."
     ],
     "pr": 235,
-    "head_before_ledger_commit": "b7d4684b640a9d824e3074008e283f254c1dfc83"
+    "head_before_ledger_commit": "64f331ae4d634652e311aa34482418979ec5ac68",
+    "pre_checkpoint_checks": {
+      "head_sha": "64f331ae4d634652e311aa34482418979ec5ac68",
+      "docs_hygiene": {
+        "run_id": "50335704027",
+        "job_id": "155274818232",
+        "conclusion": "success"
+      },
+      "continuity": {
+        "run_id": "50335704091",
+        "job_id": "155274818940",
+        "conclusion": "success"
+      },
+      "note": "These checks passed before this ledger/handoff-only checkpoint commit; rerun on resulting PR head."
+    }
   },
   "latest_live_pr_inventory": [
     {
