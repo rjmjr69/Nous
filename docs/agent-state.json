@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T23:10:00Z",
+  "updated_at_utc": "2026-12-18T23:27:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -14,9 +14,11 @@
       "README.md",
       "Dropbox living engineering handoff",
       "docs/NOUS_HANDOFF_2026-12-12_BUILD378_COMBINED.md",
-      "docs/ACTIVE_HANDOFF.md"
+      "docs/ACTIVE_HANDOFF.md",
+      "docs/NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md",
+      "docs/FREE_AI_DEVELOPMENT_ASSISTANCE.md"
     ],
-    "rule": "Read AGENTS.md, docs/AGENT_CONTINUITY_PROTOCOL.md, docs/INTEGRATION_ACCEPTANCE_POLICY.md, docs/GUI_RESEARCH_AND_DIRECTION.md, docs/agent-state.json, docs/ROADMAP.md and docs/ACTIVE_HANDOFF.md; then verify live refs and exact-head checks. Resume next_action. Do not recreate completed investigations, invent status, or call branch-only work integrated.",
+    "rule": "Read AGENTS.md, docs/ACTIVE_HANDOFF.md, docs/NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md, docs/FREE_AI_DEVELOPMENT_ASSISTANCE.md, docs/AGENT_CONTINUITY_PROTOCOL.md, docs/INTEGRATION_ACCEPTANCE_POLICY.md, docs/GUI_RESEARCH_AND_DIRECTION.md, docs/agent-state.json and docs/ROADMAP.md; then verify live refs and exact-head checks. The Android-first, free-first JARVIS mission governs. External AI is optional, free-only, sanitized and advisory. Resume next_action.",
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
@@ -37,7 +39,7 @@
     "pr": 238,
     "url": "https://github.com/rjmjr69/Nous/pull/238",
     "branch": "build381/recovery-candidate-20261218",
-    "head_sha": "2346efd08980daf9f3e35470b5c4d9517348cd4c",
+    "head_sha": "9c0a2b072c1804745b0c9a17f2e7b7bc79263a20",
     "code_head_before_ledger_commit": "e6e103d57269208c096a69fbe68724b54523fc70",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
@@ -45,48 +47,33 @@
     "purpose": "Genuine Build381 recovery candidate: Build381 GUI/provenance, Gemini Nano keyless startup, configured-provider recovery when no preference exists, owner-controlled first-run setup, unsupported-capability fallback and corrected model-guide layout.",
     "status": "BLOCKED",
     "ahead_behind": {
-      "ahead": 21,
+      "ahead": 38,
       "behind": 0
     },
     "checks": [
       {
-        "name": "Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV",
-        "status": "PASSED",
-        "run_id": "50402592669",
-        "job_id": "155508641308",
-        "validated_code_head_sha": "e6e103d57269208c096a69fbe68724b54523fc70",
-        "merge_ref_sha": "511c0ee458ac320b5cca0e6724e8be53a8fb6de6"
+        "name": "Android Full/Lite tests, lint, R8, APK assembly, size and SBOM/OSV",
+        "status": "unverified",
+        "head_sha": "9c0a2b072c1804745b0c9a17f2e7b7bc79263a20",
+        "note": "Previous run 50407912828 failed at continuity validation in the source-tree step; fresh exact-head validation required after ledger repair."
+      },
+      {
+        "name": "Agent continuity gate",
+        "status": "unverified",
+        "head_sha": "9c0a2b072c1804745b0c9a17f2e7b7bc79263a20",
+        "note": "Previous run 50407912798 failed due invalid candidate/check statuses and incomplete process timestamps; ledger repaired in this checkpoint."
       },
       {
         "name": "Process-death/no-replay",
-        "status": "PASSED",
-        "run_id": "50402592666",
-        "job_id": "155508617427",
-        "validated_pr_head_sha": "7f7777daac9d3a2ec97877dfda1f9cfcfba7559b"
+        "status": "unverified",
+        "head_sha": "9c0a2b072c1804745b0c9a17f2e7b7bc79263a20",
+        "note": "Previous run 50407912839 passed on the pre-documentation head; rerun required for latest docs/ledger head."
       },
       {
         "name": "Docs hygiene",
-        "status": "PASSED",
-        "run_id": "50402592748",
-        "job_id": "155508590509",
-        "validated_pr_head_sha": "7f7777daac9d3a2ec97877dfda1f9cfcfba7559b"
-      },
-      {
-        "name": "Agent continuity",
-        "status": "PASSED",
-        "run_id": "50402592677",
-        "job_id": "155508590093",
-        "validated_pr_head_sha": "7f7777daac9d3a2ec97877dfda1f9cfcfba7559b"
-      },
-      {
-        "name": "Post-signing-audit docs/continuity",
-        "status": "PENDING",
-        "note": "Fresh exact-head validation required after this documentation checkpoint."
-      },
-      {
-        "name": "Post-signing-audit docs/continuity",
-        "status": "PENDING",
-        "note": "New handoff/state/changelog commits require fresh exact-head docs hygiene and continuity. Android application code is unchanged."
+        "status": "unverified",
+        "head_sha": "9c0a2b072c1804745b0c9a17f2e7b7bc79263a20",
+        "note": "Previous run 50407912760 passed on the pre-documentation head; rerun required."
       }
     ],
     "owner_gates": [
@@ -131,7 +118,7 @@
       "reason": "Build381 debug APKs are signed with the default Android Debug key; Build380 APKs use the NOUS CI Validation certificate. Android will reject an in-place update.",
       "disposition": "Keep Build380 installed and protected. Do not install Build381 over it. The original Build380 ephemeral CI private key has not been found in repository or Dropbox search."
     },
-    "next_action": "Preserve Build380. Search owner-controlled GitHub secrets/backups for the original Build380 private keystore without exposing secret values. If unavailable, wait for explicit owner approval of a verified backup/reinstall migration. Continue PR221 Android-first task-execution bridge reconciliation."
+    "next_action": "Verify the repaired ledger on the exact current PR head, then resolve the Build381 signing incompatibility with Build380 before any install/upgrade claim; do not replace the protected Build380 installation."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -500,7 +487,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Preserve Build380. Search owner-controlled GitHub secrets/backups for the original Build380 private keystore without exposing secret values. If unavailable, wait for explicit owner approval of a verified backup/reinstall migration. Continue PR221 Android-first task-execution bridge reconciliation.",
+  "next_action": "Verify the repaired ledger on the exact current PR head, then resolve the Build381 signing incompatibility with Build380 before any install/upgrade claim; do not replace the protected Build380 installation.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -1642,7 +1629,8 @@
         "17273719845",
         "17274856110"
       ],
-      "next_action": "Full/Lite tests, lint, R8, APK assembly and size gates passed. Artifact and APK hashes verified. Signing certificate does not match Build380."
+      "next_action": "Full/Lite tests, lint, R8, APK assembly and size gates passed. Artifact and APK hashes verified. Signing certificate does not match Build380.",
+      "started_at": "2026-12-18T22:34:16Z"
     },
     {
       "kind": "github_actions",
@@ -1656,7 +1644,8 @@
       "status": "completed",
       "conclusion": "success",
       "last_checked_at": "2026-12-18T23:08:00Z",
-      "next_action": "Exact-head process-death/no-replay passed."
+      "next_action": "Exact-head process-death/no-replay passed.",
+      "started_at": "2026-12-18T22:33:58Z"
     },
     {
       "kind": "github_actions",
@@ -1670,7 +1659,8 @@
       "status": "completed",
       "conclusion": "success",
       "last_checked_at": "2026-12-18T23:08:00Z",
-      "next_action": "Exact-head docs hygiene passed before signing evidence documentation update."
+      "next_action": "Exact-head docs hygiene passed before signing evidence documentation update.",
+      "started_at": "2026-12-18T22:34:07Z"
     },
     {
       "kind": "github_actions",
@@ -1684,7 +1674,8 @@
       "status": "completed",
       "conclusion": "success",
       "last_checked_at": "2026-12-18T23:08:00Z",
-      "next_action": "Exact-head continuity passed before signing evidence documentation update."
+      "next_action": "Exact-head continuity passed before signing evidence documentation update.",
+      "started_at": "2026-12-18T22:33:54Z"
     }
   ],
   "deferred_workstreams": [
@@ -1849,9 +1840,9 @@
   "latest_owner_update": {
     "date": "2026-12-18",
     "pr": 238,
-    "branch_head": "2346efd08980daf9f3e35470b5c4d9517348cd4c",
-    "summary": "Build381 exact-head Full/Lite CI, process-death, docs hygiene and continuity passed. APKs retrieved and independently hashed. Signing mismatch with Build380 confirmed by APK v2 certificate extraction; Build381 is blocked as an in-place replacement. Build380 remains protected.",
-    "exact_head_validation": "Source/CI passed at 7f7777d; signing compatibility failed; post-audit docs/continuity pending."
+    "branch_head": "9c0a2b072c1804745b0c9a17f2e7b7bc79263a20",
+    "summary": "Synced official Android-first/free-first JARVIS mission and free AI development-assistance policy to Build381 recovery branch; repaired continuity ledger metadata. Build381 remains blocked because its debug signing certificate is incompatible with Build380 and latest checks need rerun.",
+    "exact_head_validation": "previous Android/continuity failures were ledger-validation failures; process-death and docs hygiene passed on pre-documentation head only."
   },
   "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
   "handset_compatibility_research": {
