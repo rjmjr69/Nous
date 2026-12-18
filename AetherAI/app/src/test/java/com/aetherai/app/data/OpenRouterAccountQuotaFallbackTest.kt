@@ -1,6 +1,7 @@
 package com.aetherai.app.data
 
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.flow.toList
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -105,4 +106,57 @@ class OpenRouterAccountQuotaFallbackTest {
         assertEquals("second-openrouter-model", result.text)
         assertEquals(listOf("test/model-a:free", "test/model-b:free"), attempts)
     }
+    @Test fun unsupportedOnDeviceModelFallsBackToFreeCloudProvider() = runBlocking {
+        val nano = FakeProvider("gemini_nano") {
+            throw ProviderException(
+                providerId = "gemini_nano",
+                model = it,
+                kind = ProviderFailureKind.UNSUPPORTED_CAPABILITY,
+                message = "This device does not expose Gemini Nano."
+            )
+        }
+        val pollinations = FakeProvider("pollinations") { "pollinations-answer" }
+        val router = QuotaAwareRouter(
+            providers = mapOf("gemini_nano" to nano, "pollinations" to pollinations),
+            apiKeys = emptyMap()
+        )
+        val routes = listOf(
+            ProviderRoute("gemini_nano", "gemini-nano-system", isFreeTier = true),
+            ProviderRoute("pollinations", "openai", isFreeTier = true)
+        )
+
+        val result = router.executeWithMetadata(routes, emptyList(), ChatOptions())
+
+        assertEquals("pollinations", result.providerId)
+        assertEquals("pollinations-answer", result.text)
+        assertTrue(result.didFailOver)
+    }
+
+    @Test fun streamingUnsupportedOnDeviceModelFallsBackBeforeFirstChunk() = runBlocking {
+        val nano = FakeProvider("gemini_nano") {
+            throw ProviderException(
+                providerId = "gemini_nano",
+                model = it,
+                kind = ProviderFailureKind.UNSUPPORTED_CAPABILITY,
+                message = "This device does not expose Gemini Nano."
+            )
+        }
+        val pollinations = FakeProvider("pollinations") { "streamed-fallback-answer" }
+        val router = QuotaAwareRouter(
+            providers = mapOf("gemini_nano" to nano, "pollinations" to pollinations),
+            apiKeys = emptyMap()
+        )
+        val routes = listOf(
+            ProviderRoute("gemini_nano", "gemini-nano-system", isFreeTier = true),
+            ProviderRoute("pollinations", "openai", isFreeTier = true)
+        )
+
+        val events = router.streamExecute(routes, emptyList(), ChatOptions()).toList()
+
+        assertTrue(events.isNotEmpty())
+        assertEquals("pollinations", events.last().providerId)
+        assertTrue(events.last().didFailOver)
+        assertTrue(events.last().fallbackReason.contains("Gemini Nano", ignoreCase = true))
+    }
+
 }
