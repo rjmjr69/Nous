@@ -9887,15 +9887,25 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                 }
             },
             confirmButton = {
-                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                // Keep all guide actions in one vertical group. AlertDialog places its
+                // confirm/dismiss slots side-by-side, which caused the old Column + Row
+                // combination to collide on narrow phone screens. The title already
+                // provides the single Close action.
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    horizontalAlignment = Alignment.End
+                ) {
                     Button(
                         enabled = !starterDownloadBusy && LocalEngineHolder.isAvailable,
-                        onClick = { showStarterDownloadConfirm = true }
+                        onClick = { showStarterDownloadConfirm = true },
+                        modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
                             if (starterDownloadBusy) "Downloading…" else "Download Starter · 347 MB",
                             fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1
                         )
                     }
                     TextButton(
@@ -9903,27 +9913,19 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                         onClick = {
                             showLocalModelGuideDialog = false
                             importLocalModelLauncher.launch(arrayOf("*/*"))
-                        }
+                        },
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Import an existing model", color = Cyan, fontSize = 12.sp)
+                        Text("Import an existing model", color = Cyan, fontSize = 12.sp, maxLines = 1)
                     }
-                }
-            },
-            dismissButton = {
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     TextButton(
                         onClick = {
                             showLocalModelGuideDialog = false
                             showLocalAiAdvantagesDialog = true
-                        }
+                        },
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Benefits", color = NousPalette.SoftLavender, fontSize = 12.sp)
-                    }
-                    TextButton(
-                        onClick = { showLocalModelGuideDialog = false },
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
-                    ) {
-                        Text("Close", color = Cyan, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        Text("Benefits", color = NousPalette.SoftLavender, fontSize = 12.sp, maxLines = 1)
                     }
                 }
             }
