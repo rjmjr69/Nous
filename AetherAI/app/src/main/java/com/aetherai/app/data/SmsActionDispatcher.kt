@@ -28,6 +28,12 @@ data class SmsActionDispatchResult(
 object SmsActionDispatcher {
     const val MAX_MESSAGE_LENGTH = 700
 
+    /** A reviewed notification sender must take precedence over an independent inbox match. */
+    fun fallbackRecipient(liveNotificationSender: String?, inboxAddress: String?, target: String): String =
+        liveNotificationSender?.takeIf { it.isNotBlank() }
+            ?: inboxAddress?.takeIf { it.isNotBlank() }
+            ?: target
+
     fun normalizePhoneNumber(raw: String?): String {
         val value = raw.orEmpty().trim()
         val allowed = "0123456789+()- ."
