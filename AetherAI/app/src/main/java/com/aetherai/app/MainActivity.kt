@@ -4006,6 +4006,8 @@ private fun NousApp(
     var pendingSmsConfirmation by remember { mutableStateOf<PhoneCommandOutcome?>(null) }
     var pendingSmsOwnerSessionId by remember { mutableStateOf("") }
     var editableSmsBody by remember { mutableStateOf("") }
+    var pendingSmsReadFilter by remember { mutableStateOf("") }
+    var pendingSmsReadOwnerSessionId by remember { mutableStateOf("") }
     val smsPermissionsLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { grantedMap ->
