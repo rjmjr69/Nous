@@ -3721,7 +3721,7 @@ private fun NousApp(
     // First-run Full setup is an offer only; the seen flag is committed when the owner
     // dismisses or chooses an action, so a crash before the dialog renders cannot lose it.
     LaunchedEffect(LocalEngineHolder.isAvailable, importedLocalModels.isEmpty()) {
-        val alreadyPrompted = prefs.getBoolean("keyless_local_setup_prompt_seen", false)
+        val alreadyPrompted = prefs.getBoolean("keyless_local_setup_prompt_seen_v2", false)
         if (!showLocalAiSetupPromptDialog && KeylessSetupPromptPolicy.shouldOfferFirstRunLocalModelSetup(
                 localRuntimeAvailable = LocalEngineHolder.isAvailable,
                 localModelAvailable = importedLocalModels.isNotEmpty(),
@@ -3736,7 +3736,7 @@ private fun NousApp(
     // explain the supported keyless and free-provider setup paths on first launch.
     val isLiteEdition = context.packageName.endsWith(".lite")
     LaunchedEffect(isLiteEdition, hasConfiguredFirstRunProvider) {
-        val alreadyPrompted = prefs.getBoolean("lite_provider_setup_prompt_seen", false)
+        val alreadyPrompted = prefs.getBoolean("lite_provider_setup_prompt_seen_v2", false)
         if (isLiteEdition && !showLiteProviderSetupPromptDialog && KeylessSetupPromptPolicy.shouldOfferFirstRunLiteProviderSetup(
                 localRuntimeAvailable = false,
                 hasConfiguredProvider = hasConfiguredFirstRunProvider,
@@ -5211,11 +5211,11 @@ private fun NousApp(
                         failure = failure,
                         localRuntimeAvailable = LocalEngineHolder.isAvailable,
                         localModelAvailable = localModelAvailable,
-                        alreadyPrompted = prefs.getBoolean("keyless_local_setup_prompt_seen", false)
+                        alreadyPrompted = prefs.getBoolean("keyless_local_setup_prompt_seen_v2", false)
                     )
                 } == true
                 if (offerKeylessSetup) {
-                    prefs.edit().putBoolean("keyless_local_setup_prompt_seen", true).apply()
+                    prefs.edit().putBoolean("keyless_local_setup_prompt_seen_v2", true).apply()
                     showLocalAiSetupPromptDialog = true
                     error = null
                 } else if (
@@ -10388,7 +10388,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
         val hwReport = remember { LocalDeviceProvider.inspectHardware(context) }
         AlertDialog(
             onDismissRequest = {
-                prefs.edit().putBoolean("keyless_local_setup_prompt_seen", true).apply()
+                prefs.edit().putBoolean("keyless_local_setup_prompt_seen_v2", true).apply()
                 showLocalAiSetupPromptDialog = false
             },
             containerColor = Panel,
@@ -10422,7 +10422,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                     )
                     Button(
                         onClick = {
-                            prefs.edit().putBoolean("keyless_local_setup_prompt_seen", true).apply()
+                            prefs.edit().putBoolean("keyless_local_setup_prompt_seen_v2", true).apply()
                             showLocalAiSetupPromptDialog = false
                             importLocalModelLauncher.launch(arrayOf("*/*"))
                         },
@@ -10433,7 +10433,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                     }
                     OutlinedButton(
                         onClick = {
-                            prefs.edit().putBoolean("keyless_local_setup_prompt_seen", true).apply()
+                            prefs.edit().putBoolean("keyless_local_setup_prompt_seen_v2", true).apply()
                             showLocalAiSetupPromptDialog = false
                             showLocalModelGuideDialog = true
                         },
@@ -10444,7 +10444,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                     }
                     OutlinedButton(
                         onClick = {
-                            prefs.edit().putBoolean("keyless_local_setup_prompt_seen", true).apply()
+                            prefs.edit().putBoolean("keyless_local_setup_prompt_seen_v2", true).apply()
                             showLocalAiSetupPromptDialog = false
                             showLocalAiAdvantagesDialog = true
                         },
@@ -10455,7 +10455,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                     }
                     OutlinedButton(
                         onClick = {
-                            prefs.edit().putBoolean("keyless_local_setup_prompt_seen", true).apply()
+                            prefs.edit().putBoolean("keyless_local_setup_prompt_seen_v2", true).apply()
                             showLocalAiSetupPromptDialog = false
                             selectedProvider = "local_device"
                             showSettings = true
@@ -10469,7 +10469,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
             },
             confirmButton = {
                 TextButton(onClick = {
-                    prefs.edit().putBoolean("keyless_local_setup_prompt_seen", true).apply()
+                    prefs.edit().putBoolean("keyless_local_setup_prompt_seen_v2", true).apply()
                     showLocalAiSetupPromptDialog = false
                 }) {
                     Text("Not Now", color = Muted)
@@ -10481,7 +10481,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
     if (showLiteProviderSetupPromptDialog) {
         AlertDialog(
             onDismissRequest = {
-                prefs.edit().putBoolean("lite_provider_setup_prompt_seen", true).apply()
+                prefs.edit().putBoolean("lite_provider_setup_prompt_seen_v2", true).apply()
                 showLiteProviderSetupPromptDialog = false
             },
             containerColor = Panel,
@@ -10515,7 +10515,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
             },
             confirmButton = {
                 TextButton(onClick = {
-                    prefs.edit().putBoolean("lite_provider_setup_prompt_seen", true).apply()
+                    prefs.edit().putBoolean("lite_provider_setup_prompt_seen_v2", true).apply()
                     showLiteProviderSetupPromptDialog = false
                     selectedProvider = "openrouter"
                     showSettings = true
@@ -10525,7 +10525,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
             },
             dismissButton = {
                 TextButton(onClick = {
-                    prefs.edit().putBoolean("lite_provider_setup_prompt_seen", true).apply()
+                    prefs.edit().putBoolean("lite_provider_setup_prompt_seen_v2", true).apply()
                     showLiteProviderSetupPromptDialog = false
                 }) {
                     Text("Not Now", color = Muted)
