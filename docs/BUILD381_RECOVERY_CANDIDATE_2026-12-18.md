@@ -23,13 +23,17 @@ Produce a genuine, install-over-Build380 test candidate at versionName 1.10.327 
 4. Retrieve both APKs; verify versionCode 381, package IDs, signing identity, sizes, SHA-256 and source provenance.
 5. Owner handset acceptance: first launch prompt, ordinary Q&A, Nano supported/unavailable paths, free configured cloud fallback, and model guide button layout.
 
-## Status
-Candidate source is committed at exact PR head `a2df122fdf9379cb1050a33c927d74e377052683`.
+## Status — refreshed 2026-12-18 21:20 UTC
 
-- Android CI run `50363082689`: **failed at the explicit Lite APK size gate**. Full/Lite unit tests, lint, R8 and APK assembly completed. Lite output is 31,203,195 bytes against a 29,360,128-byte budget (1,843,067 bytes over). Full output is below its 57,671,680-byte budget.
-- Build-log SHA-256: Full `ded36117478268c5c0bc73b2acb878144dd9cd6b99c632d1fb5ec28c11acc2fa`; Lite `6260b51d1146c61af9342011d1f545678af4dabe37440f18c7237d7e8c5d9524`. APKs were built in CI but the size-gate failure prevented their upload.
-- Diagnostics artifact `17257776531` is available. Process-death/no-replay run `50363082632` passed; artifact `17256469656`. Docs hygiene `50363083441` and continuity `50363082744` passed.
-- Package IDs, manifest version metadata and signing certificate have not yet been independently verified. In-place Build380 update compatibility is not established.
-- Next: reduce Lite DEX footprint without relaxing the size budget or dropping required functionality; rerun all exact-head checks. Then retrieve both APKs and verify package/version/signature/hash before owner device testing.
+- Current PR #238 exact head: `e6e103d57269208c096a69fbe68724b54523fc70`; base main `40a2357c6f42c8086fbd89515502a6fa19c1250c`. The candidate is 17 commits ahead / 0 behind at the latest comparison.
+- Android CI run `50366229980`: Full/Lite unit tests, lint, release R8 minification, Full/Lite **debug** APK assembly and SBOM generation completed. The subsequent metadata step failed because the **Lite debug APK** exceeded the size gate.
+- Lite debug APK: 31,203,195 bytes vs. 29,360,128-byte budget (1,843,067 bytes over). The DEX section accounts for 29,012,430 compressed bytes across 12 DEX files. Full debug APK is within its configured budget.
+- Important measurement distinction: CI runs `minifyFullReleaseWithR8` and `minifyLiteReleaseWithR8`, but the size gate and upload step target `full/debug` and `lite/debug`. The measured debug package is not the minified release package.
+- The candidate adds `com.google.mlkit:genai-prompt:1.0.0` for keyless Gemini Nano. Lite release R8 usage output lists GenAI implementation classes as removed, while the debug APK is unminified. This makes the GenAI dependency a plausible contributor to the debug DEX growth, but its exact byte contribution has not yet been isolated. Do not move it out of Lite or remove keyless Nano behavior without a measured alternative.
+- Process-death/no-replay run `50366230053`, Docs Hygiene `50366229999`, and Agent Continuity `50366230058` passed on the exact head.
+- Diagnostics artifact `17258429053` is available. It includes DEX entry sizes, APK metadata hashes, and Full/Lite release R8 mapping/usage outputs. No Full/Lite APK artifact was published because the size gate failed.
+- CI-reported debug APK hashes: Full `3d3998995d8c3431bc443cec3ca0f9f1a96fcf9e5090e3dd6820a20f27204cdd`; Lite `226b483ad35c2cebff409ebfb631567b67f75c7b3ace07ccc1a301ec8e98e490`. These are diagnostic hashes, not independently inspected APK/signature verification.
+- Package IDs, manifest version metadata, signing certificate, and Build380 in-place update compatibility remain unverified. No owner handset acceptance is claimed.
+- Next: isolate debug DEX contribution by dependency/package, prioritizing the newly added GenAI SDK, then make a measured size reduction that preserves Lite keyless Q&A. Do not relax the 28 MiB budget. Rerun exact-head Android CI, process-death, docs and continuity; only then retrieve and verify both APKs.
 
 No merge or release claim. Preserve the working Build380 installation and its data.
