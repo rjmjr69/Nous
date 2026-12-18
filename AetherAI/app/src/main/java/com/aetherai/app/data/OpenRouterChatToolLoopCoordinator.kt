@@ -14,6 +14,12 @@ typealias OpenRouterToolLoopStream =
 typealias OpenRouterToolLoopExecutor =
     suspend (ProviderToolCall, String, String) -> AgentToolResult
 
+private fun traceValue(value: String, maxChars: Int): String {
+    val marker = "…[truncated]"
+    if (value.length <= maxChars) return value
+    return value.take((maxChars - marker.length).coerceAtLeast(0)) + marker
+}
+
 data class OpenRouterToolLoopResult(
     val lastProviderId: String,
     val lastEvent: StreamRouteEvent?,
@@ -246,20 +252,29 @@ class OpenRouterChatToolLoopCoordinator(
                     "nous.web_search" -> {
                         val citations = (result.output["citations"] as? List<*>)?.mapNotNull { item ->
                             val citation = item as? Map<*, *> ?: return@mapNotNull null
-                            val title = citation["title"]?.toString().orEmpty().take(180)
-                            val url = citation["url"]?.toString().orEmpty().take(1_000)
+                            val title = traceValue(citation["title"]?.toString().orEmpty(), 180)
+                            val rawUrl = citation["url"]?.toString().orEmpty()
+                            val url = if (rawUrl.length > 1_000) {
+                                "[source URL omitted: exceeds 1,000-character safety limit]"
+                            } else rawUrl
                             if (url.isBlank()) null else "- ${title.ifBlank { "Public source" }}: $url"
                         }?.take(8).orEmpty()
-                        citations.joinToString("\n").take(2_400)
+                        traceValue(citations.joinToString("\n"), 2_400)
                     }
                     "nous.fetch_source_preview" -> {
                         listOf("title", "finalUrl", "excerpt").mapNotNull { key ->
                             val provenance = result.outputProvenance[key]
-                            val value = result.output[key]?.toString()?.take(if (key == "excerpt") 700 else 1_000)
-                            if (provenance?.sensitivity == AgentDataSensitivity.PUBLIC && !value.isNullOrBlank()) {
+                            val rawValue = result.output[key]?.toString().orEmpty()
+                            val value = when (key) {
+                                "title" -> traceValue(rawValue, 180)
+                                "finalUrl" -> if (rawValue.length > 1_000) "[source URL omitted: exceeds 1,000-character safety limit]" else rawValue
+                                "excerpt" -> traceValue(rawValue, 1_800)
+                                else -> traceValue(rawValue, 1_000)
+                            }
+                            if (provenance?.sensitivity == AgentDataSensitivity.PUBLIC && value.isNotBlank()) {
                                 "$key: $value"
                             } else null
-                        }.joinToString("\n").take(2_400)
+                        }.joinToString("\n").let { traceValue(it, 2_400) }
                     }
                     else -> ""
                 }
