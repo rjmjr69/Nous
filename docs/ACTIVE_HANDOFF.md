@@ -864,3 +864,25 @@ Follow-up regression coverage: the pre-API-36 fail-closed test now sets both App
 3. Rebase/merge #232 and #233 onto the resulting main commit, rerun exact-head checks, and merge only after their gates pass.
 4. Port #223 permission-safe messaging and Bluetooth work onto the new mainline GUI; then selectively recover #221 unified capability execution.
 5. Update this handoff and agent-state after each merge. Build378 remains the release checkpoint until the above evidence is complete.
+
+
+## Live checkpoint — 2026-12-18 (current recovery pass)
+
+**Verified main:** `40a2357c6f42c8086fbd89515502a6fa19c1250c`. Integrated app remains Build378, version `1.10.324`, versionCode `378` (confirmed from `AetherAI/app/build.gradle.kts` on main).
+
+**Owner-tested behavior baseline:** Build380 Full, version `1.10.326`, versionCode `380`, is the owner-confirmed working ordinary-Q&A baseline. It is on PR #210, not main. The latest owner feedback says the updated download screen works better but its bottom buttons still need layout correction; do not label any later build owner-accepted without a new device report.
+
+### Current PR evidence
+
+- **PR #210 — Build380 / unified capability candidate:** head `14d6d424666387414b0ee97b68ca07d886ad6424`; 535 commits ahead / 27 behind current main; 81 changed files; GitHub reports not mergeable. The download-guide source at this head presents Download Starter, Import Existing Model, and Benefits as full-width vertically stacked actions, rather than a crowded horizontal row. However, no workflow runs were returned for this exact head (pull_request or push lookup). The current branch is too divergent and overlaps #221; do not merge wholesale. Decompose/port the minimum Build380 Q&A + download-screen correction onto a fresh current-main integration candidate, then run exact-head Full/Lite, lint, docs, continuity, and process-death gates.
+- **PR #230 — Build387 GUI / local setup:** head `acab360876118eb29a4bbbdb335b61256cfaaa50`; 259 ahead / 0 behind current main; 49 changed files. Exact-head Android Full/Lite, docs hygiene, agent continuity, and process-death workflows all completed successfully. This does not override owner device feedback that Build387 regressed ordinary questions and the first-load setup experience. Keep blocked from promotion. Source review confirms the first-run prompt is gated by persistent preference `keyless_local_setup_prompt_seen_v2`; a provider-failure path writes that preference before the dialog is presented, and the setup dialog's primary action is Import `.litertlm`, with the download flow nested in the separate guide. These are concrete recovery risks, but device preference state and the exact handset trigger remain unconfirmed. Add regression coverage for upgrade/persisted-preference and interrupted-prompt cases before changing defaults.
+- **PR #235 — production change control:** head `94cc9932401c67aa16cdfaa8754b0248a738dad3` at the time of this checkpoint; docs hygiene run `50335880567` and continuity run `50335880380` passed on that exact head. No independent human approval is recorded. Branch-protection settings have not been read or changed by this integration.
+
+### Next actions / release gates
+
+1. Preserve Build380 as the functional reference; do not take the Build387 provider/default changes as the fix for the current user-visible issue.
+2. Extract the minimal tested Build380 chat/routing and download-screen changes from #210, reconcile against live main and #221, and put them in a focused current-main PR. Avoid transplanting the entire 535-commit history.
+3. Add setup-state tests around the persistent seen flag, app upgrade, user dismissal, and interruption before dialog presentation. Ensure there is a durable way to reopen setup and that download is directly discoverable; preserve the owner-approved cloud/free route as the normal Q&A fallback.
+4. Rerun all exact-head gates after the final source commit. A prior green run on a different SHA is not evidence for the new candidate.
+5. Retrieve Full/Lite APKs only from the validated exact-head artifact; verify package identity, versionName/versionCode, sizes, SHA-256 and provenance. Owner handset acceptance remains a separate gate.
+
