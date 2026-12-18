@@ -1,3 +1,5 @@
+> **Owner production rule update — 2026-12-18:** [Production Change Control](PRODUCTION_CHANGE_CONTROL.md) is canonical for branch discipline, independent approval and device acceptance. Historical checkpoint paragraphs below are not live status. Live main is `40a2357c6f42c8086fbd89515502a6fa19c1250c`; Build378 / 1.10.324 / code378 remains the integrated app baseline. Build380 Full / 1.10.326 / code380 is owner-confirmed working Q&A branch work. Build387 has an owner-reported question/setup regression and is blocked despite green CI. The docs-hygiene workflow exists on current main; older PR #160 dependency wording is historical.
+
 # NOUS Integration and Acceptance Policy
 
 **Effective:** 2026-12-12 UTC  
@@ -74,3 +76,7 @@ A release requires a signed version tag, versionCode/versionName increment, exac
 ## Known current governance gap
 
 The connected GitHub integration does not expose a branch-protection mutation action. The repository owner must configure required checks, stale-review dismissal, required conversation resolution, and admin bypass policy in GitHub settings. Until verified, checks are evidence but are not a guaranteed merge barrier.
+
+## Independent approval and owner acceptance — 2026-12-18
+
+Every production PR requires an independent human approval from someone other than the author; automated reviews, resolved comments and self-review do not count. Owner-visible behavior requires acceptance of the exact installed APK. Any owner-reported regression blocks promotion despite green CI. Main branch-protection/ruleset settings remain UNVERIFIED because the connected integration exposes no read or mutation action; the owner must confirm required checks, approvals, conversation resolution, direct-push restrictions and bypass policy in GitHub Settings.
