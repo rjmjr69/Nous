@@ -6,7 +6,7 @@
 
 Read and follow [the official Android JARVIS Mission Directive](NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md). It supersedes earlier broad JARVIS wording. NOUS is an Android-first, free-first personal intelligence and execution system. Prioritize local/platform capabilities, deterministic code, free/open-source components and eligible free AI resources. Paid services require explicit, informed owner approval. Protect battery, RAM, thermal headroom, storage, bandwidth and APK size. Android permissions and background restrictions must be respected. The full vision is a destination, not permission to destabilize working functionality.
 
-## Mandatory behavior
+## Free AI development assistance\n\nFollow [Free AI Development Assistance](FREE_AI_DEVELOPMENT_ASSISTANCE.md) when using external models for research or code review. They are optional advisory reviewers only. Use genuinely free resources, sanitized packets and exact-SHA evidence; do not send secrets/private owner data or grant external models repository write/merge authority. No paid fallback or runtime provider change is authorized.\n\n## Mandatory behavior
 
 Whenever the owner asks to continue, resume, report on, repair, develop, merge, or otherwise work on NOUS:
 
@@ -14,7 +14,7 @@ Whenever the owner asks to continue, resume, report on, repair, develop, merge, 
 2. Immediately use the connected GitHub repository `rjmjr69/Nous` as the source of truth. Read, in this order:
    - `AGENTS.md`
    - `docs/ACTIVE_HANDOFF.md`
-   - `docs/NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md`
+   - `docs/NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md`\n   - `docs/FREE_AI_DEVELOPMENT_ASSISTANCE.md`
    - `docs/CONTINUITY_RECOVERY_PROTOCOL.md`
    - `docs/AGENT_CONTINUITY_PROTOCOL.md`
    - `docs/INTEGRATION_ACCEPTANCE_POLICY.md`
