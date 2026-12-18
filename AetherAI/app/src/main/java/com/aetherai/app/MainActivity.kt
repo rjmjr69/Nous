@@ -10287,6 +10287,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
     }
 
     if (showLocalModelGuideDialog) {
+        var showStarterDownloadConfirm by remember { mutableStateOf(false) }
         val hwReport = remember { LocalDeviceProvider.inspectHardware(context) }
         val recommendedSpec = remember(hwReport.totalRamMb) {
             LocalDeviceProvider.recommendedTierForDevice(hwReport.totalRamMb)
@@ -10298,9 +10299,25 @@ exportTarget?.let { (chatTitle, chatMessages) ->
             onDismissRequest = { showLocalModelGuideDialog = false },
             containerColor = Panel,
             title = {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     NousLogoMark(size = 24.dp)
-                    Text("Offline Model Sizes & Device Guide", color = OnInk, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text(
+                        "Offline Model Sizes & Device Guide",
+                        color = OnInk,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp,
+                        modifier = Modifier.weight(1f)
+                    )
+                    TextButton(
+                        onClick = { showLocalModelGuideDialog = false },
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                    ) {
+                        Text("CLOSE", color = Cyan, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
                 }
             },
             text = {
@@ -10323,11 +10340,50 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                     }
 
                     Text(
-                        "How Offline Setup Works: NOUS does not bundle multi-gigabyte weights inside the APK. Download a quantized .litertlm (or .task) file from Hugging Face (litert-community), then import it so NOUS can run offline on your NPU/GPU.",
+                        "NOUS keeps model weights outside the APK. The recommended starter is Qwen3 0.6B INT4 (NO-THINK): 347 MB, Apache 2.0, no account, licence click-through or API key. Download is optional, starts only after your confirmation, and is verified with a pinned SHA-256 before installation.",
                         color = Muted,
                         fontSize = 12.sp,
                         lineHeight = 17.sp
                     )
+                    Text(
+                        "The starter model is designed for fast, concise everyday Q&A; it is not a replacement for larger models on complex reasoning or long tasks. Wi-Fi is recommended.",
+                        color = Muted,
+                        fontSize = 11.sp,
+                        lineHeight = 16.sp
+                    )
+                    if (starterDownloadBusy) {
+                        Text(
+                            "Downloading verified starter model: ${LocalDeviceProvider.formatByteSize(starterDownloadProgressBytes)} of 347 MB",
+                            color = Cyan,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            "You can close this panel at any time. The download continues while NOUS remains open; use Cancel download to stop it.",
+                            color = Muted,
+                            fontSize = 11.sp,
+                            lineHeight = 15.sp
+                        )
+                        LinearProgressIndicator(
+                            progress = { (starterDownloadProgressBytes.toFloat() / LocalDeviceProvider.STARTER_MODEL_SIZE_BYTES.toFloat()).coerceIn(0f, 1f) },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                    starterDownloadStatus?.let { status ->
+                        Text(status, color = if (status.startsWith("Ready", true)) Cyan else Muted, fontSize = 11.sp)
+                    }
+                    if (starterDownloadBusy) {
+                        TextButton(onClick = { starterDownloadJob?.cancel() }) {
+                            Text("Cancel download", color = Color(0xFFFBBF24))
+                        }
+                    }
+                    if (!LocalEngineHolder.isAvailable) {
+                        Text(
+                            "On-device model execution requires the NOUS Full build. You can still import or inspect model files in this build.",
+                            color = Color(0xFFFBBF24),
+                            fontSize = 11.sp
+                        )
+                    }
 
                     Text("Supported Model Sizes & RAM Requirements", color = OnInk, fontSize = 13.sp, fontWeight = FontWeight.Bold)
 
@@ -10376,31 +10432,129 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                 }
             },
             confirmButton = {
-                Button(
-                    onClick = {
-                        showLocalModelGuideDialog = false
-                        importLocalModelLauncher.launch(arrayOf("*/*"))
-                    }
+                // Keep all guide actions in one vertical group. AlertDialog places its
+                // confirm/dismiss slots side-by-side, which caused the old Column + Row
+                // combination to collide on narrow phone screens. The title already
+                // provides the single Close action.
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    horizontalAlignment = Alignment.End
                 ) {
-                    Text("Choose .litertlm File", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                }
-            },
-            dismissButton = {
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Button(
+                        enabled = !starterDownloadBusy && LocalEngineHolder.isAvailable,
+                        onClick = { showStarterDownloadConfirm = true },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            if (starterDownloadBusy) "Downloading…" else "Download Starter · 347 MB",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1
+                        )
+                    }
+                    TextButton(
+                        enabled = !starterDownloadBusy,
+                        onClick = {
+                            showLocalModelGuideDialog = false
+                            importLocalModelLauncher.launch(arrayOf("*/*"))
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Import an existing model", color = Cyan, fontSize = 12.sp, maxLines = 1)
+                    }
                     TextButton(
                         onClick = {
                             showLocalModelGuideDialog = false
                             showLocalAiAdvantagesDialog = true
-                        }
+                        },
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Benefits", color = NousPalette.SoftLavender, fontSize = 12.sp)
-                    }
-                    TextButton(onClick = { showLocalModelGuideDialog = false }) {
-                        Text("Close", color = Cyan, fontSize = 12.sp)
+                        Text("Benefits", color = NousPalette.SoftLavender, fontSize = 12.sp, maxLines = 1)
                     }
                 }
             }
         )
+        if (showStarterDownloadConfirm) {
+            fun startStarterDownload(allowMetered: Boolean) {
+                if (!allowMetered && !LocalDeviceProvider.hasUnmeteredNetwork(context)) {
+                    starterDownloadStatus = "No Wi-Fi/unmetered connection detected. Connect to Wi-Fi or explicitly choose Use mobile data (347 MB)."
+                    return
+                }
+                showStarterDownloadConfirm = false
+                starterDownloadBusy = true
+                starterDownloadProgressBytes = 0L
+                starterDownloadStatus = "Preparing secure download…"
+                starterDownloadJob = scope.launch {
+                    try {
+                        LocalDeviceProvider.downloadVerifiedStarterModel(
+                            context = context,
+                            allowMetered = allowMetered
+                        ) { downloaded, total ->
+                            starterDownloadProgressBytes = downloaded
+                            starterDownloadStatus =
+                                "Downloading ${LocalDeviceProvider.formatByteSize(downloaded)} of ${LocalDeviceProvider.formatByteSize(total)}"
+                            localEngineStatus =
+                                "Downloading local model: ${LocalDeviceProvider.formatByteSize(downloaded)} of ${LocalDeviceProvider.formatByteSize(total)}"
+                        }.onSuccess { info ->
+                            localModelPath = info.absolutePath
+                            localFallbackEnabled = true
+                            selectedProvider = "local_device"
+                            prefs.edit()
+                                .putString("local_model_path", info.absolutePath)
+                                .putBoolean("local_ai_fallback_enabled", true)
+                                .putString("provider", "local_device")
+                                .apply()
+                            importedLocalModels = LocalDeviceProvider.listImportedModels(context)
+                            localEngineStatus = "Ready: ${info.name} (${info.sizeFormatted}) · SHA-256 verified"
+                            starterDownloadStatus = "Ready: ${info.name} installed and verified."
+                        }.onFailure { failure ->
+                            starterDownloadStatus = failure.message ?: "Starter model download failed."
+                            localEngineStatus = "Model download failed: ${starterDownloadStatus}"
+                            error = starterDownloadStatus
+                        }
+                    } catch (cancelled: CancellationException) {
+                        starterDownloadStatus = "Download cancelled. The incomplete file was discarded."
+                        localEngineStatus = starterDownloadStatus ?: "Download cancelled."
+                        throw cancelled
+                    } finally {
+                        starterDownloadBusy = false
+                        starterDownloadJob = null
+                    }
+                }
+            }
+            AlertDialog(
+                onDismissRequest = { if (!starterDownloadBusy) showStarterDownloadConfirm = false },
+                containerColor = Panel,
+                title = { Text("Download the Qwen3 starter model?", color = Cyan, fontWeight = FontWeight.Bold) },
+                text = {
+                    Text(
+                        "Download 347 MB into NOUS's private model folder. By default this is Wi-Fi/unmetered only. Mobile data is a separate explicit choice and may consume 347 MB of your plan. The Apache 2.0 file is checked against its exact size and SHA-256. No API key or account is required.",
+                        color = Muted,
+                        fontSize = 12.sp,
+                        lineHeight = 18.sp
+                    )
+                },
+                confirmButton = {
+                    Column(horizontalAlignment = Alignment.End) {
+                        TextButton(
+                            enabled = !starterDownloadBusy,
+                            onClick = { startStarterDownload(allowMetered = false) }
+                        ) { Text("Download on Wi-Fi", color = Cyan) }
+                        TextButton(
+                            enabled = !starterDownloadBusy,
+                            onClick = { startStarterDownload(allowMetered = true) }
+                        ) { Text("Use mobile data · 347 MB", color = Color(0xFFFBBF24)) }
+                    }
+                },
+                dismissButton = {
+                    TextButton(
+                        enabled = !starterDownloadBusy,
+                        onClick = { showStarterDownloadConfirm = false }
+                    ) { Text("Cancel", color = Muted) }
+                }
+            )
+        }
     }
 
     if (showLocalAiSetupPromptDialog) {
@@ -10459,7 +10613,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(10.dp)
                     ) {
-                        Text("Model Sizes & Device Requirements Guide", color = Cyan, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Download Starter · 347 MB", color = Cyan, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     }
                     OutlinedButton(
                         onClick = {
