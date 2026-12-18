@@ -20,7 +20,7 @@ NOUS fetches the public Kilo model catalog over HTTPS. A model is eligible only 
 
 The catalog is cached for at most one hour. Stale or missing catalog data blocks Kilo dispatch. The cache retains the original pricing dimensions and re-runs the same strict parser when restored; older cache records without pricing fail closed. Catalog refresh uses bounded timeouts, no redirects, validated DNS and no proxy. Provider requests use the same endpoint DNS protections.
 
-A free catalog entry is evidence of the provider's published price at refresh time, not a contractual guarantee that the gateway will never change pricing or availability. NOUS does not provide payment credentials or paid fallback. If the provider reports an error, rate limit or unexpected response, the request fails or may use only another independently enabled route that passes existing Free Only and owner authorization checks.
+A free catalog entry is evidence of the provider's published price at refresh time, not a contractual guarantee that the gateway will never change pricing or availability. NOUS does not provide payment credentials or paid fallback. When Kilo is the owner-selected primary provider, that request is isolated to Kilo and never falls over to another provider. When Kilo is merely a fallback for a different selected provider, it is eligible only with owner consent and a fresh verified-free catalog entry.
 
 ## Privacy and prompt construction
 
@@ -50,7 +50,7 @@ Expose provider Kilo, exact model ID, catalog freshness, local quota state, requ
 - Revalidate pricing on cache restore; reject legacy/tampered cache records without verified price dimensions.
 - Reject stale catalog, missing owner consent, guest mode, unknown model, attachment/image payloads, missing current text and exhausted/unreadable quota.
 - Verify request contains only current user text, fixed privacy-safe system notice, no Authorization header, no API key, no history/memory/device context/files/tools.
-- Verify token cap, redirects disabled, DNS validation, no proxy, HTTP 429 handling and no paid fallback.
+- Verify token cap, redirects disabled, DNS validation, no proxy, HTTP 429 handling, Kilo-primary route isolation and no paid fallback.
 - Run exact-head Full/Lite tests, lint, R8, APK size, process-death/no-replay, docs hygiene, continuity, artifact metadata/signature/SHA-256/provenance checks and owner-device Q&A/setup acceptance.
 
 ## Current status
