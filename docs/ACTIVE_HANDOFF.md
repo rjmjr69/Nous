@@ -1,5 +1,12 @@
 # Live checkpoint — official Android JARVIS mission adoption (2026-12-18)
 
+## Continuity gate repair — 2026-12-18 23:16 UTC
+
+The first docs-only PR #240 continuity run `50408105821` failed because `authority.required_reads` omitted the existing required GUI research document `docs/GUI_RESEARCH_AND_DIRECTION.md`. Docs hygiene run `50408105712` passed. The missing required read has now been restored in the state ledger (commit `cd32b39eb585145a3b345fc8104977d0b8754111`). The new exact PR head must pass fresh docs hygiene and continuity; the failed run is not a pass.
+
+---
+
+
 ## Documentation-only mission adoption checkpoint — 2026-12-18 23:14 UTC
 
 A clean branch was created from current main `40a2357c6f42c8086fbd89515502a6fa19c1250c` so the owner-approved mission can be integrated independently of the large application recovery PRs.
