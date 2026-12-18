@@ -1044,3 +1044,12 @@ The conversation-switch save path now aborts the switch when `store.save` fails 
 **Parallel branches:** PR #234's exact-head Full/Lite, process-death, docs and continuity runs passed on its prior head, but it overlaps PR #230 across MainActivity, ConversationStore, permission policy, workflow and emulator scripts; its 15 inline review threads remain open. Do not merge it independently. PR #232's exact-head Full/Lite, process-death, docs and continuity runs passed on its prior head; it is 17 commits ahead of main and has no inline review threads, but remains optional Full-only FunctionGemma work and is not a blocker for the working-chat release. Obtain independent review and reconcile shared workflow changes before integration.
 
 **Next exact action:** wait for the new PR #230 exact-head gates, inspect any failures and review findings, then continue independent work on PR #234 unique permission UX and PR #232 FunctionGemma without merging overlapping snapshots or blocking the chat/setup release.
+
+
+## Follow-up — regression coverage for failed-save navigation
+
+- Extracted the navigation decision into `ConversationSwitchPolicy` so it can be tested without Compose UI instrumentation.
+- Added `conversationSwitchAbortsWhenActiveSaveFails` coverage for a thrown save failure, a store-reported error after a nominal save return, and a successful save.
+- MainActivity now calls the tested policy before loading or selecting the destination conversation.
+- Source commits: `6a19e515f740279ba9e463cde8cb5b89054f7c6f`, `9c70a8479e99e24da9822a01c667face0421980e`, `919be3cdf61c423429c070f3fafeffebe2c6eb79`. Changelog records the test in `2d88b644631b22c0bfb7ab4c47b1e70045bb2f43`.
+- Exact-head CI must include these commits. The earlier run on `d9ecc82` is not evidence for these later source changes.
