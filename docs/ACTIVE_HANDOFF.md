@@ -879,3 +879,6 @@ Follow-up regression coverage: the pre-API-36 fail-closed test now sets both App
 - Created isolated branch `build381/lite-apk-size-recovery-20261218` from PR #238 head `3ef5f33a95d0e73aadc09b7bfc8dd9cc2cd4f86e`. Experiment commit `5b8768a3dacd8a597ed7ab668959e217bc40e35c` enables R8 minification/resource shrinking for debuggable Full/Lite debug variants using the release ProGuard configuration. Documentation and machine-readable state were updated through commit `0137984aff5c25deb6ab4459b1d5d8281174c3ab`.
 - This is an unvalidated experiment, not a fix or release. Next: open a stacked PR against the Build381 recovery branch, run exact-head Android/process-death/docs/continuity checks, inspect R8 mappings, and confirm install/launch/Q&A. If it passes, port the exact commit into PR #238 and repeat validation there.
 - No Build381 APK pair, signature match to Build380, owner-device acceptance, or merge is claimed.
+
+
+- Size-recovery experiment PR #239 is open and marked ready for validation (not merge-ready): https://github.com/rjmjr69/Nous/pull/239. It targets the Build381 recovery branch, not main. Docs Hygiene run `50400405156` is queued on exact head `a59bb7ac37a943607d010317c55d235593a8441c`; Android/process-death/continuity runs have not yet appeared. Do not merge this experiment independently.
