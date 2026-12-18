@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T01:42:00Z",
+  "updated_at_utc": "2026-12-18T01:48:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,7 +37,7 @@
     "pr": 230,
     "url": "https://github.com/rjmjr69/Nous/pull/230",
     "branch": "feature/gui-redesign-20261217",
-    "head_sha": "84a94daa1400844528186288d22d59074ff64c6d",
+    "head_sha": "ee5a86db3b7ce383dc56d44b68b0ce58b49f0ac8",
     "code_head": "af51a380f3131196e64433856ca1b89e7156ab2c",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
@@ -45,29 +45,29 @@
     "purpose": "Build381 Adaptive Flow GUI, owner-initiated Copy Chat provenance and forensic repair of route errors/tool outcome/source trace/redaction.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "ahead_behind": {
-      "ahead": 126,
+      "ahead": 138,
       "behind": 0
     },
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8 and APK assembly",
         "status": "pending",
-        "head_sha": "84a94daa1400844528186288d22d59074ff64c6d"
+        "head_sha": "ee5a86db3b7ce383dc56d44b68b0ce58b49f0ac8"
       },
       {
         "name": "Process-death/no-replay",
         "status": "pending",
-        "head_sha": "84a94daa1400844528186288d22d59074ff64c6d"
+        "head_sha": "ee5a86db3b7ce383dc56d44b68b0ce58b49f0ac8"
       },
       {
         "name": "Docs hygiene",
         "status": "pending",
-        "head_sha": "84a94daa1400844528186288d22d59074ff64c6d"
+        "head_sha": "ee5a86db3b7ce383dc56d44b68b0ce58b49f0ac8"
       },
       {
         "name": "Agent continuity",
         "status": "pending",
-        "head_sha": "84a94daa1400844528186288d22d59074ff64c6d"
+        "head_sha": "ee5a86db3b7ce383dc56d44b68b0ce58b49f0ac8"
       }
     ],
     "artifacts": {
@@ -95,13 +95,13 @@
       "Resolve PR review/merge gates and merge only after current-main integration",
       "Run exact resulting-main checks and build mainline APKs"
     ],
-    "code_head_before_ledger_commit": "84a94daa1400844528186288d22d59074ff64c6d",
+    "code_head_before_ledger_commit": "ee5a86db3b7ce383dc56d44b68b0ce58b49f0ac8",
     "known_regressions": [
       "Build381 lacks the Build380 Gemini Nano provider and keyless-first startup selection.",
       "Build381 retains the local-model setup dialog but no longer calls KeylessSetupPromptPolicy from the normal chat failure path; the dialog trigger is unreachable.",
       "Free Only must fail closed for Groq without verified account-level free billing; a test incorrectly expected its static presets to qualify."
     ],
-    "next_action": "Validate the Build382 keyless-first startup and setup-prompt restoration on the exact candidate head; resolve any Full/Lite test or build failures before producing an APK."
+    "next_action": "Validate Build382 Gemini Nano provider, bounded request policy, first-run local setup prompt and Free Only routing on exact head; resolve any Full/Lite build/test failures before producing APKs."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -470,7 +470,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Run and inspect exact-head Build382 Full/Lite CI, process-death/no-replay, docs hygiene and continuity; fix failures, then retrieve APKs and verify version, package identity, sizes and SHA-256 before owner installation.",
+  "next_action": "Run exact-head Build382 Full/Lite CI, process-death/no-replay, docs hygiene and continuity; inspect all failures, then retrieve and verify Full/Lite APK version, package IDs, sizes and SHA-256 before owner installation.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -1921,7 +1921,7 @@
     "owner_direction": "Copy Chat is an explicit testing export; diagnostic metadata is hidden from ordinary conversation display.",
     "candidate_pr": 230,
     "branch": "feature/gui-redesign-20261217",
-    "current_branch_head": "84a94daa1400844528186288d22d59074ff64c6d",
+    "current_branch_head": "ee5a86db3b7ce383dc56d44b68b0ce58b49f0ac8",
     "latest_redactor_commit": "a112374c8644074431c4f51547723771e928cefd",
     "latest_redactor_test_commit": "f184085f4929eec47183c53afc0a582d9a90840d",
     "latest_policy_doc_commit": "62fc60e52711e415a04f3f2e191c984cc2fd5d6a",
@@ -1983,7 +1983,8 @@
       "Free Only fail-closed billing policy",
       "automatic fallback disabled provider isolation"
     ],
-    "status": "confirmed by source comparison; port not yet complete",
-    "do_not_merge_source_pr_wholesale": true
+    "status": "provider, startup, bounded request policy, chat failure recovery and one-time Full first-run setup offer committed; exact-head validation pending",
+    "do_not_merge_source_pr_wholesale": true,
+    "target_head": "ee5a86db3b7ce383dc56d44b68b0ce58b49f0ac8"
   }
 }
