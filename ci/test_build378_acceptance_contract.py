@@ -59,7 +59,7 @@ class BuildAcceptanceContractTest(unittest.TestCase):
     def test_candidate_build_identity_is_build384(self):
         gradle = source("AetherAI/app/build.gradle.kts")
         self.assertIn("versionCode = 384", gradle)
-        self.assertIn('versionName = "1.10.329"', gradle)
+        self.assertIn('versionName = "1.10.330"', gradle)
 
 
 if __name__ == "__main__":
