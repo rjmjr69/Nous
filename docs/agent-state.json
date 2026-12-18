@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T23:00:00Z",
+  "updated_at_utc": "2026-12-18T23:10:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1788,9 +1788,9 @@
   "latest_owner_update": {
     "date": "2026-12-18",
     "pr": 230,
-    "branch_head": "5c85050a62e930069f7e7fd7c2cd274a99e5b951",
+    "branch_head": "28ffe938f980fc22cb83b5982f5b23d5a1350013",
     "build": "Build388",
-    "summary": "Consolidated composer into one state-aware trailing action: Voice when empty, Send with text/attachments, Stop while responding. Voice remains in contextual attachments/tools menu. Added TalkBack labels and four unit cases. Version 1.10.334/code388. All Build388 exact-head gates pending.",
+    "summary": "Consolidated composer to one state-aware trailing action (Voice when empty, Send with text/attachments, Stop while responding); voice also remains in contextual menu for guest mode when attachments/tools are restricted. Added six unit cases and accessibility names. Version 1.10.334/code388. Exact-head validation pending.",
     "exact_head_validation": "pending"
   },
   "latest_observed_main_sha": "7620309b892801d5dce76bdd8e264dc3afe0a248",
@@ -1819,8 +1819,8 @@
     {
       "pr": 230,
       "branch": "feature/gui-redesign-20261217",
-      "head_sha": "5c85050a62e930069f7e7fd7c2cd274a99e5b951",
-      "status": "build388_gui_composer_refinement_committed_exact_head_validation_pending",
+      "head_sha": "28ffe938f980fc22cb83b5982f5b23d5a1350013",
+      "status": "build388_composer_refinement_committed_exact_head_validation_pending",
       "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
       "repair_summary": "Build383 keyless-first chat/setup and GUI candidate; Build383 CI tests/lint/R8/assembly passed but Lite debug APK exceeded size budget. Build384 enables R8 and resource shrinking for debuggable APKs and adds process-death workflow coverage.",
       "code_head": "5c06383fa3a3f64f7823073618c1f0769ddcc9a6",
@@ -1875,10 +1875,10 @@
     }
   ],
   "gui_redesign_workstream": {
-    "status": "build388_gui_composer_refinement_committed_exact_head_validation_pending",
+    "status": "build388_composer_refinement_committed_exact_head_validation_pending",
     "branch": "feature/gui-redesign-20261217",
     "pr": 230,
-    "head_sha": "5c85050a62e930069f7e7fd7c2cd274a99e5b951",
+    "head_sha": "28ffe938f980fc22cb83b5982f5b23d5a1350013",
     "base_main_sha": "5a9aebe42ba0887e8b9835565b41ee45b9c7fadc",
     "ahead": 63,
     "behind": 0,
@@ -1911,8 +1911,8 @@
       "apk": "not_built_for_build388"
     },
     "known_prior_failure": "Intermediate Build381 head failed Full/Lite Kotlin compilation due to a missing AnimatedVisibility import; corrected before current exact-head validation.",
-    "next_action": "Run exact-head Build388 Full/Lite tests, lint, R8, APK size gate, process-death/no-replay, docs hygiene and continuity. Then continue welcome/assistant presentation without selecting a face, message spacing/typography/motion, adaptive workspace navigation and screenshot comparison.",
-    "code_head_sha": "fbbac391ea1318d3487786f427048a3f5871a795"
+    "next_action": "Validate exact Build388 head. Continue welcome/assistant presentation without selecting a face, message rhythm/typography/motion, adaptive workspace navigation and screenshot comparison after these gates are captured.",
+    "code_head_sha": "3499ed0a3c9ae85a4dfaa048c1142c8ab2115286"
   },
   "copy_chat_diagnostics": {
     "policy": "docs/COPY_CHAT_DIAGNOSTICS_POLICY.md",
@@ -2026,20 +2026,33 @@
   "gui_build388": {
     "pr": 230,
     "branch": "feature/gui-redesign-20261217",
-    "branch_head_before_ledger_commit": "5c85050a62e930069f7e7fd7c2cd274a99e5b951",
+    "branch_head_before_ledger_commit": "28ffe938f980fc22cb83b5982f5b23d5a1350013",
     "app_version": "1.10.334",
     "version_code": 388,
     "source_commits": [
       "63291a84ce9465b0d40aafb83a495b4b88df1ae4",
-      "fbbac391ea1318d3487786f427048a3f5871a795"
+      "fbbac391ea1318d3487786f427048a3f5871a795",
+      "3499ed0a3c9ae85a4dfaa048c1142c8ab2115286"
     ],
-    "test_commit": "2ace06a2827a29c30d0d0d25e07f248d6cf42f44",
+    "test_commits": [
+      "2ace06a2827a29c30d0d0d25e07f248d6cf42f44",
+      "942ff650d9aa46191d989d3bb2ffbaf28abfa369"
+    ],
     "build_identity_commit": "63d51fa34ee7b3aa47fb8e4664baa76a2f6cd552",
-    "changelog_commit": "8c2ece0046f8b0ff7c1bf959ce051f7687ec934c",
-    "delivery_plan_commit": "c6e158e8fcad716c1cf5750e6cd533a35b6266f9",
-    "handoff_commit": "5c85050a62e930069f7e7fd7c2cd274a99e5b951",
+    "changelog_commits": [
+      "8c2ece0046f8b0ff7c1bf959ce051f7687ec934c",
+      "3b1a6723633c7a381831b545538a088addd39e47"
+    ],
+    "delivery_plan_commits": [
+      "c6e158e8fcad716c1cf5750e6cd533a35b6266f9",
+      "aba0ae675a2c7b4499117a21a6de0dd12dcc7afa"
+    ],
+    "handoff_commits": [
+      "5c85050a62e930069f7e7fd7c2cd274a99e5b951",
+      "28ffe938f980fc22cb83b5982f5b23d5a1350013"
+    ],
     "status": "SOURCE_COMMITTED_EXACT_HEAD_VALIDATION_PENDING",
-    "summary": "Composer shows Voice when empty, Send when text or attachments exist, and Stop while a response is active. Voice remains in the contextual attachment/tools menu. Added accessibility labels and unit tests.",
+    "summary": "Voice is the primary action for an empty draft; Send appears for text or attachments; Stop appears while responding. Voice remains available in the contextual action menu for guest chat even when attachments/tools are restricted. Photos, files, voice and tools share one menu. TalkBack names and six unit cases added.",
     "validation": {
       "android_full_lite": "pending",
       "lint": "pending",
@@ -2056,6 +2069,6 @@
       "No new dependencies or permissions",
       "No provider/routing behavior changes"
     ],
-    "next_action": "Validate exact Build388 head; continue welcome/assistant presentation, transcript typography/spacing, reduced-motion-aware transitions, adaptive navigation and screenshot comparison."
+    "next_action": "Run exact-head Full/Lite tests, lint, R8, APK size, process-death/no-replay, docs hygiene and continuity. Then continue welcome presentation, typography/message spacing, reduced-motion-aware transitions, adaptive navigation and screenshot review."
   }
 }
