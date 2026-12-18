@@ -4,10 +4,12 @@ import android.content.SharedPreferences
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
+import okhttp3.Dns
 import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
+import java.net.Proxy
 import java.util.concurrent.TimeUnit
 
 data class KiloFreeModelInfo(
@@ -15,7 +17,8 @@ data class KiloFreeModelInfo(
     val name: String,
     val contextLength: Int?,
     val maxCompletionTokens: Int?,
-    val mayTrainOnYourPrompts: Boolean
+    val mayTrainOnYourPrompts: Boolean,
+    val pricingJson: String = ""
 )
 
 data class KiloFreeQuotaDecision(
@@ -32,6 +35,8 @@ object KiloFreeModelCatalog {
     const val MAX_AGE_MILLIS = 60L * 60L * 1000L
     private const val MAX_MODELS = 500
     private val client = OkHttpClient.Builder()
+        .dns(Dns { hostname -> NousEndpointDnsPolicy.validateResolvedAddresses(hostname, "kilo", Dns.SYSTEM.lookup(hostname)) })
+        .proxy(Proxy.NO_PROXY)
         .connectTimeout(12, TimeUnit.SECONDS)
         .readTimeout(25, TimeUnit.SECONDS)
         .callTimeout(35, TimeUnit.SECONDS)
@@ -47,7 +52,7 @@ object KiloFreeModelCatalog {
         for (index in 0 until data.length()) {
             val item = data.optJSONObject(index) ?: continue
             val id = item.optString("id", "").trim()
-            if (id.isBlank() || !id.endsWith(":free", ignoreCase = true)) continue
+            if (id.isBlank() || id.startsWith("kilo-auto/", ignoreCase = true)) continue
             if (!item.optBoolean("isFree", false)) continue
             val pricing = item.optJSONObject("pricing") ?: continue
             if (!hasVerifiedZeroPricing(pricing)) continue
@@ -57,7 +62,8 @@ object KiloFreeModelCatalog {
                 name = item.optString("name", id).ifBlank { id }.take(180),
                 contextLength = item.optInt("context_length", 0).takeIf { it > 0 },
                 maxCompletionTokens = topProvider.optInt("max_completion_tokens", 0).takeIf { it > 0 },
-                mayTrainOnYourPrompts = if (item.has("mayTrainOnYourPrompts")) item.optBoolean("mayTrainOnYourPrompts", true) else true
+                mayTrainOnYourPrompts = if (item.has("mayTrainOnYourPrompts")) item.optBoolean("mayTrainOnYourPrompts", true) else true,
+                pricingJson = pricing.toString()
             )
             if (result.size >= MAX_MODELS) break
         }
@@ -91,7 +97,9 @@ object KiloFreeModelCatalog {
                     .put("name", model.name)
                     .put("contextLength", model.contextLength ?: 0)
                     .put("maxCompletionTokens", model.maxCompletionTokens ?: 0)
-                    .put("mayTrainOnYourPrompts", model.mayTrainOnYourPrompts))
+                    .put("mayTrainOnYourPrompts", model.mayTrainOnYourPrompts)
+                    .put("isFree", true)
+                    .put("pricing", JSONObject(model.pricingJson)))
             }
             if (!prefs.edit().putString(PREF_CATALOG, json.toString()).putLong(PREF_UPDATED_AT, now).commit()) {
                 throw IllegalStateException("Kilo catalog could not be saved safely; cached pricing remains unchanged.")
@@ -104,21 +112,30 @@ object KiloFreeModelCatalog {
     fun restore(prefs: SharedPreferences) {
         val raw = prefs.getString(PREF_CATALOG, null) ?: return
         val updatedAt = prefs.getLong(PREF_UPDATED_AT, 0L)
-        val restored = runCatching {
-            val array = JSONArray(raw)
-            (0 until minOf(array.length(), MAX_MODELS)).mapNotNull { index ->
-                val item = array.optJSONObject(index) ?: return@mapNotNull null
-                val id = item.optString("id", "").trim()
-                if (id.isBlank() || !id.endsWith(":free", ignoreCase = true)) return@mapNotNull null
-                KiloFreeModelInfo(
-                    id, item.optString("name", id).take(180),
-                    item.optInt("contextLength", 0).takeIf { it > 0 },
-                    item.optInt("maxCompletionTokens", 0).takeIf { it > 0 },
-                    item.optBoolean("mayTrainOnYourPrompts", true)
-                )
-            }
-        }.getOrNull() ?: return
+        val restored = runCatching { parseCachedCatalog(raw) }.getOrNull()
+        if (restored == null || restored.isEmpty()) {
+            replace(emptyList(), 0L)
+            return
+        }
         replace(restored, updatedAt)
+    }
+
+    internal fun parseCachedCatalog(json: String): List<KiloFreeModelInfo> {
+        val cached = JSONArray(json)
+        val data = JSONArray()
+        for (index in 0 until minOf(cached.length(), MAX_MODELS)) {
+            val item = cached.optJSONObject(index) ?: continue
+            val pricing = item.optJSONObject("pricing") ?: continue
+            data.put(JSONObject()
+                .put("id", item.optString("id", ""))
+                .put("name", item.optString("name", ""))
+                .put("context_length", item.optInt("contextLength", 0))
+                .put("isFree", item.optBoolean("isFree", false))
+                .put("mayTrainOnYourPrompts", item.optBoolean("mayTrainOnYourPrompts", true))
+                .put("pricing", pricing)
+                .put("top_provider", JSONObject().put("max_completion_tokens", item.optInt("maxCompletionTokens", 0))))
+        }
+        return parseCatalog(JSONObject().put("data", data).toString())
     }
 
     @Synchronized private fun replace(items: List<KiloFreeModelInfo>, updatedAtMillis: Long) {
