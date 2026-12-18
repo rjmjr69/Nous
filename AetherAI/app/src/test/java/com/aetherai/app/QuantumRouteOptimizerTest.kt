@@ -277,4 +277,36 @@ class ProviderRouteOptimizerTest {
         assertEquals("cerebras", ordered.first().providerId)
     }
 
+
+    @Test
+    fun freeOnlyBuildsCredentialedFreeModelAlternatesForPaidSelection() {
+        val selected = ProviderRoute("groq", "unlisted-paid-model", isFreeTier = false)
+        val alternates = ProviderRouteOptimizer.buildFreeTierAlternates(
+            configuredRoutes = listOf(selected),
+            credentialedProviderIds = setOf("groq")
+        )
+
+        assertTrue(alternates.isNotEmpty())
+        assertTrue(alternates.all { it.providerId == "groq" && it.isFreeTier })
+        val ordered = ProviderRouteOptimizer.buildOptimizedRouteList(
+            routes = listOf(selected) + alternates,
+            primaryProviderId = "groq",
+            telemetryByProvider = mapOf("groq" to RouteTelemetry(hasApiKey = true)),
+            options = ChatOptions(freeOnlyMode = true, allowPaidApi = false),
+            selectionMode = RouteSelectionMode.FREE_ONLY
+        )
+        assertTrue(ordered.isNotEmpty())
+        assertTrue(ordered.all { it.isFreeTier })
+        assertTrue(ordered.any { it.model != "unlisted-paid-model" })
+    }
+
+    @Test
+    fun freeOnlyNeverBuildsFreeModelAlternatesWithoutOwnerConfiguredCredentials() {
+        val alternates = ProviderRouteOptimizer.buildFreeTierAlternates(
+            configuredRoutes = listOf(ProviderRoute("groq", "unlisted-paid-model", isFreeTier = false)),
+            credentialedProviderIds = emptySet()
+        )
+        assertTrue(alternates.isEmpty())
+    }
+
 }
