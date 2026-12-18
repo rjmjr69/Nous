@@ -5622,6 +5622,106 @@ private fun NousApp(
         )
     }
 
+    pendingSmsConfirmation?.let { sms ->
+        AlertDialog(
+            onDismissRequest = {
+                pendingSmsConfirmation = null
+                pendingSmsOwnerSessionId = null
+                editableSmsBody = ""
+            },
+            containerColor = Panel,
+            title = { Text("Review text message", color = OnInk, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        "Recipient: ${sms.confirmSmsLabel.ifBlank { sms.confirmSmsNumber ?: "selected conversation" }}",
+                        color = OnInk,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    sms.confirmSmsNumber?.takeIf { it.isNotBlank() }?.let { number ->
+                        Text("Number: $number", color = Muted, fontSize = 12.sp)
+                    }
+                    OutlinedTextField(
+                        value = editableSmsBody,
+                        onValueChange = { editableSmsBody = it.take(SmsActionDispatcher.MAX_MESSAGE_LENGTH) },
+                        label = { Text("Message") },
+                        modifier = Modifier.fillMaxWidth(),
+                        minLines = 3,
+                        maxLines = 6
+                    )
+                    Text(
+                        "Confirming uses the original app's reply action when still available; otherwise NOUS opens Messages with a draft. You must tap Send in Messages. NOUS does not use direct SMS sending.",
+                        color = Muted,
+                        fontSize = 12.sp,
+                        lineHeight = 16.sp
+                    )
+                    Text(
+                        "${editableSmsBody.length}/${SmsActionDispatcher.MAX_MESSAGE_LENGTH} characters",
+                        color = Muted,
+                        fontSize = 11.sp
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = editableSmsBody.isNotBlank() &&
+                        !pendingSmsOwnerSessionId.isNullOrBlank() &&
+                        OwnerAccessController.isOwnerSessionActive(context),
+                    onClick = {
+                        val expectedOwnerSessionId = pendingSmsOwnerSessionId.orEmpty()
+                        val result = SmsActionDispatcher.dispatch(
+                            request = SmsActionRequest(
+                                notificationAlertId = sms.confirmSmsAlertId,
+                                phoneNumber = sms.confirmSmsNumber,
+                                messageBody = editableSmsBody
+                            ),
+                            expectedOwnerSessionId = expectedOwnerSessionId,
+                            isOwnerSessionActive = { OwnerAccessController.isOwnerSessionActive(context) },
+                            currentOwnerSessionId = { OwnerAccessController.currentOwnerSessionId(context) },
+                            sendNotificationReply = { alertId, body, ownerSessionId ->
+                                TextNotificationListenerService.sendNotificationReply(
+                                    context,
+                                    alertId,
+                                    body,
+                                    ownerSessionId
+                                )
+                            },
+                            openSmsComposer = { number, body ->
+                                DeviceCapabilities.openSmsComposer(context, number, body)
+                            }
+                        )
+                        messages.add(
+                            ChatMessage(
+                                text = result.message,
+                                fromUser = false,
+                                providerName = "NOUS Messaging Safety",
+                                modelId = when (result.status) {
+                                    SmsActionDispatchStatus.NOTIFICATION_REPLY_SENT -> "sms-notification-reply"
+                                    SmsActionDispatchStatus.SMS_COMPOSER_OPENED -> "sms-draft"
+                                    SmsActionDispatchStatus.FAILED -> "sms-not-sent"
+                                }
+                            )
+                        )
+                        pendingSmsConfirmation = null
+                        pendingSmsOwnerSessionId = null
+                        editableSmsBody = ""
+                    }
+                ) {
+                    Text("Confirm", color = Cyan)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    pendingSmsConfirmation = null
+                    pendingSmsOwnerSessionId = null
+                    editableSmsBody = ""
+                }) {
+                    Text("Cancel", color = Muted)
+                }
+            }
+        )
+    }
+
     var showPhoneShortcuts by remember { mutableStateOf(false) }
     var showSystemShortcuts by remember { mutableStateOf(false) }
     LaunchedEffect(guestMode) {
