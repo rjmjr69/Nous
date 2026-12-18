@@ -1,3 +1,17 @@
+# Parallel Build385 workstream — 2026-12-18
+
+**Branch:** `feature/build385-chat-routing-setup-20261218`, based on PR #230 Build384 candidate code head `225de2a2fbc90a8958a6c3a394f3b9cf947af34d`. Current Build385 code head before this handoff update: `0a89133321adf795c3479f1f8f489619e322a09c`. This is a prepared parallel candidate; it has not replaced PR #230 and has not been built or device-tested.
+
+**Chat failure fix:** The router previously allowed failover for quota, availability and missing-key failures, but not `UNSUPPORTED_CAPABILITY`. That makes unsupported Android Gemini Nano terminal even when a configured free route exists. Build385 adds `isAutomaticFallbackEligible` and uses it in buffered and streaming routes. Free-only/paid authorization and owner fallback settings remain enforced. Three regression tests cover buffered fallback, streaming fallback, and fallback-disabled behavior.
+
+**First-run setup fix:** Full no longer persists the local-model prompt's seen flag before the dialog renders; the flag is committed on owner dismissal/action. Lite now gets a separate first-run provider-setup offer if no owner-configured provider/account or valid custom endpoint exists. The dialog explains Lite's runtime boundary and keyless Gemini Nano availability without automatically downloading, connecting, requesting, or charging.
+
+**Version:** `1.10.331`, versionCode `385`. See [BUILD385_CHANGELOG.md](../AetherAI/BUILD385_CHANGELOG.md).
+
+**Promotion gate:** Let PR #230 Build384 complete its current Full/Lite size, lint, test and process-death runs first. Then fast-forward the PR #230 branch to this Build385 head and rerun all exact-head gates. Do not distribute Build384 or Build385 until APK artifacts are uploaded and independently verified. Galaxy S23 acceptance remains owner-device work.
+
+---
+
 # Live checkpoint — 2026-12-18 Build384 APK-size remediation
 
 **Current candidate:** PR #230, branch `feature/gui-redesign-20261217`. Build383 exact head `ab1b49e6368265a39442b105761698f652793e3e`; Build384 packaging changes are now committed on this branch. Mainline remains Build378 / versionCode 378 at `40a2357c6f42c8086fbd89515502a6fa19c1250c`.
