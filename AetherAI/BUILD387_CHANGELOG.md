@@ -32,3 +32,13 @@ No Build387 APK is claimed available until exact-head CI uploads it and artifact
 - Fixed conversation switching so a failed save or load remains visible after the destination conversation is opened.
 - Captures ConversationStore error state before subsequent reads can reset it; removes the unconditional error clear that previously hid a failed handoff.
 - Exact-head Full/Lite CI and process-death/no-replay must be rerun for this source change. Device acceptance remains pending.
+
+
+## 2026-12-18 follow-up: first-run and permission safety
+
+- Versioned the Full and Lite first-run prompt preference keys so owners upgrading from earlier builds receive the current setup offer once, even if an older build had already recorded the previous prompt key.
+- Bound delayed READ_SMS permission results to the owner session that initiated the request; a lock/session change while Android's permission UI is open prevents inbox access.
+- Preserved the requested SMS search filter across the permission flow.
+- Bound an expired notification-reply fallback to the sender whose message was actually reviewed, rather than allowing an independent inbox match to silently substitute another recipient.
+- Added regression tests for sender selection and retained the Build387 conversation-storage provenance budget test.
+- Exact-head CI/device verification remains required; no Build387 APK is yet approved for distribution.
