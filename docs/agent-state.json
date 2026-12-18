@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T23:59:00Z",
+  "updated_at_utc": "2026-12-18T23:59:30Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -2149,15 +2149,15 @@
     },
     "status_note": "No exact-head CI, APK, checksum, signature or owner-device acceptance claimed; Build380 remains protected.",
     "latest_pr": 243,
-    "latest_head_before_ledger_sync": "d46d6403ebed47c219ec5aca025a74a73b8fc5cd",
+    "latest_head_before_ledger_sync": "fcd6491a6f8174bacf31adf7f7bcde803fcb37ef",
     "validation": {
-      "docs_hygiene": "pending on pre-ledger head 50413874473; must rerun after ledger sync",
+      "docs_hygiene": "not reported on latest exact head; prior run stale",
       "android_full_lite": "not triggered on stacked PR base; requires main-based integration",
       "process_death_no_replay": "not triggered on stacked PR base; requires main-based integration",
       "artifacts": "none for Build390",
       "device_acceptance": "pending"
     },
     "next_action": "Reconcile PR230 integration; then port/rebase Build390 onto current main and run exact-head Full/Lite, lint, R8, size, process-death, docs and continuity gates.",
-    "routing_policy": "Kilo primary requests never cross-provider fail over. Kilo fallback routes are retained only when the owner has enabled Kilo and the live catalog verifies the selected model."
+    "routing_policy": "Kilo primary requests are isolated to Kilo only and never cross-provider fail over. Kilo is eligible as a fallback for another selected provider only when the owner has enabled it and the catalog is fresh and verified free."
   }
 }
