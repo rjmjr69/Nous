@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T07:27:00Z",
+  "updated_at_utc": "2026-12-18T07:30:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,7 +37,7 @@
     "pr": 230,
     "url": "https://github.com/rjmjr69/Nous/pull/230",
     "branch": "feature/gui-redesign-20261217",
-    "head_sha": "10b89bf851357276fd5d14396e7dac62cfd67826",
+    "head_sha": "07202601e5c0db1d43f6fce511844c835e144a0e",
     "code_head": "4f5fd5763166d68a472ab5ef8c5ddf023101fefc",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
@@ -52,22 +52,22 @@
       {
         "name": "Android Full/Lite tests, lint, R8 and APK assembly",
         "status": "queued",
-        "head_sha": "10b89bf851357276fd5d14396e7dac62cfd67826"
+        "head_sha": "07202601e5c0db1d43f6fce511844c835e144a0e"
       },
       {
         "name": "Process-death/no-replay",
         "status": "in_progress",
-        "head_sha": "10b89bf851357276fd5d14396e7dac62cfd67826"
+        "head_sha": "07202601e5c0db1d43f6fce511844c835e144a0e"
       },
       {
         "name": "Docs hygiene",
         "status": "queued",
-        "head_sha": "10b89bf851357276fd5d14396e7dac62cfd67826"
+        "head_sha": "07202601e5c0db1d43f6fce511844c835e144a0e"
       },
       {
         "name": "Agent continuity",
-        "status": "failure",
-        "head_sha": "10b89bf851357276fd5d14396e7dac62cfd67826"
+        "status": "queued",
+        "head_sha": "07202601e5c0db1d43f6fce511844c835e144a0e"
       }
     ],
     "artifacts": {
@@ -95,18 +95,17 @@
       "Resolve PR review/merge gates and merge only after current-main integration",
       "Run exact resulting-main checks and build mainline APKs"
     ],
-    "code_head_before_ledger_commit": "4f5fd5763166d68a472ab5ef8c5ddf023101fefc",
+    "code_head_before_ledger_commit": "1f78ba76c82bff320daf94c0b0353d1443b055d3",
     "known_regressions": [
       "Free Only must fail closed for Groq without verified account-level free billing; a test incorrectly expected its static presets to qualify."
     ],
-    "next_action": "Fix the agent-state schema mismatch by preserving allowed evidence status values and updating every check record to the exact candidate head; then rerun all Build383 exact-head gates and inspect APK artifacts before any merge or distribution.",
+    "next_action": "Run all Build383 validation gates on the final candidate head after the acceptance-contract correction and handoff/ledger update; inspect failures, then retrieve and verify Full/Lite APK artifacts before merge or distribution.",
     "last_validation": {
-      "build382_android_run": "50245287493",
-      "conclusion": "success",
-      "failure": "ProviderAccountLinkerTest.allBuiltInProvidersHaveAuthMetadata; gemini_nano missing from auth metadata catalog",
-      "full_tests": "914/915",
-      "process_death_run": "50245287400",
-      "note": "Process-death pass is on the prior Build382 head and must be rerun for Build383."
+      "build383_android_run": "50247815414",
+      "conclusion": "in_progress",
+      "failure": "Stale acceptance contract asserted Build382 / 1.10.328; corrected in commit 1f78ba76c82bff320daf94c0b0353d1443b055d3",
+      "process_death_run": "50247815401",
+      "note": "Process-death run was executing against preceding candidate SHA; latest exact-head rerun required."
     }
   },
   "component_branch_evidence": {
