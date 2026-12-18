@@ -6680,50 +6680,6 @@ private fun NousApp(
                 }
             }
         }
-        if (!chatFocusMode) {
-            val currentModeLabel = when (routingMode) {
-                "free_only" -> "Free Only"
-                "speed" -> "Fastest"
-                "reasoning" -> "Reasoning"
-                else -> "Smart"
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp),
-                horizontalArrangement = Arrangement.End
-            ) {
-                Box {
-                    TextButton(
-                        onClick = { showRoutingModeMenu = true },
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
-                    ) {
-                        Text("$currentModeLabel  ▾", fontSize = 11.sp, color = Muted)
-                    }
-                    DropdownMenu(
-                        expanded = showRoutingModeMenu,
-                        onDismissRequest = { showRoutingModeMenu = false }
-                    ) {
-                        listOf(
-                            "auto" to "Smart",
-                            "free_only" to "Free Only",
-                            "speed" to "Fastest",
-                            "reasoning" to "Reasoning"
-                        ).forEach { (modeKey, modeLabel) ->
-                            DropdownMenuItem(
-                                text = { Text(modeLabel) },
-                                onClick = {
-                                    routingMode = modeKey
-                                    when (modeKey) {
-                                        "free_only" -> freeOnlyMode = true
-                                        "auto" -> freeOnlyMode = false
-                                    }
-                                    showRoutingModeMenu = false
-                                }
-                            )
-                        }
-                    }
-                }
-            }
-        }
         if (!chatFocusMode && showChatTips) {
             Column(
                 modifier = Modifier
@@ -7043,6 +6999,14 @@ private fun NousApp(
                 GuestSessionTopBar(remainingSeconds = guestRemainingSeconds, onEnd = { endGuestSession() })
             } else if (selectedTab == "Chat") {
                 ChatTopBar(title=currentChatTitle, hasMessages=messages.isNotEmpty(), isExpanded=chatFocusMode,
+                    routingMode=routingMode,
+                    onSelectRoutingMode={ modeKey ->
+                        routingMode = modeKey
+                        when (modeKey) {
+                            "free_only" -> freeOnlyMode = true
+                            "auto" -> freeOnlyMode = false
+                        }
+                    },
                     onNewChat={ if(busy) interruptThinking(); openChat(null) }, onHistory={ navigateToTab("History") }, onNavigateTab={ navigateToTab(it) }, onSettings={ showSettings=true },
                     onCopyChat={ copyText(buildConversationClipboard(messages)) },
                     onExport={ exportTarget=currentChatTitle to messages.toList() },
@@ -10871,7 +10835,7 @@ private fun GuestSessionTopBar(remainingSeconds: Long, onEnd: () -> Unit) {
 }
 
 @Composable
-private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,onNewChat:()->Unit,onHistory:()->Unit,onNavigateTab:(String)->Unit,onSettings:()->Unit,onCopyChat:()->Unit,onExport:()->Unit,onLock:()->Unit={},onGrantGuest:()->Unit={},onToggleExpand:()->Unit) {
+private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,routingMode:String="auto",onSelectRoutingMode:(String)->Unit={},onNewChat:()->Unit,onHistory:()->Unit,onNavigateTab:(String)->Unit,onSettings:()->Unit,onCopyChat:()->Unit,onExport:()->Unit,onLock:()->Unit={},onGrantGuest:()->Unit={},onToggleExpand:()->Unit) {
     val ui = LocalNousUi.current
     var menu by remember { mutableStateOf(false) }
     Column(
@@ -10918,6 +10882,28 @@ private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,onNew
                 DropdownMenuItem(text = { Text("Explore") }, leadingIcon = { Icon(Icons.Default.Explore, null) }, onClick = { menu = false; onNavigateTab("Explore") })
                 DropdownMenuItem(text = { Text("Phone tools") }, leadingIcon = { Icon(Icons.Default.Build, null) }, onClick = { menu = false; onNavigateTab("Tools") })
                 DropdownMenuItem(text = { Text(if (isExpanded) "Exit full screen" else "Full-screen chat") }, leadingIcon = { Icon(Icons.Default.Fullscreen, null) }, onClick = { menu = false; onToggleExpand() })
+                val currentModeLabel = when (routingMode) {
+                    "free_only" -> "Free Only"
+                    "speed" -> "Fastest"
+                    "reasoning" -> "Reasoning"
+                    else -> "Smart"
+                }
+                DropdownMenuItem(
+                    text = { Text("Response mode · $currentModeLabel") },
+                    leadingIcon = { Icon(Icons.Default.Tune, null) },
+                    onClick = { menu = false; onSelectRoutingMode(routingMode) }
+                )
+                listOf(
+                    "auto" to "Smart",
+                    "free_only" to "Free Only",
+                    "speed" to "Fastest",
+                    "reasoning" to "Reasoning"
+                ).forEach { (modeKey, modeLabel) ->
+                    DropdownMenuItem(
+                        text = { Text(modeLabel) },
+                        onClick = { menu = false; onSelectRoutingMode(modeKey) }
+                    )
+                }
                 if (hasMessages) {
                     DropdownMenuItem(text = { Text("Copy conversation + source trace") }, leadingIcon = { Icon(Icons.Default.ContentCopy, null) }, onClick = { menu = false; onCopyChat() })
                     DropdownMenuItem(text = { Text("Export conversation") }, leadingIcon = { Icon(Icons.Default.FileDownload, null) }, onClick = { menu = false; onExport() })
