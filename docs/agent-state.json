@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T23:33:39.382Z",
+  "updated_at_utc": "2026-12-18T23:35:22.741Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -488,7 +488,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Complete docs-only PR docs/free-ai-resource-operations-20261218 into PR #230 after docs hygiene and continuity pass; then rerun exact-head parent Build388 checks. Keep monitoring PR #230 and #238 active Android/process-death runs; preserve Build380 and the Build381 signing blocker.",
+  "next_action": "Complete final docs hygiene on updated PR #241 head; run or otherwise independently validate ci/check_agent_state.py because the continuity workflow only triggers for PRs targeting main; then merge docs into PR #230 only after the docs gate is green. Continue monitoring #230 and #238 Android jobs.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -2143,12 +2143,32 @@
     "review_disposition": "Usable but output truncated at 900 tokens; incorporated only visible advisory findings after checking Kilo primary docs. Recursive Flint timed out; Nemotron returned an empty answer; neither counted as second review.",
     "privacy_rule": "Public sanitized packets only; inspect exact model/provider training and retention flags. No secrets, private owner data, private diagnostics, signing material or unreleased security findings.",
     "validation": {
-      "docs_hygiene": "pending_exact_head",
-      "continuity": "pending_exact_head",
+      "docs_hygiene_previous_head": {
+        "status": "passed",
+        "run_id": 50411255501,
+        "sha": "54caf84178488f3b0dfe3443afe91fc64ab0f347"
+      },
+      "docs_hygiene_current_head": "pending_after_catalog_documentation_update",
+      "continuity": "not_triggered_for_child_pr_base_branch; requires manual validator or main-based PR after parent integration",
       "app_source_changed": false,
       "parent_pr_ci_invalidated": false
     },
     "docs_pr": 241,
-    "docs_branch_head_before_ledger_commit": "1456a80a4ee5f40a14eba23ecba68f980132b9e0"
+    "docs_branch_head_before_ledger_commit": "48ac8b07bf8d56a59601473e2b57ab074c689f7a",
+    "catalog_audit": {
+      "date": "2026-12-18",
+      "http_status": 200,
+      "models_returned": 474,
+      "exercised_models_mayTrainOnYourPrompts": true,
+      "safe_candidate_negative_test": {
+        "model": "scaledown/toolcall",
+        "catalog_prompt_completion_price": "0",
+        "mayTrainOnYourPrompts": false,
+        "anonymous_http_status": 401,
+        "error": "PAID_MODEL_AUTH_REQUIRED",
+        "disposition": "not anonymously available; no account or BYOK configured"
+      },
+      "conclusion": "zero catalog pricing does not prove anonymous access; inspect model-specific training/retention flags"
+    }
   }
 }
