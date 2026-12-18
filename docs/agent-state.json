@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T23:12:00Z",
+  "updated_at_utc": "2026-12-18T23:14:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1850,6 +1850,16 @@
       "Unrestricted cross-app/system access",
       "Always-on surveillance",
       "Large mandatory model downloads"
+    ],
+    "documentation_commits": [
+      "6760ed42019310947ada9197e909e1a67b68181e",
+      "cac88205c5f1c711b2395b7bcefb82d4c03f0ca3",
+      "175306c7e6c2375ca41662fa701b09628cd1cfd8",
+      "0e229564b37bc9131ab843ba2f66d8e5ccd9c1e3",
+      "34f35eba3ce1db3628f0a2dd08a11be604f1156e",
+      "abfbc00061a1e7b32154e5d391d317ff597188a7",
+      "b2132bda76c1eaccc4f1ae4f533a07d7def3acef",
+      "06181f3542399cfe21803afb074a9365afdb3376"
     ]
   },
   "mission_docs_checkpoint": {
@@ -1861,6 +1871,10 @@
     "roadmap_commit": "0e229564b37bc9131ab843ba2f66d8e5ccd9c1e3",
     "handoff_commit": "34f35eba3ce1db3628f0a2dd08a11be604f1156e",
     "status": "DOCS_COMMITTED_VALIDATION_PENDING",
-    "next_action": "Open docs-only PR to main, run exact-head docs hygiene and continuity, obtain required independent review/approval, then merge only when checks and repository policy permit."
+    "next_action": "Create docs-only PR against main; inspect exact-head docs hygiene and continuity runs; request independent review; do not merge without all required evidence.",
+    "branch_head_before_state_sync": "06181f3542399cfe21803afb074a9365afdb3376",
+    "readme_commit": "abfbc00061a1e7b32154e5d391d317ff597188a7",
+    "continuity_recovery_commit": "b2132bda76c1eaccc4f1ae4f533a07d7def3acef",
+    "agent_continuity_commit": "06181f3542399cfe21803afb074a9365afdb3376"
   }
 }
