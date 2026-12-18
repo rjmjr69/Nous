@@ -24,6 +24,30 @@ class SmsActionDispatcherTest {
     )
 
     @Test
+    fun reviewedNotificationSenderTakesPriorityOverIndependentInboxMatch() {
+        assertEquals(
+            "352-555-0101",
+            SmsActionDispatcher.fallbackRecipient(
+                liveNotificationSender = "352-555-0101",
+                inboxAddress = "904-555-0199",
+                target = "latest text"
+            )
+        )
+    }
+
+    @Test
+    fun inboxSenderIsUsedOnlyWhenNoNotificationSenderWasReviewed() {
+        assertEquals(
+            "904-555-0199",
+            SmsActionDispatcher.fallbackRecipient(
+                liveNotificationSender = null,
+                inboxAddress = "904-555-0199",
+                target = "latest text"
+            )
+        )
+    }
+
+    @Test
     fun validNotificationReplyUsesOriginalAppAndReportsSent() {
         var composerCalls = 0
         val result = dispatch(
