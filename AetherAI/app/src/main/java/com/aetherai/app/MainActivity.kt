@@ -3713,7 +3713,12 @@ private fun NousApp(
     // This is an offer only: no file picker, download, or storage write starts automatically.
     LaunchedEffect(LocalEngineHolder.isAvailable, importedLocalModels.isEmpty()) {
         val alreadyPrompted = prefs.getBoolean("keyless_local_setup_prompt_seen", false)
-        if (LocalEngineHolder.isAvailable && importedLocalModels.isEmpty() && !alreadyPrompted) {
+        if (KeylessSetupPromptPolicy.shouldOfferFirstRunLocalModelSetup(
+                localRuntimeAvailable = LocalEngineHolder.isAvailable,
+                localModelAvailable = importedLocalModels.isNotEmpty(),
+                alreadyPrompted = alreadyPrompted
+            )
+        ) {
             prefs.edit().putBoolean("keyless_local_setup_prompt_seen", true).apply()
             showLocalAiSetupPromptDialog = true
         }
