@@ -142,3 +142,17 @@ The latest Build387 Qwen3 starter downloader is intentionally not included in th
 - Debug variants remain debuggable by the Android build-type default. The experiment must verify mapping-file retention, reflective/runtime behavior, Full/Lite unit tests, lint, APK size gates, process-death/no-replay, docs hygiene and continuity on the exact updated PR #238 head.
 - This is not yet a proven size fix. No APK or size reduction is claimed until exact-head Android CI measures the resulting APKs. Do not raise the size budget or remove provider functionality as a workaround.
 - PR #239 remains an isolated experiment record; its Android workflow is not triggered because it targets the non-main PR #238 branch. The change was therefore placed on PR #238 to invoke the normal main-targeted validation path.
+
+
+## Exact-head Build381 recovery validation — 2026-12-18
+
+- PR #238 head: `7f7777daac9d3a2ec97877dfda1f9cfcfba7559b`; Android merge-ref source commit: `511c0ee458ac320b5cca0e6724e8be53a8fb6de6`.
+- Android Full/Lite CI run `50402592669` (#4556), process-death/no-replay `50402592666` (#1751), docs hygiene `50402592748` (#1788), and continuity `50402592677` (#1792) all passed on the exact PR candidate.
+- Full debug APK: 31,520,794 bytes; SHA-256 `4d55c7784e79f99ee21d2e767584dff05c87b2c4226ebc6499d860604229328e`.
+- Lite debug APK: 10,938,998 bytes; SHA-256 `1ffb52512622a87b22b6da8ad9fa5dab7dd4461faa29dbe4c0c851c454e1599d`.
+- APK artifact ID `17273739654`; artifact ZIP SHA-256 `f26dfef359eac5f42886473863a8117b3fde1c50d09f69563bf57a418e696d8f`. Diagnostics artifact `17274411891`; supply-chain evidence artifact `17273719845`; source archive artifact `17274856110`.
+- Both variants report versionName `1.10.327`, versionCode `381`; Full package `com.aetherai.app`, Lite package `com.aetherai.app.lite`. Build evidence identifies these as DEBUG_TEST_ONLY artifacts, not production-signed release APKs. SBOM contains 316 components; OSV scan returned no findings.
+- Independently extracted the APK v2 signing certificates. Build381 Full and Lite use fingerprint `798502d52b036d512d5cdaeffefb238c4870adcd5c4296c3417812cd6866ef0d` (Android Debug certificate).
+- The protected Build380 Full/Lite APKs from run `50108339412`, artifact `17143677746`, use fingerprint `9e394e5918c9445a42e797c55dd066ae3923b278b709fc255a17660e7c634f33` (NOUS CI Validation certificate).
+- **BLOCKER: Build381 is not signature-compatible with the installed Build380 package and cannot update it in place.** Do not describe it as an install-over-Build380 candidate, distribute it as a replacement, or ask the owner to uninstall Build380. The earlier CI workflow generated Build380's CI validation keystore ephemerally; no matching private keystore has been located in the repository or Dropbox search. The public certificate in an APK cannot be used to recreate its private key.
+- Build381 source and CI are validated, but owner-device acceptance and safe upgrade path are not. Keep PR #238 Draft. Preserve Build380 unchanged. Resolve signing strategy with an owner-controlled keystore/recovery decision before any install/upgrade attempt.
