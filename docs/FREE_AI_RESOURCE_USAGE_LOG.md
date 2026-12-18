@@ -27,3 +27,14 @@ For each substantive external-model use, add:
 - Concise findings; distinguish usable response from timeout/empty/truncated output.
 - Independent verification and accepted/rejected/unresolved disposition.
 - Any reason a required model pass was skipped.
+
+## 2026-12-18 — Live model catalog and anonymous eligibility audit
+
+- **Workstream:** privacy and access verification for the free AI resource policy.
+- **Pinned source SHA:** `9c9dc557ed423e9e86230dd7df9758996a3587b5` (same public PR #230 source snapshot; no app code was transmitted).
+- **Catalog request:** public `GET https://ai-gateway.kilo.ai/api/v1/models` returned HTTP 200 and 474 model entries.
+- **Previously exercised models:** `upstage/solar-mini-4-5-free`, `recursive/flint-v1.1:free` and `nvidia/nemotron-3.5-lightning:free` each currently reported zero prompt/completion pricing and `mayTrainOnYourPrompts=true`. This reinforces the public/sanitized-only rule; do not send private or confidential information to these routes.
+- **Access-control negative test:** `scaledown/toolcall` appeared with zero prompt/completion pricing and `mayTrainOnYourPrompts=false`, but an anonymous chat-completions request returned HTTP 401 `PAID_MODEL_AUTH_REQUIRED`. No account, credential or BYOK was configured; no inference response or user charge resulted. This model is not counted as anonymously available.
+- **Verified policy consequence:** a catalog price of zero is not enough to establish anonymous access; a no-training flag does not mean the model is accessible without sign-in. Every candidate must pass live catalog, provider/privacy and actual anonymous request checks.
+- **User cost:** $0; no account, key, BYOK, credits or billing setup used.
+- **Disposition:** incorporated into the policy and handoff. No application code changed.
