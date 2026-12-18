@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T17:00:00Z",
+  "updated_at_utc": "2026-12-18T15:17:08.308Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,37 +37,37 @@
     "pr": 230,
     "url": "https://github.com/rjmjr69/Nous/pull/230",
     "branch": "feature/gui-redesign-20261217",
-    "head_sha": "2a13b030e0cb6a102270f72b57469e6e743e83ad",
-    "code_head": "aaa6a8cf4dbf07f947a6ca053622fbc68ca1224a",
+    "head_sha": "a5b8e66cfecd8b4d95102102c0a722902278249e",
+    "code_head": "74f5ffda692571474efb2758cdb6a8c1ae39dd48",
     "base": "main",
     "purpose": "Build387: Build385 chat routing/setup recovery plus cleanly integrated Build386 least-privilege messaging and minified Full/Lite test APKs.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8, APK size gate and artifact upload",
-        "status": "queued",
-        "head_sha": "2a13b030e0cb6a102270f72b57469e6e743e83ad"
+        "status": "pending",
+        "head_sha": "74f5ffda692571474efb2758cdb6a8c1ae39dd48"
       },
       {
         "name": "Process-death/no-replay",
-        "status": "queued",
-        "head_sha": "2a13b030e0cb6a102270f72b57469e6e743e83ad"
+        "status": "pending",
+        "head_sha": "74f5ffda692571474efb2758cdb6a8c1ae39dd48"
       },
       {
         "name": "Docs hygiene",
-        "status": "queued",
-        "head_sha": "2a13b030e0cb6a102270f72b57469e6e743e83ad"
+        "status": "pending",
+        "head_sha": "74f5ffda692571474efb2758cdb6a8c1ae39dd48"
       },
       {
         "name": "Agent continuity",
-        "status": "queued",
-        "head_sha": "2a13b030e0cb6a102270f72b57469e6e743e83ad"
+        "status": "pending",
+        "head_sha": "74f5ffda692571474efb2758cdb6a8c1ae39dd48"
       }
     ],
     "artifacts": {
       "status": "not_uploaded"
     },
-    "next_action": "Run exact-head Full/Lite tests, lint, APK assembly, process-death/no-replay, docs hygiene and continuity on code head 2a13b030e0cb6a102270f72b57469e6e743e83ad. In parallel reconcile PR234's remaining unique SMS-confirmation UX and continue review of PR232's optional local router.",
+    "next_action": "Verify the new exact-head workflows triggered by source commit 74f5ffda and the follow-up handoff/ledger commits; inspect failed steps rather than waiting. Continue PR234 unique permission UX review and PR232 optional FunctionGemma review in parallel; do not merge overlapping snapshots or distribute an APK until exact-head validation and artifact verification pass.",
     "last_validation": {
       "build386_android_run": "50259356430",
       "build386_android_conclusion": "failure",
@@ -80,12 +80,13 @@
       "build387_conversation_handoff_fix": "Committed 1a9bab958540a52d4a4f46cf40cd98f2b9d3633d: openChat preserves save/load failure state instead of clearing it after conversation switch. Exact-head CI pending.",
       "build387_followup": "ConversationStore provenance budget, first-run prompt preference versioning, delayed READ_SMS owner-session revalidation, retained search filter, and reviewed-sender SMS fallback committed. Exact-head CI pending.",
       "build387_continuity_schema": "Previous CI run 50323354253 failed before Gradle because status was not in the validator's evidence vocabulary and check entries did not reference the candidate code head. Corrected to INTEGRATION_CANDIDATE_CHECKS_RUNNING with exact code head aaa6a8cf4dbf07f947a6ca053622fbc68ca1224a.",
-      "build387_conversation_bound_replies": "Committed 2a13b030e0cb6a102270f72b57469e6e743e83ad: openChat cancels the prior reply and cancellation/error/finally handlers are scoped to the originating conversation. Exact-head CI pending."
+      "build387_conversation_bound_replies": "Committed 2a13b030e0cb6a102270f72b57469e6e743e83ad: openChat cancels the prior reply and cancellation/error/finally handlers are scoped to the originating conversation. Exact-head CI pending.",
+      "build387_failed_save_switch_guard": "Committed 74f5ffda: aborts conversation navigation when saving the active transcript fails or reports a store error, preserving the current conversation ID and in-memory transcript; new exact-head CI pending."
     },
-    "code_head_before_ledger_commit": "2a13b030e0cb6a102270f72b57469e6e743e83ad",
-    "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+    "code_head_before_ledger_commit": "74f5ffda692571474efb2758cdb6a8c1ae39dd48",
+    "base_sha": "5a9aebe42ba0887e8b9835565b41ee45b9c7fadc",
     "ahead_behind": {
-      "ahead": 222,
+      "ahead": 262,
       "behind": 0
     },
     "owner_gates": [
