@@ -19,7 +19,7 @@ object DiagnosticExportRedactor {
     private val cookieHeader = Regex("(?im)(\\b(?:cookie|set-cookie)\\s*:\\s*)[^\\r\\n]+")
     private val basicCredential = Regex("(?i)\\b(Basic\\s+)[A-Za-z0-9+/=]{8,}")
     private val credentialAssignment = Regex(
-        "(?i)([\"']?(?:api[_-]?key|x-api-key|access[_-]?token|refresh[_-]?token|client[_-]?secret|token|secret|private[_-]?key|session[_-]?id|password|passwd)[\"']?\\s*[:=]\\s*)(?:\"[^\"]*\"|'[^']*'|[^\\s,;<>]+)"
+        "(?i)([\"']?(?:api[_-]?key|x-api-key|access[_-]?token|refresh[_-]?token|client[_-]?secret|token|secret|private[_-]?key|session[_-]?id|password|passwd)[\"']?\\s*[:=]\\s*)(?:\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\])*'|[^\\s,;<>]+)"
     )
     private val queryCredential = Regex(
         "(?i)([?&](?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|token|password)=)[^&#\\s]+"
