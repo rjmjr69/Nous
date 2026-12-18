@@ -51,6 +51,7 @@ class KiloFreeOnlineProviderPolicyTest {
         assertNull(request.header("Authorization"))
         assertEquals(2, messages.length())
         assertEquals("current question", messages.getJSONObject(1).getString("content"))
+        assertEquals(2048, JSONObject(body).getInt("max_tokens"))
         assertFalse(body.contains("old private conversation"))
         assertFalse(body.contains("assistant memory"))
         assertFalse(body.contains("PRIVATE MEMORY"))
