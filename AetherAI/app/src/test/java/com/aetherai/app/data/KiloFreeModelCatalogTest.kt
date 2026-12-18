@@ -32,13 +32,13 @@ class KiloFreeModelCatalogTest {
     }
 
     @Test fun restoredCatalogRevalidatesEveryPricingDimension() {
-        val valid = """[{\"id\":\"upstage/solar-mini-4-5-free\",\"name\":\"Solar\",\"isFree\":true,\"contextLength\":32000,\"maxCompletionTokens\":2048,\"mayTrainOnYourPrompts\":true,\"pricing\":{\"prompt\":\"0\",\"completion\":\"0\",\"request\":\"0\"}}]"""
+        val valid = """[{"id":"upstage/solar-mini-4-5-free","name":"Solar","isFree":true,"contextLength":32000,"maxCompletionTokens":2048,"mayTrainOnYourPrompts":true,"pricing":{"prompt":"0","completion":"0","request":"0"}}]"""
         assertEquals(listOf("upstage/solar-mini-4-5-free"), KiloFreeModelCatalog.parseCachedCatalog(valid).map { it.id })
-        val legacyWithoutPricing = """[{\"id\":\"solar/model:free\",\"name\":\"Solar\",\"isFree\":true}]"""
+        val legacyWithoutPricing = """[{"id":"solar/model:free","name":"Solar","isFree":true}]"""
         assertTrue(KiloFreeModelCatalog.parseCachedCatalog(legacyWithoutPricing).isEmpty())
-        val nowPaid = """[{\"id\":\"solar/model:free\",\"name\":\"Solar\",\"isFree\":true,\"pricing\":{\"prompt\":\"0\",\"completion\":\"0.00001\"}}]"""
+        val nowPaid = """[{"id":"solar/model:free","name":"Solar","isFree":true,"pricing":{"prompt":"0","completion":"0.00001"}}]"""
         assertTrue(KiloFreeModelCatalog.parseCachedCatalog(nowPaid).isEmpty())
-        val unknownPrice = """[{\"id\":\"solar/model:free\",\"name\":\"Solar\",\"isFree\":true,\"pricing\":{\"prompt\":\"0\",\"completion\":\"unknown\"}}]"""
+        val unknownPrice = """[{"id":"solar/model:free","name":"Solar","isFree":true,"pricing":{"prompt":"0","completion":"unknown"}}]"""
         assertTrue(KiloFreeModelCatalog.parseCachedCatalog(unknownPrice).isEmpty())
     }
 
