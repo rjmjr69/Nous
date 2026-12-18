@@ -5503,7 +5503,7 @@ private fun NousApp(
             return
         }
         val phoneCmd = if (guestMode) null else DeviceCapabilities.parseVoiceOrTextPhoneCommand(userText)
-        val androidIntentTask = phoneCmd?.let(com.aetherai.app.agent.AndroidPhoneCommandCapabilityRouter::resolve)
+        val androidIntentTask = phoneCmd?.let { com.aetherai.app.agent.AndroidPhoneCommandCapabilityRouter.resolve(it) }
         if (androidIntentTask != null) {
             if (busy) return
             busy = true
