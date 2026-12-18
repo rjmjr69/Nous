@@ -166,6 +166,12 @@ class OpenAiCompatibleProvider(
             .put("model", model)
             .put("messages", messages)
             .put("temperature", 0.7)
+            .apply {
+                if (id == "kilo") {
+                    val advertisedMax = KiloFreeModelCatalog.modelFor(model)?.maxCompletionTokens ?: 1024
+                    put("max_tokens", advertisedMax.coerceIn(1, 2048))
+                }
+            }
             .put("stream", stream)
         if (id == "openrouter") {
             if (model.endsWith(":free", ignoreCase = true)) {
