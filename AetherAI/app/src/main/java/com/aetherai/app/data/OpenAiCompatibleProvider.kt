@@ -636,7 +636,7 @@ class QuotaAwareRouter(
                     providersWithRejectedCredentials.add(provider.id)
                 }
                 val canFailOver = options.automaticFallback &&
-                    ex.isQuotaOrAvailabilityIssue &&
+                    ex.isAutomaticFallbackEligible &&
                     index < eligibleRoutes.lastIndex
                 if (!canFailOver) {
                     throw ex
@@ -832,7 +832,7 @@ class QuotaAwareRouter(
                 }
                 val canFailOver = !emittedAnyChunk &&
                     options.automaticFallback &&
-                    ex.isQuotaOrAvailabilityIssue &&
+                    ex.isAutomaticFallbackEligible &&
                     index < eligibleRoutes.lastIndex
                 if (!canFailOver) {
                     throw ex
