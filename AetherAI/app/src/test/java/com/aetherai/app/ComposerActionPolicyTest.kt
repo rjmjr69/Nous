@@ -24,4 +24,26 @@ class ComposerActionPolicyTest {
     fun textAndAttachmentsKeepSendAsPrimaryAction() {
         assertTrue(shouldShowComposerSendAction(hasText = true, hasAttachments = true))
     }
+
+    @Test
+    fun voiceMenuRemainsAvailableWhenGuestCannotUseAttachmentsOrTools() {
+        assertTrue(
+            shouldShowComposerActionMenu(
+                allowAttachments = false,
+                allowTools = false,
+                enabled = true
+            )
+        )
+    }
+
+    @Test
+    fun disabledComposerWithoutOtherActionsHidesActionMenu() {
+        assertFalse(
+            shouldShowComposerActionMenu(
+                allowAttachments = false,
+                allowTools = false,
+                enabled = false
+            )
+        )
+    }
 }
