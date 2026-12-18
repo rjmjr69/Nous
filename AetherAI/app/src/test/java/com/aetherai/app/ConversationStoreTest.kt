@@ -12,6 +12,12 @@ class ConversationStoreTest {
     private fun store(root: java.io.File = tmp.root, gate: () -> Boolean = { true }) =
         ConversationStore(root, gate, TestConversationCipher())
 
+    @Test fun conversationSwitchAbortsWhenActiveSaveFails() {
+        assertTrue(ConversationSwitchPolicy.shouldAbortAfterSave(saveSucceeded = false, storeError = null))
+        assertTrue(ConversationSwitchPolicy.shouldAbortAfterSave(saveSucceeded = true, storeError = "Conversation index is unreadable."))
+        assertFalse(ConversationSwitchPolicy.shouldAbortAfterSave(saveSucceeded = true, storeError = null))
+    }
+
     @Test fun saveSearchRenameDelete() {
         val store = store()
         val id = store.newId()
