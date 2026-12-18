@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T23:20:00Z",
+  "updated_at_utc": "2026-12-18T23:45:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -488,7 +488,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Verify the repaired ledger with the exact-head continuity workflow, then resolve the PR mergeability/base discrepancy and security review findings before considering any merge.",
+  "next_action": "Complete docs-only PR docs/free-ai-resource-operations-20261218 into PR #230 after docs hygiene and continuity pass; then rerun exact-head parent Build388 checks. Keep monitoring PR #230 and #238 active Android/process-death runs; preserve Build380 and the Build381 signing blocker.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -2118,5 +2118,35 @@
       "117535f255772683229f0c51e58018fe93015686"
     ],
     "latest_pr_head": "9ae04bfeb43d61a1f96ff415987cc360960d9f9f"
+  },
+  "free_ai_resources": {
+    "status": "POLICY_UPDATED_DOCS_PR_VALIDATION_PENDING",
+    "canonical_policy": "docs/FREE_AI_DEVELOPMENT_ASSISTANCE.md",
+    "usage_log": "docs/FREE_AI_RESOURCE_USAGE_LOG.md",
+    "docs_branch": "docs/free-ai-resource-operations-20261218",
+    "docs_base_pr": 230,
+    "source_sha": "9c9dc557ed423e9e86230dd7df9758996a3587b5",
+    "mandatory_scope": "Every substantive NOUS engineering/research workstream evaluates and uses at least one suitable genuinely free model when safe/useful; high-risk work uses a second model family where available. Exceptions are logged.",
+    "proven_access": {
+      "gateway": "Kilo AI Gateway anonymous OpenAI-compatible chat completions",
+      "endpoint": "https://ai-gateway.kilo.ai/api/v1/chat/completions",
+      "model": "upstage/solar-mini-4-5-free",
+      "date": "2026-12-18",
+      "http_status": 200,
+      "user_cost": 0,
+      "is_byok": false,
+      "prompt_tokens": 500,
+      "completion_tokens": 900,
+      "upstream_estimate_usd": 0.00041,
+      "access": "No API key, account, BYOK, credits or billing setup"
+    },
+    "review_disposition": "Usable but output truncated at 900 tokens; incorporated only visible advisory findings after checking Kilo primary docs. Recursive Flint timed out; Nemotron returned an empty answer; neither counted as second review.",
+    "privacy_rule": "Public sanitized packets only; inspect exact model/provider training and retention flags. No secrets, private owner data, private diagnostics, signing material or unreleased security findings.",
+    "validation": {
+      "docs_hygiene": "pending",
+      "continuity": "pending",
+      "app_source_changed": false,
+      "parent_pr_ci_invalidated": false
+    }
   }
 }
