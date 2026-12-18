@@ -10,6 +10,7 @@
 - Explicit owner consent, disabled by default and restricted to an unlocked owner session.
 - Text-only Kilo requests that send only the latest user-authored message and a fixed NOUS notice.
 - Persistent per-installation request throttling and no paid fallback.
+- Selecting Kilo isolates the request to Kilo; it cannot automatically fail over to a different provider. Kilo can be a fallback only when another provider is selected, owner consent is enabled and the live Kilo catalog verifies the model.
 - Provider/model identity and privacy-risk labels in the provider settings.
 
 ## Hardening
