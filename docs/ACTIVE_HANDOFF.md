@@ -6,7 +6,7 @@
 
 **Independent review and remediation:** Upstage Solar Mini 4.5 returned a substantive review and identified that cached catalog restore trusted free-looking IDs without retaining/revalidating price dimensions. Build390 now persists pricing evidence and re-runs the strict parser on restore; legacy cache without pricing fails closed. The second reviewer attempt used an obsolete NVIDIA Nemotron model ID (HTTP 404); the gateway identified the replacement ID, but the retry was blocked by its concurrent-job limit. No successful second-model review is claimed.
 
-**Additional hardening:** Kilo catalog fetch now uses NOUS endpoint DNS validation and disables proxies; the Kilo completion output is capped at 2,048 tokens or the lower advertised model maximum. Tests now cover free model IDs without a `:free` suffix, exclusion of dynamic aliases, and cached-price revalidation.
+**Additional hardening:** Kilo catalog fetch now uses NOUS endpoint DNS validation and disables proxies; the Kilo completion output is capped at 2,048 tokens or the lower advertised model maximum. Selecting Kilo now isolates that request to Kilo, preventing automatic cross-provider or paid failover. Kilo can still serve as a fallback for another selected provider only with owner consent and a fresh verified-free catalog. Tests cover free model IDs without a `:free` suffix, exclusion of dynamic aliases, cached-price revalidation, output caps and route isolation.
 
 **Build390 / 1.10.336 / versionCode 390:** Existing branch implementation includes live model discovery, owner consent default-off, owner-session gate, text-only minimal prompt construction, local request throttle and no paid fallback. This remains a candidate, not a release.
 
