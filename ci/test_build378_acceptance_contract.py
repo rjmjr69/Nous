@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Regression contracts for restore, updater, AppFunctions and release fixes."""
-# Build388 GUI refinement: verify compact composer behavior and minified Full/Lite packaging.
+# Build389 GUI refinement: verify compact composer behavior and minified Full/Lite packaging.
 from pathlib import Path
 import unittest
 
@@ -59,8 +59,8 @@ class BuildAcceptanceContractTest(unittest.TestCase):
 
     def test_candidate_build_identity_is_build388(self):
         gradle = source("AetherAI/app/build.gradle.kts")
-        self.assertIn("versionCode = 388", gradle)
-        self.assertIn('versionName = "1.10.334"', gradle)
+        self.assertIn("versionCode = 389", gradle)
+        self.assertIn('versionName = "1.10.335"', gradle)
 
     def test_sms_access_is_least_privilege_and_never_uses_smsmanager(self):
         manifest = source("AetherAI/app/src/main/AndroidManifest.xml")
