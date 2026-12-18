@@ -4559,11 +4559,21 @@ private fun NousApp(
             if (saved.isFailure || store.lastReadError != null) error = saved.exceptionOrNull()?.message ?: store.lastReadError
         }
     }
+    var activeReplyJob by remember { mutableStateOf<Job?>(null) }
+    var pausedThoughtDraft by remember { mutableStateOf<String?>(null) }
+    var pausedThoughtMsgId by remember { mutableStateOf<Long?>(null) }
+
+
     fun openChat(id: String?) {
         if (guestMode) return
+        // A reply belongs to the conversation that started it. Cancel before replacing its transcript.
+        activeReplyJob?.cancel()
+        activeReplyJob = null
+        busy = false
+        pausedThoughtDraft = null
+        pausedThoughtMsgId = null
+        // Capture save/load errors before later store reads can reset the error field.
         val saved = runCatching { store.save(conversationId, messages.toList()) }
-        // Capture the save result before load/list reset ConversationStore.lastReadError.
-        // A failed handoff must remain visible; silently clearing it can hide lost messages.
         val saveError = saved.exceptionOrNull()?.message ?: store.lastReadError
         val loaded = if (id == null) emptyList() else store.load(id)
         val loadError = store.lastReadError
@@ -4572,15 +4582,11 @@ private fun NousApp(
         pendingImages = emptyList(); draft = ""
         error = loadError ?: saveError
         if (selectedTab != "Chat") {
-            if (tabHistory.lastOrNull() != selectedTab) tabHistory.add(selectedTab)
+            if (tabHistory.lastOrNull() != "Chat") tabHistory.add(selectedTab)
             selectedTab = "Chat"
         }
         chats = store.list()
     }
-
-    var activeReplyJob by remember { mutableStateOf<Job?>(null) }
-    var pausedThoughtDraft by remember { mutableStateOf<String?>(null) }
-    var pausedThoughtMsgId by remember { mutableStateOf<Long?>(null) }
 
     fun interruptThinking() {
         focusManager.clearFocus(force = true)
@@ -4642,6 +4648,7 @@ private fun NousApp(
             pausedThoughtDraft = null
             pausedThoughtMsgId = null
         }
+        val requestConversationId = conversationId
         activeReplyJob = scope.launch {
             val streamMsgId = if (resumePartialThought != null && pausedThoughtMsgId != null) {
                 pausedThoughtMsgId ?: System.nanoTime()
@@ -5185,16 +5192,19 @@ private fun NousApp(
                     pendingAutoSpeakReply = latestAccumulated
                 }
             } catch (_: CancellationException) {
-                if (latestAccumulated.isNotBlank()) {
-                    pausedThoughtDraft = latestAccumulated
-                }
-                val cancelledIndex = messages.indexOfLast { it.id == streamMsgId }
-                if (cancelledIndex >= 0) {
-                    messages[cancelledIndex] = messages[cancelledIndex].copy(
-                        text = latestAccumulated.ifBlank { "Request cancelled." }
-                    )
+                if (conversationId == requestConversationId) {
+                    if (latestAccumulated.isNotBlank()) {
+                        pausedThoughtDraft = latestAccumulated
+                    }
+                    val cancelledIndex = messages.indexOfLast { it.id == streamMsgId }
+                    if (cancelledIndex >= 0) {
+                        messages[cancelledIndex] = messages[cancelledIndex].copy(
+                            text = latestAccumulated.ifBlank { "Request cancelled." }
+                        )
+                    }
                 }
             } catch (e: Exception) {
+                if (conversationId == requestConversationId) {
                 val providerFailure = e as? com.aetherai.app.data.ProviderException
                 providerFailure?.let { failure ->
                     providerLiveErrors[failure.providerId] = (providerLiveErrors[failure.providerId] ?: 0) + 1
@@ -5227,9 +5237,12 @@ private fun NousApp(
                 } else {
                     error = e.message ?: "Something went wrong."
                 }
+                }
             } finally {
-                busy = false
-                activeReplyJob = null
+                if (conversationId == requestConversationId) {
+                    busy = false
+                    activeReplyJob = null
+                }
             }
         }
     }
