@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T08:09:00Z",
+  "updated_at_utc": "2026-12-18T08:14:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,37 +37,37 @@
     "pr": 230,
     "url": "https://github.com/rjmjr69/Nous/pull/230",
     "branch": "feature/gui-redesign-20261217",
-    "head_sha": "260822235955a682a183df6e90734e41a84218b9",
-    "code_head": "260822235955a682a183df6e90734e41a84218b9",
+    "head_sha": "b1c40ab6dab39bb2588373ff97ac869a754e1c9b",
+    "code_head": "b1c40ab6dab39bb2588373ff97ac869a754e1c9b",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "main_is_ancestor": true,
     "purpose": "Build384: keyless-first Gemini Nano chat/setup recovery, Adaptive Flow GUI, truthful Copy Chat provenance and minified debuggable Full/Lite test APKs.",
-    "status": "BUILD384_EXACT_HEAD_VALIDATION_PENDING",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "ahead_behind": {
-      "ahead": 0,
+      "ahead": 157,
       "behind": 0
     },
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8, APK size gate and artifact upload",
         "status": "pending",
-        "head_sha": "260822235955a682a183df6e90734e41a84218b9"
+        "head_sha": "b1c40ab6dab39bb2588373ff97ac869a754e1c9b"
       },
       {
         "name": "Process-death/no-replay",
-        "status": "pending",
-        "head_sha": "260822235955a682a183df6e90734e41a84218b9"
+        "status": "in_progress",
+        "head_sha": "b1c40ab6dab39bb2588373ff97ac869a754e1c9b"
       },
       {
         "name": "Docs hygiene",
-        "status": "pending",
-        "head_sha": "260822235955a682a183df6e90734e41a84218b9"
+        "status": "success",
+        "head_sha": "b1c40ab6dab39bb2588373ff97ac869a754e1c9b"
       },
       {
         "name": "Agent continuity",
         "status": "pending",
-        "head_sha": "260822235955a682a183df6e90734e41a84218b9"
+        "head_sha": "b1c40ab6dab39bb2588373ff97ac869a754e1c9b"
       }
     ],
     "artifacts": {
@@ -83,11 +83,11 @@
       "Resolve PR review/merge gates and merge only after current-main integration",
       "Run exact resulting-main checks and build mainline APKs"
     ],
-    "code_head_before_ledger_commit": "1f78ba76c82bff320daf94c0b0353d1443b055d3",
+    "code_head_before_ledger_commit": "b1c40ab6dab39bb2588373ff97ac869a754e1c9b",
     "known_regressions": [
       "Free Only must fail closed for Groq without verified account-level free billing; a test incorrectly expected its static presets to qualify."
     ],
-    "next_action": "Run all Build383 validation gates on the final candidate head after the acceptance-contract correction and handoff/ledger update; inspect failures, then retrieve and verify Full/Lite APK artifacts before merge or distribution.",
+    "next_action": "Run exact-head Build384 Full/Lite tests, lint, minified APK size gate and process-death/no-replay; inspect R8 diagnostics and verify APK metadata before any merge or distribution.",
     "last_validation": {
       "build383_android_run": "50247815414",
       "conclusion": "in_progress",
@@ -463,7 +463,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Run all Build384 exact-head gates; inspect minified debug APK sizes and R8 mappings; retrieve and verify Full/Lite artifacts only if the size gate passes; then continue controlled permission-safety and capability branch reconciliation. Do not merge until all exact-head gates and owner-required review gates pass.",
+  "next_action": "Correct the Build384 candidate ledger, rerun exact-head Full/Lite tests, lint, minified debug APK size and process-death/no-replay; download and verify both APKs only after the size gate passes, then continue controlled integration of permission-safety and capability branches.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -1784,9 +1784,9 @@
   "latest_owner_update": {
     "date": "2026-12-18",
     "pr": 230,
-    "branch_head": "260822235955a682a183df6e90734e41a84218b9",
-    "code_head": "260822235955a682a183df6e90734e41a84218b9",
-    "summary": "Build383 exact-head tests, lint, Release R8, APK assembly and SBOM passed, but Lite debug APK was 31,203,195 bytes against 29,360,128-byte budget. Build384 advances to 1.10.330/code384, enables R8/resource shrinking for debuggable Full/Lite APKs, and triggers process-death validation for Gradle build changes.",
+    "branch_head": "b1c40ab6dab39bb2588373ff97ac869a754e1c9b",
+    "code_head": "b1c40ab6dab39bb2588373ff97ac869a754e1c9b",
+    "summary": "Build383 Full/Lite tests, lint, Release R8, APK assembly and SBOM passed, but Lite debug APK exceeded its 28 MiB budget by 1,843,067 bytes. Build384 enables R8/resource shrinking for debuggable Full/Lite APKs and adds process-death workflow coverage. Initial CI stopped at the ledger status validator before Gradle; correcting that state now.",
     "exact_head_validation": "pending"
   },
   "latest_observed_main_sha": "7620309b892801d5dce76bdd8e264dc3afe0a248",
@@ -1815,15 +1815,15 @@
     {
       "pr": 230,
       "branch": "feature/gui-redesign-20261217",
-      "head_sha": "260822235955a682a183df6e90734e41a84218b9",
-      "status": "build384_minified_debug_exact_head_validation_pending",
+      "head_sha": "b1c40ab6dab39bb2588373ff97ac869a754e1c9b",
+      "status": "build384_exact_head_validation_pending",
       "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
       "repair_summary": "Build383 keyless-first chat/setup and GUI candidate; Build383 CI tests/lint/R8/assembly passed but Lite debug APK exceeded size budget. Build384 enables R8 and resource shrinking for debuggable APKs and adds process-death workflow coverage.",
-      "code_head": "260822235955a682a183df6e90734e41a84218b9",
+      "code_head": "b1c40ab6dab39bb2588373ff97ac869a754e1c9b",
       "validation": {
         "android_ci": "pending",
-        "process_death": "pending",
-        "docs_hygiene": "pending",
+        "process_death": "in_progress",
+        "docs_hygiene": "success",
         "continuity": "pending",
         "apk": "not_uploaded",
         "galaxy_s23_acceptance": "pending"
@@ -1869,10 +1869,10 @@
     }
   ],
   "gui_redesign_workstream": {
-    "status": "build384_minified_debug_exact_head_validation_pending",
+    "status": "build384_exact_head_validation_pending",
     "branch": "feature/gui-redesign-20261217",
     "pr": 230,
-    "head_sha": "260822235955a682a183df6e90734e41a84218b9",
+    "head_sha": "b1c40ab6dab39bb2588373ff97ac869a754e1c9b",
     "base_main_sha": "5a9aebe42ba0887e8b9835565b41ee45b9c7fadc",
     "ahead": 63,
     "behind": 0,
@@ -1893,8 +1893,8 @@
     ],
     "validation": {
       "android_ci": "pending",
-      "process_death": "pending",
-      "docs_hygiene": "pending",
+      "process_death": "in_progress",
+      "docs_hygiene": "success",
       "continuity": "pending",
       "visual_screenshots": "not_obtained",
       "galaxy_s23_acceptance": "pending",
@@ -1902,7 +1902,7 @@
     },
     "known_prior_failure": "Intermediate Build381 head failed Full/Lite Kotlin compilation due to a missing AnimatedVisibility import; corrected before current exact-head validation.",
     "next_action": "Validate Build384 minified debuggable Full/Lite APKs and process-death recovery; verify artifact metadata and owner-device acceptance before merge.",
-    "code_head_sha": "260822235955a682a183df6e90734e41a84218b9"
+    "code_head_sha": "b1c40ab6dab39bb2588373ff97ac869a754e1c9b"
   },
   "copy_chat_diagnostics": {
     "policy": "docs/COPY_CHAT_DIAGNOSTICS_POLICY.md",
