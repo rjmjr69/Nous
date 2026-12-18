@@ -97,3 +97,19 @@ Still not complete:
 - Retained all four routing choices (Smart, Free Only, Fastest, Reasoning) inside the conversation overflow menu; the currently active choice is displayed as a disabled heading and selecting a mode preserves the existing state/persistence behavior.
 - This reduces always-visible controls without deleting a capability or changing provider routing semantics.
 - Still required: exact-head Full/Lite CI and APK size gates, process-death/no-replay, same-viewport screenshots, compact/expanded layout review, accessibility checks and physical Galaxy S23 owner acceptance.
+
+## Build388 — composer and input-state refinement (2026-12-18)
+
+**Branch:** `feature/gui-redesign-20261217`  
+**Application version:** `1.10.334` / versionCode `388`  
+**Implementation:** `63291a84ce9465b0d40aafb83a495b4b88df1ae4`, `fbbac391ea1318d3487786f427048a3f5871a795`  
+**Test:** `2ace06a2827a29c30d0d0d25e07f248d6cf42f44`
+
+The composer now has one state-aware trailing primary action:
+- Empty draft: Voice input.
+- Draft text or pending attachments: Send.
+- Active response: Stop.
+
+Voice input remains available from the same contextual attachments/tools menu while text is being drafted. Photos, files, voice and tools stay grouped in that one menu. Primary actions expose explicit TalkBack names. Added unit coverage for the empty, text-only, attachment-only and combined states.
+
+This is a focused interaction refinement, not a complete visual acceptance milestone. No new dependencies or permissions were introduced. Existing NOUS identity remains unchanged; assistant-face selection is intentionally deferred to the owner. Exact-head CI, visual before/after captures, adaptive-size/accessibility checks and Galaxy S23 acceptance remain pending.
