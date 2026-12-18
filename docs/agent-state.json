@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T01:48:00Z",
+  "updated_at_utc": "2026-12-18T07:25:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,13 +37,13 @@
     "pr": 230,
     "url": "https://github.com/rjmjr69/Nous/pull/230",
     "branch": "feature/gui-redesign-20261217",
-    "head_sha": "ee5a86db3b7ce383dc56d44b68b0ce58b49f0ac8",
-    "code_head": "af51a380f3131196e64433856ca1b89e7156ab2c",
+    "head_sha": "6ccfca8473f2f694a4c2d77d65c3d54fd69f7cc5",
+    "code_head": "4f5fd5763166d68a472ab5ef8c5ddf023101fefc",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "main_is_ancestor": true,
     "purpose": "Build381 Adaptive Flow GUI, owner-initiated Copy Chat provenance and forensic repair of route errors/tool outcome/source trace/redaction.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
+    "status": "BUILD383_EXACT_HEAD_VALIDATION_REQUIRED",
     "ahead_behind": {
       "ahead": 138,
       "behind": 0
@@ -97,11 +97,17 @@
     ],
     "code_head_before_ledger_commit": "ee5a86db3b7ce383dc56d44b68b0ce58b49f0ac8",
     "known_regressions": [
-      "Build381 lacks the Build380 Gemini Nano provider and keyless-first startup selection.",
-      "Build381 retains the local-model setup dialog but no longer calls KeylessSetupPromptPolicy from the normal chat failure path; the dialog trigger is unreachable.",
       "Free Only must fail closed for Groq without verified account-level free billing; a test incorrectly expected its static presets to qualify."
     ],
-    "next_action": "Validate Build382 Gemini Nano provider, bounded request policy, first-run local setup prompt and Free Only routing on exact head; resolve any Full/Lite build/test failures before producing APKs."
+    "next_action": "Run exact-head Build383 Full/Lite unit tests, lint, APK assembly, process-death/no-replay, docs hygiene and continuity. Inspect failures and only publish APKs after artifact provenance, package IDs, version, sizes and SHA-256 are verified. Keep PR draft/unmerged until all gates pass.",
+    "last_validation": {
+      "build382_android_run": "50245287493",
+      "conclusion": "success",
+      "failure": "ProviderAccountLinkerTest.allBuiltInProvidersHaveAuthMetadata; gemini_nano missing from auth metadata catalog",
+      "full_tests": "914/915",
+      "process_death_run": "50245287400",
+      "note": "Process-death pass is on the prior Build382 head and must be rerun for Build383."
+    }
   },
   "component_branch_evidence": {
     "gui_pr": 155,
