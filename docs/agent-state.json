@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T08:14:00Z",
+  "updated_at_utc": "2026-12-18T08:15:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -50,24 +50,29 @@
     },
     "checks": [
       {
-        "name": "Android Full/Lite tests, lint, R8, APK size gate and artifact upload",
-        "status": "pending",
-        "head_sha": "b1c40ab6dab39bb2588373ff97ac869a754e1c9b"
+        "name": "Android Full/Lite tests, debug R8, size gate and artifact upload",
+        "status": "in_progress",
+        "head_sha": "b1c40ab6dab39bb2588373ff97ac869a754e1c9b",
+        "run_id": "50254654286"
       },
       {
         "name": "Process-death/no-replay",
         "status": "in_progress",
-        "head_sha": "b1c40ab6dab39bb2588373ff97ac869a754e1c9b"
+        "head_sha": "b1c40ab6dab39bb2588373ff97ac869a754e1c9b",
+        "run_id": "50254654344"
       },
       {
         "name": "Docs hygiene",
         "status": "success",
-        "head_sha": "b1c40ab6dab39bb2588373ff97ac869a754e1c9b"
+        "head_sha": "b1c40ab6dab39bb2588373ff97ac869a754e1c9b",
+        "run_id": "50254654349"
       },
       {
         "name": "Agent continuity",
-        "status": "pending",
-        "head_sha": "b1c40ab6dab39bb2588373ff97ac869a754e1c9b"
+        "status": "failure",
+        "head_sha": "b1c40ab6dab39bb2588373ff97ac869a754e1c9b",
+        "run_id": "50254654286",
+        "note": "Initial Build384 run found stale status enum in this ledger; corrected in this commit, rerun required."
       }
     ],
     "artifacts": {
@@ -87,13 +92,16 @@
     "known_regressions": [
       "Free Only must fail closed for Groq without verified account-level free billing; a test incorrectly expected its static presets to qualify."
     ],
-    "next_action": "Run exact-head Build384 Full/Lite tests, lint, minified APK size gate and process-death/no-replay; inspect R8 diagnostics and verify APK metadata before any merge or distribution.",
+    "next_action": "Rerun source verification, agent continuity, Full/Lite tests, lint, debug/release R8, APK size checks and process-death/no-replay on the post-ledger commit; retrieve and verify artifacts only if every gate passes. Then reconcile permission, capability and dependency workstreams against current main.",
     "last_validation": {
-      "build383_android_run": "50247815414",
-      "conclusion": "in_progress",
-      "failure": "Stale acceptance contract asserted Build382 / 1.10.328; corrected in commit 1f78ba76c82bff320daf94c0b0353d1443b055d3",
-      "process_death_run": "50247815401",
-      "note": "Process-death run was executing against preceding candidate SHA; latest exact-head rerun required."
+      "build383_android_run": "50248047466",
+      "build383_conclusion": "failure",
+      "build383_failure": "Lite debug APK 31,203,195 bytes exceeded 29,360,128-byte budget; R8 had only been applied to release variants.",
+      "build384_android_run": "50254654286",
+      "build384_process_death_run": "50254654344",
+      "build384_docs_run": "50254654349",
+      "build384_continuity_run": "50254654286",
+      "note": "Build384 exact-head validation initially failed source verification because candidate.status used an unrecognized value; corrected to INTEGRATION_CANDIDATE_CHECKS_RUNNING. Re-run required after this ledger commit."
     }
   },
   "component_branch_evidence": {
