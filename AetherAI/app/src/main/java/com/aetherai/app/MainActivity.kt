@@ -3701,6 +3701,15 @@ private fun NousApp(
     var localFallbackEnabled by localFallbackEnabledState
     val importedLocalModelsState = remember { mutableStateOf(LocalDeviceProvider.listImportedModels(context)) }
     var importedLocalModels by importedLocalModelsState
+    // First-run setup is offered once in Full when the owner has no imported local model.
+    // This is an offer only: no file picker, download, or storage write starts automatically.
+    LaunchedEffect(LocalEngineHolder.isAvailable, importedLocalModels.isEmpty()) {
+        val alreadyPrompted = prefs.getBoolean("keyless_local_setup_prompt_seen", false)
+        if (LocalEngineHolder.isAvailable && importedLocalModels.isEmpty() && !alreadyPrompted) {
+            prefs.edit().putBoolean("keyless_local_setup_prompt_seen", true).apply()
+            showLocalAiSetupPromptDialog = true
+        }
+    }
     val localEngineStatusState = remember { mutableStateOf(LocalEngineHolder.currentStatusLabel()) }
     var localEngineStatus by localEngineStatusState
     val showLocalAiAdvantagesDialogState = remember { mutableStateOf(false) }
