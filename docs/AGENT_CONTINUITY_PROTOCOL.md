@@ -169,3 +169,7 @@ A session is not handoff-ready until:
 - the next action is executable without asking the owner to repeat context.
 
 **If an agent has insufficient time, it must stop at a safe checkpoint and write the handoff before doing more speculative work.**
+
+## Production change control — owner direction 2026-12-18
+
+See [Production Change Control](PRODUCTION_CHANGE_CONTROL.md). Search and resume existing work before creating a branch. A new branch must start from live main and receive a focused PR in the same work session; no build-number branches, orphan branches or idle experiments. Preserve unique commits when porting stale work. One coherent outcome per PR; serialize edits to high-conflict files. Freeze exact heads during CI; new commits invalidate prior checks, reviews and artifacts. Require current-main reconciliation, resolved/dispositioned blocking review threads and an independent human approval. Merge one PR at a time and verify exact-main post-merge CI. Owner-reported device regressions block promotion even when CI is green. Build380 Full is the known-good user-tested Q&A baseline; Build387 remains blocked pending repair and owner retest.
