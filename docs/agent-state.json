@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T17:58:00Z",
+  "updated_at_utc": "2026-12-18T17:59:30Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,41 +37,41 @@
     "pr": 238,
     "url": "https://github.com/rjmjr69/Nous/pull/238",
     "branch": "build381/recovery-candidate-20261218",
-    "head_sha": "16062dd423e967d0f77db86947772937a092d2d7",
-    "code_head_before_ledger_commit": "16062dd423e967d0f77db86947772937a092d2d7",
+    "head_sha": "72588c2663e77f77b1239bbdbe4424125220e14f",
+    "code_head_before_ledger_commit": "72588c2663e77f77b1239bbdbe4424125220e14f",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "main_is_ancestor": true,
     "purpose": "Genuine Build381 recovery candidate: Build381 GUI/provenance, Gemini Nano keyless startup, configured-provider recovery when no preference exists, owner-controlled first-run setup, unsupported-capability fallback and corrected model-guide layout.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "ahead_behind": {
-      "ahead": 5,
+      "ahead": 6,
       "behind": 0
     },
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8 and APK assembly",
-        "status": "pending",
-        "head_sha": "16062dd423e967d0f77db86947772937a092d2d7",
-        "run_id": "50354889003"
+        "status": "in_progress",
+        "head_sha": "72588c2663e77f77b1239bbdbe4424125220e14f",
+        "run_id": "50355011378"
       },
       {
         "name": "Process-death/no-replay",
         "status": "in_progress",
-        "head_sha": "16062dd423e967d0f77db86947772937a092d2d7",
-        "run_id": "50354889066"
+        "head_sha": "72588c2663e77f77b1239bbdbe4424125220e14f",
+        "run_id": "50355011357"
       },
       {
         "name": "Docs hygiene",
-        "status": "queued",
-        "head_sha": "16062dd423e967d0f77db86947772937a092d2d7",
-        "run_id": "50354889270"
+        "status": "success",
+        "head_sha": "72588c2663e77f77b1239bbdbe4424125220e14f",
+        "run_id": "50355011263"
       },
       {
         "name": "Agent continuity",
-        "status": "in_progress",
-        "head_sha": "16062dd423e967d0f77db86947772937a092d2d7",
-        "run_id": "50354888988"
+        "status": "success",
+        "head_sha": "72588c2663e77f77b1239bbdbe4424125220e14f",
+        "run_id": "50355011488"
       }
     ],
     "owner_gates": [
@@ -79,7 +79,8 @@
       "Finish process-death/no-replay, docs hygiene and continuity on the candidate.",
       "Retrieve Full/Lite APKs and verify versionCode 381, package identity, sizes, SHA-256 and source provenance.",
       "Owner tests Build381 over Build380: first-run prompt, ordinary Q&A, Nano unavailable/available path, configured-provider fallback and guide layout.",
-      "Obtain independent review and satisfy repository merge requirements; then verify resulting main SHA and APKs."
+      "Obtain independent review and satisfy repository merge requirements; then verify resulting main SHA and APKs.",
+      "Confirm Build381 APK signing certificate SHA-256 matches the Build380 baseline before claiming in-place upgrade compatibility."
     ]
   },
   "component_branch_evidence": {
@@ -449,7 +450,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Complete PR #238 exact-code-head Android Full/Lite, process-death, docs hygiene and continuity checks; inspect any failures, fix and rerun before retrieving and verifying the versionCode 381 APK pair.",
+  "next_action": "Complete PR #238 exact-head Android Full/Lite, process-death, docs hygiene and continuity checks; verify APK versionCode, package IDs, size, SHA-256 and signing certificate against Build380 before owner installation.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
