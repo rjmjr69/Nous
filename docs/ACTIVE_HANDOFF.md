@@ -12,9 +12,9 @@
 
 **Privacy contract:** Only the latest user-authored text and a fixed NOUS identity notice are sent. No prior conversation, private memory/system prompt, device context, files, images, attachments, tools or API keys. Catalog `mayTrainOnYourPrompts` defaults to true when missing and is displayed conservatively. Some upstream providers may log prompts or use them to improve services. Owner must not send confidential, personal, financial, health or security-sensitive information.
 
-**Validation:** Exact-head Android Full/Lite, lint, R8, size, process-death/no-replay, docs hygiene and continuity remain pending for the final code head. No APK, checksum, signature or owner-device acceptance is claimed. Build380 remains the protected known-good Q&A fallback.
+**Validation:** PR #243 is Draft, based on PR #230's Build389 branch. Latest source/code checkpoint before this handoff sync is `7e5e116dfddd9f2d0c533ecb9e2c4ab909ff4af0`. Docs hygiene passed on an earlier PR #243 head (`50413622132`), but no Android Full/Lite or process-death run has been triggered for this stacked PR head because the build workflow is main-targeted. No APK, checksum, signature or owner-device acceptance is claimed. Build380 remains the protected known-good Q&A fallback.
 
-**Next actions:** create/refresh the Draft implementation PR, run exact-head CI, inspect compiler/test findings, independently verify catalog/parser/cache/consent/quota/privacy behavior, and only then verify Full/Lite artifacts and owner handset Q&A/setup acceptance.
+**Next actions:** (1) reconcile with PR #230; after its approved integration into main, rebase/port Build390 onto current main so Android Full/Lite and process-death workflows run on the actual integration base; (2) inspect exact-head tests and lint; (3) complete a second independent model review when an eligible model route is available; (4) verify Full/Lite artifacts, metadata/signature/SHA-256/provenance and owner handset Q&A/setup acceptance. Do not claim Build390 validated before those gates.
 
 ---
 
