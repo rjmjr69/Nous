@@ -931,3 +931,20 @@ The first PR #236 Full unit-test run (`50341216452`) completed 878 tests and fou
 
 Corrected both regression tests to use a configured free-tier Gemini route (`gemini-2.5-flash`) and a test key. They still assert that an unsupported Gemini Nano route falls back in both unary and streaming paths, with streaming fallback occurring before the first emitted chunk. New exact-head Android CI run `50342360063` is in progress on head `b39b1f2c96886d2bd155da7d975be29410e74917`; Docs hygiene run `50342359971` is queued. The earlier Android failure is superseded for validation purposes but remains recorded as the reason for the fixture correction. No APK was produced from the failed run.
 
+
+
+## PR #237 expanded — verified starter download restored to first-run setup (2026-12-18 16:54 UTC)
+
+PR #237 now carries the complete first-run setup path from the owner-tested Build380 reference, not just the preference-state correction.
+
+- New head: `b8c173b4df90bc40a9e139959d1ea652df63a323`; six commits ahead / zero behind PR #230's stack base `acab360876118eb29a4bbbdb335b61256cfaaa50`; five changed files.
+- First-run setup uses the v3 prompt key, re-offering the revised setup once after upgrade. The provider-failure catch no longer marks it seen before dialog display.
+- The setup prompt's primary model-guide action now reads **Download Starter · 347 MB** and opens the guide.
+- Restored the verified Qwen3 0.6B INT4 starter downloader: fixed HTTPS Hugging Face source, exact expected size `347,251,840` bytes, pinned SHA-256 `2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139`, private model storage, 512 MB free-space reserve, partial-file cleanup, cancellation disconnect, and serialized transfers.
+- Download remains explicit: Wi-Fi/unmetered is the default; a separate confirmation explicitly permits mobile data (347 MB). No automatic download on launch.
+- Restored the Build380 guide layout correction: full-width vertically stacked Download Starter, Import Existing Model and Benefits actions, with Close in the title area. This is the narrow-screen button collision fix the owner reported.
+- Added tests for metered-network consent and serialized download transfers. Docs hygiene run `50343061626` passed on this head.
+- Android Full/Lite CI was not triggered for this stacked PR base. It must be rebased onto current main after PR #230's Q&A regression is resolved; then exact-head Full/Lite, lint, process-death, docs and continuity gates must run. No APK or device acceptance is claimed.
+
+**Important stack relationship:** PR #237 depends on PR #230's GUI/local-runtime branch. Do not merge #237 to main independently or promote Build387. First close the parent PR's Q&A regression, then rebase the focused setup/download/UI changes onto live main and validate them there.
+
