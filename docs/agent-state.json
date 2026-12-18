@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T10:03:00Z",
+  "updated_at_utc": "2026-12-18T15:30:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+    "latest_observed_main_sha": "5a9aebe42ba0887e8b9835565b41ee45b9c7fadc",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -37,11 +37,11 @@
     "pr": 230,
     "url": "https://github.com/rjmjr69/Nous/pull/230",
     "branch": "feature/gui-redesign-20261217",
-    "head_sha": "bf5a20f998b4b8f9298b554b11c231ff219b8dde",
-    "code_head": "bf5a20f998b4b8f9298b554b11c231ff219b8dde",
+    "head_sha": "51ab18f74102b27f26653b124fa1c24fccbffd0b",
+    "code_head": "1a9bab958540a52d4a4f46cf40cd98f2b9d3633d",
     "base": "main",
     "purpose": "Build387: Build385 chat routing/setup recovery plus cleanly integrated Build386 least-privilege messaging and minified Full/Lite test APKs.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
+    "status": "BUILD387_HANDOFF_RELIABILITY_FIX_COMMITTED_CI_PENDING",
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8, APK size gate and artifact upload",
@@ -67,7 +67,7 @@
     "artifacts": {
       "status": "not_uploaded"
     },
-    "next_action": "Run all exact-head Build387 gates on code head bd4a643ea8885623a4742069649ccf2fd82da460. If source verification and continuity pass, inspect Gradle compile/test/lint/R8/size output; verify uploaded APK package IDs, version, hashes and signature before distribution.",
+    "next_action": "Run exact-head Full/Lite tests, lint, APK assembly, process-death/no-replay, docs hygiene and continuity on the latest PR #230 head. Inspect the current-head diagnostic/export, conversation storage and provider recovery findings in parallel; verify all artifacts before merge.",
     "last_validation": {
       "build386_android_run": "50259356430",
       "build386_android_conclusion": "failure",
@@ -76,7 +76,8 @@
       "build387_repair": "Restored clean Build385 MainActivity and applied PR223's six focused SMS/owner-confirmation hunks.",
       "build387_validation": "pending; earlier run on f9f7cf5789c0975052b2ea8edd5a93ee55103342 failed source/continuity validation because required exact-head ledger fields were missing. Ledger corrected for code head bd4a643ea8885623a4742069649ccf2fd82da460.",
       "build387_version_contract": "Fixed stale versionName assertion to 1.10.333 after first exact-head test caught it.",
-      "build387_packaging_guard": "First Build387 CI reached the source contracts; acceptance contract passed but minified debug APK guard still asserted Build386. Updated guard to Build387 / 1.10.333."
+      "build387_packaging_guard": "First Build387 CI reached the source contracts; acceptance contract passed but minified debug APK guard still asserted Build386. Updated guard to Build387 / 1.10.333.",
+      "build387_conversation_handoff_fix": "Committed 1a9bab958540a52d4a4f46cf40cd98f2b9d3633d: openChat preserves save/load failure state instead of clearing it after conversation switch. Exact-head CI pending."
     },
     "code_head_before_ledger_commit": "bf5a20f998b4b8f9298b554b11c231ff219b8dde",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
