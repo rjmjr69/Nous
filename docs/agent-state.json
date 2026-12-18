@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T23:37:40.262Z",
+  "updated_at_utc": "2026-12-18T23:38:05.174Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -493,7 +493,7 @@
     {
       "pr": 241,
       "branch": "docs/free-ai-resource-operations-20261218",
-      "head": "865344a6f625f7c4302d7713a798bb9dede139db",
+      "head": "dc9ae7b2e843bab96833ee77ed9f98ceb570b202",
       "base_sha": "9c9dc557ed423e9e86230dd7df9758996a3587b5",
       "ahead_behind": {
         "ahead": 17,
@@ -504,15 +504,13 @@
       "checks": [
         {
           "name": "Docs hygiene",
-          "status": "success",
-          "head_sha": "865344a6f625f7c4302d7713a798bb9dede139db",
-          "run_id": "50411589567",
-          "job_id": "155539115093"
+          "status": "unverified",
+          "note": "Previous pass 50411589567 was on prior head 865344a; final sync requires a new exact-head pass."
         },
         {
           "name": "Agent continuity",
           "status": "unverified",
-          "note": "Workflow is restricted to pull requests targeting main; this stacked docs PR targets the PR #230 feature branch."
+          "note": "Workflow only triggers for pull requests targeting main; validate state manually and rerun after integration."
         }
       ],
       "owner_gates": [
@@ -2391,7 +2389,7 @@
         "run_id": 50411255501,
         "sha": "54caf84178488f3b0dfe3443afe91fc64ab0f347"
       },
-      "docs_hygiene_current_head": "pending_after_state_and_handoff_sync",
+      "docs_hygiene_current_head": "pending_after_final_ledger_and_handoff_sync",
       "continuity": "not_triggered_for_child_pr_base_branch; main-only PR trigger. Parent #230 exact-head continuity passed on 9c9dc557; rerun after docs integration.",
       "app_source_changed": false,
       "parent_pr_ci_invalidated": false,
@@ -2402,7 +2400,7 @@
       }
     },
     "docs_pr": 241,
-    "docs_branch_head_before_ledger_commit": "865344a6f625f7c4302d7713a798bb9dede139db",
+    "docs_branch_head_before_ledger_commit": "dc9ae7b2e843bab96833ee77ed9f98ceb570b202",
     "catalog_audit": {
       "date": "2026-12-18",
       "http_status": 200,
