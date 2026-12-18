@@ -1053,3 +1053,21 @@ The conversation-switch save path now aborts the switch when `store.save` fails 
 - MainActivity now calls the tested policy before loading or selecting the destination conversation.
 - Source commits: `6a19e515f740279ba9e463cde8cb5b89054f7c6f`, `9c70a8479e99e24da9822a01c667face0421980e`, `919be3cdf61c423429c070f3fafeffebe2c6eb79`. Changelog records the test in `2d88b644631b22c0bfb7ab4c47b1e70045bb2f43`.
 - Exact-head CI must include these commits. The earlier run on `d9ecc82` is not evidence for these later source changes.
+
+---
+
+## 2026-12-18 — Build388 GUI continuation
+
+**PR:** [#230](https://github.com/rjmjr69/Nous/pull/230)  
+**Branch:** `feature/gui-redesign-20261217`  
+**Application identity:** `1.10.334` / versionCode `388`  
+**Composer source:** `63291a84ce9465b0d40aafb83a495b4b88df1ae4`  
+**Composer policy/test:** `fbbac391ea1318d3487786f427048a3f5871a795`, `2ace06a2827a29c30d0d0d25e07f248d6cf42f44`  
+**Changelog:** `8c2ece0046f8b0ff7c1bf959ce051f7687ec934c`  
+**GUI delivery plan:** `c6e158e8fcad716c1cf5750e6cd533a35b6266f9`
+
+The composer now presents one state-aware trailing primary action: Voice when the draft is empty, Send when text or attachments exist, and Stop while a response is active. Voice remains accessible from the attachments/tools menu while drafting. The menu keeps Photos, Files, Voice and Tools together. Added TalkBack names and unit tests for empty, text-only, attachment-only and combined composer states. No dependencies, permissions or routing policy changed.
+
+Build388 is a continuation of the existing GUI branch, not a mainline release. Build387's earlier green checks do not validate these newer commits. **Exact-head Full/Lite tests, lint, R8, APK size, process-death/no-replay, docs hygiene and continuity must run on the new Build388 head.** No Build388 APK, screenshot acceptance or device acceptance is claimed.
+
+**Next action:** complete exact-head CI; then continue the welcome/assistant presentation (without choosing an assistant face), message rhythm/typography and motion, adaptive workspace navigation, and before/after screenshot review. Keep the primary chat surface quiet and retain all secondary actions contextually.
