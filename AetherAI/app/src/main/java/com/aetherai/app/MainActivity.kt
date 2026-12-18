@@ -5549,6 +5549,8 @@ private fun NousApp(
             }
             if (outcome.requestSmsPermissions) {
                 if (NousAssistantRoleController.status(context) == NousAssistantRoleStatus.SELECTED) {
+                    pendingSmsReadFilter = outcome.smsReadFilter
+                    pendingSmsReadOwnerSessionId = com.aetherai.app.data.OwnerAccessController.currentOwnerSessionId(context)
                     smsPermissionsLauncher.launch(DeviceCapabilities.smsReadPermissions)
                 } else {
                     messages.add(ChatMessage(
