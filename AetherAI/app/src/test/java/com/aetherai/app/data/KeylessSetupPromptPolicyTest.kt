@@ -139,4 +139,48 @@ class KeylessSetupPromptPolicyTest {
         )
     }
 
+    @Test
+    fun firstRunLiteOffersProviderSetupWhenNoCredentialedProviderExists() {
+        assertTrue(
+            KeylessSetupPromptPolicy.shouldOfferFirstRunLiteProviderSetup(
+                localRuntimeAvailable = false,
+                hasConfiguredProvider = false,
+                alreadyPrompted = false
+            )
+        )
+    }
+
+    @Test
+    fun firstRunLiteDoesNotPromptWhenProviderIsAlreadyConfigured() {
+        assertFalse(
+            KeylessSetupPromptPolicy.shouldOfferFirstRunLiteProviderSetup(
+                localRuntimeAvailable = false,
+                hasConfiguredProvider = true,
+                alreadyPrompted = false
+            )
+        )
+    }
+
+    @Test
+    fun firstRunLiteDoesNotRepeatDismissedProviderSetupPrompt() {
+        assertFalse(
+            KeylessSetupPromptPolicy.shouldOfferFirstRunLiteProviderSetup(
+                localRuntimeAvailable = false,
+                hasConfiguredProvider = false,
+                alreadyPrompted = true
+            )
+        )
+    }
+
+    @Test
+    fun FullInstallUsesLocalModelSetupInsteadOfLiteProviderPrompt() {
+        assertFalse(
+            KeylessSetupPromptPolicy.shouldOfferFirstRunLiteProviderSetup(
+                localRuntimeAvailable = true,
+                hasConfiguredProvider = false,
+                alreadyPrompted = false
+            )
+        )
+    }
+
 }
