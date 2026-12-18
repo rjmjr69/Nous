@@ -201,6 +201,7 @@ object PhoneCommandExecutor {
                     replyText = summary,
                     modelId = "sms",
                     requestSmsPermissions = DeviceCapabilities.shouldRequestSmsReadPermission(context),
+                    smsReadFilter = command.filterQuery,
                     shouldSpeak = true
                 )
             }
