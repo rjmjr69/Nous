@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T23:14:00Z",
+  "updated_at_utc": "2026-12-18T23:16:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -14,7 +14,8 @@
       "docs/agent-state.json",
       "docs/ROADMAP.md",
       "README.md",
-      "Relevant security, GUI, architecture and workstream documents"
+      "Relevant security, GUI, architecture and workstream documents",
+      "docs/GUI_RESEARCH_AND_DIRECTION.md"
     ],
     "rule": "Read AGENTS.md, docs/ACTIVE_HANDOFF.md, docs/NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md, docs/CONTINUITY_RECOVERY_PROTOCOL.md, docs/AGENT_CONTINUITY_PROTOCOL.md, docs/INTEGRATION_ACCEPTANCE_POLICY.md, docs/agent-state.json, docs/ROADMAP.md and relevant security/GUI/architecture docs; then verify live refs and exact-head checks. The Android-first, free-first JARVIS mission is governing. Resume next_action; do not recreate completed investigations, invent status, or call branch-only work integrated.",
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
@@ -1870,11 +1871,12 @@
     "chatgpt_instructions_commit": "175306c7e6c2375ca41662fa701b09628cd1cfd8",
     "roadmap_commit": "0e229564b37bc9131ab843ba2f66d8e5ccd9c1e3",
     "handoff_commit": "34f35eba3ce1db3628f0a2dd08a11be604f1156e",
-    "status": "DOCS_COMMITTED_VALIDATION_PENDING",
+    "status": "DOCS_COMMITTED_CONTINUITY_FIX_PENDING",
     "next_action": "Create docs-only PR against main; inspect exact-head docs hygiene and continuity runs; request independent review; do not merge without all required evidence.",
     "branch_head_before_state_sync": "06181f3542399cfe21803afb074a9365afdb3376",
     "readme_commit": "abfbc00061a1e7b32154e5d391d317ff597188a7",
     "continuity_recovery_commit": "b2132bda76c1eaccc4f1ae4f533a07d7def3acef",
-    "agent_continuity_commit": "06181f3542399cfe21803afb074a9365afdb3376"
+    "agent_continuity_commit": "06181f3542399cfe21803afb074a9365afdb3376",
+    "continuity_failure": "First exact-head continuity run 50408105821 failed because authority.required_reads omitted docs/GUI_RESEARCH_AND_DIRECTION.md. Added the required file; rerun continuity on the corrected head."
   }
 }
