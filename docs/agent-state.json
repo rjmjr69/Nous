@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T16:48:20.872Z",
+  "updated_at_utc": "2026-12-18T16:49:56.443Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -441,7 +441,7 @@
     "PR #230 Build387: repair owner-reported question/setup regression and obtain owner retest before promotion despite green CI.",
     "Keep Build378 as last verified integrated mainline APK baseline until a new mainline artifact is verified."
   ],
-  "next_action": "After this ledger refresh, verify PR #235 docs hygiene and continuity on its new exact head. Then obtain independent human approval and owner confirmation of main branch protection/ruleset settings. Separately, finish PR236 Full/Lite and process-death validation; keep PR237 stacked until PR230 is resolved and then rebase onto main.",
+  "next_action": "Finish PR236 exact-head Android run 50342360063 and docs hygiene 50342359971. If green, obtain process-death/no-replay and continuity exact-head evidence, then update the handoff and retrieve verified APK artifacts. Keep PR237 stacked on PR230 until Build387 Q&A regression is resolved. Rerun PR235 docs hygiene and continuity after this ledger commit.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -505,7 +505,8 @@
       "PR236 adds unary and streaming regression tests: unsupported Gemini Nano may fail over to free Pollinations before any stream chunk, only when Automatic Fallback and route eligibility permit.",
       "PR237 head 3a8617cf59a887f1fbd4a5650d570cac5a281d44 changes only MainActivity.kt, KeylessSetupPromptPolicy.kt and KeylessSetupPromptPolicyTest.kt. It uses a v3 prompt key and removes premature seen-flag persistence in the provider-failure catch.",
       "PR237 is stacked on PR230 branch feature/gui-redesign-20261217. No exact-head workflow runs or status checks were returned at checkpoint; validation remains pending.",
-      "No APK was produced or claimed by these source commits; owner device acceptance remains pending."
+      "No APK was produced or claimed by these source commits; owner device acceptance remains pending.",
+      "PR236 test fixture corrected after run 50341216452 showed Pollinations is not keyless in current main; both new tests now use a configured free-tier Gemini route. New exact-head Android run 50342360063 is in progress; docs hygiene run 50342359971 is queued."
     ]
   },
   "mainline_validation": {
@@ -1763,7 +1764,7 @@
       "summary": "Two focused recovery PRs were created. PR236 isolates Build380 unsupported-capability fallback on current main; PR237 restores first-run setup prompt recovery as a three-file stack on PR230.",
       "pr236": {
         "branch": "fix/build380-unsupported-capability-fallback-20261218",
-        "head_sha": "fd7b8434d8061ed3296c2683cb6cd34854c58752",
+        "head_sha": "b39b1f2c96886d2bd155da7d975be29410e74917",
         "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
         "status": "exact_head_android_ci_and_docs_in_progress",
         "scope": [
@@ -1786,7 +1787,13 @@
           "Regression test added"
         ],
         "files": 3
-      }
+      },
+      "status": "exact_head_android_ci_run_50342360063_in_progress_docs_hygiene_queued",
+      "tests": [
+        "unsupported Gemini Nano falls back to configured free Gemini route in unary execution",
+        "unsupported Gemini Nano falls back to configured free Gemini route before first stream chunk"
+      ],
+      "ci_note": "Initial run 50341216452 failed only because the new tests used Pollinations without a key; current main correctly requires one. Tests were corrected to use configured free-tier Gemini. New exact-head run 50342360063 is in progress."
     }
   },
   "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
@@ -1868,10 +1875,10 @@
     {
       "pr": 236,
       "branch": "fix/build380-unsupported-capability-fallback-20261218",
-      "head_sha": "fd7b8434d8061ed3296c2683cb6cd34854c58752",
+      "head_sha": "b39b1f2c96886d2bd155da7d975be29410e74917",
       "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
-      "status": "exact_head_android_ci_docs_running",
-      "summary": "Focused current-main port of Build380 unsupported-capability fallback; 3 files, 3 commits; Free Only and paid authorization gates unchanged."
+      "status": "exact_head_android_ci_running_after_test_fixture_correction",
+      "summary": "Focused current-main Build380 unsupported-capability fallback port; initial tests correctly exposed that Pollinations requires a key on current main; regression fixture now uses configured free Gemini route."
     },
     {
       "pr": 237,
@@ -1937,10 +1944,10 @@
     },
     {
       "pr": 236,
-      "head": "fd7b8434d8061ed3296c2683cb6cd34854c58752",
+      "head": "b39b1f2c96886d2bd155da7d975be29410e74917",
       "branch": "fix/build380-unsupported-capability-fallback-20261218",
       "base": "main",
-      "status": "draft_current_main_exact_head_ci_in_progress"
+      "status": "draft_current_main_exact_head_ci_run_4538_in_progress"
     },
     {
       "pr": 234,
