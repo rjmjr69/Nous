@@ -19,4 +19,10 @@ object KeylessSetupPromptPolicy {
             else -> false
         }
     }
+    fun shouldOfferFirstRunLocalModelSetup(
+        localRuntimeAvailable: Boolean,
+        localModelAvailable: Boolean,
+        alreadyPrompted: Boolean
+    ): Boolean = localRuntimeAvailable && !localModelAvailable && !alreadyPrompted
+
 }
