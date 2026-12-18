@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T18:40:05.188Z",
+  "updated_at_utc": "2026-12-18T19:10:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1835,11 +1835,23 @@
     {
       "pr": 238,
       "branch": "build381/recovery-candidate-20261218",
-      "head_sha": "0ba17f546ae49544db9e80f4d2bb228cf739ce96",
-      "status": "auth_metadata_test_fix_committed_exact_head_validation_pending",
+      "head_sha": "a2df122fdf9379cb1050a33c927d74e377052683",
+      "status": "process_death_docs_continuity_passed_android_ci_failed_lite_size_gate_apks_built_but_not_uploaded",
       "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
       "prior_android_failure_run": "50361638730",
-      "prior_process_death_run": "50361639063"
+      "prior_process_death_run": "50361639063",
+      "android_run": "50363082689",
+      "android_conclusion": "failure_lite_apk_size_budget",
+      "process_death_run": "50363082632",
+      "process_death_conclusion": "success",
+      "docs_run": "50363083441",
+      "continuity_run": "50363082744",
+      "diagnostics_artifact_id": "17257776531",
+      "full_apk_sha256": "ded36117478268c5c0bc73b2acb878144dd9cd6b99c632d1fb5ec28c11acc2fa",
+      "lite_apk_sha256": "6260b51d1146c61af9342011d1f545678af4dabe37440f18c7237d7e8c5d9524",
+      "lite_apk_bytes": 31203195,
+      "lite_size_budget_bytes": 29360128,
+      "signing_verification": "pending"
     }
   ]
 }
