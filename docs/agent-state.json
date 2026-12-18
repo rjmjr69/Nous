@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T15:19:03.865Z",
+  "updated_at_utc": "2026-12-18T22:47:57.238Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -2015,5 +2015,25 @@
       "galaxy_s23_acceptance": "pending"
     },
     "promotion_rule": "Wait for PR230 Build384 exact-head gates, then fast-forward PR230 to this branch and rerun all gates."
+  },
+  "starter_model_setup_repair": {
+    "pr": 237,
+    "branch": "fix/build387-first-run-model-setup-20261218",
+    "head_sha": "43e40a7c7537f08e3158cad34af57ca756987a02",
+    "source_commit": "def7ff49cac5f995679e3fcfdfeb3c3754b0aae4",
+    "changelog_commit": "822832a221fce8f50238811117ee26b9e9fd9dea",
+    "handoff_commit": "43e40a7c7537f08e3158cad34af57ca756987a02",
+    "status": "SOURCE_REPAIR_COMMITTED_VALIDATION_NOT_STARTED",
+    "finding": "MainActivity referenced starterDownloadBusy, starterDownloadJob, starterDownloadStatus and starterDownloadProgressBytes without Compose state declarations.",
+    "repair": "Declared the four Compose state holders in the local-model guide dialog scope. Download behavior, consent, network policy and pinned model integrity checks unchanged.",
+    "validation": {
+      "android_full_lite": "not_run_stacked_pr_not_targeting_main",
+      "process_death_no_replay": "not_run",
+      "docs_hygiene": "not_run_on_repaired_head",
+      "continuity": "not_run_on_repaired_head",
+      "apk": "not_built",
+      "owner_device_acceptance": "pending"
+    },
+    "next_action": "Reconcile the corrected downloader/UI onto the intended mainline candidate only after PR230/Build381 base is validated; then run exact-head Full/Lite, lint, R8, APK size, process-death/no-replay, docs hygiene and continuity before any owner-device test."
   }
 }
