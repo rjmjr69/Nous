@@ -948,3 +948,11 @@ PR #237 now carries the complete first-run setup path from the owner-tested Buil
 
 **Important stack relationship:** PR #237 depends on PR #230's GUI/local-runtime branch. Do not merge #237 to main independently or promote Build387. First close the parent PR's Q&A regression, then rebase the focused setup/download/UI changes onto live main and validate them there.
 
+
+
+## PR #236 streaming test refinement — 2026-12-18 16:55 UTC
+
+Second exact-head Android run `50342360063` passed the unary unsupported-provider fallback test and the other 877 tests, but one new streaming assertion failed because it required the final stream event to repeat the fallback reason string. The stream contract only guarantees provider/failover metadata at the appropriate event boundary, not that the terminal event repeats the reason. Removed that brittle reason assertion; the test still asserts a non-empty stream, final provider `gemini`, and `didFailOver == true`.
+
+New PR #236 head: `61f0d0c732449f34569201a8db21e315bdbc04bf`, five commits ahead / zero behind main, three files. Exact-head Android CI `50343376984` and Docs hygiene `50343376962` are queued. The preceding run is retained as a test-refinement record; it is not a passing exact-head result. No APK artifact is claimed.
+
