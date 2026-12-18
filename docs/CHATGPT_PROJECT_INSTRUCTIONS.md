@@ -20,6 +20,7 @@ Whenever the owner asks to continue, resume, report on, repair, develop, merge, 
    - `docs/ACTIVE_HANDOFF.md`
    - `docs/NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md`
    - `docs/FREE_AI_DEVELOPMENT_ASSISTANCE.md`
+   - `docs/FREE_AI_RESOURCE_USAGE_LOG.md`
    - `docs/CONTINUITY_RECOVERY_PROTOCOL.md`
    - `docs/AGENT_CONTINUITY_PROTOCOL.md`
    - `docs/INTEGRATION_ACCEPTANCE_POLICY.md`
