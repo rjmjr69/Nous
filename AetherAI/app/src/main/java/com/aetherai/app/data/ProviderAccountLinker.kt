@@ -136,6 +136,21 @@ object ProviderAccountLinker {
             oauthAuthorizeUrl = "https://openrouter.ai/auth",
             oauthTokenUrl = "https://openrouter.ai/api/v1/auth/keys"
         ),
+
+        "kilo" to ProviderAuthMetadata(
+            providerId = "kilo",
+            supportMode = ProviderAuthSupportMode.KEYLESS_FREE,
+            consoleLoginUrl = "",
+            apiKeysPortalUrl = "",
+            ssoSummary = "Uses anonymous Kilo AI Gateway access for explicitly catalogued free model variants. No API key or account is required. Free upstream providers may log prompts or use them to improve their services.",
+            keySetupSteps = listOf(
+                "1. Enable Kilo Free Online Models in NOUS Settings after reading the external-data warning.",
+                "2. Refresh the live Kilo catalog and select a model explicitly marked free with all reported prices verified as zero.",
+                "3. NOUS sends only the latest text message. It does not send previous chat history, private memory, attachments, or tool definitions.",
+                "4. Some upstream providers may log prompts or use them for service improvement. Do not send personal, confidential, financial, health, or security-sensitive information.",
+                "5. Anonymous free access is rate-limited and availability can change. NOUS does not add a key, paid fallback, or billing route."
+            )
+        ),
         "gemini_nano" to ProviderAuthMetadata(
             providerId = "gemini_nano",
             supportMode = ProviderAuthSupportMode.KEYLESS_FREE,
