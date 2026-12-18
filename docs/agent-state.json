@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T08:31:00Z",
+  "updated_at_utc": "2026-12-18T09:52:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,71 +37,22 @@
     "pr": 230,
     "url": "https://github.com/rjmjr69/Nous/pull/230",
     "branch": "feature/gui-redesign-20261217",
-    "head_sha": "225de2a2fbc90a8958a6c3a394f3b9cf947af34d",
-    "code_head": "5c06383fa3a3f64f7823073618c1f0769ddcc9a6",
+    "head_sha": null,
+    "code_head": null,
     "base": "main",
-    "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
-    "main_is_ancestor": true,
-    "purpose": "Build384: keyless-first Gemini Nano chat/setup recovery, Adaptive Flow GUI, truthful Copy Chat provenance and minified debuggable Full/Lite test APKs.",
+    "purpose": "Build387: Build385 chat routing/setup recovery plus cleanly integrated Build386 least-privilege messaging and minified Full/Lite test APKs.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "ahead_behind": {
-      "ahead": 168,
-      "behind": 0
-    },
-    "checks": [
-      {
-        "name": "Android Full/Lite tests, lint, R8, minified debug APK size gate and artifact upload",
-        "status": "in_progress",
-        "head_sha": "225de2a2fbc90a8958a6c3a394f3b9cf947af34d"
-      },
-      {
-        "name": "Process-death/no-replay on minified debug APK",
-        "status": "success",
-        "head_sha": "225de2a2fbc90a8958a6c3a394f3b9cf947af34d",
-        "run_id": 50254987411,
-        "artifact_id": 17209025312
-      },
-      {
-        "name": "Docs hygiene",
-        "status": "success",
-        "head_sha": "225de2a2fbc90a8958a6c3a394f3b9cf947af34d",
-        "run_id": 50254987357
-      },
-      {
-        "name": "Agent continuity",
-        "status": "success",
-        "head_sha": "225de2a2fbc90a8958a6c3a394f3b9cf947af34d",
-        "run_id": 50254987367
-      }
-    ],
+    "checks": [],
     "artifacts": {
-      "status": "APK upload pending",
-      "build383_diagnostics_artifact_id": 17206547431,
-      "build383_lite_apk_bytes": 31203195,
-      "build383_lite_budget_bytes": 29360128,
-      "build384_process_death_artifact_id": 17209025312
+      "status": "not_uploaded"
     },
-    "owner_gates": [
-      "Install Full or Lite on Galaxy S23 and verify app opens",
-      "Test ordinary question/answer with currently configured provider",
-      "Verify route/source/tool trace copy behavior and GUI visually",
-      "Resolve PR review/merge gates and merge only after current-main integration",
-      "Run exact resulting-main checks and build mainline APKs"
-    ],
-    "code_head_before_ledger_commit": "5c06383fa3a3f64f7823073618c1f0769ddcc9a6",
-    "known_regressions": [
-      "Free Only must fail closed for Groq without verified account-level free billing; a test incorrectly expected its static presets to qualify."
-    ],
-    "next_action": "Rerun source verification, agent continuity, Full/Lite tests, lint, debug/release R8, APK size checks and process-death/no-replay on the post-ledger commit; retrieve and verify artifacts only if every gate passes. Then reconcile permission, capability and dependency workstreams against current main.",
+    "next_action": "Run exact-head Full/Lite tests, lint, R8, APK size gate, process-death/no-replay, docs hygiene and continuity. Verify APKs only after every gate passes.",
     "last_validation": {
-      "build383_android_run": "50248047466",
-      "build383_conclusion": "failure",
-      "build383_failure": "Lite debug APK 31,203,195 bytes exceeded 29,360,128-byte budget; R8 had only been applied to release variants.",
-      "build384_android_run": "50254654286",
-      "build384_process_death_run": "50254654344",
-      "build384_docs_run": "50254654349",
-      "build384_continuity_run": "50254654286",
-      "note": "Build384 exact-head validation initially failed source verification because candidate.status used an unrecognized value; corrected to INTEGRATION_CANDIDATE_CHECKS_RUNNING. Re-run required after this ledger commit."
+      "build386_android_run": "50259356430",
+      "build386_android_conclusion": "failure",
+      "build386_process_death_run": "50259356467",
+      "build386_process_death_conclusion": "failure",
+      "repair": "Restored clean Build385 MainActivity and applied PR223's six focused SMS/owner-confirmation hunks. Build387 exact-head validation pending."
     }
   },
   "component_branch_evidence": {
@@ -1792,10 +1743,9 @@
   "latest_owner_update": {
     "date": "2026-12-18",
     "pr": 230,
-    "branch_head": "225de2a2fbc90a8958a6c3a394f3b9cf947af34d",
-    "code_head": "5c06383fa3a3f64f7823073618c1f0769ddcc9a6",
-    "summary": "Build384 process-death/no-replay passed using the minified Lite debug APK; docs hygiene and continuity passed. Full/Lite tests, lint, APK assembly and size gate remain in progress. Parallel Build386 now contains Build385 chat fallback and first-run setup fixes plus focused SMS/Bluetooth permission-safety port.",
-    "exact_head_validation": "android_ci_in_progress"
+    "branch_head": null,
+    "summary": "Build387 restores clean Build385 MainActivity and ports focused owner-confirmed SMS flow from PR223, preserving Build385 routing/setup and Build386 permission-safety components. Exact-head gates pending.",
+    "exact_head_validation": "pending"
   },
   "latest_observed_main_sha": "7620309b892801d5dce76bdd8e264dc3afe0a248",
   "handset_compatibility_research": {
