@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T09:52:00Z",
+  "updated_at_utc": "2026-12-18T09:55:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,23 +37,60 @@
     "pr": 230,
     "url": "https://github.com/rjmjr69/Nous/pull/230",
     "branch": "feature/gui-redesign-20261217",
-    "head_sha": null,
-    "code_head": null,
+    "head_sha": "bd4a643ea8885623a4742069649ccf2fd82da460",
+    "code_head": "bd4a643ea8885623a4742069649ccf2fd82da460",
     "base": "main",
     "purpose": "Build387: Build385 chat routing/setup recovery plus cleanly integrated Build386 least-privilege messaging and minified Full/Lite test APKs.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "checks": [],
+    "checks": [
+      {
+        "name": "Android Full/Lite tests, lint, R8, APK size gate and artifact upload",
+        "status": "queued",
+        "head_sha": "bd4a643ea8885623a4742069649ccf2fd82da460"
+      },
+      {
+        "name": "Process-death/no-replay",
+        "status": "queued",
+        "head_sha": "bd4a643ea8885623a4742069649ccf2fd82da460"
+      },
+      {
+        "name": "Docs hygiene",
+        "status": "queued",
+        "head_sha": "bd4a643ea8885623a4742069649ccf2fd82da460"
+      },
+      {
+        "name": "Agent continuity",
+        "status": "queued",
+        "head_sha": "bd4a643ea8885623a4742069649ccf2fd82da460"
+      }
+    ],
     "artifacts": {
       "status": "not_uploaded"
     },
-    "next_action": "Run exact-head Full/Lite tests, lint, R8, APK size gate, process-death/no-replay, docs hygiene and continuity. Verify APKs only after every gate passes.",
+    "next_action": "Run all exact-head Build387 gates on code head bd4a643ea8885623a4742069649ccf2fd82da460. If source verification and continuity pass, inspect Gradle compile/test/lint/R8/size output; verify uploaded APK package IDs, version, hashes and signature before distribution.",
     "last_validation": {
       "build386_android_run": "50259356430",
       "build386_android_conclusion": "failure",
       "build386_process_death_run": "50259356467",
       "build386_process_death_conclusion": "failure",
-      "repair": "Restored clean Build385 MainActivity and applied PR223's six focused SMS/owner-confirmation hunks. Build387 exact-head validation pending."
-    }
+      "build387_repair": "Restored clean Build385 MainActivity and applied PR223's six focused SMS/owner-confirmation hunks.",
+      "build387_validation": "pending; earlier run on f9f7cf5789c0975052b2ea8edd5a93ee55103342 failed source/continuity validation because required exact-head ledger fields were missing. Ledger corrected for code head bd4a643ea8885623a4742069649ccf2fd82da460."
+    },
+    "code_head_before_ledger_commit": "bd4a643ea8885623a4742069649ccf2fd82da460",
+    "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+    "ahead_behind": {
+      "ahead": 218,
+      "behind": 0
+    },
+    "owner_gates": [
+      "Install Build387 Full or Lite APK on Galaxy S23 and verify app opens",
+      "Test an ordinary text question and verify provider/model/request diagnostics",
+      "Verify Full and Lite first-run setup prompts and their persistence",
+      "Verify unsupported Gemini Nano capability falls back only to an owner-authorized eligible route",
+      "Verify SMS role/permission gate, editable owner confirmation and draft/reply behavior",
+      "Verify Bluetooth status without ungranted BLUETOOTH_CONNECT does not crash",
+      "Verify backup import restores selected categories and reports actual imported counts"
+    ]
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -1743,8 +1780,8 @@
   "latest_owner_update": {
     "date": "2026-12-18",
     "pr": 230,
-    "branch_head": null,
-    "summary": "Build387 restores clean Build385 MainActivity and ports focused owner-confirmed SMS flow from PR223, preserving Build385 routing/setup and Build386 permission-safety components. Exact-head gates pending.",
+    "branch_head": "bd4a643ea8885623a4742069649ccf2fd82da460",
+    "summary": "Build387 source repair committed; exact-head CI initially stopped at continuity ledger validation, now corrected with required SHA, base, ahead/behind, checks and owner-gate fields.",
     "exact_head_validation": "pending"
   },
   "latest_observed_main_sha": "7620309b892801d5dce76bdd8e264dc3afe0a248",
