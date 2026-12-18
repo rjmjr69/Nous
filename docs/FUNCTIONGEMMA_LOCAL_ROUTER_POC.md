@@ -43,3 +43,16 @@ Gemma model weights are governed by the Gemma Terms of Use and some Hugging Face
 - FunctionGemma Mobile Actions model card: https://huggingface.co/litert-community/functiongemma-270m-ft-mobile-actions
 - FunctionGemma Tiny Garden model card: https://huggingface.co/litert-community/functiongemma-270m-ft-tiny-garden
 - Google base model and Gemma terms: https://huggingface.co/google/functiongemma-270m-it
+
+
+## 2026-12-18 download-source validation
+
+The current upstream deployment candidate is litert-community/functiongemma-270m-ft-mobile-actions, which lists mobile_actions_q8_ekv1024.litertlm at approximately 289 MB. The repository is gated: Hugging Face requires the downloader's user to sign in and accept the Gemma license before accessing model files. Tensor-specific G5/G6 variants are listed separately at approximately 557 MB and must not be treated as interchangeable with the generic file.
+
+This is a Google Mobile Actions fine-tune, not a NOUS-specific fine-tune. Its benchmark numbers and tool schema do not establish correct routing for NOUS's nous.web_search, nous.fetch_source_preview, or other host-registered tools. It must not be silently installed or enabled as though it were a verified NOUS agent model.
+
+**Downloader remains intentionally blocked** until NOUS has (a) a model fine-tuned and evaluated against the NOUS tool schema, (b) a fixed upstream revision and independently verified SHA-256/file size, (c) owner-visible Gemma terms acknowledgement and download consent, and (d) a secure staged download with cancellation, storage preflight, checksum verification and atomic promotion. Do not bundle weights or accept arbitrary executable agent packages. This POC is therefore Draft and remains disabled by default.
+
+References:
+- Official gated Mobile Actions model card and Android performance table: https://huggingface.co/litert-community/functiongemma-270m-ft-mobile-actions
+- Google LiteRT-LM Android download guidance: https://developer.android.com/agents/skills/device-ai/litert/litert-lm
