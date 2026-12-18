@@ -1,5 +1,25 @@
 # Live checkpoint — official Android JARVIS mission adoption (2026-12-18)
 
+## Documentation-only mission adoption checkpoint — 2026-12-18 23:14 UTC
+
+A clean branch was created from current main `40a2357c6f42c8086fbd89515502a6fa19c1250c` so the owner-approved mission can be integrated independently of the large application recovery PRs.
+
+- Branch: `docs/android-jarvis-mission-20261218`
+- Mission directive: `6760ed42019310947ada9197e909e1a67b68181e`
+- Agent instructions: `cac88205c5f1c711b2395b7bcefb82d4c03f0ca3`
+- ChatGPT Project instructions: `175306c7e6c2375ca41662fa701b09628cd1cfd8`
+- Roadmap: `0e229564b37bc9131ab843ba2f66d8e5ccd9c1e3`
+- Active handoff: `34f35eba3ce1db3628f0a2dd08a11be604f1156e`
+- README: `abfbc00061a1e7b32154e5d391d317ff597188a7`
+- Recovery protocol: `b2132bda76c1eaccc4f1ae4f533a07d7def3acef`
+- Agent continuity protocol: `06181f3542399cfe21803afb074a9365afdb3376`
+- State ledger: `6af1a20be6e21f8de3f4f2a9ca3db80473d0ebfc`
+
+This is a documentation-only branch. No application source, provider routing, permissions or APK inputs are changed. Next: open a docs-only PR against main, validate exact-head docs hygiene and continuity, obtain independent review, then merge only when repository requirements are satisfied.
+
+---
+
+
 **Owner decision:** NOUS's official mission is Android-first and free-first. The governing document is [NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md](NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md). It replaces the earlier broad JARVIS scope with practical Android capabilities, local-first resource routing, free/open-source components and eligible free AI resources. Paid services require explicit owner approval; no mandatory cloud or subscription. Android permissions/background limits, battery, RAM, storage, bandwidth and APK size are product constraints.
 
 **Known-good baseline:** Build380 / 1.10.326 / versionCode 380 remains protected as the owner-tested Q&A fallback. Do not replace it until a candidate preserves Q&A and setup, passes exact-head checks, has verified provenance/metadata/signing compatibility and receives owner-device acceptance.
