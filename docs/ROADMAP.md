@@ -1,3 +1,15 @@
+# Live integration checkpoint — Build387 (2026-12-18)
+
+- Build386 failed Kotlin compilation because MainActivity.kt contained two appended duplicate UI/helper fragments.
+- Build387 restores the clean Build385 chat/setup implementation and applies the six focused SMS/owner-confirmation hunks from PR #223. Exact-head Kotlin compilation must prove the repair.
+- Build387 identity: `1.10.333`, code `387`; Build384's R8/resource-shrunk Full/Lite debug packaging and unchanged size budgets are retained.
+- Build386 permission-safety files remain: least-privilege manifest, Assistant-role + READ_SMS policy, no direct SmsManager send, owner-session-bound notification reply/Messages draft, Bluetooth CONNECT guard, tests.
+- Require exact-head Android Full/Lite CI, APK size checks, process-death/no-replay, docs hygiene and continuity before merge or APK delivery.
+- Build384 artifacts do not include Build385/386/387 changes. Galaxy S23 acceptance remains pending.
+
+See [BUILD387_CHANGELOG.md](../AetherAI/BUILD387_CHANGELOG.md) and [ACTIVE_HANDOFF.md](ACTIVE_HANDOFF.md).
+
+---
 # Build386 parallel permission-safety workstream — 2026-12-18
 
 - Prepared branch `feature/build386-permission-safety-20261218` from Build385's chat-recovery candidate. Current code head before ledger update: `7184fad2e67d09e4fb061a7daecf505961f87fe0`. It is not promoted to PR #230 yet.
