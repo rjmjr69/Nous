@@ -886,3 +886,40 @@ Follow-up regression coverage: the pre-API-36 fail-closed test now sets both App
 4. Rerun all exact-head gates after the final source commit. A prior green run on a different SHA is not evidence for the new candidate.
 5. Retrieve Full/Lite APKs only from the validated exact-head artifact; verify package identity, versionName/versionCode, sizes, SHA-256 and provenance. Owner handset acceptance remains a separate gate.
 
+
+
+## Live checkpoint — 2026-12-18 16:47 UTC — focused Build380 and onboarding recovery
+
+**Main remains:** `40a2357c6f42c8086fbd89515502a6fa19c1250c`, Build378 / `1.10.324` / code378. The owner-tested Build380 Full Q&A baseline remains branch-only on PR #210 at source checkpoint `0fd362f38b9c93e9f62a6b4fa3e0ad7e758b4133`; do not describe it as integrated.
+
+### PR #236 — focused Build380 routing behavior port
+
+- Branch: `fix/build380-unsupported-capability-fallback-20261218`
+- Head: `fd7b8434d8061ed3296c2683cb6cd34854c58752`
+- Base: current main `40a2357c6f42c8086fbd89515502a6fa19c1250c`
+- Three files / three commits; compare: 3 ahead / 0 behind.
+- Ported the narrow Build380 behavior from commits `3f175ccc78b01ec74e60d97fc59df5874594fe50`, `e802c8dc62f8b37cd9c1b13a7c21b7bb1baa9b1a`, `def462b4282be5904ed767effc65c243646dfb5f`, plus test coverage `bdfc4875b36a062e1d5cbbf1233c2130f13f8c35`.
+- `ProviderException.isFallbackEligible` now includes `UNSUPPORTED_CAPABILITY` in addition to quota/availability failures. Both unary and streaming route retry gates use it. Streaming fallback remains blocked after the first emitted chunk.
+- Added tests for unsupported Gemini Nano falling back to a free Pollinations route in unary and streaming execution.
+- Existing Automatic Fallback, Free Only, paid-provider consent, credentials and route-eligibility gates are unchanged. No startup default, provider selection, setup prompt, GUI, permission, dependency or version number changed.
+- Exact-head Android CI run `50341216452` and Docs hygiene run `50341216260` were observed in progress at checkpoint. No pass is claimed yet. Process-death/continuity exact-head evidence remains pending.
+
+### PR #237 — first-run setup recovery (stacked on #230)
+
+- Branch: `fix/build387-first-run-model-setup-20261218`
+- Head: `3a8617cf59a887f1fbd4a5650d570cac5a281d44`
+- Base branch: `feature/gui-redesign-20261217`, PR #230 head `acab360876118eb29a4bbbdb335b61256cfaaa50`
+- Three files / three commits; compare: 3 ahead / 0 behind its stack base.
+- Changed the Full first-run prompt preference to `keyless_local_setup_prompt_seen_v3`, so a v2 dismissal does not suppress the revised setup offer once after upgrade.
+- Removed the provider-failure handler's premature seen-flag write. The prompt is marked seen only after explicit owner dismissal or a setup action. The persistent Settings guide remains available.
+- Added a regression test for the refreshed prompt generation. No provider selection, routing, fallback, chat-generation or model-download behavior changed; no model is downloaded automatically.
+- No exact-head workflow run or status check was returned at checkpoint. Validation remains pending. This is a stacked fix and must be rebased onto current main after the #230 question-answering regression is resolved; do not merge it directly to main while its stack base is unmerged.
+
+### Integration decision and next gates
+
+1. Keep #210 as the owner-confirmed Build380 behavior reference; do not merge its 535-ahead / 27-behind history wholesale.
+2. Finish #236 exact-head Full/Lite, lint, APK assembly/size, process-death/no-replay, docs hygiene and continuity checks. Inspect test results and preserve exact run IDs.
+3. Keep #237 stacked on #230 until the Build387 question-answering regression is resolved. Then rebase the three-file onboarding correction onto live main, rerun exact-head gates, and verify that the setup dialog appears on a fresh install and once after upgrade while ordinary questions continue to work.
+4. PR #230 remains blocked by owner-reported Q&A/setup regression despite historical green CI. Its current source marks the setup prompt seen in the failure handler before dialog display; #237 corrects that specific state-loss path, but does not prove the device-level cause or repair Q&A.
+5. Do not produce or link an APK until the exact candidate source SHA passes all required CI and its Full/Lite artifacts are downloaded and verified for package identity, version, size, SHA-256 and provenance. Owner device acceptance remains separate.
+
