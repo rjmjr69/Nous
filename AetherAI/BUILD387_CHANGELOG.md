@@ -42,3 +42,10 @@ No Build387 APK is claimed available until exact-head CI uploads it and artifact
 - Bound an expired notification-reply fallback to the sender whose message was actually reviewed, rather than allowing an independent inbox match to silently substitute another recipient.
 - Added regression tests for sender selection and retained the Build387 conversation-storage provenance budget test.
 - Exact-head CI/device verification remains required; no Build387 APK is yet approved for distribution.
+
+
+## 2026-12-18 follow-up: conversation-bound reply execution
+
+- Conversation switches now cancel the active reply before replacing the transcript.
+- Cancellation and exception recovery update paused text, errors and busy state only when the originating conversation is still active, preventing an old request from writing into or changing the state of a newly opened chat.
+- The conversation-switch save/load warning remains visible, and optional provenance is discarded before transcript data when storage limits require it.
