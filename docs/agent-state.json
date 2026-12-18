@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T16:49:56.443Z",
+  "updated_at_utc": "2026-12-18T16:54:06.061Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -441,7 +441,7 @@
     "PR #230 Build387: repair owner-reported question/setup regression and obtain owner retest before promotion despite green CI.",
     "Keep Build378 as last verified integrated mainline APK baseline until a new mainline artifact is verified."
   ],
-  "next_action": "Finish PR236 exact-head Android run 50342360063 and docs hygiene 50342359971. If green, obtain process-death/no-replay and continuity exact-head evidence, then update the handoff and retrieve verified APK artifacts. Keep PR237 stacked on PR230 until Build387 Q&A regression is resolved. Rerun PR235 docs hygiene and continuity after this ledger commit.",
+  "next_action": "Complete PR236 exact-head Full/Lite Android CI and any process-death/continuity checks. For PR237, resolve the parent PR230 Build387 question-answering regression first, then rebase the five-file onboarding/download/GUI fix onto current main and run exact-head Full/Lite, lint, process-death, docs and continuity gates. Verify the starter model download's exact size/SHA and explicit metered consent in tests; owner must test first-run prompt, download screen buttons and ordinary Q&A before acceptance.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -506,7 +506,8 @@
       "PR237 head 3a8617cf59a887f1fbd4a5650d570cac5a281d44 changes only MainActivity.kt, KeylessSetupPromptPolicy.kt and KeylessSetupPromptPolicyTest.kt. It uses a v3 prompt key and removes premature seen-flag persistence in the provider-failure catch.",
       "PR237 is stacked on PR230 branch feature/gui-redesign-20261217. No exact-head workflow runs or status checks were returned at checkpoint; validation remains pending.",
       "No APK was produced or claimed by these source commits; owner device acceptance remains pending.",
-      "PR236 test fixture corrected after run 50341216452 showed Pollinations is not keyless in current main; both new tests now use a configured free-tier Gemini route. New exact-head Android run 50342360063 is in progress; docs hygiene run 50342359971 is queued."
+      "PR236 test fixture corrected after run 50341216452 showed Pollinations is not keyless in current main; both new tests now use a configured free-tier Gemini route. New exact-head Android run 50342360063 is in progress; docs hygiene run 50342359971 is queued.",
+      "PR237 expanded to restore the verified Build380 starter model download and narrow-screen vertical guide actions. Current head b8c173b4df90bc40a9e139959d1ea652df63a323 changes five files across six commits, is six commits ahead / zero behind its PR230 stack base, and Docs hygiene run 50343061626 passed. Android Full/Lite CI is not triggered for this stacked non-main base; it must be rerun after rebase to main."
     ]
   },
   "mainline_validation": {
@@ -1776,7 +1777,7 @@
       },
       "pr237": {
         "branch": "fix/build387-first-run-model-setup-20261218",
-        "head_sha": "3a8617cf59a887f1fbd4a5650d570cac5a281d44",
+        "head_sha": "b8c173b4df90bc40a9e139959d1ea652df63a323",
         "base_branch": "feature/gui-redesign-20261217",
         "base_sha": "acab360876118eb29a4bbbdb335b61256cfaaa50",
         "status": "stacked_pr_open_exact_head_workflows_not_returned",
@@ -1788,12 +1789,30 @@
         ],
         "files": 3
       },
-      "status": "exact_head_android_ci_run_50342360063_in_progress_docs_hygiene_queued",
+      "status": "stacked_setup_recovery_with_starter_download_docs_hygiene_pass_android_validation_pending",
       "tests": [
         "unsupported Gemini Nano falls back to configured free Gemini route in unary execution",
         "unsupported Gemini Nano falls back to configured free Gemini route before first stream chunk"
       ],
-      "ci_note": "Initial run 50341216452 failed only because the new tests used Pollinations without a key; current main correctly requires one. Tests were corrected to use configured free-tier Gemini. New exact-head run 50342360063 is in progress."
+      "ci_note": "Initial run 50341216452 failed only because the new tests used Pollinations without a key; current main correctly requires one. Tests were corrected to use configured free-tier Gemini. New exact-head run 50342360063 is in progress.",
+      "files": 5,
+      "commits": 6,
+      "scope": [
+        "New v3 first-run prompt preference reoffers revised setup once after upgrade",
+        "Provider failure does not persist seen flag before prompt display",
+        "Setup prompt offers Download Starter and existing-model import",
+        "Restored verified Qwen3 0.6B INT4 347 MB HTTPS download pinned by exact size and SHA-256",
+        "Wi-Fi/unmetered default; mobile data requires separate explicit owner confirmation",
+        "Partial/corrupt downloads discarded and concurrent transfers serialized",
+        "Guide actions vertically stacked full-width to fix bottom-button collision"
+      ],
+      "validation": {
+        "docs_hygiene_run": "50343061626",
+        "docs_hygiene": "success",
+        "android_full_lite": "not_triggered_for_stacked_base",
+        "process_death": "pending",
+        "continuity": "pending"
+      }
     }
   },
   "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
@@ -1883,11 +1902,11 @@
     {
       "pr": 237,
       "branch": "fix/build387-first-run-model-setup-20261218",
-      "head_sha": "3a8617cf59a887f1fbd4a5650d570cac5a281d44",
+      "head_sha": "b8c173b4df90bc40a9e139959d1ea652df63a323",
       "base_branch": "feature/gui-redesign-20261217",
       "base_sha": "acab360876118eb29a4bbbdb335b61256cfaaa50",
-      "status": "stacked_setup_recovery_pr_open_validation_pending",
-      "summary": "Reoffers the revised Full first-run setup prompt after upgrade and avoids persisting seen state before dialog display; 3 files, 3 commits."
+      "status": "stacked_setup_recovery_starter_download_restored_docs_pass_android_pending",
+      "summary": "Reoffers revised Full setup after upgrade; restores verified 347 MB Qwen3 starter download with explicit Wi-Fi/mobile consent, SHA-256/size validation, serialized transfers and vertical full-width guide actions. Five files, six commits, stacked on PR230."
     }
   ],
   "production_change_control": {
@@ -1937,10 +1956,10 @@
   "latest_live_pr_inventory": [
     {
       "pr": 237,
-      "head": "3a8617cf59a887f1fbd4a5650d570cac5a281d44",
+      "head": "b8c173b4df90bc40a9e139959d1ea652df63a323",
       "branch": "fix/build387-first-run-model-setup-20261218",
       "base": "feature/gui-redesign-20261217",
-      "status": "draft_stacked_setup_recovery_validation_pending"
+      "status": "draft_stacked_setup_and_starter_download_docs_pass_android_pending"
     },
     {
       "pr": 236,
