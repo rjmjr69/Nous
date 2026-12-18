@@ -113,3 +113,5 @@ The composer now has one state-aware trailing primary action:
 Voice input remains available from the same contextual attachments/tools menu while text is being drafted. Photos, files, voice and tools stay grouped in that one menu. Primary actions expose explicit TalkBack names. Added unit coverage for the empty, text-only, attachment-only and combined states.
 
 This is a focused interaction refinement, not a complete visual acceptance milestone. No new dependencies or permissions were introduced. Existing NOUS identity remains unchanged; assistant-face selection is intentionally deferred to the owner. Exact-head CI, visual before/after captures, adaptive-size/accessibility checks and Galaxy S23 acceptance remain pending.
+
+- Follow-up edge case: the contextual action menu remains available in guest chat while the composer is enabled, so Voice input is not accidentally hidden when Photos, Files and Tools are restricted. Added regression coverage for guest and disabled states.
