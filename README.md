@@ -1,20 +1,21 @@
 # NOUS
 
-NOUS is a local-first, free-first Android assistant that combines conversational help with owner-authorized task execution. Its priorities are privacy, least privilege, transparent tool use, reliable recovery and a minimal conversation-first interface.
+NOUS is a local-first, free-first Android assistant that combines conversational help with owner-authorized task execution. Its priorities are privacy, least privilege, transparent tool use, reliable recovery and a minimal conversation-first interface. The official product mission is [Android-first JARVIS](docs/NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md): practical Android capabilities first, free resources first, and no paid services without explicit owner approval.
 
 ## Mandatory agent entry point
 
 Every human and AI agent must read these files before editing:
 
 1. [Repository instructions](AGENTS.md)
-2. [Agent continuity and delivery protocol](docs/AGENT_CONTINUITY_PROTOCOL.md)
-3. [Integration and acceptance policy](docs/INTEGRATION_ACCEPTANCE_POLICY.md)
-4. [Machine-readable agent state and exact next action](docs/agent-state.json)
-5. [Current roadmap](docs/ROADMAP.md)
-6. [Project map](docs/NOUS_PROJECT_MAP.md)
-7. [Security review checklist](docs/NOUS_SECURITY_REVIEW_CHECKLIST.md)
-8. [GUI research and product direction](docs/GUI_RESEARCH_AND_DIRECTION.md)
-9. [Historical archive index](docs/archive/README.md)
+2. [Official Android JARVIS mission](docs/NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md)
+3. [Agent continuity and delivery protocol](docs/AGENT_CONTINUITY_PROTOCOL.md)
+4. [Integration and acceptance policy](docs/INTEGRATION_ACCEPTANCE_POLICY.md)
+5. [Machine-readable agent state and exact next action](docs/agent-state.json)
+6. [Current roadmap](docs/ROADMAP.md)
+7. [Project map](docs/NOUS_PROJECT_MAP.md)
+8. [Security review checklist](docs/NOUS_SECURITY_REVIEW_CHECKLIST.md)
+9. [GUI research and product direction](docs/GUI_RESEARCH_AND_DIRECTION.md)
+10. [Historical archive index](docs/archive/README.md)
 
 `docs/agent-state.json` is the compact resume pointer. Reconcile it against live GitHub branches, pull requests, checks and artifacts before acting. Dropbox is an archive and handoff mirror, not proof of current source or artifact state. Build378 artifact archives were previously verified, but the current documentation/source mirror has not been reconciled against the latest main SHA; verify contents and hashes before calling it current.
 
