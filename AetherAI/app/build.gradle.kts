@@ -57,6 +57,14 @@ android {
     }
     buildTypes {
         getByName("debug") {
+            // Build debug/test APKs within the same size discipline as release builds.
+            // Keep debuggable=true (the Android debug default); CI must retain R8 mappings.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
             val devStorePath = System.getenv("NOUS_DEV_KEYSTORE_PATH")
             val releaseStorePath = System.getenv("AETHER_KEYSTORE_PATH")
             if (!devStorePath.isNullOrBlank()) {
