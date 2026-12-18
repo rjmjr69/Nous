@@ -45,3 +45,25 @@ No merge or release claim. Preserve the working Build380 installation and its da
 - Debug variants remain debuggable by the Android build-type default. The experiment must verify mapping-file retention, reflective/runtime behavior, Full/Lite unit tests, lint, APK size gates, process-death/no-replay, docs hygiene and continuity on the exact updated PR #238 head.
 - This is not yet a proven size fix. No APK or size reduction is claimed until exact-head Android CI measures the resulting APKs. Do not raise the size budget or remove provider functionality as a workaround.
 - PR #239 remains an isolated experiment record; its Android workflow is not triggered because it targets the non-main PR #238 branch. The change was therefore placed on PR #238 to invoke the normal main-targeted validation path.
+
+
+## Exact-head CI and APK inspection — 2026-12-18
+
+The current PR #238 head `7f7777daac9d3a2ec97877dfda1f9cfcfba7559b` was validated by merge-ref source commit `511c0ee458ac320b5cca0e6724e8be53a8fb6de6`.
+
+- Android Full/Lite CI #4556 / run `50402592669`: passed.
+- Process-death/no-replay #1751 / run `50402592666`: passed.
+- Docs hygiene #1788 / run `50402592748`: passed.
+- Continuity #1792 / run `50402592677`: passed.
+- Full debug: 31,520,794 bytes; SHA-256 `4d55c7784e79f99ee21d2e767584dff05c87b2c4226ebc6499d860604229328e`.
+- Lite debug: 10,938,998 bytes; SHA-256 `1ffb52512622a87b22b6da8ad9fa5dab7dd4461faa29dbe4c0c851c454e1599d`.
+- APK artifact `17273739654`; diagnostics `17274411891`; supply-chain evidence `17273719845`; source archive `17274856110`.
+- Build metadata: `1.10.327` / versionCode 381; packages `com.aetherai.app` and `com.aetherai.app.lite`; debug/test only. SBOM 316 components; OSV findings: none.
+
+### Signing compatibility blocker
+
+APK v2 certificate extraction proves the Build381 variants are signed with Android Debug fingerprint `798502d52b036d512d5cdaeffefb238c4870adcd5c4296c3417812cd6866ef0d`. The verified Build380 variants use NOUS CI Validation fingerprint `9e394e5918c9445a42e797c55dd066ae3923b278b709fc255a17660e7c634f33`. Android will reject an in-place update across these signing identities.
+
+The Build380 workflow used a temporary CI-generated signing keystore. The matching private key was not found in the downloaded artifacts, repository, or Dropbox filename search. The private key cannot be reconstructed from the APK certificate. Therefore Build381 is **not** an install-over-Build380 package, despite passing source/CI/size gates.
+
+**Disposition:** preserve Build380 on the owner's device; keep PR #238 Draft; do not ask the owner to uninstall or replace the working app. A new stable owner-controlled signing key can sign future builds, but cannot match the already-installed Build380 certificate unless the original private key is recovered. Any migration/reinstall decision requires explicit owner approval and a verified backup/restore plan.
