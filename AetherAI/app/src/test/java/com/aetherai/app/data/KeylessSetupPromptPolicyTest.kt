@@ -1,5 +1,6 @@
 package com.aetherai.app.data
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -178,6 +179,22 @@ class KeylessSetupPromptPolicyTest {
             KeylessSetupPromptPolicy.shouldOfferFirstRunLiteProviderSetup(
                 localRuntimeAvailable = true,
                 hasConfiguredProvider = false,
+                alreadyPrompted = false
+            )
+        )
+    }
+
+    @Test
+    fun refreshedFullSetupPromptUsesNewPreferenceGeneration() {
+        // A previously dismissed v2 prompt must not suppress the revised setup offer after upgrade.
+        assertEquals(
+            "keyless_local_setup_prompt_seen_v3",
+            KeylessSetupPromptPolicy.FULL_SETUP_PROMPT_SEEN_KEY
+        )
+        assertTrue(
+            KeylessSetupPromptPolicy.shouldOfferFirstRunLocalModelSetup(
+                localRuntimeAvailable = true,
+                localModelAvailable = false,
                 alreadyPrompted = false
             )
         )
