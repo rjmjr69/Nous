@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T19:10:00Z",
+  "updated_at_utc": "2026-12-18T21:20:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,50 +37,51 @@
     "pr": 238,
     "url": "https://github.com/rjmjr69/Nous/pull/238",
     "branch": "build381/recovery-candidate-20261218",
-    "head_sha": "72588c2663e77f77b1239bbdbe4424125220e14f",
-    "code_head_before_ledger_commit": "72588c2663e77f77b1239bbdbe4424125220e14f",
+    "head_sha": "e6e103d57269208c096a69fbe68724b54523fc70",
+    "code_head_before_ledger_commit": "e6e103d57269208c096a69fbe68724b54523fc70",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "main_is_ancestor": true,
     "purpose": "Genuine Build381 recovery candidate: Build381 GUI/provenance, Gemini Nano keyless startup, configured-provider recovery when no preference exists, owner-controlled first-run setup, unsupported-capability fallback and corrected model-guide layout.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
+    "status": "ANDROID_BUILD_PASSED_TESTS_LINT_R8_ASSEMBLY_BUT_LITE_DEBUG_SIZE_GATE_FAILED",
     "ahead_behind": {
-      "ahead": 6,
+      "ahead": 17,
       "behind": 0
     },
     "checks": [
       {
-        "name": "Android Full/Lite tests, lint, R8 and APK assembly",
-        "status": "in_progress",
-        "head_sha": "72588c2663e77f77b1239bbdbe4424125220e14f",
-        "run_id": "50355011378"
+        "name": "Android Full/Lite tests, lint, release R8, debug APK assembly and size gate",
+        "status": "failure",
+        "head_sha": "e6e103d57269208c096a69fbe68724b54523fc70",
+        "run_id": "50366229980",
+        "detail": "Tests/lint/R8/assembly passed; Lite debug APK 31,203,195 bytes vs 29,360,128 budget."
       },
       {
         "name": "Process-death/no-replay",
-        "status": "in_progress",
-        "head_sha": "72588c2663e77f77b1239bbdbe4424125220e14f",
-        "run_id": "50355011357"
+        "status": "success",
+        "head_sha": "e6e103d57269208c096a69fbe68724b54523fc70",
+        "run_id": "50366230053"
       },
       {
         "name": "Docs hygiene",
         "status": "success",
-        "head_sha": "72588c2663e77f77b1239bbdbe4424125220e14f",
-        "run_id": "50355011263"
+        "head_sha": "e6e103d57269208c096a69fbe68724b54523fc70",
+        "run_id": "50366229999"
       },
       {
         "name": "Agent continuity",
         "status": "success",
-        "head_sha": "72588c2663e77f77b1239bbdbe4424125220e14f",
-        "run_id": "50355011488"
+        "head_sha": "e6e103d57269208c096a69fbe68724b54523fc70",
+        "run_id": "50366230058"
       }
     ],
     "owner_gates": [
-      "Finish exact-code-head Full/Lite tests, lint, R8, APK assembly and size budgets.",
-      "Finish process-death/no-replay, docs hygiene and continuity on the candidate.",
-      "Retrieve Full/Lite APKs and verify versionCode 381, package identity, sizes, SHA-256 and source provenance.",
-      "Owner tests Build381 over Build380: first-run prompt, ordinary Q&A, Nano unavailable/available path, configured-provider fallback and guide layout.",
-      "Obtain independent review and satisfy repository merge requirements; then verify resulting main SHA and APKs.",
-      "Confirm Build381 APK signing certificate SHA-256 matches the Build380 baseline before claiming in-place upgrade compatibility."
+      "Isolate the Lite debug DEX size increase by dependency/package, including the newly added GenAI SDK, without removing keyless Nano Q&A.",
+      "Bring Lite debug APK under the unchanged 29,360,128-byte budget and rerun exact-head Full/Lite tests, lint, R8, APK assembly and size gate.",
+      "Pass exact-head process-death/no-replay, docs hygiene and continuity after the size fix.",
+      "Retrieve Full/Lite APKs and verify versionCode 381, package identity, signing identity against Build380, sizes, SHA-256 and source provenance.",
+      "Owner handset acceptance over Build380: first-run prompt, ordinary Q&A, Nano available/unavailable paths, configured-provider fallback and model-guide layout.",
+      "Obtain independent review and satisfy repository merge requirements; verify resulting main SHA and APKs."
     ]
   },
   "component_branch_evidence": {
@@ -450,7 +451,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Validate the documentation-synchronized PR #238 head after the Gemini Nano auth metadata fix; poll process-death/no-replay, then retrieve and verify Full/Lite APKs only if exact-head Android CI passes. In parallel, obtain independent review for #236 and #235; keep #237 stacked until #230 is resolved.",
+  "next_action": "On PR #238, measure per-dependency/package contribution to the Lite debug DEX overage, starting with com.google.mlkit:genai-prompt; do not remove Lite keyless Nano or weaken the 28 MiB gate. Commit a narrowly scoped size fix only after attribution, then rerun exact-head Android, process-death, docs and continuity checks. Keep Build380 installed and preserve its data.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -1634,50 +1635,37 @@
     "note": "Snapshot workflow reads live open PR refs and Actions runs/jobs and uploads a 30-day artifact; it does not mutate main. Continuity ledger validator now checks process registry identity, status, exact SHA shape, job identifiers and next actions."
   },
   "live_observation": {
-    "observed_at_utc": "2026-12-18T18:40:05.188Z",
+    "observed_at_utc": "2026-12-18T21:20:00Z",
     "main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "open_prs": [
       {
         "pr": 235,
         "head_sha": "3ed61f5254db1be15b8c3769ba8883a9a4b8900e",
-        "runs": {
-          "docs": "50343466067",
-          "continuity": "50343465772"
-        },
-        "status": "both_passed_no_reviews"
+        "status": "docs_and_continuity_passed_no_reviews; PR body historical-validation wording corrected"
       },
       {
         "pr": 236,
         "head_sha": "61f0d0c732449f34569201a8db21e315bdbc04bf",
-        "runs": {
-          "android": "50343376984",
-          "docs": "50343376962"
-        },
-        "artifact_id": "17249223144",
-        "status": "android_docs_passed_artifact_available"
+        "status": "android_and_docs_passed; Build378 debug artifact only; process_death_continuity_review_owner_acceptance_pending"
       },
       {
         "pr": 237,
         "head_sha": "67894710a4bcae5f51ca5c62f41e5b4ce47900c6",
-        "runs": {
-          "docs": "50351734172"
-        },
-        "ahead_of_main": 267,
-        "status": "stacked_no_current_android_validation"
+        "status": "stacked_on_PR230; docs_only_current_head; exact_head_android_validation_missing"
       },
       {
         "pr": 238,
-        "head_sha": "0ba17f546ae49544db9e80f4d2bb228cf739ce96",
-        "prior_runs": {
-          "android_failed": "50361638730",
-          "process_death_in_progress": "50361639063",
-          "docs_passed": "50361638800",
-          "continuity_passed": "50361638789"
+        "head_sha": "e6e103d57269208c096a69fbe68724b54523fc70",
+        "runs": {
+          "android": "50366229980",
+          "process_death": "50366230053",
+          "docs": "50366229999",
+          "continuity": "50366230058"
         },
-        "status": "source_fix_committed_revalidation_pending"
+        "status": "android_tests_lint_r8_assembly_passed_lite_debug_size_gate_failed"
       }
     ],
-    "integration_status": "PR #238 initial Android CI failed due missing Gemini Nano auth metadata; explicit KEYLESS_FREE metadata and regression test committed. New exact-head checks are required. PR #236 has passing Android/docs checks and a Build378 artifact but remains short of process-death, continuity, review and owner acceptance. PR #235 docs/continuity pass; independent review and owner protection confirmation remain. PR #237 remains a 267-commit stack on the GUI branch, not independently integrable. No merges or settings changes."
+    "integration_status": "No merge or release. Build380 remains the working owner-tested installation. Build381 debug Lite is 1,843,067 bytes over budget; process-death, docs and continuity passed. No Build381 APK artifact was published."
   },
   "review_summary": {
     "inline_threads_total": 161,
@@ -1835,20 +1823,15 @@
     {
       "pr": 238,
       "branch": "build381/recovery-candidate-20261218",
-      "head_sha": "a2df122fdf9379cb1050a33c927d74e377052683",
-      "status": "process_death_docs_continuity_passed_android_ci_failed_lite_size_gate_apks_built_but_not_uploaded",
+      "head_sha": "e6e103d57269208c096a69fbe68724b54523fc70",
+      "status": "android_tests_lint_r8_assembly_passed_lite_debug_size_gate_failed",
       "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
-      "prior_android_failure_run": "50361638730",
-      "prior_process_death_run": "50361639063",
-      "android_run": "50363082689",
-      "android_conclusion": "failure_lite_apk_size_budget",
-      "process_death_run": "50363082632",
+      "android_run": "50366229980",
+      "process_death_run": "50366230053",
       "process_death_conclusion": "success",
-      "docs_run": "50363083441",
-      "continuity_run": "50363082744",
-      "diagnostics_artifact_id": "17257776531",
-      "full_apk_sha256": "ded36117478268c5c0bc73b2acb878144dd9cd6b99c632d1fb5ec28c11acc2fa",
-      "lite_apk_sha256": "6260b51d1146c61af9342011d1f545678af4dabe37440f18c7237d7e8c5d9524",
+      "docs_run": "50366229999",
+      "continuity_run": "50366230058",
+      "diagnostics_artifact_id": "17258429053",
       "lite_apk_bytes": 31203195,
       "lite_size_budget_bytes": 29360128,
       "signing_verification": "pending"
