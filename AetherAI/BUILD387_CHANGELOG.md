@@ -70,3 +70,11 @@ No Build387 APK is claimed available until exact-head CI uploads it and artifact
 - Reworked the model guide actions into full-width vertical controls to prevent the former narrow-screen bottom-button collision.
 - Added focused tests for prompt-key generation, metered-network consent and transfer serialization.
 - Exact-head Full/Lite CI, lint, APK assembly, process-death/no-replay and continuity are required after this documentation/source checkpoint; owner-device acceptance remains pending.
+
+## 2026-12-18 follow-up: starter-download Compose state declarations
+
+- Fixed the starter-model guide's missing Compose state declarations for download busy status, cancellable coroutine job, status text and byte progress.
+- The previous source referenced these four names in the guide/download dialog without declaring them in the composable scope, creating a likely Kotlin compile blocker.
+- State is scoped to the local-model guide dialog and uses the existing Compose runtime and coroutine Job types; download behavior, owner consent, network policy, model URL, pinned size and SHA-256 are unchanged.
+- Commit: `def7ff49cac5f995679e3fcfdfeb3c3754b0aae4`.
+- Full/Lite tests, lint, APK assembly, process-death/no-replay, docs hygiene and continuity must run on the new exact head. This is a source repair, not a validated Build387 APK or release.
