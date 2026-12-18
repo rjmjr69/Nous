@@ -4977,6 +4977,20 @@ private fun NousApp(
                     skillPackContextText?.let { ChatMessage(text = it, fromUser = false) },
                     resumeInstruction?.let { ChatMessage(text = it, fromUser = false) }
                 )
+                // Copy Chat records which context classes were actually supplied to the model.
+                // Private device/document contents are deliberately represented by safe labels only.
+                val suppliedContextManifest = buildList {
+                    if (!liveInternetCapabilityNote.isNullOrBlank()) add("RUNTIME CAPABILITY CONTEXT: supplied.")
+                    if (!deviceContextText.isNullOrBlank()) add("DEVICE CONTEXT: live device context supplied; private device values omitted.")
+                    if (!documentContextText.isNullOrBlank()) {
+                        add("DOCUMENT CONTEXT: supplied from ${recentDocumentAttachments.size} attachment(s); private document text omitted.")
+                    }
+                    if (!webContextText.isNullOrBlank()) {
+                        add("WEB SOURCE CONTEXT:\\n" + webContextText.take(8_000))
+                    }
+                    if (!skillPackContextText.isNullOrBlank()) add("SKILL PACK CONTEXT: matched skill guidance supplied; private skill payload omitted.")
+                    if (!resumeInstruction.isNullOrBlank()) add("RESUME CONTEXT: a paused-response continuation instruction was supplied.")
+                }.joinToString("\\n\\n")
                 val effectiveHistory = if (contextMessages.isNotEmpty()) {
                     contextMessages + baseHistory
                 } else {
@@ -5030,7 +5044,7 @@ private fun NousApp(
                             requestId = event.requestId, promptTokens = event.promptTokens,
                             completionTokens = event.completionTokens, totalTokens = event.totalTokens,
                             costCredits = event.costCredits,
-                            sourceContextSummary = com.aetherai.app.data.DiagnosticExportRedactor.redact(webContextText.orEmpty(), maxChars = 12_000),
+                            sourceContextSummary = com.aetherai.app.data.DiagnosticExportRedactor.redact(suppliedContextManifest, maxChars = 12_000),
                             toolProposalTrace = com.aetherai.app.data.DiagnosticExportRedactor.redact(observedToolCalls.distinctBy { it.id }.joinToString("; ") { call -> "${call.name} [callId=${call.id}]" }, maxChars = 2_000),
                             reasoningText = event.reasoningText,
                             reasoningDetailsJson = event.reasoningDetailsJson,
@@ -5047,6 +5061,14 @@ private fun NousApp(
                     onProgress = { progress ->
                         val idx = messages.indexOfLast { it.id == streamMsgId }
                         if (idx >= 0) messages[idx] = messages[idx].copy(text = progress)
+                    },
+                    onToolTrace = { trace ->
+                        val idx = messages.indexOfLast { it.id == streamMsgId }
+                        if (idx >= 0) messages[idx] = messages[idx].copy(
+                            toolExecutionTrace = com.aetherai.app.data.DiagnosticExportRedactor.redact(
+                                trace.joinToString("\\n"), maxChars = 4_000
+                            )
+                        )
                     }
                 )
                 if (loopResult.toolTrace.isNotEmpty()) {
