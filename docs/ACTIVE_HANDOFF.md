@@ -1018,3 +1018,11 @@ The exact code candidate before the current ledger/doc sync is `84a94daa14008445
 - PR #234 is not a duplicate of #230: direct comparison shows 56 commits and unique deltas on its side, including storage-budget and additional SMS safeguards. Do not close or merge wholesale; port only reviewed, needed hunks and keep its unique work tracked.
 - PR #232 remains optional Full-only FunctionGemma POC, not part of default chat. Its exact-head CI passed, but model/license/device validation remains outstanding.
 - New exact-head CI must validate all source changes before integration. Latest candidate SHA is expected to move after this ledger update; refresh the live PR and workflow records before continuing.
+
+
+## 2026-12-18 continuation — conversation-bound replies
+
+- Moved reply-job state ahead of the conversation-switch handler so switching chats can cancel the in-flight reply before replacing the message list.
+- Captured the originating conversation ID for each request. Cancellation/error recovery and final busy/job cleanup now apply only while that same conversation is active; an older request cannot overwrite the new chat's paused/error/busy state.
+- Source commit: `2a13b030e0cb6a102270f72b57469e6e743e83ad`.
+- Exact-head CI is required for this MainActivity change. No source branch changes are considered release-ready until the latest PR #230 checks finish and the Full/Lite artifacts are verified.
