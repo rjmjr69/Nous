@@ -2,7 +2,7 @@
 **Date:** 2026-12-17  
 **Base:** main at `6f70a8c2a7ccaeb24b012d4a715aa7434e0065fa`  
 **Branch:** `feature/gui-redesign-20261217`  
-**Status:** Implementation committed; CI and device visual acceptance pending.
+**Status:** Implementation committed; exact-head Full/Lite CI, process-death, docs hygiene and continuity passed. Owner device/visual acceptance remains pending.
 
 ## Owner-reported delivery failure
 
@@ -19,11 +19,14 @@ The owner confirmed Build380 showed no meaningful GUI difference beyond the assi
 
 ## Validation still required
 
-- Exact-head Full/Lite compile, unit tests, lint, R8, APK assembly and size gates.
-- Process-death/no-replay, docs hygiene and continuity gates.
+- Exact-head Full/Lite compile, 889 unit tests per flavor (zero failures/errors/skips), lint, R8, APK assembly, size gates and CycloneDX SBOM passed in run `50192955902`.
+- Process-death/no-replay passed in run `50192955832`; docs hygiene passed in `50192955829`; continuity passed in `50192955833`.
 - Verify composer menu paths, message route disclosure, long answers, TalkBack, font scale, dark/light and reduced-motion.
 - Capture actual before/after app screenshots at identical viewport sizes; no screenshots are claimed by this source commit.
-- Verify artifact commit, APK package/version/size/SHA-256 and owner Galaxy S23 installation.
+- Artifact commit, source tree, version 1.10.327 / versionCode 381, APK sizes and SHA-256 values verified from run 4435 (`50192955902`).
+  - Full: 50,037,894 bytes; SHA-256 `c3bf383a8579fa7da3d279edeb682bea78c6b91b00ca0c9bc3d7cfcecde786ae`.
+  - Lite: 29,001,872 bytes; SHA-256 `0689677a1d6cc7bdccfccac43611869a53c62cd6391d9a4678d2f10a92f29c2e`.
+  - Artifact class is DEBUG_TEST_ONLY; not production-signed.
 - Owner visual acceptance is separate from CI success. Do not merge or claim the redesign complete before acceptance.
 
 ## Parallel work packages
@@ -77,3 +80,13 @@ This pass starts the composer and conversation-surface implementation. Navigatio
 - Credential redaction now handles complete Authorization/Cookie header values, quoted JSON credential keys and escaped quoted values. Tests use actual line breaks to verify header boundaries.
 - Existing Build381 code already provides an accessible “Attachments and tools” label, a bounded inventory-question matcher, and actual newline separators for tool trace entries; those review observations were verified as already corrected in the current branch.
 - All of these changes remain branch-only until exact-head Full/Lite CI, process-death/no-replay, docs hygiene, continuity, review and owner device acceptance pass.
+
+
+## 2026-12-18 exact-head CI and artifact verification
+
+- Pull-request checks passed on source head `c104c18cb61da0aa19af3cbe14ef4fe93af072aa`. Android workflow built merge commit `b71e24a15476869b8ec46557fbc39160b36b1fad`, with the PR head as its second parent and current main as its first parent.
+- Both Full and Lite suites ran 889 tests with zero failures, errors or skips. `OpenRouterChatToolLoopCoordinatorTest` passed 18/18 per flavor; `DiagnosticExportRedactorTest` passed 8/8 per flavor.
+- Process-death/no-replay, docs hygiene and agent continuity passed on the same exact PR head.
+- Retrieved the actual APK archive and diagnostics. Full APK: 50,037,894 bytes, SHA-256 `c3bf383a8579fa7da3d279edeb682bea78c6b91b00ca0c9bc3d7cfcecde786ae`. Lite APK: 29,001,872 bytes, SHA-256 `0689677a1d6cc7bdccfccac43611869a53c62cd6391d9a4678d2f10a92f29c2e`. Both are debug/test-only, not production signed.
+- Verified the source archive contains the route-empty diagnostic, incremental tool-trace callback, safe context manifest, explicit truncation and URL omission logic, and redaction changes. This establishes the changes are in the built source tree, not only in notes.
+- Still not complete: actual device install/live question-answering, owner GUI acceptance, screenshot/accessibility QA, main merge and exact resulting-main APK. The provider-route message is diagnostic behavior; it does not manufacture missing provider credentials or silently authorize paid providers.
