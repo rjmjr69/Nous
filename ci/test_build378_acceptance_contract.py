@@ -56,10 +56,10 @@ class BuildAcceptanceContractTest(unittest.TestCase):
         self.assertIn("zip -qr ../release-assets/supply-chain-evidence.zip supply-chain", workflow)
         self.assertIn("release-assets/supply-chain-evidence.zip", workflow)
 
-    def test_candidate_build_identity_is_build382(self):
+    def test_candidate_build_identity_is_build383(self):
         gradle = source("AetherAI/app/build.gradle.kts")
-        self.assertIn("versionCode = 382", gradle)
-        self.assertIn('versionName = "1.10.328"', gradle)
+        self.assertIn("versionCode = 383", gradle)
+        self.assertIn('versionName = "1.10.329"', gradle)
 
 
 if __name__ == "__main__":
