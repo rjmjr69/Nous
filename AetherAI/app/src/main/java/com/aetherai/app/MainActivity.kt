@@ -14364,13 +14364,36 @@ private fun buildNousRouteDiagnostics(
             outcome.updatedFlashlightState?.let { flashlightEnabled = it }
             if (outcome.requestContactsPermission) {
                 contactsPermissionLauncher.launch(PhoneCommandExecutor.contactsPermission)
+            }
             if (outcome.requestSmsPermissions) {
-                smsPermissionsLauncher.launch(DeviceCapabilities.smsReadSendPermissions)
+                if (NousAssistantRoleController.status(context) == NousAssistantRoleStatus.SELECTED) {
+                    smsPermissionsLauncher.launch(DeviceCapabilities.smsReadPermissions)
+                } else {
+                    messages.add(
+                        ChatMessage(
+                            text = "SMS inbox access requires NOUS to be selected as the default Android Assistant first. No SMS permission was requested.",
+                            fromUser = false,
+                            providerName = "NOUS Permission Safety",
+                            modelId = "sms-permission"
+                        )
+                    )
+                }
             }
             if (outcome.confirmSmsNumber != null || outcome.confirmSmsAlertId != null) {
-                editableSmsBody = outcome.confirmSmsBody
-                pendingSmsConfirmation = outcome
-            }
+                if (OwnerAccessController.isOwnerSessionActive(context)) {
+                    editableSmsBody = outcome.confirmSmsBody
+                    pendingSmsOwnerSessionId = OwnerAccessController.currentOwnerSessionId(context)
+                    pendingSmsConfirmation = outcome
+                } else {
+                    messages.add(
+                        ChatMessage(
+                            text = "Unlock the NOUS owner session before confirming a text action. No message was sent or opened.",
+                            fromUser = false,
+                            providerName = "NOUS Messaging Safety",
+                            modelId = "sms-owner-session-required"
+                        )
+                    )
+                }
             }
             if (outcome.requestLocationPermission) {
                 locationPermissionLauncher.launch(DeviceCapabilities.locationPermissions)
@@ -23074,13 +23097,36 @@ private fun buildNousRouteDiagnostics(
             outcome.updatedFlashlightState?.let { flashlightEnabled = it }
             if (outcome.requestContactsPermission) {
                 contactsPermissionLauncher.launch(PhoneCommandExecutor.contactsPermission)
+            }
             if (outcome.requestSmsPermissions) {
-                smsPermissionsLauncher.launch(DeviceCapabilities.smsReadSendPermissions)
+                if (NousAssistantRoleController.status(context) == NousAssistantRoleStatus.SELECTED) {
+                    smsPermissionsLauncher.launch(DeviceCapabilities.smsReadPermissions)
+                } else {
+                    messages.add(
+                        ChatMessage(
+                            text = "SMS inbox access requires NOUS to be selected as the default Android Assistant first. No SMS permission was requested.",
+                            fromUser = false,
+                            providerName = "NOUS Permission Safety",
+                            modelId = "sms-permission"
+                        )
+                    )
+                }
             }
             if (outcome.confirmSmsNumber != null || outcome.confirmSmsAlertId != null) {
-                editableSmsBody = outcome.confirmSmsBody
-                pendingSmsConfirmation = outcome
-            }
+                if (OwnerAccessController.isOwnerSessionActive(context)) {
+                    editableSmsBody = outcome.confirmSmsBody
+                    pendingSmsOwnerSessionId = OwnerAccessController.currentOwnerSessionId(context)
+                    pendingSmsConfirmation = outcome
+                } else {
+                    messages.add(
+                        ChatMessage(
+                            text = "Unlock the NOUS owner session before confirming a text action. No message was sent or opened.",
+                            fromUser = false,
+                            providerName = "NOUS Messaging Safety",
+                            modelId = "sms-owner-session-required"
+                        )
+                    )
+                }
             }
             if (outcome.requestLocationPermission) {
                 locationPermissionLauncher.launch(DeviceCapabilities.locationPermissions)
