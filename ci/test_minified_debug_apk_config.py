@@ -5,8 +5,8 @@ import sys
 
 BUILD_FILE = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("AetherAI/app/build.gradle.kts")
 source = BUILD_FILE.read_text(encoding="utf-8")
-if 'versionCode = 384' not in source or 'versionName = "1.10.330"' not in source:
-    raise SystemExit("Build384 version identity is not present in the Android build file.")
+if 'versionCode = 385' not in source or 'versionName = "1.10.331"' not in source:
+    raise SystemExit("Build385 version identity is not present in the Android build file.")
 start = source.find('getByName("debug") {')
 end = source.find('getByName("release") {', start + 1)
 if start < 0 or end < 0:
