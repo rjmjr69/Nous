@@ -101,3 +101,5 @@ This pass starts the composer and conversation-surface implementation. Navigatio
 - Added regression tests for free-model recovery from a paid/unknown selection and for the no-credential guard.
 - This is a routing recovery improvement, not a substitute for a missing provider key. If no configured provider or imported local model exists, NOUS must still ask the owner to configure one.
 - Exact-head Full/Lite CI must be rerun after these code changes; no new APK is claimed for this follow-up yet.
+
+- When automatic fallback is disabled, the route candidate set is now restricted to the selected provider (while still allowing that provider's catalogued free model alternative under Free Only). A regression test proves that a configured secondary provider is not silently used.
