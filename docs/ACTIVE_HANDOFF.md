@@ -1,3 +1,19 @@
+# Build390 — Free Online Model Network implementation checkpoint (2026-12-18)
+
+**Owner direction:** Free online model access is now a runtime NOUS capability, not just a developer workflow. This work adds an opt-in Kilo anonymous free-model adapter while preserving Android-first/local-first behavior. It is based on Build389 source head 9c9dc557ed423e9e86230dd7df9758996a3587b5 on branch feature/gui-redesign-20261217.
+
+**Build390 / 1.10.336 / versionCode 390:** Adds Kilo live model discovery, verified zero-price :free model classification, no-key chat completions, owner consent default-off, privacy-minimized text-only request construction, bounded local request throttling, and no paid fallback. Kilo is a new independent route; existing OpenRouter/Groq/Gemini free routes remain governed by their current provider/account rules.
+
+**Privacy contract:** Kilo can be used only after an unlocked owner enables consent. NOUS sends only the latest user text and omits prior transcript, memory/system context, device context, attachments and tool definitions. Kilo model catalog entries preserve mayTrainOnYourPrompts; Settings warns that prompts may be logged or used to improve upstream services. The feature is text-only and is not eligible for guest sessions. No Authorization header or API key is sent. Never send confidential/owner data. The provider's 429/availability response is not retried automatically; ordinary fallback rules may choose only separately enabled, verified-free routes.
+
+**Cost and quota controls:** Only live catalog models with :free, isFree=true, and every reported pricing field numeric zero are eligible. Unknown/stale catalog data blocks the route. The client enforces an additional local cap of 8 requests/minute and 80/hour; upstream anonymous limits may be shared by IP and may change. No Kilo account, key, payment method, credit purchase or paid endpoint is used.
+
+**Validation:** Exact-head Android Full/Lite, lint, R8, size, process-death/no-replay, docs hygiene and continuity have not yet run on the new Build390 commit. No APK, checksum, signature or device acceptance is claimed. Build380 remains the protected owner-tested Q&A fallback. PR #230 remains the parent Build389 candidate; this is a separate stacked workstream and must not be merged until the parent and this candidate are reconciled and validated.
+
+**Next actions:** run exact-head Build390 CI; inspect compiler/test findings; independently review Kilo privacy/cost routing with at least two eligible free model families using public source only; verify that stale catalog, missing consent, paid/unknown models, guest mode, attachments, history/memory, API-key headers and quota exhaustion all fail closed; then verify Full/Lite artifacts and owner-device Q&A acceptance.
+
+---
+
 # Current NOUS checkpoint — 2026-12-18
 
 **Governing mission:** Android-first and free-first. [NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md](NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md) supersedes the earlier broad JARVIS scope. Prefer Android/platform capabilities and deterministic local code, then optional local models, open-source components and eligible free AI resources. Paid services, billing setup, paid fallbacks and subscriptions require explicit owner approval. Battery, RAM, thermals, storage, bandwidth, APK size, Android permissions and background limits are first-class constraints.
