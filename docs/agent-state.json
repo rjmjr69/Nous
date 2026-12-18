@@ -1638,7 +1638,7 @@
     "note": "Snapshot workflow reads live open PR refs and Actions runs/jobs and uploads a 30-day artifact; it does not mutate main. Continuity ledger validator now checks process registry identity, status, exact SHA shape, job identifiers and next actions."
   },
   "live_observation": {
-    "observed_at_utc": "2026-12-18T21:22:00Z",
+    "observed_at_utc": "2026-12-18T22:35:00Z",
     "main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "open_prs": [
       {
@@ -1658,14 +1658,16 @@
       },
       {
         "pr": 238,
-        "head_sha": "7d35a053326db142ad3caaeba3db086124a8b155",
+        "head_sha": "2b438a52a2dd5e356349f6fb2c55d770be114d9b",
         "runs": {
           "android": "50366229980",
           "process_death": "50366230053",
           "docs": "50366229999",
           "continuity": "50366230058"
         },
-        "status": "docs_hygiene_passed; continuity_failed_due_to_invalid_status_enum_then_corrected; process_death_in_progress; application_code_head_android_size_gate_failed"
+        "status": "debug_r8_shrink_experiment_added_exact_head_validation_pending",
+        "android": "pending",
+        "size_gate": "pending"
       }
     ],
     "integration_status": "No merge or release. Build380 remains the working owner-tested installation. Build381 debug Lite is 1,843,067 bytes over budget; process-death, docs and continuity passed. No Build381 APK artifact was published."
@@ -1826,8 +1828,8 @@
     {
       "pr": 238,
       "branch": "build381/recovery-candidate-20261218",
-      "head_sha": "1d12980722ca3ac1832c4db3c1ac259c4d6f34bd",
-      "status": "blocked_lite_debug_size_gate_and_fresh_exact_head_checks_pending",
+      "head_sha": "2b438a52a2dd5e356349f6fb2c55d770be114d9b",
+      "status": "debug_r8_shrink_experiment_added_exact_head_validation_pending",
       "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
       "android_run": "50366229980",
       "android_code_head": "e6e103d57269208c096a69fbe68724b54523fc70",
@@ -1838,6 +1840,13 @@
       "lite_apk_bytes": 31203195,
       "lite_size_budget_bytes": 29360128,
       "signing_verification": "pending"
+    },
+    {
+      "pr": 239,
+      "branch": "build381/lite-apk-size-recovery-20261218",
+      "head_sha": "98d4c40eae3e2e7b7e17923b87a8d0e4b589698a",
+      "status": "isolated_experiment_ported_to_pr238_android_validation_pending",
+      "base_branch": "build381/recovery-candidate-20261218"
     }
   ]
 }
