@@ -11517,6 +11517,11 @@ private fun Composer(
                                     onClick = { actionMenuExpanded = false; onPickFiles() }
                                 )
                             }
+                            DropdownMenuItem(
+                                text = { Text("Voice input") },
+                                leadingIcon = { Icon(Icons.Default.Mic, null) },
+                                onClick = { actionMenuExpanded = false; onVoice() }
+                            )
                             if (allowTools) {
                                 DropdownMenuItem(
                                     text = { Text("Tools and shortcuts") },
@@ -11558,30 +11563,39 @@ private fun Composer(
                         NousVectorIcon(icon = NousExtraIcon.CLEAR, tint = ui.textMuted, size = 16.dp)
                     }
                 }
-                IconButton(onClick = onVoice, enabled = enabled, modifier = Modifier.size(48.dp)) {
-                    NousCustomIcon(type = NousIconType.MIC, tint = ui.textPrimary, size = 20.dp)
-                }
                 if (isBusy) {
                     IconButton(
                         onClick = onStop,
                         modifier = Modifier
                             .size(48.dp)
+                            .semantics { contentDescription = "Stop response" }
                             .background(Color(0xFFB32632), CircleShape)
                     ) {
                         NousVectorIcon(icon = NousExtraIcon.STOP, tint = Color.White, size = 18.dp)
                     }
-                } else {
+                } else if (value.isNotBlank() || pendingImages.isNotEmpty()) {
                     IconButton(
                         onClick = onSend,
-                        enabled = enabled && (value.isNotBlank() || pendingImages.isNotEmpty()),
+                        enabled = enabled,
                         modifier = Modifier
                             .size(48.dp)
+                            .semantics { contentDescription = "Send message" }
                             .background(
                                 Brush.linearGradient(listOf(ui.accentColor, ui.primaryColor)),
                                 CircleShape
                             )
                     ) {
                         NousCustomIcon(type = NousIconType.SEND, tint = Color.White, size = 19.dp)
+                    }
+                } else {
+                    IconButton(
+                        onClick = onVoice,
+                        enabled = enabled,
+                        modifier = Modifier
+                            .size(48.dp)
+                            .semantics { contentDescription = "Voice input" }
+                    ) {
+                        NousCustomIcon(type = NousIconType.MIC, tint = ui.textPrimary, size = 20.dp)
                     }
                 }
             }
