@@ -83,9 +83,18 @@ class OpenRouterChatToolLoopCoordinator(
                 modeRoutes
             }
             if (routes.isEmpty()) {
+                val reason = when {
+                    pinnedToolRoute != null || hasToolTranscript ->
+                        "The provider route for the active tool transcript is no longer eligible. NOUS stopped without replaying tools; retry with an eligible provider."
+                    modeRoutes.isEmpty() ->
+                        "NOUS cannot answer because no AI provider route is currently eligible. Check that a provider account or API key is connected, that the selected model is allowed by Free Only, and that the provider supports this request. You can also import a supported local model in Settings."
+                    activeOptions.toolDefinitions.isNotEmpty() ->
+                        "No tool-capable provider route is eligible. NOUS can still answer ordinary questions when a regular provider route is available; connect an eligible OpenRouter tool model to use agent tools."
+                    else ->
+                        "No AI provider route is currently eligible. Check provider credentials, model availability, Free Only settings, and image support."
+                }
                 return OpenRouterToolLoopResult(
-                    lastProviderId, lastEvent, rounds, callsExecuted,
-                    "No eligible provider route remained for the tool transcript."
+                    lastProviderId, lastEvent, rounds, callsExecuted, reason
                 )
             }
 
