@@ -869,3 +869,20 @@ Follow-up regression coverage: the pre-API-36 fail-closed test now sets both App
 **Next implementation task:** selectively port the Gemini Nano/keyless-first provider and startup/recovery path from #210 onto #230 without replacing the Build381 GUI, current routing diagnostics, Free Only safeguards, or newer documentation. Inspect and port the required `AiProvider.kt`, `GeminiNanoProvider.kt`, `ProviderCatalog.kt`, `DeviceCapabilities.kt`, `MainActivity.kt`, Full runtime holder/build dependencies and focused tests. Then add first-launch/unsupported-device tests, run Full/Lite exact-head CI and process-death, and only then produce a new APK. Do not merge #210 wholesale: it is divergent and currently reports mergeable=false.
 
 **Verified CI on prior #230 head `9110d7120c77ec6e55a4f0bc25cf107a02f61f2d`: process-death run `50199841625` passed; docs hygiene `50199841514` passed; continuity `50199841549` passed; Android Full/Lite `50199841515` failed one test and skipped APK packaging. No live-device question-answer test has been performed.
+
+
+## 2026-12-18 01:44 UTC — Build382 keyless-first implementation landed on PR230 branch
+
+The targeted restoration is now committed to `feature/gui-redesign-20261217` (PR #230), without merging PR #210 wholesale:
+
+- Added `GeminiNanoProvider.kt` from the Build380 implementation and restored the ML Kit GenAI Prompt dependency.
+- Restored the `gemini_nano` provider catalog entry and `resolveStartupProvider` policy. Fresh installs default to the Android-managed keyless route; missing cloud credentials no longer silently select another cloud provider; a saved local-device route falls back to Gemini Nano when the Lite runtime is absent.
+- Reconnected the normal chat exception handler to `KeylessSetupPromptPolicy` so unsupported Gemini Nano or a missing imported local model can open the setup offer.
+- Added a one-time Full first-run setup offer when no imported local model exists. It only presents choices; it does not launch the picker, download a model, or write model files automatically. Lite does not offer the unavailable LiteRT-LM import flow.
+- Added startup-selection and setup-prompt policy tests, including Full/Lite and one-time/dismissal cases.
+- Bumped the candidate to Build382 / `1.10.328` / versionCode 382. See `AetherAI/BUILD382_CHANGELOG.md`.
+- Corrected the Free Only Groq test to match the fail-closed billing policy; no account-level billing entitlement is inferred from a configured key or static preset.
+
+The exact code candidate before the current ledger/doc sync is `84a94daa1400844528186288d22d59074ff64c6d`. It is now synced with main `40a2357c6f42c8086fbd89515502a6fa19c1250c` (main is an ancestor; zero commits behind). The docs/ledger commits after that code SHA are documentation-only. Latest CI must still validate the final PR merge ref; earlier workflow attempts were cancelled by newer commits, and the continuity gate exposed invalid evidence-state strings in the ledger, now corrected. No Build382 APK has yet passed CI or been produced.
+
+**Next:** allow the latest exact-head workflows to finish; inspect compile/test failures (especially ML Kit GenAI API and startup tests), fix them, then verify the produced Full/Lite APK metadata and hashes. Do not claim live handset QA; owner must still install and test ordinary questions and the first-run prompt.
