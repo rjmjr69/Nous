@@ -870,3 +870,11 @@ Follow-up regression coverage: the pre-API-36 fail-closed test now sets both App
 - Candidate dependency `com.google.mlkit:genai-prompt:1.0.0` is new relative to Build378 and is required for keyless Gemini Nano. Lite release R8 usage output shows GenAI implementation classes removed from release; debug is unminified. This is a plausible contributor to debug DEX growth, not yet a measured byte attribution. Do not remove keyless Lite Nano or move it to Full-only without an evidence-backed replacement.
 - Diagnostics artifact `17258429053` is available; it includes APK size breakdown and R8 mapping/usage files. No Full/Lite APK artifact was uploaded because the gate failed. No Build381 signature or Build380 update-compatibility claim is made.
 - Next: attribute Lite debug DEX size by dependency/package, then make a measured reduction while preserving functionality and the 28 MiB gate. Build380 remains protected and installed.
+
+
+## Build381 debug APK size experiment — 2026-12-18
+
+- PR #238 received commit `2b438a52a2dd5e356349f6fb2c55d770be114d9b`, enabling R8 minification and resource shrinking for debug Full/Lite builds using the existing optimized ProGuard rules. Debug remains debuggable by default.
+- This directly targets the measured Lite debug overage (31,203,195 vs 29,360,128 bytes). It is an experiment, not a confirmed fix. Verify debug mapping outputs, Full/Lite tests, lint, size gate, process-death, docs hygiene and continuity on the exact final head.
+- PR #239 is based on PR #238; its Android CI did not trigger because the Android workflow only runs for PRs targeting main. The experiment was ported to PR #238, which targets main, so normal Android validation can run.
+- No Build381 APK pair, signature match, or owner device acceptance is claimed. Keep Build380 protected.
