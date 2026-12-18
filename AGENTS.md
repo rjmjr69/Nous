@@ -18,3 +18,7 @@ This file applies to every human and AI agent, coding agent, reviewer and automa
 14. **Never wait idle on in-flight work.** Launch long-running CI/review/artifact operations, switch to independent research, code review, tests, repairs or documentation, then revisit the operation after meaningful progress. Follow Section 11 of the continuity protocol; do not let a status report or one blocked lane end the work session.
 
 **No false progress:** use VERIFIED / IN PROGRESS / BLOCKED / UNVERIFIED / FAILED / MERGED / DEVICE ACCEPTED precisely. If you cannot prove it, mark it UNVERIFIED.
+
+## Production change control (owner direction 2026-12-18)
+
+Follow [docs/PRODUCTION_CHANGE_CONTROL.md](docs/PRODUCTION_CHANGE_CONTROL.md). Preserve Build380 Full (1.10.326/code380) as the owner-confirmed working Q&A baseline; Build378 (1.10.324/code378) remains the integrated mainline baseline. Build387 is blocked by owner-reported question/setup regression despite green CI. Search and resume existing workstreams before creating branches; new branches must start at live main and receive a focused PR in the same session. One outcome per PR. Freeze exact heads during CI; new commits invalidate prior checks. Require current-main reconciliation, all blocking threads resolved/dispositioned and one independent human approval. Merge one PR at a time and verify post-merge main CI. Owner device acceptance is mandatory for user-visible behavior. Never duplicate existing systems, bypass gates, force-push, or leave orphan branches.
