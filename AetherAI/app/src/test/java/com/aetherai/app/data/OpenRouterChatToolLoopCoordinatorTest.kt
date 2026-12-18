@@ -671,4 +671,51 @@ class OpenRouterChatToolLoopCoordinatorTest {
         assertFalse(result.stopReason.orEmpty().contains("tool transcript"))
     }
 
+
+    @Test
+    fun failedPrivateNoteRecordsStatusWithoutCopyingPrivatePayload() = runBlocking {
+        var capturedTrace: List<String> = emptyList()
+        val coordinator = OpenRouterChatToolLoopCoordinator(
+            stream = { _, _, _ ->
+                flow {
+                    emit(StreamRouteEvent(
+                        providerId = "openrouter", providerName = "OpenRouter",
+                        modelId = "free-tool-model", didFailOver = false,
+                        accumulatedText = "", isDone = true,
+                        toolCalls = listOf(ProviderToolCall(
+                            "note_1", "nous.notes.create",
+                            """{"title":"private title","body":"private body"}"""
+                        )),
+                        reasoningDetailsJson = """[{"type":"reasoning.text","text":"note","signature":"sig-1","id":"r1"}]"""
+                    ))
+                }
+            },
+            currentOwnerSessionId = { "owner-session-1" },
+            isGuestSession = { false },
+            executeToolCall = { _, _, _ ->
+                AgentToolResult(
+                    AgentToolResultStatus.FAILED,
+                    "private failure detail",
+                    mapOf("private" to "private output")
+                )
+            }
+        )
+
+        val result = coordinator.execute(
+            initialHistory = listOf(ChatMessage(text = "Save this note", fromUser = true)),
+            modeRoutes = ordinaryRoutes,
+            toolCapableRoutes = toolRoutes,
+            initialOptions = toolOptions,
+            onToolTrace = { capturedTrace = it }
+        )
+
+        val trace = capturedTrace.joinToString("\n")
+        assertTrue(trace.contains("nous.notes.create: FAILED"))
+        assertFalse(trace.contains("private title"))
+        assertFalse(trace.contains("private body"))
+        assertFalse(trace.contains("private failure detail"))
+        assertFalse(trace.contains("private output"))
+        assertTrue(result.stopReason.orEmpty().contains("did not approve"))
+    }
+
 }
