@@ -43,7 +43,7 @@
     "base_sha": "5a9aebe42ba0887e8b9835565b41ee45b9c7fadc",
     "main_is_ancestor": true,
     "purpose": "Build381 Adaptive Flow GUI, owner-initiated Copy Chat provenance and forensic repair of route errors/tool outcome/source trace/redaction.",
-    "status": "free_only_route_recovery_exact_head_checks_pending",
+    "status": "exact_head_full_lite_and_process_death_running",
     "ahead_behind": {
       "ahead": 88,
       "behind": 0
@@ -98,7 +98,8 @@
       "Verify route/source/tool trace copy behavior and GUI visually",
       "Resolve PR review/merge gates and merge only after current-main integration",
       "Run exact resulting-main checks and build mainline APKs"
-    ]
+    ],
+    "code_head_before_ledger_commit": "af51a380f3131196e64433856ca1b89e7156ab2c"
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -1790,9 +1791,8 @@
     "pr": 230,
     "branch_head": "af51a380f3131196e64433856ca1b89e7156ab2c",
     "code_head": "af51a380f3131196e64433856ca1b89e7156ab2c",
-    "summary": "Free Only route recovery added: credentialed providers gain catalogued free model alternates when the saved selection is paid/unknown; routes are eligibility-filtered before selection even when automatic fallback is disabled. Exact-head Android Full/Lite and process-death runs in progress; continuity state refreshed to exact SHA.",
-    "exact_head_validation": "pending",
-    "android_run": "50199281101"
+    "summary": "Free Only route recovery added: credentialed providers gain catalogued free model alternatives when the saved selection is paid/unknown; route eligibility is applied before selection even when automatic fallback is disabled. Current exact-head CI rerun is required after continuity ledger correction.",
+    "exact_head_validation": "pending"
   },
   "latest_observed_main_sha": "7620309b892801d5dce76bdd8e264dc3afe0a248",
   "handset_compatibility_research": {
