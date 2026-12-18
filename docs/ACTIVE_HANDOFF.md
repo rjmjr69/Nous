@@ -1,5 +1,16 @@
 # Live checkpoint — Android JARVIS mission adopted (2026-12-18)
 
+## Final mission checkpoint refresh — 2026-12-18 23:06 UTC
+
+- PR #230 remains **Draft** and currently reports **mergeable: true**. Compare against live `main` reports 287 commits ahead and 0 behind at this observation; do not interpret this as approval or release readiness.
+- Current PR head before this handoff commit: `c0217cb21a773ce3a80e47b063e6c63987b861c2`. The synchronized state ledger is included in that commit.
+- The exact-head workflow lookup for this documentation-only tip returned no runs at the time of observation. The previous Build388 Android run and process-death/docs/continuity passes are on pre-directive head `ca6d11b...` and remain historical only.
+- Next agent must check whether docs/continuity workflows were triggered after this commit. If not, use the repository's supported validation workflow or safely correct path triggers; do not claim validation. Android source validation remains necessary for Build388.
+- PR #230 body now records the official mission adoption and documentation commits. Build380 remains the protected owner-tested fallback.
+
+---
+
+
 ## Documentation adoption checkpoint — 2026-12-18 23:00 UTC
 
 The official mission directive and governance synchronization are committed on this branch:
