@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T08:25:00Z",
+  "updated_at_utc": "2026-12-18T08:31:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -471,7 +471,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Monitor PR230 Build384 Android CI through APK metadata and upload. If it passes, fast-forward PR230 to feature/build385-chat-routing-setup-20261218 and rerun all exact-head gates; then selectively port the permission-safety slice from PR234.",
+  "next_action": "Monitor PR230 Build384 Android CI through APK metadata and upload. If it passes, fast-forward PR230 to feature/build386-permission-safety-20261218 and rerun Full/Lite tests, lint, minified APK size, process-death/no-replay, docs hygiene and continuity; then continue capability-branch reconciliation.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -1794,7 +1794,7 @@
     "pr": 230,
     "branch_head": "225de2a2fbc90a8958a6c3a394f3b9cf947af34d",
     "code_head": "5c06383fa3a3f64f7823073618c1f0769ddcc9a6",
-    "summary": "Build384 process-death/no-replay passed using the minified Lite debug APK; docs hygiene and continuity passed. Full/Lite tests, lint, APK assembly and size validation are still running. Parallel Build385 branch adds unsupported-capability failover tests/fix and restores Lite first-run setup guidance; it is not promoted yet.",
+    "summary": "Build384 process-death/no-replay passed using the minified Lite debug APK; docs hygiene and continuity passed. Full/Lite tests, lint, APK assembly and size gate remain in progress. Parallel Build386 now contains Build385 chat fallback and first-run setup fixes plus focused SMS/Bluetooth permission-safety port.",
     "exact_head_validation": "android_ci_in_progress"
   },
   "latest_observed_main_sha": "7620309b892801d5dce76bdd8e264dc3afe0a248",
@@ -1984,6 +1984,26 @@
     "target_head": "9dfd7cb86bc8175fb16d694edb1933a5906c0f3a"
   },
   "parallel_candidate": {
+    "branch": "feature/build386-permission-safety-20261218",
+    "base_branch": "feature/build385-chat-routing-setup-20261218",
+    "base_head": "caff1c24f9a3643c6b0b21508a977bb8247c6ccd",
+    "code_head_before_ledger_commit": "7184fad2e67d09e4fb061a7daecf505961f87fe0",
+    "version": "1.10.332",
+    "version_code": 386,
+    "status": "PREPARED_NOT_PROMOTED",
+    "summary": "Inherits Build385 unsupported-capability failover and first-run setup; adds SMS default-Assistant/READ_SMS gating, no direct SmsManager sends, owner-session-bound confirmation, notification-reply or Messages draft dispatch, Bluetooth CONNECT gating, focused tests and source-contract guard.",
+    "validation": {
+      "unit_tests": "pending",
+      "android_ci": "not_started",
+      "process_death": "not_started",
+      "docs_hygiene": "not_started",
+      "continuity": "not_started",
+      "apk": "not_built",
+      "galaxy_s23_acceptance": "pending"
+    },
+    "promotion_rule": "Wait for PR230 Build384 exact-head Android CI and size gate; then fast-forward PR230 to this Build386 branch and rerun every exact-head gate."
+  },
+  "previous_parallel_candidate": {
     "branch": "feature/build385-chat-routing-setup-20261218",
     "base_branch": "feature/gui-redesign-20261217",
     "base_head": "225de2a2fbc90a8958a6c3a394f3b9cf947af34d",
