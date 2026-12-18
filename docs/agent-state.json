@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T21:22:00Z",
+  "updated_at_utc": "2026-12-18T21:23:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,7 +37,7 @@
     "pr": 238,
     "url": "https://github.com/rjmjr69/Nous/pull/238",
     "branch": "build381/recovery-candidate-20261218",
-    "head_sha": "7d35a053326db142ad3caaeba3db086124a8b155",
+    "head_sha": "1d12980722ca3ac1832c4db3c1ac259c4d6f34bd",
     "code_head_before_ledger_commit": "e6e103d57269208c096a69fbe68724b54523fc70",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
@@ -45,35 +45,37 @@
     "purpose": "Genuine Build381 recovery candidate: Build381 GUI/provenance, Gemini Nano keyless startup, configured-provider recovery when no preference exists, owner-controlled first-run setup, unsupported-capability fallback and corrected model-guide layout.",
     "status": "BLOCKED",
     "ahead_behind": {
-      "ahead": 20,
+      "ahead": 21,
       "behind": 0
     },
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, release R8, debug APK assembly and size gate",
         "status": "unverified",
-        "head_sha": "e6e103d57269208c096a69fbe68724b54523fc70",
         "run_id": "50366229980",
-        "detail": "Validated application-code head; tests/lint/R8/assembly passed but Lite debug size gate failed."
+        "validated_code_head_sha": "e6e103d57269208c096a69fbe68724b54523fc70",
+        "detail": "Application-code head validated; tests/lint/R8/assembly passed but Lite debug size gate failed."
       },
       {
         "name": "Process-death/no-replay",
-        "status": "in_progress",
-        "head_sha": "7d35a053326db142ad3caaeba3db086124a8b155",
-        "run_id": "50390750705"
+        "status": "unverified",
+        "run_id": "50390750705",
+        "prior_head_sha": "7d35a053326db142ad3caaeba3db086124a8b155",
+        "detail": "Was in progress on previous docs tip; current head requires fresh exact-head evidence."
       },
       {
         "name": "Docs hygiene",
-        "status": "success",
-        "head_sha": "7d35a053326db142ad3caaeba3db086124a8b155",
-        "run_id": "50390750710"
+        "status": "unverified",
+        "run_id": "50390750710",
+        "prior_head_sha": "7d35a053326db142ad3caaeba3db086124a8b155",
+        "detail": "Passed on previous docs tip; current head requires fresh exact-head evidence."
       },
       {
         "name": "Agent continuity",
-        "status": "failure",
-        "head_sha": "7d35a053326db142ad3caaeba3db086124a8b155",
+        "status": "unverified",
         "run_id": "50390750566",
-        "detail": "Validator rejected non-allowlisted status value; corrected to BLOCKED and revalidation required."
+        "prior_head_sha": "7d35a053326db142ad3caaeba3db086124a8b155",
+        "detail": "Failed because status enum was not allowlisted; corrected to BLOCKED. Fresh validation required."
       }
     ],
     "owner_gates": [
@@ -1824,15 +1826,14 @@
     {
       "pr": 238,
       "branch": "build381/recovery-candidate-20261218",
-      "head_sha": "7d35a053326db142ad3c3aaeba3db086124a8b155",
-      "status": "blocked_size_gate_and_continuity_revalidation",
+      "head_sha": "1d12980722ca3ac1832c4db3c1ac259c4d6f34bd",
+      "status": "blocked_lite_debug_size_gate_and_fresh_exact_head_checks_pending",
       "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
       "android_run": "50366229980",
       "android_code_head": "e6e103d57269208c096a69fbe68724b54523fc70",
       "process_death_run": "50390750705",
       "docs_run": "50390750710",
       "continuity_run": "50390750566",
-      "continuity_conclusion": "failure_invalid_status_enum_corrected",
       "diagnostics_artifact_id": "17258429053",
       "lite_apk_bytes": 31203195,
       "lite_size_budget_bytes": 29360128,
