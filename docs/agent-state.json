@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T01:16:00Z",
+  "updated_at_utc": "2026-12-18T01:20:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,7 +37,7 @@
     "pr": 230,
     "url": "https://github.com/rjmjr69/Nous/pull/230",
     "branch": "feature/gui-redesign-20261217",
-    "head_sha": "af51a380f3131196e64433856ca1b89e7156ab2c",
+    "head_sha": "48cf0eab43d41bd96906e8b6905ee484ca07193c",
     "code_head": "af51a380f3131196e64433856ca1b89e7156ab2c",
     "base": "main",
     "base_sha": "5a9aebe42ba0887e8b9835565b41ee45b9c7fadc",
@@ -51,27 +51,23 @@
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8 and APK assembly",
-        "status": "in_progress",
-        "head_sha": "af51a380f3131196e64433856ca1b89e7156ab2c",
-        "run_id": "50199281101"
+        "status": "pending",
+        "head_sha": "48cf0eab43d41bd96906e8b6905ee484ca07193c"
       },
       {
         "name": "Process-death/no-replay",
-        "status": "in_progress",
-        "head_sha": "af51a380f3131196e64433856ca1b89e7156ab2c",
-        "run_id": "50199281067"
+        "status": "pending",
+        "head_sha": "48cf0eab43d41bd96906e8b6905ee484ca07193c"
       },
       {
         "name": "Docs hygiene",
         "status": "pending",
-        "head_sha": "af51a380f3131196e64433856ca1b89e7156ab2c",
-        "run_id": "50199281076"
+        "head_sha": "48cf0eab43d41bd96906e8b6905ee484ca07193c"
       },
       {
         "name": "Agent continuity",
         "status": "pending",
-        "head_sha": "af51a380f3131196e64433856ca1b89e7156ab2c",
-        "run_id": "50199281053"
+        "head_sha": "48cf0eab43d41bd96906e8b6905ee484ca07193c"
       }
     ],
     "artifacts": {
@@ -99,7 +95,7 @@
       "Resolve PR review/merge gates and merge only after current-main integration",
       "Run exact resulting-main checks and build mainline APKs"
     ],
-    "code_head_before_ledger_commit": "af51a380f3131196e64433856ca1b89e7156ab2c"
+    "code_head_before_ledger_commit": "48cf0eab43d41bd96906e8b6905ee484ca07193c"
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -1789,9 +1785,9 @@
   "latest_owner_update": {
     "date": "2026-12-18",
     "pr": 230,
-    "branch_head": "af51a380f3131196e64433856ca1b89e7156ab2c",
-    "code_head": "af51a380f3131196e64433856ca1b89e7156ab2c",
-    "summary": "Free Only route recovery added: credentialed providers gain catalogued free model alternatives when the saved selection is paid/unknown; route eligibility is applied before selection even when automatic fallback is disabled. Current exact-head CI rerun is required after continuity ledger correction.",
+    "branch_head": "48cf0eab43d41bd96906e8b6905ee484ca07193c",
+    "code_head": "48cf0eab43d41bd96906e8b6905ee484ca07193c",
+    "summary": "Free Only routing recovery added with credentialed free model alternates; fallback-disabled behavior is constrained to selected provider. Tests cover free model recovery, no-credential guard and no-cross-provider fallback. Exact-head Full/Lite and process-death checks pending.",
     "exact_head_validation": "pending"
   },
   "latest_observed_main_sha": "7620309b892801d5dce76bdd8e264dc3afe0a248",
@@ -1820,23 +1816,21 @@
     {
       "pr": 230,
       "branch": "feature/gui-redesign-20261217",
-      "head_sha": "af51a380f3131196e64433856ca1b89e7156ab2c",
+      "head_sha": "48cf0eab43d41bd96906e8b6905ee484ca07193c",
       "status": "free_only_route_recovery_exact_head_validation_pending",
       "base_sha": "5a9aebe42ba0887e8b9835565b41ee45b9c7fadc",
       "repair_summary": "Corrected ordinary-chat empty-route diagnostics; added incremental tool-outcome persistence; marked source trace truncation and omitted broken partial URLs; expanded safe source-context manifest; hardened escaped credential redaction. Latest code head a8c3704; subsequent docs checkpoint follows.",
-      "code_head": "af51a380f3131196e64433856ca1b89e7156ab2c",
+      "code_head": "48cf0eab43d41bd96906e8b6905ee484ca07193c",
       "validation": {
-        "android_ci": "in_progress",
-        "android_run_id": "50199281101",
-        "process_death": "in_progress",
-        "process_death_run_id": "50199281067",
+        "android_ci": "pending",
+        "process_death": "pending",
         "docs_hygiene": "pending",
-        "docs_run_id": "50199281076",
         "continuity": "pending",
-        "continuity_run_id": "50199281053",
+        "unit_tests_full": "pending",
+        "unit_tests_lite": "pending",
         "visual_screenshots": "not_obtained",
         "galaxy_s23_acceptance": "pending",
-        "apk": "previous Build381 artifact verified; new routing change not yet built"
+        "apk": "previous Build381 artifact verified; updated routing candidate pending build"
       }
     },
     {
@@ -1882,7 +1876,7 @@
     "status": "free_only_route_recovery_exact_head_validation_pending",
     "branch": "feature/gui-redesign-20261217",
     "pr": 230,
-    "head_sha": "af51a380f3131196e64433856ca1b89e7156ab2c",
+    "head_sha": "48cf0eab43d41bd96906e8b6905ee484ca07193c",
     "base_main_sha": "5a9aebe42ba0887e8b9835565b41ee45b9c7fadc",
     "ahead": 63,
     "behind": 0,
@@ -1902,22 +1896,18 @@
       "48dp primary top-bar and composer touch targets"
     ],
     "validation": {
-      "android_ci": "in_progress",
-      "android_run_id": "50199281101",
-      "process_death": "in_progress",
-      "process_death_run_id": "50199281067",
+      "android_ci": "pending",
+      "process_death": "pending",
       "docs_hygiene": "pending",
-      "docs_run_id": "50199281076",
       "continuity": "pending",
-      "continuity_run_id": "50199281053",
       "unit_tests_full": "pending",
       "unit_tests_lite": "pending",
       "visual_screenshots": "not_obtained",
       "galaxy_s23_acceptance": "pending",
-      "apk": "previous Build381 artifact verified; new routing change not yet built"
+      "apk": "previous Build381 artifact verified; updated routing candidate pending build"
     },
     "known_prior_failure": "Intermediate Build381 head failed Full/Lite Kotlin compilation due to a missing AnimatedVisibility import; corrected before current exact-head validation.",
-    "next_action": "Finish exact-head CI for Free Only route recovery, inspect Full/Lite test results and retrieve a new Build381 artifact; then reconcile main/PR233 ancestry and PR234 permission safety before integration.",
+    "next_action": "Run exact-head Full/Lite and process-death validation for Free Only model fallback and fallback-disabled provider isolation; inspect test counts and retrieve the new Build381 artifact. Reconcile #234 with #230 after exact-head validation.",
     "code_head_sha": "c104c18cb61da0aa19af3cbe14ef4fe93af072aa"
   },
   "copy_chat_diagnostics": {
