@@ -1,3 +1,17 @@
+# Live checkpoint — 2026-12-18 Build384 APK-size remediation
+
+**Current candidate:** PR #230, branch `feature/gui-redesign-20261217`. Build383 exact head `ab1b49e6368265a39442b105761698f652793e3e`; Build384 packaging changes are now committed on this branch. Mainline remains Build378 / versionCode 378 at `40a2357c6f42c8086fbd89515502a6fa19c1250c`.
+
+**Build383 exact-head result:** Android Full/Lite unit tests, Android lint, Release R8 minification, APK assembly and CycloneDX SBOM generation passed. The workflow failed only at the APK metadata size gate: Lite debug APK `31,203,195` bytes versus `29,360,128` bytes (over by `1,843,067` bytes). DEX was approximately `29.0 MB`; assets were approximately `52 KB`. Diagnostics artifact `17206547431` was downloaded and inspected. No Full/Lite APK upload occurred.
+
+**Build384 changes:** version `1.10.330`, versionCode `384`; enable R8 minification and resource shrinking for debuggable Full/Lite APKs, preserving debug signing and debuggability; include `AetherAI/app/build.gradle.kts` in process-death workflow path filters. See [BUILD384_CHANGELOG.md](../AetherAI/BUILD384_CHANGELOG.md). This is a measured packaging correction, not a claim that the resulting APKs now fit the budget.
+
+**Validation:** Build384 exact-head Full/Lite tests, lint, minified debug APK size gates, metadata, artifact upload, process-death/no-replay, docs hygiene and continuity are pending. No Build384 APK is available until the workflow succeeds and the APKs are downloaded and checked. Galaxy S23 installation, first-run prompt, AICore availability and live question answering remain owner-device tests.
+
+**Branch integration:** #223 permission-safety and #234 combined permission work are not to be merged wholesale; #221 capability execution and #210 catalog remain stale/diverged and require selective porting after Build384 stabilizes. #232 FunctionGemma remains experimental and disabled by default. Dependency candidates #216, #218 and #220 are mergeable; #217 is not currently mergeable. No PR merge is authorized by this checkpoint.
+
+---
+
 # Live checkpoint — 2026-12-17 handset research and APK direction
 
 **Main at research start:** `69684f4ec729465f2bf2d26651dd1b39f794cf97`.
