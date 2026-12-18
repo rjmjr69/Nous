@@ -220,7 +220,11 @@ object PhoneCommandExecutor {
                 }
                 val label = liveMatch?.sender ?: inboxMatch?.address ?: target.ifBlank { "latest text" }
                 val number = SmsActionDispatcher.normalizePhoneNumber(
-                    inboxMatch?.address ?: liveMatch?.sender ?: target
+                    SmsActionDispatcher.fallbackRecipient(
+                        liveNotificationSender = liveMatch?.sender,
+                        inboxAddress = inboxMatch?.address,
+                        target = target
+                    )
                 )
                 val directReplyAlertId = liveMatch?.takeIf { it.hasDirectReply }?.id
                 val draftBody = command.replyBody.ifBlank { "Got your message, thanks!" }
