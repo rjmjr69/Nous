@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T23:35:22.741Z",
+  "updated_at_utc": "2026-12-18T23:36:17.784Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -2148,13 +2148,13 @@
         "run_id": 50411255501,
         "sha": "54caf84178488f3b0dfe3443afe91fc64ab0f347"
       },
-      "docs_hygiene_current_head": "pending_after_catalog_documentation_update",
+      "docs_hygiene_current_head": "pending_after_latest_policy_and_usage_log_updates",
       "continuity": "not_triggered_for_child_pr_base_branch; requires manual validator or main-based PR after parent integration",
       "app_source_changed": false,
       "parent_pr_ci_invalidated": false
     },
     "docs_pr": 241,
-    "docs_branch_head_before_ledger_commit": "48ac8b07bf8d56a59601473e2b57ab074c689f7a",
+    "docs_branch_head_before_ledger_commit": "a6f8300efbd2f6f4dba669d0765ae9c28b74d828",
     "catalog_audit": {
       "date": "2026-12-18",
       "http_status": 200,
@@ -2166,9 +2166,17 @@
         "mayTrainOnYourPrompts": false,
         "anonymous_http_status": 401,
         "error": "PAID_MODEL_AUTH_REQUIRED",
-        "disposition": "not anonymously available; no account or BYOK configured"
+        "disposition": "not anonymously available; no account or BYOK configured",
+        "recursive_flint": {
+          "model": "recursive/flint-v1.1",
+          "catalog_prompt_completion_price": "0",
+          "mayTrainOnYourPrompts": false,
+          "anonymous_http_status": 401,
+          "error": "PAID_MODEL_AUTH_REQUIRED",
+          "disposition": "not anonymously available; no account or BYOK configured"
+        }
       },
-      "conclusion": "zero catalog pricing does not prove anonymous access; inspect model-specific training/retention flags"
+      "conclusion": "All three exercised anonymous models currently advertise mayTrainOnYourPrompts=true. Two tested zero-priced/no-training catalog entries returned 401 anonymously. Use public sanitized packets only; do not create accounts or BYOK to bypass."
     }
   }
 }
