@@ -1,3 +1,9 @@
+# Live checkpoint — 2026-12-18 16:17 UTC — governance PR exact-head validation
+
+**Live main:** `40a2357c6f42c8086fbd89515502a6fa19c1250c`. **Governance PR:** [#235](https://github.com/rjmjr69/Nous/pull/235), branch `governance/production-flow-control-20261218`.
+**Candidate code/documentation head before this checkpoint update:** `64f331ae4d634652e311aa34482418979ec5ac68`. Exact-head Docs hygiene run `50335704027` PASS (job `155274818232`); Agent Continuity Gate `50335704091` PASS (job `155274818940`). The ledger/handoff-only checkpoint commit that follows these observations requires a fresh exact-head docs/continuity run; do not reuse these results for the later SHA.
+**PR #235 remains Draft** pending final exact-head checks and independent human review. No APK build is applicable because this PR changes no application/build inputs.
+
 # Live checkpoint — 2026-12-18 16:08 UTC — production flow correction
 
 **Live main SHA:** `40a2357c6f42c8086fbd89515502a6fa19c1250c`.
