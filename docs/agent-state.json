@@ -1768,9 +1768,9 @@
   },
   "latest_owner_update": {
     "date": "2026-12-17",
-    "pr": 212,
-    "branch_head": "updated_by_followup_commit",
-    "summary": "## 2026-12-17 AppFunctions privilege probe correction  Commits `0ca66165f2e3d21c8a40882e0731cabe19990adb` and `e59cea9474ba76c61533a14e022b8702a765fca4` correct the diagnostic so a held assistant role plus `EXECUTE_APP_FUNCTIONS_SYSTEM` is not falsely reported as lacking cross-app invocation privilege. Runtime availability is based on `AppFunctionManager.getInstance(appContext)` rather than AndroidX class presence alone; system privilege still does not bypass NOUS host-adapter or owner-authorization gates. Exact-head Android and process-death checks are pending; Docs and continuity passed.",
+    "pr": 230,
+    "branch_head": "a8c37045877611d66a8032ba5d61a8766aa1f6e9",
+    "summary": "Forensic repair follow-up on Build381: actionable provider-route errors, incremental tool outcome trace persistence, status-only failed/duplicate note trace, explicit source truncation markers and over-limit URL omission, safe source-context manifest, and escaped credential redaction. Exact-head Full/Lite and process-death CI pending; no APK or merge claimed.",
     "exact_head_validation": "pending"
   },
   "latest_observed_main_sha": "7620309b892801d5dce76bdd8e264dc3afe0a248",
@@ -1799,16 +1799,18 @@
     {
       "pr": 230,
       "branch": "feature/gui-redesign-20261217",
-      "head_sha": "07bd07bd15e1cd559b855c493c1f49680ff0af7c",
-      "status": "exact_head_validation_running",
-      "base_sha": "5a9aebe42ba0887e8b9835565b41ee45b9c7fadc"
+      "head_sha": "a8c37045877611d66a8032ba5d61a8766aa1f6e9",
+      "status": "repair_commits_pushed_exact_head_validation_pending",
+      "base_sha": "5a9aebe42ba0887e8b9835565b41ee45b9c7fadc",
+      "repair_summary": "Corrected ordinary-chat empty-route diagnostics; added incremental tool-outcome persistence; marked source trace truncation and omitted broken partial URLs; expanded safe source-context manifest; hardened escaped credential redaction. Latest code head a8c3704; subsequent docs checkpoint follows."
     },
     {
       "pr": 232,
       "branch": "integration/functiongemma-router-mainline-20261217",
       "head_sha": "f0f0cde3c43f6dd5ab2f26ceae22d2bcd0833515",
-      "status": "exact_head_validation_running",
-      "base_sha": "84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac"
+      "status": "experimental_poc_unmerged_downloader_and_device_validation_open",
+      "base_sha": "84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac",
+      "note": "Full-only local tool selector; no model downloader; base FunctionGemma requires task-specific fine-tuning; no weights bundled; not connected to ordinary chat."
     },
     {
       "pr": 233,
@@ -1831,6 +1833,14 @@
       "pr": 222,
       "status": "closed_superseded_by_pr_233",
       "branch_preserved": true
+    },
+    {
+      "pr": 234,
+      "branch": "integration/android-permission-safety-build381-20261217",
+      "head_sha": "6943806bf8d04e632d98659f12573ad44445f07d",
+      "base_sha": "5a9aebe42ba0887e8b9835565b41ee45b9c7fadc",
+      "status": "draft_stacked_permission_safety_candidate_unmerged",
+      "summary": "Permission-safe SMS/Bluetooth work stacked with Build381 GUI; do not merge until rebase/validation on integrated main and owner device acceptance."
     }
   ],
   "gui_redesign_workstream": {
