@@ -36,6 +36,7 @@ object NousSecurityHardening {
         val spec = ProviderCatalog.byId(providerId)
         if (!spec.id.equals(providerId.trim(), ignoreCase = true)) return ModelBillingTier.UNKNOWN
         if (spec.id == "openrouter") return OpenRouterModelCatalog.tierFor(cleanModel)
+        if (spec.id == "kilo") return KiloFreeModelCatalog.tierFor(cleanModel)
         // These API providers have account-level billing modes or usage balances.
         // Static model presets cannot prove that this exact API key is on a free plan.
         // Fail closed until an account-level free-tier verification is implemented.
