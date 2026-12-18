@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T21:23:00Z",
+  "updated_at_utc": "2026-12-18T22:20:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -43,7 +43,7 @@
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "main_is_ancestor": true,
     "purpose": "Genuine Build381 recovery candidate: Build381 GUI/provenance, Gemini Nano keyless startup, configured-provider recovery when no preference exists, owner-controlled first-run setup, unsupported-capability fallback and corrected model-guide layout.",
-    "status": "BLOCKED",
+    "status": "BLOCKED_SIZE_RECOVERY_EXPERIMENT_PENDING_VALIDATION",
     "ahead_behind": {
       "ahead": 21,
       "behind": 0
@@ -79,12 +79,13 @@
       }
     ],
     "owner_gates": [
-      "Correct the machine-readable state and rerun continuity validation on the docs-synchronized branch head.",
-      "Finish the exact-head process-death/no-replay run.",
-      "Isolate the Lite debug DEX size increase by dependency/package, including the newly added GenAI SDK, without removing keyless Nano Q&A.",
-      "Bring Lite debug APK under the unchanged 29,360,128-byte budget and rerun exact-head Full/Lite tests, lint, R8, APK assembly and size gate.",
+      "PR #239 exact-head Android Full/Lite CI and size experiment; Docs Hygiene is queued, other exact-head gates not yet observed.",
+      "Confirm Full/Lite tests, lint, debug R8, APK assembly and unchanged size budgets pass on exact experiment head.",
+      "Confirm process-death/no-replay, docs hygiene and continuity pass on exact experiment head.",
+      "Inspect R8 mapping/usage outputs; verify debug remains debuggable and install/launch/Q&A behavior is preserved.",
+      "If the experiment passes, integrate its exact commit into PR #238 and rerun all exact-head gates.",
       "Retrieve Full/Lite APKs and verify versionCode 381, package identity, signing identity against Build380, sizes, SHA-256 and source provenance.",
-      "Owner handset acceptance over Build380, independent review, merge requirements and resulting-main verification."
+      "Owner handset acceptance over Build380; independent review, merge requirements and resulting-main verification."
     ]
   },
   "component_branch_evidence": {
@@ -1638,7 +1639,7 @@
     "note": "Snapshot workflow reads live open PR refs and Actions runs/jobs and uploads a 30-day artifact; it does not mutate main. Continuity ledger validator now checks process registry identity, status, exact SHA shape, job identifiers and next actions."
   },
   "live_observation": {
-    "observed_at_utc": "2026-12-18T21:22:00Z",
+    "observed_at_utc": "2026-12-18T22:00:00Z",
     "main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "open_prs": [
       {
@@ -1668,7 +1669,7 @@
         "status": "docs_hygiene_passed; continuity_failed_due_to_invalid_status_enum_then_corrected; process_death_in_progress; application_code_head_android_size_gate_failed"
       }
     ],
-    "integration_status": "No merge or release. Build380 remains the working owner-tested installation. Build381 debug Lite is 1,843,067 bytes over budget; process-death, docs and continuity passed. No Build381 APK artifact was published."
+    "integration_status": "Build380 remains protected. Build381 Lite debug size failure is being addressed on an isolated branch with an unvalidated R8 debug-shrinking experiment; no APK pair is published."
   },
   "review_summary": {
     "inline_threads_total": 161,
@@ -1838,6 +1839,14 @@
       "lite_apk_bytes": 31203195,
       "lite_size_budget_bytes": 29360128,
       "signing_verification": "pending"
+    },
+    {
+      "pr": 239,
+      "branch": "build381/lite-apk-size-recovery-20261218",
+      "head_sha": "a59bb7ac37a943607d010317c55d235593a8441c",
+      "base_branch": "build381/recovery-candidate-20261218",
+      "status": "ready_for_validation_pr_open",
+      "summary": "Enable R8 minification/resource shrinking for debuggable Full/Lite debug APKs to test reduction under the unchanged Lite size budget; exact-head CI pending."
     }
   ]
 }

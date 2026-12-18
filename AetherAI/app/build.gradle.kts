@@ -57,6 +57,14 @@ android {
     }
     buildTypes {
         getByName("debug") {
+            // Keep installable debug APKs within the same size discipline as release builds.
+            // Debug remains debuggable; CI retains R8 mapping files for symbolication.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
             val devStorePath = System.getenv("NOUS_DEV_KEYSTORE_PATH")
             val releaseStorePath = System.getenv("AETHER_KEYSTORE_PATH")
             if (!devStorePath.isNullOrBlank()) {

@@ -37,3 +37,13 @@ Produce a genuine, install-over-Build380 test candidate at versionName 1.10.327 
 - Next: isolate debug DEX contribution by dependency/package, prioritizing the newly added GenAI SDK, then make a measured size reduction that preserves Lite keyless Q&A. Do not relax the 28 MiB budget. Rerun exact-head Android CI, process-death, docs and continuity; only then retrieve and verify both APKs.
 
 No merge or release claim. Preserve the working Build380 installation and its data.
+
+
+## Lite debug size-recovery experiment — 2026-12-18
+
+- Isolated branch: `build381/lite-apk-size-recovery-20261218`, created from PR #238 head `3ef5f33a95d0e73aadc09b7bfc8dd9cc2cd4f86e`.
+- Experiment commit: `5b8768a3dacd8a597ed7ab668959e217bc40e35c`.
+- Change: enable R8 minification and resource shrinking for Full/Lite debug variants using the same ProGuard configuration as release. Debug variants remain debuggable; mapping outputs must be retained for symbolication.
+- Why: CI's Lite size gate measures the debug APK, not the already-minified release APK. Latest measured Lite debug was 31,203,195 bytes against the unchanged 29,360,128-byte budget (1,843,067 over). The release minification task itself passed.
+- Status: unvalidated experiment. It is not yet a Build381 fix. Exact-head Full/Lite tests, lint, debug R8, APK assembly/size, process-death/no-replay, docs hygiene and continuity must pass. Verify mapping retention and install/launch/Q&A before acceptance.
+- Build380 remains the protected, owner-tested fallback. No merge, APK publication, signature compatibility, or owner-device acceptance is claimed.
