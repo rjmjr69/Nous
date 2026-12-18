@@ -4013,8 +4013,12 @@ private fun NousApp(
     ) { grantedMap ->
         val readGranted = grantedMap[Manifest.permission.READ_SMS] == true
         val assistantRoleHeld = NousAssistantRoleController.status(context) == NousAssistantRoleStatus.SELECTED
-        if (readGranted && assistantRoleHeld) {
-            val msgs = DeviceCapabilities.readSmsInbox(context, limit = 6)
+        val ownerReadSessionValid =
+            com.aetherai.app.data.OwnerAccessController.isOwnerSessionActive(context) &&
+                com.aetherai.app.data.OwnerAccessController.currentOwnerSessionId(context) == pendingSmsReadOwnerSessionId
+        if (readGranted && assistantRoleHeld && ownerReadSessionValid) {
+            val filter = pendingSmsReadFilter
+            val msgs = DeviceCapabilities.readSmsInbox(context, limit = 6, filterQuery = filter)
             val summary = if (msgs.isNotEmpty()) {
                 "SMS inbox access granted. Recent messages:\n" + msgs.joinToString("\n") { "• ${it.address}: ${it.body}" }
             } else {
