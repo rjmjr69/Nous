@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Regression contracts for restore, updater, AppFunctions and release fixes."""
+# Build387 source repair: verify exact owner-confirmed messaging and minified Full/Lite packaging.
 from pathlib import Path
 import unittest
 
