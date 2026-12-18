@@ -1,3 +1,15 @@
+# Live checkpoint — official Android JARVIS mission adoption (2026-12-18)
+
+**Owner decision:** NOUS's official mission is Android-first and free-first. The governing document is [NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md](NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md). It replaces the earlier broad JARVIS scope with practical Android capabilities, local-first resource routing, free/open-source components and eligible free AI resources. Paid services require explicit owner approval; no mandatory cloud or subscription. Android permissions/background limits, battery, RAM, storage, bandwidth and APK size are product constraints.
+
+**Known-good baseline:** Build380 / 1.10.326 / versionCode 380 remains protected as the owner-tested Q&A fallback. Do not replace it until a candidate preserves Q&A and setup, passes exact-head checks, has verified provenance/metadata/signing compatibility and receives owner-device acceptance.
+
+**Active implementation:** PR #230 Build388 is Draft and carries the directive plus GUI work; exact-head source/build checks are pending after documentation synchronization. PR #238 Build381 has passed Full/Lite CI, process-death, docs hygiene and continuity on its validated checkpoint, but its APK signing certificate does not match Build380. It cannot update Build380 in place. Keep Build380 installed; do not present Build381 as a replacement. PR #221 contains the trusted capability-execution bridge but is 27 commits behind and 468 ahead of main; port only reviewed, Android-first native functionality, not its broad branch snapshot.
+
+**Next actions:** (1) land this docs-only mission decision on main through an independently validated PR; (2) resolve Build380 signing-key recovery/migration without risking the installed fallback; (3) continue the existing trusted Android capability execution work from PR #221 as a narrow, free-first integration; (4) continue GUI refinement without disturbing Q&A.
+
+---
+
 # Live checkpoint — 2026-12-17 handset research and APK direction
 
 **Main at research start:** `69684f4ec729465f2bf2d26651dd1b39f794cf97`.
