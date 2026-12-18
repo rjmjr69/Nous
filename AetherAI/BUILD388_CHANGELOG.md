@@ -25,3 +25,5 @@
 - Physical Galaxy S23 acceptance remains separate and mandatory.
 
 No Build388 APK is claimed available or visually accepted until the exact-head workflows and owner-device checks complete.
+
+- Follow-up guard: keep the contextual action menu visible in guest chat while the composer is enabled, so Voice input remains available even when Photos, Files and Tools are restricted. Added guest/disabled-state regression tests.
