@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T21:20:00Z",
+  "updated_at_utc": "2026-12-18T21:22:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,51 +37,52 @@
     "pr": 238,
     "url": "https://github.com/rjmjr69/Nous/pull/238",
     "branch": "build381/recovery-candidate-20261218",
-    "head_sha": "e6e103d57269208c096a69fbe68724b54523fc70",
+    "head_sha": "7d35a053326db142ad3caaeba3db086124a8b155",
     "code_head_before_ledger_commit": "e6e103d57269208c096a69fbe68724b54523fc70",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "main_is_ancestor": true,
     "purpose": "Genuine Build381 recovery candidate: Build381 GUI/provenance, Gemini Nano keyless startup, configured-provider recovery when no preference exists, owner-controlled first-run setup, unsupported-capability fallback and corrected model-guide layout.",
-    "status": "ANDROID_BUILD_PASSED_TESTS_LINT_R8_ASSEMBLY_BUT_LITE_DEBUG_SIZE_GATE_FAILED",
+    "status": "BLOCKED",
     "ahead_behind": {
-      "ahead": 17,
+      "ahead": 20,
       "behind": 0
     },
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, release R8, debug APK assembly and size gate",
-        "status": "failure",
+        "status": "unverified",
         "head_sha": "e6e103d57269208c096a69fbe68724b54523fc70",
         "run_id": "50366229980",
-        "detail": "Tests/lint/R8/assembly passed; Lite debug APK 31,203,195 bytes vs 29,360,128 budget."
+        "detail": "Validated application-code head; tests/lint/R8/assembly passed but Lite debug size gate failed."
       },
       {
         "name": "Process-death/no-replay",
-        "status": "success",
-        "head_sha": "e6e103d57269208c096a69fbe68724b54523fc70",
-        "run_id": "50366230053"
+        "status": "in_progress",
+        "head_sha": "7d35a053326db142ad3caaeba3db086124a8b155",
+        "run_id": "50390750705"
       },
       {
         "name": "Docs hygiene",
         "status": "success",
-        "head_sha": "e6e103d57269208c096a69fbe68724b54523fc70",
-        "run_id": "50366229999"
+        "head_sha": "7d35a053326db142ad3caaeba3db086124a8b155",
+        "run_id": "50390750710"
       },
       {
         "name": "Agent continuity",
-        "status": "success",
-        "head_sha": "e6e103d57269208c096a69fbe68724b54523fc70",
-        "run_id": "50366230058"
+        "status": "failure",
+        "head_sha": "7d35a053326db142ad3caaeba3db086124a8b155",
+        "run_id": "50390750566",
+        "detail": "Validator rejected non-allowlisted status value; corrected to BLOCKED and revalidation required."
       }
     ],
     "owner_gates": [
+      "Correct the machine-readable state and rerun continuity validation on the docs-synchronized branch head.",
+      "Finish the exact-head process-death/no-replay run.",
       "Isolate the Lite debug DEX size increase by dependency/package, including the newly added GenAI SDK, without removing keyless Nano Q&A.",
       "Bring Lite debug APK under the unchanged 29,360,128-byte budget and rerun exact-head Full/Lite tests, lint, R8, APK assembly and size gate.",
-      "Pass exact-head process-death/no-replay, docs hygiene and continuity after the size fix.",
       "Retrieve Full/Lite APKs and verify versionCode 381, package identity, signing identity against Build380, sizes, SHA-256 and source provenance.",
-      "Owner handset acceptance over Build380: first-run prompt, ordinary Q&A, Nano available/unavailable paths, configured-provider fallback and model-guide layout.",
-      "Obtain independent review and satisfy repository merge requirements; verify resulting main SHA and APKs."
+      "Owner handset acceptance over Build380, independent review, merge requirements and resulting-main verification."
     ]
   },
   "component_branch_evidence": {
@@ -451,7 +452,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "On PR #238, measure per-dependency/package contribution to the Lite debug DEX overage, starting with com.google.mlkit:genai-prompt; do not remove Lite keyless Nano or weaken the 28 MiB gate. Commit a narrowly scoped size fix only after attribution, then rerun exact-head Android, process-death, docs and continuity checks. Keep Build380 installed and preserve its data.",
+  "next_action": "First fix the agent-state status enum on the PR #238 docs-synchronized tip and verify continuity; finish the in-progress process-death run. Then measure Lite debug DEX contribution by dependency/package, starting with com.google.mlkit:genai-prompt, and make a scoped size reduction without dropping keyless Nano or weakening the 28 MiB gate.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -1635,7 +1636,7 @@
     "note": "Snapshot workflow reads live open PR refs and Actions runs/jobs and uploads a 30-day artifact; it does not mutate main. Continuity ledger validator now checks process registry identity, status, exact SHA shape, job identifiers and next actions."
   },
   "live_observation": {
-    "observed_at_utc": "2026-12-18T21:20:00Z",
+    "observed_at_utc": "2026-12-18T21:22:00Z",
     "main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "open_prs": [
       {
@@ -1655,14 +1656,14 @@
       },
       {
         "pr": 238,
-        "head_sha": "e6e103d57269208c096a69fbe68724b54523fc70",
+        "head_sha": "7d35a053326db142ad3caaeba3db086124a8b155",
         "runs": {
           "android": "50366229980",
           "process_death": "50366230053",
           "docs": "50366229999",
           "continuity": "50366230058"
         },
-        "status": "android_tests_lint_r8_assembly_passed_lite_debug_size_gate_failed"
+        "status": "docs_hygiene_passed; continuity_failed_due_to_invalid_status_enum_then_corrected; process_death_in_progress; application_code_head_android_size_gate_failed"
       }
     ],
     "integration_status": "No merge or release. Build380 remains the working owner-tested installation. Build381 debug Lite is 1,843,067 bytes over budget; process-death, docs and continuity passed. No Build381 APK artifact was published."
@@ -1823,14 +1824,15 @@
     {
       "pr": 238,
       "branch": "build381/recovery-candidate-20261218",
-      "head_sha": "e6e103d57269208c096a69fbe68724b54523fc70",
-      "status": "android_tests_lint_r8_assembly_passed_lite_debug_size_gate_failed",
+      "head_sha": "7d35a053326db142ad3c3aaeba3db086124a8b155",
+      "status": "blocked_size_gate_and_continuity_revalidation",
       "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
       "android_run": "50366229980",
-      "process_death_run": "50366230053",
-      "process_death_conclusion": "success",
-      "docs_run": "50366229999",
-      "continuity_run": "50366230058",
+      "android_code_head": "e6e103d57269208c096a69fbe68724b54523fc70",
+      "process_death_run": "50390750705",
+      "docs_run": "50390750710",
+      "continuity_run": "50390750566",
+      "continuity_conclusion": "failure_invalid_status_enum_corrected",
       "diagnostics_artifact_id": "17258429053",
       "lite_apk_bytes": 31203195,
       "lite_size_budget_bytes": 29360128,
