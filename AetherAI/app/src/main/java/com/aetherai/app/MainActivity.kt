@@ -3701,6 +3701,14 @@ private fun NousApp(
     var localFallbackEnabled by localFallbackEnabledState
     val importedLocalModelsState = remember { mutableStateOf(LocalDeviceProvider.listImportedModels(context)) }
     var importedLocalModels by importedLocalModelsState
+    val localEngineStatusState = remember { mutableStateOf(LocalEngineHolder.currentStatusLabel()) }
+    var localEngineStatus by localEngineStatusState
+    val showLocalAiAdvantagesDialogState = remember { mutableStateOf(false) }
+    var showLocalAiAdvantagesDialog by showLocalAiAdvantagesDialogState
+    val showLocalAiSetupPromptDialogState = remember { mutableStateOf(false) }
+    var showLocalAiSetupPromptDialog by showLocalAiSetupPromptDialogState
+    val showLocalModelGuideDialogState = remember { mutableStateOf(false) }
+    var showLocalModelGuideDialog by showLocalModelGuideDialogState
     // First-run setup is offered once in Full when the owner has no imported local model.
     // This is an offer only: no file picker, download, or storage write starts automatically.
     LaunchedEffect(LocalEngineHolder.isAvailable, importedLocalModels.isEmpty()) {
@@ -3710,14 +3718,6 @@ private fun NousApp(
             showLocalAiSetupPromptDialog = true
         }
     }
-    val localEngineStatusState = remember { mutableStateOf(LocalEngineHolder.currentStatusLabel()) }
-    var localEngineStatus by localEngineStatusState
-    val showLocalAiAdvantagesDialogState = remember { mutableStateOf(false) }
-    var showLocalAiAdvantagesDialog by showLocalAiAdvantagesDialogState
-    val showLocalAiSetupPromptDialogState = remember { mutableStateOf(false) }
-    var showLocalAiSetupPromptDialog by showLocalAiSetupPromptDialogState
-    val showLocalModelGuideDialogState = remember { mutableStateOf(false) }
-    var showLocalModelGuideDialog by showLocalModelGuideDialogState
     val pendingLocalImportUriState = remember { mutableStateOf<Uri?>(null) }
     var pendingLocalImportUri by pendingLocalImportUriState
     val pendingLocalPreflightState = remember { mutableStateOf<LocalModelPreflightReport?>(null) }
