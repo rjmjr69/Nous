@@ -1,3 +1,17 @@
+# Parallel Build386 workstream — 2026-12-18
+
+**Branch:** `feature/build386-permission-safety-20261218`, based on Build385 chat-recovery branch `feature/build385-chat-routing-setup-20261218` at `caff1c24f9a3643c6b0b21508a977bb8247c6ccd`. Current Build386 code head before this handoff update: `7184fad2e67d09e4fb061a7daecf505961f87fe0`. It is prepared but not yet promoted to PR #230.
+
+**Inherited Build385:** buffered and streaming provider routing now fail over after `UNSUPPORTED_CAPABILITY` only when the next route is eligible and owner fallback is enabled; Free Only still blocks paid routes. Full first-run local-model setup only marks the prompt seen after an owner action. Lite gets a distinct first-run provider-setup offer when no provider/account or valid custom endpoint is configured.
+
+**Build386 permission safety:** ported the focused safety changes from PR #223 without merging its stale branch snapshot. Removed unused `RECEIVE_SMS`, `SEND_SMS`, `RECORD_AUDIO`, and `SET_ALARM` manifest permissions. `READ_SMS` is gated on NOUS being the default Android Assistant plus explicit runtime permission. Direct `SmsManager` sending is removed; SMS actions require an editable owner confirmation bound to the active owner-session ID, then use the original notification reply action or open Messages with a draft that the owner must send. Bluetooth adapter reads are gated by `BLUETOOTH_CONNECT` on Android 12+. Added policy/dispatcher tests and a source-contract guard.
+
+**Version:** `1.10.332`, versionCode `386`. See [BUILD386_CHANGELOG.md](../AetherAI/BUILD386_CHANGELOG.md).
+
+**Promotion gate:** PR #230 Build384 process-death/no-replay passed on the minified Lite debug APK; docs hygiene and continuity passed. Full/Lite tests, lint, APK assembly and size validation remain in progress. Do not promote Build386 until the Build384 main job resolves; then fast-forward PR #230 to this branch and rerun all exact-head gates. No release APK is verified yet. Galaxy S23 acceptance remains owner-device work.
+
+---
+
 # Parallel Build385 workstream — 2026-12-18
 
 **Branch:** `feature/build385-chat-routing-setup-20261218`, based on PR #230 Build384 candidate code. Current Build385 code head before this ledger update: `360821bdd2da15492e5d6d7853895e497ee92ad9`. This is a prepared parallel candidate; it has not replaced PR #230 and has not been built or device-tested.
