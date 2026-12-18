@@ -134,3 +134,11 @@ The latest Build387 Qwen3 starter downloader is intentionally not included in th
 - Added regression coverage for unset preference + configured Gemini, explicit unconfigured provider isolation, and no-credential Nano default.
 - First-run local setup offer is deferred until owner data access is active and guest mode is off.
 - These are part of candidate code head `16062dd423e967d0f77db86947772937a092d2d7`; exact-head checks remain pending/running. No build or device result is inferred from the source change.
+
+
+## 2026-12-18 Lite debug size-recovery experiment
+
+- Created isolated branch `build381/lite-apk-size-recovery-20261218` from the exact Build381 recovery candidate; no changes were made to Build380 or main.
+- The first experiment enables R8 minification and resource shrinking for debuggable Full/Lite debug variants, reusing the already validated release ProGuard configuration. Debug remains debuggable; CI must retain mapping outputs for symbolication.
+- Rationale: the release R8 tasks already pass, while the CI size gate measures unminified debug APKs. Lite debug is 31,203,195 bytes, 1,843,067 bytes above the unchanged 29,360,128-byte budget. This experiment tests whether the existing shrinker can reduce the installable debug package without removing provider/model functionality.
+- This is an experiment, not a proven fix. Exact-head Full/Lite tests, lint, debug R8, APK size gate, process-death, docs hygiene and continuity must pass before it is accepted. Inspect mapping/usage outputs and test install/launch/Q&A before promoting the change.
