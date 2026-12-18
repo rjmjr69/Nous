@@ -95,4 +95,48 @@ class KeylessSetupPromptPolicyTest {
         )
     }
 
+    @Test
+    fun firstRunFullInstallOffersLocalModelSetupWhenNoModelExists() {
+        assertTrue(
+            KeylessSetupPromptPolicy.shouldOfferFirstRunLocalModelSetup(
+                localRuntimeAvailable = true,
+                localModelAvailable = false,
+                alreadyPrompted = false
+            )
+        )
+    }
+
+    @Test
+    fun firstRunDoesNotOfferSetupWhenModelAlreadyExists() {
+        assertFalse(
+            KeylessSetupPromptPolicy.shouldOfferFirstRunLocalModelSetup(
+                localRuntimeAvailable = true,
+                localModelAvailable = true,
+                alreadyPrompted = false
+            )
+        )
+    }
+
+    @Test
+    fun firstRunDoesNotRepeatDismissedSetupPrompt() {
+        assertFalse(
+            KeylessSetupPromptPolicy.shouldOfferFirstRunLocalModelSetup(
+                localRuntimeAvailable = true,
+                localModelAvailable = false,
+                alreadyPrompted = true
+            )
+        )
+    }
+
+    @Test
+    fun LiteInstallDoesNotOfferUnavailableLocalRuntimeSetup() {
+        assertFalse(
+            KeylessSetupPromptPolicy.shouldOfferFirstRunLocalModelSetup(
+                localRuntimeAvailable = false,
+                localModelAvailable = false,
+                alreadyPrompted = false
+            )
+        )
+    }
+
 }
