@@ -11484,7 +11484,7 @@ private fun Composer(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                if (allowAttachments || allowTools) {
+                if (shouldShowComposerActionMenu(allowAttachments, allowTools, enabled)) {
                     Box {
                         IconButton(
                             onClick = { actionMenuExpanded = true },
@@ -11606,6 +11606,12 @@ private fun Composer(
  
 internal fun shouldShowComposerSendAction(hasText: Boolean, hasAttachments: Boolean): Boolean =
     hasText || hasAttachments
+
+internal fun shouldShowComposerActionMenu(
+    allowAttachments: Boolean,
+    allowTools: Boolean,
+    enabled: Boolean
+): Boolean = allowAttachments || allowTools || enabled
 
 private data class ToolShortcutItem(
     val title: String,
