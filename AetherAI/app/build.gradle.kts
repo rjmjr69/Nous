@@ -12,8 +12,8 @@ android {
         applicationId = "com.aetherai.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 383
-        versionName = "1.10.329"
+        versionCode = 384
+        versionName = "1.10.330"
         ndk {
             abiFilters += listOf("arm64-v8a")
             // Host-only emulator test override; release and ordinary debug builds stay ARM64-only.
@@ -57,6 +57,14 @@ android {
     }
     buildTypes {
         getByName("debug") {
+            // Distributable test APKs use the same R8/resource-shrinking discipline
+            // as release builds while remaining debuggable and signed with the debug key.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
             val devStorePath = System.getenv("NOUS_DEV_KEYSTORE_PATH")
             val releaseStorePath = System.getenv("AETHER_KEYSTORE_PATH")
             if (!devStorePath.isNullOrBlank()) {
