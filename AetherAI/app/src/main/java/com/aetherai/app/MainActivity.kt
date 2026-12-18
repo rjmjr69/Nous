@@ -10287,6 +10287,10 @@ exportTarget?.let { (chatTitle, chatMessages) ->
     }
 
     if (showLocalModelGuideDialog) {
+        var starterDownloadBusy by remember { mutableStateOf(false) }
+        var starterDownloadJob by remember { mutableStateOf<Job?>(null) }
+        var starterDownloadStatus by remember { mutableStateOf<String?>(null) }
+        var starterDownloadProgressBytes by remember { mutableLongStateOf(0L) }
         var showStarterDownloadConfirm by remember { mutableStateOf(false) }
         val hwReport = remember { LocalDeviceProvider.inspectHardware(context) }
         val recommendedSpec = remember(hwReport.totalRamMb) {
