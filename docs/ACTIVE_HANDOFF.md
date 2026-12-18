@@ -1,5 +1,23 @@
 # Live checkpoint — Android JARVIS mission adopted (2026-12-18)
 
+## Documentation adoption checkpoint — 2026-12-18 23:00 UTC
+
+The official mission directive and governance synchronization are committed on this branch:
+- Mission directive: `aa6cd4df85fd778cb3552fd8963a6a9e175721ba`
+- Repository agent instructions: `9d2e6058389ab5145f6761ca3a02572855831ae1`
+- ChatGPT continuity instructions: `43bfa602eee61dea8e744e30c79242c30ebb4062`
+- Roadmap: `a0e46c8977d797e20866d00841c458d601f079ca`
+- Handoff checkpoint: `117535f255772683229f0c51e58018fe93015686`
+- Agent state: `13cb2761e3f143e09750172aaabb7c34beb1f9bc`
+- State/head synchronization: `7cd36fc2392eac7825769fcacef1832a84c37e03`
+
+**Latest observed branch head before this handoff refresh:** `7cd36fc2392eac7825769fcacef1832a84c37e03`. The PR's live mergeability currently reports false; investigate the current base/merge conflict before any merge attempt. The earlier Build388 Android run and three passing gates are on pre-directive SHA `ca6d11b...`; they are historical and do not validate this documentation-updated head. A fresh workflow lookup immediately after the latest commit had not yet returned runs. Re-query Actions for the exact current PR head and record new run/job IDs. No Build388 APK is claimed.
+
+The agent-state ledger now names the mission document as mandatory and records Build380 as the protected owner-tested Q&A fallback. Keep this checkpoint current as exact-head validation progresses.
+
+---
+
+
 **Owner decision:** The official NOUS mission is now Android-first and free-first. The governing document is [NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md](NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md). It replaces the earlier broad JARVIS directive. Product scope is practical Android capabilities, local-first resource routing, free/open-source components and eligible free AI resources. Paid services require explicit owner approval; no mandatory cloud or subscription. Android permission and background limits, battery, RAM, storage, bandwidth and APK size are product constraints.
 
 **Active implementation PR:** [#230](https://github.com/rjmjr69/Nous/pull/230), branch `feature/gui-redesign-20261217`, Build388 / version `1.10.334` / versionCode `388`, pre-documentation head `ca6d11bccc619c97dcbd2a124837f7f0b4ec4c49`. Draft; do not merge before exact-head validation, independent review, current-main reconciliation and owner acceptance.
