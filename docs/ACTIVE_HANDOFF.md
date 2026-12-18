@@ -923,3 +923,11 @@ Follow-up regression coverage: the pre-API-36 fail-closed test now sets both App
 4. PR #230 remains blocked by owner-reported Q&A/setup regression despite historical green CI. Its current source marks the setup prompt seen in the failure handler before dialog display; #237 corrects that specific state-loss path, but does not prove the device-level cause or repair Q&A.
 5. Do not produce or link an APK until the exact candidate source SHA passes all required CI and its Full/Lite artifacts are downloaded and verified for package identity, version, size, SHA-256 and provenance. Owner device acceptance remains separate.
 
+
+
+## PR #236 validation correction — 2026-12-18 16:50 UTC
+
+The first PR #236 Full unit-test run (`50341216452`) completed 878 tests and found two failures in the newly added test fixtures. Both failures were caused by using Pollinations without an API key; current main intentionally requires a Pollinations key, so the router correctly rejected that route before fallback. This was a test-fixture mistake, not evidence that the production fallback change failed.
+
+Corrected both regression tests to use a configured free-tier Gemini route (`gemini-2.5-flash`) and a test key. They still assert that an unsupported Gemini Nano route falls back in both unary and streaming paths, with streaming fallback occurring before the first emitted chunk. New exact-head Android CI run `50342360063` is in progress on head `b39b1f2c96886d2bd155da7d975be29410e74917`; Docs hygiene run `50342359971` is queued. The earlier Android failure is superseded for validation purposes but remains recorded as the reason for the fixture correction. No APK was produced from the failed run.
+
