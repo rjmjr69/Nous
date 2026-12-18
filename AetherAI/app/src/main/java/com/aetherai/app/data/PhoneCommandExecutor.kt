@@ -152,7 +152,9 @@ object PhoneCommandExecutor {
 
             is PhoneActionCommand.ReadTexts -> {
                 val liveAlerts = TextNotificationListenerService.searchAlerts(command.filterQuery, 10)
-                val inboxMsgs = if (DeviceCapabilities.hasReadSmsPermission(context)) {
+                val hasSmsInboxAccess = DeviceCapabilities.hasReadSmsPermission(context)
+                val notificationAccessEnabled = TextNotificationListenerService.isNotificationAccessEnabled(context)
+                val inboxMsgs = if (hasSmsInboxAccess) {
                     DeviceCapabilities.readSmsInbox(context, limit = 10, filterQuery = command.filterQuery)
                 } else {
                     emptyList()
@@ -166,24 +168,30 @@ object PhoneCommandExecutor {
                 val summary = buildString {
                     if (filteredAlerts.isNotEmpty()) {
                         appendLine("Recent Live Message & Email Notifications:")
-                        filteredAlerts.take(6).forEach { a ->
-                            val replyTag = if (a.hasDirectReply) " [Direct-Reply Ready]" else ""
-                            appendLine("• ${a.sender}$replyTag: ${a.message}")
+                        filteredAlerts.take(6).forEach { alert ->
+                            val replyTag = if (alert.hasDirectReply) " [Direct-Reply Ready]" else ""
+                            appendLine("• ${alert.sender}$replyTag: ${alert.message}")
                         }
                     }
                     if (inboxMsgs.isNotEmpty()) {
                         if (isNotEmpty()) appendLine()
                         appendLine("SMS Inbox:")
-                        inboxMsgs.take(6).forEach { m ->
-                            val tag = if (m.read) "" else " [Unread]"
-                            appendLine("• ${m.address.ifBlank { "Unknown" }}$tag: ${m.body}")
+                        inboxMsgs.take(6).forEach { message ->
+                            val tag = if (message.read) "" else " [Unread]"
+                            appendLine("• ${message.address.ifBlank { "Unknown" }}$tag: ${message.body}")
                         }
                     }
                     if (isEmpty()) {
-                        if (!DeviceCapabilities.hasReadSmsPermission(context) && !TextNotificationListenerService.isNotificationAccessEnabled(context)) {
-                            append("No text messages available yet. Grant SMS permission (and enable Notification Access in Settings for live incoming texts) to read messages.")
-                        } else {
-                            append("No matching text messages found.")
+                        when {
+                            !hasSmsInboxAccess && !notificationAccessEnabled -> {
+                                val assistantRoleHeld = NousAssistantRoleController.status(context) == NousAssistantRoleStatus.SELECTED
+                                if (assistantRoleHeld) {
+                                    append("No text messages are available yet. Enable Notification Access for live notifications, or grant the requested SMS inbox permission.")
+                                } else {
+                                    append("No text messages are available yet. Enable Notification Access for recent message notifications. Full SMS inbox access is optional and requires selecting NOUS as your default Android Assistant first; only then will NOUS ask for READ_SMS.")
+                                }
+                            }
+                            else -> append("No matching text messages found.")
                         }
                     }
                 }.trim()
@@ -191,7 +199,7 @@ object PhoneCommandExecutor {
                     handled = true,
                     replyText = summary,
                     modelId = "sms",
-                    requestSmsPermissions = !DeviceCapabilities.hasReadSmsPermission(context),
+                    requestSmsPermissions = DeviceCapabilities.shouldRequestSmsReadPermission(context),
                     shouldSpeak = true
                 )
             }
@@ -209,18 +217,30 @@ object PhoneCommandExecutor {
                     null
                 }
                 val label = liveMatch?.sender ?: inboxMatch?.address ?: target.ifBlank { "latest text" }
-                val phoneNum = inboxMatch?.address?.filter { it.isDigit() || it == '+' }.orEmpty()
-                val draftBody = command.replyBody.ifBlank { "Got your message, thanks!" }
-                PhoneCommandOutcome(
-                    handled = true,
-                    replyText = "Prepared reply to $label: \"$draftBody\". Confirm on screen to send.",
-                    modelId = "sms",
-                    shouldSpeak = true,
-                    confirmSmsNumber = phoneNum.ifBlank { null },
-                    confirmSmsLabel = label,
-                    confirmSmsBody = draftBody,
-                    confirmSmsAlertId = liveMatch?.id
+                val number = SmsActionDispatcher.normalizePhoneNumber(
+                    inboxMatch?.address ?: liveMatch?.sender ?: target
                 )
+                val directReplyAlertId = liveMatch?.takeIf { it.hasDirectReply }?.id
+                val draftBody = command.replyBody.ifBlank { "Got your message, thanks!" }
+                if (directReplyAlertId == null && number.isBlank()) {
+                    PhoneCommandOutcome(
+                        handled = true,
+                        replyText = "I found a matching message, but it has no active reply action or verified phone number. No message was sent.",
+                        modelId = "sms",
+                        shouldSpeak = true
+                    )
+                } else {
+                    PhoneCommandOutcome(
+                        handled = true,
+                        replyText = "Prepared reply to $label. Review the message and confirm; NOUS will use the original app's reply action if it is still available, otherwise it will open Messages with a draft.",
+                        modelId = "sms",
+                        shouldSpeak = true,
+                        confirmSmsNumber = number.ifBlank { null },
+                        confirmSmsLabel = label,
+                        confirmSmsBody = draftBody,
+                        confirmSmsAlertId = directReplyAlertId
+                    )
+                }
             }
 
             is PhoneActionCommand.SendSms -> {
@@ -269,24 +289,31 @@ object PhoneCommandExecutor {
                     resolvedLabel = match.first
                     resolvedRecipient = match.second
                 }
-                val cleanDigits = resolvedRecipient.filter { it.isDigit() || it == '+' }
-                if (cleanDigits.length >= 3 && resolvedBody.isNotBlank()) {
+                val phoneNumber = SmsActionDispatcher.normalizePhoneNumber(resolvedRecipient)
+                if (phoneNumber.isBlank()) {
                     return PhoneCommandOutcome(
                         handled = true,
-                        replyText = "Ready to send SMS to $resolvedLabel ($cleanDigits): \"$resolvedBody\". Confirm on screen to send.",
+                        replyText = "I could not verify a valid phone number for $resolvedLabel. No message was opened or sent.",
                         modelId = "sms",
-                        shouldSpeak = true,
-                        confirmSmsNumber = cleanDigits,
-                        confirmSmsLabel = resolvedLabel,
-                        confirmSmsBody = resolvedBody
+                        shouldSpeak = true
                     )
                 }
-                val opened = DeviceCapabilities.openSmsComposer(context, resolvedRecipient, resolvedBody)
+                if (resolvedBody.isBlank()) {
+                    return PhoneCommandOutcome(
+                        handled = true,
+                        replyText = "The message draft is empty. Nothing was opened or sent.",
+                        modelId = "sms",
+                        shouldSpeak = true
+                    )
+                }
                 PhoneCommandOutcome(
                     handled = true,
-                    replyText = if (opened) "Opened your SMS text composer." else "Could not open the SMS app.",
+                    replyText = "Prepared a text for $resolvedLabel ($phoneNumber). Review and confirm; NOUS will open Messages with the draft. You must tap Send there.",
                     modelId = "sms",
-                    shouldSpeak = true
+                    shouldSpeak = true,
+                    confirmSmsNumber = phoneNumber,
+                    confirmSmsLabel = resolvedLabel,
+                    confirmSmsBody = resolvedBody
                 )
             }
 
