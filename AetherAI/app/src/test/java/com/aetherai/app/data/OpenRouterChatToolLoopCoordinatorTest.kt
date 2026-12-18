@@ -705,7 +705,9 @@ class OpenRouterChatToolLoopCoordinatorTest {
             initialHistory = listOf(ChatMessage(text = "Save this note", fromUser = true)),
             modeRoutes = ordinaryRoutes,
             toolCapableRoutes = toolRoutes,
-            initialOptions = toolOptions,
+            initialOptions = toolOptions.copy(
+                toolDefinitions = listOf(toolDefinition.copy(name = "nous.notes.create"))
+            ),
             onToolTrace = { capturedTrace = it }
         )
 
