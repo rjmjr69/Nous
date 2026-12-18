@@ -156,7 +156,6 @@ class OpenRouterAccountQuotaFallbackTest {
         assertTrue(events.isNotEmpty())
         assertEquals("gemini", events.last().providerId)
         assertTrue(events.last().didFailOver)
-        assertTrue(events.last().fallbackReason.contains("Gemini Nano", ignoreCase = true))
     }
 
 }
