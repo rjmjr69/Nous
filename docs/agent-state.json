@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T16:08:00Z",
+  "updated_at_utc": "2026-12-18T16:16:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -441,7 +441,7 @@
     "PR #230 Build387: repair owner-reported question/setup regression and obtain owner retest before promotion despite green CI.",
     "Keep Build378 as last verified integrated mainline APK baseline until a new mainline artifact is verified."
   ],
-  "next_action": "Complete the focused production-governance PR on governance/production-flow-control-20261218: finish the canonical policy and synchronized directives/handoff/ledger, open the focused PR, run docs hygiene and continuity on its exact final SHA, obtain independent review, and merge only after gates. Then reconcile PR #210 Build380 and PR #230 Build387 against live main without duplicating or discarding unique work.",
+  "next_action": "Verify docs hygiene and Agent Continuity Gate on PR #235's latest exact head; inspect validator output and correct any ledger/schema/link failures. Obtain independent human review. After merge, verify docs/continuity checks on the exact main merge SHA, then resume PR #210 Build380 and PR #230 Build387 forensic work.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -1828,6 +1828,14 @@
       "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
       "status": "blocked_owner_reported_question_setup_regression",
       "summary": "Build387 exact-head CI passed; owner-reported functional regression blocks promotion."
+    },
+    {
+      "pr": 235,
+      "branch": "governance/production-flow-control-20261218",
+      "head_sha": "b7d4684b640a9d824e3074008e283f254c1dfc83",
+      "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+      "status": "draft_governance_pr_checks_pending",
+      "summary": "Canonical production flow, synchronized agent directives/handoff/ledger and corrected PR template; docs-only."
     }
   ],
   "production_change_control": {
@@ -1835,13 +1843,15 @@
     "effective_utc": "2026-12-18T16:08:00Z",
     "governance_branch": "governance/production-flow-control-20261218",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
-    "status": "in_progress",
+    "status": "draft_pr_open_exact_head_checks_pending",
     "notes": [
       "Main handoff/ledger were stale relative to live main and PR heads.",
       "PR #210: 23/23 threads resolved/outdated, three reviews COMMENTED, exact-head workflows absent.",
       "PR #230 Build387: exact-head Android/process-death/docs/continuity passed; owner-reported functional regression blocks promotion.",
       "Branch protection/ruleset is UNVERIFIED; connector has no read/mutation action."
-    ]
+    ],
+    "pr": 235,
+    "head_before_ledger_commit": "b7d4684b640a9d824e3074008e283f254c1dfc83"
   },
   "latest_live_pr_inventory": [
     {
