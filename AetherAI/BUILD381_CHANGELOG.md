@@ -90,3 +90,14 @@ This pass starts the composer and conversation-surface implementation. Navigatio
 - Retrieved the actual APK archive and diagnostics. Full APK: 50,037,894 bytes, SHA-256 `c3bf383a8579fa7da3d279edeb682bea78c6b91b00ca0c9bc3d7cfcecde786ae`. Lite APK: 29,001,872 bytes, SHA-256 `0689677a1d6cc7bdccfccac43611869a53c62cd6391d9a4678d2f10a92f29c2e`. Both are debug/test-only, not production signed.
 - Verified the source archive contains the route-empty diagnostic, incremental tool-trace callback, safe context manifest, explicit truncation and URL omission logic, and redaction changes. This establishes the changes are in the built source tree, not only in notes.
 - Still not complete: actual device install/live question-answering, owner GUI acceptance, screenshot/accessibility QA, main merge and exact resulting-main APK. The provider-route message is diagnostic behavior; it does not manufacture missing provider credentials or silently authorize paid providers.
+
+
+## 2026-12-18 Free Only route recovery
+
+- Added credential-aware free-tier model alternatives for providers already configured by the owner. If the saved selected model is paid or has unknown pricing while Free Only is active, NOUS can try a catalogued free model from that same credentialed provider instead of producing an empty route list.
+- OpenRouter alternatives are limited to verified free models with known free provider tags. Other provider alternatives come only from explicit catalog presets marked free by the central billing policy.
+- No credentials are fabricated, no provider is enabled without an existing key/linked account, and no paid route is enabled as a fallback.
+- Route eligibility (credentials, image support and free/paid policy) is now applied before selection even when automatic fallback is disabled; in that mode only the first eligible route is retained.
+- Added regression tests for free-model recovery from a paid/unknown selection and for the no-credential guard.
+- This is a routing recovery improvement, not a substitute for a missing provider key. If no configured provider or imported local model exists, NOUS must still ask the owner to configure one.
+- Exact-head Full/Lite CI must be rerun after these code changes; no new APK is claimed for this follow-up yet.
