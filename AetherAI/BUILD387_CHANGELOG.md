@@ -58,3 +58,5 @@ No Build387 APK is claimed available until exact-head CI uploads it and artifact
 - This is distinct from preserving the warning after a successful destination load: failed persistence now prevents the destination load/switch entirely.
 - Commit: `74f5ffda692571474efb2758cdb6a8c1ae39dd48`.
 - Exact-head Full/Lite tests, lint, APK assembly, process-death/no-replay, docs hygiene and continuity are pending for this new commit. No APK is verified from it.
+
+- Added `ConversationSwitchPolicy` and a regression test covering save exceptions, store-reported errors, and successful saves; MainActivity now uses the tested policy before loading another conversation.
