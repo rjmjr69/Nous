@@ -58,6 +58,28 @@ class KiloFreeOnlineProviderPolicyTest {
         assertTrue(body.contains("Only the current user message is available"))
     }
 
+    @Test fun selectingKiloNeverFallsOverToAnotherProvider() {
+        seed()
+        val routes = listOf(
+            ProviderRoute("kilo", modelId, isFreeTier = true),
+            ProviderRoute("gemini", "gemini-free-looking-model", isFreeTier = true),
+            ProviderRoute("openrouter", "some/model:free", isFreeTier = true)
+        )
+        val selected = KiloFreeModelRoutingPolicy.constrainRoutes("kilo", routes)
+        assertEquals(listOf("kilo"), selected.map { it.providerId })
+    }
+
+    @Test fun staleKiloRouteIsRemovedWhenKiloIsOnlyAFallback() {
+        seed()
+        val routes = listOf(
+            ProviderRoute("gemini", "gemini-primary", isFreeTier = true),
+            ProviderRoute("kilo", modelId, isFreeTier = true)
+        )
+        assertEquals(listOf("gemini", "kilo"), KiloFreeModelRoutingPolicy.constrainRoutes("gemini", routes).map { it.providerId })
+        KiloFreeModelCatalog.clearForTest()
+        assertEquals(listOf("gemini"), KiloFreeModelRoutingPolicy.constrainRoutes("gemini", routes).map { it.providerId })
+    }
+
     @Test fun requestFailsClosedWhenOwnerConsentIsDisabled() {
         seed()
         assertTrue(runCatching {
