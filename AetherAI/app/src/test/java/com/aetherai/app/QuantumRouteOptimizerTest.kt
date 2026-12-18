@@ -279,15 +279,17 @@ class ProviderRouteOptimizerTest {
 
 
     @Test
-    fun freeOnlyBuildsCredentialedFreeModelAlternatesForPaidSelection() {
+    fun freeOnlyDoesNotAssumeGroqPresetsAreFreeWithoutVerifiedAccountTier() {
         val selected = ProviderRoute("groq", "unlisted-paid-model", isFreeTier = false)
         val alternates = ProviderRouteOptimizer.buildFreeTierAlternates(
             configuredRoutes = listOf(selected),
             credentialedProviderIds = setOf("groq")
         )
 
-        assertTrue(alternates.isNotEmpty())
-        assertTrue(alternates.all { it.providerId == "groq" && it.isFreeTier })
+        // A configured key proves authentication is possible, not that the account/model
+        // has a free billing entitlement. Groq is intentionally fail-closed until that
+        // entitlement can be verified from account-level metadata.
+        assertTrue(alternates.isEmpty())
         val ordered = ProviderRouteOptimizer.buildOptimizedRouteList(
             routes = listOf(selected) + alternates,
             primaryProviderId = "groq",
@@ -295,9 +297,7 @@ class ProviderRouteOptimizerTest {
             options = ChatOptions(freeOnlyMode = true, allowPaidApi = false),
             selectionMode = RouteSelectionMode.FREE_ONLY
         )
-        assertTrue(ordered.isNotEmpty())
-        assertTrue(ordered.all { it.isFreeTier })
-        assertTrue(ordered.any { it.model != "unlisted-paid-model" })
+        assertTrue(ordered.isEmpty())
     }
 
     @Test
