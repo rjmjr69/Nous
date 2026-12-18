@@ -996,3 +996,13 @@ The exact code candidate before the current ledger/doc sync is `84a94daa14008445
 - Corrected the stale assertion to Build383 / 1.10.329 in commit `1f78ba76c82bff320daf94c0b0353d1443b055d3`. This is a CI contract update, not an app-code change.
 - Build383 process-death run `50247815401` was still running at the last check on the preceding ledger head; its result does not substitute for the latest exact-head run.
 - Build383 still has no verified APK. Re-run all gates on the final exact head; only then inspect/download artifacts and verify package IDs, version metadata, signature class, sizes and SHA-256.
+
+
+## 2026-12-18 continuation checkpoint — conversation handoff reliability
+
+- Exact PR #230 code head before this checkpoint: `51c2d673f0cda635bc1e5d39012eb3edee1d5266`; Build387 / 1.10.333 / versionCode 387 remains branch-only.
+- Added a focused MainActivity repair: `openChat()` now captures save/load failures before ConversationStore read operations reset `lastReadError`, and no longer clears a failed save/load warning after switching conversations. This prevents a failed conversation handoff from being presented as success.
+- Source commit: `1a9bab958540a52d4a4f46cf40cd98f2b9d3633d` (followed by this documentation checkpoint).
+- Exact-head Android CI on the preceding code head was still running Full/Lite unit tests, lint and APK assembly; process-death/no-replay, docs hygiene and continuity had passed. No artifact had yet been uploaded at the last check.
+- Independent review findings still requiring disposition: durable conversation-size budgeting and safe switch behavior; bind reply/source evidence to the originating conversation; retain completed tool outcomes across cancellation/provider failure; record failed/skipped tool outcomes; preserve references for non-web context; and verify inventory intent matching. Treat older review comments as leads, not proof that the current head still has every issue.
+- Next actions: finish the new exact-head CI, inspect current-head code against the review leads, continue independent FunctionGemma and permission-safety branch review, then update this ledger and agent-state before any merge decision.
