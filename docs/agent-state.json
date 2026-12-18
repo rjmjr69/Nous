@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T15:18:02.176Z",
+  "updated_at_utc": "2026-12-18T15:19:03.865Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,8 +37,8 @@
     "pr": 230,
     "url": "https://github.com/rjmjr69/Nous/pull/230",
     "branch": "feature/gui-redesign-20261217",
-    "head_sha": "d6cfca0032436220380c84685e18c49ad58d0893",
-    "code_head": "74f5ffda692571474efb2758cdb6a8c1ae39dd48",
+    "head_sha": "da8fb1b68e36c1075f530e6b234f41ad863b20b2",
+    "code_head": "919be3cdf61c423429c070f3fafeffebe2c6eb79",
     "base": "main",
     "purpose": "Build387: Build385 chat routing/setup recovery plus cleanly integrated Build386 least-privilege messaging and minified Full/Lite test APKs.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
@@ -46,28 +46,28 @@
       {
         "name": "Android Full/Lite tests, lint, R8, APK size gate and artifact upload",
         "status": "pending",
-        "head_sha": "d6cfca0032436220380c84685e18c49ad58d0893"
+        "head_sha": "da8fb1b68e36c1075f530e6b234f41ad863b20b2"
       },
       {
         "name": "Process-death/no-replay",
         "status": "pending",
-        "head_sha": "d6cfca0032436220380c84685e18c49ad58d0893"
+        "head_sha": "da8fb1b68e36c1075f530e6b234f41ad863b20b2"
       },
       {
         "name": "Docs hygiene",
         "status": "pending",
-        "head_sha": "d6cfca0032436220380c84685e18c49ad58d0893"
+        "head_sha": "da8fb1b68e36c1075f530e6b234f41ad863b20b2"
       },
       {
         "name": "Agent continuity",
         "status": "pending",
-        "head_sha": "d6cfca0032436220380c84685e18c49ad58d0893"
+        "head_sha": "da8fb1b68e36c1075f530e6b234f41ad863b20b2"
       }
     ],
     "artifacts": {
       "status": "not_uploaded"
     },
-    "next_action": "The latest committed-source run failed before Gradle because check evidence was incorrectly tied to code_head rather than the candidate ledger head. Corrected the check SHA fields; inspect the new exact-head continuity and Android runs, then continue independent PR234 permission UX and PR232 optional FunctionGemma review.",
+    "next_action": "Run and inspect exact-head Full/Lite tests, lint, R8, APK assembly/size, process-death/no-replay, docs hygiene and continuity on the current PR #230 candidate. The earlier 50324860599 Android run is on d9ecc and predates the new ConversationSwitchPolicy source/test commits; do not use it as validation. Continue PR234's permission UX and PR232's optional FunctionGemma review in parallel.",
     "last_validation": {
       "build386_android_run": "50259356430",
       "build386_android_conclusion": "failure",
@@ -81,13 +81,13 @@
       "build387_followup": "ConversationStore provenance budget, first-run prompt preference versioning, delayed READ_SMS owner-session revalidation, retained search filter, and reviewed-sender SMS fallback committed. Exact-head CI pending.",
       "build387_continuity_schema": "Previous CI run 50323354253 failed before Gradle because status was not in the validator's evidence vocabulary and check entries did not reference the candidate code head. Corrected to INTEGRATION_CANDIDATE_CHECKS_RUNNING with exact code head aaa6a8cf4dbf07f947a6ca053622fbc68ca1224a.",
       "build387_conversation_bound_replies": "Committed 2a13b030e0cb6a102270f72b57469e6e743e83ad: openChat cancels the prior reply and cancellation/error/finally handlers are scoped to the originating conversation. Exact-head CI pending.",
-      "build387_failed_save_switch_guard": "Committed 74f5ffda: aborts conversation navigation when saving the active transcript fails or reports a store error, preserving the current conversation ID and in-memory transcript; new exact-head CI pending.",
+      "build387_failed_save_switch_guard": "Implemented commit 74f5ffda: aborts conversation navigation on failed save or store error, preserving the active transcript. Added tested ConversationSwitchPolicy in 6a19e51, regression test in 9c70a84, and MainActivity integration in 919be3c. The 50324860599 Android run on d9ecc predates these source commits; current exact-head validation remains pending.",
       "build387_continuity_schema_repair": "Run 50324699948 failed only because checks[].head_sha was set to code_head 74f5ffda while validator requires candidate.head_sha d6cfca00. Updated the candidate/check evidence SHA to d6cfca0032436220380c84685e18c49ad58d0893 while preserving code_head_before_ledger_commit=74f5ffda. New exact-head CI required."
     },
-    "code_head_before_ledger_commit": "74f5ffda692571474efb2758cdb6a8c1ae39dd48",
+    "code_head_before_ledger_commit": "919be3cdf61c423429c070f3fafeffebe2c6eb79",
     "base_sha": "5a9aebe42ba0887e8b9835565b41ee45b9c7fadc",
     "ahead_behind": {
-      "ahead": 262,
+      "ahead": 269,
       "behind": 0
     },
     "owner_gates": [
