@@ -1,3 +1,15 @@
+# Official product direction — Android-first JARVIS
+
+The governing mission is [NOUS Android JARVIS Mission Directive](NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md). It supersedes earlier broad JARVIS wording and sets the practical target: an Android-native personal intelligence and task-execution system that is free-first, local/resource-aware, owner-controlled and honest about platform limits.
+
+**Non-negotiable priorities:** preserve reliable Q&A and Build380 as the known-good fallback; use Android/local deterministic capabilities before AI; use free/open-source and eligible free AI resources; never make paid calls without explicit owner approval; minimize battery, RAM, thermal load, storage, bandwidth and APK size; respect Android permissions/background limits; verify every consequential task result.
+
+**Execution order:** (1) reliable assistant and Full/Lite packaging; (2) permission-aware Android task execution and verification; (3) local intelligence and efficient free-provider routing; (4) low-power awareness; (5) carefully selected free integrations; (6) advanced coordinated assistance within owner-approved boundaries.
+
+The cinematic JARVIS concept is inspiration, not a requirement to build cloud-heavy, multi-device or fictional capabilities. Android-first implementation governs scope. See the directive for architecture, safety, acceptance and resource rules.
+
+---
+
 # Live integration checkpoint — Build387 (2026-12-18)
 
 - Build386 failed Kotlin compilation because MainActivity.kt contained two appended duplicate UI/helper fragments.
