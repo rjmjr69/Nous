@@ -4575,6 +4575,12 @@ private fun NousApp(
         // Capture save/load errors before later store reads can reset the error field.
         val saved = runCatching { store.save(conversationId, messages.toList()) }
         val saveError = saved.exceptionOrNull()?.message ?: store.lastReadError
+        if (!saved.isSuccess || saveError != null) {
+            // Never abandon the active transcript when its latest state could not be persisted.
+            // Keep the current conversation selected so the owner can retry or copy diagnostics.
+            error = saveError ?: "This conversation could not be saved. Your current chat remains open."
+            return
+        }
         val loaded = if (id == null) emptyList() else store.load(id)
         val loadError = store.lastReadError
         conversationId = id ?: store.newId()
