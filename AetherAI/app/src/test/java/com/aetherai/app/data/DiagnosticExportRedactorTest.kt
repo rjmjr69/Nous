@@ -42,7 +42,7 @@ class DiagnosticExportRedactorTest {
             """Authorization: Basic dXNlcjpwYXNzd29yZA==
 Cookie: session=first-secret; csrf=second-secret
 Set-Cookie: refresh=third-secret; HttpOnly
-{"api_key":"fourth-secret","access_token":"fifth-secret","password":"value with \\"quoted\\" secret"}"""
+{"api_key":"fourth-secret","access_token":"fifth-secret","password":"value with \"quoted\" secret"}"""
         )
         listOf(
             "dXNlcjpwYXNzd29yZA==", "first-secret", "second-secret",
