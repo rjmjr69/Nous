@@ -56,9 +56,9 @@ class BuildAcceptanceContractTest(unittest.TestCase):
         self.assertIn("zip -qr ../release-assets/supply-chain-evidence.zip supply-chain", workflow)
         self.assertIn("release-assets/supply-chain-evidence.zip", workflow)
 
-    def test_candidate_build_identity_is_build386(self):
+    def test_candidate_build_identity_is_build387(self):
         gradle = source("AetherAI/app/build.gradle.kts")
-        self.assertIn("versionCode = 386", gradle)
+        self.assertIn("versionCode = 387", gradle)
         self.assertIn('versionName = "1.10.332"', gradle)
 
     def test_sms_access_is_least_privilege_and_never_uses_smsmanager(self):
