@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T16:30:00Z",
+  "updated_at_utc": "2026-12-18T17:00:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,7 +37,7 @@
     "pr": 230,
     "url": "https://github.com/rjmjr69/Nous/pull/230",
     "branch": "feature/gui-redesign-20261217",
-    "head_sha": "aaa6a8cf4dbf07f947a6ca053622fbc68ca1224a",
+    "head_sha": "2a13b030e0cb6a102270f72b57469e6e743e83ad",
     "code_head": "aaa6a8cf4dbf07f947a6ca053622fbc68ca1224a",
     "base": "main",
     "purpose": "Build387: Build385 chat routing/setup recovery plus cleanly integrated Build386 least-privilege messaging and minified Full/Lite test APKs.",
@@ -46,28 +46,28 @@
       {
         "name": "Android Full/Lite tests, lint, R8, APK size gate and artifact upload",
         "status": "queued",
-        "head_sha": "aaa6a8cf4dbf07f947a6ca053622fbc68ca1224a"
+        "head_sha": "2a13b030e0cb6a102270f72b57469e6e743e83ad"
       },
       {
         "name": "Process-death/no-replay",
         "status": "queued",
-        "head_sha": "aaa6a8cf4dbf07f947a6ca053622fbc68ca1224a"
+        "head_sha": "2a13b030e0cb6a102270f72b57469e6e743e83ad"
       },
       {
         "name": "Docs hygiene",
         "status": "queued",
-        "head_sha": "aaa6a8cf4dbf07f947a6ca053622fbc68ca1224a"
+        "head_sha": "2a13b030e0cb6a102270f72b57469e6e743e83ad"
       },
       {
         "name": "Agent continuity",
         "status": "queued",
-        "head_sha": "aaa6a8cf4dbf07f947a6ca053622fbc68ca1224a"
+        "head_sha": "2a13b030e0cb6a102270f72b57469e6e743e83ad"
       }
     ],
     "artifacts": {
       "status": "not_uploaded"
     },
-    "next_action": "Run exact-head Full/Lite tests, lint, APK assembly, process-death/no-replay, docs hygiene and continuity against code head aaa6a8cf4dbf07f947a6ca053622fbc68ca1224a. The immediately preceding continuity run exposed a ledger schema mismatch; the status and exact code-head references have now been corrected.",
+    "next_action": "Run exact-head Full/Lite tests, lint, APK assembly, process-death/no-replay, docs hygiene and continuity on code head 2a13b030e0cb6a102270f72b57469e6e743e83ad. In parallel reconcile PR234's remaining unique SMS-confirmation UX and continue review of PR232's optional local router.",
     "last_validation": {
       "build386_android_run": "50259356430",
       "build386_android_conclusion": "failure",
@@ -79,9 +79,10 @@
       "build387_packaging_guard": "First Build387 CI reached the source contracts; acceptance contract passed but minified debug APK guard still asserted Build386. Updated guard to Build387 / 1.10.333.",
       "build387_conversation_handoff_fix": "Committed 1a9bab958540a52d4a4f46cf40cd98f2b9d3633d: openChat preserves save/load failure state instead of clearing it after conversation switch. Exact-head CI pending.",
       "build387_followup": "ConversationStore provenance budget, first-run prompt preference versioning, delayed READ_SMS owner-session revalidation, retained search filter, and reviewed-sender SMS fallback committed. Exact-head CI pending.",
-      "build387_continuity_schema": "Previous CI run 50323354253 failed before Gradle because status was not in the validator's evidence vocabulary and check entries did not reference the candidate code head. Corrected to INTEGRATION_CANDIDATE_CHECKS_RUNNING with exact code head aaa6a8cf4dbf07f947a6ca053622fbc68ca1224a."
+      "build387_continuity_schema": "Previous CI run 50323354253 failed before Gradle because status was not in the validator's evidence vocabulary and check entries did not reference the candidate code head. Corrected to INTEGRATION_CANDIDATE_CHECKS_RUNNING with exact code head aaa6a8cf4dbf07f947a6ca053622fbc68ca1224a.",
+      "build387_conversation_bound_replies": "Committed 2a13b030e0cb6a102270f72b57469e6e743e83ad: openChat cancels the prior reply and cancellation/error/finally handlers are scoped to the originating conversation. Exact-head CI pending."
     },
-    "code_head_before_ledger_commit": "aaa6a8cf4dbf07f947a6ca053622fbc68ca1224a",
+    "code_head_before_ledger_commit": "2a13b030e0cb6a102270f72b57469e6e743e83ad",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "ahead_behind": {
       "ahead": 222,
