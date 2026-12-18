@@ -1,27 +1,27 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T23:10:00Z",
+  "updated_at_utc": "2026-12-18T22:58:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
     "required_reads": [
       "AGENTS.md",
+      "docs/ACTIVE_HANDOFF.md",
+      "docs/NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md",
+      "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
       "docs/AGENT_CONTINUITY_PROTOCOL.md",
       "docs/INTEGRATION_ACCEPTANCE_POLICY.md",
-      "docs/GUI_RESEARCH_AND_DIRECTION.md",
       "docs/agent-state.json",
       "docs/ROADMAP.md",
       "README.md",
-      "Dropbox living engineering handoff",
-      "docs/NOUS_HANDOFF_2026-12-12_BUILD378_COMBINED.md",
-      "docs/ACTIVE_HANDOFF.md"
+      "Relevant security, GUI, architecture and workstream documents"
     ],
-    "rule": "Read AGENTS.md, docs/AGENT_CONTINUITY_PROTOCOL.md, docs/INTEGRATION_ACCEPTANCE_POLICY.md, docs/GUI_RESEARCH_AND_DIRECTION.md, docs/agent-state.json, docs/ROADMAP.md and docs/ACTIVE_HANDOFF.md; then verify live refs and exact-head checks. Resume next_action. Do not recreate completed investigations, invent status, or call branch-only work integrated.",
+    "rule": "Read AGENTS.md, docs/ACTIVE_HANDOFF.md, docs/NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md, docs/CONTINUITY_RECOVERY_PROTOCOL.md, docs/AGENT_CONTINUITY_PROTOCOL.md, docs/INTEGRATION_ACCEPTANCE_POLICY.md, docs/agent-state.json, docs/ROADMAP.md and relevant security/GUI/architecture docs; then verify live refs and exact-head checks. The Android-first, free-first JARVIS mission is governing. Resume next_action; do not recreate completed investigations, invent status, or call branch-only work integrated.",
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
     "latest_observed_main_sha": "5a9aebe42ba0887e8b9835565b41ee45b9c7fadc",
-    "latest_integrated_app_build": "Build378",
+    "latest_integrated_app_build": "Build378 (latest verified mainline app baseline in current handoff)",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
     "version_code": 378,
@@ -31,43 +31,63 @@
       "conclusion": "success",
       "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "PR #233 ADB readiness recovery merged as 40a2357c6f42c8086fbd89515502a6fa19c1250c. Build378 / 1.10.324 remains the last integrated mainline app build; PR230 Build381 artifacts are branch-only."
+    "note": "PR #233 ADB readiness recovery merged as 40a2357c6f42c8086fbd89515502a6fa19c1250c. Build378 / 1.10.324 remains the last integrated mainline app build; PR230 Build381 artifacts are branch-only.",
+    "protected_owner_tested_fallback": {
+      "build": "Build380",
+      "version_name": "1.10.326",
+      "version_code": 380,
+      "status": "PROTECTED_KNOWN_GOOD_QA_FALLBACK",
+      "replacement_gate": "Do not replace until newer candidate passes exact-head gates, APK metadata/signature/provenance verification and owner-device acceptance."
+    }
   },
   "active_integration_candidate": {
     "pr": 230,
     "url": "https://github.com/rjmjr69/Nous/pull/230",
     "branch": "feature/gui-redesign-20261217",
-    "head_sha": "da8fb1b68e36c1075f530e6b234f41ad863b20b2",
-    "code_head": "919be3cdf61c423429c070f3fafeffebe2c6eb79",
+    "head_sha": "117535f255772683229f0c51e58018fe93015686",
+    "code_head": "ca6d11bccc619c97dcbd2a124837f7f0b4ec4c49",
     "base": "main",
-    "purpose": "Build387: Build385 chat routing/setup recovery plus cleanly integrated Build386 least-privilege messaging and minified Full/Lite test APKs.",
+    "purpose": "Build388 GUI composer refinement and recovery candidate, now carrying the official Android-first free-first JARVIS mission documentation.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8, APK size gate and artifact upload",
-        "status": "pending",
-        "head_sha": "da8fb1b68e36c1075f530e6b234f41ad863b20b2"
+        "status": "IN_PROGRESS",
+        "head_sha": "ca6d11bccc619c97dcbd2a124837f7f0b4ec4c49",
+        "run_id": "50405467784",
+        "job_id": "155518399202",
+        "note": "This run predates mission documentation commits; it does not validate the latest docs head."
       },
       {
         "name": "Process-death/no-replay",
-        "status": "pending",
-        "head_sha": "da8fb1b68e36c1075f530e6b234f41ad863b20b2"
+        "status": "PASSED",
+        "head_sha": "ca6d11bccc619c97dcbd2a124837f7f0b4ec4c49",
+        "run_id": "50405467686",
+        "job_id": "155518410816",
+        "note": "Historical exact pre-documentation head."
       },
       {
         "name": "Docs hygiene",
-        "status": "pending",
-        "head_sha": "da8fb1b68e36c1075f530e6b234f41ad863b20b2"
+        "status": "PASSED",
+        "head_sha": "ca6d11bccc619c97dcbd2a124837f7f0b4ec4c49",
+        "run_id": "50405467682",
+        "job_id": "155518413613",
+        "note": "Historical exact pre-documentation head."
       },
       {
         "name": "Agent continuity",
-        "status": "pending",
-        "head_sha": "da8fb1b68e36c1075f530e6b234f41ad863b20b2"
+        "status": "PASSED",
+        "head_sha": "ca6d11bccc619c97dcbd2a124837f7f0b4ec4c49",
+        "run_id": "50405467705",
+        "job_id": "155518425371",
+        "note": "Historical exact pre-documentation head."
       }
     ],
     "artifacts": {
-      "status": "not_uploaded"
+      "status": "NOT_VERIFIED",
+      "note": "No Build388 APK artifact was returned at last poll."
     },
-    "next_action": "Run and inspect exact-head Full/Lite tests, lint, R8, APK assembly/size, process-death/no-replay, docs hygiene and continuity on the current PR #230 candidate. The earlier 50324860599 Android run is on d9ecc and predates the new ConversationSwitchPolicy source/test commits; do not use it as validation. Continue PR234's permission UX and PR232's optional FunctionGemma review in parallel.",
+    "next_action": "Check fresh workflows triggered by the Android JARVIS directive and synchronized governance docs. Do not use pre-documentation checks as latest-head evidence. Continue Android-first execution architecture and preserve Build380.",
     "last_validation": {
       "build386_android_run": "50259356430",
       "build386_android_conclusion": "failure",
@@ -467,7 +487,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Monitor PR230 Build384 Android CI through APK metadata and upload. If it passes, fast-forward PR230 to feature/build386-permission-safety-20261218 and rerun Full/Lite tests, lint, minified APK size, process-death/no-replay, docs hygiene and continuity; then continue capability-branch reconciliation.",
+  "next_action": "Inspect exact-head workflows triggered by the Android-first JARVIS mission documentation commit on PR #230; then continue the Android-first capability/execution architecture and resolve Build381 Lite size/setup recovery without destabilizing Build380.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -1590,6 +1610,62 @@
       "started_at": "2026-12-16T02:13:42Z",
       "last_checked_at": "2026-12-16T02:29:06.471Z",
       "next_action": "PR205 exact-head Linux bootstrap passed."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50405467784",
+      "branch": "feature/gui-redesign-20261217",
+      "head_sha": "ca6d11bccc619c97dcbd2a124837f7f0b4ec4c49",
+      "workflow": "NOUS Android CI — committed source",
+      "job_ids": [
+        "155518399202"
+      ],
+      "status": "in_progress",
+      "conclusion": null,
+      "last_checked_at": "2026-12-18T22:58:00Z",
+      "next_action": "Historical pre-directive Build388 Android run; inspect completion but rerun/verify latest documentation head."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50405467686",
+      "branch": "feature/gui-redesign-20261217",
+      "head_sha": "ca6d11bccc619c97dcbd2a124837f7f0b4ec4c49",
+      "workflow": "NOUS Android agent process-death recovery test",
+      "job_ids": [
+        "155518410816"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "last_checked_at": "2026-12-18T22:58:00Z",
+      "next_action": "Passed on pre-directive head only; require latest-head run."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50405467682",
+      "branch": "feature/gui-redesign-20261217",
+      "head_sha": "ca6d11bccc619c97dcbd2a124837f7f0b4ec4c49",
+      "workflow": "Docs hygiene",
+      "job_ids": [
+        "155518413613"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "last_checked_at": "2026-12-18T22:58:00Z",
+      "next_action": "Passed on pre-directive head only; require latest-head run."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50405467705",
+      "branch": "feature/gui-redesign-20261217",
+      "head_sha": "ca6d11bccc619c97dcbd2a124837f7f0b4ec4c49",
+      "workflow": "NOUS Agent Continuity Gate",
+      "job_ids": [
+        "155518425371"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "last_checked_at": "2026-12-18T22:58:00Z",
+      "next_action": "Passed on pre-directive head only; require latest-head run."
     }
   ],
   "deferred_workstreams": [
@@ -1788,10 +1864,10 @@
   "latest_owner_update": {
     "date": "2026-12-18",
     "pr": 230,
-    "branch_head": "28ffe938f980fc22cb83b5982f5b23d5a1350013",
+    "branch_head": "117535f255772683229f0c51e58018fe93015686",
     "build": "Build388",
-    "summary": "Consolidated composer to one state-aware trailing action (Voice when empty, Send with text/attachments, Stop while responding); voice also remains in contextual menu for guest mode when attachments/tools are restricted. Added six unit cases and accessibility names. Version 1.10.334/code388. Exact-head validation pending.",
-    "exact_head_validation": "pending"
+    "summary": "Adopted the official Android-first, free-first JARVIS mission directive; synchronized repository instructions, roadmap and active handoff. Build380 remains protected fallback. Build388 composer changes remain in PR #230 Draft.",
+    "exact_head_validation": "documentation checkpoint committed; fresh validation required"
   },
   "latest_observed_main_sha": "7620309b892801d5dce76bdd8e264dc3afe0a248",
   "handset_compatibility_research": {
@@ -2026,7 +2102,7 @@
   "gui_build388": {
     "pr": 230,
     "branch": "feature/gui-redesign-20261217",
-    "branch_head_before_ledger_commit": "28ffe938f980fc22cb83b5982f5b23d5a1350013",
+    "branch_head_before_ledger_commit": "117535f255772683229f0c51e58018fe93015686",
     "app_version": "1.10.334",
     "version_code": 388,
     "source_commits": [
@@ -2054,21 +2130,41 @@
     "status": "SOURCE_COMMITTED_EXACT_HEAD_VALIDATION_PENDING",
     "summary": "Voice is the primary action for an empty draft; Send appears for text or attachments; Stop appears while responding. Voice remains available in the contextual action menu for guest chat even when attachments/tools are restricted. Photos, files, voice and tools share one menu. TalkBack names and six unit cases added.",
     "validation": {
-      "android_full_lite": "pending",
-      "lint": "pending",
-      "r8_apk_size": "pending",
-      "process_death_no_replay": "pending",
-      "docs_hygiene": "pending",
-      "continuity": "pending",
-      "screenshots": "not_obtained",
-      "device_acceptance": "pending",
-      "apk": "not_built"
+      "android_full_lite": "in_progress_on_pre_directive_head_50405467784",
+      "process_death_no_replay": "passed_on_pre_directive_head_50405467686",
+      "docs_hygiene": "passed_on_pre_directive_head_50405467682",
+      "continuity": "passed_on_pre_directive_head_50405467705",
+      "fresh_post_directive_validation": "pending",
+      "apk": "not_verified",
+      "device_acceptance": "pending"
     },
     "exclusions": [
       "No assistant-face concept selected",
       "No new dependencies or permissions",
       "No provider/routing behavior changes"
     ],
-    "next_action": "Run exact-head Full/Lite tests, lint, R8, APK size, process-death/no-replay, docs hygiene and continuity. Then continue welcome presentation, typography/message spacing, reduced-motion-aware transitions, adaptive navigation and screenshot review."
+    "next_action": "Inspect fresh exact-head workflows after mission documentation commits. Then continue Android-first task execution design and GUI improvements without destabilizing Q&A."
+  },
+  "product_mission": {
+    "canonical_document": "docs/NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md",
+    "adopted_at_utc": "2026-12-18T22:58:00Z",
+    "status": "OFFICIAL_GOVERNING_DIRECTION",
+    "supersedes": "Earlier broad JARVIS directive implying cloud-heavy or multi-environment-first scope",
+    "summary": "Android-first, free-first personal intelligence and task execution. Prefer Android/local deterministic capabilities, optional local models, open-source components and eligible free AI resources. Paid services require explicit informed owner approval. Minimize battery, RAM, thermal load, storage, bandwidth and APK size; respect Android permissions/background limits; preserve owner authority and verify actions.",
+    "priorities": [
+      "Protect reliable Q&A and Build380 baseline",
+      "Android permission-aware task execution and verification",
+      "Local-first intelligent resource routing and free provider efficiency",
+      "Low-power event-driven awareness",
+      "Carefully selected free integrations",
+      "Advanced owner-controlled workflows"
+    ],
+    "non_goals_for_now": [
+      "Movie-level capabilities",
+      "Mandatory cloud infrastructure or subscriptions",
+      "Unrestricted cross-app/system access",
+      "Always-on surveillance",
+      "Large mandatory model downloads"
+    ]
   }
 }
