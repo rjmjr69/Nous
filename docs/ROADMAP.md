@@ -1,3 +1,5 @@
+> **Owner production direction — 2026-12-18:** follow [Production Change Control](PRODUCTION_CHANGE_CONTROL.md). Reuse existing workstreams and components; one coherent PR per outcome; no orphan branches; exact-head CI; current-main reconciliation; independent human approval; one-at-a-time merge; post-merge main CI; artifact provenance; owner device acceptance. Build380 Full (1.10.326/code380) is the owner-confirmed working Q&A baseline. Build387 is blocked by the owner-reported question/setup regression despite green CI. Main remains Build378 / 1.10.324 / code378 at live SHA `40a2357c6f42c8086fbd89515502a6fa19c1250c` as of this audit. Dated queue entries below are historical until reverified against GitHub.
+
 # Live integration update — 2026-12-17 handset compatibility and APK tiers
 
 See [HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md](HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md) for the full device matrix, market context and packaging decision.
