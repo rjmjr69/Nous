@@ -1053,3 +1053,14 @@ The conversation-switch save path now aborts the switch when `store.save` fails 
 - MainActivity now calls the tested policy before loading or selecting the destination conversation.
 - Source commits: `6a19e515f740279ba9e463cde8cb5b89054f7c6f`, `9c70a8479e99e24da9822a01c667face0421980e`, `919be3cdf61c423429c070f3fafeffebe2c6eb79`. Changelog records the test in `2d88b644631b22c0bfb7ab4c47b1e70045bb2f43`.
 - Exact-head CI must include these commits. The earlier run on `d9ecc82` is not evidence for these later source changes.
+
+## 2026-12-18 — Build387 starter-model setup source repair
+
+**PR:** [#237](https://github.com/rjmjr69/Nous/pull/237)  
+**Branch:** `fix/build387-first-run-model-setup-20261218`  
+**Source commit:** `def7ff49cac5f995679e3fcfdfeb3c3754b0aae4`  
+**Changelog commit:** `822832a221fce8f50238811117ee26b9e9fd9dea`
+
+A source audit found that the starter-model guide referenced four download UI state variables without declaring them in its Compose scope. Added Compose state for the busy flag, cancellable coroutine Job, status text and downloaded-byte progress. Download URL, exact model size/SHA-256, Wi-Fi-first policy, separate explicit metered consent, storage reserve, and owner-triggered behavior were not changed.
+
+**Validation:** the new PR #237 head has no pull-request workflow runs yet because this PR remains stacked on PR #230 rather than targeting main. The source repair is not yet compile-verified. Keep PR #237 Draft and do not merge/copy its model downloader into Build381 until it is based on the intended mainline integration and passes exact-head Full/Lite tests, lint, APK assembly/size, process-death/no-replay, docs hygiene, continuity and owner-device acceptance.
