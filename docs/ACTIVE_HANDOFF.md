@@ -1,4 +1,19 @@
-# Current NOUS checkpoint — 2026-12-18
+# Current NOUS checkpoint — 2026-12-18 (free AI resource workflow update)
+
+**Standing development rule:** substantive NOUS engineering/research work must evaluate and use at least one suitable genuinely free external model when safe and useful; high-risk work should use a second model family when available. Usage, exact source SHA, user cost, provider privacy posture, findings and independent disposition are recorded in [FREE_AI_RESOURCE_USAGE_LOG.md](FREE_AI_RESOURCE_USAGE_LOG.md). Follow [FREE_AI_DEVELOPMENT_ASSISTANCE.md](FREE_AI_DEVELOPMENT_ASSISTANCE.md). No secrets/private owner data, paid fallback, BYOK, runtime-provider changes or model authority are permitted.
+
+**Verified access:** Kilo AI Gateway anonymous OpenAI-compatible inference has been exercised without account, API key, credits or billing. The 2026-12-18 Solar Mini policy-review response reported `cost=0` and `is_byok=false`; its exposed upstream estimate was $0.00041, so $0 user charge is not described as zero underlying provider cost. Kilo's current authentication/model docs list 100 anonymous requests/hour/IP; recheck live limits and model-specific training/retention before every use. Some free routes log/use prompts for provider improvement, so send public sanitized packets only.
+
+**Documentation workstream:** Drafted on `docs/free-ai-resource-operations-20261218`, based on PR #230 head `9c9dc557ed423e9e86230dd7df9758996a3587b5`. This is a docs-only child PR targeting `feature/gui-redesign-20261217`; it does not change app source or invalidate the in-flight parent CI. Solar Mini review found policy ambiguities; the visible findings were incorporated as clarifications. A Recursive Flint call timed out and a Nemotron call returned no answer; neither is counted as a usable second review.
+
+**Live validation at checkpoint:** PR #230 / Build388 head `9c9dc557ed423e9e86230dd7df9758996a3587b5`: Android Full/Lite run `50409499473` still in progress; process-death/no-replay run `50409499563` passed. No APK artifact/metadata/signature/SHA-256 or device acceptance is verified for this head. PR #238 / Build381 head `33230aed408427a42796a25dbb22d4704dc19b78`: Android run `50409680160` and process-death run `50409680271` in progress; retain known Build380 signing compatibility blocker. PR #237 / Build387 head `bab7a5dbf4a4142ca48c5697fc5eddb03e769025` remains Draft, mergeability false, and unvalidated on exact head.
+
+**Protected baseline:** Build380 / `1.10.326` / versionCode 380 remains the owner-tested Q&A fallback. Do not replace it until a successor passes all exact-head gates, artifact/provenance/signing checks and owner handset acceptance.
+
+**Next action:** finish this docs-only PR, run docs hygiene and continuity on its exact head, merge it into the PR #230 workstream only after its gates pass, then rerun all parent exact-head checks after the parent head advances. Continue monitoring Build388 and Build381 without cancelling their active jobs.
+
+---
+
 
 **Governing mission:** Android-first and free-first. [NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md](NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md) supersedes the earlier broad JARVIS scope. Prefer Android/platform capabilities and deterministic local code, then optional local models, open-source components and eligible free AI resources. Paid services, billing setup, paid fallbacks and subscriptions require explicit owner approval. Battery, RAM, thermals, storage, bandwidth, APK size, Android permissions and background limits are first-class constraints.
 
