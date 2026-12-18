@@ -854,3 +854,18 @@ Follow-up regression coverage: the pre-API-36 fail-closed test now sets both App
 **Other branches:** #232 FunctionGemma remains an experimental Full-only POC, disconnected from default chat, with no in-app model downloader. #233 ADB readiness recovery has exact-head process-death/docs/continuity passes and is a CI-only integration candidate. #234 permission safety has exact-head Android/process-death/docs/continuity passes but has diverged from #230 (51 commits ahead / 24 behind when compared directly); reconcile by merge/rebase/port and rerun exact-head CI before integration.
 
 **Owner gates:** no main merge or release claim for #230 yet. Obtain owner Galaxy S23 installation and ordinary-question/provider routing acceptance; verify source trace, copy diagnostics and GUI behavior on device; complete current-main integration/review; then merge and rerun all gates on resulting main SHA and build a mainline APK pair. Keep model downloader blocked until a NOUS-tool-schema model, immutable upstream revision, independently verified SHA-256, owner-visible license consent and safe staged download flow are ready.
+
+
+---
+
+# Live checkpoint — 2026-12-18 01:35 UTC — restore keyless-first foundation
+
+**Main:** still Build378 / `1.10.324` at `5a9aebe42ba0887e8b9835565b41ee45b9c7fadc`. No new app build has been merged to main.
+
+**PR #230:** current branch `feature/gui-redesign-20261217`. Latest prior exact-head Android run `50199841515` / build run 4461 failed one Full-flavor unit test: `freeOnlyBuildsCredentialedFreeModelAlternatesForPaidSelection` expected Groq preset models to be free, while the security policy intentionally classifies Groq as UNKNOWN absent verified account-level billing metadata. The test has been corrected in commit `a25cb2bdf830a006e406aec04ef72a64f64ea3b4` to assert fail-closed behavior. Changelog correction is commit `674ffb892ec631445515faa3c0ac77f2e7081ca0`. Await exact-head CI after these commits; the previous run produced no APK.
+
+**Keyless-first regression confirmed by source comparison:** Build380 branch / PR #210 contains `GeminiNanoProvider`, `ProviderCatalog.resolveStartupProvider`, default `gemini_nano` selection, `KeylessSetupPromptPolicy.shouldOfferLocalModelSetup` in the request failure path, and the local-model setup prompt. Build381 PR #230 retains the setup dialog UI and its state but has removed the Gemini Nano provider/catalog/startup path and does not invoke the recovery policy in its chat failure handler. Therefore the dialog is present but unreachable from normal first-use provider failure. This is a real regression, not merely a missing visual prompt.
+
+**Next implementation task:** selectively port the Gemini Nano/keyless-first provider and startup/recovery path from #210 onto #230 without replacing the Build381 GUI, current routing diagnostics, Free Only safeguards, or newer documentation. Inspect and port the required `AiProvider.kt`, `GeminiNanoProvider.kt`, `ProviderCatalog.kt`, `DeviceCapabilities.kt`, `MainActivity.kt`, Full runtime holder/build dependencies and focused tests. Then add first-launch/unsupported-device tests, run Full/Lite exact-head CI and process-death, and only then produce a new APK. Do not merge #210 wholesale: it is divergent and currently reports mergeable=false.
+
+**Verified CI on prior #230 head `9110d7120c77ec6e55a4f0bc25cf107a02f61f2d`: process-death run `50199841625` passed; docs hygiene `50199841514` passed; continuity `50199841549` passed; Android Full/Lite `50199841515` failed one test and skipped APK packaging. No live-device question-answer test has been performed.
