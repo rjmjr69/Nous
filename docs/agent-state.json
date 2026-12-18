@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-19T00:15:00Z",
+  "updated_at_utc": "2026-12-18T23:55:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -2146,6 +2146,16 @@
       "solar": "Solar Mini 4.5 identified cache restore price revalidation gap; fix and regression test committed.",
       "second_model": "Nemotron obsolete ID returned HTTP 404; corrected retry blocked by max concurrent jobs. No successful second-model review claimed."
     },
-    "status_note": "No exact-head CI, APK, checksum, signature or owner-device acceptance claimed; Build380 remains protected."
+    "status_note": "No exact-head CI, APK, checksum, signature or owner-device acceptance claimed; Build380 remains protected.",
+    "latest_pr": 243,
+    "latest_head_before_ledger_sync": "7e5e116dfddd9f2d0c533ecb9e2c4ab909ff4af0",
+    "validation": {
+      "docs_hygiene": "passed on earlier PR head; stale after latest source/docs commits",
+      "android_full_lite": "not triggered on stacked PR base; requires main-based integration",
+      "process_death_no_replay": "not triggered on stacked PR base; requires main-based integration",
+      "artifacts": "none for Build390",
+      "device_acceptance": "pending"
+    },
+    "next_action": "Reconcile PR230 integration; then port/rebase Build390 onto current main and run exact-head Full/Lite, lint, R8, size, process-death, docs and continuity gates."
   }
 }
