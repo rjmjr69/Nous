@@ -893,3 +893,13 @@ The exact code candidate before the current ledger/doc sync is `84a94daa14008445
 - The Gemini Nano request policy and its tests were also absent from PR230 and are now restored from the Build380 source: `GeminiNanoRequestPolicy.kt` and `GeminiNanoRequestPolicyTest.kt`.
 - This bounds retained history and owner instructions, sends native USER/MODEL turns with a separate system instruction, drops tool-protocol transcripts, and caps output tokens. It does not replay tool results or allow this provider to execute tools.
 - These source additions are committed through `ee5a86db3b7ce383dc56d44b68b0ce58b49f0ac8`; Build382 changelog updated. Exact-head Android CI must validate the ML Kit GenAI API and these tests.
+
+
+# Build383 checkpoint — 2026-12-18 07:25 UTC
+
+- PR #230 branch: `feature/gui-redesign-20261217`; candidate head after metadata fix: `4f5fd5763166d68a472ab5ef8c5ddf023101fefc`.
+- Build382 / `1.10.328` Android workflow `50245287493` failed at `ProviderAccountLinkerTest.allBuiltInProvidersHaveAuthMetadata`: 914/915 Full tests passed. Root cause: the restored `gemini_nano` provider was in `ProviderCatalog` but absent from `ProviderAccountLinker.catalog`; the metadata fallback therefore mislabeled it as custom API-key-only.
+- Fixed by adding explicit `gemini_nano` `KEYLESS_FREE` metadata with no console/key URL and a regression assertion. Incremented candidate to **Build383 / 1.10.329 / versionCode 383**. See `AetherAI/BUILD383_CHANGELOG.md`.
+- Process-death/no-replay run `50245287400` passed on the preceding Build382 head. It does not validate Build383; rerun is required.
+- No Build383 APK exists yet. Do not distribute Build381/382 artifacts as fixed. Require exact-head Full/Lite tests, lint, APK assembly, process-death/no-replay, docs hygiene and continuity, then verify artifact provenance/package IDs/metadata/size/SHA-256.
+- Galaxy S23 AICore/Gemini Nano availability and actual ordinary-question answering remain owner-device acceptance gates. Android-managed availability is conditional and must produce an actionable setup/error state when unavailable.
