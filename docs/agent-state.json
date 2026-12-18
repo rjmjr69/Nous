@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T23:00:00Z",
+  "updated_at_utc": "2026-12-18T23:06:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -44,11 +44,11 @@
     "pr": 230,
     "url": "https://github.com/rjmjr69/Nous/pull/230",
     "branch": "feature/gui-redesign-20261217",
-    "head_sha": "13cb2761e3f143e09750172aaabb7c34beb1f9bc",
+    "head_sha": "9ae04bfeb43d61a1f96ff415987cc360960d9f9f",
     "code_head": "ca6d11bccc619c97dcbd2a124837f7f0b4ec4c49",
     "base": "main",
     "purpose": "Build388 GUI composer refinement and recovery candidate, now carrying the official Android-first free-first JARVIS mission documentation.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_PENDING_AFTER_DOCUMENTATION",
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8, APK size gate and artifact upload",
@@ -87,7 +87,7 @@
       "status": "NOT_VERIFIED",
       "note": "No Build388 APK artifact was returned at last poll."
     },
-    "next_action": "Check fresh workflows triggered by the Android JARVIS directive and synchronized governance docs. Do not use pre-documentation checks as latest-head evidence. Continue Android-first execution architecture and preserve Build380.",
+    "next_action": "Re-query exact-head Actions workflows for the current PR tip after documentation synchronization. Earlier Build388 Android and process-death checks are pre-directive and must not be represented as current-head validation. If docs-only path filters did not trigger required checks, dispatch the repository's approved docs/continuity validation workflow or update the CI trigger safely.",
     "last_validation": {
       "build386_android_run": "50259356430",
       "build386_android_conclusion": "failure",
@@ -494,7 +494,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Inspect exact-head workflows triggered by the Android-first JARVIS mission documentation commit on PR #230; then continue the Android-first capability/execution architecture and resolve Build381 Lite size/setup recovery without destabilizing Build380.",
+  "next_action": "Verify fresh docs/continuity and Android workflow coverage for the latest PR230 head. Then continue Android-first task-execution architecture and keep Build380 protected.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -1871,10 +1871,10 @@
   "latest_owner_update": {
     "date": "2026-12-18",
     "pr": 230,
-    "branch_head": "13cb2761e3f143e09750172aaabb7c34beb1f9bc",
+    "branch_head": "9ae04bfeb43d61a1f96ff415987cc360960d9f9f",
     "build": "Build388",
     "summary": "Adopted the official Android-first, free-first JARVIS mission directive; synchronized repository instructions, roadmap and active handoff. Build380 remains protected fallback. Build388 composer changes remain in PR #230 Draft.",
-    "exact_head_validation": "documentation checkpoint committed; fresh validation required"
+    "exact_head_validation": "pending after documentation sync; previous CI belongs to ca6d11b"
   },
   "latest_observed_main_sha": "7620309b892801d5dce76bdd8e264dc3afe0a248",
   "handset_compatibility_research": {
@@ -2109,7 +2109,7 @@
   "gui_build388": {
     "pr": 230,
     "branch": "feature/gui-redesign-20261217",
-    "branch_head_before_ledger_commit": "13cb2761e3f143e09750172aaabb7c34beb1f9bc",
+    "branch_head_before_ledger_commit": "9ae04bfeb43d61a1f96ff415987cc360960d9f9f",
     "app_version": "1.10.334",
     "version_code": 388,
     "source_commits": [
@@ -2141,7 +2141,7 @@
       "process_death_no_replay": "passed_on_pre_directive_head_50405467686",
       "docs_hygiene": "passed_on_pre_directive_head_50405467682",
       "continuity": "passed_on_pre_directive_head_50405467705",
-      "fresh_post_directive_validation": "pending",
+      "fresh_post_directive_validation": "pending_no_exact_head_runs_observed_yet",
       "apk": "not_verified",
       "device_acceptance": "pending"
     },
@@ -2179,6 +2179,7 @@
       "43bfa602eee61dea8e744e30c79242c30ebb4062",
       "a0e46c8977d797e20866d00841c458d601f079ca",
       "117535f255772683229f0c51e58018fe93015686"
-    ]
+    ],
+    "latest_pr_head": "9ae04bfeb43d61a1f96ff415987cc360960d9f9f"
   }
 }
