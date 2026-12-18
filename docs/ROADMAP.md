@@ -1,3 +1,13 @@
+# Build385 parallel chat-recovery workstream — 2026-12-18
+
+- Prepared branch `feature/build385-chat-routing-setup-20261218` from PR #230's Build384 candidate code. It is not promoted to PR #230 yet; Build384 CI remains in progress.
+- Build385 / `1.10.331` / versionCode `385` fixes a concrete failover defect: `UNSUPPORTED_CAPABILITY` from Gemini Nano now permits trying the next eligible owner-authorized route in both buffered and streaming paths. Paid routes remain blocked in Free Only; fallback-disabled and partial-stream behavior remain protected by tests.
+- Build385 restores reliable first-run setup: Full persists the local-model prompt flag only after owner action; Lite offers a separate provider setup explanation when no configured provider/account or valid custom endpoint exists. No automatic downloads, account connections, model requests or paid use.
+- After Build384 gates complete, promote Build385 onto PR #230 and rerun Full/Lite tests, lint, R8/minified debug APK size checks, process-death/no-replay, docs hygiene and continuity. Verify uploaded APKs before delivery.
+- Permission-safety (#223/#234), capability execution/catalog (#221/#210), FunctionGemma (#232) and dependency PRs remain separate controlled integration streams; do not merge stale snapshots wholesale.
+
+---
+
 # Live integration update — 2026-12-18 Build384 APK-size remediation
 
 - Build383 exact-head source commit `ab1b49e6368265a39442b105761698f652793e3e`: Full/Lite tests, lint, Release R8, APK assembly and SBOM passed. The Lite debug APK failed the 28 MiB size budget at 31,203,195 bytes (1,843,067 bytes over); DEX dominates the measured size.
