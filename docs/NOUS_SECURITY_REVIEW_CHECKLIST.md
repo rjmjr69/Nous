@@ -10,6 +10,14 @@ Use this checklist for every substantive NOUS change. If an item is not applicab
 - [ ] Actual provider, exact model ID, routing mode and fallback reason remain observable.
 - [ ] No new recurring cost, paid subscription or metered service is activated without owner approval.
 
+## 1A. Kilo anonymous free online models
+- [ ] Kilo consent is disabled by default, versioned, revocable and changeable only in an unlocked owner session; guest dispatch is blocked.
+- [ ] Live catalog requires `isFree=true` and every reported pricing dimension numeric zero; dynamic `kilo-auto/*`, unknown and malformed pricing are rejected.
+- [ ] Cached catalog retains pricing evidence and re-runs the strict parser on restore; stale or legacy cache fails closed.
+- [ ] Kilo prompt contains only current user text and fixed notice; no transcript, memory, device context, attachments, tools, API key or Authorization header.
+- [ ] `mayTrainOnYourPrompts` missing/true is treated conservatively and clearly disclosed before owner consent.
+- [ ] Kilo output is bounded, local quota is persisted fail-closed, redirects are disabled, DNS is validated, proxy use is disabled, and 429 does not cause automatic retry or paid fallback.
+
 ## 2. Secrets and sensitive data
 - [ ] API keys, OAuth tokens, signing material, session IDs and private user data are not written to logs, diagnostics, analytics or crash reports.
 - [ ] Redaction is tested on success, error, retry and fallback paths.
