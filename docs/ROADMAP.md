@@ -6,7 +6,7 @@ The governing mission is [NOUS Android JARVIS Mission Directive](NOUS_ANDROID_JA
 
 **Execution order:** (1) reliable assistant and Full/Lite packaging; (2) permission-aware Android task execution and verification; (3) local intelligence and efficient free-provider routing; (4) low-power awareness; (5) carefully selected free integrations; (6) advanced coordinated assistance within owner-approved boundaries.
 
-The cinematic JARVIS concept is inspiration, not a requirement to build cloud-heavy, multi-device or fictional capabilities. Android-first implementation governs scope. See the directive for architecture, safety, acceptance and resource rules.
+Development-time free AI assistance is documented in [FREE_AI_DEVELOPMENT_ASSISTANCE.md](FREE_AI_DEVELOPMENT_ASSISTANCE.md): use eligible free models as sanitized, read-only research and review specialists, never as autonomous repository authorities.\n\nThe cinematic JARVIS concept is inspiration, not a requirement to build cloud-heavy, multi-device or fictional capabilities. Android-first implementation governs scope. See the directive for architecture, safety, acceptance and resource rules.
 
 ---
 
