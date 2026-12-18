@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T23:45:00Z",
+  "updated_at_utc": "2026-12-18T23:33:39.382Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -2143,10 +2143,12 @@
     "review_disposition": "Usable but output truncated at 900 tokens; incorporated only visible advisory findings after checking Kilo primary docs. Recursive Flint timed out; Nemotron returned an empty answer; neither counted as second review.",
     "privacy_rule": "Public sanitized packets only; inspect exact model/provider training and retention flags. No secrets, private owner data, private diagnostics, signing material or unreleased security findings.",
     "validation": {
-      "docs_hygiene": "pending",
-      "continuity": "pending",
+      "docs_hygiene": "pending_exact_head",
+      "continuity": "pending_exact_head",
       "app_source_changed": false,
       "parent_pr_ci_invalidated": false
-    }
+    },
+    "docs_pr": 241,
+    "docs_branch_head_before_ledger_commit": "1456a80a4ee5f40a14eba23ecba68f980132b9e0"
   }
 }
