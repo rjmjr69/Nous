@@ -639,4 +639,36 @@ class OpenRouterChatToolLoopCoordinatorTest {
     }
 
 
+
+    @Test
+    fun missingOrdinaryProviderRouteReturnsActionableProviderErrorNotToolTranscriptError() = runBlocking {
+        var providerInvoked = false
+        var toolsExecuted = 0
+        val coordinator = OpenRouterChatToolLoopCoordinator(
+            stream = { _, _, _ ->
+                providerInvoked = true
+                flow { error("Provider must not be called without an eligible route.") }
+            },
+            currentOwnerSessionId = { "" },
+            isGuestSession = { false },
+            executeToolCall = { _, _, _ ->
+                toolsExecuted += 1
+                AgentToolResult(AgentToolResultStatus.SUCCEEDED, "Must not run.")
+            }
+        )
+
+        val result = coordinator.execute(
+            initialHistory = listOf(ChatMessage(text = "What is the weather?", fromUser = true)),
+            modeRoutes = emptyList(),
+            toolCapableRoutes = emptyList(),
+            initialOptions = ChatOptions()
+        )
+
+        assertFalse(providerInvoked)
+        assertEquals(0, toolsExecuted)
+        assertTrue(result.stopReason.orEmpty().contains("no AI provider route"))
+        assertTrue(result.stopReason.orEmpty().contains("API key"))
+        assertFalse(result.stopReason.orEmpty().contains("tool transcript"))
+    }
+
 }
