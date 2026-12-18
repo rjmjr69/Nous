@@ -1,3 +1,17 @@
+# NOUS — active checkpoint 2026-12-18: Build381 recovery candidate
+
+**Main baseline:** `40a2357c6f42c8086fbd89515502a6fa19c1250c` — Build378 / versionCode 378.
+**Candidate branch:** `build381/recovery-candidate-20261218`.
+**Candidate source SHA:** `7eca37c2f5a188b99e54fd1c15a7334d57dba0ba`.
+**Target identity:** Build381 / `1.10.327` / versionCode `381` (designed to upgrade Build380; not yet APK-verified).
+**Scope:** Build381 GUI and provenance, Gemini Nano keyless-first startup, owner-controlled first-run setup prompt, unsupported-capability fallback for unary and pre-first-chunk streaming, and corrected vertical model-guide actions.
+**Current validation:** pending exact-head Android Full/Lite, lint, R8, APK assembly/size, process-death/no-replay, docs hygiene and continuity. Historical branch checks are not evidence for this reconstructed candidate.
+**Next:** open a PR against main, let exact-head workflows complete, inspect failures and diagnostics, correct and rerun; then retrieve and verify both APKs before owner device testing. Do not merge until independent review and all merge gates are satisfied.
+
+See [BUILD381_RECOVERY_CANDIDATE_2026-12-18.md](BUILD381_RECOVERY_CANDIDATE_2026-12-18.md) for the scoped recovery record.
+
+---
+
 # Live checkpoint — 2026-12-17 handset research and APK direction
 
 **Main at research start:** `69684f4ec729465f2bf2d26651dd1b39f794cf97`.
