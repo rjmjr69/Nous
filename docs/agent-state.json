@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T22:58:00Z",
+  "updated_at_utc": "2026-12-18T23:00:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -44,7 +44,7 @@
     "pr": 230,
     "url": "https://github.com/rjmjr69/Nous/pull/230",
     "branch": "feature/gui-redesign-20261217",
-    "head_sha": "117535f255772683229f0c51e58018fe93015686",
+    "head_sha": "13cb2761e3f143e09750172aaabb7c34beb1f9bc",
     "code_head": "ca6d11bccc619c97dcbd2a124837f7f0b4ec4c49",
     "base": "main",
     "purpose": "Build388 GUI composer refinement and recovery candidate, now carrying the official Android-first free-first JARVIS mission documentation.",
@@ -118,6 +118,13 @@
       "Verify SMS role/permission gate, editable owner confirmation and draft/reply behavior",
       "Verify Bluetooth status without ungranted BLUETOOTH_CONNECT does not crash",
       "Verify backup import restores selected categories and reports actual imported counts"
+    ],
+    "mission_documentation_commits": [
+      "aa6cd4df85fd778cb3552fd8963a6a9e175721ba",
+      "9d2e6058389ab5145f6761ca3a02572855831ae1",
+      "43bfa602eee61dea8e744e30c79242c30ebb4062",
+      "a0e46c8977d797e20866d00841c458d601f079ca",
+      "117535f255772683229f0c51e58018fe93015686"
     ]
   },
   "component_branch_evidence": {
@@ -1864,7 +1871,7 @@
   "latest_owner_update": {
     "date": "2026-12-18",
     "pr": 230,
-    "branch_head": "117535f255772683229f0c51e58018fe93015686",
+    "branch_head": "13cb2761e3f143e09750172aaabb7c34beb1f9bc",
     "build": "Build388",
     "summary": "Adopted the official Android-first, free-first JARVIS mission directive; synchronized repository instructions, roadmap and active handoff. Build380 remains protected fallback. Build388 composer changes remain in PR #230 Draft.",
     "exact_head_validation": "documentation checkpoint committed; fresh validation required"
@@ -2102,7 +2109,7 @@
   "gui_build388": {
     "pr": 230,
     "branch": "feature/gui-redesign-20261217",
-    "branch_head_before_ledger_commit": "117535f255772683229f0c51e58018fe93015686",
+    "branch_head_before_ledger_commit": "13cb2761e3f143e09750172aaabb7c34beb1f9bc",
     "app_version": "1.10.334",
     "version_code": 388,
     "source_commits": [
@@ -2147,7 +2154,7 @@
   },
   "product_mission": {
     "canonical_document": "docs/NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md",
-    "adopted_at_utc": "2026-12-18T22:58:00Z",
+    "adopted_at_utc": "2026-12-18T23:00:00Z",
     "status": "OFFICIAL_GOVERNING_DIRECTION",
     "supersedes": "Earlier broad JARVIS directive implying cloud-heavy or multi-environment-first scope",
     "summary": "Android-first, free-first personal intelligence and task execution. Prefer Android/local deterministic capabilities, optional local models, open-source components and eligible free AI resources. Paid services require explicit informed owner approval. Minimize battery, RAM, thermal load, storage, bandwidth and APK size; respect Android permissions/background limits; preserve owner authority and verify actions.",
@@ -2165,6 +2172,13 @@
       "Unrestricted cross-app/system access",
       "Always-on surveillance",
       "Large mandatory model downloads"
+    ],
+    "documentation_commits": [
+      "aa6cd4df85fd778cb3552fd8963a6a9e175721ba",
+      "9d2e6058389ab5145f6761ca3a02572855831ae1",
+      "43bfa602eee61dea8e744e30c79242c30ebb4062",
+      "a0e46c8977d797e20866d00841c458d601f079ca",
+      "117535f255772683229f0c51e58018fe93015686"
     ]
   }
 }
