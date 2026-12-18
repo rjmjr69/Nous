@@ -11573,7 +11573,7 @@ private fun Composer(
                     ) {
                         NousVectorIcon(icon = NousExtraIcon.STOP, tint = Color.White, size = 18.dp)
                     }
-                } else if (value.isNotBlank() || pendingImages.isNotEmpty()) {
+                } else if (shouldShowComposerSendAction(value.isNotBlank(), pendingImages.isNotEmpty())) {
                     IconButton(
                         onClick = onSend,
                         enabled = enabled,
@@ -11603,6 +11603,9 @@ private fun Composer(
     }
 }
 
+ 
+internal fun shouldShowComposerSendAction(hasText: Boolean, hasAttachments: Boolean): Boolean =
+    hasText || hasAttachments
 
 private data class ToolShortcutItem(
     val title: String,
