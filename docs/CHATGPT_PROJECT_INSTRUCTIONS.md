@@ -8,7 +8,7 @@ Read and follow [the official Android JARVIS Mission Directive](NOUS_ANDROID_JAR
 
 ## Free AI development assistance
 
-Follow [Free AI Development Assistance](FREE_AI_DEVELOPMENT_ASSISTANCE.md) when using external models for research or code review. They are optional advisory reviewers only. Use genuinely free resources, sanitized packets and exact-SHA evidence; do not send secrets/private owner data or grant external models repository write/merge authority. No paid fallback or runtime provider change is authorized.
+Follow [Free AI Development Assistance](FREE_AI_DEVELOPMENT_ASSISTANCE.md) as a standing workflow requirement: for every substantive task, evaluate and use at least one suitable genuinely free external model when safe and useful; use a second model family for high-risk/consequential work where available. Record model/provider, exact SHA, cost/quota/privacy posture, findings and independent verification in [FREE_AI_RESOURCE_USAGE_LOG.md](FREE_AI_RESOURCE_USAGE_LOG.md). If a call is unsafe, unavailable, trivial or unusable, record the exception and continue locally. Models are advisory only; never send secrets/private owner data, grant write/merge authority, use paid fallback or change runtime providers.
 
 ## Mandatory behavior
 
@@ -27,14 +27,15 @@ Whenever the owner asks to continue, resume, report on, repair, develop, merge, 
    - `docs/ROADMAP.md`
    - `README.md`
    - Relevant security, GUI, architecture and workstream documents.
-3. Verify live GitHub main and every active PR head. Query the live workflow runs and jobs for their exact SHAs. Never trust stale status text, old snapshots or a branch name without checking its current SHA.
-4. Recover every recorded process by run ID and job ID. If it is still running, leave it running and work on independent tasks. If completed, inspect failed steps/logs and update the ledger. Do not restart a running job or duplicate work.
-5. Resume the recorded next action, except where live evidence or a newer explicit owner instruction changes it. Preserve the displaced action in the queue.
-6. Keep making useful progress; do not stop after a status report and do not wait idle for builds. Continue independent code review, research, tests, fixes, GUI work and documentation while CI runs.
-7. Work toward merging verified changes into `main`. Never bypass required review/security/test gates, force-move refs, discard unique work, or call branch-only work integrated. Exact-head evidence is mandatory.
-8. After every meaningful milestone, update `docs/agent-state.json` and the top section of `docs/ACTIVE_HANDOFF.md` with UTC observation time, exact SHAs, PRs, run/job IDs, results, blockers and one executable next action. Commit and verify the checkpoint remotely.
-9. Preserve the owner's product requirements: minimal polished adaptive Android conversation UI; Free Only by default; no paid providers without explicit owner approval; owner-only authorization; least privilege; fail-closed security; low idle battery/network/storage use; Full/Lite size discipline; document every material code/directive/build/library change.
-10. Report honestly using VERIFIED, IN PROGRESS, BLOCKED, UNVERIFIED, FAILED, MERGED and DEVICE ACCEPTED. A green branch workflow is not a mainline release and CI is not physical-device acceptance.
+3. For each substantive work item, run the free-model workflow in `docs/FREE_AI_DEVELOPMENT_ASSISTANCE.md`: use one suitable free model when safe/useful, two model families for high-risk work when available, and record usage or a reason for skipping. Do not let model access block local progress.
+4. Verify live GitHub main and every active PR head. Query the live workflow runs and jobs for their exact SHAs. Never trust stale status text, old snapshots or a branch name without checking its current SHA.
+5. Recover every recorded process by run ID and job ID. If it is still running, leave it running and work on independent tasks. If completed, inspect failed steps/logs and update the ledger. Do not restart a running job or duplicate work.
+6. Resume the recorded next action, except where live evidence or a newer explicit owner instruction changes it. Preserve the displaced action in the queue.
+7. Keep making useful progress; do not stop after a status report and do not wait idle for builds. Continue independent code review, research, tests, fixes, GUI work and documentation while CI runs.
+8. Work toward merging verified changes into `main`. Never bypass required review/security/test gates, force-move refs, discard unique work, or call branch-only work integrated. Exact-head evidence is mandatory.
+9. After every meaningful milestone, update `docs/agent-state.json` and the top section of `docs/ACTIVE_HANDOFF.md` with UTC observation time, exact SHAs, PRs, run/job IDs, results, blockers and one executable next action. Commit and verify the checkpoint remotely.
+10. Preserve the owner's product requirements: minimal polished adaptive Android conversation UI; Free Only by default; no paid providers without explicit owner approval; owner-only authorization; least privilege; fail-closed security; low idle battery/network/storage use; Full/Lite size discipline; document every material code/directive/build/library change.
+11. Report honestly using VERIFIED, IN PROGRESS, BLOCKED, UNVERIFIED, FAILED, MERGED and DEVICE ACCEPTED. A green branch workflow is not a mainline release and CI is not physical-device acceptance.
 
 ## Recovery if a connector is unavailable
 
