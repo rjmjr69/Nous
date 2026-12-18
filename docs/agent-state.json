@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T16:17:00Z",
+  "updated_at_utc": "2026-12-18T16:47:00.554Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -441,7 +441,7 @@
     "PR #230 Build387: repair owner-reported question/setup regression and obtain owner retest before promotion despite green CI.",
     "Keep Build378 as last verified integrated mainline APK baseline until a new mainline artifact is verified."
   ],
-  "next_action": "After the handoff/ledger checkpoint commit, query PR #235's new exact head and verify Docs hygiene and Agent Continuity Gate on that SHA. Keep PR Draft until both pass and an independent human reviewer approves. Then owner must confirm main branch protection/ruleset settings in GitHub; only then can this governance PR be merged.",
+  "next_action": "Complete exact-head Full/Lite, lint, size, docs, continuity and process-death gates for PR236; verify its fallback tests. Complete exact-head validation for stacked PR237, then rebase its three-file setup fix onto current main after PR230 is resolved. Preserve Build380 owner-tested Q&A as the reference; do not promote Build387 until owner-reported question and setup regressions are closed and device-tested. Update this handoff and ledger with every resulting SHA and CI outcome.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -499,14 +499,13 @@
     }
   },
   "last_completed": {
-    "action": "Repaired continuity-validator import failure and completed PR205 Android Full/Lite artifact verification.",
+    "action": "Ported Build380 unsupported-capability fallback to a focused current-main PR and committed a first-run setup recovery follow-up stacked on PR230.",
     "evidence": [
-      "PR205 Android CI 49699616243 passed Full/Lite tests, Lint, APK assembly, CycloneDX SBOM and OSV scan. Linux 49699616218 and Windows 49699616260 bootstrap tests passed; docs/continuity passed; process-death 49699616290 remains active.",
-      "PR205 merge-ref source commit e49138fcd9c923a18cf43f834628e50dfbb5f4f1 has parents main 4426258 and PR head 9fd3771. The artifacts are debug-only, versionName 1.10.324/versionCode378, not Build379.",
-      "Full APK 49,988,742 bytes SHA-256 f47a51a1c9aeb155fb9e1acb1108f95cfd7c2b14d8c09d8994b5c11f7f9c30f3; Lite APK 28,936,332 bytes SHA-256 ccfc0c2b45fd0a74bdcde6b8a6a8c9e50b3d2b9a7e24c3a6a6e1c8b2b9a1d7a5. Their ZIP entry payloads match the Build378 APKs; whole-file hashes differ because signing/ZIP metadata differs.",
-      "SBOM contains 296 components; OSV scan result is empty. Gradle diagnostics contain 557 warning lines, mainly AGP/plugin deprecations; these need a tracked toolchain follow-up.",
-      "PR204 process-death/no-replay 49699092336 passed; Android Full/Lite 49699092316 remains active.",
-      "Main docs hygiene 49701433442 and recovery snapshot 49701433434 passed; Android CI and continuity failed because timezone was not imported in the new timestamp validator. Import corrected in this commit."
+      "PR236 head fd7b8434d8061ed3296c2683cb6cd34854c58752 changes only AiProvider.kt, OpenAiCompatibleProvider.kt and OpenRouterAccountQuotaFallbackTest.kt. Exact-head Android CI run 50341216452 and Docs hygiene run 50341216260 were observed in progress.",
+      "PR236 adds unary and streaming regression tests: unsupported Gemini Nano may fail over to free Pollinations before any stream chunk, only when Automatic Fallback and route eligibility permit.",
+      "PR237 head 3a8617cf59a887f1fbd4a5650d570cac5a281d44 changes only MainActivity.kt, KeylessSetupPromptPolicy.kt and KeylessSetupPromptPolicyTest.kt. It uses a v3 prompt key and removes premature seen-flag persistence in the provider-failure catch.",
+      "PR237 is stacked on PR230 branch feature/gui-redesign-20261217. No exact-head workflow runs or status checks were returned at checkpoint; validation remains pending.",
+      "No APK was produced or claimed by these source commits; owner device acceptance remains pending."
     ]
   },
   "mainline_validation": {
@@ -1759,7 +1758,36 @@
       "owner_result": "ordinary questions answered; bottom download-page actions jumbled"
     },
     "governance_branch": "governance/production-flow-control-20261218",
-    "main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c"
+    "main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+    "recovery_update": {
+      "summary": "Two focused recovery PRs were created. PR236 isolates Build380 unsupported-capability fallback on current main; PR237 restores first-run setup prompt recovery as a three-file stack on PR230.",
+      "pr236": {
+        "branch": "fix/build380-unsupported-capability-fallback-20261218",
+        "head_sha": "fd7b8434d8061ed3296c2683cb6cd34854c58752",
+        "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+        "status": "exact_head_android_ci_and_docs_in_progress",
+        "scope": [
+          "ProviderException.isFallbackEligible includes UNSUPPORTED_CAPABILITY",
+          "Unary and streaming router gates use the classification",
+          "Two regression tests cover unsupported Gemini Nano falling back to free Pollinations"
+        ],
+        "files": 3
+      },
+      "pr237": {
+        "branch": "fix/build387-first-run-model-setup-20261218",
+        "head_sha": "3a8617cf59a887f1fbd4a5650d570cac5a281d44",
+        "base_branch": "feature/gui-redesign-20261217",
+        "base_sha": "acab360876118eb29a4bbbdb335b61256cfaaa50",
+        "status": "stacked_pr_open_exact_head_workflows_not_returned",
+        "scope": [
+          "New keyless_local_setup_prompt_seen_v3 generation reoffers revised onboarding after upgrade",
+          "Failure catch no longer marks prompt seen before dialog display",
+          "Prompt state persists only on owner dismissal or setup action",
+          "Regression test added"
+        ],
+        "files": 3
+      }
+    }
   },
   "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
   "handset_compatibility_research": {
@@ -1836,6 +1864,23 @@
       "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
       "status": "pre_checkpoint_docs_continuity_passed_final_head_rerun_required",
       "summary": "Canonical production flow, synchronized agent directives/handoff/ledger and corrected PR template; docs-only."
+    },
+    {
+      "pr": 236,
+      "branch": "fix/build380-unsupported-capability-fallback-20261218",
+      "head_sha": "fd7b8434d8061ed3296c2683cb6cd34854c58752",
+      "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+      "status": "exact_head_android_ci_docs_running",
+      "summary": "Focused current-main port of Build380 unsupported-capability fallback; 3 files, 3 commits; Free Only and paid authorization gates unchanged."
+    },
+    {
+      "pr": 237,
+      "branch": "fix/build387-first-run-model-setup-20261218",
+      "head_sha": "3a8617cf59a887f1fbd4a5650d570cac5a281d44",
+      "base_branch": "feature/gui-redesign-20261217",
+      "base_sha": "acab360876118eb29a4bbbdb335b61256cfaaa50",
+      "status": "stacked_setup_recovery_pr_open_validation_pending",
+      "summary": "Reoffers the revised Full first-run setup prompt after upgrade and avoids persisting seen state before dialog display; 3 files, 3 commits."
     }
   ],
   "production_change_control": {
@@ -1868,6 +1913,20 @@
     }
   },
   "latest_live_pr_inventory": [
+    {
+      "pr": 237,
+      "head": "3a8617cf59a887f1fbd4a5650d570cac5a281d44",
+      "branch": "fix/build387-first-run-model-setup-20261218",
+      "base": "feature/gui-redesign-20261217",
+      "status": "draft_stacked_setup_recovery_validation_pending"
+    },
+    {
+      "pr": 236,
+      "head": "fd7b8434d8061ed3296c2683cb6cd34854c58752",
+      "branch": "fix/build380-unsupported-capability-fallback-20261218",
+      "base": "main",
+      "status": "draft_current_main_exact_head_ci_in_progress"
+    },
     {
       "pr": 234,
       "head": "eaf3da9a615df7681999880fda18c19eb0a2c8d8",
