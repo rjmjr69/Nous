@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T01:36:00Z",
+  "updated_at_utc": "2026-12-18T01:42:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,37 +37,37 @@
     "pr": 230,
     "url": "https://github.com/rjmjr69/Nous/pull/230",
     "branch": "feature/gui-redesign-20261217",
-    "head_sha": "48cf0eab43d41bd96906e8b6905ee484ca07193c",
+    "head_sha": "84a94daa1400844528186288d22d59074ff64c6d",
     "code_head": "af51a380f3131196e64433856ca1b89e7156ab2c",
     "base": "main",
-    "base_sha": "5a9aebe42ba0887e8b9835565b41ee45b9c7fadc",
+    "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "main_is_ancestor": true,
     "purpose": "Build381 Adaptive Flow GUI, owner-initiated Copy Chat provenance and forensic repair of route errors/tool outcome/source trace/redaction.",
-    "status": "Free Only test corrected; keyless-first regression port pending; exact-head CI required",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "ahead_behind": {
-      "ahead": 88,
+      "ahead": 126,
       "behind": 0
     },
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8 and APK assembly",
-        "status": "pending after test correction",
-        "head_sha": "a25cb2bdf830a006e406aec04ef72a64f64ea3b4"
+        "status": "pending",
+        "head_sha": "84a94daa1400844528186288d22d59074ff64c6d"
       },
       {
         "name": "Process-death/no-replay",
-        "status": "prior head passed; rerun after code integration",
-        "head_sha": "9110d7120c77ec6e55a4f0bc25cf107a02f61f2d"
+        "status": "pending",
+        "head_sha": "84a94daa1400844528186288d22d59074ff64c6d"
       },
       {
         "name": "Docs hygiene",
-        "status": "prior head passed; rerun after code integration",
-        "head_sha": "9110d7120c77ec6e55a4f0bc25cf107a02f61f2d"
+        "status": "pending",
+        "head_sha": "84a94daa1400844528186288d22d59074ff64c6d"
       },
       {
         "name": "Agent continuity",
-        "status": "prior head passed; rerun after code integration",
-        "head_sha": "9110d7120c77ec6e55a4f0bc25cf107a02f61f2d"
+        "status": "pending",
+        "head_sha": "84a94daa1400844528186288d22d59074ff64c6d"
       }
     ],
     "artifacts": {
@@ -95,13 +95,13 @@
       "Resolve PR review/merge gates and merge only after current-main integration",
       "Run exact resulting-main checks and build mainline APKs"
     ],
-    "code_head_before_ledger_commit": "48cf0eab43d41bd96906e8b6905ee484ca07193c",
+    "code_head_before_ledger_commit": "84a94daa1400844528186288d22d59074ff64c6d",
     "known_regressions": [
       "Build381 lacks the Build380 Gemini Nano provider and keyless-first startup selection.",
       "Build381 retains the local-model setup dialog but no longer calls KeylessSetupPromptPolicy from the normal chat failure path; the dialog trigger is unreachable.",
       "Free Only must fail closed for Groq without verified account-level free billing; a test incorrectly expected its static presets to qualify."
     ],
-    "next_action": "Port Gemini Nano/keyless-first provider, startup selection and failure recovery from PR210 onto PR230 without replacing the newer GUI or Free Only billing safeguards; add focused tests, rerun exact-head CI, then produce new Full/Lite APKs."
+    "next_action": "Validate the Build382 keyless-first startup and setup-prompt restoration on the exact candidate head; resolve any Full/Lite test or build failures before producing an APK."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -470,7 +470,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Verify docs hygiene, continuity and Android source verification on the new main SHA after importing timezone in ci/check_agent_state.py. Monitor PR204 Android 49699092316; its process-death test passed. Monitor PR205 process-death 49699616290; Android Full/Lite, Linux/Windows bootstrap, docs, continuity, SBOM and OSV passed. After all gates, reconcile #204/#205 with current main and obtain fresh independent review/approval. Dropbox Paper is synced to parent 4426258; refresh after main validator repair passes.",
+  "next_action": "Run and inspect exact-head Build382 Full/Lite CI, process-death/no-replay, docs hygiene and continuity; fix failures, then retrieve APKs and verify version, package identity, sizes and SHA-256 before owner installation.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -1921,7 +1921,7 @@
     "owner_direction": "Copy Chat is an explicit testing export; diagnostic metadata is hidden from ordinary conversation display.",
     "candidate_pr": 230,
     "branch": "feature/gui-redesign-20261217",
-    "current_branch_head": "7eb96a3337d17e11f31d5e64125fc43a5b6ca069",
+    "current_branch_head": "84a94daa1400844528186288d22d59074ff64c6d",
     "latest_redactor_commit": "a112374c8644074431c4f51547723771e928cefd",
     "latest_redactor_test_commit": "f184085f4929eec47183c53afc0a582d9a90840d",
     "latest_policy_doc_commit": "62fc60e52711e415a04f3f2e191c984cc2fd5d6a",
