@@ -168,6 +168,17 @@ object ProviderCatalog {
             isFreeTierDefault = false
         ),
         ProviderSpec(
+            id = "gemini_nano",
+            displayName = "Android On-Device AI (Gemini Nano)",
+            chatCompletionsUrl = "",
+            defaultModel = "gemini-nano-system",
+            presetModels = listOf(ModelPreset("gemini-nano-system", "Android-managed Gemini Nano", isFreeTier = true)),
+            isFreeTierDefault = true,
+            supportsImages = false,
+            supportsWebSearch = false,
+            requiresApiKey = false
+        ),
+        ProviderSpec(
             id = "local_device",
             displayName = "On-Device Local AI (NPU / GPU)",
             chatCompletionsUrl = "",
@@ -224,6 +235,28 @@ object ProviderCatalog {
             // Custom endpoints must explicitly opt into image support at the route boundary.
             "custom" -> false
             else -> false
+        }
+    }
+
+    /**
+     * Preserve the keyless-first startup path. A missing cloud credential must never silently
+     * select an unconfigured cloud provider; Android-managed Gemini Nano is the safe first route.
+     */
+    fun resolveStartupProvider(
+        savedProviderId: String?,
+        configuredKeys: Map<String, String>,
+        localRuntimeAvailable: Boolean = false
+    ): String {
+        val requestedId = savedProviderId
+            ?.trim()
+            ?.takeIf { candidate -> candidate.isNotEmpty() && builtIn.any { it.id == candidate } }
+            ?: "gemini_nano"
+        val requested = builtIn.firstOrNull { it.id == requestedId } ?: return "gemini_nano"
+        if (requestedId == "local_device" && !localRuntimeAvailable) return "gemini_nano"
+        return if (requested.requiresApiKey && configuredKeys[requestedId].isNullOrBlank()) {
+            "gemini_nano"
+        } else {
+            requestedId
         }
     }
 

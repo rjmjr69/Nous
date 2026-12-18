@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T22:20:00Z",
+  "updated_at_utc": "2026-12-18T01:36:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac",
+    "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -31,54 +31,77 @@
       "conclusion": "success",
       "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "Main checkpoint before this ledger correction: 84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac. PR #231 A2A Agent Card parser merged as 4826a13fee72ac86221b42ac6c851c64f49a6ac3; DNS validation scope clarified in 238b3829ecd442484d4668d15eb1a720cda45abc and documented in 7cefca9e03a797d2144b97d18b7510fdf09941b3. Build378 remains last verified integrated APK pair. Build381 PR #230 is undergoing exact-head validation."
+    "note": "PR #233 ADB readiness recovery merged as 40a2357c6f42c8086fbd89515502a6fa19c1250c. Build378 / 1.10.324 remains the last integrated mainline app build; PR230 Build381 artifacts are branch-only."
   },
   "active_integration_candidate": {
     "pr": 230,
     "url": "https://github.com/rjmjr69/Nous/pull/230",
     "branch": "feature/gui-redesign-20261217",
-    "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
-    "code_head_before_ledger_commit": "88de50aead49e562c18f8421b2c5cea3853b7911",
+    "head_sha": "48cf0eab43d41bd96906e8b6905ee484ca07193c",
+    "code_head": "af51a380f3131196e64433856ca1b89e7156ab2c",
     "base": "main",
-    "base_sha": "84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac",
+    "base_sha": "5a9aebe42ba0887e8b9835565b41ee45b9c7fadc",
     "main_is_ancestor": true,
-    "purpose": "Build381 Adaptive Flow GUI and owner-initiated Copy Chat source/tool provenance with bounded credential redaction.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
+    "purpose": "Build381 Adaptive Flow GUI, owner-initiated Copy Chat provenance and forensic repair of route errors/tool outcome/source trace/redaction.",
+    "status": "Free Only test corrected; keyless-first regression port pending; exact-head CI required",
     "ahead_behind": {
-      "ahead": 59,
+      "ahead": 88,
       "behind": 0
     },
     "checks": [
       {
-        "name": "Android Full/Lite tests, lint and APK assembly",
-        "status": "in_progress",
-        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
-        "run_id": "50169318390"
+        "name": "Android Full/Lite tests, lint, R8 and APK assembly",
+        "status": "pending after test correction",
+        "head_sha": "a25cb2bdf830a006e406aec04ef72a64f64ea3b4"
       },
       {
         "name": "Process-death/no-replay",
-        "status": "in_progress",
-        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
-        "run_id": "50169318494"
+        "status": "prior head passed; rerun after code integration",
+        "head_sha": "9110d7120c77ec6e55a4f0bc25cf107a02f61f2d"
       },
       {
         "name": "Docs hygiene",
-        "status": "success",
-        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
-        "run_id": "50169318473"
+        "status": "prior head passed; rerun after code integration",
+        "head_sha": "9110d7120c77ec6e55a4f0bc25cf107a02f61f2d"
       },
       {
         "name": "Agent continuity",
-        "status": "in_progress",
-        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911"
+        "status": "prior head passed; rerun after code integration",
+        "head_sha": "9110d7120c77ec6e55a4f0bc25cf107a02f61f2d"
       }
     ],
+    "artifacts": {
+      "run_id": "50192955902",
+      "run_number": 4435,
+      "artifact_id": "17182055230",
+      "diagnostics_artifact_id": "17181520977",
+      "source_artifact_id": "17181286235",
+      "build": "1.10.327",
+      "version_code": 381,
+      "artifact_class": "DEBUG_TEST_ONLY",
+      "full": {
+        "bytes": 50037894,
+        "sha256": "c3bf383a8579fa7da3d279edeb682bea78c6b91b00ca0c9bc3d7cfcecde786ae"
+      },
+      "lite": {
+        "bytes": 29001872,
+        "sha256": "0689677a1d6cc7bdccfccac43611869a53c62cd6391d9a4678d2f10a92f29c2e"
+      }
+    },
     "owner_gates": [
-      "Finish exact-head Full/Lite tests, lint, APK assembly and process-death/no-replay.",
-      "Retrieve Full/Lite APKs and verify package identity, version metadata, sizes, SHA-256 and artifact provenance.",
-      "Merge only after checks pass; verify exact resulting main SHA CI and APKs.",
-      "Physical Galaxy S23 acceptance remains separate from CI."
-    ]
+      "Install Full or Lite on Galaxy S23 and verify app opens",
+      "Test ordinary question/answer with currently configured provider",
+      "Verify route/source/tool trace copy behavior and GUI visually",
+      "Resolve PR review/merge gates and merge only after current-main integration",
+      "Run exact resulting-main checks and build mainline APKs"
+    ],
+    "code_head_before_ledger_commit": "48cf0eab43d41bd96906e8b6905ee484ca07193c",
+    "known_regressions": [
+      "Build381 lacks the Build380 Gemini Nano provider and keyless-first startup selection.",
+      "Build381 retains the local-model setup dialog but no longer calls KeylessSetupPromptPolicy from the normal chat failure path; the dialog trigger is unreachable.",
+      "Free Only must fail closed for Groq without verified account-level free billing; a test incorrectly expected its static presets to qualify."
+    ],
+    "next_action": "Port Gemini Nano/keyless-first provider, startup selection and failure recovery from PR210 onto PR230 without replacing the newer GUI or Free Only billing safeguards; add focused tests, rerun exact-head CI, then produce new Full/Lite APKs."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -1766,10 +1789,11 @@
     "approvals_current_candidates": 0
   },
   "latest_owner_update": {
-    "date": "2026-12-17",
-    "pr": 212,
-    "branch_head": "updated_by_followup_commit",
-    "summary": "## 2026-12-17 AppFunctions privilege probe correction  Commits `0ca66165f2e3d21c8a40882e0731cabe19990adb` and `e59cea9474ba76c61533a14e022b8702a765fca4` correct the diagnostic so a held assistant role plus `EXECUTE_APP_FUNCTIONS_SYSTEM` is not falsely reported as lacking cross-app invocation privilege. Runtime availability is based on `AppFunctionManager.getInstance(appContext)` rather than AndroidX class presence alone; system privilege still does not bypass NOUS host-adapter or owner-authorization gates. Exact-head Android and process-death checks are pending; Docs and continuity passed.",
+    "date": "2026-12-18",
+    "pr": 230,
+    "branch_head": "48cf0eab43d41bd96906e8b6905ee484ca07193c",
+    "code_head": "48cf0eab43d41bd96906e8b6905ee484ca07193c",
+    "summary": "Free Only routing recovery added with credentialed free model alternates; fallback-disabled behavior is constrained to selected provider. Tests cover free model recovery, no-credential guard and no-cross-provider fallback. Exact-head Full/Lite and process-death checks pending.",
     "exact_head_validation": "pending"
   },
   "latest_observed_main_sha": "7620309b892801d5dce76bdd8e264dc3afe0a248",
@@ -1798,22 +1822,36 @@
     {
       "pr": 230,
       "branch": "feature/gui-redesign-20261217",
-      "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
-      "status": "exact_head_validation_running",
-      "base_sha": "84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac"
+      "head_sha": "48cf0eab43d41bd96906e8b6905ee484ca07193c",
+      "status": "free_only_route_recovery_exact_head_validation_pending",
+      "base_sha": "5a9aebe42ba0887e8b9835565b41ee45b9c7fadc",
+      "repair_summary": "Corrected ordinary-chat empty-route diagnostics; added incremental tool-outcome persistence; marked source trace truncation and omitted broken partial URLs; expanded safe source-context manifest; hardened escaped credential redaction. Latest code head a8c3704; subsequent docs checkpoint follows.",
+      "code_head": "48cf0eab43d41bd96906e8b6905ee484ca07193c",
+      "validation": {
+        "android_ci": "pending",
+        "process_death": "pending",
+        "docs_hygiene": "pending",
+        "continuity": "pending",
+        "unit_tests_full": "pending",
+        "unit_tests_lite": "pending",
+        "visual_screenshots": "not_obtained",
+        "galaxy_s23_acceptance": "pending",
+        "apk": "previous Build381 artifact verified; updated routing candidate pending build"
+      }
     },
     {
       "pr": 232,
       "branch": "integration/functiongemma-router-mainline-20261217",
       "head_sha": "f0f0cde3c43f6dd5ab2f26ceae22d2bcd0833515",
-      "status": "exact_head_validation_running",
-      "base_sha": "84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac"
+      "status": "exact_head_ci_passed_draft_experimental_no_downloader_or_device_acceptance",
+      "base_sha": "84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac",
+      "note": "FunctionGemma Full-only POC; not connected to default chat; no model downloader; upstream candidate is gated and not NOUS-tool-schema tuned."
     },
     {
       "pr": 233,
       "branch": "integration/adb-readiness-recovery-mainline-20261217",
       "head_sha": "fde6f3768e6157adcd36f5de9f9549369fd3ed0f",
-      "status": "process_death_running_docs_continuity_passed",
+      "status": "exact_head_docs_continuity_process_death_passed_merge_candidate",
       "base_sha": "84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac"
     },
     {
@@ -1830,6 +1868,122 @@
       "pr": 222,
       "status": "closed_superseded_by_pr_233",
       "branch_preserved": true
+    },
+    {
+      "pr": 234,
+      "branch": "integration/android-permission-safety-build381-20261217",
+      "head_sha": "6943806bf8d04e632d98659f12573ad44445f07d",
+      "base_sha": "5a9aebe42ba0887e8b9835565b41ee45b9c7fadc",
+      "status": "exact_head_android_process_death_docs_continuity_passed_diverged_from_pr230_reconciliation_required",
+      "summary": "Permission-safe SMS/Bluetooth work stacked with Build381 GUI; do not merge until rebase/validation on integrated main and owner device acceptance."
     }
-  ]
+  ],
+  "gui_redesign_workstream": {
+    "status": "free_only_route_recovery_exact_head_validation_pending",
+    "branch": "feature/gui-redesign-20261217",
+    "pr": 230,
+    "head_sha": "48cf0eab43d41bd96906e8b6905ee484ca07193c",
+    "base_main_sha": "5a9aebe42ba0887e8b9835565b41ee45b9c7fadc",
+    "ahead": 63,
+    "behind": 0,
+    "build_version": "1.10.327",
+    "version_code": 381,
+    "implemented": [
+      "Chat top bar and empty-state redesign",
+      "Shared compact workspace header across non-chat destinations",
+      "Contextual composer with consolidated attachment/tool menu",
+      "Progressive route-details disclosure",
+      "Tools screen live AgentToolRegistry panel with owner/guest and approval status",
+      "27 local app/device shortcuts grouped into collapsible categories",
+      "Local capability-inventory intent backed by live AgentToolRegistry and NousCapabilityRegistry",
+      "Copy conversation provenance including source context, provider/model/request/route/fallback/token/cost, tool proposals and tool outcomes",
+      "Public citations from agent web-search/source-preview results retained in copy trace",
+      "Provenance serialization and regression tests",
+      "48dp primary top-bar and composer touch targets"
+    ],
+    "validation": {
+      "android_ci": "pending",
+      "process_death": "pending",
+      "docs_hygiene": "pending",
+      "continuity": "pending",
+      "unit_tests_full": "pending",
+      "unit_tests_lite": "pending",
+      "visual_screenshots": "not_obtained",
+      "galaxy_s23_acceptance": "pending",
+      "apk": "previous Build381 artifact verified; updated routing candidate pending build"
+    },
+    "known_prior_failure": "Intermediate Build381 head failed Full/Lite Kotlin compilation due to a missing AnimatedVisibility import; corrected before current exact-head validation.",
+    "next_action": "Run exact-head Full/Lite and process-death validation for Free Only model fallback and fallback-disabled provider isolation; inspect test counts and retrieve the new Build381 artifact. Reconcile #234 with #230 after exact-head validation.",
+    "code_head_sha": "c104c18cb61da0aa19af3cbe14ef4fe93af072aa"
+  },
+  "copy_chat_diagnostics": {
+    "policy": "docs/COPY_CHAT_DIAGNOSTICS_POLICY.md",
+    "owner_direction": "Copy Chat is an explicit testing export; diagnostic metadata is hidden from ordinary conversation display.",
+    "candidate_pr": 230,
+    "branch": "feature/gui-redesign-20261217",
+    "current_branch_head": "7eb96a3337d17e11f31d5e64125fc43a5b6ca069",
+    "latest_redactor_commit": "a112374c8644074431c4f51547723771e928cefd",
+    "latest_redactor_test_commit": "f184085f4929eec47183c53afc0a582d9a90840d",
+    "latest_policy_doc_commit": "62fc60e52711e415a04f3f2e191c984cc2fd5d6a",
+    "candidate_build": "Build381",
+    "version_name": "1.10.327",
+    "version_code": 381,
+    "implementation": [
+      "Sanitizes source context before persistence, on deserialization and in final copy export.",
+      "Redacts bearer credentials, API keys including X-API-Key, generic tokens/secrets, private-key assignments and PEM blocks, session IDs, passwords, cookies, JWTs and common provider/Git tokens.",
+      "Bounds source context to 12,000 chars, execution trace to 4,000, proposal trace to 2,000, and complete clipboard export to 48,000 with truncation markers.",
+      "Excludes tool arguments and omits non-public tool result payload text from copy trace.",
+      "Includes public web-search/source-preview metadata only when explicitly classified PUBLIC."
+    ],
+    "tests_added": [
+      "bearer/API key/password",
+      "common provider/Git tokens",
+      "JWT",
+      "PEM private key",
+      "quoted credentials",
+      "URL credential parameters",
+      "generic token/secret/private key/session ID/X-API-Key",
+      "total export truncation"
+    ],
+    "validation": {
+      "android_run": "50192955902 success",
+      "process_death_run": "50192955832 success",
+      "docs_hygiene": "50192955829 success",
+      "continuity": "50192955833 success",
+      "unit_tests_full": 889,
+      "unit_tests_lite": 889,
+      "device_copy_export_acceptance": "pending"
+    },
+    "remaining_gates": [
+      "exact-head Android Full/Lite",
+      "exact-head process-death/no-replay",
+      "independent review (CodeRabbit currently rate-limited)",
+      "visual/accessibility QA",
+      "owner Galaxy S23 acceptance",
+      "verify normal transcript and accessibility tree contain no diagnostic dump"
+    ]
+  },
+  "keyless_first_recovery": {
+    "source_pr": 210,
+    "source_branch": "feature/unified-capability-catalog-20261216",
+    "source_head": "97a1d96131198044daa4a6a6f944d7f6d5e31349",
+    "target_pr": 230,
+    "target_branch": "feature/gui-redesign-20261217",
+    "confirmed_missing": [
+      "GeminiNanoProvider integration",
+      "ProviderCatalog gemini_nano entry",
+      "ProviderCatalog.resolveStartupProvider",
+      "default gemini_nano startup selection",
+      "KeylessSetupPromptPolicy invocation in request failure handling"
+    ],
+    "target_preservation": [
+      "Build381 Adaptive Flow GUI",
+      "Copy Chat provenance",
+      "route diagnostics",
+      "Free Only fail-closed billing policy",
+      "automatic fallback disabled provider isolation"
+    ],
+    "status": "confirmed by source comparison; port not yet complete",
+    "do_not_merge_source_pr_wholesale": true
+  }
 }
