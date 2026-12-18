@@ -3707,20 +3707,39 @@ private fun NousApp(
     var showLocalAiAdvantagesDialog by showLocalAiAdvantagesDialogState
     val showLocalAiSetupPromptDialogState = remember { mutableStateOf(false) }
     var showLocalAiSetupPromptDialog by showLocalAiSetupPromptDialogState
+    val showLiteProviderSetupPromptDialogState = remember { mutableStateOf(false) }
+    var showLiteProviderSetupPromptDialog by showLiteProviderSetupPromptDialogState
     val showLocalModelGuideDialogState = remember { mutableStateOf(false) }
     var showLocalModelGuideDialog by showLocalModelGuideDialogState
-    // First-run setup is offered once in Full when the owner has no imported local model.
-    // This is an offer only: no file picker, download, or storage write starts automatically.
+    val hasConfiguredFirstRunProvider = ProviderCatalog.builtIn.any { spec ->
+        (spec.requiresApiKey && !providerKeys[spec.id].isNullOrBlank()) || linkedAccounts.containsKey(spec.id)
+    } || (customEndpointUrl.isNotBlank() && !customEndpointUrl.contains("api.example.com", ignoreCase = true))
+
+    // First-run Full setup is an offer only; the seen flag is committed when the owner
+    // dismisses or chooses an action, so a crash before the dialog renders cannot lose it.
     LaunchedEffect(LocalEngineHolder.isAvailable, importedLocalModels.isEmpty()) {
         val alreadyPrompted = prefs.getBoolean("keyless_local_setup_prompt_seen", false)
-        if (KeylessSetupPromptPolicy.shouldOfferFirstRunLocalModelSetup(
+        if (!showLocalAiSetupPromptDialog && KeylessSetupPromptPolicy.shouldOfferFirstRunLocalModelSetup(
                 localRuntimeAvailable = LocalEngineHolder.isAvailable,
                 localModelAvailable = importedLocalModels.isNotEmpty(),
                 alreadyPrompted = alreadyPrompted
             )
         ) {
-            prefs.edit().putBoolean("keyless_local_setup_prompt_seen", true).apply()
             showLocalAiSetupPromptDialog = true
+        }
+    }
+
+    // Lite has no bundled LiteRT-LM runtime. If there is no owner-configured provider,
+    // explain the supported keyless and free-provider setup paths on first launch.
+    LaunchedEffect(LocalEngineHolder.isAvailable, hasConfiguredFirstRunProvider) {
+        val alreadyPrompted = prefs.getBoolean("lite_provider_setup_prompt_seen", false)
+        if (!showLiteProviderSetupPromptDialog && KeylessSetupPromptPolicy.shouldOfferFirstRunLiteProviderSetup(
+                localRuntimeAvailable = LocalEngineHolder.isAvailable,
+                hasConfiguredProvider = hasConfiguredFirstRunProvider,
+                alreadyPrompted = alreadyPrompted
+            )
+        ) {
+            showLiteProviderSetupPromptDialog = true
         }
     }
     val pendingLocalImportUriState = remember { mutableStateOf<Uri?>(null) }
@@ -10243,7 +10262,10 @@ exportTarget?.let { (chatTitle, chatMessages) ->
     if (showLocalAiSetupPromptDialog) {
         val hwReport = remember { LocalDeviceProvider.inspectHardware(context) }
         AlertDialog(
-            onDismissRequest = { showLocalAiSetupPromptDialog = false },
+            onDismissRequest = {
+                prefs.edit().putBoolean("keyless_local_setup_prompt_seen", true).apply()
+                showLocalAiSetupPromptDialog = false
+            },
             containerColor = Panel,
             title = {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -10275,6 +10297,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                     )
                     Button(
                         onClick = {
+                            prefs.edit().putBoolean("keyless_local_setup_prompt_seen", true).apply()
                             showLocalAiSetupPromptDialog = false
                             importLocalModelLauncher.launch(arrayOf("*/*"))
                         },
@@ -10285,6 +10308,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                     }
                     OutlinedButton(
                         onClick = {
+                            prefs.edit().putBoolean("keyless_local_setup_prompt_seen", true).apply()
                             showLocalAiSetupPromptDialog = false
                             showLocalModelGuideDialog = true
                         },
@@ -10295,6 +10319,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                     }
                     OutlinedButton(
                         onClick = {
+                            prefs.edit().putBoolean("keyless_local_setup_prompt_seen", true).apply()
                             showLocalAiSetupPromptDialog = false
                             showLocalAiAdvantagesDialog = true
                         },
@@ -10305,6 +10330,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                     }
                     OutlinedButton(
                         onClick = {
+                            prefs.edit().putBoolean("keyless_local_setup_prompt_seen", true).apply()
                             showLocalAiSetupPromptDialog = false
                             selectedProvider = "local_device"
                             showSettings = true
@@ -10317,7 +10343,66 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showLocalAiSetupPromptDialog = false }) {
+                TextButton(onClick = {
+                    prefs.edit().putBoolean("keyless_local_setup_prompt_seen", true).apply()
+                    showLocalAiSetupPromptDialog = false
+                }) {
+                    Text("Not Now", color = Muted)
+                }
+            }
+        )
+    }
+
+    if (showLiteProviderSetupPromptDialog) {
+        AlertDialog(
+            onDismissRequest = {
+                prefs.edit().putBoolean("lite_provider_setup_prompt_seen", true).apply()
+                showLiteProviderSetupPromptDialog = false
+            },
+            containerColor = Panel,
+            title = {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    NousLogoMark(size = 24.dp)
+                    Text("Finish Setting Up NOUS", color = OnInk, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                }
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        "This Lite edition keeps the app small and does not include the LiteRT-LM local-model runtime.",
+                        color = Muted,
+                        fontSize = 13.sp,
+                        lineHeight = 18.sp
+                    )
+                    Text(
+                        "NOUS can still use Android-managed Gemini Nano without an API key on supported phones. If that service is unavailable, connect a free provider in Settings. Paid requests stay disabled unless you explicitly authorize them.",
+                        color = OnInk,
+                        fontSize = 13.sp,
+                        lineHeight = 18.sp
+                    )
+                    Text(
+                        "Nothing will be downloaded, connected, or charged automatically.",
+                        color = Cyan,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    prefs.edit().putBoolean("lite_provider_setup_prompt_seen", true).apply()
+                    showLiteProviderSetupPromptDialog = false
+                    selectedProvider = "openrouter"
+                    showSettings = true
+                }) {
+                    Text("Set Up Free Provider", color = Cyan)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    prefs.edit().putBoolean("lite_provider_setup_prompt_seen", true).apply()
+                    showLiteProviderSetupPromptDialog = false
+                }) {
                     Text("Not Now", color = Muted)
                 }
             }
