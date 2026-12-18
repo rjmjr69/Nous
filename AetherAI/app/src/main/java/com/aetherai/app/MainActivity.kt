@@ -4025,11 +4025,13 @@ private fun NousApp(
                 "SMS inbox access granted. No inbox messages found."
             }
             messages.add(ChatMessage(text = summary, fromUser = false, modelId = "sms"))
-        } else if (!assistantRoleHeld) {
-            error = "NOUS is no longer the selected Android Assistant. SMS inbox access was not used; recent messages can still be read through Notification Access."
+        } else if (!assistantRoleHeld || !ownerReadSessionValid) {
+            error = "NOUS owner or Assistant session changed. SMS inbox access was not used; recent messages can still be read through Notification Access."
         } else {
             error = "Android did not grant READ_SMS. Recent message notifications remain available through Notification Access."
         }
+        pendingSmsReadFilter = ""
+        pendingSmsReadOwnerSessionId = ""
     }
 
     val contactsPermissionLauncher = rememberLauncherForActivityResult(
