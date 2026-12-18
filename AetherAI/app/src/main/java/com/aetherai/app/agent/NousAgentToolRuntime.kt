@@ -1,6 +1,7 @@
 package com.aetherai.app.agent
 
 import android.content.Context
+import com.aetherai.app.data.DeviceCapabilities
 import com.aetherai.app.data.OwnerAccessController
 import com.aetherai.app.data.ProviderToolDefinition
 import com.aetherai.app.data.WebSearchHelper
@@ -29,6 +30,125 @@ class NousAgentToolRuntime private constructor(
     private val localNoteStore: OwnerLocalNoteStore
 ) {
     fun currentOwnerSessionId(): String = ownerSessionIdProvider()
+
+    /**
+     * Local-only catalog: this first Android execution lane deliberately excludes remote providers,
+     * MCP/A2A and connected services. Discovery is metadata only; it grants no authority.
+     */
+    fun capabilityCatalogSnapshot(): CapabilityCatalogSnapshot =
+        UnifiedCapabilityCatalog(listOf(AgentToolRegistryCapabilitySource(registry))).snapshot()
+
+    /** Execute one exact built-in capability through the durable owner-controlled task executor. */
+    suspend fun executeCapability(
+        requirement: CapabilityRequirement,
+        capabilityId: String,
+        arguments: Map<String, Any?>,
+        taskId: String,
+        stepId: String,
+        intent: String,
+        resultVerifier: AgentToolResultVerifier,
+        trustedIntent: AgentTrustedTaskIntent? = null,
+        onEvent: suspend (AgentExecutionEvent) -> Unit = {}
+    ): CapabilityExecutionOutcome {
+        val owner = currentOwnerSessionId().takeIf { hasOwnerTaskAccess() }.orEmpty()
+        val bridge = UnifiedCapabilityExecutionBridge(
+            catalogProvider = { capabilityCatalogSnapshot() },
+            registry = registry,
+            taskExecutor = taskExecutor
+        )
+        return bridge.executeSelected(
+            requirement = requirement,
+            capabilityId = capabilityId,
+            arguments = arguments,
+            ownerSessionId = owner,
+            taskId = taskId,
+            stepId = stepId,
+            intent = intent,
+            approvalRequester = AgentApprovalRequester { request ->
+                if (owner.isBlank() || currentOwnerSessionId() != owner || !hasOwnerTaskAccess()) {
+                    null
+                } else {
+                    approvalInboxController.requestApproval(request, owner)
+                }
+            },
+            resultVerifier = resultVerifier,
+            trustedIntent = trustedIntent,
+            onEvent = onEvent
+        )
+    }
+
+    /** The first owner-facing Android task adapters are intentionally read-only handoffs. */
+    suspend fun openMapsSearch(query: String): AgentToolResult = executeAndroidReadOnlyIntent(
+        capabilityId = "nous.android.maps.open",
+        arguments = mapOf("query" to query),
+        intent = "Open Android Maps search for ${query.trim().take(AndroidIntentCapabilityPolicy.MAX_MAP_QUERY_CHARS)}",
+        requirement = CapabilityRequirement(
+            id = "android-maps-open",
+            goal = "Open an Android Maps search",
+            tags = setOf("android", "maps", "navigation", "read_only"),
+            requireLocalExecution = true,
+            allowedSources = setOf(CapabilitySource.BUILT_IN_TOOL),
+            requiredModalities = setOf("text"),
+            maximumRisk = CapabilityRisk.READ_ONLY,
+            maximumDataEgress = CapabilityDataEgress.LOCAL_ONLY
+        )
+    )
+
+    suspend fun openClockAlarms(): AgentToolResult = executeAndroidReadOnlyIntent(
+        capabilityId = "nous.android.clock.open",
+        arguments = emptyMap(),
+        intent = "Open the Android Clock alarm list",
+        requirement = CapabilityRequirement(
+            id = "android-clock-open",
+            goal = "Open the Android Clock alarm list",
+            tags = setOf("android", "clock", "alarms", "read_only"),
+            requireLocalExecution = true,
+            allowedSources = setOf(CapabilitySource.BUILT_IN_TOOL),
+            requiredModalities = setOf("text"),
+            maximumRisk = CapabilityRisk.READ_ONLY,
+            maximumDataEgress = CapabilityDataEgress.LOCAL_ONLY
+        )
+    )
+
+    private suspend fun executeAndroidReadOnlyIntent(
+        capabilityId: String,
+        arguments: Map<String, Any?>,
+        intent: String,
+        requirement: CapabilityRequirement
+    ): AgentToolResult {
+        val owner = currentOwnerSessionId()
+        if (!hasOwnerTaskAccess() || owner.isBlank()) {
+            return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "An unlocked owner session is required for Android actions.")
+        }
+        val taskId = java.util.UUID.randomUUID().toString()
+        val trustedIntent = AgentTrustedTaskIntent.create(taskId, intent, owner)
+            ?: return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "The Android action could not be bound to the active owner session.")
+        val outcome = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            executeCapability(
+                requirement = requirement,
+                capabilityId = capabilityId,
+                arguments = arguments,
+                taskId = taskId,
+                stepId = "android-intent",
+                intent = intent,
+                trustedIntent = trustedIntent,
+                resultVerifier = AgentToolResultVerifier { step, result ->
+                    AndroidIntentCapabilityPolicy.isVerifiedLaunch(step.toolName, result)
+                }
+            )
+        }
+        val execution = outcome.execution
+            ?: return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, outcome.refusalReason ?: outcome.resolution.explanation)
+        val step = execution.stepResults.firstOrNull()
+        return if (execution.status == AgentTaskStatus.COMPLETED && step?.verified == true) {
+            AgentToolResult(AgentToolResultStatus.SUCCEEDED, step.message, step.output)
+        } else {
+            AgentToolResult(
+                if (execution.status == AgentTaskStatus.BLOCKED) AgentToolResultStatus.UNAVAILABLE else AgentToolResultStatus.FAILED,
+                execution.failureReason ?: step?.message ?: "Android did not verify the requested handoff."
+            )
+        }
+    }
 
     val pendingApprovals: kotlinx.coroutines.flow.StateFlow<List<AgentApprovalRequest>>
         get() = approvalInboxController.pendingRequests
@@ -487,6 +607,13 @@ class NousAgentToolRuntime private constructor(
                         )
                     }
                 }
+            )
+
+            AndroidIntentCapabilityAdapter.register(
+                registry = registry,
+                openMapsSearch = { query -> DeviceCapabilities.openMapsSearch(appContext, query) },
+                openDialer = { number -> DeviceCapabilities.openDialer(appContext, number) },
+                openClock = { DeviceCapabilities.openClockApp(appContext) }
             )
 
             val approvalInbox = AgentApprovalInboxController(
