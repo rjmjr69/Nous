@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T23:59:00Z",
+  "updated_at_utc": "2026-12-19T00:15:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -2123,7 +2123,7 @@
   },
   "free_online_model_network": {
     "canonical_document": "docs/FREE_ONLINE_MODEL_NETWORK.md",
-    "status": "BUILD390_IMPLEMENTATION_COMMITTED_VALIDATION_PENDING",
+    "status": "BUILD390_IMPLEMENTATION_CANDIDATE_FOLLOWUP_FIXES_COMMITTED_VALIDATION_PENDING",
     "branch": "feature/kilo-free-online-models-20261218",
     "parent_branch": "feature/gui-redesign-20261217",
     "parent_sha": "9c9dc557ed423e9e86230dd7df9758996a3587b5",
@@ -2132,10 +2132,20 @@
     "first_adapter": "Kilo anonymous free-model gateway",
     "enabled_by_default": false,
     "consent": "Explicit unlocked-owner consent required; guest sessions excluded.",
-    "eligible_models": "Only live catalog entries ending :free with isFree=true and every reported price field exactly numeric zero; stale or unknown pricing blocks dispatch.",
-    "privacy": "Kilo sends only the latest text message. Prior conversation, private memory/system context, device context, attachments and tools are omitted. mayTrainOnYourPrompts is retained for UI warnings. Do not send confidential or owner data.",
-    "cost": "No key, account, payment method, credits or paid endpoint. No paid fallback. Existing OpenRouter/Groq/Gemini routes remain governed by separate account/quota rules.",
-    "local_limits": "8 requests/minute and 80 requests/hour per installation; upstream anonymous IP limits can be shared and may change.",
-    "status_note": "Build390 source committed; exact-head CI and owner-device acceptance pending."
+    "eligibility": "Require live catalog isFree=true and every reported price dimension numeric zero; exclude dynamic kilo-auto/*; stale or unknown pricing blocks dispatch.",
+    "privacy": "Only latest user-authored text plus fixed notice; no transcript, memory, device context, attachments, files, tools or credentials. mayTrainOnYourPrompts missing defaults true and is disclosed.",
+    "cost": "No API key, account, payment method, credits or paid endpoint. No paid fallback. Catalog price is point-in-time evidence only.",
+    "quota": "8 requests/minute and 80/hour per installation; upstream anonymous IP limits are shared and can change.",
+    "code_followups": [
+      "Accept verified free model IDs without requiring :free suffix; exclude kilo-auto/* dynamic aliases.",
+      "Persist original pricing dimensions and re-run strict parser on cache restore; legacy cache without pricing fails closed.",
+      "Validate DNS and disable proxy for catalog fetch.",
+      "Cap Kilo completion output at 2048 tokens or lower advertised model maximum."
+    ],
+    "independent_review": {
+      "solar": "Solar Mini 4.5 identified cache restore price revalidation gap; fix and regression test committed.",
+      "second_model": "Nemotron obsolete ID returned HTTP 404; corrected retry blocked by max concurrent jobs. No successful second-model review claimed."
+    },
+    "status_note": "No exact-head CI, APK, checksum, signature or owner-device acceptance claimed; Build380 remains protected."
   }
 }
