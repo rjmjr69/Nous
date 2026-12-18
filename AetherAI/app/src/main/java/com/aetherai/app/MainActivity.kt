@@ -4841,11 +4841,11 @@ private fun NousApp(
                 }
                 val modeRouteCandidates = (filteredRoutes + freeTierAlternates)
                     .distinctBy { it.providerId to it.model }
-                val candidatesRespectingFallbackSetting = if (modeOptions.automaticFallback) {
-                    modeRouteCandidates
-                } else {
-                    modeRouteCandidates.filter { it.providerId == selectedProvider }
-                }
+                val candidatesRespectingFallbackSetting = ProviderRouteOptimizer.applyFallbackPolicy(
+                    routes = modeRouteCandidates,
+                    primaryProviderId = selectedProvider,
+                    automaticFallback = modeOptions.automaticFallback
+                )
                 val eligibleModeRoutes = ProviderRouteOptimizer.buildOptimizedRouteList(
                     routes = candidatesRespectingFallbackSetting,
                     primaryProviderId = selectedProvider,
