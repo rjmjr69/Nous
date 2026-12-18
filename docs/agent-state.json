@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T23:55:00Z",
+  "updated_at_utc": "2026-12-18T23:58:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -2148,9 +2148,9 @@
     },
     "status_note": "No exact-head CI, APK, checksum, signature or owner-device acceptance claimed; Build380 remains protected.",
     "latest_pr": 243,
-    "latest_head_before_ledger_sync": "7e5e116dfddd9f2d0c533ecb9e2c4ab909ff4af0",
+    "latest_head_before_ledger_sync": "d46d6403ebed47c219ec5aca025a74a73b8fc5cd",
     "validation": {
-      "docs_hygiene": "passed on earlier PR head; stale after latest source/docs commits",
+      "docs_hygiene": "pending on pre-ledger head 50413874473; must rerun after ledger sync",
       "android_full_lite": "not triggered on stacked PR base; requires main-based integration",
       "process_death_no_replay": "not triggered on stacked PR base; requires main-based integration",
       "artifacts": "none for Build390",
