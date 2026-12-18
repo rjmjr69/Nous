@@ -60,3 +60,13 @@ No Build387 APK is claimed available until exact-head CI uploads it and artifact
 - Exact-head Full/Lite tests, lint, APK assembly, process-death/no-replay, docs hygiene and continuity are pending for this new commit. No APK is verified from it.
 
 - Added `ConversationSwitchPolicy` and a regression test covering save exceptions, store-reported errors, and successful saves; MainActivity now uses the tested policy before loading another conversation.
+
+## 2026-12-18 follow-up: owner-controlled first-run recovery and starter model
+
+- Changed the Full setup prompt preference key to the centralized v3 constant so an earlier v2 dismissal cannot suppress the revised recovery offer after upgrade.
+- Removed the provider-failure path's premature "seen" write. The offer is now marked seen only when the owner dismisses it or chooses a setup action.
+- Restored the optional Qwen3 0.6B INT4 no-think starter download (347,251,840 bytes) with a pinned SHA-256, HTTPS-only final URL, bounded size, partial-file cleanup, cancellation disconnect and serialized transfers.
+- The download starts only after an explicit owner action. Wi-Fi/unmetered is the default; mobile data is a separate explicit 347 MB consent choice. The model is saved in NOUS private storage and is not bundled in the APK.
+- Reworked the model guide actions into full-width vertical controls to prevent the former narrow-screen bottom-button collision.
+- Added focused tests for prompt-key generation, metered-network consent and transfer serialization.
+- Exact-head Full/Lite CI, lint, APK assembly, process-death/no-replay and continuity are required after this documentation/source checkpoint; owner-device acceptance remains pending.
