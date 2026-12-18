@@ -8,7 +8,7 @@ Read and follow [the official Android JARVIS Mission Directive](NOUS_ANDROID_JAR
 
 ## Free AI development assistance
 
-Follow [Free AI Development Assistance](FREE_AI_DEVELOPMENT_ASSISTANCE.md) when using external models for research or code review. They are optional advisory reviewers only. Use genuinely free resources, sanitized packets and exact-SHA evidence; do not send secrets/private owner data or grant external models repository write/merge authority. No paid fallback or runtime provider change is authorized.
+Follow [Free AI Development Assistance](FREE_AI_DEVELOPMENT_ASSISTANCE.md) for development-time model use and [Free Online Model Network](FREE_ONLINE_MODEL_NETWORK.md) for the NOUS runtime capability. Runtime online models must be opt-in, disabled by default, owner-session gated, privacy-minimized, verified-free at dispatch, quota bounded and fail-closed. Kilo is text-only in Build390 and must never receive history, private memory, device context, attachments, tools or credentials. No paid fallback or billing is authorized.
 
 ## Mandatory behavior
 
