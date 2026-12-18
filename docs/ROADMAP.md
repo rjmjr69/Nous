@@ -1,3 +1,12 @@
+# Live integration update — 2026-12-18 Build384 APK-size remediation
+
+- Build383 exact-head source commit `ab1b49e6368265a39442b105761698f652793e3e`: Full/Lite tests, lint, Release R8, APK assembly and SBOM passed. The Lite debug APK failed the 28 MiB size budget at 31,203,195 bytes (1,843,067 bytes over); DEX dominates the measured size.
+- Build384 advances to version `1.10.330` / versionCode `384` and enables R8 plus resource shrinking on debuggable Full/Lite APKs. The process-death workflow now watches the Gradle build file. Exact-head validation is pending; do not assume size compliance or distribute an APK before artifact verification.
+- Mainline remains Build378 / `1.10.324` / versionCode `378`. PR #230 is still the candidate; do not merge on Build383 evidence because its APK metadata gate failed.
+- Keep #223/#234 permission safety, #210/#221 capability work, #232 FunctionGemma, and dependency PRs as separate controlled integration streams. Reconcile and rerun exact-head checks rather than merging stale snapshots.
+
+---
+
 # Live integration update — 2026-12-17 handset compatibility and APK tiers
 
 See [HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md](HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md) for the full device matrix, market context and packaging decision.
