@@ -1,5 +1,14 @@
 # Live checkpoint — Build381 CI passed; signing compatibility BLOCKED (2026-12-18)
 
+## State-ledger synchronization — 2026-12-18 23:10 UTC
+
+The signing incompatibility is now recorded in the Build381 changelog, recovery record, PR #238 description and machine-readable state ledger. Latest state-ledger commit: `f060e6cc47f13fe03e5d1a3ec2ae5241dfd99ca4`. The latest branch head before this handoff refresh is that commit. Fresh docs hygiene and continuity checks are required for the new documentation tip; the Build381 application code was not changed after its successful Android run.
+
+The exact Build381 APK metadata and signing comparison are in the sections above. **Do not install Build381 over Build380.** No owner device action is authorized or requested at this stage.
+
+---
+
+
 **PR:** [#238](https://github.com/rjmjr69/Nous/pull/238) — Draft, not merged.  
 **Branch head before this checkpoint refresh:** `9d59889b5ea20aec84251c7766b9d963de30063d`.  
 **Application code head:** `e6e103d57269208c096a69fbe68724b54523fc70`; PR head at the last validation checkpoint: `7f7777daac9d3a2ec97877dfda1f9cfcfba7559b`.  
