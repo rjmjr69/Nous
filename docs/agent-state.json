@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T15:19:03.865Z",
+  "updated_at_utc": "2026-12-18T23:00:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1788,8 +1788,9 @@
   "latest_owner_update": {
     "date": "2026-12-18",
     "pr": 230,
-    "branch_head": "bf5a20f998b4b8f9298b554b11c231ff219b8dde",
-    "summary": "Build387 source and continuity checks passed; CI caught stale Build386 identity in minified debug APK guard. Updated to Build387; exact-head gates rerun pending.",
+    "branch_head": "5c85050a62e930069f7e7fd7c2cd274a99e5b951",
+    "build": "Build388",
+    "summary": "Consolidated composer into one state-aware trailing action: Voice when empty, Send with text/attachments, Stop while responding. Voice remains in contextual attachments/tools menu. Added TalkBack labels and four unit cases. Version 1.10.334/code388. All Build388 exact-head gates pending.",
     "exact_head_validation": "pending"
   },
   "latest_observed_main_sha": "7620309b892801d5dce76bdd8e264dc3afe0a248",
@@ -1818,19 +1819,21 @@
     {
       "pr": 230,
       "branch": "feature/gui-redesign-20261217",
-      "head_sha": "225de2a2fbc90a8958a6c3a394f3b9cf947af34d",
-      "status": "build384_android_ci_in_progress_process_death_passed",
+      "head_sha": "5c85050a62e930069f7e7fd7c2cd274a99e5b951",
+      "status": "build388_gui_composer_refinement_committed_exact_head_validation_pending",
       "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
       "repair_summary": "Build383 keyless-first chat/setup and GUI candidate; Build383 CI tests/lint/R8/assembly passed but Lite debug APK exceeded size budget. Build384 enables R8 and resource shrinking for debuggable APKs and adds process-death workflow coverage.",
       "code_head": "5c06383fa3a3f64f7823073618c1f0769ddcc9a6",
       "validation": {
-        "android_ci": "in_progress",
-        "process_death": "success",
-        "docs_hygiene": "success",
-        "continuity": "success",
-        "apk": "not_uploaded",
+        "android_ci": "pending_exact_head",
+        "process_death": "pending_exact_head",
+        "docs_hygiene": "pending_exact_head",
+        "continuity": "pending_exact_head",
+        "apk": "not_built_for_build388",
         "galaxy_s23_acceptance": "pending"
-      }
+      },
+      "version": "1.10.334",
+      "version_code": 388
     },
     {
       "pr": 232,
@@ -1872,15 +1875,15 @@
     }
   ],
   "gui_redesign_workstream": {
-    "status": "build384_android_ci_in_progress_process_death_passed",
+    "status": "build388_gui_composer_refinement_committed_exact_head_validation_pending",
     "branch": "feature/gui-redesign-20261217",
     "pr": 230,
-    "head_sha": "225de2a2fbc90a8958a6c3a394f3b9cf947af34d",
+    "head_sha": "5c85050a62e930069f7e7fd7c2cd274a99e5b951",
     "base_main_sha": "5a9aebe42ba0887e8b9835565b41ee45b9c7fadc",
     "ahead": 63,
     "behind": 0,
-    "build_version": "1.10.330",
-    "version_code": 384,
+    "build_version": "1.10.334",
+    "version_code": 388,
     "implemented": [
       "Chat top bar and empty-state redesign",
       "Shared compact workspace header across non-chat destinations",
@@ -1892,20 +1895,24 @@
       "Copy conversation provenance including source context, provider/model/request/route/fallback/token/cost, tool proposals and tool outcomes",
       "Public citations from agent web-search/source-preview results retained in copy trace",
       "Provenance serialization and regression tests",
-      "48dp primary top-bar and composer touch targets"
+      "48dp primary top-bar and composer touch targets",
+      "State-aware composer primary action: Voice when empty, Send when text/attachments exist, Stop while responding",
+      "Voice input retained in the contextual attachments/tools menu",
+      "TalkBack names for Voice, Send and Stop composer actions",
+      "ComposerActionPolicyTest covers empty, text-only, attachment-only and combined states"
     ],
     "validation": {
-      "android_ci": "in_progress",
-      "process_death": "success",
-      "docs_hygiene": "success",
-      "continuity": "success",
+      "android_ci": "pending_exact_head",
+      "process_death": "pending_exact_head",
+      "docs_hygiene": "pending_exact_head",
+      "continuity": "pending_exact_head",
       "visual_screenshots": "not_obtained",
       "galaxy_s23_acceptance": "pending",
-      "apk": "not_uploaded"
+      "apk": "not_built_for_build388"
     },
     "known_prior_failure": "Intermediate Build381 head failed Full/Lite Kotlin compilation due to a missing AnimatedVisibility import; corrected before current exact-head validation.",
-    "next_action": "Finish Build384 Full/Lite CI and size gate, then promote Build385 and rerun all gates.",
-    "code_head_sha": "5c06383fa3a3f64f7823073618c1f0769ddcc9a6"
+    "next_action": "Run exact-head Build388 Full/Lite tests, lint, R8, APK size gate, process-death/no-replay, docs hygiene and continuity. Then continue welcome/assistant presentation without selecting a face, message spacing/typography/motion, adaptive workspace navigation and screenshot comparison.",
+    "code_head_sha": "fbbac391ea1318d3487786f427048a3f5871a795"
   },
   "copy_chat_diagnostics": {
     "policy": "docs/COPY_CHAT_DIAGNOSTICS_POLICY.md",
@@ -2015,5 +2022,40 @@
       "galaxy_s23_acceptance": "pending"
     },
     "promotion_rule": "Wait for PR230 Build384 exact-head gates, then fast-forward PR230 to this branch and rerun all gates."
+  },
+  "gui_build388": {
+    "pr": 230,
+    "branch": "feature/gui-redesign-20261217",
+    "branch_head_before_ledger_commit": "5c85050a62e930069f7e7fd7c2cd274a99e5b951",
+    "app_version": "1.10.334",
+    "version_code": 388,
+    "source_commits": [
+      "63291a84ce9465b0d40aafb83a495b4b88df1ae4",
+      "fbbac391ea1318d3487786f427048a3f5871a795"
+    ],
+    "test_commit": "2ace06a2827a29c30d0d0d25e07f248d6cf42f44",
+    "build_identity_commit": "63d51fa34ee7b3aa47fb8e4664baa76a2f6cd552",
+    "changelog_commit": "8c2ece0046f8b0ff7c1bf959ce051f7687ec934c",
+    "delivery_plan_commit": "c6e158e8fcad716c1cf5750e6cd533a35b6266f9",
+    "handoff_commit": "5c85050a62e930069f7e7fd7c2cd274a99e5b951",
+    "status": "SOURCE_COMMITTED_EXACT_HEAD_VALIDATION_PENDING",
+    "summary": "Composer shows Voice when empty, Send when text or attachments exist, and Stop while a response is active. Voice remains in the contextual attachment/tools menu. Added accessibility labels and unit tests.",
+    "validation": {
+      "android_full_lite": "pending",
+      "lint": "pending",
+      "r8_apk_size": "pending",
+      "process_death_no_replay": "pending",
+      "docs_hygiene": "pending",
+      "continuity": "pending",
+      "screenshots": "not_obtained",
+      "device_acceptance": "pending",
+      "apk": "not_built"
+    },
+    "exclusions": [
+      "No assistant-face concept selected",
+      "No new dependencies or permissions",
+      "No provider/routing behavior changes"
+    ],
+    "next_action": "Validate exact Build388 head; continue welcome/assistant presentation, transcript typography/spacing, reduced-motion-aware transitions, adaptive navigation and screenshot comparison."
   }
 }
