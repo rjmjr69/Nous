@@ -1006,3 +1006,15 @@ The exact code candidate before the current ledger/doc sync is `84a94daa14008445
 - Exact-head Android CI on the preceding code head was still running Full/Lite unit tests, lint and APK assembly; process-death/no-replay, docs hygiene and continuity had passed. No artifact had yet been uploaded at the last check.
 - Independent review findings still requiring disposition: durable conversation-size budgeting and safe switch behavior; bind reply/source evidence to the originating conversation; retain completed tool outcomes across cancellation/provider failure; record failed/skipped tool outcomes; preserve references for non-web context; and verify inventory intent matching. Treat older review comments as leads, not proof that the current head still has every issue.
 - Next actions: finish the new exact-head CI, inspect current-head code against the review leads, continue independent FunctionGemma and permission-safety branch review, then update this ledger and agent-state before any merge decision.
+
+
+## 2026-12-18 continuation — storage, first-run and SMS safety
+
+- Ported the Build382 transcript-preservation policy into the current Build387 candidate: when optional provenance would exceed the encrypted conversation budget, only source/tool summaries are dropped; the readable transcript is retained. Added a large-transcript regression test.
+- Fixed the delayed READ_SMS permission callback to revalidate the same owner session that initiated the request, preserve the requested search filter, and discard pending permission context afterward.
+- Fixed SMS fallback recipient selection so a live notification sender that the owner reviewed takes precedence over an independent inbox search result. Added focused unit tests.
+- Versioned Full/Lite first-run prompt preference keys to trigger the current setup offer once on upgrade from older builds. This addresses the case where an earlier release's persisted "seen" flag suppressed the newer first-run flow.
+- Source commits include: `0018581053fe65d90d58809e604ac9d006885a61` (conversation budget), `3a5b8abf8d39a87fa2e9bbcf19da0754af0aa6c4` (storage test), `10a79b19d878be7f7ae3dbd12c6c5d4fdfa78d3f` through `b485ea0143f372a12b70127f17dcb2bc1c697c7e` (SMS permission context), `01c899f5bd54e62ef31c7adb9d03c1e4c38e59b7` (recipient regression tests), and `aaa6a8cf4dbf07f947a6ca053622fbc68ca1224a` (versioned first-run keys).
+- PR #234 is not a duplicate of #230: direct comparison shows 56 commits and unique deltas on its side, including storage-budget and additional SMS safeguards. Do not close or merge wholesale; port only reviewed, needed hunks and keep its unique work tracked.
+- PR #232 remains optional Full-only FunctionGemma POC, not part of default chat. Its exact-head CI passed, but model/license/device validation remains outstanding.
+- New exact-head CI must validate all source changes before integration. Latest candidate SHA is expected to move after this ledger update; refresh the live PR and workflow records before continuing.
