@@ -1,0 +1,28 @@
+# NOUS Build387 — clean source repair and permission-safety integration
+
+- Version: `1.10.333`
+- Version code: `387`
+- Branch: `feature/gui-redesign-20261217`
+- Parent: Build386 / `1.10.332`
+
+## Build386 failure
+
+Build386 Android CI run `50259356430` and process-death run `50259356467` failed. MainActivity.kt had expanded to 30,312 lines with two appended duplicate app/UI/helper fragments. Kotlin reported top-level declaration errors near lines 26,775–28,149.
+
+## Build387 repair
+
+- Restored the clean Build385 chat-recovery MainActivity source (12,720 lines).
+- Applied six focused SMS/owner-confirmation patch hunks from PR #223.
+- Retained Build385 unsupported-capability route fallback and Full/Lite first-run setup recovery.
+- Retained Build386 least-privilege manifest, role-gated READ_SMS, no direct SmsManager send, owner-session checks, Bluetooth CONNECT guard, dispatcher and focused tests.
+- Retained Build384 R8/resource shrinking for debuggable Full/Lite APKs and unchanged size budgets.
+- Advanced identity to Build387 / 1.10.333 / code387.
+
+## Required validation
+
+- Exact-head Full/Lite tests, lint, R8, APK assembly and size gates.
+- Process-death/no-replay, docs hygiene and continuity.
+- Verify package IDs, version, file sizes, SHA-256, signing identity and provenance before distribution.
+- Galaxy S23 acceptance: ordinary question answering, first-run setup, Gemini Nano support/fallback, SMS role/permission prompts, owner-confirmed message draft/reply, Bluetooth status and backup restore.
+
+No Build387 APK is claimed available until exact-head CI uploads it and artifact verification completes.
