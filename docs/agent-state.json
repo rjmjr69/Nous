@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T23:14:00Z",
+  "updated_at_utc": "2026-12-18T23:18:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -15,9 +15,10 @@
       "docs/ROADMAP.md",
       "README.md",
       "Relevant security, GUI, architecture and workstream documents",
-      "docs/GUI_RESEARCH_AND_DIRECTION.md"
+      "docs/GUI_RESEARCH_AND_DIRECTION.md",
+      "docs/FREE_AI_DEVELOPMENT_ASSISTANCE.md"
     ],
-    "rule": "Read AGENTS.md, docs/ACTIVE_HANDOFF.md, docs/NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md, docs/CONTINUITY_RECOVERY_PROTOCOL.md, docs/AGENT_CONTINUITY_PROTOCOL.md, docs/INTEGRATION_ACCEPTANCE_POLICY.md, docs/GUI_RESEARCH_AND_DIRECTION.md, docs/agent-state.json, docs/ROADMAP.md and relevant security/architecture/workstream docs. The Android-first, free-first JARVIS mission is governing. Resume the exact live next_action; verify refs and checks before relying on status.",
+    "rule": "Read AGENTS.md, docs/ACTIVE_HANDOFF.md, docs/NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md, docs/FREE_AI_DEVELOPMENT_ASSISTANCE.md, docs/CONTINUITY_RECOVERY_PROTOCOL.md, docs/AGENT_CONTINUITY_PROTOCOL.md, docs/INTEGRATION_ACCEPTANCE_POLICY.md, docs/GUI_RESEARCH_AND_DIRECTION.md, docs/agent-state.json, docs/ROADMAP.md and relevant security/architecture/workstream docs. The Android-first, free-first JARVIS mission is governing. External AI is optional, free-only, sanitized and advisory. Resume the exact live next_action; verify refs and checks before relying on status.",
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
@@ -45,7 +46,7 @@
     "pr": 230,
     "url": "https://github.com/rjmjr69/Nous/pull/230",
     "branch": "feature/gui-redesign-20261217",
-    "head_sha": "5be7b30eb0e0bcfdde8e8c9c01199875856b05ef",
+    "head_sha": "506956b6cd4e5dcd193aa88c0862440c2a721639",
     "code_head": "ca6d11bccc619c97dcbd2a124837f7f0b4ec4c49",
     "base": "main",
     "purpose": "Build388 GUI composer refinement and recovery candidate, now carrying the official Android-first free-first JARVIS mission documentation.",
@@ -53,40 +54,34 @@
     "checks": [
       {
         "name": "Android Full/Lite source verification, unit tests, lint, R8, APK assembly and size",
-        "status": "failure",
-        "head_sha": "5be7b30eb0e0bcfdde8e8c9c01199875856b05ef",
-        "run_id": "50407262650",
-        "job_id": "155526452156",
-        "note": "Failed at committed source-tree continuity validation; inspect/fix ledger before interpreting Android build status."
+        "status": "unverified",
+        "head_sha": "506956b6cd4e5dcd193aa88c0862440c2a721639",
+        "note": "Latest previous run 50407262650 failed at the committed source-tree continuity validator; it predates the ledger repair and current docs checkpoint."
       },
       {
         "name": "Agent continuity gate",
-        "status": "failure",
-        "head_sha": "5be7b30eb0e0bcfdde8e8c9c01199875856b05ef",
-        "run_id": "50407262553",
-        "job_id": "155524574569",
-        "note": "Ledger schema errors: missing GUI research read pointer, invalid candidate status/check records, and four incomplete process records."
+        "status": "unverified",
+        "head_sha": "506956b6cd4e5dcd193aa88c0862440c2a721639",
+        "note": "Latest previous run 50407262553 failed on ledger schema issues; repair committed, fresh exact-head validation required."
       },
       {
         "name": "Process-death/no-replay",
-        "status": "in_progress",
-        "head_sha": "5be7b30eb0e0bcfdde8e8c9c01199875856b05ef",
-        "run_id": "50407262676",
-        "job_id": "155524523935"
+        "status": "unverified",
+        "head_sha": "506956b6cd4e5dcd193aa88c0862440c2a721639",
+        "note": "Previous run 50407262676 was still running on the pre-repair head; it does not validate this latest head."
       },
       {
         "name": "Docs hygiene",
-        "status": "success",
-        "head_sha": "5be7b30eb0e0bcfdde8e8c9c01199875856b05ef",
-        "run_id": "50407262739",
-        "job_id": "155524537838"
+        "status": "unverified",
+        "head_sha": "506956b6cd4e5dcd193aa88c0862440c2a721639",
+        "note": "Previous run 50407262739 passed on the pre-repair head; rerun for this latest docs checkpoint."
       }
     ],
     "artifacts": {
       "status": "NOT_VERIFIED",
       "note": "No Build388 APK artifact was returned at last poll."
     },
-    "next_action": "Repair agent-state.json against ci/check_agent_state.py without weakening the validator; rerun exact-head continuity and Android CI, then inspect CodeRabbit security findings and process-death result.",
+    "next_action": "Run the continuity validator against this exact ledger and inspect the newly triggered exact-head workflows; then address any remaining review/security findings before merge consideration.",
     "last_validation": {
       "build386_android_run": "50259356430",
       "build386_android_conclusion": "failure",
@@ -106,7 +101,7 @@
     "code_head_before_ledger_commit": "919be3cdf61c423429c070f3fafeffebe2c6eb79",
     "base_sha": "5a9aebe42ba0887e8b9835565b41ee45b9c7fadc",
     "ahead_behind": {
-      "ahead": 289,
+      "ahead": 295,
       "behind": 0
     },
     "owner_gates": [
@@ -493,7 +488,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Repair agent-state.json against ci/check_agent_state.py without weakening the validator; rerun exact-head continuity and Android CI, then inspect CodeRabbit security findings and process-death result.",
+  "next_action": "Run the continuity validator against this exact ledger and inspect the newly triggered exact-head workflows; then address any remaining review/security findings before merge consideration.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -1814,9 +1809,9 @@
   "latest_owner_update": {
     "date": "2026-12-18",
     "pr": 230,
-    "branch_head": "5be7b30eb0e0bcfdde8e8c9c01199875856b05ef",
-    "summary": "Official Android-first/free-first JARVIS directive is documented on PR #230. Current exact-head CI found continuity-ledger schema errors; remediation is the immediate task. Build380 remains protected.",
-    "exact_head_validation": "Android CI and continuity failed due to ledger metadata, not yet evidence of a Gradle/test regression; process-death remains in progress; docs hygiene passed."
+    "branch_head": "506956b6cd4e5dcd193aa88c0862440c2a721639",
+    "summary": "Official Android-first/free-first JARVIS mission and free AI development-assistance policy are documented on PR #230. A continuity-ledger schema defect was identified and corrected; fresh exact-head validation is required. Build380 remains protected.",
+    "exact_head_validation": "all previous validation is stale relative to the latest docs checkpoint; current checks marked unverified pending rerun."
   },
   "latest_observed_main_sha": "7620309b892801d5dce76bdd8e264dc3afe0a248",
   "handset_compatibility_research": {
