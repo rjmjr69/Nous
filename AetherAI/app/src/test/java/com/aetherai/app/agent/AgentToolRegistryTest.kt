@@ -98,6 +98,36 @@ class AgentToolRegistryTest {
     }
 
     @Test
+    fun builtInCapabilityDescriptorsDeclareLocalTrustedExecutionOrigin() {
+        val registry = AgentToolRegistry(
+            GuestSessionManager(),
+            AgentApprovalGrantManager({ it == "owner-1" })
+        ) { it == "owner-1" }
+        registry.register(
+            AgentToolSpec(
+                name = "nous.android.maps.open",
+                description = "Open a Maps search using an Android intent.",
+                argumentTypes = mapOf("query" to AgentArgumentType.STRING),
+                requiredArguments = setOf("query"),
+                risk = AgentActionRisk.READ_ONLY,
+                availability = AgentToolAvailability.AVAILABLE,
+                capabilityTags = setOf("android", "maps", "navigation", "read_only"),
+                cost = CapabilityCost.FREE,
+                estimatedCostMicros = 0L
+            ),
+            AgentToolHandler { AgentToolResult(AgentToolResultStatus.SUCCEEDED, "Opened.") }
+        )
+
+        val descriptor = registry.capabilityCatalog().single()
+        assertEquals(CapabilitySource.BUILT_IN_TOOL, descriptor.source)
+        assertEquals(CapabilityProtocol.NATIVE, descriptor.protocol)
+        assertEquals(CapabilityExecutionLocation.DEVICE, descriptor.executionLocation)
+        assertEquals(CapabilityDataEgress.LOCAL_ONLY, descriptor.dataEgress)
+        assertEquals(CapabilityTrust.BUILT_IN, descriptor.trust)
+        assertEquals(setOf("text"), descriptor.supportedModalities)
+    }
+
+    @Test
     fun readOnlyToolsCannotDeclareApprovalGatedDestinations() {
         assertThrows(IllegalArgumentException::class.java) {
             AgentToolSpec(
