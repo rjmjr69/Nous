@@ -6,6 +6,9 @@ package com.aetherai.app.data
  * model downloads and metered-network use still require explicit owner consent.
  */
 object KeylessSetupPromptPolicy {
+    // Bump when the first-run setup experience materially changes; older dismissed prompts must not suppress this recovery offer.
+    const val FULL_SETUP_PROMPT_SEEN_KEY = "keyless_local_setup_prompt_seen_v3"
+
     fun shouldOfferLocalModelSetup(
         failure: ProviderException,
         localRuntimeAvailable: Boolean,
