@@ -903,3 +903,12 @@ The exact code candidate before the current ledger/doc sync is `84a94daa14008445
 - Process-death/no-replay run `50245287400` passed on the preceding Build382 head. It does not validate Build383; rerun is required.
 - No Build383 APK exists yet. Do not distribute Build381/382 artifacts as fixed. Require exact-head Full/Lite tests, lint, APK assembly, process-death/no-replay, docs hygiene and continuity, then verify artifact provenance/package IDs/metadata/size/SHA-256.
 - Galaxy S23 AICore/Gemini Nano availability and actual ordinary-question answering remain owner-device acceptance gates. Android-managed availability is conditional and must produce an actionable setup/error state when unavailable.
+
+
+# Build383 acceptance-contract follow-up — 2026-12-18
+
+- Build383 exact candidate source is `1.10.329` / versionCode 383.
+- The first Build383 CI attempt (`50247815414`, source head `ec461b8fd1dc962888e15a940c848eb0a7830a60`) passed source-tree verification, chat Compose contract, Gradle bootstrap, continuity validation, agent-state unit tests and other acceptance tests, but stopped before Gradle because `ci/test_build378_acceptance_contract.py` still asserted Build382 / 1.10.328.
+- Corrected the stale assertion to Build383 / 1.10.329 in commit `1f78ba76c82bff320daf94c0b0353d1443b055d3`. This is a CI contract update, not an app-code change.
+- Build383 process-death run `50247815401` was still running at the last check on the preceding ledger head; its result does not substitute for the latest exact-head run.
+- Build383 still has no verified APK. Re-run all gates on the final exact head; only then inspect/download artifacts and verify package IDs, version metadata, signature class, sizes and SHA-256.
