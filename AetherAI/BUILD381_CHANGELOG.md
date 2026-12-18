@@ -66,3 +66,14 @@ This pass starts the composer and conversation-surface implementation. Navigatio
 - The ordinary-chat message directs the owner to check provider account/API-key connectivity, Free Only model eligibility, image capability, or import a supported local model. Paid providers are never enabled as an automatic workaround.
 - Added a regression test proving an ordinary question with no eligible route does not invoke a provider or tool handler and returns an actionable provider-configuration error.
 - Exact-head Android, process-death, continuity and docs workflows were triggered for the follow-up commits; their outcomes must be checked before merge.
+
+
+## 2026-12-17 forensic repair follow-up
+
+- Ordinary-chat empty-route failures now return a provider-eligibility explanation instead of the unrelated tool-transcript error. The message identifies account/API-key, Free Only model, image-capability and local-model setup checks; no paid route is silently enabled.
+- Coordinator exposes an incremental tool-trace callback so settled tool outcomes are retained even if a later provider stream stops, throws or is cancelled. Failed/declined/invalid private-note outcomes and duplicate-note skips are recorded as status-only entries; note arguments and private result payloads remain excluded.
+- Source trace truncation now marks shortened titles/excerpts, allows the producer's 1,800-character public excerpt bound, and omits over-limit URLs rather than copying a broken partial URL.
+- Copy Conversation's source manifest now identifies runtime, device, document, web, skill-pack and resume context classes actually supplied to the model. Private device and document contents are represented by safe labels rather than raw values.
+- Credential redaction now handles complete Authorization/Cookie header values, quoted JSON credential keys and escaped quoted values. Tests use actual line breaks to verify header boundaries.
+- Existing Build381 code already provides an accessible “Attachments and tools” label, a bounded inventory-question matcher, and actual newline separators for tool trace entries; those review observations were verified as already corrected in the current branch.
+- All of these changes remain branch-only until exact-head Full/Lite CI, process-death/no-replay, docs hygiene, continuity, review and owner device acceptance pass.
