@@ -1026,3 +1026,21 @@ The exact code candidate before the current ledger/doc sync is `84a94daa14008445
 - Captured the originating conversation ID for each request. Cancellation/error recovery and final busy/job cleanup now apply only while that same conversation is active; an older request cannot overwrite the new chat's paused/error/busy state.
 - Source commit: `2a13b030e0cb6a102270f72b57469e6e743e83ad`.
 - Exact-head CI is required for this MainActivity change. No source branch changes are considered release-ready until the latest PR #230 checks finish and the Full/Lite artifacts are verified.
+
+
+---
+
+# Live checkpoint — 2026-12-18 failed-save navigation guard
+
+**PR:** [#230](https://github.com/rjmjr69/Nous/pull/230)  
+**Branch:** `feature/gui-redesign-20261217`  
+**Source repair:** `74f5ffda692571474efb2758cdb6a8c1ae39dd48`  
+**Changelog:** `AetherAI/BUILD387_CHANGELOG.md` updated in `bd39a9dbf2f70b01640296cfc15da4e18e12876d`.
+
+The conversation-switch save path now aborts the switch when `store.save` fails or exposes a store error. It leaves the current conversation ID and in-memory transcript untouched and surfaces the failure, so the owner can retry rather than lose unsaved in-memory messages by navigating away. This supplements the earlier error-preservation and reply-cancellation fixes; it does not claim to repair every persistence failure mode.
+
+**Validation:** the latest PR #230 exact-head Full/Lite Android job and process-death/no-replay job were running before this follow-up. The new code and documentation commits invalidate those older runs for this source change. New exact-head validation is required. No APK from this new source commit is verified. Galaxy S23 acceptance remains pending.
+
+**Parallel branches:** PR #234's exact-head Full/Lite, process-death, docs and continuity runs passed on its prior head, but it overlaps PR #230 across MainActivity, ConversationStore, permission policy, workflow and emulator scripts; its 15 inline review threads remain open. Do not merge it independently. PR #232's exact-head Full/Lite, process-death, docs and continuity runs passed on its prior head; it is 17 commits ahead of main and has no inline review threads, but remains optional Full-only FunctionGemma work and is not a blocker for the working-chat release. Obtain independent review and reconcile shared workflow changes before integration.
+
+**Next exact action:** wait for the new PR #230 exact-head gates, inspect any failures and review findings, then continue independent work on PR #234 unique permission UX and PR #232 FunctionGemma without merging overlapping snapshots or blocking the chat/setup release.
