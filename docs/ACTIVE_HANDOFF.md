@@ -1,3 +1,25 @@
+# Current NOUS checkpoint — 2026-12-18
+
+**Owner mission:** The governing product direction is Android-first and free-first. Read [NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md](NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md); it replaces the earlier broad, cloud-heavy JARVIS concept. NOUS should use Android/platform capabilities and deterministic local code first, then optional local models, open-source software and eligible free AI resources. Paid services, billing setup, paid fallbacks and subscriptions require explicit owner approval. Battery, RAM, thermals, storage, bandwidth, APK size, Android permissions and background limits are first-class constraints.
+
+**Development-time model assistance:** [FREE_AI_DEVELOPMENT_ASSISTANCE.md](FREE_AI_DEVELOPMENT_ASSISTANCE.md) now documents optional OpenRouter free variants, Groq Free, eligible Gemini Free Tier and GitHub Copilot Free as advisory research/review sources. The policy excludes credit-funded/payment-method-dependent resources from the default stack, prohibits sending secrets/private owner data, and grants no external model repository write or merge authority. This is a documented workflow; it does not establish that any external provider account is connected to this agent.
+
+**Active candidate:** [PR #230](https://github.com/rjmjr69/Nous/pull/230), Draft, branch `feature/gui-redesign-20261217`. At the last live query its head was `b8b1a4626935562e50b0bb4c526730dd25f5347e`, base `5a9aebe42ba0887e8b9835565b41ee45b9c7fadc`, and GitHub reported `mergeable: false`. The branch has a large accumulated history/diff; reconcile the exact base and review findings before considering merge. Do not merge while any validation or security issue is open.
+
+**Latest validation observed on the prior head `5be7b30eb0e0bcfdde8e8c9c01199875856b05ef`:**
+- Android CI run [50407262650](https://github.com/rjmjr69/Nous/actions/runs/50407262650), job `155526452156`: **FAILED** at the committed source-tree continuity validation step; this does not establish a Gradle compilation or unit-test failure.
+- Agent continuity run [50407262553](https://github.com/rjmjr69/Nous/actions/runs/50407262553), job `155524574569`: **FAILED** because the ledger omitted the GUI research pointer, used invalid candidate/check statuses, and had four incomplete process records.
+- Process-death/no-replay run [50407262676](https://github.com/rjmjr69/Nous/actions/runs/50407262676), job `155524523935`: **IN PROGRESS** at last poll; it predates the ledger repair.
+- Docs hygiene run [50407262739](https://github.com/rjmjr69/Nous/actions/runs/50407262739), job `155524537838`: **PASSED** on the prior head only.
+
+**Remediation:** agent-state ledger was repaired to match the repository validator, malformed records created by the prior checkpoint were removed, and the free AI assistance policy was added. These changes moved the branch head, so every previous check is stale. The latest head must receive fresh exact-head continuity, docs hygiene, Android Full/Lite and process-death validation. No Build388 APK is claimed.
+
+**Protected baseline:** Build380 Full / `1.10.326` / versionCode 380 is the owner-tested known-good Q&A fallback. Do not replace it until a newer candidate preserves ordinary Q&A and setup, passes exact-head gates, has verified Full/Lite APK provenance, metadata, signatures and SHA-256, and is accepted on the owner's Android device. Build378 remains the last verified integrated mainline APK baseline in the current ledger; Build380 is a protected owner-tested fallback, not a mainline release.
+
+**Next actions:** (1) verify the repaired ledger and fresh workflows on the current PR head; (2) inspect and resolve CodeRabbit's credential-redaction, transcript durability, conversation provenance and tool-outcome findings against source; (3) continue Android-first GUI and task-execution work without destabilizing Q&A; (4) reconcile PR #238 Build381 and PR #237 model setup separately; (5) keep all accepted changes documented and exact-SHA verified.
+
+---
+
 # Live checkpoint — Android JARVIS mission adopted (2026-12-18)
 
 ## Final mission checkpoint refresh — 2026-12-18 23:06 UTC
