@@ -516,10 +516,10 @@ class LocalDeviceProvider(
             ),
             LocalModelCatalogSpec(
                 id = "qwen3-0.6b",
-                name = "Qwen 3 0.6B / Qwen 2.5 0.5B",
-                fileNameHint = "Qwen3-0.6B.litertlm",
-                approxSizeLabel = "~520–586 MB",
-                approxSizeBytes = 586L * 1024L * 1024L,
+                name = "Qwen3 0.6B INT4 (no-think)",
+                fileNameHint = STARTER_MODEL_FILE_NAME,
+                approxSizeLabel = "~347 MB",
+                approxSizeBytes = STARTER_MODEL_SIZE_BYTES,
                 minTotalRamGb = 6,
                 capabilities = "Compact multilingual chat & quick Q&A",
                 bestFor = "6 GB RAM phones & fast battery-friendly replies"
