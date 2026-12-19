@@ -994,3 +994,15 @@ PR #244 now targets `main` directly so the repository's main-targeted Android Fu
 
 - Validation milestone at prior head `fe8f8252fa44628cb4f1d22917b1100030a84897`: all four workflows passed (Android Full/Lite build/tests/lint/assembly, process-death/no-replay, docs hygiene, agent continuity); APK and supply-chain artifacts were produced. Newer network-binding and documentation commits are not covered by those runs and must be revalidated at the latest head.
 - Targeted downloader regression tests for existing-model preservation and cancellation cleanup remain outstanding; existing unit coverage only exercises metered policy and download-gate serialization.
+
+
+## Build391 exact-head validation milestone — 2026-12-19
+
+- PR #245, branch `fix/build391-model-download-safety`, exact source head `35c5980c8c344203ecf5a8f7e8dbce77fac3a797`, remains open, Draft, unmerged and targets `main` at `40a2357c6f42c8086fbd89515502a6fa19c1250c`.
+- All four exact-head workflows passed: Android Full/Lite run `50533457254`; process-death/no-replay `50533457240`; docs hygiene `50533457352`; agent continuity `50533457317`. Android workflow built synthetic PR merge commit `165aae12edd6fc3246c8a059f99116f2f993370c`, whose parents are the current main base and exact PR head `35c5980c8c344203ecf5a8f7e8dbce77fac3a797`.
+- Full and Lite test XML reports each contain 920 tests, zero failures, zero errors and zero skips. LocalDeviceProviderTest contains 9 passing cases; these cover provider catalog/runtime, tier selection, prompt formatting, supported extensions, metered consent and serialized transfer gate. They do not yet directly test preservation of the previous model after failed replacement or cancellation cleanup.
+- APK artifact `17327579915`; supply-chain artifact `17328870947`; diagnostics artifact `17328242998`. Full APK: 31,553,562 bytes, SHA-256 `a4d94f0ec46517be9ab83953b4b515bbc94968a749a6725f2b0f3989cc213fd2`. Lite APK: 10,955,382 bytes, SHA-256 `c9d2c8ea4fae487864c43c6f1f21f597edb8d490d3a2bce239e5c677767d4c84`. Both hashes independently match the supply-chain manifest and the APK archive bytes.
+- Build metadata: version `1.10.337`, versionCode `391`, AGP `9.1.1`, Gradle `9.3.1`, Java 21. CycloneDX SBOM contains 316 components. OSV scan result list is empty. Both APKs are classified `DEBUG_TEST_ONLY`; release signing is false and attestation is deferred until release.
+- Independent external specialist review was started against the actual PR files and exact head. It is still processing; no review findings or approval are claimed yet. A prior attempt on PR #237/#243 stopped before obtaining implementation source and is not a completed review.
+- Keep Build380 installed. No Build380 certificate comparison, Build391 in-place update compatibility or owner device acceptance is established.
+- Next actions: receive and triage the independent review; add focused tests for prior-model preservation and cancellation cleanup; rerun exact-head workflows after any source changes; then complete owner device testing of download, cancellation, explicit activation and runtime initialization.
