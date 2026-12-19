@@ -942,3 +942,15 @@ Follow-up regression coverage: the pre-API-36 fail-closed test now sets both App
 - This directly targets the measured Lite debug overage (31,203,195 vs 29,360,128 bytes). It is an experiment, not a confirmed fix. Verify debug mapping outputs, Full/Lite tests, lint, size gate, process-death, docs hygiene and continuity on the exact final head.
 - PR #239 is based on PR #238; its Android CI did not trigger because the Android workflow only runs for PRs targeting main. The experiment was ported to PR #238, which targets main, so normal Android validation can run.
 - No Build381 APK pair, signature match, or owner device acceptance is claimed. Keep Build380 protected.
+
+
+## Build381 starter downloader port — 2026-12-19
+
+- Integration branch created from exact Build381 candidate head 33230aed408427a42796a25dbb22d4704dc19b78: fix/build381-starter-downloader-port-20261219.
+- Ported the Qwen3 0.6B INT4 downloader backend from PR #237. Build381's LocalDeviceProvider.kt matched the feature branch's pre-downloader base blob exactly (2c953c1766eeaaa31f39497089e9c10d8777c6f6), allowing an isolated port without importing PR #230 GUI source.
+- Added manual HTTPS redirect handling with a five-hop limit and exact host allowlist (huggingface.co, cdn-lfs.huggingface.co, cas-bridge.xethub.hf.co), default HTTPS port only, and a regression test for accepted/rejected hosts, protocols and ports. Automatic redirects are disabled.
+- Added the Download Starter flow to Build381's existing model guide. Download state is hoisted so closing/reopening the guide does not lose progress/cancel access. Full and Lite both expose download; Lite stores the model but does not select the unavailable local runtime.
+- Source commits currently on the integration branch: redirect hardening dd57b449b0da659c1c29595ea11ab70f218df1e5; redirect tests 5f213b7149463279ed8465a799947c7f528c4a2d; MainActivity guide port 93fb3a1aba66fa3cabefe45b7bbdd842f7a0c1cd. Further documentation and exact-head checks are pending.
+- Independent AI review requested from CodeRabbit on PRs #237, #243 and #238. The GitHub integration rejected assigning copilot as an issue assignee (422 invalid), so no Copilot coding-agent assignment was created. Notion custom agents remain unavailable under the connected plan entitlement. The Firecrawl source audit did not complete because its agent could not access the GitHub diffs; no security approval is claimed.
+- A Dropbox search for Build380's private signing keystore/certificate material returned no matches. Build381's debug signing identity remains incompatible with Build380. No uninstall/reinstall workaround is authorized or recommended.
+- Validation status: integration source has not yet passed exact-head CI. Do not distribute this candidate or claim the downloader works on-device until Full/Lite, lint, R8/size, process-death, docs, continuity, artifact/signature verification and owner handset testing pass.
