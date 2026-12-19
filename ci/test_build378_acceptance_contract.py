@@ -67,6 +67,8 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         engine = source("AetherAI/app/src/full/java/com/aetherai/app/data/LocalEngineHolder.kt")
         self.assertIn("cached !== this@ActiveSession || closing", engine)
         self.assertIn("fun requestClose()", engine)
+        self.assertIn("private val streamMutex = Mutex()", engine)
+        self.assertIn("streamMutex.withLock {", engine)
         self.assertIn("activeConversation?.let", engine)
         self.assertIn("conversation.cancelProcess()", engine)
         self.assertIn("existing.closeCompleted.await()", engine)
@@ -89,6 +91,7 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         self.assertIn("closingSession = orphan", engine)
         self.assertIn("initialize() threw must not be closed", engine)
         self.assertIn("Backend.CPU(threadCount = cpuCores)", engine)
+        self.assertIn("streamMutex.withLock {", engine)
 
     def test_candidate_build_identity_is_build381(self):
         gradle = source("AetherAI/app/build.gradle.kts")
