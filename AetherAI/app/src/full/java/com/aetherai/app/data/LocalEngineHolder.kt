@@ -9,7 +9,6 @@ import com.google.ai.edge.litertlm.EngineConfig
 import com.google.ai.edge.litertlm.SamplerConfig
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.currentCoroutineContext
@@ -50,12 +49,14 @@ object LocalEngineHolder {
             private set
         var closing: Boolean = false
             private set
-        private var engineClosed: Boolean = false
+        private var engineCloseAttempted: Boolean = false
+        private var cancellationAttempted: Boolean = false
+        private var cleanupFailure: Throwable? = null
         val closeCompleted = CompletableDeferred<Unit>()
-        // Owner-dispatcher-only count of callers that observed this published session.
-        // It prevents cancellation of the creator from revoking a session already handed
-        // to a concurrent caller.
-        var handoffCount: Int = 1
+        // Owner-dispatcher-only marker: once another caller observes this published
+        // session, creator cancellation must not revoke the cache entry. This is a
+        // deliberate cache-retention policy, not a caller-lifetime reference count.
+        var handoffObserved: Boolean = false
 
         override fun streamReply(promptText: String, systemPrompt: String): Flow<String> = flow {
             streamMutex.withLock {
@@ -74,28 +75,38 @@ object LocalEngineHolder {
             val conversation = engine.createConversation(config)
             activeConversation = conversation
             try {
-                conversation.use {
-                    try {
-                        conversation.sendMessageAsync(promptText)
-                            .collect { chunk -> emit(chunk.toString()) }
-                    } catch (error: CancellationException) {
-                        // Stop native generation before the use block closes the conversation.
-                        runCatching { conversation.cancelProcess() }
-                        throw error
-                    } catch (error: Exception) {
-                        throw ProviderException(
-                            providerId = "local_device",
-                            model = File(modelPath).name + " [" + activeBackendLabel + "]",
-                            kind = ProviderFailureKind.NETWORK_OR_OTHER,
-                            message = "On-device inference error (" + activeBackendLabel + "): " + (error.message ?: "unknown"),
-                            cause = error
-                        )
-                    }
+                try {
+                    conversation.sendMessageAsync(promptText)
+                        .collect { chunk -> emit(chunk.toString()) }
+                } catch (error: CancellationException) {
+                    // Do not delete the native Conversation unless cancellation was
+                    // acknowledged. A failed native cancel poisons this session and
+                    // deliberately retains native handles until process teardown.
+                    cancelActiveConversation(conversation)?.let { error.addSuppressed(it) }
+                    throw error
+                } catch (error: Exception) {
+                    throw ProviderException(
+                        providerId = "local_device",
+                        model = File(modelPath).name + " [" + activeBackendLabel + "]",
+                        kind = ProviderFailureKind.NETWORK_OR_OTHER,
+                        message = "On-device inference error (" + activeBackendLabel + "): " + (error.message ?: "unknown"),
+                        cause = error
+                    )
                 }
             } finally {
-                // use{} has closed the conversation before the engine can be closed.
-                activeConversation = null
-                closeEngineIfIdle()
+                if (cleanupFailure == null) {
+                    try {
+                        // Close the Conversation before considering Engine.close().
+                        conversation.close()
+                        activeConversation = null
+                        cancellationAttempted = false
+                        closeEngineIfIdle()
+                    } catch (error: Exception) {
+                        // A failed native delete is not successful cleanup. Keep the
+                        // session poisoned and do not close its parent Engine.
+                        markCleanupFailure(error)
+                    }
+                }
             }
             }
         }.flowOn(ownerDispatcher)
@@ -103,24 +114,42 @@ object LocalEngineHolder {
         /** Must be called on ownerDispatcher. */
         fun requestClose() {
             closing = true
-            activeConversation?.let { conversation ->
-                // A generation may still be suspended in sendMessageAsync collection.
-                // Cancel it now; the stream's finally block closes the engine afterwards.
-                runCatching { conversation.cancelProcess() }
-            }
+            activeConversation?.let(::cancelActiveConversation)
             closeEngineIfIdle()
+        }
+
+        /** Must be called on ownerDispatcher; never silently treat native cancel failure as success. */
+        private fun cancelActiveConversation(conversation: Conversation): Throwable? {
+            if (cancellationAttempted) return cleanupFailure
+            cancellationAttempted = true
+            return try {
+                conversation.cancelProcess()
+                null
+            } catch (error: Exception) {
+                markCleanupFailure(error)
+                error
+            }
+        }
+
+        /** Must be called on ownerDispatcher. */
+        private fun markCleanupFailure(error: Throwable) {
+            if (cleanupFailure == null) cleanupFailure = error
+            closing = true
+            if (cached === this) cached = null
+            closingSession = this
+            closeCompleted.completeExceptionally(cleanupFailure ?: error)
         }
 
         /** Must be called on ownerDispatcher. */
         private fun closeEngineIfIdle() {
-            if (closing && activeConversation == null && !engineClosed) {
-                engineClosed = true
+            if (closing && activeConversation == null && !engineCloseAttempted && cleanupFailure == null) {
+                engineCloseAttempted = true
                 try {
                     engine.close()
-                } catch (_: Exception) {
-                    // Closing is best-effort, but completion must always release waiters.
-                } finally {
                     closeCompleted.complete(Unit)
+                } catch (error: Exception) {
+                    // Do not report a failed native delete as a completed unload.
+                    markCleanupFailure(error)
                 }
             }
         }
@@ -179,7 +208,7 @@ object LocalEngineHolder {
             }
             cached?.let { existing ->
                 if (existing.modelPath == modelPath && existing.requestedMode == mode && !existing.closing) {
-                    existing.handoffCount += 1
+                    existing.handoffObserved = true
                     return@withLock existing
                 }
                 cached = null
@@ -243,14 +272,15 @@ object LocalEngineHolder {
                 cause = lastError
                 )
             }
+            }
         } catch (error: CancellationException) {
             val orphan = newlyPublished
             if (orphan != null) {
                 withContext(NonCancellable + ownerDispatcher) {
                     // A concurrent getOrInitialize may have observed this session after
                     // publication but before this caller's prompt-cancellation cleanup.
-                    // Keep it alive once another caller has received the handoff.
-                    if (cached === orphan && orphan.handoffCount == 1) {
+                    // Keep it cached once another caller has observed the session.
+                    if (cached === orphan && !orphan.handoffObserved) {
                         cached = null
                         closingSession = orphan
                         orphan.requestClose()
