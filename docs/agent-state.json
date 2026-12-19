@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-19T20:20:46Z",
+  "updated_at_utc": "2026-12-19T21:04:58Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -2002,16 +2002,35 @@
       {
         "id": "firecrawl-nous-model-downloader-kilo-security-20261219",
         "provider": "Firecrawl",
-        "status": "IN_PROGRESS",
+        "status": "FAILED_INCOMPLETE_SOURCE_RETRIEVAL",
         "job_id": "01a28baa-7de1-7099-951d-dc8575bfeefb",
         "deliverable": "Independent severity-ranked security and integration review of PR #237, PR #243 and safe port to Build381."
       },
       {
         "id": "firecrawl-nous-build391-pr245-review-20261219",
         "provider": "Firecrawl",
-        "status": "IN_PROGRESS",
+        "status": "FAILED_INCOMPLETE_SOURCE_RETRIEVAL",
         "job_id": "01a2901d-c299-759f-9f54-7a637874eda2",
         "deliverable": "Independent source-grounded security/reliability review of PR #245 exact head 35c5980c8c344203ecf5a8f7e8dbce77fac3a797; no code write or merge authority."
+      },
+      {
+        "id": "coderabbit-nous-build391-pr245-review-20261219",
+        "provider": "CodeRabbit",
+        "status": "IN_PROGRESS",
+        "review_run_id": "2da9cf6a-2da9-4d75-9171-e5676b1be49e",
+        "request_comment_id": "7874688262",
+        "pr": 245,
+        "reviewed_head": "9615fd23a7bdc4a31f649dec40254d38e6bbba35",
+        "scope": "Independent full PR review; no autofix or push authorized."
+      },
+      {
+        "id": "coderabbit-nous-build380-fallback-pr236-review-20261219",
+        "provider": "CodeRabbit",
+        "status": "REQUESTED",
+        "request_comment_id": "7874694928",
+        "pr": 236,
+        "reviewed_head": "61f0d0c732449f34569201a8db21e315bdbc04bf",
+        "scope": "Fallback eligibility, Free Only/no-paid routing and regression review; no autofix or push authorized."
       }
     ]
   },
