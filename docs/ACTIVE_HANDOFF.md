@@ -991,3 +991,6 @@ PR #244 now targets `main` directly so the repository's main-targeted Android Fu
 - Follow-up source correction: Build391's successful starter download no longer changes the active provider, enables local fallback or writes `provider=local_device`. It refreshes the model list and requires the owner's existing **Use** action. Runtime initialization still needs to be verified when the owner activates it.
 
 - Network binding follow-up: the download socket now uses `downloadNetwork.openConnection(URL(...))` on the exact Android `Network` whose capabilities were approved. Post-transfer identity/capability checks remain. This is stronger than checking the default network only before and after transfer.
+
+- Validation milestone at prior head `fe8f8252fa44628cb4f1d22917b1100030a84897`: all four workflows passed (Android Full/Lite build/tests/lint/assembly, process-death/no-replay, docs hygiene, agent continuity); APK and supply-chain artifacts were produced. Newer network-binding and documentation commits are not covered by those runs and must be revalidated at the latest head.
+- Targeted downloader regression tests for existing-model preservation and cancellation cleanup remain outstanding; existing unit coverage only exercises metered policy and download-gate serialization.
