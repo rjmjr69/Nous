@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-19T00:52:23Z",
+  "updated_at_utc": "2026-12-19T00:53:47Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -39,12 +39,12 @@
     "pr": 238,
     "url": "https://github.com/rjmjr69/Nous/pull/238",
     "branch": "build381/recovery-candidate-20261218",
-    "head_sha": "5c0bd3e2f80e898ef3773df5f0606c03acd07c91",
-    "code_head_before_ledger_commit": "5c0bd3e2f80e898ef3773df5f0606c03acd07c91",
+    "head_sha": "fbf6fd78113f7a98dc58859570c8502814f72eb4",
+    "code_head_before_ledger_commit": "fbf6fd78113f7a98dc58859570c8502814f72eb4",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "main_is_ancestor": true,
-    "purpose": "Build381 recovery candidate plus explicit-owner Qwen3 starter download, exact Hugging Face redirect allowlist, model catalog alignment and serialized LiteRT-LM lifecycle; no GUI branch or Kilo runtime feature imported.",
+    "purpose": "Build381 recovery candidate with owner-controlled Qwen3 starter download, exact artifact hash/redirect policy, catalog alignment, CPU/GPU-only backend selection for the generic Qwen artifact, and serialized LiteRT-LM lifecycle.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "ahead_behind": {
       "ahead": 47,
@@ -53,27 +53,23 @@
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly and size",
-        "status": "in_progress",
-        "head_sha": "5c0bd3e2f80e898ef3773df5f0606c03acd07c91",
-        "run_id": 50421148819
+        "status": "pending",
+        "head_sha": "fbf6fd78113f7a98dc58859570c8502814f72eb4"
       },
       {
         "name": "Process-death/no-replay",
         "status": "pending",
-        "head_sha": "5c0bd3e2f80e898ef3773df5f0606c03acd07c91",
-        "note": "No new exact-head run was returned; preceding pass predates the latest source changes."
+        "head_sha": "fbf6fd78113f7a98dc58859570c8502814f72eb4"
       },
       {
         "name": "Docs hygiene",
         "status": "pending",
-        "head_sha": "5c0bd3e2f80e898ef3773df5f0606c03acd07c91",
-        "run_id": 50421148748
+        "head_sha": "fbf6fd78113f7a98dc58859570c8502814f72eb4"
       },
       {
         "name": "Agent continuity",
-        "status": "queued",
-        "head_sha": "5c0bd3e2f80e898ef3773df5f0606c03acd07c91",
-        "run_id": 50421148726
+        "status": "pending",
+        "head_sha": "fbf6fd78113f7a98dc58859570c8502814f72eb4"
       }
     ],
     "owner_gates": [
@@ -118,7 +114,7 @@
       "reason": "Build381 debug APKs are signed with the default Android Debug key; Build380 APKs use the NOUS CI Validation certificate. Android will reject an in-place update.",
       "disposition": "Keep Build380 installed and protected. Do not install Build381 over it. The original Build380 ephemeral CI private key has not been found in repository or Dropbox search."
     },
-    "next_action": "Collect exact-head Android, Docs and Continuity outcomes; run process-death/no-replay on this code head; fix failures; retrieve and verify the Full/Lite APK artifacts and signing identity."
+    "next_action": "Trigger and collect exact-head Android, Docs, Continuity and process-death/no-replay results on the latest application code head; retrieve and verify Full/Lite APK artifacts only after all required gates pass."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -487,7 +483,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Collect exact-head Android, Docs and Continuity results for Build381 code head 5c0bd3e2f80e898ef3773df5f0606c03acd07c91; obtain a fresh process-death/no-replay result, then verify the produced Full/Lite artifacts and keep Build380 protected.",
+  "next_action": "Run exact-head Full/Lite Android CI, docs hygiene, continuity and process-death/no-replay on code head fbf6fd78113f7a98dc58859570c8502814f72eb4. Fix any failures, then retrieve and verify artifacts, APK metadata and signatures. Preserve Build380 until signing or owner-approved migration is resolved.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -1822,16 +1818,17 @@
       },
       {
         "pr": 238,
-        "head_sha": "5c0bd3e2f80e898ef3773df5f0606c03acd07c91",
+        "head_sha": "fbf6fd78113f7a98dc58859570c8502814f72eb4",
         "runs": {
-          "android": "50421148819",
-          "docs": "50421148748",
-          "continuity": "50421148726"
+          "android": null,
+          "docs": null,
+          "continuity": null,
+          "process_death": null
         },
-        "status": "starter_downloader_and_runtime_lifecycle_ported_exact_head_validation_pending",
-        "android": "in_progress",
+        "status": "external_model_audit_complete_npu_guard_added_exact_head_validation_pending",
+        "android": "pending",
         "size_gate": "pending",
-        "process_death": "pending_exact_head_run"
+        "process_death": "pending"
       }
     ],
     "integration_status": "No merge or release. Build380 remains the working owner-tested installation. Build381 debug Lite is 1,843,067 bytes over budget; process-death, docs and continuity passed. No Build381 APK artifact was published."
@@ -1906,9 +1903,9 @@
     "date": "2026-12-19",
     "pr": 238,
     "branch": "build381/recovery-candidate-20261218",
-    "branch_head": "5c0bd3e2f80e898ef3773df5f0606c03acd07c91",
-    "summary": "Ported the verified Qwen3 0.6B INT4 no-think starter download into Build381; refreshed exact Hugging Face HTTPS redirect hosts; corrected Qwen3 catalog filename/size to match the pinned artifact; serialized Full LiteRT-LM engine and conversation lifecycle on one dedicated executor; added metadata regression coverage. Build380 signing incompatibility remains a release blocker.",
-    "exact_head_validation": "Android, Docs and Continuity were triggered for code head 5c0bd3e2f80e898ef3773df5f0606c03acd07c91 (runs 50421148819, 50421148748, 50421148726). Results pending. Earlier process-death pass 50418907992 is for the preceding head and does not validate the runtime lifecycle patch."
+    "branch_head": "fbf6fd78113f7a98dc58859570c8502814f72eb4",
+    "summary": "Completed the Build381 Qwen3 starter download port and independent primary-source audit. Verified the exact published Hugging Face SHA-256; corrected catalog size/name; restricted the generic starter to documented CPU/GPU backends; serialized Full LiteRT-LM engine/conversation lifecycle; added regression tests. Exact-head validation must rerun after the final NPU compatibility patch. Build380 signing incompatibility remains a release blocker.",
+    "exact_head_validation": "Latest application code head fbf6fd78113f7a98dc58859570c8502814f72eb4. Fresh Android, Docs, Continuity and process-death/no-replay checks pending. Earlier runs were superseded by subsequent commits."
   },
   "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
   "handset_compatibility_research": {
@@ -1993,19 +1990,19 @@
     {
       "pr": 238,
       "branch": "build381/recovery-candidate-20261218",
-      "head_sha": "5c0bd3e2f80e898ef3773df5f0606c03acd07c91",
-      "status": "starter_downloader_and_runtime_lifecycle_ported_exact_head_validation_pending",
+      "head_sha": "fbf6fd78113f7a98dc58859570c8502814f72eb4",
+      "status": "external_model_audit_complete_npu_guard_added_exact_head_validation_pending",
       "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
-      "android_run": "50421148819",
+      "android_run": null,
       "android_code_head": "e6e103d57269208c096a69fbe68724b54523fc70",
       "process_death_run": "50390750705",
-      "docs_run": "50421148748",
-      "continuity_run": "50421148726",
+      "docs_run": null,
+      "continuity_run": null,
       "diagnostics_artifact_id": "17258429053",
       "lite_apk_bytes": 31203195,
       "lite_size_budget_bytes": 29360128,
       "signing_verification": "blocked_build380_certificate_mismatch",
-      "code_head_sha": "5c0bd3e2f80e898ef3773df5f0606c03acd07c91",
+      "code_head_sha": "fbf6fd78113f7a98dc58859570c8502814f72eb4",
       "process_death": "pending_exact_head_run"
     },
     {
@@ -2017,10 +2014,10 @@
     }
   ],
   "starter_model_port": {
-    "status": "SOURCE_PORTED_RUNTIME_HARDENED_VALIDATION_PENDING",
+    "status": "SOURCE_PORTED_EXTERNAL_AUDIT_COMPLETE_EXACT_HEAD_VALIDATION_PENDING",
     "branch": "build381/recovery-candidate-20261218",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
-    "code_head_sha": "5c0bd3e2f80e898ef3773df5f0606c03acd07c91",
+    "code_head_sha": "fbf6fd78113f7a98dc58859570c8502814f72eb4",
     "source_pr": 237,
     "source_sha": "bab7a5dbf4a4142ca48c5697fc5eddb03e769025",
     "target_pr": 238,
@@ -2073,12 +2070,16 @@
       "5c0bd3e2f80e898ef3773df5f0606c03acd07c91"
     ],
     "external_review": {
-      "coderabbit": "review requested; current PR check skipped because repository has fewer than 10 stars; no independent review completed",
-      "copilot_assignment": "rejected by GitHub as invalid assignee; no Copilot task created",
-      "firecrawl": "broad audit stopped at credit cap with incomplete partial output; narrowed primary-source verification pending",
-      "notion_agents": "unavailable under connected entitlement"
+      "coderabbit": "review requested; PR check skipped because repository has fewer than 10 stars; no independent CodeRabbit review completed",
+      "firecrawl": {
+        "status": "completed",
+        "job_id": "01a28bc7-a213-71ed-96b9-dd94cd23fd90",
+        "result": "Verified exact no-think filename, .litertlm format, 347 MB listing and published SHA-256; confirmed CPU/GPU backend documentation, single-thread LiteRT-LM lifecycle requirements, and Galaxy S23 absent from current Gemini Nano custom generation/AgentRunner list."
+      },
+      "notion_agents": "unavailable under connected entitlement",
+      "copilot_assignment": "rejected by GitHub as invalid assignee; no Copilot task created"
     },
     "signing_blocker": "Build381 debug signing fingerprint 798502d52b036d512d5cdaeffefb238c4870adcd5c4296c3417812cd6866ef0d differs from protected Build380 fingerprint 9e394e5918c9445a42e797c55dd066ae3923b278b709fc255a17660e7c634f33. Dropbox searches for the original private key returned no results. Do not ask owner to uninstall Build380.",
-    "validation": "Exact code-head Android, Docs and Continuity runs pending. Prior process-death pass does not validate the runtime lifecycle changes. No APK artifact or owner-device acceptance is claimed."
+    "validation": "The exact no-think file, .litertlm format, 347 MB listing and SHA-256 pin were independently verified from the official Hugging Face model repository by Firecrawl specialist research. Generic model supports CPU/GPU; NPU is excluded for this artifact. Android LiteRT-LM lifecycle requirements were independently verified. Latest source changes require fresh exact-head CI."
   }
 }
