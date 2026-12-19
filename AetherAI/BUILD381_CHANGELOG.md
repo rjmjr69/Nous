@@ -156,3 +156,14 @@ The latest Build387 Qwen3 starter downloader is intentionally not included in th
 - The protected Build380 Full/Lite APKs from run `50108339412`, artifact `17143677746`, use fingerprint `9e394e5918c9445a42e797c55dd066ae3923b278b709fc255a17660e7c634f33` (NOUS CI Validation certificate).
 - **BLOCKER: Build381 is not signature-compatible with the installed Build380 package and cannot update it in place.** Do not describe it as an install-over-Build380 candidate, distribute it as a replacement, or ask the owner to uninstall Build380. The earlier CI workflow generated Build380's CI validation keystore ephemerally; no matching private keystore has been located in the repository or Dropbox search. The public certificate in an APK cannot be used to recreate its private key.
 - Build381 source and CI are validated, but owner-device acceptance and safe upgrade path are not. Keep PR #238 Draft. Preserve Build380 unchanged. Resolve signing strategy with an owner-controlled keystore/recovery decision before any install/upgrade attempt.
+
+
+## 2026-12-19 — Build381 starter-model downloader integration candidate
+
+- Ported the optional Qwen3 0.6B INT4 starter model download into the Build381 recovery candidate without importing the GUI redesign branch or Kilo runtime feature.
+- Preserves explicit owner action, Wi-Fi/unmetered default, separate mobile-data choice, 347,251,840-byte exact length, pinned SHA-256, internal app storage, free-space reserve, serialized transfers, cancellation and partial-file cleanup.
+- Hardened redirect handling: automatic redirects are disabled; up to five redirects are manually followed only over HTTPS to the exact allowlisted Hugging Face/CDN hosts on the default HTTPS port. Added regression tests for accepted and rejected redirect hosts/protocols/ports.
+- Hoisted download job/progress/status state to the screen scope so closing and reopening the model guide does not lose progress or strand the cancel action.
+- Made the Download Starter action available in both Full and Lite. Lite can store the verified model but does not automatically select the unavailable local runtime; Full may select the local route after verified download.
+- Existing Build381 first-run v3 prompt policy is retained; no duplicate onboarding preference migration was needed.
+- This is an integration source candidate only. Exact-head Full/Lite tests, lint, R8/size, process-death, docs hygiene, continuity, artifact metadata/signature/SHA-256 and owner device acceptance remain pending. Build380 remains protected due the signing-certificate mismatch.
