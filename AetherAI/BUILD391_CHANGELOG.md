@@ -23,3 +23,16 @@ This changelog records a candidate, not a release. Exact-head Full/Lite compilat
 - Build381 base: `33230aed408427a42796a25dbb22d4704dc19b78`
 - Downloader source reference: PR #237 head `bab7a5dbf4a4142ca48c5697fc5eddb03e769025`
 - Port branch: `integration/build391-starter-download-20261219`
+
+
+## Download safety hardening — 2026-12-19
+
+**Work branch:** `fix/build391-model-download-safety`  
+**Base:** PR #244 source `e7ec884ca8463d950c4010b65c27d4e0ef31abdd`  
+**Implementation commits:** `994ac1e050230527d1adbaf0c0a0e1d429f5ffbe`, `948b2e1a587ecaf26a327b61f96a0b02d1be0fc6`.
+
+- Removed pre-download deletion of an existing starter model. The old file is now staged only after the replacement has passed exact-length and SHA-256 checks; failed promotion attempts restore the previous file.
+- Added network identity and capability checks before transfer and again before promotion. The transfer is rejected if the active network changes, loses internet validation, or becomes metered without explicit owner consent.
+- Added unconditional partial-file cleanup in the `finally` path, in addition to cancellation/error cleanup.
+- **Not yet validated:** exact-head Full/Lite compile/tests, lint, process-death, docs hygiene, continuity, runtime cancellation behavior and device testing. This branch is a repair candidate, not a release.
+- **Still open:** the transfer uses `HttpURLConnection` and checks network identity at promotion time; this does not bind the socket to a specific Android `Network` or prove that no brief network transition occurred and returned. Provider activation must also remain separate from download completion and require a successful runtime initialization plus owner choice. These remain review gates.
