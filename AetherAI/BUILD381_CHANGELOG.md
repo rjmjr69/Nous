@@ -231,3 +231,13 @@ The latest Build387 Qwen3 starter downloader is intentionally not included in th
 - Guidance: https://developer.android.com/agents/skills/device-ai/litert/litert-lm/skill
 
 - Follow-up independent review found a narrow cancellation window between the post-initialize activity check and returning the new session from `withContext`. The provider now tracks a newly published session and, if result handoff is cancelled, clears it and requests close in a `NonCancellable` block on the owner dispatcher. Added a regression source-contract assertion. Follow-up external audit and exact-head CI are pending.
+
+
+## 2026-12-19 — LiteRT-LM concurrent handoff and CPU backend correction
+
+- Fixed the final cancellation handoff race identified by independent Firecrawl audit: sessions track owner-dispatcher handoffs; cancellation cleanup closes a newly published session only if no concurrent caller has observed it.
+- Prevented stale cancellation cleanup from overwriting the shutdown marker for a different session.
+- Passed the configured CPU core count into `Backend.CPU(threadCount = cpuCores)` so runtime configuration matches the displayed backend label.
+- Added source-contract assertions for handoff ownership and CPU thread configuration.
+- Commits: `77a812e7ad71c9a383014f1e1b4fd801fe3b6087`, `efc885398221313eae490f89961c23a3b02a4deb`.
+- Validation: the previous exact-head Android run failed on a stale assertion before Gradle. New exact-head CI is required; no APK or runtime success is claimed.
