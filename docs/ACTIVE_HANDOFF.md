@@ -1028,3 +1028,6 @@ The candidate now guards session validity immediately before conversation creati
 Source commits: `1a5bcd90a7f575f4081c1f87519a5c43aae48ccd`, `4ab45c65299e527731d29d76be5cb9571f332c71`, `7b323bde249151771563a0018daf812d7fb85fe8`. The external reviewer has been assigned a second pass against the patched source. Exact-head Android Full/Lite CI, process-death/no-replay, docs hygiene and continuity validation remain required; no runtime or device success is claimed from the source audit.
 
 Reference: https://developer.android.com/agents/skills/device-ai/litert/litert-lm/skill
+
+
+A second Firecrawl review confirmed the three initial lifecycle fixes but identified a narrower cancellation window after successful initialization and before the session is handed back from `withContext`. The latest source now tracks a newly published session and closes it from a `NonCancellable` owner-dispatcher cleanup path if result handoff is cancelled. A regression source-contract assertion was added. A further independent audit and exact-head Full/Lite/process-death validation are pending.
