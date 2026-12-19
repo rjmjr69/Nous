@@ -70,6 +70,8 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         self.assertIn("activeConversation?.let", engine)
         self.assertIn("conversation.cancelProcess()", engine)
         self.assertIn("existing.closeCompleted.await()", engine)
+        self.assertIn("private var closingSession: ActiveSession?", engine)
+        self.assertIn("closing.closeCompleted.await()", engine)
         self.assertIn("use{} has closed the conversation before the engine can be closed", engine)
         self.assertIn("closeEngineIfIdle()", engine)
 
