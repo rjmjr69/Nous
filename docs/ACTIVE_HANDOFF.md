@@ -963,3 +963,17 @@ Follow-up regression coverage: the pre-API-36 fail-closed test now sets both App
 - Added regression assertions for all current documented hosts and rejected protocols, ports, unknown hosts and legacy hosts. If Hugging Face adds a new host, the downloader fails closed until the reviewed allowlist and tests are updated.
 - Source: https://huggingface.co/docs/hub/models-downloading (current official Hub download host list; checked 2026-12-19).
 - Exact-head CI must be rerun after this change; no new APK or successful device download is claimed yet.
+
+## Build381 model/runtime hardening checkpoint — 2026-12-19
+
+- Current PR #238 candidate includes the Download Starter action and pinned Qwen3 0.6B INT4 no-think artifact. Source path, exact byte count and SHA pin are in LocalDeviceProvider.kt; download remains explicit-owner-action and Wi-Fi-first.
+- Official Hugging Face model card confirms this filename is a .litertlm LiteRT-LM model and documents Android/Kotlin use. Its file listing reports approximately 347 MB. Exact public SHA-256 publication was not independently established in this checkpoint; NOUS verifies the downloaded file against its in-app pinned SHA-256 before promoting it into the model store.
+- Corrected the Qwen3 model catalog to use the exact starter filename and 347,251,840-byte size. Added a regression test so catalog metadata cannot drift from the download constants.
+- Full LiteRT-LM lifecycle now runs on a dedicated single-thread executor: initialize, create/stream/cancel/close conversations and engine close are serialized. Engine initialization remains off the UI thread, cacheDir is configured, and cancellation invokes cancelProcess before conversation close.
+- LiteRT-LM Android guidance documents CPU/GPU for the generic Kotlin skill and requires single-thread ownership. Do not claim NPU support for this generic Qwen3 artifact; the selected model card documents CPU/GPU use.
+- ML Kit's current direct Gemini Nano custom generation / AgentRunner support list does not include Galaxy S23; it lists newer Galaxy S25/S26 models. NOUS checks AICore status at runtime, so the S23 must be treated as unsupported unless the device itself reports AVAILABLE. Local LiteRT-LM Qwen3 is a separate path and does not depend on Gemini Nano.
+- Exact-head CI was triggered after these source changes: Android run 50421148819, Docs 50421148748, Continuity 50421148726. The earlier process-death run 50418907992 passed on the preceding source head and does not validate the new runtime lifecycle patch.
+- External Firecrawl specialist research did not complete its broad first pass within the credit cap; a narrowed official-source verification remains in progress. Do not call the specialist audit complete until its terminal result is reviewed.
+- Build380 remains the protected owner-tested fallback. Build381 debug signing still differs from Build380; no in-place update or uninstall is authorized. No new APK is available or release-ready until exact-head CI, artifact/signature verification and owner-device acceptance pass.
+
+Next action: collect exact-head Android/Docs/Continuity results for the latest PR #238 commit, inspect any failures, retrieve and verify the resulting Full/Lite artifacts, then arrange owner-device testing without disturbing Build380.
