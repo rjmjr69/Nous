@@ -36,3 +36,5 @@ This changelog records a candidate, not a release. Exact-head Full/Lite compilat
 - Added unconditional partial-file cleanup in the `finally` path, in addition to cancellation/error cleanup.
 - **Not yet validated:** exact-head Full/Lite compile/tests, lint, process-death, docs hygiene, continuity, runtime cancellation behavior and device testing. This branch is a repair candidate, not a release.
 - **Still open:** the transfer uses `HttpURLConnection` and checks network identity at promotion time; this does not bind the socket to a specific Android `Network` or prove that no brief network transition occurred and returned. Provider activation must also remain separate from download completion and require a successful runtime initialization plus owner choice. These remain review gates.
+
+- Follow-up UI correction: a successful download no longer changes the selected provider, enables local fallback, or persists `local_device` as the provider. It refreshes the model list and asks the owner to use the existing explicit **Use** action. This prevents download completion from being mistaken for successful runtime initialization.
