@@ -192,10 +192,20 @@ class LocalDeviceProvider(
         const val STARTER_MODEL_SIZE_BYTES = 347_251_840L
         const val STARTER_MODEL_SHA256 = "2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139"
         const val STARTER_MODEL_DOWNLOAD_URL = "https://huggingface.co/litert-community/Qwen3-0.6B-int4/resolve/main/qwen3_0.6b_nothink_q4_block32_ekv1280.litertlm"
+        // Pinned to the current official Hugging Face Hub download host list.
+        // Keep exact hosts (not a broad *.hf.co wildcard) and fail closed when the
+        // upstream delivery network adds a hostname until it is reviewed here.
+        // Source: https://huggingface.co/docs/hub/models-downloading
         private val STARTER_MODEL_ALLOWED_HOSTS = setOf(
             "huggingface.co",
-            "cdn-lfs.huggingface.co",
-            "cas-bridge.xethub.hf.co"
+            "cas-server.xethub.hf.co",
+            "cas-server.xethub-eu.hf.co",
+            "transfer.xethub.hf.co",
+            "transfer.xethub-eu.hf.co",
+            "us.aws.cdn.hf.co",
+            "us.gcp.cdn.hf.co",
+            "cdn-lfs-us-1.hf.co",
+            "cdn-lfs-eu-1.hf.co"
         )
 
         fun isStarterModelRedirectAllowed(protocol: String, host: String, port: Int): Boolean =
