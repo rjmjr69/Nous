@@ -2,108 +2,313 @@ package com.aetherai.app.data
 
 import android.content.Context
 import com.google.ai.edge.litertlm.Backend
+import com.google.ai.edge.litertlm.Conversation
 import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
 import com.google.ai.edge.litertlm.SamplerConfig
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.concurrent.Executors
+import kotlin.coroutines.EmptyCoroutineContext
 
+/**
+ * Owns the Full flavor's LiteRT-LM engine on one dedicated thread.
+ *
+ * Engine initialization, conversation creation/streaming/cancellation, and engine close
+ * are serialized on the same dispatcher. Unload marks the session as closing, actively
+ * cancels its current conversation, and closes the engine only after that conversation
+ * has left its use block.
+ */
 object LocalEngineHolder {
     val isAvailable: Boolean = true
 
-    private data class ActiveSession(
+    private class ActiveSession(
         val modelPath: String,
         val requestedMode: LocalAcceleratorMode,
         override val activeBackendLabel: String,
-        val engine: Engine
+        val engine: Engine,
+        val ownerDispatcher: kotlinx.coroutines.ExecutorCoroutineDispatcher
     ) : LocalInferenceSession {
+        // Only one LiteRT-LM Conversation may use this Engine at a time. Without
+        // serialization, concurrent collectors can overwrite activeConversation and
+        // unload could close the Engine while the other native stream is still active.
+        private val streamMutex = Mutex()
+        var activeConversation: Conversation? = null
+            private set
+        var closing: Boolean = false
+            private set
+        private var engineCloseAttempted: Boolean = false
+        private var cancellationAttempted: Boolean = false
+        private var cleanupFailure: Throwable? = null
+        val closeCompleted = CompletableDeferred<Unit>()
+        // Owner-dispatcher-only marker: once another caller observes this published
+        // session, creator cancellation must not revoke the cache entry. This is a
+        // deliberate cache-retention policy, not a caller-lifetime reference count.
+        var handoffObserved: Boolean = false
+
         override fun streamReply(promptText: String, systemPrompt: String): Flow<String> = flow {
+            streamMutex.withLock {
+            // This check runs on ownerDispatcher immediately before native conversation
+            // creation. It closes the gap between getOrInitialize returning and collection
+            // starting: unload may have invalidated this session in between.
+            if (cached !== this@ActiveSession || closing) {
+                throw CancellationException("Local model session was unloaded before generation started.")
+            }
             val config = ConversationConfig(
                 systemInstruction = systemPrompt.trim().takeIf { it.isNotBlank() }?.let {
                     com.google.ai.edge.litertlm.Contents.of(it)
                 },
                 samplerConfig = SamplerConfig(topK = 24, topP = 0.92, temperature = 0.7)
             )
-            engine.createConversation(config).use { conversation ->
-                conversation.sendMessageAsync(promptText)
-                    .catch { cause ->
-                        throw ProviderException(
-                            providerId = "local_device",
-                            model = File(modelPath).name + " [" + activeBackendLabel + "]",
-                            kind = ProviderFailureKind.NETWORK_OR_OTHER,
-                            message = "On-device inference error (" + activeBackendLabel + "): " + (cause.message ?: "unknown"),
-                            cause = cause
-                        )
+            val conversation = engine.createConversation(config)
+            activeConversation = conversation
+            try {
+                try {
+                    conversation.sendMessageAsync(promptText)
+                        .collect { chunk -> emit(chunk.toString()) }
+                } catch (error: CancellationException) {
+                    // Do not delete the native Conversation unless cancellation was
+                    // acknowledged. A failed native cancel poisons this session and
+                    // deliberately retains native handles until process teardown.
+                    cancelActiveConversation(conversation)?.let { error.addSuppressed(it) }
+                    throw error
+                } catch (error: Exception) {
+                    throw ProviderException(
+                        providerId = "local_device",
+                        model = File(modelPath).name + " [" + activeBackendLabel + "]",
+                        kind = ProviderFailureKind.NETWORK_OR_OTHER,
+                        message = "On-device inference error (" + activeBackendLabel + "): " + (error.message ?: "unknown"),
+                        cause = error
+                    )
+                }
+            } finally {
+                if (cleanupFailure == null) {
+                    try {
+                        // Close the Conversation before considering Engine.close().
+                        conversation.close()
+                        activeConversation = null
+                        cancellationAttempted = false
+                        closeEngineIfIdle()
+                    } catch (error: Exception) {
+                        // A failed native delete is not successful cleanup. Keep the
+                        // session poisoned and do not close its parent Engine.
+                        markCleanupFailure(error)
                     }
-                    .collect { chunk -> emit(chunk.toString()) }
+                }
             }
-        }.flowOn(Dispatchers.IO)
+            }
+        }.flowOn(ownerDispatcher)
+
+        /** Must be called on ownerDispatcher. */
+        fun requestClose() {
+            closing = true
+            activeConversation?.let(::cancelActiveConversation)
+            closeEngineIfIdle()
+        }
+
+        /** Must be called on ownerDispatcher; never silently treat native cancel failure as success. */
+        private fun cancelActiveConversation(conversation: Conversation): Throwable? {
+            if (cancellationAttempted) return cleanupFailure
+            cancellationAttempted = true
+            return try {
+                conversation.cancelProcess()
+                null
+            } catch (error: Exception) {
+                markCleanupFailure(error)
+                error
+            }
+        }
+
+        /** Must be called on ownerDispatcher. */
+        private fun markCleanupFailure(error: Throwable) {
+            if (cleanupFailure == null) cleanupFailure = error
+            closing = true
+            if (cached === this) cached = null
+            closingSession = this
+            closeCompleted.completeExceptionally(cleanupFailure ?: error)
+        }
+
+        /** Must be called on ownerDispatcher. */
+        private fun closeEngineIfIdle() {
+            if (closing && activeConversation == null && !engineCloseAttempted && cleanupFailure == null) {
+                engineCloseAttempted = true
+                try {
+                    engine.close()
+                    closeCompleted.complete(Unit)
+                    if (closingSession === this) closingSession = null
+                } catch (error: Exception) {
+                    // Do not report a failed native delete as a completed unload.
+                    markCleanupFailure(error)
+                }
+            }
+        }
     }
 
+    private val executor = Executors.newSingleThreadExecutor { runnable ->
+        Thread(runnable, "NOUS-LiteRT-LM").apply { isDaemon = true }
+    }
+    private val ownerDispatcher = executor.asCoroutineDispatcher()
     private val mutex = Mutex()
     @Volatile private var cached: ActiveSession? = null
+    @Volatile private var closingSession: ActiveSession? = null
 
     fun currentStatusLabel(): String {
-        val current = cached ?: return "Unloaded (0 MB active)"
-        return "Loaded: " + File(current.modelPath).name + " [" + current.activeBackendLabel + "]"
+        val current = cached
+        if (current != null) return "Loaded: " + File(current.modelPath).name + " [" + current.activeBackendLabel + "]"
+        val closing = closingSession ?: return "Unloaded (0 MB active)"
+        return "Unloading: " + File(closing.modelPath).name
     }
 
     fun currentModelPath(): String? = cached?.modelPath
 
+    /**
+     * Invalidate immediately, cancel an active generation, then close only after the
+     * conversation's use block exits. The first-collection guard handles a session
+     * acquired just before this queued unload runs.
+     */
     fun unload() {
-        val old = cached
-        cached = null
-        runCatching { old?.engine?.close() }
+        ownerDispatcher.dispatch(EmptyCoroutineContext) {
+            val old = cached
+            cached = null
+            if (old != null) {
+                closingSession = old
+                old.requestClose()
+            }
+        }
+    }
+
+    /**
+     * Unload a model and wait until its native Conversation and Engine handles are
+     * closed before a caller removes or replaces the backing model file.
+     * If native cleanup fails, this throws and the file must remain untouched.
+     */
+    suspend fun unloadAndWait(modelPath: String? = null) {
+        val sessionToAwait = withContext(ownerDispatcher) {
+            val current = cached
+            if (current != null && (modelPath == null || current.modelPath == modelPath)) {
+                cached = null
+                closingSession = current
+                current.requestClose()
+                current
+            } else {
+                closingSession?.takeIf { modelPath == null || it.modelPath == modelPath }
+            }
+        }
+        sessionToAwait?.closeCompleted?.await()
     }
 
     suspend fun getOrInitialize(
         context: Context,
         modelPath: String,
         mode: LocalAcceleratorMode
-    ): LocalInferenceSession = mutex.withLock {
-        cached?.let { existing ->
-            if (existing.modelPath == modelPath && existing.requestedMode == mode) return existing
-            cached = null
-            runCatching { existing.engine.close() }
-        }
+    ): LocalInferenceSession {
+        // withContext has prompt cancellation when dispatching its result back to the
+        // caller. Keep track of a newly published session so that a cancellation in the
+        // narrow post-initialize/return window cannot orphan its native Engine.
+        var newlyPublished: ActiveSession? = null
+        try {
+            return withContext(ownerDispatcher) {
+                mutex.withLock {
+            // An unload clears cached immediately, but its active Conversation may still
+            // be unwinding. Never initialize a replacement until that close has finished.
+            closingSession?.let { closing ->
+                closing.closeCompleted.await()
+                if (closingSession === closing) closingSession = null
+            }
+            cached?.let { existing ->
+                if (existing.modelPath == modelPath && existing.requestedMode == mode && !existing.closing) {
+                    existing.handoffObserved = true
+                    return@withLock existing
+                }
+                cached = null
+                closingSession = existing
+                existing.requestClose()
+                // Do not initialize a replacement while the previous native conversation
+                // is still unwinding after cancelProcess.
+                existing.closeCompleted.await()
+                if (closingSession === existing) closingSession = null
+            }
 
-        val nativeLibraryDir = context.applicationInfo.nativeLibraryDir.orEmpty()
-        val socHint = LocalDeviceProvider.inspectHardware(context).socSummary
-        val cpuCores = Runtime.getRuntime().availableProcessors().coerceIn(2, 8)
-        val candidates = LocalDeviceProvider.buildBackendCandidates(mode, socHint).map { candidate ->
-            when (candidate) {
-                LocalAcceleratorMode.NPU -> "NPU" to Backend.NPU(nativeLibraryDir = nativeLibraryDir)
-                LocalAcceleratorMode.GPU -> "GPU" to Backend.GPU()
-                LocalAcceleratorMode.CPU -> ("CPU (" + cpuCores + " cores)") to Backend.CPU()
-                LocalAcceleratorMode.AUTO -> "GPU" to Backend.GPU()
+            val nativeLibraryDir = context.applicationInfo.nativeLibraryDir.orEmpty()
+            val socHint = LocalDeviceProvider.inspectHardware(context).socSummary
+            val cpuCores = Runtime.getRuntime().availableProcessors().coerceIn(2, 8)
+            // This generic Qwen3 INT4 file is documented for CPU/GPU, not an SoC-specific NPU build.
+            val supportsNpu = !File(modelPath).name.equals(LocalDeviceProvider.STARTER_MODEL_FILE_NAME, ignoreCase = true)
+            val candidates = LocalDeviceProvider.buildBackendCandidates(mode, socHint, supportsNpu).map { candidate ->
+                when (candidate) {
+                    LocalAcceleratorMode.NPU -> "NPU" to Backend.NPU(nativeLibraryDir = nativeLibraryDir)
+                    LocalAcceleratorMode.GPU -> "GPU" to Backend.GPU()
+                    LocalAcceleratorMode.CPU -> ("CPU (" + cpuCores + " cores)") to Backend.CPU(threadCount = cpuCores)
+                    LocalAcceleratorMode.AUTO -> "GPU" to Backend.GPU()
+                }
             }
+            var lastError: Throwable? = null
+            for ((label, backend) in candidates) {
+                var engine: Engine? = null
+                var initialized = false
+                try {
+                    engine = Engine(
+                        EngineConfig(
+                            modelPath = modelPath,
+                            backend = backend,
+                            cacheDir = context.cacheDir.absolutePath
+                        )
+                    )
+                    engine.initialize()
+                    initialized = true
+                    // initialize() is blocking. If its caller was cancelled while it ran,
+                    // close the now-successfully-initialized engine rather than publishing
+                    // an orphaned session or treating cancellation as backend failure.
+                    currentCoroutineContext().ensureActive()
+                    val session = ActiveSession(modelPath, mode, label, engine, ownerDispatcher)
+                    newlyPublished = session
+                    cached = session
+                    return@withLock session
+                } catch (error: CancellationException) {
+                    if (initialized) runCatching { engine?.close() }
+                    throw error
+                } catch (error: Throwable) {
+                    // LiteRT-LM documents that an Engine whose initialize() threw must not
+                    // be closed; retain the failure and move to the next backend candidate.
+                    lastError = error
+                }
+            }
+            throw ProviderException(
+                providerId = "local_device",
+                model = File(modelPath).name,
+                kind = ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE,
+                message = "Unable to initialize local model on NPU/GPU/CPU: " + (lastError?.message ?: "incompatible model format"),
+                cause = lastError
+                )
+            }
+            }
+        } catch (error: CancellationException) {
+            val orphan = newlyPublished
+            if (orphan != null) {
+                withContext(NonCancellable + ownerDispatcher) {
+                    // A concurrent getOrInitialize may have observed this session after
+                    // publication but before this caller's prompt-cancellation cleanup.
+                    // Keep it cached once another caller has observed the session.
+                    if (cached === orphan && !orphan.handoffObserved) {
+                        cached = null
+                        closingSession = orphan
+                        orphan.requestClose()
+                    }
+                }
+            }
+            throw error
         }
-        var lastError: Throwable? = null
-        for ((label, backend) in candidates) {
-            val initialized = runCatching {
-                Engine(EngineConfig(modelPath = modelPath, backend = backend, maxNumTokens = 2048))
-                    .also { it.initialize() }
-            }
-            if (initialized.isSuccess) {
-                val session = ActiveSession(modelPath, mode, label, initialized.getOrThrow())
-                cached = session
-                return session
-            }
-            lastError = initialized.exceptionOrNull()
-        }
-        throw ProviderException(
-            providerId = "local_device",
-            model = File(modelPath).name,
-            kind = ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE,
-            message = "Unable to initialize local model on NPU/GPU/CPU: " + (lastError?.message ?: "incompatible model format"),
-            cause = lastError
-        )
     }
 }

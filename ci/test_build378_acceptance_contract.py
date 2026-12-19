@@ -56,10 +56,53 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         self.assertIn("zip -qr ../release-assets/supply-chain-evidence.zip supply-chain", workflow)
         self.assertIn("release-assets/supply-chain-evidence.zip", workflow)
 
-    def test_candidate_build_identity_remains_build378(self):
+    def test_litert_lm_uses_artifact_context_metadata_and_optional_gpu_libraries(self):
+        engine = source("AetherAI/app/src/full/java/com/aetherai/app/data/LocalEngineHolder.kt")
+        manifest = source("AetherAI/app/src/main/AndroidManifest.xml")
+        self.assertNotIn("maxNumTokens = 2048", engine)
+        self.assertIn('<uses-native-library android:name="libvndksupport.so" android:required="false" />', manifest)
+        self.assertIn('<uses-native-library android:name="libOpenCL.so" android:required="false" />', manifest)
+
+    def test_litert_lm_unload_guards_first_collection_and_cancels_before_engine_close(self):
+        engine = source("AetherAI/app/src/full/java/com/aetherai/app/data/LocalEngineHolder.kt")
+        self.assertIn("cached !== this@ActiveSession || closing", engine)
+        self.assertIn("fun requestClose()", engine)
+        self.assertIn("private val streamMutex = Mutex()", engine)
+        self.assertIn("streamMutex.withLock {", engine)
+        self.assertIn("activeConversation?.let", engine)
+        self.assertIn("conversation.cancelProcess()", engine)
+        self.assertIn("existing.closeCompleted.await()", engine)
+        self.assertIn("private var closingSession: ActiveSession?", engine)
+        self.assertIn("closing.closeCompleted.await()", engine)
+        self.assertIn("conversation.close()", engine)
+        self.assertIn("closeEngineIfIdle()", engine)
+        self.assertNotIn("conversation.use", engine)
+        self.assertIn("closeEngineIfIdle()", engine)
+
+    def test_litert_lm_initialization_rethrows_cancellation_and_closes_only_successful_engine(self):
+        engine = source("AetherAI/app/src/full/java/com/aetherai/app/data/LocalEngineHolder.kt")
+        self.assertIn("catch (error: CancellationException)", engine)
+        self.assertIn("currentCoroutineContext().ensureActive()", engine)
+        self.assertIn("if (initialized) runCatching { engine?.close() }", engine)
+        self.assertIn("var newlyPublished: ActiveSession? = null", engine)
+        self.assertIn("newlyPublished = session", engine)
+        self.assertIn("withContext(NonCancellable + ownerDispatcher)", engine)
+        self.assertIn("existing.handoffObserved = true", engine)
+        self.assertIn("var handoffObserved: Boolean = false", engine)
+        self.assertIn("if (cached === orphan && !orphan.handoffObserved)", engine)
+        self.assertIn("closingSession = orphan", engine)
+        self.assertIn("Engine whose initialize() threw must not", engine)
+        self.assertIn("Backend.CPU(threadCount = cpuCores)", engine)
+        self.assertIn("streamMutex.withLock {", engine)
+        self.assertIn("cancelActiveConversation(conversation)", engine)
+        self.assertIn("markCleanupFailure(error)", engine)
+        self.assertIn("closeCompleted.completeExceptionally", engine)
+        self.assertIn("private var engineCloseAttempted: Boolean = false", engine)
+
+    def test_candidate_build_identity_is_build381(self):
         gradle = source("AetherAI/app/build.gradle.kts")
-        self.assertIn("versionCode = 378", gradle)
-        self.assertIn('versionName = "1.10.324"', gradle)
+        self.assertIn("versionCode = 381", gradle)
+        self.assertIn('versionName = "1.10.327"', gradle)
 
 
 if __name__ == "__main__":

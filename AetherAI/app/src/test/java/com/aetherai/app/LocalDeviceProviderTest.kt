@@ -4,6 +4,12 @@ import com.aetherai.app.data.ChatMessage
 import com.aetherai.app.data.LocalAcceleratorMode
 import com.aetherai.app.data.LocalEngineHolder
 import com.aetherai.app.data.LocalDeviceProvider
+import kotlinx.coroutines.yield
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.async
+import kotlinx.coroutines.CompletableDeferred
+import com.aetherai.app.data.LocalModelDownloadGate
+import com.aetherai.app.data.LocalModelDeletionGate
 import com.aetherai.app.data.ProviderCatalog
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -36,6 +42,23 @@ class LocalDeviceProviderTest {
 
         val cpuChain = LocalDeviceProvider.buildBackendCandidates(LocalAcceleratorMode.CPU)
         assertEquals(listOf(LocalAcceleratorMode.CPU), cpuChain)
+    }
+
+    @Test
+    fun genericQwenStarterSkipsNpuEvenOnQualcommDevices() {
+        val autoChain = LocalDeviceProvider.buildBackendCandidates(
+            LocalAcceleratorMode.AUTO,
+            socHint = "Qualcomm SM8550",
+            supportsNpu = false
+        )
+        assertEquals(listOf(LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU), autoChain)
+
+        val requestedNpuChain = LocalDeviceProvider.buildBackendCandidates(
+            LocalAcceleratorMode.NPU,
+            socHint = "Qualcomm SM8550",
+            supportsNpu = false
+        )
+        assertEquals(listOf(LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU), requestedNpuChain)
     }
 
     @Test
@@ -101,4 +124,100 @@ class LocalDeviceProviderTest {
             "/nonexistent/path/model.litertlm"
         ))
     }
+    @Test
+    fun starterModelCatalogMatchesPinnedDownloadArtifact() {
+        assertEquals("qwen3_0.6b_nothink_q4_block32_ekv1280.litertlm", LocalDeviceProvider.STARTER_MODEL_FILE_NAME)
+        assertEquals(347_251_840L, LocalDeviceProvider.STARTER_MODEL_SIZE_BYTES)
+        assertEquals(
+            LocalDeviceProvider.STARTER_MODEL_FILE_NAME,
+            LocalDeviceProvider.matchCatalogByFileName(LocalDeviceProvider.STARTER_MODEL_FILE_NAME)?.fileNameHint
+        )
+        assertEquals(
+            LocalDeviceProvider.STARTER_MODEL_SIZE_BYTES,
+            LocalDeviceProvider.matchCatalogByFileName(LocalDeviceProvider.STARTER_MODEL_FILE_NAME)?.approxSizeBytes
+        )
+    }
+
+    @Test
+    fun starterModelDownloadRedirectsRequireApprovedHttpsHostsAndPorts() {
+        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "huggingface.co", -1))
+        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "cas-server.xethub.hf.co", 443))
+        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "cas-server.xethub-eu.hf.co", 443))
+        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "transfer.xethub.hf.co", 443))
+        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "transfer.xethub-eu.hf.co", 443))
+        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "us.aws.cdn.hf.co", 443))
+        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "us.gcp.cdn.hf.co", 443))
+        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "cdn-lfs-us-1.hf.co", 443))
+        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "cdn-lfs-eu-1.hf.co", 443))
+        assertTrue(!LocalDeviceProvider.isStarterModelRedirectAllowed("http", "huggingface.co", 80))
+        assertTrue(!LocalDeviceProvider.isStarterModelRedirectAllowed("https", "attacker.example", 443))
+        assertTrue(!LocalDeviceProvider.isStarterModelRedirectAllowed("https", "huggingface.co", 8443))
+        // Legacy endpoints are deliberately not accepted unless the current official
+        // Hugging Face host list is reviewed and updated.
+        assertTrue(!LocalDeviceProvider.isStarterModelRedirectAllowed("https", "cas-bridge.xethub.hf.co", 443))
+        assertTrue(!LocalDeviceProvider.isStarterModelRedirectAllowed("https", "cdn-lfs.huggingface.co", 443))
+    }
+
+    @Test
+    fun starterModelDownloadRequiresUnmeteredNetworkUnlessOwnerAllowsMetered() {
+        assertTrue(!LocalDeviceProvider.isStarterDownloadNetworkAllowed(isUnmetered = false, allowMetered = false))
+        assertTrue(LocalDeviceProvider.isStarterDownloadNetworkAllowed(isUnmetered = true, allowMetered = false))
+        assertTrue(LocalDeviceProvider.isStarterDownloadNetworkAllowed(isUnmetered = false, allowMetered = true))
+    }
+
+    @Test
+    fun starterModelDownloadGateSerializesConcurrentTransfers() = runBlocking {
+        val gate = LocalModelDownloadGate()
+        val firstStarted = CompletableDeferred<Unit>()
+        val finishFirst = CompletableDeferred<Unit>()
+        val secondStarted = CompletableDeferred<Unit>()
+
+        val first = async {
+            gate.withExclusiveDownload {
+                firstStarted.complete(Unit)
+                finishFirst.await()
+                "first"
+            }
+        }
+        firstStarted.await()
+
+        val second = async {
+            gate.withExclusiveDownload {
+                secondStarted.complete(Unit)
+                "second"
+            }
+        }
+        yield()
+        assertTrue(!secondStarted.isCompleted)
+
+        finishFirst.complete(Unit)
+        assertEquals("first", first.await())
+        assertEquals("second", second.await())
+        assertTrue(secondStarted.isCompleted)
+    }
+
+    @Test
+    fun deletingModelWaitsUntilNativeEngineShutdownCompletes() = runBlocking {
+        val gate = LocalModelDeletionGate()
+        val engineClosed = CompletableDeferred<Unit>()
+        var fileDeleted = false
+
+        val deletion = async {
+            gate.afterEngineClose(
+                awaitEngineClose = { engineClosed.await() },
+                deleteFile = {
+                    fileDeleted = true
+                    true
+                }
+            )
+        }
+
+        yield()
+        assertTrue(!fileDeleted)
+        engineClosed.complete(Unit)
+        assertTrue(deletion.await())
+        assertTrue(fileDeleted)
+    }
+
+
 }
