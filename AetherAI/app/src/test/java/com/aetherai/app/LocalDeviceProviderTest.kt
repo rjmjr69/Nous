@@ -44,6 +44,23 @@ class LocalDeviceProviderTest {
     }
 
     @Test
+    fun genericQwenStarterSkipsNpuEvenOnQualcommDevices() {
+        val autoChain = LocalDeviceProvider.buildBackendCandidates(
+            LocalAcceleratorMode.AUTO,
+            socHint = "Qualcomm SM8550",
+            supportsNpu = false
+        )
+        assertEquals(listOf(LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU), autoChain)
+
+        val requestedNpuChain = LocalDeviceProvider.buildBackendCandidates(
+            LocalAcceleratorMode.NPU,
+            socHint = "Qualcomm SM8550",
+            supportsNpu = false
+        )
+        assertEquals(listOf(LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU), requestedNpuChain)
+    }
+
+    @Test
     fun localRuntimeAvailabilityMatchesFlavorImplementation() {
         val provider = LocalDeviceProvider(
             appContext = org.robolectric.RuntimeEnvironment.getApplication(),
