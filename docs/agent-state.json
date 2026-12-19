@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-19T01:30:00Z",
+  "updated_at_utc": "2026-12-19T01:35:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -39,7 +39,7 @@
     "pr": 238,
     "url": "https://github.com/rjmjr69/Nous/pull/238",
     "branch": "build381/recovery-candidate-20261218",
-    "head_sha": "fcf5570cb5f9e379581abb72af1d28b5a36177ae",
+    "head_sha": "8543e62ffdde97b638bb8d7ad1eb19872e9c5c7a",
     "code_head_before_ledger_commit": "fcf5570cb5f9e379581abb72af1d28b5a36177ae",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
@@ -54,26 +54,26 @@
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly and size",
         "status": "queued",
-        "head_sha": "fcf5570cb5f9e379581abb72af1d28b5a36177ae",
-        "note": "Prior run 50423911698 stopped at source verification because it checks out the PR merge ref and the Python acceptance contract failed before Gradle. Updated contract adds single-flight stream assertion; fresh run required."
+        "head_sha": "8543e62ffdde97b638bb8d7ad1eb19872e9c5c7a",
+        "note": "Fresh exact-head workflow must validate this final PR head; prior results are historical."
       },
       {
         "name": "Process-death/no-replay",
-        "status": "success",
-        "head_sha": "fcf5570cb5f9e379581abb72af1d28b5a36177ae",
-        "note": "Run 50423911608 passed on prior code head f7ab6bca; process-death behavior was unchanged by stream serialization, but rerun exact head."
+        "status": "queued",
+        "head_sha": "8543e62ffdde97b638bb8d7ad1eb19872e9c5c7a",
+        "note": "Fresh exact-head workflow must validate this final PR head; prior results are historical."
       },
       {
         "name": "Docs hygiene",
-        "status": "success",
-        "head_sha": "fcf5570cb5f9e379581abb72af1d28b5a36177ae",
-        "note": "Run 50423911568 passed before this docs update; rerun exact head."
+        "status": "queued",
+        "head_sha": "8543e62ffdde97b638bb8d7ad1eb19872e9c5c7a",
+        "note": "Fresh exact-head workflow must validate this final PR head; prior results are historical."
       },
       {
         "name": "Agent continuity",
-        "status": "failure",
-        "head_sha": "fcf5570cb5f9e379581abb72af1d28b5a36177ae",
-        "note": "Run 50423911616 failed because active candidate status/check status strings were outside the validator's allowed enum. Corrected ledger to use allowed states; rerun exact head."
+        "status": "queued",
+        "head_sha": "8543e62ffdde97b638bb8d7ad1eb19872e9c5c7a",
+        "note": "Fresh exact-head workflow must validate this final PR head; prior results are historical."
       }
     ],
     "owner_gates": [
@@ -1980,9 +1980,9 @@
     "date": "2026-12-19",
     "pr": 238,
     "branch": "build381/recovery-candidate-20261218",
-    "branch_head": "fcf5570cb5f9e379581abb72af1d28b5a36177ae",
-    "summary": "Independent Firecrawl review found concurrent streamReply collectors could overwrite the single activeConversation slot and permit premature Engine close during unload. Added per-session Mutex around the full stream lifetime so only one Conversation uses the Engine; queued collectors re-check session identity/closing after acquiring the lock and cancel if unload invalidated it. Regression contract asserts mutex declaration and use. Also corrected ledger status/check enums that caused continuity gate failure. Earlier process-death and docs hygiene passed on previous head; exact-head reruns required.",
-    "validation": "No Android compilation, APK or device validation yet. New exact-head Full/Lite, process-death, docs hygiene and continuity checks required. Independent audit is incomplete due agent credit limit, but its concrete findings were captured."
+    "branch_head": "8543e62ffdde97b638bb8d7ad1eb19872e9c5c7a",
+    "summary": "Independent Firecrawl review found concurrent streamReply collectors could overwrite the single activeConversation slot and permit premature Engine close during unload. Added per-session Mutex around the full stream lifetime so only one Conversation uses the Engine; queued collectors re-check session identity/closing after acquiring the lock and cancel if unload invalidated it. Regression contract asserts mutex declaration and use. Also corrected ledger status/check enums that caused continuity gate failure. Earlier process-death and docs hygiene passed on previous head; exact-head reruns required. Per-session Mutex serializes streamReply across each Conversation lifetime, and acceptance-contract assertions cover it. Continuity ledger enum values corrected.",
+    "validation": "No Gradle compile or APK validation yet. Fresh exact-head workflows queued; independent static audit was incomplete due credit limit."
   },
   "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
   "handset_compatibility_research": {
