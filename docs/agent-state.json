@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-19T01:10:00Z",
+  "updated_at_utc": "2026-12-19T00:52:23Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -39,12 +39,12 @@
     "pr": 238,
     "url": "https://github.com/rjmjr69/Nous/pull/238",
     "branch": "build381/recovery-candidate-20261218",
-    "head_sha": "d8eab86104abe41bfff47d1564b6b6f176960235",
-    "code_head_before_ledger_commit": "93fb3a1aba66fa3cabefe45b7bbdd842f7a0c1cd",
+    "head_sha": "5c0bd3e2f80e898ef3773df5f0606c03acd07c91",
+    "code_head_before_ledger_commit": "5c0bd3e2f80e898ef3773df5f0606c03acd07c91",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "main_is_ancestor": true,
-    "purpose": "Build381 recovery candidate plus isolated owner-controlled Qwen3 starter download; no GUI branch or Kilo runtime feature imported.",
+    "purpose": "Build381 recovery candidate plus explicit-owner Qwen3 starter download, exact Hugging Face redirect allowlist, model catalog alignment and serialized LiteRT-LM lifecycle; no GUI branch or Kilo runtime feature imported.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "ahead_behind": {
       "ahead": 47,
@@ -54,27 +54,26 @@
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly and size",
         "status": "in_progress",
-        "head_sha": "d8eab86104abe41bfff47d1564b6b6f176960235",
-        "run_id": 50418186949
+        "head_sha": "5c0bd3e2f80e898ef3773df5f0606c03acd07c91",
+        "run_id": 50421148819
       },
       {
         "name": "Process-death/no-replay",
-        "status": "in_progress",
-        "head_sha": "d8eab86104abe41bfff47d1564b6b6f176960235",
-        "run_id": 50418186946
+        "status": "pending",
+        "head_sha": "5c0bd3e2f80e898ef3773df5f0606c03acd07c91",
+        "note": "No new exact-head run was returned; preceding pass predates the latest source changes."
       },
       {
         "name": "Docs hygiene",
-        "status": "success",
-        "head_sha": "d8eab86104abe41bfff47d1564b6b6f176960235",
-        "run_id": 50418186968
+        "status": "pending",
+        "head_sha": "5c0bd3e2f80e898ef3773df5f0606c03acd07c91",
+        "run_id": 50421148748
       },
       {
         "name": "Agent continuity",
-        "status": "failure",
-        "head_sha": "d8eab86104abe41bfff47d1564b6b6f176960235",
-        "run_id": 50418187115,
-        "note": "Validator rejected non-allowlisted evidence-state strings; enum values corrected in this ledger update."
+        "status": "queued",
+        "head_sha": "5c0bd3e2f80e898ef3773df5f0606c03acd07c91",
+        "run_id": 50421148726
       }
     ],
     "owner_gates": [
@@ -119,7 +118,7 @@
       "reason": "Build381 debug APKs are signed with the default Android Debug key; Build380 APKs use the NOUS CI Validation certificate. Android will reject an in-place update.",
       "disposition": "Keep Build380 installed and protected. Do not install Build381 over it. The original Build380 ephemeral CI private key has not been found in repository or Dropbox search."
     },
-    "next_action": "Rerun continuity after the allowed evidence-state repair; await Full/Lite and process-death gates on the exact source candidate."
+    "next_action": "Collect exact-head Android, Docs and Continuity outcomes; run process-death/no-replay on this code head; fix failures; retrieve and verify the Full/Lite APK artifacts and signing identity."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -488,7 +487,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Promote the isolated port commit to PR #238's main-targeted branch and run exact-head Full/Lite, lint, R8/size, process-death, docs and continuity checks. Preserve Build380; recover its original signing key or obtain explicit owner-approved migration before replacement.",
+  "next_action": "Collect exact-head Android, Docs and Continuity results for Build381 code head 5c0bd3e2f80e898ef3773df5f0606c03acd07c91; obtain a fresh process-death/no-replay result, then verify the produced Full/Lite artifacts and keep Build380 protected.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -1677,6 +1676,71 @@
       "last_checked_at": "2026-12-18T23:08:00Z",
       "next_action": "Exact-head continuity passed before signing evidence documentation update.",
       "started_at": "2026-12-18T22:33:54Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "50421148819",
+      "branch": "build381/recovery-candidate-20261218",
+      "head_sha": "5c0bd3e2f80e898ef3773df5f0606c03acd07c91",
+      "workflow": "NOUS Android CI — committed source",
+      "status": "in_progress",
+      "job_ids": [
+        "155564003169"
+      ],
+      "started_at": "2026-12-19T00:52:23Z",
+      "next_action": "Validate Full/Lite unit tests, lint, R8, APK size, metadata, SBOM and artifact upload on the Qwen3 runtime/catalog patch."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50421148748",
+      "branch": "build381/recovery-candidate-20261218",
+      "head_sha": "5c0bd3e2f80e898ef3773df5f0606c03acd07c91",
+      "workflow": "Docs hygiene",
+      "status": "pending",
+      "job_ids": [],
+      "started_at": "2026-12-19T00:52:23Z",
+      "next_action": "Validate updated Build381 changelog, handoff and agent-state ledger."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50421148726",
+      "branch": "build381/recovery-candidate-20261218",
+      "head_sha": "5c0bd3e2f80e898ef3773df5f0606c03acd07c91",
+      "workflow": "NOUS Agent Continuity Gate",
+      "status": "queued",
+      "job_ids": [],
+      "started_at": "2026-12-19T00:52:23Z",
+      "next_action": "Validate the exact-head agent-state evidence and continuity pointers."
+    },
+    {
+      "kind": "firecrawl_agent",
+      "id": "01a28bc5-7e9e-72da-90cb-c47362b586c4",
+      "branch": "external-research",
+      "head_sha": null,
+      "workflow": "Qwen3/LiteRT-LM and Gemini Nano architecture audit",
+      "status": "failure",
+      "started_at": "2026-12-19T00:52:23Z",
+      "next_action": "Broad pass stopped at the credit cap with an incomplete partial result; do not treat as completed independent review."
+    },
+    {
+      "kind": "firecrawl_agent",
+      "id": "01a28bc6-d01e-747d-bc7a-a3969e88b078",
+      "branch": "external-research",
+      "head_sha": null,
+      "workflow": "Narrow Qwen3 artifact and Samsung Nano verification",
+      "status": "in_progress",
+      "started_at": "2026-12-19T00:52:23Z",
+      "next_action": "Poll for exact Hugging Face artifact metadata, checksum publication and Samsung Gemini Nano device support."
+    },
+    {
+      "kind": "firecrawl_agent",
+      "id": "01a28bc7-a213-71ed-96b9-dd94cd23fd90",
+      "branch": "external-research",
+      "head_sha": null,
+      "workflow": "Primary-source constrained Qwen3 and Android AI verification",
+      "status": "in_progress",
+      "started_at": "2026-12-19T00:52:23Z",
+      "next_action": "Poll constrained primary-source research and review result before claiming completion."
     }
   ],
   "deferred_workstreams": [
@@ -1765,9 +1829,9 @@
           "continuity": "50421148726"
         },
         "status": "starter_downloader_and_runtime_lifecycle_ported_exact_head_validation_pending",
-        "android": "pending",
+        "android": "in_progress",
         "size_gate": "pending",
-        "process_death": "rerun_required"
+        "process_death": "pending_exact_head_run"
       }
     ],
     "integration_status": "No merge or release. Build380 remains the working owner-tested installation. Build381 debug Lite is 1,843,067 bytes over budget; process-death, docs and continuity passed. No Build381 APK artifact was published."
@@ -1942,7 +2006,7 @@
       "lite_size_budget_bytes": 29360128,
       "signing_verification": "blocked_build380_certificate_mismatch",
       "code_head_sha": "5c0bd3e2f80e898ef3773df5f0606c03acd07c91",
-      "process_death": "rerun_required_after_latest_source_changes"
+      "process_death": "pending_exact_head_run"
     },
     {
       "pr": 239,
