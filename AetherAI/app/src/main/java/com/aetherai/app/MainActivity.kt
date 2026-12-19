@@ -1542,9 +1542,19 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                                 TextButton(
                                     onClick = {
                                         scope.launch {
-                                            val deleted = scope.launch {
                                             val deleted = LocalDeviceProvider.deleteImportedModel(fileInfo.absolutePath)
                                             if (deleted && localModelPath == fileInfo.absolutePath) {
+                                                localModelPath = ""
+                                                prefs.edit().remove("local_model_path").apply()
+                                            }
+                                            importedLocalModels = LocalDeviceProvider.listImportedModels(context)
+                                            localEngineStatus = if (deleted) {
+                                                LocalEngineHolder.currentStatusLabel()
+                                            } else {
+                                                "Model kept: native engine shutdown did not complete."
+                                            }
+                                        }
+                                    }) {
                                                 localModelPath = ""
                                                 prefs.edit().remove("local_model_path").apply()
                                             }
