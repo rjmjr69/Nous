@@ -1,46 +1,55 @@
 ## Outcome
-What user-visible or engineering outcome does this PR deliver?
+What single user-visible or engineering outcome does this PR deliver?
 
-## Workstream continuity
-- Existing issue / PR / branch resumed:
+## Existing workstream and continuity
+- Existing issue / PR / branch searched and resumed:
+- If new branch: why no existing workstream was suitable:
 - Branch:
 - Exact head SHA:
-- Base SHA:
-- Unique commits preserved:
+- Base branch and current base SHA:
+- Unique commits preserved / superseded destination:
 
-## Scope
+## Scope and reuse
+- Existing production component(s) reused:
 - Files/modules changed:
 - Explicitly out of scope:
+- Why a new implementation was necessary (if applicable):
 
-## Security and privacy
-- Security invariants touched:
-- Threats considered:
-- Tests proving the boundary:
-- Permissions / network / data migration impact:
+## Security, privacy and compatibility
+- Invariants and threats considered:
+- Tests proving the boundaries:
+- Permissions, network egress, data migration and storage impact:
+- Rollback / recovery plan:
 
-## Verification on this exact head
-- [ ] Agent continuity ledger validator and regression tests
-- [ ] NOUS Agent Continuity Gate (when docs/governance paths are changed)
-## Verification on this exact head
-- [ ] Full tests
-- [ ] Lite tests
+## Exact-head verification
+- [ ] Full tests (when app/build inputs change)
+- [ ] Lite tests (when app/build inputs change)
 - [ ] Android lint
 - [ ] R8 / minified build
-- [ ] Full and Lite APK assembly
-- [ ] APK size budgets
-- [ ] Process-death / durable-state tests (when relevant)
-- [ ] Secret / artifact inspection
-- [ ] GUI responsive/accessibility tests (when relevant)
-- Exact workflow run IDs:
+- [ ] Full/Lite APK assembly and size budgets
+- [ ] Process-death/no-replay tests when relevant
+- [ ] Docs hygiene and continuity when docs/governance change
+- [ ] Workflow YAML, triggers, permissions and action-pin validation when workflows change
+- [ ] Active-path UI, responsive, accessibility and state-restoration tests when UI changes
+- [ ] Artifact/secret inspection
+- Exact workflow run IDs and job IDs:
 - Exact commit SHA tested:
+- Skipped/not-applicable gates and reasons:
 
-## Integration and delivery
-- [ ] PR diff reviewed; no unrelated work lost
-- [ ] No stale-head checks
-- [ ] Merge SHA recorded after merge
-- [ ] Resulting main CI passed
-- [ ] Artifact source SHA, IDs, package/versionCode and SHA-256 recorded
-- [ ] Device acceptance recorded or explicitly owner-gated
+## Review and integration
+- [ ] Complete diff reviewed
+- [ ] Blocking threads resolved or dispositioned
+- [ ] Independent human approval (author cannot approve own PR)
+- [ ] Reconciled against current live main; ahead/behind and merge base recorded
+- [ ] No stale-head checks/artifacts
+- [ ] Merge SHA recorded
+- [ ] Required post-merge main workflow passed on that exact SHA
+
+## Artifact and device acceptance
+- [ ] Mainline artifact source SHA verified
+- [ ] Full/Lite package, versionName/versionCode, bytes, SHA-256 and signing state recorded
+- [ ] Owner device/OS, installed APK hash, test steps and result recorded
+- [ ] If device test pending, name the owner gate
 
 ## Rollback
-How to revert safely, including data/schema compatibility.
+How to revert safely and preserve recoverable user data/state.
