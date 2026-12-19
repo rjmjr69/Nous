@@ -1017,3 +1017,14 @@ External research sources: https://huggingface.co/litert-community/Qwen3-0.6B-in
 - Removed the hard-coded override so each imported artifact supplies its own compatible context limit. This is safer than hard-coding 1280 globally, because other model files can have different cache sizes.
 - Added a source-contract regression check for no hard-coded 2048 override and for optional `libvndksupport.so` + `libOpenCL.so` declarations. The GPU library declaration was added in code commit `043f39ee0684a56e70b42bce2fb1acb202523941`.
 - Current Build381 source still requires fresh exact-head Android Full/Lite tests, process-death/no-replay, artifact metadata/hash/signature verification and owner handset acceptance. Build380 remains protected because signing differs.
+
+
+## Build381 LiteRT-LM lifecycle audit and fixes — 2026-12-19
+
+A Firecrawl source-only audit of `LocalEngineHolder.kt` identified three actionable defects: (1) unload could close the engine between session acquisition and first flow collection; (2) unload did not actively cancel an in-flight generation; and (3) cancellation during blocking initialization could be swallowed as a backend failure and leave an initialized orphan engine.
+
+The candidate now guards session validity immediately before conversation creation on the owner dispatcher; marks sessions closing and cancels the active Conversation during unload; closes the Engine only after the Conversation's `use` block has exited; waits for old engine closure before replacement initialization; and explicitly propagates initialization cancellation, closing only engines whose initialization completed successfully. Regression source-contract tests were added for these behaviors.
+
+Source commits: `1a5bcd90a7f575f4081c1f87519a5c43aae48ccd`, `4ab45c65299e527731d29d76be5cb9571f332c71`, `7b323bde249151771563a0018daf812d7fb85fe8`. The external reviewer has been assigned a second pass against the patched source. Exact-head Android Full/Lite CI, process-death/no-replay, docs hygiene and continuity validation remain required; no runtime or device success is claimed from the source audit.
+
+Reference: https://developer.android.com/agents/skills/device-ai/litert/litert-lm/skill
