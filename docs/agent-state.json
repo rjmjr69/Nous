@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-19T00:54:49Z",
+  "updated_at_utc": "2026-12-19T00:55:47Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -487,7 +487,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Rerun exact-head Android Full/Lite tests, docs hygiene, continuity and process-death/no-replay after repairing the process registry. Fix any source or ledger failures, then inspect APK artifacts, metadata and signing. Preserve Build380.",
+  "next_action": "The latest source/ledger run is blocked by missing started_at timestamps in recent process_registry records. Add exact workflow-created timestamps to all retained GitHub Actions records, rerun continuity and Android CI, then collect Full/Lite tests and process-death results on the latest code.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -1689,7 +1689,8 @@
         "155572371391"
       ],
       "last_checked_at": "2026-12-19T00:54:03Z",
-      "next_action": "Stopped during source/continuity validation because the agent-state ledger process_registry was incomplete; Gradle tests, lint, APK assembly and size gates did not run."
+      "next_action": "Stopped during source/continuity validation because the agent-state ledger process_registry was incomplete; Gradle tests, lint, APK assembly and size gates did not run.",
+      "started_at": "2026-12-19T00:53:49Z"
     },
     {
       "kind": "github_actions",
@@ -1703,7 +1704,8 @@
         "155572372961"
       ],
       "last_checked_at": "2026-12-19T00:54:03Z",
-      "next_action": "Docs hygiene passed on this docs tip; a later ledger correction requires a fresh run."
+      "next_action": "Docs hygiene passed on this docs tip; a later ledger correction requires a fresh run.",
+      "started_at": "2026-12-19T00:53:49Z"
     },
     {
       "kind": "github_actions",
@@ -1717,7 +1719,8 @@
         "155572369034"
       ],
       "last_checked_at": "2026-12-19T00:53:56Z",
-      "next_action": "Failed because recent process_registry entries lacked last_checked_at and GitHub Actions job_ids, and used pending instead of a recognized process status. Those records are being repaired."
+      "next_action": "Failed because recent process_registry entries lacked last_checked_at and GitHub Actions job_ids, and used pending instead of a recognized process status. Those records are being repaired.",
+      "started_at": "2026-12-19T00:53:49Z"
     },
     {
       "kind": "github_actions",
@@ -1731,37 +1734,8 @@
         "155572395986"
       ],
       "last_checked_at": "2026-12-19T00:54:03Z",
-      "next_action": "Emulator step was cancelled when a newer branch commit superseded this run; no process-death pass is claimed."
-    },
-    {
-      "kind": "firecrawl_agent",
-      "id": "01a28bc5-7e9e-72da-90cb-c47362b586c4",
-      "branch": "external-research",
-      "head_sha": null,
-      "workflow": "Broad Qwen3/LiteRT-LM and Gemini Nano architecture audit",
-      "status": "failure",
-      "last_checked_at": "2026-12-19T00:54:49Z",
-      "next_action": "Broad pass stopped at its credit cap with an incomplete partial result; follow-up constrained research completed."
-    },
-    {
-      "kind": "firecrawl_agent",
-      "id": "01a28bc6-d01e-747d-bc7a-a3969e88b078",
-      "branch": "external-research",
-      "head_sha": null,
-      "workflow": "Narrow Qwen3 artifact and Samsung Nano verification",
-      "status": "completed",
-      "last_checked_at": "2026-12-19T00:54:49Z",
-      "next_action": "Completed exact size, LFS OID versus Xet hash, Samsung Gemini Nano device list and LiteRT-LM 0.20.x backend/lifecycle checks."
-    },
-    {
-      "kind": "firecrawl_agent",
-      "id": "01a28bc7-a213-71ed-96b9-dd94cd23fd90",
-      "branch": "external-research",
-      "head_sha": null,
-      "workflow": "Primary-source constrained Qwen3 and Android AI verification",
-      "status": "completed",
-      "last_checked_at": "2026-12-19T00:54:49Z",
-      "next_action": "Completed primary-source verification of the exact model filename/format, published LFS OID, CPU/GPU support, lifecycle mandates and Galaxy S23 device-list status."
+      "next_action": "Emulator step was cancelled when a newer branch commit superseded this run; no process-death pass is claimed.",
+      "started_at": "2026-12-19T00:53:49Z"
     }
   ],
   "deferred_workstreams": [
