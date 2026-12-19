@@ -4,6 +4,11 @@ import com.aetherai.app.data.ChatMessage
 import com.aetherai.app.data.LocalAcceleratorMode
 import com.aetherai.app.data.LocalEngineHolder
 import com.aetherai.app.data.LocalDeviceProvider
+import kotlinx.coroutines.yield
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.async
+import kotlinx.coroutines.CompletableDeferred
+import com.aetherai.app.data.LocalModelDownloadGate
 import com.aetherai.app.data.ProviderCatalog
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -101,4 +106,52 @@ class LocalDeviceProviderTest {
             "/nonexistent/path/model.litertlm"
         ))
     }
+    @Test
+    fun starterModelDownloadRedirectsRequireApprovedHttpsHostsAndPorts() {
+        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "huggingface.co", -1))
+        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "cdn-lfs.huggingface.co", 443))
+        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "cas-bridge.xethub.hf.co", 443))
+        assertTrue(!LocalDeviceProvider.isStarterModelRedirectAllowed("http", "huggingface.co", 80))
+        assertTrue(!LocalDeviceProvider.isStarterModelRedirectAllowed("https", "attacker.example", 443))
+        assertTrue(!LocalDeviceProvider.isStarterModelRedirectAllowed("https", "huggingface.co", 8443))
+    }
+
+    @Test
+    fun starterModelDownloadRequiresUnmeteredNetworkUnlessOwnerAllowsMetered() {
+        assertTrue(!LocalDeviceProvider.isStarterDownloadNetworkAllowed(isUnmetered = false, allowMetered = false))
+        assertTrue(LocalDeviceProvider.isStarterDownloadNetworkAllowed(isUnmetered = true, allowMetered = false))
+        assertTrue(LocalDeviceProvider.isStarterDownloadNetworkAllowed(isUnmetered = false, allowMetered = true))
+    }
+
+    @Test
+    fun starterModelDownloadGateSerializesConcurrentTransfers() = runBlocking {
+        val gate = LocalModelDownloadGate()
+        val firstStarted = CompletableDeferred<Unit>()
+        val finishFirst = CompletableDeferred<Unit>()
+        val secondStarted = CompletableDeferred<Unit>()
+
+        val first = async {
+            gate.withExclusiveDownload {
+                firstStarted.complete(Unit)
+                finishFirst.await()
+                "first"
+            }
+        }
+        firstStarted.await()
+
+        val second = async {
+            gate.withExclusiveDownload {
+                secondStarted.complete(Unit)
+                "second"
+            }
+        }
+        yield()
+        assertTrue(!secondStarted.isCompleted)
+
+        finishFirst.complete(Unit)
+        assertEquals("first", first.await())
+        assertEquals("second", second.await())
+        assertTrue(secondStarted.isCompleted)
+    }
+
 }
