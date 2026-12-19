@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-19T11:55:00Z",
+  "updated_at_utc": "2026-12-19T12:15:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -39,7 +39,7 @@
     "pr": 238,
     "url": "https://github.com/rjmjr69/Nous/pull/238",
     "branch": "build381/recovery-candidate-20261218",
-    "head_sha": "d947ad8852c4d0c5d46bbe9aae2c36fa9932382e",
+    "head_sha": "90ab0325bf57e3a3795b0297cb9ccc33a4c5c88f",
     "code_head_before_ledger_commit": "fcf5570cb5f9e379581abb72af1d28b5a36177ae",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
@@ -52,28 +52,32 @@
     },
     "checks": [
       {
-        "name": "Android Full/Lite tests, lint, R8, APK assembly and size",
-        "status": "failure",
-        "head_sha": "d947ad8852c4d0c5d46bbe9aae2c36fa9932382e",
-        "note": "Workflow 50438090934 stopped at agent-state validation before Gradle; no Android compile/test result."
+        "name": "Android Full/Lite tests, lint, R8, APK assembly and supply-chain",
+        "status": "success",
+        "run_id": "50483717167",
+        "head_sha": "90ab0325bf57e3a3795b0297cb9ccc33a4c5c88f",
+        "note": "Exact-head Build381 run 4663 passed all 33 steps; Full/Lite unit tests, lint, APK assembly/metadata, source archive, SBOM, OSV scan, diagnostics and APK upload completed."
       },
       {
         "name": "Process-death/no-replay",
         "status": "success",
-        "head_sha": "d947ad8852c4d0c5d46bbe9aae2c36fa9932382e",
-        "note": "Workflow 50438091053 passed exact recorded head."
+        "run_id": "50483717187",
+        "head_sha": "90ab0325bf57e3a3795b0297cb9ccc33a4c5c88f",
+        "note": "Exact-head emulator process-death/no-replay test completed successfully."
       },
       {
         "name": "Docs hygiene",
         "status": "success",
-        "head_sha": "d947ad8852c4d0c5d46bbe9aae2c36fa9932382e",
-        "note": "Workflow 50438090949 passed exact recorded head."
+        "run_id": "50483717142",
+        "head_sha": "90ab0325bf57e3a3795b0297cb9ccc33a4c5c88f",
+        "note": "Exact-head documentation hygiene passed."
       },
       {
         "name": "Agent continuity",
-        "status": "failure",
-        "head_sha": "d947ad8852c4d0c5d46bbe9aae2c36fa9932382e",
-        "note": "Workflow 50438090910 rejected unsupported status AWAITING_EXACT_HEAD_REVALIDATION; changing to allowed BLOCKED evidence state."
+        "status": "success",
+        "run_id": "50483717145",
+        "head_sha": "90ab0325bf57e3a3795b0297cb9ccc33a4c5c88f",
+        "note": "Exact-head continuity gate passed."
       }
     ],
     "owner_gates": [
@@ -83,32 +87,27 @@
       "Complete independent review and current-main integration gates."
     ],
     "artifacts": {
-      "status": "VERIFIED_DEBUG_TEST_ONLY",
-      "merge_ref_source_commit": "511c0ee458ac320b5cca0e6724e8be53a8fb6de6",
-      "android_run_id": "50402592669",
-      "apk_artifact_id": "17273739654",
-      "diagnostics_artifact_id": "17274411891",
-      "supply_chain_artifact_id": "17273719845",
-      "source_archive_artifact_id": "17274856110",
+      "status": "AVAILABLE_DEBUG_TEST_ONLY_NOT_OWNER_ACCEPTED",
+      "run_id": "50483717167",
+      "apk_artifact_id": "17308014712",
+      "diagnostics_artifact_id": "17309200172",
+      "supply_chain_artifact_id": "17309006154",
+      "source_archive_artifact_id": "17308612204",
       "full": {
         "package_id": "com.aetherai.app",
         "version_name": "1.10.327",
         "version_code": 381,
-        "size_bytes": 31520794,
-        "sha256": "4d55c7784e79f99ee21d2e767584dff05c87b2c4226ebc6499d860604229328e"
+        "size_bytes": 31553570,
+        "sha256": "940ab57eb6e0016f8069e3bdcf4a11941ba689b56ce617d03264e30c565c85e"
       },
       "lite": {
         "package_id": "com.aetherai.app.lite",
         "version_name": "1.10.327-lite",
         "version_code": 381,
-        "size_bytes": 10938998,
-        "sha256": "1ffb52512622a87b22b6da8ad9fa5dab7dd4461faa29dbe4c0c851c454e1599d"
+        "size_bytes": 10955410,
+        "sha256": "9ed7c1a836edc8d449b901628cb0bc07fbedb936d47dc5b263c3ccb4cc0e6d4f"
       },
-      "zip_sha256": "f26dfef359eac5f42886473863a8117b3fde1c50d09f69563bf57a418e696d8f",
-      "sbom_components": 316,
-      "osv_findings": 0,
-      "attestation_status": "DEFERRED_UNTIL_RELEASE",
-      "documentation_checkpoint_commit": "2346efd08980daf9f3e35470b5c4d9517348cd4c"
+      "zip_sha256": "106035776c715c064c9fbd92b5307475eade09ba0eb67455b8ec8d2d95d3f015"
     },
     "signing_compatibility": {
       "status": "FAILED_INCOMPATIBLE",
@@ -118,7 +117,13 @@
       "reason": "Build381 debug APKs are signed with the default Android Debug key; Build380 APKs use the NOUS CI Validation certificate. Android will reject an in-place update.",
       "disposition": "Keep Build380 installed and protected. Do not install Build381 over it. The original Build380 ephemeral CI private key has not been found in repository or Dropbox search."
     },
-    "next_action": "Re-run exact-head Full/Lite CI and process-death/no-replay after the Lite LocalEngineHolder.unloadAndWait API parity fix; inspect results and artifacts, complete independent lifecycle and integration reviews, preserve Build380 and do not merge or install."
+    "next_action": "Implement and test shared per-model-path coordination across inference, import, starter download replacement and deletion; stage/verify replacements before lock; await native close and atomically replace; add deterministic race tests; update handoff/state; rerun exact-head gates and obtain independent review. Preserve Build380 and do not install or merge.",
+    "blockers": [
+      "Three unresolved HIGH-severity native model-file races: import over active model; starter redownload over active model; delete racing with pre-publication getOrInitialize.",
+      "Build380 signing identity differs from Build381 CI debug identity; original Build380 private key not recovered. Keep Build380 installed and protected.",
+      "Current Build381 APK signing certificate has not yet been independently extracted from run 4663 artifact.",
+      "No Galaxy S23 owner-device acceptance; do not merge or promote."
+    ]
   },
   "component_branch_evidence": {
     "gui_pr": 155,
