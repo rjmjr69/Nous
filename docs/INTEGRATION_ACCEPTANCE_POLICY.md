@@ -80,3 +80,8 @@ The connected GitHub integration does not expose a branch-protection mutation ac
 ## Independent approval and owner acceptance — 2026-12-18
 
 Every production PR requires an independent human approval from someone other than the author; automated reviews, resolved comments and self-review do not count. Owner-visible behavior requires acceptance of the exact installed APK. Any owner-reported regression blocks promotion despite green CI. Main branch-protection/ruleset settings remain UNVERIFIED because the connected integration exposes no read or mutation action; the owner must confirm required checks, approvals, conversation resolution, direct-push restrictions and bypass policy in GitHub Settings.
+
+
+## External and specialist-agent contributions
+
+[The Specialist-Agent Execution Standard](SPECIALIST_AGENT_EXECUTION_STANDARD.md) is mandatory for every external AI, design, research, code-generation or QA contribution. Agent-generated work must be reviewed by the lead and validated on the exact source/revision. Prototype completion is not Android integration; accepted UI work must be ported to the active Compose path and pass UI/accessibility, Full/Lite, security and device gates as applicable. Agent-authored checks do not replace independent human approval.
