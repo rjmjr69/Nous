@@ -63,6 +63,23 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         self.assertIn('<uses-native-library android:name="libvndksupport.so" android:required="false" />', manifest)
         self.assertIn('<uses-native-library android:name="libOpenCL.so" android:required="false" />', manifest)
 
+    def test_litert_lm_unload_guards_first_collection_and_cancels_before_engine_close(self):
+        engine = source("AetherAI/app/src/full/java/com/aetherai/app/data/LocalEngineHolder.kt")
+        self.assertIn("cached !== this@ActiveSession || closing", engine)
+        self.assertIn("fun requestClose()", engine)
+        self.assertIn("activeConversation?.let", engine)
+        self.assertIn("conversation.cancelProcess()", engine)
+        self.assertIn("existing.closeCompleted.await()", engine)
+        self.assertIn("use{} has closed the conversation before the engine can be closed", engine)
+        self.assertIn("closeEngineIfIdle()", engine)
+
+    def test_litert_lm_initialization_rethrows_cancellation_and_closes_only_successful_engine(self):
+        engine = source("AetherAI/app/src/full/java/com/aetherai/app/data/LocalEngineHolder.kt")
+        self.assertIn("catch (error: CancellationException)", engine)
+        self.assertIn("currentCoroutineContext().ensureActive()", engine)
+        self.assertIn("if (initialized) runCatching { engine?.close() }", engine)
+        self.assertIn("Engine whose initialize() threw must not be closed", engine)
+
     def test_candidate_build_identity_is_build381(self):
         gradle = source("AetherAI/app/build.gradle.kts")
         self.assertIn("versionCode = 381", gradle)
