@@ -229,7 +229,7 @@ class LocalDeviceProvider(
                             LocalModelFileInfo(target.name, target.absolutePath, target.length())
                         )
                     }
-                    if (target.exists()) check(target.delete()) { "An unverified existing model file could not be replaced." }
+                    // Keep any previously installed model intact until the new file is fully verified.
                     val freeBytes = android.os.StatFs(context.filesDir.absolutePath).availableBytes
                     require(freeBytes >= STARTER_MODEL_SIZE_BYTES + 512L * 1024L * 1024L) {
                         "Not enough free internal storage. Keep at least 347 MB plus a 512 MB safety buffer available."
@@ -239,6 +239,18 @@ class LocalDeviceProvider(
                         "A Wi-Fi or unmetered connection is required by default. Explicitly choose the mobile-data download option to use a metered connection."
                     }
                     if (partial.exists()) partial.delete()
+                    val connectivity = context.getSystemService(ConnectivityManager::class.java)
+                        ?: error("Network status is unavailable; model download was blocked.")
+                    val downloadNetwork = connectivity.activeNetwork
+                        ?: error("No active network is available for the model download.")
+                    val initialCapabilities = connectivity.getNetworkCapabilities(downloadNetwork)
+                        ?: error("The active network cannot be validated.")
+                    require(initialCapabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) {
+                        "The active network does not provide internet access."
+                    }
+                    require(allowMetered || initialCapabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)) {
+                        "The connection became metered. Enable mobile-data download explicitly to continue."
+                    }
                     val activeConnection = (URL(STARTER_MODEL_DOWNLOAD_URL).openConnection() as HttpURLConnection).apply {
                         connectTimeout = 20_000
                         readTimeout = 45_000
@@ -297,7 +309,32 @@ class LocalDeviceProvider(
                 require(actualHash.equals(STARTER_MODEL_SHA256, ignoreCase = true)) {
                     "Model SHA-256 verification failed. The downloaded file was discarded."
                 }
-                check(partial.renameTo(target)) { "Verified model could not be moved into NOUS storage." }
+                val currentNetwork = connectivity.activeNetwork
+                require(currentNetwork == downloadNetwork) {
+                    "The network changed during download. The partial file was discarded; retry on the approved connection."
+                }
+                val currentCapabilities = currentNetwork?.let(connectivity::getNetworkCapabilities)
+                require(currentCapabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true) {
+                    "The network lost internet validation during download."
+                }
+                require(allowMetered || currentCapabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)) {
+                    "The connection became metered during download. The partial file was discarded."
+                }
+
+                // Stage the old model only after the replacement is complete and hash-verified.
+                // If promotion fails, restore the previous file before returning an error.
+                val backup = File(modelDirectory, "$STARTER_MODEL_FILE_NAME.previous")
+                if (backup.exists()) check(backup.delete()) { "A stale model backup could not be cleared." }
+                val hadPrevious = target.exists()
+                if (hadPrevious) check(target.renameTo(backup)) {
+                    "The existing model could not be safely staged for replacement."
+                }
+                val promoted = partial.renameTo(target)
+                if (!promoted) {
+                    if (hadPrevious) backup.renameTo(target)
+                    error("Verified model could not be moved into NOUS storage; the previous model was preserved.")
+                }
+                if (hadPrevious) backup.delete()
                 withContext(kotlinx.coroutines.Dispatchers.Main.immediate) {
                     onProgress(STARTER_MODEL_SIZE_BYTES, STARTER_MODEL_SIZE_BYTES)
                 }
@@ -310,6 +347,8 @@ class LocalDeviceProvider(
                 partial.delete()
                 Result.failure(failure)
             } finally {
+                // Also clean up on I/O exceptions and cancellation paths that bypass catch blocks.
+                if (partial.exists()) partial.delete()
                 cancellationRegistration?.dispose()
                 connection?.disconnect()
             }
