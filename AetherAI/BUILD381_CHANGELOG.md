@@ -218,3 +218,14 @@ The latest Build387 Qwen3 starter downloader is intentionally not included in th
 - The runtime now honors each model artifact's own metadata instead of forcing a context size that may exceed its compiled cache. This also avoids imposing Qwen3's context cap on future imported models.
 - Added a source-contract test for model-declared cache metadata and the optional GPU native-library declarations (`libvndksupport.so`, `libOpenCL.so`).
 - Sources: https://github.com/google-ai-edge/LiteRT-LM/blob/main/kotlin/java/com/google/ai/edge/litertlm/Config.kt and https://huggingface.co/litert-community/Qwen3-0.6B-int4
+
+
+## 2026-12-19 — LiteRT-LM lifecycle race hardening
+
+- External Firecrawl source audit identified three lifecycle defects: unload between session acquisition and first stream collection; unload not actively cancelling a live generation; and initialization cancellation being treated as backend failure/orphaning an initialized engine.
+- Updated `LocalEngineHolder` to validate that a session is still current immediately before conversation creation on the owner dispatcher; invalidate sessions before shutdown; actively call `cancelProcess()` during unload; defer engine close until after the active Conversation's `use` block has closed; and await prior engine close before initializing a replacement.
+- Initialization now explicitly rethrows `CancellationException`, checks coroutine activity after blocking initialization, and closes only an engine whose initialization completed successfully but whose caller was cancelled. Failed-initialize engines remain unclosed per LiteRT-LM guidance.
+- Added source-contract regression checks for unload/start protection, active-generation cancellation, conversation-before-engine close ordering, and initialization cancellation semantics.
+- Implementation commits: `1a5bcd90a7f575f4081c1f87519a5c43aae48ccd`, `4ab45c65299e527731d29d76be5cb9571f332c71`, `7b323bde249151771563a0018daf812d7fb85fe8`.
+- Independent re-audit of the fix and exact-head CI are pending. These are source changes, not proof of runtime/device validation.
+- Guidance: https://developer.android.com/agents/skills/device-ai/litert/litert-lm/skill
