@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-19T19:13:59.287Z",
+  "updated_at_utc": "2026-12-19T19:14:42.801Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -2011,25 +2011,29 @@
   "build391_downloader_repair": {
     "branch": "fix/build391-model-download-safety",
     "base_sha": "e7ec884ca8463d950c4010b65c27d4e0ef31abdd",
-    "head_sha": "9743c0a97298de00a3fd4794c415a8e1dce9b5d6",
+    "head_sha": "18b47cffd45dc93b8c093be69a730a655144e2ca",
     "status": "IN_PROGRESS_NOT_VALIDATED",
     "commits": [
       "994ac1e050230527d1adbaf0c0a0e1d429f5ffbe",
       "948b2e1a587ecaf26a327b61f96a0b02d1be0fc6",
       "461e5e909c486190fe1708fa6c72ca4c0326edb6",
-      "9743c0a97298de00a3fd4794c415a8e1dce9b5d6"
+      "9743c0a97298de00a3fd4794c415a8e1dce9b5d6",
+      "fd0b383af74dc79fe2ca88815b483abb401a542a",
+      "dddb28e7bdcd03a2670448df826dcc81868c86ee",
+      "18b47cffd45dc93b8c093be69a730a655144e2ca"
     ],
     "changes": [
       "Preserve prior model until replacement byte count and SHA-256 verify",
       "Restore prior model if verified replacement promotion fails",
       "Recheck active network identity, internet capability and metered consent before promotion",
-      "Always clean partial download in finally"
+      "Always clean partial download in finally",
+      "Downloading a model no longer auto-selects local_device or enables local fallback; owner must use the existing explicit Use action"
     ],
     "remaining_gates": [
       "Bind transfer to approved Android Network or cancel immediately on network change",
-      "Verify provider activation requires successful runtime initialization and explicit owner choice",
       "Add regression tests for prior-model preservation and cancellation cleanup",
-      "Run exact-head Full/Lite CI, process-death, docs hygiene and continuity"
+      "Run exact-head Full/Lite CI, process-death, docs hygiene and continuity",
+      "Owner/device test model download, explicit activation and fallback behavior"
     ],
     "next_action": "Run exact-head validation for this repair branch, inspect all results, then close remaining network binding/provider activation and regression-test gaps. Preserve Build380."
   }
