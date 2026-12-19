@@ -9,6 +9,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.async
 import kotlinx.coroutines.CompletableDeferred
 import com.aetherai.app.data.LocalModelDownloadGate
+import com.aetherai.app.data.LocalModelDeletionGate
 import com.aetherai.app.data.ProviderCatalog
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -194,5 +195,29 @@ class LocalDeviceProviderTest {
         assertEquals("second", second.await())
         assertTrue(secondStarted.isCompleted)
     }
+
+    @Test
+    fun deletingModelWaitsUntilNativeEngineShutdownCompletes() = runBlocking {
+        val gate = LocalModelDeletionGate()
+        val engineClosed = CompletableDeferred<Unit>()
+        var fileDeleted = false
+
+        val deletion = async {
+            gate.afterEngineClose(
+                awaitEngineClose = { engineClosed.await() },
+                deleteFile = {
+                    fileDeleted = true
+                    true
+                }
+            )
+        }
+
+        yield()
+        assertTrue(!fileDeleted)
+        engineClosed.complete(Unit)
+        assertTrue(deletion.await())
+        assertTrue(fileDeleted)
+    }
+
 
 }
