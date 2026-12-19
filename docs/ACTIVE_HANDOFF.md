@@ -976,3 +976,14 @@ Follow-up regression coverage: the pre-API-36 fail-closed test now sets both App
 ## PR #244 targeting correction — 2026-12-19
 
 PR #244 now targets `main` directly so the repository's main-targeted Android Full/Lite and process-death workflows can validate the combined source. Its head contains the Build381 recovery candidate from PR #238 plus the focused Build391 starter-download port. PR #238 remains an independent fallback reference; do not merge #238 separately if #244 passes and is selected for promotion. The base retarget itself did not trigger all path-filtered workflows, so this documentation commit intentionally creates a new pull_request synchronize event. Exact-head validation must use the resulting new SHA, not the pre-retarget SHA.
+
+
+## Build391 downloader hardening continuation — 2026-12-19
+
+- Active repair branch: `fix/build391-model-download-safety`, based on PR #244 source `e7ec884ca8463d950c4010b65c27d4e0ef31abdd`.
+- Commits: `994ac1e050230527d1adbaf0c0a0e1d429f5ffbe` and `948b2e1a587ecaf26a327b61f96a0b02d1be0fc6`.
+- Source changes: preserve existing model until replacement passes exact byte/hash verification; stage/restore old model around promotion; revalidate active network identity/internet/metered status before promotion; always clean partial files in `finally`.
+- Validation status: **NOT YET VERIFIED** on this branch. Trigger and inspect exact-head Android Full/Lite CI, process-death/no-replay, docs hygiene and continuity before any install recommendation.
+- Remaining review gates: bind the transfer to the approved Android Network or use a callback that cancels on network changes (the current identity recheck is defense-in-depth, not full socket binding); prove provider activation is not automatic on download completion; add targeted regression coverage for preserving an existing model and cancellation cleanup.
+- Keep Build380 installed. Build381/391 debug signing incompatibility remains a separate blocker; do not suggest in-place installation.
+- Next action: run exact-head CI on this repair branch, inspect compile/test output, then address any failures and the remaining network/provider lifecycle gates.
