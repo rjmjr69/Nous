@@ -38,3 +38,5 @@ This changelog records a candidate, not a release. Exact-head Full/Lite compilat
 - **Still open:** the transfer uses `HttpURLConnection` and checks network identity at promotion time; this does not bind the socket to a specific Android `Network` or prove that no brief network transition occurred and returned. Provider activation must also remain separate from download completion and require a successful runtime initialization plus owner choice. These remain review gates.
 
 - Follow-up UI correction: a successful download no longer changes the selected provider, enables local fallback, or persists `local_device` as the provider. It refreshes the model list and asks the owner to use the existing explicit **Use** action. This prevents download completion from being mistaken for successful runtime initialization.
+
+- Network-binding correction: the HTTP connection is now opened through the exact Android `Network` whose capabilities and metered status were approved before transfer. This prevents the default network changing underneath an unbound `URL.openConnection()` transfer. The post-transfer network checks remain as defense in depth.
