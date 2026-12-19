@@ -57,3 +57,8 @@ Document every material code, directive, dependency, build, workflow and securit
 ## 7. Evidence language
 
 Distinguish **IMPLEMENTED ON BRANCH**, **BRANCH CI VERIFIED**, **REVIEWED**, **MERGED**, **MAINLINE VERIFIED**, **ARTIFACT VERIFIED**, **DEVICE ACCEPTED**, **BLOCKED**, **UNVERIFIED**, **FAILED**, and **SUPERSEDED**. Report exact SHAs, run/job IDs, review state, merge SHA, artifact ID/hash and device result. Never call branch-only work integrated or a green CI result device acceptance.
+
+
+## 8. Mandatory specialist-agent execution
+
+All work MUST use coordinated specialist agents when available and materially useful. The binding [Specialist-Agent Execution Standard](SPECIALIST_AGENT_EXECUTION_STANDARD.md) defines assignment records, lane ownership, parallelism, privacy/security boundaries, review, acceptance and prototype-to-production rules. The lead agent must start actual bounded tasks, track task IDs, inspect deliverables, review exact diffs and continue independent work while long-running operations run. Delegation is not complete until its artifact and review disposition are recorded. Never claim a task was assigned or started unless the connected service confirms it.
