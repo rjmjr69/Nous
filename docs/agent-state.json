@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-19T01:12:00Z",
+  "updated_at_utc": "2026-12-19T01:16:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -39,8 +39,8 @@
     "pr": 238,
     "url": "https://github.com/rjmjr69/Nous/pull/238",
     "branch": "build381/recovery-candidate-20261218",
-    "head_sha": "317144a7ed2cf94d50af11fa7c23afa5b1755aeb",
-    "code_head_before_ledger_commit": "317144a7ed2cf94d50af11fa7c23afa5b1755aeb",
+    "head_sha": "8b994a1372e0aa75d042e2128838f46795e9ef3f",
+    "code_head_before_ledger_commit": "8b994a1372e0aa75d042e2128838f46795e9ef3f",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "main_is_ancestor": true,
@@ -54,26 +54,26 @@
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly and size",
         "status": "unverified",
-        "head_sha": "317144a7ed2cf94d50af11fa7c23afa5b1755aeb",
-        "note": "Fresh exact-head run required after lifecycle fixes and regression contracts."
+        "head_sha": "8b994a1372e0aa75d042e2128838f46795e9ef3f",
+        "note": "Fresh exact-head validation required after final lifecycle race and regression test updates."
       },
       {
         "name": "Process-death/no-replay",
         "status": "unverified",
-        "head_sha": "317144a7ed2cf94d50af11fa7c23afa5b1755aeb",
-        "note": "Fresh exact-head emulator run required after lifecycle fixes."
+        "head_sha": "8b994a1372e0aa75d042e2128838f46795e9ef3f",
+        "note": "Fresh exact-head emulator validation required."
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "head_sha": "317144a7ed2cf94d50af11fa7c23afa5b1755aeb",
-        "note": "Fresh exact-head run required after this ledger correction."
+        "head_sha": "8b994a1372e0aa75d042e2128838f46795e9ef3f",
+        "note": "Fresh exact-head docs validation required after final handoff and changelog updates."
       },
       {
         "name": "Agent continuity",
         "status": "unverified",
-        "head_sha": "317144a7ed2cf94d50af11fa7c23afa5b1755aeb",
-        "note": "Fresh exact-head run required after this ledger correction."
+        "head_sha": "8b994a1372e0aa75d042e2128838f46795e9ef3f",
+        "note": "Fresh exact-head continuity validation required after final ledger update."
       }
     ],
     "owner_gates": [
@@ -118,7 +118,7 @@
       "reason": "Build381 debug APKs are signed with the default Android Debug key; Build380 APKs use the NOUS CI Validation certificate. Android will reject an in-place update.",
       "disposition": "Keep Build380 installed and protected. Do not install Build381 over it. The original Build380 ephemeral CI private key has not been found in repository or Dropbox search."
     },
-    "next_action": "Run exact-head Full/Lite Android CI, process-death/no-replay, docs hygiene and continuity for the lifecycle fixes; inspect APK metadata, hashes, SBOM and signing before any owner install."
+    "next_action": "Run exact-head Full/Lite Android CI, process-death/no-replay, docs hygiene and continuity for the complete lifecycle remediation; inspect APK metadata, hashes, SBOM and signing before any owner install."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -487,7 +487,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Run exact-head Full/Lite Android CI and process-death/no-replay on PR #238 after lifecycle hardening and source-contract tests; resolve any failure, complete independent Firecrawl re-audit, then inspect APK metadata, hashes, SBOM and signing while preserving Build380.",
+  "next_action": "Complete independent Firecrawl re-audit of the latest lifecycle race cleanup, then run exact-head Full/Lite Android CI, process-death/no-replay, docs hygiene and continuity for PR #238; resolve failures and verify APK provenance and signing while preserving Build380.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -545,11 +545,12 @@
     }
   },
   "last_completed": {
-    "action": "Implemented the three Firecrawl-identified LiteRT-LM lifecycle fixes and added regression source contracts.",
+    "action": "Closed the follow-up cancellation handoff race in the Build381 LiteRT-LM lifecycle and added regression coverage.",
     "evidence": [
-      "PR #238 source commits: 1a5bcd90a7f575f4081c1f87519a5c43aae48ccd; 4ab45c65299e527731d29d76be5cb9571f332c71; b44e10c479eddb3e5caa1d8511442f382e55cb08; 317144a7ed2cf94d50af11fa7c23afa5b1755aeb.",
-      "Independent source-only audit job 01a28bd1-1cd7-732b-bb73-722ceb8ffff8 identified three lifecycle defects. A second independent review is in progress against the patch.",
-      "Exact-head Android and process-death checks are pending; no runtime/device validation is claimed."
+      "Latest lifecycle source commit: 0a4039b5685dfa6e2d13c837544b1986c624d4a2.",
+      "Latest source-contract regression commit: 8b994a1372e0aa75d042e2128838f46795e9ef3f.",
+      "Prior independent Firecrawl audit job 01a28bd6-a1f0-77e8-9c68-52cdee9ee5b6 confirmed the three initial defects were fixed and identified a narrow post-initialize handoff cancellation race; the latest patch adds NonCancellable owner-dispatcher cleanup.",
+      "A further independent review is in progress; no runtime/device validation is claimed."
     ]
   },
   "mainline_validation": {
@@ -1798,11 +1799,21 @@
       "kind": "firecrawl_agent",
       "id": "01a28bd6-a1f0-77e8-9c68-52cdee9ee5b6",
       "branch": "build381/recovery-candidate-20261218",
-      "head_sha": "317144a7ed2cf94d50af11fa7c23afa5b1755aeb",
-      "status": "in_progress",
+      "head_sha": "7b323bde249151771563a0018daf812d7fb85fe8",
+      "status": "completed",
       "started_at": "2026-12-19T01:07:08Z",
-      "last_checked_at": "2026-12-19T01:12:00Z",
-      "next_action": "Review the returned independent second-pass findings; patch any remaining lifecycle defect and rerun exact-head CI."
+      "last_checked_at": "2026-12-19T01:14:00Z",
+      "next_action": "Use the three fixed findings and the remaining post-initialize cancellation race as input to the latest independent review."
+    },
+    {
+      "kind": "firecrawl_agent",
+      "id": "01a28bd8-b32d-75bc-8a8e-f1ea9d0f8d2a",
+      "branch": "build381/recovery-candidate-20261218",
+      "head_sha": "0a4039b5685dfa6e2d13c837544b1986c624d4a2",
+      "status": "in_progress",
+      "started_at": "2026-12-19T01:15:00Z",
+      "last_checked_at": "2026-12-19T01:16:00Z",
+      "next_action": "Inspect the independent review result for cancellation handoff, unload/reinitialize serialization, and remaining LiteRT-LM API or close-order concerns."
     }
   ],
   "deferred_workstreams": [
