@@ -80,6 +80,10 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         self.assertIn("catch (error: CancellationException)", engine)
         self.assertIn("currentCoroutineContext().ensureActive()", engine)
         self.assertIn("if (initialized) runCatching { engine?.close() }", engine)
+        self.assertIn("var newlyPublished: ActiveSession? = null", engine)
+        self.assertIn("newlyPublished = session", engine)
+        self.assertIn("withContext(NonCancellable + ownerDispatcher)", engine)
+        self.assertIn("if (cached === orphan) cached = null", engine)
         self.assertIn("Engine whose initialize() threw must not be closed", engine)
 
     def test_candidate_build_identity_is_build381(self):
