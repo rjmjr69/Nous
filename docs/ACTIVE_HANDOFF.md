@@ -971,3 +971,8 @@ Follow-up regression coverage: the pre-API-36 fail-closed test now sets both App
 4. Download exact workflow artifact; verify package IDs, versionName/versionCode, APK size, signature/certificate and SHA-256.
 5. Owner device test on Galaxy S23: ordinary Q&A before and after model download, first-run offer, Wi-Fi download, explicit mobile-data consent path, cancellation, import existing model and narrow-screen layout.
 6. Do not merge/promote or replace Build380 until all gates and owner acceptance pass.
+
+
+## PR #244 targeting correction — 2026-12-19
+
+PR #244 now targets `main` directly so the repository's main-targeted Android Full/Lite and process-death workflows can validate the combined source. Its head contains the Build381 recovery candidate from PR #238 plus the focused Build391 starter-download port. PR #238 remains an independent fallback reference; do not merge #238 separately if #244 passes and is selected for promotion. The base retarget itself did not trigger all path-filtered workflows, so this documentation commit intentionally creates a new pull_request synchronize event. Exact-head validation must use the resulting new SHA, not the pre-retarget SHA.
