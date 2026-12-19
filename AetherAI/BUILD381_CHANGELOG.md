@@ -211,3 +211,10 @@ The latest Build387 Qwen3 starter downloader is intentionally not included in th
 - Latest application-code head including this manifest change: 043f39ee0684a56e70b42bce2fb1acb202523941.
 - Exact-head Docs hygiene and Agent Continuity passed on this head; Android Full/Lite tests and process-death/no-replay were still running at the last check.
 - Source: https://developer.android.com/agents/skills/device-ai/litert/litert-lm/skill
+
+## 2026-12-19 — Qwen3 KV-cache metadata alignment
+
+- Removed the hard-coded LiteRT-LM `maxNumTokens=2048` override from the Full runtime. The Qwen3 no-think artifact was exported with a 1,280-token KV cache; LiteRT-LM defines maxNumTokens as the total input+output KV-cache size and uses model metadata when the field is null.
+- The runtime now honors each model artifact's own metadata instead of forcing a context size that may exceed its compiled cache. This also avoids imposing Qwen3's context cap on future imported models.
+- Added a source-contract test for model-declared cache metadata and the optional GPU native-library declarations (`libvndksupport.so`, `libOpenCL.so`).
+- Sources: https://github.com/google-ai-edge/LiteRT-LM/blob/main/kotlin/java/com/google/ai/edge/litertlm/Config.kt and https://huggingface.co/litert-community/Qwen3-0.6B-int4

@@ -56,6 +56,13 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         self.assertIn("zip -qr ../release-assets/supply-chain-evidence.zip supply-chain", workflow)
         self.assertIn("release-assets/supply-chain-evidence.zip", workflow)
 
+    def test_litert_lm_uses_artifact_context_metadata_and_optional_gpu_libraries(self):
+        engine = source("AetherAI/app/src/full/java/com/aetherai/app/data/LocalEngineHolder.kt")
+        manifest = source("AetherAI/app/src/main/AndroidManifest.xml")
+        self.assertNotIn("maxNumTokens = 2048", engine)
+        self.assertIn('<uses-native-library android:name="libvndksupport.so" android:required="false" />', manifest)
+        self.assertIn('<uses-native-library android:name="libOpenCL.so" android:required="false" />', manifest)
+
     def test_candidate_build_identity_is_build381(self):
         gradle = source("AetherAI/app/build.gradle.kts")
         self.assertIn("versionCode = 381", gradle)

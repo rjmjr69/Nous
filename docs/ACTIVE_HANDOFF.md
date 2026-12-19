@@ -1010,3 +1010,10 @@ External research sources: https://huggingface.co/litert-community/Qwen3-0.6B-in
 - Added optional libvndksupport.so and libOpenCL.so native-library declarations inside the app application manifest per the official Android LiteRT-LM guidance. Both are optional to preserve installation and CPU fallback on devices without OpenCL.
 - Latest application-code head: 043f39ee0684a56e70b42bce2fb1acb202523941. Docs hygiene and continuity passed on that head; Android Full/Lite and process-death checks were still in progress when this note was written.
 - Source: https://developer.android.com/agents/skills/device-ai/litert/litert-lm/skill
+
+## 2026-12-19 — Qwen3 KV-cache metadata correction
+
+- Independent source review found the Full runtime was forcing `EngineConfig.maxNumTokens=2048`, while the exact Qwen3 no-think starter export uses `kv_cache_max_len=1280`. LiteRT-LM defines this setting as the total input+output token count / KV-cache size and documents null as using the model's metadata.
+- Removed the hard-coded override so each imported artifact supplies its own compatible context limit. This is safer than hard-coding 1280 globally, because other model files can have different cache sizes.
+- Added a source-contract regression check for no hard-coded 2048 override and for optional `libvndksupport.so` + `libOpenCL.so` declarations. The GPU library declaration was added in code commit `043f39ee0684a56e70b42bce2fb1acb202523941`.
+- Current Build381 source still requires fresh exact-head Android Full/Lite tests, process-death/no-replay, artifact metadata/hash/signature verification and owner handset acceptance. Build380 remains protected because signing differs.

@@ -124,7 +124,6 @@ object LocalEngineHolder {
                         EngineConfig(
                             modelPath = modelPath,
                             backend = backend,
-                            maxNumTokens = 2048,
                             cacheDir = context.cacheDir.absolutePath
                         )
                     ).also { it.initialize() }
