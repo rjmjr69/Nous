@@ -1048,3 +1048,12 @@ PR #244 now targets `main` directly so the repository's main-targeted Android Fu
 
 
 - CI scheduling note: the first PR workflow attempt associated with test commit `6d148b45d6b203f619bd881b11ca97b88e41aafe` started Android run `50543319544` and process-death run `50543319536`, but both jobs were cancelled before build/test steps as subsequent documentation synchronization advanced the branch. Docs hygiene `50543319554` and continuity `50543319535` passed on that intermediate head. Re-run/verify Android and process-death on the final documentation-synchronized branch head before treating the new rollback tests as validated.
+
+
+## Build391 compile failure triage and test correction — 2026-12-19
+
+- Android CI run `50543380982` on PR head `5dbc18b22bd17224530f717f8718b602f8cfcd34` failed during Full/Lite unit-test Kotlin compilation. The exact compiler diagnostic was that `createTempDir(...)` is deprecated and treated as an error by this project's Kotlin compiler. This was introduced by the newly added regression tests, not by production Kotlin source.
+- Corrected the three test fixtures to use `kotlin.io.path.createTempDirectory(...).toFile()` in commit `bd241747f1524ea0eafd4384757ea6f7f0f717c2`. This removes the compiler-blocking deprecated calls. The correction is not yet validated by CI at this checkpoint.
+- Docs hygiene run `50543381047` and continuity run `50543380990` passed on the intermediate docs-synchronized head. Process-death run `50543381020` was still running at last poll. Recheck before final reporting.
+- Latest CodeRabbit status: draft PR is not automatically reviewed; manual request comment `7874688262` exists but reviews and inline threads remain empty. No external review/approval.
+- Next: synchronize this compile fix into both continuity documents, then inspect exact-head Android Full/Lite and process-death runs; triage any further compiler/test failure before proceeding.
