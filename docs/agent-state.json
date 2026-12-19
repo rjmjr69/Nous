@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-19T01:35:00Z",
+  "updated_at_utc": "2026-12-19T03:33:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -39,13 +39,13 @@
     "pr": 238,
     "url": "https://github.com/rjmjr69/Nous/pull/238",
     "branch": "build381/recovery-candidate-20261218",
-    "head_sha": "8543e62ffdde97b638bb8d7ad1eb19872e9c5c7a",
+    "head_sha": "d947ad8852c4d0c5d46bbe9aae2c36fa9932382e",
     "code_head_before_ledger_commit": "fcf5570cb5f9e379581abb72af1d28b5a36177ae",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "main_is_ancestor": true,
     "purpose": "Build381 recovery candidate with explicit-owner Qwen3 starter download, published LFS SHA-256 pin, exact redirect policy, catalog alignment, CPU/GPU-only model backend, serialized LiteRT-LM lifecycle and optional OpenCL native-library declarations.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
+    "status": "AWAITING_EXACT_HEAD_REVALIDATION",
     "ahead_behind": {
       "ahead": 47,
       "behind": 0
@@ -53,27 +53,27 @@
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly and size",
-        "status": "queued",
-        "head_sha": "8543e62ffdde97b638bb8d7ad1eb19872e9c5c7a",
-        "note": "Fresh exact-head workflow must validate this final PR head; prior results are historical."
+        "status": "pending",
+        "head_sha": "d947ad8852c4d0c5d46bbe9aae2c36fa9932382e",
+        "note": "Lite LocalEngineHolder lifecycle API parity fix committed; rerun exact-head workflow."
       },
       {
         "name": "Process-death/no-replay",
-        "status": "queued",
-        "head_sha": "8543e62ffdde97b638bb8d7ad1eb19872e9c5c7a",
-        "note": "Fresh exact-head workflow must validate this final PR head; prior results are historical."
+        "status": "pending",
+        "head_sha": "d947ad8852c4d0c5d46bbe9aae2c36fa9932382e",
+        "note": "Prior run failed at Lite compilation; rerun exact-head emulator/process-death workflow."
       },
       {
         "name": "Docs hygiene",
-        "status": "queued",
-        "head_sha": "8543e62ffdde97b638bb8d7ad1eb19872e9c5c7a",
-        "note": "Fresh exact-head workflow must validate this final PR head; prior results are historical."
+        "status": "pending",
+        "head_sha": "d947ad8852c4d0c5d46bbe9aae2c36fa9932382e",
+        "note": "Handoff and ledger updated; rerun on exact head."
       },
       {
         "name": "Agent continuity",
-        "status": "queued",
-        "head_sha": "8543e62ffdde97b638bb8d7ad1eb19872e9c5c7a",
-        "note": "Fresh exact-head workflow must validate this final PR head; prior results are historical."
+        "status": "pending",
+        "head_sha": "d947ad8852c4d0c5d46bbe9aae2c36fa9932382e",
+        "note": "Handoff and ledger updated; rerun on exact head."
       }
     ],
     "owner_gates": [
@@ -118,7 +118,7 @@
       "reason": "Build381 debug APKs are signed with the default Android Debug key; Build380 APKs use the NOUS CI Validation certificate. Android will reject an in-place update.",
       "disposition": "Keep Build380 installed and protected. Do not install Build381 over it. The original Build380 ephemeral CI private key has not been found in repository or Dropbox search."
     },
-    "next_action": "Run exact-head Android Full/Lite tests, lint, R8 and APK size gate; rerun process-death, docs hygiene and continuity; review the serialized stream/unload implementation and verify APK metadata, SHA-256, signing and provenance. Preserve Build380."
+    "next_action": "Re-run exact-head Full/Lite CI and process-death/no-replay after the Lite LocalEngineHolder.unloadAndWait API parity fix; inspect results and artifacts, complete independent lifecycle and integration reviews, preserve Build380 and do not merge or install."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
