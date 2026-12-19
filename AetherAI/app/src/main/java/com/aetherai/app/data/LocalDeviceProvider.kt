@@ -245,7 +245,7 @@ class LocalDeviceProvider(
                     require(isStarterDownloadNetworkAllowed(isUnmetered, allowMetered)) {
                         "A Wi-Fi or unmetered connection is required by default. Explicitly choose the mobile-data download option to use a metered connection."
                     }
-                    if (partial.exists()) partial.delete()
+                    check(cleanupPartialModelDownload(partial)) { "A stale partial model download could not be removed safely." }
                     val connectivity = context.getSystemService(ConnectivityManager::class.java)
                         ?: error("Network status is unavailable; model download was blocked.")
                     val downloadNetwork = connectivity.activeNetwork
@@ -352,15 +352,17 @@ class LocalDeviceProvider(
                 }
                 Result.success(LocalModelFileInfo(target.name, target.absolutePath, target.length()))
             } catch (cancelled: CancellationException) {
-                partial.delete()
+                // Cleanup is best-effort here: never replace the owner's cancellation signal.
+                cleanupPartialModelDownload(partial)
                 throw cancelled
             } catch (failure: Exception) {
                 currentCoroutineContext().ensureActive()
-                partial.delete()
+                // The cleanup helper is shared with the regression test; keep the original failure.
+                cleanupPartialModelDownload(partial)
                 Result.failure(failure)
             } finally {
                 // Also clean up on I/O exceptions and cancellation paths that bypass catch blocks.
-                if (partial.exists()) partial.delete()
+                cleanupPartialModelDownload(partial)
                 cancellationRegistration?.dispose()
                 connection?.disconnect()
             }
