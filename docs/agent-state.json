@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-19T01:09:36Z",
+  "updated_at_utc": "2026-12-19T01:20:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -39,13 +39,13 @@
     "pr": 238,
     "url": "https://github.com/rjmjr69/Nous/pull/238",
     "branch": "build381/recovery-candidate-20261218",
-    "head_sha": "8b994a1372e0aa75d042e2128838f46795e9ef3f",
-    "code_head_before_ledger_commit": "8b994a1372e0aa75d042e2128838f46795e9ef3f",
+    "head_sha": "efc885398221313eae490f89961c23a3b02a4deb",
+    "code_head_before_ledger_commit": "efc885398221313eae490f89961c23a3b02a4deb",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "main_is_ancestor": true,
     "purpose": "Build381 recovery candidate with explicit-owner Qwen3 starter download, published LFS SHA-256 pin, exact redirect policy, catalog alignment, CPU/GPU-only model backend, serialized LiteRT-LM lifecycle and optional OpenCL native-library declarations.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
+    "status": "HANDOFF_RACE_FIX_COMMITTED_EXACT_HEAD_VALIDATION_PENDING",
     "ahead_behind": {
       "ahead": 47,
       "behind": 0
@@ -53,27 +53,27 @@
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly and size",
-        "status": "unverified",
-        "head_sha": "8b994a1372e0aa75d042e2128838f46795e9ef3f",
-        "note": "Fresh exact-head validation required after final lifecycle race and regression test updates."
+        "status": "queued_for_new_head",
+        "head_sha": "efc885398221313eae490f89961c23a3b02a4deb",
+        "note": "Prior run 50423359452 failed a stale source-contract assertion before Gradle tests. The contract now covers handoff ownership and CPU threadCount; fresh exact-head run required."
       },
       {
         "name": "Process-death/no-replay",
-        "status": "unverified",
-        "head_sha": "8b994a1372e0aa75d042e2128838f46795e9ef3f",
-        "note": "Fresh exact-head emulator validation required."
+        "status": "stale_prior_head_in_progress",
+        "head_sha": "7213cfcec15f3cdbedaca09652292696e3b88a58",
+        "note": "Run 50423359509 was still running on an earlier head; rerun required for current source."
       },
       {
         "name": "Docs hygiene",
-        "status": "unverified",
-        "head_sha": "8b994a1372e0aa75d042e2128838f46795e9ef3f",
-        "note": "Fresh exact-head docs validation required after final handoff and changelog updates."
+        "status": "queued_for_new_head",
+        "head_sha": "efc885398221313eae490f89961c23a3b02a4deb",
+        "note": "Rerun after this ledger/handoff update."
       },
       {
         "name": "Agent continuity",
-        "status": "unverified",
-        "head_sha": "8b994a1372e0aa75d042e2128838f46795e9ef3f",
-        "note": "Fresh exact-head continuity validation required after final ledger update."
+        "status": "queued_for_new_head",
+        "head_sha": "efc885398221313eae490f89961c23a3b02a4deb",
+        "note": "Rerun after this ledger/handoff update."
       }
     ],
     "owner_gates": [
@@ -118,7 +118,7 @@
       "reason": "Build381 debug APKs are signed with the default Android Debug key; Build380 APKs use the NOUS CI Validation certificate. Android will reject an in-place update.",
       "disposition": "Keep Build380 installed and protected. Do not install Build381 over it. The original Build380 ephemeral CI private key has not been found in repository or Dropbox search."
     },
-    "next_action": "Run exact-head Full/Lite Android CI, process-death/no-replay, docs hygiene and continuity for the complete lifecycle remediation; inspect APK metadata, hashes, SBOM and signing before any owner install."
+    "next_action": "Run exact-head Android Full/Lite, process-death/no-replay, docs hygiene and continuity after the concurrent handoff fix and ledger update; independently confirm lifecycle ownership, then verify APK metadata, hashes, SBOM and signing. Preserve Build380."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -1980,9 +1980,9 @@
     "date": "2026-12-19",
     "pr": 238,
     "branch": "build381/recovery-candidate-20261218",
-    "branch_head": "7b323bde249151771563a0018daf812d7fb85fe8",
-    "summary": "External source-only LiteRT-LM audit identified three lifecycle defects. Implemented first-collection invalidation guard, active generation cancellation on unload, conversation-before-engine close ordering, wait-before-replacement close completion, and cancellation-safe initialization. Added source-contract regression checks. Independent second-pass audit and exact-head CI are pending. Build380 remains protected due signing mismatch.",
-    "validation": "No runtime/device success claimed. Prior Android and process-death runs on earlier heads were superseded/cancelled by these source changes."
+    "branch_head": "efc885398221313eae490f89961c23a3b02a4deb",
+    "summary": "Third independent Firecrawl audit found a concurrent getOrInitialize handoff race, stale closingSession assignment risk, and CPU thread label/config mismatch. Implemented handoffCount ownership so cancellation cannot close a session already observed by another caller; constrained closingSession assignment to matching-session cleanup; configured Backend.CPU(threadCount=cpuCores). Regression contracts updated. Android run 50423359452 failed on a stale comment-string assertion before Gradle; new exact-head validation required. Process-death run 50423359509 remained in progress on an older head and is stale. Build380 remains protected due signing mismatch.",
+    "validation": "No Android compile, APK or device success claimed for this new source head. Fresh exact-head Android Full/Lite, process-death, docs hygiene and continuity checks required."
   },
   "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
   "handset_compatibility_research": {
