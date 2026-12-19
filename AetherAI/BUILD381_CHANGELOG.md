@@ -188,3 +188,13 @@ The latest Build387 Qwen3 starter downloader is intentionally not included in th
 - External Firecrawl specialist research was assigned but did not complete its first broad pass within its credit cap; a narrowed primary-source verification is still running. Its partial output is not treated as approval or completed review.
 - Exact-head validation was triggered after the runtime/catalog changes: Android 50421148819, Docs 50421148748, Continuity 50421148726. These runs are pending/queued; no new APK or device acceptance is claimed.
 - Sources: https://huggingface.co/litert-community/Qwen3-0.6B-int4 ; https://developer.android.com/agents/skills/device-ai/litert/litert-lm/skill ; https://developers.google.com/ml-kit/genai
+
+## 2026-12-19 — completed external model audit and NPU guard
+
+- Firecrawl's constrained primary-source specialist audit completed. It verified that Hugging Face publishes the exact no-think filename, .litertlm format, 347 MB listing and the exact SHA-256 pin used by NOUS: 2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139.
+- The model card documents LiteRT-LM CPU and GPU (OpenCL) backends. It does not claim NPU support for this generic artifact. The Full runtime now skips NPU attempts for the pinned Qwen3 starter, including when the owner has selected NPU; it safely tries GPU then CPU instead. Other model/backend policies remain unchanged.
+- Added regression coverage for the generic Qwen3 model's NPU exclusion on Qualcomm devices and when NPU is explicitly selected.
+- External audit verified Android LiteRT-LM guidance: minSdk 24 for the documented 0.20.0 AAR, background initialization, one single-thread executor owning Engine/Conversation, cancellation before close, and exactly-once ordered close. NOUS pins 0.20.1 and has implemented the single-thread lifecycle guard.
+- The official ML Kit direct Gemini Nano custom-generation and AgentRunner support list does not explicitly include Galaxy S23; current Samsung entries are newer S25/S26 generations. NOUS checks AICore FeatureStatus at runtime, and its separate local Qwen3 path does not depend on Gemini Nano.
+- Latest application code head: fbf6fd78113f7a98dc58859570c8502814f72eb4. Exact-head CI must be rerun after this NPU compatibility change; no new APK is claimed.
+- Sources: https://huggingface.co/litert-community/Qwen3-0.6B-int4 ; https://developer.android.com/agents/skills/device-ai/litert/litert-lm/skill ; https://developers.google.com/ml-kit/genai
