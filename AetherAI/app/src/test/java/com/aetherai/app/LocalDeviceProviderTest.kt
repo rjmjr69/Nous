@@ -15,6 +15,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Test
 import java.io.File
+import kotlin.io.path.createTempDirectory
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -117,7 +118,7 @@ class LocalDeviceProviderTest {
 
     @Test
     fun failedPromotionRestoresPreviousModelWhenBackupIsAvailable() {
-        val directory = createTempDir(prefix = "nous-model-rollback-")
+        val directory = createTempDirectory("nous-model-rollback-").toFile()
         try {
             val backup = File(directory, "starter.previous").apply { writeText("known-good-model") }
             val target = File(directory, "starter.litertlm")
@@ -133,7 +134,7 @@ class LocalDeviceProviderTest {
 
     @Test
     fun failedPromotionReportsWhenPreviousModelCannotBeRestored() {
-        val directory = createTempDir(prefix = "nous-model-rollback-failure-")
+        val directory = createTempDirectory("nous-model-rollback-failure-").toFile()
         try {
             val backup = File(directory, "missing.previous")
             val target = File(directory, "starter.litertlm").apply { writeText("current-target") }
@@ -147,7 +148,7 @@ class LocalDeviceProviderTest {
 
     @Test
     fun partialModelDownloadCleanupRemovesIncompleteFile() {
-        val directory = createTempDir(prefix = "nous-model-partial-")
+        val directory = createTempDirectory("nous-model-partial-").toFile()
         try {
             val partial = File(directory, "starter.litertlm.download").apply { writeText("partial") }
 
