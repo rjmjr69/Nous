@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-19T22:55:00Z",
+  "updated_at_utc": "2026-12-19T23:00:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -2077,7 +2077,7 @@
       "Complete independent source review and Galaxy S23 download/cancellation/activation/runtime acceptance",
       "Verify latest artifact inner APK hashes and compare signing identity against protected Build380"
     ],
-    "next_action": "Run exact-head Android Full/Lite, process-death/no-replay, docs hygiene and continuity after production cleanup-helper wiring; then complete independent review and owner device/signing gates. Keep Build380 installed.",
+    "next_action": "No further commits until exact-head CI completes on the final documented branch head. Then obtain independent review and owner device/signing acceptance. Keep Build380 installed.",
     "validation": {
       "previous_validated_sha": "268b43fa6c2e4b75ac4347e18352f2bad9c79d6a",
       "previous_android_run": 50545887939,
@@ -2086,7 +2086,7 @@
       "previous_continuity_run": 50545888071,
       "previous_head_all_four_passed": true,
       "current_code_sha": "d3df4a1f7d846724b57e464b58f39b779651d9c9",
-      "current_head_validation": "pending",
+      "current_head_validation": "pending_on_final_documented_head",
       "latest_artifact_id": 17334205556,
       "latest_supply_chain_artifact_id": 17333462548,
       "latest_source_artifact_id": 17333547219,
@@ -2094,7 +2094,8 @@
       "previous_artifact_hashes_not_reused_for_new_head": true,
       "independent_review": "pending",
       "owner_device_acceptance": "pending",
-      "build380_signing_compatibility": "unverified"
+      "build380_signing_compatibility": "unverified",
+      "current_head_sha_before_ledger_sync": "6d6360698a17dd6183095201594ae8f994b9b740"
     },
     "code_head": "1bb7a688052d2cb14a1bbdfbd69bd7ef0759264d"
   }
