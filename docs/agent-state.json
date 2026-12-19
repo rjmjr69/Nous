@@ -1758,16 +1758,16 @@
       },
       {
         "pr": 238,
-        "head_sha": "2b438a52a2dd5e356349f6fb2c55d770be114d9b",
+        "head_sha": "5c0bd3e2f80e898ef3773df5f0606c03acd07c91",
         "runs": {
-          "android": "50366229980",
-          "process_death": "50366230053",
-          "docs": "50366229999",
-          "continuity": "50366230058"
+          "android": "50421148819",
+          "docs": "50421148748",
+          "continuity": "50421148726"
         },
-        "status": "debug_r8_shrink_experiment_added_exact_head_validation_pending",
+        "status": "starter_downloader_and_runtime_lifecycle_ported_exact_head_validation_pending",
         "android": "pending",
-        "size_gate": "pending"
+        "size_gate": "pending",
+        "process_death": "rerun_required"
       }
     ],
     "integration_status": "No merge or release. Build380 remains the working owner-tested installation. Build381 debug Lite is 1,843,067 bytes over budget; process-death, docs and continuity passed. No Build381 APK artifact was published."
@@ -1841,10 +1841,10 @@
   "latest_owner_update": {
     "date": "2026-12-19",
     "pr": 238,
-    "branch": "fix/build381-starter-downloader-port-20261219",
-    "branch_head": "d8eab86104abe41bfff47d1564b6b6f176960235",
-    "summary": "Ported the Qwen3 starter-model downloader onto the Build381 recovery source without importing the GUI redesign stack; hardened HTTPS redirect allowlisting, added regression tests, Full/Lite download visibility and persistent progress/cancel state. Exact-head CI pending; Build380 signing incompatibility remains a release blocker.",
-    "exact_head_validation": "Docs hygiene passed; Android and process-death were running; continuity failed on evidence-state enum and has been repaired with allowed values."
+    "branch": "build381/recovery-candidate-20261218",
+    "branch_head": "5c0bd3e2f80e898ef3773df5f0606c03acd07c91",
+    "summary": "Ported the verified Qwen3 0.6B INT4 no-think starter download into Build381; refreshed exact Hugging Face HTTPS redirect hosts; corrected Qwen3 catalog filename/size to match the pinned artifact; serialized Full LiteRT-LM engine and conversation lifecycle on one dedicated executor; added metadata regression coverage. Build380 signing incompatibility remains a release blocker.",
+    "exact_head_validation": "Android, Docs and Continuity were triggered for code head 5c0bd3e2f80e898ef3773df5f0606c03acd07c91 (runs 50421148819, 50421148748, 50421148726). Results pending. Earlier process-death pass 50418907992 is for the preceding head and does not validate the runtime lifecycle patch."
   },
   "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
   "handset_compatibility_research": {
@@ -1929,18 +1929,20 @@
     {
       "pr": 238,
       "branch": "build381/recovery-candidate-20261218",
-      "head_sha": "2b438a52a2dd5e356349f6fb2c55d770be114d9b",
-      "status": "debug_r8_shrink_experiment_added_exact_head_validation_pending",
+      "head_sha": "5c0bd3e2f80e898ef3773df5f0606c03acd07c91",
+      "status": "starter_downloader_and_runtime_lifecycle_ported_exact_head_validation_pending",
       "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
-      "android_run": "50366229980",
+      "android_run": "50421148819",
       "android_code_head": "e6e103d57269208c096a69fbe68724b54523fc70",
       "process_death_run": "50390750705",
-      "docs_run": "50390750710",
-      "continuity_run": "50390750566",
+      "docs_run": "50421148748",
+      "continuity_run": "50421148726",
       "diagnostics_artifact_id": "17258429053",
       "lite_apk_bytes": 31203195,
       "lite_size_budget_bytes": 29360128,
-      "signing_verification": "pending"
+      "signing_verification": "blocked_build380_certificate_mismatch",
+      "code_head_sha": "5c0bd3e2f80e898ef3773df5f0606c03acd07c91",
+      "process_death": "rerun_required_after_latest_source_changes"
     },
     {
       "pr": 239,
@@ -1951,24 +1953,27 @@
     }
   ],
   "starter_model_port": {
-    "status": "SOURCE_PORTED_VALIDATION_PENDING",
-    "branch": "fix/build381-starter-downloader-port-20261219",
-    "base_sha": "33230aed408427a42796a25dbb22d4704dc19b78",
-    "head_sha": "d8eab86104abe41bfff47d1564b6b6f176960235",
+    "status": "SOURCE_PORTED_RUNTIME_HARDENED_VALIDATION_PENDING",
+    "branch": "build381/recovery-candidate-20261218",
+    "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+    "code_head_sha": "5c0bd3e2f80e898ef3773df5f0606c03acd07c91",
     "source_pr": 237,
     "source_sha": "bab7a5dbf4a4142ca48c5697fc5eddb03e769025",
     "target_pr": 238,
     "included": [
-      "Qwen3 0.6B INT4 download",
-      "exact 347251840-byte length and SHA-256 verification",
+      "Qwen3 0.6B INT4 no-think LiteRT-LM starter download",
+      "exact 347251840-byte length and in-app SHA-256 verification",
       "explicit owner action",
       "Wi-Fi/unmetered default and separate mobile-data consent",
       "private model storage and storage reserve",
       "serialized/cancellable transfer and partial cleanup",
-      "manual HTTPS redirect allowlist",
+      "manual HTTPS redirect allowlist with nine exact official Hub hosts",
       "Full/Lite download availability with Lite execution warning",
       "screen-scoped progress/cancel state",
-      "redirect policy regression tests"
+      "redirect policy regression tests",
+      "catalog filename and byte-size alignment regression test",
+      "single-thread Full LiteRT-LM Engine/Conversation lifecycle, background initialization, cancellation and serialized close",
+      "LiteRT-LM cacheDir"
     ],
     "excluded": [
       "PR230 GUI redesign stack",
@@ -1980,8 +1985,14 @@
       "https_only": true,
       "hosts": [
         "huggingface.co",
-        "cdn-lfs.huggingface.co",
-        "cas-bridge.xethub.hf.co"
+        "cas-server.xethub.hf.co",
+        "cas-server.xethub-eu.hf.co",
+        "transfer.xethub.hf.co",
+        "transfer.xethub-eu.hf.co",
+        "us.aws.cdn.hf.co",
+        "us.gcp.cdn.hf.co",
+        "cdn-lfs-us-1.hf.co",
+        "cdn-lfs-eu-1.hf.co"
       ],
       "ports": [
         443
@@ -1992,19 +2003,18 @@
       "5f213b7149463279ed8465a799947c7f528c4a2d",
       "93fb3a1aba66fa3cabefe45b7bbdd842f7a0c1cd",
       "0a4fe3e19aba1254f93e488d50540b76cbbc9e1f",
-      "52ac95bd1d72a6237adb26e5cc562b4aa79ad4f9"
+      "52ac95bd1d72a6237adb26e5cc562b4aa79ad4f9",
+      "c0e9a52720ad3c85074489b6032c583adf44f73a",
+      "34b0f34cf5fa072a53d82ca36a0a5cc4bffb1459",
+      "5c0bd3e2f80e898ef3773df5f0606c03acd07c91"
     ],
     "external_review": {
-      "coderabbit_requested_on": [
-        237,
-        243,
-        238
-      ],
+      "coderabbit": "review requested; current PR check skipped because repository has fewer than 10 stars; no independent review completed",
       "copilot_assignment": "rejected by GitHub as invalid assignee; no Copilot task created",
-      "firecrawl_audit": "incomplete; agent could not access PR diffs",
+      "firecrawl": "broad audit stopped at credit cap with incomplete partial output; narrowed primary-source verification pending",
       "notion_agents": "unavailable under connected entitlement"
     },
-    "signing_blocker": "Build381 debug signing fingerprint 798502d52b036d512d5cdaeffefb238c4870adcd5c4296c3417812cd6866ef0d differs from protected Build380 fingerprint 9e394e5918c9445a42e797c55dd066ae3923b278b709fc255a17660e7c634f33. Dropbox searches for the original private keystore returned no results. Do not ask owner to uninstall Build380.",
-    "validation": "No exact-head Android CI or owner-device acceptance has run on this port."
+    "signing_blocker": "Build381 debug signing fingerprint 798502d52b036d512d5cdaeffefb238c4870adcd5c4296c3417812cd6866ef0d differs from protected Build380 fingerprint 9e394e5918c9445a42e797c55dd066ae3923b278b709fc255a17660e7c634f33. Dropbox searches for the original private key returned no results. Do not ask owner to uninstall Build380.",
+    "validation": "Exact code-head Android, Docs and Continuity runs pending. Prior process-death pass does not validate the runtime lifecycle changes. No APK artifact or owner-device acceptance is claimed."
   }
 }
