@@ -74,7 +74,9 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         self.assertIn("existing.closeCompleted.await()", engine)
         self.assertIn("private var closingSession: ActiveSession?", engine)
         self.assertIn("closing.closeCompleted.await()", engine)
-        self.assertIn("use{} has closed the conversation before the engine can be closed", engine)
+        self.assertIn("conversation.close()", engine)
+        self.assertIn("closeEngineIfIdle()", engine)
+        self.assertNotIn("conversation.use", engine)
         self.assertIn("closeEngineIfIdle()", engine)
 
     def test_litert_lm_initialization_rethrows_cancellation_and_closes_only_successful_engine(self):
@@ -85,13 +87,17 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         self.assertIn("var newlyPublished: ActiveSession? = null", engine)
         self.assertIn("newlyPublished = session", engine)
         self.assertIn("withContext(NonCancellable + ownerDispatcher)", engine)
-        self.assertIn("existing.handoffCount += 1", engine)
-        self.assertIn("var handoffCount: Int = 1", engine)
-        self.assertIn("if (cached === orphan && orphan.handoffCount == 1)", engine)
+        self.assertIn("existing.handoffObserved = true", engine)
+        self.assertIn("var handoffObserved: Boolean = false", engine)
+        self.assertIn("if (cached === orphan && !orphan.handoffObserved)", engine)
         self.assertIn("closingSession = orphan", engine)
         self.assertIn("Engine whose initialize() threw must not", engine)
         self.assertIn("Backend.CPU(threadCount = cpuCores)", engine)
         self.assertIn("streamMutex.withLock {", engine)
+        self.assertIn("cancelActiveConversation(conversation)", engine)
+        self.assertIn("markCleanupFailure(error)", engine)
+        self.assertIn("closeCompleted.completeExceptionally", engine)
+        self.assertIn("private var engineCloseAttempted: Boolean = false", engine)
 
     def test_candidate_build_identity_is_build381(self):
         gradle = source("AetherAI/app/build.gradle.kts")
