@@ -10,6 +10,7 @@ import com.google.ai.edge.litertlm.SamplerConfig
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -152,8 +153,14 @@ object LocalEngineHolder {
         context: Context,
         modelPath: String,
         mode: LocalAcceleratorMode
-    ): LocalInferenceSession = withContext(ownerDispatcher) {
-        mutex.withLock {
+    ): LocalInferenceSession {
+        // withContext has prompt cancellation when dispatching its result back to the
+        // caller. Keep track of a newly published session so that a cancellation in the
+        // narrow post-initialize/return window cannot orphan its native Engine.
+        var newlyPublished: ActiveSession? = null
+        try {
+            return withContext(ownerDispatcher) {
+                mutex.withLock {
             // An unload clears cached immediately, but its active Conversation may still
             // be unwinding. Never initialize a replacement until that close has finished.
             closingSession?.let { closing ->
@@ -205,6 +212,7 @@ object LocalEngineHolder {
                     // an orphaned session or treating cancellation as backend failure.
                     currentCoroutineContext().ensureActive()
                     val session = ActiveSession(modelPath, mode, label, engine, ownerDispatcher)
+                    newlyPublished = session
                     cached = session
                     return@withLock session
                 } catch (error: CancellationException) {
@@ -222,7 +230,18 @@ object LocalEngineHolder {
                 kind = ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE,
                 message = "Unable to initialize local model on NPU/GPU/CPU: " + (lastError?.message ?: "incompatible model format"),
                 cause = lastError
-            )
+                )
+            }
+        } catch (error: CancellationException) {
+            val orphan = newlyPublished
+            if (orphan != null) {
+                withContext(NonCancellable + ownerDispatcher) {
+                    if (cached === orphan) cached = null
+                    closingSession = orphan
+                    orphan.requestClose()
+                }
+            }
+            throw error
         }
     }
 }
