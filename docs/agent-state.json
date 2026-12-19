@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-19T03:33:00Z",
+  "updated_at_utc": "2026-12-19T11:55:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -45,7 +45,7 @@
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "main_is_ancestor": true,
     "purpose": "Build381 recovery candidate with explicit-owner Qwen3 starter download, published LFS SHA-256 pin, exact redirect policy, catalog alignment, CPU/GPU-only model backend, serialized LiteRT-LM lifecycle and optional OpenCL native-library declarations.",
-    "status": "AWAITING_EXACT_HEAD_REVALIDATION",
+    "status": "BLOCKED",
     "ahead_behind": {
       "ahead": 47,
       "behind": 0
@@ -53,27 +53,27 @@
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly and size",
-        "status": "pending",
+        "status": "failure",
         "head_sha": "d947ad8852c4d0c5d46bbe9aae2c36fa9932382e",
-        "note": "Lite LocalEngineHolder lifecycle API parity fix committed; rerun exact-head workflow."
+        "note": "Workflow 50438090934 stopped at agent-state validation before Gradle; no Android compile/test result."
       },
       {
         "name": "Process-death/no-replay",
-        "status": "pending",
+        "status": "success",
         "head_sha": "d947ad8852c4d0c5d46bbe9aae2c36fa9932382e",
-        "note": "Prior run failed at Lite compilation; rerun exact-head emulator/process-death workflow."
+        "note": "Workflow 50438091053 passed exact recorded head."
       },
       {
         "name": "Docs hygiene",
-        "status": "pending",
+        "status": "success",
         "head_sha": "d947ad8852c4d0c5d46bbe9aae2c36fa9932382e",
-        "note": "Handoff and ledger updated; rerun on exact head."
+        "note": "Workflow 50438090949 passed exact recorded head."
       },
       {
         "name": "Agent continuity",
-        "status": "pending",
+        "status": "failure",
         "head_sha": "d947ad8852c4d0c5d46bbe9aae2c36fa9932382e",
-        "note": "Handoff and ledger updated; rerun on exact head."
+        "note": "Workflow 50438090910 rejected unsupported status AWAITING_EXACT_HEAD_REVALIDATION; changing to allowed BLOCKED evidence state."
       }
     ],
     "owner_gates": [
@@ -487,7 +487,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Complete independent Firecrawl re-audit of the latest lifecycle race cleanup, then run exact-head Full/Lite Android CI, process-death/no-replay, docs hygiene and continuity for PR #238; resolve failures and verify APK provenance and signing while preserving Build380.",
+  "next_action": "Correct the agent-state evidence enum, then rerun exact-head Android Full/Lite compilation, tests, lint and artifact generation; process-death and docs hygiene have passed on the prior recorded head. Complete the independent lifecycle audit and preserve Build380.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
