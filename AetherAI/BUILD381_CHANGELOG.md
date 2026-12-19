@@ -198,3 +198,9 @@ The latest Build387 Qwen3 starter downloader is intentionally not included in th
 - The official ML Kit direct Gemini Nano custom-generation and AgentRunner support list does not explicitly include Galaxy S23; current Samsung entries are newer S25/S26 generations. NOUS checks AICore FeatureStatus at runtime, and its separate local Qwen3 path does not depend on Gemini Nano.
 - Latest application code head: fbf6fd78113f7a98dc58859570c8502814f72eb4. Exact-head CI must be rerun after this NPU compatibility change; no new APK is claimed.
 - Sources: https://huggingface.co/litert-community/Qwen3-0.6B-int4 ; https://developer.android.com/agents/skills/device-ai/litert/litert-lm/skill ; https://developers.google.com/ml-kit/genai
+
+## 2026-12-19 — SHA-256 provenance clarification
+
+- The constrained Firecrawl follow-up distinguished the Hugging Face Xet hash from the Git LFS OID. The Xet hash is a different identifier; it must not be substituted for the file SHA-256.
+- The Hugging Face file metadata's LFS OID exactly matches the Build381 SHA-256 pin. The official Git LFS specification defines the oid as the SHA-256 hash of the file contents; Hugging Face's storage documentation likewise defines the LFS SHA256 field as the hash of the actual large file. Therefore the published LFS OID is valid content-hash evidence for this artifact. The app still independently hashes the downloaded bytes at runtime before accepting the model.
+- Sources: https://github.com/git-lfs/git-lfs/blob/main/docs/spec.md ; https://huggingface.co/docs/hub/storage-backends ; https://huggingface.co/litert-community/Qwen3-0.6B-int4/tree/main
