@@ -1092,3 +1092,14 @@ Latest lifecycle implementation commit: `90ffa2cf9cd90dc6484ddf3a372412499b9e0f9
 - Exact-head Android Full/Lite, process-death/no-replay, Docs Hygiene and Continuity must be rerun after this correction. No Build381 APK from the corrected source is available yet.
 - External reviews started for LocalEngineHolder lifecycle/concurrency, #230/#238 source integration, and Galaxy S23 AI runtime constraints. Device research returned a partial source-backed result but did not complete; the two code reviews remain processing.
 - Build380 remains protected. No merge, install, signing change or device migration has been performed.
+
+
+## 2026-12-19 11:55 UTC — Build381 validation checkpoint
+
+- Candidate head observed: `427b67ecdbf7b3b90a25b99e31594f7b507bc15b`.
+- Process-death/no-replay run `50438091053`: **success**.
+- Docs Hygiene run `50438090949`: **success**.
+- Agent Continuity run `50438090910`: **failure before tests** because the ledger used unsupported status `AWAITING_EXACT_HEAD_REVALIDATION`; validator allows `BLOCKED` for this state.
+- Android CI run `50438090934`: **failure before Gradle compilation** for the same ledger validation error. It is not a Kotlin build result; no APK artifacts were produced.
+- Updated ledger to allowed `BLOCKED` evidence state and recorded exact workflow outcomes. The resulting documentation commit must itself be validated; no corrected-head Android result is claimed yet.
+- Build380 remains protected. Build381 signing mismatch still prevents in-place update. No merge or device install.
