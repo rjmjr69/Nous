@@ -241,3 +241,12 @@ The latest Build387 Qwen3 starter downloader is intentionally not included in th
 - Added source-contract assertions for handoff ownership and CPU thread configuration.
 - Commits: `77a812e7ad71c9a383014f1e1b4fd801fe3b6087`, `efc885398221313eae490f89961c23a3b02a4deb`.
 - Validation: the previous exact-head Android run failed on a stale assertion before Gradle. New exact-head CI is required; no APK or runtime success is claimed.
+
+
+## 2026-12-19 — Single-flight LiteRT-LM conversation lifecycle
+
+- Serialized the entire Full-flavor `streamReply` lifecycle with a per-session mutex. Concurrent collectors cannot overwrite the active Conversation or permit Engine close while another stream is using it.
+- A queued collector rechecks session validity after acquiring the mutex; if unload occurred while it waited, it exits before native Conversation creation.
+- Added source-contract regression assertions for the mutex.
+- Commit: `805a80ad9d68c24f39f498f26861ac7a9fa8cce6`; acceptance-contract commit: `fcf5570cb5f9e379581abb72af1d28b5a36177ae`.
+- Validation: independent static audit found the race; its final task stopped at the credit limit. Exact-head Android/Gradle and process-death validation remain pending.
