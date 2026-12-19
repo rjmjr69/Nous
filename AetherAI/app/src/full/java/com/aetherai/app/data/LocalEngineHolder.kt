@@ -42,6 +42,10 @@ object LocalEngineHolder {
         val engine: Engine,
         val ownerDispatcher: kotlinx.coroutines.ExecutorCoroutineDispatcher
     ) : LocalInferenceSession {
+        // Only one LiteRT-LM Conversation may use this Engine at a time. Without
+        // serialization, concurrent collectors can overwrite activeConversation and
+        // unload could close the Engine while the other native stream is still active.
+        private val streamMutex = Mutex()
         var activeConversation: Conversation? = null
             private set
         var closing: Boolean = false
@@ -54,6 +58,7 @@ object LocalEngineHolder {
         var handoffCount: Int = 1
 
         override fun streamReply(promptText: String, systemPrompt: String): Flow<String> = flow {
+            streamMutex.withLock {
             // This check runs on ownerDispatcher immediately before native conversation
             // creation. It closes the gap between getOrInitialize returning and collection
             // starting: unload may have invalidated this session in between.
@@ -91,6 +96,7 @@ object LocalEngineHolder {
                 // use{} has closed the conversation before the engine can be closed.
                 activeConversation = null
                 closeEngineIfIdle()
+            }
             }
         }.flowOn(ownerDispatcher)
 
