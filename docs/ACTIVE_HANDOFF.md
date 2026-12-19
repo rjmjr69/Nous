@@ -1031,3 +1031,15 @@ Reference: https://developer.android.com/agents/skills/device-ai/litert/litert-l
 
 
 A second Firecrawl review confirmed the three initial lifecycle fixes but identified a narrower cancellation window after successful initialization and before the session is handed back from `withContext`. The latest source now tracks a newly published session and closes it from a `NonCancellable` owner-dispatcher cleanup path if result handoff is cancelled. A regression source-contract assertion was added. A further independent audit and exact-head Full/Lite/process-death validation are pending.
+
+
+## 2026-12-19 — Build381 concurrent engine handoff remediation
+
+- A third independent Firecrawl lifecycle audit completed against source commit `0a4039b5685dfa6e2d13c837544b1986c624d4a2`. It confirmed the close ordering and LiteRT-LM API usage, but found a remaining race: a concurrent caller could receive a newly published session before the creator's cancellation cleanup closed it. It also found stale `closingSession` assignment risk and a CPU-thread label that was not passed to the backend.
+- Fixed session handoff ownership on the owner dispatcher: a new session starts with one handoff; each concurrent caller that observes the cached session increments `handoffCount`; cancellation cleanup closes the newly published session only when no other caller has received it. The stale shutdown marker is now assigned only inside the matching cached-session cleanup branch.
+- CPU backend construction now passes `threadCount = cpuCores`, matching the displayed backend label and LiteRT-LM's documented configuration.
+- Source commit: `77a812e7ad71c9a383014f1e1b4fd801fe3b6087`. Regression-contract update: `efc885398221313eae490f89961c23a3b02a4deb`.
+- Exact-head Android run `50423359452` failed before Gradle tests/APK assembly because a brittle source-contract assertion expected an obsolete comment phrase. The assertion has been updated to test the new ownership guard and CPU thread configuration. This is a test harness failure, not evidence of an Android compile/runtime failure.
+- Exact-head process-death run `50423359509` remained in progress at last observation; it ran on the pre-follow-up source head and must be rerun against the new final head.
+- No APK has been generated from this final lifecycle patch yet. Keep PR #238 Draft and Build380 protected; signing mismatch remains unresolved.
+- External audit result: `01a28bd8-b32d-75bc-8a8e-f1ea9d0f8d2a` completed, verdict `partially_fixed; not fully race-free` for the earlier implementation. The specific remaining findings above have now been addressed in source, but a fresh independent confirmation and exact-head CI are still required.
