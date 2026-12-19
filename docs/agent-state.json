@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T16:55:15.188Z",
+  "updated_at_utc": "2026-12-19T00:08:32.537Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -2054,5 +2054,28 @@
       "branch": "feature/background-scheduler-reconciliation-current-mainline",
       "status": "draft_recheck"
     }
-  ]
+  ],
+  "specialist_agent_execution": {
+    "standard": "docs/SPECIALIST_AGENT_EXECUTION_STANDARD.md",
+    "owner_directive_effective": "2026-12-18",
+    "mandatory": true,
+    "active_tasks": [
+      {
+        "id": "magicpath-nous-quiet-core-20261218",
+        "provider": "MagicPath",
+        "status": "REVIEW",
+        "deliverable": "Editable GUI prototype revision 484827252207529984 for component 479468880574693376",
+        "session_id": "mcs_60f8f6b0-09ab-4f7c-8aa3-c79ad22021ed",
+        "production_android_code": false
+      },
+      {
+        "id": "firecrawl-nous-human-factors-motion-20261218",
+        "provider": "Firecrawl",
+        "status": "IN_PROGRESS",
+        "job_id": "01a28b9f-fe4f-77ab-9cd4-03a87966793d",
+        "deliverable": "Evidence-backed research on assistant identity, attention, accessibility and low-power Android motion"
+      }
+    ],
+    "next_action": "Review MagicPath prototype and Firecrawl evidence; port accepted visual direction to the existing Android GUI workstream without duplicating PR #230."
+  }
 }
