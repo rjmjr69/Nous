@@ -1,3 +1,9 @@
+# Mandatory specialist execution update — 2026-12-18
+
+Owner directive: specialist-agent coordination is now mandatory under [Specialist-Agent Execution Standard](SPECIALIST_AGENT_EXECUTION_STANDARD.md). The lead agent must assign bounded work to available research/design/code/QA specialists, track IDs and status, review outputs and integrate accepted work. Current active GUI specialist task: MagicPath component `479468880574693376`, code session `mcs_60f8f6b0-09ab-4f7c-8aa3-c79ad22021ed`, completed prototype revision `484827252207529984`; it is a web prototype only, not Android production code. External research task: Firecrawl job `01a28b9f-fe4f-77ab-9cd4-03a87966793d`, awaiting final result. Network transfer of the original MagicPath baseline archive failed in this environment, so source was retrieved through the connected component-context tool and submitted as a complete single-file edit. Next: inspect the new prototype visually, retrieve research results, port accepted layout to the active Compose GUI branch, then exact-head tests.
+
+---
+
 # Live checkpoint — 2026-12-18 16:17 UTC — governance PR exact-head validation
 
 **Live main:** `40a2357c6f42c8086fbd89515502a6fa19c1250c`. **Governance PR:** [#235](https://github.com/rjmjr69/Nous/pull/235), branch `governance/production-flow-control-20261218`.
