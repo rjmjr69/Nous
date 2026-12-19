@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-19T20:03:48.554Z",
+  "updated_at_utc": "2026-12-19T20:04:02.551Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -2011,7 +2011,7 @@
   "build391_downloader_repair": {
     "branch": "fix/build391-model-download-safety",
     "base_sha": "e7ec884ca8463d950c4010b65c27d4e0ef31abdd",
-    "head_sha": "11061000c6daaf2d68c30c92eaf91a4f5dbb2e58",
+    "head_sha": "6164ec69611cb202eac43fc50295ff11912c85ae",
     "status": "IN_PROGRESS_NOT_VALIDATED",
     "commits": [
       "994ac1e050230527d1adbaf0c0a0e1d429f5ffbe",
@@ -2023,7 +2023,9 @@
       "18b47cffd45dc93b8c093be69a730a655144e2ca",
       "309876b41aae79581537a2396aeaa9d0d586eb5f",
       "ab997f7c580036b0196b0e79529b6017d1d84c62",
-      "11061000c6daaf2d68c30c92eaf91a4f5dbb2e58"
+      "11061000c6daaf2d68c30c92eaf91a4f5dbb2e58",
+      "54f7b1151eb7a2682e51ed729dc308c27fdd1f47",
+      "6164ec69611cb202eac43fc50295ff11912c85ae"
     ],
     "changes": [
       "Preserve prior model until replacement byte count and SHA-256 verify",
@@ -2035,10 +2037,27 @@
     ],
     "remaining_gates": [
       "Add focused regression tests for preserving existing model and cancellation cleanup",
-      "Run exact-head Full/Lite CI, process-death, docs hygiene and continuity",
+      "Run exact-head Full/Lite CI, process-death, docs hygiene and continuity after network binding and documentation commits",
       "Verify APK artifact contents and SHA-256 against supply-chain evidence",
       "Owner/device test download and explicit local runtime activation"
     ],
-    "next_action": "Run exact-head validation for this repair branch, inspect all results, then close remaining network binding/provider activation and regression-test gaps. Preserve Build380."
+    "next_action": "Run exact-head validation for this repair branch, inspect all results, then close remaining network binding/provider activation and regression-test gaps. Preserve Build380.",
+    "validation": {
+      "validated_sha": "fe8f8252fa44628cb4f1d22917b1100030a84897",
+      "workflows_all_passed": true,
+      "runs": {
+        "android": 50528481614,
+        "process_death": 50528481661,
+        "docs": 50528481724,
+        "continuity": 50528481680
+      },
+      "artifacts": {
+        "apk": 17327006045,
+        "supply_chain": 17326034143,
+        "diagnostics": 17327160584,
+        "source": 17325979184
+      },
+      "latest_network_binding_and_docs_commits_require_new_exact_head_validation": true
+    }
   }
 }
