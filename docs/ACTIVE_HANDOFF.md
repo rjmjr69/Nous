@@ -1043,3 +1043,15 @@ A second Firecrawl review confirmed the three initial lifecycle fixes but identi
 - Exact-head process-death run `50423359509` remained in progress at last observation; it ran on the pre-follow-up source head and must be rerun against the new final head.
 - No APK has been generated from this final lifecycle patch yet. Keep PR #238 Draft and Build380 protected; signing mismatch remains unresolved.
 - External audit result: `01a28bd8-b32d-75bc-8a8e-f1ea9d0f8d2a` completed, verdict `partially_fixed; not fully race-free` for the earlier implementation. The specific remaining findings above have now been addressed in source, but a fresh independent confirmation and exact-head CI are still required.
+
+
+## 2026-12-19 — Serialize LiteRT-LM conversations and correct continuity evidence
+
+- Independent Firecrawl static audit of commit `f7ab6bca17a7dfdaa7685f709bfa7097b139ffda` found a high-impact race: concurrent `streamReply` collectors could overwrite the single `activeConversation` reference. During unload, the engine might close while another Conversation was still streaming.
+- Added a per-session `streamMutex` around the complete conversation lifecycle. Only one collector may create/use a native Conversation at a time. A queued collector rechecks cached-session identity and `closing` after acquiring the lock, so unload invalidates it before native Conversation creation.
+- Added acceptance-contract assertions for mutex declaration and use.
+- Audit also found a medium-risk handoff retention caveat: `handoffCount` is an observed-handoff count rather than balanced ownership and may retain a session if a waiter is cancelled during result delivery. This does not create premature close; consider a balanced lease protocol in a later refinement.
+- The Firecrawl audit stopped at its credit limit, so its result is an incomplete static review. It did confirm no CPU backend API mismatch against the pinned 0.20.1 API; it did not perform Gradle or device validation.
+- CI run `50423911698` failed at source verification before Gradle. Run `50423911608` process-death passed; `50423911568` docs hygiene passed; `50423911616` continuity failed because ledger status strings were outside the validator's allowed enums. Corrected the candidate/check status enums in this ledger.
+- Stream serialization commit: `805a80ad9d68c24f39f498f26861ac7a9fa8cce6`. Acceptance-contract update: `fcf5570cb5f9e379581abb72af1d28b5a36177ae`.
+- All previous checks are historical for earlier heads. Fresh exact-head validation is required. No APK is claimed.
