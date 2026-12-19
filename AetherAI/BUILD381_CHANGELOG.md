@@ -167,3 +167,12 @@ The latest Build387 Qwen3 starter downloader is intentionally not included in th
 - Made the Download Starter action available in both Full and Lite. Lite can store the verified model but does not automatically select the unavailable local runtime; Full may select the local route after verified download.
 - Existing Build381 first-run v3 prompt policy is retained; no duplicate onboarding preference migration was needed.
 - This is an integration source candidate only. Exact-head Full/Lite tests, lint, R8/size, process-death, docs hygiene, continuity, artifact metadata/signature/SHA-256 and owner device acceptance remain pending. Build380 remains protected due the signing-certificate mismatch.
+
+
+## 2026-12-19 — Hugging Face redirect allowlist refresh
+
+- Updated the starter downloader's exact HTTPS redirect allowlist to match the current official Hugging Face Hub model-download documentation: huggingface.co, cas-server.xethub.hf.co, cas-server.xethub-eu.hf.co, transfer.xethub.hf.co, transfer.xethub-eu.hf.co, us.aws.cdn.hf.co, us.gcp.cdn.hf.co, cdn-lfs-us-1.hf.co and cdn-lfs-eu-1.hf.co.
+- Removed the legacy cdn-lfs.huggingface.co and cas-bridge.xethub.hf.co entries from the active allowlist. Redirects remain HTTPS-only, port 443/default only, maximum five hops, exact-host matching; no broad wildcard is used.
+- Added regression assertions for all current documented hosts and rejected protocols, ports, unknown hosts and legacy hosts. If Hugging Face adds a new host, the downloader fails closed until the reviewed allowlist and tests are updated.
+- Source: https://huggingface.co/docs/hub/models-downloading (current official Hub download host list; checked 2026-12-19).
+- Exact-head CI must be rerun after this change; no new APK or successful device download is claimed yet.
