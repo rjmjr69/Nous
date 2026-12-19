@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-19T22:05:00Z",
+  "updated_at_utc": "2026-12-19T22:55:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -2037,8 +2037,8 @@
   "build391_downloader_repair": {
     "branch": "fix/build391-model-download-safety",
     "base_sha": "e7ec884ca8463d950c4010b65c27d4e0ef31abdd",
-    "head_sha": "1bb7a688052d2cb14a1bbdfbd69bd7ef0759264d",
-    "status": "EXACT_HEAD_CI_PASSED_DEBUG_APKS_AVAILABLE_REVIEW_AND_DEVICE_GATES_OPEN",
+    "head_sha": "d3df4a1f7d846724b57e464b58f39b779651d9c9",
+    "status": "CLEANUP_HELPER_WIRED_IN_PRODUCTION_REVALIDATION_REQUIRED",
     "commits": [
       "994ac1e050230527d1adbaf0c0a0e1d429f5ffbe",
       "948b2e1a587ecaf26a327b61f96a0b02d1be0fc6",
@@ -2054,7 +2054,8 @@
       "6164ec69611cb202eac43fc50295ff11912c85ae",
       "481eb0df03a0c8df9eae13bfc4a18cceff17e090",
       "6d148b45d6b203f619bd881b11ca97b88e41aafe",
-      "bd241747f1524ea0eafd4384757ea6f7f0f717c2"
+      "bd241747f1524ea0eafd4384757ea6f7f0f717c2",
+      "d3df4a1f7d846724b57e464b58f39b779651d9c9"
     ],
     "changes": [
       "Preserve prior model until replacement byte count and SHA-256 verify",
@@ -2064,61 +2065,36 @@
       "Downloading a model no longer auto-selects local_device or enables local fallback; owner must use the existing explicit Use action",
       "HTTP transfer now opens through the exact approved Android Network, preventing default-network changes from moving the socket to a different network",
       "Failed promotion checks backup restoration success and reports the retained recovery path if rollback fails",
-      "New rollback and cleanup tests use kotlin.io.path.createTempDirectory to satisfy Kotlin compiler deprecation-as-error policy"
+      "New rollback and cleanup tests use kotlin.io.path.createTempDirectory to satisfy Kotlin compiler deprecation-as-error policy",
+      "Production stale-partial, cancellation, failure and finally cleanup paths now call cleanupPartialModelDownload; stale partial deletion fails closed and cancellation semantics are preserved."
     ],
     "remaining_gates": [
       "Complete independent external review of PR #245 source and exact-head implementation",
       "Complete owner/device test of model download, cancellation, explicit activation and local runtime initialization",
       "Compare Build391 signing certificate with protected Build380 before any in-place update consideration",
-      "Add/complete end-to-end cancellation cleanup coverage and owner-device cancellation test"
+      "Add/complete end-to-end cancellation cleanup coverage and owner-device cancellation test",
+      "Run all four exact-head workflows after cleanup-helper production wiring",
+      "Complete independent source review and Galaxy S23 download/cancellation/activation/runtime acceptance",
+      "Verify latest artifact inner APK hashes and compare signing identity against protected Build380"
     ],
-    "next_action": "Obtain independent source review; inspect exact artifact metadata/signatures and compare against protected Build380 certificate; perform owner Galaxy S23 download/cancellation/explicit activation/runtime tests. Keep Build380 installed.",
+    "next_action": "Run exact-head Android Full/Lite, process-death/no-replay, docs hygiene and continuity after production cleanup-helper wiring; then complete independent review and owner device/signing gates. Keep Build380 installed.",
     "validation": {
-      "validated_sha": "1bb7a688052d2cb14a1bbdfbd69bd7ef0759264d",
-      "android_run": 50543885818,
-      "process_death_run": 50543885844,
-      "docs_run": 50543885816,
-      "continuity_run": 50543885878,
-      "merge_test_sha": "c2a1a16e83b652779c3dd2df6de386ec00589d6a",
-      "all_four_workflows_passed": true,
-      "android_checks": [
-        "Full and Lite unit tests",
-        "Android Lint Full/Lite",
-        "R8 Full/Lite release minification",
-        "Full/Lite debug APK assembly",
-        "APK size budgets",
-        "CycloneDX SBOM (316 components)",
-        "OSV scan exit code 0"
-      ],
-      "artifacts": {
-        "apk": 17333180590,
-        "supply_chain": 17333050749,
-        "diagnostics": 17332726650,
-        "source": 17332272910,
-        "full": {
-          "file": "NOUS-v1.10.337-full-debug.apk",
-          "size_bytes": 31553570,
-          "sha256": "dd34a1a447bf355203fb726faaac5299991bc519c3734aed9ec88743a780a1f7",
-          "package_id": "com.aetherai.app",
-          "version_name": "1.10.337",
-          "version_code": 391
-        },
-        "lite": {
-          "file": "NOUS-v1.10.337-lite-debug.apk",
-          "size_bytes": 10955394,
-          "sha256": "4e958827c7224c5f573eb3c1b212a47216315fcef1784ac67b2ee675aa913a3b",
-          "package_id": "com.aetherai.app.lite",
-          "version_name": "1.10.337-lite",
-          "version_code": 391
-        },
-        "artifact_class": "DEBUG_TEST_ONLY",
-        "release_signed": false,
-        "sbom_components": 316,
-        "osv_scanner_exit_code": 0
-      },
+      "previous_validated_sha": "268b43fa6c2e4b75ac4347e18352f2bad9c79d6a",
+      "previous_android_run": 50545887939,
+      "previous_process_death_run": 50545888121,
+      "previous_docs_run": 50545888079,
+      "previous_continuity_run": 50545888071,
+      "previous_head_all_four_passed": true,
+      "current_code_sha": "d3df4a1f7d846724b57e464b58f39b779651d9c9",
+      "current_head_validation": "pending",
+      "latest_artifact_id": 17334205556,
+      "latest_supply_chain_artifact_id": 17333462548,
+      "latest_source_artifact_id": 17333547219,
+      "latest_diagnostics_artifact_id": 17333378572,
+      "previous_artifact_hashes_not_reused_for_new_head": true,
+      "independent_review": "pending",
       "owner_device_acceptance": "pending",
-      "build380_signing_compatibility": "unverified",
-      "independent_review": "pending"
+      "build380_signing_compatibility": "unverified"
     },
     "code_head": "1bb7a688052d2cb14a1bbdfbd69bd7ef0759264d"
   }
