@@ -1055,3 +1055,18 @@ A second Firecrawl review confirmed the three initial lifecycle fixes but identi
 - CI run `50423911698` failed at source verification before Gradle. Run `50423911608` process-death passed; `50423911568` docs hygiene passed; `50423911616` continuity failed because ledger status strings were outside the validator's allowed enums. Corrected the candidate/check status enums in this ledger.
 - Stream serialization commit: `805a80ad9d68c24f39f498f26861ac7a9fa8cce6`. Acceptance-contract update: `fcf5570cb5f9e379581abb72af1d28b5a36177ae`.
 - All previous checks are historical for earlier heads. Fresh exact-head validation is required. No APK is claimed.
+
+
+## Build381 lifecycle audit disposition — 2026-12-19
+
+An independent Firecrawl source review of `LocalEngineHolder.kt` against official LiteRT-LM v0.20.1 sources completed. It confirmed that full-flow `streamMutex` serialization, the pre-conversation cache/closing guard, normal Conversation-before-Engine close ordering, and initialization cancellation handling are correct in the reviewed source. It found three remaining cleanup/accounting weaknesses: cancellation failure was swallowed before `Conversation.close()`; Engine close failure was swallowed while `closeCompleted` was reported successful; and `handoffCount` was a monotonically increasing, never-decremented integer rather than a reference count.
+
+Disposition committed in Build381:
+- Replaced the handoff counter with a bounded `handoffObserved` Boolean. The intended policy is cache retention once another caller has observed the published session, not reference-counted caller ownership.
+- Replaced automatic `Conversation.use` cleanup with explicit close ordering. If native `cancelProcess()` or `Conversation.close()` fails, the session is poisoned, removed from the active cache, and its cleanup deferred completes exceptionally. The native Conversation/Engine handles are deliberately retained rather than risking deletion while native work may still be active; process teardown is the final containment boundary.
+- Engine close failures now complete cleanup exceptionally instead of being reported as successful unload.
+- Extended source-contract assertions for the fail-closed paths.
+
+The next Android CI run must compile and test these changes. The independent review was source-level only: no Gradle/device/native runtime validation was performed. A failed native cleanup intentionally leaves resources retained for process lifetime; this is safer than unsafe native deletion but remains a recoverable-lifecycle limitation to evaluate with device testing.
+
+Latest lifecycle implementation commit: `90ffa2cf9cd90dc6484ddf3a372412499b9e0f9f`. Acceptance contract update: `b7acf917113921062228798be09cb0c18f4be4a0`.
