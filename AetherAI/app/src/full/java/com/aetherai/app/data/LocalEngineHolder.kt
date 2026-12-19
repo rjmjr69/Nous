@@ -48,6 +48,10 @@ object LocalEngineHolder {
             private set
         private var engineClosed: Boolean = false
         val closeCompleted = CompletableDeferred<Unit>()
+        // Owner-dispatcher-only count of callers that observed this published session.
+        // It prevents cancellation of the creator from revoking a session already handed
+        // to a concurrent caller.
+        var handoffCount: Int = 1
 
         override fun streamReply(promptText: String, systemPrompt: String): Flow<String> = flow {
             // This check runs on ownerDispatcher immediately before native conversation
@@ -169,6 +173,7 @@ object LocalEngineHolder {
             }
             cached?.let { existing ->
                 if (existing.modelPath == modelPath && existing.requestedMode == mode && !existing.closing) {
+                    existing.handoffCount += 1
                     return@withLock existing
                 }
                 cached = null
@@ -189,7 +194,7 @@ object LocalEngineHolder {
                 when (candidate) {
                     LocalAcceleratorMode.NPU -> "NPU" to Backend.NPU(nativeLibraryDir = nativeLibraryDir)
                     LocalAcceleratorMode.GPU -> "GPU" to Backend.GPU()
-                    LocalAcceleratorMode.CPU -> ("CPU (" + cpuCores + " cores)") to Backend.CPU()
+                    LocalAcceleratorMode.CPU -> ("CPU (" + cpuCores + " cores)") to Backend.CPU(threadCount = cpuCores)
                     LocalAcceleratorMode.AUTO -> "GPU" to Backend.GPU()
                 }
             }
@@ -236,9 +241,14 @@ object LocalEngineHolder {
             val orphan = newlyPublished
             if (orphan != null) {
                 withContext(NonCancellable + ownerDispatcher) {
-                    if (cached === orphan) cached = null
-                    closingSession = orphan
-                    orphan.requestClose()
+                    // A concurrent getOrInitialize may have observed this session after
+                    // publication but before this caller's prompt-cancellation cleanup.
+                    // Keep it alive once another caller has received the handoff.
+                    if (cached === orphan && orphan.handoffCount == 1) {
+                        cached = null
+                        closingSession = orphan
+                        orphan.requestClose()
+                    }
                 }
             }
             throw error
