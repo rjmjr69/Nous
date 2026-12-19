@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-19T00:08:32.537Z",
+  "updated_at_utc": "2026-12-19T00:18:32.321Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -2061,21 +2061,56 @@
     "mandatory": true,
     "active_tasks": [
       {
-        "id": "magicpath-nous-quiet-core-20261218",
-        "provider": "MagicPath",
-        "status": "REVIEW",
-        "deliverable": "Editable GUI prototype revision 484827252207529984 for component 479468880574693376",
-        "session_id": "mcs_60f8f6b0-09ab-4f7c-8aa3-c79ad22021ed",
-        "production_android_code": false
-      },
-      {
         "id": "firecrawl-nous-human-factors-motion-20261218",
         "provider": "Firecrawl",
-        "status": "IN_PROGRESS",
+        "status": "COMPLETE",
         "job_id": "01a28b9f-fe4f-77ab-9cd4-03a87966793d",
-        "deliverable": "Evidence-backed research on assistant identity, attention, accessibility and low-power Android motion"
+        "deliverable": "Evidence-backed research note docs/GUI_IDENTITY_RESEARCH_2026-12-19.md; no paid calls."
+      },
+      {
+        "id": "magicpath-nous-quiet-core-20261218",
+        "provider": "MagicPath",
+        "status": "PROTOTYPE_BUILT_REVIEW_REQUIRED",
+        "project_id": "479465882926596096",
+        "component_id": "479468880574693376",
+        "revision_id": "484827252207529984",
+        "deliverable": "Four original geometric identity concepts and chat-first web prototype; not Android production code."
       }
     ],
-    "next_action": "Review MagicPath prototype and Firecrawl evidence; port accepted visual direction to the existing Android GUI workstream without duplicating PR #230."
+    "next_action": "Review MagicPath prototype and Firecrawl evidence; port accepted visual direction to the existing Android GUI workstream without duplicating PR #230.",
+    "last_milestone_utc": "2026-12-19T00:18:32.321Z",
+    "limit_policy": "Batch substantial independent subdeliverables into a single specialist prompt; do not spend calls on trivial polling or duplicate tasks."
+  },
+  "starter_model_setup_repair": {
+    "pr": 237,
+    "branch": "fix/build387-first-run-model-setup-20261218",
+    "head_sha": "bab7a5dbf4a4142ca48c5697fc5eddb03e769025",
+    "base_branch": "feature/gui-redesign-20261217",
+    "base_sha": "acab360876118eb29a4bbbdb335b61256cfaaa50",
+    "status": "STACKED_SOURCE_PRESENT_EXACT_HEAD_CHECKS_NOT_RUN",
+    "model": "Qwen3 0.6B INT4",
+    "size_bytes": 347251840,
+    "sha256": "2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139",
+    "required": "Port minimally onto validated Q&A candidate; exact-head Full/Lite, lint, APK, process-death/no-replay, docs, continuity and owner-device acceptance."
+  },
+  "live_candidates": {
+    "pr238": {
+      "head": "33230aed408427a42796a25dbb22d4704dc19b78",
+      "branch": "build381/recovery-candidate-20261218",
+      "base": "main",
+      "status": "Q&A_RECOVERY_CANDIDATE_NO_STARTER_DOWNLOADER"
+    },
+    "pr230": {
+      "head": "9c9dc557ed423e9e86230dd7df9758996a3587b5",
+      "branch": "feature/gui-redesign-20261217",
+      "base": "main",
+      "status": "GUI_BRANCH_OWNER_REPORTED_QUESTION_SETUP_REGRESSION_RECHECK_EXACT_HEAD"
+    },
+    "pr243": {
+      "head": "8be75cd457785cb840cf11fec37e8dfa67219ac7",
+      "branch": "feature/kilo-free-online-models-20261218",
+      "base": "feature/gui-redesign-20261217",
+      "status": "OPT_IN_FREE_PROVIDER_SECURITY_REVIEW_REQUIRED"
+    }
   }
 }
