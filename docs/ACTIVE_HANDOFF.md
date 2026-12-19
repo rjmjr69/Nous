@@ -1035,3 +1035,13 @@ PR #244 now targets `main` directly so the repository's main-targeted Android Fu
 - Existing `LocalDeviceProviderTest.kt` has 9 cases. It still lacks direct tests for prior-model preservation after failed replacement and partial-file cleanup on cancellation. Add these alongside the rollback restoration test before promotion review.
 - Build391 APKs remain DEBUG_TEST_ONLY, not release-signed; no Build380 signing compatibility or owner-device acceptance is established. Keep Build380 installed and protected; do not recommend in-place installation.
 - Next actions: implement and test rollback restoration reporting plus cancellation cleanup; rerun all exact-head workflows; request/obtain a genuine CodeRabbit review (manual trigger must result in an actual review submission); then perform Galaxy S23 acceptance and Build380 signing-compatibility analysis.
+
+
+## Build391 rollback hardening and regression coverage — 2026-12-19
+
+- Source fix committed as `481eb0df03a0c8df9eae13bfc4a18cceff17e090`: failed promotion now checks whether the previous model backup was actually restored. If restoration fails, the returned error explicitly identifies the retained `.previous` recovery path rather than falsely claiming the old model was preserved.
+- Test commit `6d148b45d6b203f619bd881b11ca97b88e41aafe` adds three focused tests: successful restoration of a known-good prior model, explicit reporting of failed restoration when the backup is unavailable, and idempotent cleanup of a partial model file.
+- These tests exercise the rollback/cleanup helpers directly; they do not yet simulate a real HTTP transfer cancellation end-to-end. Owner-device cancellation testing remains required.
+- The previous latest-head four-workflow success was on `7ddfed35918b003f248eaba0eb69897d3afc5b9d`. The new source/test commits have not yet been validated by CI at this checkpoint. Query exact-head workflow runs for `6d148b45d6b203f619bd881b11ca97b88e41aafe` and the final docs-synchronized head before treating this repair as validated.
+- CodeRabbit review status remains unconfirmed: its bot comment said the draft PR was not automatically reviewed; the manual review request exists but no review submission/inline threads were observed. No external approval is claimed.
+- Build380 remains protected and installed. No Build391 release signature match, in-place update compatibility or Galaxy S23 acceptance is established.
