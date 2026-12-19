@@ -113,6 +113,13 @@ internal class LocalModelDownloadGate {
     }
 }
 
+internal fun restorePreviousModelAfterFailedPromotion(backup: File, target: File, hadPrevious: Boolean): Boolean =
+    !hadPrevious || backup.renameTo(target)
+
+internal fun cleanupPartialModelDownload(partial: File): Boolean =
+    !partial.exists() || partial.delete()
+
+
 class LocalDeviceProvider(
     private val appContext: Context,
     private val modelPathProvider: () -> String,
@@ -333,8 +340,11 @@ class LocalDeviceProvider(
                 }
                 val promoted = partial.renameTo(target)
                 if (!promoted) {
-                    if (hadPrevious) backup.renameTo(target)
-                    error("Verified model could not be moved into NOUS storage; the previous model was preserved.")
+                    val restored = restorePreviousModelAfterFailedPromotion(backup, target, hadPrevious)
+                    if (!restored) {
+                        error("Verified model could not be promoted, and the previous model could not be restored automatically. Recovery copy remains at ${backup.absolutePath}.")
+                    }
+                    error("Verified model could not be promoted; the previous model was restored.")
                 }
                 if (hadPrevious) backup.delete()
                 withContext(kotlinx.coroutines.Dispatchers.Main.immediate) {
