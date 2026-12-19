@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T23:30:00Z",
+  "updated_at_utc": "2026-12-19T01:00:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -39,41 +39,40 @@
     "pr": 238,
     "url": "https://github.com/rjmjr69/Nous/pull/238",
     "branch": "build381/recovery-candidate-20261218",
-    "head_sha": "929a29ff0b7e986775f5f783ce92a4da2aefe10f",
+    "head_sha": "52ac95bd1d72a6237adb26e5cc562b4aa79ad4f9",
     "code_head_before_ledger_commit": "e6e103d57269208c096a69fbe68724b54523fc70",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "main_is_ancestor": true,
-    "purpose": "Genuine Build381 recovery candidate: Build381 GUI/provenance, Gemini Nano keyless startup, configured-provider recovery when no preference exists, owner-controlled first-run setup, unsupported-capability fallback and corrected model-guide layout.",
-    "status": "BLOCKED",
+    "purpose": "Build381 recovery candidate plus isolated owner-controlled Qwen3 starter download; no GUI branch or Kilo runtime feature imported.",
+    "status": "STARTER_MODEL_DOWNLOADER_PORTED_EXACT_HEAD_VALIDATION_PENDING_SIGNING_BLOCKER",
     "ahead_behind": {
       "ahead": 38,
       "behind": 0
     },
     "checks": [
       {
-        "name": "Android Full/Lite tests, lint, R8, APK assembly, size, SBOM/OSV",
-        "status": "unverified",
-        "head_sha": "929a29ff0b7e986775f5f783ce92a4da2aefe10f",
-        "note": "Previous run 50407912828 failed at agent-state validation before Gradle tasks; fresh exact-head run required."
-      },
-      {
-        "name": "Agent continuity gate",
-        "status": "unverified",
-        "head_sha": "929a29ff0b7e986775f5f783ce92a4da2aefe10f",
-        "note": "Previous run 50407912798 failed on state metadata; current state was repaired and requires fresh validation."
+        "name": "Full/Lite unit tests, lint, R8, APK assembly and size",
+        "status": "pending_exact_head",
+        "head_sha": "52ac95bd1d72a6237adb26e5cc562b4aa79ad4f9"
       },
       {
         "name": "Process-death/no-replay",
-        "status": "unverified",
-        "head_sha": "929a29ff0b7e986775f5f783ce92a4da2aefe10f",
-        "note": "Previous run 50407912839 passed on the pre-documentation head; latest head not validated."
+        "status": "pending_exact_head",
+        "head_sha": "52ac95bd1d72a6237adb26e5cc562b4aa79ad4f9"
       },
       {
-        "name": "Docs hygiene",
-        "status": "unverified",
-        "head_sha": "929a29ff0b7e986775f5f783ce92a4da2aefe10f",
-        "note": "Previous run 50407912760 passed on the pre-documentation head; latest docs not validated."
+        "name": "Docs hygiene and continuity",
+        "status": "pending_exact_head",
+        "head_sha": "52ac95bd1d72a6237adb26e5cc562b4aa79ad4f9"
+      },
+      {
+        "name": "APK provenance, metadata, SHA-256 and signing identity",
+        "status": "pending_artifact"
+      },
+      {
+        "name": "Owner handset Q&A, first-run prompt, download/import, cancel and Full/Lite behavior",
+        "status": "pending_owner_acceptance"
       }
     ],
     "owner_gates": [
@@ -118,7 +117,7 @@
       "reason": "Build381 debug APKs are signed with the default Android Debug key; Build380 APKs use the NOUS CI Validation certificate. Android will reject an in-place update.",
       "disposition": "Keep Build380 installed and protected. Do not install Build381 over it. The original Build380 ephemeral CI private key has not been found in repository or Dropbox search."
     },
-    "next_action": "Run fresh exact-head validation after the mission/ledger documentation update. Separately recover the original Build380 signing key or await explicit owner approval for a verified backup/reinstall migration; do not install Build381 over Build380."
+    "next_action": "Run exact-head CI on the integrated PR #238 candidate; independently review the downloader; preserve Build380 because Build381 debug signing differs."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -487,7 +486,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Run fresh exact-head validation after the mission/ledger documentation update. Separately recover the original Build380 signing key or await explicit owner approval for a verified backup/reinstall migration; do not install Build381 over Build380.",
+  "next_action": "Promote the isolated port commit to PR #238's main-targeted branch and run exact-head Full/Lite, lint, R8/size, process-death, docs and continuity checks. Preserve Build380; recover its original signing key or obtain explicit owner-approved migration before replacement.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -1838,11 +1837,12 @@
     "approvals_current_candidates": 0
   },
   "latest_owner_update": {
-    "date": "2026-12-18",
+    "date": "2026-12-19",
     "pr": 238,
-    "branch_head": "929a29ff0b7e986775f5f783ce92a4da2aefe10f",
-    "summary": "Synced Android-first/free-first JARVIS mission and free AI development-assistance policy across Build381 recovery docs. Repaired continuity ledger metadata. Build381 remains blocked by signing incompatibility with Build380; latest checks require rerun.",
-    "exact_head_validation": "previous Full/Lite and continuity failures were ledger validation; process-death and docs hygiene passed only on pre-documentation head."
+    "branch": "fix/build381-starter-downloader-port-20261219",
+    "branch_head": "52ac95bd1d72a6237adb26e5cc562b4aa79ad4f9",
+    "summary": "Ported the Qwen3 starter-model downloader onto the Build381 recovery source without importing the GUI redesign stack; hardened HTTPS redirect allowlisting, added regression tests, Full/Lite download visibility and persistent progress/cancel state. Exact-head CI pending; Build380 signing incompatibility remains a release blocker.",
+    "exact_head_validation": "pending"
   },
   "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
   "handset_compatibility_research": {
@@ -1947,5 +1947,62 @@
       "status": "isolated_experiment_ported_to_pr238_android_validation_pending",
       "base_branch": "build381/recovery-candidate-20261218"
     }
-  ]
+  ],
+  "starter_model_port": {
+    "status": "SOURCE_PORTED_VALIDATION_PENDING",
+    "branch": "fix/build381-starter-downloader-port-20261219",
+    "base_sha": "33230aed408427a42796a25dbb22d4704dc19b78",
+    "head_sha": "52ac95bd1d72a6237adb26e5cc562b4aa79ad4f9",
+    "source_pr": 237,
+    "source_sha": "bab7a5dbf4a4142ca48c5697fc5eddb03e769025",
+    "target_pr": 238,
+    "included": [
+      "Qwen3 0.6B INT4 download",
+      "exact 347251840-byte length and SHA-256 verification",
+      "explicit owner action",
+      "Wi-Fi/unmetered default and separate mobile-data consent",
+      "private model storage and storage reserve",
+      "serialized/cancellable transfer and partial cleanup",
+      "manual HTTPS redirect allowlist",
+      "Full/Lite download availability with Lite execution warning",
+      "screen-scoped progress/cancel state",
+      "redirect policy regression tests"
+    ],
+    "excluded": [
+      "PR230 GUI redesign stack",
+      "PR243 Kilo online model network",
+      "provider routing changes"
+    ],
+    "redirect_policy": {
+      "max_redirects": 5,
+      "https_only": true,
+      "hosts": [
+        "huggingface.co",
+        "cdn-lfs.huggingface.co",
+        "cas-bridge.xethub.hf.co"
+      ],
+      "ports": [
+        443
+      ]
+    },
+    "commits": [
+      "dd57b449b0da659c1c29595ea11ab70f218df1e5",
+      "5f213b7149463279ed8465a799947c7f528c4a2d",
+      "93fb3a1aba66fa3cabefe45b7bbdd842f7a0c1cd",
+      "0a4fe3e19aba1254f93e488d50540b76cbbc9e1f",
+      "52ac95bd1d72a6237adb26e5cc562b4aa79ad4f9"
+    ],
+    "external_review": {
+      "coderabbit_requested_on": [
+        237,
+        243,
+        238
+      ],
+      "copilot_assignment": "rejected by GitHub as invalid assignee; no Copilot task created",
+      "firecrawl_audit": "incomplete; agent could not access PR diffs",
+      "notion_agents": "unavailable under connected entitlement"
+    },
+    "signing_blocker": "Build381 debug signing fingerprint 798502d52b036d512d5cdaeffefb238c4870adcd5c4296c3417812cd6866ef0d differs from protected Build380 fingerprint 9e394e5918c9445a42e797c55dd066ae3923b278b709fc255a17660e7c634f33. Dropbox searches for the original private keystore returned no results. Do not ask owner to uninstall Build380.",
+    "validation": "No exact-head Android CI or owner-device acceptance has run on this port."
+  }
 }
