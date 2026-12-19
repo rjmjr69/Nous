@@ -1045,3 +1045,6 @@ PR #244 now targets `main` directly so the repository's main-targeted Android Fu
 - The previous latest-head four-workflow success was on `7ddfed35918b003f248eaba0eb69897d3afc5b9d`. The new source/test commits have not yet been validated by CI at this checkpoint. Query exact-head workflow runs for `6d148b45d6b203f619bd881b11ca97b88e41aafe` and the final docs-synchronized head before treating this repair as validated.
 - CodeRabbit review status remains unconfirmed: its bot comment said the draft PR was not automatically reviewed; the manual review request exists but no review submission/inline threads were observed. No external approval is claimed.
 - Build380 remains protected and installed. No Build391 release signature match, in-place update compatibility or Galaxy S23 acceptance is established.
+
+
+- CI scheduling note: the first PR workflow attempt associated with test commit `6d148b45d6b203f619bd881b11ca97b88e41aafe` started Android run `50543319544` and process-death run `50543319536`, but both jobs were cancelled before build/test steps as subsequent documentation synchronization advanced the branch. Docs hygiene `50543319554` and continuity `50543319535` passed on that intermediate head. Re-run/verify Android and process-death on the final documentation-synchronized branch head before treating the new rollback tests as validated.
