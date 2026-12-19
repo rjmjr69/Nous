@@ -204,3 +204,10 @@ The latest Build387 Qwen3 starter downloader is intentionally not included in th
 - The constrained Firecrawl follow-up distinguished the Hugging Face Xet hash from the Git LFS OID. The Xet hash is a different identifier; it must not be substituted for the file SHA-256.
 - The Hugging Face file metadata's LFS OID exactly matches the Build381 SHA-256 pin. The official Git LFS specification defines the oid as the SHA-256 hash of the file contents; Hugging Face's storage documentation likewise defines the LFS SHA256 field as the hash of the actual large file. Therefore the published LFS OID is valid content-hash evidence for this artifact. The app still independently hashes the downloaded bytes at runtime before accepting the model.
 - Sources: https://github.com/git-lfs/git-lfs/blob/main/docs/spec.md ; https://huggingface.co/docs/hub/storage-backends ; https://huggingface.co/litert-community/Qwen3-0.6B-int4/tree/main
+
+## 2026-12-19 — GPU native-library manifest support
+
+- Added optional uses-native-library declarations for libvndksupport.so and libOpenCL.so in the application manifest, following the official LiteRT-LM Android guidance for the generic Qwen3 CPU/GPU model. The libraries remain optional so devices without the GPU runtime can still install and use the CPU fallback.
+- Latest application-code head including this manifest change: 043f39ee0684a56e70b42bce2fb1acb202523941.
+- Exact-head Docs hygiene and Agent Continuity passed on this head; Android Full/Lite tests and process-death/no-replay were still running at the last check.
+- Source: https://developer.android.com/agents/skills/device-ai/litert/litert-lm/skill
