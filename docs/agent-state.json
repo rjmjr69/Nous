@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-19T01:00:00Z",
+  "updated_at_utc": "2026-12-19T01:05:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -39,40 +39,42 @@
     "pr": 238,
     "url": "https://github.com/rjmjr69/Nous/pull/238",
     "branch": "build381/recovery-candidate-20261218",
-    "head_sha": "52ac95bd1d72a6237adb26e5cc562b4aa79ad4f9",
-    "code_head_before_ledger_commit": "e6e103d57269208c096a69fbe68724b54523fc70",
+    "head_sha": "d8eab86104abe41bfff47d1564b6b6f176960235",
+    "code_head_before_ledger_commit": "93fb3a1aba66fa3cabefe45b7bbdd842f7a0c1cd",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "main_is_ancestor": true,
     "purpose": "Build381 recovery candidate plus isolated owner-controlled Qwen3 starter download; no GUI branch or Kilo runtime feature imported.",
-    "status": "STARTER_MODEL_DOWNLOADER_PORTED_EXACT_HEAD_VALIDATION_PENDING_SIGNING_BLOCKER",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "ahead_behind": {
-      "ahead": 38,
+      "ahead": 47,
       "behind": 0
     },
     "checks": [
       {
-        "name": "Full/Lite unit tests, lint, R8, APK assembly and size",
-        "status": "pending_exact_head",
-        "head_sha": "52ac95bd1d72a6237adb26e5cc562b4aa79ad4f9"
+        "name": "Android Full/Lite tests, lint, R8, APK assembly and size",
+        "status": "in_progress",
+        "head_sha": "d8eab86104abe41bfff47d1564b6b6f176960235",
+        "run_id": 50418186949
       },
       {
         "name": "Process-death/no-replay",
-        "status": "pending_exact_head",
-        "head_sha": "52ac95bd1d72a6237adb26e5cc562b4aa79ad4f9"
+        "status": "in_progress",
+        "head_sha": "d8eab86104abe41bfff47d1564b6b6f176960235",
+        "run_id": 50418186946
       },
       {
-        "name": "Docs hygiene and continuity",
-        "status": "pending_exact_head",
-        "head_sha": "52ac95bd1d72a6237adb26e5cc562b4aa79ad4f9"
+        "name": "Docs hygiene",
+        "status": "success",
+        "head_sha": "d8eab86104abe41bfff47d1564b6b6f176960235",
+        "run_id": 50418186968
       },
       {
-        "name": "APK provenance, metadata, SHA-256 and signing identity",
-        "status": "pending_artifact"
-      },
-      {
-        "name": "Owner handset Q&A, first-run prompt, download/import, cancel and Full/Lite behavior",
-        "status": "pending_owner_acceptance"
+        "name": "Agent continuity",
+        "status": "failure",
+        "head_sha": "d8eab86104abe41bfff47d1564b6b6f176960235",
+        "run_id": 50418187115,
+        "note": "Validator rejected non-allowlisted status values; fix committed next."
       }
     ],
     "owner_gates": [
@@ -117,7 +119,7 @@
       "reason": "Build381 debug APKs are signed with the default Android Debug key; Build380 APKs use the NOUS CI Validation certificate. Android will reject an in-place update.",
       "disposition": "Keep Build380 installed and protected. Do not install Build381 over it. The original Build380 ephemeral CI private key has not been found in repository or Dropbox search."
     },
-    "next_action": "Run exact-head CI on the integrated PR #238 candidate; independently review the downloader; preserve Build380 because Build381 debug signing differs."
+    "next_action": "Repair machine-state enum values using the continuity validator allowlist, rerun continuity, and await Full/Lite and process-death gates."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -1840,9 +1842,9 @@
     "date": "2026-12-19",
     "pr": 238,
     "branch": "fix/build381-starter-downloader-port-20261219",
-    "branch_head": "52ac95bd1d72a6237adb26e5cc562b4aa79ad4f9",
+    "branch_head": "d8eab86104abe41bfff47d1564b6b6f176960235",
     "summary": "Ported the Qwen3 starter-model downloader onto the Build381 recovery source without importing the GUI redesign stack; hardened HTTPS redirect allowlisting, added regression tests, Full/Lite download visibility and persistent progress/cancel state. Exact-head CI pending; Build380 signing incompatibility remains a release blocker.",
-    "exact_head_validation": "pending"
+    "exact_head_validation": "Docs hygiene passed; Android and process-death running; continuity failed on state enum and is being repaired."
   },
   "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
   "handset_compatibility_research": {
@@ -1952,7 +1954,7 @@
     "status": "SOURCE_PORTED_VALIDATION_PENDING",
     "branch": "fix/build381-starter-downloader-port-20261219",
     "base_sha": "33230aed408427a42796a25dbb22d4704dc19b78",
-    "head_sha": "52ac95bd1d72a6237adb26e5cc562b4aa79ad4f9",
+    "head_sha": "d8eab86104abe41bfff47d1564b6b6f176960235",
     "source_pr": 237,
     "source_sha": "bab7a5dbf4a4142ca48c5697fc5eddb03e769025",
     "target_pr": 238,
