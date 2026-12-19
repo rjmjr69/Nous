@@ -121,10 +121,13 @@ object LocalEngineHolder {
     private val ownerDispatcher = executor.asCoroutineDispatcher()
     private val mutex = Mutex()
     @Volatile private var cached: ActiveSession? = null
+    @Volatile private var closingSession: ActiveSession? = null
 
     fun currentStatusLabel(): String {
-        val current = cached ?: return "Unloaded (0 MB active)"
-        return "Loaded: " + File(current.modelPath).name + " [" + current.activeBackendLabel + "]"
+        val current = cached
+        if (current != null) return "Loaded: " + File(current.modelPath).name + " [" + current.activeBackendLabel + "]"
+        val closing = closingSession ?: return "Unloaded (0 MB active)"
+        return "Unloading: " + File(closing.modelPath).name
     }
 
     fun currentModelPath(): String? = cached?.modelPath
@@ -138,7 +141,10 @@ object LocalEngineHolder {
         ownerDispatcher.dispatch(EmptyCoroutineContext) {
             val old = cached
             cached = null
-            old?.requestClose()
+            if (old != null) {
+                closingSession = old
+                old.requestClose()
+            }
         }
     }
 
@@ -148,15 +154,23 @@ object LocalEngineHolder {
         mode: LocalAcceleratorMode
     ): LocalInferenceSession = withContext(ownerDispatcher) {
         mutex.withLock {
+            // An unload clears cached immediately, but its active Conversation may still
+            // be unwinding. Never initialize a replacement until that close has finished.
+            closingSession?.let { closing ->
+                closing.closeCompleted.await()
+                if (closingSession === closing) closingSession = null
+            }
             cached?.let { existing ->
                 if (existing.modelPath == modelPath && existing.requestedMode == mode && !existing.closing) {
                     return@withLock existing
                 }
                 cached = null
+                closingSession = existing
                 existing.requestClose()
                 // Do not initialize a replacement while the previous native conversation
                 // is still unwinding after cancelProcess.
                 existing.closeCompleted.await()
+                if (closingSession === existing) closingSession = null
             }
 
             val nativeLibraryDir = context.applicationInfo.nativeLibraryDir.orEmpty()
