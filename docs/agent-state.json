@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-19T00:53:47Z",
+  "updated_at_utc": "2026-12-19T00:54:49Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -54,22 +54,26 @@
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly and size",
         "status": "pending",
-        "head_sha": "fbf6fd78113f7a98dc58859570c8502814f72eb4"
+        "head_sha": "fbf6fd78113f7a98dc58859570c8502814f72eb4",
+        "note": "Latest application code head has not completed Android tests; a later docs-tip run stopped at state validation before Gradle tests."
       },
       {
         "name": "Process-death/no-replay",
         "status": "pending",
-        "head_sha": "fbf6fd78113f7a98dc58859570c8502814f72eb4"
+        "head_sha": "fbf6fd78113f7a98dc58859570c8502814f72eb4",
+        "note": "No uncancelled exact-head result for the latest application code head."
       },
       {
         "name": "Docs hygiene",
         "status": "pending",
-        "head_sha": "fbf6fd78113f7a98dc58859570c8502814f72eb4"
+        "head_sha": "fbf6fd78113f7a98dc58859570c8502814f72eb4",
+        "note": "Earlier docs run passed on a prior docs tip; rerun on current ledger."
       },
       {
         "name": "Agent continuity",
         "status": "pending",
-        "head_sha": "fbf6fd78113f7a98dc58859570c8502814f72eb4"
+        "head_sha": "fbf6fd78113f7a98dc58859570c8502814f72eb4",
+        "note": "Prior docs-tip run failed due missing/invalid process_registry evidence fields; ledger has been repaired."
       }
     ],
     "owner_gates": [
@@ -114,7 +118,7 @@
       "reason": "Build381 debug APKs are signed with the default Android Debug key; Build380 APKs use the NOUS CI Validation certificate. Android will reject an in-place update.",
       "disposition": "Keep Build380 installed and protected. Do not install Build381 over it. The original Build380 ephemeral CI private key has not been found in repository or Dropbox search."
     },
-    "next_action": "Trigger and collect exact-head Android, Docs, Continuity and process-death/no-replay results on the latest application code head; retrieve and verify Full/Lite APK artifacts only after all required gates pass."
+    "next_action": "Rerun exact-head Full/Lite Android tests, docs hygiene, continuity and process-death/no-replay after repairing the process registry; fix any source or ledger failures, then inspect APK artifacts and signatures."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -483,7 +487,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Run exact-head Full/Lite Android CI, docs hygiene, continuity and process-death/no-replay on code head fbf6fd78113f7a98dc58859570c8502814f72eb4. Fix any failures, then retrieve and verify artifacts, APK metadata and signatures. Preserve Build380 until signing or owner-approved migration is resolved.",
+  "next_action": "Rerun exact-head Android Full/Lite tests, docs hygiene, continuity and process-death/no-replay after repairing the process registry. Fix any source or ledger failures, then inspect APK artifacts, metadata and signing. Preserve Build380.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -1675,48 +1679,69 @@
     },
     {
       "kind": "github_actions",
-      "id": "50421148819",
+      "id": "50421409712",
       "branch": "build381/recovery-candidate-20261218",
-      "head_sha": "5c0bd3e2f80e898ef3773df5f0606c03acd07c91",
+      "head_sha": "d2d624a112cc48699aad9e36b9ce00d126897730",
       "workflow": "NOUS Android CI — committed source",
-      "status": "in_progress",
+      "status": "failure",
+      "conclusion": "failure",
       "job_ids": [
-        "155564003169"
+        "155572371391"
       ],
-      "started_at": "2026-12-19T00:52:23Z",
-      "next_action": "Validate Full/Lite unit tests, lint, R8, APK size, metadata, SBOM and artifact upload on the Qwen3 runtime/catalog patch."
+      "last_checked_at": "2026-12-19T00:54:03Z",
+      "next_action": "Stopped during source/continuity validation because the agent-state ledger process_registry was incomplete; Gradle tests, lint, APK assembly and size gates did not run."
     },
     {
       "kind": "github_actions",
-      "id": "50421148748",
+      "id": "50421409732",
       "branch": "build381/recovery-candidate-20261218",
-      "head_sha": "5c0bd3e2f80e898ef3773df5f0606c03acd07c91",
+      "head_sha": "d2d624a112cc48699aad9e36b9ce00d126897730",
       "workflow": "Docs hygiene",
-      "status": "pending",
-      "job_ids": [],
-      "started_at": "2026-12-19T00:52:23Z",
-      "next_action": "Validate updated Build381 changelog, handoff and agent-state ledger."
+      "status": "success",
+      "conclusion": "success",
+      "job_ids": [
+        "155572372961"
+      ],
+      "last_checked_at": "2026-12-19T00:54:03Z",
+      "next_action": "Docs hygiene passed on this docs tip; a later ledger correction requires a fresh run."
     },
     {
       "kind": "github_actions",
-      "id": "50421148726",
+      "id": "50421409767",
       "branch": "build381/recovery-candidate-20261218",
-      "head_sha": "5c0bd3e2f80e898ef3773df5f0606c03acd07c91",
+      "head_sha": "d2d624a112cc48699aad9e36b9ce00d126897730",
       "workflow": "NOUS Agent Continuity Gate",
-      "status": "queued",
-      "job_ids": [],
-      "started_at": "2026-12-19T00:52:23Z",
-      "next_action": "Validate the exact-head agent-state evidence and continuity pointers."
+      "status": "failure",
+      "conclusion": "failure",
+      "job_ids": [
+        "155572369034"
+      ],
+      "last_checked_at": "2026-12-19T00:53:56Z",
+      "next_action": "Failed because recent process_registry entries lacked last_checked_at and GitHub Actions job_ids, and used pending instead of a recognized process status. Those records are being repaired."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50421409750",
+      "branch": "build381/recovery-candidate-20261218",
+      "head_sha": "d2d624a112cc48699aad9e36b9ce00d126897730",
+      "workflow": "NOUS Android agent process-death recovery test",
+      "status": "cancelled",
+      "conclusion": "cancelled",
+      "job_ids": [
+        "155572395986"
+      ],
+      "last_checked_at": "2026-12-19T00:54:03Z",
+      "next_action": "Emulator step was cancelled when a newer branch commit superseded this run; no process-death pass is claimed."
     },
     {
       "kind": "firecrawl_agent",
       "id": "01a28bc5-7e9e-72da-90cb-c47362b586c4",
       "branch": "external-research",
       "head_sha": null,
-      "workflow": "Qwen3/LiteRT-LM and Gemini Nano architecture audit",
+      "workflow": "Broad Qwen3/LiteRT-LM and Gemini Nano architecture audit",
       "status": "failure",
-      "started_at": "2026-12-19T00:52:23Z",
-      "next_action": "Broad pass stopped at the credit cap with an incomplete partial result; do not treat as completed independent review."
+      "last_checked_at": "2026-12-19T00:54:49Z",
+      "next_action": "Broad pass stopped at its credit cap with an incomplete partial result; follow-up constrained research completed."
     },
     {
       "kind": "firecrawl_agent",
@@ -1724,9 +1749,9 @@
       "branch": "external-research",
       "head_sha": null,
       "workflow": "Narrow Qwen3 artifact and Samsung Nano verification",
-      "status": "in_progress",
-      "started_at": "2026-12-19T00:52:23Z",
-      "next_action": "Poll for exact Hugging Face artifact metadata, checksum publication and Samsung Gemini Nano device support."
+      "status": "completed",
+      "last_checked_at": "2026-12-19T00:54:49Z",
+      "next_action": "Completed exact size, LFS OID versus Xet hash, Samsung Gemini Nano device list and LiteRT-LM 0.20.x backend/lifecycle checks."
     },
     {
       "kind": "firecrawl_agent",
@@ -1734,9 +1759,9 @@
       "branch": "external-research",
       "head_sha": null,
       "workflow": "Primary-source constrained Qwen3 and Android AI verification",
-      "status": "in_progress",
-      "started_at": "2026-12-19T00:52:23Z",
-      "next_action": "Poll constrained primary-source research and review result before claiming completion."
+      "status": "completed",
+      "last_checked_at": "2026-12-19T00:54:49Z",
+      "next_action": "Completed primary-source verification of the exact model filename/format, published LFS OID, CPU/GPU support, lifecycle mandates and Galaxy S23 device-list status."
     }
   ],
   "deferred_workstreams": [
@@ -1904,8 +1929,8 @@
     "pr": 238,
     "branch": "build381/recovery-candidate-20261218",
     "branch_head": "fbf6fd78113f7a98dc58859570c8502814f72eb4",
-    "summary": "Completed the Build381 Qwen3 starter download port and independent primary-source audit. Verified the exact published Hugging Face SHA-256; corrected catalog size/name; restricted the generic starter to documented CPU/GPU backends; serialized Full LiteRT-LM engine/conversation lifecycle; added regression tests. Exact-head validation must rerun after the final NPU compatibility patch. Build380 signing incompatibility remains a release blocker.",
-    "exact_head_validation": "Latest application code head fbf6fd78113f7a98dc58859570c8502814f72eb4. Fresh Android, Docs, Continuity and process-death/no-replay checks pending. Earlier runs were superseded by subsequent commits."
+    "summary": "Completed Build381 Qwen3 starter download integration, exact published content SHA-256 verification, official-source model/runtime audit, catalog alignment, CPU/GPU-only starter backend policy and single-thread LiteRT-LM lifecycle. Regression tests were added. Exact-head validation is pending after the latest backend patch; a prior continuity run failed on missing process_registry metadata and is being repaired. Build380 signing incompatibility remains a release blocker.",
+    "exact_head_validation": "Latest application code head fbf6fd78113f7a98dc58859570c8502814f72eb4. Earlier docs-tip Android job failed before Gradle tests because the agent-state process registry was incomplete; docs hygiene passed, continuity failed, and process-death was cancelled. Fresh exact-head validation required."
   },
   "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
   "handset_compatibility_research": {
@@ -2074,12 +2099,17 @@
       "firecrawl": {
         "status": "completed",
         "job_id": "01a28bc7-a213-71ed-96b9-dd94cd23fd90",
-        "result": "Verified exact no-think filename, .litertlm format, 347 MB listing and published SHA-256; confirmed CPU/GPU backend documentation, single-thread LiteRT-LM lifecycle requirements, and Galaxy S23 absent from current Gemini Nano custom generation/AgentRunner list."
+        "result": "Verified exact model filename/format/347 MB file listing, published LFS OID matching the app SHA-256 pin, CPU/GPU-only model card, LiteRT-LM single-thread lifecycle, and Galaxy S23 absent from current ML Kit direct generation/AgentRunner device list."
+      },
+      "firecrawl_followup": {
+        "status": "completed",
+        "job_id": "01a28bc6-d01e-747d-bc7a-a3969e88b078",
+        "result": "Confirmed exact byte size 347251840, LFS OID versus distinct Xet hash, current Samsung device list, and LiteRT-LM 0.20.x CPU/GPU/NPU guidance. File bytes were not downloaded in the agent session; content SHA-256 evidence comes from published LFS OID plus official Git LFS specification."
       },
       "notion_agents": "unavailable under connected entitlement",
       "copilot_assignment": "rejected by GitHub as invalid assignee; no Copilot task created"
     },
     "signing_blocker": "Build381 debug signing fingerprint 798502d52b036d512d5cdaeffefb238c4870adcd5c4296c3417812cd6866ef0d differs from protected Build380 fingerprint 9e394e5918c9445a42e797c55dd066ae3923b278b709fc255a17660e7c634f33. Dropbox searches for the original private key returned no results. Do not ask owner to uninstall Build380.",
-    "validation": "The exact no-think file, .litertlm format, 347 MB listing and SHA-256 pin were independently verified from the official Hugging Face model repository by Firecrawl specialist research. Generic model supports CPU/GPU; NPU is excluded for this artifact. Android LiteRT-LM lifecycle requirements were independently verified. Latest source changes require fresh exact-head CI."
+    "validation": "Hugging Face publishes the exact no-think filename, .litertlm format, 347 MB size and LFS OID equal to the app's SHA-256 pin. Git LFS specification defines that OID as SHA-256 of file contents; the distinct Xet hash is not interchangeable. The app hashes downloaded bytes at runtime. Model card documents CPU/GPU; generic starter now skips NPU. Full runtime lifecycle is serialized per official Android guidance. Latest code head needs fresh CI."
   }
 }
