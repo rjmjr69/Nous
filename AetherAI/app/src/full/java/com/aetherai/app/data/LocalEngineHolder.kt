@@ -147,6 +147,7 @@ object LocalEngineHolder {
                 try {
                     engine.close()
                     closeCompleted.complete(Unit)
+                    if (closingSession === this) closingSession = null
                 } catch (error: Exception) {
                     // Do not report a failed native delete as a completed unload.
                     markCleanupFailure(error)
@@ -186,6 +187,26 @@ object LocalEngineHolder {
                 old.requestClose()
             }
         }
+    }
+
+    /**
+     * Unload a model and wait until its native Conversation and Engine handles are
+     * closed before a caller removes or replaces the backing model file.
+     * If native cleanup fails, this throws and the file must remain untouched.
+     */
+    suspend fun unloadAndWait(modelPath: String? = null) {
+        val sessionToAwait = withContext(ownerDispatcher) {
+            val current = cached
+            if (current != null && (modelPath == null || current.modelPath == modelPath)) {
+                cached = null
+                closingSession = current
+                current.requestClose()
+                current
+            } else {
+                closingSession?.takeIf { modelPath == null || it.modelPath == modelPath }
+            }
+        }
+        sessionToAwait?.closeCompleted?.await()
     }
 
     suspend fun getOrInitialize(
