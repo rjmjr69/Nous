@@ -107,6 +107,20 @@ class LocalDeviceProviderTest {
         ))
     }
     @Test
+    fun starterModelCatalogMatchesPinnedDownloadArtifact() {
+        assertEquals("qwen3_0.6b_nothink_q4_block32_ekv1280.litertlm", LocalDeviceProvider.STARTER_MODEL_FILE_NAME)
+        assertEquals(347_251_840L, LocalDeviceProvider.STARTER_MODEL_SIZE_BYTES)
+        assertEquals(
+            LocalDeviceProvider.STARTER_MODEL_FILE_NAME,
+            LocalDeviceProvider.matchCatalogByFileName(LocalDeviceProvider.STARTER_MODEL_FILE_NAME)?.fileNameHint
+        )
+        assertEquals(
+            LocalDeviceProvider.STARTER_MODEL_SIZE_BYTES,
+            LocalDeviceProvider.matchCatalogByFileName(LocalDeviceProvider.STARTER_MODEL_FILE_NAME)?.approxSizeBytes
+        )
+    }
+
+    @Test
     fun starterModelDownloadRedirectsRequireApprovedHttpsHostsAndPorts() {
         assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "huggingface.co", -1))
         assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "cas-server.xethub.hf.co", 443))
