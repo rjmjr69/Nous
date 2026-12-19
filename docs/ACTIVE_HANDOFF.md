@@ -962,3 +962,27 @@ Second exact-head Android run `50342360063` passed the unary unsupported-provide
 
 New PR #236 head: `61f0d0c732449f34569201a8db21e315bdbc04bf`, five commits ahead / zero behind main, three files. Exact-head Android CI `50343376984` and Docs hygiene `50343376962` are queued. The preceding run is retained as a test-refinement record; it is not a passing exact-head result. No APK artifact is claimed.
 
+
+
+# Specialist execution milestone — 2026-12-19
+
+## Completed external specialist deliverables
+- **Firecrawl research specialist — COMPLETE:** task `01a28b9f-fe4f-77ab-9cd4-03a87966793d` returned a structured evidence report on avatar realism, attention, WCAG motion/status/contrast, Compose semantics/performance and low-power animation. Lead synthesized it in [GUI_IDENTITY_RESEARCH_2026-12-19.md](GUI_IDENTITY_RESEARCH_2026-12-19.md). No paid calls were used.
+- **MagicPath GUI specialist — PROTOTYPE BUILT / REVIEW REQUIRED:** project `479465882926596096`, component `479468880574693376`, revision `484827252207529984`. It contains the chat-first dark interface and four original geometric identity directions (Prism Core, Aether Aperture, Signal Weave, Quiet Monolith). This is an editable web prototype only; it is not Kotlin/Compose and is not in any APK. Lead must inspect, select/iterate and port only accepted work.
+- **Notion custom agents:** unavailable under the connected workspace entitlement; no session was created. Do not claim Notion delegation succeeded.
+
+## Current recovery candidate facts (rechecked live 2026-12-19)
+- PR #238 Build381 candidate head `33230aed408427a42796a25dbb22d4704dc19b78`, base main, mergeable. Its stated purpose is to restore keyless Q&A and first-run recovery; it does **not** contain the Qwen3 starter downloader. Preserve Build380 as owner-confirmed fallback until successor device acceptance.
+- PR #237 head `bab7a5dbf4a4142ca48c5697fc5eddb03e769025`, stacked on PR #230 at base `acab360876118eb29a4bbbdb335b61256cfaaa50`; no check-runs exist for this exact head. It contains the verified optional Qwen3 0.6B INT4 download (347,251,840 bytes; SHA-256 `2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139`), owner-triggered download, Wi-Fi/unmetered default, explicit mobile-data consent, storage/partial-file/cancellation/serialization handling and first-run prompt repair. Do not merge or port blindly: the base is not Build381 and Full/Lite CI, lint, APK assembly, process-death/no-replay and device acceptance have not run on this head.
+- PR #230 GUI branch current head `9c9dc557ed423e9e86230dd7df9758996a3587b5`, base main, mergeable; it remains blocked by the owner-reported question/setup regression even though historical earlier-head CI passed. Recheck exact-head CI before promotion.
+- PR #243 Kilo free online model network head `8be75cd457785cb840cf11fec37e8dfa67219ac7`, stacked on PR #230. It adds a free online model catalog and provider policy; treat as a separate optional provider workstream, not a replacement for the local model download. Review privacy, endpoint/auth, routing and consent before integration.
+- PR #235 governance branch latest includes the mandatory specialist execution standard and the new GUI research note. It is still Draft; merge/mainline status and final exact-head docs/continuity validation must be checked before claiming the policy is effective on main.
+
+## Lead integration plan
+1. Keep the Build381 Q&A recovery and Build380 fallback protected.
+2. Reconcile the PR #237 downloader/prompt fix onto the chosen validated mainline candidate with a minimal, reviewed port; do not bring the entire GUI branch stack across merely to obtain the download UI.
+3. Run exact-head Full/Lite unit tests, lint, APK assembly and size checks, process-death/no-replay, docs hygiene and continuity. Inspect artifact provenance and verify APK metadata, signatures and SHA-256.
+4. Require owner-device verification of ordinary Q&A, first-run setup offer, Download Starter, Import Existing Model, mobile-data consent and narrow-screen layout before replacing Build380.
+5. Continue GUI specialist review and Compose implementation as a parallel workstream. No web prototype counts as Android production delivery.
+6. Review PR #243 separately; only integrate after free-only routing, endpoint allowlisting, credential/egress handling, privacy, abuse limits and opt-in controls pass security review.
+7. Update this handoff, machine ledger, changelog and roadmap for every code/directive change. Dropbox mirror remains unverified until an actual sync is completed.
