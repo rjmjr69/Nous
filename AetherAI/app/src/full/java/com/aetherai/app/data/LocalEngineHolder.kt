@@ -2,13 +2,17 @@ package com.aetherai.app.data
 
 import android.content.Context
 import com.google.ai.edge.litertlm.Backend
+import com.google.ai.edge.litertlm.Conversation
 import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
 import com.google.ai.edge.litertlm.SamplerConfig
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
@@ -23,20 +27,34 @@ import kotlin.coroutines.EmptyCoroutineContext
  * Owns the Full flavor's LiteRT-LM engine on one dedicated thread.
  *
  * Engine initialization, conversation creation/streaming/cancellation, and engine close
- * are serialized on the same dispatcher. This avoids concurrent native-runtime access
- * and keeps heavyweight model loading off the UI thread.
+ * are serialized on the same dispatcher. Unload marks the session as closing, actively
+ * cancels its current conversation, and closes the engine only after that conversation
+ * has left its use block.
  */
 object LocalEngineHolder {
     val isAvailable: Boolean = true
 
-    private data class ActiveSession(
+    private class ActiveSession(
         val modelPath: String,
         val requestedMode: LocalAcceleratorMode,
         override val activeBackendLabel: String,
         val engine: Engine,
         val ownerDispatcher: kotlinx.coroutines.ExecutorCoroutineDispatcher
     ) : LocalInferenceSession {
+        var activeConversation: Conversation? = null
+            private set
+        var closing: Boolean = false
+            private set
+        private var engineClosed: Boolean = false
+        val closeCompleted = CompletableDeferred<Unit>()
+
         override fun streamReply(promptText: String, systemPrompt: String): Flow<String> = flow {
+            // This check runs on ownerDispatcher immediately before native conversation
+            // creation. It closes the gap between getOrInitialize returning and collection
+            // starting: unload may have invalidated this session in between.
+            if (cached !== this@ActiveSession || closing) {
+                throw CancellationException("Local model session was unloaded before generation started.")
+            }
             val config = ConversationConfig(
                 systemInstruction = systemPrompt.trim().takeIf { it.isNotBlank() }?.let {
                     com.google.ai.edge.litertlm.Contents.of(it)
@@ -44,6 +62,7 @@ object LocalEngineHolder {
                 samplerConfig = SamplerConfig(topK = 24, topP = 0.92, temperature = 0.7)
             )
             engine.createConversation(config).use { conversation ->
+                activeConversation = conversation
                 try {
                     conversation.sendMessageAsync(promptText)
                         .collect { chunk -> emit(chunk.toString()) }
@@ -59,9 +78,37 @@ object LocalEngineHolder {
                         message = "On-device inference error (" + activeBackendLabel + "): " + (error.message ?: "unknown"),
                         cause = error
                     )
+                } finally {
+                    activeConversation = null
+                    closeEngineIfIdle()
                 }
             }
         }.flowOn(ownerDispatcher)
+
+        /** Must be called on ownerDispatcher. */
+        fun requestClose() {
+            closing = true
+            activeConversation?.let { conversation ->
+                // A generation may still be suspended in sendMessageAsync collection.
+                // Cancel it now; the stream's finally block closes the engine afterwards.
+                runCatching { conversation.cancelProcess() }
+            }
+            closeEngineIfIdle()
+        }
+
+        /** Must be called on ownerDispatcher. */
+        private fun closeEngineIfIdle() {
+            if (closing && activeConversation == null && !engineClosed) {
+                engineClosed = true
+                try {
+                    engine.close()
+                } catch (_: Exception) {
+                    // Closing is best-effort, but completion must always release waiters.
+                } finally {
+                    closeCompleted.complete(Unit)
+                }
+            }
+        }
     }
 
     private val executor = Executors.newSingleThreadExecutor { runnable ->
@@ -79,14 +126,15 @@ object LocalEngineHolder {
     fun currentModelPath(): String? = cached?.modelPath
 
     /**
-     * Queue close behind any active inference. A subsequent initialization is queued
-     * after this operation and therefore cannot race the previous engine's close.
+     * Invalidate immediately, cancel an active generation, then close only after the
+     * conversation's use block exits. The first-collection guard handles a session
+     * acquired just before this queued unload runs.
      */
     fun unload() {
         ownerDispatcher.dispatch(EmptyCoroutineContext) {
             val old = cached
             cached = null
-            runCatching { old?.engine?.close() }
+            old?.requestClose()
         }
     }
 
@@ -97,11 +145,14 @@ object LocalEngineHolder {
     ): LocalInferenceSession = withContext(ownerDispatcher) {
         mutex.withLock {
             cached?.let { existing ->
-                if (existing.modelPath == modelPath && existing.requestedMode == mode) {
+                if (existing.modelPath == modelPath && existing.requestedMode == mode && !existing.closing) {
                     return@withLock existing
                 }
                 cached = null
-                runCatching { existing.engine.close() }
+                existing.requestClose()
+                // Do not initialize a replacement while the previous native conversation
+                // is still unwinding after cancelProcess.
+                existing.closeCompleted.await()
             }
 
             val nativeLibraryDir = context.applicationInfo.nativeLibraryDir.orEmpty()
@@ -119,23 +170,33 @@ object LocalEngineHolder {
             }
             var lastError: Throwable? = null
             for ((label, backend) in candidates) {
-                val initialized = runCatching {
-                    Engine(
+                var engine: Engine? = null
+                var initialized = false
+                try {
+                    engine = Engine(
                         EngineConfig(
                             modelPath = modelPath,
                             backend = backend,
                             cacheDir = context.cacheDir.absolutePath
                         )
-                    ).also { it.initialize() }
-                }
-                if (initialized.isSuccess) {
-                    val session = ActiveSession(modelPath, mode, label, initialized.getOrThrow(), ownerDispatcher)
+                    )
+                    engine.initialize()
+                    initialized = true
+                    // initialize() is blocking. If its caller was cancelled while it ran,
+                    // close the now-successfully-initialized engine rather than publishing
+                    // an orphaned session or treating cancellation as backend failure.
+                    currentCoroutineContext().ensureActive()
+                    val session = ActiveSession(modelPath, mode, label, engine, ownerDispatcher)
                     cached = session
                     return@withLock session
+                } catch (error: CancellationException) {
+                    if (initialized) runCatching { engine?.close() }
+                    throw error
+                } catch (error: Throwable) {
+                    // LiteRT-LM documents that an Engine whose initialize() threw must not
+                    // be closed; retain the failure and move to the next backend candidate.
+                    lastError = error
                 }
-                // LiteRT-LM documents that an Engine whose initialize() threw must not
-                // be closed; retain the failure and move to the next backend candidate.
-                lastError = initialized.exceptionOrNull()
             }
             throw ProviderException(
                 providerId = "local_device",
