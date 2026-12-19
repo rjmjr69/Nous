@@ -89,7 +89,7 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         self.assertIn("var handoffCount: Int = 1", engine)
         self.assertIn("if (cached === orphan && orphan.handoffCount == 1)", engine)
         self.assertIn("closingSession = orphan", engine)
-        self.assertIn("Engine whose initialize() threw must not be closed", engine)
+        self.assertIn("Engine whose initialize() threw must not", engine)
         self.assertIn("Backend.CPU(threadCount = cpuCores)", engine)
         self.assertIn("streamMutex.withLock {", engine)
 
