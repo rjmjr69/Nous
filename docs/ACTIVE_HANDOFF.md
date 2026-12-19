@@ -1,3 +1,23 @@
+# Build390 — Free Online Model Network implementation checkpoint (2026-12-18)
+
+**Owner direction:** Free online model access is a real optional NOUS runtime capability, not only a development workflow. Build390 adds an opt-in Kilo anonymous free-model adapter. Android/local-first behavior remains primary; no paid model, account, key, billing or credit purchase is introduced.
+
+**Live catalog correction:** The current public Kilo catalog lists `upstage/solar-mini-4-5-free` with `isFree=true` and all reported pricing dimensions zero, but its ID does not end in `:free`. The original suffix-only parser therefore rejected NOUS's configured default model. The parser is corrected to require explicit `isFree=true` and every reported pricing dimension exactly zero, while excluding dynamic `kilo-auto/*` routes.
+
+**Independent review and remediation:** Upstage Solar Mini 4.5 returned a substantive review and identified that cached catalog restore trusted free-looking IDs without retaining/revalidating price dimensions. Build390 now persists pricing evidence and re-runs the strict parser on restore; legacy cache without pricing fails closed. The second reviewer attempt used an obsolete NVIDIA Nemotron model ID (HTTP 404); the gateway identified the replacement ID, but the retry was blocked by its concurrent-job limit. No successful second-model review is claimed.
+
+**Additional hardening:** Kilo catalog fetch now uses NOUS endpoint DNS validation and disables proxies; the Kilo completion output is capped at 2,048 tokens or the lower advertised model maximum. Selecting Kilo now isolates that request to Kilo, preventing automatic cross-provider or paid failover. Kilo can still serve as a fallback for another selected provider only with owner consent and a fresh verified-free catalog. Tests cover free model IDs without a `:free` suffix, exclusion of dynamic aliases, cached-price revalidation, output caps and route isolation.
+
+**Build390 / 1.10.336 / versionCode 390:** Existing branch implementation includes live model discovery, owner consent default-off, owner-session gate, text-only minimal prompt construction, local request throttle and no paid fallback. This remains a candidate, not a release.
+
+**Privacy contract:** Only the latest user-authored text and a fixed NOUS identity notice are sent. No prior conversation, private memory/system prompt, device context, files, images, attachments, tools or API keys. Catalog `mayTrainOnYourPrompts` defaults to true when missing and is displayed conservatively. Some upstream providers may log prompts or use them to improve services. Owner must not send confidential, personal, financial, health or security-sensitive information.
+
+**Validation:** PR #243 is Draft, based on PR #230's Build389 branch. Latest source/code checkpoint before this handoff sync is `fcd6491a6f8174bacf31adf7f7bcde803fcb37ef`. No docs hygiene run is currently reported for this exact head; the earlier docs hygiene pass is stale. No Android Full/Lite or process-death run has been triggered for this stacked PR head because the build workflow is main-targeted. No Android Full/Lite or process-death run has been triggered for this stacked PR head because the build workflow is main-targeted. No APK, checksum, signature or owner-device acceptance is claimed. Build380 remains the protected known-good Q&A fallback.
+
+**Next actions:** (1) reconcile with PR #230; after its approved integration into main, rebase/port Build390 onto current main so Android Full/Lite and process-death workflows run on the actual integration base; (2) inspect exact-head tests and lint; (3) complete a second independent model review when an eligible model route is available; (4) verify Full/Lite artifacts, metadata/signature/SHA-256/provenance and owner handset Q&A/setup acceptance. Do not claim Build390 validated before those gates.
+
+---
+
 # Current NOUS checkpoint — 2026-12-18
 
 **Governing mission:** Android-first and free-first. [NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md](NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md) supersedes the earlier broad JARVIS scope. Prefer Android/platform capabilities and deterministic local code, then optional local models, open-source components and eligible free AI resources. Paid services, billing setup, paid fallbacks and subscriptions require explicit owner approval. Battery, RAM, thermals, storage, bandwidth, APK size, Android permissions and background limits are first-class constraints.

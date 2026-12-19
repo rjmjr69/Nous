@@ -1,3 +1,7 @@
+# Free online model network — Build390
+
+Add optional runtime access to eligible free online models as a first-class NOUS capability. The first adapter is Kilo anonymous free-model access; existing OpenRouter, Groq and Gemini routes remain governed by their own API-key, account-tier and quota rules. Runtime free-model access is opt-in, local-first, resource-aware, and fail-closed. See [FREE_ONLINE_MODEL_NETWORK.md](FREE_ONLINE_MODEL_NETWORK.md) for the architecture, privacy contract and acceptance gates.
+
 # Official product direction — Android-first JARVIS
 
 The governing mission is [NOUS Android JARVIS Mission Directive](NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md). It supersedes earlier broad JARVIS wording and sets the practical target: an Android-native personal intelligence and task-execution system that is free-first, local/resource-aware, owner-controlled and honest about platform limits.

@@ -24,7 +24,11 @@ class OpenAiCompatibleProvider(
     private val chatCompletionsUrl: String = "https://api.openai.com/v1/chat/completions",
     override val supportsImages: Boolean = false,
     private val requiresApiKey: Boolean = true,
-    private val extraHeaders: Map<String, String> = emptyMap()
+    private val extraHeaders: Map<String, String> = emptyMap(),
+    private val kiloAccessAllowed: () -> Boolean = { false },
+    private val kiloQuotaAcquire: () -> KiloFreeQuotaDecision = {
+        KiloFreeQuotaDecision(false, "Kilo free-model request guard is not configured.")
+    }
 ) : AiProvider {
     private val client = OkHttpClient.Builder()
         // Resolve once per connection, reject private/reserved DNS answers, and connect only
@@ -58,7 +62,34 @@ class OpenAiCompatibleProvider(
             )
         }
 
-        val recent = OpenRouterToolTranscript.completeHistoryWindow(history, 24)
+        val kiloLatestUserMessage = if (id == "kilo") history.lastOrNull { it.fromUser } else null
+        if (id == "kilo") {
+            if (!kiloAccessAllowed()) throw ProviderException(
+                providerId = id, model = model, kind = ProviderFailureKind.UNSUPPORTED_CAPABILITY,
+                message = "Kilo Free Online Models are disabled. Enable the owner consent switch in Settings first."
+            )
+            if (!KiloFreeModelCatalog.isVerifiedFreeModel(model)) throw ProviderException(
+                providerId = id, model = model, kind = ProviderFailureKind.UNSUPPORTED_CAPABILITY,
+                message = "Kilo model pricing is unverified, stale, or not explicitly free. Refresh the live catalog and choose a verified :free model."
+            )
+            if (kiloLatestUserMessage == null || kiloLatestUserMessage.text.isBlank()) throw ProviderException(
+                providerId = id, model = model, kind = ProviderFailureKind.UNSUPPORTED_CAPABILITY,
+                message = "Kilo's privacy-limited route requires a text message. Attachments are not sent."
+            )
+            if (kiloLatestUserMessage.images.isNotEmpty()) throw ProviderException(
+                providerId = id, model = model, kind = ProviderFailureKind.UNSUPPORTED_CAPABILITY,
+                message = "Kilo's first release is text-only. Remove attachments or choose another provider."
+            )
+            val quota = kiloQuotaAcquire()
+            if (!quota.allowed) throw ProviderException(
+                providerId = id, model = model, kind = ProviderFailureKind.QUOTA_OR_RATE_LIMIT,
+                message = quota.reason, quotaMetric = "kilo_anonymous_local_rate_limit",
+                quotaScope = "account", retryDelayMillis = quota.retryAfterMillis
+            )
+        }
+        // Kilo receives only the current user text; no transcript, memory, device context, files or tools.
+        val recent = if (id == "kilo") listOf(ChatMessage(text = kiloLatestUserMessage!!.text, fromUser = true))
+            else OpenRouterToolTranscript.completeHistoryWindow(history, 24)
         val hasBinaryAttachments = recent.any { it.fromUser && it.images.any { att -> att.dataBase64.isNotBlank() } }
         if (hasBinaryAttachments && !supportsImages) {
             throw ProviderException(
@@ -85,8 +116,12 @@ class OpenAiCompatibleProvider(
             }
         }
 
-        val systemContent = "You are NOUS, a helpful AI assistant." +
-            if (options.systemPrompt.isNotBlank()) "\n\n" + options.systemPrompt else ""
+        val systemContent = if (id == "kilo") {
+            "You are NOUS, a helpful AI assistant. Only the current user message is available. Do not claim access to previous conversation, private memory, files, or device data."
+        } else {
+            "You are NOUS, a helpful AI assistant." +
+                if (options.systemPrompt.isNotBlank()) "\n\n" + options.systemPrompt else ""
+        }
 
         val messages = JSONArray()
             .put(JSONObject().put("role", "system").put("content", systemContent))
@@ -131,6 +166,12 @@ class OpenAiCompatibleProvider(
             .put("model", model)
             .put("messages", messages)
             .put("temperature", 0.7)
+            .apply {
+                if (id == "kilo") {
+                    val advertisedMax = KiloFreeModelCatalog.modelFor(model)?.maxCompletionTokens ?: 1024
+                    put("max_tokens", advertisedMax.coerceIn(1, 2048))
+                }
+            }
             .put("stream", stream)
         if (id == "openrouter") {
             if (model.endsWith(":free", ignoreCase = true)) {
@@ -193,7 +234,7 @@ class OpenAiCompatibleProvider(
         }
         val requestBuilder = Request.Builder()
             .url(effectiveUrl)
-        if (apiKey.isNotBlank()) {
+        if (apiKey.isNotBlank() && id != "kilo") {
             requestBuilder.header("Authorization", "Bearer $apiKey")
         }
         applyOpenRouterResponseMetadataHeader(requestBuilder, id)

@@ -427,7 +427,7 @@ class RouterAndExportTest {
     @Test
     fun catalogIncludesBuiltInProvidersAndModelPresets() {
         val ids = ProviderCatalog.builtIn.map { it.id }
-        assertTrue(ids.containsAll(listOf("gemini", "openrouter", "groq", "cerebras", "mistral", "deepseek", "openai", "custom")))
+        assertTrue(ids.containsAll(listOf("gemini", "openrouter", "kilo", "groq", "cerebras", "mistral", "deepseek", "openai", "custom")))
         assertTrue(ProviderCatalog.byId("gemini").presetModels.any { it.id == "gemini-3.5-flash" })
         assertFalse(ProviderCatalog.isModelFreeTier("gemini", "gemini-3.5-flash"))
         assertTrue(!ProviderCatalog.isModelFreeTier("gemini", "gemini-4-argon"))

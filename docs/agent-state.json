@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T23:20:00Z",
+  "updated_at_utc": "2026-12-18T23:59:30Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1808,10 +1808,11 @@
   },
   "latest_owner_update": {
     "date": "2026-12-18",
-    "pr": 230,
-    "branch_head": "b1cdb3a5315301bc2883e795aba025ea7fc1686f",
-    "summary": "Official Android-first/free-first JARVIS directive and free AI development-assistance policy synchronized across branch governance docs. Fixed malformed AGENTS/ChatGPT instruction formatting and repaired state ledger schema. Fresh validation pending.",
-    "exact_head_validation": "unverified after latest documentation commits"
+    "pr": null,
+    "branch": "feature/kilo-free-online-models-20261218",
+    "branch_head": "pending after documentation synchronization",
+    "summary": "Build390 adds opt-in Kilo anonymous free-model access to NOUS runtime with live zero-price catalog verification, prompt minimization, privacy warnings, local rate limits and no paid fallback.",
+    "exact_head_validation": "pending"
   },
   "latest_observed_main_sha": "7620309b892801d5dce76bdd8e264dc3afe0a248",
   "handset_compatibility_research": {
@@ -2101,7 +2102,8 @@
       "Local-first intelligent resource routing and free provider efficiency",
       "Low-power event-driven awareness",
       "Carefully selected free integrations",
-      "Advanced owner-controlled workflows"
+      "Advanced owner-controlled workflows",
+      "Optional runtime free online model network with owner consent, live pricing verification and minimized external data"
     ],
     "non_goals_for_now": [
       "Movie-level capabilities",
@@ -2118,5 +2120,44 @@
       "117535f255772683229f0c51e58018fe93015686"
     ],
     "latest_pr_head": "9ae04bfeb43d61a1f96ff415987cc360960d9f9f"
+  },
+  "free_online_model_network": {
+    "canonical_document": "docs/FREE_ONLINE_MODEL_NETWORK.md",
+    "status": "BUILD390_IMPLEMENTATION_CANDIDATE_FOLLOWUP_FIXES_COMMITTED_VALIDATION_PENDING",
+    "branch": "feature/kilo-free-online-models-20261218",
+    "parent_branch": "feature/gui-redesign-20261217",
+    "parent_sha": "9c9dc557ed423e9e86230dd7df9758996a3587b5",
+    "app_version": "1.10.336",
+    "version_code": 390,
+    "first_adapter": "Kilo anonymous free-model gateway",
+    "enabled_by_default": false,
+    "consent": "Explicit unlocked-owner consent required; guest sessions excluded.",
+    "eligibility": "Require live catalog isFree=true and every reported price dimension numeric zero; exclude dynamic kilo-auto/*; stale or unknown pricing blocks dispatch.",
+    "privacy": "Only latest user-authored text plus fixed notice; no transcript, memory, device context, attachments, files, tools or credentials. mayTrainOnYourPrompts missing defaults true and is disclosed.",
+    "cost": "No API key, account, payment method, credits or paid endpoint. No paid fallback. Catalog price is point-in-time evidence only.",
+    "quota": "8 requests/minute and 80/hour per installation; upstream anonymous IP limits are shared and can change.",
+    "code_followups": [
+      "Accept verified free model IDs without requiring :free suffix; exclude kilo-auto/* dynamic aliases.",
+      "Persist original pricing dimensions and re-run strict parser on cache restore; legacy cache without pricing fails closed.",
+      "Validate DNS and disable proxy for catalog fetch.",
+      "Cap Kilo completion output at 2048 tokens or lower advertised model maximum.",
+      "Isolate a Kilo-selected request to Kilo only; Kilo is eligible as a fallback for another selected provider only with owner consent and a fresh verified-free catalog."
+    ],
+    "independent_review": {
+      "solar": "Solar Mini 4.5 identified cache restore price revalidation gap; fix and regression test committed.",
+      "second_model": "Nemotron obsolete ID returned HTTP 404; corrected retry blocked by max concurrent jobs. No successful second-model review claimed."
+    },
+    "status_note": "No exact-head CI, APK, checksum, signature or owner-device acceptance claimed; Build380 remains protected.",
+    "latest_pr": 243,
+    "latest_head_before_ledger_sync": "fcd6491a6f8174bacf31adf7f7bcde803fcb37ef",
+    "validation": {
+      "docs_hygiene": "not reported on latest exact head; prior run stale",
+      "android_full_lite": "not triggered on stacked PR base; requires main-based integration",
+      "process_death_no_replay": "not triggered on stacked PR base; requires main-based integration",
+      "artifacts": "none for Build390",
+      "device_acceptance": "pending"
+    },
+    "next_action": "Reconcile PR230 integration; then port/rebase Build390 onto current main and run exact-head Full/Lite, lint, R8, size, process-death, docs and continuity gates.",
+    "routing_policy": "Kilo primary requests are isolated to Kilo only and never cross-provider fail over. Kilo is eligible as a fallback for another selected provider only when the owner has enabled it and the catalog is fresh and verified free."
   }
 }

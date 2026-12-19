@@ -335,6 +335,7 @@ class MainActivity : ComponentActivity() {
         extractIncomingShare(intent)
         val prefs = getSharedPreferences("aether_settings", MODE_PRIVATE)
         OpenRouterModelCatalog.restore(prefs)
+        com.aetherai.app.data.KiloFreeModelCatalog.restore(prefs)
         OpenRouterEndpointCatalog.restore(prefs)
         com.aetherai.app.data.OpenRouterFreeQuotaManager.restore(prefs)
         val guestSessionManager = com.aetherai.app.agent.GuestSessionManager { android.os.SystemClock.elapsedRealtime() }
@@ -1075,6 +1076,9 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
     val currentSpec = ProviderCatalog.byId(selectedProvider)
     val currentModel = providerModels[currentSpec.id].orEmpty().ifBlank { currentSpec.defaultModel }
     val currentKey = providerKeys[currentSpec.id].orEmpty()
+    var kiloFreeEnabled by remember(currentSpec.id) {
+        mutableStateOf(com.aetherai.app.data.KiloFreeModelAccessPolicy.isEnabled(prefs))
+    }
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Surface(color = Panel, shape = RoundedCornerShape(14.dp), border = BorderStroke(1.dp, Color(0xFF26344D))) {
@@ -1170,16 +1174,69 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
         }
     }
 
+    if (currentSpec.id == "kilo") {
+        Surface(
+            color = Color(0xFF14243A),
+            shape = RoundedCornerShape(14.dp),
+            border = BorderStroke(1.dp, Color(0xFF36506F))
+        ) {
+            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("Allow free online model access", color = OnInk, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Owner consent · no API key or payment method", color = Muted, fontSize = 11.sp)
+                    }
+                    Switch(
+                        checked = kiloFreeEnabled,
+                        enabled = com.aetherai.app.data.OwnerAccessController.isOwnerSessionActive(context),
+                        onCheckedChange = { enabled ->
+                            val saved = com.aetherai.app.data.KiloFreeModelAccessPolicy.setEnabled(prefs, enabled)
+                            kiloFreeEnabled = com.aetherai.app.data.KiloFreeModelAccessPolicy.isEnabled(prefs)
+                            if (!saved) {
+                                android.widget.Toast.makeText(context, "NOUS could not safely save this consent setting. Kilo remains disabled.", android.widget.Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    )
+                }
+                Text(
+                    "Kilo is a third-party online gateway. Some free upstream models may log prompts or use them to improve services. NOUS sends only the latest text message—not earlier chat history, private memory, device context, attachments, or tools. Do not send personal or confidential information. The switch is off by default and can be revoked at any time.",
+                    color = Muted, fontSize = 11.sp, lineHeight = 16.sp
+                )
+                if (!com.aetherai.app.data.OwnerAccessController.isOwnerSessionActive(context)) {
+                    Text("Unlock the owner session to change this permission.", color = Color(0xFFFFC66D), fontSize = 10.sp)
+                }
+            }
+        }
+    }
+
     var modelDropdownExpanded by remember(currentSpec.id) { mutableStateOf(false) }
-    var fetchedLiveModels by remember(currentSpec.id) { mutableStateOf(if (currentSpec.id == "openrouter") OpenRouterModelCatalog.allModels().map { it.id } else emptyList()) }
+    var fetchedLiveModels by remember(currentSpec.id) {
+        mutableStateOf(
+            when (currentSpec.id) {
+                "openrouter" -> OpenRouterModelCatalog.allModels().map { it.id }
+                "kilo" -> com.aetherai.app.data.KiloFreeModelCatalog.verifiedFreeModels().map { it.id }
+                else -> emptyList()
+            }
+        )
+    }
     var fetchingModels by remember(currentSpec.id) { mutableStateOf(false) }
     val mergedPresets = remember(currentSpec.id, fetchedLiveModels) {
         val existingIds = currentSpec.presetModels.map { it.id }.toSet()
         val extras = fetchedLiveModels.filterNot { it in existingIds }.map { id ->
-            val live = if (currentSpec.id == "openrouter") OpenRouterModelCatalog.allModels().firstOrNull { it.id == id } else null
-            val tier = if (currentSpec.id == "openrouter") live?.tier ?: ModelBillingTier.UNKNOWN else if (ProviderCatalog.isModelFreeTier(currentSpec.id, id)) ModelBillingTier.FREE else ModelBillingTier.UNKNOWN
-            val label = when(tier) { ModelBillingTier.FREE -> "Free · price verified"; ModelBillingTier.PAID -> "Paid"; ModelBillingTier.UNKNOWN -> "Pricing unverified" }
-            ModelPreset(id, (live?.name?.takeIf { it.isNotBlank() } ?: id) + " (" + label + ")", tier == ModelBillingTier.FREE)
+            val kiloLive = if (currentSpec.id == "kilo") com.aetherai.app.data.KiloFreeModelCatalog.modelFor(id) else null
+            val openRouterLive = if (currentSpec.id == "openrouter") OpenRouterModelCatalog.allModels().firstOrNull { it.id == id } else null
+            val tier = when (currentSpec.id) {
+                "openrouter" -> openRouterLive?.tier ?: ModelBillingTier.UNKNOWN
+                "kilo" -> com.aetherai.app.data.KiloFreeModelCatalog.tierFor(id)
+                else -> if (ProviderCatalog.isModelFreeTier(currentSpec.id, id)) ModelBillingTier.FREE else ModelBillingTier.UNKNOWN
+            }
+            val privacyLabel = if (kiloLive?.mayTrainOnYourPrompts == true) " · upstream may train" else ""
+            val label = when(tier) { ModelBillingTier.FREE -> "Free · verified"; ModelBillingTier.PAID -> "Paid"; ModelBillingTier.UNKNOWN -> "Pricing unverified" }
+            ModelPreset(id, (kiloLive?.name ?: openRouterLive?.name ?: id) + " (" + label + privacyLabel + ")", tier == ModelBillingTier.FREE)
         }
         currentSpec.presetModels + extras
     }
@@ -1562,7 +1619,7 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
             }
         }
 
-        if (currentSpec.id != "gemini" && currentKey.isNotBlank()) {
+        if (currentSpec.id != "gemini" && (currentSpec.id == "kilo" || currentKey.isNotBlank())) {
             TextButton(
                 enabled = !fetchingModels,
                 onClick = {
@@ -1570,7 +1627,16 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                     fetchingModels = true
                     scope.launch {
                         try {
-                            if (currentSpec.id == "openrouter") {
+                            if (currentSpec.id == "kilo") {
+                                val catalog = com.aetherai.app.data.KiloFreeModelCatalog.refresh(prefs)
+                                fetchedLiveModels = catalog.map { it.id }
+                                val trainingFlagged = catalog.count { it.mayTrainOnYourPrompts }
+                                android.widget.Toast.makeText(
+                                    context,
+                                    "Verified " + catalog.size + " free Kilo models · " + trainingFlagged + " flagged for possible prompt improvement use",
+                                    android.widget.Toast.LENGTH_LONG
+                                ).show()
+                            } else if (currentSpec.id == "openrouter") {
                                 val catalog = OpenRouterModelCatalog.refresh(currentKey)
                                 OpenRouterModelCatalog.persist(prefs, catalog)
                                 fetchedLiveModels = catalog.map { it.id }
@@ -1589,8 +1655,18 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                     }
                 }
             ) {
-                Text(if (fetchingModels) "Loading models…" else if (currentSpec.id == "openrouter") "Refresh live catalog & verify pricing" else "Refresh model list", color = Cyan, fontSize = 13.sp)
+                Text(if (fetchingModels) "Loading models…" else when (currentSpec.id) { "openrouter" -> "Refresh live catalog & verify pricing"; "kilo" -> "Refresh free online model catalog"; else -> "Refresh model list" }, color = Cyan, fontSize = 13.sp)
             }
+        }
+        if (currentSpec.id == "kilo") {
+            val catalog = com.aetherai.app.data.KiloFreeModelCatalog.verifiedFreeModels()
+            val flagged = catalog.count { it.mayTrainOnYourPrompts }
+            val status = if (com.aetherai.app.data.KiloFreeModelCatalog.isFresh()) "Live pricing is current." else "Catalog stale or missing; Kilo is blocked until refreshed."
+            Text(
+                catalog.size.toString() + " verified free text models · " + flagged + " may use prompts for service improvement. " + status,
+                color = if (com.aetherai.app.data.KiloFreeModelCatalog.isFresh()) Muted else Color(0xFFFFC66D),
+                fontSize = 11.sp, lineHeight = 15.sp
+            )
         }
         if (currentSpec.id == "openrouter") {
             val catalog = OpenRouterModelCatalog.allModels()
@@ -1733,19 +1809,23 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
             }
         }
 
-        OutlinedTextField(
-            value = currentKey,
-            onValueChange = { newKey -> providerKeys = providerKeys + (currentSpec.id to newKey) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-            visualTransformation = PasswordVisualTransformation(),
-            label = {
-                Text(
-                    if (currentSpec.requiresApiKey) "${currentSpec.displayName} API Key"
-                    else "${currentSpec.displayName} API Key (Optional)"
-                )
-            }
-        )
+        if (currentSpec.id == "kilo") {
+            Text("No API key is required. NOUS uses anonymous access only for verified free model variants.", color = Muted, fontSize = 11.sp)
+        } else {
+            OutlinedTextField(
+                value = currentKey,
+                onValueChange = { newKey -> providerKeys = providerKeys + (currentSpec.id to newKey) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+                visualTransformation = PasswordVisualTransformation(),
+                label = {
+                    Text(
+                        if (currentSpec.requiresApiKey) "${currentSpec.displayName} API Key"
+                        else "${currentSpec.displayName} API Key (Optional)"
+                    )
+                }
+            )
+        }
 
         if (currentSpec.id == "gemini") {
             var geminiTestRunning by remember { mutableStateOf(false) }
@@ -3690,7 +3770,14 @@ private fun NousApp(
                     chatCompletionsUrl = url,
                     supportsImages = spec.supportsImages,
                     requiresApiKey = spec.requiresApiKey,
-                    extraHeaders = spec.extraHeaders
+                    extraHeaders = spec.extraHeaders,
+                    kiloAccessAllowed = {
+                        com.aetherai.app.data.KiloFreeModelAccessPolicy.isEnabled(prefs) &&
+                            com.aetherai.app.data.OwnerAccessController.isOwnerSessionActive(context)
+                    },
+                    kiloQuotaAcquire = {
+                        com.aetherai.app.data.KiloFreeQuotaManager.acquire(prefs)
+                    }
                 )
             }
         }
@@ -4693,7 +4780,8 @@ private fun NousApp(
                 val routes = buildList {
                     val primarySpec = ProviderCatalog.byId(selectedProvider)
                     val primaryModel = providerModels[primarySpec.id].orEmpty().ifBlank { primarySpec.defaultModel }
-                    add(
+                    val kiloFreeAllowed = com.aetherai.app.data.KiloFreeModelAccessPolicy.isEnabled(prefs) && !guestMode
+                    if (primarySpec.id != "kilo" || kiloFreeAllowed) add(
                         ProviderRoute(
                             providerId = primarySpec.id,
                             model = primaryModel,
@@ -4727,7 +4815,8 @@ private fun NousApp(
                             spec.id != primarySpec.id &&
                                 (!spec.requiresApiKey || !providerKeys[spec.id].isNullOrBlank()) &&
                                 (!spec.isCustomEndpoint || hasValidCustomUrl) &&
-                                (spec.id != "local_device" || hasLocalModelReady)
+                                (spec.id != "local_device" || hasLocalModelReady) &&
+                                (spec.id != "kilo" || kiloFreeAllowed)
                         }
                         .map { spec ->
                             val modelId = providerModels[spec.id].orEmpty().ifBlank { spec.defaultModel }
@@ -4922,11 +5011,15 @@ private fun NousApp(
                     pinnedFallbackOrder = fallbackOrder,
                     selectionMode = routeSelectionMode
                 )
-                val modeRoutes = if (modeOptions.automaticFallback) {
+                val selectedModeRoutes = if (modeOptions.automaticFallback) {
                     eligibleModeRoutes
                 } else {
                     eligibleModeRoutes.take(1)
                 }
+                val modeRoutes = com.aetherai.app.data.KiloFreeModelRoutingPolicy.constrainRoutes(
+                    selectedProvider,
+                    selectedModeRoutes
+                )
                 val diagnosticModeLabel = when (effectiveRoutingMode) {
                     "free_only" -> "Free Only"
                     "speed" -> "Fastest"

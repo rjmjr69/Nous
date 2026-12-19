@@ -36,6 +36,12 @@ class ProviderAccountLinkerTest {
                     assertEquals(ProviderAuthSupportMode.DIRECT_OAUTH_PKCE, meta.supportMode)
                     assertTrue(meta.apiKeysPortalUrl.startsWith("https://"))
                 }
+                "kilo" -> {
+                    assertEquals(ProviderAuthSupportMode.KEYLESS_FREE, meta.supportMode)
+                    assertTrue(meta.consoleLoginUrl.isBlank())
+                    assertTrue(meta.apiKeysPortalUrl.isBlank())
+                    assertTrue(meta.ssoSummary.contains("log prompts"))
+                }
                 "gemini_nano" -> {
                     assertEquals(ProviderAuthSupportMode.KEYLESS_FREE, meta.supportMode)
                     assertTrue(meta.consoleLoginUrl.isBlank())

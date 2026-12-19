@@ -8,7 +8,7 @@ Read and follow [the official Android JARVIS Mission Directive](NOUS_ANDROID_JAR
 
 ## Free AI development assistance
 
-Follow [Free AI Development Assistance](FREE_AI_DEVELOPMENT_ASSISTANCE.md) when using external models for research or code review. They are optional advisory reviewers only. Use genuinely free resources, sanitized packets and exact-SHA evidence; do not send secrets/private owner data or grant external models repository write/merge authority. No paid fallback or runtime provider change is authorized.
+Follow [Free AI Development Assistance](FREE_AI_DEVELOPMENT_ASSISTANCE.md) for development-time model use and [Free Online Model Network](FREE_ONLINE_MODEL_NETWORK.md) for the NOUS runtime capability. Runtime online models must be opt-in, disabled by default, owner-session gated, privacy-minimized, verified-free at dispatch, quota bounded and fail-closed. Kilo is text-only in Build390 and must never receive history, private memory, device context, attachments, tools or credentials. No paid fallback or billing is authorized.
 
 ## Mandatory behavior
 
@@ -45,3 +45,8 @@ Do not invent state or claim to have checked it. Use the latest committed `docs/
 The owner should only need to say: **Continue NOUS.**
 
 That phrase means: recover live state, resume unfinished work, keep independent workstreams moving, checkpoint progress, and continue toward verified merges and release artifacts. It is not a request for a status-only response.
+
+
+## Runtime free online model network
+
+Treat docs/FREE_ONLINE_MODEL_NETWORK.md as a governing runtime feature specification. NOUS must support eligible free online models as optional Android runtime routes, not only as development-time review tools. Preserve local-first execution, default-off owner consent for external prompt transmission, live model pricing verification, provider privacy flags, minimized context (Kilo's first adapter sends only the latest text message), bounded request quotas, fail-closed stale/unknown pricing, and no paid fallback. The first implementation is the Kilo anonymous free-model adapter; existing OpenRouter/Groq/Gemini free-tier paths remain separately governed by their own account/quota policies. Never treat a model's free label alone as proof of free access.
