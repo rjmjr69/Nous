@@ -1015,3 +1015,12 @@ PR #244 now targets `main` directly so the repository's main-targeted Android Fu
 - The independent Firecrawl reviewer could not retrieve the actual implementation diff and stopped at its credit limit with an incomplete result. It returned no confirmed defects and no approval. Do not cite it as a completed review.
 - Notion Custom Agent discovery was unavailable because the connected workspace requires Business-plan access. No Notion agent was launched.
 - These external agents are advisory reviewers only. They have no repository write/merge authority; no auto-fix was requested or authorized.
+
+
+## Documentation-head revalidation and review-capacity update — 2026-12-19
+
+- Documentation and ledger commits advanced PR #245's current head to `836a3506bf9fab2b210c0e35a694ac5a1ba68cb5`; application source remains unchanged from validated code commit `35c5980c8c344203ecf5a8f7e8dbce77fac3a797`.
+- On documentation head `836a3506...`, docs hygiene run `50539658392` and agent continuity run `50539658393` passed. Android Full/Lite CI `50539658441` and process-death/no-replay `50539658352` are still running. The earlier code-head APK hashes remain valid for the unchanged source commit; do not attribute those artifacts to the docs-only head as a separately assembled artifact.
+- CodeRabbit is actively processing PR #245's full 35-file review. It reports the review snapshot from source/doc head `9615fd23...`; subsequent changes were documentation-only and do not alter application source. Wait for findings before changing code.
+- The separate CodeRabbit request on PR #236 hit the free OSS review rate limit; no review ran. The bot reported the next included review availability after its cooldown. No paid review or billing change was authorized.
+- Firecrawl's independent reviewer stopped with an incomplete result because it could not retrieve the implementation diff; it reported no confirmed defects. This is not a completed review.
