@@ -61,27 +61,31 @@ object LocalEngineHolder {
                 },
                 samplerConfig = SamplerConfig(topK = 24, topP = 0.92, temperature = 0.7)
             )
-            engine.createConversation(config).use { conversation ->
-                activeConversation = conversation
-                try {
-                    conversation.sendMessageAsync(promptText)
-                        .collect { chunk -> emit(chunk.toString()) }
-                } catch (error: CancellationException) {
-                    // Stop native generation before the use block closes the conversation.
-                    runCatching { conversation.cancelProcess() }
-                    throw error
-                } catch (error: Exception) {
-                    throw ProviderException(
-                        providerId = "local_device",
-                        model = File(modelPath).name + " [" + activeBackendLabel + "]",
-                        kind = ProviderFailureKind.NETWORK_OR_OTHER,
-                        message = "On-device inference error (" + activeBackendLabel + "): " + (error.message ?: "unknown"),
-                        cause = error
-                    )
-                } finally {
-                    activeConversation = null
-                    closeEngineIfIdle()
+            val conversation = engine.createConversation(config)
+            activeConversation = conversation
+            try {
+                conversation.use {
+                    try {
+                        conversation.sendMessageAsync(promptText)
+                            .collect { chunk -> emit(chunk.toString()) }
+                    } catch (error: CancellationException) {
+                        // Stop native generation before the use block closes the conversation.
+                        runCatching { conversation.cancelProcess() }
+                        throw error
+                    } catch (error: Exception) {
+                        throw ProviderException(
+                            providerId = "local_device",
+                            model = File(modelPath).name + " [" + activeBackendLabel + "]",
+                            kind = ProviderFailureKind.NETWORK_OR_OTHER,
+                            message = "On-device inference error (" + activeBackendLabel + "): " + (error.message ?: "unknown"),
+                            cause = error
+                        )
+                    }
                 }
+            } finally {
+                // use{} has closed the conversation before the engine can be closed.
+                activeConversation = null
+                closeEngineIfIdle()
             }
         }.flowOn(ownerDispatcher)
 
