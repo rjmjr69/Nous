@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-19T01:05:00Z",
+  "updated_at_utc": "2026-12-19T01:10:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -74,7 +74,7 @@
         "status": "failure",
         "head_sha": "d8eab86104abe41bfff47d1564b6b6f176960235",
         "run_id": 50418187115,
-        "note": "Validator rejected non-allowlisted status values; fix committed next."
+        "note": "Validator rejected non-allowlisted evidence-state strings; enum values corrected in this ledger update."
       }
     ],
     "owner_gates": [
@@ -119,7 +119,7 @@
       "reason": "Build381 debug APKs are signed with the default Android Debug key; Build380 APKs use the NOUS CI Validation certificate. Android will reject an in-place update.",
       "disposition": "Keep Build380 installed and protected. Do not install Build381 over it. The original Build380 ephemeral CI private key has not been found in repository or Dropbox search."
     },
-    "next_action": "Repair machine-state enum values using the continuity validator allowlist, rerun continuity, and await Full/Lite and process-death gates."
+    "next_action": "Rerun continuity after the allowed evidence-state repair; await Full/Lite and process-death gates on the exact source candidate."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -1844,7 +1844,7 @@
     "branch": "fix/build381-starter-downloader-port-20261219",
     "branch_head": "d8eab86104abe41bfff47d1564b6b6f176960235",
     "summary": "Ported the Qwen3 starter-model downloader onto the Build381 recovery source without importing the GUI redesign stack; hardened HTTPS redirect allowlisting, added regression tests, Full/Lite download visibility and persistent progress/cancel state. Exact-head CI pending; Build380 signing incompatibility remains a release blocker.",
-    "exact_head_validation": "Docs hygiene passed; Android and process-death running; continuity failed on state enum and is being repaired."
+    "exact_head_validation": "Docs hygiene passed; Android and process-death were running; continuity failed on evidence-state enum and has been repaired with allowed values."
   },
   "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
   "handset_compatibility_research": {
