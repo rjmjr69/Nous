@@ -1,27 +1,29 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T22:20:00Z",
+  "updated_at_utc": "2026-12-18T23:20:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
     "required_reads": [
       "AGENTS.md",
+      "docs/ACTIVE_HANDOFF.md",
+      "docs/NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md",
+      "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
       "docs/AGENT_CONTINUITY_PROTOCOL.md",
       "docs/INTEGRATION_ACCEPTANCE_POLICY.md",
-      "docs/GUI_RESEARCH_AND_DIRECTION.md",
       "docs/agent-state.json",
       "docs/ROADMAP.md",
       "README.md",
-      "Dropbox living engineering handoff",
-      "docs/NOUS_HANDOFF_2026-12-12_BUILD378_COMBINED.md",
-      "docs/ACTIVE_HANDOFF.md"
+      "Relevant security, GUI, architecture and workstream documents",
+      "docs/GUI_RESEARCH_AND_DIRECTION.md",
+      "docs/FREE_AI_DEVELOPMENT_ASSISTANCE.md"
     ],
-    "rule": "Read AGENTS.md, docs/AGENT_CONTINUITY_PROTOCOL.md, docs/INTEGRATION_ACCEPTANCE_POLICY.md, docs/GUI_RESEARCH_AND_DIRECTION.md, docs/agent-state.json, docs/ROADMAP.md and docs/ACTIVE_HANDOFF.md; then verify live refs and exact-head checks. Resume next_action. Do not recreate completed investigations, invent status, or call branch-only work integrated.",
+    "rule": "Read AGENTS.md, docs/ACTIVE_HANDOFF.md, docs/NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md, docs/FREE_AI_DEVELOPMENT_ASSISTANCE.md, docs/CONTINUITY_RECOVERY_PROTOCOL.md, docs/AGENT_CONTINUITY_PROTOCOL.md, docs/INTEGRATION_ACCEPTANCE_POLICY.md, docs/GUI_RESEARCH_AND_DIRECTION.md, docs/agent-state.json, docs/ROADMAP.md and relevant security/architecture/workstream docs. The Android-first, free-first JARVIS mission is governing. External AI is optional, free-only, sanitized and advisory. Resume the exact live next_action; verify refs and checks before relying on status.",
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac",
-    "latest_integrated_app_build": "Build378",
+    "latest_observed_main_sha": "5a9aebe42ba0887e8b9835565b41ee45b9c7fadc",
+    "latest_integrated_app_build": "Build378 (latest verified mainline app baseline in current handoff)",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
     "version_code": 378,
@@ -31,53 +33,92 @@
       "conclusion": "success",
       "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "Main checkpoint before this ledger correction: 84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac. PR #231 A2A Agent Card parser merged as 4826a13fee72ac86221b42ac6c851c64f49a6ac3; DNS validation scope clarified in 238b3829ecd442484d4668d15eb1a720cda45abc and documented in 7cefca9e03a797d2144b97d18b7510fdf09941b3. Build378 remains last verified integrated APK pair. Build381 PR #230 is undergoing exact-head validation."
+    "note": "PR #233 ADB readiness recovery merged as 40a2357c6f42c8086fbd89515502a6fa19c1250c. Build378 / 1.10.324 remains the last integrated mainline app build; PR230 Build381 artifacts are branch-only.",
+    "protected_owner_tested_fallback": {
+      "build": "Build380",
+      "version_name": "1.10.326",
+      "version_code": 380,
+      "status": "PROTECTED_KNOWN_GOOD_QA_FALLBACK",
+      "replacement_gate": "Do not replace until newer candidate passes exact-head gates, APK metadata/signature/provenance verification and owner-device acceptance."
+    }
   },
   "active_integration_candidate": {
     "pr": 230,
     "url": "https://github.com/rjmjr69/Nous/pull/230",
     "branch": "feature/gui-redesign-20261217",
-    "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
-    "code_head_before_ledger_commit": "88de50aead49e562c18f8421b2c5cea3853b7911",
+    "head_sha": "b1cdb3a5315301bc2883e795aba025ea7fc1686f",
+    "code_head": "ca6d11bccc619c97dcbd2a124837f7f0b4ec4c49",
     "base": "main",
-    "base_sha": "84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac",
-    "main_is_ancestor": true,
-    "purpose": "Build381 Adaptive Flow GUI and owner-initiated Copy Chat source/tool provenance with bounded credential redaction.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "ahead_behind": {
-      "ahead": 59,
-      "behind": 0
-    },
+    "purpose": "Build388 GUI composer refinement and recovery candidate, now carrying the official Android-first free-first JARVIS mission documentation.",
+    "status": "BLOCKED",
     "checks": [
       {
-        "name": "Android Full/Lite tests, lint and APK assembly",
-        "status": "in_progress",
-        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
-        "run_id": "50169318390"
+        "name": "Android Full/Lite CI",
+        "status": "unverified",
+        "head_sha": "b1cdb3a5315301bc2883e795aba025ea7fc1686f",
+        "note": "Fresh exact-head run not yet returned."
+      },
+      {
+        "name": "Agent continuity gate",
+        "status": "unverified",
+        "head_sha": "b1cdb3a5315301bc2883e795aba025ea7fc1686f",
+        "note": "Previous failure was ledger schema; repaired ledger committed, fresh validation required."
       },
       {
         "name": "Process-death/no-replay",
-        "status": "in_progress",
-        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
-        "run_id": "50169318494"
+        "status": "unverified",
+        "head_sha": "b1cdb3a5315301bc2883e795aba025ea7fc1686f",
+        "note": "Previous run was on pre-repair head; fresh exact-head evidence required."
       },
       {
         "name": "Docs hygiene",
-        "status": "success",
-        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
-        "run_id": "50169318473"
-      },
-      {
-        "name": "Agent continuity",
-        "status": "in_progress",
-        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911"
+        "status": "unverified",
+        "head_sha": "b1cdb3a5315301bc2883e795aba025ea7fc1686f",
+        "note": "Previous pass was on pre-repair head; fresh exact-head evidence required."
       }
     ],
+    "artifacts": {
+      "status": "NOT_VERIFIED",
+      "note": "No Build388 APK artifact was returned at last poll."
+    },
+    "next_action": "Verify the repaired ledger with the exact-head continuity workflow, then resolve the PR mergeability/base discrepancy and security review findings before considering any merge.",
+    "last_validation": {
+      "build386_android_run": "50259356430",
+      "build386_android_conclusion": "failure",
+      "build386_process_death_run": "50259356467",
+      "build386_process_death_conclusion": "failure",
+      "build387_repair": "Restored clean Build385 MainActivity and applied PR223's six focused SMS/owner-confirmation hunks.",
+      "build387_validation": "pending; earlier run on f9f7cf5789c0975052b2ea8edd5a93ee55103342 failed source/continuity validation because required exact-head ledger fields were missing. Ledger corrected for code head bd4a643ea8885623a4742069649ccf2fd82da460.",
+      "build387_version_contract": "Fixed stale versionName assertion to 1.10.333 after first exact-head test caught it.",
+      "build387_packaging_guard": "First Build387 CI reached the source contracts; acceptance contract passed but minified debug APK guard still asserted Build386. Updated guard to Build387 / 1.10.333.",
+      "build387_conversation_handoff_fix": "Committed 1a9bab958540a52d4a4f46cf40cd98f2b9d3633d: openChat preserves save/load failure state instead of clearing it after conversation switch. Exact-head CI pending.",
+      "build387_followup": "ConversationStore provenance budget, first-run prompt preference versioning, delayed READ_SMS owner-session revalidation, retained search filter, and reviewed-sender SMS fallback committed. Exact-head CI pending.",
+      "build387_continuity_schema": "Previous CI run 50323354253 failed before Gradle because status was not in the validator's evidence vocabulary and check entries did not reference the candidate code head. Corrected to INTEGRATION_CANDIDATE_CHECKS_RUNNING with exact code head aaa6a8cf4dbf07f947a6ca053622fbc68ca1224a.",
+      "build387_conversation_bound_replies": "Committed 2a13b030e0cb6a102270f72b57469e6e743e83ad: openChat cancels the prior reply and cancellation/error/finally handlers are scoped to the originating conversation. Exact-head CI pending.",
+      "build387_failed_save_switch_guard": "Implemented commit 74f5ffda: aborts conversation navigation on failed save or store error, preserving the active transcript. Added tested ConversationSwitchPolicy in 6a19e51, regression test in 9c70a84, and MainActivity integration in 919be3c. The 50324860599 Android run on d9ecc predates these source commits; current exact-head validation remains pending.",
+      "build387_continuity_schema_repair": "Run 50324699948 failed only because checks[].head_sha was set to code_head 74f5ffda while validator requires candidate.head_sha d6cfca00. Updated the candidate/check evidence SHA to d6cfca0032436220380c84685e18c49ad58d0893 while preserving code_head_before_ledger_commit=74f5ffda. New exact-head CI required."
+    },
+    "code_head_before_ledger_commit": "919be3cdf61c423429c070f3fafeffebe2c6eb79",
+    "base_sha": "5a9aebe42ba0887e8b9835565b41ee45b9c7fadc",
+    "ahead_behind": {
+      "ahead": 295,
+      "behind": 0
+    },
     "owner_gates": [
-      "Finish exact-head Full/Lite tests, lint, APK assembly and process-death/no-replay.",
-      "Retrieve Full/Lite APKs and verify package identity, version metadata, sizes, SHA-256 and artifact provenance.",
-      "Merge only after checks pass; verify exact resulting main SHA CI and APKs.",
-      "Physical Galaxy S23 acceptance remains separate from CI."
+      "Install Build387 Full or Lite APK on Galaxy S23 and verify app opens",
+      "Test an ordinary text question and verify provider/model/request diagnostics",
+      "Verify Full and Lite first-run setup prompts and their persistence",
+      "Verify unsupported Gemini Nano capability falls back only to an owner-authorized eligible route",
+      "Verify SMS role/permission gate, editable owner confirmation and draft/reply behavior",
+      "Verify Bluetooth status without ungranted BLUETOOTH_CONNECT does not crash",
+      "Verify backup import restores selected categories and reports actual imported counts"
+    ],
+    "mission_documentation_commits": [
+      "aa6cd4df85fd778cb3552fd8963a6a9e175721ba",
+      "9d2e6058389ab5145f6761ca3a02572855831ae1",
+      "43bfa602eee61dea8e744e30c79242c30ebb4062",
+      "a0e46c8977d797e20866d00841c458d601f079ca",
+      "117535f255772683229f0c51e58018fe93015686"
     ]
   },
   "component_branch_evidence": {
@@ -447,7 +488,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Verify docs hygiene, continuity and Android source verification on the new main SHA after importing timezone in ci/check_agent_state.py. Monitor PR204 Android 49699092316; its process-death test passed. Monitor PR205 process-death 49699616290; Android Full/Lite, Linux/Windows bootstrap, docs, continuity, SBOM and OSV passed. After all gates, reconcile #204/#205 with current main and obtain fresh independent review/approval. Dropbox Paper is synced to parent 4426258; refresh after main validator repair passes.",
+  "next_action": "Verify the repaired ledger with the exact-head continuity workflow, then resolve the PR mergeability/base discrepancy and security review findings before considering any merge.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -1766,11 +1807,11 @@
     "approvals_current_candidates": 0
   },
   "latest_owner_update": {
-    "date": "2026-12-17",
-    "pr": 212,
-    "branch_head": "updated_by_followup_commit",
-    "summary": "## 2026-12-17 AppFunctions privilege probe correction  Commits `0ca66165f2e3d21c8a40882e0731cabe19990adb` and `e59cea9474ba76c61533a14e022b8702a765fca4` correct the diagnostic so a held assistant role plus `EXECUTE_APP_FUNCTIONS_SYSTEM` is not falsely reported as lacking cross-app invocation privilege. Runtime availability is based on `AppFunctionManager.getInstance(appContext)` rather than AndroidX class presence alone; system privilege still does not bypass NOUS host-adapter or owner-authorization gates. Exact-head Android and process-death checks are pending; Docs and continuity passed.",
-    "exact_head_validation": "pending"
+    "date": "2026-12-18",
+    "pr": 230,
+    "branch_head": "b1cdb3a5315301bc2883e795aba025ea7fc1686f",
+    "summary": "Official Android-first/free-first JARVIS directive and free AI development-assistance policy synchronized across branch governance docs. Fixed malformed AGENTS/ChatGPT instruction formatting and repaired state ledger schema. Fresh validation pending.",
+    "exact_head_validation": "unverified after latest documentation commits"
   },
   "latest_observed_main_sha": "7620309b892801d5dce76bdd8e264dc3afe0a248",
   "handset_compatibility_research": {
@@ -1798,22 +1839,35 @@
     {
       "pr": 230,
       "branch": "feature/gui-redesign-20261217",
-      "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
-      "status": "exact_head_validation_running",
-      "base_sha": "84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac"
+      "head_sha": "28ffe938f980fc22cb83b5982f5b23d5a1350013",
+      "status": "build388_composer_refinement_committed_exact_head_validation_pending",
+      "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+      "repair_summary": "Build383 keyless-first chat/setup and GUI candidate; Build383 CI tests/lint/R8/assembly passed but Lite debug APK exceeded size budget. Build384 enables R8 and resource shrinking for debuggable APKs and adds process-death workflow coverage.",
+      "code_head": "5c06383fa3a3f64f7823073618c1f0769ddcc9a6",
+      "validation": {
+        "android_ci": "pending_exact_head",
+        "process_death": "pending_exact_head",
+        "docs_hygiene": "pending_exact_head",
+        "continuity": "pending_exact_head",
+        "apk": "not_built_for_build388",
+        "galaxy_s23_acceptance": "pending"
+      },
+      "version": "1.10.334",
+      "version_code": 388
     },
     {
       "pr": 232,
       "branch": "integration/functiongemma-router-mainline-20261217",
       "head_sha": "f0f0cde3c43f6dd5ab2f26ceae22d2bcd0833515",
-      "status": "exact_head_validation_running",
-      "base_sha": "84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac"
+      "status": "exact_head_ci_passed_draft_experimental_no_downloader_or_device_acceptance",
+      "base_sha": "84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac",
+      "note": "FunctionGemma Full-only POC; not connected to default chat; no model downloader; upstream candidate is gated and not NOUS-tool-schema tuned."
     },
     {
       "pr": 233,
       "branch": "integration/adb-readiness-recovery-mainline-20261217",
       "head_sha": "fde6f3768e6157adcd36f5de9f9549369fd3ed0f",
-      "status": "process_death_running_docs_continuity_passed",
+      "status": "exact_head_docs_continuity_process_death_passed_merge_candidate",
       "base_sha": "84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac"
     },
     {
@@ -1830,6 +1884,239 @@
       "pr": 222,
       "status": "closed_superseded_by_pr_233",
       "branch_preserved": true
+    },
+    {
+      "pr": 234,
+      "branch": "integration/android-permission-safety-build381-20261217",
+      "head_sha": "6943806bf8d04e632d98659f12573ad44445f07d",
+      "base_sha": "5a9aebe42ba0887e8b9835565b41ee45b9c7fadc",
+      "status": "exact_head_android_process_death_docs_continuity_passed_diverged_from_pr230_reconciliation_required",
+      "summary": "Permission-safe SMS/Bluetooth work stacked with Build381 GUI; do not merge until rebase/validation on integrated main and owner device acceptance."
     }
-  ]
+  ],
+  "gui_redesign_workstream": {
+    "status": "build388_composer_refinement_committed_exact_head_validation_pending",
+    "branch": "feature/gui-redesign-20261217",
+    "pr": 230,
+    "head_sha": "28ffe938f980fc22cb83b5982f5b23d5a1350013",
+    "base_main_sha": "5a9aebe42ba0887e8b9835565b41ee45b9c7fadc",
+    "ahead": 63,
+    "behind": 0,
+    "build_version": "1.10.334",
+    "version_code": 388,
+    "implemented": [
+      "Chat top bar and empty-state redesign",
+      "Shared compact workspace header across non-chat destinations",
+      "Contextual composer with consolidated attachment/tool menu",
+      "Progressive route-details disclosure",
+      "Tools screen live AgentToolRegistry panel with owner/guest and approval status",
+      "27 local app/device shortcuts grouped into collapsible categories",
+      "Local capability-inventory intent backed by live AgentToolRegistry and NousCapabilityRegistry",
+      "Copy conversation provenance including source context, provider/model/request/route/fallback/token/cost, tool proposals and tool outcomes",
+      "Public citations from agent web-search/source-preview results retained in copy trace",
+      "Provenance serialization and regression tests",
+      "48dp primary top-bar and composer touch targets",
+      "State-aware composer primary action: Voice when empty, Send when text/attachments exist, Stop while responding",
+      "Voice input retained in the contextual attachments/tools menu",
+      "TalkBack names for Voice, Send and Stop composer actions",
+      "ComposerActionPolicyTest covers empty, text-only, attachment-only and combined states"
+    ],
+    "validation": {
+      "android_ci": "pending_exact_head",
+      "process_death": "pending_exact_head",
+      "docs_hygiene": "pending_exact_head",
+      "continuity": "pending_exact_head",
+      "visual_screenshots": "not_obtained",
+      "galaxy_s23_acceptance": "pending",
+      "apk": "not_built_for_build388"
+    },
+    "known_prior_failure": "Intermediate Build381 head failed Full/Lite Kotlin compilation due to a missing AnimatedVisibility import; corrected before current exact-head validation.",
+    "next_action": "Validate exact Build388 head. Continue welcome/assistant presentation without selecting a face, message rhythm/typography/motion, adaptive workspace navigation and screenshot comparison after these gates are captured.",
+    "code_head_sha": "3499ed0a3c9ae85a4dfaa048c1142c8ab2115286"
+  },
+  "copy_chat_diagnostics": {
+    "policy": "docs/COPY_CHAT_DIAGNOSTICS_POLICY.md",
+    "owner_direction": "Copy Chat is an explicit testing export; diagnostic metadata is hidden from ordinary conversation display.",
+    "candidate_pr": 230,
+    "branch": "feature/gui-redesign-20261217",
+    "current_branch_head": "ee5a86db3b7ce383dc56d44b68b0ce58b49f0ac8",
+    "latest_redactor_commit": "a112374c8644074431c4f51547723771e928cefd",
+    "latest_redactor_test_commit": "f184085f4929eec47183c53afc0a582d9a90840d",
+    "latest_policy_doc_commit": "62fc60e52711e415a04f3f2e191c984cc2fd5d6a",
+    "candidate_build": "Build381",
+    "version_name": "1.10.327",
+    "version_code": 381,
+    "implementation": [
+      "Sanitizes source context before persistence, on deserialization and in final copy export.",
+      "Redacts bearer credentials, API keys including X-API-Key, generic tokens/secrets, private-key assignments and PEM blocks, session IDs, passwords, cookies, JWTs and common provider/Git tokens.",
+      "Bounds source context to 12,000 chars, execution trace to 4,000, proposal trace to 2,000, and complete clipboard export to 48,000 with truncation markers.",
+      "Excludes tool arguments and omits non-public tool result payload text from copy trace.",
+      "Includes public web-search/source-preview metadata only when explicitly classified PUBLIC."
+    ],
+    "tests_added": [
+      "bearer/API key/password",
+      "common provider/Git tokens",
+      "JWT",
+      "PEM private key",
+      "quoted credentials",
+      "URL credential parameters",
+      "generic token/secret/private key/session ID/X-API-Key",
+      "total export truncation"
+    ],
+    "validation": {
+      "android_run": "50192955902 success",
+      "process_death_run": "50192955832 success",
+      "docs_hygiene": "50192955829 success",
+      "continuity": "50192955833 success",
+      "unit_tests_full": 889,
+      "unit_tests_lite": 889,
+      "device_copy_export_acceptance": "pending"
+    },
+    "remaining_gates": [
+      "exact-head Android Full/Lite",
+      "exact-head process-death/no-replay",
+      "independent review (CodeRabbit currently rate-limited)",
+      "visual/accessibility QA",
+      "owner Galaxy S23 acceptance",
+      "verify normal transcript and accessibility tree contain no diagnostic dump"
+    ]
+  },
+  "keyless_first_recovery": {
+    "source_pr": 210,
+    "source_branch": "feature/unified-capability-catalog-20261216",
+    "source_head": "97a1d96131198044daa4a6a6f944d7f6d5e31349",
+    "target_pr": 230,
+    "target_branch": "feature/gui-redesign-20261217",
+    "confirmed_missing": [
+      "GeminiNanoProvider integration",
+      "ProviderCatalog gemini_nano entry",
+      "ProviderCatalog.resolveStartupProvider",
+      "default gemini_nano startup selection",
+      "KeylessSetupPromptPolicy invocation in request failure handling"
+    ],
+    "target_preservation": [
+      "Build381 Adaptive Flow GUI",
+      "Copy Chat provenance",
+      "route diagnostics",
+      "Free Only fail-closed billing policy",
+      "automatic fallback disabled provider isolation"
+    ],
+    "status": "Gemini Nano provider/startup/request policy and first-run Full setup offer committed; Build384 minified debug packaging and CI guards committed; exact-head validation pending.",
+    "do_not_merge_source_pr_wholesale": true,
+    "target_head": "9dfd7cb86bc8175fb16d694edb1933a5906c0f3a"
+  },
+  "parallel_candidate": {
+    "branch": "feature/build386-permission-safety-20261218",
+    "base_branch": "feature/build385-chat-routing-setup-20261218",
+    "base_head": "caff1c24f9a3643c6b0b21508a977bb8247c6ccd",
+    "code_head_before_ledger_commit": "7184fad2e67d09e4fb061a7daecf505961f87fe0",
+    "version": "1.10.332",
+    "version_code": 386,
+    "status": "PREPARED_NOT_PROMOTED",
+    "summary": "Inherits Build385 unsupported-capability failover and first-run setup; adds SMS default-Assistant/READ_SMS gating, no direct SmsManager sends, owner-session-bound confirmation, notification-reply or Messages draft dispatch, Bluetooth CONNECT gating, focused tests and source-contract guard.",
+    "validation": {
+      "unit_tests": "pending",
+      "android_ci": "not_started",
+      "process_death": "not_started",
+      "docs_hygiene": "not_started",
+      "continuity": "not_started",
+      "apk": "not_built",
+      "galaxy_s23_acceptance": "pending"
+    },
+    "promotion_rule": "Wait for PR230 Build384 exact-head Android CI and size gate; then fast-forward PR230 to this Build386 branch and rerun every exact-head gate."
+  },
+  "previous_parallel_candidate": {
+    "branch": "feature/build385-chat-routing-setup-20261218",
+    "base_branch": "feature/gui-redesign-20261217",
+    "base_head": "225de2a2fbc90a8958a6c3a394f3b9cf947af34d",
+    "code_head_before_ledger_commit": "360821bdd2da15492e5d6d7853895e497ee92ad9",
+    "version": "1.10.331",
+    "version_code": 385,
+    "status": "PREPARED_NOT_PROMOTED",
+    "summary": "Adds unsupported-capability failover for buffered and streaming routes, preserves Free Only and automaticFallback gates, adds tests, restores Full first-run prompt persistence, and adds Lite first-run provider setup.",
+    "validation": {
+      "unit_tests": "pending",
+      "android_ci": "not_started",
+      "process_death": "not_started",
+      "apk": "not_built",
+      "galaxy_s23_acceptance": "pending"
+    },
+    "promotion_rule": "Wait for PR230 Build384 exact-head gates, then fast-forward PR230 to this branch and rerun all gates."
+  },
+  "gui_build388": {
+    "pr": 230,
+    "branch": "feature/gui-redesign-20261217",
+    "branch_head_before_ledger_commit": "9ae04bfeb43d61a1f96ff415987cc360960d9f9f",
+    "app_version": "1.10.334",
+    "version_code": 388,
+    "source_commits": [
+      "63291a84ce9465b0d40aafb83a495b4b88df1ae4",
+      "fbbac391ea1318d3487786f427048a3f5871a795",
+      "3499ed0a3c9ae85a4dfaa048c1142c8ab2115286"
+    ],
+    "test_commits": [
+      "2ace06a2827a29c30d0d0d25e07f248d6cf42f44",
+      "942ff650d9aa46191d989d3bb2ffbaf28abfa369"
+    ],
+    "build_identity_commit": "63d51fa34ee7b3aa47fb8e4664baa76a2f6cd552",
+    "changelog_commits": [
+      "8c2ece0046f8b0ff7c1bf959ce051f7687ec934c",
+      "3b1a6723633c7a381831b545538a088addd39e47"
+    ],
+    "delivery_plan_commits": [
+      "c6e158e8fcad716c1cf5750e6cd533a35b6266f9",
+      "aba0ae675a2c7b4499117a21a6de0dd12dcc7afa"
+    ],
+    "handoff_commits": [
+      "5c85050a62e930069f7e7fd7c2cd274a99e5b951",
+      "28ffe938f980fc22cb83b5982f5b23d5a1350013"
+    ],
+    "status": "SOURCE_COMMITTED_EXACT_HEAD_VALIDATION_PENDING",
+    "summary": "Voice is the primary action for an empty draft; Send appears for text or attachments; Stop appears while responding. Voice remains available in the contextual action menu for guest chat even when attachments/tools are restricted. Photos, files, voice and tools share one menu. TalkBack names and six unit cases added.",
+    "validation": {
+      "android_full_lite": "in_progress_on_pre_directive_head_50405467784",
+      "process_death_no_replay": "passed_on_pre_directive_head_50405467686",
+      "docs_hygiene": "passed_on_pre_directive_head_50405467682",
+      "continuity": "passed_on_pre_directive_head_50405467705",
+      "fresh_post_directive_validation": "pending_no_exact_head_runs_observed_yet",
+      "apk": "not_verified",
+      "device_acceptance": "pending"
+    },
+    "exclusions": [
+      "No assistant-face concept selected",
+      "No new dependencies or permissions",
+      "No provider/routing behavior changes"
+    ],
+    "next_action": "Inspect fresh exact-head workflows after mission documentation commits. Then continue Android-first task execution design and GUI improvements without destabilizing Q&A."
+  },
+  "product_mission": {
+    "canonical_document": "docs/NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md",
+    "adopted_at_utc": "2026-12-18T23:00:00Z",
+    "status": "OFFICIAL_GOVERNING_DIRECTION",
+    "supersedes": "Earlier broad JARVIS directive implying cloud-heavy or multi-environment-first scope",
+    "summary": "Android-first, free-first personal intelligence and task execution. Prefer Android/local deterministic capabilities, optional local models, open-source components and eligible free AI resources. Paid services require explicit informed owner approval. Minimize battery, RAM, thermal load, storage, bandwidth and APK size; respect Android permissions/background limits; preserve owner authority and verify actions.",
+    "priorities": [
+      "Protect reliable Q&A and Build380 baseline",
+      "Android permission-aware task execution and verification",
+      "Local-first intelligent resource routing and free provider efficiency",
+      "Low-power event-driven awareness",
+      "Carefully selected free integrations",
+      "Advanced owner-controlled workflows"
+    ],
+    "non_goals_for_now": [
+      "Movie-level capabilities",
+      "Mandatory cloud infrastructure or subscriptions",
+      "Unrestricted cross-app/system access",
+      "Always-on surveillance",
+      "Large mandatory model downloads"
+    ],
+    "documentation_commits": [
+      "aa6cd4df85fd778cb3552fd8963a6a9e175721ba",
+      "9d2e6058389ab5145f6761ca3a02572855831ae1",
+      "43bfa602eee61dea8e744e30c79242c30ebb4062",
+      "a0e46c8977d797e20866d00841c458d601f079ca",
+      "117535f255772683229f0c51e58018fe93015686"
+    ],
+    "latest_pr_head": "9ae04bfeb43d61a1f96ff415987cc360960d9f9f"
+  }
 }
