@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-19T21:05:25Z",
+  "updated_at_utc": "2026-12-19T21:15:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -2037,8 +2037,8 @@
   "build391_downloader_repair": {
     "branch": "fix/build391-model-download-safety",
     "base_sha": "e7ec884ca8463d950c4010b65c27d4e0ef31abdd",
-    "head_sha": "836a3506bf9fab2b210c0e35a694ac5a1ba68cb5",
-    "status": "CODE_CI_PASSED_DOCS_HEAD_ANDROID_AND_PROCESS_DEATH_REVALIDATION_RUNNING",
+    "head_sha": "90149943d2929568c733416c45f9037dce9bca21",
+    "status": "LATEST_HEAD_ALL_FOUR_WORKFLOWS_PASSED_SOURCE_AUDIT_FIXES_PENDING",
     "commits": [
       "994ac1e050230527d1adbaf0c0a0e1d429f5ffbe",
       "948b2e1a587ecaf26a327b61f96a0b02d1be0fc6",
@@ -2067,7 +2067,7 @@
       "Complete owner/device test of model download, cancellation, explicit activation and local runtime initialization",
       "Compare Build391 signing certificate with protected Build380 before any in-place update consideration"
     ],
-    "next_action": "Wait for Android Full/Lite and process-death checks on documentation head 836a3506; then collect CodeRabbit findings for PR #245, triage them, and add focused prior-model-preservation/cancellation tests.",
+    "next_action": "Fix unchecked backup restoration result in LocalDeviceProvider.kt; add regression tests for failed replacement preserving prior model, rollback failure reporting, and cancellation cleanup; rerun exact-head Full/Lite, process-death, docs and continuity checks. Obtain a genuine submitted external review before promotion.",
     "validation": {
       "validated_sha": "35c5980c8c344203ecf5a8f7e8dbce77fac3a797",
       "merge_test_sha": "165aae12edd6fc3246c8a059f99116f2f993370c",
@@ -2107,6 +2107,7 @@
       },
       "focused_tests_missing": [
         "existing model preserved after failed replacement",
+        "rollback restoration failure is reported accurately",
         "partial download cleanup on cancellation"
       ],
       "latest_network_binding_and_docs_commits_require_new_exact_head_validation": false,
@@ -2122,7 +2123,20 @@
         "continuity": "passed",
         "android": "in_progress",
         "process_death": "in_progress"
-      }
+      },
+      "latest_docs_head": {
+        "sha": "7ddfed35918b003f248eaba0eb69897d3afc5b9d",
+        "runs": {
+          "android": 50539762455,
+          "process_death": 50539762535,
+          "docs": 50539762402,
+          "continuity": 50539762450
+        },
+        "all_passed": true
+      },
+      "source_audit_findings": [
+        "Unchecked backup.renameTo(target) restoration result can leave prior model stranded as .previous while returning a misleading preservation error."
+      ]
     },
     "code_head": "35c5980c8c344203ecf5a8f7e8dbce77fac3a797"
   }
