@@ -251,7 +251,9 @@ class LocalDeviceProvider(
                     require(allowMetered || initialCapabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)) {
                         "The connection became metered. Enable mobile-data download explicitly to continue."
                     }
-                    val activeConnection = (URL(STARTER_MODEL_DOWNLOAD_URL).openConnection() as HttpURLConnection).apply {
+                    // Open through the exact Android Network approved above. This prevents
+                    // a default-network switch from silently moving the transfer onto mobile data.
+                    val activeConnection = (downloadNetwork.openConnection(URL(STARTER_MODEL_DOWNLOAD_URL)) as HttpURLConnection).apply {
                         connectTimeout = 20_000
                         readTimeout = 45_000
                         instanceFollowRedirects = true
