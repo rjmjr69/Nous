@@ -56,10 +56,14 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         self.assertIn("zip -qr ../release-assets/supply-chain-evidence.zip supply-chain", workflow)
         self.assertIn("release-assets/supply-chain-evidence.zip", workflow)
 
-    def test_candidate_build_identity_is_build381(self):
+    def test_candidate_build_identity_is_build391_and_preserves_build381_recovery_base(self):
         gradle = source("AetherAI/app/build.gradle.kts")
-        self.assertIn("versionCode = 381", gradle)
-        self.assertIn('versionName = "1.10.327"', gradle)
+        changelog = source("AetherAI/BUILD391_CHANGELOG.md")
+        self.assertIn("versionCode = 391", gradle)
+        self.assertIn('versionName = "1.10.337"', gradle)
+        self.assertIn("Build381 recovery candidate", changelog)
+        self.assertIn("347,251,840", changelog)
+        self.assertIn("2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139", changelog)
 
 
 if __name__ == "__main__":
