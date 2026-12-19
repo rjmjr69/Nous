@@ -1006,3 +1006,12 @@ PR #244 now targets `main` directly so the repository's main-targeted Android Fu
 - Independent external specialist review was started against the actual PR files and exact head. It is still processing; no review findings or approval are claimed yet. A prior attempt on PR #237/#243 stopped before obtaining implementation source and is not a completed review.
 - Keep Build380 installed. No Build380 certificate comparison, Build391 in-place update compatibility or owner device acceptance is established.
 - Next actions: receive and triage the independent review; add focused tests for prior-model preservation and cancellation cleanup; rerun exact-head workflows after any source changes; then complete owner device testing of download, cancellation, explicit activation and runtime initialization.
+
+
+## External agent review delegation — 2026-12-19
+
+- Requested CodeRabbit manual review on PR #245 after its automated draft-PR notice. CodeRabbit acknowledged and is processing current head `9615fd23a7bdc4a31f649dec40254d38e6bbba35` (review run `2da9cf6a-2da9-4d75-9171-e5676b1be49e`). Scope: downloader safety, lifecycle, network binding, activation, tests and whole-PR regressions. The request explicitly prohibits autofix/push; findings are for maintainer review.
+- Also requested a separate CodeRabbit review on PR #236 for unsupported-capability fallback, user selection, Free Only/no-paid routing and regression coverage. Review request comment `7874694928`; completion not yet observed.
+- The independent Firecrawl reviewer could not retrieve the actual implementation diff and stopped at its credit limit with an incomplete result. It returned no confirmed defects and no approval. Do not cite it as a completed review.
+- Notion Custom Agent discovery was unavailable because the connected workspace requires Business-plan access. No Notion agent was launched.
+- These external agents are advisory reviewers only. They have no repository write/merge authority; no auto-fix was requested or authorized.
