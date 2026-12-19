@@ -987,3 +987,5 @@ PR #244 now targets `main` directly so the repository's main-targeted Android Fu
 - Remaining review gates: bind the transfer to the approved Android Network or use a callback that cancels on network changes (the current identity recheck is defense-in-depth, not full socket binding); prove provider activation is not automatic on download completion; add targeted regression coverage for preserving an existing model and cancellation cleanup.
 - Keep Build380 installed. Build381/391 debug signing incompatibility remains a separate blocker; do not suggest in-place installation.
 - Next action: run exact-head CI on this repair branch, inspect compile/test output, then address any failures and the remaining network/provider lifecycle gates.
+
+- Follow-up source correction: Build391's successful starter download no longer changes the active provider, enables local fallback or writes `provider=local_device`. It refreshes the model list and requires the owner's existing **Use** action. Runtime initialization still needs to be verified when the owner activates it.
