@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-19T21:15:00Z",
+  "updated_at_utc": "2026-12-19T21:25:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -2037,8 +2037,8 @@
   "build391_downloader_repair": {
     "branch": "fix/build391-model-download-safety",
     "base_sha": "e7ec884ca8463d950c4010b65c27d4e0ef31abdd",
-    "head_sha": "90149943d2929568c733416c45f9037dce9bca21",
-    "status": "LATEST_HEAD_ALL_FOUR_WORKFLOWS_PASSED_SOURCE_AUDIT_FIXES_PENDING",
+    "head_sha": "6d148b45d6b203f619bd881b11ca97b88e41aafe",
+    "status": "ROLLBACK_FIX_AND_FOCUSED_TESTS_COMMITTED_CI_PENDING",
     "commits": [
       "994ac1e050230527d1adbaf0c0a0e1d429f5ffbe",
       "948b2e1a587ecaf26a327b61f96a0b02d1be0fc6",
@@ -2051,7 +2051,9 @@
       "ab997f7c580036b0196b0e79529b6017d1d84c62",
       "11061000c6daaf2d68c30c92eaf91a4f5dbb2e58",
       "54f7b1151eb7a2682e51ed729dc308c27fdd1f47",
-      "6164ec69611cb202eac43fc50295ff11912c85ae"
+      "6164ec69611cb202eac43fc50295ff11912c85ae",
+      "481eb0df03a0c8df9eae13bfc4a18cceff17e090",
+      "6d148b45d6b203f619bd881b11ca97b88e41aafe"
     ],
     "changes": [
       "Preserve prior model until replacement byte count and SHA-256 verify",
@@ -2059,15 +2061,16 @@
       "Recheck active network identity, internet capability and metered consent before promotion",
       "Always clean partial download in finally",
       "Downloading a model no longer auto-selects local_device or enables local fallback; owner must use the existing explicit Use action",
-      "HTTP transfer now opens through the exact approved Android Network, preventing default-network changes from moving the socket to a different network"
+      "HTTP transfer now opens through the exact approved Android Network, preventing default-network changes from moving the socket to a different network",
+      "Failed promotion checks backup restoration success and reports the retained recovery path if rollback fails"
     ],
     "remaining_gates": [
       "Complete independent external review of PR #245 source and exact-head implementation",
-      "Add focused regression tests for preserving the existing model after failed replacement and cancellation cleanup",
       "Complete owner/device test of model download, cancellation, explicit activation and local runtime initialization",
-      "Compare Build391 signing certificate with protected Build380 before any in-place update consideration"
+      "Compare Build391 signing certificate with protected Build380 before any in-place update consideration",
+      "Add/complete end-to-end cancellation cleanup coverage and owner-device cancellation test"
     ],
-    "next_action": "Fix unchecked backup restoration result in LocalDeviceProvider.kt; add regression tests for failed replacement preserving prior model, rollback failure reporting, and cancellation cleanup; rerun exact-head Full/Lite, process-death, docs and continuity checks. Obtain a genuine submitted external review before promotion.",
+    "next_action": "Validate the source/test commits and final docs-synchronized head with Full/Lite CI, process-death/no-replay, docs hygiene and continuity. Then obtain a genuine submitted external review and complete Galaxy S23 plus signing-compatibility gates.",
     "validation": {
       "validated_sha": "35c5980c8c344203ecf5a8f7e8dbce77fac3a797",
       "merge_test_sha": "165aae12edd6fc3246c8a059f99116f2f993370c",
@@ -2136,7 +2139,15 @@
       },
       "source_audit_findings": [
         "Unchecked backup.renameTo(target) restoration result can leave prior model stranded as .previous while returning a misleading preservation error."
-      ]
+      ],
+      "rollback_fix_commit": "481eb0df03a0c8df9eae13bfc4a18cceff17e090",
+      "regression_test_commit": "6d148b45d6b203f619bd881b11ca97b88e41aafe",
+      "added_tests": [
+        "successful restoration of previous model after promotion failure",
+        "failed restoration is reported without claiming the previous model was preserved",
+        "partial model download cleanup is idempotent"
+      ],
+      "latest_source_head_ci": "pending"
     },
     "code_head": "35c5980c8c344203ecf5a8f7e8dbce77fac3a797"
   }
