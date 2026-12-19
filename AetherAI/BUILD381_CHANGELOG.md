@@ -250,3 +250,11 @@ The latest Build387 Qwen3 starter downloader is intentionally not included in th
 - Added source-contract regression assertions for the mutex.
 - Commit: `805a80ad9d68c24f39f498f26861ac7a9fa8cce6`; acceptance-contract commit: `fcf5570cb5f9e379581abb72af1d28b5a36177ae`.
 - Validation: independent static audit found the race; its final task stopped at the credit limit. Exact-head Android/Gradle and process-death validation remain pending.
+
+
+## 2026-12-19 — Full/Lite local-engine lifecycle API parity
+
+- The shared `LocalDeviceProvider` now awaits `LocalEngineHolder.unloadAndWait()` before deleting or replacing a model file. The Full flavor waits for native Conversation/Engine shutdown; the Lite flavor intentionally contains no native inference runtime and now exposes the same suspend API as a documented no-op.
+- This fixes the Lite Kotlin compile failure caused by the flavor-specific holder missing the shared lifecycle method. It does not enable local inference in Lite.
+- Source fix commit: 7680cc9e754d8b7c66a8becb54e5926c8281ad6e.
+- Exact-head Full/Lite CI, process-death/no-replay, docs hygiene and continuity must be rerun; no APK or runtime behavior is claimed until those checks complete.
