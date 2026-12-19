@@ -1081,3 +1081,14 @@ Latest lifecycle implementation commit: `90ffa2cf9cd90dc6484ddf3a372412499b9e0f9
 - Fix commit: `ccc6f2c378d22cf0c756d4bf988638f0aa916d9b`; infrastructure research document commit: `2f864f3df53da46aa17bc10b3b84e99b87f58bb3`.
 - These changes require fresh exact-head docs hygiene, continuity, Android Full/Lite and process-death validation. No new APK or signing verification is claimed.
 - Process-death run `50429839221` was still executing emulator boot/test at last check. Build380 remains protected; PR #238 remains Draft.
+
+
+## Latest Build381 Lite source-set correction — 2026-12-19
+
+- Exact candidate head before correction: `1edf55ace0b344a088a6a64db69da1a1e243bc07`.
+- Android CI run `50434684883` failed in `:app:compileLiteDebugKotlin`: `LocalDeviceProvider.kt:734` called `LocalEngineHolder.unloadAndWait`, but the Lite flavor's stub did not implement that API. The same source compilation failure caused process-death run `50434684833` to fail; emulator boot also reported transient `adb: device offline` before the build stage.
+- Added a documented suspend no-op `unloadAndWait(modelPath)` to the Lite holder. Lite intentionally has no native inference runtime, so there are no engine handles to await; this does not enable local inference in Lite.
+- Source commit: `7680cc9e754d8b7c66a8becb54e5926c8281ad6e`; changelog commit: `a6e619833ca368b160104ffa2bf2ef1296a97df9`.
+- Exact-head Android Full/Lite, process-death/no-replay, Docs Hygiene and Continuity must be rerun after this correction. No Build381 APK from the corrected source is available yet.
+- External reviews started for LocalEngineHolder lifecycle/concurrency, #230/#238 source integration, and Galaxy S23 AI runtime constraints. Device research returned a partial source-backed result but did not complete; the two code reviews remain processing.
+- Build380 remains protected. No merge, install, signing change or device migration has been performed.
