@@ -14,6 +14,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Test
+import java.io.File
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -111,6 +112,51 @@ class LocalDeviceProviderTest {
         assertTrue(!LocalDeviceProvider.isStarterDownloadNetworkAllowed(isUnmetered = false, allowMetered = false))
         assertTrue(LocalDeviceProvider.isStarterDownloadNetworkAllowed(isUnmetered = true, allowMetered = false))
         assertTrue(LocalDeviceProvider.isStarterDownloadNetworkAllowed(isUnmetered = false, allowMetered = true))
+    }
+
+
+    @Test
+    fun failedPromotionRestoresPreviousModelWhenBackupIsAvailable() {
+        val directory = createTempDir(prefix = "nous-model-rollback-")
+        try {
+            val backup = File(directory, "starter.previous").apply { writeText("known-good-model") }
+            val target = File(directory, "starter.litertlm")
+
+            assertTrue(com.aetherai.app.data.restorePreviousModelAfterFailedPromotion(backup, target, hadPrevious = true))
+            assertTrue(target.isFile)
+            assertEquals("known-good-model", target.readText())
+            assertTrue(!backup.exists())
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun failedPromotionReportsWhenPreviousModelCannotBeRestored() {
+        val directory = createTempDir(prefix = "nous-model-rollback-failure-")
+        try {
+            val backup = File(directory, "missing.previous")
+            val target = File(directory, "starter.litertlm").apply { writeText("current-target") }
+
+            assertTrue(!com.aetherai.app.data.restorePreviousModelAfterFailedPromotion(backup, target, hadPrevious = true))
+            assertEquals("current-target", target.readText())
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun partialModelDownloadCleanupRemovesIncompleteFile() {
+        val directory = createTempDir(prefix = "nous-model-partial-")
+        try {
+            val partial = File(directory, "starter.litertlm.download").apply { writeText("partial") }
+
+            assertTrue(com.aetherai.app.data.cleanupPartialModelDownload(partial))
+            assertTrue(!partial.exists())
+            assertTrue(com.aetherai.app.data.cleanupPartialModelDownload(partial))
+        } finally {
+            directory.deleteRecursively()
+        }
     }
 
     @Test
