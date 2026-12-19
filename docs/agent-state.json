@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-18T23:30:00Z",
+  "updated_at_utc": "2026-12-19T00:21:28.520Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1947,5 +1947,60 @@
       "status": "isolated_experiment_ported_to_pr238_android_validation_pending",
       "base_branch": "build381/recovery-candidate-20261218"
     }
-  ]
+  ],
+  "build391_integration": {
+    "pr": 244,
+    "branch": "integration/build391-starter-download-20261219",
+    "base_pr": 238,
+    "base_sha": "33230aed408427a42796a25dbb22d4704dc19b78",
+    "version_name": "1.10.337",
+    "version_code": 391,
+    "source_sha_before_ledger_update": "4926cdf13fa6a8c3f174747d1050449bfead9b38",
+    "status": "SOURCE_PORT_COMMITTED_EXACT_HEAD_VALIDATION_PENDING",
+    "source_scope": [
+      "LocalDeviceProvider starter model download",
+      "Build381 model guide Download Starter UI",
+      "LocalDeviceProvider download consent and serialization tests",
+      "Build391 changelog and version metadata"
+    ],
+    "validation": {
+      "android_full_lite": "pending",
+      "lint": "pending",
+      "apk_assembly": "pending",
+      "process_death_no_replay": "pending",
+      "docs_hygiene": "pending",
+      "continuity": "pending",
+      "security_review": "in_progress",
+      "apk_metadata_signature_sha256": "pending",
+      "owner_device_acceptance": "pending"
+    },
+    "release_rule": "Do not promote or replace Build380 until exact-head gates, independent security review, artifact verification and owner device acceptance all pass."
+  },
+  "specialist_agent_execution": {
+    "active_tasks": [
+      {
+        "id": "firecrawl-nous-human-factors-motion-20261218",
+        "provider": "Firecrawl",
+        "status": "COMPLETE",
+        "job_id": "01a28b9f-fe4f-77ab-9cd4-03a87966793d",
+        "deliverable": "docs/GUI_IDENTITY_RESEARCH_2026-12-19.md"
+      },
+      {
+        "id": "magicpath-nous-quiet-core-20261218",
+        "provider": "MagicPath",
+        "status": "PROTOTYPE_BUILT_REVIEW_REQUIRED",
+        "project_id": "479465882926596096",
+        "component_id": "479468880574693376",
+        "revision_id": "484827252207529984",
+        "deliverable": "Four geometric concepts and chat-first web prototype; not Android production."
+      },
+      {
+        "id": "firecrawl-nous-model-downloader-kilo-security-20261219",
+        "provider": "Firecrawl",
+        "status": "IN_PROGRESS",
+        "job_id": "01a28baa-7de1-7099-951d-dc8575bfeefb",
+        "deliverable": "Independent severity-ranked security and integration review of PR #237, PR #243 and safe port to Build381."
+      }
+    ]
+  }
 }
