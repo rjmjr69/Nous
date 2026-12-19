@@ -1554,17 +1554,11 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                                                 "Model kept: native engine shutdown did not complete."
                                             }
                                         }
-                                    }) {
-                                                localModelPath = ""
-                                                prefs.edit().remove("local_model_path").apply()
-                                            }
-                                            importedLocalModels = LocalDeviceProvider.listImportedModels(context)
-                                            localEngineStatus = if (deleted) {
-                                                LocalEngineHolder.currentStatusLabel()
-                                            } else {
-                                                "Model kept: native engine shutdown did not complete."
-                                            }
-                                        }
+                                    }
+                                ) {
+                                    Text("Delete", color = Color(0xFFF87171), fontSize = 11.sp)
+                                }
+                            }
                         }
                     }
                 )
