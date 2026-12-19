@@ -40,3 +40,5 @@ This changelog records a candidate, not a release. Exact-head Full/Lite compilat
 - Follow-up UI correction: a successful download no longer changes the selected provider, enables local fallback, or persists `local_device` as the provider. It refreshes the model list and asks the owner to use the existing explicit **Use** action. This prevents download completion from being mistaken for successful runtime initialization.
 
 - Network-binding correction: the HTTP connection is now opened through the exact Android `Network` whose capabilities and metered status were approved before transfer. This prevents the default network changing underneath an unbound `URL.openConnection()` transfer. The post-transfer network checks remain as defense in depth.
+
+- Latest validation at `fe8f8252fa44628cb4f1d22917b1100030a84897`: Full/Lite Android build, unit tests, lint, APK assembly, emulator process-death/no-replay, docs hygiene and agent continuity all passed. APK artifacts were produced. The subsequent Android Network socket-binding commit and doc updates require a fresh exact-head run before this result can be attributed to the new head.
