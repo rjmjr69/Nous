@@ -10338,17 +10338,12 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             localEngineStatus =
                                 "Downloading local model: ${LocalDeviceProvider.formatByteSize(downloaded)} of ${LocalDeviceProvider.formatByteSize(total)}"
                         }.onSuccess { info ->
-                            localModelPath = info.absolutePath
-                            localFallbackEnabled = true
-                            selectedProvider = "local_device"
-                            prefs.edit()
-                                .putString("local_model_path", info.absolutePath)
-                                .putBoolean("local_ai_fallback_enabled", true)
-                                .putString("provider", "local_device")
-                                .apply()
+                            // A completed download is not proof that the local runtime can initialize.
+                            // Keep the user's current provider and fallback preferences unchanged;
+                            // explicit activation remains available through the model row's Use action.
                             importedLocalModels = LocalDeviceProvider.listImportedModels(context)
-                            localEngineStatus = "Ready: ${info.name} (${info.sizeFormatted}) · SHA-256 verified"
-                            starterDownloadStatus = "Ready: ${info.name} installed and verified."
+                            localEngineStatus = "Downloaded: ${info.name} (${info.sizeFormatted}) · SHA-256 verified · Select Use to activate."
+                            starterDownloadStatus = "Ready: ${info.name} installed and verified. Select Use to activate it."
                         }.onFailure { failure ->
                             starterDownloadStatus = failure.message ?: "Starter model download failed."
                             localEngineStatus = "Model download failed: ${starterDownloadStatus}"
