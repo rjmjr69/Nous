@@ -942,3 +942,32 @@ Follow-up regression coverage: the pre-API-36 fail-closed test now sets both App
 - This directly targets the measured Lite debug overage (31,203,195 vs 29,360,128 bytes). It is an experiment, not a confirmed fix. Verify debug mapping outputs, Full/Lite tests, lint, size gate, process-death, docs hygiene and continuity on the exact final head.
 - PR #239 is based on PR #238; its Android CI did not trigger because the Android workflow only runs for PRs targeting main. The experiment was ported to PR #238, which targets main, so normal Android validation can run.
 - No Build381 APK pair, signature match, or owner device acceptance is claimed. Keep Build380 protected.
+
+
+# Build391 integration checkpoint — 2026-12-19
+
+**PR:** [#244](https://github.com/rjmjr69/Nous/pull/244)  
+**Branch:** `integration/build391-starter-download-20261219`  
+**Base:** Build381 PR #238, head `33230aed408427a42796a25dbb22d4704dc19b78`  
+**Candidate:** Build391 / 1.10.337 / versionCode 391.
+
+## Port scope
+- Ported PR #237's `LocalDeviceProvider.kt` starter-download implementation and its focused transfer tests; all three provider hunks and both test hunks applied cleanly against the Build381 source.
+- Ported only the local-model guide composable into Build381 MainActivity, adding explicit Download Starter confirmation and preserving existing import/benefits actions. Did not copy PR #230's full GUI stack or PR #237's entire MainActivity.
+- Build381 already contained the v3 first-run prompt key and owner-action prompt policy; those existing recovery changes were preserved.
+- Added Build391 version metadata and `AetherAI/BUILD391_CHANGELOG.md`.
+
+## Validation and release status
+- PR opened Draft; latest source head at checkpoint: `4926cdf13fa6a8c3f174747d1050449bfead9b38`.
+- GitHub reported the PR mergeable against PR #238's current base when opened. Exact-head checks had not yet appeared at checkpoint.
+- Android Full/Lite tests, lint, APK assembly, process-death/no-replay, docs hygiene and continuity are **NOT YET VERIFIED** for PR #244.
+- The external independent security review of PR #237/#243 is still processing. Resolve any findings before promotion.
+- No APK has been verified or device-tested from Build391. Build380 remains the owner-confirmed fallback; Build381 is the validated Q&A recovery candidate but does not include the downloader.
+
+## Required acceptance
+1. Verify PR #244 exact-head Full/Lite tests, lint, APK assembly and artifact generation.
+2. Verify process-death/no-replay, docs hygiene and continuity on the exact final SHA.
+3. Inspect download URL/redirect host validation, byte count, SHA-256, cancellation, partial-file cleanup, storage reserve, transfer serialization, metered consent and lifecycle behavior. Review specialist security findings.
+4. Download exact workflow artifact; verify package IDs, versionName/versionCode, APK size, signature/certificate and SHA-256.
+5. Owner device test on Galaxy S23: ordinary Q&A before and after model download, first-run offer, Wi-Fi download, explicit mobile-data consent path, cancellation, import existing model and narrow-screen layout.
+6. Do not merge/promote or replace Build380 until all gates and owner acceptance pass.
