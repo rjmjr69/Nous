@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-19T21:04:58Z",
+  "updated_at_utc": "2026-12-19T21:05:25Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -2026,7 +2026,7 @@
       {
         "id": "coderabbit-nous-build380-fallback-pr236-review-20261219",
         "provider": "CodeRabbit",
-        "status": "REQUESTED",
+        "status": "RATE_LIMITED_FREE_OSS_REVIEW_CAPACITY",
         "request_comment_id": "7874694928",
         "pr": 236,
         "reviewed_head": "61f0d0c732449f34569201a8db21e315bdbc04bf",
@@ -2037,8 +2037,8 @@
   "build391_downloader_repair": {
     "branch": "fix/build391-model-download-safety",
     "base_sha": "e7ec884ca8463d950c4010b65c27d4e0ef31abdd",
-    "head_sha": "35c5980c8c344203ecf5a8f7e8dbce77fac3a797",
-    "status": "EXACT_HEAD_CI_PASSED_DEBUG_ARTIFACTS_VERIFIED_REVIEW_AND_DEVICE_GATES_PENDING",
+    "head_sha": "836a3506bf9fab2b210c0e35a694ac5a1ba68cb5",
+    "status": "CODE_CI_PASSED_DOCS_HEAD_ANDROID_AND_PROCESS_DEATH_REVALIDATION_RUNNING",
     "commits": [
       "994ac1e050230527d1adbaf0c0a0e1d429f5ffbe",
       "948b2e1a587ecaf26a327b61f96a0b02d1be0fc6",
@@ -2067,7 +2067,7 @@
       "Complete owner/device test of model download, cancellation, explicit activation and local runtime initialization",
       "Compare Build391 signing certificate with protected Build380 before any in-place update consideration"
     ],
-    "next_action": "Triage independent reviewer findings, add focused model-replacement/cancellation regression tests, then rerun exact-head validation. Keep Build380 installed.",
+    "next_action": "Wait for Android Full/Lite and process-death checks on documentation head 836a3506; then collect CodeRabbit findings for PR #245, triage them, and add focused prior-model-preservation/cancellation tests.",
     "validation": {
       "validated_sha": "35c5980c8c344203ecf5a8f7e8dbce77fac3a797",
       "merge_test_sha": "165aae12edd6fc3246c8a059f99116f2f993370c",
@@ -2109,7 +2109,21 @@
         "existing model preserved after failed replacement",
         "partial download cleanup on cancellation"
       ],
-      "latest_network_binding_and_docs_commits_require_new_exact_head_validation": false
-    }
+      "latest_network_binding_and_docs_commits_require_new_exact_head_validation": false,
+      "docs_only_head": {
+        "sha": "836a3506bf9fab2b210c0e35a694ac5a1ba68cb5",
+        "runs": {
+          "docs": 50539658392,
+          "continuity": 50539658393,
+          "android": 50539658441,
+          "process_death": 50539658352
+        },
+        "docs": "passed",
+        "continuity": "passed",
+        "android": "in_progress",
+        "process_death": "in_progress"
+      }
+    },
+    "code_head": "35c5980c8c344203ecf5a8f7e8dbce77fac3a797"
   }
 }
