@@ -1070,3 +1070,14 @@ Disposition committed in Build381:
 The next Android CI run must compile and test these changes. The independent review was source-level only: no Gradle/device/native runtime validation was performed. A failed native cleanup intentionally leaves resources retained for process lifetime; this is safer than unsafe native deletion but remains a recoverable-lifecycle limitation to evaluate with device testing.
 
 Latest lifecycle implementation commit: `90ffa2cf9cd90dc6484ddf3a372412499b9e0f9f`. Acceptance contract update: `b7acf917113921062228798be09cb0c18f4be4a0`.
+
+
+## Build infrastructure research and Gradle plugin resolution correction — 2026-12-19
+
+- Independent Firecrawl research job `01a28c17-d142-753a-9aaa-efafd2d3b0bd` completed an official-source comparison of GitHub Actions, CircleCI Open Source, Appcircle, Codemagic, GitLab CI, F-Droid reproducible builds and self-hosted runners. Full report: `docs/BUILD_INFRASTRUCTURE_RESEARCH_2026-12-19.md`.
+- Recommendation: GitHub-hosted Actions remains primary; CircleCI Open Source is the strongest optional independent Linux builder; Appcircle is a constrained mobile-specific option; F-Droid is a later reproducibility lane. Do not expose persistent self-hosted runners to public fork PRs.
+- Gradle performance plan: measure baseline; use official `gradle/actions/setup-gradle@v6` for wrapper/dependency/build-state caching; trial build cache; test configuration cache compatibility before enabling. Keep untrusted PR jobs read-only for any shared remote cache and keep signing separate.
+- Exact Build381 Android run `50429839162` failed during Gradle configuration resolving CycloneDX plugin marker 3.6.1, before Kotlin compilation/tests/APK assembly. Plugin Portal confirms 3.6.1 exists. Candidate settings changed to prioritize canonical `gradlePluginPortal()` before fallback repositories.
+- Fix commit: `ccc6f2c378d22cf0c756d4bf988638f0aa916d9b`; infrastructure research document commit: `2f864f3df53da46aa17bc10b3b84e99b87f58bb3`.
+- These changes require fresh exact-head docs hygiene, continuity, Android Full/Lite and process-death validation. No new APK or signing verification is claimed.
+- Process-death run `50429839221` was still executing emulator boot/test at last check. Build380 remains protected; PR #238 remains Draft.
