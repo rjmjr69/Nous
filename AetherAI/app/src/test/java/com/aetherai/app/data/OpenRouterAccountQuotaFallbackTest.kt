@@ -1,6 +1,7 @@
 package com.aetherai.app.data
 
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.flow.toList
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -105,4 +106,56 @@ class OpenRouterAccountQuotaFallbackTest {
         assertEquals("second-openrouter-model", result.text)
         assertEquals(listOf("test/model-a:free", "test/model-b:free"), attempts)
     }
+    @Test fun unsupportedOnDeviceModelFallsBackToConfiguredFreeGeminiProvider() = runBlocking {
+        val nano = FakeProvider("gemini_nano") {
+            throw ProviderException(
+                providerId = "gemini_nano",
+                model = it,
+                kind = ProviderFailureKind.UNSUPPORTED_CAPABILITY,
+                message = "This device does not expose Gemini Nano."
+            )
+        }
+        val gemini = FakeProvider("gemini") { "gemini-answer" }
+        val router = QuotaAwareRouter(
+            providers = mapOf("gemini_nano" to nano, "gemini" to gemini),
+            apiKeys = mapOf("gemini" to "test-gemini-key")
+        )
+        val routes = listOf(
+            ProviderRoute("gemini_nano", "gemini-nano-system", isFreeTier = true),
+            ProviderRoute("gemini", "gemini-2.5-flash", isFreeTier = true)
+        )
+
+        val result = router.executeWithMetadata(routes, emptyList(), ChatOptions())
+
+        assertEquals("gemini", result.providerId)
+        assertEquals("gemini-answer", result.text)
+        assertTrue(result.didFailOver)
+    }
+
+    @Test fun streamingUnsupportedOnDeviceModelFallsBackToConfiguredFreeGeminiBeforeFirstChunk() = runBlocking {
+        val nano = FakeProvider("gemini_nano") {
+            throw ProviderException(
+                providerId = "gemini_nano",
+                model = it,
+                kind = ProviderFailureKind.UNSUPPORTED_CAPABILITY,
+                message = "This device does not expose Gemini Nano."
+            )
+        }
+        val gemini = FakeProvider("gemini") { "streamed-gemini-answer" }
+        val router = QuotaAwareRouter(
+            providers = mapOf("gemini_nano" to nano, "gemini" to gemini),
+            apiKeys = mapOf("gemini" to "test-gemini-key")
+        )
+        val routes = listOf(
+            ProviderRoute("gemini_nano", "gemini-nano-system", isFreeTier = true),
+            ProviderRoute("gemini", "gemini-2.5-flash", isFreeTier = true)
+        )
+
+        val events = router.streamExecute(routes, emptyList(), ChatOptions()).toList()
+
+        assertTrue(events.isNotEmpty())
+        assertEquals("gemini", events.last().providerId)
+        assertTrue(events.last().didFailOver)
+    }
+
 }

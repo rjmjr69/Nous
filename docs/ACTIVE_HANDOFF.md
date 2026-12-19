@@ -1,3 +1,81 @@
+# Build381 recovery checkpoint — 2026-12-18
+
+**Governing mission:** [NOUS Android JARVIS Mission Directive](NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md) is now synced to this recovery branch and supersedes the earlier broad JARVIS scope. Android-first, free-first, local/resource-aware and owner-controlled. Development-time free model assistance follows [FREE_AI_DEVELOPMENT_ASSISTANCE.md](FREE_AI_DEVELOPMENT_ASSISTANCE.md); use sanitized packets only, no secrets, no external model write/merge authority, and no paid fallback.
+
+**PR:** [#238](https://github.com/rjmjr69/Nous/pull/238), Draft, branch `build381/recovery-candidate-20261218`. Code/docs head before this handoff checkpoint: `588d20e6396e089e631c613c41af77436f421037`; base reported by PR: `40a2357c6f42c8086fbd89515502a6fa19c1250c`. Compare currently shows the branch ahead of main and not behind; this does not waive validation or owner gates.
+
+**Build381 candidate:** version `1.10.327`, versionCode `381`. Previous exact code head `e6e103d57269208c096a69fbe68724b54523fc70` produced debug-only Full/Lite artifacts in run [50402592669](https://github.com/rjmjr69/Nous/actions/runs/50402592669). Verified artifact IDs: APK archive `17273739654`, diagnostics `17274411891`, supply-chain `17273719845`, source archive `17274856110`. Full: 31,520,794 bytes, SHA-256 `4d55c7784e79f99ee21d2e767584dff05c87b2c4226ebc6499d860604229328e`. Lite: 10,938,998 bytes, SHA-256 `1ffb52512622a87b22b6da8ad9fa5dab7dd4461faa29dbe4c0c851c454e1599d`. SBOM: 316 components; OSV: zero findings.
+
+**BLOCKED — signing mismatch:** Do not install Build381 over Build380. Build381 debug APKs use the default Android Debug certificate, while the owner-tested Build380 APK uses the NOUS CI Validation certificate. SHA-256 certificate fingerprints differ: Build380 `9e394e5918c9445a42e797c55dd066ae3923b278b709fc255a17660e7c634f33`; Build381 `798502d52b036d512d5cdaeffefb238c4870adcd5c4296c3417812cd6866ef0d`. Android will reject an in-place update. The original Build380 ephemeral CI private key has not been found in the repository or Dropbox search. Preserve Build380; recover the owner-controlled signing key if possible, otherwise obtain explicit owner approval for a verified backup/reinstall/data migration.
+
+**Last validation on the pre-documentation head:** Android CI run [50407912828](https://github.com/rjmjr69/Nous/actions/runs/50407912828) and continuity [50407912798](https://github.com/rjmjr69/Nous/actions/runs/50407912798) failed at agent-state validation, not yet evidence of Gradle/test failure. Process-death run [50407912839](https://github.com/rjmjr69/Nous/actions/runs/50407912839) passed; docs hygiene [50407912760](https://github.com/rjmjr69/Nous/actions/runs/50407912760) passed. The ledger schema and mandatory pointers were repaired; fresh exact-head checks are required. No new APK is claimed for the documentation-updated head.
+
+**Next actions:** (1) verify latest exact-head continuity/docs/Android CI; (2) search owner-controlled GitHub secrets/backups for the original Build380 signing key without exposing secret values; (3) do not replace Build380 unless signing compatibility is restored or the owner explicitly approves a safe migration; (4) continue other Android-first workstreams in parallel.
+
+---
+
+# Live checkpoint — Build381 CI passed; signing compatibility BLOCKED (2026-12-18)
+
+## State-ledger synchronization — 2026-12-18 23:10 UTC
+
+The signing incompatibility is now recorded in the Build381 changelog, recovery record, PR #238 description and machine-readable state ledger. Latest state-ledger commit: `f060e6cc47f13fe03e5d1a3ec2ae5241dfd99ca4`. The latest branch head before this handoff refresh is that commit. Fresh docs hygiene and continuity checks are required for the new documentation tip; the Build381 application code was not changed after its successful Android run.
+
+The exact Build381 APK metadata and signing comparison are in the sections above. **Do not install Build381 over Build380.** No owner device action is authorized or requested at this stage.
+
+---
+
+
+**PR:** [#238](https://github.com/rjmjr69/Nous/pull/238) — Draft, not merged.  
+**Branch head before this checkpoint refresh:** `9d59889b5ea20aec84251c7766b9d963de30063d`.  
+**Application code head:** `e6e103d57269208c096a69fbe68724b54523fc70`; PR head at the last validation checkpoint: `7f7777daac9d3a2ec97877dfda1f9cfcfba7559b`.  
+**Merge-ref source commit:** `511c0ee458ac320b5cca0e6724e8be53a8fb6de6`.  
+**Build identity:** 1.10.327 / versionCode 381.
+
+## Verified Build381 results
+
+- Android Full/Lite CI #4556 / run `50402592669`, job `155508641308`: passed unit tests, lint, R8, Full/Lite debug APK assembly, size checks and SBOM/OSV.
+- Process-death/no-replay #1751 / run `50402592666`, job `155508617427`: passed.
+- Docs hygiene #1788 / run `50402592748`, job `155508590509`: passed on pre-audit docs tip.
+- Continuity #1792 / run `50402592677`, job `155508590093`: passed on pre-audit docs tip.
+- Full APK: 31,520,794 bytes; SHA-256 `4d55c7784e79f99ee21d2e767584dff05c87b2c4226ebc6499d860604229328e`.
+- Lite APK: 10,938,998 bytes; SHA-256 `1ffb52512622a87b22b6da8ad9fa5dab7dd4461faa29dbe4c0c851c454e1599d`.
+- APK artifact `17273739654`; diagnostics `17274411891`; supply-chain evidence `17273719845`; source archive `17274856110`. APK ZIP SHA-256: `f26dfef359eac5f42886473863a8117b3fde1c50d09f69563bf57a418e696d8f`.
+- Build evidence marks these as DEBUG_TEST_ONLY, not production-signed. SBOM: 316 components; OSV findings: none.
+
+## Critical signing incompatibility
+
+APK v2 signing certificates were extracted independently from both Build380 and Build381 Full/Lite APKs:
+- Build380 installed baseline: `9e394e5918c9445a42e797c55dd066ae3923b278b709fc255a17660e7c634f33` (NOUS CI Validation).
+- Build381 candidate: `798502d52b036d512d5cdaeffefb238c4870adcd5c4296c3417812cd6866ef0d` (Android Debug).
+
+**Build381 cannot update the installed Build380 package in place.** The Build380 CI signing keystore was generated ephemerally and its private key was not found in the APK artifacts, repository, or Dropbox filename search. The public certificate embedded in an APK cannot recreate the private key.
+
+**Disposition:** keep Build380 installed and protected. Do not distribute Build381 as a replacement and do not ask the owner to uninstall Build380. A new stable owner-controlled key can sign future releases but will not match the existing Build380 install unless its original private key is recovered. Any uninstall/reinstall and data-migration plan requires explicit owner approval and a verified backup/restore path.
+
+## Next actions
+
+1. Check owner-controlled GitHub secrets/backups for the original Build380 private keystore; do not expose secret values.
+2. If it cannot be recovered, prepare a clear owner decision about retaining Build380 versus a planned reinstall/migration. No device action without approval.
+3. Continue the existing Android-first trusted execution bridge work from PR #221 as an independent stream; do not duplicate it or merge its 27-behind/468-ahead branch wholesale.
+4. After this documentation update, rerun docs hygiene and continuity on the new exact branch head. Android source validation remains valid for code head `e6e103d`, but must not be represented as a check on subsequent documentation commits.
+5. Keep PR #238 Draft; independent review, owner acceptance and signing compatibility are not satisfied.
+
+---
+
+# NOUS — active checkpoint 2026-12-18: Build381 recovery candidate
+
+**Main baseline:** `40a2357c6f42c8086fbd89515502a6fa19c1250c` — Build378 / versionCode 378.
+**Candidate branch:** `build381/recovery-candidate-20261218`.
+**Candidate source SHA:** `16062dd423e967d0f77db86947772937a092d2d7`.
+**Target identity:** Build381 / `1.10.327` / versionCode `381` (designed to upgrade Build380; not yet APK-verified).
+**Scope:** Build381 GUI and provenance, Gemini Nano keyless-first startup, configured-provider selection when no provider preference exists, owner-controlled first-run setup prompt, unsupported-capability fallback for unary and pre-first-chunk streaming, and corrected vertical model-guide actions.
+**Current validation:** Android Full/Lite, lint, R8 and APK assembly/size are pending; process-death/no-replay and continuity are running; docs hygiene is queued. Evidence is tied to code head `16062dd423e967d0f77db86947772937a092d2d7`. Historical branch checks are not evidence for this reconstructed candidate.
+**Next:** open a PR against main, let exact-head workflows complete, inspect failures and diagnostics, correct and rerun; then retrieve and verify both APKs before owner device testing. Do not merge until independent review and all merge gates are satisfied.
+
+See [BUILD381_RECOVERY_CANDIDATE_2026-12-18.md](BUILD381_RECOVERY_CANDIDATE_2026-12-18.md) for the scoped recovery record.
+
+---
+
 # Live checkpoint — 2026-12-17 handset research and APK direction
 
 **Main at research start:** `69684f4ec729465f2bf2d26651dd1b39f794cf97`.
@@ -828,3 +906,86 @@ Follow-up regression coverage: the pre-API-36 fail-closed test now sets both App
 3. Rebase/merge #232 and #233 onto the resulting main commit, rerun exact-head checks, and merge only after their gates pass.
 4. Port #223 permission-safe messaging and Bluetooth work onto the new mainline GUI; then selectively recover #221 unified capability execution.
 5. Update this handoff and agent-state after each merge. Build378 remains the release checkpoint until the above evidence is complete.
+
+
+## NOUS recovery checkpoint — 2026-12-18 18:40 UTC
+
+- PR #238 Build381 recovery candidate: current source fixes are committed on `build381/recovery-candidate-20261218`. Initial Android CI run `50361638730` failed at `ProviderAccountLinkerTest.allBuiltInProvidersHaveAuthMetadata` (ComparisonFailure at line 25; 918 tests, 1 failure). Root cause: adding the built-in `gemini_nano` provider without a matching `ProviderAccountLinker.catalog` entry caused `metadataFor` to return the custom-provider fallback. Added explicit KEYLESS_FREE metadata and a regression assertion in commits `7f8e945bdae7e55faa9f3072427c6cdb45c6116c` and `0ba17f546ae49544db9e80f4d2bb228cf739ce96`. The new exact-head Android, process-death, docs and continuity runs must validate the final docs-synchronized head. No Build381 APK exists yet.
+- PR #238 earlier checks: Docs hygiene `50361638800` and continuity `50361638789` passed on prior head `a9c34474b794a13ca6198193e52e67c2a8650235`; process-death `50361639063` remains in progress on that prior head and cannot validate the subsequent source commits.
+- PR #236: current head `61f0d0c732449f34569201a8db21e315bdbc04bf`, based on main, 5 commits ahead / 0 behind, 3 files. Android CI `50343376984` and docs hygiene `50343376962` passed. Full/Lite debug artifact `17249223144` is available (66,934,273 bytes; Build378 / versionCode 378). APK hashes were previously recorded, but signing-certificate compatibility was not verified. Process-death/no-replay, continuity, independent review and owner acceptance remain open; keep Draft.
+- PR #235: current head `3ed61f5254db1be15b8c3769ba8883a9a4b8900e`, based on main, 23 commits ahead / 0 behind, 9 files. Docs hygiene `50343466067` and continuity `50343465772` passed. No review submissions or threads. Independent approval and owner confirmation of repository protection settings remain required.
+- PR #237: head `67894710a4bcae5f51ca5c62f41e5b4ce47900c6` is stacked on `feature/gui-redesign-20261217`; comparison to main shows 267 commits ahead / 0 behind. Only docs hygiene `50351734172` passed; no current-head Android build or process-death result. Do not merge or retarget this stack independently; recover its focused setup behavior only after the parent GUI integration is resolved.
+- No PR was merged, no branch protection was changed, and no Build380 data or installation was touched.
+
+
+## NOUS recovery checkpoint — 2026-12-18 19:10 UTC
+
+- PR #238 Build381 candidate exact head `a2df122fdf9379cb1050a33c927d74e377052683`. Android CI run `50363082689` completed **failure** at the explicit Lite APK size-budget gate, not compilation or unit-test execution. Full/Lite unit tests, lint, R8 and both APK assemblies completed. Lite APK `NOUS-v1.10.327-lite-debug.apk` measured `31,203,195` bytes against `29,360,128` bytes (over by `1,843,067` bytes). Full APK `NOUS-v1.10.327-full-debug.apk` measured approximately 50 MiB and is below its 57,671,680-byte gate. SHA-256 values from the build log: Full `ded36117478268c5c0bc73b2acb878144dd9cd6b99c632d1fb5ec28c11acc2fa`; Lite `6260b51d1146c61af9342011d1f545678af4dabe37440f18c7237d7e8c5d9524`. The Lite size failure prevented the Full/Lite APK artifact upload; diagnostics artifact `17257776531` (21,706,522 bytes) is available.
+- Process-death/no-replay run `50363082632` completed **success** on the same exact head; host-test artifact `17256469656` is available (610 bytes). Docs hygiene `50363083441` and Agent Continuity `50363082744` passed.
+- APK metadata/signing verification is **not complete**. Build output provides filenames, byte sizes and SHA-256 only; package IDs, manifest metadata and signing certificate fingerprint have not been independently checked. Do not install over Build380 or claim update compatibility.
+- Next action: diagnose the Lite DEX size increase (DEX accounts for `29,012,430` compressed bytes) and make a narrowly scoped size reduction without weakening the budget or removing required functionality; rerun exact-head Full/Lite tests, lint, assembly, size analysis and process-death. Then retrieve and inspect both APKs and compare the Build381 certificate with Build380.
+- PRs #235–#237 remain unchanged: #235 docs/continuity pass but independent review and owner confirmation of protection settings are outstanding; #236 Android/docs pass with Build378 APK artifact available, but process-death/continuity/review/owner acceptance remain outstanding; #237 remains stacked on the broad #230 GUI branch with only docs hygiene passed on its current head. No reviews or inline threads exist on #235–#238. No PR merged and no protection settings or Build380 installation/data changed.
+
+
+## Build381 Lite size-gate diagnosis — 2026-12-18 21:20 UTC
+
+- PR #238 current code head: `e6e103d57269208c096a69fbe68724b54523fc70`; latest validation: Android `50366229980` failed only at the post-build Lite debug APK size gate. Full/Lite tests, lint, R8 release minification, debug APK assembly and SBOM generation completed. Process-death `50366230053`, Docs `50366229999`, and Continuity `50366230058` passed.
+- The CI workflow runs R8 for release variants but gates and uploads debug APKs. Lite debug is 31,203,195 bytes against 29,360,128 bytes (1,843,067 over); DEX contributes 29,012,430 compressed bytes across 12 DEX files. Do not describe this as an R8 failure.
+- Candidate dependency `com.google.mlkit:genai-prompt:1.0.0` is new relative to Build378 and is required for keyless Gemini Nano. Lite release R8 usage output shows GenAI implementation classes removed from release; debug is unminified. This is a plausible contributor to debug DEX growth, not yet a measured byte attribution. Do not remove keyless Lite Nano or move it to Full-only without an evidence-backed replacement.
+- Diagnostics artifact `17258429053` is available; it includes APK size breakdown and R8 mapping/usage files. No Full/Lite APK artifact was uploaded because the gate failed. No Build381 signature or Build380 update-compatibility claim is made.
+- Next: attribute Lite debug DEX size by dependency/package, then make a measured reduction while preserving functionality and the 28 MiB gate. Build380 remains protected and installed.
+
+
+## Build381 debug APK size experiment — 2026-12-18
+
+- PR #238 received commit `2b438a52a2dd5e356349f6fb2c55d770be114d9b`, enabling R8 minification and resource shrinking for debug Full/Lite builds using the existing optimized ProGuard rules. Debug remains debuggable by default.
+- This directly targets the measured Lite debug overage (31,203,195 vs 29,360,128 bytes). It is an experiment, not a confirmed fix. Verify debug mapping outputs, Full/Lite tests, lint, size gate, process-death, docs hygiene and continuity on the exact final head.
+- PR #239 is based on PR #238; its Android CI did not trigger because the Android workflow only runs for PRs targeting main. The experiment was ported to PR #238, which targets main, so normal Android validation can run.
+- No Build381 APK pair, signature match, or owner device acceptance is claimed. Keep Build380 protected.
+
+
+# Build391 integration checkpoint — 2026-12-19
+
+**PR:** [#244](https://github.com/rjmjr69/Nous/pull/244)  
+**Branch:** `integration/build391-starter-download-20261219`  
+**Base:** Build381 PR #238, head `33230aed408427a42796a25dbb22d4704dc19b78`  
+**Candidate:** Build391 / 1.10.337 / versionCode 391.
+
+## Port scope
+- Ported PR #237's `LocalDeviceProvider.kt` starter-download implementation and its focused transfer tests; all three provider hunks and both test hunks applied cleanly against the Build381 source.
+- Ported only the local-model guide composable into Build381 MainActivity, adding explicit Download Starter confirmation and preserving existing import/benefits actions. Did not copy PR #230's full GUI stack or PR #237's entire MainActivity.
+- Build381 already contained the v3 first-run prompt key and owner-action prompt policy; those existing recovery changes were preserved.
+- Added Build391 version metadata and `AetherAI/BUILD391_CHANGELOG.md`.
+
+## Validation and release status
+- PR opened Draft; latest source head at checkpoint: `4926cdf13fa6a8c3f174747d1050449bfead9b38`.
+- GitHub reported the PR mergeable against PR #238's current base when opened. Exact-head checks had not yet appeared at checkpoint.
+- Android Full/Lite tests, lint, APK assembly, process-death/no-replay, docs hygiene and continuity are **NOT YET VERIFIED** for PR #244.
+- The external independent security review of PR #237/#243 is still processing. Resolve any findings before promotion.
+- No APK has been verified or device-tested from Build391. Build380 remains the owner-confirmed fallback; Build381 is the validated Q&A recovery candidate but does not include the downloader.
+
+## Required acceptance
+1. Verify PR #244 exact-head Full/Lite tests, lint, APK assembly and artifact generation.
+2. Verify process-death/no-replay, docs hygiene and continuity on the exact final SHA.
+3. Inspect download URL/redirect host validation, byte count, SHA-256, cancellation, partial-file cleanup, storage reserve, transfer serialization, metered consent and lifecycle behavior. Review specialist security findings.
+4. Download exact workflow artifact; verify package IDs, versionName/versionCode, APK size, signature/certificate and SHA-256.
+5. Owner device test on Galaxy S23: ordinary Q&A before and after model download, first-run offer, Wi-Fi download, explicit mobile-data consent path, cancellation, import existing model and narrow-screen layout.
+6. Do not merge/promote or replace Build380 until all gates and owner acceptance pass.
+
+
+## PR #244 targeting correction — 2026-12-19
+
+PR #244 now targets `main` directly so the repository's main-targeted Android Full/Lite and process-death workflows can validate the combined source. Its head contains the Build381 recovery candidate from PR #238 plus the focused Build391 starter-download port. PR #238 remains an independent fallback reference; do not merge #238 separately if #244 passes and is selected for promotion. The base retarget itself did not trigger all path-filtered workflows, so this documentation commit intentionally creates a new pull_request synchronize event. Exact-head validation must use the resulting new SHA, not the pre-retarget SHA.
+
+
+## Build391 downloader hardening continuation — 2026-12-19
+
+- Active repair branch: `fix/build391-model-download-safety`, based on PR #244 source `e7ec884ca8463d950c4010b65c27d4e0ef31abdd`.
+- Commits: `994ac1e050230527d1adbaf0c0a0e1d429f5ffbe` and `948b2e1a587ecaf26a327b61f96a0b02d1be0fc6`.
+- Source changes: preserve existing model until replacement passes exact byte/hash verification; stage/restore old model around promotion; revalidate active network identity/internet/metered status before promotion; always clean partial files in `finally`.
+- Validation status: **NOT YET VERIFIED** on this branch. Trigger and inspect exact-head Android Full/Lite CI, process-death/no-replay, docs hygiene and continuity before any install recommendation.
+- Remaining review gates: bind the transfer to the approved Android Network or use a callback that cancels on network changes (the current identity recheck is defense-in-depth, not full socket binding); prove provider activation is not automatic on download completion; add targeted regression coverage for preserving an existing model and cancellation cleanup.
+- Keep Build380 installed. Build381/391 debug signing incompatibility remains a separate blocker; do not suggest in-place installation.
+- Next action: run exact-head CI on this repair branch, inspect compile/test output, then address any failures and the remaining network/provider lifecycle gates.
+
+- Follow-up source correction: Build391's successful starter download no longer changes the active provider, enables local fallback or writes `provider=local_device`. It refreshes the model list and requires the owner's existing **Use** action. Runtime initialization still needs to be verified when the owner activates it.
