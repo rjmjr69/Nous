@@ -107,7 +107,9 @@ object LocalEngineHolder {
             val nativeLibraryDir = context.applicationInfo.nativeLibraryDir.orEmpty()
             val socHint = LocalDeviceProvider.inspectHardware(context).socSummary
             val cpuCores = Runtime.getRuntime().availableProcessors().coerceIn(2, 8)
-            val candidates = LocalDeviceProvider.buildBackendCandidates(mode, socHint).map { candidate ->
+            // This generic Qwen3 INT4 file is documented for CPU/GPU, not an SoC-specific NPU build.
+            val supportsNpu = !File(modelPath).name.equals(LocalDeviceProvider.STARTER_MODEL_FILE_NAME, ignoreCase = true)
+            val candidates = LocalDeviceProvider.buildBackendCandidates(mode, socHint, supportsNpu).map { candidate ->
                 when (candidate) {
                     LocalAcceleratorMode.NPU -> "NPU" to Backend.NPU(nativeLibraryDir = nativeLibraryDir)
                     LocalAcceleratorMode.GPU -> "GPU" to Backend.GPU()
