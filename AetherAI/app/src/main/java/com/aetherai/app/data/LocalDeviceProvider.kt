@@ -113,6 +113,20 @@ internal class LocalModelDownloadGate {
     }
 }
 
+/**
+ * Enforces native-engine shutdown before deleting or replacing a model file.
+ * Kept as a small suspendable gate so its ordering can be regression-tested.
+ */
+internal class LocalModelDeletionGate {
+    suspend fun <T> afterEngineClose(
+        awaitEngineClose: suspend () -> Unit,
+        deleteFile: suspend () -> T
+    ): T {
+        awaitEngineClose()
+        return deleteFile()
+    }
+}
+
 class LocalDeviceProvider(
     private val appContext: Context,
     private val modelPathProvider: () -> String,
@@ -714,11 +728,22 @@ class LocalDeviceProvider(
                 }
             }
 
-        fun deleteImportedModel(absolutePath: String): Boolean {
-            if (LocalEngineHolder.currentModelPath() == absolutePath) {
-                LocalEngineHolder.unload()
+        suspend fun deleteImportedModel(absolutePath: String): Boolean {
+            return try {
+                LocalModelDeletionGate().afterEngineClose(
+                    awaitEngineClose = { LocalEngineHolder.unloadAndWait(absolutePath) },
+                    deleteFile = {
+                        withContext(Dispatchers.IO) {
+                            runCatching { File(absolutePath).delete() }.getOrDefault(false)
+                        }
+                    }
+                )
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // Fail closed: never remove the model file if native cleanup did not finish.
+                false
             }
-            return runCatching { File(absolutePath).delete() }.getOrDefault(false)
         }
 
         fun inspectHardware(context: Context): LocalDeviceHardwareReport {
