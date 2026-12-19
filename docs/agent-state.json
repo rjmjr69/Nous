@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-19T22:00:00Z",
+  "updated_at_utc": "2026-12-19T22:05:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -487,7 +487,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Run fresh exact-head validation after the mission/ledger documentation update. Separately recover the original Build380 signing key or await explicit owner approval for a verified backup/reinstall migration; do not install Build381 over Build380.",
+  "next_action": "Continue PR #245 post-CI gates: obtain independent review, inspect artifact signing metadata and compare with protected Build380 certificate, then complete Galaxy S23 downloader/cancellation/activation/runtime acceptance. Keep Build380 installed; do not merge or install debug APKs over it.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -1838,11 +1838,11 @@
     "approvals_current_candidates": 0
   },
   "latest_owner_update": {
-    "date": "2026-12-18",
-    "pr": 238,
-    "branch_head": "929a29ff0b7e986775f5f783ce92a4da2aefe10f",
-    "summary": "Synced Android-first/free-first JARVIS mission and free AI development-assistance policy across Build381 recovery docs. Repaired continuity ledger metadata. Build381 remains blocked by signing incompatibility with Build380; latest checks require rerun.",
-    "exact_head_validation": "previous Full/Lite and continuity failures were ledger validation; process-death and docs hygiene passed only on pre-documentation head."
+    "date": "2026-12-19",
+    "pr": 245,
+    "branch_head": "1bb7a688052d2cb14a1bbdfbd69bd7ef0759264d",
+    "summary": "PR #245 exact-head Full/Lite CI and process-death passed; docs/continuity passed. Build391 Full/Lite debug APK artifacts available with recorded hashes. Independent review, Build380 signing comparison and Galaxy S23 acceptance remain open.",
+    "exact_head_validation": "all four exact-head workflows passed on 1bb7a688; CI built merge commit c2a1a16e83b652779c3dd2df6de386ec00589d6a."
   },
   "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
   "handset_compatibility_research": {
@@ -2037,8 +2037,8 @@
   "build391_downloader_repair": {
     "branch": "fix/build391-model-download-safety",
     "base_sha": "e7ec884ca8463d950c4010b65c27d4e0ef31abdd",
-    "head_sha": "b503387b00f5daa198e7a7a03eece5b0210652d4",
-    "status": "TEST_FIX_COMMITTED_CI_PENDING",
+    "head_sha": "1bb7a688052d2cb14a1bbdfbd69bd7ef0759264d",
+    "status": "EXACT_HEAD_CI_PASSED_DEBUG_APKS_AVAILABLE_REVIEW_AND_DEVICE_GATES_OPEN",
     "commits": [
       "994ac1e050230527d1adbaf0c0a0e1d429f5ffbe",
       "948b2e1a587ecaf26a327b61f96a0b02d1be0fc6",
@@ -2072,92 +2072,54 @@
       "Compare Build391 signing certificate with protected Build380 before any in-place update consideration",
       "Add/complete end-to-end cancellation cleanup coverage and owner-device cancellation test"
     ],
-    "next_action": "Run Full/Lite Android tests, lint, APK assembly and process-death/no-replay on the final docs-synchronized head; fix any further exact compiler/test diagnostics.",
+    "next_action": "Obtain independent source review; inspect exact artifact metadata/signatures and compare against protected Build380 certificate; perform owner Galaxy S23 download/cancellation/explicit activation/runtime tests. Keep Build380 installed.",
     "validation": {
-      "validated_sha": "35c5980c8c344203ecf5a8f7e8dbce77fac3a797",
-      "merge_test_sha": "165aae12edd6fc3246c8a059f99116f2f993370c",
-      "workflows_all_passed": true,
-      "runs": {
-        "android": 50533457254,
-        "process_death": 50533457240,
-        "docs": 50533457352,
-        "continuity": 50533457317
-      },
-      "test_results": {
-        "full_tests": 920,
-        "lite_tests": 920,
-        "failures": 0,
-        "errors": 0,
-        "skipped": 0,
-        "local_device_provider_test_cases": 9
-      },
+      "validated_sha": "1bb7a688052d2cb14a1bbdfbd69bd7ef0759264d",
+      "android_run": 50543885818,
+      "process_death_run": 50543885844,
+      "docs_run": 50543885816,
+      "continuity_run": 50543885878,
+      "merge_test_sha": "c2a1a16e83b652779c3dd2df6de386ec00589d6a",
+      "all_four_workflows_passed": true,
+      "android_checks": [
+        "Full and Lite unit tests",
+        "Android Lint Full/Lite",
+        "R8 Full/Lite release minification",
+        "Full/Lite debug APK assembly",
+        "APK size budgets",
+        "CycloneDX SBOM (316 components)",
+        "OSV scan exit code 0"
+      ],
       "artifacts": {
-        "apk": 17327579915,
-        "supply_chain": 17328870947,
-        "diagnostics": 17328242998,
-        "source": 17327669691,
+        "apk": 17333180590,
+        "supply_chain": 17333050749,
+        "diagnostics": 17332726650,
+        "source": 17332272910,
         "full": {
-          "size_bytes": 31553562,
-          "sha256": "a4d94f0ec46517be9ab83953b4b515bbc94968a749a6725f2b0f3989cc213fd2"
+          "file": "NOUS-v1.10.337-full-debug.apk",
+          "size_bytes": 31553570,
+          "sha256": "dd34a1a447bf355203fb726faaac5299991bc519c3734aed9ec88743a780a1f7",
+          "package_id": "com.aetherai.app",
+          "version_name": "1.10.337",
+          "version_code": 391
         },
         "lite": {
-          "size_bytes": 10955382,
-          "sha256": "c9d2c8ea4fae487864c43c6f1f21f597edb8d490d3a2bce239e5c677767d4c84"
+          "file": "NOUS-v1.10.337-lite-debug.apk",
+          "size_bytes": 10955394,
+          "sha256": "4e958827c7224c5f573eb3c1b212a47216315fcef1784ac67b2ee675aa913a3b",
+          "package_id": "com.aetherai.app.lite",
+          "version_name": "1.10.337-lite",
+          "version_code": 391
         },
-        "sbom_components": 316,
-        "osv_findings": 0,
         "artifact_class": "DEBUG_TEST_ONLY",
         "release_signed": false,
-        "attestation_status": "DEFERRED_UNTIL_RELEASE"
+        "sbom_components": 316,
+        "osv_scanner_exit_code": 0
       },
-      "focused_tests_missing": [
-        "existing model preserved after failed replacement",
-        "rollback restoration failure is reported accurately",
-        "partial download cleanup on cancellation"
-      ],
-      "latest_network_binding_and_docs_commits_require_new_exact_head_validation": false,
-      "docs_only_head": {
-        "sha": "836a3506bf9fab2b210c0e35a694ac5a1ba68cb5",
-        "runs": {
-          "docs": 50539658392,
-          "continuity": 50539658393,
-          "android": 50539658441,
-          "process_death": 50539658352
-        },
-        "docs": "passed",
-        "continuity": "passed",
-        "android": "in_progress",
-        "process_death": "in_progress"
-      },
-      "latest_docs_head": {
-        "sha": "7ddfed35918b003f248eaba0eb69897d3afc5b9d",
-        "runs": {
-          "android": 50539762455,
-          "process_death": 50539762535,
-          "docs": 50539762402,
-          "continuity": 50539762450
-        },
-        "all_passed": true
-      },
-      "source_audit_findings": [
-        "Unchecked backup.renameTo(target) restoration result can leave prior model stranded as .previous while returning a misleading preservation error."
-      ],
-      "rollback_fix_commit": "481eb0df03a0c8df9eae13bfc4a18cceff17e090",
-      "regression_test_commit": "6d148b45d6b203f619bd881b11ca97b88e41aafe",
-      "added_tests": [
-        "successful restoration of previous model after promotion failure",
-        "failed restoration is reported without claiming the previous model was preserved",
-        "partial model download cleanup is idempotent"
-      ],
-      "latest_source_head_ci": "pending",
-      "compile_failure": {
-        "run": 50543380982,
-        "head": "5dbc18b22bd17224530f717f8718b602f8cfcd34",
-        "cause": "createTempDir is deprecated and warnings are treated as errors"
-      },
-      "compile_fix_commit": "bd241747f1524ea0eafd4384757ea6f7f0f717c2",
-      "latest_source_validation": "pending"
+      "owner_device_acceptance": "pending",
+      "build380_signing_compatibility": "unverified",
+      "independent_review": "pending"
     },
-    "code_head": "35c5980c8c344203ecf5a8f7e8dbce77fac3a797"
+    "code_head": "1bb7a688052d2cb14a1bbdfbd69bd7ef0759264d"
   }
 }
