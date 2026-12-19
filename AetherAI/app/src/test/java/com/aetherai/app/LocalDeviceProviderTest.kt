@@ -109,11 +109,21 @@ class LocalDeviceProviderTest {
     @Test
     fun starterModelDownloadRedirectsRequireApprovedHttpsHostsAndPorts() {
         assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "huggingface.co", -1))
-        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "cdn-lfs.huggingface.co", 443))
-        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "cas-bridge.xethub.hf.co", 443))
+        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "cas-server.xethub.hf.co", 443))
+        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "cas-server.xethub-eu.hf.co", 443))
+        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "transfer.xethub.hf.co", 443))
+        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "transfer.xethub-eu.hf.co", 443))
+        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "us.aws.cdn.hf.co", 443))
+        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "us.gcp.cdn.hf.co", 443))
+        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "cdn-lfs-us-1.hf.co", 443))
+        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "cdn-lfs-eu-1.hf.co", 443))
         assertTrue(!LocalDeviceProvider.isStarterModelRedirectAllowed("http", "huggingface.co", 80))
         assertTrue(!LocalDeviceProvider.isStarterModelRedirectAllowed("https", "attacker.example", 443))
         assertTrue(!LocalDeviceProvider.isStarterModelRedirectAllowed("https", "huggingface.co", 8443))
+        // Legacy endpoints are deliberately not accepted unless the current official
+        // Hugging Face host list is reviewed and updated.
+        assertTrue(!LocalDeviceProvider.isStarterModelRedirectAllowed("https", "cas-bridge.xethub.hf.co", 443))
+        assertTrue(!LocalDeviceProvider.isStarterModelRedirectAllowed("https", "cdn-lfs.huggingface.co", 443))
     }
 
     @Test
