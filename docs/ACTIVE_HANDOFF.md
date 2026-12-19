@@ -1004,3 +1004,9 @@ External research sources: https://huggingface.co/litert-community/Qwen3-0.6B-in
 - Hugging Face's file metadata publishes an LFS OID exactly equal to the Build381 pin: 2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139. The Xet hash is a different storage identifier and must not be confused with the LFS OID.
 - Official Git LFS specification defines the LFS OID's sha256 as the SHA-256 of the file contents; Hugging Face storage docs say the same. Thus the published LFS OID is content SHA-256 evidence. NOUS still computes SHA-256 over downloaded bytes and rejects any mismatch before accepting the model.
 - Sources: https://github.com/git-lfs/git-lfs/blob/main/docs/spec.md ; https://huggingface.co/docs/hub/storage-backends ; https://huggingface.co/litert-community/Qwen3-0.6B-int4/tree/main
+
+## GPU runtime manifest update — 2026-12-19
+
+- Added optional libvndksupport.so and libOpenCL.so native-library declarations inside the app application manifest per the official Android LiteRT-LM guidance. Both are optional to preserve installation and CPU fallback on devices without OpenCL.
+- Latest application-code head: 043f39ee0684a56e70b42bce2fb1acb202523941. Docs hygiene and continuity passed on that head; Android Full/Lite and process-death checks were still in progress when this note was written.
+- Source: https://developer.android.com/agents/skills/device-ai/litert/litert-lm/skill
