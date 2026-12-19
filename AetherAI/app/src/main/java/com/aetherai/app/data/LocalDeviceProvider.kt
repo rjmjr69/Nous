@@ -317,7 +317,7 @@ class LocalDeviceProvider(
                 require(currentCapabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true) {
                     "The network lost internet validation during download."
                 }
-                require(allowMetered || currentCapabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)) {
+                require(allowMetered || currentCapabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) == true) {
                     "The connection became metered during download. The partial file was discarded."
                 }
 
