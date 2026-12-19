@@ -176,3 +176,15 @@ The latest Build387 Qwen3 starter downloader is intentionally not included in th
 - Added regression assertions for all current documented hosts and rejected protocols, ports, unknown hosts and legacy hosts. If Hugging Face adds a new host, the downloader fails closed until the reviewed allowlist and tests are updated.
 - Source: https://huggingface.co/docs/hub/models-downloading (current official Hub download host list; checked 2026-12-19).
 - Exact-head CI must be rerun after this change; no new APK or successful device download is claimed yet.
+
+## 2026-12-19 — Qwen3 runtime lifecycle and catalog correction
+
+- Independently checked the starter artifact against the official Hugging Face litert-community/Qwen3-0.6B-int4 model card. The selected no-think file is a .litertlm artifact intended for LiteRT-LM; the repository lists it at approximately 347 MB and documents Android/Kotlin use with CPU or GPU backends.
+- Corrected the Qwen3 catalog entry to the exact pinned starter filename and byte count (347,251,840), replacing stale generic Qwen/Qwen2.5 sizing metadata (586 MiB) that could mislead model preflight and guide information.
+- Updated Full's LocalEngineHolder to use one dedicated single-thread executor for engine initialization, conversation creation/streaming, cancellation and close. Added the LiteRT-LM cache directory, explicit native generation cancellation before conversation close, and serialized unload behind in-flight inference.
+- Added a regression test that asserts the starter download filename, pinned byte count and model-catalog entry remain aligned.
+- Official Android LiteRT-LM guidance requires background initialization and single-thread ownership of Engine/Conversation lifecycle. The Qwen3 model card documents the no-think file's CPU/GPU use. NPU-specific support is not claimed for this generic artifact.
+- Official ML Kit direct Gemini Nano custom generation / AgentRunner support list currently names newer Samsung Galaxy S25/S26 devices, not Galaxy S23. NOUS continues to check AICore feature status at request time; device marketing or Android version alone is not treated as proof of availability.
+- External Firecrawl specialist research was assigned but did not complete its first broad pass within its credit cap; a narrowed primary-source verification is still running. Its partial output is not treated as approval or completed review.
+- Exact-head validation was triggered after the runtime/catalog changes: Android 50421148819, Docs 50421148748, Continuity 50421148726. These runs are pending/queued; no new APK or device acceptance is claimed.
+- Sources: https://huggingface.co/litert-community/Qwen3-0.6B-int4 ; https://developer.android.com/agents/skills/device-ai/litert/litert-lm/skill ; https://developers.google.com/ml-kit/genai
