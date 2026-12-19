@@ -1103,3 +1103,30 @@ Latest lifecycle implementation commit: `90ffa2cf9cd90dc6484ddf3a372412499b9e0f9
 - Android CI run `50438090934`: **failure before Gradle compilation** for the same ledger validation error. It is not a Kotlin build result; no APK artifacts were produced.
 - Updated ledger to allowed `BLOCKED` evidence state and recorded exact workflow outcomes. The resulting documentation commit must itself be validated; no corrected-head Android result is claimed yet.
 - Build380 remains protected. Build381 signing mismatch still prevents in-place update. No merge or device install.
+
+
+---
+
+# Exact-head Build381 validation and artifact checkpoint — 2026-12-19 12:15 UTC
+
+**PR #238 exact source head:** `90ab0325bf57e3a3795b0297cb9ccc33a4c5c88f` (Build381 / 1.10.327 / versionCode 381).
+
+All four exact-head gates passed:
+- Android Full/Lite CI run `50483717167` (run #4663): passed Full/Lite unit tests, lint, APK assembly/metadata, source archive, SBOM, OSV scan, diagnostics and artifact upload.
+- Process-death/no-replay run `50483717187`: passed emulator test.
+- Docs hygiene run `50483717142`: passed.
+- Agent Continuity run `50483717145`: passed.
+
+Downloaded APK artifact `17308014712`, archive SHA-256 `106035776c715c064c9fbd92b5307475eade09ba0eb67455b8ec8d2d95d3f015`.
+- Full `NOUS-v1.10.327-full-debug.apk`: 31,553,570 bytes; SHA-256 `940ab57eb6e0016f8069e3bdcf4a11941ba689b56ce617d03264e30c565c85e2`; Gradle application ID `com.aetherai.app`.
+- Lite `NOUS-v1.10.327-lite-debug.apk`: 10,955,410 bytes; SHA-256 `9ed7c1a836edc8d449b901628cb0bc07fbedb936d47dc5b263c3ccb4cc0e6d4f`; Gradle application ID `com.aetherai.app.lite`.
+- Supply-chain artifact `17309006154`; source archive `17308612204`; diagnostics `17309200172`.
+- These are debug/test APKs. The signing certificate for this exact artifact has not yet been independently extracted, and owner-device acceptance is not recorded.
+
+**Still BLOCKED — three native model-file races:** at this exact source head, URI import writes directly to the target path without awaiting native unload; starter redownload deletes/replaces an existing invalid target without awaiting unload; and deletion does not coordinate with the pre-publication window in `getOrInitialize`. The existing deletion test is a synthetic gate test, not a real pending-load/import/download race test. Required fix: shared per-model-path coordination across inference and all model-file mutations, stage and verify incoming files before mutation, await native close before replacement/deletion, fail closed on close failure, and add deterministic tests for active-session import, active-session redownload, and deletion racing with pending initialization.
+
+**Build380 protection:** keep Build380 installed. Build381 is not approved as an update or replacement. Its signing compatibility with Build380 is not established; do not ask the owner to uninstall Build380. No merge or owner installation is authorized.
+
+**Other workstreams:** PR #230 remains Draft at Build389 head `d6f4447277fe909b122c049ecd0437afb94d9c1e`; its previous exact-head checks and APK evidence remain tied to that SHA. PR #236 and #235 remain open Draft; their recorded checks are historical to their respective heads. No merges are recorded.
+
+**Next engineering action:** implement the shared model-path operation gate and the three race tests on a focused follow-up commit, update this handoff and machine ledger, then rerun all exact-head checks and independent review. Do not treat this checkpoint as release approval.
