@@ -83,8 +83,12 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         self.assertIn("var newlyPublished: ActiveSession? = null", engine)
         self.assertIn("newlyPublished = session", engine)
         self.assertIn("withContext(NonCancellable + ownerDispatcher)", engine)
-        self.assertIn("if (cached === orphan) cached = null", engine)
-        self.assertIn("Engine whose initialize() threw must not be closed", engine)
+        self.assertIn("existing.handoffCount += 1", engine)
+        self.assertIn("var handoffCount: Int = 1", engine)
+        self.assertIn("if (cached === orphan && orphan.handoffCount == 1)", engine)
+        self.assertIn("closingSession = orphan", engine)
+        self.assertIn("initialize() threw must not be closed", engine)
+        self.assertIn("Backend.CPU(threadCount = cpuCores)", engine)
 
     def test_candidate_build_identity_is_build381(self):
         gradle = source("AetherAI/app/build.gradle.kts")
