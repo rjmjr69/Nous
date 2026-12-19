@@ -229,3 +229,5 @@ The latest Build387 Qwen3 starter downloader is intentionally not included in th
 - Implementation commits: `1a5bcd90a7f575f4081c1f87519a5c43aae48ccd`, `4ab45c65299e527731d29d76be5cb9571f332c71`, `7b323bde249151771563a0018daf812d7fb85fe8`.
 - Independent re-audit of the fix and exact-head CI are pending. These are source changes, not proof of runtime/device validation.
 - Guidance: https://developer.android.com/agents/skills/device-ai/litert/litert-lm/skill
+
+- Follow-up independent review found a narrow cancellation window between the post-initialize activity check and returning the new session from `withContext`. The provider now tracks a newly published session and, if result handoff is cancelled, clears it and requests close in a `NonCancellable` block on the owner dispatcher. Added a regression source-contract assertion. Follow-up external audit and exact-head CI are pending.
