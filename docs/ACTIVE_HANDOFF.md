@@ -954,3 +954,12 @@ Follow-up regression coverage: the pre-API-36 fail-closed test now sets both App
 - Independent AI review requested from CodeRabbit on PRs #237, #243 and #238. The GitHub integration rejected assigning copilot as an issue assignee (422 invalid), so no Copilot coding-agent assignment was created. Notion custom agents remain unavailable under the connected plan entitlement. The Firecrawl source audit did not complete because its agent could not access the GitHub diffs; no security approval is claimed.
 - A Dropbox search for Build380's private signing keystore/certificate material returned no matches. Build381's debug signing identity remains incompatible with Build380. No uninstall/reinstall workaround is authorized or recommended.
 - Validation status: integration source has not yet passed exact-head CI. Do not distribute this candidate or claim the downloader works on-device until Full/Lite, lint, R8/size, process-death, docs, continuity, artifact/signature verification and owner handset testing pass.
+
+
+## 2026-12-19 — Hugging Face redirect allowlist refresh
+
+- Updated the starter downloader's exact HTTPS redirect allowlist to match the current official Hugging Face Hub model-download documentation: huggingface.co, cas-server.xethub.hf.co, cas-server.xethub-eu.hf.co, transfer.xethub.hf.co, transfer.xethub-eu.hf.co, us.aws.cdn.hf.co, us.gcp.cdn.hf.co, cdn-lfs-us-1.hf.co and cdn-lfs-eu-1.hf.co.
+- Removed the legacy cdn-lfs.huggingface.co and cas-bridge.xethub.hf.co entries from the active allowlist. Redirects remain HTTPS-only, port 443/default only, maximum five hops, exact-host matching; no broad wildcard is used.
+- Added regression assertions for all current documented hosts and rejected protocols, ports, unknown hosts and legacy hosts. If Hugging Face adds a new host, the downloader fails closed until the reviewed allowlist and tests are updated.
+- Source: https://huggingface.co/docs/hub/models-downloading (current official Hub download host list; checked 2026-12-19).
+- Exact-head CI must be rerun after this change; no new APK or successful device download is claimed yet.
