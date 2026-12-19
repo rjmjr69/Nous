@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-19T01:09:30Z",
+  "updated_at_utc": "2026-12-19T01:12:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -39,13 +39,13 @@
     "pr": 238,
     "url": "https://github.com/rjmjr69/Nous/pull/238",
     "branch": "build381/recovery-candidate-20261218",
-    "head_sha": "7b323bde249151771563a0018daf812d7fb85fe8",
-    "code_head_before_ledger_commit": "7b323bde249151771563a0018daf812d7fb85fe8",
+    "head_sha": "317144a7ed2cf94d50af11fa7c23afa5b1755aeb",
+    "code_head_before_ledger_commit": "317144a7ed2cf94d50af11fa7c23afa5b1755aeb",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "main_is_ancestor": true,
     "purpose": "Build381 recovery candidate with explicit-owner Qwen3 starter download, published LFS SHA-256 pin, exact redirect policy, catalog alignment, CPU/GPU-only model backend, serialized LiteRT-LM lifecycle and optional OpenCL native-library declarations.",
-    "status": "LITERT_LM_LIFECYCLE_FIXES_COMMITTED_REAUDIT_AND_EXACT_HEAD_CI_PENDING",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "ahead_behind": {
       "ahead": 47,
       "behind": 0
@@ -53,27 +53,27 @@
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly and size",
-        "status": "queued",
-        "head_sha": "1389673aff63886c4c9f15c880267fe239ca9516",
-        "run_id": 50422026065
+        "status": "unverified",
+        "head_sha": "317144a7ed2cf94d50af11fa7c23afa5b1755aeb",
+        "note": "Fresh exact-head run required after lifecycle fixes and regression contracts."
       },
       {
         "name": "Process-death/no-replay",
-        "status": "in_progress",
-        "head_sha": "1389673aff63886c4c9f15c880267fe239ca9516",
-        "run_id": 50422025992
+        "status": "unverified",
+        "head_sha": "317144a7ed2cf94d50af11fa7c23afa5b1755aeb",
+        "note": "Fresh exact-head emulator run required after lifecycle fixes."
       },
       {
         "name": "Docs hygiene",
-        "status": "queued",
-        "head_sha": "1389673aff63886c4c9f15c880267fe239ca9516",
-        "run_id": 50422026156
+        "status": "unverified",
+        "head_sha": "317144a7ed2cf94d50af11fa7c23afa5b1755aeb",
+        "note": "Fresh exact-head run required after this ledger correction."
       },
       {
         "name": "Agent continuity",
-        "status": "success",
-        "head_sha": "1389673aff63886c4c9f15c880267fe239ca9516",
-        "run_id": 50422026006
+        "status": "unverified",
+        "head_sha": "317144a7ed2cf94d50af11fa7c23afa5b1755aeb",
+        "note": "Fresh exact-head run required after this ledger correction."
       }
     ],
     "owner_gates": [
@@ -118,7 +118,7 @@
       "reason": "Build381 debug APKs are signed with the default Android Debug key; Build380 APKs use the NOUS CI Validation certificate. Android will reject an in-place update.",
       "disposition": "Keep Build380 installed and protected. Do not install Build381 over it. The original Build380 ephemeral CI private key has not been found in repository or Dropbox search."
     },
-    "next_action": "Complete independent Firecrawl re-audit of the three lifecycle fixes; run exact-head Full/Lite Android tests, lint, APK assembly, process-death/no-replay, docs hygiene and continuity; inspect generated APKs and signing metadata before any owner install."
+    "next_action": "Run exact-head Full/Lite Android CI, process-death/no-replay, docs hygiene and continuity for the lifecycle fixes; inspect APK metadata, hashes, SBOM and signing before any owner install."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -487,7 +487,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Validate Build381 code head 1389673aff63886c4c9f15c880267fe239ca9516: Full/Lite Android CI and process-death/no-replay are pending/in progress; docs and continuity run outcomes are being recorded. After exact-head passes, inspect APK metadata, hashes, SBOM and signing; preserve Build380.",
+  "next_action": "Run exact-head Full/Lite Android CI and process-death/no-replay on PR #238 after lifecycle hardening and source-contract tests; resolve any failure, complete independent Firecrawl re-audit, then inspect APK metadata, hashes, SBOM and signing while preserving Build380.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -545,14 +545,11 @@
     }
   },
   "last_completed": {
-    "action": "Repaired continuity-validator import failure and completed PR205 Android Full/Lite artifact verification.",
+    "action": "Implemented the three Firecrawl-identified LiteRT-LM lifecycle fixes and added regression source contracts.",
     "evidence": [
-      "PR205 Android CI 49699616243 passed Full/Lite tests, Lint, APK assembly, CycloneDX SBOM and OSV scan. Linux 49699616218 and Windows 49699616260 bootstrap tests passed; docs/continuity passed; process-death 49699616290 remains active.",
-      "PR205 merge-ref source commit e49138fcd9c923a18cf43f834628e50dfbb5f4f1 has parents main 4426258 and PR head 9fd3771. The artifacts are debug-only, versionName 1.10.324/versionCode378, not Build379.",
-      "Full APK 49,988,742 bytes SHA-256 f47a51a1c9aeb155fb9e1acb1108f95cfd7c2b14d8c09d8994b5c11f7f9c30f3; Lite APK 28,936,332 bytes SHA-256 ccfc0c2b45fd0a74bdcde6b8a6a8c9e50b3d2b9a7e24c3a6a6e1c8b2b9a1d7a5. Their ZIP entry payloads match the Build378 APKs; whole-file hashes differ because signing/ZIP metadata differs.",
-      "SBOM contains 296 components; OSV scan result is empty. Gradle diagnostics contain 557 warning lines, mainly AGP/plugin deprecations; these need a tracked toolchain follow-up.",
-      "PR204 process-death/no-replay 49699092336 passed; Android Full/Lite 49699092316 remains active.",
-      "Main docs hygiene 49701433442 and recovery snapshot 49701433434 passed; Android CI and continuity failed because timezone was not imported in the new timestamp validator. Import corrected in this commit."
+      "PR #238 source commits: 1a5bcd90a7f575f4081c1f87519a5c43aae48ccd; 4ab45c65299e527731d29d76be5cb9571f332c71; b44e10c479eddb3e5caa1d8511442f382e55cb08; 317144a7ed2cf94d50af11fa7c23afa5b1755aeb.",
+      "Independent source-only audit job 01a28bd1-1cd7-732b-bb73-722ceb8ffff8 identified three lifecycle defects. A second independent review is in progress against the patch.",
+      "Exact-head Android and process-death checks are pending; no runtime/device validation is claimed."
     ]
   },
   "mainline_validation": {
@@ -1798,15 +1795,14 @@
       "next_action": "Exact-head durable agent state and continuity regression passed."
     },
     {
-      "process_id": "firecrawl-litert-lifecycle-audit-20261219",
-      "role": "external_independent_reviewer",
-      "status": "completed_findings_implemented_second_pass_pending",
-      "output": "Three source-level lifecycle defects identified; patches committed on PR #238; independent re-audit requested against patched source.",
-      "commits": [
-        "1a5bcd90a7f575f4081c1f87519a5c43aae48ccd",
-        "4ab45c65299e527731d29d76be5cb9571f332c71",
-        "7b323bde249151771563a0018daf812d7fb85fe8"
-      ]
+      "kind": "firecrawl_agent",
+      "id": "01a28bd6-a1f0-77e8-9c68-52cdee9ee5b6",
+      "branch": "build381/recovery-candidate-20261218",
+      "head_sha": "317144a7ed2cf94d50af11fa7c23afa5b1755aeb",
+      "status": "in_progress",
+      "started_at": "2026-12-19T01:07:08Z",
+      "last_checked_at": "2026-12-19T01:12:00Z",
+      "next_action": "Review the returned independent second-pass findings; patch any remaining lifecycle defect and rerun exact-head CI."
     }
   ],
   "deferred_workstreams": [
