@@ -998,3 +998,9 @@ Next action: collect exact-head Android/Docs/Continuity results for the latest P
 - No new APK, device inference proof or signing compatibility is claimed. Build380 remains protected; Build381's debug signing certificate mismatch is unchanged.
 
 External research sources: https://huggingface.co/litert-community/Qwen3-0.6B-int4 ; https://developer.android.com/agents/skills/device-ai/litert/litert-lm/skill ; https://developers.google.com/ml-kit/genai
+
+## Qwen3 starter SHA-256 provenance — 2026-12-19
+
+- Hugging Face's file metadata publishes an LFS OID exactly equal to the Build381 pin: 2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139. The Xet hash is a different storage identifier and must not be confused with the LFS OID.
+- Official Git LFS specification defines the LFS OID's sha256 as the SHA-256 of the file contents; Hugging Face storage docs say the same. Thus the published LFS OID is content SHA-256 evidence. NOUS still computes SHA-256 over downloaded bytes and rejects any mismatch before accepting the model.
+- Sources: https://github.com/git-lfs/git-lfs/blob/main/docs/spec.md ; https://huggingface.co/docs/hub/storage-backends ; https://huggingface.co/litert-community/Qwen3-0.6B-int4/tree/main
