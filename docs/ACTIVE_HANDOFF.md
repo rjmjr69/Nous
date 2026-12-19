@@ -989,3 +989,5 @@ PR #244 now targets `main` directly so the repository's main-targeted Android Fu
 - Next action: run exact-head CI on this repair branch, inspect compile/test output, then address any failures and the remaining network/provider lifecycle gates.
 
 - Follow-up source correction: Build391's successful starter download no longer changes the active provider, enables local fallback or writes `provider=local_device`. It refreshes the model list and requires the owner's existing **Use** action. Runtime initialization still needs to be verified when the owner activates it.
+
+- Network binding follow-up: the download socket now uses `downloadNetwork.openConnection(URL(...))` on the exact Android `Network` whose capabilities were approved. Post-transfer identity/capability checks remain. This is stronger than checking the default network only before and after transfer.
