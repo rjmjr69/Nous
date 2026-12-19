@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-19T00:55:47Z",
+  "updated_at_utc": "2026-12-19T00:58:01Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -39,12 +39,12 @@
     "pr": 238,
     "url": "https://github.com/rjmjr69/Nous/pull/238",
     "branch": "build381/recovery-candidate-20261218",
-    "head_sha": "fbf6fd78113f7a98dc58859570c8502814f72eb4",
-    "code_head_before_ledger_commit": "fbf6fd78113f7a98dc58859570c8502814f72eb4",
+    "head_sha": "043f39ee0684a56e70b42bce2fb1acb202523941",
+    "code_head_before_ledger_commit": "043f39ee0684a56e70b42bce2fb1acb202523941",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "main_is_ancestor": true,
-    "purpose": "Build381 recovery candidate with owner-controlled Qwen3 starter download, exact artifact hash/redirect policy, catalog alignment, CPU/GPU-only backend selection for the generic Qwen artifact, and serialized LiteRT-LM lifecycle.",
+    "purpose": "Build381 recovery candidate with explicit-owner Qwen3 starter download, published LFS SHA-256 pin, exact redirect policy, catalog alignment, CPU/GPU-only model backend, serialized LiteRT-LM lifecycle and optional OpenCL native-library declarations.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "ahead_behind": {
       "ahead": 47,
@@ -54,26 +54,26 @@
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly and size",
         "status": "pending",
-        "head_sha": "fbf6fd78113f7a98dc58859570c8502814f72eb4",
-        "note": "Latest application code head has not completed Android tests; a later docs-tip run stopped at state validation before Gradle tests."
+        "head_sha": "043f39ee0684a56e70b42bce2fb1acb202523941",
+        "note": "Rerun on final documentation/ledger tip; earlier Android job was still running before the docs sync."
       },
       {
         "name": "Process-death/no-replay",
         "status": "pending",
-        "head_sha": "fbf6fd78113f7a98dc58859570c8502814f72eb4",
-        "note": "No uncancelled exact-head result for the latest application code head."
+        "head_sha": "043f39ee0684a56e70b42bce2fb1acb202523941",
+        "note": "Rerun on final documentation/ledger tip; earlier emulator run was still running before docs sync."
       },
       {
         "name": "Docs hygiene",
-        "status": "pending",
-        "head_sha": "fbf6fd78113f7a98dc58859570c8502814f72eb4",
-        "note": "Earlier docs run passed on a prior docs tip; rerun on current ledger."
+        "status": "success",
+        "head_sha": "043f39ee0684a56e70b42bce2fb1acb202523941",
+        "run_id": 50421708721
       },
       {
         "name": "Agent continuity",
-        "status": "pending",
-        "head_sha": "fbf6fd78113f7a98dc58859570c8502814f72eb4",
-        "note": "Prior docs-tip run failed due missing/invalid process_registry evidence fields; ledger has been repaired."
+        "status": "success",
+        "head_sha": "043f39ee0684a56e70b42bce2fb1acb202523941",
+        "run_id": 50421708733
       }
     ],
     "owner_gates": [
@@ -118,7 +118,7 @@
       "reason": "Build381 debug APKs are signed with the default Android Debug key; Build380 APKs use the NOUS CI Validation certificate. Android will reject an in-place update.",
       "disposition": "Keep Build380 installed and protected. Do not install Build381 over it. The original Build380 ephemeral CI private key has not been found in repository or Dropbox search."
     },
-    "next_action": "Rerun exact-head Full/Lite Android tests, docs hygiene, continuity and process-death/no-replay after repairing the process registry; fix any source or ledger failures, then inspect APK artifacts and signatures."
+    "next_action": "Run exact-head Full/Lite Android tests and process-death/no-replay after the final changelog, handoff and agent-state sync; then retrieve and verify APK metadata, checksums, SBOM and signing identity."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -1902,9 +1902,9 @@
     "date": "2026-12-19",
     "pr": 238,
     "branch": "build381/recovery-candidate-20261218",
-    "branch_head": "fbf6fd78113f7a98dc58859570c8502814f72eb4",
-    "summary": "Completed Build381 Qwen3 starter download integration, exact published content SHA-256 verification, official-source model/runtime audit, catalog alignment, CPU/GPU-only starter backend policy and single-thread LiteRT-LM lifecycle. Regression tests were added. Exact-head validation is pending after the latest backend patch; a prior continuity run failed on missing process_registry metadata and is being repaired. Build380 signing incompatibility remains a release blocker.",
-    "exact_head_validation": "Latest application code head fbf6fd78113f7a98dc58859570c8502814f72eb4. Earlier docs-tip Android job failed before Gradle tests because the agent-state process registry was incomplete; docs hygiene passed, continuity failed, and process-death was cancelled. Fresh exact-head validation required."
+    "branch_head": "043f39ee0684a56e70b42bce2fb1acb202523941",
+    "summary": "Completed Qwen3 starter download and runtime integration, independent Firecrawl primary-source audit, published LFS SHA-256 verification, exact catalog metadata, CPU/GPU-only backend guard, serialized LiteRT-LM lifecycle, and optional OpenCL native-library declarations. Added regression tests for model metadata and NPU exclusion. Docs hygiene and continuity passed on the application code head; Android and process-death validation need a fresh run after final docs sync. Build380 signing incompatibility remains a release blocker.",
+    "exact_head_validation": "Application code head 043f39ee0684a56e70b42bce2fb1acb202523941 had Docs hygiene and Agent Continuity success. Android Full/Lite and process-death were in progress before the final documentation sync; rerun on final branch tip."
   },
   "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
   "handset_compatibility_research": {
@@ -2016,7 +2016,7 @@
     "status": "SOURCE_PORTED_EXTERNAL_AUDIT_COMPLETE_EXACT_HEAD_VALIDATION_PENDING",
     "branch": "build381/recovery-candidate-20261218",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
-    "code_head_sha": "fbf6fd78113f7a98dc58859570c8502814f72eb4",
+    "code_head_sha": "043f39ee0684a56e70b42bce2fb1acb202523941",
     "source_pr": 237,
     "source_sha": "bab7a5dbf4a4142ca48c5697fc5eddb03e769025",
     "target_pr": 238,
@@ -2033,7 +2033,8 @@
       "redirect policy regression tests",
       "catalog filename and byte-size alignment regression test",
       "single-thread Full LiteRT-LM Engine/Conversation lifecycle, background initialization, cancellation and serialized close",
-      "LiteRT-LM cacheDir"
+      "LiteRT-LM cacheDir",
+      "optional libvndksupport.so and libOpenCL.so native-library declarations for GPU support"
     ],
     "excluded": [
       "PR230 GUI redesign stack",
@@ -2084,6 +2085,6 @@
       "copilot_assignment": "rejected by GitHub as invalid assignee; no Copilot task created"
     },
     "signing_blocker": "Build381 debug signing fingerprint 798502d52b036d512d5cdaeffefb238c4870adcd5c4296c3417812cd6866ef0d differs from protected Build380 fingerprint 9e394e5918c9445a42e797c55dd066ae3923b278b709fc255a17660e7c634f33. Dropbox searches for the original private key returned no results. Do not ask owner to uninstall Build380.",
-    "validation": "Hugging Face publishes the exact no-think filename, .litertlm format, 347 MB size and LFS OID equal to the app's SHA-256 pin. Git LFS specification defines that OID as SHA-256 of file contents; the distinct Xet hash is not interchangeable. The app hashes downloaded bytes at runtime. Model card documents CPU/GPU; generic starter now skips NPU. Full runtime lifecycle is serialized per official Android guidance. Latest code head needs fresh CI."
+    "validation": "Firecrawl verified the exact no-think filename, .litertlm format, 347251840-byte size, and published Git LFS OID equal to the in-app SHA-256 pin. Official Git LFS specification confirms the OID is SHA-256 of file contents; the distinct Xet hash is not interchangeable. Model card documents CPU/GPU, so NPU is excluded for this generic starter. Full runtime uses a dedicated single-thread executor; optional OpenCL native libraries are declared. Latest application code head has Docs/Continuity success; Full/Lite and process-death must rerun after docs sync."
   }
 }
