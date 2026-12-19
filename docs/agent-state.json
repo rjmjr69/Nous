@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-19T19:14:42.801Z",
+  "updated_at_utc": "2026-12-19T20:03:48.554Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -2011,7 +2011,7 @@
   "build391_downloader_repair": {
     "branch": "fix/build391-model-download-safety",
     "base_sha": "e7ec884ca8463d950c4010b65c27d4e0ef31abdd",
-    "head_sha": "18b47cffd45dc93b8c093be69a730a655144e2ca",
+    "head_sha": "11061000c6daaf2d68c30c92eaf91a4f5dbb2e58",
     "status": "IN_PROGRESS_NOT_VALIDATED",
     "commits": [
       "994ac1e050230527d1adbaf0c0a0e1d429f5ffbe",
@@ -2020,20 +2020,24 @@
       "9743c0a97298de00a3fd4794c415a8e1dce9b5d6",
       "fd0b383af74dc79fe2ca88815b483abb401a542a",
       "dddb28e7bdcd03a2670448df826dcc81868c86ee",
-      "18b47cffd45dc93b8c093be69a730a655144e2ca"
+      "18b47cffd45dc93b8c093be69a730a655144e2ca",
+      "309876b41aae79581537a2396aeaa9d0d586eb5f",
+      "ab997f7c580036b0196b0e79529b6017d1d84c62",
+      "11061000c6daaf2d68c30c92eaf91a4f5dbb2e58"
     ],
     "changes": [
       "Preserve prior model until replacement byte count and SHA-256 verify",
       "Restore prior model if verified replacement promotion fails",
       "Recheck active network identity, internet capability and metered consent before promotion",
       "Always clean partial download in finally",
-      "Downloading a model no longer auto-selects local_device or enables local fallback; owner must use the existing explicit Use action"
+      "Downloading a model no longer auto-selects local_device or enables local fallback; owner must use the existing explicit Use action",
+      "HTTP transfer now opens through the exact approved Android Network, preventing default-network changes from moving the socket to a different network"
     ],
     "remaining_gates": [
-      "Bind transfer to approved Android Network or cancel immediately on network change",
-      "Add regression tests for prior-model preservation and cancellation cleanup",
+      "Add focused regression tests for preserving existing model and cancellation cleanup",
       "Run exact-head Full/Lite CI, process-death, docs hygiene and continuity",
-      "Owner/device test model download, explicit activation and fallback behavior"
+      "Verify APK artifact contents and SHA-256 against supply-chain evidence",
+      "Owner/device test download and explicit local runtime activation"
     ],
     "next_action": "Run exact-head validation for this repair branch, inspect all results, then close remaining network binding/provider activation and regression-test gaps. Preserve Build380."
   }
