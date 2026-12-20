@@ -93,3 +93,20 @@ Use this checklist for every substantive NOUS change. If an item is not applicab
 - [ ] Process-death tests distinguish emulator/ADB/system-image startup failures from NOUS replay assertions. Infrastructure failures are not counted as passes or product failures.
 - [ ] Actual upstream provider/model provenance is not inferred from configured routing metadata; missing upstream fields are shown as “not reported”.
 - [ ] Every repaired review finding links to a regression test and is rechecked on the exact current PR head before the thread is resolved.
+
+
+## Additional review items — framework and external-agent integration (2026-12-20)
+
+- [ ] Framework is an execution substrate only; NOUS remains the owner/policy authority.
+- [ ] Free Only is enforced outside the framework and cannot be bypassed by model/backend selection or fallback.
+- [ ] Framework session state and remote agent task IDs are not treated as credentials or approval grants.
+- [ ] No unencrypted private conversation/tool state is stored in a framework-provided Room/SQLite store.
+- [ ] No arbitrary shell, filesystem, app-intent or unrestricted MCP tool is exposed by default.
+- [ ] OAuth uses native-app Custom Tabs + PKCE (AppAuth or equivalent); no WebView cookie/fingerprint identity.
+- [ ] MCP tokens are audience-bound and never passed through to a different resource; consent is per client/scope.
+- [ ] A2A Agent Cards, origins, task/context references and artifacts are treated as untrusted and revalidated.
+- [ ] Process-death tests prove non-idempotent actions are not replayed and approvals are not restored.
+- [ ] Full/Lite dependency, APK/DEX size, SBOM, license and vulnerability checks pass.
+
+See docs/RESEARCH_JARVIS_RUNTIME_FRAMEWORKS_2026-12-20.md.
+
