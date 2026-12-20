@@ -1,6 +1,6 @@
 # Build391 hands-free local-model repair — 2026-12-20
 
-PR #245 remains the active Draft recovery candidate, based on main `40a2357c6f42c8086fbd89515502a6fa19c1250c`. The owner-reported Build391 failure on Galaxy S23 is being repaired on `fix/build391-model-download-safety`; implementation checkpoint `437a7fd4707f68ac8a3b3cc7a2348090365828ee`, current documented PR head at this checkpoint `9052f67cd577a43ada440e9631712c1a2d2da036`.
+PR #245 remains the active Draft recovery candidate, based on main `40a2357c6f42c8086fbd89515502a6fa19c1250c`. The owner-reported Build391 failure on Galaxy S23 is being repaired on `fix/build391-model-download-safety`; implementation checkpoint `fb74b5c04eb3530ea9158deb476d2b5ca5b3b5c5`; the prior exact-head CI exposed two compiler defects that are corrected in this commit. Fresh validation is pending.
 
 - The existing router already supports eligible provider fallback and no-replay after streaming begins; reuse it.
 - Qwen3 0.6B INT4 is the only verified in-app model download. After exact size/SHA verification, Full initializes the LiteRT-LM engine and runs a short local-only smoke inference. Only a non-empty response enables the existing local fallback route.
