@@ -1,3 +1,42 @@
+## Live verified checkpoint — 2026-12-20 (Build391 / PR #245)
+
+**Branch:** `fix/build391-model-download-safety`  
+**Source head validated:** `302e27e1f31669f29a208098f4f8ed4fa05a8757`  
+**Base:** `main` at `40a2357c6f42c8086fbd89515502a6fa19c1250c`  
+**Status:** Draft, unmerged. Build380 remains protected.
+
+### Exact-head validation
+- Android Full/Lite CI [50664890572](https://github.com/rjmjr69/Nous/actions/runs/50664890572): SUCCESS. Full: 953 tests; Lite: 953 tests; zero failures, errors or skips in either flavor. Android lint, R8 release minification, APK assembly, APK-size gates and CycloneDX SBOM generation passed.
+- Process-death/no-replay [50664890533](https://github.com/rjmjr69/Nous/actions/runs/50664890533): SUCCESS.
+- Docs hygiene [50664890615](https://github.com/rjmjr69/Nous/actions/runs/50664890615): SUCCESS.
+- Agent continuity [50664890543](https://github.com/rjmjr69/Nous/actions/runs/50664890543): SUCCESS.
+- SBOM: 316 components. OSV scan: `results: []`.
+
+### Artifact inspection
+- APK archive [artifact 17381982979](https://github.com/rjmjr69/Nous/actions/runs/50664890572/artifacts/17381982979); diagnostics [artifact 17382241909](https://github.com/rjmjr69/Nous/actions/runs/50664890572/artifacts/17382241909); supply-chain evidence [artifact 17382840087](https://github.com/rjmjr69/Nous/actions/runs/50664890572/artifacts/17382840087).
+- Full debug APK: 31,586,346 bytes; SHA-256 `e768bcdfa5b0756ac4ac7cf7c59257d9bfa670ff8ca72f4ce6a69f47bfa873cc`.
+- Lite debug APK: 11,004,546 bytes; SHA-256 `1beb273b7f582d14551f7a9f679a2854fb13ba4dff89215bf5115b0674852faf`.
+- Both artifacts are `DEBUG_TEST_ONLY`, not release-signed. Actual signer certificate SHA-256: `85b4fa8ae1a72ae4cece039415d9bd70ffe88e8b982a9e6d30a4272dc372d239`. This differs from the protected Build380 signer recorded as `9e394e5918c9445a42e797c55dd066ae3923b278b709fc255a17660e7c634f33`.
+- Gradle debug configuration applies the `.test` suffix and Lite additionally applies `.lite`; this is intended to isolate test installations. The APK manifest package IDs have not been independently decoded in this artifact inspection. The ephemeral debug signer is not guaranteed repeatable across CI runners.
+- Do not install over Build380, uninstall Build380, or treat this artifact as a release.
+
+### Verified Build391 behavior in source
+- The first-run Full setup prompt exposes a direct **Download Starter Model · 347 MB** action, with the existing explicit Wi-Fi/mobile-data confirmation.
+- Qwen3 0.6B INT4 is the pinned in-app starter. After exact byte-count/SHA verification, Full initializes LiteRT-LM and runs a local-only smoke inference. Only a non-empty result enables the existing local fallback; failed initialization leaves the file inactive.
+- Other model choices are browser-download/import paths, not NOUS-managed verified downloads. The current Hugging Face Qwen2.5 1.5B Q8 file page confirms a 1.6 GB LiteRT-LM artifact and SHA-256 `c4a9b7289365ab80fe599b844b77ad253eb3c53fb0e5d963d699146a6f01255e` (Apache-2.0). The Gemma 3 1B INT4 `.litertlm` page lists approximately 700 MB and requires Gemma license acceptance. These are not claimed as Galaxy S23 runtime-tested.
+- Existing `QuotaAwareRouter` and `ProviderRouteOptimizer` are reused. No new provider/router framework or development-time agent has been added to the Android app.
+
+### Remaining gates
+- Owner Galaxy S23 acceptance of this new exact-head candidate: first-run flow, Qwen3 download/cancel, local smoke inference, ordinary Q&A, multi-turn response and recovery when AICore is unavailable. The previously tested Build391 candidate produced the reported AICore initialization error; this newer candidate has not yet been accepted on-device.
+- Independent review remains pending. CodeRabbit's current PR comment says Draft PRs are skipped by default; this branch's config now enables draft auto-review, but no new CodeRabbit review result is claimed until it appears.
+- GitHub Copilot was not successfully assigned to issue #263; no Copilot execution or returned work is claimed.
+- Keep PR #245 Draft/unmerged until independent review and owner device acceptance are complete. Preserve Build380.
+
+### Next executable action
+Poll the new exact-head CI triggered by this documentation synchronization, confirm the CodeRabbit review result if one arrives, then prepare the isolated Galaxy S23 acceptance evidence. Do not merge or release.
+
+---
+
 ## Live repair checkpoint — 2026-12-20
 
 **Owner-reported Build391 regression:** Galaxy S23 downloaded the pinned Qwen3 starter successfully but normal Q&A returned `Android AICore could not be initialized on this device.` Other model entries appeared selectable despite having no implemented verified download.
