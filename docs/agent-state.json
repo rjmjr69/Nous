@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-20T17:25:00Z",
+  "updated_at_utc": "2026-12-20T17:35:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -487,7 +487,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Run exact-head validation for PR #245 after the local inference smoke-test gate; do not offer an APK until all gates pass. Preserve Build380 and do not merge.",
+  "next_action": "Run exact-head validation for PR #245 after smoke-test and failed-engine cleanup; do not offer an APK until all gates pass. Preserve Build380 and do not merge.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -2107,7 +2107,7 @@
     "branch": "fix/build391-model-download-safety",
     "stacked_on_pr": 245,
     "issue": 263,
-    "code_head": "a314f6fdc8caa1d10f31df0c2370770848dd5cc8",
+    "code_head": "437a7fd4707f68ac8a3b3cc7a2348090365828ee",
     "status": "IMPLEMENTED_AWAITING_EXACT_HEAD_VALIDATION",
     "purpose": "Make verified Qwen3 starter model runtime-ready without a Settings Use step; truthfully remove non-actionable local model picker entries.",
     "changes": [
@@ -2116,7 +2116,8 @@
       "Manual Use on imported models also enables the existing local fallback preference.",
       "Remove unsupported Gemma/Qwen model IDs from selectable local model presets; keep Auto-Detect Installed Model.",
       "Explicitly label remaining guide catalog entries import-only and correct the Qwen3 starter identity, filename and 347 MB size.",
-      "Add regression coverage for the local model picker."
+      "Add regression coverage for the local model picker.",
+      "If local runtime initialization or smoke inference fails, await LocalEngineHolder.unloadAndWait in a NonCancellable cleanup section before leaving the model inactive."
     ],
     "invariants": [
       "Reuse existing QuotaAwareRouter and ProviderRouteOptimizer; no new provider framework.",
@@ -2133,6 +2134,6 @@
       "artifact": "not_built",
       "galaxy_s23": "pending"
     },
-    "next_action": "Run exact-head Full/Lite Android CI, process-death/no-replay, docs hygiene and continuity on the updated PR #245 head; inspect failures and fix before offering any APK."
+    "next_action": "Run exact-head Full/Lite Android CI, process-death/no-replay, docs hygiene and continuity on the final repair head; inspect failures and fix before offering any APK."
   }
 }
