@@ -1294,3 +1294,11 @@ PR #244 now targets `main` directly so the repository's main-targeted Android Fu
 - Source commit: `d3df4a1f7d846724b57e464b58f39b779651d9c9`. This change invalidates the prior exact-head CI evidence; trigger and verify fresh Android Full/Lite, process-death, docs hygiene and continuity checks on the new head.
 - PR #245 remains Draft and unmerged. Reviews endpoint and inline review threads were empty at the last check; no independent approval is claimed. Firecrawl's earlier review attempt returned no code diff. Build380 remains protected and installed; no in-place update is authorized.
 - Next action: synchronize this source change in the state ledger, run all exact-head workflows, and then request/review a real independent review. Device download/cancellation/explicit Use/runtime acceptance and signing comparison remain open.
+
+## Owner request — larger local-model download choices — 2026-12-20
+
+- Added browser download links to the model guide for Gemma 3 1B INT4 (~584 MB; Gemma terms/Hugging Face acceptance may apply) and Qwen2.5 1.5B Q8 (~1.6 GB; Apache-2.0, 4096-token context).
+- Qwen2.5 1.5B is now the recommended larger model for 8 GB RAM devices. Gemma 4 E2B is marked 12 GB+ rather than recommended for an 8 GB phone.
+- Links open Hugging Face in the browser. After downloading the `.litertlm` file, the owner returns to NOUS and uses Import. The download itself does not imply that the model will initialize; the Galaxy S23 runtime, memory, speed and multi-turn tests remain outstanding.
+- Source files changed: `LocalDeviceProvider.kt`, `MainActivity.kt`, and `LocalDeviceProviderTest.kt`. Regression coverage checks the source links and RAM tier recommendation.
+- Current code checkpoint: `f9242e0b205ff7ed9a516fb6636392374ec6c239`. Fresh exact-head Full/Lite, process-death, docs hygiene and continuity checks are required after the documentation/state updates. PR #245 remains Draft/unmerged; Build380 is untouched.
