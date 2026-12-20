@@ -5,7 +5,7 @@ import ai.koog.agents.core.tools.SimpleTool
 import ai.koog.agents.core.tools.ToolRegistry
 import ai.koog.agents.core.dsl.builder.strategy
 import ai.koog.agents.testing.tools.*
-import ai.koog.agents.testing.withTesting
+import ai.koog.agents.testing.feature.withTesting
 import ai.koog.prompt.executor.clients.openai.OpenAIModels
 import ai.koog.serialization.typeToken
 import kotlinx.coroutines.test.runTest
@@ -53,7 +53,7 @@ class KoogWorkflowSpikeTest {
         val registry = ToolRegistry {
             tool(actionTool)
         }
-        val mockExecutor = getMockExecutor(registry) {
+        val mockExecutor = getMockExecutor {
             mockLLMToolCall(actionTool, OwnerApprovalGatedTool.Args("send_message")) onRequestEquals "Run the action"
             mockLLMAnswer("Finished").asDefaultResponse
         }
