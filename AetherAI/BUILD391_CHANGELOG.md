@@ -9,9 +9,10 @@
 - Removed non-actionable Gemma/Qwen model IDs from the selectable local provider model picker. It now exposes Auto-Detect Installed Model; the model guide explicitly labels all other catalog entries as import-only guidance, not direct downloads.
 - Corrected the Qwen3 starter catalog identity, exact filename, and 347 MB size to match the pinned artifact.
 - Added a regression test that prevents unsupported local model IDs from reappearing as selectable choices.
-- Source implementation checkpoint: `fb74b5c04eb3530ea9158deb476d2b5ca5b3b5c5`.
-- The first Full/Lite compile attempt exposed two errors in the new MainActivity patch: an out-of-scope localFallbackEnabled reference in the imported-model row and missing braces around the download Result.onSuccess handler. Both are corrected in source checkpoint `fb74b5c`.
-- **Validation status:** the failed prior compile does not validate the correction. Fresh exact-head Full/Lite CI, process-death/no-replay, docs hygiene and continuity are pending. No APK is claimed. Physical Galaxy S23 inference still must be confirmed after CI.
+- Source implementation checkpoint: `bbc0505588b9d3c164409f34159d8e261dd0a3ac`; test expectation correction: `2330a0c3118ad8b1d8f8d28ff20ee1e34fff7e29`.
+- First corrected-head CI compiled both variants but Full unit tests found two stale assertions that still treated the removed `gemma-4-e2b-it` local preset as selectable/free. Updated both tests to require `auto-local` and reject the removed Gemma ID.
+- The visible guide now removes the non-downloadable model rows entirely; it presents only Qwen3 0.6B INT4 and a generic Import path.
+- **Validation status:** the prior Full test failure does not validate the updated expectations or the catalog UI removal. Fresh exact-head Full/Lite CI, process-death/no-replay, docs hygiene and continuity are pending. No APK is claimed. Physical Galaxy S23 inference still must be confirmed after CI.
 - Build380 and all prior Build391 artifacts remain untouched. No merge or production signing changes.
 
 ## Build391 follow-up — repeatable test signing support
