@@ -109,6 +109,7 @@ import com.aetherai.app.data.PollinationsDeviceAuth
 import com.aetherai.app.data.GeminiProvider
 import com.aetherai.app.data.GeminiNanoProvider
 import com.aetherai.app.data.KeylessSetupPromptPolicy
+import com.aetherai.app.data.OwnerFallbackPolicy
 import com.aetherai.app.data.LocalAcceleratorMode
 import com.aetherai.app.data.LocalDeviceProvider
 import com.aetherai.app.data.LocalModelPreflightReport
@@ -3737,7 +3738,7 @@ private fun NousApp(
     // Offer the local setup path on first Full launch, not only after a failed request.
     // The versioned seen flag is written only after the owner dismisses or chooses an action.
     LaunchedEffect(LocalEngineHolder.isAvailable, importedLocalModels.isEmpty(), ownerDataGate.canAccessOwnerData(), guestMode) {
-        if (guestMode || !ownerDataGate.canAccessOwnerData()) return@LaunchedEffect
+        if (guestMode || !ownerDataGate.canAccessOwnerData() || prefs.contains("automatic_fallback")) return@LaunchedEffect
         val alreadyPrompted = prefs.getBoolean(KeylessSetupPromptPolicy.FULL_SETUP_PROMPT_SEEN_KEY, false)
         if (!showLocalAiSetupPromptDialog && KeylessSetupPromptPolicy.shouldOfferFirstRunLocalModelSetup(
                 localRuntimeAvailable = LocalEngineHolder.isAvailable,
@@ -4702,6 +4703,8 @@ private fun NousApp(
             val previousAttemptToolTrace = previousAttemptMessage?.toolExecutionTrace.orEmpty()
             val previousAttemptToolProposal = previousAttemptMessage?.toolProposalTrace.orEmpty()
             var latestAccumulated = resumePartialThought.orEmpty()
+            // One recovery prompt maximum for this request, even if the provider retries internally.
+            var keylessSetupPromptShownForRequest = false
             try {
                 if (!OpenRouterModelCatalog.isFresh() && !providerKeys["openrouter"].isNullOrBlank()) {
                     try {
@@ -4798,11 +4801,16 @@ private fun NousApp(
                     if (memoryEnabled && ownerUnlocked && !guestMode) com.aetherai.app.data.NousMemoryStore.buildMemorySystemBlock(memoryFacts) else null,
                     if (!guestMode) com.aetherai.app.data.AdaptiveInterfaceIntelligence.buildContextBlock(context) else null
                 ).joinToString("\n\n")
+                // A persisted owner choice wins; automatic recovery is only the unset default.
+                val effectiveAutomaticFallback = OwnerFallbackPolicy.resolve(
+                    savedOwnerChoice = if (prefs.contains("automatic_fallback")) automaticFallback else null,
+                    automaticRecoveryDefault = automaticFallback || guestMode
+                )
                 val options = ChatOptions(
                     systemPrompt = combinedBasePrompt,
                     webSearch = webSearch && (!guestMode || guestSessionManager.authorize(com.aetherai.app.agent.GuestOperation.PUBLIC_WEB_RESEARCH).allowed),
                     freeOnlyMode = freeOnlyMode || guestMode,
-                    automaticFallback = automaticFallback || guestMode,
+                    automaticFallback = effectiveAutomaticFallback,
                     allowPaidApi = allowPaidApi && !guestMode,
                     openRouterBudgetCredits = openRouterUsageLedger.budgetCredits(),
                     openRouterMonthSpendCredits = openRouterUsageLedger.monthToDateSpendCredits(),
@@ -4850,7 +4858,7 @@ private fun NousApp(
                         )
                     )
                 }
-                val optimizedRoutes = if (automaticFallback) {
+                val optimizedRoutes = if (effectiveAutomaticFallback) {
                     ProviderRouteOptimizer.buildOptimizedRouteList(
                         routes = filteredRoutes,
                         primaryProviderId = selectedProvider,
@@ -4869,10 +4877,10 @@ private fun NousApp(
                     else -> if (freeOnlyMode) "free_only" else "auto"
                 }
                 val selectedModeOptions = when (effectiveRoutingMode) {
-                    "free_only" -> options.copy(freeOnlyMode = true, automaticFallback = true)
+                    "free_only" -> options.copy(freeOnlyMode = true, automaticFallback = effectiveAutomaticFallback)
                     "speed" -> options.copy(
                         freeOnlyMode = freeOnlyMode || guestMode,
-                        automaticFallback = true,
+                        automaticFallback = effectiveAutomaticFallback,
                         systemPrompt = listOfNotNull(
                             instructions.trim().takeIf { it.isNotBlank() && !guestMode },
                             if (memoryEnabled && ownerUnlocked && !guestMode) com.aetherai.app.data.NousMemoryStore.buildMemorySystemBlock(memoryFacts) else null,
@@ -4890,7 +4898,7 @@ private fun NousApp(
                     )
                     "reasoning" -> options.copy(
                         freeOnlyMode = freeOnlyMode || guestMode,
-                        automaticFallback = true,
+                        automaticFallback = effectiveAutomaticFallback,
                         systemPrompt = listOfNotNull(
                             instructions.trim().takeIf { it.isNotBlank() && !guestMode },
                             if (memoryEnabled && ownerUnlocked && !guestMode) com.aetherai.app.data.NousMemoryStore.buildMemorySystemBlock(memoryFacts) else null,
@@ -5273,10 +5281,12 @@ private fun NousApp(
                             failure = failure,
                             localRuntimeAvailable = LocalEngineHolder.isAvailable,
                             localModelAvailable = localModelAvailable,
-                            alreadyPrompted = prefs.getBoolean(KeylessSetupPromptPolicy.FULL_SETUP_PROMPT_SEEN_KEY, false)
+                            alreadyPrompted = prefs.getBoolean(KeylessSetupPromptPolicy.FULL_SETUP_PROMPT_SEEN_KEY, false) ||
+                                keylessSetupPromptShownForRequest || prefs.contains("automatic_fallback")
                         )
                     } == true
-                    if (offerKeylessSetup) {
+                    if (offerKeylessSetup && providerFailure?.providerId == selectedProvider && selectedProvider == "gemini_nano" && !keylessSetupPromptShownForRequest) {
+                        keylessSetupPromptShownForRequest = true
                         showLocalAiSetupPromptDialog = true
                         error = null
                     } else if (
@@ -10589,7 +10599,10 @@ exportTarget?.let { (chatTitle, chatMessages) ->
         }
         val hwReport = remember { LocalDeviceProvider.inspectHardware(context) }
         AlertDialog(
-            onDismissRequest = { markLocalSetupPromptHandled() },
+            onDismissRequest = {
+                markLocalSetupPromptHandled()
+                showSettings = true
+            },
             containerColor = Panel,
             title = {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -10653,8 +10666,11 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                 }
             },
             confirmButton = {
-                TextButton(onClick = { markLocalSetupPromptHandled() }) {
-                    Text("Not Now", color = Muted)
+                TextButton(onClick = {
+                    markLocalSetupPromptHandled()
+                    showSettings = true
+                }) {
+                    Text("Choose Provider", color = Muted)
                 }
             }
         )
