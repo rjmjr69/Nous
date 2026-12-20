@@ -61,7 +61,6 @@ android {
             // The release application IDs remain unchanged; only debug variants are isolated.
             applicationIdSuffix = ".test"
             versionNameSuffix = "-test"
-            resValue("string", "app_name", "NOUS Test")
             // Build debug/test APKs within the same size discipline as release builds.
             // Keep debuggable=true (the Android debug default); CI must retain R8 mappings.
             isMinifyEnabled = true
