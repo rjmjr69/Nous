@@ -103,3 +103,9 @@ The machine ledger validator enforces the following for every process_registry e
 - A queued workflow that has not yet received a job ID is not an active process record. Keep it in the relevant workstream checks with status pending and its workflow run ID; add it to process_registry only after a job is assigned.
 - A cancelled run that never received a job ID must not be represented as a GitHub Actions process_registry record. Preserve its history in the workstream notes instead of inventing a job ID or start time.
 
+
+
+## Jarvis runtime framework continuity rule — 2026-12-20
+
+The product remains NOUS/Jarvis. Before adding a new orchestration, identity or agent-session subsystem, consult [Jarvis runtime framework research](RESEARCH_JARVIS_RUNTIME_FRAMEWORKS_2026-12-20.md) and reuse established standards/SDKs where they fit. Google ADK Kotlin 2.2.0 is a candidate only; keep any evaluation isolated from main and working APKs. Preserve NOUS-owned Free Only, provider routing, owner access, tool authorization, verification, encrypted persistence and no-replay recovery. Do not treat framework state, remote agent IDs, cookies or model output as authority.
+
