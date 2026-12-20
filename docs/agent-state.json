@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-20T17:17:47.703Z",
+  "updated_at_utc": "2026-12-20T17:19:03.050Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -47,28 +47,28 @@
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV",
-        "status": "success",
-        "head_sha": "d3eb90eba5a390bd3f32c8c3710dd16e635d3872",
-        "run_id": "50591666953",
-        "note": "951 Full tests and 951 Lite tests; zero failures/errors/skips."
+        "status": "in_progress",
+        "head_sha": "4078191f5dd2cdd0aec9110aec952e6cd3d55e06",
+        "run_id": "50655554691",
+        "note": "Exact code source is unchanged by later docs-only commits; run is building current Build391 repair source."
       },
       {
         "name": "Process-death/no-replay",
-        "status": "success",
-        "head_sha": "d3eb90eba5a390bd3f32c8c3710dd16e635d3872",
-        "run_id": "50591666940"
+        "status": "in_progress",
+        "head_sha": "4078191f5dd2cdd0aec9110aec952e6cd3d55e06",
+        "run_id": "50655554611"
       },
       {
         "name": "Docs hygiene",
         "status": "success",
-        "head_sha": "d3eb90eba5a390bd3f32c8c3710dd16e635d3872",
-        "run_id": "50591666888"
+        "head_sha": "4078191f5dd2cdd0aec9110aec952e6cd3d55e06",
+        "run_id": "50655554592"
       },
       {
         "name": "Agent continuity",
         "status": "success",
-        "head_sha": "d3eb90eba5a390bd3f32c8c3710dd16e635d3872",
-        "run_id": "50591666933"
+        "head_sha": "4078191f5dd2cdd0aec9110aec952e6cd3d55e06",
+        "run_id": "50655554593"
       }
     ],
     "last_failed_head": {
@@ -83,7 +83,7 @@
       "continuity_conclusion": "success"
     },
     "artifacts": {
-      "status": "VERIFIED_EXACT_HEAD_DEBUG_APKS",
+      "status": "PRESERVED_PRIOR_HEAD_ONLY",
       "run_id": "50591666953",
       "artifact_id": "17352287491",
       "artifact_url": "https://github.com/rjmjr69/Nous/actions/runs/50591666953",
@@ -106,7 +106,8 @@
         "certificate_sha256": "553bd994d1065dea2c82ce3beb3bfe2e75bdab13ed4166a6ed0962171200e25e",
         "repeatable_across_ci_runners": false
       },
-      "previous_sha_artifacts_not_reusable": true
+      "previous_sha_artifacts_not_reusable": true,
+      "note": "The recorded APKs belong to prior source head d3eb90e and are not artifacts for the current repair. Do not reuse their hashes or offer them as repaired builds."
     },
     "owner_gates": [
       "Preserve Build380; do not uninstall or overwrite it.",
@@ -114,7 +115,7 @@
       "Require exact-head CI, review, artifact provenance and Galaxy S23 owner acceptance before merge/release."
     ],
     "next_action": "Complete independent Build391 security review and selective GUI reconciliation; obtain owner Galaxy S23 acceptance for first-run download/cancel/activation/runtime; configure a separate persistent development test key before promising repeatable CI APK updates. Preserve Build380 and do not merge/release before all gates.",
-    "code_head_before_ledger_commit": "d3eb90eba5a390bd3f32c8c3710dd16e635d3872",
+    "code_head_before_ledger_commit": "437a7fd4707f68ac8a3b3cc7a2348090365828ee",
     "ahead_behind": {
       "ahead": 131,
       "behind": 0
@@ -487,7 +488,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Complete exact-head Build391 Full/Lite CI and process-death/no-replay, inspect the new APK pair, and arrange the simple Galaxy S23 Q&A acceptance test. No merge until all gates and owner approval.",
+  "next_action": "Complete current Build391 Full/Lite CI and process-death/no-replay, inspect a newly built exact-source APK pair, then obtain Galaxy S23 ordinary-Q&A acceptance. Preserve Build380; do not merge.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
