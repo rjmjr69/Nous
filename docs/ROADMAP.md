@@ -1,3 +1,37 @@
+## Latest exact-head validation and independent review — 2026-12-20
+
+**PR #245:** https://github.com/rjmjr69/Nous/pull/245  
+**Branch:** `fix/build391-model-download-safety`  
+**Exact head:** `44c2adfc12e6483dceb665c9ee8c9a65878d472a`  
+**Base:** `main` at `40a2357c6f42c8086fbd89515502a6fa19c1250c`  
+**State:** Draft / unmerged. Build380 remains protected.
+
+### Exact-head CI on `44c2adfc12e6483dceb665c9ee8c9a65878d472a`
+- Android Full/Lite build, unit tests, lint, R8, APK assembly/size, SBOM and OSV: [run 50667761173](https://github.com/rjmjr69/Nous/actions/runs/50667761173) — SUCCESS.
+- Process-death/no-replay: [run 50667761300](https://github.com/rjmjr69/Nous/actions/runs/50667761300) — SUCCESS.
+- Docs hygiene: [run 50667761159](https://github.com/rjmjr69/Nous/actions/runs/50667761159) — SUCCESS.
+- Agent continuity: [run 50667761206](https://github.com/rjmjr69/Nous/actions/runs/50667761206) — SUCCESS.
+- Artifacts: APK archive [17382933368](https://github.com/rjmjr69/Nous/actions/runs/50667761173/artifacts/17382933368), diagnostics [17383193168](https://github.com/rjmjr69/Nous/actions/runs/50667761173/artifacts/17383193168), source [17382609174](https://github.com/rjmjr69/Nous/actions/runs/50667761173/artifacts/17382609174), supply-chain [17382569229](https://github.com/rjmjr69/Nous/actions/runs/50667761173/artifacts/17382569229). Artifact listing shows all available and not expired.
+- Android job log reports BUILD SUCCESSFUL, Full/Lite debug APKs assembled, CycloneDX SBOM created and OSV scan executed. Current run artifacts have not yet had their APK hashes/signing metadata independently inspected; do not reuse prior artifact hashes as if they belonged to this run.
+
+### CodeRabbit full review on exact head `44c2adfc12e6483dceb665c9ee8c9a65878d472a`
+- CodeRabbit completed a fresh review; overall merge risk **Moderate (3/5)** and security architecture risk **High**, with partial architecture coverage.
+- Four major findings to resolve before merge:
+  1. MainActivity's `free_only`, `speed` and `reasoning` routing modes set `automaticFallback=true`, potentially overriding the owner's saved fallback-off choice and sending chat/context to an eligible cloud successor after Nano fails. Free Only is a cost policy, not data-egress consent.
+  2. Penpot's fixed `com.aetherai.app://oauth/callback` does not match the `.test` debug and `.lite` package callback filters. Align client metadata, request URI, validator and manifest, or disable the affected OAuth flow.
+  3. Gemini Nano's request policy drops leading MODEL-role context; MainActivity prepends document/web/device/skill/resume context as non-user messages. Preserve bounded context in the actual request while retaining a valid leading USER turn and tool-transcript exclusions.
+  4. Deleting the active local model can clear its path but leave local fallback enabled, allowing an unaccepted retained starter artifact to be treated as ready. Clear fallback when no accepted model remains and track artifact acceptance separately.
+- Additional correctness/reliability findings: blocking downloader cancellation may wait for the 45-second timeout; model-file recovery races missing-path cleanup; New Chat can interrupt then fail to switch; tool execution traces can be lost on cancellation/early exits; transcript-size fallback retains empty provenance keys; a cancellation test does not prove persistence completed; unload status can be stale; OpenRouter OAuth callback delivery may not reach the initiating side-by-side package; verified starter bytes enter the ordinary model vault before runtime acceptance; Copy Chat may claim context was sent when Nano dropped it.
+- Conditional CI security finding: if a persistent development signing key is configured, the ordinary PR build workflow must not expose that key to PR-controlled Gradle execution. Current artifacts use ephemeral debug signing; no persistent key exposure is claimed for this run.
+- These are advisory review findings. Verify each fix against exact source, add regression tests, and rerun exact-head CI. Do not merge based only on green tests.
+
+### Outstanding acceptance
+- Issue #263 remains open for hands-free AICore-unavailable recovery and existing-model upgrade recovery.
+- Galaxy S23 acceptance of the exact candidate remains required for first-run download, local smoke inference, ordinary Q&A, multi-turn response, and AICore failure recovery.
+- Do not install over Build380, uninstall Build380, merge PR #245, or claim release readiness.
+
+---
+
 ## Live verified checkpoint — 2026-12-20 (Build391 / PR #245)
 
 **Branch:** `fix/build391-model-download-safety`  
