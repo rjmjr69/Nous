@@ -16,6 +16,8 @@ A candidate must demonstrate a measurable capability gain over the existing NOUS
 - The ADK and Koog test-only APKs have byte-identical ZIP entry contents. The current PR diff changes only test dependencies, test code and documentation, so Koog is not present in the production APK at this scope.
 - The current test only builds a graph; that is insufficient to demonstrate orchestration value. This commit adds `agents-test:1.4.0` and an actual deterministic tool-call test whose tool wrapper blocks side effects until the NOUS owner-approval gate returns true. It also pins test-only Jackson to 2.21.7 and OpenTelemetry API/context to 1.67.0. Exact-head CI is pending.
 
+- Exact-head CI run [50593250421](https://github.com/rjmjr69/Nous/actions/runs/50593250421) exercised 878 Full unit tests and exposed one spike-test harness failure: Koog's mock tool executor could not resolve the test tool Args serializer because the app module had not applied the Kotlin serialization compiler plugin. This is a test setup gap, not a NOUS approval-gate failure. The isolated spike now applies Kotlin serialization plugin 2.4.21 at the app module; rerun Full/Lite, lint, APK and OSV gates before treating the tool test as passing.
+
 ## What Koog could add to NOUS
 
 - Kotlin Multiplatform agent strategies and graph nodes, subgraphs, conditional/parallel routing, tool calls, retries and error handling, with a provider-neutral prompt-executor boundary.
