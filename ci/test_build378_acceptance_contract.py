@@ -85,6 +85,9 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         self.assertIn("resolveStarterModelRedirect", provider)
         self.assertIn("requestUrl = resolveStarterModelRedirect(requestUrl, location)", provider)
         self.assertNotIn("instanceFollowRedirects = true", provider)
+        self.assertGreaterEqual(main_activity.count("ConversationSwitchCoordinator.cancelReplyAndSave"), 2)
+        self.assertIn("conversationSwitchMutex.withLock", main_activity)
+        self.assertIn("if (isSwitchingConversation) return", main_activity)
     def test_candidate_build_identity_is_build391_and_preserves_build381_recovery_base(self):
         gradle = source("AetherAI/app/build.gradle.kts")
         changelog = source("AetherAI/BUILD391_CHANGELOG.md")
