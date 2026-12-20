@@ -1,3 +1,9 @@
+## Jarvis runtime framework direction (2026-12-20)
+
+NOUS remains the Jarvis product and trusted control plane. A framework may be evaluated as a replaceable workflow engine, but it must not take over owner authority, Free Only enforcement, provider routing, Android permissions, tool approvals, verification, task recovery or memory/privacy policy.
+
+The current candidate is Google ADK for Kotlin 2.2.0, subject to a separate compatibility and security spike. See [Jarvis runtime framework research](docs/RESEARCH_JARVIS_RUNTIME_FRAMEWORKS_2026-12-20.md). No framework migration is approved yet.
+
 # NOUS
 
 NOUS is a local-first, free-first Android assistant that combines conversational help with owner-authorized task execution. Its priorities are privacy, least privilege, transparent tool use, reliable recovery and a minimal conversation-first interface.
