@@ -33,3 +33,8 @@ Existing foundations include `OwnerAccessController`, encrypted `SecureKeyVault`
 - `AetherAI/app/src/test/java/com/aetherai/app/agent/ExternalAgentSessionStoreTest.kt`
 - Android Full/Lite CI and docs/continuity gates on the exact feature-branch head.
 - Physical-device checks remain required for WebView cookie persistence and actual provider login/session renewal.
+
+
+## Reassessment — 2026-12-20
+
+This ADR's encrypted metadata-store ideas remain provisional, but its WebView cookie-hint implementation is not the preferred identity path. The broader Jarvis framework research now directs NOUS to reuse AppAuth-Android / OAuth-OIDC / PKCE for provider identity and A2A/MCP SDKs for agent/tool interoperability. Cookie presence must never be authentication. The ADR does not authorize a bespoke identity framework or production wiring; reconcile the candidate PR with [Jarvis runtime framework research](../RESEARCH_JARVIS_RUNTIME_FRAMEWORKS_2026-12-20.md) and validate the ADK Kotlin 2.2.0 candidate separately.
