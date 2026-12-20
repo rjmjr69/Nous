@@ -104,4 +104,12 @@ class ProviderStartupSelectionPolicyTest {
         )
     }
 
+    @Test
+    fun localModelPickerDoesNotAdvertiseUnimplementedDownloadModels() {
+        assertEquals(
+            listOf("auto-local"),
+            ProviderCatalog.byId("local_device").presetModels.map { it.id }
+        )
+    }
+
 }
