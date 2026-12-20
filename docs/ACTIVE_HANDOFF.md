@@ -1,3 +1,27 @@
+## Live repair checkpoint — 2026-12-20
+
+**Owner-reported Build391 regression:** Galaxy S23 downloaded the pinned Qwen3 starter successfully but normal Q&A returned `Android AICore could not be initialized on this device.` Other model entries appeared selectable despite having no implemented verified download.
+
+**Repair candidate:** `fix/build391-autoready-catalog-20261220`, stacked on PR #245 / Build391. Source checkpoint before docs: `1f3a338e6f60894e52f62c449f144cab5cc378cd`. PR #245 remains Draft/unmerged; Build380 remains protected.
+
+### Confirmed source diagnosis and implementation
+- Existing `QuotaAwareRouter` already advances after eligible `ProviderException.isFallbackEligible` failures and refuses streaming replay after any chunk. Do not replace it.
+- Build391's separate `.test` package does not inherit Build380 credentials/settings. If AICore fails and no cloud route is configured, the only possible immediate answer route is a successfully initialized local model.
+- Before this repair, Qwen download success refreshed the file list but deliberately left the file unselected and local fallback disabled. It told the owner to visit Settings and tap **Use**.
+- The repair now initializes the existing Full LiteRT-LM engine after the verified download. It only then persists the model path and enables the existing local fallback route. If initialization fails, it leaves the model inactive and reports the actual runtime failure.
+- The manual **Use** action now enables local fallback too.
+- The selectable local model picker no longer lists unimplemented Gemma/Qwen IDs. The model guide now states that Qwen3 0.6B INT4 is the sole verified direct download; all other guide entries are import-only reference information. The Qwen row's name, exact filename and size now match the pinned 347 MB artifact.
+- Added a regression test for the local model picker.
+
+### Gates and next action
+- **Not yet validated:** exact-head Full/Lite tests, lint/R8, APK size, SBOM/OSV, process-death/no-replay, docs hygiene and continuity on the repair branch.
+- No APK is available or claimed from this repair yet. Do not install it until exact-head artifacts are produced and inspected.
+- After CI passes, verify the candidate APK package/version/hash/signature, then perform a simple ordinary Q&A test on the Galaxy S23 without opening Settings or manually activating a model.
+- If runtime initialization fails on-device, preserve the file and report the actual backend failure; do not mark the model ready or silently use paid routes.
+- Preserve Free Only, saved provider preferences, owner authorization and streaming no-replay. Keep Build380 installed. Do not merge without owner approval and all gates.
+
+---
+
 ## Live checkpoint — 2026-12-20 07:34 UTC
 
 **PR #245 / Build391:** branch `fix/build391-model-download-safety`; exact code head `d3eb90eba5a390bd3f32c8c3710dd16e635d3872`; base main `40a2357c6f42c8086fbd89515502a6fa19c1250c` (131 ahead, 0 behind). Draft, unmerged, and still blocked on independent review and owner acceptance.
