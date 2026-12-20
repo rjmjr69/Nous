@@ -35,3 +35,11 @@ Do not invent state or claim to have checked it. Use the latest committed `docs/
 The owner should only need to say: **Continue NOUS.**
 
 That phrase means: recover live state, resume unfinished work, keep independent workstreams moving, checkpoint progress, and continue toward verified merges and release artifacts. It is not a request for a status-only response.
+
+
+## Jarvis framework research and free-first implementation rule (2026-12-20)
+
+When continuing NOUS framework, identity, external-agent or runtime work, read [Jarvis runtime framework research](RESEARCH_JARVIS_RUNTIME_FRAMEWORKS_2026-12-20.md). Do not dismiss framework research or build a replacement by default. Evaluate mature open-source/Android-native systems and standards first.
+
+NOUS remains Jarvis. A candidate framework such as Google ADK Kotlin 2.2.0 may be evaluated only as a replaceable workflow engine. Never let it replace NOUS owner authority, Free Only policy, provider router, Android capability layer, scoped approvals, trusted tool dispatch, independent verification, task recovery, memory/privacy rules or UI. Preserve current working builds and active workstreams. Any framework integration must start on an isolated branch and pass exact-head Full/Lite, size, dependency/license/SBOM/OSV, Free Only, security, process-death and device gates before production consideration.
+
