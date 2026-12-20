@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-20T02:35:41.095Z",
+  "updated_at_utc": "2026-12-20T02:48:46.223Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -447,7 +447,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Create a separate, isolated ADK Kotlin 2.2.0 compatibility spike from current main/approved checkpoint. Test core-only dependency resolution and a deterministic workflow adapter against existing NOUS provider routing, trusted tools and Free Only. Compare Full/Lite build, DEX/APK size, dependencies/SBOM/OSV and process-death recovery. Keep Jarvis and the current engine authoritative; do not merge framework dependencies or PR #246 identity code without exact-head validation, independent review and owner device acceptance.",
+  "next_action": "Finish exact-head Full/Lite CI for PR #246, ADK spike PR #247 and Koog spike PR #248. Inspect dependency resolution, APK/DEX size, SBOM/license/OSV and test output. Compare both frameworks against the current NOUS runtime; do not migrate unless a measurable net benefit is proven. Reconcile PR #246 with existing SecureKeyVault, LinkedProviderAccount, AgentJobStore and task checkpoints. Fix OpenRouter PKCE identity/state/callback/quota issues in #249. Keep Jarvis authority, Free Only and Build380 unchanged; no merges without independent review and owner acceptance.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -615,7 +615,7 @@
       "AGENTS.md"
     ]
   },
-  "next": "Create a separate, isolated ADK Kotlin 2.2.0 compatibility spike from current main/approved checkpoint. Test core-only dependency resolution and a deterministic workflow adapter against existing NOUS provider routing, trusted tools and Free Only. Compare Full/Lite build, DEX/APK size, dependencies/SBOM/OSV and process-death recovery. Keep Jarvis and the current engine authoritative; do not merge framework dependencies or PR #246 identity code without exact-head validation, independent review and owner device acceptance.",
+  "next": "Finish exact-head Full/Lite CI for PR #246, ADK spike PR #247 and Koog spike PR #248. Inspect dependency resolution, APK/DEX size, SBOM/license/OSV and test output. Compare both frameworks against the current NOUS runtime; do not migrate unless a measurable net benefit is proven. Reconcile PR #246 with existing SecureKeyVault, LinkedProviderAccount, AgentJobStore and task checkpoints. Fix OpenRouter PKCE identity/state/callback/quota issues in #249. Keep Jarvis authority, Free Only and Build380 unchanged; no merges without independent review and owner acceptance.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -1772,8 +1772,8 @@
   },
   "latest_owner_update": {
     "date": "2026-12-20",
-    "summary": "Owner reaffirmed NOUS is Jarvis and directed deep research into established systems/frameworks, explicitly allowing a new framework if evidence justifies it. Free-first is the top priority. Research found ADK Kotlin 2.2.0 as the leading Android-native workflow engine candidate, with MCP/A2A/AppAuth as protocol/identity layers. A separate compatibility spike is next; no production migration is approved.",
-    "exact_head_validation": "research documents committed; final docs/CI revalidation pending"
+    "summary": "Owner confirmed NOUS must remain Jarvis, directed deep research into existing systems/frameworks, allowed a new framework if evidence supports it, and set Free Only as top priority. Research docs updated across repository governance/design/handoff and Dropbox Paper. ADK Kotlin 2.2.0 and Koog 1.4.0 are in separate Draft compatibility spikes; Kiora and other candidates were evaluated. OpenRouter auth findings tracked in issue #249.",
+    "exact_head_validation": "Docs are committed on PR #246 branch. Exact-head Full/Lite revalidation is pending after documentation updates."
   },
   "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
   "handset_compatibility_research": {
@@ -1837,10 +1837,10 @@
     {
       "pr": 246,
       "branch": "feature/persistent-external-agent-sessions",
-      "head_sha": "7b446edaaedca999f9ae34e48f2c84a9b75de81d",
+      "head_sha": "508d68b66a07a6bec91074b9a4e2b3a888520cd6",
       "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
-      "status": "draft_framework_reassessment_and_exact_head_validation_pending",
-      "summary": "Provisional owner-scoped external-agent session metadata foundation. Reassess identity path against AppAuth/OIDC + MCP/A2A standards and Jarvis runtime framework research before wiring/merging. WebView cookie hint is non-authoritative and may be removed.",
+      "status": "draft_research_aligned_validation_pending",
+      "summary": "Provisional owner-scoped external-agent session metadata foundation. Reconcile with existing SecureKeyVault, LinkedProviderAccount, AgentJobStore and task checkpoints; AppAuth/OIDC + MCP/A2A standards. WebView cookie hint is non-authoritative and may be removed.",
       "tests": [
         "AetherAI/app/src/test/java/com/aetherai/app/agent/ExternalAgentSessionStoreTest.kt"
       ],
@@ -1851,41 +1851,95 @@
       ],
       "gates": [
         "Exact-head Full/Lite CI",
+        "Process-death/no-replay",
         "Docs hygiene",
         "Agent continuity",
         "Independent security review",
-        "AppAuth/OIDC identity design",
-        "A2A/MCP interoperability validation",
         "Owner device acceptance"
+      ]
+    },
+    {
+      "pr": 247,
+      "branch": "research/adk-kotlin-2.2-jarvis-spike",
+      "head_sha": "1d7f3d429bf84a047d1a428e9563e6f0dda9aced",
+      "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+      "status": "draft_exact_head_validation_in_progress",
+      "summary": "Core-only Google ADK Kotlin 2.2.0 dependency compatibility and deterministic no-model graph execution spike. No production migration or model provider integration.",
+      "tests": [
+        "AetherAI/app/src/test/java/com/aetherai/app/agent/AdkWorkflowSpikeTest.kt"
+      ],
+      "gates": [
+        "Full/Lite tests/lint/assembly",
+        "Dependency tree and APK/DEX size",
+        "SBOM/license/OSV",
+        "Free Only/model-router adapter",
+        "Secure persistence/no-replay",
+        "Device acceptance"
+      ]
+    },
+    {
+      "pr": 248,
+      "branch": "research/koog-1.4-jarvis-spike",
+      "head_sha": "76a73b6a33abd66293e163e3e80e6f4ecd67ed21",
+      "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+      "status": "draft_exact_head_validation_in_progress",
+      "summary": "JetBrains Koog 1.4.0 stable-core dependency and deterministic graph construction comparison spike. No provider add-ons or production migration.",
+      "tests": [
+        "AetherAI/app/src/test/java/com/aetherai/app/agent/KoogWorkflowSpikeTest.kt"
+      ],
+      "gates": [
+        "Full/Lite tests/lint/assembly",
+        "Android target verification",
+        "Dependency tree and APK/DEX size",
+        "SBOM/license/OSV",
+        "Maintenance/feature roadmap review"
       ]
     }
   ],
   "persistent_external_agent_identity": {
     "pr": 246,
     "branch": "feature/persistent-external-agent-sessions",
-    "head_sha": "7b446edaaedca999f9ae34e48f2c84a9b75de81d",
+    "head_sha": "508d68b66a07a6bec91074b9a4e2b3a888520cd6",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "status": "PROVISIONAL_REASSESSMENT_REQUIRED",
-    "security_boundary": "No raw subject, cookies, passwords, OAuth codes, PKCE verifiers, access/refresh tokens, API keys or approval grants stored in session registry. Cookie presence is never authentication. Provider identity and remote session must be revalidated before resume.",
-    "next": "Reassess WebView cookie hint against AppAuth native OAuth/OIDC + PKCE and A2A/MCP standards; preserve owner-scoped encrypted metadata only if needed. No provider adapter or Agent Connections UI until the framework spike and provider API research establish the integration."
+    "security_boundary": "NOUS retains owner authority. Do not store raw provider subjects, cookies, passwords, OAuth codes, PKCE verifiers, access/refresh tokens, API keys or approval grants in the session registry. Cookie presence is never authentication. Reuse existing encrypted account/job stores where sufficient.",
+    "next": "Reconcile the registry with LinkedProviderAccount and AgentJobStore/task checkpoints; use native provider auth and A2A/MCP. Resolve OpenRouter user_id/state/callback/quota gaps under issue #249."
   },
   "jarvis_runtime_framework_research": {
     "document": "docs/RESEARCH_JARVIS_RUNTIME_FRAMEWORKS_2026-12-20.md",
-    "status": "RESEARCH_COMPLETE_SPIKE_NOT_STARTED",
-    "owner_direction": "NOUS remains Jarvis. Research and test existing systems; do not recreate the wheel or dismiss a new framework if evidence supports it. Free-first is mandatory.",
-    "candidate": "Google ADK for Kotlin 2.2.0 (Apache-2.0; release 2026-12-18)",
-    "architecture": "Jarvis remains product and trusted control plane; ADK may be a replaceable workflow engine only. MCP for tools/context; A2A for remote agents; AppAuth/Custom Tabs + PKCE for provider identity.",
-    "gates": [
-      "Isolated dependency compatibility spike",
-      "Deterministic workflow and tool adapter tests",
-      "Free Only / existing NOUS model router integration",
-      "SecureKeyVault-backed session persistence",
-      "Process-death no-replay",
-      "Full/Lite APK and DEX size budgets",
-      "SBOM/license/OSV",
-      "Physical Galaxy S23 and lower-capability device validation"
+    "status": "SIDE_BY_SIDE_SPIKES_ACTIVE_VALIDATION_PENDING",
+    "owner_direction": "NOUS remains Jarvis. Deeply research and test established frameworks; do not recreate the wheel or dismiss new frameworks without evidence. Free-first is mandatory.",
+    "candidates": [
+      "Google ADK Kotlin 2.2.0",
+      "JetBrains Koog 1.4.0",
+      "Kiora 0.3.0-SNAPSHOT architecture reference",
+      "LangGraph4j 1.9.14 JVM fallback benchmark",
+      "Spring AI Agent experimental server-side"
     ],
-    "next": "Create a separate ADK Kotlin 2.2.0 spike branch; pin released artifact, test core-only dependency with current NOUS tool/router interfaces, compare Full/Lite build/size and preserve production runtime unchanged.",
-    "current_branch_head": "7b446edaaedca999f9ae34e48f2c84a9b75de81d"
+    "architecture": "Jarvis remains product and trusted control plane; any framework is a replaceable workflow engine only. MCP for tools/context; A2A for remote agents; AppAuth/Custom Tabs + PKCE for standard OIDC providers; preserve provider-specific OpenRouter PKCE flow.",
+    "gates": [
+      "Exact-head Full/Lite CI",
+      "Dependency resolution and Android target",
+      "APK/DEX size and performance",
+      "SBOM/license/OSV",
+      "Free Only and provider-router adapter",
+      "SecureKeyVault-backed persistence",
+      "Process-death no-replay",
+      "Independent security review",
+      "Galaxy S23 and lower-capability device validation"
+    ],
+    "next": "Complete ADK PR #247 and Koog PR #248 compatibility spikes, compare both against current NOUS runtime, then select only if net benefit is demonstrated. Keep Build380 and production engine unchanged."
+  },
+  "openrouter_identity_hardening": {
+    "issue": 249,
+    "status": "OPEN_RESEARCH_AND_REMEDIATION_PENDING",
+    "findings": [
+      "Current OpenRouter exchange drops provider user_id",
+      "Linked account is mislabeled as Google",
+      "OAuth state comparison trims and uses ordinary equality",
+      "Custom aetherai:// callback support needs provider/device verification",
+      "Free Only quota semantics for openrouter/free alias need confirmation"
+    ],
+    "next": "Fix exact constant-time state validation, preserve a privacy-preserving user_id hash, verify callback support, and preserve zero-price/BYOK/free-only controls."
   }
 }
