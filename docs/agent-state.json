@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-20T17:31:38.849Z",
+  "updated_at_utc": "2026-12-20T18:00:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -39,39 +39,39 @@
     "pr": 245,
     "url": "https://github.com/rjmjr69/Nous/pull/245",
     "branch": "fix/build391-model-download-safety",
-    "head_sha": "2330a0c3118ad8b1d8f8d28ff20ee1e34fff7e29",
+    "head_sha": "f9242e0b205ff7ed9a516fb6636392374ec6c239",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
-    "purpose": "Build391 recovery candidate with verified Qwen3 starter, automatic runtime-tested local fallback activation, safe model lifecycle and conversation recovery.",
+    "purpose": "Build391 recovery candidate with runtime-tested Qwen3 starter plus owner-requested external download links for larger LiteRT-LM models.",
     "status": "BLOCKED",
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV",
         "status": "pending",
-        "head_sha": "2330a0c3118ad8b1d8f8d28ff20ee1e34fff7e29",
+        "head_sha": "f9242e0b205ff7ed9a516fb6636392374ec6c239",
         "run_id": null,
-        "note": "New guide/catalog and test corrections are not validated by prior-head runs; fresh exact-head checks required."
+        "note": "New larger-model links, device-tier changes and regression tests require fresh exact-head validation; earlier APKs do not validate this source."
       },
       {
         "name": "Process-death/no-replay",
         "status": "pending",
-        "head_sha": "2330a0c3118ad8b1d8f8d28ff20ee1e34fff7e29",
+        "head_sha": "f9242e0b205ff7ed9a516fb6636392374ec6c239",
         "run_id": null,
-        "note": "New guide/catalog and test corrections are not validated by prior-head runs; fresh exact-head checks required."
+        "note": "New larger-model links, device-tier changes and regression tests require fresh exact-head validation; earlier APKs do not validate this source."
       },
       {
         "name": "Docs hygiene",
         "status": "pending",
-        "head_sha": "2330a0c3118ad8b1d8f8d28ff20ee1e34fff7e29",
+        "head_sha": "f9242e0b205ff7ed9a516fb6636392374ec6c239",
         "run_id": null,
-        "note": "New guide/catalog and test corrections are not validated by prior-head runs; fresh exact-head checks required."
+        "note": "New larger-model links, device-tier changes and regression tests require fresh exact-head validation; earlier APKs do not validate this source."
       },
       {
         "name": "Agent continuity",
         "status": "pending",
-        "head_sha": "2330a0c3118ad8b1d8f8d28ff20ee1e34fff7e29",
+        "head_sha": "f9242e0b205ff7ed9a516fb6636392374ec6c239",
         "run_id": null,
-        "note": "New guide/catalog and test corrections are not validated by prior-head runs; fresh exact-head checks required."
+        "note": "New larger-model links, device-tier changes and regression tests require fresh exact-head validation; earlier APKs do not validate this source."
       }
     ],
     "last_failed_head": {
@@ -117,8 +117,8 @@
       "Do not install candidate over Build380; verify signing identity and package/version metadata first.",
       "Require exact-head CI, review, artifact provenance and Galaxy S23 owner acceptance before merge/release."
     ],
-    "next_action": "Complete independent Build391 security review and selective GUI reconciliation; obtain owner Galaxy S23 acceptance for first-run download/cancel/activation/runtime; configure a separate persistent development test key before promising repeatable CI APK updates. Preserve Build380 and do not merge/release before all gates.",
-    "code_head_before_ledger_commit": "2330a0c3118ad8b1d8f8d28ff20ee1e34fff7e29",
+    "next_action": "Run exact-head Full/Lite tests, lint/R8, APK assembly/size, SBOM/OSV, process-death, docs hygiene and continuity. Inspect new artifacts only after all gates pass; then test Qwen2.5 1.5B import and inference on Galaxy S23.",
+    "code_head_before_ledger_commit": "f9242e0b205ff7ed9a516fb6636392374ec6c239",
     "ahead_behind": {
       "ahead": 131,
       "behind": 0
@@ -2111,9 +2111,9 @@
     "branch": "fix/build391-model-download-safety",
     "stacked_on_pr": 245,
     "issue": 263,
-    "code_head": "2330a0c3118ad8b1d8f8d28ff20ee1e34fff7e29",
+    "code_head": "f9242e0b205ff7ed9a516fb6636392374ec6c239",
     "status": "IMPLEMENTED_AWAITING_EXACT_HEAD_VALIDATION",
-    "purpose": "Make verified Qwen3 starter model runtime-ready without a Settings Use step; truthfully remove non-actionable local model picker entries.",
+    "purpose": "Restore actionable model downloads while offering a larger Qwen2.5 1.5B Q8 LiteRT-LM model for 8 GB phones.",
     "changes": [
       "After exact size/SHA verification, initialize the Full LiteRT-LM engine and run one local-only smoke prompt through LocalDeviceProvider; only a non-empty response persists the model path and enables existing local fallback.",
       "If runtime initialization fails, leave the model inactive and report the failure.",
@@ -2122,7 +2122,10 @@
       "Add regression coverage for the local model picker.",
       "If local runtime initialization or smoke inference fails, await LocalEngineHolder.unloadAndWait in a NonCancellable cleanup section before leaving the model inactive.",
       "Corrected first CI compile failures: removed an out-of-scope localFallbackEnabled reference from the imported-model row and closed the download Result.onSuccess/catch scopes.",
-      "Remove non-downloadable model rows from the visible guide; show only the verified Qwen3 starter and generic Import path. Update stale tests to accept auto-local and reject removed Gemma model IDs."
+      "Remove non-downloadable model rows from the visible guide; show only the verified Qwen3 starter and generic Import path. Update stale tests to accept auto-local and reject removed Gemma model IDs.",
+      "Add external browser download links for official Gemma 3 1B INT4 and Apache-2.0 Qwen2.5 1.5B Q8 .litertlm artifacts; return to NOUS and import after browser download.",
+      "Recommend Qwen2.5 1.5B for 8 GB RAM devices; raise Gemma 4 E2B guidance to 12 GB+ rather than recommending it for an 8 GB phone.",
+      "Add UI guidance that external download does not guarantee runtime compatibility; preserve import preflight and require device acceptance."
     ],
     "invariants": [
       "Reuse existing QuotaAwareRouter and ProviderRouteOptimizer; no new provider framework.",
@@ -2136,12 +2139,12 @@
       "process_death_no_replay": "pending",
       "docs_hygiene": "pending",
       "continuity": "pending",
-      "artifact": "not_built",
+      "artifact": "not_built_for_new_head",
       "galaxy_s23": "pending"
     },
-    "next_action": "Run exact-head Full/Lite CI and process-death/no-replay on the verified-only model guide and corrected tests. Inspect artifacts only after all gates pass.",
+    "next_action": "Run all exact-head CI gates on the new download-link/catalog code, inspect the resulting APK/signature/provenance, then perform Galaxy S23 import and multi-turn inference acceptance.",
     "pr": 245,
-    "pr_head": "2330a0c3118ad8b1d8f8d28ff20ee1e34fff7e29",
+    "pr_head": "f9242e0b205ff7ed9a516fb6636392374ec6c239",
     "run_ids": {}
   }
 }
