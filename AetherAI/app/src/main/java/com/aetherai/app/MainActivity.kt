@@ -10982,7 +10982,7 @@ private fun GuestSessionTopBar(remainingSeconds: Long, onEnd: () -> Unit) {
 }
 
 @Composable
-private fun ChatTopBar(title:String,hasMessages:Boolean,isExpandedprivate fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,routingMode:String="auto",onSelectRoutingMode:(String)->Unit={},onNewChat:()->Unit,onHistory:()->Unit,onNavigateTab:(String)->Unit,onSettings:()->Unit,onCopyChat:()->Unit,onExport:()->Unit,onLock:()->Unit={},onGrantGuest:()->Unit={},onToggleExpand:()->Unit) {
+private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,routingMode:String="auto",onSelectRoutingMode:(String)->Unit={},onNewChat:()->Unit,onHistory:()->Unit,onNavigateTab:(String)->Unit,onSettings:()->Unit,onCopyChat:()->Unit,onExport:()->Unit,onLock:()->Unit={},onGrantGuest:()->Unit={},onToggleExpand:()->Unit) {
     val ui = LocalNousUi.current
     var menu by remember { mutableStateOf(false) }
     Column(
@@ -11079,7 +11079,10 @@ private fun ChatTopBar(title:String,hasMessages:Boolean,isExpandedprivate fun Ch
     }
 }
 
-   onSettings: () -> Unit,
+@Composable
+private fun Header(
+    title: String,
+    onSettings: () -> Unit,
     canExport: Boolean = false,
     onExport: () -> Unit = {},
     onCopyChat: () -> Unit = {},
