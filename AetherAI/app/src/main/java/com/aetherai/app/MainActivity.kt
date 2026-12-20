@@ -10333,8 +10333,42 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                     }
 
                     Text("Available Model Downloads", color = OnInk, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    LocalDeviceProvider.recommendedCatalog.filter { it.downloadUrl != null }.forEach { tier ->
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(Ink, RoundedCornerShape(10.dp))
+                                .padding(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                if (tier.id == "qwen2.5-1.5b") "${tier.name} · Recommended larger option" else tier.name,
+                                color = if (tier.id == "qwen2.5-1.5b") Cyan else OnInk,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                "${tier.approxSizeLabel} · Minimum RAM: ${tier.minTotalRamGb} GB+",
+                                color = OnInk,
+                                fontSize = 11.sp
+                            )
+                            Text(tier.capabilities, color = Muted, fontSize = 11.sp)
+                            OutlinedButton(
+                                onClick = {
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(tier.downloadUrl)))
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 5.dp)
+                            ) {
+                                Text("Download ${tier.name}", color = Cyan, fontSize = 11.sp)
+                            }
+                            tier.downloadNote?.let { note ->
+                                Text(note, color = Muted, fontSize = 10.sp, lineHeight = 14.sp)
+                            }
+                        }
+                    }
                     Text(
-                        "Qwen3 0.6B INT4 is the only model with a verified direct Download action in NOUS. Other model downloads are not listed because NOUS does not have verified direct sources for them. If you already have a compatible .litertlm file, use Import; NOUS checks its format, size and storage requirements before installation.",
+                        "Downloads open the model host in your browser. After the .litertlm file finishes downloading, return to NOUS and tap Import an existing model. Import checks available storage and model-file constraints; a successful download alone does not guarantee that a model will initialize on this phone.",
                         color = Muted,
                         fontSize = 11.sp,
                         lineHeight = 15.sp
