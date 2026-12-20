@@ -387,3 +387,15 @@ Build318 is now merged to main through PR #69. The encrypted DataStore action jo
 ## December 11, 2026 — merged implementation status
 
 Build318 is in main: the encrypted DataStore action journal is wired into AgentToolRegistry. Consequential dispatch persists DISPATCH_STARTED before handler entry, rechecks owner/guest/permission state, blocks unresolved replay and records CONFIRMED_SUCCEEDED only after independent verification. The owner Tasks view exposes a metadata-only review queue for DISPATCH_STARTED/OUTCOME_UNKNOWN. Build319 adds immutable authorization-envelope-bound provenance acknowledgement; UNKNOWN origin/sensitivity and SECRET remain hard blocks. Build321 process-death proof remains pending; do not claim crash-proof behavior until the host force-stop/new-PID/no-replay test passes.
+
+
+## 2026-12-20 framework research addendum — Jarvis remains authoritative
+
+Do not interpret the original “native Kotlin engine” design as a ban on evaluating established frameworks. Owner direction is to research, test and learn before recreating existing capabilities. Google ADK Kotlin 2.2.0 is the leading Android-native workflow-engine candidate, but remains unselected pending an isolated spike.
+
+If adopted, ADK is only an execution substrate behind a replaceable adapter. NOUS remains the authority for owner session, Free Only, model/provider routing, capability resolution, tool allowlists, task IDs, scoped one-time approvals, permissions, idempotency, verification, audit and recovery. ADK workflow state is not the source of truth for side effects or approval grants. Its Room-backed session store must not hold private data unless at-rest encryption and key management are independently established. Do not expose its arbitrary file/command EnvironmentToolset to Jarvis by default.
+
+MCP is the tool/context protocol; A2A is the remote-agent delegation protocol; AppAuth/Custom Tabs + PKCE is the native OAuth/OIDC identity path. The existing engine remains until the ADK spike proves lower maintenance or better capability without violating Free Only, security, Full/Lite size, performance or recovery requirements.
+
+See [Jarvis runtime framework research (2026-12-20)](RESEARCH_JARVIS_RUNTIME_FRAMEWORKS_2026-12-20.md) for detailed comparison and acceptance tests.
+
