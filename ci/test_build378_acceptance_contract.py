@@ -67,6 +67,13 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         self.assertTrue(debug_name.exists(), "debug app name must be declared in a source resource")
         if debug_name.exists():
             self.assertIn('<string name="app_name">NOUS Test</string>', debug_name.read_text(encoding="utf-8"))
+    def test_starter_model_download_uses_bounded_allowlisted_redirects(self):
+        provider = source("AetherAI/app/src/main/java/com/aetherai/app/data/LocalDeviceProvider.kt")
+        self.assertIn("instanceFollowRedirects = false", provider)
+        self.assertIn("for (redirectCount in 0..5)", provider)
+        self.assertIn("downloadNetwork.openConnection(requestUrl)", provider)
+        self.assertIn("isStarterModelRedirectAllowed", provider)
+        self.assertNotIn("instanceFollowRedirects = true", provider)
     def test_candidate_build_identity_is_build391_and_preserves_build381_recovery_base(self):
         gradle = source("AetherAI/app/build.gradle.kts")
         changelog = source("AetherAI/BUILD391_CHANGELOG.md")
