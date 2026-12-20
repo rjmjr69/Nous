@@ -128,7 +128,7 @@ class LocalDeviceProviderTest {
     }
     @Test
     fun starterModelRedirectLocationsAreResolvedAndValidated() {
-        val initial = java.net.URL("https://huggingface.co/litert-community/model")
+        val initial = java.net.URI("https://huggingface.co/litert-community/model").toURL()
         val relative = LocalDeviceProvider.resolveStarterModelRedirect(initial, "model?download=true")
         assertTrue(relative.toExternalForm() == "https://huggingface.co/litert-community/model?download=true")
         val approved = LocalDeviceProvider.resolveStarterModelRedirect(initial, "https://transfer.xethub.hf.co/signed/model")
