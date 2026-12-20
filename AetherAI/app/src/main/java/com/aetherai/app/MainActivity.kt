@@ -10995,7 +10995,7 @@ private fun GuestSessionTopBar(remainingSeconds: Long, onEnd: () -> Unit) {
 }
 
 @Composable
-private fun ChatTopBar(title:String,hasMessages:Boolean,isExpandedprivate fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,routingMode:String="auto",onSelectRoutingMode:(String)->Unit={},responseTextScale:Float=1f,onSetResponseTextScale:(Float)->Unit={},onNewChat:()->Unit,onHistory:()->Unit,onNavigateTab:(String)->Unit,onSettings:()->Unit,onCopyChat:()->Unit,onExport:()->Unit,onLock:()->Unit={},onGrantGuest:()->Unit={},onToggleExpand:()->Unit) {
+private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,routingMode:String="auto",onSelectRoutingMode:(String)->Unit={},responseTextScale:Float=1f,onSetResponseTextScale:(Float)->Unit={},onNewChat:()->Unit,onHistory:()->Unit,onNavigateTab:(String)->Unit,onSettings:()->Unit,onCopyChat:()->Unit,onExport:()->Unit,onLock:()->Unit={},onGrantGuest:()->Unit={},onToggleExpand:()->Unit) {
     val ui = LocalNousUi.current
     var menu by remember { mutableStateOf(false) }
     Column(
