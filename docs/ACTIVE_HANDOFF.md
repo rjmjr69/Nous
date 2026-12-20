@@ -1,5 +1,42 @@
 # Build381 recovery checkpoint — 2026-12-18
 
+## Current live checkpoint — 2026-12-20 03:48 UTC
+
+**Active candidate:** PR #245, branch `fix/build391-model-download-safety`, code head `f376e4396afd1cbd7c12a0b88b87f2a352b431a1`, base main `40a2357c6f42c8086fbd89515502a6fa19c1250c` (105 commits ahead, 0 behind). Draft; GitHub reports mergeable, but no approval or merge authorization. Mainline remains Build378 / 1.10.324 / versionCode 378.
+
+### Build391 exact-head validation — PASS
+- Android run `50576057132`: Full 927 tests, Lite 927 tests; zero failures/errors/skips. Full/Lite lint, R8, APK assembly, size gates and SBOM generation passed.
+- Process-death run `50576057108`: passed. Report artifact `17345503017`; the Lite debug package was derived from AGP metadata as `com.aetherai.app.lite.test`. After force-stop/restart, the duplicate attempt was marked replay/unavailable and handler_count remained 1.
+- Docs hygiene `50576057163`: passed. Agent Continuity `50576057180`: passed.
+- Full APK: 31,553,578 bytes, SHA-256 `c7338e37232fc9c7f23770003d4ae2810408254caaad409f7e618c6083f0369e`, package `com.aetherai.app.test`.
+- Lite APK: 10,955,394 bytes, SHA-256 `c9b3521dc4c37c1be763d029109009e39136d556d481189187f771000eabf9de`, package `com.aetherai.app.lite.test`.
+- Both APKs are DEBUG_TEST_ONLY, signed by the CI-generated Android Debug certificate SHA-256 `E8:AC:3E:5F:B4:56:B8:DC:63:07:DF:1F:7E:7D:9A:17:89:DE:F2:08:AA:95:3D:99:C9:03:0F:09:0F:67:DA:EF`; not release signed or production attested. The `.test` package IDs permit side-by-side installation, not in-place update.
+- CycloneDX 1.6 SBOM: 316 components; OSV findings: 0. Source archive SHA-256 `043cc6d0b486da3dd0dd75750f6e4429a4e949fb322a6c5af63841c1f29fa2b0`. Artifacts: APK `17346062359`, diagnostics `17346376645`, supply chain `17346042752`, source `17346595365`. Merge-source commit `287b163961ed23d39b780862e7b9ae66714c89b2`.
+
+### Parallel workstream
+PR #246 exact head `da36d20ab62211c2590f675a839aff577137f881`: Full 886 tests and Lite 886 tests, zero failures/errors/skips; process-death/no-replay passed; SBOM 296 components; OSV findings empty. Its session registry is still Draft because it must be reconciled with NOUS's existing SecureKeyVault, LinkedProviderAccount, AgentJobStore and AgentTaskCheckpointStore.
+
+### Hard blockers — do not merge
+1. **Conversation attempt race (#253):** current PR245 patch prevents late writes after switching conversations, but a cancelled old request in the same conversation can still race the new request's `finally`/error path. Add a unique request-attempt ID and guard stream, progress, tool trace, result, cancellation, exception and cleanup callbacks. Add regression tests and rerun exact-head CI.
+2. **Model path/session lifecycle (#250):** preserve PR #238's dedicated dispatcher, active Conversation close tracking and `unloadAndWait()`; add one shared `LocalModelPathCoordinator` lease across initialization, the entire stream, import, download promotion/rollback, deletion and unload. Upstream LiteRT-LM `Engine.close()` throws while sessions remain open; swallowing that exception after clearing cache is unsafe.
+3. Restore bounded manual HTTPS redirects (max five) with exact Hugging Face host/port allowlist. Stage imports, recover orphaned `.previous` backups after process death, and invalidate cached engines before same-path replacement.
+4. **First-run setup:** add a direct “Download starter · 347 MB” action to the first-run prompt, opening the existing explicit Wi-Fi/mobile confirmation. Hoist progress/job/cancel state so closing and reopening the guide does not lose cancellation access. Download must remain non-activating until the owner explicitly selects Use.
+5. Independent review and Galaxy S23 owner acceptance remain pending. Firecrawl's source audit was partial due credit limit; CodeRabbit current-head review is requested but has not returned.
+
+### Protected baseline and framework research
+- Build380 Full (versionCode 380) is the owner's working installation. Never instruct uninstall or overwrite. Build391 `.test` debug packages are side-by-side test artifacts only; do not treat them as a safe local-model candidate until blockers above are fixed.
+- ADK PR #247 remains isolated after duplicate `META-INF/INDEX.LIST` packaging failure. Koog PR #248 remains isolated after Lite exceeded its size budget by 3,665,310 bytes. No production framework migration is authorized.
+- No merge or release has occurred. Preserve all existing work and port the proven PR #238 lifecycle into the Build391 candidate rather than discarding it.
+
+### Next actions
+1. Implement per-attempt conversation guards and tests.
+2. Port the PR #238 Full engine lifecycle and shared model-path lease; restore redirect policy and crash recovery; add production-path tests.
+3. Add direct first-run download entry and persistent progress/cancel state.
+4. Rerun Full/Lite, process-death, docs and continuity on the new exact head; obtain independent review.
+5. Verify fresh artifacts and offer side-by-side handset testing only after the local-model safety gates pass.
+
+
+
 **Governing mission:** [NOUS Android JARVIS Mission Directive](NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md) is now synced to this recovery branch and supersedes the earlier broad JARVIS scope. Android-first, free-first, local/resource-aware and owner-controlled. Development-time free model assistance follows [FREE_AI_DEVELOPMENT_ASSISTANCE.md](FREE_AI_DEVELOPMENT_ASSISTANCE.md); use sanitized packets only, no secrets, no external model write/merge authority, and no paid fallback.
 
 **PR:** [#238](https://github.com/rjmjr69/Nous/pull/238), Draft, branch `build381/recovery-candidate-20261218`. Code/docs head before this handoff checkpoint: `588d20e6396e089e631c613c41af77436f421037`; base reported by PR: `40a2357c6f42c8086fbd89515502a6fa19c1250c`. Compare currently shows the branch ahead of main and not behind; this does not waive validation or owner gates.
