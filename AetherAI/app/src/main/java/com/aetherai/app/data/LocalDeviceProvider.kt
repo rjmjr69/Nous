@@ -221,7 +221,7 @@ class LocalDeviceProvider(
             require(!location.isNullOrBlank()) {
                 "Model download redirect omitted its destination."
             }
-            val nextUrl = URL(currentUrl, location)
+            val nextUrl = currentUrl.toURI().resolve(location).toURL()
             require(
                 nextUrl.userInfo == null &&
                     nextUrl.ref == null &&
