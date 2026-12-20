@@ -105,16 +105,71 @@ interface LocalInferenceSession {
  * Provides the shared local-model interface; the selected flavor supplies the inference runtime.
  */
 
-internal class LocalModelDownloadGate {
+internal class LocalModelFileOperationGate {
     private val mutex = Mutex()
 
-    suspend fun <T> withExclusiveDownload(block: suspend () -> T): T = mutex.withLock {
+    suspend fun <T> withExclusiveOperation(block: suspend () -> T): T = mutex.withLock {
         block()
     }
 }
 
 internal fun restorePreviousModelAfterFailedPromotion(backup: File, target: File, hadPrevious: Boolean): Boolean =
     !hadPrevious || backup.renameTo(target)
+
+/**
+ * Recover a two-rename promotion after process death. If the target is missing, restore
+ * the last known-good backup. If the target exists, it is the committed file and the
+ * leftover backup can be discarded.
+ */
+internal fun recoverModelPromotionBackup(target: File): Boolean {
+    val parent = target.parentFile ?: return false
+    val backup = File(parent, "${target.name}.previous")
+    if (!backup.exists()) return true
+    return if (!target.exists()) backup.renameTo(target) else backup.delete()
+}
+
+/**
+ * Promote a fully copied/verified staging file from the same directory. The old target
+ * is recoverable if the second rename fails or the process dies between the two renames.
+ * Callers must hold LocalModelPathCoordinator's mutation lease and await engine close.
+ */
+internal fun promoteVerifiedModelFile(staged: File, target: File): Boolean {
+    if (!staged.isFile || staged.length() <= 1024L) return false
+    val stagedParent = runCatching { staged.canonicalFile.parentFile }.getOrNull() ?: return false
+    val targetParent = runCatching { target.canonicalFile.parentFile }.getOrNull() ?: return false
+    if (stagedParent != targetParent || !recoverModelPromotionBackup(target)) return false
+
+    val parent = target.parentFile ?: return false
+    val backup = File(parent, "${target.name}.previous")
+    val hadPrevious = target.exists()
+    if (hadPrevious && !target.renameTo(backup)) return false
+    if (!staged.renameTo(target)) {
+        if (hadPrevious) restorePreviousModelAfterFailedPromotion(backup, target, hadPrevious = true)
+        return false
+    }
+    if (hadPrevious) backup.delete()
+    return true
+}
+
+internal fun isManagedModelPath(modelsDirectory: File, candidate: File): Boolean {
+    val root = runCatching { modelsDirectory.canonicalFile }.getOrNull() ?: return false
+    val file = runCatching { candidate.canonicalFile }.getOrNull() ?: return false
+    return file.parentFile == root && LocalDeviceProvider.isSupportedModelFileName(file.name)
+}
+
+internal fun recoverAllModelPromotionBackups(directory: File): Boolean {
+    if (!directory.exists() && !directory.mkdirs()) return false
+    val files = directory.listFiles() ?: return false
+    val backups = files.filter { it.isFile && it.name.endsWith(".previous", ignoreCase = false) }
+    for (backup in backups) {
+        val target = File(directory, backup.name.removeSuffix(".previous"))
+        if (!recoverModelPromotionBackup(target)) return false
+    }
+    val staleStagingFiles = directory.listFiles { file ->
+        file.isFile && (file.name.endsWith(".download") || file.name.endsWith(".import"))
+    } ?: return false
+    return staleStagingFiles.all { it.delete() || !it.exists() }
+}
 
 internal fun cleanupPartialModelDownload(partial: File): Boolean =
     !partial.exists() || partial.delete()
@@ -153,41 +208,46 @@ class LocalDeviceProvider(
         model: String,
         options: ChatOptions
     ): Flow<String> = flow {
-        val resolvedPath = resolveModelFilePath(appContext, modelPathProvider(), model)
-            ?: throw ProviderException(
-                providerId = id,
-                model = model,
-                kind = ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE,
-                message = "No on-device .litertlm model file is loaded. Import a .litertlm file in Settings -> On-Device Local AI."
-            )
-        val file = File(resolvedPath)
-        if (!file.exists() || file.length() < 1024L) {
-            throw ProviderException(
-                providerId = id,
-                model = model,
-                kind = ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE,
-                message = "Local model file not found or incomplete: ${file.name}"
-            )
-        }
+        val requestedModelPath = modelPathProvider()
+        LocalModelPathCoordinator.withModelUse("single-native-engine") {
+            // Resolve and validate only after acquiring the lease so a concurrent import,
+            // download promotion or delete cannot change the selected path mid-resolution.
+            val resolvedPath = resolveModelFilePath(appContext, requestedModelPath, model)
+                ?: throw ProviderException(
+                    providerId = id,
+                    model = model,
+                    kind = ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE,
+                    message = "No on-device .litertlm model file is loaded. Import a .litertlm file in Settings -> On-Device Local AI."
+                )
+            val file = File(resolvedPath)
+            if (!file.exists() || file.length() < 1024L) {
+                throw ProviderException(
+                    providerId = id,
+                    model = model,
+                    kind = ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE,
+                    message = "Local model file not found or incomplete: ${file.name}"
+                )
+            }
 
-        val hw = inspectHardware(appContext)
-        if (!hw.hasEnoughRamForSmallModel) {
-            throw ProviderException(
-                providerId = id,
-                model = file.name,
-                kind = ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE,
-                message = "Low available RAM (${hw.availableRamMb} MB free). Close background apps before loading ${file.name}."
-            )
-        }
+            val hw = inspectHardware(appContext)
+            if (!hw.hasEnoughRamForSmallModel) {
+                throw ProviderException(
+                    providerId = id,
+                    model = file.name,
+                    kind = ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE,
+                    message = "Low available RAM (${hw.availableRamMb} MB free). Close background apps before loading ${file.name}."
+                )
+            }
 
-        val requestedBackend = acceleratorModeProvider()
-        val session = LocalEngineHolder.getOrInitialize(appContext, file.absolutePath, requestedBackend)
-        val promptText = buildConversationPrompt(history, options.systemPrompt)
-        var accumulated = ""
-        session.streamReply(promptText, options.systemPrompt).collect { piece ->
-            if (piece.isNotEmpty()) {
-                accumulated += piece
-                emit(accumulated)
+            val requestedBackend = acceleratorModeProvider()
+            val session = LocalEngineHolder.getOrInitialize(appContext, file.absolutePath, requestedBackend)
+            val promptText = buildConversationPrompt(history, options.systemPrompt)
+            var accumulated = ""
+            session.streamReply(promptText, options.systemPrompt).collect { piece ->
+                if (piece.isNotEmpty()) {
+                    accumulated += piece
+                    emit(accumulated)
+                }
             }
         }
     }.flowOn(Dispatchers.IO)
@@ -200,7 +260,39 @@ class LocalDeviceProvider(
         const val STARTER_MODEL_SHA256 = "2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139"
         const val STARTER_MODEL_DOWNLOAD_URL = "https://huggingface.co/litert-community/Qwen3-0.6B-int4/resolve/main/qwen3_0.6b_nothink_q4_block32_ekv1280.litertlm"
 
-        private val starterDownloadGate = LocalModelDownloadGate()
+        private val STARTER_MODEL_REDIRECT_HOSTS = setOf(
+            "huggingface.co",
+            "cas-server.xethub.hf.co",
+            "cas-server.xethub-eu.hf.co",
+            "transfer.xethub.hf.co",
+            "transfer.xethub-eu.hf.co",
+            "us.aws.cdn.hf.co",
+            "us.gcp.cdn.hf.co",
+            "cdn-lfs-us-1.hf.co",
+            "cdn-lfs-eu-1.hf.co"
+        )
+
+        internal fun isStarterModelRedirectAllowed(protocol: String, host: String, port: Int): Boolean =
+            protocol.equals("https", ignoreCase = true) &&
+                host.lowercase(Locale.ROOT) in STARTER_MODEL_REDIRECT_HOSTS &&
+                (port == -1 || port == 443)
+
+        internal fun resolveStarterModelRedirect(currentUrl: URL, location: String?): URL {
+            require(!location.isNullOrBlank()) {
+                "Model download redirect omitted its destination."
+            }
+            val nextUrl = currentUrl.toURI().resolve(location).toURL()
+            require(
+                nextUrl.userInfo == null &&
+                    nextUrl.ref == null &&
+                    isStarterModelRedirectAllowed(nextUrl.protocol, nextUrl.host, nextUrl.port)
+            ) {
+                "Model download redirect destination is not an approved HTTPS host; download was blocked."
+            }
+            return nextUrl
+        }
+
+        private val modelFileOperationGate = LocalModelFileOperationGate()
 
         /**
          * Downloads the Apache-2.0 Qwen3 0.6B INT4 no-think starter model only after an
@@ -221,7 +313,7 @@ class LocalDeviceProvider(
             context: Context,
             allowMetered: Boolean = false,
             onProgress: (downloadedBytes: Long, totalBytes: Long) -> Unit = { _, _ -> }
-        ): Result<LocalModelFileInfo> = starterDownloadGate.withExclusiveDownload {
+        ): Result<LocalModelFileInfo> = modelFileOperationGate.withExclusiveOperation {
             withContext(Dispatchers.IO) {
                 val modelDirectory = modelsDirectory(context)
                 val target = File(modelDirectory, STARTER_MODEL_FILE_NAME)
@@ -229,13 +321,24 @@ class LocalDeviceProvider(
                 var connection: HttpURLConnection? = null
                 var cancellationRegistration: DisposableHandle? = null
                 try {
-                    if (target.isFile && target.length() == STARTER_MODEL_SIZE_BYTES &&
-                        sha256Hex(target).equals(STARTER_MODEL_SHA256, ignoreCase = true)
-                    ) {
-                        return@withContext Result.success(
+                    val existingModel = LocalModelPathCoordinator.withModelMutation(target.absolutePath) {
+                        val backup = File(modelDirectory, "$STARTER_MODEL_FILE_NAME.previous")
+                        if (!target.exists() && backup.exists()) {
+                            LocalEngineHolder.unloadAndWait(target.absolutePath)
+                        }
+                        check(recoverModelPromotionBackup(target)) {
+                            "An interrupted model replacement could not be recovered safely."
+                        }
+                        if (target.isFile && target.length() == STARTER_MODEL_SIZE_BYTES &&
+                            sha256Hex(target).equals(STARTER_MODEL_SHA256, ignoreCase = true)
+                        ) {
                             LocalModelFileInfo(target.name, target.absolutePath, target.length())
-                        )
+                        } else {
+                            null
+                        }
                     }
+                    if (existingModel != null) return@withContext Result.success(existingModel)
+
                     // Keep any previously installed model intact until the new file is fully verified.
                     val freeBytes = android.os.StatFs(context.filesDir.absolutePath).availableBytes
                     require(freeBytes >= STARTER_MODEL_SIZE_BYTES + 512L * 1024L * 1024L) {
@@ -260,25 +363,59 @@ class LocalDeviceProvider(
                     }
                     // Open through the exact Android Network approved above. This prevents
                     // a default-network switch from silently moving the transfer onto mobile data.
-                    val activeConnection = (downloadNetwork.openConnection(URL(STARTER_MODEL_DOWNLOAD_URL)) as HttpURLConnection).apply {
-                        connectTimeout = 20_000
-                        readTimeout = 45_000
-                        instanceFollowRedirects = true
-                        useCaches = false
-                        setRequestProperty("Accept-Encoding", "identity")
-                        setRequestProperty("User-Agent", "NOUS-Android")
-                    }
-                    connection = activeConnection
+                    var requestUrl = URL(STARTER_MODEL_DOWNLOAD_URL)
+                    var resolvedConnection: HttpURLConnection? = null
                     cancellationRegistration = currentCoroutineContext().job.invokeOnCompletion { cause ->
-                        if (cause is CancellationException) activeConnection.disconnect()
+                        if (cause is CancellationException) connection?.disconnect()
                     }
-                    val responseCode = activeConnection.responseCode
-                    require(responseCode == HttpURLConnection.HTTP_OK) {
-                        "Model download server returned HTTP $responseCode."
+                    for (redirectCount in 0..5) {
+                        currentCoroutineContext().ensureActive()
+                        require(isStarterModelRedirectAllowed(requestUrl.protocol, requestUrl.host, requestUrl.port)) {
+                            "Model download URL is not an approved HTTPS host; download was blocked."
+                        }
+                        require(requestUrl.userInfo == null && requestUrl.ref == null) {
+                            "Model download URL contains an unsupported authority or fragment."
+                        }
+                        val candidate = (downloadNetwork.openConnection(requestUrl) as? HttpURLConnection)
+                            ?: error("The approved network did not provide an HTTP connection.")
+                        connection = candidate
+                        candidate.apply {
+                            connectTimeout = 20_000
+                            readTimeout = 45_000
+                            instanceFollowRedirects = false
+                            useCaches = false
+                            setRequestProperty("Accept-Encoding", "identity")
+                            setRequestProperty("User-Agent", "NOUS-Android")
+                        }
+                        val responseCode = candidate.responseCode
+                        if (responseCode in 300..399) {
+                            val location = candidate.getHeaderField("Location")
+                            candidate.disconnect()
+                            connection = null
+                            require(redirectCount < 5 && !location.isNullOrBlank()) {
+                                "Model download exceeded the approved redirect limit or omitted Location."
+                            }
+                            requestUrl = resolveStarterModelRedirect(requestUrl, location)
+                            continue
+                        }
+                        require(responseCode == HttpURLConnection.HTTP_OK) {
+                            "Model download server returned HTTP $responseCode."
+                        }
+                        require(
+                            isStarterModelRedirectAllowed(
+                                candidate.url.protocol,
+                                candidate.url.host,
+                                candidate.url.port
+                            )
+                        ) {
+                            "Model download resolved to an unapproved host; download was blocked."
+                        }
+                        resolvedConnection = candidate
+                        break
                     }
-                    require(activeConnection.url.protocol.equals("https", ignoreCase = true)) {
-                        "Model download redirected to a non-HTTPS address; download was blocked."
-                    }
+                    val activeConnection = resolvedConnection
+                        ?: error("Model download did not reach an approved server.")
+                    connection = activeConnection
                     val responseLength = activeConnection.contentLengthLong
                     require(responseLength <= 0L || responseLength == STARTER_MODEL_SIZE_BYTES) {
                         "Model download size does not match the verified release manifest."
@@ -330,23 +467,21 @@ class LocalDeviceProvider(
                     "The connection became metered during download. The partial file was discarded."
                 }
 
-                // Stage the old model only after the replacement is complete and hash-verified.
-                // If promotion fails, restore the previous file before returning an error.
-                val backup = File(modelDirectory, "$STARTER_MODEL_FILE_NAME.previous")
-                if (backup.exists()) check(backup.delete()) { "A stale model backup could not be cleared." }
-                val hadPrevious = target.exists()
-                if (hadPrevious) check(target.renameTo(backup)) {
-                    "The existing model could not be safely staged for replacement."
+                // Promote only after byte-count and SHA-256 verification. The shared model
+                // lease waits for active inference and the native Engine before touching the file.
+                val promoted = LocalModelPathCoordinator.withModelMutation(target.absolutePath) {
+                    LocalEngineHolder.unloadAndWait(target.absolutePath)
+                    promoteVerifiedModelFile(partial, target)
                 }
-                val promoted = partial.renameTo(target)
                 if (!promoted) {
-                    val restored = restorePreviousModelAfterFailedPromotion(backup, target, hadPrevious)
-                    if (!restored) {
-                        error("Verified model could not be promoted, and the previous model could not be restored automatically. Recovery copy remains at ${backup.absolutePath}.")
+                    val recovered = LocalModelPathCoordinator.withModelMutation(target.absolutePath) {
+                        recoverModelPromotionBackup(target)
+                    }
+                    if (!recovered) {
+                        error("Verified model could not be promoted, and the previous model could not be restored automatically. Recovery copy remains at ${File(modelDirectory, "$STARTER_MODEL_FILE_NAME.previous").absolutePath}.")
                     }
                     error("Verified model could not be promoted; the previous model was restored.")
                 }
-                if (hadPrevious) backup.delete()
                 withContext(kotlinx.coroutines.Dispatchers.Main.immediate) {
                     onProgress(STARTER_MODEL_SIZE_BYTES, STARTER_MODEL_SIZE_BYTES)
                 }
@@ -679,6 +814,37 @@ class LocalDeviceProvider(
         fun modelsDirectory(context: Context): File =
             File(context.filesDir, "models").apply { mkdirs() }
 
+        /**
+         * Startup recovery for interrupted model promotion/import. The operation gate
+         * excludes concurrent downloads/imports/deletes, and the model lease excludes
+         * active inference while native handles are closed and backup files are repaired.
+         */
+        suspend fun recoverModelFiles(context: Context): Boolean = withContext(Dispatchers.IO) {
+            try {
+                modelFileOperationGate.withExclusiveOperation {
+                    LocalModelPathCoordinator.withModelMutation("model-directory-recovery") {
+                        val directory = modelsDirectory(context)
+                        val backups = directory.listFiles { file ->
+                            file.isFile && file.name.endsWith(".previous")
+                        } ?: return@withModelMutation false
+                        for (backup in backups) {
+                            val target = File(directory, backup.name.removeSuffix(".previous"))
+                            if (!target.exists()) {
+                                // Only unload when restoring a missing target; routine Activity
+                                // recreation must not discard an otherwise healthy cached Engine.
+                                LocalEngineHolder.unloadAndWait(target.absolutePath)
+                            }
+                        }
+                        recoverAllModelPromotionBackups(directory)
+                    }
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                false
+            }
+        }
+
         fun listImportedModels(context: Context): List<LocalModelFileInfo> {
             val dir = modelsDirectory(context)
             return dir.listFiles()
@@ -702,32 +868,86 @@ class LocalDeviceProvider(
 
         suspend fun importModelFromUri(context: Context, uri: Uri, displayName: String? = null): Result<LocalModelFileInfo> =
             withContext(Dispatchers.IO) {
-                runCatching {
-                    val safeName = (displayName?.trim().takeUnless { it.isNullOrBlank() } ?: "local-model-${System.currentTimeMillis()}.litertlm")
-                        .replace(Regex("[^a-zA-Z0-9._-]"), "_")
+                val safeName = (displayName?.trim().takeUnless { it.isNullOrBlank() } ?: "local-model-${System.currentTimeMillis()}.litertlm")
+                    .replace(Regex("[^a-zA-Z0-9._-]"), "_")
+                val result: Result<LocalModelFileInfo>
+                val modelDirectory = modelsDirectory(context)
+                val targetFile = File(modelDirectory, safeName)
+                val stagedFile = File(modelDirectory, "$safeName.${java.util.UUID.randomUUID()}.import")
+                try {
                     require(safeName.endsWith(".litertlm", ignoreCase = true) || safeName.endsWith(".task", ignoreCase = true)) {
                         "Select a .litertlm (or .task) quantized model file."
                     }
-                    val targetFile = File(modelsDirectory(context), safeName)
-                    context.contentResolver.openInputStream(uri)?.use { input ->
-                        targetFile.outputStream().use { output ->
-                            input.copyTo(output, bufferSize = 64 * 1024)
+                    modelFileOperationGate.withExclusiveOperation {
+                        context.contentResolver.openInputStream(uri)?.use { input ->
+                            stagedFile.outputStream().use { output ->
+                                input.copyTo(output, bufferSize = 64 * 1024)
+                            }
+                        } ?: error("Could not read selected model file.")
+                        require(stagedFile.length() > 1024L) { "Imported model file is empty." }
+
+                        LocalModelPathCoordinator.withModelMutation(targetFile.absolutePath) {
+                            // Close only the Engine using this exact path before replacing its bytes.
+                            LocalEngineHolder.unloadAndWait(targetFile.absolutePath)
+                            check(recoverModelPromotionBackup(targetFile)) {
+                                "An interrupted model replacement could not be recovered safely."
+                            }
+                            check(promoteVerifiedModelFile(stagedFile, targetFile)) {
+                                "Imported model could not be promoted safely; the previous model was preserved."
+                            }
                         }
-                    } ?: error("Could not read selected model file.")
-                    require(targetFile.length() > 1024L) { "Imported model file is empty." }
-                    LocalModelFileInfo(
-                        name = targetFile.name,
-                        absolutePath = targetFile.absolutePath,
-                        sizeBytes = targetFile.length()
+                    }
+                    result = Result.success(
+                        LocalModelFileInfo(
+                            name = targetFile.name,
+                            absolutePath = targetFile.absolutePath,
+                            sizeBytes = targetFile.length()
+                        )
                     )
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (failure: Exception) {
+                    result = Result.failure(failure)
+                } finally {
+                    if (stagedFile.exists()) stagedFile.delete()
                 }
+                result
             }
 
-        fun deleteImportedModel(absolutePath: String): Boolean {
-            if (LocalEngineHolder.currentModelPath() == absolutePath) {
-                LocalEngineHolder.unload()
+        suspend fun deleteImportedModel(context: Context, absolutePath: String): Boolean = withContext(Dispatchers.IO) {
+            try {
+                modelFileOperationGate.withExclusiveOperation {
+                    val modelDirectory = modelsDirectory(context)
+                    val target = File(absolutePath)
+                    if (!isManagedModelPath(modelDirectory, target) || (target.exists() && !target.isFile)) {
+                        return@withExclusiveOperation false
+                    }
+                    LocalModelPathCoordinator.withModelMutation(target.absolutePath) {
+                        // If native close fails, no target, backup or staging file is touched.
+                        LocalEngineHolder.unloadAndWait(target.absolutePath)
+                        val backup = File(modelDirectory, "${target.name}.previous")
+                        val partial = File(modelDirectory, "${target.name}.download")
+                        val stagedImports = modelDirectory.listFiles { file ->
+                            file.isFile && file.name.startsWith("${target.name}.") && file.name.endsWith(".import")
+                        }.orEmpty()
+                        // Delete the recovery copy first. If that fails, leave the current
+                        // target untouched so a false result always means the model remains.
+                        val backupDeleted = !backup.exists() || backup.delete()
+                        if (!backupDeleted) return@withModelMutation false
+                        val targetDeleted = !target.exists() || target.delete()
+                        if (!targetDeleted) return@withModelMutation false
+                        // Temporary partial/staging cleanup is best-effort; startup recovery
+                        // retries it, and it must not misreport a successfully deleted model.
+                        partial.delete()
+                        stagedImports.forEach { it.delete() }
+                        true
+                    }
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                false
             }
-            return runCatching { File(absolutePath).delete() }.getOrDefault(false)
         }
 
         fun inspectHardware(context: Context): LocalDeviceHardwareReport {
@@ -775,18 +995,24 @@ class LocalDeviceProvider(
 
         fun buildBackendCandidates(
             mode: LocalAcceleratorMode,
-            socHint: String = ""
+            socHint: String = "",
+            supportsNpu: Boolean = true
         ): List<LocalAcceleratorMode> {
-            val socLower = socHint.lowercase()
+            val socLower = socHint.lowercase(Locale.ROOT)
             val isNonQualcommKnown = socLower.contains("mediatek") ||
                 socLower.contains("exynos") || socLower.contains("unisoc") || socLower.contains("mt6")
+            val allowNpu = supportsNpu && !isNonQualcommKnown
             return when (mode) {
-                LocalAcceleratorMode.AUTO -> if (isNonQualcommKnown) {
-                    listOf(LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU)
-                } else {
+                LocalAcceleratorMode.AUTO -> if (allowNpu) {
                     listOf(LocalAcceleratorMode.NPU, LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU)
+                } else {
+                    listOf(LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU)
                 }
-                LocalAcceleratorMode.NPU -> listOf(LocalAcceleratorMode.NPU, LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU)
+                LocalAcceleratorMode.NPU -> if (allowNpu) {
+                    listOf(LocalAcceleratorMode.NPU, LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU)
+                } else {
+                    listOf(LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU)
+                }
                 LocalAcceleratorMode.GPU -> listOf(LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU)
                 LocalAcceleratorMode.CPU -> listOf(LocalAcceleratorMode.CPU)
             }
