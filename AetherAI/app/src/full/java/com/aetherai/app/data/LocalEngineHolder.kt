@@ -88,7 +88,9 @@ object LocalEngineHolder {
         var lastError: Throwable? = null
         for ((label, backend) in candidates) {
             val initialized = runCatching {
-                Engine(EngineConfig(modelPath = modelPath, backend = backend, maxNumTokens = 2048))
+                // Respect the KV-cache limit declared by each model artifact. The optional Qwen3
+                // starter is exported with a 1280-token cache; a global 2048 override is unsafe.
+                Engine(EngineConfig(modelPath = modelPath, backend = backend))
                     .also { it.initialize() }
             }
             if (initialized.isSuccess) {
