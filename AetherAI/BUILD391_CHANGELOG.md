@@ -10,8 +10,9 @@
 - Removed non-actionable Gemma/Qwen model IDs from the selectable local provider model picker. It now exposes Auto-Detect Installed Model; the model guide explicitly labels all other catalog entries as import-only guidance, not direct downloads.
 - Corrected the Qwen3 starter catalog identity, exact filename, and 347 MB size to match the pinned artifact.
 - Added a regression test that prevents unsupported local model IDs from reappearing as selectable choices.
-- Source implementation checkpoint: `437a7fd4707f68ac8a3b3cc7a2348090365828ee`.
-- **Validation status:** exact-head Full/Lite CI, process-death/no-replay, docs hygiene and continuity have not yet run on this repair branch. No APK is claimed. Physical Galaxy S23 inference still must be confirmed after CI.
+- Source implementation checkpoint: `fb74b5c04eb3530ea9158deb476d2b5ca5b3b5c5`.
+- The first Full/Lite compile attempt exposed two errors in the new MainActivity patch: an out-of-scope localFallbackEnabled reference in the imported-model row and missing braces around the download Result.onSuccess handler. Both are corrected in source checkpoint `fb74b5c`.
+- **Validation status:** the failed prior compile does not validate the correction. Fresh exact-head Full/Lite CI, process-death/no-replay, docs hygiene and continuity are pending. No APK is claimed. Physical Galaxy S23 inference still must be confirmed after CI.
 - Build380 and all prior Build391 artifacts remain untouched. No merge or production signing changes.
 
 ## Build391 follow-up — repeatable test signing support
