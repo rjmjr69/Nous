@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-20T12:00:00Z",
+  "updated_at_utc": "2026-12-20T17:38:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -40,7 +40,7 @@
     "head_sha": "9b00e0a33ca08223f02e8bc3e3b74ce0ead88a98",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
-    "status": "BRANCH_CANDIDATE_CI_VERIFIED_DEVICE_ACCEPTANCE_PENDING",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_PASSED",
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8 and APK assembly",
@@ -72,7 +72,12 @@
       "Stable separate development signer for repeatable test updates",
       "Independent security/runtime review",
       "Selective GUI reconciliation and exact-head revalidation"
-    ]
+    ],
+    "code_head_before_ledger_commit": "9b00e0a33ca08223f02e8bc3e3b74ce0ead88a98",
+    "ahead_behind": {
+      "ahead": 132,
+      "behind": 0
+    }
   },
   "component_branch_evidence": {
     "gui_pr": 155,
