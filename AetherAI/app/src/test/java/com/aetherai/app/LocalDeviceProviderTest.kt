@@ -120,6 +120,40 @@ class LocalDeviceProviderTest {
         ))
     }
     @Test
+    fun starterModelDownloadRedirectsRequireApprovedHttpsHostsAndPorts() {
+        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "huggingface.co", -1))
+        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "huggingface.co", 443))
+        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "CAS-SERVER.XETHUB.HF.CO", 443))
+        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "cas-server.xethub-eu.hf.co", 443))
+        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "transfer.xethub.hf.co", 443))
+        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "transfer.xethub-eu.hf.co", 443))
+        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "us.aws.cdn.hf.co", 443))
+        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "us.gcp.cdn.hf.co", 443))
+        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "cdn-lfs-us-1.hf.co", 443))
+        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "cdn-lfs-eu-1.hf.co", 443))
+        assertTrue(!LocalDeviceProvider.isStarterModelRedirectAllowed("http", "huggingface.co", 80))
+        assertTrue(!LocalDeviceProvider.isStarterModelRedirectAllowed("https", "attacker.example", 443))
+        assertTrue(!LocalDeviceProvider.isStarterModelRedirectAllowed("https", "huggingface.co", 8443))
+        assertTrue(!LocalDeviceProvider.isStarterModelRedirectAllowed("https", "cas-bridge.xethub.hf.co", 443))
+        assertTrue(!LocalDeviceProvider.isStarterModelRedirectAllowed("https", "cdn-lfs.huggingface.co", 443))
+    }
+
+    @Test
+    fun starterModelRedirectLocationsAreResolvedAndValidated() {
+        val initial = java.net.URI("https://huggingface.co/litert-community/model").toURL()
+        val relative = LocalDeviceProvider.resolveStarterModelRedirect(initial, "model?download=true")
+        assertTrue(relative.toExternalForm() == "https://huggingface.co/litert-community/model?download=true")
+        val approved = LocalDeviceProvider.resolveStarterModelRedirect(initial, "https://transfer.xethub.hf.co/signed/model")
+        assertTrue(approved.host == "transfer.xethub.hf.co")
+        assertTrue(runCatching { LocalDeviceProvider.resolveStarterModelRedirect(initial, "http://huggingface.co/model") }.isFailure)
+        assertTrue(runCatching { LocalDeviceProvider.resolveStarterModelRedirect(initial, "https://attacker.example/model") }.isFailure)
+        assertTrue(runCatching { LocalDeviceProvider.resolveStarterModelRedirect(initial, "https://huggingface.co:8443/model") }.isFailure)
+        assertTrue(runCatching { LocalDeviceProvider.resolveStarterModelRedirect(initial, "https://user@huggingface.co/model") }.isFailure)
+        assertTrue(runCatching { LocalDeviceProvider.resolveStarterModelRedirect(initial, "#fragment") }.isFailure)
+        assertTrue(runCatching { LocalDeviceProvider.resolveStarterModelRedirect(initial, null) }.isFailure)
+    }
+
+    @Test
     fun starterModelDownloadRequiresUnmeteredNetworkUnlessOwnerAllowsMetered() {
         assertTrue(!LocalDeviceProvider.isStarterDownloadNetworkAllowed(isUnmetered = false, allowMetered = false))
         assertTrue(LocalDeviceProvider.isStarterDownloadNetworkAllowed(isUnmetered = true, allowMetered = false))
