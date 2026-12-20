@@ -25,6 +25,18 @@ class KeylessSetupPromptPolicyTest {
     }
 
     @Test
+    fun geminiNanoModelOrServiceUnavailableStartsRecovery() {
+        assertTrue(
+            KeylessSetupPromptPolicy.shouldOfferLocalModelSetup(
+                failure("gemini_nano", ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE),
+                localRuntimeAvailable = true,
+                localModelAvailable = false,
+                alreadyPrompted = false
+            )
+        )
+    }
+
+    @Test
     fun missingLocalDeviceModelOffersSetup() {
         assertTrue(
             KeylessSetupPromptPolicy.shouldOfferLocalModelSetup(
@@ -52,7 +64,7 @@ class KeylessSetupPromptPolicyTest {
     fun setupPromptIsShownOnlyOnceAutomatically() {
         assertFalse(
             KeylessSetupPromptPolicy.shouldOfferLocalModelSetup(
-                failure("gemini_nano", ProviderFailureKind.UNSUPPORTED_CAPABILITY),
+                failure("gemini_nano", ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE),
                 localRuntimeAvailable = true,
                 localModelAvailable = false,
                 alreadyPrompted = true
@@ -61,10 +73,10 @@ class KeylessSetupPromptPolicyTest {
     }
 
     @Test
-    fun downloadableGeminiNanoDoesNotOfferQwenSetup() {
+    fun nonGeminiProviderErrorDoesNotOfferGeminiRecovery() {
         assertFalse(
             KeylessSetupPromptPolicy.shouldOfferLocalModelSetup(
-                failure("gemini_nano", ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE),
+                failure("openrouter", ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE),
                 localRuntimeAvailable = true,
                 localModelAvailable = false,
                 alreadyPrompted = false
@@ -72,17 +84,6 @@ class KeylessSetupPromptPolicyTest {
         )
     }
 
-    @Test
-    fun cloudProviderFailureDoesNotOfferLocalSetup() {
-        assertFalse(
-            KeylessSetupPromptPolicy.shouldOfferLocalModelSetup(
-                failure("openrouter", ProviderFailureKind.UNSUPPORTED_CAPABILITY),
-                localRuntimeAvailable = true,
-                localModelAvailable = false,
-                alreadyPrompted = false
-            )
-        )
-    }
     @Test
     fun liteRuntimeDoesNotOfferAnUnusableLocalModelDownload() {
         assertFalse(
