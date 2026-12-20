@@ -88,6 +88,16 @@ class LocalDeviceProviderTest {
     }
 
     @Test
+    fun genericStarterModelNeverAttemptsNpuEvenOnQualcommHardware() {
+        val candidates = LocalDeviceProvider.buildBackendCandidates(
+            LocalAcceleratorMode.AUTO,
+            socHint = "Qualcomm Snapdragon",
+            supportsNpu = false
+        )
+        assertEquals(listOf(LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU), candidates)
+    }
+
+    @Test
     fun matchesCatalogTiersAndRecommendsAppropriateSizeForDeviceRam() {
         val lowRamTier = LocalDeviceProvider.recommendedTierForDevice(4096L)
         assertEquals("functiongemma-270m", lowRamTier.id)
