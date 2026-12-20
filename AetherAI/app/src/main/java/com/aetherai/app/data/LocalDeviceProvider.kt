@@ -919,11 +919,17 @@ class LocalDeviceProvider(
                         val stagedImports = modelDirectory.listFiles { file ->
                             file.isFile && file.name.startsWith("${target.name}.") && file.name.endsWith(".import")
                         }.orEmpty()
-                        val targetDeleted = !target.exists() || target.delete()
+                        // Delete the recovery copy first. If that fails, leave the current
+                        // target untouched so a false result always means the model remains.
                         val backupDeleted = !backup.exists() || backup.delete()
-                        val partialDeleted = !partial.exists() || partial.delete()
-                        val importsDeleted = stagedImports.all { !it.exists() || it.delete() }
-                        targetDeleted && backupDeleted && partialDeleted && importsDeleted
+                        if (!backupDeleted) return@withModelMutation false
+                        val targetDeleted = !target.exists() || target.delete()
+                        if (!targetDeleted) return@withModelMutation false
+                        // Temporary partial/staging cleanup is best-effort; startup recovery
+                        // retries it, and it must not misreport a successfully deleted model.
+                        partial.delete()
+                        stagedImports.forEach { it.delete() }
+                        true
                     }
                 }
             } catch (cancelled: CancellationException) {
