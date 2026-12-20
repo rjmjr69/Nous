@@ -42,3 +42,13 @@ This changelog records a candidate, not a release. Exact-head Full/Lite compilat
 - Network-binding correction: the HTTP connection is now opened through the exact Android `Network` whose capabilities and metered status were approved before transfer. This prevents the default network changing underneath an unbound `URL.openConnection()` transfer. The post-transfer network checks remain as defense in depth.
 
 - Latest validation at `fe8f8252fa44628cb4f1d22917b1100030a84897`: Full/Lite Android build, unit tests, lint, APK assembly, emulator process-death/no-replay, docs hygiene and agent continuity all passed. APK artifacts were produced. The subsequent Android Network socket-binding commit and doc updates require a fresh exact-head run before this result can be attributed to the new head.
+
+
+## Side-by-side Build391 test installation — 2026-12-20
+
+- Debug Full/Lite APKs now use the isolated application-ID suffix `.test` and launcher label **NOUS Test**. Expected package IDs are `com.aetherai.app.test` and `com.aetherai.app.lite.test`; the release application IDs remain `com.aetherai.app` and `com.aetherai.app.lite`.
+- The package-specific OAuth callback intent filter now uses `${applicationId}`, so each variant registers its own package callback scheme. The existing `aetherai://oauth/callback` route remains unchanged for compatibility.
+- Added a debug-build regression test that asserts the isolated package identity.
+- Purpose: permit owner-side testing of the Build391 debug APK alongside the protected Build380 app without uninstalling, replacing, or sharing its private app data.
+- These are separate app installations with separate settings, credentials and model storage. Build391 testing therefore needs its own owner-approved setup or model download; it does not inherit Build380's stored provider credentials.
+- This does **not** recover the Build380 signing key, make Build391 a production update, or authorize a release. Debug APKs remain DEBUG_TEST_ONLY.

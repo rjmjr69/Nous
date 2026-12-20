@@ -57,6 +57,11 @@ android {
     }
     buildTypes {
         getByName("debug") {
+            // Debug/test APKs must coexist with the owner-tested Build380 installation.
+            // The release application IDs remain unchanged; only debug variants are isolated.
+            applicationIdSuffix = ".test"
+            versionNameSuffix = "-test"
+            resValue("string", "app_name", "NOUS Test")
             // Build debug/test APKs within the same size discipline as release builds.
             // Keep debuggable=true (the Android debug default); CI must retain R8 mappings.
             isMinifyEnabled = true
@@ -120,7 +125,10 @@ android {
             it.systemProperty("robolectric.dependency.repo.id", "google-maven-central")
         }
     }
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

@@ -62,6 +62,11 @@ class ProviderAccountLinkerTest {
     }
 
     @Test
+    fun debugTestBuildUsesAnIsolatedPackageIdentity() {
+        assertTrue(BuildConfig.APPLICATION_ID.endsWith(".test"))
+    }
+
+    @Test
     fun pkceChallengeIsDeterministicBase64UrlSha256() {
         val verifier = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
         val challenge = ProviderAccountLinker.computeS256CodeChallenge(verifier)
