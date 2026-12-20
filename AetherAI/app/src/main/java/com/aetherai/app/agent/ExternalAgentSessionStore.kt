@@ -23,8 +23,8 @@ data class VerifiedExternalAgentIdentity(
     val authMethod: AgentIdentityAuthMethod,
     val verifiedAtMillis: Long
 ) {
-    fun accountKeyHash(): String {
-        validate()
+    fun accountKeyHash(nowMillis: Long = System.currentTimeMillis()): String {
+        validate(nowMillis)
         val input = "$issuer\u0000$subject".toByteArray(Charsets.UTF_8)
         return MessageDigest.getInstance("SHA-256").digest(input)
             .joinToString("") { "%02x".format(it) }
@@ -99,11 +99,11 @@ object ExternalAgentResumePolicy {
             return ExternalAgentResumeDecision.SESSION_NOT_FOUND_OR_REVOKED
         }
         if (record.expiresAtMillis <= nowMillis) return ExternalAgentResumeDecision.SESSION_EXPIRED
-        if (record.state != ExternalAgentSessionState.ACTIVE ||
+        if (record.state == ExternalAgentSessionState.REAUTH_REQUIRED ||
             verifiedIdentity == null ||
             runCatching { verifiedIdentity.validate(nowMillis) }.isFailure ||
             verifiedIdentity.providerId != record.providerId ||
-            verifiedIdentity.accountKeyHash() != record.accountKeyHash
+            verifiedIdentity.accountKeyHash(nowMillis) != record.accountKeyHash
         ) {
             return ExternalAgentResumeDecision.ACCOUNT_REAUTHENTICATION_REQUIRED
         }
@@ -111,7 +111,11 @@ object ExternalAgentResumePolicy {
             return ExternalAgentResumeDecision.REMOTE_SESSION_REVALIDATION_REQUIRED
         }
         // Restoring a conversation is not permission to replay unfinished actions.
-        return ExternalAgentResumeDecision.OWNER_REVIEW_REQUIRED
+        return if (record.state == ExternalAgentSessionState.INTERRUPTED) {
+            ExternalAgentResumeDecision.OWNER_REVIEW_REQUIRED
+        } else {
+            ExternalAgentResumeDecision.RESUME_EXISTING_SESSION
+        }
     }
 }
 
@@ -183,7 +187,7 @@ class ExternalAgentSessionStore(
         require(linkedTaskId.length <= MAX_TASK_ID)
         require(expiresAtMillis > now && expiresAtMillis - now <= MAX_TTL_MILLIS)
         val records = read()
-        val accountHash = identity.accountKeyHash()
+        val accountHash = identity.accountKeyHash(now)
         val existing = records.firstOrNull {
             it.ownerProfileId == ownerId && it.providerId == identity.providerId &&
                 it.accountKeyHash == accountHash && it.origin == canonicalOrigin &&
@@ -312,8 +316,8 @@ class ExternalAgentSessionStore(
         require(record.linkedTaskId.length <= MAX_TASK_ID)
         require(record.createdAtMillis > 0 && record.updatedAtMillis >= record.createdAtMillis)
         require(record.expiresAtMillis > record.createdAtMillis &&
-            record.expiresAtMillis - record.createdAtMillis <= MAX_TTL_MILLIS)
-        require(record.lastIdentityVerifiedAtMillis in record.createdAtMillis..record.updatedAtMillis)
+            record.expiresAtMillis - record.updatedAtMillis <= MAX_TTL_MILLIS)
+        require(record.lastIdentityVerifiedAtMillis in 1L..record.updatedAtMillis)
         if (!allowExpired) require(record.expiresAtMillis > now)
     }
 
