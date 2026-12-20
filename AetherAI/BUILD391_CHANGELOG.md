@@ -69,3 +69,5 @@ This changelog records a candidate, not a release. Exact-head Full/Lite compilat
 - Preserved exact content-length/byte-count checks, pinned SHA-256, cancellation disconnect, and partial-file cleanup.
 - Added unit tests for the official approved host set, case-insensitive host matching, non-HTTPS/unknown hosts, nonstandard ports, and legacy/unapproved hostnames; added a CI source-contract guard against automatic redirects.
 - This is a focused stacked patch for issue #250. Full/Lite Android CI and process-death validation must run after it is ported to the Build391 PR branch.
+- Extracted redirect URL resolution into `resolveStarterModelRedirect()` so relative URLs, unknown hosts, HTTP destinations, nonstandard ports, URL user-info, fragments and missing Location values can be covered by deterministic JVM unit tests.
+- Added a CI source-contract assertion that the downloader routes every Location through that validator.
