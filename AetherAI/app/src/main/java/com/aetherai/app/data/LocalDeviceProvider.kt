@@ -116,6 +116,47 @@ internal class LocalModelDownloadGate {
 internal fun restorePreviousModelAfterFailedPromotion(backup: File, target: File, hadPrevious: Boolean): Boolean =
     !hadPrevious || backup.renameTo(target)
 
+/**
+ * Recover a two-rename promotion after process death. If the target is missing, restore
+ * the last known-good backup. If the target exists, it is the committed file and the
+ * leftover backup can be discarded.
+ */
+internal fun recoverModelPromotionBackup(target: File): Boolean {
+    val parent = target.parentFile ?: return false
+    val backup = File(parent, "${target.name}.previous")
+    if (!backup.exists()) return true
+    return if (!target.exists()) backup.renameTo(target) else backup.delete()
+}
+
+/**
+ * Promote a fully copied/verified staging file from the same directory. The old target
+ * is recoverable if the second rename fails or the process dies between the two renames.
+ * Callers must hold LocalModelPathCoordinator's mutation lease and await engine close.
+ */
+internal fun promoteVerifiedModelFile(staged: File, target: File): Boolean {
+    if (!staged.isFile || staged.length() <= 1024L) return false
+    val stagedParent = runCatching { staged.canonicalFile.parentFile }.getOrNull() ?: return false
+    val targetParent = runCatching { target.canonicalFile.parentFile }.getOrNull() ?: return false
+    if (stagedParent != targetParent || !recoverModelPromotionBackup(target)) return false
+
+    val parent = target.parentFile ?: return false
+    val backup = File(parent, "${target.name}.previous")
+    val hadPrevious = target.exists()
+    if (hadPrevious && !target.renameTo(backup)) return false
+    if (!staged.renameTo(target)) {
+        if (hadPrevious) restorePreviousModelAfterFailedPromotion(backup, target, hadPrevious = true)
+        return false
+    }
+    if (hadPrevious) backup.delete()
+    return true
+}
+
+internal fun isManagedModelPath(modelsDirectory: File, candidate: File): Boolean {
+    val root = runCatching { modelsDirectory.canonicalFile }.getOrNull() ?: return false
+    val file = runCatching { candidate.canonicalFile }.getOrNull() ?: return false
+    return file.parentFile == root && LocalDeviceProvider.isSupportedModelFileName(file.name)
+}
+
 internal fun cleanupPartialModelDownload(partial: File): Boolean =
     !partial.exists() || partial.delete()
 
