@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-20T02:35:30.136Z",
+  "updated_at_utc": "2026-12-20T02:35:41.095Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1837,7 +1837,7 @@
     {
       "pr": 246,
       "branch": "feature/persistent-external-agent-sessions",
-      "head_sha": "8046df0d91a1d7c2fe840583af9b07da2a72f431",
+      "head_sha": "7b446edaaedca999f9ae34e48f2c84a9b75de81d",
       "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
       "status": "draft_framework_reassessment_and_exact_head_validation_pending",
       "summary": "Provisional owner-scoped external-agent session metadata foundation. Reassess identity path against AppAuth/OIDC + MCP/A2A standards and Jarvis runtime framework research before wiring/merging. WebView cookie hint is non-authoritative and may be removed.",
@@ -1863,7 +1863,7 @@
   "persistent_external_agent_identity": {
     "pr": 246,
     "branch": "feature/persistent-external-agent-sessions",
-    "head_sha": "8046df0d91a1d7c2fe840583af9b07da2a72f431",
+    "head_sha": "7b446edaaedca999f9ae34e48f2c84a9b75de81d",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "status": "PROVISIONAL_REASSESSMENT_REQUIRED",
     "security_boundary": "No raw subject, cookies, passwords, OAuth codes, PKCE verifiers, access/refresh tokens, API keys or approval grants stored in session registry. Cookie presence is never authentication. Provider identity and remote session must be revalidated before resume.",
@@ -1885,6 +1885,7 @@
       "SBOM/license/OSV",
       "Physical Galaxy S23 and lower-capability device validation"
     ],
-    "next": "Create a separate ADK Kotlin 2.2.0 spike branch; pin released artifact, test core-only dependency with current NOUS tool/router interfaces, compare Full/Lite build/size and preserve production runtime unchanged."
+    "next": "Create a separate ADK Kotlin 2.2.0 spike branch; pin released artifact, test core-only dependency with current NOUS tool/router interfaces, compare Full/Lite build/size and preserve production runtime unchanged.",
+    "current_branch_head": "7b446edaaedca999f9ae34e48f2c84a9b75de81d"
   }
 }
