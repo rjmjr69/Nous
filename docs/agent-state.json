@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-20T18:00:00Z",
+  "updated_at_utc": "2026-12-20T18:20:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -39,39 +39,39 @@
     "pr": 245,
     "url": "https://github.com/rjmjr69/Nous/pull/245",
     "branch": "fix/build391-model-download-safety",
-    "head_sha": "f9242e0b205ff7ed9a516fb6636392374ec6c239",
+    "head_sha": "10a8306efdf4cff1c8a6bc5fc55e60e95e72a180",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
-    "purpose": "Build391 recovery candidate with runtime-tested Qwen3 starter plus owner-requested external download links for larger LiteRT-LM models.",
+    "purpose": "Build391 recovery candidate: compact Qwen3 starter remains default; optional verified external download links for larger LiteRT-LM models.",
     "status": "BLOCKED",
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV",
         "status": "pending",
-        "head_sha": "f9242e0b205ff7ed9a516fb6636392374ec6c239",
+        "head_sha": "10a8306efdf4cff1c8a6bc5fc55e60e95e72a180",
         "run_id": null,
-        "note": "New larger-model links, device-tier changes and regression tests require fresh exact-head validation; earlier APKs do not validate this source."
+        "note": "Owner-confirmed compact default preference changed catalog recommendation/tests; previous run does not validate this exact source."
       },
       {
         "name": "Process-death/no-replay",
         "status": "pending",
-        "head_sha": "f9242e0b205ff7ed9a516fb6636392374ec6c239",
+        "head_sha": "10a8306efdf4cff1c8a6bc5fc55e60e95e72a180",
         "run_id": null,
-        "note": "New larger-model links, device-tier changes and regression tests require fresh exact-head validation; earlier APKs do not validate this source."
+        "note": "Owner-confirmed compact default preference changed catalog recommendation/tests; previous run does not validate this exact source."
       },
       {
         "name": "Docs hygiene",
         "status": "pending",
-        "head_sha": "f9242e0b205ff7ed9a516fb6636392374ec6c239",
+        "head_sha": "10a8306efdf4cff1c8a6bc5fc55e60e95e72a180",
         "run_id": null,
-        "note": "New larger-model links, device-tier changes and regression tests require fresh exact-head validation; earlier APKs do not validate this source."
+        "note": "Owner-confirmed compact default preference changed catalog recommendation/tests; previous run does not validate this exact source."
       },
       {
         "name": "Agent continuity",
         "status": "pending",
-        "head_sha": "f9242e0b205ff7ed9a516fb6636392374ec6c239",
+        "head_sha": "10a8306efdf4cff1c8a6bc5fc55e60e95e72a180",
         "run_id": null,
-        "note": "New larger-model links, device-tier changes and regression tests require fresh exact-head validation; earlier APKs do not validate this source."
+        "note": "Owner-confirmed compact default preference changed catalog recommendation/tests; previous run does not validate this exact source."
       }
     ],
     "last_failed_head": {
@@ -117,8 +117,8 @@
       "Do not install candidate over Build380; verify signing identity and package/version metadata first.",
       "Require exact-head CI, review, artifact provenance and Galaxy S23 owner acceptance before merge/release."
     ],
-    "next_action": "Run exact-head Full/Lite tests, lint/R8, APK assembly/size, SBOM/OSV, process-death, docs hygiene and continuity. Inspect new artifacts only after all gates pass; then test Qwen2.5 1.5B import and inference on Galaxy S23.",
-    "code_head_before_ledger_commit": "f9242e0b205ff7ed9a516fb6636392374ec6c239",
+    "next_action": "Run exact-head Full/Lite tests, lint/R8, APK assembly/size, SBOM/OSV, process-death, docs hygiene and continuity. Inspect artifact signature/provenance before owner device acceptance.",
+    "code_head_before_ledger_commit": "10a8306efdf4cff1c8a6bc5fc55e60e95e72a180",
     "ahead_behind": {
       "ahead": 131,
       "behind": 0
@@ -2111,9 +2111,9 @@
     "branch": "fix/build391-model-download-safety",
     "stacked_on_pr": 245,
     "issue": 263,
-    "code_head": "f9242e0b205ff7ed9a516fb6636392374ec6c239",
+    "code_head": "10a8306efdf4cff1c8a6bc5fc55e60e95e72a180",
     "status": "IMPLEMENTED_AWAITING_EXACT_HEAD_VALIDATION",
-    "purpose": "Restore actionable model downloads while offering a larger Qwen2.5 1.5B Q8 LiteRT-LM model for 8 GB phones.",
+    "purpose": "Keep compact Qwen3 0.6B as default and offer larger optional LiteRT-LM model downloads.",
     "changes": [
       "After exact size/SHA verification, initialize the Full LiteRT-LM engine and run one local-only smoke prompt through LocalDeviceProvider; only a non-empty response persists the model path and enables existing local fallback.",
       "If runtime initialization fails, leave the model inactive and report the failure.",
@@ -2125,7 +2125,10 @@
       "Remove non-downloadable model rows from the visible guide; show only the verified Qwen3 starter and generic Import path. Update stale tests to accept auto-local and reject removed Gemma model IDs.",
       "Add external browser download links for official Gemma 3 1B INT4 and Apache-2.0 Qwen2.5 1.5B Q8 .litertlm artifacts; return to NOUS and import after browser download.",
       "Recommend Qwen2.5 1.5B for 8 GB RAM devices; raise Gemma 4 E2B guidance to 12 GB+ rather than recommending it for an 8 GB phone.",
-      "Add UI guidance that external download does not guarantee runtime compatibility; preserve import preflight and require device acceptance."
+      "Add UI guidance that external download does not guarantee runtime compatibility; preserve import preflight and require device acceptance.",
+      "Owner confirmation: preserve Qwen3 0.6B INT4 (347 MB) as default recommendation for 5.5 GB+ devices, including Galaxy S23; larger catalog choices remain opt-in.",
+      "Correct Gemma 3 label to INT4; optional Qwen2.5 1.5B Q8 and Gemma 3 1B INT4 browser downloads remain visible.",
+      "Regression tests assert the compact default on 8 GB and 12 GB devices."
     ],
     "invariants": [
       "Reuse existing QuotaAwareRouter and ProviderRouteOptimizer; no new provider framework.",
@@ -2144,7 +2147,7 @@
     },
     "next_action": "Run all exact-head CI gates on the new download-link/catalog code, inspect the resulting APK/signature/provenance, then perform Galaxy S23 import and multi-turn inference acceptance.",
     "pr": 245,
-    "pr_head": "f9242e0b205ff7ed9a516fb6636392374ec6c239",
+    "pr_head": "10a8306efdf4cff1c8a6bc5fc55e60e95e72a180",
     "run_ids": {}
   }
 }
