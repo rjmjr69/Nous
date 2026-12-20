@@ -74,3 +74,11 @@ A release requires a signed version tag, versionCode/versionName increment, exac
 ## Known current governance gap
 
 The connected GitHub integration does not expose a branch-protection mutation action. The repository owner must configure required checks, stale-review dismissal, required conversation resolution, and admin bypass policy in GitHub settings. Until verified, checks are evidence but are not a guaranteed merge barrier.
+
+
+## Additional acceptance policy — Jarvis framework integration (2026-12-20)
+
+A framework integration is not accepted merely because it compiles. The Jarvis product and NOUS trusted control plane must remain authoritative. The framework must not bypass Free Only, provider routing, owner permissions, exact-action approvals, allowlisted tools, independent verification or no-replay recovery. Validate exact-head Full/Lite builds, DEX/APK size, dependency conflicts, license/SBOM/OSV, encrypted session persistence, malicious tool-description handling, process-death behavior and physical-device performance. Keep the existing runtime until an isolated spike demonstrates a net benefit.
+
+Research baseline and staged gates: [Jarvis runtime framework research (2026-12-20)](RESEARCH_JARVIS_RUNTIME_FRAMEWORKS_2026-12-20.md)
+
