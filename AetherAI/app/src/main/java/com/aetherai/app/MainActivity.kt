@@ -10460,11 +10460,28 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             // Verify the actual Full LiteRT-LM runtime before making this model
                             // eligible for routing. A verified file alone is not an inference-ready model.
                             try {
+                                localEngineStatus = "Download verified — initializing and testing local inference…"
+                                val acceleratorMode = LocalAcceleratorMode.fromId(localAcceleratorId)
                                 val session = LocalEngineHolder.getOrInitialize(
                                     context,
                                     info.absolutePath,
-                                    LocalAcceleratorMode.fromId(localAcceleratorId)
+                                    acceleratorMode
                                 )
+                                // Engine.initialize() alone does not prove that a Conversation
+                                // can answer. Run one short, local-only smoke prompt before enabling
+                                // this artifact as a route for the owner's real questions.
+                                val smokeProvider = LocalDeviceProvider(
+                                    context,
+                                    modelPathProvider = { info.absolutePath },
+                                    acceleratorModeProvider = { acceleratorMode }
+                                )
+                                val smokeReply = smokeProvider.generateReply(
+                                    history = listOf(ChatMessage(text = "Reply with exactly OK.", fromUser = true)),
+                                    apiKey = "",
+                                    model = "auto-local",
+                                    options = ChatOptions()
+                                )
+                                check(smokeReply.isNotBlank()) { "Local model returned an empty smoke-test response." }
                                 localModelPath = info.absolutePath
                                 localFallbackEnabled = true
                                 prefs.edit()
