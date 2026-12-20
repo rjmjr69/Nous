@@ -30,6 +30,27 @@ class ConversationSwitchCoordinatorTest {
     }
 
     @Test
+    fun saveFinishesEvenIfCallerIsCancelledAfterPersistenceStarts() = runBlocking {
+        val saveStarted = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val finishSave = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val replyJob = launch { awaitCancellation() }
+        val switchJob = launch {
+            ConversationSwitchCoordinator.cancelReplyAndSave(replyJob) {
+                saveStarted.complete(Unit)
+                finishSave.await()
+                Result.success(Unit)
+            }
+        }
+
+        saveStarted.await()
+        switchJob.cancel()
+        finishSave.complete(Unit)
+        switchJob.join()
+        assertTrue(replyJob.isCompleted)
+        assertTrue(saveStarted.isCompleted)
+    }
+
+    @Test
     fun failedSaveIsReturnedAfterReplyHasBeenJoined() = runBlocking {
         val events = mutableListOf<String>()
         val replyJob = launch {
