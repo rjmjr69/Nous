@@ -52,3 +52,11 @@ This changelog records a candidate, not a release. Exact-head Full/Lite compilat
 - Purpose: permit owner-side testing of the Build391 debug APK alongside the protected Build380 app without uninstalling, replacing, or sharing its private app data.
 - These are separate app installations with separate settings, credentials and model storage. Build391 testing therefore needs its own owner-approved setup or model download; it does not inherit Build380's stored provider credentials.
 - This does **not** recover the Build380 signing key, make Build391 a production update, or authorize a release. Debug APKs remain DEBUG_TEST_ONLY.
+
+
+## Runtime compatibility guard — 2026-12-20
+
+- Removed the global `maxNumTokens = 2048` override from the Full LiteRT-LM engine configuration. Each imported model now uses its own metadata/default KV-cache limit.
+- This is required for the optional Qwen3 0.6B INT4 no-think starter, whose published conversion recipe sets `kv_cache_max_len=1280` (https://huggingface.co/litert-community/Qwen3-0.6B-int4). Google's LiteRT-LM Kotlin EngineConfig documents that a null `maxNumTokens` uses the model or engine default (https://github.com/google-ai-edge/LiteRT-LM/blob/main/kotlin/java/com/google/ai/edge/litertlm/Config.kt).
+- Added a CI source-contract regression test to prevent reintroducing the global 2048 override.
+- Runtime initialization and multi-turn inference on a physical ARM64 device remain required; this source fix does not claim handset acceptance.
