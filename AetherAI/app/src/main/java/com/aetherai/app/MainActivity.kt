@@ -4372,10 +4372,12 @@ private fun NousApp(
     }
 
     val importLocalModelLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
-        if (uri != null) {
+        if (uri != null && !guestMode && ownerDataGate.canAccessOwnerData()) {
             val preflight = LocalDeviceProvider.inspectUriBeforeImport(context, uri, null)
             pendingLocalImportUri = uri
             pendingLocalPreflight = preflight
+        } else if (uri != null) {
+            error = "Unlock owner mode before importing a persistent local model."
         }
     }
 
@@ -10436,7 +10438,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                 }
             }
         )
-        if (showStarterDownloadConfirm) {
+        if (showStarterDownloadConfirm && !guestMode && ownerDataGate.canAccessOwnerData()) {
             fun startStarterDownload(allowMetered: Boolean) {
                 if (guestMode || !ownerDataGate.canAccessOwnerData()) {
                     starterDownloadStatus = "Unlock owner mode before setting up a persistent local model."
@@ -10494,6 +10496,14 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     options = ChatOptions()
                                 )
                                 check(smokeReply.isNotBlank()) { "Local model returned an empty smoke-test response." }
+                                if (guestMode || !ownerDataGate.canAccessOwnerData()) {
+                                    kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                                        runCatching { LocalEngineHolder.unloadAndWait(info.absolutePath) }
+                                    }
+                                    starterDownloadStatus = "Owner access ended before activation. The downloaded model was not enabled."
+                                    localEngineStatus = starterDownloadStatus.orEmpty()
+                                    return@onSuccess
+                                }
                                 localModelPath = info.absolutePath
                                 localFallbackEnabled = true
                                 prefs.edit()
