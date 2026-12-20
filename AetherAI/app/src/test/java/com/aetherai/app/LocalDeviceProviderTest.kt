@@ -8,7 +8,7 @@ import kotlinx.coroutines.yield
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.async
 import kotlinx.coroutines.CompletableDeferred
-import com.aetherai.app.data.LocalModelDownloadGate
+import com.aetherai.app.data.LocalModelFileOperationGate
 import com.aetherai.app.data.ProviderCatalog
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -243,14 +243,14 @@ class LocalDeviceProviderTest {
     }
 
     @Test
-    fun starterModelDownloadGateSerializesConcurrentTransfers() = runBlocking {
-        val gate = LocalModelDownloadGate()
+    fun modelFileOperationGateSerializesConcurrentFileOperations() = runBlocking {
+        val gate = LocalModelFileOperationGate()
         val firstStarted = CompletableDeferred<Unit>()
         val finishFirst = CompletableDeferred<Unit>()
         val secondStarted = CompletableDeferred<Unit>()
 
         val first = async {
-            gate.withExclusiveDownload {
+            gate.withExclusiveOperation {
                 firstStarted.complete(Unit)
                 finishFirst.await()
                 "first"
