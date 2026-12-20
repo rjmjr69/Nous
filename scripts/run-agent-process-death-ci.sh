@@ -52,6 +52,28 @@ if [[ ! -s "$apk" ]]; then
   exit 1
 fi
 
+# Derive the debug package from AGP's output metadata instead of assuming the
+# release applicationId. Product-flavor and build-type suffixes are composed by
+# AGP; this keeps the process-death harness aligned with the exact APK installed.
+metadata_file="$ROOT/AetherAI/app/build/outputs/apk/lite/debug/output-metadata.json"
+if [[ ! -s "$metadata_file" ]]; then
+  echo "Lite debug output metadata is missing: $metadata_file" >&2
+  exit 1
+fi
+package_id="$(jq -r '.applicationId // empty' "$metadata_file")"
+if [[ -z "$package_id" ]]; then
+  echo "Could not derive the Lite debug applicationId from $metadata_file" >&2
+  cat "$metadata_file" >&2
+  exit 1
+fi
+# A debug preview must remain side-by-side installable with the release app.
+# This assertion intentionally fails if the debug suffix is removed.
+if [[ "$package_id" == "com.aetherai.app.lite" || "$package_id" != com.aetherai.app.lite.* ]]; then
+  echo "Lite debug applicationId is not isolated from the release package: $package_id" >&2
+  exit 1
+fi
+echo "Derived Lite debug applicationId from AGP metadata: $package_id"
+
 # Android 15 can expose a ready-looking device before PackageManager/StorageManager
 # are stable. Re-probe after compilation and retry installation without rebuilding.
 installed=false
@@ -91,7 +113,7 @@ fi
 echo "Lite debug APK installed after post-build PackageManager readiness verification."
 mkdir -p "$ROOT/AetherAI/app/build/reports"
 log_file="$ROOT/AetherAI/app/build/reports/agent-process-death-host.log"
-if ! bash "$ROOT/scripts/test-agent-process-death.sh" com.aetherai.app.lite > "$log_file" 2>&1; then
+if ! bash "$ROOT/scripts/test-agent-process-death.sh" "$package_id" > "$log_file" 2>&1; then
   cat "$log_file"
   exit 1
 fi
