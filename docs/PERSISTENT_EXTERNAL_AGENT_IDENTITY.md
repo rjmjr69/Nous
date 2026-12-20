@@ -86,3 +86,15 @@ The optional remote conversation locator is restricted to an opaque identifier c
 - Use provider-minimal scopes and HTTPS; never expose tokens in logs, diagnostics, screenshots or task summaries.
 - Disconnect must revoke with the provider where supported, clear local session metadata, and clear only NOUS-controlled WebView data for that provider origin after explicit owner confirmation. It must not clear the user's entire external browser profile.
 - Session restoration is not action authorization. Owner approval remains scoped to the exact current task/tool/arguments and is reissued when required.
+
+
+## Architecture alignment update — 2026-12-20
+
+This document describes a provisional session metadata foundation, not a complete identity or external-agent integration. Do not wire it into production until reconciled with [Jarvis runtime framework research (2026-12-20)](RESEARCH_JARVIS_RUNTIME_FRAMEWORKS_2026-12-20.md).
+
+- Local owner unlock remains governed by OwnerAccessController. The installation-local namespace is a partition key, not a cross-device identity.
+- Provider identity should use native OAuth/OIDC through AppAuth-Android, Custom Tabs and PKCE when the provider supports it. Persist OAuth state only in SecureKeyVault. Do not use WebView cookies as authentication; cookie presence is at most a non-authoritative UI hint.
+- Use MCP for tools/context and A2A for remote-agent tasks where supported. A2A contextId/taskId are locators, not credentials.
+- Keep approvals and action checkpoints in NOUS-owned task stores. A resumed provider conversation cannot restore approvals or replay side effects.
+- Prefer existing native libraries/standards to a custom provider-neutral browser-session system. Remove or demote the WebView cookie helper after a compatibility review if no justified UX use remains.
+
