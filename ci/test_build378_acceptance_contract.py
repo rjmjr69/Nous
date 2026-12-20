@@ -58,7 +58,10 @@ class Build378AcceptanceContractTest(unittest.TestCase):
 
     def test_full_local_engine_respects_model_declared_kv_cache_limit(self):
         holder = source("AetherAI/app/src/full/java/com/aetherai/app/data/LocalEngineHolder.kt")
-        self.assertIn("Engine(EngineConfig(modelPath = modelPath, backend = backend))", holder)
+        self.assertIn("EngineConfig(", holder)
+        self.assertIn("modelPath = modelPath,", holder)
+        self.assertIn("backend = backend,", holder)
+        self.assertIn("Respect each model artifact's declared KV-cache metadata", holder)
         self.assertNotIn("maxNumTokens = 2048", holder)
     def test_debug_app_name_uses_source_resource_not_res_value(self):
         gradle = source("AetherAI/app/build.gradle.kts")
