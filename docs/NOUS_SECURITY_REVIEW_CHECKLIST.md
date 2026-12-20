@@ -110,3 +110,14 @@ Use this checklist for every substantive NOUS change. If an item is not applicab
 
 See docs/RESEARCH_JARVIS_RUNTIME_FRAMEWORKS_2026-12-20.md.
 
+
+
+## 2026-12-20 research update — frameworks, existing auth and free-first safeguards
+
+See docs/RESEARCH_JARVIS_RUNTIME_FRAMEWORKS_2026-12-20.md. ADK Kotlin 2.2.0 and Koog 1.4.0 are being compared in isolated Draft PRs #247 and #248. Kiora is a useful Android-first architecture reference but has no stable release; LangGraph4j is JVM-only; Spring AI Agent is experimental/server-centric. No production framework is selected.
+
+NOUS already has SecureKeyVault (Tink AES-256-GCM / Android Keystore), encrypted LinkedProviderAccount storage, ProviderAccountLinker PKCE, AgentJobStore, AgentTaskCheckpointStore and MCP Kotlin client 0.16.0. Do not create a second credential vault or task-recovery authority. PR #246's new session registry is provisional pending reconciliation with those stores.
+
+OpenRouter identity/security work is tracked in issue #249: preserve returned user_id as a privacy-preserving account identity hash, correct the misleading Google badge, use exact constant-time OAuth-state comparison, verify callback URI support, preserve Free Only/BYOK/zero-price safeguards and confirm free-router quota accounting. AppAuth is for standard OIDC providers, not a blind replacement for OpenRouter's provider-specific PKCE key-minting flow.
+
+NOUS remains Jarvis. A framework is only a replaceable workflow engine; NOUS retains owner authority, provider routing, Android permissions, allowlisted tools, task-scoped approvals, encrypted persistence, verification and no-replay recovery. Free Only remains mandatory; no paid fallback or automatic credit purchase.
