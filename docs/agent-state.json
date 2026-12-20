@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-20T17:35:00Z",
+  "updated_at_utc": "2026-12-20T17:17:47.703Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -39,10 +39,10 @@
     "pr": 245,
     "url": "https://github.com/rjmjr69/Nous/pull/245",
     "branch": "fix/build391-model-download-safety",
-    "head_sha": "d3eb90eba5a390bd3f32c8c3710dd16e635d3872",
+    "head_sha": "4078191f5dd2cdd0aec9110aec952e6cd3d55e06",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
-    "purpose": "Build391 verified starter model download, redirect safety, shared LiteRT-LM lifecycle/model access lease, staged model-file operations, and recovery while preserving Build380.",
+    "purpose": "Build391 recovery candidate with verified Qwen3 starter, automatic runtime-tested local fallback activation, safe model lifecycle and conversation recovery.",
     "status": "BLOCKED",
     "checks": [
       {
@@ -487,7 +487,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Run exact-head validation for PR #245 after smoke-test and failed-engine cleanup; do not offer an APK until all gates pass. Preserve Build380 and do not merge.",
+  "next_action": "Complete exact-head Build391 Full/Lite CI and process-death/no-replay, inspect the new APK pair, and arrange the simple Galaxy S23 Q&A acceptance test. No merge until all gates and owner approval.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -2126,14 +2126,22 @@
       "Build380 and prior Build391 artifacts remain untouched."
     ],
     "validation": {
-      "full_lite": "pending",
-      "lint_r8_apk": "pending",
-      "process_death_no_replay": "pending",
-      "docs_hygiene": "pending",
-      "continuity": "pending",
+      "full_lite": "in_progress",
+      "lint_r8_apk": "in_progress",
+      "process_death_no_replay": "in_progress",
+      "docs_hygiene": "success",
+      "continuity": "success",
       "artifact": "not_built",
       "galaxy_s23": "pending"
     },
-    "next_action": "Run exact-head Full/Lite Android CI, process-death/no-replay, docs hygiene and continuity on the final repair head; inspect failures and fix before offering any APK."
+    "next_action": "Complete exact-head Full/Lite CI and process-death/no-replay on PR #245, inspect artifacts, then obtain Galaxy S23 ordinary-Q&A acceptance. Keep Build380 protected and do not merge.",
+    "pr": 245,
+    "pr_head": "4078191f5dd2cdd0aec9110aec952e6cd3d55e06",
+    "run_ids": {
+      "android": 50655554691,
+      "process_death": 50655554611,
+      "docs": 50655554592,
+      "continuity": 50655554593
+    }
   }
 }
