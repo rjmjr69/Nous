@@ -32,3 +32,9 @@ The ancestry commits preserve each branch's tree and add the updated parent bran
 - Integration PR #275 is the consolidated main-targeted validation candidate. Exact-head Android CI, APK artifacts, and device acceptance are pending.
 - Do not merge until the exact integration head passes all required checks and the resulting Full/Lite artifacts and diagnostics are inspected.
 - No physical Galaxy S23 acceptance is claimed. Build380 remains untouched. No signing or secret changes are included.
+
+
+## CI contract repair
+
+- The integration run exposed a stale acceptance assertion that hard-coded Build391 as the current version. Updated the contract to require Build391-or-newer, verify the current version code/name against its matching changelog, and continue to assert that the Build381 recovery base remains intact.
+- This updates the test contract only; the next exact-head CI run must confirm it passes.
