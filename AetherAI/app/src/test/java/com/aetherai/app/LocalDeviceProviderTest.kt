@@ -179,6 +179,25 @@ class LocalDeviceProviderTest {
     }
 
     @Test
+    fun startupRecoveryRestoresInterruptedPromotionAndRemovesStaleStagingFiles() {
+        val directory = createTempDirectory("nous-model-startup-recovery-").toFile()
+        try {
+            val target = File(directory, "model.litertlm")
+            val backup = File(directory, "model.litertlm.previous").apply { writeText("known-good") }
+            val partial = File(directory, "starter.litertlm.download").apply { writeText("partial") }
+            val import = File(directory, "other-model.litertlm.123.import").apply { writeText("staged") }
+
+            assertTrue(com.aetherai.app.data.recoverAllModelPromotionBackups(directory))
+            assertEquals("known-good", target.readText())
+            assertFalse(backup.exists())
+            assertFalse(partial.exists())
+            assertFalse(import.exists())
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
     fun stagedModelPromotionReplacesExistingFileAfterValidation() {
         val directory = createTempDirectory("nous-model-promote-").toFile()
         try {
