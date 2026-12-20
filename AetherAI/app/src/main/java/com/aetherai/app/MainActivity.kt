@@ -1581,8 +1581,10 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                                 else android.widget.Toast.makeText(context, "No additional models returned", android.widget.Toast.LENGTH_SHORT).show()
                             }
                         } catch (e: Exception) {
+                if (conversationId == requestConversationId) {
                             android.widget.Toast.makeText(context, "Model refresh failed: " + (e.message?.take(120) ?: "network error"), android.widget.Toast.LENGTH_LONG).show()
-                        } finally { fetchingModels = false }
+                            }
+            } finally { fetchingModels = false }
                     }
                 }
             ) {
@@ -1821,6 +1823,7 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                             } catch (e: Exception) {
                                 oauthStatusBanner = "Pollinations sign-in failed: ${e.message}"
                             } finally {
+                if (conversationId == requestConversationId) {
                                 pollConnecting = false
                                 pollUserCode = null
                             }
@@ -4525,25 +4528,39 @@ private fun NousApp(
             if (saved.isFailure || store.lastReadError != null) error = saved.exceptionOrNull()?.message ?: store.lastReadError
         }
     }
+    var activeReplyJob by remember { mutableStateOf<Job?>(null) }
+    var pausedThoughtDraft by remember { mutableStateOf<String?>(null) }
+    var pausedThoughtMsgId by remember { mutableStateOf<Long?>(null) }
+
     fun openChat(id: String?) {
         if (guestMode) return
+        // A reply belongs to the conversation that started it. Cancel before replacing its transcript.
+        activeReplyJob?.cancel()
+        activeReplyJob = null
+        busy = false
+        pausedThoughtDraft = null
+        pausedThoughtMsgId = null
+        // Capture save/load errors before later store reads can reset the error field.
         val saved = runCatching { store.save(conversationId, messages.toList()) }
-        if (saved.isFailure) error = saved.exceptionOrNull()?.message ?: "Conversation could not be saved."
+        val saveError = saved.exceptionOrNull()?.message ?: store.lastReadError
+        if (ConversationSwitchPolicy.shouldAbortAfterSave(saved.isSuccess, saveError)) {
+            // Never abandon the active transcript when its latest state could not be persisted.
+            // Keep the current conversation selected so the owner can retry or copy diagnostics.
+            error = saveError ?: "This conversation could not be saved. Your current chat remains open."
+            return
+        }
         val loaded = if (id == null) emptyList() else store.load(id)
-        if (store.lastReadError != null) error = store.lastReadError
+        val loadError = store.lastReadError
         conversationId = id ?: store.newId()
         messages.clear(); messages.addAll(loaded)
-        pendingImages = emptyList(); draft = ""; error = null
+        pendingImages = emptyList(); draft = ""
+        error = loadError ?: saveError
         if (selectedTab != "Chat") {
             if (tabHistory.lastOrNull() != selectedTab) tabHistory.add(selectedTab)
             selectedTab = "Chat"
         }
         chats = store.list()
     }
-
-    var activeReplyJob by remember { mutableStateOf<Job?>(null) }
-    var pausedThoughtDraft by remember { mutableStateOf<String?>(null) }
-    var pausedThoughtMsgId by remember { mutableStateOf<Long?>(null) }
 
     fun interruptThinking() {
         focusManager.clearFocus(force = true)
@@ -4605,6 +4622,7 @@ private fun NousApp(
             pausedThoughtDraft = null
             pausedThoughtMsgId = null
         }
+        val requestConversationId = conversationId
         activeReplyJob = scope.launch {
             val streamMsgId = if (resumePartialThought != null && pausedThoughtMsgId != null) {
                 pausedThoughtMsgId ?: System.nanoTime()
@@ -5057,6 +5075,7 @@ private fun NousApp(
                     toolCapableRoutes = toolCapableRoutes,
                     initialOptions = executionOptions,
                     onStreamEvent = { event ->
+                        if (!shouldApplyConversationReplyUpdate(requestConversationId, conversationId)) return@execute
                         lastAnsweredProviderId = event.providerId
                         if (event.toolCalls.isNotEmpty()) observedToolCalls.addAll(event.toolCalls)
                         if (!guestMode && event.isDone && event.providerId == "openrouter") {
@@ -5099,10 +5118,12 @@ private fun NousApp(
                         }
                     },
                     onProgress = { progress ->
+                        if (!shouldApplyConversationReplyUpdate(requestConversationId, conversationId)) return@execute
                         val idx = messages.indexOfLast { it.id == streamMsgId }
                         if (idx >= 0) messages[idx] = messages[idx].copy(text = progress)
                     },
                     onToolTrace = { trace ->
+                        if (!shouldApplyConversationReplyUpdate(requestConversationId, conversationId)) return@execute
                         val idx = messages.indexOfLast { it.id == streamMsgId }
                         if (idx >= 0) messages[idx] = messages[idx].copy(
                             toolExecutionTrace = com.aetherai.app.data.DiagnosticExportRedactor.redact(
@@ -5111,6 +5132,7 @@ private fun NousApp(
                         )
                     }
                 )
+                if (!shouldApplyConversationReplyUpdate(requestConversationId, conversationId)) return@launch
                 if (loopResult.toolTrace.isNotEmpty()) {
                     val resultIndex = messages.indexOfLast { it.id == streamMsgId }
                     if (resultIndex >= 0) messages[resultIndex] = messages[resultIndex].copy(
@@ -5148,6 +5170,7 @@ private fun NousApp(
                     pendingAutoSpeakReply = latestAccumulated
                 }
             } catch (_: CancellationException) {
+                if (conversationId == requestConversationId) {
                 if (latestAccumulated.isNotBlank()) {
                     pausedThoughtDraft = latestAccumulated
                 }
@@ -5156,6 +5179,7 @@ private fun NousApp(
                     messages[cancelledIndex] = messages[cancelledIndex].copy(
                         text = latestAccumulated.ifBlank { "Request cancelled." }
                     )
+                }
                 }
             } catch (e: Exception) {
                 val providerFailure = e as? com.aetherai.app.data.ProviderException
@@ -5192,6 +5216,7 @@ private fun NousApp(
             } finally {
                 busy = false
                 activeReplyJob = null
+                }
             }
         }
     }
