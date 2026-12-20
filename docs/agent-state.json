@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-20T19:33:17.853Z",
+  "updated_at_utc": "2026-12-20T20:00:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -43,33 +43,33 @@
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "purpose": "Build391 hands-free local model recovery, verified starter download and truthful optional model guidance.",
-    "status": "EXACT_HEAD_CI_PASSED_CODE_REVIEW_BLOCKERS_OPEN",
+    "status": "BLOCKED",
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV",
         "status": "success",
-        "head_sha": "302e27e1f31669f29a208098f4f8ed4fa05a8757",
+        "head_sha": "44c2adfc12e6483dceb665c9ee8c9a65878d472a",
         "run_id": 50664890572,
         "note": "Full 953 tests and Lite 953 tests; zero failures/errors/skips. Lint, R8, APK assembly, size gates, 316-component SBOM and empty OSV results passed."
       },
       {
         "name": "Process-death/no-replay",
         "status": "success",
-        "head_sha": "302e27e1f31669f29a208098f4f8ed4fa05a8757",
+        "head_sha": "44c2adfc12e6483dceb665c9ee8c9a65878d472a",
         "run_id": 50664890533,
         "note": "Exact-head process-death/no-replay workflow passed."
       },
       {
         "name": "Docs hygiene",
         "status": "success",
-        "head_sha": "302e27e1f31669f29a208098f4f8ed4fa05a8757",
+        "head_sha": "44c2adfc12e6483dceb665c9ee8c9a65878d472a",
         "run_id": 50664890615,
         "note": "Exact-head documentation hygiene passed."
       },
       {
         "name": "Agent continuity",
         "status": "success",
-        "head_sha": "302e27e1f31669f29a208098f4f8ed4fa05a8757",
+        "head_sha": "44c2adfc12e6483dceb665c9ee8c9a65878d472a",
         "run_id": 50664890543,
         "note": "Exact-head continuity gate passed."
       }
@@ -555,7 +555,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Keep PR #245 Draft/unmerged. Resolve four CodeRabbit major findings and remaining high-value reliability findings, close AICore/existing-model recovery issue #263, isolate persistent signing from PR-controlled builds, rerun exact-head CI, then obtain Galaxy S23 acceptance. Freebuff Cloud can be used only after owner sign-in and GitHub app authorization; no Freebuff execution is claimed.",
+  "next_action": "Keep PR #245 Draft and unmerged. Repair the continuity ledger evidence, resolve CodeRabbit's four major security and correctness findings plus AICore recovery issue #263, isolate persistent signing from PR-controlled builds, rerun all exact-head gates, then complete Galaxy S23 acceptance.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
