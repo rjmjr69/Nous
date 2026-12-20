@@ -3726,6 +3726,13 @@ private fun NousApp(
     var showLocalAiSetupPromptDialog by showLocalAiSetupPromptDialogState
     val showLocalModelGuideDialogState = remember { mutableStateOf(false) }
     var showLocalModelGuideDialog by showLocalModelGuideDialogState
+    // Keep starter-download ownership and progress at the screen scope so closing the guide
+    // never loses the active Job reference or the ability to cancel/reopen progress.
+    var starterDownloadBusy by remember { mutableStateOf(false) }
+    var starterDownloadJob by remember { mutableStateOf<Job?>(null) }
+    var starterDownloadStatus by remember { mutableStateOf<String?>(null) }
+    var starterDownloadProgressBytes by remember { mutableLongStateOf(0L) }
+    var showStarterDownloadConfirm by remember { mutableStateOf(false) }
 
     // Offer the local setup path on first Full launch, not only after a failed request.
     // The versioned seen flag is written only after the owner dismisses or chooses an action.
@@ -10203,11 +10210,6 @@ exportTarget?.let { (chatTitle, chatMessages) ->
     }
 
     if (showLocalModelGuideDialog) {
-        var starterDownloadBusy by remember { mutableStateOf(false) }
-        var starterDownloadJob by remember { mutableStateOf<Job?>(null) }
-        var starterDownloadStatus by remember { mutableStateOf<String?>(null) }
-        var starterDownloadProgressBytes by remember { mutableLongStateOf(0L) }
-        var showStarterDownloadConfirm by remember { mutableStateOf(false) }
         val hwReport = remember { LocalDeviceProvider.inspectHardware(context) }
         val recommendedSpec = remember(hwReport.totalRamMb) {
             LocalDeviceProvider.recommendedTierForDevice(hwReport.totalRamMb)
@@ -10470,6 +10472,39 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                 }
             )
         }
+    }
+
+    // Keep a visible cancel/progress surface after the model guide is closed.
+    // The download job remains owned by the Activity composition until it finishes or is cancelled.
+    if (starterDownloadBusy && !showLocalModelGuideDialog) {
+        AlertDialog(
+            onDismissRequest = {},
+            containerColor = Panel,
+            title = { Text("Starter model download in progress", color = Cyan, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "${LocalDeviceProvider.formatByteSize(starterDownloadProgressBytes)} of 347 MB",
+                        color = OnInk,
+                        fontSize = 12.sp
+                    )
+                    LinearProgressIndicator(
+                        progress = { (starterDownloadProgressBytes.toFloat() / LocalDeviceProvider.STARTER_MODEL_SIZE_BYTES.toFloat()).coerceIn(0f, 1f) },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Text(
+                        "The verified download continues while NOUS remains open. You can reopen the Local Model Guide to see details.",
+                        color = Muted,
+                        fontSize = 11.sp
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { starterDownloadJob?.cancel() }) {
+                    Text("Cancel download", color = Color(0xFFFBBF24))
+                }
+            }
+        )
     }
 
     if (showLocalAiSetupPromptDialog) {
