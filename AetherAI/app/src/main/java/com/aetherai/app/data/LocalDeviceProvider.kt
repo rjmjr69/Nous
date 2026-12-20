@@ -153,41 +153,46 @@ class LocalDeviceProvider(
         model: String,
         options: ChatOptions
     ): Flow<String> = flow {
-        val resolvedPath = resolveModelFilePath(appContext, modelPathProvider(), model)
-            ?: throw ProviderException(
-                providerId = id,
-                model = model,
-                kind = ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE,
-                message = "No on-device .litertlm model file is loaded. Import a .litertlm file in Settings -> On-Device Local AI."
-            )
-        val file = File(resolvedPath)
-        if (!file.exists() || file.length() < 1024L) {
-            throw ProviderException(
-                providerId = id,
-                model = model,
-                kind = ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE,
-                message = "Local model file not found or incomplete: ${file.name}"
-            )
-        }
+        val requestedModelPath = modelPathProvider()
+        LocalModelPathCoordinator.withModelUse("single-native-engine") {
+            // Resolve and validate only after acquiring the lease so a concurrent import,
+            // download promotion or delete cannot change the selected path mid-resolution.
+            val resolvedPath = resolveModelFilePath(appContext, requestedModelPath, model)
+                ?: throw ProviderException(
+                    providerId = id,
+                    model = model,
+                    kind = ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE,
+                    message = "No on-device .litertlm model file is loaded. Import a .litertlm file in Settings -> On-Device Local AI."
+                )
+            val file = File(resolvedPath)
+            if (!file.exists() || file.length() < 1024L) {
+                throw ProviderException(
+                    providerId = id,
+                    model = model,
+                    kind = ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE,
+                    message = "Local model file not found or incomplete: ${file.name}"
+                )
+            }
 
-        val hw = inspectHardware(appContext)
-        if (!hw.hasEnoughRamForSmallModel) {
-            throw ProviderException(
-                providerId = id,
-                model = file.name,
-                kind = ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE,
-                message = "Low available RAM (${hw.availableRamMb} MB free). Close background apps before loading ${file.name}."
-            )
-        }
+            val hw = inspectHardware(appContext)
+            if (!hw.hasEnoughRamForSmallModel) {
+                throw ProviderException(
+                    providerId = id,
+                    model = file.name,
+                    kind = ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE,
+                    message = "Low available RAM (${hw.availableRamMb} MB free). Close background apps before loading ${file.name}."
+                )
+            }
 
-        val requestedBackend = acceleratorModeProvider()
-        val session = LocalEngineHolder.getOrInitialize(appContext, file.absolutePath, requestedBackend)
-        val promptText = buildConversationPrompt(history, options.systemPrompt)
-        var accumulated = ""
-        session.streamReply(promptText, options.systemPrompt).collect { piece ->
-            if (piece.isNotEmpty()) {
-                accumulated += piece
-                emit(accumulated)
+            val requestedBackend = acceleratorModeProvider()
+            val session = LocalEngineHolder.getOrInitialize(appContext, file.absolutePath, requestedBackend)
+            val promptText = buildConversationPrompt(history, options.systemPrompt)
+            var accumulated = ""
+            session.streamReply(promptText, options.systemPrompt).collect { piece ->
+                if (piece.isNotEmpty()) {
+                    accumulated += piece
+                    emit(accumulated)
+                }
             }
         }
     }.flowOn(Dispatchers.IO)
