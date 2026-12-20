@@ -4599,6 +4599,7 @@ private fun NousApp(
     }
 
     fun interruptThinking() {
+        if (isSwitchingConversation) return
         focusManager.clearFocus(force = true)
         hoverTipVisible = false
         if (tipsEnabled && chatEfficiencyTips.size > 1) { composerTipIdx = (composerTipIdx + (1 until chatEfficiencyTips.size).random()) % chatEfficiencyTips.size }
@@ -4649,6 +4650,7 @@ private fun NousApp(
     }
 
     fun requestReply(resumePartialThought: String? = null) {
+        if (isSwitchingConversation) return
         focusManager.clearFocus(force = true)
         keyboardController?.hide()
         activeReplyJob?.cancel()
@@ -5255,7 +5257,7 @@ private fun NousApp(
                 }
             } finally {
                 if (conversationId == requestConversationId) {
-                    busy = false
+                    busy = isSwitchingConversation
                     activeReplyJob = null
                 }
             }
@@ -5275,7 +5277,7 @@ private fun NousApp(
     }
 
     fun generateImageVariant(subjectPrompt: String) {
-        if (busy) return
+        if (busy || isSwitchingConversation) return
         val cleanSubject = subjectPrompt.trim().ifBlank { "creative visual" }
         busy = true
         error = null
@@ -5302,7 +5304,7 @@ private fun NousApp(
             } catch (e: Exception) {
                 error = e.message ?: "Image variant generation failed."
             } finally {
-                busy = false
+                busy = isSwitchingConversation
                 activeReplyJob = null
             }
         }
