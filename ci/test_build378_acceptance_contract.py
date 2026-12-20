@@ -96,14 +96,20 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         self.assertGreaterEqual(main_activity.count("busy = isSwitchingConversation"), 3)
         self.assertIn("conversationSwitchMutex.withLock", main_activity)
         self.assertIn("if (isSwitchingConversation) return", main_activity)
-    def test_candidate_build_identity_is_build391_and_preserves_build381_recovery_base(self):
+    def test_build391_recovery_base_is_preserved_across_followup_builds(self):
         gradle = source("AetherAI/app/build.gradle.kts")
-        changelog = source("AetherAI/BUILD391_CHANGELOG.md")
-        self.assertIn("versionCode = 391", gradle)
-        self.assertIn('versionName = "1.10.337"', gradle)
-        self.assertIn("Build381 recovery candidate", changelog)
-        self.assertIn("347,251,840", changelog)
-        self.assertIn("2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139", changelog)
+        base_changelog = source("AetherAI/BUILD391_CHANGELOG.md")
+        version_code_line = next(line for line in gradle.splitlines() if "versionCode =" in line)
+        version_name_line = next(line for line in gradle.splitlines() if "versionName =" in line)
+        version_code = int(version_code_line.split("=", 1)[1].strip())
+        version_name = version_name_line.split('"')[1]
+        current_changelog = source(f"AetherAI/BUILD{version_code}_CHANGELOG.md")
+        self.assertGreaterEqual(version_code, 391)
+        self.assertIn(f"**Version code:** {version_code}", current_changelog)
+        self.assertIn(f"**Version:** {version_name}", current_changelog)
+        self.assertIn("Build381 recovery candidate", base_changelog)
+        self.assertIn("347,251,840", base_changelog)
+        self.assertIn("2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139", base_changelog)
 
 
 if __name__ == "__main__":
