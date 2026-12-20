@@ -823,8 +823,19 @@ class LocalDeviceProvider(
             try {
                 modelFileOperationGate.withExclusiveOperation {
                     LocalModelPathCoordinator.withModelMutation("model-directory-recovery") {
-                        LocalEngineHolder.unloadAndWait()
-                        recoverAllModelPromotionBackups(modelsDirectory(context))
+                        val directory = modelsDirectory(context)
+                        val backups = directory.listFiles { file ->
+                            file.isFile && file.name.endsWith(".previous")
+                        } ?: return@withModelMutation false
+                        for (backup in backups) {
+                            val target = File(directory, backup.name.removeSuffix(".previous"))
+                            if (!target.exists()) {
+                                // Only unload when restoring a missing target; routine Activity
+                                // recreation must not discard an otherwise healthy cached Engine.
+                                LocalEngineHolder.unloadAndWait(target.absolutePath)
+                            }
+                        }
+                        recoverAllModelPromotionBackups(directory)
                     }
                 }
             } catch (cancelled: CancellationException) {
