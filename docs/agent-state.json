@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-20T17:19:03.050Z",
+  "updated_at_utc": "2026-12-20T17:23:52.767Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -39,7 +39,7 @@
     "pr": 245,
     "url": "https://github.com/rjmjr69/Nous/pull/245",
     "branch": "fix/build391-model-download-safety",
-    "head_sha": "4078191f5dd2cdd0aec9110aec952e6cd3d55e06",
+    "head_sha": "fb74b5c04eb3530ea9158deb476d2b5ca5b3b5c5",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "purpose": "Build391 recovery candidate with verified Qwen3 starter, automatic runtime-tested local fallback activation, safe model lifecycle and conversation recovery.",
@@ -47,28 +47,31 @@
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV",
-        "status": "in_progress",
-        "head_sha": "4078191f5dd2cdd0aec9110aec952e6cd3d55e06",
-        "run_id": "50655554691",
-        "note": "Exact code source is unchanged by later docs-only commits; run is building current Build391 repair source."
+        "status": "pending",
+        "head_sha": "fb74b5c04eb3530ea9158deb476d2b5ca5b3b5c5",
+        "run_id": null,
+        "note": "Prior-head results do not validate this compiler correction; fresh exact-head run required."
       },
       {
         "name": "Process-death/no-replay",
-        "status": "in_progress",
-        "head_sha": "4078191f5dd2cdd0aec9110aec952e6cd3d55e06",
-        "run_id": "50655554611"
+        "status": "pending",
+        "head_sha": "fb74b5c04eb3530ea9158deb476d2b5ca5b3b5c5",
+        "run_id": null,
+        "note": "Prior-head results do not validate this compiler correction; fresh exact-head run required."
       },
       {
         "name": "Docs hygiene",
-        "status": "success",
-        "head_sha": "4078191f5dd2cdd0aec9110aec952e6cd3d55e06",
-        "run_id": "50655554592"
+        "status": "pending",
+        "head_sha": "fb74b5c04eb3530ea9158deb476d2b5ca5b3b5c5",
+        "run_id": null,
+        "note": "Prior-head results do not validate this compiler correction; fresh exact-head run required."
       },
       {
         "name": "Agent continuity",
-        "status": "success",
-        "head_sha": "4078191f5dd2cdd0aec9110aec952e6cd3d55e06",
-        "run_id": "50655554593"
+        "status": "pending",
+        "head_sha": "fb74b5c04eb3530ea9158deb476d2b5ca5b3b5c5",
+        "run_id": null,
+        "note": "Prior-head results do not validate this compiler correction; fresh exact-head run required."
       }
     ],
     "last_failed_head": {
@@ -107,7 +110,7 @@
         "repeatable_across_ci_runners": false
       },
       "previous_sha_artifacts_not_reusable": true,
-      "note": "The recorded APKs belong to prior source head d3eb90e and are not artifacts for the current repair. Do not reuse their hashes or offer them as repaired builds."
+      "note": "Only prior Build391 artifacts exist; none represent the corrected local smoke-test activation code. Do not reuse prior APK hashes."
     },
     "owner_gates": [
       "Preserve Build380; do not uninstall or overwrite it.",
@@ -115,7 +118,7 @@
       "Require exact-head CI, review, artifact provenance and Galaxy S23 owner acceptance before merge/release."
     ],
     "next_action": "Complete independent Build391 security review and selective GUI reconciliation; obtain owner Galaxy S23 acceptance for first-run download/cancel/activation/runtime; configure a separate persistent development test key before promising repeatable CI APK updates. Preserve Build380 and do not merge/release before all gates.",
-    "code_head_before_ledger_commit": "437a7fd4707f68ac8a3b3cc7a2348090365828ee",
+    "code_head_before_ledger_commit": "fb74b5c04eb3530ea9158deb476d2b5ca5b3b5c5",
     "ahead_behind": {
       "ahead": 131,
       "behind": 0
@@ -488,7 +491,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Complete current Build391 Full/Lite CI and process-death/no-replay, inspect a newly built exact-source APK pair, then obtain Galaxy S23 ordinary-Q&A acceptance. Preserve Build380; do not merge.",
+  "next_action": "Run fresh exact-head validation on the corrected Build391 activation code; do not offer any APK until Full/Lite CI and process-death/no-replay pass. Preserve Build380 and do not merge.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -2108,7 +2111,7 @@
     "branch": "fix/build391-model-download-safety",
     "stacked_on_pr": 245,
     "issue": 263,
-    "code_head": "437a7fd4707f68ac8a3b3cc7a2348090365828ee",
+    "code_head": "fb74b5c04eb3530ea9158deb476d2b5ca5b3b5c5",
     "status": "IMPLEMENTED_AWAITING_EXACT_HEAD_VALIDATION",
     "purpose": "Make verified Qwen3 starter model runtime-ready without a Settings Use step; truthfully remove non-actionable local model picker entries.",
     "changes": [
@@ -2118,7 +2121,8 @@
       "Remove unsupported Gemma/Qwen model IDs from selectable local model presets; keep Auto-Detect Installed Model.",
       "Explicitly label remaining guide catalog entries import-only and correct the Qwen3 starter identity, filename and 347 MB size.",
       "Add regression coverage for the local model picker.",
-      "If local runtime initialization or smoke inference fails, await LocalEngineHolder.unloadAndWait in a NonCancellable cleanup section before leaving the model inactive."
+      "If local runtime initialization or smoke inference fails, await LocalEngineHolder.unloadAndWait in a NonCancellable cleanup section before leaving the model inactive.",
+      "Corrected first CI compile failures: removed an out-of-scope localFallbackEnabled reference from the imported-model row and closed the download Result.onSuccess/catch scopes."
     ],
     "invariants": [
       "Reuse existing QuotaAwareRouter and ProviderRouteOptimizer; no new provider framework.",
@@ -2127,22 +2131,17 @@
       "Build380 and prior Build391 artifacts remain untouched."
     ],
     "validation": {
-      "full_lite": "in_progress",
-      "lint_r8_apk": "in_progress",
-      "process_death_no_replay": "in_progress",
-      "docs_hygiene": "success",
-      "continuity": "success",
+      "full_lite": "pending",
+      "lint_r8_apk": "pending",
+      "process_death_no_replay": "pending",
+      "docs_hygiene": "pending",
+      "continuity": "pending",
       "artifact": "not_built",
       "galaxy_s23": "pending"
     },
-    "next_action": "Complete exact-head Full/Lite CI and process-death/no-replay on PR #245, inspect artifacts, then obtain Galaxy S23 ordinary-Q&A acceptance. Keep Build380 protected and do not merge.",
+    "next_action": "Run fresh exact-head Full/Lite CI, process-death/no-replay, docs hygiene and continuity on the corrected PR #245 branch. Inspect and fix any further failures before offering an APK.",
     "pr": 245,
-    "pr_head": "4078191f5dd2cdd0aec9110aec952e6cd3d55e06",
-    "run_ids": {
-      "android": 50655554691,
-      "process_death": 50655554611,
-      "docs": 50655554592,
-      "continuity": 50655554593
-    }
+    "pr_head": "fb74b5c04eb3530ea9158deb476d2b5ca5b3b5c5",
+    "run_ids": {}
   }
 }
