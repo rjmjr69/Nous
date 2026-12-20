@@ -5290,6 +5290,16 @@ private fun NousApp(
 
     fun regenerate() {
         if (busy || messages.lastOrNull()?.fromUser != false) return
+        val lastMessage = messages.last()
+        if (shouldRegenerateLocalInventory(lastMessage.providerName, lastMessage.actualModelId)) {
+            // This response was generated from NOUS's local registries. Rebuild it locally;
+            // never route its Retry action through a configured external AI provider.
+            messages[messages.lastIndex] = lastMessage.copy(
+                text = buildNousToolInventory(agentToolRuntime, guestMode)
+            )
+            error = null
+            return
+        }
         messages.removeAt(messages.lastIndex)
         requestReply()
     }

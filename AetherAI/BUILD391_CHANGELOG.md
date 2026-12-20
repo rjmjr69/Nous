@@ -1,3 +1,9 @@
+## Build391 follow-up — local inventory retry boundary
+
+- Kept Retry on the deterministic NOUS capability inventory local. Regenerating that message now refreshes the live registry snapshot instead of routing the original inventory question through the configured AI provider.
+- Added a policy regression test for the inventory message identity guard. This closes a previously identified provider-egress edge case in the GUI branch without importing the GUI branch wholesale.
+- Validation is pending on the new exact head; no APK or merge claim is made for this change until fresh CI completes.
+
 # Build391 — Build381 recovery with verified starter-model download
 
 **Version:** 1.10.337  

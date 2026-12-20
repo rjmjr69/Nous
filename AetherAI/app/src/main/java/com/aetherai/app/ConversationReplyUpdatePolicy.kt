@@ -9,3 +9,7 @@ internal fun shouldApplyConversationReplyUpdate(
     requestConversationId: String,
     activeConversationId: String
 ): Boolean = requestConversationId.isNotBlank() && requestConversationId == activeConversationId
+
+/** Keep retries of the deterministic local capability inventory on-device. */
+internal fun shouldRegenerateLocalInventory(providerName: String?, actualModelId: String?): Boolean =
+    providerName == "NOUS Local Capability Inventory" && actualModelId == "local-capability-inventory"
