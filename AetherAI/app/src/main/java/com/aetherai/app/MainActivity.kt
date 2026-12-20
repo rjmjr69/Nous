@@ -5552,7 +5552,7 @@ private fun NousApp(
                 } catch (e: Exception) {
                     error = e.message ?: "Image generation failed."
                 } finally {
-                    busy = false
+                    busy = isSwitchingConversation
                     activeReplyJob = null
                 }
             }
