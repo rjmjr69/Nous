@@ -59,6 +59,12 @@ Latest exact-head CI artifacts were downloaded and compared with the verified ma
 
 ---
 
+## OpenRouter free-router quota evidence — 2026-12-20
+
+PR #260 at head `0fb5bece7ac59ec89c879bb3c2085f51ee046846` passed Android CI run `50597416340`. Downloaded diagnostics artifact `17353994669` confirms 877 Full tests and 877 Lite tests, each with zero failures/errors/skips; lint, R8, APK assembly and size budgets passed. Full debug APK measured 50,005,126 bytes; Lite measured 28,952,716 bytes. CycloneDX SBOM generation passed and OSV returned an empty results array. Docs hygiene `50597416353` and continuity `50597416300` passed. PR remains Draft; issue #249's OAuth/identity/callback/expiry requirements remain open.
+
+---
+
 ## Firecrawl
 
 Current credit balance checked 2026-12-20: 42 of 1,000 plan credits; billing period ends 2027-01-04. Reserve credits for targeted extraction; use official docs, GitHub, Maven metadata and CI for routine checks.
