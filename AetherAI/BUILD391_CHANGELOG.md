@@ -139,3 +139,10 @@ This changelog records a candidate, not a release. Exact-head Full/Lite compilat
 - Corrected the Gemma entry label to INT4 to match the only linked artifact; no 8-bit file is advertised.
 - Added/updated regression assertions that 8 GB and 12 GB devices still default to Qwen3 0.6B while the optional Qwen2.5 1.5B entry remains catalogued.
 - This source update requires a fresh exact-head validation run. No change to Build380 or production default provider routing.
+
+## Correct optional Gemma download size — 2026-12-20
+
+- Verified the linked Hugging Face file is the `gemma3-1b-it-int4.litertlm` artifact, listed at 700 MB (not 584 MB; 584 MB is the separate `.task` artifact).
+- Corrected the model guide label and approximate byte estimate to ~700 MB. The Qwen3 0.6B starter remains the default; larger downloads remain optional.
+- Confirmed the app's Full dependency is LiteRT-LM 0.20.1, above the Qwen2.5 1.5B artifact's documented minimum 0.18.0. This is dependency compatibility evidence, not device inference acceptance.
+- Source: https://huggingface.co/litert-community/Gemma3-1B-IT/tree/main
