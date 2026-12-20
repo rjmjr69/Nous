@@ -1306,3 +1306,7 @@ PR #244 now targets `main` directly so the repository's main-targeted Android Fu
 ## Default-model preference confirmation — 2026-12-20
 
 Owner confirmed: retain the smaller Qwen3 0.6B INT4 (347 MB) as the default starter; larger models are optional downloads only. Updated `recommendedTierForDevice` to keep Qwen3 0.6B as the recommended default on 5.5 GB+ phones, including the 8 GB Galaxy S23 and 12 GB devices. Qwen2.5 1.5B Q8 (~1.6 GB) and Gemma 3 1B INT4 (~584 MB) remain optional browser downloads; the Qwen option is explicitly labelled as a larger option. The Gemma label now accurately says INT4. Regression tests assert the small default remains selected for 8 GB and 12 GB devices. The starter's automatic initialization and smoke-test path is unchanged. Fresh exact-head CI is required before APK delivery; no APK is ready yet and Build380 remains protected.
+
+## Download size verification correction — 2026-12-20
+
+Verified the exact linked Gemma artifact is `gemma3-1b-it-int4.litertlm`, listed by Hugging Face at 700 MB. The previously shown 584 MB figure belongs to a separate `.task` file, so the catalog was corrected to ~700 MB / 700 MiB estimate. Qwen3 0.6B remains the default; larger options are opt-in. App Full dependency is LiteRT-LM 0.20.1, satisfying the Qwen2.5 1.5B model card's stated minimum 0.18.0; actual Galaxy S23 inference remains untested.
