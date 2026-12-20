@@ -1,3 +1,17 @@
+# Build391 hands-free local-model repair — 2026-12-20
+
+PR #245 remains the active Draft recovery candidate, based on main `40a2357c6f42c8086fbd89515502a6fa19c1250c`. The owner-reported Build391 failure on Galaxy S23 is being repaired on `fix/build391-model-download-safety`; implementation checkpoint `437a7fd4707f68ac8a3b3cc7a2348090365828ee`, current documented PR head at this checkpoint `9052f67cd577a43ada440e9631712c1a2d2da036`.
+
+- The existing router already supports eligible provider fallback and no-replay after streaming begins; reuse it.
+- Qwen3 0.6B INT4 is the only verified in-app model download. After exact size/SHA verification, Full initializes the LiteRT-LM engine and runs a short local-only smoke inference. Only a non-empty response enables the existing local fallback route.
+- The smoke prompt is in-memory only, not persisted in chat history, and not sent to cloud. Failed/cancelled activation awaits engine unload and leaves the file inactive.
+- Removed unsupported local model IDs from the selectable provider model picker. Remaining model-guide entries are explicitly import-only reference information; no nonexistent download links are advertised.
+- Free Only, owner authorization, saved provider preferences, existing route policy and streaming no-replay remain in force.
+- Full/Lite CI, APK assembly/artifact inspection and process-death/no-replay are pending at this checkpoint; docs hygiene and continuity have passed on the exact PR head. No new APK or device acceptance is claimed.
+- Preserve Build380 and prior Build391 artifacts. No merge, production release or signing-key change is authorized.
+
+---
+
 # Official product direction — Android-first JARVIS
 
 ## Build391 integration candidate — 2026-12-20
