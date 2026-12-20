@@ -167,3 +167,18 @@ This changelog records a candidate, not a release. Exact-head Full/Lite compilat
 - Docs hygiene passed on that head (`50664712271`). Agent continuity rejected the status label (`50664712299`). Android CI stopped at its source-verification gate before Gradle/tests/APK assembly (`50664712459`); do not describe this as an Android source/test failure. Process-death run `50664712342` was still running at last poll.
 - Corrected the status to `INTEGRATION_CANDIDATE_CHECKS_RUNNING` and marked the fresh exact-head gates pending/running. The prior successful APK archive and hashes remain evidence for code head `8c8300fc...` only, not for the docs-only head.
 - Fresh Full/Lite, process-death, docs hygiene and continuity checks are required after this correction. Build380 remains protected; no install-over or merge is authorized.
+
+
+## Exact-head Build391 validation and artifact inspection — 2026-12-20
+
+- Validated PR #245 source head `302e27e1f31669f29a208098f4f8ed4fa05a8757` on main base `40a2357c6f42c8086fbd89515502a6fa19c1250c`.
+- Android CI run `50664890572`: Full 953 tests and Lite 953 tests, zero failures/errors/skips; lint, R8, APK assembly, size gates and CycloneDX SBOM passed.
+- Process-death/no-replay run `50664890533`, docs hygiene `50664890615`, and agent continuity `50664890543`: all SUCCESS on the same exact source head.
+- CycloneDX SBOM: 316 components. OSV scan output: `results: []`.
+- APK artifact `17381982979`; diagnostics `17382241909`; supply-chain artifact `17382840087`.
+- Full debug APK: 31,586,346 bytes; SHA-256 `e768bcdfa5b0756ac4ac7cf7c59257d9bfa670ff8ca72f4ce6a69f47bfa873cc`.
+- Lite debug APK: 11,004,546 bytes; SHA-256 `1beb273b7f582d14551f7a9f679a2854fb13ba4dff89215bf5115b0674852faf`.
+- Both are `DEBUG_TEST_ONLY`. V2 signer certificate SHA-256: `85b4fa8ae1a72ae4cece039415d9bd70ffe88e8b982a9e6d30a4272dc372d239`, different from Build380's recorded signer `9e394e5918c9445a42e797c55dd066ae3923b278b709fc255a17660e7c634f33`. No owner-controlled repeatable development keystore was configured.
+- Gradle config sets debug package suffix `.test`, and Lite adds `.lite`; actual APK manifest package IDs were not independently decoded in this inspection. Do not install over Build380.
+- Source now offers a direct first-run Download Starter action and enables the local fallback only after verified Qwen3 download plus a successful local smoke inference. This is not physical-device acceptance.
+- PR #245 remains Draft/unmerged. Independent review and Galaxy S23 runtime acceptance remain open.
