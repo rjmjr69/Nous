@@ -57,7 +57,9 @@ data class LocalModelCatalogSpec(
     val approxSizeBytes: Long,
     val minTotalRamGb: Int,
     val capabilities: String,
-    val bestFor: String
+    val bestFor: String,
+    val downloadUrl: String? = null,
+    val downloadNote: String? = null
 )
 
 data class LocalModelPreflightReport(
@@ -672,21 +674,25 @@ class LocalDeviceProvider(
                 id = "gemma3-1b",
                 name = "Gemma 3 1B (4-bit / 8-bit)",
                 fileNameHint = "gemma3-1b-it-int4.litertlm",
-                approxSizeLabel = "~658 MB – 1.7 GB",
-                approxSizeBytes = 1005L * 1024L * 1024L,
+                approxSizeLabel = "~584 MB (4-bit)",
+                approxSizeBytes = 584_417_280L,
                 minTotalRamGb = 6,
                 capabilities = "Balanced everyday offline text & summaries",
-                bestFor = "6–8 GB RAM phones (best everyday starter)"
+                bestFor = "6–8 GB RAM phones",
+                downloadUrl = "https://huggingface.co/litert-community/Gemma3-1B-IT/resolve/main/gemma3-1b-it-int4.litertlm?download=true",
+                downloadNote = "Gemma terms apply. Hugging Face sign-in and license acceptance may be required before downloading."
             ),
             LocalModelCatalogSpec(
                 id = "qwen2.5-1.5b",
                 name = "Qwen 2.5 1.5B",
-                fileNameHint = "Qwen2.5-1.5B-Instruct.litertlm",
-                approxSizeLabel = "~1.6 GB",
+                fileNameHint = "Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv4096.litertlm",
+                approxSizeLabel = "~1.6 GB (Q8 · 4096 context)",
                 approxSizeBytes = 1598L * 1024L * 1024L,
                 minTotalRamGb = 8,
                 capabilities = "Stronger instruction following & coding help",
-                bestFor = "8 GB+ RAM devices"
+                bestFor = "8 GB+ RAM devices with adequate free memory",
+                downloadUrl = "https://huggingface.co/litert-community/Qwen2.5-1.5B-Instruct/resolve/main/Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv4096.litertlm",
+                downloadNote = "Apache-2.0. After download, return to NOUS and use Import. First-load compatibility and performance still need device testing."
             ),
             LocalModelCatalogSpec(
                 id = "gemma4-e2b",
@@ -694,9 +700,9 @@ class LocalDeviceProvider(
                 fileNameHint = "gemma-4-E2B-it.litertlm",
                 approxSizeLabel = "~2.58 – 2.96 GB",
                 approxSizeBytes = 2583L * 1024L * 1024L,
-                minTotalRamGb = 8,
+                minTotalRamGb = 12,
                 capabilities = "Text, image & audio understanding + reasoning",
-                bestFor = "8–12 GB RAM flagship & upper-midrange phones"
+                bestFor = "12 GB+ RAM devices; not recommended for 8 GB phones"
             ),
             LocalModelCatalogSpec(
                 id = "gemma4-e4b",
@@ -733,7 +739,7 @@ class LocalDeviceProvider(
             val totalGb = totalRamMb / 1024.0
             return when {
                 totalGb >= 11.0 -> recommendedCatalog[5]
-                totalGb >= 7.5 -> recommendedCatalog[4]
+                totalGb >= 7.5 -> recommendedCatalog[3]
                 totalGb >= 5.5 -> recommendedCatalog[2]
                 else -> recommendedCatalog[0]
             }
