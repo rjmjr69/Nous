@@ -104,10 +104,10 @@ class LocalDeviceProviderTest {
         assertEquals("functiongemma-270m", lowRamTier.id)
 
         val midRamTier = LocalDeviceProvider.recommendedTierForDevice(8192L)
-        assertEquals("qwen2.5-1.5b", midRamTier.id)
+        assertEquals("qwen3-0.6b", midRamTier.id)
 
         val highRamTier = LocalDeviceProvider.recommendedTierForDevice(12288L)
-        assertEquals("gemma4-e4b", highRamTier.id)
+        assertEquals("qwen3-0.6b", highRamTier.id)
 
         val matched = LocalDeviceProvider.matchCatalogByFileName("gemma-4-E2B-it.litertlm")
         assertEquals("gemma4-e2b", matched?.id)
@@ -122,7 +122,8 @@ class LocalDeviceProviderTest {
         val qwen = LocalDeviceProvider.recommendedCatalog.first { it.id == "qwen2.5-1.5b" }
         assertTrue(qwen.downloadUrl.orEmpty().endsWith("Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv4096.litertlm"))
         assertEquals(8, qwen.minTotalRamGb)
-        assertEquals("qwen2.5-1.5b", LocalDeviceProvider.recommendedTierForDevice(8192L).id)
+        assertEquals("qwen3-0.6b", LocalDeviceProvider.recommendedTierForDevice(8192L).id)
+        assertEquals("qwen2.5-1.5b", LocalDeviceProvider.recommendedCatalog.first { it.id == "qwen2.5-1.5b" }.id)
 
         val gemma4 = LocalDeviceProvider.recommendedCatalog.first { it.id == "gemma4-e2b" }
         assertEquals(12, gemma4.minTotalRamGb)
