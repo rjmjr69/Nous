@@ -4605,47 +4605,58 @@ private fun NousApp(
         if (tipsEnabled && chatEfficiencyTips.size > 1) { composerTipIdx = (composerTipIdx + (1 until chatEfficiencyTips.size).random()) % chatEfficiencyTips.size }
         keyboardController?.hide()
         error = null
-        val job = activeReplyJob
-        if (job != null) {
-            job.cancel()
-            activeReplyJob = null
-        }
-        busy = false
-        val targetId = pausedThoughtMsgId
-        if (targetId != null) {
-            val idx = messages.indexOfLast { it.id == targetId }
-            if (idx >= 0) {
-                val existing = messages[idx]
-                val cleanDraft = existing.text
-                    .replace("\n\n— *[Thought paused — tap Continue Thought to finish]*", "")
-                    .replace("\n\n— *[Paused — tap Continue Thought to resume]*", "")
-                    .replace("[Thinking paused — tap Continue Thought when you want me to finish.]", "")
-                    .replace("Paused — tap Continue Thought to resume.", "")
-                    .trim()
-                pausedThoughtDraft = cleanDraft
-                val pausedNote = if (cleanDraft.isBlank()) {
-                    "Paused — tap Continue Thought to resume."
-                } else {
-                    "$cleanDraft\n\n— *[Paused — tap Continue Thought to resume]*"
+        isSwitchingConversation = true
+        busy = true
+        scope.launch {
+            try {
+                conversationSwitchMutex.withLock {
+                    val job = activeReplyJob
+                    val id = conversationId
+                    val saved = ConversationSwitchCoordinator.cancelReplyAndSave(job) {
+                        if (activeReplyJob === job) activeReplyJob = null
+                        val targetId = pausedThoughtMsgId
+                        if (targetId != null) {
+                            val idx = messages.indexOfLast { it.id == targetId }
+                            if (idx >= 0) {
+                                val existing = messages[idx]
+                                val cleanDraft = existing.text
+                                    .replace("\n\n— *[Thought paused — tap Continue Thought to finish]*", "")
+                                    .replace("\n\n— *[Paused — tap Continue Thought to resume]*", "")
+                                    .replace("[Thinking paused — tap Continue Thought when you want me to finish.]", "")
+                                    .replace("Paused — tap Continue Thought to resume.", "")
+                                    .trim()
+                                pausedThoughtDraft = cleanDraft
+                                val pausedNote = if (cleanDraft.isBlank()) {
+                                    "Paused — tap Continue Thought to resume."
+                                } else {
+                                    "$cleanDraft\n\n— *[Paused — tap Continue Thought to resume]*"
+                                }
+                                messages[idx] = existing.copy(text = pausedNote)
+                            }
+                        } else {
+                            pausedThoughtDraft = ""
+                            messages.add(
+                                ChatMessage(
+                                    text = "Paused — tap Continue Thought to resume.",
+                                    fromUser = false,
+                                    providerName = ProviderCatalog.byId(selectedProvider).displayName,
+                                    modelId = "paused"
+                                )
+                            )
+                            pausedThoughtMsgId = messages.last().id
+                        }
+                        val snapshot = messages.toList()
+                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            runCatching { store.save(id, snapshot) }
+                        }
+                    }
+                    val saveError = saved.exceptionOrNull()?.message ?: store.lastReadError
+                    if (saveError != null) error = saveError
                 }
-                messages[idx] = existing.copy(text = pausedNote)
+            } finally {
+                isSwitchingConversation = false
+                busy = false
             }
-        } else {
-            pausedThoughtDraft = ""
-            messages.add(
-                ChatMessage(
-                    text = "Paused — tap Continue Thought to resume.",
-                    fromUser = false,
-                    providerName = ProviderCatalog.byId(selectedProvider).displayName,
-                    modelId = "paused"
-                )
-            )
-            pausedThoughtMsgId = messages.last().id
-        }
-        val snapshot = messages.toList()
-        val id = conversationId
-        scope.launch(kotlinx.coroutines.Dispatchers.IO) {
-            store.save(id, snapshot)
         }
     }
 
