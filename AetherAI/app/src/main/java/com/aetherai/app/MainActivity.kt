@@ -1536,8 +1536,12 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                                 TextButton(
                                     onClick = {
                                         localModelPath = fileInfo.absolutePath
-                                        prefs.edit().putString("local_model_path", fileInfo.absolutePath).apply()
-                                        localEngineStatus = "Selected: ${fileInfo.name}"
+                                        localFallbackEnabled = true
+                                        prefs.edit()
+                                            .putString("local_model_path", fileInfo.absolutePath)
+                                            .putBoolean("local_ai_fallback_enabled", true)
+                                            .apply()
+                                        localEngineStatus = "Selected: ${fileInfo.name} · local fallback enabled"
                                     }
                                 ) {
                                     Text(if (isActiveFile) "Active" else "Use", color = Cyan, fontSize = 11.sp)
@@ -10337,6 +10341,12 @@ exportTarget?.let { (chatTitle, chatMessages) ->
 
                     Text("Supported Model Sizes & RAM Requirements", color = OnInk, fontSize = 13.sp, fontWeight = FontWeight.Bold)
 
+                    Text(
+                        "Download availability: Qwen3 0.6B INT4 is the only model with a verified in-app Download action. Every other model below is reference guidance only; bring your own compatible .litertlm file using Import. NOUS does not provide download links for those entries.",
+                        color = Muted,
+                        fontSize = 11.sp,
+                        lineHeight = 15.sp
+                    )
                     LocalDeviceProvider.recommendedCatalog.forEach { tier ->
                         val isRecommended = tier.id == recommendedSpec.id
                         Column(
@@ -10447,12 +10457,30 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             localEngineStatus =
                                 "Downloading local model: ${LocalDeviceProvider.formatByteSize(downloaded)} of ${LocalDeviceProvider.formatByteSize(total)}"
                         }.onSuccess { info ->
-                            // A completed download is not proof that the local runtime can initialize.
-                            // Keep the user's current provider and fallback preferences unchanged;
-                            // explicit activation remains available through the model row's Use action.
-                            importedLocalModels = LocalDeviceProvider.listImportedModels(context)
-                            localEngineStatus = "Downloaded: ${info.name} (${info.sizeFormatted}) · SHA-256 verified · Select Use to activate."
-                            starterDownloadStatus = "Ready: ${info.name} installed and verified. Select Use to activate it."
+                            // Verify the actual Full LiteRT-LM runtime before making this model
+                            // eligible for routing. A verified file alone is not an inference-ready model.
+                            try {
+                                val session = LocalEngineHolder.getOrInitialize(
+                                    context,
+                                    info.absolutePath,
+                                    LocalAcceleratorMode.fromId(localAcceleratorId)
+                                )
+                                localModelPath = info.absolutePath
+                                localFallbackEnabled = true
+                                prefs.edit()
+                                    .putString("local_model_path", info.absolutePath)
+                                    .putBoolean("local_ai_fallback_enabled", true)
+                                    .apply()
+                                importedLocalModels = LocalDeviceProvider.listImportedModels(context)
+                                localEngineStatus = "Runtime ready: ${info.name} · ${session.activeBackendLabel} · automatically enabled as local fallback."
+                                starterDownloadStatus = "Ready: ${info.name} verified and runtime-initialized. NOUS can route to it automatically."
+                            } catch (activationFailure: CancellationException) {
+                                throw activationFailure
+                            } catch (activationFailure: Exception) {
+                                importedLocalModels = LocalDeviceProvider.listImportedModels(context)
+                                localEngineStatus = "Download verified, but this device could not initialize the model: ${activationFailure.message ?: "unsupported runtime"}. It was not activated."
+                                starterDownloadStatus = "File verified; inference runtime unavailable. No model activation was claimed."
+                                error = localEngineStatus
                         }.onFailure { failure ->
                             starterDownloadStatus = failure.message ?: "Starter model download failed."
                             localEngineStatus = "Model download failed: ${starterDownloadStatus}"
@@ -10567,7 +10595,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                         fontSize = 12.sp
                     )
                     Text(
-                        "Start with the free 347 MB Qwen3 starter model (no API key or account), or import a model you already have. The download is verified and will not activate local AI until you explicitly choose Use.",
+                        "Start with the free 347 MB Qwen3 starter model (no API key or account), or import a model you already have. After download, NOUS verifies the file and initializes the local runtime before enabling it as an automatic route. If initialization fails, NOUS leaves it inactive and explains why.",
                         color = OnInk,
                         fontSize = 12.sp,
                         lineHeight = 17.sp
