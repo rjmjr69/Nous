@@ -130,3 +130,12 @@ This changelog records a candidate, not a release. Exact-head Full/Lite compilat
 - Qwen2.5 source: https://huggingface.co/litert-community/Qwen2.5-1.5B-Instruct/resolve/main/Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv4096.litertlm
 - Gemma 3 source: https://huggingface.co/litert-community/Gemma3-1B-IT/resolve/main/gemma3-1b-it-int4.litertlm?download=true
 - Added unit coverage for the download catalog and 8 GB RAM recommendation. Build380 remains protected; this change requires fresh exact-head Full/Lite, process-death, docs and continuity validation.
+
+## Preserve compact default model — owner confirmation — 2026-12-20
+
+- Owner confirmed the smaller model should remain the default while larger downloads are optional choices.
+- `recommendedTierForDevice` now keeps Qwen3 0.6B INT4 as the default recommendation on devices with at least 5.5 GB total RAM. The 347 MB starter download and its automatic post-download initialization/smoke test remain unchanged.
+- Qwen2.5 1.5B Q8 and Gemma 3 1B INT4 remain visible as optional browser downloads in the model guide. The larger Qwen entry is labelled as an optional larger choice, not a default upgrade.
+- Corrected the Gemma entry label to INT4 to match the only linked artifact; no 8-bit file is advertised.
+- Added/updated regression assertions that 8 GB and 12 GB devices still default to Qwen3 0.6B while the optional Qwen2.5 1.5B entry remains catalogued.
+- This source update requires a fresh exact-head validation run. No change to Build380 or production default provider routing.
