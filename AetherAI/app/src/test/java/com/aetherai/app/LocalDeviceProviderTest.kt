@@ -322,7 +322,7 @@ class LocalDeviceProviderTest {
         firstStarted.await()
 
         val second = async {
-            gate.withExclusiveDownload {
+            gate.withExclusiveOperation {
                 secondStarted.complete(Unit)
                 "second"
             }
