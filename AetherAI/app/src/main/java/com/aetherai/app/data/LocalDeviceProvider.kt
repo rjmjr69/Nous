@@ -157,6 +157,20 @@ internal fun isManagedModelPath(modelsDirectory: File, candidate: File): Boolean
     return file.parentFile == root && LocalDeviceProvider.isSupportedModelFileName(file.name)
 }
 
+internal fun recoverAllModelPromotionBackups(directory: File): Boolean {
+    if (!directory.exists() && !directory.mkdirs()) return false
+    val files = directory.listFiles() ?: return false
+    val backups = files.filter { it.isFile && it.name.endsWith(".previous", ignoreCase = false) }
+    for (backup in backups) {
+        val target = File(directory, backup.name.removeSuffix(".previous"))
+        if (!recoverModelPromotionBackup(target)) return false
+    }
+    val staleStagingFiles = directory.listFiles { file ->
+        file.isFile && (file.name.endsWith(".download") || file.name.endsWith(".import"))
+    } ?: return false
+    return staleStagingFiles.all { it.delete() || !it.exists() }
+}
+
 internal fun cleanupPartialModelDownload(partial: File): Boolean =
     !partial.exists() || partial.delete()
 
@@ -724,6 +738,26 @@ class LocalDeviceProvider(
 
         fun modelsDirectory(context: Context): File =
             File(context.filesDir, "models").apply { mkdirs() }
+
+        /**
+         * Startup recovery for interrupted model promotion/import. The operation gate
+         * excludes concurrent downloads/imports/deletes, and the model lease excludes
+         * active inference while native handles are closed and backup files are repaired.
+         */
+        suspend fun recoverModelFiles(context: Context): Boolean = withContext(Dispatchers.IO) {
+            try {
+                modelFileOperationGate.withExclusiveOperation {
+                    LocalModelPathCoordinator.withModelMutation("model-directory-recovery") {
+                        LocalEngineHolder.unloadAndWait()
+                        recoverAllModelPromotionBackups(modelsDirectory(context))
+                    }
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                false
+            }
+        }
 
         fun listImportedModels(context: Context): List<LocalModelFileInfo> {
             val dir = modelsDirectory(context)
