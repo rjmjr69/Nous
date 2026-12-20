@@ -67,6 +67,19 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         self.assertTrue(debug_name.exists(), "debug app name must be declared in a source resource")
         if debug_name.exists():
             self.assertIn('<string name="app_name">NOUS Test</string>', debug_name.read_text(encoding="utf-8"))
+    def test_local_model_use_and_file_mutations_share_one_lifecycle_gate(self):
+        provider = source("AetherAI/app/src/main/java/com/aetherai/app/data/LocalDeviceProvider.kt")
+        coordinator = source("AetherAI/app/src/main/java/com/aetherai/app/data/LocalModelPathCoordinator.kt")
+        main_activity = source("AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt")
+        self.assertIn("LocalModelPathCoordinator.withModelUse", provider)
+        self.assertIn("LocalModelPathCoordinator.withModelMutation", provider)
+        self.assertIn("LocalEngineHolder.unloadAndWait", provider)
+        self.assertIn("promoteVerifiedModelFile", provider)
+        self.assertIn("modelFileOperationGate.withExclusiveOperation", provider)
+        self.assertIn("recoverModelFiles", provider)
+        self.assertIn("LocalDeviceProvider.recoverModelFiles(context)", main_activity)
+        self.assertIn("LocalDeviceProvider.deleteImportedModel(context, fileInfo.absolutePath)", main_activity)
+        self.assertIn("private val lease = Mutex()", coordinator)
     def test_candidate_build_identity_is_build391_and_preserves_build381_recovery_base(self):
         gradle = source("AetherAI/app/build.gradle.kts")
         changelog = source("AetherAI/BUILD391_CHANGELOG.md")
