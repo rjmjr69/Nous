@@ -3738,7 +3738,7 @@ private fun NousApp(
     // Offer the local setup path on first Full launch, not only after a failed request.
     // The versioned seen flag is written only after the owner dismisses or chooses an action.
     LaunchedEffect(LocalEngineHolder.isAvailable, importedLocalModels.isEmpty(), ownerDataGate.canAccessOwnerData(), guestMode) {
-        if (guestMode || !ownerDataGate.canAccessOwnerData() || prefs.contains("automatic_fallback")) return@LaunchedEffect
+        if (guestMode || !ownerDataGate.canAccessOwnerData()) return@LaunchedEffect
         val alreadyPrompted = prefs.getBoolean(KeylessSetupPromptPolicy.FULL_SETUP_PROMPT_SEEN_KEY, false)
         if (!showLocalAiSetupPromptDialog && KeylessSetupPromptPolicy.shouldOfferFirstRunLocalModelSetup(
                 localRuntimeAvailable = LocalEngineHolder.isAvailable,
@@ -5282,10 +5282,10 @@ private fun NousApp(
                             localRuntimeAvailable = LocalEngineHolder.isAvailable,
                             localModelAvailable = localModelAvailable,
                             alreadyPrompted = prefs.getBoolean(KeylessSetupPromptPolicy.FULL_SETUP_PROMPT_SEEN_KEY, false) ||
-                                keylessSetupPromptShownForRequest || prefs.contains("automatic_fallback")
+                                keylessSetupPromptShownForRequest
                         )
                     } == true
-                    if (offerKeylessSetup && providerFailure?.providerId == selectedProvider && selectedProvider == "gemini_nano" && !keylessSetupPromptShownForRequest) {
+                    if (offerKeylessSetup && !keylessSetupPromptShownForRequest && !guestMode && ownerDataGate.canAccessOwnerData()) {
                         keylessSetupPromptShownForRequest = true
                         showLocalAiSetupPromptDialog = true
                         error = null
@@ -10438,6 +10438,11 @@ exportTarget?.let { (chatTitle, chatMessages) ->
         )
         if (showStarterDownloadConfirm) {
             fun startStarterDownload(allowMetered: Boolean) {
+                if (guestMode || !ownerDataGate.canAccessOwnerData()) {
+                    starterDownloadStatus = "Unlock owner mode before setting up a persistent local model."
+                    showStarterDownloadConfirm = false
+                    return
+                }
                 if (!allowMetered && !LocalDeviceProvider.hasUnmeteredNetwork(context)) {
                     starterDownloadStatus = "No Wi-Fi/unmetered connection detected. Connect to Wi-Fi or explicitly choose Use mobile data (347 MB)."
                     return
@@ -10458,6 +10463,12 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             localEngineStatus =
                                 "Downloading local model: ${LocalDeviceProvider.formatByteSize(downloaded)} of ${LocalDeviceProvider.formatByteSize(total)}"
                         }.onSuccess { info ->
+                            // Guest sessions may use chat but cannot activate persistent owner models.
+                            if (guestMode || !ownerDataGate.canAccessOwnerData()) {
+                                starterDownloadStatus = "Download completed, but owner access ended before activation. The model was not enabled."
+                                localEngineStatus = starterDownloadStatus.orEmpty()
+                                return@onSuccess
+                            }
                             // Verify the actual Full LiteRT-LM runtime before making this model
                             // eligible for routing. A verified file alone is not an inference-ready model.
                             try {
@@ -10592,16 +10603,22 @@ exportTarget?.let { (chatTitle, chatMessages) ->
         )
     }
 
-    if (showLocalAiSetupPromptDialog) {
-        fun markLocalSetupPromptHandled() {
+    if (showLocalAiSetupPromptDialog && !guestMode && ownerDataGate.canAccessOwnerData()) {
+        fun markLocalSetupPromptHandled(): Boolean {
+            if (guestMode || !ownerDataGate.canAccessOwnerData()) {
+                showLocalAiSetupPromptDialog = false
+                error = "Unlock owner mode before changing local model setup."
+                return false
+            }
             prefs.edit().putBoolean(KeylessSetupPromptPolicy.FULL_SETUP_PROMPT_SEEN_KEY, true).apply()
             showLocalAiSetupPromptDialog = false
+            return true
         }
         val hwReport = remember { LocalDeviceProvider.inspectHardware(context) }
         AlertDialog(
             onDismissRequest = {
-                markLocalSetupPromptHandled()
-                showSettings = true
+                if (markLocalSetupPromptHandled()) showSettings = true
+                else showLocalAiSetupPromptDialog = false
             },
             containerColor = Panel,
             title = {
@@ -10635,9 +10652,10 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                     Button(
                         enabled = LocalEngineHolder.isAvailable,
                         onClick = {
-                            markLocalSetupPromptHandled()
-                            showLocalModelGuideDialog = true
-                            showStarterDownloadConfirm = true
+                            if (markLocalSetupPromptHandled()) {
+                                showLocalModelGuideDialog = true
+                                showStarterDownloadConfirm = true
+                            }
                         },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(10.dp)
@@ -10646,8 +10664,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                     }
                     OutlinedButton(
                         onClick = {
-                            markLocalSetupPromptHandled()
-                            importLocalModelLauncher.launch(arrayOf("*/*"))
+                            if (markLocalSetupPromptHandled()) importLocalModelLauncher.launch(arrayOf("*/*"))
                         },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(10.dp)
@@ -10656,8 +10673,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                     }
                     TextButton(
                         onClick = {
-                            markLocalSetupPromptHandled()
-                            showLocalModelGuideDialog = true
+                            if (markLocalSetupPromptHandled()) showLocalModelGuideDialog = true
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -10667,8 +10683,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
             },
             confirmButton = {
                 TextButton(onClick = {
-                    markLocalSetupPromptHandled()
-                    showSettings = true
+                    if (markLocalSetupPromptHandled()) showSettings = true
                 }) {
                     Text("Choose Provider", color = Muted)
                 }
