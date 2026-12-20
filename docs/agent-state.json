@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-20T17:23:52.767Z",
+  "updated_at_utc": "2026-12-20T17:30:10.132Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -39,7 +39,7 @@
     "pr": 245,
     "url": "https://github.com/rjmjr69/Nous/pull/245",
     "branch": "fix/build391-model-download-safety",
-    "head_sha": "fb74b5c04eb3530ea9158deb476d2b5ca5b3b5c5",
+    "head_sha": "bbc0505588b9d3c164409f34159d8e261dd0a3ac",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "purpose": "Build391 recovery candidate with verified Qwen3 starter, automatic runtime-tested local fallback activation, safe model lifecycle and conversation recovery.",
@@ -48,30 +48,30 @@
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV",
         "status": "pending",
-        "head_sha": "fb74b5c04eb3530ea9158deb476d2b5ca5b3b5c5",
+        "head_sha": "bbc0505588b9d3c164409f34159d8e261dd0a3ac",
         "run_id": null,
-        "note": "Prior-head results do not validate this compiler correction; fresh exact-head run required."
+        "note": "New UI catalog removal is not validated by prior-head checks; fresh exact-head run required."
       },
       {
         "name": "Process-death/no-replay",
         "status": "pending",
-        "head_sha": "fb74b5c04eb3530ea9158deb476d2b5ca5b3b5c5",
+        "head_sha": "bbc0505588b9d3c164409f34159d8e261dd0a3ac",
         "run_id": null,
-        "note": "Prior-head results do not validate this compiler correction; fresh exact-head run required."
+        "note": "New UI catalog removal is not validated by prior-head checks; fresh exact-head run required."
       },
       {
         "name": "Docs hygiene",
         "status": "pending",
-        "head_sha": "fb74b5c04eb3530ea9158deb476d2b5ca5b3b5c5",
+        "head_sha": "bbc0505588b9d3c164409f34159d8e261dd0a3ac",
         "run_id": null,
-        "note": "Prior-head results do not validate this compiler correction; fresh exact-head run required."
+        "note": "New UI catalog removal is not validated by prior-head checks; fresh exact-head run required."
       },
       {
         "name": "Agent continuity",
         "status": "pending",
-        "head_sha": "fb74b5c04eb3530ea9158deb476d2b5ca5b3b5c5",
+        "head_sha": "bbc0505588b9d3c164409f34159d8e261dd0a3ac",
         "run_id": null,
-        "note": "Prior-head results do not validate this compiler correction; fresh exact-head run required."
+        "note": "New UI catalog removal is not validated by prior-head checks; fresh exact-head run required."
       }
     ],
     "last_failed_head": {
@@ -118,7 +118,7 @@
       "Require exact-head CI, review, artifact provenance and Galaxy S23 owner acceptance before merge/release."
     ],
     "next_action": "Complete independent Build391 security review and selective GUI reconciliation; obtain owner Galaxy S23 acceptance for first-run download/cancel/activation/runtime; configure a separate persistent development test key before promising repeatable CI APK updates. Preserve Build380 and do not merge/release before all gates.",
-    "code_head_before_ledger_commit": "fb74b5c04eb3530ea9158deb476d2b5ca5b3b5c5",
+    "code_head_before_ledger_commit": "bbc0505588b9d3c164409f34159d8e261dd0a3ac",
     "ahead_behind": {
       "ahead": 131,
       "behind": 0
@@ -491,7 +491,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Run fresh exact-head validation on the corrected Build391 activation code; do not offer any APK until Full/Lite CI and process-death/no-replay pass. Preserve Build380 and do not merge.",
+  "next_action": "Run fresh exact-head Full/Lite CI and process-death/no-replay on the candidate with the non-downloadable model rows removed. Do not offer an APK until all checks pass.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -2111,7 +2111,7 @@
     "branch": "fix/build391-model-download-safety",
     "stacked_on_pr": 245,
     "issue": 263,
-    "code_head": "fb74b5c04eb3530ea9158deb476d2b5ca5b3b5c5",
+    "code_head": "bbc0505588b9d3c164409f34159d8e261dd0a3ac",
     "status": "IMPLEMENTED_AWAITING_EXACT_HEAD_VALIDATION",
     "purpose": "Make verified Qwen3 starter model runtime-ready without a Settings Use step; truthfully remove non-actionable local model picker entries.",
     "changes": [
@@ -2140,7 +2140,7 @@
     },
     "next_action": "Run fresh exact-head Full/Lite CI, process-death/no-replay, docs hygiene and continuity on the corrected PR #245 branch. Inspect and fix any further failures before offering an APK.",
     "pr": 245,
-    "pr_head": "fb74b5c04eb3530ea9158deb476d2b5ca5b3b5c5",
+    "pr_head": "bbc0505588b9d3c164409f34159d8e261dd0a3ac",
     "run_ids": {}
   }
 }
