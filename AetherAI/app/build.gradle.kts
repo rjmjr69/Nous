@@ -55,14 +55,6 @@ android {
             }
         }
     }
-    // Google auth transitive JARs contribute the same optional Java archive index.
-    // Exclude only that exact metadata file; preserve service descriptors and all other META-INF resources.
-    packaging {
-        resources {
-            excludes += "META-INF/INDEX.LIST"
-        }
-    }
-
     buildTypes {
         getByName("debug") {
             val devStorePath = System.getenv("NOUS_DEV_KEYSTORE_PATH")
@@ -147,7 +139,7 @@ dependencies {
     implementation("io.ktor:ktor-client-okhttp:3.6.2")
     implementation("io.modelcontextprotocol:kotlin-sdk-client:0.16.0")
     // Isolated research spike: evaluate ADK core only; do not add optional model/runtime modules yet.
-    implementation("com.google.adk:google-adk-kotlin-core:2.2.0")
+    testImplementation("com.google.adk:google-adk-kotlin-core:2.2.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("androidx.work:work-runtime-ktx:2.12.0")
     implementation("androidx.datastore:datastore-core:1.3.0")
