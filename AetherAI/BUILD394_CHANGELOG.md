@@ -30,3 +30,4 @@
 2. When the request stops, the busy row disappears and no animation remains.
 3. With Android animations disabled, the same status mark remains static and the status remains readable.
 4. Idle welcome and non-busy logo marks remain static.
+- Updated the committed-source acceptance contract to validate the Build394 candidate identity while retaining the Build381 recovery provenance and checksums.
