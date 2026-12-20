@@ -5843,6 +5843,7 @@ private fun NousApp(
                     .pointerInput(Unit) {
                         awaitEachGesture {
                             awaitFirstDown(requireUnconsumed = false)
+                            var gestureScale = latestResponseTextScale
                             do {
                                 val event = awaitPointerEvent()
                                 if (event.changes.count { it.pressed } >= 2) {
@@ -5855,12 +5856,15 @@ private fun NousApp(
                                         val oldDistance = kotlin.math.sqrt(oldX * oldX + oldY * oldY)
                                         val newDistance = kotlin.math.sqrt(newX * newX + newY * newY)
                                         val zoom = if (oldDistance > 0f) newDistance / oldDistance else 1f
-                                        if (zoom.isFinite() && zoom != 1f) updateResponseTextScale(latestResponseTextScale * zoom, persist = false)
+                                        if (zoom.isFinite() && zoom != 1f) {
+                                            gestureScale = com.aetherai.app.data.ChatScreenPolicy.scaleResponseText(gestureScale, zoom)
+                                            updateResponseTextScale(gestureScale, persist = false)
+                                        }
                                         event.changes.forEach { it.consume() }
                                     }
                                 }
                             } while (event.changes.any { it.pressed })
-                            updateResponseTextScale(latestResponseTextScale)
+                            updateResponseTextScale(gestureScale)
                         }
                     }
                     .pointerInput(Unit) { detectTapGestures(onDoubleTap = { updateResponseTextScale(1f) }) }
