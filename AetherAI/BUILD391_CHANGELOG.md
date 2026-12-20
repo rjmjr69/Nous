@@ -4,6 +4,7 @@
 
 - Reused the existing `QuotaAwareRouter`, `ProviderRouteOptimizer`, `ProviderException.isFallbackEligible`, and streaming no-replay behavior. No new router or provider framework was introduced.
 - After the pinned Qwen3 starter download passes byte-count and SHA-256 verification, Full initializes the existing `LocalEngineHolder` and runs one short local-only smoke prompt through `LocalDeviceProvider`. Only after a non-empty inference response does it persist the model path and enable the existing local-device fallback route.
+- The smoke prompt is held only in memory, uses the local provider with an empty API-key argument, is not saved into the owner's conversation history, and is not sent to a cloud endpoint.
 - If engine initialization or the smoke inference fails, the file remains installed but inactive; the UI reports that inference is not ready and does not claim the download is usable.
 - Selecting an already-imported model with **Use** now also enables the existing local fallback preference, matching the import flow.
 - Removed non-actionable Gemma/Qwen model IDs from the selectable local provider model picker. It now exposes Auto-Detect Installed Model; the model guide explicitly labels all other catalog entries as import-only guidance, not direct downloads.
