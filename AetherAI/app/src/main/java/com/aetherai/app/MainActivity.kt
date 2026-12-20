@@ -11006,6 +11006,11 @@ private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,routi
     var menu by remember { mutableStateOf(false) }
     var showRoutingOptions by remember { mutableStateOf(false) }
     var showTextSizeOptions by remember { mutableStateOf(false) }
+    fun closeMenu() {
+        menu = false
+        showRoutingOptions = false
+        showTextSizeOptions = false
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -11046,17 +11051,13 @@ private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,routi
             }
             DropdownMenu(
                 expanded = menu,
-                onDismissRequest = {
-                    menu = false
-                    showRoutingOptions = false
-                    showTextSizeOptions = false
-                }
+                onDismissRequest = { closeMenu() }
             ) {
-                DropdownMenuItem(text = { Text("New chat") }, leadingIcon = { Icon(Icons.Default.Add, null) }, onClick = { menu = false; onNewChat() })
-                DropdownMenuItem(text = { Text("Conversation history") }, leadingIcon = { Icon(Icons.Default.History, null) }, onClick = { menu = false; onHistory() })
-                DropdownMenuItem(text = { Text("Explore") }, leadingIcon = { Icon(Icons.Default.Explore, null) }, onClick = { menu = false; onNavigateTab("Explore") })
-                DropdownMenuItem(text = { Text("Phone tools") }, leadingIcon = { Icon(Icons.Default.Build, null) }, onClick = { menu = false; onNavigateTab("Tools") })
-                DropdownMenuItem(text = { Text(if (isExpanded) "Exit full screen" else "Full-screen chat") }, leadingIcon = { Icon(Icons.Default.Fullscreen, null) }, onClick = { menu = false; onToggleExpand() })
+                DropdownMenuItem(text = { Text("New chat") }, leadingIcon = { Icon(Icons.Default.Add, null) }, onClick = { closeMenu(); onNewChat() })
+                DropdownMenuItem(text = { Text("Conversation history") }, leadingIcon = { Icon(Icons.Default.History, null) }, onClick = { closeMenu(); onHistory() })
+                DropdownMenuItem(text = { Text("Explore") }, leadingIcon = { Icon(Icons.Default.Explore, null) }, onClick = { closeMenu(); onNavigateTab("Explore") })
+                DropdownMenuItem(text = { Text("Phone tools") }, leadingIcon = { Icon(Icons.Default.Build, null) }, onClick = { closeMenu(); onNavigateTab("Tools") })
+                DropdownMenuItem(text = { Text(if (isExpanded) "Exit full screen" else "Full-screen chat") }, leadingIcon = { Icon(Icons.Default.Fullscreen, null) }, onClick = { closeMenu(); onToggleExpand() })
                 val currentModeLabel = when (routingMode) {
                     "free_only" -> "Free Only"
                     "speed" -> "Fastest"
@@ -11102,26 +11103,26 @@ private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,routi
                 if (showTextSizeOptions) {
                     DropdownMenuItem(
                         text = { Text("    Smaller text") },
-                        onClick = { menu = false; showTextSizeOptions = false; onSetResponseTextScale(responseTextScale / 1.12f) }
+                        onClick = { closeMenu(); onSetResponseTextScale(responseTextScale / 1.12f) }
                     )
                     DropdownMenuItem(
                         text = { Text("    Larger text") },
-                        onClick = { menu = false; showTextSizeOptions = false; onSetResponseTextScale(responseTextScale * 1.12f) }
+                        onClick = { closeMenu(); onSetResponseTextScale(responseTextScale * 1.12f) }
                     )
                     DropdownMenuItem(
                         text = { Text("    Reset to 100%") },
                         enabled = responseTextScale != 1f,
-                        onClick = { menu = false; showTextSizeOptions = false; onSetResponseTextScale(1f) }
+                        onClick = { closeMenu(); onSetResponseTextScale(1f) }
                     )
                 }
                 if (hasMessages) {
-                    DropdownMenuItem(text = { Text("Copy conversation + source trace") }, leadingIcon = { Icon(Icons.Default.ContentCopy, null) }, onClick = { menu = false; onCopyChat() })
-                    DropdownMenuItem(text = { Text("Export conversation") }, leadingIcon = { Icon(Icons.Default.FileDownload, null) }, onClick = { menu = false; onExport() })
+                    DropdownMenuItem(text = { Text("Copy conversation + source trace") }, leadingIcon = { Icon(Icons.Default.ContentCopy, null) }, onClick = { closeMenu(); onCopyChat() })
+                    DropdownMenuItem(text = { Text("Export conversation") }, leadingIcon = { Icon(Icons.Default.FileDownload, null) }, onClick = { closeMenu(); onExport() })
                 }
                 HorizontalDivider()
-                DropdownMenuItem(text = { Text("Settings & models") }, leadingIcon = { Icon(Icons.Default.Tune, null) }, onClick = { menu = false; onSettings() })
-                DropdownMenuItem(text = { Text("Grant temporary guest access") }, leadingIcon = { Icon(Icons.Default.PersonAdd, null) }, onClick = { menu = false; onGrantGuest() })
-                DropdownMenuItem(text = { Text("Lock NOUS") }, leadingIcon = { Icon(Icons.Default.Lock, null) }, onClick = { menu = false; onLock() })
+                DropdownMenuItem(text = { Text("Settings & models") }, leadingIcon = { Icon(Icons.Default.Tune, null) }, onClick = { closeMenu(); onSettings() })
+                DropdownMenuItem(text = { Text("Grant temporary guest access") }, leadingIcon = { Icon(Icons.Default.PersonAdd, null) }, onClick = { closeMenu(); onGrantGuest() })
+                DropdownMenuItem(text = { Text("Lock NOUS") }, leadingIcon = { Icon(Icons.Default.Lock, null) }, onClick = { closeMenu(); onLock() })
             }
         }
         Box(
