@@ -1,6 +1,6 @@
 ## Build391 owner-reported failure repair — 2026-12-20
 
-**Repair branch:** `fix/build391-autoready-catalog-20261220`, stacked on the Build391 candidate PR #245. This is not merged and is not a release.
+**Repair branch:** `fix/build391-model-download-safety` / PR #245. This is not merged to main and is not a release.
 
 - Reused the existing `QuotaAwareRouter`, `ProviderRouteOptimizer`, `ProviderException.isFallbackEligible`, and streaming no-replay behavior. No new router or provider framework was introduced.
 - After the pinned Qwen3 starter download passes byte-count and SHA-256 verification, Full initializes the existing `LocalEngineHolder` and runs one short local-only smoke prompt through `LocalDeviceProvider`. Only after a non-empty inference response does it persist the model path and enable the existing local-device fallback route.
@@ -10,7 +10,7 @@
 - Removed non-actionable Gemma/Qwen model IDs from the selectable local provider model picker. It now exposes Auto-Detect Installed Model; the model guide explicitly labels all other catalog entries as import-only guidance, not direct downloads.
 - Corrected the Qwen3 starter catalog identity, exact filename, and 347 MB size to match the pinned artifact.
 - Added a regression test that prevents unsupported local model IDs from reappearing as selectable choices.
-- Source implementation checkpoint before documentation updates: `1f3a338e6f60894e52f62c449f144cab5cc378cd`.
+- Source implementation checkpoint: `437a7fd4707f68ac8a3b3cc7a2348090365828ee`.
 - **Validation status:** exact-head Full/Lite CI, process-death/no-replay, docs hygiene and continuity have not yet run on this repair branch. No APK is claimed. Physical Galaxy S23 inference still must be confirmed after CI.
 - Build380 and all prior Build391 artifacts remain untouched. No merge or production signing changes.
 
