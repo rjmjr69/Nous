@@ -1581,10 +1581,8 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                                 else android.widget.Toast.makeText(context, "No additional models returned", android.widget.Toast.LENGTH_SHORT).show()
                             }
                         } catch (e: Exception) {
-                if (conversationId == requestConversationId) {
                             android.widget.Toast.makeText(context, "Model refresh failed: " + (e.message?.take(120) ?: "network error"), android.widget.Toast.LENGTH_LONG).show()
-                            }
-            } finally { fetchingModels = false }
+                        } finally { fetchingModels = false }
                     }
                 }
             ) {
@@ -1823,7 +1821,6 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                             } catch (e: Exception) {
                                 oauthStatusBanner = "Pollinations sign-in failed: ${e.message}"
                             } finally {
-                if (conversationId == requestConversationId) {
                                 pollConnecting = false
                                 pollUserCode = null
                             }
@@ -5182,6 +5179,7 @@ private fun NousApp(
                 }
                 }
             } catch (e: Exception) {
+                if (conversationId == requestConversationId) {
                 val providerFailure = e as? com.aetherai.app.data.ProviderException
                 providerFailure?.let { failure ->
                     providerLiveErrors[failure.providerId] = (providerLiveErrors[failure.providerId] ?: 0) + 1
@@ -5213,14 +5211,12 @@ private fun NousApp(
                 } else {
                     error = e.message ?: "Something went wrong."
                 }
-            } finally {
-                busy = false
-                activeReplyJob = null
                 }
+            } finally {
+                if (conversationId == requestConversationId) {
+                busy = false
+                activeReplyJob = null                }
             }
-        }
-    }
-
     fun continuePausedThought() {
         if (busy) return
         val saved = pausedThoughtDraft ?: return
