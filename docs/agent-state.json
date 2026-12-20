@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-20T18:20:00Z",
+  "updated_at_utc": "2026-12-20T18:30:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -39,39 +39,39 @@
     "pr": 245,
     "url": "https://github.com/rjmjr69/Nous/pull/245",
     "branch": "fix/build391-model-download-safety",
-    "head_sha": "10a8306efdf4cff1c8a6bc5fc55e60e95e72a180",
+    "head_sha": "ad811145d6d768cccddc74b35217ed14957053fd",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
-    "purpose": "Build391 recovery candidate: compact Qwen3 starter remains default; optional verified external download links for larger LiteRT-LM models.",
+    "purpose": "Build391 recovery candidate: compact Qwen3 0.6B remains default; optional larger LiteRT-LM downloads are listed with verified file sizes.",
     "status": "BLOCKED",
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV",
         "status": "pending",
-        "head_sha": "10a8306efdf4cff1c8a6bc5fc55e60e95e72a180",
+        "head_sha": "ad811145d6d768cccddc74b35217ed14957053fd",
         "run_id": null,
-        "note": "Owner-confirmed compact default preference changed catalog recommendation/tests; previous run does not validate this exact source."
+        "note": "Gemma download size corrected against the exact Hugging Face .litertlm file; this exact source head requires fresh validation."
       },
       {
         "name": "Process-death/no-replay",
         "status": "pending",
-        "head_sha": "10a8306efdf4cff1c8a6bc5fc55e60e95e72a180",
+        "head_sha": "ad811145d6d768cccddc74b35217ed14957053fd",
         "run_id": null,
-        "note": "Owner-confirmed compact default preference changed catalog recommendation/tests; previous run does not validate this exact source."
+        "note": "Gemma download size corrected against the exact Hugging Face .litertlm file; this exact source head requires fresh validation."
       },
       {
         "name": "Docs hygiene",
         "status": "pending",
-        "head_sha": "10a8306efdf4cff1c8a6bc5fc55e60e95e72a180",
+        "head_sha": "ad811145d6d768cccddc74b35217ed14957053fd",
         "run_id": null,
-        "note": "Owner-confirmed compact default preference changed catalog recommendation/tests; previous run does not validate this exact source."
+        "note": "Gemma download size corrected against the exact Hugging Face .litertlm file; this exact source head requires fresh validation."
       },
       {
         "name": "Agent continuity",
         "status": "pending",
-        "head_sha": "10a8306efdf4cff1c8a6bc5fc55e60e95e72a180",
+        "head_sha": "ad811145d6d768cccddc74b35217ed14957053fd",
         "run_id": null,
-        "note": "Owner-confirmed compact default preference changed catalog recommendation/tests; previous run does not validate this exact source."
+        "note": "Gemma download size corrected against the exact Hugging Face .litertlm file; this exact source head requires fresh validation."
       }
     ],
     "last_failed_head": {
@@ -117,8 +117,8 @@
       "Do not install candidate over Build380; verify signing identity and package/version metadata first.",
       "Require exact-head CI, review, artifact provenance and Galaxy S23 owner acceptance before merge/release."
     ],
-    "next_action": "Run exact-head Full/Lite tests, lint/R8, APK assembly/size, SBOM/OSV, process-death, docs hygiene and continuity. Inspect artifact signature/provenance before owner device acceptance.",
-    "code_head_before_ledger_commit": "10a8306efdf4cff1c8a6bc5fc55e60e95e72a180",
+    "next_action": "Run exact-head Full/Lite tests, lint/R8, APK assembly/size, SBOM/OSV, process-death, docs hygiene and continuity. Inspect artifact signatures/provenance before device acceptance.",
+    "code_head_before_ledger_commit": "ad811145d6d768cccddc74b35217ed14957053fd",
     "ahead_behind": {
       "ahead": 131,
       "behind": 0
@@ -2111,9 +2111,9 @@
     "branch": "fix/build391-model-download-safety",
     "stacked_on_pr": 245,
     "issue": 263,
-    "code_head": "10a8306efdf4cff1c8a6bc5fc55e60e95e72a180",
+    "code_head": "ad811145d6d768cccddc74b35217ed14957053fd",
     "status": "IMPLEMENTED_AWAITING_EXACT_HEAD_VALIDATION",
-    "purpose": "Keep compact Qwen3 0.6B as default and offer larger optional LiteRT-LM model downloads.",
+    "purpose": "Keep Qwen3 0.6B INT4 as default; offer optional Qwen2.5 1.5B Q8 and Gemma 3 1B INT4 LiteRT-LM downloads with accurate sizes.",
     "changes": [
       "After exact size/SHA verification, initialize the Full LiteRT-LM engine and run one local-only smoke prompt through LocalDeviceProvider; only a non-empty response persists the model path and enables existing local fallback.",
       "If runtime initialization fails, leave the model inactive and report the failure.",
@@ -2128,7 +2128,9 @@
       "Add UI guidance that external download does not guarantee runtime compatibility; preserve import preflight and require device acceptance.",
       "Owner confirmation: preserve Qwen3 0.6B INT4 (347 MB) as default recommendation for 5.5 GB+ devices, including Galaxy S23; larger catalog choices remain opt-in.",
       "Correct Gemma 3 label to INT4; optional Qwen2.5 1.5B Q8 and Gemma 3 1B INT4 browser downloads remain visible.",
-      "Regression tests assert the compact default on 8 GB and 12 GB devices."
+      "Regression tests assert the compact default on 8 GB and 12 GB devices.",
+      "Corrected Gemma 3 1B INT4 .litertlm file estimate to ~700 MB; 584 MB was the separate .task file, not the linked .litertlm file.",
+      "Confirmed Full app dependency LiteRT-LM 0.20.1, above Qwen2.5 1.5B model card minimum 0.18.0; runtime device acceptance remains pending."
     ],
     "invariants": [
       "Reuse existing QuotaAwareRouter and ProviderRouteOptimizer; no new provider framework.",
@@ -2147,7 +2149,7 @@
     },
     "next_action": "Run all exact-head CI gates on the new download-link/catalog code, inspect the resulting APK/signature/provenance, then perform Galaxy S23 import and multi-turn inference acceptance.",
     "pr": 245,
-    "pr_head": "10a8306efdf4cff1c8a6bc5fc55e60e95e72a180",
+    "pr_head": "ad811145d6d768cccddc74b35217ed14957053fd",
     "run_ids": {}
   }
 }
