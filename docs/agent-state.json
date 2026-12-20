@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-20T17:30:10.132Z",
+  "updated_at_utc": "2026-12-20T17:31:38.849Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -39,7 +39,7 @@
     "pr": 245,
     "url": "https://github.com/rjmjr69/Nous/pull/245",
     "branch": "fix/build391-model-download-safety",
-    "head_sha": "bbc0505588b9d3c164409f34159d8e261dd0a3ac",
+    "head_sha": "2330a0c3118ad8b1d8f8d28ff20ee1e34fff7e29",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "purpose": "Build391 recovery candidate with verified Qwen3 starter, automatic runtime-tested local fallback activation, safe model lifecycle and conversation recovery.",
@@ -48,30 +48,30 @@
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV",
         "status": "pending",
-        "head_sha": "bbc0505588b9d3c164409f34159d8e261dd0a3ac",
+        "head_sha": "2330a0c3118ad8b1d8f8d28ff20ee1e34fff7e29",
         "run_id": null,
-        "note": "New UI catalog removal is not validated by prior-head checks; fresh exact-head run required."
+        "note": "New guide/catalog and test corrections are not validated by prior-head runs; fresh exact-head checks required."
       },
       {
         "name": "Process-death/no-replay",
         "status": "pending",
-        "head_sha": "bbc0505588b9d3c164409f34159d8e261dd0a3ac",
+        "head_sha": "2330a0c3118ad8b1d8f8d28ff20ee1e34fff7e29",
         "run_id": null,
-        "note": "New UI catalog removal is not validated by prior-head checks; fresh exact-head run required."
+        "note": "New guide/catalog and test corrections are not validated by prior-head runs; fresh exact-head checks required."
       },
       {
         "name": "Docs hygiene",
         "status": "pending",
-        "head_sha": "bbc0505588b9d3c164409f34159d8e261dd0a3ac",
+        "head_sha": "2330a0c3118ad8b1d8f8d28ff20ee1e34fff7e29",
         "run_id": null,
-        "note": "New UI catalog removal is not validated by prior-head checks; fresh exact-head run required."
+        "note": "New guide/catalog and test corrections are not validated by prior-head runs; fresh exact-head checks required."
       },
       {
         "name": "Agent continuity",
         "status": "pending",
-        "head_sha": "bbc0505588b9d3c164409f34159d8e261dd0a3ac",
+        "head_sha": "2330a0c3118ad8b1d8f8d28ff20ee1e34fff7e29",
         "run_id": null,
-        "note": "New UI catalog removal is not validated by prior-head checks; fresh exact-head run required."
+        "note": "New guide/catalog and test corrections are not validated by prior-head runs; fresh exact-head checks required."
       }
     ],
     "last_failed_head": {
@@ -118,7 +118,7 @@
       "Require exact-head CI, review, artifact provenance and Galaxy S23 owner acceptance before merge/release."
     ],
     "next_action": "Complete independent Build391 security review and selective GUI reconciliation; obtain owner Galaxy S23 acceptance for first-run download/cancel/activation/runtime; configure a separate persistent development test key before promising repeatable CI APK updates. Preserve Build380 and do not merge/release before all gates.",
-    "code_head_before_ledger_commit": "bbc0505588b9d3c164409f34159d8e261dd0a3ac",
+    "code_head_before_ledger_commit": "2330a0c3118ad8b1d8f8d28ff20ee1e34fff7e29",
     "ahead_behind": {
       "ahead": 131,
       "behind": 0
@@ -491,7 +491,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Run fresh exact-head Full/Lite CI and process-death/no-replay on the candidate with the non-downloadable model rows removed. Do not offer an APK until all checks pass.",
+  "next_action": "Run fresh exact-head Full/Lite CI and process-death/no-replay on the final catalog-cleanup candidate; do not offer an APK until all gates pass.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -2111,7 +2111,7 @@
     "branch": "fix/build391-model-download-safety",
     "stacked_on_pr": 245,
     "issue": 263,
-    "code_head": "bbc0505588b9d3c164409f34159d8e261dd0a3ac",
+    "code_head": "2330a0c3118ad8b1d8f8d28ff20ee1e34fff7e29",
     "status": "IMPLEMENTED_AWAITING_EXACT_HEAD_VALIDATION",
     "purpose": "Make verified Qwen3 starter model runtime-ready without a Settings Use step; truthfully remove non-actionable local model picker entries.",
     "changes": [
@@ -2121,7 +2121,8 @@
       "Explicitly label remaining guide catalog entries import-only and correct the Qwen3 starter identity, filename and 347 MB size.",
       "Add regression coverage for the local model picker.",
       "If local runtime initialization or smoke inference fails, await LocalEngineHolder.unloadAndWait in a NonCancellable cleanup section before leaving the model inactive.",
-      "Corrected first CI compile failures: removed an out-of-scope localFallbackEnabled reference from the imported-model row and closed the download Result.onSuccess/catch scopes."
+      "Corrected first CI compile failures: removed an out-of-scope localFallbackEnabled reference from the imported-model row and closed the download Result.onSuccess/catch scopes.",
+      "Remove non-downloadable model rows from the visible guide; show only the verified Qwen3 starter and generic Import path. Update stale tests to accept auto-local and reject removed Gemma model IDs."
     ],
     "invariants": [
       "Reuse existing QuotaAwareRouter and ProviderRouteOptimizer; no new provider framework.",
@@ -2138,9 +2139,9 @@
       "artifact": "not_built",
       "galaxy_s23": "pending"
     },
-    "next_action": "Run fresh exact-head Full/Lite CI, process-death/no-replay, docs hygiene and continuity on the corrected PR #245 branch. Inspect and fix any further failures before offering an APK.",
+    "next_action": "Run exact-head Full/Lite CI and process-death/no-replay on the verified-only model guide and corrected tests. Inspect artifacts only after all gates pass.",
     "pr": 245,
-    "pr_head": "bbc0505588b9d3c164409f34159d8e261dd0a3ac",
+    "pr_head": "2330a0c3118ad8b1d8f8d28ff20ee1e34fff7e29",
     "run_ids": {}
   }
 }
