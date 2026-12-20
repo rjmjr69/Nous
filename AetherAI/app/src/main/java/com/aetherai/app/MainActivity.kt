@@ -4898,7 +4898,7 @@ private fun NousApp(
                     )
                     "reasoning" -> options.copy(
                         freeOnlyMode = freeOnlyMode || guestMode,
-                        automaticFallback = true,
+                        automaticFallback = effectiveAutomaticFallback,
                         systemPrompt = listOfNotNull(
                             instructions.trim().takeIf { it.isNotBlank() && !guestMode },
                             if (memoryEnabled && ownerUnlocked && !guestMode) com.aetherai.app.data.NousMemoryStore.buildMemorySystemBlock(memoryFacts) else null,
