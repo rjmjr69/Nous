@@ -29,19 +29,41 @@ class AdkWorkflowSpikeTest {
         val label = node<String, String>("label") { _, text ->
             "JARVIS:$text"
         }
-        val workflow = workflow("nous_jarvis_spike") {
-            chain(Start, normalize, label)
+        var ownerApproved = false
+        var actionExecutions = 0
+        val ownerApprovalGate = node<String, String>("owner_approval_gate") { _, text ->
+            if (!ownerApproved) {
+                "BLOCKED:OWNER_APPROVAL_REQUIRED"
+            } else {
+                actionExecutions += 1
+                "EXECUTED:$text"
+            }
         }
-        val runner = InMemoryRunner(
-            app = App(appName = "nous_jarvis_spike", rootNode = workflow)
-        )
+        val workflow = workflow("nous_jarvis_spike") {
+            chain(Start, normalize, label, ownerApprovalGate)
+        }
 
-        val events = runner.runAsync(
+        val deniedRunner = InMemoryRunner(
+            app = App(appName = "nous_jarvis_spike_denied", rootNode = workflow)
+        )
+        val deniedEvents = deniedRunner.runAsync(
             userId = "spike-owner",
-            sessionId = "deterministic-session",
+            sessionId = "denied-session",
             newMessage = Content.fromText(Role.USER, "hello jarvis"),
         ).toList()
+        assertEquals("BLOCKED:OWNER_APPROVAL_REQUIRED", deniedEvents.last { it.output != null }.output)
+        assertEquals(0, actionExecutions)
 
-        assertEquals("JARVIS:HELLO JARVIS", events.last { it.output != null }.output)
+        ownerApproved = true
+        val approvedRunner = InMemoryRunner(
+            app = App(appName = "nous_jarvis_spike_approved", rootNode = workflow)
+        )
+        val approvedEvents = approvedRunner.runAsync(
+            userId = "spike-owner",
+            sessionId = "approved-session",
+            newMessage = Content.fromText(Role.USER, "hello jarvis"),
+        ).toList()
+        assertEquals("EXECUTED:JARVIS:HELLO JARVIS", approvedEvents.last { it.output != null }.output)
+        assertEquals(1, actionExecutions)
     }
 }
