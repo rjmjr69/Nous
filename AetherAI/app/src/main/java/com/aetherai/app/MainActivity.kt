@@ -10492,8 +10492,18 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                 localEngineStatus = "Runtime ready: ${info.name} · ${session.activeBackendLabel} · automatically enabled as local fallback."
                                 starterDownloadStatus = "Ready: ${info.name} verified and runtime-initialized. NOUS can route to it automatically."
                             } catch (activationFailure: CancellationException) {
+                                // Do not leave a successfully initialized but unactivated Engine
+                                // resident after the owner cancels the setup flow.
+                                kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                                    runCatching { LocalEngineHolder.unloadAndWait(info.absolutePath) }
+                                }
                                 throw activationFailure
                             } catch (activationFailure: Exception) {
+                                // A failed smoke inference must not leave a model consuming RAM
+                                // while the UI correctly reports it as inactive.
+                                kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                                    runCatching { LocalEngineHolder.unloadAndWait(info.absolutePath) }
+                                }
                                 importedLocalModels = LocalDeviceProvider.listImportedModels(context)
                                 localEngineStatus = "Download verified, but this device could not initialize the model: ${activationFailure.message ?: "unsupported runtime"}. It was not activated."
                                 starterDownloadStatus = "File verified; inference runtime unavailable. No model activation was claimed."
