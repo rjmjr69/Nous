@@ -97,3 +97,38 @@ The Android app must not embed development-only provider keys or call a develope
 This capability is operational only when a truly no-payment source is verified for the intended task and account; terms, privacy, quotas and availability are recorded; a sanitized packet is used; output is independently checked against source and CI; no paid usage or credential exposure occurs; and the source SHA plus validation evidence are recorded in the handoff.
 
 **Governing rule:** Free AI models can increase the number of independent opinions available to NOUS development. They do not replace engineering judgment, source-of-truth documentation, automated tests, security review or owner authority.
+
+
+## 7. Freebuff Cloud — browser-based external coding agent (researched 2026-12-20)
+
+Official product: https://freebuff.com/app  
+Official coding agent: https://freebuff.com/code  
+GitHub connection guide: https://freebuff.com/docs/github  
+Cloud/GitHub guide: https://docs.freebuff.page/git-and-deploy/  
+Privacy policy: https://freebuff.com/privacy-policy  
+Public source repository: https://github.com/CodebuffAI/freebuff
+
+### Capability and cost
+- Freebuff's official December 2026 launch material advertises an ad-funded free coding agent with no subscription, credit card, API key or monthly usage cap.
+- Officially advertised free coding models include DeepSeek V4.1 Flash (1M context), Solar Pro 4, Solar Mini 4.5, and experimental models. Its product materials describe nine specialist subagents, browser automation, parallel agent workspaces, cloud VMs, and a browser cloud IDE.
+- Freebuff Cloud can work on an existing GitHub repository without installing software locally. Its GitHub docs describe agent-driven commits and pull-request creation.
+
+### Access boundary — not yet connected
+- A live, unauthenticated inspection of https://freebuff.com/app confirmed that a cloud coding session requires account authentication. The page exposes Sign in and Connect GitHub controls; the model/reasoning control is visible but does not expose a usable model list before sign-in.
+- The official GitHub guide says the Freebuff GitHub app needs repository read/write access to push and pull. The repository owner must authenticate and explicitly authorize that app. This agent has no Freebuff account session or direct Freebuff connector, so it cannot sign in or grant repository permissions itself.
+- No Freebuff coding task has been submitted and no Freebuff agent execution or output is claimed. The browser workspace can be used without installing anything, but requires owner sign-in and GitHub authorization before repository work can begin.
+- If connected, use only a narrowly scoped repository permission where the GitHub authorization UI allows it. Require task-specific branches/PRs; never grant main-branch merge authority or signing secrets. Treat all agent output as untrusted and run NOUS CI independently.
+
+### Privacy and data handling
+- Freebuff's official launch material says messages, agent traces and app usage may be analyzed for personalized advertising; some models/features may collect data for AI training and Freebuff may share or sell that training data.
+- The Privacy Policy page last updated 2026-11-25 states an effective date of 2026-12-26 (future relative to this 2026-12-20 checkpoint). It describes prompt/project data processing, personalized advertising profiles, some model/feature training uses, and limited Codebase Evaluation for GitHub repositories connected to Freebuff Cloud. The policy says Codebase Evaluation partners are restricted from broader sharing or model training, but this is not a blanket no-training guarantee for every model/feature.
+- NOUS is a public repository, but still exclude credentials, signing keys, tokens, owner personal data, private diagnostics, private conversations and secrets. Do not connect any secret-bearing workflow or upload signing material.
+- Freebuff is a candidate external development service only. It is not an Android runtime provider and must not be added to the NOUS app.
+
+### Recommendation
+Freebuff Cloud is the best newly identified no-install candidate for parallel coding/review once the owner authorizes its GitHub app. Until that authorization is completed, use the already-connected GitHub/CodeRabbit tools and Firecrawl research directly; do not claim Freebuff has performed work.
+
+## 8. Firecrawl research capacity — 2026-12-20
+- Authenticated current usage check: 42 credits remaining out of 1,000 plan credits.
+- Reported billing period: 2026-12-04 through 2027-01-04.
+- Use targeted instant searches and focused scrapes for official Android/Gradle/LiteRT documentation, dependency security research, and independent verification. Recheck the balance before larger crawls or agent jobs.
