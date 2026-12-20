@@ -121,3 +121,12 @@ This changelog records a candidate, not a release. Exact-head Full/Lite compilat
 - Starter download job, progress, status and cancellation state are hoisted to the Activity composition scope. Closing the model guide no longer drops the active Job reference; a separate progress/cancel dialog remains visible while the download continues, and reopening the guide restores progress and cancel access.
 - A verified download still does not select the local provider or enable fallback. The owner must explicitly choose **Use** to activate the model.
 - Latest source head `2c04b2223437bbe372884f4e05a79118bf61d1ca` is undergoing fresh Full/Lite and process-death validation; no APK is claimed from these changes.
+
+## Larger local-model download links — 2026-12-20
+
+- Added direct browser download links in the Offline Model Sizes & Device Guide for two real `.litertlm` artifacts: Gemma 3 1B INT4 (~584 MB, Gemma terms/Hugging Face acceptance may apply) and Qwen2.5 1.5B Q8 (~1.6 GB, Apache-2.0, 4096-token KV cache).
+- The Qwen2.5 1.5B artifact is the larger option intended for 8 GB+ phones. The device-aware recommendation now selects it at 8 GB rather than recommending the 2.48 GB Gemma 4 E2B package; Gemma 4 E2B is now marked 12 GB+ and is not presented as a downloadable model.
+- Links open the upstream Hugging Face file in the browser. The owner returns to NOUS and uses Import; import preflight remains responsible for local storage and file checks. These links do not claim runtime compatibility or automatic activation. Galaxy S23 inference and memory/performance testing remain outstanding.
+- Qwen2.5 source: https://huggingface.co/litert-community/Qwen2.5-1.5B-Instruct/resolve/main/Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv4096.litertlm
+- Gemma 3 source: https://huggingface.co/litert-community/Gemma3-1B-IT/resolve/main/gemma3-1b-it-int4.litertlm?download=true
+- Added unit coverage for the download catalog and 8 GB RAM recommendation. Build380 remains protected; this change requires fresh exact-head Full/Lite, process-death, docs and continuity validation.
