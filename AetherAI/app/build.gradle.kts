@@ -55,6 +55,14 @@ android {
             }
         }
     }
+    // Google auth transitive JARs contribute the same optional Java archive index.
+    // Exclude only that exact metadata file; preserve service descriptors and all other META-INF resources.
+    packaging {
+        resources {
+            excludes += "META-INF/INDEX.LIST"
+        }
+    }
+
     buildTypes {
         getByName("debug") {
             val devStorePath = System.getenv("NOUS_DEV_KEYSTORE_PATH")
