@@ -1,3 +1,19 @@
+# New owner direction — Jarvis framework research and free-first policy — 2026-12-20
+
+**Product direction:** NOUS is Jarvis. Research established frameworks rather than reflexively building a new one, but never let a framework redefine Jarvis or bypass NOUS authority.
+
+**Research result:** Google ADK Kotlin 2.2.0 is the strongest current Android-native workflow-engine candidate. MCP Kotlin SDK 0.16.0 already exists in the app; A2A Java SDK offers an Android HTTP client for remote-agent delegation; AppAuth-Android provides native OAuth/OIDC + Custom Tabs + PKCE. LangGraph, AutoGen and OpenAI Agents SDK are useful references for persistence semantics, but are Python/server-centric; OpenHands is an optional remote coding agent, not the Android runtime.
+
+**Free-first:** ADK source is Apache-2.0, but its cloud model integrations are not automatically free. Keep the existing NOUS provider router and Free Only policy authoritative. Evaluate on-device LiteRT-LM only as an optional Full capability; Gemini Nano is feature/device gated; Firebase AI and other hosted routes are not assumed free. No paid fallback.
+
+**Architecture rule:** Jarvis outside, framework inside. ADK can coordinate workflows only behind a replaceable adapter. OwnerAccessController, ExecutionPolicy, AgentToolRegistry, task-scoped ApprovalGrant, AgentJobStore, SecureKeyVault, provider routing, permission checks and independent verification remain NOUS-owned. ADK Room sessions are not assumed encrypted. Do not expose arbitrary shell/filesystem EnvironmentToolset. Use MCP for tools/context, A2A for remote agents, AppAuth for provider identity. No WebView cookie or fingerprint-based authentication.
+
+**Next:** isolated ADK Kotlin 2.2.0 spike on a separate branch; validate dependency resolution, Full/Lite build impact, tool adapter, Free Only enforcement, encrypted persistence and process-death no-replay. No production migration or merge until exact-head CI, security review and owner device acceptance.
+
+Full research: [Jarvis runtime framework research (2026-12-20)](RESEARCH_JARVIS_RUNTIME_FRAMEWORKS_2026-12-20.md)
+
+---
+
 # Live checkpoint — 2026-12-20 persistent external-agent identity (PR #246)
 
 **Branch:** `feature/persistent-external-agent-sessions`  
