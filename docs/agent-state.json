@@ -1907,6 +1907,30 @@
         "sbom_components": 296
       },
       "decision": "No production framework selected; test-only spikes; compare real workflow adapter, persistence, no-replay, maintenance, licensing and Lite size headroom."
+    },
+    "openrouter_free_router_quota": {
+      "pr": 260,
+      "head": "0fb5bece7ac59ec89c879bb3c2085f51ee046846",
+      "android_ci_run": "50597416340",
+      "docs_hygiene_run": "50597416353",
+      "continuity_run": "50597416300",
+      "full_tests": {
+        "count": 877,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "lite_tests": {
+        "count": 877,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "full_apk_bytes": 50005126,
+      "lite_apk_bytes": 28952716,
+      "osv_results": [],
+      "artifact_diagnostics_id": "17353994669",
+      "status": "BRANCH_ONLY_CI_VERIFIED_DRAFT"
     }
   }
 }
