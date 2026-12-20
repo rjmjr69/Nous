@@ -1,3 +1,19 @@
+# Current NOUS checkpoint — expanded free-AI development workflow adopted (2026-12-18)
+
+**Owner direction:** Use eligible free online AI models and public research resources actively during substantial NOUS engineering work—code review, Android/Kotlin/Compose research, architecture, security, debugging, test design and documentation—when they materially improve independent coverage. The operating procedure is [FREE_AI_DEVELOPMENT_ASSISTANCE.md](FREE_AI_DEVELOPMENT_ASSISTANCE.md), updated with Kilo anonymous free-model access, other free resources, privacy limits, usage recording and mandatory verification rules. **This is development-time assistance only; it does not add cloud-model dependence to the Android app or authorize paid services.**
+
+**Recorded use:** On 2026-12-18, anonymous Kilo free-model requests successfully used Upstage Solar Mini 4.5, Recursive Flint 1.1 and NVIDIA Nemotron 3.5 Lightning for bounded Build388 composer, credential-redaction and Build381 R8 reviews. Successful gateway responses reported zero model cost and no BYOK. Only public/sanitized source was sent. Some model output was truncated and Solar produced false positives; all suggestions were checked against source/tests and a local Kotlin/JVM probe. No production change was accepted solely on model advice. Kilo free-route prompts may be logged or used to improve services; never send confidential or owner data.
+
+**Governance synchronization:** AGENTS.md and docs/CHATGPT_PROJECT_INSTRUCTIONS.md now require this workflow for substantial tasks, including recording model use or why it was not used. Exact source SHAs must be captured for each future model review; the historical review record explicitly does not claim a complete SHA audit trail.
+
+**Live validation checkpoint:** PR #230 Build388 head 9c9dc557ed423e9e86230dd7df9758996a3587b5: Android Full/Lite job 155532196818 in progress (run 50409499473); process-death/no-replay job 155532089656 passed (run 50409499563). PR #238 Build381 head 33230aed408427a42796a25dbb22d4704dc19b78: Android Full/Lite job 155532659185 in progress (run 50409680160); process-death/no-replay job 155532661358 passed (run 50409680271). Do not modify either branch while those Android jobs run. Build381 remains blocked as a Build380 in-place update because its signing certificate differs; keep Build380 protected. No new APK artifact or device acceptance is claimed by this documentation checkpoint.
+
+**Documentation workstream:** this checkpoint is committed separately on docs/free-ai-assistance-operating-policy-20261218, based on PR #230 head 9c9dc557ed423e9e86230dd7df9758996a3587b5, to avoid invalidating active Android CI runs. After opening this documentation PR, run docs hygiene and continuity on its exact head. Then reconcile the documentation branch with the active integration branch without rewriting application work.
+
+**Next actions:** (1) finish and inspect PR #230/#238 Android Full/Lite jobs and artifacts; (2) validate this policy/docs PR on its exact head; (3) apply the free-model workflow to subsequent GUI, Q&A, setup, security and capability work; (4) keep all model findings advisory and verify each against exact source/tests; (5) maintain Build380 protection until an owner-approved replacement path is proven.
+
+---
+
 # Current NOUS checkpoint — 2026-12-18
 
 **Governing mission:** Android-first and free-first. [NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md](NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md) supersedes the earlier broad JARVIS scope. Prefer Android/platform capabilities and deterministic local code, then optional local models, open-source components and eligible free AI resources. Paid services, billing setup, paid fallbacks and subscriptions require explicit owner approval. Battery, RAM, thermals, storage, bandwidth, APK size, Android permissions and background limits are first-class constraints.
