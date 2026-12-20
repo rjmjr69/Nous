@@ -11,6 +11,7 @@ import kotlinx.coroutines.CompletableDeferred
 import com.aetherai.app.data.LocalModelDownloadGate
 import com.aetherai.app.data.ProviderCatalog
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -141,6 +142,87 @@ class LocalDeviceProviderTest {
 
             assertTrue(!com.aetherai.app.data.restorePreviousModelAfterFailedPromotion(backup, target, hadPrevious = true))
             assertEquals("current-target", target.readText())
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun promotionBackupRecoveryRestoresKnownGoodFileWhenTargetIsMissing() {
+        val directory = createTempDirectory("nous-model-recovery-").toFile()
+        try {
+            val target = File(directory, "model.litertlm")
+            val backup = File(directory, "model.litertlm.previous").apply { writeText("known-good") }
+
+            assertTrue(com.aetherai.app.data.recoverModelPromotionBackup(target))
+            assertTrue(target.isFile)
+            assertEquals("known-good", target.readText())
+            assertFalse(backup.exists())
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun promotionBackupRecoveryKeepsTargetAndRemovesStaleBackup() {
+        val directory = createTempDirectory("nous-model-stale-backup-").toFile()
+        try {
+            val target = File(directory, "model.litertlm").apply { writeText("current") }
+            val backup = File(directory, "model.litertlm.previous").apply { writeText("old") }
+
+            assertTrue(com.aetherai.app.data.recoverModelPromotionBackup(target))
+            assertEquals("current", target.readText())
+            assertFalse(backup.exists())
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun stagedModelPromotionReplacesExistingFileAfterValidation() {
+        val directory = createTempDirectory("nous-model-promote-").toFile()
+        try {
+            val target = File(directory, "model.litertlm").apply { writeBytes(ByteArray(2048) { 1 }) }
+            val staged = File(directory, "model.litertlm.import").apply { writeBytes(ByteArray(2048) { 2 }) }
+            val backup = File(directory, "model.litertlm.previous")
+
+            assertTrue(com.aetherai.app.data.promoteVerifiedModelFile(staged, target))
+            assertEquals(2, target.readBytes().first().toInt())
+            assertFalse(backup.exists())
+            assertFalse(staged.exists())
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun stagedModelPromotionRejectsFilesOutsideTargetDirectory() {
+        val targetDirectory = createTempDirectory("nous-model-target-").toFile()
+        val stagingDirectory = createTempDirectory("nous-model-staging-").toFile()
+        try {
+            val target = File(targetDirectory, "model.litertlm")
+            val staged = File(stagingDirectory, "model.import").apply { writeBytes(ByteArray(2048) { 2 }) }
+
+            assertFalse(com.aetherai.app.data.promoteVerifiedModelFile(staged, target))
+            assertFalse(target.exists())
+            assertTrue(staged.exists())
+        } finally {
+            targetDirectory.deleteRecursively()
+            stagingDirectory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun managedModelPathMustStayInsidePrivateModelDirectoryAndUseSupportedExtension() {
+        val directory = createTempDirectory("nous-model-path-").toFile()
+        try {
+            val inside = File(directory, "good.litertlm")
+            val outside = File(directory.parentFile, "outside.litertlm")
+            val unsupported = File(directory, "notes.txt")
+
+            assertTrue(com.aetherai.app.data.isManagedModelPath(directory, inside))
+            assertFalse(com.aetherai.app.data.isManagedModelPath(directory, outside))
+            assertFalse(com.aetherai.app.data.isManagedModelPath(directory, unsupported))
         } finally {
             directory.deleteRecursively()
         }
