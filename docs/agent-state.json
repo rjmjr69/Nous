@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-20T02:24:05.605Z",
+  "updated_at_utc": "2026-12-20T02:35:30.136Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -447,7 +447,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Validate PR #246 persistent external-agent identity foundation on its exact latest head (Full/Lite tests, lint, APK assembly, docs hygiene and agent continuity). Fix and rerun any failures, obtain independent security review, then implement a provider-specific verified identity/resume adapter and Agent Connections UI. Preserve Build380; do not merge without review and device acceptance.",
+  "next_action": "Create a separate, isolated ADK Kotlin 2.2.0 compatibility spike from current main/approved checkpoint. Test core-only dependency resolution and a deterministic workflow adapter against existing NOUS provider routing, trusted tools and Free Only. Compare Full/Lite build, DEX/APK size, dependencies/SBOM/OSV and process-death recovery. Keep Jarvis and the current engine authoritative; do not merge framework dependencies or PR #246 identity code without exact-head validation, independent review and owner device acceptance.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -603,14 +603,19 @@
       "Inspect prior work and regression history before every repair; verify whether fixes already exist, reached main or were regressed.",
       "Turn useful research into implementation and regression tests when justified; measure security, compatibility, APK size, battery, network and maintenance costs.",
       "Avoid concurrent edits to shared high-conflict files; stop only the affected task for genuine owner-only blockers.",
-      "After status reports, continue with the next independent task unless the owner explicitly pauses work."
+      "After status reports, continue with the next independent task unless the owner explicitly pauses work.",
+      "NOUS remains Jarvis. Research established frameworks and protocols before building replacements; evaluate candidates in isolated branches. Free-first is mandatory. A framework may be a replaceable execution substrate only and must not own or bypass NOUS owner access, provider routing, Free Only, tool approvals, verification, encrypted persistence or recovery."
     ],
     "acknowledged_in_docs": [
       "docs/AGENT_CONTINUITY_PROTOCOL.md",
-      "docs/ACTIVE_HANDOFF.md"
+      "docs/ACTIVE_HANDOFF.md",
+      "docs/RESEARCH_JARVIS_RUNTIME_FRAMEWORKS_2026-12-20.md",
+      "docs/NOUS_AGENT_EXECUTION_DESIGN.md",
+      "docs/ANDROID_AGENT_BRIDGE_RESEARCH.md",
+      "AGENTS.md"
     ]
   },
-  "next": "Validate PR #246 persistent external-agent identity foundation on its exact latest head (Full/Lite tests, lint, APK assembly, docs hygiene and agent continuity). Fix and rerun any failures, obtain independent security review, then implement a provider-specific verified identity/resume adapter and Agent Connections UI. Preserve Build380; do not merge without review and device acceptance.",
+  "next": "Create a separate, isolated ADK Kotlin 2.2.0 compatibility spike from current main/approved checkpoint. Test core-only dependency resolution and a deterministic workflow adapter against existing NOUS provider routing, trusted tools and Free Only. Compare Full/Lite build, DEX/APK size, dependencies/SBOM/OSV and process-death recovery. Keep Jarvis and the current engine authoritative; do not merge framework dependencies or PR #246 identity code without exact-head validation, independent review and owner device acceptance.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -1766,11 +1771,9 @@
     "approvals_current_candidates": 0
   },
   "latest_owner_update": {
-    "date": "2026-12-17",
-    "pr": 212,
-    "branch_head": "updated_by_followup_commit",
-    "summary": "## 2026-12-17 AppFunctions privilege probe correction  Commits `0ca66165f2e3d21c8a40882e0731cabe19990adb` and `e59cea9474ba76c61533a14e022b8702a765fca4` correct the diagnostic so a held assistant role plus `EXECUTE_APP_FUNCTIONS_SYSTEM` is not falsely reported as lacking cross-app invocation privilege. Runtime availability is based on `AppFunctionManager.getInstance(appContext)` rather than AndroidX class presence alone; system privilege still does not bypass NOUS host-adapter or owner-authorization gates. Exact-head Android and process-death checks are pending; Docs and continuity passed.",
-    "exact_head_validation": "pending"
+    "date": "2026-12-20",
+    "summary": "Owner reaffirmed NOUS is Jarvis and directed deep research into established systems/frameworks, explicitly allowing a new framework if evidence justifies it. Free-first is the top priority. Research found ADK Kotlin 2.2.0 as the leading Android-native workflow engine candidate, with MCP/A2A/AppAuth as protocol/identity layers. A separate compatibility spike is next; no production migration is approved.",
+    "exact_head_validation": "research documents committed; final docs/CI revalidation pending"
   },
   "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
   "handset_compatibility_research": {
@@ -1834,32 +1837,54 @@
     {
       "pr": 246,
       "branch": "feature/persistent-external-agent-sessions",
-      "head_sha": "d5d06be0c4822da7d55f0278460c6d771b997366",
+      "head_sha": "8046df0d91a1d7c2fe840583af9b07da2a72f431",
       "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
-      "status": "draft_exact_head_validation_pending",
-      "summary": "Persistent external-agent identity and session continuity foundation: owner-scoped encrypted session registry, provider issuer+subject account hash, WebView cookie-presence hint, remote validation/resume policy, no approval replay.",
+      "status": "draft_framework_reassessment_and_exact_head_validation_pending",
+      "summary": "Provisional owner-scoped external-agent session metadata foundation. Reassess identity path against AppAuth/OIDC + MCP/A2A standards and Jarvis runtime framework research before wiring/merging. WebView cookie hint is non-authoritative and may be removed.",
       "tests": [
         "AetherAI/app/src/test/java/com/aetherai/app/agent/ExternalAgentSessionStoreTest.kt"
       ],
       "documentation": [
         "docs/decisions/0001-persistent-external-agent-identity.md",
-        "docs/PERSISTENT_EXTERNAL_AGENT_IDENTITY.md"
+        "docs/PERSISTENT_EXTERNAL_AGENT_IDENTITY.md",
+        "docs/RESEARCH_JARVIS_RUNTIME_FRAMEWORKS_2026-12-20.md"
       ],
       "gates": [
         "Exact-head Full/Lite CI",
         "Docs hygiene",
         "Agent continuity",
         "Independent security review",
-        "Provider adapter and owner-device acceptance"
+        "AppAuth/OIDC identity design",
+        "A2A/MCP interoperability validation",
+        "Owner device acceptance"
       ]
     }
   ],
   "persistent_external_agent_identity": {
     "pr": 246,
     "branch": "feature/persistent-external-agent-sessions",
+    "head_sha": "8046df0d91a1d7c2fe840583af9b07da2a72f431",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
-    "status": "IMPLEMENTED_FOUNDATION_VALIDATION_PENDING",
-    "security_boundary": "No raw subject, cookies, passwords, OAuth codes, PKCE verifiers, access/refresh tokens, API keys or approval grants stored in session registry. Provider-side identity and remote session must be revalidated before resume.",
-    "next": "Validate exact PR head; add one official provider identity/resume adapter and owner-facing Connections UI only after its API/scopes are verified."
+    "status": "PROVISIONAL_REASSESSMENT_REQUIRED",
+    "security_boundary": "No raw subject, cookies, passwords, OAuth codes, PKCE verifiers, access/refresh tokens, API keys or approval grants stored in session registry. Cookie presence is never authentication. Provider identity and remote session must be revalidated before resume.",
+    "next": "Reassess WebView cookie hint against AppAuth native OAuth/OIDC + PKCE and A2A/MCP standards; preserve owner-scoped encrypted metadata only if needed. No provider adapter or Agent Connections UI until the framework spike and provider API research establish the integration."
+  },
+  "jarvis_runtime_framework_research": {
+    "document": "docs/RESEARCH_JARVIS_RUNTIME_FRAMEWORKS_2026-12-20.md",
+    "status": "RESEARCH_COMPLETE_SPIKE_NOT_STARTED",
+    "owner_direction": "NOUS remains Jarvis. Research and test existing systems; do not recreate the wheel or dismiss a new framework if evidence supports it. Free-first is mandatory.",
+    "candidate": "Google ADK for Kotlin 2.2.0 (Apache-2.0; release 2026-12-18)",
+    "architecture": "Jarvis remains product and trusted control plane; ADK may be a replaceable workflow engine only. MCP for tools/context; A2A for remote agents; AppAuth/Custom Tabs + PKCE for provider identity.",
+    "gates": [
+      "Isolated dependency compatibility spike",
+      "Deterministic workflow and tool adapter tests",
+      "Free Only / existing NOUS model router integration",
+      "SecureKeyVault-backed session persistence",
+      "Process-death no-replay",
+      "Full/Lite APK and DEX size budgets",
+      "SBOM/license/OSV",
+      "Physical Galaxy S23 and lower-capability device validation"
+    ],
+    "next": "Create a separate ADK Kotlin 2.2.0 spike branch; pin released artifact, test core-only dependency with current NOUS tool/router interfaces, compare Full/Lite build/size and preserve production runtime unchanged."
   }
 }
