@@ -56,6 +56,10 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         self.assertIn("zip -qr ../release-assets/supply-chain-evidence.zip supply-chain", workflow)
         self.assertIn("release-assets/supply-chain-evidence.zip", workflow)
 
+    def test_full_local_engine_respects_model_declared_kv_cache_limit(self):
+        holder = source("AetherAI/app/src/full/java/com/aetherai/app/data/LocalEngineHolder.kt")
+        self.assertIn("Engine(EngineConfig(modelPath = modelPath, backend = backend))", holder)
+        self.assertNotIn("maxNumTokens = 2048", holder)
     def test_candidate_build_identity_is_build391_and_preserves_build381_recovery_base(self):
         gradle = source("AetherAI/app/build.gradle.kts")
         changelog = source("AetherAI/BUILD391_CHANGELOG.md")
