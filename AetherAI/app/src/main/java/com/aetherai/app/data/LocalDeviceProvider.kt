@@ -672,7 +672,7 @@ class LocalDeviceProvider(
             ),
             LocalModelCatalogSpec(
                 id = "gemma3-1b",
-                name = "Gemma 3 1B (4-bit / 8-bit)",
+                name = "Gemma 3 1B INT4",
                 fileNameHint = "gemma3-1b-it-int4.litertlm",
                 approxSizeLabel = "~584 MB (4-bit)",
                 approxSizeBytes = 584_417_280L,
@@ -737,12 +737,9 @@ class LocalDeviceProvider(
 
         fun recommendedTierForDevice(totalRamMb: Long): LocalModelCatalogSpec {
             val totalGb = totalRamMb / 1024.0
-            return when {
-                totalGb >= 11.0 -> recommendedCatalog[5]
-                totalGb >= 7.5 -> recommendedCatalog[3]
-                totalGb >= 5.5 -> recommendedCatalog[2]
-                else -> recommendedCatalog[0]
-            }
+            // Keep the compact, verified Qwen3 starter as the default on capable phones.
+            // Larger catalog entries are opt-in downloads, not automatic default upgrades.
+            return if (totalGb >= 5.5) recommendedCatalog[1] else recommendedCatalog[0]
         }
 
         fun inspectUriBeforeImport(
