@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T22:20:00Z",
+  "updated_at_utc": "2026-12-20T07:40:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -447,7 +447,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Complete non-destructive GitHub cleanup: obtain delete-ref-capable access; ancestry/tree-audit the 119 no-PR refs and merged refs; preserve every unique commit/tree before pruning. In parallel, continue Build381/391 recovery work on PRs #238/#245 and reconcile overlapping #244/#237 without discarding unique changes.",
+  "next_action": "Continue exact-head validation for PR245 Build391, PR246 external-agent sessions, PR248 Koog and PR260 OpenRouter free-router quota. Keep all as Draft/unmerged until tests, source review, artifact provenance and owner device gates pass. Complete safe branch cleanup only after owner-side delete-ref capability and unique-tree archive review; never delete by age or name.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",

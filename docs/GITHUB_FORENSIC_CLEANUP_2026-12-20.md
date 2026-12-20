@@ -108,3 +108,32 @@ These results confirm that names and suffixes do not establish equivalence. Pres
 ## Scope and limitations
 
 The 351-branch inventory and 243-PR history are complete for the returned four branch pages and three PR pages at the observation time. Workflow evidence is exact-head evidence only for the SHAs listed above. This report does not assert that all 351 branch trees were individually diffed against main; the no-PR refs and historical merged/closed refs still require ancestry/tree review. Repository branch-protection settings and tag enumeration were not verified through the available connection.
+
+
+## Follow-up live inventory — 2026-12-20 07:40 UTC
+
+A fresh paginated GitHub API read was performed after new workstreams were opened.
+
+| Measure | Latest observed |
+|---|---:|
+| Branch refs | 358 |
+| Pull requests inspected | 249 |
+| Open PRs | 38 |
+| Closed PRs | 211 |
+| Distinct branch-tip SHAs | 357 |
+| Exact duplicate-tip groups | 1 |
+| Branch refs without a matching PR head (excluding archive-prefixed refs) | 120 |
+
+The exact duplicate-tip group remains the two integration branches recorded above. The count of unlinked branch refs increased by one since the previous audit. These are **unlinked**, not automatically stale or safe to delete. No refs were deleted or force-moved; the connected GitHub action set still does not expose delete-reference.
+
+### Current active candidate heads
+- #245 Build391 recovery: `9b00e0a33ca08223f02e8bc3e3b74ce0ead88a98` — exact-head Docs/continuity passed; Android and process-death gates in progress. Prior code head `d3eb90e` passed all four gates and produced verified Full/Lite APKs.
+- #246 external-agent session identity: `3189a3b1c6a24ccf1911a9a7fa20d29debd76947` — Docs/continuity/process-death passed; Android CI rerun in progress after earlier dependency-resolution failure.
+- #247 ADK Kotlin spike: `de4155a5fc19ab61da9eb28298200eeca1ca0ba6` — exact-head Android CI passed; Draft research only.
+- #248 Koog spike: `901cb605bffffd3ac8ec8bb3c2085f51ee04600a` — Docs/continuity passed; Android CI in progress after serializer-plugin fix.
+- #254 this forensic cleanup record: `0faf419c5332ca3b930ac0d285558f516df3e71b` — Docs/continuity passed.
+- #260 OpenRouter free-router quota fix: `0fb5bece7ac59ec89c879bbd6eebe05c4a449846` — Docs/continuity passed; Android CI in progress.
+- #230 GUI branch remains `d6f4447277fe909b122c049ecd0437afb94d9c1e`; its prior exact-head CI baseline remains green but no selective integration into #245 is claimed.
+
+No branch deletion, merge, force update or cleanup action is authorized by this inventory. Reconcile commit trees and archive unique work before any owner-side deletion.
+
