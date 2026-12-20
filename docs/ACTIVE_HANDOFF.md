@@ -952,3 +952,24 @@ Follow-up regression coverage: the pre-API-36 fail-closed test now sets both App
 3. Rebase/merge #232 and #233 onto the resulting main commit, rerun exact-head checks, and merge only after their gates pass.
 4. Port #223 permission-safe messaging and Bluetooth work onto the new mainline GUI; then selectively recover #221 unified capability execution.
 5. Update this handoff and agent-state after each merge. Build378 remains the release checkpoint until the above evidence is complete.
+
+
+## 2026-12-20 parallel work and framework research checkpoint
+
+This checkpoint records verified live GitHub state; re-poll exact-head workflows before relying on any in-progress status.
+
+### Framework evaluation — isolated, no migration authorized
+- PR #247 (Google ADK Kotlin 2.2.0 spike), head `1d7f3d429bf84a047d1a428e9563e6f0dda9aced`: Docs hygiene passed; exact-head Full/Lite Android CI failed (run `50571634487`). The failure must be diagnosed from the job annotations/logs before changing the spike. Do not treat the framework as compatible based on the graph-construction test alone.
+- PR #248 (JetBrains Koog 1.4.0 spike), head `76a73b6a33abd66293e163e3e80e6f4ecd67ed21`: Docs hygiene passed; exact-head Full/Lite Android CI run `50571611355` was still in progress at checkpoint.
+- PR #246 (external-agent identity/session continuity), head `3738baf77d44a193cb5770876cabde7438e6ce17`: Agent Continuity Gate and Docs hygiene passed; exact-head Full/Lite run `50572291682` and process-death/no-replay run `50572291634` were still in progress.
+- All three PRs are Draft and unmerged. No framework has been selected for production. Keep the existing NOUS runtime as the baseline and preserve its authority boundaries; do not add a second credential vault or task-recovery authority.
+
+### Parallel product work — exact-head evidence
+- PR #245 Build391 starter model download safety, head `f9fb653c94a62e27cf50f5cef1df428dcb1a66c6`: Full/Lite Android CI, process-death recovery, Agent Continuity Gate and Docs hygiene all passed. Full/Lite APK artifact `nous-source-build-full-lite-apks-run-4682` exists (artifact ID `17341582576`, ZIP size 30,852,098 bytes; artifact expiry 2027-01-19). Artifact presence is not equivalent to APK extraction, signature verification or owner-device acceptance.
+- PR #238 Build381 recovery candidate, head `bd3a0a7124626d408f6da274b3960fb39170c12b`: Full/Lite Android CI, process-death recovery, Agent Continuity Gate and Docs hygiene all passed. Full/Lite APK artifact `nous-source-build-full-lite-apks-run-4665` exists (artifact ID `17309533810`, ZIP size 30,856,973 bytes; artifact expiry 2027-01-18). This remains a candidate, not a verified replacement for the user's protected Build380 install.
+- PR #230 GUI refinement, head `d6f4447277fe909b122c049ecd0437afb94d9c1e`: Full/Lite Android CI, process-death recovery, Agent Continuity Gate and Docs hygiene all passed. This verifies its automated pipeline only; visual/device acceptance and final artifact inspection remain separate gates.
+- PR #244 starter download integration has all four listed exact-head gates passed at head `e7ec884ca8463d950c4010b65c27d4e0ef31abdd`; PR #245 is the newer safety-hardening line and must be compared before any integration.
+- PR #236 unsupported-provider fallback Full/Lite CI and Docs hygiene passed at head `61f0d0c732449f34569201a8db21e315bdbc04bf`; no process-death workflow was listed for that exact head.
+
+### Operating rule
+Continue product work and framework experiments in parallel. A candidate framework must beat the current NOUS runtime on the same deterministic workflow, failure/retry, process-death/no-replay, tool authorization, Free Only routing, MCP/A2A interoperability, context/state handling and observability tests. Measure dependency graph, APK/DEX size, startup/idle/resource impact, security/licensing and maintenance risk. Adopt only a replaceable orchestration adapter if the measured net benefit is clear; otherwise remove the spike and retain the existing runtime. Build380 remains protected pending owner acceptance of a compatible replacement.
