@@ -113,6 +113,7 @@ import com.aetherai.app.data.LocalAcceleratorMode
 import com.aetherai.app.data.LocalDeviceProvider
 import com.aetherai.app.data.LocalModelPreflightReport
 import com.aetherai.app.data.LocalEngineHolder
+import com.aetherai.app.data.ConversationSwitchCoordinator
 import com.aetherai.app.data.AnthropicProvider
 import com.aetherai.app.data.OpenAiCompatibleProvider
 import com.aetherai.app.data.ModelPreset
@@ -178,6 +179,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 private val Ink: Color
     @Composable get() = LocalNousUi.current.bgColor
@@ -1541,13 +1544,19 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                                 }
                                 TextButton(
                                     onClick = {
-                                        LocalDeviceProvider.deleteImportedModel(fileInfo.absolutePath)
-                                        if (localModelPath == fileInfo.absolutePath) {
-                                            localModelPath = ""
-                                            prefs.edit().remove("local_model_path").apply()
+                                        scope.launch {
+                                            val deleted = LocalDeviceProvider.deleteImportedModel(context, fileInfo.absolutePath)
+                                            if (deleted) {
+                                                if (localModelPath == fileInfo.absolutePath) {
+                                                    localModelPath = ""
+                                                    prefs.edit().remove("local_model_path").apply()
+                                                }
+                                                importedLocalModels = LocalDeviceProvider.listImportedModels(context)
+                                                localEngineStatus = LocalEngineHolder.currentStatusLabel()
+                                            } else {
+                                                localEngineStatus = "Model could not be safely deleted; its files and current selection were preserved."
+                                            }
                                         }
-                                        importedLocalModels = LocalDeviceProvider.listImportedModels(context)
-                                        localEngineStatus = LocalEngineHolder.currentStatusLabel()
                                     }
                                 ) {
                                     Text("Delete", color = Color(0xFFF87171), fontSize = 11.sp)
@@ -3703,6 +3712,14 @@ private fun NousApp(
     var importedLocalModels by importedLocalModelsState
     val localEngineStatusState = remember { mutableStateOf(LocalEngineHolder.currentStatusLabel()) }
     var localEngineStatus by localEngineStatusState
+
+    LaunchedEffect(Unit) {
+        val recovered = LocalDeviceProvider.recoverModelFiles(context)
+        importedLocalModels = LocalDeviceProvider.listImportedModels(context)
+        if (!recovered) {
+            localEngineStatus = "Model recovery needs attention; existing model files were preserved."
+        }
+    }
     val showLocalAiAdvantagesDialogState = remember { mutableStateOf(false) }
     var showLocalAiAdvantagesDialog by showLocalAiAdvantagesDialogState
     val showLocalAiSetupPromptDialogState = remember { mutableStateOf(false) }
@@ -4529,87 +4546,122 @@ private fun NousApp(
     var pausedThoughtDraft by remember { mutableStateOf<String?>(null) }
     var pausedThoughtMsgId by remember { mutableStateOf<Long?>(null) }
 
+    val conversationSwitchMutex = remember { Mutex() }
+    var isSwitchingConversation by remember { mutableStateOf(false) }
+
     fun openChat(id: String?) {
-        if (guestMode) return
-        // A reply belongs to the conversation that started it. Cancel before replacing its transcript.
-        activeReplyJob?.cancel()
-        activeReplyJob = null
-        busy = false
-        pausedThoughtDraft = null
-        pausedThoughtMsgId = null
-        // Capture save/load errors before later store reads can reset the error field.
-        val saved = runCatching { store.save(conversationId, messages.toList()) }
-        val saveError = saved.exceptionOrNull()?.message ?: store.lastReadError
-        if (ConversationSwitchPolicy.shouldAbortAfterSave(saved.isSuccess, saveError)) {
-            // Never abandon the active transcript when its latest state could not be persisted.
-            // Keep the current conversation selected so the owner can retry or copy diagnostics.
-            error = saveError ?: "This conversation could not be saved. Your current chat remains open."
-            return
+        if (guestMode || isSwitchingConversation || (id != null && id == conversationId)) return
+        isSwitchingConversation = true
+        busy = true
+        scope.launch {
+            try {
+                conversationSwitchMutex.withLock {
+                    val replyToStop = activeReplyJob
+                    val previousConversationId = conversationId
+                    // cancelReplyAndSave joins the reply's finally block before taking the
+                    // transcript snapshot; the save itself runs off the main thread.
+                    val saved = ConversationSwitchCoordinator.cancelReplyAndSave(replyToStop) {
+                        val snapshot = messages.toList()
+                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            runCatching { store.save(previousConversationId, snapshot) }
+                        }
+                    }
+                    if (activeReplyJob === replyToStop) activeReplyJob = null
+                    val saveError = saved.exceptionOrNull()?.message ?: store.lastReadError
+                    if (ConversationSwitchPolicy.shouldAbortAfterSave(saved.isSuccess, saveError)) {
+                        error = saveError ?: "This conversation could not be saved. Your current chat remains open."
+                        return@withLock
+                    }
+
+                    pausedThoughtDraft = null
+                    pausedThoughtMsgId = null
+                    val (loaded, loadError) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        val nextMessages = if (id == null) emptyList() else store.load(id)
+                        nextMessages to store.lastReadError
+                    }
+                    conversationId = id ?: store.newId()
+                    messages.clear()
+                    messages.addAll(loaded)
+                    pendingImages = emptyList()
+                    draft = ""
+                    error = loadError ?: saveError
+                    if (selectedTab != "Chat") {
+                        if (tabHistory.lastOrNull() != selectedTab) tabHistory.add(selectedTab)
+                        selectedTab = "Chat"
+                    }
+                    chats = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { store.list() }
+                }
+            } finally {
+                isSwitchingConversation = false
+                busy = false
+            }
         }
-        val loaded = if (id == null) emptyList() else store.load(id)
-        val loadError = store.lastReadError
-        conversationId = id ?: store.newId()
-        messages.clear(); messages.addAll(loaded)
-        pendingImages = emptyList(); draft = ""
-        error = loadError ?: saveError
-        if (selectedTab != "Chat") {
-            if (tabHistory.lastOrNull() != selectedTab) tabHistory.add(selectedTab)
-            selectedTab = "Chat"
-        }
-        chats = store.list()
     }
 
     fun interruptThinking() {
+        if (isSwitchingConversation) return
         focusManager.clearFocus(force = true)
         hoverTipVisible = false
         if (tipsEnabled && chatEfficiencyTips.size > 1) { composerTipIdx = (composerTipIdx + (1 until chatEfficiencyTips.size).random()) % chatEfficiencyTips.size }
         keyboardController?.hide()
         error = null
-        val job = activeReplyJob
-        if (job != null) {
-            job.cancel()
-            activeReplyJob = null
-        }
-        busy = false
-        val targetId = pausedThoughtMsgId
-        if (targetId != null) {
-            val idx = messages.indexOfLast { it.id == targetId }
-            if (idx >= 0) {
-                val existing = messages[idx]
-                val cleanDraft = existing.text
-                    .replace("\n\n— *[Thought paused — tap Continue Thought to finish]*", "")
-                    .replace("\n\n— *[Paused — tap Continue Thought to resume]*", "")
-                    .replace("[Thinking paused — tap Continue Thought when you want me to finish.]", "")
-                    .replace("Paused — tap Continue Thought to resume.", "")
-                    .trim()
-                pausedThoughtDraft = cleanDraft
-                val pausedNote = if (cleanDraft.isBlank()) {
-                    "Paused — tap Continue Thought to resume."
-                } else {
-                    "$cleanDraft\n\n— *[Paused — tap Continue Thought to resume]*"
+        isSwitchingConversation = true
+        busy = true
+        scope.launch {
+            try {
+                conversationSwitchMutex.withLock {
+                    val job = activeReplyJob
+                    val id = conversationId
+                    val saved = ConversationSwitchCoordinator.cancelReplyAndSave(job) {
+                        if (activeReplyJob === job) activeReplyJob = null
+                        val targetId = pausedThoughtMsgId
+                        if (targetId != null) {
+                            val idx = messages.indexOfLast { it.id == targetId }
+                            if (idx >= 0) {
+                                val existing = messages[idx]
+                                val cleanDraft = existing.text
+                                    .replace("\n\n— *[Thought paused — tap Continue Thought to finish]*", "")
+                                    .replace("\n\n— *[Paused — tap Continue Thought to resume]*", "")
+                                    .replace("[Thinking paused — tap Continue Thought when you want me to finish.]", "")
+                                    .replace("Paused — tap Continue Thought to resume.", "")
+                                    .trim()
+                                pausedThoughtDraft = cleanDraft
+                                val pausedNote = if (cleanDraft.isBlank()) {
+                                    "Paused — tap Continue Thought to resume."
+                                } else {
+                                    "$cleanDraft\n\n— *[Paused — tap Continue Thought to resume]*"
+                                }
+                                messages[idx] = existing.copy(text = pausedNote)
+                            }
+                        } else {
+                            pausedThoughtDraft = ""
+                            messages.add(
+                                ChatMessage(
+                                    text = "Paused — tap Continue Thought to resume.",
+                                    fromUser = false,
+                                    providerName = ProviderCatalog.byId(selectedProvider).displayName,
+                                    modelId = "paused"
+                                )
+                            )
+                            pausedThoughtMsgId = messages.last().id
+                        }
+                        val snapshot = messages.toList()
+                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            runCatching { store.save(id, snapshot) }
+                        }
+                    }
+                    val saveError = saved.exceptionOrNull()?.message ?: store.lastReadError
+                    if (saveError != null) error = saveError
                 }
-                messages[idx] = existing.copy(text = pausedNote)
+            } finally {
+                isSwitchingConversation = false
+                busy = false
             }
-        } else {
-            pausedThoughtDraft = ""
-            messages.add(
-                ChatMessage(
-                    text = "Paused — tap Continue Thought to resume.",
-                    fromUser = false,
-                    providerName = ProviderCatalog.byId(selectedProvider).displayName,
-                    modelId = "paused"
-                )
-            )
-            pausedThoughtMsgId = messages.last().id
-        }
-        val snapshot = messages.toList()
-        val id = conversationId
-        scope.launch(kotlinx.coroutines.Dispatchers.IO) {
-            store.save(id, snapshot)
         }
     }
 
     fun requestReply(resumePartialThought: String? = null) {
+        if (isSwitchingConversation) return
         focusManager.clearFocus(force = true)
         keyboardController?.hide()
         activeReplyJob?.cancel()
@@ -5216,7 +5268,7 @@ private fun NousApp(
                 }
             } finally {
                 if (conversationId == requestConversationId) {
-                    busy = false
+                    busy = isSwitchingConversation
                     activeReplyJob = null
                 }
             }
@@ -5236,7 +5288,7 @@ private fun NousApp(
     }
 
     fun generateImageVariant(subjectPrompt: String) {
-        if (busy) return
+        if (busy || isSwitchingConversation) return
         val cleanSubject = subjectPrompt.trim().ifBlank { "creative visual" }
         busy = true
         error = null
@@ -5263,7 +5315,7 @@ private fun NousApp(
             } catch (e: Exception) {
                 error = e.message ?: "Image variant generation failed."
             } finally {
-                busy = false
+                busy = isSwitchingConversation
                 activeReplyJob = null
             }
         }
@@ -5500,7 +5552,7 @@ private fun NousApp(
                 } catch (e: Exception) {
                     error = e.message ?: "Image generation failed."
                 } finally {
-                    busy = false
+                    busy = isSwitchingConversation
                     activeReplyJob = null
                 }
             }
