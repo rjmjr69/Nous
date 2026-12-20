@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-20T04:47:39Z",
+  "updated_at_utc": "2026-12-20T04:52:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -39,7 +39,7 @@
     "pr": 245,
     "url": "https://github.com/rjmjr69/Nous/pull/245",
     "branch": "fix/build391-model-download-safety",
-    "head_sha": "f17a8092b8aa40fdcf304dd079b1792ba69f4d67",
+    "head_sha": "2c04b2223437bbe372884f4e05a79118bf61d1ca",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "purpose": "Build391 verified starter model download, redirect safety, shared LiteRT-LM lifecycle/model access lease, staged model-file operations, and recovery while preserving Build380.",
@@ -47,28 +47,23 @@
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, APK assembly/size, SBOM/OSV",
-        "status": "in_progress",
-        "head_sha": "f17a8092b8aa40fdcf304dd079b1792ba69f4d67",
-        "run_id": "50582544546"
+        "status": "unverified"
       },
       {
         "name": "Process-death/no-replay",
-        "status": "in_progress",
-        "head_sha": "f17a8092b8aa40fdcf304dd079b1792ba69f4d67",
-        "run_id": "50582544574"
+        "status": "unverified"
       },
       {
         "name": "Docs hygiene",
         "status": "success",
-        "head_sha": "f17a8092b8aa40fdcf304dd079b1792ba69f4d67",
-        "run_id": "50582544558"
+        "head_sha": "2c04b2223437bbe372884f4e05a79118bf61d1ca",
+        "run_id": "50582748275"
       },
       {
         "name": "Agent continuity",
-        "status": "failure",
-        "head_sha": "f17a8092b8aa40fdcf304dd079b1792ba69f4d67",
-        "run_id": "50582544588",
-        "note": "The validator rejected the previous checkpoint's head/check SHA alignment and the 'passed' status string. Corrected in this checkpoint; rerun required."
+        "status": "success",
+        "head_sha": "2c04b2223437bbe372884f4e05a79118bf61d1ca",
+        "run_id": "50582748276"
       }
     ],
     "last_failed_head": {
@@ -91,10 +86,10 @@
       "Do not install candidate over Build380; verify signing identity and package/version metadata first.",
       "Require exact-head CI, review, artifact provenance and Galaxy S23 owner acceptance before merge/release."
     ],
-    "next_action": "Rerun continuity on this checkpoint, inspect Full/Lite and process-death results on the exact code head, then complete source and owner acceptance gates.",
-    "code_head_before_ledger_commit": "da65639d13be72228c2596f8f5927d10bd0fb47d",
+    "next_action": "Run all four exact-head workflows after the documentation checkpoint; verify Full/Lite tests, process-death, APK provenance and signing before owner-device testing.",
+    "code_head_before_ledger_commit": "2c04b2223437bbe372884f4e05a79118bf61d1ca",
     "ahead_behind": {
-      "ahead": 123,
+      "ahead": 126,
       "behind": 0
     }
   },
@@ -465,7 +460,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Rerun continuity on this checkpoint, inspect Full/Lite and process-death results on the exact code head, then complete source and owner acceptance gates.",
+  "next_action": "Run all four exact-head workflows after the documentation checkpoint; verify Full/Lite tests, process-death, APK provenance and signing before owner-device testing.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -628,7 +623,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "Rerun continuity on this checkpoint, inspect Full/Lite and process-death results on the exact code head, then complete source and owner acceptance gates.",
+  "next": "Run all four exact-head workflows after the documentation checkpoint; verify Full/Lite tests, process-death, APK provenance and signing before owner-device testing.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -2016,7 +2011,7 @@
     "branch": "fix/build391-model-download-safety",
     "base_sha": "e7ec884ca8463d950c4010b65c27d4e0ef31abdd",
     "head_sha": "d3df4a1f7d846724b57e464b58f39b779651d9c9",
-    "status": "TEST_FIX_COMMITTED_EXACT_HEAD_CI_QUEUED",
+    "status": "FIRST_RUN_DOWNLOAD_AND_PERSISTENT_CANCEL_UX_ADDED_VALIDATION_REQUIRED",
     "commits": [
       "994ac1e050230527d1adbaf0c0a0e1d429f5ffbe",
       "948b2e1a587ecaf26a327b61f96a0b02d1be0fc6",
@@ -2066,18 +2061,19 @@
       ],
       "repair_commit": "839dd0c292f5380ffdc69206d9ea0a02e51896ee",
       "repair": "Tests now launch the cancellation-only reply with CoroutineStart.UNDISPATCHED; production coordinator unchanged.",
-      "current_head_validation": "IN_PROGRESS_AFTER_TEST_FIX_AND_LEDGER_SCHEMA_CORRECTION",
+      "current_head_validation": "PENDING_FINAL_DOCUMENTED_HEAD",
       "runs": {
-        "android": 50582544546,
-        "process_death": 50582544574,
-        "docs": 50582544558,
-        "continuity": 50582544588
+        "android": 50582748277,
+        "process_death": 50582748292,
+        "docs": 50582748275,
+        "continuity": 50582748276
       },
-      "independent_review": "INCOMPLETE_FIRECRAWL_CREDIT_LIMIT; manual review continues",
+      "independent_review": "INCOMPLETE_FIRECRAWL_CREDIT_LIMIT; manual review ongoing",
       "owner_device_acceptance": "pending",
       "build380_signing_compatibility": "unverified",
-      "continuity_failure": "Prior checkpoint used stale candidate head SHA and invalid docs status value; this checkpoint aligns all check SHA fields to f17a809 and uses allowed status tokens."
+      "continuity_failure": "Prior checkpoint used stale candidate head SHA and invalid docs status value; this checkpoint aligns all check SHA fields to f17a809 and uses allowed status tokens.",
+      "current_code_head": "2c04b2223437bbe372884f4e05a79118bf61d1ca"
     },
-    "code_head": "839dd0c292f5380ffdc69206d9ea0a02e51896ee"
+    "code_head": "2c04b2223437bbe372884f4e05a79118bf61d1ca"
   }
 }

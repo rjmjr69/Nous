@@ -74,3 +74,11 @@ This changelog records a candidate, not a release. Exact-head Full/Lite compilat
 - Chat switching and explicit interruption now cancel-and-join the active reply before snapshot/save. Persistence runs in a non-cancellable section; a failed save keeps the current conversation open.
 - Added JVM tests for model access lease ordering/cancellation, file-operation serialization, staged promotion/backup recovery, path containment, NPU exclusion for the starter model, redirect policy, and reply-finally-before-save ordering. Added CI source-contract checks for the shared gates.
 - This is a stacked implementation branch based on the green Build391 CI baseline. It still requires porting to PR #245 and exact-head Full/Lite, lint/R8, SBOM/OSV, process-death and docs/continuity validation before device testing or merge.
+
+## First-run and persistent download UX — 2026-12-20
+
+- The first-run local-AI setup prompt now offers a direct **Download Starter Model · 347 MB** action. It opens the existing explicit download confirmation, retaining Wi-Fi/unmetered default and a separate mobile-data choice.
+- The first-run prompt now prioritizes download and import, with the device-requirements guide as a secondary action.
+- Starter download job, progress, status and cancellation state are hoisted to the Activity composition scope. Closing the model guide no longer drops the active Job reference; a separate progress/cancel dialog remains visible while the download continues, and reopening the guide restores progress and cancel access.
+- A verified download still does not select the local provider or enable fallback. The owner must explicitly choose **Use** to activate the model.
+- Latest source head `2c04b2223437bbe372884f4e05a79118bf61d1ca` is undergoing fresh Full/Lite and process-death validation; no APK is claimed from these changes.

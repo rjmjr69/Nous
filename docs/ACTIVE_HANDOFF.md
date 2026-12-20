@@ -1,3 +1,36 @@
+## Live checkpoint — 2026-12-20 04:52 UTC
+
+**PR #245:** branch `fix/build391-model-download-safety`; source head before this documentation commit `2c04b2223437bbe372884f4e05a79118bf61d1ca`; base main `40a2357c6f42c8086fbd89515502a6fa19c1250c` (126 ahead, 0 behind). Draft; not merged.
+
+### Material code milestones
+- `4211efb`: fixed Kotlin `val` reassignment in `LocalDeviceProvider.kt`.
+- `839dd0c`: made reply-finally-before-save tests deterministic with `CoroutineStart.UNDISPATCHED`; production coordinator unchanged.
+- `08c8692`: hoisted starter download job/progress/status/cancel state to Activity scope. Closing the guide during a download now leaves a persistent progress/cancel dialog; reopening restores the state.
+- `2c04b22`: added direct first-run **Download Starter Model · 347 MB**, opening the existing explicit confirmation. First-run now prioritizes download and import with the device guide secondary. Activation still requires the explicit **Use** action.
+
+### Latest exact-head validation for `2c04b22`
+- Android CI [50582748277](https://github.com/rjmjr69/Nous/actions/runs/50582748277): IN PROGRESS at last check, Full/Lite tests, lint and APK assembly.
+- Process-death [50582748292](https://github.com/rjmjr69/Nous/actions/runs/50582748292): IN PROGRESS at last check, emulator test stage.
+- Docs hygiene [50582748275](https://github.com/rjmjr69/Nous/actions/runs/50582748275): SUCCESS.
+- Agent continuity [50582748276](https://github.com/rjmjr69/Nous/actions/runs/50582748276): SUCCESS.
+- Earlier 08c8692 Android/process-death runs were cancelled when the branch advanced. No current-head APK is verified. The documentation checkpoint will trigger fresh exact-head gates.
+
+### Independent and parallel work
+- Firecrawl Spark-2 forensic review stopped at its credit limit and remains incomplete. Its stale-head/test-path observations are not accepted as a completed audit. Manual review confirmed `LocalModelPathCoordinatorTest.kt` exists at `AetherAI/app/src/test/java/com/aetherai/app/LocalModelPathCoordinatorTest.kt`.
+- PR #230 GUI branch head `d6f4447277fe909b122c049ecd0437afb94d9c1e` has exact-head Android CI, process-death, docs and continuity SUCCESS. It remains Draft and separate; its 63-file diff overlaps #245 and requires selective integration.
+- PR #245 has no submitted reviews. Stable development signing remains unresolved in issue #256. The `.test` package IDs avoid package collision with Build380, but repeatable in-place test APK updates are not established.
+
+### Source-review notes
+- Full engine operations are serialized on its owner dispatcher; failed native cancellation/close poisons the session and makes unload fail closed.
+- A process-wide model-use/mutation lease protects inference against model promotion/deletion. Download bytes are staged outside that lease, then promoted only after byte-count, pinned SHA-256, network identity and metering checks.
+- Redirects are manual, maximum five hops, HTTPS-only and exact-host/443 allowlisted. Every hop uses the Android Network approved before transfer.
+- Remaining acceptance: current exact-head tests and artifact verification, a completed independent review, stable test signing, and Galaxy S23 download/cancel/explicit-activation/runtime checks.
+
+### Protected baseline and next actions
+Build380 remains untouched. Do not uninstall, overwrite, release or merge. After this documentation commit, rerun all four exact-head workflows, inspect Full/Lite totals and process-death report, then verify APK package IDs, hashes and signing metadata before any owner-device testing.
+
+---
+
 ## Live checkpoint — 2026-12-20 04:47:39 UTC
 
 **PR #245:** branch `fix/build391-model-download-safety`; code candidate SHA before this ledger commit `f17a8092b8aa40fdcf304dd079b1792ba69f4d67`; base `main` at `40a2357c6f42c8086fbd89515502a6fa19c1250c` (123 ahead, 0 behind). Draft; not merged.
