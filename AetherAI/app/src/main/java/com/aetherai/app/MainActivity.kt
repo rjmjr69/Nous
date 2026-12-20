@@ -5168,55 +5168,61 @@ private fun NousApp(
                 }
             } catch (_: CancellationException) {
                 if (conversationId == requestConversationId) {
-                if (latestAccumulated.isNotBlank()) {
-                    pausedThoughtDraft = latestAccumulated
-                }
-                val cancelledIndex = messages.indexOfLast { it.id == streamMsgId }
-                if (cancelledIndex >= 0) {
-                    messages[cancelledIndex] = messages[cancelledIndex].copy(
-                        text = latestAccumulated.ifBlank { "Request cancelled." }
-                    )
-                }
+                    if (latestAccumulated.isNotBlank()) {
+                        pausedThoughtDraft = latestAccumulated
+                    }
+                    val cancelledIndex = messages.indexOfLast { it.id == streamMsgId }
+                    if (cancelledIndex >= 0) {
+                        messages[cancelledIndex] = messages[cancelledIndex].copy(
+                            text = latestAccumulated.ifBlank { "Request cancelled." }
+                        )
+                    }
+
                 }
             } catch (e: Exception) {
                 if (conversationId == requestConversationId) {
-                val providerFailure = e as? com.aetherai.app.data.ProviderException
-                providerFailure?.let { failure ->
-                    providerLiveErrors[failure.providerId] = (providerLiveErrors[failure.providerId] ?: 0) + 1
-                }
-                val localModelAvailable = runCatching {
-                    LocalDeviceProvider.resolveModelFilePath(
-                        context,
-                        localModelPath,
-                        providerModels["local_device"].orEmpty()
-                    ) != null
-                }.getOrDefault(false)
-                val offerKeylessSetup = providerFailure?.let { failure ->
-                    KeylessSetupPromptPolicy.shouldOfferLocalModelSetup(
-                        failure = failure,
-                        localRuntimeAvailable = LocalEngineHolder.isAvailable,
-                        localModelAvailable = localModelAvailable,
-                        alreadyPrompted = prefs.getBoolean(KeylessSetupPromptPolicy.FULL_SETUP_PROMPT_SEEN_KEY, false)
-                    )
-                } == true
-                if (offerKeylessSetup) {
-                    showLocalAiSetupPromptDialog = true
-                    error = null
-                } else if (
-                    providerFailure?.providerId == "gemini_nano" &&
-                    providerFailure.kind == com.aetherai.app.data.ProviderFailureKind.UNSUPPORTED_CAPABILITY &&
-                    !LocalEngineHolder.isAvailable
-                ) {
-                    error = "Android on-device AI is not supported on this device. NOUS can use an imported local model in Full, or a configured cloud provider. Choose an option in Settings."
-                } else {
-                    error = e.message ?: "Something went wrong."
-                }
+                    val providerFailure = e as? com.aetherai.app.data.ProviderException
+                    providerFailure?.let { failure ->
+                        providerLiveErrors[failure.providerId] = (providerLiveErrors[failure.providerId] ?: 0) + 1
+                    }
+                    val localModelAvailable = runCatching {
+                        LocalDeviceProvider.resolveModelFilePath(
+                            context,
+                            localModelPath,
+                            providerModels["local_device"].orEmpty()
+                        ) != null
+                    }.getOrDefault(false)
+                    val offerKeylessSetup = providerFailure?.let { failure ->
+                        KeylessSetupPromptPolicy.shouldOfferLocalModelSetup(
+                            failure = failure,
+                            localRuntimeAvailable = LocalEngineHolder.isAvailable,
+                            localModelAvailable = localModelAvailable,
+                            alreadyPrompted = prefs.getBoolean(KeylessSetupPromptPolicy.FULL_SETUP_PROMPT_SEEN_KEY, false)
+                        )
+                    } == true
+                    if (offerKeylessSetup) {
+                        showLocalAiSetupPromptDialog = true
+                        error = null
+                    } else if (
+                        providerFailure?.providerId == "gemini_nano" &&
+                        providerFailure.kind == com.aetherai.app.data.ProviderFailureKind.UNSUPPORTED_CAPABILITY &&
+                        !LocalEngineHolder.isAvailable
+                    ) {
+                        error = "Android on-device AI is not supported on this device. NOUS can use an imported local model in Full, or a configured cloud provider. Choose an option in Settings."
+                    } else {
+                        error = e.message ?: "Something went wrong."
+                    }
+
                 }
             } finally {
                 if (conversationId == requestConversationId) {
-                busy = false
-                activeReplyJob = null                }
+                    busy = false
+                    activeReplyJob = null
+                }
             }
+        }
+    }
+
     fun continuePausedThought() {
         if (busy) return
         val saved = pausedThoughtDraft ?: return
