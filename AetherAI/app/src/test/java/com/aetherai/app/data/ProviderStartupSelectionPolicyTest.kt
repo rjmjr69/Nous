@@ -112,4 +112,28 @@ class ProviderStartupSelectionPolicyTest {
         )
     }
 
+
+    @Test
+    fun savedOwnerFallbackDisabledIsNeverOverriddenByAutomaticRecovery() {
+        assertEquals(
+            false,
+            OwnerFallbackPolicy.resolve(savedOwnerChoice = false, automaticRecoveryDefault = true)
+        )
+    }
+
+    @Test
+    fun savedOwnerFallbackEnabledRemainsEnabled() {
+        assertEquals(
+            true,
+            OwnerFallbackPolicy.resolve(savedOwnerChoice = true, automaticRecoveryDefault = false)
+        )
+    }
+
+    @Test
+    fun automaticRecoveryIsEnabledWhenOwnerHasNotSavedAFallbackChoice() {
+        assertEquals(
+            true,
+            OwnerFallbackPolicy.resolve(savedOwnerChoice = null, automaticRecoveryDefault = true)
+        )
+    }
 }
