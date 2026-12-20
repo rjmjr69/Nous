@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-20T04:52:00Z",
+  "updated_at_utc": "2026-12-20T07:34:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -39,31 +39,36 @@
     "pr": 245,
     "url": "https://github.com/rjmjr69/Nous/pull/245",
     "branch": "fix/build391-model-download-safety",
-    "head_sha": "2c04b2223437bbe372884f4e05a79118bf61d1ca",
+    "head_sha": "d3eb90eba5a390bd3f32c8c3710dd16e635d3872",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "purpose": "Build391 verified starter model download, redirect safety, shared LiteRT-LM lifecycle/model access lease, staged model-file operations, and recovery while preserving Build380.",
     "status": "BLOCKED",
     "checks": [
       {
-        "name": "Android Full/Lite tests, lint, APK assembly/size, SBOM/OSV",
-        "status": "unverified"
+        "name": "Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV",
+        "status": "success",
+        "head_sha": "d3eb90eba5a390bd3f32c8c3710dd16e635d3872",
+        "run_id": "50591666953",
+        "note": "951 Full tests and 951 Lite tests; zero failures/errors/skips."
       },
       {
         "name": "Process-death/no-replay",
-        "status": "unverified"
+        "status": "success",
+        "head_sha": "d3eb90eba5a390bd3f32c8c3710dd16e635d3872",
+        "run_id": "50591666940"
       },
       {
         "name": "Docs hygiene",
         "status": "success",
-        "head_sha": "2c04b2223437bbe372884f4e05a79118bf61d1ca",
-        "run_id": "50582748275"
+        "head_sha": "d3eb90eba5a390bd3f32c8c3710dd16e635d3872",
+        "run_id": "50591666888"
       },
       {
         "name": "Agent continuity",
         "status": "success",
-        "head_sha": "2c04b2223437bbe372884f4e05a79118bf61d1ca",
-        "run_id": "50582748276"
+        "head_sha": "d3eb90eba5a390bd3f32c8c3710dd16e635d3872",
+        "run_id": "50591666933"
       }
     ],
     "last_failed_head": {
@@ -78,7 +83,29 @@
       "continuity_conclusion": "success"
     },
     "artifacts": {
-      "status": "NO_VERIFIED_ARTIFACT_FOR_CURRENT_HEAD",
+      "status": "VERIFIED_EXACT_HEAD_DEBUG_APKS",
+      "run_id": "50591666953",
+      "artifact_id": "17352287491",
+      "artifact_url": "https://github.com/rjmjr69/Nous/actions/runs/50591666953",
+      "version_code": 391,
+      "version_name": "1.10.337",
+      "full": {
+        "file": "NOUS-v1.10.337-full-debug.apk",
+        "package_id": "com.aetherai.app.test",
+        "bytes": 31586346,
+        "sha256": "23c67889a99684b993f76d080e5d2212c5cb626ac4b4feb183e934a65549c48f"
+      },
+      "lite": {
+        "file": "NOUS-v1.10.337-lite-debug.apk",
+        "package_id": "com.aetherai.app.lite.test",
+        "bytes": 10988162,
+        "sha256": "bd4c49ca8c2ea71c5d21f0c35d9804c3d31ab11f7457249b35328fac8eef272a"
+      },
+      "signer": {
+        "mode": "EPHEMERAL_ANDROID_DEBUG",
+        "certificate_sha256": "553bd994d1065dea2c82ce3beb3bfe2e75bdab13ed4166a6ed0962171200e25e",
+        "repeatable_across_ci_runners": false
+      },
       "previous_sha_artifacts_not_reusable": true
     },
     "owner_gates": [
@@ -86,10 +113,10 @@
       "Do not install candidate over Build380; verify signing identity and package/version metadata first.",
       "Require exact-head CI, review, artifact provenance and Galaxy S23 owner acceptance before merge/release."
     ],
-    "next_action": "Run all four exact-head workflows after the documentation checkpoint; verify Full/Lite tests, process-death, APK provenance and signing before owner-device testing.",
-    "code_head_before_ledger_commit": "2c04b2223437bbe372884f4e05a79118bf61d1ca",
+    "next_action": "Complete independent Build391 security review and selective GUI reconciliation; obtain owner Galaxy S23 acceptance for first-run download/cancel/activation/runtime; configure a separate persistent development test key before promising repeatable CI APK updates. Preserve Build380 and do not merge/release before all gates.",
+    "code_head_before_ledger_commit": "d3eb90eba5a390bd3f32c8c3710dd16e635d3872",
     "ahead_behind": {
-      "ahead": 126,
+      "ahead": 131,
       "behind": 0
     }
   },

@@ -1,3 +1,37 @@
+## Live checkpoint — 2026-12-20 07:34 UTC
+
+**PR #245 / Build391:** branch `fix/build391-model-download-safety`; exact code head `d3eb90eba5a390bd3f32c8c3710dd16e635d3872`; base main `40a2357c6f42c8086fbd89515502a6fa19c1250c` (131 ahead, 0 behind). Draft, unmerged, and still blocked on independent review and owner acceptance.
+
+### Exact-head gates — all passed
+- Android CI [50591666953](https://github.com/rjmjr69/Nous/actions/runs/50591666953): SUCCESS. Full and Lite each ran 951 unit tests with zero failures, errors or skips; lint, R8 release minification, APK assembly, APK-size gates and SBOM/OSV validation passed.
+- Process-death/no-replay [50591666940](https://github.com/rjmjr69/Nous/actions/runs/50591666940): SUCCESS.
+- Docs hygiene [50591666888](https://github.com/rjmjr69/Nous/actions/runs/50591666888): SUCCESS.
+- Agent continuity [50591666933](https://github.com/rjmjr69/Nous/actions/runs/50591666933): SUCCESS.
+
+### Verified APK pair and signing
+- Build/version: versionCode 391, versionName 1.10.337.
+- Full: 31,586,346 bytes; SHA-256 `23c67889a99684b993f76d080e5d2212c5cb626ac4b4feb183e934a65549c48f`; debug package ID `com.aetherai.app.test`.
+- Lite: 10,988,162 bytes; SHA-256 `bd4c49ca8c2ea71c5d21f0c35d9804c3d31ab11f7457249b35328fac8eef272a`; debug package ID `com.aetherai.app.lite.test`.
+- Exact-head artifact: [run 50591666953 APK archive](https://github.com/rjmjr69/Nous/actions/runs/50591666953).
+- Both APKs are V2-signed with the default Android Debug certificate SHA-256 `553bd994d1065dea2c82ce3beb3bfe2e75bdab13ed4166a6ed0962171200e25e`. The optional owner-controlled development key was not configured for this run. They are separate test package IDs and can coexist with Build380, but repeatable in-place updates across future CI runners are not guaranteed.
+
+### Source and safety state
+- First-run Download Starter Model action and persistent progress/cancel behavior are committed; explicit owner confirmation, metered-data consent, pinned size/hash and explicit activation remain.
+- Model lifecycle is serialized; shared model-use/mutation lease, staged promotion/recovery, exact HTTPS redirect allowlist and byte/hash checks remain in the candidate.
+- Build380 is protected. No merge, release, or install-over-baseline action has been taken.
+- Remaining acceptance: independent completed security review; Galaxy S23 first-run download/cancel/activation/runtime test; stable test signing if repeatable update installs are required; selective GUI PR #230 review/integration.
+
+### Parallel framework and external-agent work
+- PR #247 ADK 2.2.0 test-only spike exact head `de4155a5fc19ab61da9eb28298200eeca1ca0ba6`: Android CI [50592752323](https://github.com/rjmjr69/Nous/actions/runs/50592752323) SUCCESS. Draft and not merged.
+- PR #248 Koog 1.4.0 remains Draft. A real tool-call test exposed missing Kotlin serialization compiler-plugin setup; commit `3b92196` applies the plugin. Android CI [50596728930](https://github.com/rjmjr69/Nous/actions/runs/50596728930) is in progress. Official Maven metadata confirms an Android JVM variant for stable core; MCP/A2A are beta modules despite Android variants. Research notes and source links are in `docs/AGENT_FRAMEWORK_SPIKE_RESULTS.md` on the Koog branch.
+- PR #246 external-agent session continuity CI is being retried after an earlier transient CycloneDX plugin-resolution failure; process-death, docs and continuity had already passed on its current head.
+- Firecrawl currently reports 41 credits remaining. A Spark-2 broad review hit its configured cap and is incomplete; targeted official-source scraping is the workaround currently being used. No incomplete agent result is represented as a completed audit.
+
+### Next action
+Continue exact-head checks on the parallel branches, finish the independent review, and prepare the owner-device acceptance step. Do not merge or release Build391 until those gates are satisfied.
+
+---
+
 ## Live checkpoint — 2026-12-20 04:52 UTC
 
 **PR #245:** branch `fix/build391-model-download-safety`; source head before this documentation commit `2c04b2223437bbe372884f4e05a79118bf61d1ca`; base main `40a2357c6f42c8086fbd89515502a6fa19c1250c` (126 ahead, 0 behind). Draft; not merged.
