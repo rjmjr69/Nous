@@ -11004,6 +11004,13 @@ private fun GuestSessionTopBar(remainingSeconds: Long, onEnd: () -> Unit) {
 private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,routingMode:String="auto",onSelectRoutingMode:(String)->Unit={},responseTextScale:Float=1f,onSetResponseTextScale:(Float)->Unit={},onNewChat:()->Unit,onHistory:()->Unit,onNavigateTab:(String)->Unit,onSettings:()->Unit,onCopyChat:()->Unit,onExport:()->Unit,onLock:()->Unit={},onGrantGuest:()->Unit={},onToggleExpand:()->Unit) {
     val ui = LocalNousUi.current
     var menu by remember { mutableStateOf(false) }
+    var showRoutingOptions by remember { mutableStateOf(false) }
+    var showTextSizeOptions by remember { mutableStateOf(false) }
+    fun closeMenu() {
+        menu = false
+        showRoutingOptions = false
+        showTextSizeOptions = false
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -11042,12 +11049,15 @@ private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,routi
             ) {
                 Icon(Icons.Default.MoreHoriz, contentDescription = "More conversation options", tint = ui.textPrimary)
             }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                DropdownMenuItem(text = { Text("New chat") }, leadingIcon = { Icon(Icons.Default.Add, null) }, onClick = { menu = false; onNewChat() })
-                DropdownMenuItem(text = { Text("Conversation history") }, leadingIcon = { Icon(Icons.Default.History, null) }, onClick = { menu = false; onHistory() })
-                DropdownMenuItem(text = { Text("Explore") }, leadingIcon = { Icon(Icons.Default.Explore, null) }, onClick = { menu = false; onNavigateTab("Explore") })
-                DropdownMenuItem(text = { Text("Phone tools") }, leadingIcon = { Icon(Icons.Default.Build, null) }, onClick = { menu = false; onNavigateTab("Tools") })
-                DropdownMenuItem(text = { Text(if (isExpanded) "Exit full screen" else "Full-screen chat") }, leadingIcon = { Icon(Icons.Default.Fullscreen, null) }, onClick = { menu = false; onToggleExpand() })
+            DropdownMenu(
+                expanded = menu,
+                onDismissRequest = { closeMenu() }
+            ) {
+                DropdownMenuItem(text = { Text("New chat") }, leadingIcon = { Icon(Icons.Default.Add, null) }, onClick = { closeMenu(); onNewChat() })
+                DropdownMenuItem(text = { Text("Conversation history") }, leadingIcon = { Icon(Icons.Default.History, null) }, onClick = { closeMenu(); onHistory() })
+                DropdownMenuItem(text = { Text("Explore") }, leadingIcon = { Icon(Icons.Default.Explore, null) }, onClick = { closeMenu(); onNavigateTab("Explore") })
+                DropdownMenuItem(text = { Text("Phone tools") }, leadingIcon = { Icon(Icons.Default.Build, null) }, onClick = { closeMenu(); onNavigateTab("Tools") })
+                DropdownMenuItem(text = { Text(if (isExpanded) "Exit full screen" else "Full-screen chat") }, leadingIcon = { Icon(Icons.Default.Fullscreen, null) }, onClick = { closeMenu(); onToggleExpand() })
                 val currentModeLabel = when (routingMode) {
                     "free_only" -> "Free Only"
                     "speed" -> "Fastest"
@@ -11055,47 +11065,64 @@ private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,routi
                     else -> "Smart"
                 }
                 DropdownMenuItem(
-                    enabled = false,
                     text = { Text("Response mode · $currentModeLabel") },
-                    onClick = {}
+                    trailingIcon = { Icon(if (showRoutingOptions) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = if (showRoutingOptions) "Collapse response modes" else "Show response modes") },
+                    onClick = {
+                        showRoutingOptions = !showRoutingOptions
+                        showTextSizeOptions = false
+                    }
                 )
-                listOf(
-                    "auto" to "Smart",
-                    "free_only" to "Free Only",
-                    "speed" to "Fastest",
-                    "reasoning" to "Reasoning"
-                ).forEach { (modeKey, modeLabel) ->
+                if (showRoutingOptions) {
+                    listOf(
+                        "auto" to "Smart",
+                        "free_only" to "Free Only",
+                        "speed" to "Fastest",
+                        "reasoning" to "Reasoning"
+                    ).forEach { (modeKey, modeLabel) ->
+                        DropdownMenuItem(
+                            text = { Text("    $modeLabel") },
+                            trailingIcon = {
+                                if (routingMode == modeKey) Icon(Icons.Default.Check, contentDescription = "Selected")
+                            },
+                            onClick = {
+                                menu = false
+                                showRoutingOptions = false
+                                onSelectRoutingMode(modeKey)
+                            }
+                        )
+                    }
+                }
+                DropdownMenuItem(
+                    text = { Text("Response text · ${(responseTextScale * 100).toInt()}%") },
+                    trailingIcon = { Icon(if (showTextSizeOptions) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = if (showTextSizeOptions) "Collapse text size controls" else "Show text size controls") },
+                    onClick = {
+                        showTextSizeOptions = !showTextSizeOptions
+                        showRoutingOptions = false
+                    }
+                )
+                if (showTextSizeOptions) {
                     DropdownMenuItem(
-                        text = { Text(modeLabel) },
-                        onClick = { menu = false; onSelectRoutingMode(modeKey) }
+                        text = { Text("    Smaller text") },
+                        onClick = { closeMenu(); onSetResponseTextScale(responseTextScale / 1.12f) }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("    Larger text") },
+                        onClick = { closeMenu(); onSetResponseTextScale(responseTextScale * 1.12f) }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("    Reset to 100%") },
+                        enabled = responseTextScale != 1f,
+                        onClick = { closeMenu(); onSetResponseTextScale(1f) }
                     )
                 }
-                HorizontalDivider()
-                DropdownMenuItem(
-                    enabled = false,
-                    text = { Text("Response text · ${(responseTextScale * 100).toInt()}%") },
-                    onClick = {}
-                )
-                DropdownMenuItem(
-                    text = { Text("Smaller response text") },
-                    onClick = { menu = false; onSetResponseTextScale(responseTextScale / 1.12f) }
-                )
-                DropdownMenuItem(
-                    text = { Text("Larger response text") },
-                    onClick = { menu = false; onSetResponseTextScale(responseTextScale * 1.12f) }
-                )
-                DropdownMenuItem(
-                    text = { Text("Reset response text size") },
-                    onClick = { menu = false; onSetResponseTextScale(1f) }
-                )
                 if (hasMessages) {
-                    DropdownMenuItem(text = { Text("Copy conversation + source trace") }, leadingIcon = { Icon(Icons.Default.ContentCopy, null) }, onClick = { menu = false; onCopyChat() })
-                    DropdownMenuItem(text = { Text("Export conversation") }, leadingIcon = { Icon(Icons.Default.FileDownload, null) }, onClick = { menu = false; onExport() })
+                    DropdownMenuItem(text = { Text("Copy conversation + source trace") }, leadingIcon = { Icon(Icons.Default.ContentCopy, null) }, onClick = { closeMenu(); onCopyChat() })
+                    DropdownMenuItem(text = { Text("Export conversation") }, leadingIcon = { Icon(Icons.Default.FileDownload, null) }, onClick = { closeMenu(); onExport() })
                 }
                 HorizontalDivider()
-                DropdownMenuItem(text = { Text("Settings & models") }, leadingIcon = { Icon(Icons.Default.Tune, null) }, onClick = { menu = false; onSettings() })
-                DropdownMenuItem(text = { Text("Grant temporary guest access") }, leadingIcon = { Icon(Icons.Default.PersonAdd, null) }, onClick = { menu = false; onGrantGuest() })
-                DropdownMenuItem(text = { Text("Lock NOUS") }, leadingIcon = { Icon(Icons.Default.Lock, null) }, onClick = { menu = false; onLock() })
+                DropdownMenuItem(text = { Text("Settings & models") }, leadingIcon = { Icon(Icons.Default.Tune, null) }, onClick = { closeMenu(); onSettings() })
+                DropdownMenuItem(text = { Text("Grant temporary guest access") }, leadingIcon = { Icon(Icons.Default.PersonAdd, null) }, onClick = { closeMenu(); onGrantGuest() })
+                DropdownMenuItem(text = { Text("Lock NOUS") }, leadingIcon = { Icon(Icons.Default.Lock, null) }, onClick = { closeMenu(); onLock() })
             }
         }
         Box(
