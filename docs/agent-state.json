@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-20T19:10:09.584Z",
+  "updated_at_utc": "2026-12-20T19:33:17.853Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -39,11 +39,11 @@
     "pr": 245,
     "url": "https://github.com/rjmjr69/Nous/pull/245",
     "branch": "fix/build391-model-download-safety",
-    "head_sha": "302e27e1f31669f29a208098f4f8ed4fa05a8757",
+    "head_sha": "44c2adfc12e6483dceb665c9ee8c9a65878d472a",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "purpose": "Build391 hands-free local model recovery, verified starter download and truthful optional model guidance.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_PASSED",
+    "status": "EXACT_HEAD_CI_PASSED_CODE_REVIEW_BLOCKERS_OPEN",
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV",
@@ -126,6 +126,66 @@
     "ahead_behind": {
       "ahead": 189,
       "behind": 0
+    },
+    "latest_exact_head_checks": [
+      {
+        "name": "Android Full/Lite CI",
+        "run_id": 50667761173,
+        "status": "success",
+        "head_sha": "44c2adfc12e6483dceb665c9ee8c9a65878d472a"
+      },
+      {
+        "name": "Process-death/no-replay",
+        "run_id": 50667761300,
+        "status": "success",
+        "head_sha": "44c2adfc12e6483dceb665c9ee8c9a65878d472a"
+      },
+      {
+        "name": "Docs hygiene",
+        "run_id": 50667761159,
+        "status": "success",
+        "head_sha": "44c2adfc12e6483dceb665c9ee8c9a65878d472a"
+      },
+      {
+        "name": "Agent continuity",
+        "run_id": 50667761206,
+        "status": "success",
+        "head_sha": "44c2adfc12e6483dceb665c9ee8c9a65878d472a"
+      }
+    ],
+    "latest_artifacts": {
+      "apk_archive": 17382933368,
+      "diagnostics": 17383193168,
+      "source": 17382609174,
+      "supply_chain": 17382569229,
+      "downloaded_and_hash_verified": false
+    },
+    "independent_review": {
+      "provider": "CodeRabbit",
+      "exact_head": "44c2adfc12e6483dceb665c9ee8c9a65878d472a",
+      "overall_merge_risk": "MODERATE_3_OF_5",
+      "security_architecture_risk": "HIGH_PARTIAL_COVERAGE",
+      "status": "COMPLETED_FINDINGS_RECORDED",
+      "major_findings": [
+        "Routing mode can override explicit automatic-fallback-off preference, risking unintended cloud data egress.",
+        "Penpot OAuth redirect URI does not match debug and Lite package callback filters.",
+        "Gemini Nano request policy drops leading app-prepared runtime context.",
+        "Deleting active model can leave fallback enabled without an accepted model."
+      ],
+      "additional_findings": [
+        "Downloader cancellation may not interrupt blocking I/O until timeout.",
+        "Model recovery races missing-path cleanup.",
+        "New Chat cancellation path may reject openChat after setting switch guard.",
+        "Tool execution trace can be lost on streamed replacement/cancellation.",
+        "Tool-loop early exits can omit accumulated traces.",
+        "Transcript size fallback retains empty provenance keys.",
+        "Cancellation test does not prove persistence completion.",
+        "Unload UI status may be stale.",
+        "OpenRouter OAuth callback may not route to initiating side-by-side package.",
+        "Verified model is published to ordinary vault before runtime acceptance.",
+        "Copy Chat may overstate context sent to Nano.",
+        "Persistent development signing key must not be exposed to PR-controlled Gradle builds."
+      ]
     }
   },
   "component_branch_evidence": {
@@ -495,7 +555,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Keep PR #245 Draft and unmerged. Obtain independent review and complete Galaxy S23 acceptance of first-run download, local smoke inference, ordinary Q&A, multi-turn inference and AICore failure recovery.",
+  "next_action": "Keep PR #245 Draft/unmerged. Resolve four CodeRabbit major findings and remaining high-value reliability findings, close AICore/existing-model recovery issue #263, isolate persistent signing from PR-controlled builds, rerun exact-head CI, then obtain Galaxy S23 acceptance. Freebuff Cloud can be used only after owner sign-in and GitHub app authorization; no Freebuff execution is claimed.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -1848,9 +1908,14 @@
   "latest_owner_update": {
     "date": "2026-12-20",
     "pr": 245,
-    "branch_head": "302e27e1f31669f29a208098f4f8ed4fa05a8757",
-    "summary": "Exact-head Full/Lite CI (953 tests per flavor), process-death/no-replay, docs hygiene and continuity passed. Full/Lite APKs and diagnostics were downloaded and inspected; debug signer is ephemeral and differs from Build380. Independent review and Galaxy S23 acceptance remain pending.",
-    "exact_head_validation": "Android 50664890572; process-death 50664890533; docs 50664890615; continuity 50664890543."
+    "head_sha": "44c2adfc12e6483dceb665c9ee8c9a65878d472a",
+    "summary": "Exact-head Full/Lite CI, process-death/no-replay, docs hygiene and continuity passed. CodeRabbit full review completed and identified four major pre-merge blockers plus additional reliability issues. Freebuff Cloud researched; no-install cloud access requires owner sign-in and GitHub app authorization. Firecrawl has 42/1000 credits remaining.",
+    "run_ids": {
+      "android": 50667761173,
+      "process_death": 50667761300,
+      "docs": 50667761159,
+      "continuity": 50667761206
+    }
   },
   "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
   "handset_compatibility_research": {
@@ -2173,6 +2238,27 @@
       "process_death": 50664890533,
       "docs": 50664890615,
       "continuity": 50664890543
+    }
+  },
+  "external_development_resources": {
+    "freebuff": {
+      "status": "RESEARCHED_NOT_CONNECTED",
+      "mode": "browser_cloud_no_local_install",
+      "url": "https://freebuff.com/app",
+      "github_connection_requires_owner_auth": true,
+      "required_permissions": "repository read/write to push and pull per official Freebuff docs",
+      "direct_connector_available_in_this_workspace": false,
+      "agent_execution_claimed": false,
+      "privacy_notes": "Ad-funded; prompt/agent activity may be used for advertising; some models/features may use data for AI training. Privacy policy published with effective date 2026-12-26; do not send secrets or signing material.",
+      "next_action": "Owner may sign in through the isolated Freebuff browser session and authorize the GitHub app for the NOUS repository; then run isolated branch-only tasks and require independent CI."
+    },
+    "firecrawl": {
+      "status": "CONNECTED_RESEARCH_RESOURCE",
+      "remaining_credits": 42,
+      "plan_credits": 1000,
+      "billing_period_start": "2026-12-04T02:59:34.755Z",
+      "billing_period_end": "2027-01-04T02:59:34.755Z",
+      "last_checked_at": "2026-12-20T19:33:17.853Z"
     }
   }
 }
