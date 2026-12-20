@@ -1,3 +1,12 @@
+## Build391 follow-up — reply-attempt isolation and chat-first composer
+
+- Bound asynchronous stream, progress, tool-trace, result, cancellation, exception and finalizer updates to both the originating conversation and a unique request-attempt ID. A superseded attempt can no longer clear a newer reply's busy/job state or overwrite its message.
+- Chat switching and interruption retain cancel-and-join-before-save ordering; attempt identity is cleared only by the matching request.
+- Resumed paused replies retain earlier source, proposal and tool-execution provenance with an explicit continuation boundary and bounded truncation.
+- Tightened local capability inventory matching so domain-specific questions such as woodworking tools remain on the normal chat route; Retry on a local inventory still refreshes the local registry without provider egress.
+- Ported the focused composer improvement: voice is the empty-state primary action, Send appears for text or attachments, and voice/tools/attachments are in an accessible action menu. Added pure policy regression tests.
+- Validation is pending on the new exact head. No APK or merge claim is made until all exact-head gates complete.
+
 ## Build391 follow-up — local inventory retry boundary
 
 - Kept Retry on the deterministic NOUS capability inventory local. Regenerating that message now refreshes the live registry snapshot instead of routing the original inventory question through the configured AI provider.

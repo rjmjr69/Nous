@@ -41,6 +41,9 @@ class ChatProvenanceExportTest {
         assertTrue(isNousToolInventoryQuestion("What tools NOUS possess"))
         assertTrue(isNousToolInventoryQuestion("List the available NOUS capabilities"))
         assertTrue(isNousToolInventoryQuestion("What tools do you have?"))
+        assertTrue(isNousToolInventoryQuestion("What tools do you have in NOUS?"))
+        assertFalse(isNousToolInventoryQuestion("What tools do you use for woodworking?"))
+        assertFalse(isNousToolInventoryQuestion("What tools do you have for my car?"))
         assertFalse(isNousToolInventoryQuestion("Find the best toolbox tools for a mechanic"))
         assertFalse(isNousToolInventoryQuestion("Search DuckDuckGo for Kotlin documentation"))
     }

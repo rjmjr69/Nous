@@ -4550,6 +4550,8 @@ private fun NousApp(
         }
     }
     var activeReplyJob by remember { mutableStateOf<Job?>(null) }
+    var replyAttemptSequence by remember { mutableStateOf(0L) }
+    var activeReplyAttemptId by remember { mutableStateOf<Long?>(null) }
     var pausedThoughtDraft by remember { mutableStateOf<String?>(null) }
     var pausedThoughtMsgId by remember { mutableStateOf<Long?>(null) }
 
@@ -4564,6 +4566,7 @@ private fun NousApp(
             try {
                 conversationSwitchMutex.withLock {
                     val replyToStop = activeReplyJob
+                    val replyAttemptToStop = activeReplyAttemptId
                     val previousConversationId = conversationId
                     // cancelReplyAndSave joins the reply's finally block before taking the
                     // transcript snapshot; the save itself runs off the main thread.
@@ -4574,6 +4577,7 @@ private fun NousApp(
                         }
                     }
                     if (activeReplyJob === replyToStop) activeReplyJob = null
+                    if (activeReplyAttemptId == replyAttemptToStop) activeReplyAttemptId = null
                     val saveError = saved.exceptionOrNull()?.message ?: store.lastReadError
                     if (ConversationSwitchPolicy.shouldAbortAfterSave(saved.isSuccess, saveError)) {
                         error = saveError ?: "This conversation could not be saved. Your current chat remains open."
@@ -4618,9 +4622,11 @@ private fun NousApp(
             try {
                 conversationSwitchMutex.withLock {
                     val job = activeReplyJob
+                    val replyAttemptToStop = activeReplyAttemptId
                     val id = conversationId
                     val saved = ConversationSwitchCoordinator.cancelReplyAndSave(job) {
                         if (activeReplyJob === job) activeReplyJob = null
+                        if (activeReplyAttemptId == replyAttemptToStop) activeReplyAttemptId = null
                         val targetId = pausedThoughtMsgId
                         if (targetId != null) {
                             val idx = messages.indexOfLast { it.id == targetId }
@@ -4671,9 +4677,13 @@ private fun NousApp(
         if (isSwitchingConversation) return
         focusManager.clearFocus(force = true)
         keyboardController?.hide()
-        activeReplyJob?.cancel()
         busy = true
         error = null
+        replyAttemptSequence += 1L
+        val requestAttemptId = replyAttemptSequence
+        activeReplyAttemptId = requestAttemptId
+        // Supersede the previous attempt before cancellation callbacks can mutate this turn.
+        activeReplyJob?.cancel()
         if (resumePartialThought == null) {
             pausedThoughtDraft = null
             pausedThoughtMsgId = null
@@ -4687,6 +4697,10 @@ private fun NousApp(
             }
             pausedThoughtMsgId = streamMsgId
             var insertedBubble = resumePartialThought != null && messages.any { it.id == streamMsgId }
+            val previousAttemptMessage = if (resumePartialThought != null) messages.lastOrNull { it.id == streamMsgId } else null
+            val previousAttemptSourceContext = previousAttemptMessage?.sourceContextSummary.orEmpty()
+            val previousAttemptToolTrace = previousAttemptMessage?.toolExecutionTrace.orEmpty()
+            val previousAttemptToolProposal = previousAttemptMessage?.toolProposalTrace.orEmpty()
             var latestAccumulated = resumePartialThought.orEmpty()
             try {
                 if (!OpenRouterModelCatalog.isFresh() && !providerKeys["openrouter"].isNullOrBlank()) {
@@ -5100,7 +5114,10 @@ private fun NousApp(
                         add("DOCUMENT CONTEXT: supplied from ${recentDocumentAttachments.size} attachment(s); private document text omitted.")
                     }
                     if (!webContextText.isNullOrBlank()) {
-                        add("WEB SOURCE CONTEXT:\n" + webContextText.take(8_000))
+                        val boundedWebContext = if (webContextText.length > 8_000) {
+                            webContextText.take(7_984) + "\n…[truncated]"
+                        } else webContextText
+                        add("WEB SOURCE CONTEXT:\n" + boundedWebContext)
                     }
                     if (!skillPackContextText.isNullOrBlank()) add("SKILL PACK CONTEXT: matched skill guidance supplied; private skill payload omitted.")
                     if (!resumeInstruction.isNullOrBlank()) add("RESUME CONTEXT: a paused-response continuation instruction was supplied.")
@@ -5131,7 +5148,7 @@ private fun NousApp(
                     toolCapableRoutes = toolCapableRoutes,
                     initialOptions = executionOptions,
                     onStreamEvent = { event ->
-                        if (!shouldApplyConversationReplyUpdate(requestConversationId, conversationId)) return@execute
+                        if (!shouldApplyConversationReplyUpdate(requestConversationId, conversationId, requestAttemptId, activeReplyAttemptId)) return@execute
                         lastAnsweredProviderId = event.providerId
                         if (event.toolCalls.isNotEmpty()) observedToolCalls.addAll(event.toolCalls)
                         if (!guestMode && event.isDone && event.providerId == "openrouter") {
@@ -5159,8 +5176,8 @@ private fun NousApp(
                             requestId = event.requestId, promptTokens = event.promptTokens,
                             completionTokens = event.completionTokens, totalTokens = event.totalTokens,
                             costCredits = event.costCredits,
-                            sourceContextSummary = com.aetherai.app.data.DiagnosticExportRedactor.redact(suppliedContextManifest, maxChars = 12_000),
-                            toolProposalTrace = com.aetherai.app.data.DiagnosticExportRedactor.redact(observedToolCalls.distinctBy { it.id }.joinToString("; ") { call -> "${call.name} [callId=${call.id}]" }, maxChars = 2_000),
+                            sourceContextSummary = com.aetherai.app.data.DiagnosticExportRedactor.redact(combineAttemptEvidence(previousAttemptSourceContext, suppliedContextManifest, 12_000), maxChars = 12_000),
+                            toolProposalTrace = com.aetherai.app.data.DiagnosticExportRedactor.redact(combineAttemptEvidence(previousAttemptToolProposal, observedToolCalls.distinctBy { it.id }.joinToString("; ") { call -> "${call.name} [callId=${call.id}]" }, 2_000), maxChars = 2_000),
                             reasoningText = event.reasoningText,
                             reasoningDetailsJson = event.reasoningDetailsJson,
                             reasoningDetailsComplete = event.reasoningDetailsComplete
@@ -5174,25 +5191,25 @@ private fun NousApp(
                         }
                     },
                     onProgress = { progress ->
-                        if (!shouldApplyConversationReplyUpdate(requestConversationId, conversationId)) return@execute
+                        if (!shouldApplyConversationReplyUpdate(requestConversationId, conversationId, requestAttemptId, activeReplyAttemptId)) return@execute
                         val idx = messages.indexOfLast { it.id == streamMsgId }
                         if (idx >= 0) messages[idx] = messages[idx].copy(text = progress)
                     },
                     onToolTrace = { trace ->
-                        if (!shouldApplyConversationReplyUpdate(requestConversationId, conversationId)) return@execute
+                        if (!shouldApplyConversationReplyUpdate(requestConversationId, conversationId, requestAttemptId, activeReplyAttemptId)) return@execute
                         val idx = messages.indexOfLast { it.id == streamMsgId }
                         if (idx >= 0) messages[idx] = messages[idx].copy(
                             toolExecutionTrace = com.aetherai.app.data.DiagnosticExportRedactor.redact(
-                                trace.joinToString("\n"), maxChars = 4_000
+                                combineAttemptEvidence(previousAttemptToolTrace, trace.joinToString("\n"), 4_000), maxChars = 4_000
                             )
                         )
                     }
                 )
-                if (!shouldApplyConversationReplyUpdate(requestConversationId, conversationId)) return@launch
+                if (!shouldApplyConversationReplyUpdate(requestConversationId, conversationId, requestAttemptId, activeReplyAttemptId)) return@launch
                 if (loopResult.toolTrace.isNotEmpty()) {
                     val resultIndex = messages.indexOfLast { it.id == streamMsgId }
                     if (resultIndex >= 0) messages[resultIndex] = messages[resultIndex].copy(
-                        toolExecutionTrace = com.aetherai.app.data.DiagnosticExportRedactor.redact(loopResult.toolTrace.joinToString("\n"), maxChars = 4_000)
+                        toolExecutionTrace = com.aetherai.app.data.DiagnosticExportRedactor.redact(combineAttemptEvidence(previousAttemptToolTrace, loopResult.toolTrace.joinToString("\n"), 4_000), maxChars = 4_000)
                     )
                 }
                 if (!guestMode && com.aetherai.app.agent.AgentLocalNoteIntentPolicy.isExplicitNoteRequest(latestUserQuery) &&
@@ -5226,7 +5243,7 @@ private fun NousApp(
                     pendingAutoSpeakReply = latestAccumulated
                 }
             } catch (_: CancellationException) {
-                if (conversationId == requestConversationId) {
+                if (shouldApplyConversationReplyUpdate(requestConversationId, conversationId, requestAttemptId, activeReplyAttemptId)) {
                     if (latestAccumulated.isNotBlank()) {
                         pausedThoughtDraft = latestAccumulated
                     }
@@ -5239,7 +5256,7 @@ private fun NousApp(
 
                 }
             } catch (e: Exception) {
-                if (conversationId == requestConversationId) {
+                if (shouldApplyConversationReplyUpdate(requestConversationId, conversationId, requestAttemptId, activeReplyAttemptId)) {
                     val providerFailure = e as? com.aetherai.app.data.ProviderException
                     providerFailure?.let { failure ->
                         providerLiveErrors[failure.providerId] = (providerLiveErrors[failure.providerId] ?: 0) + 1
@@ -5274,9 +5291,10 @@ private fun NousApp(
 
                 }
             } finally {
-                if (conversationId == requestConversationId) {
+                if (shouldApplyConversationReplyUpdate(requestConversationId, conversationId, requestAttemptId, activeReplyAttemptId)) {
                     busy = isSwitchingConversation
                     activeReplyJob = null
+                    activeReplyAttemptId = null
                 }
             }
         }
@@ -11541,7 +11559,7 @@ private fun Composer(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                if (allowAttachments || allowTools) {
+                if (shouldShowComposerActionMenu(allowAttachments, allowTools, enabled)) {
                     Box {
                         IconButton(
                             onClick = { actionMenuExpanded = true },
@@ -11574,6 +11592,11 @@ private fun Composer(
                                     onClick = { actionMenuExpanded = false; onPickFiles() }
                                 )
                             }
+                            DropdownMenuItem(
+                                text = { Text("Voice input") },
+                                leadingIcon = { Icon(Icons.Default.Mic, null) },
+                                onClick = { actionMenuExpanded = false; onVoice() }
+                            )
                             if (allowTools) {
                                 DropdownMenuItem(
                                     text = { Text("Tools and shortcuts") },
@@ -11615,24 +11638,23 @@ private fun Composer(
                         NousVectorIcon(icon = NousExtraIcon.CLEAR, tint = ui.textMuted, size = 16.dp)
                     }
                 }
-                IconButton(onClick = onVoice, enabled = enabled, modifier = Modifier.size(48.dp)) {
-                    NousCustomIcon(type = NousIconType.MIC, tint = ui.textPrimary, size = 20.dp)
-                }
                 if (isBusy) {
                     IconButton(
                         onClick = onStop,
                         modifier = Modifier
                             .size(48.dp)
+                            .semantics { contentDescription = "Stop response" }
                             .background(Color(0xFFB32632), CircleShape)
                     ) {
                         NousVectorIcon(icon = NousExtraIcon.STOP, tint = Color.White, size = 18.dp)
                     }
-                } else {
+                } else if (shouldShowComposerSendAction(value.isNotBlank(), pendingImages.isNotEmpty())) {
                     IconButton(
                         onClick = onSend,
-                        enabled = enabled && (value.isNotBlank() || pendingImages.isNotEmpty()),
+                        enabled = enabled,
                         modifier = Modifier
                             .size(48.dp)
+                            .semantics { contentDescription = "Send message" }
                             .background(
                                 Brush.linearGradient(listOf(ui.accentColor, ui.primaryColor)),
                                 CircleShape
@@ -11640,12 +11662,31 @@ private fun Composer(
                     ) {
                         NousCustomIcon(type = NousIconType.SEND, tint = Color.White, size = 19.dp)
                     }
+                } else {
+                    IconButton(
+                        onClick = onVoice,
+                        enabled = enabled,
+                        modifier = Modifier
+                            .size(48.dp)
+                            .semantics { contentDescription = "Voice input" }
+                    ) {
+                        NousCustomIcon(type = NousIconType.MIC, tint = ui.textPrimary, size = 20.dp)
+                    }
                 }
             }
         }
     }
 }
 
+
+internal fun shouldShowComposerSendAction(hasText: Boolean, hasAttachments: Boolean): Boolean =
+    hasText || hasAttachments
+
+internal fun shouldShowComposerActionMenu(
+    allowAttachments: Boolean,
+    allowTools: Boolean,
+    enabled: Boolean
+): Boolean = allowAttachments || allowTools || enabled
 
 private data class ToolShortcutItem(
     val title: String,
@@ -12758,10 +12799,10 @@ internal fun isNousToolInventoryQuestion(prompt: String): Boolean {
     return q.length <= 180 && (
         Regex("\\bwhat (?:tools|capabilities) (?:does|do) nous (?:have|possess|include|support)\\b").containsMatchIn(q) ||
         Regex("\\bwhat (?:tools|capabilities) nous (?:has|have|possess|include|support)\\b").containsMatchIn(q) ||
-        Regex("\\bwhat tools (?:do you|can you) (?:have|use|possess)\\b").containsMatchIn(q) ||
+        Regex("^what tools (?:do you|can you) (?:have|use|possess)(?: (?:in nous|for nous|available in nous|available here))?[?.!]*$").matches(q) ||
         Regex("^\\s*(?:list|show|describe) (?:the )?(?:available )?(?:nous )?(?:tools|capabilities)(?: (?:available|in nous|for nous))?\\s*[?.!]*$").matches(q) ||
         Regex("\\bwhat can nous do\\b").containsMatchIn(q) ||
-        Regex("\\bwhat are your tools\\b").containsMatchIn(q)
+        Regex("^what are your tools(?: (?:in nous|available in nous|available here))?[?.!]*$").matches(q)
     )
 }
 
