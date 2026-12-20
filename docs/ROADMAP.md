@@ -1,5 +1,15 @@
 # Official product direction — Android-first JARVIS
 
+## Build391 integration candidate — 2026-12-20
+
+PR #245 (`fix/build391-model-download-safety`) is the active recovery candidate, code head `f376e4396afd1cbd7c12a0b88b87f2a352b431a1`, based on main `40a2357c6f42c8086fbd89515502a6fa19c1250c`. Exact-head Full/Lite, lint, R8, APK assembly, size, SBOM/OSV, process-death, docs hygiene and continuity gates passed. Full/Lite each report 927 tests with zero failures/errors/skips. Build391 debug packages use `com.aetherai.app.test` and `com.aetherai.app.lite.test`, allowing side-by-side testing without replacing Build380. Artifacts are DEBUG_TEST_ONLY, not release signed or production attested.
+
+**Not ready to merge:** a same-conversation request-attempt race remains; model-path/session operations still need one shared exclusive lease, safe engine/session closure, bounded redirect allowlist, crash recovery and cache invalidation. First-run prompt needs a direct download action and persistent progress/cancel state. Independent review and Galaxy S23 acceptance are pending.
+
+PR #246 is a separate external-agent session experiment with 886 Full + 886 Lite tests and process-death/no-replay passing; keep Draft until it reuses existing NOUS credential and task stores. ADK #247 and Koog #248 remain isolated experiments after packaging/size-gate failures. Build380 remains the protected owner-tested baseline. No merge, release or framework migration is authorized until the listed gates pass.
+
+
+
 The governing mission is [NOUS Android JARVIS Mission Directive](NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md). It supersedes earlier broad JARVIS wording and defines NOUS as a practical Android-native personal intelligence and task-execution system that is free-first, local/resource-aware, owner-controlled and honest about platform limits.
 
 Use Android and deterministic local capabilities first, optional local models and open-source components next, then eligible free AI resources. Paid services require explicit owner approval. Minimize battery, RAM, thermals, storage, bandwidth and APK size; respect Android permission/background restrictions; preserve reliable Q&A and verify consequential actions. Free development-time model review is advisory only and governed by [FREE_AI_DEVELOPMENT_ASSISTANCE.md](FREE_AI_DEVELOPMENT_ASSISTANCE.md).
