@@ -8,9 +8,10 @@ import kotlinx.coroutines.yield
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.async
 import kotlinx.coroutines.CompletableDeferred
-import com.aetherai.app.data.LocalModelDownloadGate
+import com.aetherai.app.data.LocalModelFileOperationGate
 import com.aetherai.app.data.ProviderCatalog
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -87,6 +88,16 @@ class LocalDeviceProviderTest {
     }
 
     @Test
+    fun genericStarterModelNeverAttemptsNpuEvenOnQualcommHardware() {
+        val candidates = LocalDeviceProvider.buildBackendCandidates(
+            LocalAcceleratorMode.AUTO,
+            socHint = "Qualcomm Snapdragon",
+            supportsNpu = false
+        )
+        assertEquals(listOf(LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU), candidates)
+    }
+
+    @Test
     fun matchesCatalogTiersAndRecommendsAppropriateSizeForDeviceRam() {
         val lowRamTier = LocalDeviceProvider.recommendedTierForDevice(4096L)
         assertEquals("functiongemma-270m", lowRamTier.id)
@@ -108,6 +119,40 @@ class LocalDeviceProviderTest {
             "/nonexistent/path/model.litertlm"
         ))
     }
+    @Test
+    fun starterModelDownloadRedirectsRequireApprovedHttpsHostsAndPorts() {
+        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "huggingface.co", -1))
+        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "huggingface.co", 443))
+        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "CAS-SERVER.XETHUB.HF.CO", 443))
+        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "cas-server.xethub-eu.hf.co", 443))
+        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "transfer.xethub.hf.co", 443))
+        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "transfer.xethub-eu.hf.co", 443))
+        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "us.aws.cdn.hf.co", 443))
+        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "us.gcp.cdn.hf.co", 443))
+        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "cdn-lfs-us-1.hf.co", 443))
+        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "cdn-lfs-eu-1.hf.co", 443))
+        assertTrue(!LocalDeviceProvider.isStarterModelRedirectAllowed("http", "huggingface.co", 80))
+        assertTrue(!LocalDeviceProvider.isStarterModelRedirectAllowed("https", "attacker.example", 443))
+        assertTrue(!LocalDeviceProvider.isStarterModelRedirectAllowed("https", "huggingface.co", 8443))
+        assertTrue(!LocalDeviceProvider.isStarterModelRedirectAllowed("https", "cas-bridge.xethub.hf.co", 443))
+        assertTrue(!LocalDeviceProvider.isStarterModelRedirectAllowed("https", "cdn-lfs.huggingface.co", 443))
+    }
+
+    @Test
+    fun starterModelRedirectLocationsAreResolvedAndValidated() {
+        val initial = java.net.URI("https://huggingface.co/litert-community/model").toURL()
+        val relative = LocalDeviceProvider.resolveStarterModelRedirect(initial, "model?download=true")
+        assertTrue(relative.toExternalForm() == "https://huggingface.co/litert-community/model?download=true")
+        val approved = LocalDeviceProvider.resolveStarterModelRedirect(initial, "https://transfer.xethub.hf.co/signed/model")
+        assertTrue(approved.host == "transfer.xethub.hf.co")
+        assertTrue(runCatching { LocalDeviceProvider.resolveStarterModelRedirect(initial, "http://huggingface.co/model") }.isFailure)
+        assertTrue(runCatching { LocalDeviceProvider.resolveStarterModelRedirect(initial, "https://attacker.example/model") }.isFailure)
+        assertTrue(runCatching { LocalDeviceProvider.resolveStarterModelRedirect(initial, "https://huggingface.co:8443/model") }.isFailure)
+        assertTrue(runCatching { LocalDeviceProvider.resolveStarterModelRedirect(initial, "https://user@huggingface.co/model") }.isFailure)
+        assertTrue(runCatching { LocalDeviceProvider.resolveStarterModelRedirect(initial, "#fragment") }.isFailure)
+        assertTrue(runCatching { LocalDeviceProvider.resolveStarterModelRedirect(initial, null) }.isFailure)
+    }
+
     @Test
     fun starterModelDownloadRequiresUnmeteredNetworkUnlessOwnerAllowsMetered() {
         assertTrue(!LocalDeviceProvider.isStarterDownloadNetworkAllowed(isUnmetered = false, allowMetered = false))
@@ -147,6 +192,106 @@ class LocalDeviceProviderTest {
     }
 
     @Test
+    fun promotionBackupRecoveryRestoresKnownGoodFileWhenTargetIsMissing() {
+        val directory = createTempDirectory("nous-model-recovery-").toFile()
+        try {
+            val target = File(directory, "model.litertlm")
+            val backup = File(directory, "model.litertlm.previous").apply { writeText("known-good") }
+
+            assertTrue(com.aetherai.app.data.recoverModelPromotionBackup(target))
+            assertTrue(target.isFile)
+            assertEquals("known-good", target.readText())
+            assertFalse(backup.exists())
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun promotionBackupRecoveryKeepsTargetAndRemovesStaleBackup() {
+        val directory = createTempDirectory("nous-model-stale-backup-").toFile()
+        try {
+            val target = File(directory, "model.litertlm").apply { writeText("current") }
+            val backup = File(directory, "model.litertlm.previous").apply { writeText("old") }
+
+            assertTrue(com.aetherai.app.data.recoverModelPromotionBackup(target))
+            assertEquals("current", target.readText())
+            assertFalse(backup.exists())
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun startupRecoveryRestoresInterruptedPromotionAndRemovesStaleStagingFiles() {
+        val directory = createTempDirectory("nous-model-startup-recovery-").toFile()
+        try {
+            val target = File(directory, "model.litertlm")
+            val backup = File(directory, "model.litertlm.previous").apply { writeText("known-good") }
+            val partial = File(directory, "starter.litertlm.download").apply { writeText("partial") }
+            val import = File(directory, "other-model.litertlm.123.import").apply { writeText("staged") }
+
+            assertTrue(com.aetherai.app.data.recoverAllModelPromotionBackups(directory))
+            assertEquals("known-good", target.readText())
+            assertFalse(backup.exists())
+            assertFalse(partial.exists())
+            assertFalse(import.exists())
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun stagedModelPromotionReplacesExistingFileAfterValidation() {
+        val directory = createTempDirectory("nous-model-promote-").toFile()
+        try {
+            val target = File(directory, "model.litertlm").apply { writeBytes(ByteArray(2048) { 1 }) }
+            val staged = File(directory, "model.litertlm.import").apply { writeBytes(ByteArray(2048) { 2 }) }
+            val backup = File(directory, "model.litertlm.previous")
+
+            assertTrue(com.aetherai.app.data.promoteVerifiedModelFile(staged, target))
+            assertEquals(2, target.readBytes().first().toInt())
+            assertFalse(backup.exists())
+            assertFalse(staged.exists())
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun stagedModelPromotionRejectsFilesOutsideTargetDirectory() {
+        val targetDirectory = createTempDirectory("nous-model-target-").toFile()
+        val stagingDirectory = createTempDirectory("nous-model-staging-").toFile()
+        try {
+            val target = File(targetDirectory, "model.litertlm")
+            val staged = File(stagingDirectory, "model.import").apply { writeBytes(ByteArray(2048) { 2 }) }
+
+            assertFalse(com.aetherai.app.data.promoteVerifiedModelFile(staged, target))
+            assertFalse(target.exists())
+            assertTrue(staged.exists())
+        } finally {
+            targetDirectory.deleteRecursively()
+            stagingDirectory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun managedModelPathMustStayInsidePrivateModelDirectoryAndUseSupportedExtension() {
+        val directory = createTempDirectory("nous-model-path-").toFile()
+        try {
+            val inside = File(directory, "good.litertlm")
+            val outside = File(directory.parentFile, "outside.litertlm")
+            val unsupported = File(directory, "notes.txt")
+
+            assertTrue(com.aetherai.app.data.isManagedModelPath(directory, inside))
+            assertFalse(com.aetherai.app.data.isManagedModelPath(directory, outside))
+            assertFalse(com.aetherai.app.data.isManagedModelPath(directory, unsupported))
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
     fun partialModelDownloadCleanupRemovesIncompleteFile() {
         val directory = createTempDirectory("nous-model-partial-").toFile()
         try {
@@ -161,14 +306,14 @@ class LocalDeviceProviderTest {
     }
 
     @Test
-    fun starterModelDownloadGateSerializesConcurrentTransfers() = runBlocking {
-        val gate = LocalModelDownloadGate()
+    fun modelFileOperationGateSerializesConcurrentFileOperations() = runBlocking {
+        val gate = LocalModelFileOperationGate()
         val firstStarted = CompletableDeferred<Unit>()
         val finishFirst = CompletableDeferred<Unit>()
         val secondStarted = CompletableDeferred<Unit>()
 
         val first = async {
-            gate.withExclusiveDownload {
+            gate.withExclusiveOperation {
                 firstStarted.complete(Unit)
                 finishFirst.await()
                 "first"
@@ -177,7 +322,7 @@ class LocalDeviceProviderTest {
         firstStarted.await()
 
         val second = async {
-            gate.withExclusiveDownload {
+            gate.withExclusiveOperation {
                 secondStarted.complete(Unit)
                 "second"
             }
