@@ -3518,6 +3518,18 @@ private fun NousApp(
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val prefs = remember { context.getSharedPreferences("aether_settings", Context.MODE_PRIVATE) }
+    var responseTextScale by rememberSaveable {
+        mutableStateOf(
+            prefs.getFloat("response_text_scale", 1f)
+                .takeIf { it.isFinite() }
+                ?.coerceIn(0.8f, 2.4f) ?: 1f
+        )
+    }
+    fun updateResponseTextScale(nextScale: Float, persist: Boolean = true) {
+        val normalized = if (nextScale.isFinite()) nextScale.coerceIn(0.8f, 2.4f) else 1f
+        responseTextScale = normalized
+        if (persist) prefs.edit().putFloat("response_text_scale", normalized).apply()
+    }
     val ownerLifecycle = context as? androidx.lifecycle.LifecycleOwner
     // Activity ON_STOP also fires when Android opens the document picker, permission UI,
     // or another app. Those transitions must never be treated as a phone lock.
@@ -5789,7 +5801,7 @@ private fun NousApp(
 
     @Composable
     fun ColumnScope.ChatTabContent() {
-        var chatTextScale by remember { mutableStateOf(1f) }
+        val latestResponseTextScale by rememberUpdatedState(responseTextScale)
         if (com.aetherai.app.data.ChatScreenPolicy.shouldShowWelcome(messages.size,busy)) {
             WelcomeScreen(
                 onPrompt = { promptText ->
@@ -5831,6 +5843,7 @@ private fun NousApp(
                     .pointerInput(Unit) {
                         awaitEachGesture {
                             awaitFirstDown(requireUnconsumed = false)
+                            var gestureScale = latestResponseTextScale
                             do {
                                 val event = awaitPointerEvent()
                                 if (event.changes.count { it.pressed } >= 2) {
@@ -5843,14 +5856,18 @@ private fun NousApp(
                                         val oldDistance = kotlin.math.sqrt(oldX * oldX + oldY * oldY)
                                         val newDistance = kotlin.math.sqrt(newX * newX + newY * newY)
                                         val zoom = if (oldDistance > 0f) newDistance / oldDistance else 1f
-                                        if (zoom.isFinite() && zoom != 1f) chatTextScale = (chatTextScale * zoom).coerceIn(0.8f, 2.4f)
+                                        if (zoom.isFinite() && zoom != 1f) {
+                                            gestureScale = com.aetherai.app.data.ChatScreenPolicy.scaleResponseText(gestureScale, zoom)
+                                            updateResponseTextScale(gestureScale, persist = false)
+                                        }
                                         event.changes.forEach { it.consume() }
                                     }
                                 }
                             } while (event.changes.any { it.pressed })
+                            updateResponseTextScale(gestureScale)
                         }
                     }
-                    .pointerInput(Unit) { detectTapGestures(onDoubleTap = { chatTextScale = 1f }) }
+                    .pointerInput(Unit) { detectTapGestures(onDoubleTap = { updateResponseTextScale(1f) }) }
                     .padding(horizontal = if (chatFocusMode) 12.dp else 18.dp),
                 contentPadding = PaddingValues(vertical = if (chatFocusMode) 10.dp else 18.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -5865,7 +5882,7 @@ private fun NousApp(
                     MessageBubble(
                         message = m,
                         expandedWidth = chatFocusMode,
-                        textScale = chatTextScale,
+                        textScale = responseTextScale,
                         onCopy = { copyText(m.text) },
                         onFeedback = { positive ->
                             if (!guestMode) {
@@ -6969,6 +6986,8 @@ private fun NousApp(
                             "auto" -> freeOnlyMode = false
                         }
                     },
+                    responseTextScale=responseTextScale,
+                    onSetResponseTextScale={ updateResponseTextScale(it) },
                     onNewChat={ if(busy) interruptThinking(); openChat(null) }, onHistory={ navigateToTab("History") }, onNavigateTab={ navigateToTab(it) }, onSettings={ showSettings=true },
                     onCopyChat={ copyText(buildConversationClipboard(messages)) },
                     onExport={ exportTarget=currentChatTitle to messages.toList() },
@@ -10982,7 +11001,7 @@ private fun GuestSessionTopBar(remainingSeconds: Long, onEnd: () -> Unit) {
 }
 
 @Composable
-private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,routingMode:String="auto",onSelectRoutingMode:(String)->Unit={},onNewChat:()->Unit,onHistory:()->Unit,onNavigateTab:(String)->Unit,onSettings:()->Unit,onCopyChat:()->Unit,onExport:()->Unit,onLock:()->Unit={},onGrantGuest:()->Unit={},onToggleExpand:()->Unit) {
+private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,routingMode:String="auto",onSelectRoutingMode:(String)->Unit={},responseTextScale:Float=1f,onSetResponseTextScale:(Float)->Unit={},onNewChat:()->Unit,onHistory:()->Unit,onNavigateTab:(String)->Unit,onSettings:()->Unit,onCopyChat:()->Unit,onExport:()->Unit,onLock:()->Unit={},onGrantGuest:()->Unit={},onToggleExpand:()->Unit) {
     val ui = LocalNousUi.current
     var menu by remember { mutableStateOf(false) }
     Column(
@@ -11051,6 +11070,24 @@ private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,routi
                         onClick = { menu = false; onSelectRoutingMode(modeKey) }
                     )
                 }
+                HorizontalDivider()
+                DropdownMenuItem(
+                    enabled = false,
+                    text = { Text("Response text · ${(responseTextScale * 100).toInt()}%") },
+                    onClick = {}
+                )
+                DropdownMenuItem(
+                    text = { Text("Smaller response text") },
+                    onClick = { menu = false; onSetResponseTextScale(responseTextScale / 1.12f) }
+                )
+                DropdownMenuItem(
+                    text = { Text("Larger response text") },
+                    onClick = { menu = false; onSetResponseTextScale(responseTextScale * 1.12f) }
+                )
+                DropdownMenuItem(
+                    text = { Text("Reset response text size") },
+                    onClick = { menu = false; onSetResponseTextScale(1f) }
+                )
                 if (hasMessages) {
                     DropdownMenuItem(text = { Text("Copy conversation + source trace") }, leadingIcon = { Icon(Icons.Default.ContentCopy, null) }, onClick = { menu = false; onCopyChat() })
                     DropdownMenuItem(text = { Text("Export conversation") }, leadingIcon = { Icon(Icons.Default.FileDownload, null) }, onClick = { menu = false; onExport() })
@@ -11079,10 +11116,7 @@ private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,routi
     }
 }
 
-@Composable
-private fun Header(
-    title: String,
-    onSettings: () -> Unit,
+   onSettings: () -> Unit,
     canExport: Boolean = false,
     onExport: () -> Unit = {},
     onCopyChat: () -> Unit = {},
@@ -11464,41 +11498,12 @@ private fun MessageBubble(
                 if (message.text.isNotBlank()) {
                     SelectionContainer {
                         if (message.fromUser) {
-                            val fs = LocalNousUi.current.fontScale * textScale; Text(message.text, color = LocalNousUi.current.textBody, fontSize = (15f * fs).sp, lineHeight = (22f * fs).sp)
+                            val fs = LocalNousUi.current.fontScale; Text(message.text, color = LocalNousUi.current.textBody, fontSize = (15f * fs).sp, lineHeight = (22f * fs).sp)
                         } else {
-                            var responseTextScale by rememberSaveable(message.id) { mutableStateOf(1f) }
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .pointerInput(message.id) {
-                                        awaitEachGesture {
-                                            awaitFirstDown(requireUnconsumed = false)
-                                            do {
-                                                val event = awaitPointerEvent()
-                                                val pointers = event.changes.filter { it.pressed }.take(2)
-                                                if (pointers.size == 2) {
-                                                    val oldX = pointers[0].previousPosition.x - pointers[1].previousPosition.x
-                                                    val oldY = pointers[0].previousPosition.y - pointers[1].previousPosition.y
-                                                    val newX = pointers[0].position.x - pointers[1].position.x
-                                                    val newY = pointers[0].position.y - pointers[1].position.y
-                                                    val oldDistance = kotlin.math.sqrt(oldX * oldX + oldY * oldY)
-                                                    val newDistance = kotlin.math.sqrt(newX * newX + newY * newY)
-                                                    val zoom = if (oldDistance > 0f) newDistance / oldDistance else 1f
-                                                    if (zoom.isFinite() && zoom > 0f && zoom != 1f) {
-                                                        responseTextScale = com.aetherai.app.data.ChatScreenPolicy.scaleResponseText(responseTextScale, zoom)
-                                                    }
-                                                    event.changes.forEach { it.consume() }
-                                                }
-                                            } while (event.changes.any { it.pressed })
-                                        }
-                                    }
-                                    .pointerInput(message.id) {
-                                        detectTapGestures(onDoubleTap = { responseTextScale = 1f })
-                                    }
-                            ) {
+                            Box(Modifier.fillMaxWidth()) {
                                 RichMessageText(
                                     text = message.text,
-                                    textScale = textScale * responseTextScale,
+                                    textScale = textScale,
                                     onCopyCode = onCopyCode,
                                     onUseCode = onUseCode,
                                     onPreviewCode = onPreviewCode,
