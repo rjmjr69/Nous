@@ -200,6 +200,23 @@ class LocalDeviceProvider(
         const val STARTER_MODEL_SHA256 = "2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139"
         const val STARTER_MODEL_DOWNLOAD_URL = "https://huggingface.co/litert-community/Qwen3-0.6B-int4/resolve/main/qwen3_0.6b_nothink_q4_block32_ekv1280.litertlm"
 
+        private val STARTER_MODEL_REDIRECT_HOSTS = setOf(
+            "huggingface.co",
+            "cas-server.xethub.hf.co",
+            "cas-server.xethub-eu.hf.co",
+            "transfer.xethub.hf.co",
+            "transfer.xethub-eu.hf.co",
+            "us.aws.cdn.hf.co",
+            "us.gcp.cdn.hf.co",
+            "cdn-lfs-us-1.hf.co",
+            "cdn-lfs-eu-1.hf.co"
+        )
+
+        internal fun isStarterModelRedirectAllowed(protocol: String, host: String, port: Int): Boolean =
+            protocol.equals("https", ignoreCase = true) &&
+                host.lowercase(Locale.ROOT) in STARTER_MODEL_REDIRECT_HOSTS &&
+                (port == -1 || port == 443)
+
         private val starterDownloadGate = LocalModelDownloadGate()
 
         /**
@@ -260,25 +277,67 @@ class LocalDeviceProvider(
                     }
                     // Open through the exact Android Network approved above. This prevents
                     // a default-network switch from silently moving the transfer onto mobile data.
-                    val activeConnection = (downloadNetwork.openConnection(URL(STARTER_MODEL_DOWNLOAD_URL)) as HttpURLConnection).apply {
-                        connectTimeout = 20_000
-                        readTimeout = 45_000
-                        instanceFollowRedirects = true
-                        useCaches = false
-                        setRequestProperty("Accept-Encoding", "identity")
-                        setRequestProperty("User-Agent", "NOUS-Android")
-                    }
-                    connection = activeConnection
+                    var requestUrl = URL(STARTER_MODEL_DOWNLOAD_URL)
+                    var resolvedConnection: HttpURLConnection? = null
                     cancellationRegistration = currentCoroutineContext().job.invokeOnCompletion { cause ->
-                        if (cause is CancellationException) activeConnection.disconnect()
+                        if (cause is CancellationException) connection?.disconnect()
                     }
-                    val responseCode = activeConnection.responseCode
-                    require(responseCode == HttpURLConnection.HTTP_OK) {
-                        "Model download server returned HTTP $responseCode."
+                    for (redirectCount in 0..5) {
+                        currentCoroutineContext().ensureActive()
+                        require(isStarterModelRedirectAllowed(requestUrl.protocol, requestUrl.host, requestUrl.port)) {
+                            "Model download URL is not an approved HTTPS host; download was blocked."
+                        }
+                        require(requestUrl.userInfo == null && requestUrl.ref == null) {
+                            "Model download URL contains an unsupported authority or fragment."
+                        }
+                        val candidate = (downloadNetwork.openConnection(requestUrl) as? HttpURLConnection)
+                            ?: error("The approved network did not provide an HTTP connection.")
+                        connection = candidate
+                        candidate.apply {
+                            connectTimeout = 20_000
+                            readTimeout = 45_000
+                            instanceFollowRedirects = false
+                            useCaches = false
+                            setRequestProperty("Accept-Encoding", "identity")
+                            setRequestProperty("User-Agent", "NOUS-Android")
+                        }
+                        val responseCode = candidate.responseCode
+                        if (responseCode in 300..399) {
+                            val location = candidate.getHeaderField("Location")
+                            candidate.disconnect()
+                            connection = null
+                            require(redirectCount < 5 && !location.isNullOrBlank()) {
+                                "Model download exceeded the approved redirect limit or omitted Location."
+                            }
+                            val nextUrl = URL(requestUrl, location)
+                            require(
+                                nextUrl.userInfo == null &&
+                                    nextUrl.ref == null &&
+                                    isStarterModelRedirectAllowed(nextUrl.protocol, nextUrl.host, nextUrl.port)
+                            ) {
+                                "Model download redirect destination is not an approved HTTPS host; download was blocked."
+                            }
+                            requestUrl = nextUrl
+                            continue
+                        }
+                        require(responseCode == HttpURLConnection.HTTP_OK) {
+                            "Model download server returned HTTP $responseCode."
+                        }
+                        require(
+                            isStarterModelRedirectAllowed(
+                                candidate.url.protocol,
+                                candidate.url.host,
+                                candidate.url.port
+                            )
+                        ) {
+                            "Model download resolved to an unapproved host; download was blocked."
+                        }
+                        resolvedConnection = candidate
+                        break
                     }
-                    require(activeConnection.url.protocol.equals("https", ignoreCase = true)) {
-                        "Model download redirected to a non-HTTPS address; download was blocked."
-                    }
+                    val activeConnection = resolvedConnection
+                        ?: error("Model download did not reach an approved server.")
+                    connection = activeConnection
                     val responseLength = activeConnection.contentLengthLong
                     require(responseLength <= 0L || responseLength == STARTER_MODEL_SIZE_BYTES) {
                         "Model download size does not match the verified release manifest."
