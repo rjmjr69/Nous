@@ -138,6 +138,8 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:5.5.1")
     implementation("io.ktor:ktor-client-okhttp:3.6.2")
     implementation("io.modelcontextprotocol:kotlin-sdk-client:0.16.0")
+    // Isolated comparison spike: JetBrains Koog stable core only; no provider, MCP or A2A add-ons.
+    implementation("ai.koog:koog-agents:1.4.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("androidx.work:work-runtime-ktx:2.12.0")
     implementation("androidx.datastore:datastore-core:1.3.0")
