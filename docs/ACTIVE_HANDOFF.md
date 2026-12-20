@@ -39,6 +39,26 @@ The owner must configure these using a dedicated development key; never use or e
 - **PR #230 GUI:** remains separate from Build391. Previous exact-head evidence and resolved review threads do not make it safe to merge wholesale; reconcile only focused UI/phone capability changes onto Build391 and rerun all gates.
 - **PR #254 forensic inventory:** branch-only; inventory is not permission to delete branches. Preserve unlinked branches pending reference/ownership review.
 
+## Framework measurement update — 2026-12-20
+
+Latest exact-head CI artifacts were downloaded and compared with the verified main Build378 CI artifact (run 49412900410).
+
+| Metric | Main Build378 | ADK PR #247 | Koog PR #248 |
+|---|---:|---:|---:|
+| Full debug APK | 49,988,742 B | 50,005,126 B | 50,005,126 B |
+| Lite debug APK | 28,936,332 B | 28,952,716 B | 28,952,716 B |
+| CycloneDX components | 296 | 338 | 444 |
+| Lite budget | 29,360,128 B | pass | pass |
+
+- ADK latest exact-head run: 50592752323, source head `de4155a5fc19ab61da9eb28298200eeca1ca0ba6`; artifacts 17352868074 (APK archive), 17352314793 (diagnostics), 17352554041 (supply-chain evidence). OSV returned an empty results array.
+- Koog latest exact-head run: 50597051025, source head `901cb605bffffd3ac8ec8bb3c2085f51ee04600a`; artifacts 17354194974 (APK archive), 17354931440 (diagnostics), 17354841670 (supply-chain evidence). OSV returned an empty results array.
+- Both current spikes declare their framework dependencies as testImplementation, not production implementation. Koog also applies the Kotlin serialization compiler plugin to the app module. The current APK size delta is approximately 16 KB in each edition; it is not evidence of a large runtime payload.
+- SBOM component count rises by 42 for ADK and 148 for Koog versus main. This is generated dependency inventory, not a claim that every listed component is packaged into the production APK. Inspect licenses and transitive graph before adoption.
+- An earlier Koog head failed the Lite size gate at 33,025,438 B against a 29,360,128 B budget; the later current head passed. Keep the earlier failure in history, but use only current-head evidence for current acceptance.
+- No framework is selected. The decision remains based on a real end-to-end workflow adapter, Android runtime behavior, checkpoint compatibility with existing encrypted NOUS stores, no-replay semantics, maintenance health, licensing, and measured Full/Lite size—not compile success alone.
+
+---
+
 ## Firecrawl
 
 Current credit balance checked 2026-12-20: 42 of 1,000 plan credits; billing period ends 2027-01-04. Reserve credits for targeted extraction; use official docs, GitHub, Maven metadata and CI for routine checks.
