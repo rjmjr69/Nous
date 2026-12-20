@@ -80,6 +80,11 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         self.assertIn("LocalDeviceProvider.recoverModelFiles(context)", main_activity)
         self.assertIn("LocalDeviceProvider.deleteImportedModel(context, fileInfo.absolutePath)", main_activity)
         self.assertIn("private val lease = Mutex()", coordinator)
+        self.assertIn("instanceFollowRedirects = false", provider)
+        self.assertIn("for (redirectCount in 0..5)", provider)
+        self.assertIn("resolveStarterModelRedirect", provider)
+        self.assertIn("requestUrl = resolveStarterModelRedirect(requestUrl, location)", provider)
+        self.assertNotIn("instanceFollowRedirects = true", provider)
     def test_candidate_build_identity_is_build391_and_preserves_build381_recovery_base(self):
         gradle = source("AetherAI/app/build.gradle.kts")
         changelog = source("AetherAI/BUILD391_CHANGELOG.md")
