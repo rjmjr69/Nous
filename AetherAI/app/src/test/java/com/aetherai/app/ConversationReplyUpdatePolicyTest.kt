@@ -34,7 +34,7 @@ class ConversationReplyUpdatePolicyTest {
 
         val bounded = combineAttemptEvidence("old".repeat(100), "new".repeat(100), 80)
         assertTrue(bounded.length <= 80)
-        assertTrue(bounded.startsWith("…[earlier provenance truncated]"))
+        assertTrue(bounded.startsWith("…[provenance truncated]"))
         assertTrue(bounded.contains("new"))
     }
 }

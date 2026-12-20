@@ -25,7 +25,7 @@ internal fun combineAttemptEvidence(previous: String, current: String, maxChars:
         else -> "$prior\n\n[Continuation attempt]\n$next"
     }
     if (combined.length <= maxChars) return combined
-    val marker = "…[earlier provenance truncated]\n"
+    val marker = "…[provenance truncated]\n"
     return marker.take(maxChars) + combined.takeLast((maxChars - marker.length).coerceAtLeast(0))
 }
 

@@ -1,3 +1,10 @@
+## Build391 follow-up — repeatable test signing support
+
+- CI now accepts a separate owner-controlled PKCS#12 development keystore through GitHub Actions secrets, writes it only to the ephemeral runner, and validates the configured alias before Gradle packaging.
+- APK metadata now records the actual signer certificate details. If the owner-controlled key is not configured, the workflow explicitly labels the artifacts as ephemeral Android-debug-signed and not repeatable updates.
+- This key is separate from Build380 and production signing. The debug application IDs remain side-by-side test IDs; no installed Build380 app is replaced.
+- See docs/DEVELOPMENT_SIGNING_SETUP.md for the four secret names and safe setup procedure. Validation is pending on the new exact head.
+
 ## Build391 follow-up — reply-attempt isolation and chat-first composer
 
 - Bound asynchronous stream, progress, tool-trace, result, cancellation, exception and finalizer updates to both the originating conversation and a unique request-attempt ID. A superseded attempt can no longer clear a newer reply's busy/job state or overwrite its message.
