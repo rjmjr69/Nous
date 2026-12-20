@@ -73,6 +73,8 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         self.assertIn("for (redirectCount in 0..5)", provider)
         self.assertIn("downloadNetwork.openConnection(requestUrl)", provider)
         self.assertIn("isStarterModelRedirectAllowed", provider)
+        self.assertIn("resolveStarterModelRedirect", provider)
+        self.assertIn("requestUrl = resolveStarterModelRedirect(requestUrl, location)", provider)
         self.assertNotIn("instanceFollowRedirects = true", provider)
     def test_candidate_build_identity_is_build391_and_preserves_build381_recovery_base(self):
         gradle = source("AetherAI/app/build.gradle.kts")
