@@ -3525,10 +3525,10 @@ private fun NousApp(
                 ?.coerceIn(0.8f, 2.4f) ?: 1f
         )
     }
-    fun updateResponseTextScale(nextScale: Float) {
+    fun updateResponseTextScale(nextScale: Float, persist: Boolean = true) {
         val normalized = if (nextScale.isFinite()) nextScale.coerceIn(0.8f, 2.4f) else 1f
         responseTextScale = normalized
-        prefs.edit().putFloat("response_text_scale", normalized).apply()
+        if (persist) prefs.edit().putFloat("response_text_scale", normalized).apply()
     }
     val ownerLifecycle = context as? androidx.lifecycle.LifecycleOwner
     // Activity ON_STOP also fires when Android opens the document picker, permission UI,
@@ -5801,6 +5801,7 @@ private fun NousApp(
 
     @Composable
     fun ColumnScope.ChatTabContent() {
+        val latestResponseTextScale by rememberUpdatedState(responseTextScale)
         if (com.aetherai.app.data.ChatScreenPolicy.shouldShowWelcome(messages.size,busy)) {
             WelcomeScreen(
                 onPrompt = { promptText ->
@@ -5854,11 +5855,12 @@ private fun NousApp(
                                         val oldDistance = kotlin.math.sqrt(oldX * oldX + oldY * oldY)
                                         val newDistance = kotlin.math.sqrt(newX * newX + newY * newY)
                                         val zoom = if (oldDistance > 0f) newDistance / oldDistance else 1f
-                                        if (zoom.isFinite() && zoom != 1f) updateResponseTextScale(responseTextScale * zoom)
+                                        if (zoom.isFinite() && zoom != 1f) updateResponseTextScale(latestResponseTextScale * zoom, persist = false)
                                         event.changes.forEach { it.consume() }
                                     }
                                 }
                             } while (event.changes.any { it.pressed })
+                            updateResponseTextScale(latestResponseTextScale)
                         }
                     }
                     .pointerInput(Unit) { detectTapGestures(onDoubleTap = { updateResponseTextScale(1f) }) }
