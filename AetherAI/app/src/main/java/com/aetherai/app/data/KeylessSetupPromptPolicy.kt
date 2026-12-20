@@ -32,3 +32,10 @@ object KeylessSetupPromptPolicy {
         }
     }
 }
+
+
+/** Resolves routing fallback without overriding a persisted owner decision. */
+object OwnerFallbackPolicy {
+    fun resolve(savedOwnerChoice: Boolean?, automaticRecoveryDefault: Boolean): Boolean =
+        savedOwnerChoice ?: automaticRecoveryDefault
+}
