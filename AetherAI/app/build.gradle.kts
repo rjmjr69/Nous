@@ -140,6 +140,12 @@ dependencies {
     implementation("io.modelcontextprotocol:kotlin-sdk-client:0.16.0")
     // Isolated comparison spike: JetBrains Koog stable core only; no provider, MCP or A2A add-ons.
     testImplementation("ai.koog:koog-agents:1.4.0")
+    testImplementation("ai.koog:agents-test:1.4.0")
+    // Keep the test-only Koog graph on OSV-patched transitive versions.
+    testImplementation("com.fasterxml.jackson.core:jackson-core:2.21.7")
+    testImplementation("com.fasterxml.jackson.core:jackson-databind:2.21.7")
+    testImplementation("io.opentelemetry:opentelemetry-api:1.67.0")
+    testImplementation("io.opentelemetry:opentelemetry-context:1.67.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("androidx.work:work-runtime-ktx:2.12.0")
     implementation("androidx.datastore:datastore-core:1.3.0")

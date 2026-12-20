@@ -6,21 +6,30 @@
 
 A candidate must demonstrate a measurable capability gain over the existing NOUS runtime while preserving owner authority, encrypted credentials, approval gates, task checkpoints, no-replay recovery, Free Only routing, Android compatibility and the Full/Lite size budgets. A dependency that is used only by a unit test must not be packaged into the app.
 
-## Koog 1.4.0 — isolated API compatibility test
+## Koog 1.4.0 — current exact-head baseline
 
 - PR: https://github.com/rjmjr69/Nous/pull/248
-- The only Koog source use in the spike is `KoogWorkflowSpikeTest.kt`, under `src/test`; there is no production Kotlin source call site.
-- Therefore `ai.koog:koog-agents:1.4.0` belongs in `testImplementation`, not `implementation`. This keeps the typed-graph API compatibility test while excluding the framework from the app runtime APK.
-- Earlier PR248 Lite debug APK measurement: 33,025,438 bytes against a 29,360,128-byte budget (3,665,310 bytes over). The diagnostic report attributes 31,424,339 compressed bytes to DEX across 12 DEX files; this is a measured over-budget build, not yet a clean attribution of all excess bytes to Koog.
-- Earlier PR248 SBOM: 441 components. A comparison with the Build391 candidate SBOM (316 components) found 148 component entries unique to the Koog branch, including 71 `ai.koog` entries and additional OpenTelemetry/Ktor/Kotlinx transitive components. This is a branch-to-branch comparison, not a controlled A/B size attribution.
-- Next experiment: keep the Koog dependency test-scoped, rerun exact-head Full/Lite CI, and confirm both the Koog unit test and APK size gate. If a runtime integration experiment is later justified, isolate it in a dedicated research flavor/module and measure it separately.
+- Baseline head before the current security/test refinement: `b3cc1341b9dc730e093572ec233e782a40b97b30`.
+- Android CI run [50575775743](https://github.com/rjmjr69/Nous/actions/runs/50575775743) completed Full/Lite tests, lint, R8, APK assembly, APK-size gates and CycloneDX generation successfully; the overall job failed at OSV because the **test-only** dependency graph included Jackson 2.21.3 (multiple advisories; fixed in 2.21.7) and OpenTelemetry API 1.61.0 (fixed in 1.67.0).
+- The current test-scoped Lite APK was 28,952,716 bytes against 29,360,128 (407,412 bytes of headroom). Full was 50,005,126 bytes against 57,671,680 (7,666,554 bytes of headroom).
+- Earlier runtime-scoped prototype measurement was 33,025,438 Lite bytes, 3,665,310 over budget. That measurement is historical and was superseded by moving Koog to `testImplementation`; do not describe the current test-only branch as over budget.
+- The ADK and Koog test-only APKs have byte-identical ZIP entry contents. The current PR diff changes only test dependencies, test code and documentation, so Koog is not present in the production APK at this scope.
+- The current test only builds a graph; that is insufficient to demonstrate orchestration value. This commit adds `agents-test:1.4.0` and an actual deterministic tool-call test whose tool wrapper blocks side effects until the NOUS owner-approval gate returns true. It also pins test-only Jackson to 2.21.7 and OpenTelemetry API/context to 1.67.0. Exact-head CI is pending.
 
-## Google ADK Kotlin 2.2.0 — isolated Android packaging test
+## What Koog could add to NOUS
+
+- Kotlin Multiplatform agent strategies and graph nodes, subgraphs, conditional/parallel routing, tool calls, retries and error handling, with a provider-neutral prompt-executor boundary.
+- MCP and A2A client/server integrations are documented. Android target compatibility of the specific MCP/A2A artifacts still needs a separate compile/runtime spike; documentation presence alone is not proof that every integration artifact publishes an Android variant.
+- Optional persistence can checkpoint state after nodes and supports a custom storage provider. That could help long-running Jarvis workflows, but it must adapt to NOUS's existing encrypted `AgentTaskCheckpointStore`, not create a second authoritative task store.
+- Koog persistence rollback requires the application to provide rollback tools; it cannot automatically reverse SMS, calls, file writes or other external side effects. NOUS must keep its idempotency ledger and approval boundary authoritative.
+- The optional persistence and MCP/A2A modules are not included in this current test dependency. Their size, Android compatibility, storage behavior and security impact remain unmeasured.
+
+## Google ADK Kotlin 2.2.0 — comparison
 
 - PR: https://github.com/rjmjr69/Nous/pull/247
-- The exact-head Android build failed at `:app:mergeFullReleaseJavaResource` because multiple Google auth dependencies contributed duplicate `META-INF/INDEX.LIST` resources.
-- Do not hide the conflict with broad packaging exclusions. Any remediation must be narrow, preserve required service metadata, pass Full/Lite packaging, and include license/SBOM/OSV and APK-size review.
-- No production migration is authorized.
+- ADK provides Android-targeted Kotlin workflow orchestration and an optional Android LiteRT-LM module. Its current A2A module declares a JVM target only, so do not count it as Android A2A interoperability.
+- The ADK core's Android session/Room and AppSearch integrations may duplicate NOUS's encrypted task/session stores; do not make them authoritative.
+- ADK's first runtime-scoped attempt failed on duplicate `META-INF/INDEX.LIST`; its current test-only experiment passes packaging but still needs the test-only OpenTelemetry patch and exact-head OSV verification.
 
 ## Production baseline and guardrails
 
@@ -28,4 +37,11 @@ The existing NOUS runtime remains the production baseline. The app's own `AgentJ
 
 ## Current conclusion
 
-Koog remains a useful API-compatibility experiment, but the current PR does not demonstrate a production integration benefit. Moving the dependency to test scope is the correct first step. ADK remains blocked on a real packaging conflict. Neither candidate is selected.
+Koog remains a useful candidate for provider-neutral workflow orchestration, MCP/A2A interoperability and optional checkpointed execution, but the current PR does not yet demonstrate an end-to-end advantage over NOUS. The new deterministic tool-gate test and patched dependency versions are the next validation step. Keep Koog isolated; do not merge into production.
+
+Official references:
+- Koog 1.4.0 docs: https://docs.koog.ai/
+- Testing and mock tool execution: https://docs.koog.ai/testing/
+- Agent persistence: https://docs.koog.ai/agent-persistence/
+- MCP integration: https://docs.koog.ai/integrations/model-context-protocol/
+- A2A integration: https://docs.koog.ai/integrations/a2a/
