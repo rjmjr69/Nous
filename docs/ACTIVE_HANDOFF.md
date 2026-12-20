@@ -1,3 +1,43 @@
+# Live checkpoint — 2026-12-20 persistent external-agent identity (PR #246)
+
+**Branch:** `feature/persistent-external-agent-sessions`  
+**Current code/docs head before this handoff update:** `f87f3ff0efebf87479739ff6b5d5999afcae05d4`  
+**PR:** [#246 — persist external agent identity and safe session continuity](https://github.com/rjmjr69/Nous/pull/246), open Draft, unmerged.  
+**Base:** `main` at `40a2357c6f42c8086fbd89515502a6fa19c1250c`.
+
+## Implemented in this candidate
+
+- `ExternalAgentSessionStore.kt`: purpose-separated SecureKeyVault AEAD storage, bounded owner-scoped records, stable installation-local owner namespace, provider issuer+subject SHA-256 account key, expiry, revocation and interruption handling. Locked/guest owner state cannot enumerate or mutate sessions. Corrupt encrypted state fails closed and is preserved.
+- `AgentWebViewSessionHints.kt`: HTTPS-only WebView cookie-presence hint and cookie flush. Only a Boolean leaves the helper; raw cookies are not persisted or logged. Custom Tabs are not inspected.
+- `ExternalAgentResumePolicy`: requires active owner, fresh matching provider identity, unexpired record and provider-side remote-session validation. Interrupted sessions require owner review; conversation restoration does not replay tools.
+- Tests: `AetherAI/app/src/test/java/com/aetherai/app/agent/ExternalAgentSessionStoreTest.kt`.
+- Architecture: `docs/decisions/0001-persistent-external-agent-identity.md` and `docs/PERSISTENT_EXTERNAL_AGENT_IDENTITY.md`.
+
+## Security boundary and limitations
+
+- Raw provider subject is used only to derive a hash; the registry stores no password, cookie, OAuth code, PKCE verifier, access/refresh token, API key or approval grant.
+- Remote conversation references are restricted to opaque identifier characters; URL-shaped bearer resume links are rejected.
+- Cookie presence is a return-to-site hint, not proof of account identity. A provider adapter must validate OIDC/current-user identity and the remote conversation before continuation.
+- This is the persistence/policy foundation only. Provider-specific identity and conversation APIs, Agent Connections UI, task-store wiring and physical-device WebView/Custom Tabs tests remain pending.
+- Do not claim cross-device human identity: the local owner namespace is installation-specific. Cross-device identity needs explicit account authentication, not device fingerprinting.
+
+## Validation checkpoint
+
+- Source/test/docs commits: `f719690d410710ecd9a94fdb5c5e0e99250710ea`, `3c8d66cb1bcaa6d689ec667a0ebc7a08eafc4f96`, `e4a0de9656bb7361dc1e1c070a69efb99414c050`, `1d68391d0b628a532afed11e8e3e99eea0ee69ad`, `a101c557cafa0f6a78460b0421a863fee7a84871`, `737593886ae71f5a8035028e5fc05ab64ba98742`, `fe84478fb9a8737cd9d41637f00d534bbdba1ebe`, `2e52a1725347590bd4aa1bf8f100af373e37f28c`, `f87f3ff0efebf87479739ff6b5d5999afcae05d4`.
+- Exact-head Android Full/Lite CI, docs hygiene and continuity have not yet been observed. Recheck PR #246 after this documentation commit; validate the final exact head.
+- No external provider has yet been wired to this registry. No real account session has been tested on the owner's handset.
+
+## Next actions
+
+1. Run exact-head Full/Lite tests, lint, APK assembly, docs hygiene and continuity on the latest PR #246 head.
+2. Review and correct any compiler/test failures; rerun after the final code change.
+3. Obtain independent security review of owner gating, identity hashing, encryption, remote reference semantics and resume policy.
+4. Implement one provider adapter only after confirming its official identity endpoint, scopes and remote conversation API; add explicit Agent Connections UI.
+5. Connect session IDs to NOUS task records without restoring approvals or replaying interrupted actions.
+6. Keep Build380 protected and do not merge PR #246 without exact-head checks, independent review and current-main reconciliation.
+
+---
+
 # Live checkpoint — 2026-12-17 handset research and APK direction
 
 **Main at research start:** `69684f4ec729465f2bf2d26651dd1b39f794cf97`.
