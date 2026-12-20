@@ -870,7 +870,7 @@ class LocalDeviceProvider(
             withContext(Dispatchers.IO) {
                 val safeName = (displayName?.trim().takeUnless { it.isNullOrBlank() } ?: "local-model-${System.currentTimeMillis()}.litertlm")
                     .replace(Regex("[^a-zA-Z0-9._-]"), "_")
-                val result: Result<LocalModelFileInfo>
+                var result: Result<LocalModelFileInfo>
                 val modelDirectory = modelsDirectory(context)
                 val targetFile = File(modelDirectory, safeName)
                 val stagedFile = File(modelDirectory, "$safeName.${java.util.UUID.randomUUID()}.import")
