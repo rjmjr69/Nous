@@ -1880,6 +1880,33 @@
     "owner_actions": [
       "Configure dedicated owner-controlled test signing secrets if repeatable test APK updates are needed; never reuse Build380 or production signing key.",
       "Perform side-by-side Galaxy S23 test without uninstalling or replacing Build380."
-    ]
+    ],
+    "framework_comparison": {
+      "main_run": "49412900410",
+      "adk": {
+        "pr": 247,
+        "head": "de4155a5fc19ab61da9eb28298200eeca1ca0ba6",
+        "android_run": "50592752323",
+        "full_apk_bytes": 50005126,
+        "lite_apk_bytes": 28952716,
+        "sbom_components": 338,
+        "osv_results": []
+      },
+      "koog": {
+        "pr": 248,
+        "head": "901cb605bffffd3ac8ec8bb3c2085f51ee04600a",
+        "android_run": "50597051025",
+        "full_apk_bytes": 50005126,
+        "lite_apk_bytes": 28952716,
+        "sbom_components": 444,
+        "osv_results": []
+      },
+      "main": {
+        "full_apk_bytes": 49988742,
+        "lite_apk_bytes": 28936332,
+        "sbom_components": 296
+      },
+      "decision": "No production framework selected; test-only spikes; compare real workflow adapter, persistence, no-replay, maintenance, licensing and Lite size headroom."
+    }
   }
 }
