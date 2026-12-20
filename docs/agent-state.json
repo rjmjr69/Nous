@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-20T04:15:46Z",
+  "updated_at_utc": "2026-12-20T04:46:56Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -39,35 +39,36 @@
     "pr": 245,
     "url": "https://github.com/rjmjr69/Nous/pull/245",
     "branch": "fix/build391-model-download-safety",
-    "head_sha": "839dd0c292f5380ffdc69206d9ea0a02e51896ee",
+    "head_sha": "da65639d13be72228c2596f8f5927d10bd0fb47d",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "purpose": "Build391 verified starter model download, redirect safety, shared LiteRT-LM lifecycle/model access lease, staged model-file operations, and recovery while preserving Build380.",
-    "status": "BLOCKED_EXACT_HEAD_VALIDATION_AND_REVIEW",
+    "status": "BLOCKED",
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, APK assembly/size, SBOM/OSV",
         "status": "queued",
-        "head_sha": "839dd0c292f5380ffdc69206d9ea0a02e51896ee",
-        "run_id": "50582433014"
+        "head_sha": "da65639d13be72228c2596f8f5927d10bd0fb47d",
+        "run_id": "50582484017"
       },
       {
         "name": "Process-death/no-replay",
-        "status": "queued",
-        "head_sha": "839dd0c292f5380ffdc69206d9ea0a02e51896ee",
-        "run_id": "50582433082"
+        "status": "in_progress",
+        "head_sha": "da65639d13be72228c2596f8f5927d10fb47d",
+        "run_id": "50582484071"
       },
       {
         "name": "Docs hygiene",
-        "status": "queued",
-        "head_sha": "839dd0c292f5380ffdc69206d9ea0a02e51896ee",
-        "run_id": "50582433006"
+        "status": "passed",
+        "head_sha": "da65639d13be72228c2596f8f5927d10bd0fb47d",
+        "run_id": "50582483962"
       },
       {
         "name": "Agent continuity",
-        "status": "queued",
-        "head_sha": "839dd0c292f5380ffdc69206d9ea0a02e51896ee",
-        "run_id": "50582433009"
+        "status": "failed",
+        "head_sha": "da65639d13be72228c2596f8f5927d10bd0fb47d",
+        "run_id": "50582483984",
+        "note": "Ledger validation rejected missing code_head_before_ledger_commit, unsupported status enum and missing ahead_behind counts. Correcting ledger schema."
       }
     ],
     "last_failed_head": {
@@ -90,7 +91,12 @@
       "Do not install candidate over Build380; verify signing identity and package/version metadata first.",
       "Require exact-head CI, review, artifact provenance and Galaxy S23 owner acceptance before merge/release."
     ],
-    "next_action": "Inspect four exact-head workflows for 839dd0c; repair only demonstrated failures, then complete source review and signing/device acceptance."
+    "next_action": "Correct the continuity ledger schema fields, rerun exact-head gates, inspect Android tests and process-death; then continue manual source review and owner/device acceptance.",
+    "code_head_before_ledger_commit": "839dd0c292f5380ffdc69206d9ea0a02e51896ee",
+    "ahead_behind": {
+      "ahead": 122,
+      "behind": 0
+    }
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -459,7 +465,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Inspect exact-head CI on PR #245 head 839dd0c292f5380ffdc69206d9ea0a02e51896ee; verify tests, APK provenance/signing and device acceptance. Continue selective GUI review; preserve Build380.",
+  "next_action": "Correct the continuity ledger schema fields, rerun exact-head gates, inspect Android tests and process-death; then continue manual source review and owner/device acceptance.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -622,7 +628,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "Inspect exact-head CI on PR #245 head 839dd0c292f5380ffdc69206d9ea0a02e51896ee; verify tests, APK provenance/signing and device acceptance. Continue selective GUI review; preserve Build380.",
+  "next": "Correct the continuity ledger schema fields, rerun exact-head gates, inspect Android tests and process-death; then continue manual source review and owner/device acceptance.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -2060,16 +2066,17 @@
       ],
       "repair_commit": "839dd0c292f5380ffdc69206d9ea0a02e51896ee",
       "repair": "Tests now launch the cancellation-only reply with CoroutineStart.UNDISPATCHED; production coordinator unchanged.",
-      "current_head_validation": "QUEUED",
+      "current_head_validation": "BLOCKED_CONTINUITY_LEDGER_SCHEMA",
       "runs": {
-        "android": 50582433014,
-        "process_death": 50582433082,
-        "docs": 50582433006,
-        "continuity": 50582433009
+        "android": 50582484017,
+        "process_death": 50582484071,
+        "docs": 50582483962,
+        "continuity": 50582483984
       },
       "independent_review": "INCOMPLETE_FIRECRAWL_CREDIT_LIMIT; manual review continues",
       "owner_device_acceptance": "pending",
-      "build380_signing_compatibility": "unverified"
+      "build380_signing_compatibility": "unverified",
+      "continuity_failure": "active_integration_candidate.code_head_before_ledger_commit missing; status must use allowed evidence state; ahead_behind counts missing."
     },
     "code_head": "839dd0c292f5380ffdc69206d9ea0a02e51896ee"
   }

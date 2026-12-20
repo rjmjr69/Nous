@@ -1,3 +1,25 @@
+## Live checkpoint — 2026-12-20 04:46:56 UTC
+
+**Active candidate:** PR #245, branch `fix/build391-model-download-safety`, current code/docs head `da65639d13be72228c2596f8f5927d10bd0fb47d`, base main `40a2357c6f42c8086fbd89515502a6fa19c1250c` (122 ahead, 0 behind). Draft, not merged.
+
+### New exact-head CI update
+- Docs hygiene [50582483962](https://github.com/rjmjr69/Nous/actions/runs/50582483962): PASS.
+- Process-death [50582484071](https://github.com/rjmjr69/Nous/actions/runs/50582484071): IN PROGRESS at last check.
+- Android CI [50582484017](https://github.com/rjmjr69/Nous/actions/runs/50582484017): QUEUED at last check.
+- Continuity [50582483984](https://github.com/rjmjr69/Nous/actions/runs/50582483984): FAILED before code tests due to ledger schema validation: missing `active_integration_candidate.code_head_before_ledger_commit`, unsupported status value, and missing ahead/behind counts. This is a documentation/state-ledger failure, not an app-code failure. The ledger is being corrected below and must be revalidated on the resulting head.
+
+### Code/test status
+- Commit `839dd0c292f5380ffdc69206d9ea0a02e51896ee` adds deterministic coroutine startup to the two conversation-switch ordering tests. The previous head `4211efb` had 2 failures out of 943 Full unit tests; production coordinator was not changed.
+- Process-death passed on `4211efb`; the newer `da65639` process-death run is still in progress. No current candidate APK is verified.
+- Firecrawl's Spark-2 forensic review remains incomplete due credit limit; manual source review continues.
+
+### Next action
+1. Correct the continuity ledger schema and rerun the four gates on the final docs head.
+2. Inspect current-head Android and process-death outcomes; if tests pass, verify artifact package IDs, hashes and signing metadata.
+3. Continue source review and selective GUI reconciliation. Preserve Build380 and do not merge while any required gate or owner acceptance is outstanding.
+
+---
+
 ## Live checkpoint — 2026-12-20 04:15:46 UTC
 
 **Active candidate:** PR [#245](https://github.com/rjmjr69/Nous/pull/245), branch `fix/build391-model-download-safety`. Current code/test head before this documentation checkpoint: `839dd0c292f5380ffdc69206d9ea0a02e51896ee`; base main `40a2357c6f42c8086fbd89515502a6fa19c1250c`. Draft; not merged.
