@@ -32,7 +32,7 @@ data class VerifiedExternalAgentIdentity(
 
     fun validate(nowMillis: Long = System.currentTimeMillis()) {
         require(providerId.matches(Regex("[a-z0-9][a-z0-9._-]{1,63}")))
-        require(isHttpsIssuer(issuer))
+        require(isValidHttpsIssuer(issuer))
         require(subject.isNotBlank() && subject.length <= 512)
         require(displayLabel.isNotBlank() && displayLabel.length <= 120)
         require(verifiedAtMillis > 0 && verifiedAtMillis <= nowMillis)
@@ -43,7 +43,7 @@ data class VerifiedExternalAgentIdentity(
 
     companion object {
         private const val MAX_IDENTITY_AGE_MILLIS = 15L * 60L * 1000L
-        private fun isHttpsIssuer(value: String): Boolean = runCatching {
+        internal fun isValidHttpsIssuer(value: String): Boolean = runCatching {
             val uri = URI(value)
             uri.isAbsolute && uri.scheme.equals("https", true) &&
                 !uri.host.isNullOrBlank() && uri.rawUserInfo == null &&
@@ -141,6 +141,7 @@ class ExternalAgentSessionStore(
         private const val OWNER_PREFS = "nous_external_agent_identity_v1"
         private const val OWNER_PROFILE_KEY = "owner_profile_id"
         private val OWNER_PROFILE_LOCK = Any()
+        private val PROCESS_LOCK = Any()
 
         fun create(context: Context): ExternalAgentSessionStore {
             val app = context.applicationContext
@@ -178,7 +179,7 @@ class ExternalAgentSessionStore(
         remoteSessionRef: String,
         linkedTaskId: String = "",
         expiresAtMillis: Long
-    ): ExternalAgentSessionRecord {
+    ): ExternalAgentSessionRecord = withProcessLock {
         val now = clock()
         identity.validate(now)
         val ownerId = requireOwnerProfile()
@@ -213,13 +214,13 @@ class ExternalAgentSessionStore(
             state = ExternalAgentSessionState.ACTIVE
         )
         validateRecord(record, now)
-        val retained = records.filter { it.expiresAtMillis > now || it.state == ExternalAgentSessionState.REVOKED }
+        val retained = records.filter { it.expiresAtMillis > now }
             .filterNot { it.localSessionId == record.localSessionId }
         check(retained.size < MAX_SESSIONS) {
             "External agent session capacity reached; revoke or remove an old session."
         }
         check(write(retained + record)) { "External agent session could not be saved durably." }
-        return record
+        record
     }
 
     @Synchronized
@@ -249,21 +250,24 @@ class ExternalAgentSessionStore(
         updateState(localSessionId, ExternalAgentSessionState.REVOKED)
 
     @Synchronized
-    fun clearExpired(): Boolean {
-        val ownerId = requireOwnerProfile()
-        val retained = read().filter { it.ownerProfileId != ownerId || it.expiresAtMillis > clock() }
-        return write(retained)
+    fun clearExpired(): Boolean = withProcessLock {
+        requireOwnerProfile()
+        write(read().filter { it.expiresAtMillis > clock() })
     }
 
-    private fun updateState(id: String, next: ExternalAgentSessionState): Boolean {
+    private fun updateState(id: String, next: ExternalAgentSessionState): Boolean = withProcessLock {
         require(id.isNotBlank() && id.length <= 128)
         val ownerId = requireOwnerProfile()
         val records = read()
         val old = records.firstOrNull { it.ownerProfileId == ownerId && it.localSessionId == id }
-            ?: return false
-        val changed = old.copy(state = next, updatedAtMillis = clock())
-        return write(records.map { if (it.localSessionId == id) changed else it })
+            ?: return@withProcessLock false
+        // Revocation is terminal; only a fresh provider-authenticated save may create a new record.
+        if (old.state == ExternalAgentSessionState.REVOKED) return@withProcessLock false
+        val changed = old.copy(state = next, updatedAtMillis = clock().coerceAtLeast(old.updatedAtMillis))
+        write(records.map { if (it.localSessionId == id) changed else it })
     }
+
+    private inline fun <T> withProcessLock(block: () -> T): T = synchronized(PROCESS_LOCK, block)
 
     private fun requireOwnerProfile(): String =
         ownerProfileId()?.takeIf { it.matches(Regex("[0-9a-fA-F-]{36}")) }
@@ -309,7 +313,7 @@ class ExternalAgentSessionStore(
         require(record.localSessionId.matches(Regex("[0-9a-fA-F-]{36}")))
         require(record.ownerProfileId.matches(Regex("[0-9a-fA-F-]{36}")))
         require(record.providerId.matches(Regex("[a-z0-9][a-z0-9._-]{1,63}")))
-        require(record.issuer.startsWith("https://") && record.issuer.length <= 512)
+        require(VerifiedExternalAgentIdentity.isValidHttpsIssuer(record.issuer) && record.issuer.length <= 512)
         require(record.accountKeyHash.matches(Regex("[a-f0-9]{64}")))
         require(record.accountLabel.isNotBlank() && record.accountLabel.length <= MAX_LABEL)
         require(canonicalHttpsOrigin(record.origin) == record.origin)

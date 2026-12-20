@@ -4,6 +4,9 @@ import android.content.SharedPreferences
 import org.junit.Assert.*
 import org.junit.Test
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 class ExternalAgentSessionStoreTest {
     private var now = 2_000_000L
@@ -88,6 +91,57 @@ class ExternalAgentSessionStoreTest {
         assertEquals(ExternalAgentSessionState.REVOKED, store().get(record.localSessionId)?.state)
         now += 61_000L
         assertTrue(store().list().isEmpty())
+    }
+
+    @Test
+    fun revokedSessionsAreTerminalAndExpiredRevocationsArePurged() {
+        val revoked = store().save(identity("subject-revoked"), "https://agent.example.test", "conversation_revoked",
+            expiresAtMillis = now + 60_000L)
+        assertTrue(store().revoke(revoked.localSessionId))
+        assertFalse(store().markInterrupted(revoked.localSessionId))
+        assertFalse(store().markNeedsReauthentication(revoked.localSessionId))
+        assertEquals(ExternalAgentSessionState.REVOKED, store().get(revoked.localSessionId)?.state)
+
+        // Fill the bounded registry with revoked sessions, then prove expiry frees capacity.
+        repeat(31) { index ->
+            val item = store().save(identity("subject-$index"), "https://agent.example.test", "conversation_$index",
+                expiresAtMillis = now + 60_000L)
+            assertTrue(store().revoke(item.localSessionId))
+        }
+        now += 61_000L
+        assertTrue(store().clearExpired())
+        assertTrue(store().list().isEmpty())
+        val replacement = store().save(identity("subject-replacement"), "https://agent.example.test", "conversation_new",
+            expiresAtMillis = now + 60_000L)
+        assertEquals(ExternalAgentSessionState.ACTIVE, replacement.state)
+    }
+
+    @Test
+    fun concurrentStoreInstancesDoNotLoseSessionWrites() {
+        val count = 12
+        val ready = CountDownLatch(count)
+        val start = CountDownLatch(1)
+        val executor = Executors.newFixedThreadPool(count)
+        try {
+            val futures = (0 until count).map { index ->
+                executor.submit {
+                    ready.countDown()
+                    check(start.await(5, TimeUnit.SECONDS))
+                    store().save(
+                        identity("parallel-subject-$index"),
+                        "https://agent.example.test",
+                        "parallel_conversation_$index",
+                        expiresAtMillis = now + 60_000L
+                    )
+                }
+            }
+            assertTrue(ready.await(5, TimeUnit.SECONDS))
+            start.countDown()
+            futures.forEach { it.get(10, TimeUnit.SECONDS) }
+            assertEquals(count, store().list().size)
+        } finally {
+            executor.shutdownNow()
+        }
     }
 
     @Test

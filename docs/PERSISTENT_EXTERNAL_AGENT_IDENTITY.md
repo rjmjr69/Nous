@@ -68,6 +68,9 @@ The optional remote conversation locator is restricted to an opaque identifier c
 - `ExternalAgentSessionStore.kt`: encrypted owner-scoped registry, account subject hashing, bounded record validation, fail-closed reads, expiry, revocation and interruption states.
 - `AgentWebViewSessionHints.kt`: HTTPS-only WebView cookie-presence hint and cookie flush; raw cookies remain private to CookieManager.
 - `ExternalAgentResumePolicy`: owner, account identity, expiry and remote-validation gates; interrupted sessions require owner review.
+- Read/modify/write operations use a process-wide lock across store instances, preventing concurrent saves from losing session records.
+- Revocation is terminal. Expired records (including revoked tombstones) are purged so the bounded registry cannot fill permanently.
+- Persisted issuer values are revalidated with the same strict HTTPS parser used for fresh provider identities.
 - Tests: `ExternalAgentSessionStoreTest.kt`.
 
 ## Remaining integration work
