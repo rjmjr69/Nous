@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-19T23:00:00Z",
+  "updated_at_utc": "2026-12-20T04:15:46Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -36,89 +36,61 @@
     "note": "Main checkpoint before this ledger correction: 84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac. PR #231 A2A Agent Card parser merged as 4826a13fee72ac86221b42ac6c851c64f49a6ac3; DNS validation scope clarified in 238b3829ecd442484d4668d15eb1a720cda45abc and documented in 7cefca9e03a797d2144b97d18b7510fdf09941b3. Build378 remains last verified integrated APK pair. Build381 PR #230 is undergoing exact-head validation."
   },
   "active_integration_candidate": {
-    "pr": 238,
-    "url": "https://github.com/rjmjr69/Nous/pull/238",
-    "branch": "build381/recovery-candidate-20261218",
-    "head_sha": "929a29ff0b7e986775f5f783ce92a4da2aefe10f",
-    "code_head_before_ledger_commit": "e6e103d57269208c096a69fbe68724b54523fc70",
+    "pr": 245,
+    "url": "https://github.com/rjmjr69/Nous/pull/245",
+    "branch": "fix/build391-model-download-safety",
+    "head_sha": "839dd0c292f5380ffdc69206d9ea0a02e51896ee",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
-    "main_is_ancestor": true,
-    "purpose": "Genuine Build381 recovery candidate: Build381 GUI/provenance, Gemini Nano keyless startup, configured-provider recovery when no preference exists, owner-controlled first-run setup, unsupported-capability fallback and corrected model-guide layout.",
-    "status": "BLOCKED",
-    "ahead_behind": {
-      "ahead": 38,
-      "behind": 0
-    },
+    "purpose": "Build391 verified starter model download, redirect safety, shared LiteRT-LM lifecycle/model access lease, staged model-file operations, and recovery while preserving Build380.",
+    "status": "BLOCKED_EXACT_HEAD_VALIDATION_AND_REVIEW",
     "checks": [
       {
-        "name": "Android Full/Lite tests, lint, R8, APK assembly, size, SBOM/OSV",
-        "status": "unverified",
-        "head_sha": "929a29ff0b7e986775f5f783ce92a4da2aefe10f",
-        "note": "Previous run 50407912828 failed at agent-state validation before Gradle tasks; fresh exact-head run required."
-      },
-      {
-        "name": "Agent continuity gate",
-        "status": "unverified",
-        "head_sha": "929a29ff0b7e986775f5f783ce92a4da2aefe10f",
-        "note": "Previous run 50407912798 failed on state metadata; current state was repaired and requires fresh validation."
+        "name": "Android Full/Lite tests, lint, APK assembly/size, SBOM/OSV",
+        "status": "queued",
+        "head_sha": "839dd0c292f5380ffdc69206d9ea0a02e51896ee",
+        "run_id": "50582433014"
       },
       {
         "name": "Process-death/no-replay",
-        "status": "unverified",
-        "head_sha": "929a29ff0b7e986775f5f783ce92a4da2aefe10f",
-        "note": "Previous run 50407912839 passed on the pre-documentation head; latest head not validated."
+        "status": "queued",
+        "head_sha": "839dd0c292f5380ffdc69206d9ea0a02e51896ee",
+        "run_id": "50582433082"
       },
       {
         "name": "Docs hygiene",
-        "status": "unverified",
-        "head_sha": "929a29ff0b7e986775f5f783ce92a4da2aefe10f",
-        "note": "Previous run 50407912760 passed on the pre-documentation head; latest docs not validated."
+        "status": "queued",
+        "head_sha": "839dd0c292f5380ffdc69206d9ea0a02e51896ee",
+        "run_id": "50582433006"
+      },
+      {
+        "name": "Agent continuity",
+        "status": "queued",
+        "head_sha": "839dd0c292f5380ffdc69206d9ea0a02e51896ee",
+        "run_id": "50582433009"
       }
     ],
-    "owner_gates": [
-      "Preserve Build380 on the owner's device; do not install Build381 over it.",
-      "Recover the original Build380 private signing key if available, or obtain explicit owner approval for a carefully planned uninstall/reinstall and data migration. A new key cannot update the existing Build380 install.",
-      "Do not mark Build381 as a safe replacement until package IDs, version metadata, signature compatibility, provenance and owner-device acceptance are all established.",
-      "Complete independent review and current-main integration gates."
-    ],
+    "last_failed_head": {
+      "sha": "4211efbef4b85b3e330995e3a82b6b21dff7987a",
+      "android_run_id": "50579446833",
+      "failure": "Full unit tests: 943 completed, 2 failed in ConversationSwitchCoordinatorTest due to test coroutine start timing; production coordinator unchanged.",
+      "process_death_run_id": "50579446808",
+      "process_death_conclusion": "success",
+      "docs_run_id": "50579446774",
+      "docs_conclusion": "success",
+      "continuity_run_id": "50579446771",
+      "continuity_conclusion": "success"
+    },
     "artifacts": {
-      "status": "VERIFIED_DEBUG_TEST_ONLY",
-      "merge_ref_source_commit": "511c0ee458ac320b5cca0e6724e8be53a8fb6de6",
-      "android_run_id": "50402592669",
-      "apk_artifact_id": "17273739654",
-      "diagnostics_artifact_id": "17274411891",
-      "supply_chain_artifact_id": "17273719845",
-      "source_archive_artifact_id": "17274856110",
-      "full": {
-        "package_id": "com.aetherai.app",
-        "version_name": "1.10.327",
-        "version_code": 381,
-        "size_bytes": 31520794,
-        "sha256": "4d55c7784e79f99ee21d2e767584dff05c87b2c4226ebc6499d860604229328e"
-      },
-      "lite": {
-        "package_id": "com.aetherai.app.lite",
-        "version_name": "1.10.327-lite",
-        "version_code": 381,
-        "size_bytes": 10938998,
-        "sha256": "1ffb52512622a87b22b6da8ad9fa5dab7dd4461faa29dbe4c0c851c454e1599d"
-      },
-      "zip_sha256": "f26dfef359eac5f42886473863a8117b3fde1c50d09f69563bf57a418e696d8f",
-      "sbom_components": 316,
-      "osv_findings": 0,
-      "attestation_status": "DEFERRED_UNTIL_RELEASE",
-      "documentation_checkpoint_commit": "2346efd08980daf9f3e35470b5c4d9517348cd4c"
+      "status": "NO_VERIFIED_ARTIFACT_FOR_CURRENT_HEAD",
+      "previous_sha_artifacts_not_reusable": true
     },
-    "signing_compatibility": {
-      "status": "FAILED_INCOMPATIBLE",
-      "build380_sha256": "9e394e5918c9445a42e797c55dd066ae3923b278b709fc255a17660e7c634f33",
-      "build381_sha256": "798502d52b036d512d5cdaeffefb238c4870adcd5c4296c3417812cd6866ef0d",
-      "build381_certificate_subject": "C=US,O=Android,CN=Android Debug",
-      "reason": "Build381 debug APKs are signed with the default Android Debug key; Build380 APKs use the NOUS CI Validation certificate. Android will reject an in-place update.",
-      "disposition": "Keep Build380 installed and protected. Do not install Build381 over it. The original Build380 ephemeral CI private key has not been found in repository or Dropbox search."
-    },
-    "next_action": "Run fresh exact-head validation after the mission/ledger documentation update. Separately recover the original Build380 signing key or await explicit owner approval for a verified backup/reinstall migration; do not install Build381 over Build380."
+    "owner_gates": [
+      "Preserve Build380; do not uninstall or overwrite it.",
+      "Do not install candidate over Build380; verify signing identity and package/version metadata first.",
+      "Require exact-head CI, review, artifact provenance and Galaxy S23 owner acceptance before merge/release."
+    ],
+    "next_action": "Inspect four exact-head workflows for 839dd0c; repair only demonstrated failures, then complete source review and signing/device acceptance."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -487,7 +459,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Continue PR #245 post-CI gates: obtain independent review, inspect artifact signing metadata and compare with protected Build380 certificate, then complete Galaxy S23 downloader/cancellation/activation/runtime acceptance. Keep Build380 installed; do not merge or install debug APKs over it.",
+  "next_action": "Inspect exact-head CI on PR #245 head 839dd0c292f5380ffdc69206d9ea0a02e51896ee; verify tests, APK provenance/signing and device acceptance. Continue selective GUI review; preserve Build380.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -650,7 +622,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "Continue monitoring #204 Full/Lite 49672683674 and #205 Full/Lite 49680568060 plus process-death 49680568023; inspect reports/artifacts when complete. Reconcile docs-only main commits into candidates without overwriting code, then rerun exact-head gates. Resolve Gradle 9.9.4/Kotlin 2.4.21 compatibility. Reconcile PR199 bounded ZIP/parser changes and PR203 provider attribution/UI minimally against main; obtain exact-head CI. Keep legacy PRs Draft until replacements merge. Sync Dropbox after current GitHub state.",
+  "next": "Inspect exact-head CI on PR #245 head 839dd0c292f5380ffdc69206d9ea0a02e51896ee; verify tests, APK provenance/signing and device acceptance. Continue selective GUI review; preserve Build380.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -2038,7 +2010,7 @@
     "branch": "fix/build391-model-download-safety",
     "base_sha": "e7ec884ca8463d950c4010b65c27d4e0ef31abdd",
     "head_sha": "d3df4a1f7d846724b57e464b58f39b779651d9c9",
-    "status": "CLEANUP_HELPER_WIRED_IN_PRODUCTION_REVALIDATION_REQUIRED",
+    "status": "TEST_FIX_COMMITTED_EXACT_HEAD_CI_QUEUED",
     "commits": [
       "994ac1e050230527d1adbaf0c0a0e1d429f5ffbe",
       "948b2e1a587ecaf26a327b61f96a0b02d1be0fc6",
@@ -2079,24 +2051,26 @@
     ],
     "next_action": "No further commits until exact-head CI completes on the final documented branch head. Then obtain independent review and owner device/signing acceptance. Keep Build380 installed.",
     "validation": {
-      "previous_validated_sha": "268b43fa6c2e4b75ac4347e18352f2bad9c79d6a",
-      "previous_android_run": 50545887939,
-      "previous_process_death_run": 50545888121,
-      "previous_docs_run": 50545888079,
-      "previous_continuity_run": 50545888071,
-      "previous_head_all_four_passed": true,
-      "current_code_sha": "d3df4a1f7d846724b57e464b58f39b779651d9c9",
-      "current_head_validation": "pending_on_final_documented_head",
-      "latest_artifact_id": 17334205556,
-      "latest_supply_chain_artifact_id": 17333462548,
-      "latest_source_artifact_id": 17333547219,
-      "latest_diagnostics_artifact_id": 17333378572,
-      "previous_artifact_hashes_not_reused_for_new_head": true,
-      "independent_review": "pending",
+      "last_failed_sha": "4211efbef4b85b3e330995e3a82b6b21dff7987a",
+      "last_android_run_id": 50579446833,
+      "last_android_result": "FAILED_2_OF_943_FULL_UNIT_TESTS",
+      "failures": [
+        "ConversationSwitchCoordinatorTest.replyFinallyCompletesBeforeConversationSaveStarts",
+        "ConversationSwitchCoordinatorTest.failedSaveIsReturnedAfterReplyHasBeenJoined"
+      ],
+      "repair_commit": "839dd0c292f5380ffdc69206d9ea0a02e51896ee",
+      "repair": "Tests now launch the cancellation-only reply with CoroutineStart.UNDISPATCHED; production coordinator unchanged.",
+      "current_head_validation": "QUEUED",
+      "runs": {
+        "android": 50582433014,
+        "process_death": 50582433082,
+        "docs": 50582433006,
+        "continuity": 50582433009
+      },
+      "independent_review": "INCOMPLETE_FIRECRAWL_CREDIT_LIMIT; manual review continues",
       "owner_device_acceptance": "pending",
-      "build380_signing_compatibility": "unverified",
-      "current_head_sha_before_ledger_sync": "6d6360698a17dd6183095201594ae8f994b9b740"
+      "build380_signing_compatibility": "unverified"
     },
-    "code_head": "1bb7a688052d2cb14a1bbdfbd69bd7ef0759264d"
+    "code_head": "839dd0c292f5380ffdc69206d9ea0a02e51896ee"
   }
 }

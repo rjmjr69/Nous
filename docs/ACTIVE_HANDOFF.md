@@ -1,3 +1,33 @@
+## Live checkpoint — 2026-12-20 04:15:46 UTC
+
+**Active candidate:** PR [#245](https://github.com/rjmjr69/Nous/pull/245), branch `fix/build391-model-download-safety`. Current code/test head before this documentation checkpoint: `839dd0c292f5380ffdc69206d9ea0a02e51896ee`; base main `40a2357c6f42c8086fbd89515502a6fa19c1250c`. Draft; not merged.
+
+### Latest exact-head findings
+- Candidate head `4211efbef4b85b3e330995e3a82b6b21dff7987a`: compiler fix changed the local import result from `val` to `var`; Full/Lite compilation advanced into tests.
+- Android CI run [50579446833](https://github.com/rjmjr69/Nous/actions/runs/50579446833) failed: Full unit tests completed 943 tests with 2 failures in `ConversationSwitchCoordinatorTest`: `replyFinallyCompletesBeforeConversationSaveStarts` and `failedSaveIsReturnedAfterReplyHasBeenJoined`. These tests launched a cancellation-only child with default scheduled start, then assumed its `finally` block had begun. This is a test setup race, not evidence that the production coordinator is wrong.
+- Process-death/no-replay run [50579446808](https://github.com/rjmjr69/Nous/actions/runs/50579446808): PASS on `4211efb`. Docs hygiene [50579446774](https://github.com/rjmjr69/Nous/actions/runs/50579446774): PASS. Continuity [50579446771](https://github.com/rjmjr69/Nous/actions/runs/50579446771): PASS.
+- Corrective test-only commit `839dd0c292f5380ffdc69206d9ea0a02e51896ee`: the two affected tests now use `CoroutineStart.UNDISPATCHED`, ensuring the reply coroutine reaches `awaitCancellation()` before cancellation. Production coordinator and behavior are unchanged.
+- Fresh exact-head workflows for `839dd0c`: Android CI [50582433014], continuity [50582433009], docs hygiene [50582433006], and process-death [50582433082] were queued at last observation. No current-head pass or APK is established yet.
+- No APK artifact from the current candidate is verified. Older Build391 artifacts/hashes belong to different SHAs and must not be reused.
+
+### Forensic review status
+The independent Firecrawl Spark-2 review stopped at its credit limit and returned an incomplete partial result. It did not complete live-head reconciliation or a line-level review. Its note that `LocalModelPathCoordinatorTest.kt` was missing was a path-resolution error: the actual test exists at `AetherAI/app/src/test/java/com/aetherai/app/LocalModelPathCoordinatorTest.kt` on `839dd0c`. Do not treat the external partial as a completed audit or as an authoritative failure report. Continue manual exact-source review and obtain a completed independent review if a usable free allocation is available.
+
+### Protected baseline and blockers
+- Build380 remains the owner's protected working installation. No uninstall, overwrite, release or production migration.
+- PR #245 remains Draft and must not merge until exact-current-head Full/Lite tests, lint, APK assembly/size/SBOM, process-death and docs/continuity gates pass; review and owner/device acceptance remain separate.
+- Existing risks under review: LiteRT-LM engine/session teardown serialization, shared model-use/file-mutation lease, bounded HTTPS redirect allowlist, interrupted promotion recovery, stale engine cache invalidation, first-run starter download affordance, explicit owner activation, and signing compatibility with Build380.
+- PR #230 GUI work remains a separate integration lane. Its 37-path overlap with #245 requires selective reconciliation, not wholesale merge. No current-head GUI acceptance is claimed.
+- ADK/Koog remain isolated experiments; no framework migration.
+
+### Next executable actions
+1. Inspect exact-current-head workflows for `839dd0c`; read failure logs if any.
+2. If the two deterministic tests pass, inspect Full/Lite totals, lint, assembly, SBOM/OSV, artifacts, package IDs and signing metadata.
+3. Continue manual line-level audit of #245 and selective #230 integration; keep model download non-activating until owner chooses Use.
+4. Update this handoff and `docs/agent-state.json` on every material milestone; no merge until all gates and owner acceptance are satisfied.
+
+---
+
 # Build381 recovery checkpoint — 2026-12-18
 
 ## Current live checkpoint — 2026-12-20 03:48 UTC
