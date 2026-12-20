@@ -217,6 +217,21 @@ class LocalDeviceProvider(
                 host.lowercase(Locale.ROOT) in STARTER_MODEL_REDIRECT_HOSTS &&
                 (port == -1 || port == 443)
 
+        internal fun resolveStarterModelRedirect(currentUrl: URL, location: String?): URL {
+            require(!location.isNullOrBlank()) {
+                "Model download redirect omitted its destination."
+            }
+            val nextUrl = URL(currentUrl, location)
+            require(
+                nextUrl.userInfo == null &&
+                    nextUrl.ref == null &&
+                    isStarterModelRedirectAllowed(nextUrl.protocol, nextUrl.host, nextUrl.port)
+            ) {
+                "Model download redirect destination is not an approved HTTPS host; download was blocked."
+            }
+            return nextUrl
+        }
+
         private val starterDownloadGate = LocalModelDownloadGate()
 
         /**
@@ -309,15 +324,7 @@ class LocalDeviceProvider(
                             require(redirectCount < 5 && !location.isNullOrBlank()) {
                                 "Model download exceeded the approved redirect limit or omitted Location."
                             }
-                            val nextUrl = URL(requestUrl, location)
-                            require(
-                                nextUrl.userInfo == null &&
-                                    nextUrl.ref == null &&
-                                    isStarterModelRedirectAllowed(nextUrl.protocol, nextUrl.host, nextUrl.port)
-                            ) {
-                                "Model download redirect destination is not an approved HTTPS host; download was blocked."
-                            }
-                            requestUrl = nextUrl
+                            requestUrl = resolveStarterModelRedirect(requestUrl, location)
                             continue
                         }
                         require(responseCode == HttpURLConnection.HTTP_OK) {
