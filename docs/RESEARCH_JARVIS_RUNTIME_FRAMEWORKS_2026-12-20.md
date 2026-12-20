@@ -243,3 +243,72 @@ ADK can be promoted only if:
 **Proceed with an isolated ADK Kotlin 2.2.0 compatibility spike. Do not migrate Jarvis or merge framework dependencies yet.** Keep NOUS's current engine, Free Only policy, owner authority, tools, task store and app UI intact until the spike proves measurable benefit without regressions.
 
 The earlier PR #246 external-agent identity registry remains a provisional branch candidate. Reconcile it against this layered design before merging or wiring it into the runtime. Prefer AppAuth/Custom Tabs for OAuth identity and the official A2A/MCP SDKs for agent/tool interoperability. The WebView cookie-presence helper must never be used as authentication and should be removed or demoted to a non-authoritative UX hint during follow-up review.
+
+
+
+## 11. Broader candidate scan — do not stop at ADK
+
+### JetBrains Koog 1.4.0
+
+Koog is a serious comparison candidate, not dismissed. It is a Kotlin Multiplatform agent framework with an Android source target, graph strategies, model-provider abstractions, persistence features, MCP and A2A integrations. The 1.4.0 release is stable for its core surface, but some interoperability modules/features are marked beta and its future feature roadmap for Android/non-Spring use cases is uncertain. PR #248 tests only the published stable core and a no-model graph construction against the exact NOUS build. If it passes, compare dependency/DEX/APK size, Android target support, runtime behavior and maintenance guarantees against ADK.
+
+### Kiora 0.3.0-SNAPSHOT
+
+Kiora is an unusually relevant Android-first Kotlin research project. Its core separates ModelPort, AgentTool, ToolAuthorizer, ModelRequestPolicy, SessionStore and ToolEffectVerifier; it includes session-tree/branch concepts, task queues, interrupted-action handling and an A2A connector. These patterns overlap with capabilities NOUS is building and are worth learning from. However, the current repository has no stable release or established Maven Central artifact, a very small maintainer/community footprint, and a JSONL session store that is not suitable for private NOUS data without encryption. Study the code and tests; do not add a snapshot dependency to production.
+
+### LangGraph4j 1.9.14
+
+LangGraph4j is a mature MIT-licensed Java 17 graph runtime with checkpoint/saver abstractions and async execution. It may be technically embeddable in a JVM Android app, but it does not provide an Android target and its transitive/runtime footprint must be measured. Keep it as a fallback benchmark if ADK/Koog dependency compatibility or maintenance is poor; do not assume server/JVM compatibility implies Android support.
+
+### Spring AI Agent
+
+Spring AI Agent is an experimental Spring-centric graph/agent project. It may be useful for a remote NOUS worker service but is not the first choice for an in-process Android runtime. Keep server-side frameworks separate from the local Jarvis runtime.
+
+### AgentFlow and similar native experiments
+
+Early C++20/JNI agent runtimes can be interesting for local inference and constrained devices, but the candidate found in this scan has no stable release and a very small project footprint. Native code, ABI coverage, build toolchain, memory and APK-size costs make it a research-only option at present.
+
+### Existing NOUS engine remains a candidate
+
+NOUS already has a Kotlin tool runtime, allowlisted tool registry, provider router, task/job store, checkpoints, approvals, idempotency and verification. A new framework is justified only if it reduces maintenance or adds useful durable graph/subagent capability without duplicating these systems. The baseline to beat is the current NOUS runtime, not an empty application.
+
+## 12. Source audit: reuse existing NOUS identity and persistence
+
+A source-level audit of current main found these existing components:
+- SecureKeyVault uses Tink AES-256-GCM and Android Keystore-backed key management.
+- LinkedProviderAccount data is already encrypted by the vault.
+- ProviderAccountLinker already contains a provider-specific OpenRouter PKCE flow.
+- AgentJobStore and AgentTaskCheckpointStore already provide durable owner task/job state and recovery.
+- MCP Kotlin client 0.16.0 is already in the app.
+
+Therefore, do not create a second credential vault or second task-recovery authority. Before adopting the new ExternalAgentSessionStore, determine whether provider account identity belongs in the existing encrypted LinkedProviderAccount record and whether remote A2A contextId/taskId belongs in AgentJobRecord/checkpoints. Keep a separate session registry only if a concrete cross-task account/session mapping cannot be represented safely in those existing stores.
+
+### OpenRouter identity findings
+
+OpenRouter's official OAuth PKCE exchange response includes an API key and a user_id. Current NOUS code currently extracts the key but discards user_id, and the MainActivity flow labels the linked OpenRouter account with the Google identity badge. That is not a reliable account-identity record. Preserve the user_id as a privacy-preserving issuer+subject hash; never use the API key itself as identity. Keep the API key encrypted in the existing vault.
+
+The current validateOAuthState implementation trims values and uses ordinary string equality. Replace this with exact constant-time byte comparison and tests for whitespace/case/normalization changes before relying on the flow. The app uses an aetherai:// callback; the current OpenRouter PKCE guide documents HTTPS or localhost callback patterns, so custom-scheme support must be verified with the provider and on Android rather than assumed.
+
+AppAuth-Android is appropriate for standard OAuth/OIDC providers using native-app browser authorization and PKCE. It should not blindly replace OpenRouter's provider-specific PKCE flow, which mints an OpenRouter API key and returns provider-specific data. Keep provider adapters distinct.
+
+Follow-up: [issue #249 — OpenRouter PKCE identity and Free Only hardening](https://github.com/rjmjr69/Nous/issues/249).
+
+## 13. Free-only routing: preserve existing safeguards
+
+NOUS already has meaningful OpenRouter Free Only safeguards: model billing-tier checks, zero-priced provider allowlists, BYOK-disabled confirmation, paid-spend checks and a quota manager for :free model IDs. Preserve these; do not replace them with a framework's model selection defaults.
+
+OpenRouter's live Models API includes the openrouter/free router alias with zero prompt/completion pricing. The official router selects from currently available free models and filters for requested features such as tool calling and structured outputs. Its selected model must be recorded in diagnostics. Specific :free model variants have a 20 RPM / 50 requests per day cap without a credit purchase; the 1,000/day tier requires buying credits, which NOUS must never require or recommend. Failed attempts count toward the cap. Other zero-priced models may have different account/provider limits.
+
+The current NOUS quota reservation path explicitly covers model IDs ending in :free; the openrouter/free router alias is separately classified as zero-priced and relies on provider-side account-rate-limit handling. Confirm the alias's exact daily quota semantics and extend local quota handling if it consumes the same daily allowance. Never rotate to paid models when a free route is unavailable.
+
+## 14. Live implementation status
+
+- PR #246 — encrypted external-agent session metadata foundation, Draft. Process-death/no-replay, docs hygiene and continuity passed on its latest validated head; Full/Lite Android build remains pending. Independent review and owner-device acceptance are not present.
+- PR #247 — ADK Kotlin 2.2.0 core-only spike, Draft. Initial test-only import error was corrected; exact-head Full/Lite CI is running. No production migration.
+- PR #248 — Koog 1.4.0 stable-core comparison spike, Draft. Docs hygiene passed; exact-head Full/Lite CI is running.
+- Issue #249 — OpenRouter PKCE identity and Free Only hardening follow-up.
+- Build380 remains protected and installed. No framework PR is merged, and no new APK is being offered as an owner upgrade.
+
+## 15. Updated decision
+
+Continue side-by-side evaluation of ADK and Koog against the current NOUS runtime. Treat Kiora as a high-value architecture reference, LangGraph4j as a JVM fallback benchmark, and Spring AI Agent/OpenHands as remote-service options rather than default Android dependencies. No framework is selected until exact-head CI, dependency and APK/DEX measurements, security review, Free Only tests, process-death tests and device acceptance demonstrate a net benefit.
