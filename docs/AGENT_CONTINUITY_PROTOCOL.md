@@ -169,3 +169,9 @@ A session is not handoff-ready until:
 - the next action is executable without asking the owner to repeat context.
 
 **If an agent has insufficient time, it must stop at a safe checkpoint and write the handoff before doing more speculative work.**
+
+
+## Jarvis framework research gate — 2026-12-20
+
+Before introducing a new agent runtime, identity/session framework or interoperability protocol, consult [Jarvis runtime framework research](RESEARCH_JARVIS_RUNTIME_FRAMEWORKS_2026-12-20.md). Prefer mature Android-native SDKs and open standards over custom replacements, but do not blindly adopt them. NOUS remains Jarvis and the trusted control plane. Keep framework spikes isolated from main, Build380/Build391 and unrelated workstreams. No framework may bypass Free Only, provider routing, owner authorization, scoped approvals, trusted tool dispatch, independent verification, encrypted persistence or process-death no-replay. Record exact dependency versions and validate Full/Lite size, compatibility, security and physical-device behavior before integration.
+
