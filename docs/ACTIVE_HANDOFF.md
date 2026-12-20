@@ -1,3 +1,45 @@
+# Latest live checkpoint — 2026-12-20 Jarvis framework and identity research
+
+**Branch head before this handoff commit:** `32d23f0a706782251576bff3615367cfa7d445e1`  
+**Main base last verified:** `40a2357c6f42c8086fbd89515502a6fa19c1250c`  
+**Product direction:** NOUS remains Jarvis. Free-first. Research/test established systems before building replacements; frameworks are subordinate and replaceable.
+
+## Research and implementation workstreams
+
+- Research record: [RESEARCH_JARVIS_RUNTIME_FRAMEWORKS_2026-12-20.md](RESEARCH_JARVIS_RUNTIME_FRAMEWORKS_2026-12-20.md). The source audit and candidate comparison are documented here and in the linked design/governance docs.
+- PR #246: [persistent external-agent identity foundation](https://github.com/rjmjr69/Nous/pull/246), Draft, head `59b73e7bb070f2aefb876489e6f3575a943aee78` before this documentation-only update. Process-death/no-replay run 50571175840 passed; docs hygiene 50571175866 passed; agent continuity 50571175839 passed; Full/Lite run 50571175842 was still in progress at last poll. No independent review.
+- PR #247: [ADK Kotlin 2.2.0 compatibility spike](https://github.com/rjmjr69/Nous/pull/247), Draft, head `1d7f3d429bf84a047d1a428e9563e6f0dda9aced`. Docs hygiene 50571634478 passed. Initial test-only import error was corrected; Full/Lite run 50571634487 was still in progress at last poll.
+- PR #248: [Koog 1.4.0 comparison spike](https://github.com/rjmjr69/Nous/pull/248), Draft, head `76a73b6a33abd66293e163e3e80e6f4ecd67ed21`. Docs hygiene 50571611357 passed; Full/Lite run 50571611355 was still in progress at last poll.
+- Issue #249: [OpenRouter PKCE identity and Free Only hardening](https://github.com/rjmjr69/Nous/issues/249).
+
+## Architecture decision
+
+Jarvis outside, replaceable workflow engine inside. NOUS retains OwnerAccessController, Free Only, provider/model routing, Android capability resolution, allowlisted tools, exact-action approvals, AgentJobStore/task checkpoints, SecureKeyVault, independent verification, audit and no-replay recovery. ADK/Koog are only candidate workflow engines; no production migration is approved.
+
+MCP Kotlin client 0.16.0 already exists in NOUS. Use MCP for tools/context and A2A for remote agents. Use AppAuth/Custom Tabs + PKCE for standard OIDC providers. Preserve OpenRouter's provider-specific PKCE flow where needed; do not blindly replace it with AppAuth. Never treat WebView cookies, model output, framework events or remote task IDs as identity/authority.
+
+## Important source-audit findings
+
+- NOUS already has Tink AES-256-GCM / Android Keystore SecureKeyVault, encrypted LinkedProviderAccount storage, ProviderAccountLinker PKCE, AgentJobStore, AgentTaskCheckpointStore and MCP Kotlin client 0.16.0. Avoid duplicate vaults or recovery authorities.
+- OpenRouter's exchange returns user_id, but current NOUS code discards it and labels the account Google. Current OAuth state validation trims and ordinarily compares values; the app callback URI is custom-scheme and not confirmed by the current provider guide. Issue #249 tracks exact state comparison, stable user identity, callback validation and Free Only safeguards.
+- Free Only currently has model-tier, zero-price provider, BYOK-disabled and paid-spend guards. Preserve them. Confirm quota semantics for the openrouter/free alias; the local reservation path currently reserves :free model IDs.
+- Kiora 0.3.0-SNAPSHOT is an architecture reference, not a production dependency. LangGraph4j is JVM-oriented; Spring AI Agent is experimental/server-centric; OpenHands is a remote coding-agent option, not an Android runtime.
+
+## Documentation updated
+
+Research and direction have been synchronized across README, AGENTS.md, ROADMAP, NOUS_PROJECT_MAP, NOUS_AGENT_EXECUTION_DESIGN, ANDROID_AGENT_BRIDGE_RESEARCH, CHATGPT_PROJECT_INSTRUCTIONS, CONTINUITY_RECOVERY_PROTOCOL, AGENT_CONTINUITY_PROTOCOL, INTEGRATION_ACCEPTANCE_POLICY, NOUS_SECURITY_REVIEW_CHECKLIST, PERSISTENT_EXTERNAL_AGENT_IDENTITY, ADR-0001, ACTIVE_HANDOFF and agent-state.json. Dropbox Paper master handoff has a new December 20 checkpoint. These changes remain on the PR #246 branch until reviewed/merged.
+
+## Next actions
+
+1. Recheck exact-head Full/Lite runs on PRs #246, #247 and #248; inspect APK/DEX sizes, dependency trees, SBOM/license/OSV.
+2. Compare ADK and Koog against the current NOUS runtime. Do not pick a framework based only on feature count.
+3. Reconcile PR #246 with the existing encrypted provider-account and job/checkpoint stores; retain only the minimum missing metadata.
+4. Address issue #249's OpenRouter identity/state/callback/quota findings with backward-compatible tests.
+5. Obtain independent security review and owner device acceptance before merging any of these Draft PRs.
+6. Preserve Build380. Do not replace the installed build or claim a new APK is ready.
+
+---
+
 # Latest checkpoint — 2026-12-20 Jarvis framework research and next action
 
 **Current branch head before this handoff commit:** `9f6c8b213f9e2509f216a1827cf136f7848a96b4`  
