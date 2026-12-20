@@ -289,13 +289,24 @@ class LocalDeviceProvider(
                 var connection: HttpURLConnection? = null
                 var cancellationRegistration: DisposableHandle? = null
                 try {
-                    if (target.isFile && target.length() == STARTER_MODEL_SIZE_BYTES &&
-                        sha256Hex(target).equals(STARTER_MODEL_SHA256, ignoreCase = true)
-                    ) {
-                        return@withContext Result.success(
+                    val existingModel = LocalModelPathCoordinator.withModelMutation(target.absolutePath) {
+                        val backup = File(modelDirectory, "$STARTER_MODEL_FILE_NAME.previous")
+                        if (!target.exists() && backup.exists()) {
+                            LocalEngineHolder.unloadAndWait(target.absolutePath)
+                        }
+                        check(recoverModelPromotionBackup(target)) {
+                            "An interrupted model replacement could not be recovered safely."
+                        }
+                        if (target.isFile && target.length() == STARTER_MODEL_SIZE_BYTES &&
+                            sha256Hex(target).equals(STARTER_MODEL_SHA256, ignoreCase = true)
+                        ) {
                             LocalModelFileInfo(target.name, target.absolutePath, target.length())
-                        )
+                        } else {
+                            null
+                        }
                     }
+                    if (existingModel != null) return@withContext Result.success(existingModel)
+
                     // Keep any previously installed model intact until the new file is fully verified.
                     val freeBytes = android.os.StatFs(context.filesDir.absolutePath).availableBytes
                     require(freeBytes >= STARTER_MODEL_SIZE_BYTES + 512L * 1024L * 1024L) {
@@ -390,23 +401,21 @@ class LocalDeviceProvider(
                     "The connection became metered during download. The partial file was discarded."
                 }
 
-                // Stage the old model only after the replacement is complete and hash-verified.
-                // If promotion fails, restore the previous file before returning an error.
-                val backup = File(modelDirectory, "$STARTER_MODEL_FILE_NAME.previous")
-                if (backup.exists()) check(backup.delete()) { "A stale model backup could not be cleared." }
-                val hadPrevious = target.exists()
-                if (hadPrevious) check(target.renameTo(backup)) {
-                    "The existing model could not be safely staged for replacement."
+                // Promote only after byte-count and SHA-256 verification. The shared model
+                // lease waits for active inference and the native Engine before touching the file.
+                val promoted = LocalModelPathCoordinator.withModelMutation(target.absolutePath) {
+                    LocalEngineHolder.unloadAndWait(target.absolutePath)
+                    promoteVerifiedModelFile(partial, target)
                 }
-                val promoted = partial.renameTo(target)
                 if (!promoted) {
-                    val restored = restorePreviousModelAfterFailedPromotion(backup, target, hadPrevious)
-                    if (!restored) {
-                        error("Verified model could not be promoted, and the previous model could not be restored automatically. Recovery copy remains at ${backup.absolutePath}.")
+                    val recovered = LocalModelPathCoordinator.withModelMutation(target.absolutePath) {
+                        recoverModelPromotionBackup(target)
+                    }
+                    if (!recovered) {
+                        error("Verified model could not be promoted, and the previous model could not be restored automatically. Recovery copy remains at ${File(modelDirectory, "$STARTER_MODEL_FILE_NAME.previous").absolutePath}.")
                     }
                     error("Verified model could not be promoted; the previous model was restored.")
                 }
-                if (hadPrevious) backup.delete()
                 withContext(kotlinx.coroutines.Dispatchers.Main.immediate) {
                     onProgress(STARTER_MODEL_SIZE_BYTES, STARTER_MODEL_SIZE_BYTES)
                 }
