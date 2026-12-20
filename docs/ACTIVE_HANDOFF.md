@@ -1,3 +1,29 @@
+# Latest checkpoint — 2026-12-20 Jarvis framework research and next action
+
+**Current branch head before this handoff commit:** `9f6c8b213f9e2509f216a1827cf136f7848a96b4`  
+**Research:** [Jarvis runtime framework research](RESEARCH_JARVIS_RUNTIME_FRAMEWORKS_2026-12-20.md) committed.  
+**Product:** NOUS remains Jarvis; free-first. Framework research is explicitly open-minded, but any framework is subordinate to the NOUS trusted control plane.
+
+## Research outcome
+
+- ADK Kotlin 2.2.0 (Apache-2.0; released 2026-12-18) is the leading Android-native workflow-engine candidate.
+- Existing NOUS dependency already includes MCP Kotlin client 0.16.0.
+- A2A Java SDK documents an Android HTTP client for remote-agent tasks.
+- AppAuth-Android + Custom Tabs + PKCE is preferred for provider OAuth/OIDC; WebView cookies are not identity.
+- LangGraph, AutoGen and OpenAI Agents SDK are useful references for checkpoint/session patterns; OpenHands is a possible remote coding agent, not the local Android Jarvis runtime.
+
+## Non-negotiable architecture
+
+Jarvis remains product, policy and trusted control plane. ADK may be evaluated only behind a replaceable adapter. NOUS continues to own OwnerAccessController, Free Only, model/provider routing, Android capability resolution, tool allowlists, exact-action approval grants, task/job stores, encrypted persistence, verification, audit and recovery. No arbitrary shell/filesystem EnvironmentToolset. ADK RoomSessionService is not assumed encrypted.
+
+## Next work
+
+Create an isolated ADK Kotlin 2.2.0 spike. Test core-only dependency compatibility against NOUS's AGP/Kotlin/KSP/JDK/minSdk/compileSdk and MCP 0.16.0. Then test deterministic workflows, one harmless existing tool through the NOUS dispatcher, a fake-model adapter to the current router, Free Only enforcement, encrypted session persistence, process-death no-replay, Full/Lite size, SBOM/OSV and physical-device behavior. Do not modify main or disturb Build380/Build391/GUI workstreams.
+
+PR #246 remains provisional and must be reconciled with AppAuth/MCP/A2A before any runtime wiring or merge. Exact-head checks and independent security review remain mandatory.
+
+---
+
 # New owner direction — Jarvis framework research and free-first policy — 2026-12-20
 
 **Product direction:** NOUS is Jarvis. Research established frameworks rather than reflexively building a new one, but never let a framework redefine Jarvis or bypass NOUS authority.
