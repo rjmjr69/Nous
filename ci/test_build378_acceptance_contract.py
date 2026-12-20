@@ -60,6 +60,13 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         holder = source("AetherAI/app/src/full/java/com/aetherai/app/data/LocalEngineHolder.kt")
         self.assertIn("Engine(EngineConfig(modelPath = modelPath, backend = backend))", holder)
         self.assertNotIn("maxNumTokens = 2048", holder)
+    def test_debug_app_name_uses_source_resource_not_res_value(self):
+        gradle = source("AetherAI/app/build.gradle.kts")
+        self.assertNotIn('resValue("string", "app_name", "NOUS Test")', gradle)
+        debug_name = ROOT / "AetherAI/app/src/debug/res/values/strings.xml"
+        self.assertTrue(debug_name.exists(), "debug app name must be declared in a source resource")
+        if debug_name.exists():
+            self.assertIn('<string name="app_name">NOUS Test</string>', debug_name.read_text(encoding="utf-8"))
     def test_candidate_build_identity_is_build391_and_preserves_build381_recovery_base(self):
         gradle = source("AetherAI/app/build.gradle.kts")
         changelog = source("AetherAI/BUILD391_CHANGELOG.md")
