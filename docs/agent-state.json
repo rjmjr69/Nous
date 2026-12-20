@@ -2117,7 +2117,6 @@
     "changes": [
       "After exact size/SHA verification, initialize the Full LiteRT-LM engine and run one local-only smoke prompt through LocalDeviceProvider; only a non-empty response persists the model path and enables existing local fallback.",
       "If runtime initialization fails, leave the model inactive and report the failure.",
-      "Manual Use on imported models also enables the existing local fallback preference.",
       "Remove unsupported Gemma/Qwen model IDs from selectable local model presets; keep Auto-Detect Installed Model.",
       "Explicitly label remaining guide catalog entries import-only and correct the Qwen3 starter identity, filename and 347 MB size.",
       "Add regression coverage for the local model picker.",
