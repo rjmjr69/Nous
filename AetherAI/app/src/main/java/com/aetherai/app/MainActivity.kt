@@ -10239,9 +10239,6 @@ exportTarget?.let { (chatTitle, chatMessages) ->
 
     if (showLocalModelGuideDialog) {
         val hwReport = remember { LocalDeviceProvider.inspectHardware(context) }
-        val recommendedSpec = remember(hwReport.totalRamMb) {
-            LocalDeviceProvider.recommendedTierForDevice(hwReport.totalRamMb)
-        }
         val freeStorageBytes = remember {
             runCatching { android.os.StatFs(context.filesDir.absolutePath).availableBytes }.getOrDefault(0L)
         }
@@ -10286,7 +10283,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                         Text("Chipset: ${hwReport.socSummary}", color = OnInk, fontSize = 12.sp)
                         Text("RAM: ${hwReport.availableRamMb} MB free / ${hwReport.totalRamMb} MB total", color = OnInk, fontSize = 12.sp)
                         Text("Free App Storage: ${LocalDeviceProvider.formatByteSize(freeStorageBytes)}", color = OnInk, fontSize = 12.sp)
-                        Text("Best Fit Tier: ${recommendedSpec.name} (${recommendedSpec.approxSizeLabel})", color = Cyan, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Verified Starter: Qwen3 0.6B INT4 · 347 MB", color = Cyan, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
 
                     Text(
@@ -10335,49 +10332,13 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                         )
                     }
 
-                    Text("Supported Model Sizes & RAM Requirements", color = OnInk, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-
+                    Text("Available Model Downloads", color = OnInk, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     Text(
-                        "Download availability: Qwen3 0.6B INT4 is the only model with a verified in-app Download action. Every other model below is reference guidance only; bring your own compatible .litertlm file using Import. NOUS does not provide download links for those entries.",
+                        "Qwen3 0.6B INT4 is the only model with a verified direct Download action in NOUS. Other model downloads are not listed because NOUS does not have verified direct sources for them. If you already have a compatible .litertlm file, use Import; NOUS checks its format, size and storage requirements before installation.",
                         color = Muted,
                         fontSize = 11.sp,
                         lineHeight = 15.sp
                     )
-                    LocalDeviceProvider.recommendedCatalog.forEach { tier ->
-                        val isRecommended = tier.id == recommendedSpec.id
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .background(
-                                    if (isRecommended) LocalNousUi.current.highlightColor else Ink,
-                                    RoundedCornerShape(10.dp)
-                                )
-                                .padding(10.dp),
-                            verticalArrangement = Arrangement.spacedBy(3.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Text(
-                                    text = if (isRecommended) "${tier.name} ★ Recommended" else tier.name,
-                                    color = if (isRecommended) Cyan else OnInk,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                Text(
-                                    text = tier.approxSizeLabel,
-                                    color = Cyan,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
-                            Text("Min RAM: ${tier.minTotalRamGb} GB+ · ${tier.capabilities}", color = OnInk, fontSize = 11.sp)
-                            Text("Ideal for: ${tier.bestFor}", color = Muted, fontSize = 11.sp)
-                        }
-                    }
 
                     Text(
                         "2 Important Rules Before Installing:\n• Temporary 2× Disk Space: Importing copies your download into NOUS's private vault—delete the copy in Downloads afterward to free space.\n• 30% RAM Rule: Keep model size under ~30% of total phone RAM so Android keeps the app responsive.",
