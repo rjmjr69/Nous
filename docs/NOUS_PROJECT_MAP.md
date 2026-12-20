@@ -1,3 +1,11 @@
+# Architecture research update — 2026-12-20
+
+NOUS's product identity remains Jarvis. A framework may be adopted only as a replaceable execution substrate beneath the NOUS trusted control plane. NOUS retains provider routing, Free Only enforcement, owner access, capability discovery, approval grants, trusted tool dispatch, independent verification, task recovery, memory/privacy policy and UI.
+
+The current leading framework candidate is Google ADK Kotlin 2.2.0; this is research, not a production dependency decision. MCP Kotlin client 0.16.0 is already present and remains the tool/context protocol. A2A is the remote-agent protocol. AppAuth/Custom Tabs + PKCE is the native OAuth/OIDC path. See [Jarvis runtime framework research (2026-12-20)](RESEARCH_JARVIS_RUNTIME_FRAMEWORKS_2026-12-20.md) for the comparison, free-first assessment, known risks and staged test plan.
+
+---
+
 # NOUS Project Map
 
 **Structure review:** 2026-12-15  
