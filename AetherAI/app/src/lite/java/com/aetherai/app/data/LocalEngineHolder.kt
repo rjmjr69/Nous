@@ -12,6 +12,9 @@ object LocalEngineHolder {
 
     fun unload() = Unit
 
+    /** Lite has no native inference engine, so there are no handles to await before file deletion. */
+    suspend fun unloadAndWait(modelPath: String? = null) = Unit
+
     suspend fun getOrInitialize(
         context: Context,
         modelPath: String,
