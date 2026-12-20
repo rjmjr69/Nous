@@ -30,3 +30,8 @@
 - Expand Response text: smaller/larger/reset actions are visible and the mode list collapses.
 - Dismiss the menu: both groups reset to collapsed.
 - Verify the menu remains usable at 200% font scale and on a 360dp-wide display.
+
+## Integration repair note
+
+- Integration review found the `Header` composable declaration had been dropped from the Build392 source during the earlier GUI branch split. Restored the `@Composable private fun Header(title: String, ...)` declaration in this branch without changing its existing workspace-menu behavior.
+- This is a source-correctness repair only. Full/Lite Gradle tests, Kotlin compilation, lint, R8, APK assembly and physical-device acceptance are still required before merge or release.
