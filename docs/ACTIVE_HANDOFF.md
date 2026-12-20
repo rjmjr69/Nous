@@ -1,3 +1,38 @@
+## Live checkpoint — 2026-12-20 04:47:39 UTC
+
+**PR #245:** branch `fix/build391-model-download-safety`; code candidate SHA before this ledger commit `f17a8092b8aa40fdcf304dd079b1792ba69f4d67`; base `main` at `40a2357c6f42c8086fbd89515502a6fa19c1250c` (123 ahead, 0 behind). Draft; not merged.
+
+### Exact-head workflow observations for f17a809
+- Android CI [50582544546](https://github.com/rjmjr69/Nous/actions/runs/50582544546): IN PROGRESS.
+- Process-death/no-replay [50582544574](https://github.com/rjmjr69/Nous/actions/runs/50582544574): IN PROGRESS.
+- Docs hygiene [50582544558](https://github.com/rjmjr69/Nous/actions/runs/50582544558): SUCCESS.
+- Continuity [50582544588](https://github.com/rjmjr69/Nous/actions/runs/50582544588): FAILED because the prior state checkpoint had a candidate/check SHA alignment error and used `passed` instead of the validator's allowed `success` status. This is a ledger schema error. This checkpoint aligns candidate/check SHA to `f17a809` and uses allowed status tokens; a fresh continuity run must validate it.
+
+### Code evidence
+- `4211efb` fixed the compiler error in `LocalDeviceProvider.kt`.
+- `839dd0c` changed only the two conversation-switch test launch modes to `CoroutineStart.UNDISPATCHED`; production `ConversationSwitchCoordinator` is unchanged.
+- Process-death passed on `4211efb`; latest process-death on `f17a809` is still running.
+- No current-head APK is verified.
+
+### Manual source-review findings
+- Full engine serializes native operations on its owner dispatcher; failed cancellation/close leaves the session poisoned and causes `unloadAndWait` to fail closed rather than deleting a model still in use.
+- A process-wide model-use/mutation mutex spans inference and model-file promotion/deletion. Downloads are staged separately; only the verified promotion phase takes the model mutation lease, so an existing model can continue serving while bytes download.
+- Starter download disables automatic redirects, manually caps redirects at five, enforces HTTPS and an exact host/port allowlist, pins expected byte count and SHA-256, captures the Android Network used for the transfer, and rechecks network identity/metering before promotion.
+- Remaining manual checks: import/delete/recovery call-site coverage, first-run direct-download UX and persistent cancel/progress behavior, signing/package compatibility, and Galaxy S23 runtime acceptance.
+
+### GUI branch #230
+Current head `d6f4447277fe909b122c049ecd0437afb94d9c1e` is Draft and has exact-head green Android CI [50418837431], process-death [50418837555], docs [50418837427], and continuity [50418837489]. This is branch-level evidence only; its 63-file change set overlaps PR #245 and requires selective integration. Its phone capability registry labels SMS inbox access as high sensitivity and requires Android default Assistant role plus READ_SMS; SMS sending uses system composer/notification reply rather than direct SEND_SMS. Review of the manifest and phone action guard remains required before integration.
+
+### External forensic review
+Firecrawl Spark-2 returned an incomplete review and stopped at its credit limit. It did not complete exact-head reconciliation. One reported missing test was a path-resolution mistake: `LocalModelPathCoordinatorTest.kt` exists at `AetherAI/app/src/test/java/com/aetherai/app/LocalModelPathCoordinatorTest.kt`. Treat that agent output as incomplete and continue manual review.
+
+### Next actions
+1. Verify continuity on this corrected ledger head and inspect the still-running Android/process-death jobs.
+2. If tests pass, verify APK metadata, hashes, signing and supply-chain artifacts from the exact current source SHA.
+3. Continue manual source review and selective #230 GUI integration; preserve Build380 and do not merge while any gate or owner acceptance is outstanding.
+
+---
+
 ## Live checkpoint — 2026-12-20 04:46:56 UTC
 
 **Active candidate:** PR #245, branch `fix/build391-model-download-safety`, current code/docs head `da65639d13be72228c2596f8f5927d10bd0fb47d`, base main `40a2357c6f42c8086fbd89515502a6fa19c1250c` (122 ahead, 0 behind). Draft, not merged.
