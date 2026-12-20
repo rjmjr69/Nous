@@ -131,6 +131,23 @@ class ExternalAgentSessionStoreTest {
                 expiresAtMillis = now + 60_000L)
         }
     }
+    @Test
+    fun webViewCookiePresenceOnlyOffersPromptForUnlockedOwner() {
+        assertTrue(AgentBrowserSessionPolicy.shouldOfferReturnPrompt(true, true))
+        assertFalse(AgentBrowserSessionPolicy.shouldOfferReturnPrompt(false, true))
+        assertFalse(AgentBrowserSessionPolicy.shouldOfferReturnPrompt(true, false))
+    }
+
+    @Test
+    fun browserSessionHintsAcceptOnlyCleanHttpsOrigins() {
+        assertEquals("https://agent.example.test", AgentBrowserSessionPolicy.canonicalHttpsOrigin("https://agent.example.test/"))
+        assertEquals("https://agent.example.test:8443", AgentBrowserSessionPolicy.canonicalHttpsOrigin("https://agent.example.test:8443"))
+        assertNull(AgentBrowserSessionPolicy.canonicalHttpsOrigin("http://agent.example.test"))
+        assertNull(AgentBrowserSessionPolicy.canonicalHttpsOrigin("https://user:pass@agent.example.test"))
+        assertNull(AgentBrowserSessionPolicy.canonicalHttpsOrigin("https://agent.example.test/path"))
+        assertNull(AgentBrowserSessionPolicy.canonicalHttpsOrigin("https://agent.example.test/?token=secret"))
+    }
+
 }
 
 private class SessionTestPreferences : SharedPreferences {
