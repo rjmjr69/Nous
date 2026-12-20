@@ -10539,12 +10539,24 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                         fontSize = 12.sp
                     )
                     Text(
-                        "You can import a quantized .litertlm model file (such as Gemma 3 1B, Gemma 4 E2B, or Qwen 3 0.6B) to run AI directly on your phone's NPU/GPU, or read why it's useful first.",
+                        "Start with the free 347 MB Qwen3 starter model (no API key or account), or import a model you already have. The download is verified and will not activate local AI until you explicitly choose Use.",
                         color = OnInk,
                         fontSize = 12.sp,
                         lineHeight = 17.sp
                     )
                     Button(
+                        enabled = LocalEngineHolder.isAvailable,
+                        onClick = {
+                            markLocalSetupPromptHandled()
+                            showLocalModelGuideDialog = true
+                            showStarterDownloadConfirm = true
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("Download Starter Model · 347 MB", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                    OutlinedButton(
                         onClick = {
                             markLocalSetupPromptHandled()
                             importLocalModelLauncher.launch(arrayOf("*/*"))
@@ -10552,38 +10564,16 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(10.dp)
                     ) {
-                        Text("Import .litertlm Model File Now", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Import an Existing .litertlm Model", color = Cyan, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     }
-                    OutlinedButton(
+                    TextButton(
                         onClick = {
                             markLocalSetupPromptHandled()
                             showLocalModelGuideDialog = true
                         },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(10.dp)
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Model Sizes & Device Requirements Guide", color = Cyan, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                    }
-                    OutlinedButton(
-                        onClick = {
-                            markLocalSetupPromptHandled()
-                            showLocalAiAdvantagesDialog = true
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Text("See Advantages of On-Device NPU / GPU AI", color = OnInk, fontSize = 13.sp)
-                    }
-                    OutlinedButton(
-                        onClick = {
-                            markLocalSetupPromptHandled()
-                            selectedProvider = "local_device"
-                            showSettings = true
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Text("Adjust Local AI Settings", color = OnInk, fontSize = 13.sp)
+                        Text("Model sizes and device requirements", color = Muted, fontSize = 12.sp)
                     }
                 }
             },
