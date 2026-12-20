@@ -10,7 +10,6 @@
 - Before this repair, Qwen download success refreshed the file list but deliberately left the file unselected and local fallback disabled. It told the owner to visit Settings and tap **Use**.
 - The repair now initializes the existing Full LiteRT-LM engine after the verified download and runs one short local-only smoke prompt. Only a non-empty inference response persists the model path and enables the existing local fallback route. If initialization or inference fails, it leaves the model inactive, reports the actual failure and unloads the Engine in non-cancellable cleanup.
 - Exact-head Android run `50655814528` caught two compiler defects in the first patch: the imported-model Use row referenced localFallbackEnabled outside its Compose binding scope, and the download-result handler lacked two closing braces. Both defects are corrected at `fb74b5c`; do not reuse the failed build.
-- The manual **Use** action now enables local fallback too.
 - The selectable local model picker no longer lists unimplemented Gemma/Qwen IDs. The model guide now states that Qwen3 0.6B INT4 is the sole verified direct download; all other guide entries are import-only reference information. The Qwen row's name, exact filename and size now match the pinned 347 MB artifact.
 - Added a regression test for the local model picker.
 
@@ -172,7 +171,7 @@ The independent Firecrawl Spark-2 review stopped at its credit limit and returne
 ### Next executable actions
 1. Inspect exact-current-head workflows for `839dd0c`; read failure logs if any.
 2. If the two deterministic tests pass, inspect Full/Lite totals, lint, assembly, SBOM/OSV, artifacts, package IDs and signing metadata.
-3. Continue manual line-level audit of #245 and selective #230 integration; keep model download non-activating until owner chooses Use.
+3. Continue manual line-level audit of #245 and selective #230 integration; the verified Qwen3 starter now activates its local fallback only after a successful local smoke inference, with no manual Settings → Use step.
 4. Update this handoff and `docs/agent-state.json` on every material milestone; no merge until all gates and owner acceptance are satisfied.
 
 ---
