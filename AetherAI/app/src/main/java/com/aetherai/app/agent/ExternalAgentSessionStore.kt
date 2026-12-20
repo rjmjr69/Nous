@@ -183,7 +183,8 @@ class ExternalAgentSessionStore(
         identity.validate(now)
         val ownerId = requireOwnerProfile()
         val canonicalOrigin = canonicalHttpsOrigin(origin)
-        require(remoteSessionRef.length <= MAX_REMOTE_REF)
+        require(remoteSessionRef.length <= MAX_REMOTE_REF &&
+            (remoteSessionRef.isBlank() || remoteSessionRef.matches(Regex("[A-Za-z0-9._:-]{1,512}"))))
         require(linkedTaskId.length <= MAX_TASK_ID)
         require(expiresAtMillis > now && expiresAtMillis - now <= MAX_TTL_MILLIS)
         val records = read()
@@ -312,7 +313,8 @@ class ExternalAgentSessionStore(
         require(record.accountKeyHash.matches(Regex("[a-f0-9]{64}")))
         require(record.accountLabel.isNotBlank() && record.accountLabel.length <= MAX_LABEL)
         require(canonicalHttpsOrigin(record.origin) == record.origin)
-        require(record.remoteSessionRef.length <= MAX_REMOTE_REF)
+        require(record.remoteSessionRef.length <= MAX_REMOTE_REF &&
+            (record.remoteSessionRef.isBlank() || record.remoteSessionRef.matches(Regex("[A-Za-z0-9._:-]{1,512}"))))
         require(record.linkedTaskId.length <= MAX_TASK_ID)
         require(record.createdAtMillis > 0 && record.updatedAtMillis >= record.createdAtMillis)
         require(record.expiresAtMillis > record.createdAtMillis &&
