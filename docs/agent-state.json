@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-20T18:30:00Z",
+  "updated_at_utc": "2026-12-20T18:35:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -50,28 +50,28 @@
         "status": "pending",
         "head_sha": "ad811145d6d768cccddc74b35217ed14957053fd",
         "run_id": null,
-        "note": "Gemma download size corrected against the exact Hugging Face .litertlm file; this exact source head requires fresh validation."
+        "note": "Latest exact branch head adds regression coverage for the verified 700 MB Gemma .litertlm artifact; fresh validation required."
       },
       {
         "name": "Process-death/no-replay",
         "status": "pending",
         "head_sha": "ad811145d6d768cccddc74b35217ed14957053fd",
         "run_id": null,
-        "note": "Gemma download size corrected against the exact Hugging Face .litertlm file; this exact source head requires fresh validation."
+        "note": "Latest exact branch head adds regression coverage for the verified 700 MB Gemma .litertlm artifact; fresh validation required."
       },
       {
         "name": "Docs hygiene",
         "status": "pending",
         "head_sha": "ad811145d6d768cccddc74b35217ed14957053fd",
         "run_id": null,
-        "note": "Gemma download size corrected against the exact Hugging Face .litertlm file; this exact source head requires fresh validation."
+        "note": "Latest exact branch head adds regression coverage for the verified 700 MB Gemma .litertlm artifact; fresh validation required."
       },
       {
         "name": "Agent continuity",
         "status": "pending",
         "head_sha": "ad811145d6d768cccddc74b35217ed14957053fd",
         "run_id": null,
-        "note": "Gemma download size corrected against the exact Hugging Face .litertlm file; this exact source head requires fresh validation."
+        "note": "Latest exact branch head adds regression coverage for the verified 700 MB Gemma .litertlm artifact; fresh validation required."
       }
     ],
     "last_failed_head": {
@@ -2144,7 +2144,7 @@
       "process_death_no_replay": "pending",
       "docs_hygiene": "pending",
       "continuity": "pending",
-      "artifact": "not_built_for_new_head",
+      "artifact": "not_built_for_latest_test_checkpoint",
       "galaxy_s23": "pending"
     },
     "next_action": "Run all exact-head CI gates on the new download-link/catalog code, inspect the resulting APK/signature/provenance, then perform Galaxy S23 import and multi-turn inference acceptance.",

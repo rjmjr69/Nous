@@ -118,6 +118,8 @@ class LocalDeviceProviderTest {
         val gemma = LocalDeviceProvider.recommendedCatalog.first { it.id == "gemma3-1b" }
         assertTrue(gemma.downloadUrl.orEmpty().endsWith("gemma3-1b-it-int4.litertlm?download=true"))
         assertTrue(gemma.downloadNote.orEmpty().contains("Gemma terms"))
+        assertEquals(700L * 1024L * 1024L, gemma.approxSizeBytes)
+        assertTrue(gemma.approxSizeLabel.contains("700 MB"))
 
         val qwen = LocalDeviceProvider.recommendedCatalog.first { it.id == "qwen2.5-1.5b" }
         assertTrue(qwen.downloadUrl.orEmpty().endsWith("Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv4096.litertlm"))
