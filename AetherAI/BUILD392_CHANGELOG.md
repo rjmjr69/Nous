@@ -29,3 +29,8 @@
 2. Verify response zoom persistence, reset, 0.8x–2.4x limits, and TalkBack-accessible menu controls on emulator and physical Galaxy S23.
 3. Capture before/after screenshots at identical 360dp and 393dp phone widths.
 4. Preserve Build380 and keep the GUI PR draft until exact-head CI and owner acceptance pass.
+
+## Integration repair note
+
+- Integration review found the `Header` composable declaration had been dropped from the Build392 source during the earlier GUI branch split. Restored the `@Composable private fun Header(title: String, ...)` declaration in this branch without changing its existing workspace-menu behavior.
+- This is a source-correctness repair only. Full/Lite Gradle tests, Kotlin compilation, lint, R8, APK assembly and physical-device acceptance are still required before merge or release.
