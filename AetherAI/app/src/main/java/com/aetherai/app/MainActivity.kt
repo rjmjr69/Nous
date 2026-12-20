@@ -1541,13 +1541,19 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                                 }
                                 TextButton(
                                     onClick = {
-                                        LocalDeviceProvider.deleteImportedModel(fileInfo.absolutePath)
-                                        if (localModelPath == fileInfo.absolutePath) {
-                                            localModelPath = ""
-                                            prefs.edit().remove("local_model_path").apply()
+                                        scope.launch {
+                                            val deleted = LocalDeviceProvider.deleteImportedModel(context, fileInfo.absolutePath)
+                                            if (deleted) {
+                                                if (localModelPath == fileInfo.absolutePath) {
+                                                    localModelPath = ""
+                                                    prefs.edit().remove("local_model_path").apply()
+                                                }
+                                                importedLocalModels = LocalDeviceProvider.listImportedModels(context)
+                                                localEngineStatus = LocalEngineHolder.currentStatusLabel()
+                                            } else {
+                                                localEngineStatus = "Model could not be safely deleted; its files and current selection were preserved."
+                                            }
                                         }
-                                        importedLocalModels = LocalDeviceProvider.listImportedModels(context)
-                                        localEngineStatus = LocalEngineHolder.currentStatusLabel()
                                     }
                                 ) {
                                     Text("Delete", color = Color(0xFFF87171), fontSize = 11.sp)
@@ -3703,6 +3709,14 @@ private fun NousApp(
     var importedLocalModels by importedLocalModelsState
     val localEngineStatusState = remember { mutableStateOf(LocalEngineHolder.currentStatusLabel()) }
     var localEngineStatus by localEngineStatusState
+
+    LaunchedEffect(Unit) {
+        val recovered = LocalDeviceProvider.recoverModelFiles(context)
+        importedLocalModels = LocalDeviceProvider.listImportedModels(context)
+        if (!recovered) {
+            localEngineStatus = "Model recovery needs attention; existing model files were preserved."
+        }
+    }
     val showLocalAiAdvantagesDialogState = remember { mutableStateOf(false) }
     var showLocalAiAdvantagesDialog by showLocalAiAdvantagesDialogState
     val showLocalAiSetupPromptDialogState = remember { mutableStateOf(false) }
