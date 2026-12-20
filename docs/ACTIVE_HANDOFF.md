@@ -2,7 +2,7 @@
 
 **Owner-reported Build391 regression:** Galaxy S23 downloaded the pinned Qwen3 starter successfully but normal Q&A returned `Android AICore could not be initialized on this device.` Other model entries appeared selectable despite having no implemented verified download.
 
-**Repair candidate:** `fix/build391-autoready-catalog-20261220`, stacked on PR #245 / Build391. Source checkpoint before docs: `1f3a338e6f60894e52f62c449f144cab5cc378cd`. PR #245 remains Draft/unmerged; Build380 remains protected.
+**Repair candidate:** `fix/build391-autoready-catalog-20261220`, stacked on PR #245 / Build391. Source checkpoint before docs: `a314f6fdc8caa1d10f31df0c2370770848dd5cc8`. PR #245 remains Draft/unmerged; Build380 remains protected.
 
 ### Confirmed source diagnosis and implementation
 - Existing `QuotaAwareRouter` already advances after eligible `ProviderException.isFallbackEligible` failures and refuses streaming replay after any chunk. Do not replace it.
