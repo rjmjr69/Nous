@@ -1310,3 +1310,16 @@ Owner confirmed: retain the smaller Qwen3 0.6B INT4 (347 MB) as the default star
 ## Download size verification correction — 2026-12-20
 
 Verified the exact linked Gemma artifact is `gemma3-1b-it-int4.litertlm`, listed by Hugging Face at 700 MB. The previously shown 584 MB figure belongs to a separate `.task` file, so the catalog was corrected to ~700 MB / 700 MiB estimate. Qwen3 0.6B remains the default; larger options are opt-in. App Full dependency is LiteRT-LM 0.20.1, satisfying the Qwen2.5 1.5B model card's stated minimum 0.18.0; actual Galaxy S23 inference remains untested.
+
+
+## Exact-head CI and APK artifact checkpoint — 2026-12-20
+
+- Candidate PR #245 branch head: `8c8300fc358ba6ea3732e935adc4d3ba515249b1`; base main remains `40a2357c6f42c8086fbd89515502a6fa19c1250c`.
+- Exact-head Android Full/Lite workflow run `50662236957` passed unit tests, Android lint, release R8 minification, Full/Lite debug APK assembly, APK size budgets and CycloneDX SBOM generation. Process-death/no-replay run `50662236939`, docs hygiene `50662236961`, and agent continuity `50662236947` also passed on the same head.
+- APK artifact archive: [run 50662236957 / artifact 17380783982](https://github.com/rjmjr69/Nous/actions/runs/50662236957/artifacts/17380783982), 30,927,152 bytes; archive SHA-256 `798bc6741a4d29a3186eca3ace061ee938c96e7945ff7edc85982c151b77f609`.
+- Full debug APK `NOUS-v1.10.337-full-debug.apk`: 31,586,346 bytes; SHA-256 `d9553d28fa85cdb9a3fb1418b90c8b59ee64d4aac2c892595d21c1d6a9b8e9ef`; package `com.aetherai.app.test`.
+- Lite debug APK `NOUS-v1.10.337-lite-debug.apk`: 11,004,546 bytes; SHA-256 `165c5b1b9b1f7ba44b4bc2df74f6e69817e905801d2415fb647b17d1a0eb1044`; package `com.aetherai.app.lite.test`.
+- Version metadata: versionCode 391, versionName 1.10.337. Both APKs passed their configured size budgets (Full 55 MiB; Lite 28 MiB). SBOM contained 316 packages; OSV scanner exited 0.
+- Signing mode was `EPHEMERAL_ANDROID_DEBUG` because no owner-controlled test keystore was configured. The certificate digest is not recorded in this checkpoint; repeatable signing and comparison with Build380 remain unresolved. Do not assume update compatibility or install over Build380.
+- Qwen3 0.6B INT4 (347 MB) remains the default starter; Qwen2.5 1.5B Q8 and Gemma 3 1B INT4 (~700 MB) remain optional. This checkpoint validates compilation/tests and artifact production, not real-device model inference.
+- Remaining gates: independent source/security review; owner Galaxy S23 download, activation, local inference and multi-turn acceptance; inspect the APK signer certificate from the artifact; establish repeatable owner-controlled test signing. PR #245 remains Draft/unmerged. Build380 remains protected.
