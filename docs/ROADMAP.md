@@ -1,3 +1,13 @@
+# Current architecture direction — 2026-12-20
+
+**Jarvis remains the product.** Do not replace NOUS's mission, owner authority, Free Only policy, provider router, Android capability layer, trusted tool registry, approval model, verification, memory governance or UI with a framework's defaults.
+
+Research found Google ADK for Kotlin 2.2.0 (Apache-2.0, released 2026-12-18) as a promising Android-native workflow engine. It is a candidate for an isolated compatibility/behavior spike, not a production selection. The preferred architecture is Jarvis outside, a replaceable workflow engine inside. MCP and A2A are interoperability protocols; AppAuth/Credential Manager handle identity concerns.
+
+Read [Jarvis runtime framework research (2026-12-20)](RESEARCH_JARVIS_RUNTIME_FRAMEWORKS_2026-12-20.md) before framework-related implementation. Keep the current engine until an exact-head spike proves compatibility, free-first routing, size/performance budgets, encrypted persistence and no regressions. Do not alter Build380/Build391 or the existing GUI/provider workstreams as part of the spike.
+
+---
+
 # Live integration update — 2026-12-17 handset compatibility and APK tiers
 
 See [HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md](HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md) for the full device matrix, market context and packaging decision.
