@@ -60,3 +60,12 @@ This changelog records a candidate, not a release. Exact-head Full/Lite compilat
 - This is required for the optional Qwen3 0.6B INT4 no-think starter, whose published conversion recipe sets `kv_cache_max_len=1280` (https://huggingface.co/litert-community/Qwen3-0.6B-int4). Google's LiteRT-LM Kotlin EngineConfig documents that a null `maxNumTokens` uses the model or engine default (https://github.com/google-ai-edge/LiteRT-LM/blob/main/kotlin/java/com/google/ai/edge/litertlm/Config.kt).
 - Added a CI source-contract regression test to prevent reintroducing the global 2048 override.
 - Runtime initialization and multi-turn inference on a physical ARM64 device remain required; this source fix does not claim handset acceptance.
+
+## Hugging Face redirect hardening — 2026-12-20
+
+- Replaced automatic HTTP redirects with a bounded manual loop (maximum five redirects).
+- Every initial and redirected URL must use HTTPS on the default/443 port and an exact approved Hugging Face download host. User-info and URL fragments are rejected.
+- Each redirect response is disconnected before the next request; the downloader continues to use the same explicitly approved Android Network for every hop.
+- Preserved exact content-length/byte-count checks, pinned SHA-256, cancellation disconnect, and partial-file cleanup.
+- Added unit tests for the official approved host set, case-insensitive host matching, non-HTTPS/unknown hosts, nonstandard ports, and legacy/unapproved hostnames; added a CI source-contract guard against automatic redirects.
+- This is a focused stacked patch for issue #250. Full/Lite Android CI and process-death validation must run after it is ported to the Build391 PR branch.
