@@ -1536,12 +1536,8 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                                 TextButton(
                                     onClick = {
                                         localModelPath = fileInfo.absolutePath
-                                        localFallbackEnabled = true
-                                        prefs.edit()
-                                            .putString("local_model_path", fileInfo.absolutePath)
-                                            .putBoolean("local_ai_fallback_enabled", true)
-                                            .apply()
-                                        localEngineStatus = "Selected: ${fileInfo.name} · local fallback enabled"
+                                        prefs.edit().putString("local_model_path", fileInfo.absolutePath).apply()
+                                        localEngineStatus = "Selected: ${fileInfo.name}"
                                     }
                                 ) {
                                     Text(if (isActiveFile) "Active" else "Use", color = Cyan, fontSize = 11.sp)
@@ -10508,6 +10504,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                 localEngineStatus = "Download verified, but this device could not initialize the model: ${activationFailure.message ?: "unsupported runtime"}. It was not activated."
                                 starterDownloadStatus = "File verified; inference runtime unavailable. No model activation was claimed."
                                 error = localEngineStatus
+                            }
                         }.onFailure { failure ->
                             starterDownloadStatus = failure.message ?: "Starter model download failed."
                             localEngineStatus = "Model download failed: ${starterDownloadStatus}"
