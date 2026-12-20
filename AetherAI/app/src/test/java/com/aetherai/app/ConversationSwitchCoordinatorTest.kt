@@ -1,6 +1,7 @@
 package com.aetherai.app
 
 import com.aetherai.app.data.ConversationSwitchCoordinator
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -12,7 +13,7 @@ class ConversationSwitchCoordinatorTest {
     @Test
     fun replyFinallyCompletesBeforeConversationSaveStarts() = runBlocking {
         val events = mutableListOf<String>()
-        val replyJob = launch {
+        val replyJob = launch(start = CoroutineStart.UNDISPATCHED) {
             try {
                 awaitCancellation()
             } finally {
@@ -53,7 +54,7 @@ class ConversationSwitchCoordinatorTest {
     @Test
     fun failedSaveIsReturnedAfterReplyHasBeenJoined() = runBlocking {
         val events = mutableListOf<String>()
-        val replyJob = launch {
+        val replyJob = launch(start = CoroutineStart.UNDISPATCHED) {
             try {
                 awaitCancellation()
             } finally {
