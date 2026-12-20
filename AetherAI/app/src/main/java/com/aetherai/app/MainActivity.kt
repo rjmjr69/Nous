@@ -5934,7 +5934,7 @@ private fun NousApp(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        CircularProgressIndicator(Modifier.size(18.dp), color = Cyan, strokeWidth = 2.dp)
+                        NousBusyMark()
                         Text("NOUS is thinking…", color = Muted, fontSize = 13.sp, modifier = Modifier.weight(1f))
                         OutlinedButton(
                             onClick = { interruptThinking() },
@@ -10998,6 +10998,44 @@ private fun GuestSessionTopBar(remainingSeconds: Long, onEnd: () -> Unit) {
         TextButton(onClick = onEnd) { Text("End session", color = Cyan, fontWeight = FontWeight.SemiBold) }
     }
     HorizontalDivider(color = Color(0xFF202B43))
+}
+
+@Composable
+private fun NousBusyMark() {
+    val shouldAnimate = com.aetherai.app.data.BusyMarkMotionPolicy.shouldAnimate(
+        isActive = true,
+        systemAnimationsEnabled = ValueAnimator.areAnimatorsEnabled()
+    )
+    if (shouldAnimate) {
+        val transition = rememberInfiniteTransition(label = "nous-busy-mark")
+        val alpha by transition.animateFloat(
+            initialValue = 0.62f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 950),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "nous-busy-mark-alpha"
+        )
+        Box(
+            modifier = Modifier
+                .size(22.dp)
+                .graphicsLayer { this.alpha = alpha }
+                .semantics { contentDescription = "NOUS is working" },
+            contentAlignment = Alignment.Center
+        ) {
+            NousLogoMark(size = 18.dp)
+        }
+    } else {
+        Box(
+            modifier = Modifier
+                .size(22.dp)
+                .semantics { contentDescription = "NOUS is working" },
+            contentAlignment = Alignment.Center
+        ) {
+            NousLogoMark(size = 18.dp)
+        }
+    }
 }
 
 @Composable
