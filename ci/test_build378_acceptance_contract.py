@@ -90,6 +90,7 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         self.assertIn("requestUrl = resolveStarterModelRedirect(requestUrl, location)", provider)
         self.assertNotIn("instanceFollowRedirects = true", provider)
         self.assertGreaterEqual(main_activity.count("ConversationSwitchCoordinator.cancelReplyAndSave"), 2)
+        self.assertGreaterEqual(main_activity.count("busy = isSwitchingConversation"), 3)
         self.assertIn("conversationSwitchMutex.withLock", main_activity)
         self.assertIn("if (isSwitchingConversation) return", main_activity)
     def test_candidate_build_identity_is_build391_and_preserves_build381_recovery_base(self):
