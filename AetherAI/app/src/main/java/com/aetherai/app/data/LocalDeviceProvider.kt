@@ -775,18 +775,24 @@ class LocalDeviceProvider(
 
         fun buildBackendCandidates(
             mode: LocalAcceleratorMode,
-            socHint: String = ""
+            socHint: String = "",
+            supportsNpu: Boolean = true
         ): List<LocalAcceleratorMode> {
-            val socLower = socHint.lowercase()
+            val socLower = socHint.lowercase(Locale.ROOT)
             val isNonQualcommKnown = socLower.contains("mediatek") ||
                 socLower.contains("exynos") || socLower.contains("unisoc") || socLower.contains("mt6")
+            val allowNpu = supportsNpu && !isNonQualcommKnown
             return when (mode) {
-                LocalAcceleratorMode.AUTO -> if (isNonQualcommKnown) {
-                    listOf(LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU)
-                } else {
+                LocalAcceleratorMode.AUTO -> if (allowNpu) {
                     listOf(LocalAcceleratorMode.NPU, LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU)
+                } else {
+                    listOf(LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU)
                 }
-                LocalAcceleratorMode.NPU -> listOf(LocalAcceleratorMode.NPU, LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU)
+                LocalAcceleratorMode.NPU -> if (allowNpu) {
+                    listOf(LocalAcceleratorMode.NPU, LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU)
+                } else {
+                    listOf(LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU)
+                }
                 LocalAcceleratorMode.GPU -> listOf(LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU)
                 LocalAcceleratorMode.CPU -> listOf(LocalAcceleratorMode.CPU)
             }
