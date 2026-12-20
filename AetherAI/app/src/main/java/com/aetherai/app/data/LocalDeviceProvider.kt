@@ -791,32 +791,80 @@ class LocalDeviceProvider(
 
         suspend fun importModelFromUri(context: Context, uri: Uri, displayName: String? = null): Result<LocalModelFileInfo> =
             withContext(Dispatchers.IO) {
-                runCatching {
-                    val safeName = (displayName?.trim().takeUnless { it.isNullOrBlank() } ?: "local-model-${System.currentTimeMillis()}.litertlm")
-                        .replace(Regex("[^a-zA-Z0-9._-]"), "_")
+                val safeName = (displayName?.trim().takeUnless { it.isNullOrBlank() } ?: "local-model-${System.currentTimeMillis()}.litertlm")
+                    .replace(Regex("[^a-zA-Z0-9._-]"), "_")
+                val result: Result<LocalModelFileInfo>
+                val modelDirectory = modelsDirectory(context)
+                val targetFile = File(modelDirectory, safeName)
+                val stagedFile = File(modelDirectory, "$safeName.${java.util.UUID.randomUUID()}.import")
+                try {
                     require(safeName.endsWith(".litertlm", ignoreCase = true) || safeName.endsWith(".task", ignoreCase = true)) {
                         "Select a .litertlm (or .task) quantized model file."
                     }
-                    val targetFile = File(modelsDirectory(context), safeName)
-                    context.contentResolver.openInputStream(uri)?.use { input ->
-                        targetFile.outputStream().use { output ->
-                            input.copyTo(output, bufferSize = 64 * 1024)
+                    modelFileOperationGate.withExclusiveOperation {
+                        context.contentResolver.openInputStream(uri)?.use { input ->
+                            stagedFile.outputStream().use { output ->
+                                input.copyTo(output, bufferSize = 64 * 1024)
+                            }
+                        } ?: error("Could not read selected model file.")
+                        require(stagedFile.length() > 1024L) { "Imported model file is empty." }
+
+                        LocalModelPathCoordinator.withModelMutation(targetFile.absolutePath) {
+                            // Close only the Engine using this exact path before replacing its bytes.
+                            LocalEngineHolder.unloadAndWait(targetFile.absolutePath)
+                            check(recoverModelPromotionBackup(targetFile)) {
+                                "An interrupted model replacement could not be recovered safely."
+                            }
+                            check(promoteVerifiedModelFile(stagedFile, targetFile)) {
+                                "Imported model could not be promoted safely; the previous model was preserved."
+                            }
                         }
-                    } ?: error("Could not read selected model file.")
-                    require(targetFile.length() > 1024L) { "Imported model file is empty." }
-                    LocalModelFileInfo(
-                        name = targetFile.name,
-                        absolutePath = targetFile.absolutePath,
-                        sizeBytes = targetFile.length()
+                    }
+                    result = Result.success(
+                        LocalModelFileInfo(
+                            name = targetFile.name,
+                            absolutePath = targetFile.absolutePath,
+                            sizeBytes = targetFile.length()
+                        )
                     )
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (failure: Exception) {
+                    result = Result.failure(failure)
+                } finally {
+                    if (stagedFile.exists()) stagedFile.delete()
                 }
+                result
             }
 
-        fun deleteImportedModel(absolutePath: String): Boolean {
-            if (LocalEngineHolder.currentModelPath() == absolutePath) {
-                LocalEngineHolder.unload()
+        suspend fun deleteImportedModel(context: Context, absolutePath: String): Boolean = withContext(Dispatchers.IO) {
+            try {
+                modelFileOperationGate.withExclusiveOperation {
+                    val modelDirectory = modelsDirectory(context)
+                    val target = File(absolutePath)
+                    if (!isManagedModelPath(modelDirectory, target) || (target.exists() && !target.isFile)) {
+                        return@withExclusiveOperation false
+                    }
+                    LocalModelPathCoordinator.withModelMutation(target.absolutePath) {
+                        // If native close fails, no target, backup or staging file is touched.
+                        LocalEngineHolder.unloadAndWait(target.absolutePath)
+                        val backup = File(modelDirectory, "${target.name}.previous")
+                        val partial = File(modelDirectory, "${target.name}.download")
+                        val stagedImports = modelDirectory.listFiles { file ->
+                            file.isFile && file.name.startsWith("${target.name}.") && file.name.endsWith(".import")
+                        }.orEmpty()
+                        val targetDeleted = !target.exists() || target.delete()
+                        val backupDeleted = !backup.exists() || backup.delete()
+                        val partialDeleted = !partial.exists() || partial.delete()
+                        val importsDeleted = stagedImports.all { !it.exists() || it.delete() }
+                        targetDeleted && backupDeleted && partialDeleted && importsDeleted
+                    }
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                false
             }
-            return runCatching { File(absolutePath).delete() }.getOrDefault(false)
         }
 
         fun inspectHardware(context: Context): LocalDeviceHardwareReport {
