@@ -113,6 +113,7 @@ import com.aetherai.app.data.LocalAcceleratorMode
 import com.aetherai.app.data.LocalDeviceProvider
 import com.aetherai.app.data.LocalModelPreflightReport
 import com.aetherai.app.data.LocalEngineHolder
+import com.aetherai.app.data.ConversationSwitchCoordinator
 import com.aetherai.app.data.AnthropicProvider
 import com.aetherai.app.data.OpenAiCompatibleProvider
 import com.aetherai.app.data.ModelPreset
@@ -178,6 +179,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 private val Ink: Color
     @Composable get() = LocalNousUi.current.bgColor
@@ -4543,34 +4546,56 @@ private fun NousApp(
     var pausedThoughtDraft by remember { mutableStateOf<String?>(null) }
     var pausedThoughtMsgId by remember { mutableStateOf<Long?>(null) }
 
+    val conversationSwitchMutex = remember { Mutex() }
+    var isSwitchingConversation by remember { mutableStateOf(false) }
+
     fun openChat(id: String?) {
-        if (guestMode) return
-        // A reply belongs to the conversation that started it. Cancel before replacing its transcript.
-        activeReplyJob?.cancel()
-        activeReplyJob = null
-        busy = false
-        pausedThoughtDraft = null
-        pausedThoughtMsgId = null
-        // Capture save/load errors before later store reads can reset the error field.
-        val saved = runCatching { store.save(conversationId, messages.toList()) }
-        val saveError = saved.exceptionOrNull()?.message ?: store.lastReadError
-        if (ConversationSwitchPolicy.shouldAbortAfterSave(saved.isSuccess, saveError)) {
-            // Never abandon the active transcript when its latest state could not be persisted.
-            // Keep the current conversation selected so the owner can retry or copy diagnostics.
-            error = saveError ?: "This conversation could not be saved. Your current chat remains open."
-            return
+        if (guestMode || isSwitchingConversation || (id != null && id == conversationId)) return
+        isSwitchingConversation = true
+        busy = true
+        scope.launch {
+            try {
+                conversationSwitchMutex.withLock {
+                    val replyToStop = activeReplyJob
+                    val previousConversationId = conversationId
+                    // cancelReplyAndSave joins the reply's finally block before taking the
+                    // transcript snapshot; the save itself runs off the main thread.
+                    val saved = ConversationSwitchCoordinator.cancelReplyAndSave(replyToStop) {
+                        val snapshot = messages.toList()
+                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            runCatching { store.save(previousConversationId, snapshot) }
+                        }
+                    }
+                    if (activeReplyJob === replyToStop) activeReplyJob = null
+                    val saveError = saved.exceptionOrNull()?.message ?: store.lastReadError
+                    if (ConversationSwitchPolicy.shouldAbortAfterSave(saved.isSuccess, saveError)) {
+                        error = saveError ?: "This conversation could not be saved. Your current chat remains open."
+                        return@withLock
+                    }
+
+                    pausedThoughtDraft = null
+                    pausedThoughtMsgId = null
+                    val (loaded, loadError) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        val nextMessages = if (id == null) emptyList() else store.load(id)
+                        nextMessages to store.lastReadError
+                    }
+                    conversationId = id ?: store.newId()
+                    messages.clear()
+                    messages.addAll(loaded)
+                    pendingImages = emptyList()
+                    draft = ""
+                    error = loadError ?: saveError
+                    if (selectedTab != "Chat") {
+                        if (tabHistory.lastOrNull() != selectedTab) tabHistory.add(selectedTab)
+                        selectedTab = "Chat"
+                    }
+                    chats = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { store.list() }
+                }
+            } finally {
+                isSwitchingConversation = false
+                busy = false
+            }
         }
-        val loaded = if (id == null) emptyList() else store.load(id)
-        val loadError = store.lastReadError
-        conversationId = id ?: store.newId()
-        messages.clear(); messages.addAll(loaded)
-        pendingImages = emptyList(); draft = ""
-        error = loadError ?: saveError
-        if (selectedTab != "Chat") {
-            if (tabHistory.lastOrNull() != selectedTab) tabHistory.add(selectedTab)
-            selectedTab = "Chat"
-        }
-        chats = store.list()
     }
 
     fun interruptThinking() {
