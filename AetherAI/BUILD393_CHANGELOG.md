@@ -11,7 +11,7 @@
 - Only one submenu group can be expanded at a time.
 - The active routing mode remains visible in the collapsed row; the selected mode is marked in the expanded list.
 - Reset-to-100% is disabled when response text is already at its default size.
-- Dismissal closes the menu and collapses both groups.
+- Dismissal and every menu action close the menu and reset both groups to collapsed, so an expanded section cannot unexpectedly persist into the next conversation-menu opening.
 - This reduces the default menu height while retaining the controls added in Build392.
 
 ## Validation status
