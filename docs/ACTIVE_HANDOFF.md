@@ -2,14 +2,15 @@
 
 **Owner-reported Build391 regression:** Galaxy S23 downloaded the pinned Qwen3 starter successfully but normal Q&A returned `Android AICore could not be initialized on this device.` Other model entries appeared selectable despite having no implemented verified download.
 
-**Repair candidate:** PR #245 branch `fix/build391-model-download-safety`. Latest implementation checkpoint: `fb74b5c04eb3530ea9158deb476d2b5ca5b3b5c5`. PR #245 remains Draft/unmerged; Build380 remains protected.
+**Repair candidate:** PR #245 branch `fix/build391-model-download-safety`. Latest implementation checkpoint: `bbc0505588b9d3c164409f34159d8e261dd0a3ac`; test correction: `2330a0c3118ad8b1d8f8d28ff20ee1e34fff7e29`. PR #245 remains Draft/unmerged; Build380 remains protected.
 
 ### Confirmed source diagnosis and implementation
 - Existing `QuotaAwareRouter` already advances after eligible `ProviderException.isFallbackEligible` failures and refuses streaming replay after any chunk. Do not replace it.
 - Build391's separate `.test` package does not inherit Build380 credentials/settings. If AICore fails and no cloud route is configured, the only possible immediate answer route is a successfully initialized local model.
 - Before this repair, Qwen download success refreshed the file list but deliberately left the file unselected and local fallback disabled. It told the owner to visit Settings and tap **Use**.
 - The repair now initializes the existing Full LiteRT-LM engine after the verified download and runs one short local-only smoke prompt. Only a non-empty inference response persists the model path and enables the existing local fallback route. If initialization or inference fails, it leaves the model inactive, reports the actual failure and unloads the Engine in non-cancellable cleanup.
-- Exact-head Android run `50655814528` caught two compiler defects in the first patch: the imported-model Use row referenced localFallbackEnabled outside its Compose binding scope, and the download-result handler lacked two closing braces. Both defects are corrected at `fb74b5c`; do not reuse the failed build.
+- Exact-head Android run `50655814528` caught two compiler defects in the first patch; they were corrected at `fb74b5c`.
+- The next Full/Lite run compiled successfully but Full unit tests found two stale assertions expecting the removed `gemma-4-e2b-it` preset to be free/selectable. Both tests now require `auto-local` and reject that removed ID. The visible model guide also removes all non-downloadable model rows. Fresh validation is pending; do not reuse either failed build.
 - The selectable local model picker no longer lists unimplemented Gemma/Qwen IDs. The model guide now states that Qwen3 0.6B INT4 is the sole verified direct download; all other guide entries are import-only reference information. The Qwen row's name, exact filename and size now match the pinned 347 MB artifact.
 - Added a regression test for the local model picker.
 
