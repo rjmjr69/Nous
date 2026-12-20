@@ -60,3 +60,17 @@ This changelog records a candidate, not a release. Exact-head Full/Lite compilat
 - This is required for the optional Qwen3 0.6B INT4 no-think starter, whose published conversion recipe sets `kv_cache_max_len=1280` (https://huggingface.co/litert-community/Qwen3-0.6B-int4). Google's LiteRT-LM Kotlin EngineConfig documents that a null `maxNumTokens` uses the model or engine default (https://github.com/google-ai-edge/LiteRT-LM/blob/main/kotlin/java/com/google/ai/edge/litertlm/Config.kt).
 - Added a CI source-contract regression test to prevent reintroducing the global 2048 override.
 - Runtime initialization and multi-turn inference on a physical ARM64 device remain required; this source fix does not claim handset acceptance.
+
+
+## Build391 model lifecycle and conversation recovery hardening — 2026-12-20
+
+- Ported the proven PR #238 LiteRT-LM lifecycle serialization into Build391: one owner dispatcher, serialized stream collection, cancellation-aware conversation close, and `unloadAndWait` before replacing or deleting a model file.
+- Preserved each model artifact's declared KV-cache metadata; no global `maxNumTokens` override was introduced. The generic starter model explicitly skips NPU backends even on Qualcomm hardware and falls back through GPU/CPU.
+- Added a shared process-wide model access lease because Full currently owns one native Engine. Inference and model-file mutation cannot overlap; a separate file-operation gate serializes download, import and delete while allowing inference to continue during network transfer/staging.
+- Model imports now copy into unique same-directory staging files, validate minimum size, then promote under the shared lease. Existing model files are retained until the replacement is ready; promotion uses a recoverable `.previous` backup.
+- Added startup recovery for interrupted two-rename promotion and cleanup of stale `.previous`, `.download` and `.import` files. Routine Activity recreation does not unload a healthy cached Engine unless a missing target must be restored.
+- Model deletion now validates canonical containment inside the app-private models directory, waits for the native Engine to close, deletes recovery backup before target, and treats temporary-file cleanup as best-effort.
+- Starter-model download redirects now use a maximum-five-hop manual loop, exact HTTPS Hugging Face host/443 allowlist, user-info/fragment rejection, and the same approved Android Network for every hop.
+- Chat switching and explicit interruption now cancel-and-join the active reply before snapshot/save. Persistence runs in a non-cancellable section; a failed save keeps the current conversation open.
+- Added JVM tests for model access lease ordering/cancellation, file-operation serialization, staged promotion/backup recovery, path containment, NPU exclusion for the starter model, redirect policy, and reply-finally-before-save ordering. Added CI source-contract checks for the shared gates.
+- This is a stacked implementation branch based on the green Build391 CI baseline. It still requires porting to PR #245 and exact-head Full/Lite, lint/R8, SBOM/OSV, process-death and docs/continuity validation before device testing or merge.
