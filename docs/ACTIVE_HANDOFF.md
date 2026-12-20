@@ -1323,3 +1323,11 @@ Verified the exact linked Gemma artifact is `gemma3-1b-it-int4.litertlm`, listed
 - Signing mode was `EPHEMERAL_ANDROID_DEBUG` because no owner-controlled test keystore was configured. The certificate digest is not recorded in this checkpoint; repeatable signing and comparison with Build380 remain unresolved. Do not assume update compatibility or install over Build380.
 - Qwen3 0.6B INT4 (347 MB) remains the default starter; Qwen2.5 1.5B Q8 and Gemma 3 1B INT4 (~700 MB) remain optional. This checkpoint validates compilation/tests and artifact production, not real-device model inference.
 - Remaining gates: independent source/security review; owner Galaxy S23 download, activation, local inference and multi-turn acceptance; inspect the APK signer certificate from the artifact; establish repeatable owner-controlled test signing. PR #245 remains Draft/unmerged. Build380 remains protected.
+
+
+## Continuity-ledger validation correction — 2026-12-20
+
+- Documentation synchronization commit `d833a07589633502a91a5e12b039b4261cf94ada` recorded the previous exact-head artifact correctly but set `active_integration_candidate.status` to a descriptive string outside the validator's allowed evidence-state enum.
+- Docs hygiene passed on that head (`50664712271`). Agent continuity rejected the status label (`50664712299`). Android CI stopped at its source-verification gate before Gradle/tests/APK assembly (`50664712459`); do not describe this as an Android source/test failure. Process-death run `50664712342` was still running at last poll.
+- Corrected the status to `INTEGRATION_CANDIDATE_CHECKS_RUNNING` and marked the fresh exact-head gates pending/running. The prior successful APK archive and hashes remain evidence for code head `8c8300fc...` only, not for the docs-only head.
+- Fresh Full/Lite, process-death, docs hygiene and continuity checks are required after this correction. Build380 remains protected; no install-over or merge is authorized.

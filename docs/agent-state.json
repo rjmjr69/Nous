@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-20T18:40:00Z",
+  "updated_at_utc": "2026-12-20T18:45:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -39,39 +39,39 @@
     "pr": 245,
     "url": "https://github.com/rjmjr69/Nous/pull/245",
     "branch": "fix/build391-model-download-safety",
-    "head_sha": "8c8300fc358ba6ea3732e935adc4d3ba515249b1",
+    "head_sha": "d833a07589633502a91a5e12b039b4261cf94ada",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "purpose": "Build391 recovery candidate: compact Qwen3 0.6B remains default; optional larger LiteRT-LM downloads are listed with verified file sizes.",
-    "status": "EXACT_HEAD_CI_PASSED_ARTIFACT_AVAILABLE_SIGNATURE_REVIEW_AND_DEVICE_ACCEPTANCE_PENDING",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV",
-        "status": "success",
-        "head_sha": "8c8300fc358ba6ea3732e935adc4d3ba515249b1",
-        "run_id": 50662236957,
-        "note": "Exact-head workflow completed successfully on this candidate."
+        "status": "pending",
+        "head_sha": "d833a07589633502a91a5e12b039b4261cf94ada",
+        "run_id": 50664712459,
+        "note": "The attempt on this documentation-only head stopped at source verification because the continuity ledger used an unsupported candidate status; no Gradle tests or APK build ran. Rerun after status correction."
       },
       {
         "name": "Process-death/no-replay",
-        "status": "success",
-        "head_sha": "8c8300fc358ba6ea3732e935adc4d3ba515249b1",
-        "run_id": 50662236939,
-        "note": "Exact-head workflow completed successfully on this candidate."
+        "status": "pending",
+        "head_sha": "d833a07589633502a91a5e12b039b4261cf94ada",
+        "run_id": 50664712342,
+        "note": "The exact-head process-death workflow was still running at last poll; recheck after ledger repair."
       },
       {
         "name": "Docs hygiene",
         "status": "success",
-        "head_sha": "8c8300fc358ba6ea3732e935adc4d3ba515249b1",
-        "run_id": 50662236961,
-        "note": "Exact-head workflow completed successfully on this candidate."
+        "head_sha": "d833a07589633502a91a5e12b039b4261cf94ada",
+        "run_id": 50664712271,
+        "note": "Passed on this exact head."
       },
       {
         "name": "Agent continuity",
-        "status": "success",
-        "head_sha": "8c8300fc358ba6ea3732e935adc4d3ba515249b1",
-        "run_id": 50662236947,
-        "note": "Exact-head workflow completed successfully on this candidate."
+        "status": "failure",
+        "head_sha": "d833a07589633502a91a5e12b039b4261cf94ada",
+        "run_id": 50664712299,
+        "note": "Validator rejected active_integration_candidate.status because it was not one of the enumerated evidence states; corrected to INTEGRATION_CANDIDATE_CHECKS_RUNNING."
       }
     ],
     "last_failed_head": {
@@ -86,7 +86,7 @@
       "continuity_conclusion": "success"
     },
     "artifacts": {
-      "status": "AVAILABLE_EXACT_HEAD",
+      "status": "AVAILABLE_PREVIOUS_CODE_HEAD_ONLY",
       "run_id": "50662236957",
       "artifact_id": "17380783982",
       "artifact_url": "https://github.com/rjmjr69/Nous/actions/runs/50662236957/artifacts/17380783982",
@@ -114,17 +114,17 @@
       },
       "sbom_packages": 316,
       "osv_scanner_exit_code": 0,
-      "note": "Exact-head CI artifact. Do not install over Build380; signer is ephemeral and owner-device acceptance is pending."
+      "note": "APK artifact 17380783982 was built and fully CI-validated for prior code head 8c8300fc358ba6ea3732e935adc4d3ba515249b1. Current d833a075... changes only docs/state; rerun exact-head gates before treating it as latest-head evidence."
     },
     "owner_gates": [
       "Preserve Build380; do not uninstall or overwrite it.",
       "Do not install candidate over Build380; verify signing identity and package/version metadata first.",
       "Require exact-head CI, review, artifact provenance and Galaxy S23 owner acceptance before merge/release."
     ],
-    "next_action": "Obtain independent source/security review; inspect signer certificate from artifact and compare against protected Build380; then owner-test the .test package on Galaxy S23 without touching Build380, including starter download, local smoke test, Q&A and multi-turn inference.",
-    "code_head_before_ledger_commit": "ad811145d6d768cccddc74b35217ed14957053fd",
+    "next_action": "Run exact-head Full/Lite CI, process-death, docs hygiene and continuity after correcting the state enum. Then inspect the artifact's signing certificate and compare with Build380; obtain independent review and owner Galaxy S23 acceptance.",
+    "code_head_before_ledger_commit": "8c8300fc358ba6ea3732e935adc4d3ba515249b1",
     "ahead_behind": {
-      "ahead": 131,
+      "ahead": 189,
       "behind": 0
     }
   },
@@ -495,7 +495,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Continue PR #245: obtain independent security review, inspect APK signer certificate and compare with Build380, then perform Galaxy S23 acceptance without overwriting Build380. Keep PR Draft and unmerged.",
+  "next_action": "Run exact-head Full/Lite CI, process-death, docs hygiene and continuity after correcting the state enum. Then inspect the artifact's signing certificate and compare with Build380; obtain independent review and owner Galaxy S23 acceptance.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -1848,9 +1848,9 @@
   "latest_owner_update": {
     "date": "2026-12-20",
     "pr": 245,
-    "branch_head": "8c8300fc358ba6ea3732e935adc4d3ba515249b1",
-    "summary": "Exact-head Full/Lite CI, process-death/no-replay, docs hygiene and continuity all passed. Exact-head Full/Lite debug APK artifact is available with archive and inner APK SHA-256 values. Debug signer is ephemeral; independent review, signer comparison and Galaxy S23 acceptance remain open.",
-    "exact_head_validation": "Android 50662236957; process-death 50662236939; docs 50662236961; continuity 50662236947."
+    "branch_head": "d833a07589633502a91a5e12b039b4261cf94ada",
+    "summary": "Exact-head code build and tests passed on prior code head 8c8300fc. A documentation-only synchronization commit exposed an invalid status enum in agent-state.json; docs hygiene passed, continuity rejected the status, and Android CI stopped at its source-verification gate before Gradle. The enum is corrected and all four gates must rerun.",
+    "exact_head_validation": "Prior code head 8c8300fc: Android 50662236957, process-death 50662236939, docs 50662236961, continuity 50662236947 all passed. Docs-only head d833a075: docs 50664712271 passed; continuity 50664712299 failed due to unsupported state label; Android 50664712459 stopped before Gradle; process-death 50664712342 was still running at last poll."
   },
   "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
   "handset_compatibility_research": {
@@ -2115,8 +2115,8 @@
     "branch": "fix/build391-model-download-safety",
     "stacked_on_pr": 245,
     "issue": 263,
-    "code_head": "8c8300fc358ba6ea3732e935adc4d3ba515249b1",
-    "status": "EXACT_HEAD_CI_PASSED_ARTIFACT_AVAILABLE_PENDING_SIGNER_REVIEW_AND_GALAXY_S23_ACCEPTANCE",
+    "code_head": "d833a07589633502a91a5e12b039b4261cf94ada",
+    "status": "DOCS_LEDGER_REPAIRED_FRESH_EXACT_HEAD_VALIDATION_RUNNING",
     "purpose": "Keep Qwen3 0.6B INT4 as default; offer optional Qwen2.5 1.5B Q8 and Gemma 3 1B INT4 LiteRT-LM downloads with accurate sizes.",
     "changes": [
       "After exact size/SHA verification, initialize the Full LiteRT-LM engine and run one local-only smoke prompt through LocalDeviceProvider; only a non-empty response persists the model path and enables existing local fallback.",
@@ -2143,24 +2143,24 @@
       "Build380 and prior Build391 artifacts remain untouched."
     ],
     "validation": {
-      "full_lite": "passed_run_50662236957",
-      "lint_r8_apk": "passed_run_50662236957",
-      "process_death_no_replay": "passed_run_50662236939",
-      "docs_hygiene": "passed_run_50662236961",
-      "continuity": "passed_run_50662236947",
-      "artifact": "available_artifact_17380783982_exact_head",
+      "full_lite": "pending_rerun_after_continuity_enum_fix",
+      "lint_r8_apk": "pending_rerun_after_continuity_enum_fix",
+      "process_death_no_replay": "in_progress_previous_attempt",
+      "docs_hygiene": "passed_on_head_d833a075",
+      "continuity": "failed_unsupported_status_enum_corrected",
+      "artifact": "available_for_prior_code_head_8c8300fc_only",
       "galaxy_s23": "pending",
       "signer_inspection": "pending",
       "independent_review": "pending"
     },
-    "next_action": "Obtain independent source/security review; inspect signer certificate from artifact and compare against protected Build380; then owner-test the .test package on Galaxy S23 without touching Build380, including starter download, local smoke test, Q&A and multi-turn inference.",
+    "next_action": "Run exact-head Full/Lite CI, process-death, docs hygiene and continuity after correcting the state enum. Then inspect the artifact's signing certificate and compare with Build380; obtain independent review and owner Galaxy S23 acceptance.",
     "pr": 245,
-    "pr_head": "8c8300fc358ba6ea3732e935adc4d3ba515249b1",
+    "pr_head": "d833a07589633502a91a5e12b039b4261cf94ada",
     "run_ids": {
-      "android": 50662236957,
-      "process_death": 50662236939,
-      "docs": 50662236961,
-      "continuity": 50662236947
+      "android": 50664712459,
+      "process_death": 50664712342,
+      "docs": 50664712271,
+      "continuity": 50664712299
     }
   }
 }
