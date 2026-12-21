@@ -771,3 +771,8 @@ The storage-I/O follow-up also restores the integration branch filter in `.githu
 
 ### Cancellation durability regression test
 Added a Robolectric/MockWebServer regression test that starts an approved A2A submission, waits until the request reaches the server, cancels the coroutine while the server withholds its response, and asserts the encrypted journal retains exactly one `UNKNOWN_OUTCOME` entry with no remote task ID and the explicit retry warning. This exercises the NonCancellable + IO checkpoint path; it does not replay or retry the remote request.
+
+
+## 2026-12-21 — PR #210 review gate checkpoint
+
+Live review-thread check: all 23 inline review threads on PR #210 are resolved (23 resolved, 0 unresolved). The three recorded review submissions are COMMENTED, not APPROVED. Therefore the technical comment-resolution work is complete, but the independent human approval gate is still outstanding. Do not merge PR #210 to main until an authorized reviewer supplies the required approval and the final exact-head checks pass.
