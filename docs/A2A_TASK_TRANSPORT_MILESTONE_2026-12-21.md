@@ -2,10 +2,11 @@
 
 ## What is implemented
 
-Added `A2aTaskClient` as a bounded A2A 1.0 JSON-RPC transport using the Agent Card's selected `JSONRPC` / `1.0` interface:
+Added encrypted `A2aAgentPairingStore` and `A2aTaskClient` as a bounded A2A 1.0 JSON-RPC transport using the Agent Card's selected `JSONRPC` / `1.0` interface:
 
 - `SendMessage`, `GetTask`, and `CancelTask` methods.
-- Requires an unlocked NOUS owner session, the exact owner-approved Agent Card SHA-256 fingerprint, and a fresh explicit data-egress approval for every operation.
+- The pairing store persists exact Agent Card fingerprint and endpoint origin in encrypted app-private storage only after explicit owner confirmation. It supports owner-only exact-card verification and revocation.
+- Every task call requires an unlocked NOUS owner session, a matching persisted pairing, and a fresh explicit data-egress approval for every operation.
 - Sends only the explicit user task text; it does not attach chat history, files, location, or other inferred context.
 - Authentication is supplied per call; tokens are not persisted by this transport. Auth-required cards reject missing credentials.
 - HTTPS endpoint only; validated public DNS answers; no system proxy, cookies, redirects, or automatic retries.
@@ -15,11 +16,11 @@ Added `A2aTaskClient` as a bounded A2A 1.0 JSON-RPC transport using the Agent Ca
 
 ## Regression coverage
 
-Added `A2aTaskClientTest` for send/status/cancel request shapes, exact task IDs, explicit data-egress approval, owner lock, changed card fingerprint, authentication requirements, and bounded protocol validation.
+Added `A2aTaskClientTest` and `A2aAgentPairingStoreTest` for send/status/cancel request shapes, exact task IDs, encrypted pairing, owner lock, revocation, changed card fingerprint, explicit data-egress approval, authentication requirements, and bounded protocol validation.
 
 ## Deliberate limitations
 
-This is a transport layer milestone, not yet a user-visible connected-agent feature. It is not yet wired into the chat tool loop, capability catalog execution bridge, persistent paired-agent store, durable remote task journal, progress UI, or result-verification workflow. Do not advertise generic A2A delegation as complete or expose this client to model-authored calls. Next work must add a durable owner-paired profile and remote task journal, then connect a user-approved delegation action to the existing task executor with cancellation and independent output verification.
+This is a transport layer milestone, not yet a user-visible connected-agent feature. It is not yet wired into the chat tool loop, capability catalog execution bridge, durable remote task journal, progress UI, or result-verification workflow. Do not advertise generic A2A delegation as complete or expose this client to model-authored calls. Next work must add a durable owner-paired profile and remote task journal, then connect a user-approved delegation action to the existing task executor with cancellation and independent output verification.
 
 ## Validation and safety
 
