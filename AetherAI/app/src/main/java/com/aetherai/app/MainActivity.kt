@@ -4555,17 +4555,29 @@ private fun NousApp(
     val saveCodeFile: (String, String) -> Unit = { language, code ->
         val extension = com.aetherai.app.data.CodeCanvasExporter.fileExtensionForLanguage(language, code)
         scope.launch {
-            val sourceFile = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                java.io.File(context.cacheDir, "nous-code-export-${java.util.UUID.randomUUID()}.$extension")
-                    .apply { writeText(code, Charsets.UTF_8) }
-            }
-            pendingCodeExportPath = sourceFile.absolutePath
-            runCatching {
+            val sourceFile = java.io.File(
+                context.cacheDir,
+                "nous-code-export-${java.util.UUID.randomUUID()}.$extension"
+            )
+            try {
+                // Keep the path before writing so a partial file can be cleaned up if disk I/O fails.
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    sourceFile.writeText(code, Charsets.UTF_8)
+                }
+                pendingCodeExportPath = sourceFile.absolutePath
                 codeExportFileLauncher.launch("NOUS-${System.currentTimeMillis()}.$extension")
-            }.onFailure { err ->
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 pendingCodeExportPath = null
-                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { sourceFile.delete() }
-                error = err.message ?: "Could not open Android's file-save dialog."
+                kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable + kotlinx.coroutines.Dispatchers.IO) {
+                    sourceFile.delete()
+                }
+                throw cancelled
+            } catch (failure: Exception) {
+                pendingCodeExportPath = null
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    sourceFile.delete()
+                }
+                error = failure.message ?: "Could not prepare or open Android's file-save dialog."
             }
         }
     }
