@@ -34,11 +34,13 @@ class ConversationSwitchCoordinatorTest {
     fun saveFinishesEvenIfCallerIsCancelledAfterPersistenceStarts() = runBlocking {
         val saveStarted = kotlinx.coroutines.CompletableDeferred<Unit>()
         val finishSave = kotlinx.coroutines.CompletableDeferred<Unit>()
+        var persistenceCompleted = false
         val replyJob = launch { awaitCancellation() }
         val switchJob = launch {
             ConversationSwitchCoordinator.cancelReplyAndSave(replyJob) {
                 saveStarted.complete(Unit)
                 finishSave.await()
+                persistenceCompleted = true
                 Result.success(Unit)
             }
         }
@@ -49,6 +51,7 @@ class ConversationSwitchCoordinatorTest {
         switchJob.join()
         assertTrue(replyJob.isCompleted)
         assertTrue(saveStarted.isCompleted)
+        assertTrue("Persistence must complete despite caller cancellation.", persistenceCompleted)
     }
 
     @Test
