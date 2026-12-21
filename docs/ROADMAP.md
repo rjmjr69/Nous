@@ -1,3 +1,9 @@
+## 2026-12-21 — Restore Full/Lite first-run local-model setup
+
+First-run fallback now checks Gemini Nano/AICore availability without starting inference. When Nano is unavailable and no local model exists, Full opens its existing verified Qwen3 installer; Lite explains that offline execution requires Full, hides unusable model controls, and opens the public Full APK build-artifact page. Lite local-device failures use the same explanation. Download remains optional, Wi-Fi-first, cancellable, and SHA-256 verified. CI failure on the initial attempt was a transient Gradle plugin-resolution failure (`org.cyclonedx.bom:3.6.1` could not be resolved), not a Kotlin compile/test result; rerun exact-head CI before acceptance. Physical device validation remains required.
+
+---
+
 ## 2026-12-21 Jarvis bridge + review-remediation checkpoint
 
 Code head before this documentation sync: `4384e8c9556fa3b4bdac2a5f5e3ad28b34a2eca9` (582 commits ahead, 0 behind main). The active OpenRouter chat dispatcher now routes read-only proposals and the owner-approved encrypted-note workflow through the unified capability bridge. The host narrows resolver input to the exact registry-owned capability ID; fresh descriptor equality, built-in/native/device restrictions, owner/guest checks, validated arguments, trusted intent, caller dispatch authorization, checkpoint recording, approval and independent verification remain enforced.
