@@ -215,6 +215,22 @@ class LocalDeviceProviderTest {
     }
 
     @Test
+    fun failedRuntimeActivationImmediatelyRestoresPreviousModel() {
+        val directory = createTempDirectory("nous-model-activation-rollback-").toFile()
+        try {
+            val target = File(directory, "starter.litertlm").apply { writeText("new-candidate") }
+            val backup = File(directory, "starter.litertlm.previous").apply { writeText("previous-accepted-model") }
+
+            assertTrue(LocalDeviceProvider.rejectModelActivationAndRestorePrevious(target))
+            assertEquals("previous-accepted-model", target.readText())
+            assertFalse(backup.exists())
+            assertFalse(File(directory, "starter.litertlm.activation-rejected").exists())
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
     fun failedPromotionReportsWhenPreviousModelCannotBeRestored() {
         val directory = createTempDirectory("nous-model-rollback-failure-").toFile()
         try {
