@@ -14,9 +14,10 @@ The previous flow persisted the first-run prompt as handled when the owner selec
 ## Repair
 
 - Added an activation-rejection marker. Pending or failed candidates remain on disk for diagnosis/retry but are excluded from imported-model inventory, configured-path resolution and automatic discovery.
-- The verified starter downloader now retains the prior target as `.previous` until runtime smoke inference is accepted.
+- The verified starter downloader retains the prior target as `.previous` until runtime smoke inference is accepted.
+- The rejection marker is persisted after the previous file is safely backed up but before the candidate is renamed into the live target. If the process dies or the download is cancelled in that window, recovery restores the prior accepted file.
 - Failed activation, activation cancellation and loss of owner access close the runtime before rollback. If a prior model exists, the rejected candidate is removed and the prior model restored. If no prior model exists, the candidate remains marked and excluded.
-- Startup promotion recovery recognizes the rejection marker and restores the previous model after process death.
+- Startup promotion recovery recognizes the rejection marker and restores the previous model after process death; download cancellation also attempts rollback under the same mutation lease.
 - Successful smoke inference clears the marker and removes the retained backup.
 - Download selection and picker launch no longer persist the prompt as handled. Successful activation or an explicit owner dismissal/provider choice does.
 - First-run prompt evaluation is suppressed while a download is actively running, then becomes eligible again after cancellation/failure.
