@@ -3122,7 +3122,7 @@
       "conclusion": "cancelled",
       "reason": "Run was superseded by subsequent UI/draft-handoff and documentation commits; a fresh exact-head Full/Lite run is required."
     },
-    "next": "Trigger exact-head Full/Lite CI after the chat-to-agent handoff change; repair any failures. Then add process-death/no-replay and UI acceptance coverage, obtain independent review, and continue progress/status polling plus safe artifact receipt/verification. Chat draft handoff is manual and owner-approved; do not silently dispatch from chat. Preserve Build380 and PR #210's independent approval gate.",
+    "next": "Finish exact-head Full/Lite CI on PR #283. Integrate the storage-I/O hardening follow-up, rerun Full/Lite and docs checks, run exact-head emulator process-death/no-replay validation, and obtain independent review. Then continue progress/status polling and safe artifact receipt/verification. Preserve Build380 and PR #210's independent approval gate.",
     "free_ai_directory_research": {
       "repository": "https://github.com/KhairallahA/awesome-free-ai",
       "license": "MIT",
@@ -3147,6 +3147,18 @@
       "head_sha": "95b513ce24b08ac38de97f40004d4ac1fc85a29b",
       "conclusion": "success"
     },
-    "milestone_doc": "docs/JARVIS_CONNECTED_AGENTS_GUI_MILESTONE_2026-12-21.md"
+    "milestone_doc": "docs/JARVIS_CONNECTED_AGENTS_GUI_MILESTONE_2026-12-21.md",
+    "follow_up_branch": {
+      "branch": "feature/jarvis-storage-io-hardening-20261221",
+      "head_sha": "c979de865596635ee6efc5c670c5d62e81061bb4",
+      "status": "READY_FOR_EXACT_HEAD_VALIDATION",
+      "changes": [
+        "Coordinator pairing checks and encrypted journal persistence/lookups run on Dispatchers.IO.",
+        "Unknown-outcome journal write uses NonCancellable + Dispatchers.IO before propagating cancellation.",
+        "Work Center journal counts load asynchronously and are cleared for guest/locked sessions."
+      ],
+      "research_doc": "docs/JARVIS_STORAGE_IO_HARDENING_2026-12-21.md",
+      "validation": "Not yet run; must be integrated into PR #283 and validated on exact final head."
+    }
   }
 }
