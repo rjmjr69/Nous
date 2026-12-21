@@ -10075,34 +10075,52 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             border = BorderStroke(1.dp, Color(0xFF8A682B))
                         ) {
                             Text(
-                                "Model installer unavailable in Lite. Install the NOUS Full APK first; its first-run screen includes the Qwen3 download and import controls.",
+                                "Model installer unavailable in Lite. Install the NOUS Full APK first; its first-run screen includes the Qwen3 download and import controls. Your online AI providers continue to work here.",
                                 modifier = Modifier.padding(12.dp),
                                 color = Color(0xFFFFD98A),
                                 fontSize = 12.sp,
                                 lineHeight = 17.sp
                             )
                         }
+                        OutlinedButton(
+                            onClick = {
+                                showLocalAiSetupPromptDialog = false
+                                runCatching {
+                                    context.startActivity(
+                                        Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/rjmjr69/Nous/actions"))
+                                    )
+                                }.onFailure {
+                                    error = "Could not open the NOUS Full APK build page."
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(10.dp)
+                        ) {
+                            Text("Open NOUS Full APK builds", color = Cyan, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        }
                     }
-                    OutlinedButton(
-                        onClick = {
-                            showLocalAiSetupPromptDialog = false
-                            showLocalAiAdvantagesDialog = true
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Text("See Advantages of On-Device NPU / GPU AI", color = OnInk, fontSize = 13.sp)
-                    }
-                    OutlinedButton(
-                        onClick = {
-                            showLocalAiSetupPromptDialog = false
-                            selectedProvider = "local_device"
-                            showSettings = true
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Text("Adjust Local AI Settings", color = OnInk, fontSize = 13.sp)
+                    if (LocalEngineHolder.isAvailable) {
+                        OutlinedButton(
+                            onClick = {
+                                showLocalAiSetupPromptDialog = false
+                                showLocalAiAdvantagesDialog = true
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(10.dp)
+                        ) {
+                            Text("See Advantages of On-Device NPU / GPU AI", color = OnInk, fontSize = 13.sp)
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                showLocalAiSetupPromptDialog = false
+                                selectedProvider = "local_device"
+                                showSettings = true
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(10.dp)
+                        ) {
+                            Text("Adjust Local AI Settings", color = OnInk, fontSize = 13.sp)
+                        }
                     }
                 }
             },
