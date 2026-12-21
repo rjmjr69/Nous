@@ -31,3 +31,7 @@ This follow-up removes synchronous encrypted A2A pairing/journal operations from
 
 ## CI trigger preservation
 The follow-up also restores the two-line `pull_request.branches` filter in `.github/workflows/build.yml` for `feature/unified-capability-catalog-20261216`. The PR #283 branch was one commit behind its integration base because it lacked this filter; carrying the current base version forward prevents the combined integration from accidentally removing Full/Lite CI coverage for stacked follow-up PRs. This workflow-only change must be included in the next exact-head validation.
+
+
+### Cancellation durability regression test
+Added a Robolectric/MockWebServer regression test that starts an approved A2A submission, waits until the request reaches the server, cancels the coroutine while the server withholds its response, and asserts the encrypted journal retains exactly one `UNKNOWN_OUTCOME` entry with no remote task ID and the explicit retry warning. This exercises the NonCancellable + IO checkpoint path; it does not replay or retry the remote request.
