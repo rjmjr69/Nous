@@ -99,6 +99,14 @@ class A2aDelegationCoordinator(
         require(pairingStore.isApproved(profile)) {
             "This agent is not paired to the current Agent Card fingerprint."
         }
+        require(profile.selectedInterface.protocolBinding == "JSONRPC" &&
+            profile.selectedInterface.protocolVersion == "1.0") {
+            "Only the reviewed A2A 1.0 JSON-RPC interface is supported."
+        }
+        require(A2aAgentCardPolicy.validatePublicCardUrl(profile.selectedInterface.url) ==
+            profile.selectedInterface.url) {
+            "The approved agent endpoint is not in canonical HTTPS form."
+        }
     }
 
     private fun findExisting(
