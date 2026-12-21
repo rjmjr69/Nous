@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-21T18:42:00Z",
+  "updated_at_utc": "2026-12-21T18:50:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -18,7 +18,7 @@
       "docs/NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md",
       "docs/FREE_AI_DEVELOPMENT_ASSISTANCE.md"
     ],
-    "rule": "PR #280 is the sole consolidated Build395 candidate. NOCA integration/runtime is explicitly rejected; only general action-safety principles are retained in docs/NOUS_ACTION_SAFETY_PRINCIPLES.md. PR #279's crash-safe model-promotion state machine is ported into PR #280 at source checkpoint de377a56a65ec33f7933ebdab66440040acf0e4d. Pending state is persisted before either rename; exact-candidate smoke resolution requires the final activation-rejected marker. Preserve Build380; require exact-head validation and independent approval before merge.",
+    "rule": "PR #280 is the sole consolidated Build395 candidate. NOCA integration/runtime is explicitly rejected; only general action-safety principles are retained in docs/NOUS_ACTION_SAFETY_PRINCIPLES.md. PR #279's newer crash-safe promotion state machine is ported into PR #280 at code checkpoint de377a56a65ec33f7933ebdab66440040acf0e4d. Pending state is persisted before either rename; exact-candidate smoke resolution requires the final activation-rejected marker. PR #280 already includes OpenRouter free-router alias quota handling. Preserve Build380; require exact-head validation and independent approval before merge.",
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
@@ -49,32 +49,32 @@
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV",
         "status": "unverified",
-        "head_sha": "de377a56a65ec33f7933ebdab66440040acf0e4d"
+        "head_sha": "331b7f65b7bbd834e941f38779242fd716517403"
       },
       {
         "name": "Process-death/no-replay and model-promotion recovery",
         "status": "unverified",
-        "head_sha": "de377a56a65ec33f7933ebdab66440040acf0e4d"
+        "head_sha": "331b7f65b7bbd834e941f38779242fd716517403"
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "head_sha": "de377a56a65ec33f7933ebdab66440040acf0e4d"
+        "head_sha": "331b7f65b7bbd834e941f38779242fd716517403"
       },
       {
         "name": "Agent continuity",
         "status": "unverified",
-        "head_sha": "de377a56a65ec33f7933ebdab66440040acf0e4d"
+        "head_sha": "331b7f65b7bbd834e941f38779242fd716517403"
       },
       {
         "name": "Release workflow identity validation",
         "status": "unverified",
-        "head_sha": "de377a56a65ec33f7933ebdab66440040acf0e4d"
+        "head_sha": "331b7f65b7bbd834e941f38779242fd716517403"
       },
       {
         "name": "Independent review",
         "status": "unverified",
-        "head_sha": "de377a56a65ec33f7933ebdab66440040acf0e4d"
+        "head_sha": "331b7f65b7bbd834e941f38779242fd716517403"
       }
     ],
     "owner_gates": [
@@ -87,7 +87,7 @@
     ],
     "next_action": "Run exact-head Full/Lite Android CI, process-death recovery, docs hygiene, continuity, release-workflow and supply-chain checks on the final ledger head. Resolve remaining independent review findings, inspect artifacts and signing metadata, then merge PR #280 only if all gates pass. Preserve Build380 and keep Galaxy S23 acceptance separate.",
     "code_head_before_ledger_commit": "de377a56a65ec33f7933ebdab66440040acf0e4d",
-    "head_sha": "de377a56a65ec33f7933ebdab66440040acf0e4d",
+    "head_sha": "331b7f65b7bbd834e941f38779242fd716517403",
     "ahead_behind": {
       "ahead": 360,
       "behind": 0
