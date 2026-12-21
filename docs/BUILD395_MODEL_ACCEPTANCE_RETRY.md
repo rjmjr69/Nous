@@ -3,8 +3,8 @@
 **Observed:** 2026-12-21T13:42:53.063Z  
 **PR:** https://github.com/rjmjr69/Nous/pull/279  
 **Branch:** `fix/build395-model-acceptance-retry`  
-**Source repair head before documentation checkpoint:** `680a2928f5fe2ffa6d99635a32b51435574d0c37`  
-**Base:** `integration/build394-validation` at `91b28ac30a501ea30ac3659aa863a77febe9e6f4`  
+**Source repair head:** `680a2928f5fe2ffa6d99635a32b51435574d0c37`.  
+**Base:** `main` at `40a2357c6f42c8086fbd89515502a6fa19c1250c` (PR #279 now carries the Build395 consolidated ancestry previously proposed by PR #276).  
 **State:** Implemented on branch; exact-head validation pending; draft/unmerged.
 
 ## Defect confirmed
