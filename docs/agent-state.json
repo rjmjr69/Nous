@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-21T15:00:00.000Z",
+  "updated_at_utc": "2026-12-21T17:55:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -43,7 +43,7 @@
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "code_repair_sha": "fb9d76ac6c1b133e5a784766988839705d80a895",
     "documentation_checkpoint_before_ledger_commit": "9134331e9b5c90a0d65563c5d6ba458529f8cd76",
-    "status": "REVIEW_REMEDIATION_IN_PROGRESS",
+    "status": "BLOCKED",
     "purpose": "Consolidated Build395 candidate: retryable first-run model setup and accepted-model rollback plus security, OAuth, updater, cancellation, trace, FreeAI provenance, GUI and review remediations.",
     "checks": [
       {
@@ -85,7 +85,7 @@
       "Do not integrate NVIDIA NOCA or grant external agents repository write access.",
       "Do not claim validation from checks run before the exact-candidate smoke-test correction."
     ],
-    "next_action": "Verify the exact-candidate pending-model smoke fix with Full/Lite CI and process-death tests on the final docs head. Resolve all remaining CodeRabbit findings or document verified false positives, obtain independent review and required approval, then merge PR #280 only if all gates pass.",
+    "next_action": "The candidate-only pending-model smoke fix is committed. Current exact-head continuity validation failed only because this ledger used a non-allowed status string; change to BLOCKED and rerun. Full/Lite and process-death are still in progress. Then resolve remaining review findings and revalidate the exact final head before merge.",
     "code_head_before_ledger_commit": "fb9d76ac6c1b133e5a784766988839705d80a895",
     "head_sha": "fb9d76ac6c1b133e5a784766988839705d80a895",
     "ahead_behind": {
