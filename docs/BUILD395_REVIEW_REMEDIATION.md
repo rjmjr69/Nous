@@ -1,12 +1,12 @@
 # Build395 independent-review remediation
 
 **Observed:** 2026-12-21T13:57:20.477Z  
-**Parent integration PR:** https://github.com/rjmjr69/Nous/pull/279  
-**Stacked remediation PR:** https://github.com/rjmjr69/Nous/pull/280  
+**Consolidated main-target PR:** https://github.com/rjmjr69/Nous/pull/280 (supersedes PR #279)  
+  
 **Branch:** `fix/build395-review-findings`  
-**Branch head before this documentation checkpoint:** `74c24b2fd4d880f0872bfb89a6577ad0e8c27a00`  
-**Base:** PR #279 branch at `031135d1b861a0047c302d3a08722579df66afeb`  
-**State:** Source changes committed; draft stacked PR; exact-head validation pending.
+**Code head before this documentation checkpoint:** `b4ee114b085395b1747576034b6bb5540fe956ac`  
+**Base:** `main` at `40a2357c6f42c8086fbd89515502a6fa19c1250c`  
+**State:** Source changes committed; PR #280 is ready for review; exact-head validation pending.
 
 ## Review findings fixed
 
@@ -25,7 +25,7 @@
 
 ## Validation status
 
-Parent PR #279 exact-head evidence at `031135d1b861a0047c302d3a08722579df66afeb`:
+Prior PR #279 exact-head evidence at `031135d1b861a0047c302d3a08722579df66afeb` (the final PR #280 head is different):
 - Process-death/no-replay: success (run 50814393498).
 - Agent continuity: success (run 50814393564).
 - Docs hygiene: success (run 50814393464).
@@ -33,7 +33,7 @@ Parent PR #279 exact-head evidence at `031135d1b861a0047c302d3a08722579df66afeb`
 - CodeRabbit: skipped by service review limit; no fresh CodeRabbit approval is claimed.
 - Copilot review: requested; no completed independent response recorded yet.
 
-The remediation branch has not yet been tested at its exact head. After PR #280 is merged into PR #279, all exact-head checks must rerun on the resulting PR #279 head. Inspect test reports, APK hashes, signer metadata, SBOM and OSV output. No Galaxy S23 acceptance is claimed.
+The remediation branch has not yet been tested at its exact head. PR #280 now carries the full PR #279 ancestry plus these review fixes. All exact-head checks must run on PR #280's final head before mainline merge. Inspect test reports, APK hashes, signer metadata, SBOM and OSV output. No Galaxy S23 acceptance is claimed.
 
 ## Protected boundaries
 
@@ -44,4 +44,4 @@ The remediation branch has not yet been tested at its exact head. After PR #280 
 
 ## Next action
 
-Wait for PR #279 Full/Lite CI to finish. Inspect its diagnostics and process-death report. Then obtain a fresh review of PR #280, merge the stacked fixes into PR #279, reconcile the handoff/state ledger on the resulting head, and rerun all exact-head gates before any mainline merge.
+Wait for PR #280's exact-head Full/Lite, process-death, docs hygiene and continuity runs; inspect APK hashes/signers/SBOM/OSV and obtain independent review. PR #279 is now a superseded predecessor and must not be merged separately. Merge PR #280 to main only after every required gate passes.
