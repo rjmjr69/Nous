@@ -6,6 +6,20 @@ package com.aetherai.app.data
  * model downloads and metered-network use still require explicit owner consent.
  */
 object KeylessSetupPromptPolicy {
+    fun shouldOfferFullFirstRunSetup(
+        localRuntimeAvailable: Boolean,
+        localModelAvailable: Boolean,
+        alreadyPrompted: Boolean
+    ): Boolean = localRuntimeAvailable && !localModelAvailable && !alreadyPrompted
+
+    fun shouldOfferLiteUpgrade(failure: ProviderException, localRuntimeAvailable: Boolean): Boolean {
+        if (localRuntimeAvailable) return false
+        return failure.providerId == "gemini_nano" &&
+            failure.kind == ProviderFailureKind.UNSUPPORTED_CAPABILITY ||
+            failure.providerId == "local_device" &&
+            failure.kind == ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE
+    }
+
     fun shouldOfferLocalModelSetup(
         failure: ProviderException,
         localRuntimeAvailable: Boolean,
