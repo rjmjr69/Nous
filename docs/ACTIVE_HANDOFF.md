@@ -1,10 +1,10 @@
 ## 2026-12-21 — Build395 review remediation stack (PR #280)
 
-**Status:** Source fixes committed; stacked PR #280 is open as a draft against PR #279.  
-**Parent candidate:** https://github.com/rjmjr69/Nous/pull/279  
-**Remediation PR:** https://github.com/rjmjr69/Nous/pull/280  
+**Status:** Source fixes committed; PR #280 is the consolidated main-target candidate, ready for review.  
+**Superseded predecessor:** https://github.com/rjmjr69/Nous/pull/279  
+**Consolidated main-target PR:** https://github.com/rjmjr69/Nous/pull/280  
 **Branch:** `fix/build395-review-findings`  
-**Code checkpoint:** `74c24b2fd4d880f0872bfb89a6577ad0e8c27a00`  
+**Code checkpoint:** `b4ee114b085395b1747576034b6bb5540fe956ac`  
 **Docs checkpoint before ledger commit:** `bc7df83ee06d1f56ae20bf8041a1b23d796db720`
 
 - Addressed verified CodeRabbit findings from the Build394/395 review: quoted JSON Cookie/Set-Cookie redaction, conversation copy truncation, New Chat during active reply, tool trace loss, Lite test package updater detection, release preview package/signing mismatch, Penpot callback variant mismatch, and Freebuff repository-write policy contradiction.
@@ -21,7 +21,7 @@
 - Full/Lite tests, lint, R8, APK assembly, SBOM/OSV: still in progress, run `50814393510`.
 - CodeRabbit: skipped due service review limit. Copilot review requested; no completed independent response yet.
 
-**Next action:** Inspect PR #279 Full/Lite diagnostics when complete; review PR #280 exact diff and tests; merge #280 into #279 only after review; then rerun every required exact-head gate on the resulting consolidated PR #279 head. Do not merge to main before all gates pass.
+**Next action:** Run and inspect exact-head checks on PR #280; obtain independent review; merge PR #280 to main only after Full/Lite, process-death, docs hygiene, continuity and security gates pass. PR #279 is superseded and must not be merged separately.
 
 ---
 
