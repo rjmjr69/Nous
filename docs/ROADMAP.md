@@ -740,3 +740,14 @@ Exact-head Android CI run 50923854288 on source head `95b1503332aaf230e737d75f38
 The workflow did not automatically retrigger for connector-authored follow-up commits. To obtain exact-head evidence without changing the integration PR base, create a temporary validation PR from the identical head SHA to `main`; this should trigger Android CI and the dedicated emulator process-death workflow. Close the validation-only PR after recording exact-head results. This does not authorize merge to main.
 
 The storage-I/O follow-up is separately tracked in draft PR #284 and must be integrated and revalidated after this GUI/test repair. PR #281 is a subset of the combined PR #283 and can be closed as superseded after validation. PR #210's human approval gate remains independent.
+
+
+## 2026-12-21 — Exact-head test findings and repairs
+
+Full/Lite CI run 50924656794 on source head `a5128a01c942e1c49057a41367966a29679ec5e0` completed the production compilation but exposed three unit-test failures (1,040 tests executed):
+
+1. `NousNavigationPolicyTest.secondaryDestinationsRemainReachable` expected the old overflow destination list. Updated the expected list and coverage to include Agents.
+2. `A2aTaskClientTest.discoveryFetchesOnlyUserSuppliedHttpsCardAndDoesNotPairIt` threw ClassCastException because the test replaced MockWebServer's QueueDispatcher with a custom Dispatcher, then called `enqueue`. Replaced the enqueue with a test-local Dispatcher response.
+3. `A2aTaskClientTest.discoveryRejectsRedirectsAndOversizedAgentCards` had the same QueueDispatcher/custom-Dispatcher mismatch. Replaced queue enqueues with a deterministic in-memory response deque consumed by the custom Dispatcher.
+
+The repairs are committed on the product branch; current source head at this update is `550e416e9da75ac9d4409eb1d16743924ebe4c00`. A fresh exact-head run is required; no pass is claimed from the failed run. The validation-only PR #285 branch will be advanced to this exact head to rerun Android CI, docs/continuity and the dedicated process-death workflow.
