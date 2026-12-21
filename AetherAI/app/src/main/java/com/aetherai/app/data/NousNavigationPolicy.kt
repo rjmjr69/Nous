@@ -7,7 +7,7 @@ package com.aetherai.app.data
  */
 object NousNavigationPolicy {
     val primaryTabs = listOf("Chat", "Tasks")
-    val overflowTabs = listOf("Research", "Tools", "Explore", "History", "Work Center")
+    val overflowTabs = listOf("Research", "Tools", "Explore", "History", "Work Center", "Agents")
     val allTabs = primaryTabs + overflowTabs
 
     // Chat and Tasks are the only always-visible destinations in the compact UI.
