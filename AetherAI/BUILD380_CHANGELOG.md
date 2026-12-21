@@ -224,6 +224,44 @@ The Android process-death test now installs the Lite debug variant instead of Fu
 - The active starter-download Job, progress bytes and status are now hoisted to the parent NOUS screen state. Closing and reopening the guide preserves the live progress and Cancel download control; a second transfer remains serialized behind the first.
 
 
+## Owner-reported download panel exit defect — 2026-12-17
+
+- Owner confirmed the Full APK works for ordinary Q&A, but the optional local-model download panel still remained on screen with no usable exit in the physical-device test. The earlier “Close · keep downloading” implementation is therefore **not accepted as fixed**.
+- Follow-up UI correction in MainActivity commit `c2e407f6a1ab7137e16eb1fd5d791261539f1a63`: add a prominent top-right **CLOSE** control, prioritize the model-guide dialog in the app-level Android BackHandler, retain a separate Cancel download control, and explain that closing the panel leaves the transfer running while NOUS remains open.
+- This is a source change only. Exact-head Full/Lite CI, process-death recovery, docs/continuity checks and a new installable APK are required. Owner must retest the actual screen; no device acceptance is claimed until confirmed.
+
+
+## 2026-12-17 — Adaptive Flow visual polish
+- Retained the original vector Aether Sigil and replaced continuous idle orbit, breathing and ribbon-flow loops with a finite one-shot entrance animation (approximately 1.45 seconds).
+- Honors Android's animator-duration setting; the sigil is immediately settled when system animations are disabled.
+- Reduced the welcome identity mark from 132dp to 88dp and tightened spacing to return visual priority to the conversation and composer.
+- No new dependencies, permissions, network calls, providers or persistent data formats.
+- Full/Lite exact-head validation and physical ARM64 owner visual acceptance remain pending.
+
+
+## GUI identity — owner-selected Aether Seed hybrid (2026-12-17)
+
+Owner selected a hybrid of concepts 2 and 3, with concept 3's outer rings removed. The existing `NousAetherSigil` implementation is now a ringless, asymmetric seed silhouette with a connected three-turn luminous current. It deliberately avoids eyes/mouth, robot-head tropes, outer orbit rings and detached satellites. The existing API and call sites are retained.
+
+- Implementation commit: `3188a6a59832a98e2670069811a0c4955d591e07`.
+- One-shot 1.35s entrance; static at rest; Android animator-off path settles immediately.
+- Existing cyan/ice-blue + violet language; no dependency, permission or image asset added.
+- This source change is not yet compile-verified or present in a new APK. Exact-head Full/Lite, lint, R8, size, process-death and docs/continuity checks are required.
+
+
+## Header refinement — 2026-12-17
+
+ChatTopBar now presents the ringless Aether Seed without an enclosing circular frame or detached glints, removes the continuous idle logo-glow loop, and uses the original NOUS More glyph with a 48dp target. Existing menu actions are preserved. Exact-head validation and physical-device visual/accessibility acceptance are pending.
+
+
+## 2026-12-17 — fresh validation restart after continuity-ledger correction
+
+- The first current Build380 Android CI attempt reached source verification and was stopped by an invalid `docs/agent-state.json` evidence schema; no Gradle compile/test result was produced by that attempt.
+- Corrected the ledger to use validator-approved statuses and exact candidate-head references. The continuity gate subsequently passed; docs hygiene also passed.
+- A later PR-head update superseded/cancelled the in-flight Android and process-death jobs before APK assembly and emulator completion. No APK artifact was produced by that attempt.
+- This changelog commit deliberately restarts exact-head Android validation after the GUI and continuity changes. Do not treat earlier Build380 APK artifacts as containing the Aether Seed header refinement.
+- Release remains blocked on Full/Lite unit tests, lint, R8, APK size/metadata, process-death/no-replay, review resolution and physical-device acceptance.
+
 ## Owner-approved next product milestone — 2026-12-17
 
 The owner approved the staged NOUS roadmap and parallel work. The next engineering feature is the Unified Capability Execution Bridge, on branch `feature/unified-capability-execution-bridge-20261217`.
