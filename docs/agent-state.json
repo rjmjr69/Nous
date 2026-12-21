@@ -3114,7 +3114,9 @@
       "Independent verification of remote agent outputs and safe artifact materialization.",
       "Final exact-head Full/Lite tests, lint, R8, APK assembly, SBOM/OSV, process-death/no-replay and docs/continuity validation.",
       "Physical Galaxy S23 validation of Full/Lite first-run setup and owner/guest A2A discover/pair/send/status/cancel/lock/revoke flows.",
-      "Inspect final APK artifact contents, package IDs, versionCode, hashes and signing certificate; preserve Build380 and establish signing continuity or side-by-side preview before installation."
+      "Inspect final APK artifact contents, package IDs, versionCode, hashes and signing certificate; preserve Build380 and establish signing continuity or side-by-side preview before installation.",
+      "Encrypted paired-agent directory with stored Agent Card URL/name/version and fingerprint revalidation; owner currently must rediscover by re-entering the card URL after leaving the screen.",
+      "Remote streaming/progress updates, artifact retrieval and independent output verification."
     ],
     "latest_observed_ci": {
       "run_id": "50925678065",
