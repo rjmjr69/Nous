@@ -10534,6 +10534,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                 )
                                 check(smokeReply.isNotBlank()) { "Local model returned an empty smoke-test response." }
                                 if (guestMode || !ownerDataGate.canAccessOwnerData()) {
+                                    LocalDeviceProvider.rejectModelActivationAndRestorePrevious(java.io.File(info.absolutePath))
                                     kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
                                         runCatching { LocalEngineHolder.unloadAndWait(info.absolutePath) }
                                     }
