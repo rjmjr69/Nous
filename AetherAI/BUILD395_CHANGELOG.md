@@ -15,6 +15,7 @@
 
 - Adds FreeAI's documented device authorization flow.
 - NOUS displays the user code, opens the verification URL, polls authorization with pending/slow-down/denial/expiry handling, and verifies a short chat response before saving.
+- The browser approval URL must be HTTPS on FreeAI's exact approved host; unexpected hosts are rejected.
 - Access credentials are kept out of UI status text and are saved through the existing Android Keystore-backed encrypted provider credential vault.
 - Connection can be cancelled before authorization; no credential is saved until the test reply succeeds.
 - A verified token is persisted immediately through the secure vault; the existing Pollinations sign-in and account-tagging controls remain unchanged.
