@@ -6934,10 +6934,23 @@ private fun NousApp(
                     val remoteTaskJournal = remember(context) {
                         com.aetherai.app.data.A2aRemoteTaskJournal.create(context, ownerDataGate)
                     }
-                    val remoteJournalEntries = remember(ownerUnlocked, guestMode) {
-                        if (ownerUnlocked && !guestMode) {
-                            runCatching { remoteTaskJournal.list() }.getOrDefault(emptyList())
-                        } else emptyList()
+                    var remoteJournalEntries by remember {
+                        mutableStateOf(emptyList<com.aetherai.app.data.A2aRemoteTaskJournalEntry>())
+                    }
+                    LaunchedEffect(ownerUnlocked, guestMode, remoteTaskJournal) {
+                        remoteJournalEntries = if (ownerUnlocked && !guestMode) {
+                            try {
+                                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                    remoteTaskJournal.list()
+                                }
+                            } catch (failure: CancellationException) {
+                                throw failure
+                            } catch (_: Exception) {
+                                emptyList()
+                            }
+                        } else {
+                            emptyList()
+                        }
                     }
                     val latestAssistant = messages.lastOrNull { !it.fromUser }
                     val activeStatuses = setOf(
