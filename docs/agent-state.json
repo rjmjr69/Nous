@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-21T17:55:00Z",
+  "updated_at_utc": "2026-12-21T18:10:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -18,7 +18,7 @@
       "docs/NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md",
       "docs/FREE_AI_DEVELOPMENT_ASSISTANCE.md"
     ],
-    "rule": "PR #280 is the consolidated Build395 main-target candidate. NOCA was evaluated and explicitly rejected as an integration/runtime; only general action-safety principles were retained in docs/NOUS_ACTION_SAFETY_PRINCIPLES.md. Candidate code fix fb9d76ac6c1b133e5a784766988839705d80a895 fixes exact pending-candidate smoke resolution and owner-access rollback. Prior checks at 4f26e72 are stale for this new head. Finish all review findings and exact-head validation before merge. Preserve Build380 and do not bypass branch protection.",
+    "rule": "PR #280 is the sole consolidated Build395 candidate. NVIDIA NOCA is explicitly rejected as an integration/runtime; only general action-safety principles are retained in docs/NOUS_ACTION_SAFETY_PRINCIPLES.md. Current source checkpoint 46fdd6321f3ef8eece45f3cd51cca11ea3b56fe4 contains model acceptance, context preservation, no-silent-cloud-fallback, local Free Only eligibility, Penpot variant callback, FreeAI lifecycle/provenance, updater, redaction and trace repairs. Exact-head validation and independent review are required before merge. Preserve Build380 and do not bypass branch protection.",
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
@@ -49,32 +49,32 @@
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV",
         "status": "unverified",
-        "head_sha": "fb9d76ac6c1b133e5a784766988839705d80a895"
+        "head_sha": "46fdd6321f3ef8eece45f3cd51cca11ea3b56fe4"
       },
       {
         "name": "Process-death/no-replay and model-promotion recovery",
         "status": "unverified",
-        "head_sha": "fb9d76ac6c1b133e5a784766988839705d80a895"
+        "head_sha": "46fdd6321f3ef8eece45f3cd51cca11ea3b56fe4"
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "head_sha": "fb9d76ac6c1b133e5a784766988839705d80a895"
+        "head_sha": "46fdd6321f3ef8eece45f3cd51cca11ea3b56fe4"
       },
       {
         "name": "Agent continuity",
         "status": "unverified",
-        "head_sha": "fb9d76ac6c1b133e5a784766988839705d80a895"
+        "head_sha": "46fdd6321f3ef8eece45f3cd51cca11ea3b56fe4"
       },
       {
         "name": "Release workflow identity validation",
         "status": "unverified",
-        "head_sha": "fb9d76ac6c1b133e5a784766988839705d80a895"
+        "head_sha": "46fdd6321f3ef8eece45f3cd51cca11ea3b56fe4"
       },
       {
         "name": "Independent review",
         "status": "unverified",
-        "head_sha": "fb9d76ac6c1b133e5a784766988839705d80a895"
+        "head_sha": "46fdd6321f3ef8eece45f3cd51cca11ea3b56fe4"
       }
     ],
     "owner_gates": [
@@ -85,9 +85,9 @@
       "Do not integrate NVIDIA NOCA or grant external agents repository write access.",
       "Do not claim validation from checks run before the exact-candidate smoke-test correction."
     ],
-    "next_action": "The candidate-only pending-model smoke fix is committed. Current exact-head continuity validation failed only because this ledger used a non-allowed status string; change to BLOCKED and rerun. Full/Lite and process-death are still in progress. Then resolve remaining review findings and revalidate the exact final head before merge.",
-    "code_head_before_ledger_commit": "fb9d76ac6c1b133e5a784766988839705d80a895",
-    "head_sha": "fb9d76ac6c1b133e5a784766988839705d80a895",
+    "next_action": "Validate exact source checkpoint 46fdd6321f3ef8eece45f3cd51cca11ea3b56fe4 through Full/Lite, process-death, docs hygiene, continuity, release workflow and supply-chain checks. Review remaining CodeRabbit findings and obtain independent approval before merge. Device acceptance remains a separate owner gate.",
+    "code_head_before_ledger_commit": "46fdd6321f3ef8eece45f3cd51cca11ea3b56fe4",
+    "head_sha": "46fdd6321f3ef8eece45f3cd51cca11ea3b56fe4",
     "ahead_behind": {
       "ahead": 360,
       "behind": 0
@@ -493,7 +493,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Final source checkpoint also incorporates PR #260's OpenRouter free-router alias quota fix, with a shared free-model predicate and daily/20-RPM regression coverage. Validate this exact source head through Full/Lite, process-death, docs hygiene, continuity and release-workflow checks; obtain independent review and required approval before merge.",
+  "next_action": "Validate exact source checkpoint 46fdd6321f3ef8eece45f3cd51cca11ea3b56fe4 through Full/Lite, process-death, docs hygiene, continuity, release workflow and supply-chain checks. Review remaining CodeRabbit findings and obtain independent approval before merge. Device acceptance remains a separate owner gate.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",

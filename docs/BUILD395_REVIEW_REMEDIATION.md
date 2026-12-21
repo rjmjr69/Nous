@@ -1,3 +1,17 @@
+## 2026-12-21 — Additional review findings addressed
+
+- **Fallback/data egress:** Unsupported-capability errors are no longer automatic failover-eligible errors. Gemini Nano and local-device preflight capability failures stop before a cloud route; settings copy now discloses that enabled backups receive conversation/context.
+- **Saved local model selections:** every nonblank local_device model ID is Free Only eligible, preserving imported and legacy selections without allowing cloud billing.
+- **Penpot callbacks:** intent intake and callback dispatch now compare against the installed BuildConfig.APPLICATION_ID; tests cover Full, Lite, and test IDs.
+- **FreeAI authorization lifecycle:** the provider settings surface cancels its pending job on disposal and checks coroutine activity before saving the token.
+- **FreeAI provenance:** intermediate SSE chunks now carry response metadata already observed, preserving it if the stream later fails.
+- **Gemini Nano context, updater suffix, JSON Authorization redaction, continuation tool-trace duplication and exact inventory-question matching** were corrected in earlier commits in this same candidate.
+- **Still outstanding:** inspect the full CodeRabbit review for any remaining findings (including any low-priority Activity-recreation edge cases), run exact-head CI and device acceptance separately, and obtain independent approval before merge.
+
+Current source checkpoint: '46fdd6321f3ef8eece45f3cd51cca11ea3b56fe4'. Prior green checks are stale.
+
+---
+
 ## 2026-12-21 — Exact-candidate activation smoke test and action-safety policy
 
 - Verified and fixed CodeRabbit's major starter-model issue: pending candidates are excluded from normal routing by design, so the activation smoke test must not use normal resolver fallback. PR #280 now uses a candidate-only resolver under the model-use lease and has a regression test for exact candidate selection.

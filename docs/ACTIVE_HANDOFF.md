@@ -1,3 +1,20 @@
+## 2026-12-21 — Build395 review repair checkpoint
+
+Source head: '46fdd6321f3ef8eece45f3cd51cca11ea3b56fe4'. Additional code repairs now include:
+- Preserve leading runtime weather/location/document/web/skill/continuation context in a bounded, explicitly untrusted context block for Gemini Nano, while keeping ML Kit conversation contents USER-first.
+- Stop automatic cloud failover when Gemini Nano or local-device inference cannot support a capability; retain configured fallback for quota/provider availability errors. Settings now disclose that backups receive conversation/context.
+- Treat all local-device model IDs as Free Only eligible because they execute locally; this preserves legacy saved selections such as 'gemma-3-1b-it'.
+- Resolve Penpot OAuth callbacks against the installed BuildConfig.APPLICATION_ID for Full, Lite, and debug-test variants.
+- Cancel FreeAI device authorization when its settings surface is disposed and verify the coroutine remains active before persisting a returned credential.
+- Preserve actual provider/model/request metadata on intermediate SSE text chunks, so interrupted FreeAI streams retain available provenance.
+- Normalize updater comparison for '-test' and '-lite-test' packages without changing their isolated package identities.
+- Redact quoted JSON Authorization values; avoid duplicate tool traces on continuation; anchor local capability-inventory matching to complete questions.
+- Harden pending-model rollback and cancellation recovery; the exact-candidate activation smoke test is still the only path allowed to infer against a pending candidate.
+
+**Validation:** Previous exact-head check results are stale. Re-run Full/Lite, process-death, docs hygiene, continuity, release-workflow and supply-chain checks on the final head. Review findings remain open until a fresh independent review confirms the fixes. No merge or device acceptance is claimed.
+
+---
+
 ## 2026-12-21 — Exact-candidate smoke-test correction checkpoint
 
 The exact-candidate activation resolver and owner-access rollback correction are committed at `fb9d76ac6c1b133e5a784766988839705d80a895`; the action-safety and continuity documentation is committed at `cb3eed9f58aa59f5c77060cb5b79baf1c5ee3f68`. The candidate-only resolver is available only to the one-time acceptance smoke provider and does not broaden normal local-model routing. All CI evidence from the earlier `4f26e72` head is stale for these commits. The current branch head must receive a fresh Full/Lite, process-death, docs hygiene, continuity and release-workflow validation before merge. The CodeRabbit review still contains other unresolved findings; do not merge yet.

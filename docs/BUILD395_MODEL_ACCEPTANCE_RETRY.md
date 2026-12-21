@@ -1,3 +1,16 @@
+## 2026-12-21 — Follow-up review hardening
+
+The exact-candidate smoke fix is now accompanied by cancellation-boundary recovery, rollback-marker recovery, and owner-access rollback. Additional cross-cutting repairs on the consolidated candidate:
+- Legacy local model IDs remain Free Only eligible because local inference has no provider/API billing.
+- Unsupported on-device capability no longer authorizes silent cloud failover; owner-facing fallback copy explains data transfer to backups.
+- Gemini Nano retains bounded leading runtime context in a separate data-only system context while its native turn list remains USER-first.
+- All Full/Lite/test Penpot callback schemes derive from the installed application ID.
+- FreeAI authorization is cancelled when its settings surface is disposed and cannot save a token after cancellation; partial stream chunks retain metadata already observed.
+
+The current source checkpoint is '46fdd6321f3ef8eece45f3cd51cca11ea3b56fe4'. Exact-head validation is pending; no prior check is carried forward as evidence for this head.
+
+---
+
 ## 2026-12-21 — Exact-candidate smoke-test correction
 
 The CodeRabbit major finding was verified: normal local-model routing intentionally excludes a pending activation marker, so using that same resolver for the starter smoke test either failed on a fresh install or could fall through to a different accepted model. Corrected at `fb9d76ac6c1b133e5a784766988839705d80a895`:
