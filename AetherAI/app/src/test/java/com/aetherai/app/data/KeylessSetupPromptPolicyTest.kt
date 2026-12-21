@@ -95,4 +95,52 @@ class KeylessSetupPromptPolicyTest {
         )
     }
 
+    @Test
+    fun fullFirstRunOffersSetupOnlyWhenRuntimeAndModelAreMissing() {
+        assertTrue(KeylessSetupPromptPolicy.shouldOfferFullFirstRunSetup(
+            localRuntimeAvailable = true,
+            localModelAvailable = false,
+            alreadyPrompted = false
+        ))
+        assertFalse(KeylessSetupPromptPolicy.shouldOfferFullFirstRunSetup(
+            localRuntimeAvailable = false,
+            localModelAvailable = false,
+            alreadyPrompted = false
+        ))
+        assertFalse(KeylessSetupPromptPolicy.shouldOfferFullFirstRunSetup(
+            localRuntimeAvailable = true,
+            localModelAvailable = true,
+            alreadyPrompted = false
+        ))
+        assertFalse(KeylessSetupPromptPolicy.shouldOfferFullFirstRunSetup(
+            localRuntimeAvailable = true,
+            localModelAvailable = false,
+            alreadyPrompted = true
+        ))
+    }
+
+    @Test
+    fun liteGeminiNanoFailureOffersFullUpgradeInsteadOfDeadEnd() {
+        assertTrue(KeylessSetupPromptPolicy.shouldOfferLiteUpgrade(
+            failure("gemini_nano", ProviderFailureKind.UNSUPPORTED_CAPABILITY),
+            localRuntimeAvailable = false
+        ))
+    }
+
+    @Test
+    fun liteLocalModelFailureOffersFullUpgrade() {
+        assertTrue(KeylessSetupPromptPolicy.shouldOfferLiteUpgrade(
+            failure("local_device", ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE),
+            localRuntimeAvailable = false
+        ))
+    }
+
+    @Test
+    fun fullBuildDoesNotOfferLiteUpgrade() {
+        assertFalse(KeylessSetupPromptPolicy.shouldOfferLiteUpgrade(
+            failure("gemini_nano", ProviderFailureKind.UNSUPPORTED_CAPABILITY),
+            localRuntimeAvailable = true
+        ))
+    }
+
 }
