@@ -163,8 +163,10 @@ object LocalEngineHolder {
     private val mutex = Mutex()
     @Volatile private var cached: ActiveSession? = null
     @Volatile private var closingSession: ActiveSession? = null
+    @Volatile private var unloadRequestedPath: String? = null
 
     fun currentStatusLabel(): String {
+        unloadRequestedPath?.let { return "Unloading: " + File(it).name }
         val current = cached
         if (current != null) return "Loaded: " + File(current.modelPath).name + " [" + current.activeBackendLabel + "]"
         val closing = closingSession ?: return "Unloaded (0 MB active)"
@@ -179,6 +181,9 @@ object LocalEngineHolder {
      * acquired just before this queued unload runs.
      */
     fun unload() {
+        // Publish the transition synchronously so Compose callers do not snapshot a stale
+        // "Loaded" label before the owner dispatcher processes the native close request.
+        unloadRequestedPath = cached?.modelPath
         ownerDispatcher.dispatch(EmptyCoroutineContext) {
             val old = cached
             cached = null
@@ -186,6 +191,7 @@ object LocalEngineHolder {
                 closingSession = old
                 old.requestClose()
             }
+            unloadRequestedPath = null
         }
     }
 
