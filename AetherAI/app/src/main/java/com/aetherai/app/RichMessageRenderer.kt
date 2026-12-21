@@ -379,52 +379,52 @@ fun RichMessageText(
                             TextButton(
                                 onClick = { showLineNums = !showLineNums },
                                 contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
-                                modifier = Modifier.height(28.dp)
+                                modifier = Modifier.heightIn(min = 40.dp)
                             ) {
                                 Text(
                                     text = if (showLineNums) "1..N: ON" else "# Lines",
                                     color = if (showLineNums) NousPalette.PearlGlow else NousPalette.MutedPearl,
-                                    fontSize = (10.5f * fs).sp
+                                    fontSize = (10.5f * ui.fontScale).sp
                                 )
                             }
                             if (onPreviewCode != null && com.aetherai.app.data.CodeCanvasExporter.isPreviewable(block.language, block.code)) {
                                 TextButton(
                                     onClick = { onPreviewCode(block.language, block.code) },
                                     contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
-                                    modifier = Modifier.height(28.dp)
+                                    modifier = Modifier.heightIn(min = 40.dp)
                                 ) {
-                                    Text("Preview", color = NousPalette.NeonViolet, fontSize = (10.5f * fs).sp, fontWeight = FontWeight.Bold)
+                                    Text("Preview", color = NousPalette.NeonViolet, fontSize = (10.5f * ui.fontScale).sp, fontWeight = FontWeight.Bold)
                                 }
                             }
                             if (onSaveCode != null) {
                                 TextButton(
                                     onClick = { onSaveCode(block.language, block.code) },
                                     contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
-                                    modifier = Modifier.height(28.dp)
+                                    modifier = Modifier.heightIn(min = 40.dp)
                                 ) {
-                                    Text("Save", color = NousPalette.SoftLavender, fontSize = (10.5f * fs).sp)
+                                    Text("Save", color = NousPalette.SoftLavender, fontSize = (10.5f * ui.fontScale).sp)
                                 }
                             }
                             if (onUseCode != null) {
                                 TextButton(
                                     onClick = { onUseCode(block.language, block.code) },
                                     contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
-                                    modifier = Modifier.height(28.dp)
+                                    modifier = Modifier.heightIn(min = 40.dp)
                                 ) {
-                                    Text("Prompt", color = NousPalette.PearlGlow, fontSize = (10.5f * fs).sp)
+                                    Text("Prompt", color = NousPalette.PearlGlow, fontSize = (10.5f * ui.fontScale).sp)
                                 }
                             }
                             TextButton(
                                 onClick = { onCopyCode(block.code) },
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                                modifier = Modifier.height(28.dp)
+                                modifier = Modifier.heightIn(min = 40.dp)
                             ) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
                                     NousCustomIcon(type = NousIconType.COPY, tint = NousPalette.NeonViolet, size = 13.dp)
-                                    Text("Copy", color = ui.accentColor, fontSize = (11f * fs).sp)
+                                    Text("Copy", color = ui.accentColor, fontSize = (11f * ui.fontScale).sp)
                                 }
                             }
                         }
