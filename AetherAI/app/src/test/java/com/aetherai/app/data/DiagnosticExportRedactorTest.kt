@@ -51,6 +51,17 @@ Set-Cookie: refresh=third-secret; HttpOnly
     }
 
     @Test
+    fun redactsQuotedJsonCookieHeadersWithUnlistedCookieNames() {
+        val safe = DiagnosticExportRedactor.redact(
+            """{"Cookie":"sid=private-session-value","Set-Cookie":"refresh=private-refresh-value"}"""
+        )
+        assertFalse(safe.contains("private-session-value"))
+        assertFalse(safe.contains("private-refresh-value"))
+        assertTrue(safe.contains("\"Cookie\":\"[REDACTED]\""))
+        assertTrue(safe.contains("\"Set-Cookie\":\"[REDACTED]\""))
+    }
+
+    @Test
     fun redactsDeviceDerivedLocationFromDurableSourceTrace() {
         val safe = DiagnosticExportRedactor.redact(
             "Verified Reverse-Geocoded Address: 123 Private Road, Melrose, FL\nlatitude=29.7001 longitude=-82.0456"
