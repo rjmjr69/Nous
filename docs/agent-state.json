@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-21T13:44:35.612Z",
+  "updated_at_utc": "2026-12-21T13:45:56.325Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -43,28 +43,33 @@
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "code_repair_sha": "680a2928f5fe2ffa6d99635a32b51435574d0c37",
     "documentation_checkpoint_before_ledger_commit": "9134331e9b5c90a0d65563c5d6ba458529f8cd76",
-    "status": "IMPLEMENTED_MAIN_TARGET_VALIDATION_PENDING",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "purpose": "Repair Build395 first-run setup persistence and local-model runtime acceptance, retain/restore previous accepted model, and prevent failed candidates from entering model inventory or automatic routing.",
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV",
-        "status": "pending_exact_head"
+        "status": "unverified",
+        "head_sha": "d69c8af248e103ece4b304eca52aa7b5794a1be2"
       },
       {
         "name": "Process-death/no-replay and startup model-promotion recovery",
-        "status": "pending_exact_head"
+        "status": "unverified",
+        "head_sha": "d69c8af248e103ece4b304eca52aa7b5794a1be2"
       },
       {
         "name": "Docs hygiene",
-        "status": "pending_exact_head"
+        "status": "unverified",
+        "head_sha": "d69c8af248e103ece4b304eca52aa7b5794a1be2"
       },
       {
         "name": "Agent continuity",
-        "status": "pending_exact_head"
+        "status": "unverified",
+        "head_sha": "d69c8af248e103ece4b304eca52aa7b5794a1be2"
       },
       {
         "name": "Independent review",
-        "status": "requested_after_final_head"
+        "status": "unverified",
+        "head_sha": "d69c8af248e103ece4b304eca52aa7b5794a1be2"
       }
     ],
     "owner_gates": [
@@ -73,7 +78,13 @@
       "No Galaxy S23 acceptance is claimed until the owner tests the exact APK SHA.",
       "Keep Free Only, owner authorization, metered-data consent, provider credentials, signing and secrets unchanged."
     ],
-    "next_action": "PR #279 is the consolidated main-target candidate, including the previous PR #276 ancestry. Convert it to ready for review after documentation is current; inspect exact-head Full/Lite, process-death, docs hygiene and continuity workflows; resolve review findings before merge."
+    "next_action": "The first exact-head run on the previous ledger revision failed the continuity preflight because active_integration_candidate omitted required SHA/status/ahead-behind/check fields. Corrected this schema. Fetch the new PR #279 head after this commit, inspect the rerun Full/Lite, process-death, docs hygiene and continuity checks, then fix any code/test failures.",
+    "code_head_before_ledger_commit": "680a2928f5fe2ffa6d99635a32b51435574d0c37",
+    "head_sha": "d69c8af248e103ece4b304eca52aa7b5794a1be2",
+    "ahead_behind": {
+      "ahead": 286,
+      "behind": 0
+    }
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -442,7 +453,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "On PR #279's final live head, convert the draft to ready for review, inspect exact-head Full/Lite, process-death, docs hygiene and continuity checks, resolve failures and independent review findings, then merge the consolidated candidate if all required gates pass.",
+  "next_action": "The first exact-head run on the previous ledger revision failed the continuity preflight because active_integration_candidate omitted required SHA/status/ahead-behind/check fields. Corrected this schema. Fetch the new PR #279 head after this commit, inspect the rerun Full/Lite, process-death, docs hygiene and continuity checks, then fix any code/test failures.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
