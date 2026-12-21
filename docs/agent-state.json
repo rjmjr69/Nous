@@ -3122,7 +3122,7 @@
       "conclusion": "failure",
       "reason": "Production Kotlin compilation passed; Full/Lite test compilation failed because eight existing Signal Loom Work Center UI test call sites omitted the new onOpenAgents callback. All eight test call sites have been corrected on descendant head b450579bb138b9eecfee8578e6b21085ab3046a9; fresh exact-head validation pending."
     },
-    "next": "Complete exact-head Full/Lite, process-death/no-replay, docs and continuity checks on PR #283's corrected source head. Then integrate this storage-I/O hardening branch and rerun all gates on the combined final head. Obtain independent review and PR #210 approval. Preserve Build380.",
+    "next": "Complete exact-head CI, docs hygiene, continuity and process-death validation on PR #283. Then integrate PR #286 into #283 and rerun all gates on the final combined head. Obtain independent review and PR #210 approval. Preserve Build380.",
     "free_ai_directory_research": {
       "repository": "https://github.com/KhairallahA/awesome-free-ai",
       "license": "MIT",
@@ -3150,12 +3150,13 @@
     "milestone_doc": "docs/JARVIS_CONNECTED_AGENTS_GUI_MILESTONE_2026-12-21.md",
     "follow_up_branch": {
       "branch": "feature/jarvis-storage-io-final-20261221",
-      "head_sha": "761e8b3d1dff0a198b4682446098bb34105cbd9b",
-      "status": "READY_FOR_DRAFT_REVIEW",
+      "head_sha": "d4976a9d6c8a9903a4b541f7c9d9ae1edef9410e",
+      "status": "OPEN_DRAFT_PR_286_MERGEABLE",
       "changes": [
         "Coordinator pairing verification, submission checkpoint, remote receipt writes and refresh/cancel journal operations moved to Dispatchers.IO.",
         "Unknown-outcome journal write runs under NonCancellable + Dispatchers.IO before cancellation is rethrown.",
-        "Work Center journal counts load asynchronously and are cleared for locked/guest sessions."
+        "Work Center journal counts load asynchronously and are cleared for locked/guest sessions.",
+        "Restores the PR #210 integration branch filter in .github/workflows/build.yml so stacked follow-up PRs retain Full/Lite CI triggers."
       ],
       "research_doc": "docs/JARVIS_STORAGE_IO_HARDENING_2026-12-21.md",
       "validation": "Pending integration into PR #283 and exact-head Full/Lite/docs/process-death checks."
