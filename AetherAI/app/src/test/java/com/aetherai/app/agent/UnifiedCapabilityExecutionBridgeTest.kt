@@ -191,6 +191,31 @@ class UnifiedCapabilityExecutionBridgeTest {
         assertFalse(outcome.execution?.stepResults?.single()?.verified == true)
     }
 
+    @Test
+    fun callerDispatchAuthorizationIsPreservedByTheUnifiedBridge() = runBlocking {
+        val f = fixture()
+        var authorizationChecks = 0
+        val outcome = f.bridge.executeSelected(
+            requirement = requirement(),
+            capabilityId = "demo.search",
+            arguments = mapOf("query" to "NOUS"),
+            ownerSessionId = "owner",
+            taskId = "task-dispatch-denied",
+            stepId = "search-denied",
+            intent = "Search the approved local test index.",
+            approvalRequester = approvalRequester(),
+            resultVerifier = verifier(),
+            dispatchAuthorization = {
+                authorizationChecks += 1
+                false
+            }
+        )
+
+        assertTrue(authorizationChecks > 0)
+        assertFalse(f.wasInvoked())
+        assertEquals(AgentTaskStatus.BLOCKED, outcome.execution?.status)
+    }
+
     private fun Fixture.bridgeExecutorForTest(): AgentTaskExecutor =
         AgentTaskExecutor(
             registry = registry,
