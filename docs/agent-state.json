@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-21T21:32:59.749Z",
+  "updated_at_utc": "2026-12-21T21:35:45.049Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -41,63 +41,55 @@
     "pr": 210,
     "url": "https://github.com/rjmjr69/Nous/pull/210",
     "branch": "feature/unified-capability-catalog-20261216",
-    "head_sha": "50096a846018111a40ee2f8977a7be59a3d7bec2",
-    "code_head_before_ledger_commit": "50096a846018111a40ee2f8977a7be59a3d7bec2",
+    "head_sha": "4384e8c9556fa3b4bdac2a5f5e3ad28b34a2eca9",
+    "code_head_before_ledger_commit": "4384e8c9556fa3b4bdac2a5f5e3ad28b34a2eca9",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "main_is_ancestor": true,
     "purpose": "Build380 keyless-first Android assistant: Gemini Nano where runtime-supported, Full-only optional Qwen3 local inference, safe saved-provider normalization and one-time setup prompt, unified read-only capability catalog, hardened model vault and serialized LiteRT-LM lifecycle.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "ahead_behind": {
-      "ahead": 575,
+      "ahead": 582,
       "behind": 0
     },
-    "changed_files": 105,
+    "changed_files": 110,
     "checks": [
       {
         "name": "Android Full/Lite CI, tests, lint, R8, APK assembly, size, SBOM/OSV",
-        "status": "in_progress",
-        "head_sha": "50096a846018111a40ee2f8977a7be59a3d7bec2",
-        "run_id": "50903656096",
-        "job_id": "157130281864",
-        "note": "Exact code head. Full/Lite tests, lint and APK assembly were running at last poll; final result and artifacts not yet verified."
+        "status": "queued",
+        "head_sha": "4384e8c9556fa3b4bdac2a5f5e3ad28b34a2eca9",
+        "note": "Fresh exact-head run required after review-remediation code commits; prior run was cancelled when superseded."
       },
       {
         "name": "Process-death/no-replay",
-        "status": "in_progress",
-        "head_sha": "50096a846018111a40ee2f8977a7be59a3d7bec2",
-        "run_id": "50903656367",
-        "job_id": "157130281578",
-        "note": "Exact code head. Emulator boot and process-death validation were running at last poll."
+        "status": "queued",
+        "head_sha": "4384e8c9556fa3b4bdac2a5f5e3ad28b34a2eca9",
+        "note": "Fresh exact-head process-death/no-replay run required after review-remediation code commits."
       },
       {
         "name": "Docs hygiene",
-        "status": "success",
-        "head_sha": "50096a846018111a40ee2f8977a7be59a3d7bec2",
-        "run_id": "50903656102",
-        "job_id": "157130281155",
-        "note": "Passed on the exact code head before this documentation sync; rerun required on the final docs head."
+        "status": "queued",
+        "head_sha": "4384e8c9556fa3b4bdac2a5f5e3ad28b34a2eca9",
+        "note": "Fresh documentation validation required on final documentation head."
       },
       {
         "name": "Agent continuity",
-        "status": "success",
-        "head_sha": "50096a846018111a40ee2f8977a7be59a3d7bec2",
-        "run_id": "50903656093",
-        "job_id": "157130282000",
-        "note": "Passed on the exact code head before this documentation sync; rerun required on the final docs head."
+        "status": "queued",
+        "head_sha": "4384e8c9556fa3b4bdac2a5f5e3ad28b34a2eca9",
+        "note": "Fresh continuity validation required on final documentation head."
       },
       {
         "name": "Independent review",
-        "status": "pending",
-        "head_sha": "50096a846018111a40ee2f8977a7be59a3d7bec2",
-        "review_comment_id": "7927226842",
-        "note": "Fresh read-only CodeRabbit review requested for exact code head; no fresh review response received yet."
+        "status": "unverified",
+        "head_sha": "4384e8c9556fa3b4bdac2a5f5e3ad28b34a2eca9",
+        "review_comment_id": "7927299985",
+        "note": "CodeRabbit identified one P1 and three P2 findings on 50096a8; all four were addressed on descendants. Fresh review of this new head is required."
       },
       {
         "name": "Owner device acceptance",
-        "status": "pending",
-        "head_sha": "50096a846018111a40ee2f8977a7be59a3d7bec2",
-        "note": "Previously owner-tested Build380 is preserved. The newly wired Jarvis bridge candidate has not yet been tested on the owner handset."
+        "status": "unverified",
+        "head_sha": "4384e8c9556fa3b4bdac2a5f5e3ad28b34a2eca9",
+        "note": "Previously owner-tested Build380 is preserved. This newly wired and remediated candidate has not yet been owner-tested."
       }
     ],
     "owner_gates": [
@@ -109,7 +101,7 @@
       "Port PR #280 Build395 model-acceptance repairs only after source-level reconciliation and regression tests.",
       "Physical Galaxy S23 acceptance remains separate; do not assume Gemini Nano/AICore support."
     ],
-    "next": "Complete the exact-head Android Full/Lite and process-death runs for the Jarvis bridge wiring. Refresh the independent review on the final head, inspect the complete PR diff, then merge PR #210 only when all gates pass. After merge, validate main CI and inspect artifact provenance. Keep Build380 installed and unchanged; port PR #280 model/privacy repairs separately after fixing its race findings.",
+    "next": "Run exact-head Full/Lite, process-death/no-replay, docs hygiene and continuity after the latest review-remediation commits. Obtain fresh independent review of the new head and inspect the full PR diff. Merge PR #210 only after all required gates pass, then verify main CI and artifact provenance. Preserve Build380 and keep PR #280 repairs separate.",
     "artifact_evidence": {
       "workflow_run_id": "50108339412",
       "workflow_run_number": 4228,
@@ -176,7 +168,7 @@
       ],
       "guardrails": "No provider, Firebase project, key, billing account, permission, endpoint or background service was enabled by research. Consumer-app UI automation, private endpoints, session/cookie reuse and hidden paid fallbacks are prohibited."
     },
-    "docs_head_before_ledger_commit": "452e65845fc0fc2c605306f40972b7b5780a91b6"
+    "docs_head_before_ledger_commit": "7f46def2bf61952e4314eac56ddc543708a7a2f2"
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -762,7 +754,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Poll exact-head runs 50903656096 and 50903656367, inspect test/build results and artifacts, then disposition the fresh CodeRabbit review requested in PR #210. Merge only after all required gates pass. Preserve Build380; keep PR #280 repairs separate.",
+  "next_action": "Run exact-head Full/Lite, process-death/no-replay, docs hygiene and continuity after the latest review-remediation commits. Obtain fresh independent review of the new head and inspect the full PR diff. Merge PR #210 only after all required gates pass, then verify main CI and artifact provenance. Preserve Build380 and keep PR #280 repairs separate.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -898,7 +890,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Poll exact-head runs 50903656096 and 50903656367, inspect test/build results and artifacts, then disposition the fresh CodeRabbit review requested in PR #210. Merge only after all required gates pass. Preserve Build380; keep PR #280 repairs separate.",
+  "next": "Run exact-head Full/Lite, process-death/no-replay, docs hygiene and continuity after the latest review-remediation commits. Obtain fresh independent review of the new head and inspect the full PR diff. Merge PR #210 only after all required gates pass, then verify main CI and artifact provenance. Preserve Build380 and keep PR #280 repairs separate.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -2725,19 +2717,20 @@
     "adoption": "Research/adapt patterns only; no third-party agent runtime dependency approved."
   },
   "latest_pr210_validation": {
-    "head_sha": "50096a846018111a40ee2f8977a7be59a3d7bec2",
-    "android_ci_run": "50903656096",
-    "process_death_run": "50903656367",
-    "docs_hygiene_run": "50903656102",
-    "continuity_run": "50903656093",
-    "android_status": "in_progress_at_last_poll",
-    "process_death_status": "in_progress_at_last_poll",
-    "docs_hygiene_status": "success",
-    "continuity_status": "success",
+    "head_sha": "4384e8c9556fa3b4bdac2a5f5e3ad28b34a2eca9",
+    "android_ci_run": null,
+    "process_death_run": null,
+    "docs_hygiene_run": null,
+    "continuity_run": null,
+    "android_status": "queued_for_final_head",
+    "process_death_status": "queued_for_final_head",
+    "docs_hygiene_status": "queued_for_final_head",
+    "continuity_status": "queued_for_final_head",
     "current_head_apk_artifact": null,
     "diagnostics_artifact": null,
-    "review_comment_id": "7927226842",
-    "diagnosis": "Jarvis chat tool dispatch and owner-approved private-note execution are now wired through the unified capability bridge. Transcript-wide zoom removed; assistant-response-only zoom preserved. Exact-head Full/Lite and process-death validation still pending."
+    "review_comment_id": "7927299985",
+    "review_findings": "P1 original note intent binding and P2 NUL note content, code toolbar response-zoom scaling and provider attribution label addressed on descendants of reviewed head 50096a8.",
+    "diagnosis": "Active chat proposals and owner-approved note writes now route through the unified capability bridge. Transcript-wide zoom removed; response-only zoom preserved. Fresh final-head validation and review pending."
   },
   "next_actions": [
     "Add missing Compose animateFloat extension import in CustomBrandGraphics.kt; rerun exact-head Full/Lite and process-death/no-replay.",

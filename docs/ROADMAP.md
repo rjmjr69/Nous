@@ -1,3 +1,15 @@
+## 2026-12-21 Jarvis bridge + review-remediation checkpoint
+
+Code head before this documentation sync: `4384e8c9556fa3b4bdac2a5f5e3ad28b34a2eca9` (582 commits ahead, 0 behind main). The active OpenRouter chat dispatcher now routes read-only proposals and the owner-approved encrypted-note workflow through the unified capability bridge. The host narrows resolver input to the exact registry-owned capability ID; fresh descriptor equality, built-in/native/device restrictions, owner/guest checks, validated arguments, trusted intent, caller dispatch authorization, checkpoint recording, approval and independent verification remain enforced.
+
+CodeRabbit review 7927299985 confirmed the bridge wiring and exact-ID catalog safety, then identified four findings now addressed on descendants of its reviewed head: original user intent is bound into note approval; NUL note content is rejected before approval and again at storage; code toolbar labels remain independent of response zoom and controls have a 40dp minimum height; diagnostics accurately label the responding provider separately from actual upstream serving provider. New validation tests cover caller authorization and note-content bounds/NUL characters. A fresh review on the new PR head is still required.
+
+The transcript-wide pinch gesture remains removed. Only assistant response text zooms; user messages are not affected. Fresh exact-head Full/Lite, process-death, docs and continuity workflows are required after the branch update. Merge PR #210 only after those checks, fresh review, diff inspection and approval requirements pass. Build380 remains protected. PR #280 fixes remain separate.
+
+See [JARVIS_CHAT_BRIDGE_INTEGRATION_2026-12-21.md](JARVIS_CHAT_BRIDGE_INTEGRATION_2026-12-21.md).
+
+---
+
 ## 2026-12-21 Jarvis chat bridge wiring checkpoint
 
 Code head before the documentation sync: `50096a846018111a40ee2f8977a7be59a3d7bec2` on PR #210's Build380 integration branch (575 commits ahead, 0 behind main; 105 files). The active OpenRouter chat path now delegates provider tool proposals to `NousAgentToolRuntime.executeChatToolCall`, which routes read-only tools and the owner-approved encrypted-note workflow through `executeCapability` and `UnifiedCapabilityExecutionBridge.executeSelected`. The bridge performs fresh catalog resolution narrowed to the exact host-owned registry ID, checks descriptor equality, built-in/native/device execution, owner/guest state, validated arguments and trusted intent, and preserves caller dispatch authorization and checkpoint recording. Read-only source/Android-intent verification and note approval/hash verification remain in place.

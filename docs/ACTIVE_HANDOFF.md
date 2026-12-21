@@ -1,3 +1,20 @@
+# Latest implementation checkpoint — 2026-12-21 — Jarvis bridge and review fixes
+
+**PR #210 / Build380 integration:** code head before this documentation sync `4384e8c9556fa3b4bdac2a5f5e3ad28b34a2eca9`; 582 commits ahead of main, 0 behind; branch remains unmerged.  
+**Jarvis dispatch:** active OpenRouter chat proposals now flow through `executeChatToolCall` → `executeCapability` → `UnifiedCapabilityExecutionBridge.executeSelected`. Read-only tools and owner-approved encrypted private-note creation use the same bridge. Exact registry ID/descriptor checks, built-in/native/device restrictions, owner/guest gates, argument validation, trusted intent, caller authorization, checkpoints, approval and independent result verification are retained.  
+**CodeRabbit review 7927299985:** confirmed active bridge wiring and exact-ID catalog safety. It identified P1 original-user-intent binding and P2 NUL note handling, response-zoom code-toolbar scaling, and provider attribution wording. All four findings were addressed in commits after reviewed head 50096a8; fresh review on the new head is required.  
+**GUI:** transcript-wide pinch removed. Assistant response text retains saved per-message pinch and double-tap reset; user text is unaffected. Code blocks scale, toolbar labels do not scale with response zoom, and toolbar controls now have a 40dp minimum height.  
+**Diagnostics:** “Responding provider” and “Actual serving provider” are separate; actual serving provider is sourced only from actual provider metadata.  
+**Tests added:** bridge caller-authorization denial test and private-note content validation tests.  
+**Validation:** previous 50096a8 Android and process-death runs were cancelled when superseded; documentation/continuity workflows on intermediate commits are not final. Fresh exact-head Full/Lite, process-death/no-replay, docs hygiene and continuity must run after the final PR head is updated.  
+**Merge:** not yet merged. Require fresh exact-head CI, fresh independent review disposition, complete diff inspection and GitHub approval requirements. Then merge PR #210 and validate main CI/artifact provenance.  
+**Preservation:** protect the owner-tested Build380 install. Keep PR #280 recovery/privacy fixes separate until its conversation resurrection and model rollback races are resolved.  
+**Freebuff:** advisory research only; no GitHub write access.
+
+See [JARVIS_CHAT_BRIDGE_INTEGRATION_2026-12-21.md](JARVIS_CHAT_BRIDGE_INTEGRATION_2026-12-21.md).
+
+---
+
 # Latest implementation checkpoint — 2026-12-21 — Jarvis chat execution bridge connected
 
 **PR #210 / integration branch:** `feature/unified-capability-catalog-20261216`; code head before this documentation sync `50096a846018111a40ee2f8977a7be59a3d7bec2`; 575 commits ahead, 0 behind main; 105 changed files.  

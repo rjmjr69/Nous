@@ -52,3 +52,15 @@ The documentation commit that follows does not change APK inputs. A fresh docume
 ## External-agent boundary
 
 Freebuff is research/advisory only and has no GitHub write access. Coding changes are made by the authorized repository workflow; Freebuff must not be assigned commits, branches, merges or file edits.
+
+
+## Independent review and remediation — exact reviewed code head `50096a846018111a40ee2f8977a7be59a3d7bec2`
+
+CodeRabbit's read-only review (PR comment 7927299985) confirmed that the active chat path now reaches the unified bridge and that catalog duplicate checks plus exact descriptor equality prevent source substitution. It identified one P1 and three P2 findings:
+
+- **P1 original intent binding — addressed:** `createOwnerApprovedLocalNote` now uses `AgentLocalNoteIntentPolicy.trustedTaskIntent(trustedUserIntent, title)` and binds that original explicit request into the `AgentTrustedTaskIntent`, task goal and approval envelope. Model-proposed title/body remain separately visible action arguments.
+- **P2 NUL note mismatch — addressed:** `OwnerLocalNoteStore.isValidContent` rejects NUL characters and invalid bounds; runtime checks it before creating an approval request, and storage repeats the validation rather than silently stripping characters. Added `OwnerLocalNoteStoreValidationTest` for accepted bounds, NUL rejection, blanks and oversized inputs.
+- **P2 code-toolbar zoom — addressed:** code content continues to scale with assistant response zoom, while toolbar labels use only the system font scale and controls have a 40dp minimum height.
+- **P2 provider label — addressed:** diagnostics call `m.providerName` the “Responding provider”; the separate “Actual serving provider” field continues to use only actual upstream metadata.
+
+These remediation commits are descendants of the reviewed source head. Fresh independent review is required on the new exact PR head; do not treat the previous review as approval of the later commits. The review did not run tests or inspect the UI on a physical device.
