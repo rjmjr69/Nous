@@ -653,3 +653,31 @@ PR #221 commit 5f80c6ba83ba671ff332ee014230746f64be1b11 adds pure A2A 1.0 Agent 
 - Reuse existing NousEndpointDnsPolicy for A2A remote HTTP requests; remote A2A must not inherit the private-IP exception for user-configured custom providers. Local private endpoints require a separate owner-paired policy.
 - Android 17 / target SDK 37 local-network discovery requires ACCESS_LOCAL_NETWORK; Nearby Connections also requires Bluetooth/Wi-Fi permissions, explicit mutual acceptance and authentication. Keep discovery foreground and user-initiated to protect battery and privacy.
 - OpenRouter Free is not keyless: current free plan lists 25+ free models, four providers and 50 requests/day, with API account/key required. Hugging Face Inference Providers are not a reliable free default because free users have no included inference credits.
+
+## 2026-12-21 — Restore keyless first-run model setup (Build380 / PR #210 follow-up)
+
+**Branch:** `fix/keyless-first-run-model-setup-20261221`  
+**Base:** `ee814641e22027aa1c0aa30d068fe228391d3eb3` (PR #210).
+
+### Confirmed defect
+- The chat failure handler only offered local-model setup when `LocalEngineHolder.isAvailable` was true. In NOUS Lite this is always false, so unsupported Gemini Nano went directly to the generic error message and suppressed the install/setup dialog.
+- The setup dialog was only reached after a failed chat request; no first-run AICore readiness check proactively surfaced it.
+- Lite intentionally excludes LiteRT-LM. Its model-download button was disabled and importing a model could not make it executable. This behavior must be explained rather than presenting dead controls.
+
+### Changes on this branch
+- `KeylessSetupPromptPolicy`: unsupported Gemini Nano now offers the explanatory setup screen even in Lite; local-device runtime failures still do not offer an unusable Lite download.
+- `GeminiNanoProvider.checkAvailability()`: checks AICore feature status without running inference and closes the client.
+- `MainActivity`: on first launch with Gemini Nano selected and no installed model, checks AICore status and proactively opens setup when status is `UNAVAILABLE`.
+- Setup screen now differentiates Full from Lite. Full opens the verified Qwen3 model installer/download flow and retains manual import. Lite clearly explains that Full is required and no longer exposes import/download controls that cannot execute.
+- Qwen3 download remains owner-confirmed, Wi-Fi-first, cancellable, and size/SHA-256 verified. No automatic 347 MB download or metered-data use.
+
+### Acceptance gates
+1. Full build: on a Gemini Nano-unsupported phone, first launch shows model setup; Qwen3 download is visible and functional.
+2. Lite build: unsupported Nano shows a clear Full-required screen; no false promise that Lite can execute a downloaded model.
+3. Gemini Nano available: no Qwen setup prompt is shown.
+4. Existing local model: no redundant first-run setup prompt.
+5. Full and Lite unit tests, lint, APK assembly, SBOM and OSV all pass.
+6. Physical Galaxy S23 acceptance must verify the screen and Qwen download; preserve the owner-tested Build380 installation until signing continuity or a side-by-side package is available.
+
+**Status:** source edits committed to the follow-up branch; CI and device verification are pending. Do not call this fixed until the acceptance gates pass.
+
