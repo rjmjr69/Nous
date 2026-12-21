@@ -1,0 +1,113 @@
+package com.aetherai.app.data
+
+import android.content.Context
+import com.aetherai.app.OwnerDataAccessGate
+import com.aetherai.app.agent.AgentTaskCheckpointCipher
+import java.util.Base64
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+
+@RunWith(RobolectricTestRunner::class)
+class A2aRemoteTaskJournalTest {
+    private class TestCipher : AgentTaskCheckpointCipher {
+        override fun encrypt(plaintext: String): String =
+            Base64.getEncoder().encodeToString(plaintext.toByteArray(Charsets.UTF_8))
+        override fun decrypt(ciphertext: String): String =
+            Base64.getDecoder().decode(ciphertext).toString(Charsets.UTF_8)
+    }
+
+    private fun journal(
+        name: String,
+        gate: OwnerDataAccessGate,
+        clock: () -> Long = { 1_800_000_000_000L }
+    ): A2aRemoteTaskJournal {
+        val prefs = RuntimeEnvironment.getApplication()
+            .getSharedPreferences(name, Context.MODE_PRIVATE)
+        prefs.edit().clear().commit()
+        return A2aRemoteTaskJournal(prefs, TestCipher(), gate, clock)
+    }
+
+    private fun gate(unlocked: Boolean = true) =
+        OwnerDataAccessGate().apply { ownerUnlocked = unlocked }
+
+    @Test
+    fun processDeathMarksInFlightTaskForReviewWithoutReplaying() {
+        val owner = gate()
+        val store = journal("a2a_journal_recovery", owner)
+        val pending = store.createSubmission("a".repeat(64), "https://agent.example.com",
+            "Research public documentation")
+        val recovered = store.recoverAfterProcessDeath().single()
+        assertEquals(pending.localId, recovered.localId)
+        assertEquals(A2aRemoteJournalState.INTERRUPTED_NEEDS_REVIEW, recovered.state)
+        assertNull(recovered.remoteTaskId)
+        assertTrue(recovered.safeSummary.contains("do not replay"))
+        assertEquals(1, store.list().size)
+    }
+
+    @Test
+    fun unknownSendOutcomeIsDurableAndCannotBeMarkedAsFreshSubmission() {
+        val store = journal("a2a_journal_unknown", gate())
+        val pending = store.createSubmission("b".repeat(64), "https://agent.example.com", "Public research")
+        val unknown = store.markUnknownOutcome(pending.localId)
+        assertEquals(A2aRemoteJournalState.UNKNOWN_OUTCOME, unknown.state)
+        assertTrue(store.recoverAfterProcessDeath().single().state == A2aRemoteJournalState.UNKNOWN_OUTCOME)
+        assertTrue(runCatching {
+            store.recordRemoteTask(pending.localId, "remote-1", null, A2aRemoteJournalState.WORKING, "Working")
+        }.isFailure)
+    }
+
+    @Test
+    fun successfulSendBindsRemoteIdentityToApprovedCardAndOrigin() {
+        val store = journal("a2a_journal_identity", gate())
+        val pending = store.createSubmission("c".repeat(64), "https://agent.example.com:9443", "Public task")
+        val updated = store.recordRemoteTask(
+            pending.localId, "remote-task-42", "context-9",
+            A2aRemoteJournalState.WORKING, "Remote agent is processing the task."
+        )
+        assertEquals("remote-task-42", updated.remoteTaskId)
+        assertEquals("context-9", updated.contextId)
+        assertEquals("c".repeat(64), updated.cardFingerprint)
+        assertEquals("https://agent.example.com:9443", updated.endpointOrigin)
+    }
+
+    @Test
+    fun ownerLockPreventsReadingOrChangingRemoteTaskHistory() {
+        val owner = gate()
+        val store = journal("a2a_journal_owner", owner)
+        store.createSubmission("d".repeat(64), "https://agent.example.com", "Safe summary")
+        owner.ownerUnlocked = false
+        assertTrue(runCatching { store.list() }.isFailure)
+        assertTrue(runCatching {
+            store.createSubmission("e".repeat(64), "https://agent.example.com", "Another task")
+        }.isFailure)
+    }
+
+    @Test
+    fun invalidFingerprintAndNonOriginEndpointAreRejected() {
+        val store = journal("a2a_journal_validation", gate())
+        assertTrue(runCatching {
+            store.createSubmission("not-a-fingerprint", "https://agent.example.com", "Safe summary")
+        }.isFailure)
+        assertTrue(runCatching {
+            store.createSubmission("f".repeat(64), "https://agent.example.com/private/path", "Safe summary")
+        }.isFailure)
+    }
+
+    @Test
+    fun corruptedEncryptedJournalFailsClosedWithoutReplacingCiphertext() {
+        val prefs = RuntimeEnvironment.getApplication()
+            .getSharedPreferences("a2a_journal_corrupt", Context.MODE_PRIVATE)
+        prefs.edit().putString("encrypted_a2a_remote_task_journal_v1", "not-base64").commit()
+        val original = prefs.getString("encrypted_a2a_remote_task_journal_v1", null)
+        val store = A2aRemoteTaskJournal(prefs, TestCipher(), gate())
+        assertTrue(runCatching { store.list() }.isFailure)
+        assertFalse(store.delete("missing"))
+        assertEquals(original, prefs.getString("encrypted_a2a_remote_task_journal_v1", null))
+    }
+}
