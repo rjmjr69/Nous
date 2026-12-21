@@ -133,7 +133,7 @@ class OpenAiCompatibleProvider(
             .put("temperature", 0.7)
             .put("stream", stream)
         if (id == "openrouter") {
-            if (model.endsWith(":free", ignoreCase = true)) {
+            if (OpenRouterFreeQuotaManager.isFreeModelId(model)) {
                 val quotaDecision = OpenRouterFreeQuotaManager.acquire(model, apiKey)
                 if (!quotaDecision.allowed) {
                     throw ProviderException(
