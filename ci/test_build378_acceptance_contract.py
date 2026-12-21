@@ -37,7 +37,9 @@ class Build378AcceptanceContractTest(unittest.TestCase):
     def test_github_updater_selects_installed_edition_and_requires_asset_digest(self):
         updater = source("AetherAI/app/src/main/java/com/aetherai/app/AppUpdateManager.kt")
         tests = source("AetherAI/app/src/test/java/com/aetherai/app/AppUpdateManagerTest.kt")
-        self.assertIn("installedPackageName?.endsWith(\".lite\"", updater)
+        self.assertIn("isLitePackageName(installedPackageName)", updater)
+        self.assertIn("packageName?.split('.')?.any", updater)
+        self.assertIn("com.aetherai.app.lite.test", tests)
         self.assertIn("assetName.contains(expectedEdition", updater)
         self.assertIn("val hasUsableDigest", updater)
         self.assertIn("context.packageName)", updater)
