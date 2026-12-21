@@ -93,7 +93,7 @@ class A2aTaskClientTest {
               "skills":[{"id":"research","name":"Research","description":"Research public sources","tags":["research"]}]
             }
         """.trimIndent()
-        return A2aAgentCardPolicy.parsePublicAgentCard(card, "https://agent.example.com/.well-known/agent-card.json")
+        return A2aAgentCardPolicy.parsePublicAgentCard(card, "https://agent.example.com:${server.port}/.well-known/agent-card.json")
     }
 
     @Test
