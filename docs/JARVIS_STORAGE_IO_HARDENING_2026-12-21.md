@@ -35,3 +35,7 @@ The follow-up also restores the two-line `pull_request.branches` filter in `.git
 
 ### Cancellation durability regression test
 Added a Robolectric/MockWebServer regression test that starts an approved A2A submission, waits until the request reaches the server, cancels the coroutine while the server withholds its response, and asserts the encrypted journal retains exactly one `UNKNOWN_OUTCOME` entry with no remote task ID and the explicit retry warning. This exercises the NonCancellable + IO checkpoint path; it does not replay or retry the remote request.
+
+
+### Locked-session draft handoff correction
+The Connected Agents screen now applies the copied chat draft only after owner unlock. If opened while locked or as a guest, the draft is cleared; when the owner unlocks for the first time in that screen session, the bounded draft is applied once for review. A later lock clears it and does not silently repopulate it after unlock. This preserves the user-visible review-only handoff without leaving owner draft text in a locked/guest UI state.
