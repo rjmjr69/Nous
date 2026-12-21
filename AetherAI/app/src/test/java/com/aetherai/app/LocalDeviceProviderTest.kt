@@ -326,7 +326,7 @@ class LocalDeviceProviderTest {
     }
 
     @Test
-    fun failedActivationIsExcludedFromInventoryAndRoutingUntilA laterActivationIsAccepted() {
+    fun failedActivationIsExcludedFromInventoryAndRoutingUntilLaterActivationIsAccepted() {
         val context = org.robolectric.RuntimeEnvironment.getApplication()
         val modelDirectory = File(context.filesDir, "models").apply { mkdirs() }
         val candidate = File(modelDirectory, "retry-candidate.litertlm").apply {
