@@ -68,7 +68,7 @@ fun A2aAgentWorkspaceScreen(
     var cardUrl by remember { mutableStateOf("https://") }
     var profile by remember { mutableStateOf<A2aAgentCardPolicy.AgentCardProfile?>(null) }
     var paired by remember { mutableStateOf(false) }
-    var taskText by remember { mutableStateOf(A2aAgentWorkspacePolicy.initialTaskText(initialTaskText)) }
+    var taskText by remember { mutableStateOf("") }
     var didApplyInitialTaskDraft by remember { mutableStateOf(false) }
     var pairConsent by remember { mutableStateOf(false) }
     var sendConsent by remember { mutableStateOf(false) }
