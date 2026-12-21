@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-21T18:10:00Z",
+  "updated_at_utc": "2026-12-21T18:12:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -49,32 +49,32 @@
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV",
         "status": "unverified",
-        "head_sha": "46fdd6321f3ef8eece45f3cd51cca11ea3b56fe4"
+        "head_sha": "8d8041c367c5bc889e3b18881d5527066f158eab"
       },
       {
         "name": "Process-death/no-replay and model-promotion recovery",
         "status": "unverified",
-        "head_sha": "46fdd6321f3ef8eece45f3cd51cca11ea3b56fe4"
+        "head_sha": "8d8041c367c5bc889e3b18881d5527066f158eab"
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "head_sha": "46fdd6321f3ef8eece45f3cd51cca11ea3b56fe4"
+        "head_sha": "8d8041c367c5bc889e3b18881d5527066f158eab"
       },
       {
         "name": "Agent continuity",
         "status": "unverified",
-        "head_sha": "46fdd6321f3ef8eece45f3cd51cca11ea3b56fe4"
+        "head_sha": "8d8041c367c5bc889e3b18881d5527066f158eab"
       },
       {
         "name": "Release workflow identity validation",
         "status": "unverified",
-        "head_sha": "46fdd6321f3ef8eece45f3cd51cca11ea3b56fe4"
+        "head_sha": "8d8041c367c5bc889e3b18881d5527066f158eab"
       },
       {
         "name": "Independent review",
         "status": "unverified",
-        "head_sha": "46fdd6321f3ef8eece45f3cd51cca11ea3b56fe4"
+        "head_sha": "8d8041c367c5bc889e3b18881d5527066f158eab"
       }
     ],
     "owner_gates": [
@@ -86,8 +86,8 @@
       "Do not claim validation from checks run before the exact-candidate smoke-test correction."
     ],
     "next_action": "Validate exact source checkpoint 46fdd6321f3ef8eece45f3cd51cca11ea3b56fe4 through Full/Lite, process-death, docs hygiene, continuity, release workflow and supply-chain checks. Review remaining CodeRabbit findings and obtain independent approval before merge. Device acceptance remains a separate owner gate.",
-    "code_head_before_ledger_commit": "46fdd6321f3ef8eece45f3cd51cca11ea3b56fe4",
-    "head_sha": "46fdd6321f3ef8eece45f3cd51cca11ea3b56fe4",
+    "code_head_before_ledger_commit": "8d8041c367c5bc889e3b18881d5527066f158eab",
+    "head_sha": "8d8041c367c5bc889e3b18881d5527066f158eab",
     "ahead_behind": {
       "ahead": 360,
       "behind": 0
