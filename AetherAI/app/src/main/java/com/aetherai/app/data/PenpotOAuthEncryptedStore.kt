@@ -1,5 +1,6 @@
 package com.aetherai.app.data
 
+import com.aetherai.app.BuildConfig
 import com.aetherai.app.SecureKeyVault
 import android.content.Context
 import android.content.SharedPreferences
@@ -12,7 +13,8 @@ import java.security.MessageDigest
 object PenpotOAuthClientMetadata {
     const val CLIENT_ID =
         "https://cdn.jsdelivr.net/gh/rjmjr69/Nous@penpot-cimd-v3/oauth/penpot-client-metadata.json"
-    const val REDIRECT_URI = "com.aetherai.app://oauth/callback"
+    val REDIRECT_URI: String
+        get() = "${BuildConfig.APPLICATION_ID}://oauth/callback"
     const val RESOURCE = "https://design.penpot.app/mcp/stream"
     const val ISSUER = "https://design.penpot.app/api/mcp/oauth"
     const val RESOURCE_METADATA_URL = "https://design.penpot.app/api/mcp/oauth/resource"
