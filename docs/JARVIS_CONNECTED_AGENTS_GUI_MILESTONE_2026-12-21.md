@@ -42,3 +42,8 @@ The GUI integration branch now supplies the callback and imports. The PR was ret
 
 ## Safety boundary
 This is a user-initiated, owner-approved external-agent workspace, not unrestricted autonomous remote execution. Discovery is metadata-only; pairing is explicit; each data-egress operation requires fresh consent; the host remains responsible for task lifecycle and output verification.
+
+
+## 2026-12-21 — Chat-to-agent review handoff
+
+Added a Connected agents item to the Chat top-bar menu. Opening it navigates to the Agents workspace and pre-fills the current chat draft (bounded to 12,000 characters) into the task field for review. The UI explicitly says the draft is only copied for review; it is not sent until the owner checks the separate one-use send approval and taps Send approved task. The draft is not copied with chat history, attachments, contacts or location. This is a user-controlled handoff, not autonomous chat dispatch. Code commits: `74ee23063f39de5cb77797458901ab5e988ed825` and `2c9f7fef392ed064c83cf0f4c8aff837eff36cd5`.
