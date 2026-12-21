@@ -73,4 +73,20 @@ class A2aAgentPairingStoreTest {
         assertTrue(store.revoke(original))
         assertFalse(store.isApproved(original))
     }
+    @Test
+    fun corruptEncryptedRegistryFailsClosedWithoutReplacingCiphertext() {
+        val context = RuntimeEnvironment.getApplication()
+        val prefs = context.getSharedPreferences("a2a_pairing_corrupt", Context.MODE_PRIVATE)
+        prefs.edit().clear().commit()
+        val original = "corrupt-a2a-pairing-ciphertext"
+        prefs.edit().putString("encrypted_pairing_registry", original).commit()
+        val gate = OwnerDataAccessGate().apply { ownerUnlocked = true }
+        val store = A2aAgentPairingStore(context, gate, prefs)
+
+        assertFalse(store.approve(profile(), ownerConfirmed = true))
+        assertFalse(store.isApproved(profile()))
+        assertFalse(store.revoke(profile()))
+        assertTrue(prefs.getString("encrypted_pairing_registry", null) == original)
+    }
+
 }
