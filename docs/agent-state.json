@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-21T13:57:32.364Z",
+  "updated_at_utc": "2026-12-21T14:01:07.841Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -36,40 +36,40 @@
     "note": "Main checkpoint before this ledger correction: 84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac. PR #231 A2A Agent Card parser merged as 4826a13fee72ac86221b42ac6c851c64f49a6ac3; DNS validation scope clarified in 238b3829ecd442484d4668d15eb1a720cda45abc and documented in 7cefca9e03a797d2144b97d18b7510fdf09941b3. Build378 remains last verified integrated APK pair. Build381 PR #230 is undergoing exact-head validation."
   },
   "active_integration_candidate": {
-    "pr": 279,
-    "url": "https://github.com/rjmjr69/Nous/pull/279",
-    "branch": "fix/build395-model-acceptance-retry",
+    "pr": 280,
+    "url": "https://github.com/rjmjr69/Nous/pull/280",
+    "branch": "fix/build395-review-findings",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "code_repair_sha": "680a2928f5fe2ffa6d99635a32b51435574d0c37",
     "documentation_checkpoint_before_ledger_commit": "9134331e9b5c90a0d65563c5d6ba458529f8cd76",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "purpose": "Repair Build395 first-run setup persistence and local-model runtime acceptance, retain/restore previous accepted model, and prevent failed candidates from entering model inventory or automatic routing.",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_PENDING",
+    "purpose": "Consolidated Build395 candidate including model acceptance/retry repair and high-priority security, variant, trace, cancellation and UI review remediations.",
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV",
-        "status": "in_progress",
-        "head_sha": "031135d1b861a0047c302d3a08722579df66afeb"
+        "status": "unverified",
+        "head_sha": "b4ee114b085395b1747576034b6bb5540fe956ac"
       },
       {
         "name": "Process-death/no-replay and startup model-promotion recovery",
-        "status": "success",
-        "head_sha": "031135d1b861a0047c302d3a08722579df66afeb"
+        "status": "unverified",
+        "head_sha": "b4ee114b085395b1747576034b6bb5540fe956ac"
       },
       {
         "name": "Docs hygiene",
-        "status": "success",
-        "head_sha": "031135d1b861a0047c302d3a08722579df66afeb"
+        "status": "unverified",
+        "head_sha": "b4ee114b085395b1747576034b6bb5540fe956ac"
       },
       {
         "name": "Agent continuity",
-        "status": "success",
-        "head_sha": "031135d1b861a0047c302d3a08722579df66afeb"
+        "status": "unverified",
+        "head_sha": "b4ee114b085395b1747576034b6bb5540fe956ac"
       },
       {
         "name": "Independent review",
         "status": "unverified",
-        "head_sha": "031135d1b861a0047c302d3a08722579df66afeb"
+        "head_sha": "b4ee114b085395b1747576034b6bb5540fe956ac"
       }
     ],
     "owner_gates": [
@@ -78,11 +78,11 @@
       "No Galaxy S23 acceptance is claimed until the owner tests the exact APK SHA.",
       "Keep Free Only, owner authorization, metered-data consent, provider credentials, signing and secrets unchanged."
     ],
-    "next_action": "The first exact-head run on the previous ledger revision failed the continuity preflight because active_integration_candidate omitted required SHA/status/ahead-behind/check fields. Corrected this schema. Fetch the new PR #279 head after this commit, inspect the rerun Full/Lite, process-death, docs hygiene and continuity checks, then fix any code/test failures.",
-    "code_head_before_ledger_commit": "680a2928f5fe2ffa6d99635a32b51435574d0c37",
-    "head_sha": "031135d1b861a0047c302d3a08722579df66afeb",
+    "next_action": "PR #280 is now the consolidated main-target candidate and supersedes PR #279. Fetch its live head after this docs checkpoint; inspect exact-head Full/Lite, process-death, docs hygiene and continuity runs; resolve findings and merge only after all gates pass.",
+    "code_head_before_ledger_commit": "b4ee114b085395b1747576034b6bb5540fe956ac",
+    "head_sha": "b4ee114b085395b1747576034b6bb5540fe956ac",
     "ahead_behind": {
-      "ahead": 286,
+      "ahead": 313,
       "behind": 0
     }
   },
@@ -378,39 +378,36 @@
       "mergeable_state": "blocked"
     },
     {
-      "branch": "fix/build395-review-findings",
-      "pr": 280,
-      "head": "bc7df83ee06d1f56ae20bf8041a1b23d796db720",
-      "base_sha": "031135d1b861a0047c302d3a08722579df66afeb",
+      "branch": "fix/build395-model-acceptance-retry",
+      "pr": 279,
+      "head": "031135d1b861a0047c302d3a08722579df66afeb",
+      "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
       "ahead_behind": {
-        "ahead": 20,
+        "ahead": 286,
         "behind": 0
       },
-      "status": "REVIEW_REMEDIATION_IN_PROGRESS",
-      "next": "Complete source review and exact-head regression validation; merge into PR #279 only after the parent Full/Lite run is inspected and review findings are resolved.",
+      "status": "superseded",
+      "next": "Superseded by consolidated PR #280; do not merge separately.",
       "checks": [
         {
-          "name": "Full/Lite build and tests",
-          "status": "unverified"
-        },
-        {
-          "name": "Process-death and continuity after stack merge",
-          "status": "unverified"
+          "name": "Process-death",
+          "status": "success"
         },
         {
           "name": "Docs hygiene",
-          "status": "unverified"
+          "status": "success"
         },
         {
-          "name": "Independent review",
-          "status": "unverified"
+          "name": "Agent continuity",
+          "status": "success"
+        },
+        {
+          "name": "Full/Lite build",
+          "status": "in_progress"
         }
       ],
       "owner_gates": [
-        "Stack into PR #279 only; do not merge independently to main.",
-        "Keep Build380 and main untouched.",
-        "No production signing, credentials or provider routing changes.",
-        "No Freebuff GitHub repository access."
+        "Do not merge separately; PR #280 contains this branch's complete ancestry."
       ]
     }
   ],
@@ -489,7 +486,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Inspect PR #279 Full/Lite CI run 50814393510; process-death, docs hygiene and continuity already passed at exact head 031135d1b861a0047c302d3a08722579df66afeb. Review PR #280's source/tests and independent findings, then merge #280 into #279 and rerun exact-head gates before mainline merge.",
+  "next_action": "Run exact-head validation on consolidated PR #280. Earlier PR #279 checks at SHA 031135d1b861a0047c302d3a08722579df66afeb passed process-death, docs hygiene and continuity; its Full/Lite run was still in progress. PR #279 is superseded and must not be merged separately. Merge PR #280 to main only after all exact-head tests and independent review pass.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -1840,11 +1837,11 @@
     "approvals_current_candidates": 0
   },
   "latest_owner_update": {
-    "observed_at_utc": "2026-12-21T13:57:32.364Z",
-    "instruction": "Owner authorized repairs and branch consolidation; prioritize material, validated results.",
-    "priority": "Finish Build395 model acceptance and review remediation, consolidate validated branches, then merge the single main-target candidate.",
+    "observed_at_utc": "2026-12-21T14:01:07.841Z",
+    "instruction": "Owner authorized repairs and branch consolidation; consolidate into one validated main-target PR.",
+    "priority": "Finish Build395 candidate, resolve review findings, run exact-head gates, merge one candidate.",
     "protected_build": "Build380",
-    "main_merge_policy": "Merge only after exact-head Full/Lite, process-death, continuity, docs hygiene and independent review gates pass."
+    "main_merge_policy": "Merge only after exact-head Full/Lite, process-death, docs hygiene, continuity and independent security review pass."
   },
   "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
   "handset_compatibility_research": {
@@ -2200,8 +2197,8 @@
     {
       "pr": 276,
       "branch": "integration/build394-validation",
-      "status": "queued_dependency",
-      "reason": "Consolidated Build395 integration; rerun exact-head validation after PR #279 is merged into this branch."
+      "status": "superseded_by_280",
+      "reason": "PR #280 carries the Build395 integration ancestry plus model and review repairs."
     },
     {
       "pr": 278,
