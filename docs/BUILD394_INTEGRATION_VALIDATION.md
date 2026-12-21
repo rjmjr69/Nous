@@ -1,4 +1,4 @@
-# Build394 Integration Validation Record
+# Build394–395 Integration Validation Record
 
 **Integration PR:** #275  
 **Integration branch:** `feature/build394-runtime-aware-busy-mark`  
@@ -38,3 +38,16 @@ The ancestry commits preserve each branch's tree and add the updated parent bran
 
 - The integration run exposed a stale acceptance assertion that hard-coded Build391 as the current version. Updated the contract to require Build391-or-newer, verify the current version code/name against its matching changelog, and continue to assert that the Build381 recovery base remains intact.
 - This updates the test contract only; the next exact-head CI run must confirm it passes.
+
+
+## Build395 FreeAI provider pilot
+
+- Build395 version: `1.10.341`, versionCode `395`.
+- FreeAI provider catalog, exact free-model allowlist, device authorization flow, trusted approval URL validation, secure credential persistence, and Settings connect UI are included.
+- Official FreeAI agent instructions confirm the device endpoints and flow: `POST https://www.freeai.com/api/cli/device?client=agent`, poll `POST https://www.freeai.com/api/cli/token`, then verify using `POST https://www.freeai.com/api/v1/chat/completions`. The verification URL must be owner-approved only after comparing the displayed code.
+- FreeAI's API documentation confirms Chat Completions, model listing, streaming, and tool-call proposals. NOUS's FreeAI tool-call execution is deliberately disabled pending dedicated validation.
+- First exact-head Android CI run `50699583684` failed at unit-test source compilation only: the new trusted-URL tests used `assertTrue` and `assertFalse` without importing them. Main application Kotlin compilation succeeded; Full/Lite unit-test compilation stopped on those missing imports.
+- Corrective commit: `3cfe962679fa04ccebb69e9a497ad4295ecdaf22` adds the missing JUnit imports. A new exact-head Full/Lite CI run is required; no successful Build395 APK is claimed yet.
+- Process-death recovery run `50699583721` was still in progress at the last check.
+- FreeAI GitHub coding-agent access is not yet connected. The owner must authorize only `rjmjr69/Nous` in FreeAI. The external-agent operating contract is in `docs/FREEAI_DEVELOPMENT_AGENT.md`.
+- No live FreeAI account, token, or response is claimed. No Build380, signing, keystore, password, Actions secret, or release credential changes.
