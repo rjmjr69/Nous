@@ -147,7 +147,8 @@ internal fun recoverModelPromotionBackup(target: File): Boolean {
 internal fun promoteVerifiedModelFile(
     staged: File,
     target: File,
-    retainPreviousUntilAcceptance: Boolean = false
+    retainPreviousUntilAcceptance: Boolean = false,
+    markPendingUntilAcceptance: Boolean = false
 ): Boolean {
     if (!staged.isFile || staged.length() <= 1024L) return false
     val stagedParent = runCatching { staged.canonicalFile.parentFile }.getOrNull() ?: return false
@@ -158,7 +159,15 @@ internal fun promoteVerifiedModelFile(
     val backup = File(parent, "${target.name}.previous")
     val hadPrevious = target.exists()
     if (hadPrevious && !target.renameTo(backup)) return false
+    // Persist the pending marker after the old file is safely backed up but before the
+    // candidate becomes the live target. Startup recovery can now distinguish a candidate
+    // promotion from a previously accepted model at every process-death boundary.
+    if (markPendingUntilAcceptance && !LocalDeviceProvider.markModelActivationRejected(target)) {
+        if (hadPrevious) restorePreviousModelAfterFailedPromotion(backup, target, hadPrevious = true)
+        return false
+    }
     if (!staged.renameTo(target)) {
+        if (markPendingUntilAcceptance) File(target.absolutePath + ".activation-rejected").delete()
         if (hadPrevious) restorePreviousModelAfterFailedPromotion(backup, target, hadPrevious = true)
         return false
     }
@@ -490,7 +499,12 @@ class LocalDeviceProvider(
                 // lease waits for active inference and the native Engine before touching the file.
                 val promoted = LocalModelPathCoordinator.withModelMutation(target.absolutePath) {
                     LocalEngineHolder.unloadAndWait(target.absolutePath)
-                    promoteVerifiedModelFile(partial, target, retainPreviousUntilAcceptance = true)
+                    promoteVerifiedModelFile(
+                        partial,
+                        target,
+                        retainPreviousUntilAcceptance = true,
+                        markPendingUntilAcceptance = true
+                    )
                 }
                 if (!promoted) {
                     val recovered = LocalModelPathCoordinator.withModelMutation(target.absolutePath) {
@@ -500,11 +514,6 @@ class LocalDeviceProvider(
                         error("Verified model could not be promoted, and the previous model could not be restored automatically. Recovery copy remains at ${File(modelDirectory, "$STARTER_MODEL_FILE_NAME.previous").absolutePath}.")
                     }
                     error("Verified model could not be promoted; the previous model was restored.")
-                }
-                // Mark the promoted bytes as pending until runtime smoke inference succeeds.
-                // If the process dies before acceptance, startup recovery restores .previous.
-                check(markModelActivationRejected(target)) {
-                    "Verified download could not be marked pending runtime acceptance."
                 }
                 withContext(kotlinx.coroutines.Dispatchers.Main.immediate) {
                     onProgress(STARTER_MODEL_SIZE_BYTES, STARTER_MODEL_SIZE_BYTES)
