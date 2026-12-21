@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-21T13:45:56.325Z",
+  "updated_at_utc": "2026-12-21T14:21:26.538Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -49,27 +49,27 @@
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV",
         "status": "unverified",
-        "head_sha": "d69c8af248e103ece4b304eca52aa7b5794a1be2"
+        "head_sha": "1a1f1cca41f4a66f49f7cf523fc1c4e2efdb29e3"
       },
       {
         "name": "Process-death/no-replay and startup model-promotion recovery",
         "status": "unverified",
-        "head_sha": "d69c8af248e103ece4b304eca52aa7b5794a1be2"
+        "head_sha": "1a1f1cca41f4a66f49f7cf523fc1c4e2efdb29e3"
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "head_sha": "d69c8af248e103ece4b304eca52aa7b5794a1be2"
+        "head_sha": "1a1f1cca41f4a66f49f7cf523fc1c4e2efdb29e3"
       },
       {
         "name": "Agent continuity",
         "status": "unverified",
-        "head_sha": "d69c8af248e103ece4b304eca52aa7b5794a1be2"
+        "head_sha": "1a1f1cca41f4a66f49f7cf523fc1c4e2efdb29e3"
       },
       {
         "name": "Independent review",
         "status": "unverified",
-        "head_sha": "d69c8af248e103ece4b304eca52aa7b5794a1be2"
+        "head_sha": "1a1f1cca41f4a66f49f7cf523fc1c4e2efdb29e3"
       }
     ],
     "owner_gates": [
@@ -78,11 +78,11 @@
       "No Galaxy S23 acceptance is claimed until the owner tests the exact APK SHA.",
       "Keep Free Only, owner authorization, metered-data consent, provider credentials, signing and secrets unchanged."
     ],
-    "next_action": "The first exact-head run on the previous ledger revision failed the continuity preflight because active_integration_candidate omitted required SHA/status/ahead-behind/check fields. Corrected this schema. Fetch the new PR #279 head after this commit, inspect the rerun Full/Lite, process-death, docs hygiene and continuity checks, then fix any code/test failures.",
-    "code_head_before_ledger_commit": "680a2928f5fe2ffa6d99635a32b51435574d0c37",
-    "head_sha": "d69c8af248e103ece4b304eca52aa7b5794a1be2",
+    "next_action": "The prior head passed all four CI workflows but a second-pass audit repaired a promotion/marker crash window and rejected-candidate rollback issue. Validate this exact final head; obtain independent review; merge only after all required checks and review gates pass.",
+    "code_head_before_ledger_commit": "5031104ba48ffce22a0defee997c9a5b7c23836b",
+    "head_sha": "1a1f1cca41f4a66f49f7cf523fc1c4e2efdb29e3",
     "ahead_behind": {
-      "ahead": 286,
+      "ahead": 291,
       "behind": 0
     }
   },
@@ -453,7 +453,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "The first exact-head run on the previous ledger revision failed the continuity preflight because active_integration_candidate omitted required SHA/status/ahead-behind/check fields. Corrected this schema. Fetch the new PR #279 head after this commit, inspect the rerun Full/Lite, process-death, docs hygiene and continuity checks, then fix any code/test failures.",
+  "next_action": "The prior head passed all four CI workflows but a second-pass audit repaired a promotion/marker crash window and rejected-candidate rollback issue. Validate this exact final head; obtain independent review; merge only after all required checks and review gates pass.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
