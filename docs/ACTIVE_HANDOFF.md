@@ -1,3 +1,9 @@
+## 2026-12-21 — Exact-candidate smoke-test correction checkpoint
+
+The exact-candidate activation resolver and owner-access rollback correction are committed at `fb9d76ac6c1b133e5a784766988839705d80a895`; the action-safety and continuity documentation is committed at `cb3eed9f58aa59f5c77060cb5b79baf1c5ee3f68`. The candidate-only resolver is available only to the one-time acceptance smoke provider and does not broaden normal local-model routing. All CI evidence from the earlier `4f26e72` head is stale for these commits. The current branch head must receive a fresh Full/Lite, process-death, docs hygiene, continuity and release-workflow validation before merge. The CodeRabbit review still contains other unresolved findings; do not merge yet.
+
+---
+
 # Current policy override — NOUS action safety and external-agent boundary
 
 **Updated 2026-12-21.** Read this before following older handoff entries. NOUS will not integrate NVIDIA NOCA or adopt another computer-agent framework as a runtime. The only retained lessons are documented in `docs/NOUS_ACTION_SAFETY_PRINCIPLES.md`: deterministic authorization, fresh observation-bound actions, durable reconciliation, exact-action approvals, and evidence-gated completion. Implement these within the existing Android-native architecture.
