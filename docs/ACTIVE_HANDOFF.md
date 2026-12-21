@@ -1,3 +1,15 @@
+# Latest verified branch checkpoint — 2026-12-21 — Build380 + Jarvis + current main
+
+**Main baseline:** `40a2357c6f42c8086fbd89515502a6fa19c1250c` — Build378 / 1.10.324.
+**Integration branch:** `feature/unified-capability-catalog-20261216`, PR #210. The branch now contains both Build380 and the Jarvis execution bridge from PR #221, plus current mainline A2A parsing, Android capability probing and emulator-readiness support.
+**Merge commits:** PR #221 into Build380: `6c9f0679afca93093d46551614cf66990bc5732d`. Current main into Build380: `873fa24d9298e90ce2e67c56f973a6338efea98e`.
+**Preserved work:** Build380's Aether Seed GUI, keyless setup, starter-model download flow, local model lifecycle, capability catalog and owner-tested chat behavior remain the baseline. Build395 model-acceptance fixes are still on PR #280 and have not yet been ported.
+**NOCA:** explicitly rejected as a runtime/framework. Only its safety principles are being adapted within NOUS's existing authorization, observation, reconciliation, exact-approval and evidence-gated completion design.
+**Validation on code head `873fa24`:** docs hygiene passed (run 50869668072); Android CI and continuity failed only because the ledger still referenced the previous head/status; no Gradle tests or APK assembly ran. Process-death run 50869668352 was superseded by this ledger repair. Fresh exact-head validation is required after this documentation commit.
+**Next:** validate this Build380+Jarvis+mainline source, request a fresh independent review, then port Build395 model-acceptance repairs and reconcile remaining GUI/permission-safety work. Do not replace or uninstall the working Build380 install.
+
+---
+
 # Live integration checkpoint — 2026-12-21 — Build380 + Jarvis bridge
 
 **Current main:** `40a2357c6f42c8086fbd89515502a6fa19c1250c` (Build378).

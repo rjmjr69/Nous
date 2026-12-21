@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-21T18:28:54.917Z",
+  "updated_at_utc": "2026-12-21T18:30:49.766Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -35,74 +35,78 @@
       "artifact_id": "16956102362",
       "note": "Exact-main push CI passed source verification, Full/Lite unit tests, lint, R8 release minification, APK assembly, size checks, SBOM and OSV on d0370f8. Application identity remains Build378 / 1.10.324 / versionCode 378 / app source b3f969c62f8faea92257b52856cb43a7dbda673f."
     },
-    "note": "Main remains Build378 at 40a2357c6f42c8086fbd89515502a6fa19c1250c. Build380 and the PR #221 Jarvis execution bridge are preserved together on PR #210's branch; current-main emulator/A2A additions are being reconciled before fresh exact-head validation."
+    "note": "Main remains Build378 / 1.10.324 at 40a2357c6f42c8086fbd89515502a6fa19c1250c. Build380 plus PR #221 Jarvis execution bridge and current-main A2A/emulator readiness are integrated on PR #210's branch; not yet merged to main."
   },
   "active_integration_candidate": {
     "pr": 210,
     "url": "https://github.com/rjmjr69/Nous/pull/210",
     "branch": "feature/unified-capability-catalog-20261216",
-    "head_sha": "6c9f0679afca93093d46551614cf66990bc5732d",
-    "code_head_before_ledger_commit": "6c9f0679afca93093d46551614cf66990bc5732d",
+    "head_sha": "873fa24d9298e90ce2e67c56f973a6338efea98e",
+    "code_head_before_ledger_commit": "873fa24d9298e90ce2e67c56f973a6338efea98e",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "main_is_ancestor": true,
     "purpose": "Build380 keyless-first Android assistant: Gemini Nano where runtime-supported, Full-only optional Qwen3 local inference, safe saved-provider normalization and one-time setup prompt, unified read-only capability catalog, hardened model vault and serialized LiteRT-LM lifecycle.",
-    "status": "BUILD380_JARVIS_BRIDGE_MERGED_PENDING_CURRENT_MAIN_CI",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "ahead_behind": {
-      "ahead": 567,
+      "ahead": 568,
       "behind": 0
     },
     "changed_files": 74,
     "checks": [
       {
-        "name": "Android Full/Lite build, unit tests, lint, R8 and APK assembly",
-        "status": "in_progress",
-        "head_sha": "05b5832d16c8616d2443d022ef423a3b7c216ec3",
-        "run_id": "50146925897",
-        "job_id": "154633950261",
-        "note": "Source verification passed; Full/Lite unit tests, lint, R8 and APK assembly are running."
-      },
-      {
-        "name": "Continuity ledger validation",
-        "status": "success",
-        "head_sha": "05b5832d16c8616d2443d022ef423a3b7c216ec3",
-        "run_id": "50146925959",
-        "job_id": "154633951560",
-        "note": "Passed after correcting evidence-state schema."
-      },
-      {
-        "name": "Docs hygiene",
-        "status": "success",
-        "head_sha": "05b5832d16c8616d2443d022ef423a3b7c216ec3",
-        "run_id": "50146925930",
-        "job_id": "154633950640",
-        "note": "Passed on current PR validation event."
+        "name": "Android Full/Lite CI, tests, lint, R8, APK assembly, size, SBOM/OSV",
+        "status": "failure",
+        "head_sha": "873fa24d9298e90ce2e67c56f973a6338efea98e",
+        "run_id": "50869668168",
+        "job_id": "157012931794",
+        "note": "Stopped in source verification because the ledger still referenced stale head/status fields; Gradle tests and APK assembly did not run. Re-run after this ledger repair."
       },
       {
         "name": "Process-death/no-replay",
         "status": "in_progress",
-        "head_sha": "05b5832d16c8616d2443d022ef423a3b7c216ec3",
-        "run_id": "50146925911",
-        "job_id": "154634019765",
-        "note": "Emulator process-death test still running."
+        "head_sha": "873fa24d9298e90ce2e67c56f973a6338efea98e",
+        "run_id": "50869668352",
+        "job_id": "157012923200",
+        "note": "Running on the pre-ledger code head; superseded by this documentation sync, fresh run required."
       },
       {
-        "name": "Independent PR review",
-        "status": "unverified",
-        "note": "23 review threads remain unresolved; independent approval not recorded."
+        "name": "Docs hygiene",
+        "status": "success",
+        "head_sha": "873fa24d9298e90ce2e67c56f973a6338efea98e",
+        "run_id": "50869668072",
+        "job_id": "157012923553",
+        "note": "Passed on the pre-ledger code head; fresh docs check will run on this ledger commit."
       },
       {
-        "name": "Fresh Full/Lite APK and owner device acceptance",
+        "name": "Agent continuity",
+        "status": "failure",
+        "head_sha": "873fa24d9298e90ce2e67c56f973a6338efea98e",
+        "run_id": "50869668141",
+        "job_id": "157012922762",
+        "note": "Detected stale candidate status/head in this ledger; this commit repairs those fields and triggers a fresh continuity check."
+      },
+      {
+        "name": "Independent review",
         "status": "unverified",
-        "note": "Await successful build and exact-head artifacts; physical handset validation remains pending."
+        "head_sha": "873fa24d9298e90ce2e67c56f973a6338efea98e",
+        "note": "Fresh review and authorized approval still required."
+      },
+      {
+        "name": "Owner device acceptance",
+        "status": "unverified",
+        "head_sha": "873fa24d9298e90ce2e67c56f973a6338efea98e",
+        "note": "Physical Galaxy S23 acceptance of the integrated Build380+Jarvis branch remains pending."
       }
     ],
     "owner_gates": [
-      "Complete current-head Full/Lite unit tests, lint, R8 and APK assembly.",
-      "Complete process-death/no-replay emulator test.",
-      "Retrieve APKs and verify application IDs, version, sizes and SHA-256 before device testing.",
-      "Resolve 23 PR #210 review threads and obtain independent approval.",
-      "Keep Build380 debug/test-only until all acceptance and release gates pass."
+      "Fresh exact-head Full/Lite unit tests, lint, R8, APK assembly, size, SBOM and OSV must pass.",
+      "Fresh exact-head process-death/no-replay must pass; stale or cancelled emulator runs are not passes.",
+      "Verify fresh Full/Lite artifact identity, version, size, SHA-256 and signing metadata.",
+      "Obtain fresh independent review and authorized approval.",
+      "Preserve Build380 GUI, keyless setup, model-download flow and capability catalog.",
+      "Port PR #280 Build395 model-acceptance repairs only after source-level reconciliation and regression tests.",
+      "Physical Galaxy S23 acceptance remains separate; do not assume Gemini Nano/AICore support."
     ],
     "next": "Fix candidate SHA alignment in check entries [2..6], rerun continuity and Android Full/Lite; poll process-death. Then retrieve a fresh Build380 artifact and complete owner device acceptance. Keep the AI interoperability research implementation stages owner-gated.",
     "artifact_evidence": {
@@ -757,7 +761,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Run fresh exact-head Full/Lite Android CI, process-death/no-replay, docs hygiene and continuity after the Build380+Jarvis+current-main merge. Then port Build395 model-acceptance fixes and reconcile GUI/permission-safety work without losing the tested Build380 baseline.",
+  "next_action": "Wait for the fresh exact-head Full/Lite, process-death, docs hygiene and continuity workflows triggered by this ledger commit. Inspect failures and artifacts. Then request fresh independent review and port the verified Build395 model-acceptance repair without losing Build380 behavior.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -815,15 +819,11 @@
     }
   },
   "last_completed": {
-    "action": "Owner confirmed Build380 Full ordinary Q&A and visible agent/recovery reporting. Implemented dismissible model guide, persistent download status/Job across close/reopen, serialized transfers and concurrency regression test.",
+    "action": "Merged PR #221 Jarvis capability execution bridge into the Build380 PR #210 branch, then merged current mainline A2A/Android capability/emulator-readiness changes into the same branch.",
     "evidence": [
-      "owner_device_acceptance:Build380_Full_QA_PASS",
-      "ui_fix:be60b7320fde798cb4dd5656b26950807111edab",
-      "download_gate:1bdf303d36d2d8633d2aabbaf7844521e39dc914",
-      "persistent_download_state:f28d4eff7fd92d5c262d390c2e5c204aad9141ea",
-      "concurrency_test:LocalDeviceProviderTest.starterModelDownloadGateSerializesConcurrentTransfers",
-      "changelog:3ac948f8a653de49d860f058054fcc03a8fd8577",
-      "handoff:d6ac27235a26197c5710f47c1831b0b50e908502"
+      "PR #221 merge commit 6c9f0679afca93093d46551614cf66990bc5732d",
+      "Current mainline merge commit 873fa24d9298e90ce2e67c56f973a6338efea98e",
+      "PR #210 is mergeable against main; ahead 568, behind 0; fresh exact-head validation pending."
     ]
   },
   "mainline_validation": {
@@ -897,7 +897,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Run fresh exact-head Full/Lite Android CI, process-death/no-replay, docs hygiene and continuity after the Build380+Jarvis+current-main merge. Then port Build395 model-acceptance fixes and reconcile GUI/permission-safety work without losing the tested Build380 baseline.",
+  "next": "Wait for the fresh exact-head Full/Lite, process-death, docs hygiene and continuity workflows triggered by this ledger commit. Inspect failures and artifacts. Then request fresh independent review and port the verified Build395 model-acceptance repair without losing Build380 behavior.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -2096,6 +2096,58 @@
       "started_at": "2026-12-16T02:13:42Z",
       "last_checked_at": "2026-12-16T02:29:06.471Z",
       "next_action": "PR205 exact-head Linux bootstrap passed."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50869668072",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "873fa24d9298e90ce2e67c56f973a6338efea98e",
+      "status": "success",
+      "job_ids": [
+        "157012923553"
+      ],
+      "started_at": "2026-12-21T18:29:22Z",
+      "last_checked_at": "2026-12-21T18:29:34Z",
+      "next_action": "Use as historical docs-hygiene evidence for code head; fresh docs run follows ledger commit."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50869668168",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "873fa24d9298e90ce2e67c56f973a6338efea98e",
+      "status": "failure",
+      "job_ids": [
+        "157012931794"
+      ],
+      "started_at": "2026-12-21T18:29:22Z",
+      "last_checked_at": "2026-12-21T18:29:42Z",
+      "next_action": "Rerun Android CI after repairing the stale continuity ledger; no Gradle build or APK was produced."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50869668141",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "873fa24d9298e90ce2e67c56f973a6338efea98e",
+      "status": "failure",
+      "job_ids": [
+        "157012922762"
+      ],
+      "started_at": "2026-12-21T18:29:22Z",
+      "last_checked_at": "2026-12-21T18:29:54Z",
+      "next_action": "Fresh continuity run follows the corrected ledger commit."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50869668352",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "873fa24d9298e90ce2e67c56f973a6338efea98e",
+      "status": "superseded_by_docs_sync",
+      "job_ids": [
+        "157012923200"
+      ],
+      "started_at": "2026-12-21T18:29:22Z",
+      "last_checked_at": "2026-12-21T18:30:49.766Z",
+      "next_action": "Fresh process-death/no-replay run required after ledger sync."
     }
   ],
   "deferred_workstreams": [
@@ -2388,13 +2440,13 @@
     "superseded_by_pr": 210
   },
   "active_capability_workstream": {
-    "status": "PR221_BRIDGE_MERGED_INTO_PR210_PENDING_EXACT_HEAD_CI",
+    "status": "BUILD380_JARVIS_BRIDGE_MERGED_PENDING_EXACT_HEAD_VALIDATION",
     "pr_number": 210,
     "url": "https://github.com/rjmjr69/Nous/pull/210",
     "branch": "feature/unified-capability-catalog-20261216",
     "base_branch": "main",
     "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
-    "latest_observed_head_sha": "6c9f0679afca93093d46551614cf66990bc5732d",
+    "latest_observed_head_sha": "873fa24d9298e90ce2e67c56f973a6338efea98e",
     "latest_source_head_sha": "eb1c214abff3165f23f017216bbc9f8cd29182f3",
     "version_commit_sha": "54d21434ca72ac5d4d07cdd1bdfb8e482989d5f5",
     "build_number": 380,

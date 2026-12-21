@@ -1,3 +1,7 @@
+## 2026-12-21 integration checkpoint — preserve Build380, add Jarvis execution, reconcile main
+
+The Build380 branch is now a two-parent integration of the tested Build380 baseline, PR #221's unified capability execution bridge, and current mainline A2A/Android capability/emulator-readiness work. The integration is still a PR candidate, not a mainline release. Build380's original Aether Seed GUI, keyless setup, starter-model download and model lifecycle are preserved. NOCA is not used; only its safety controls are adapted to NOUS's existing Android-native task runtime. Build395 model-acceptance fixes remain a separate porting task from PR #280. Exact-head Full/Lite CI, process-death, docs hygiene and continuity must pass before merge; owner device acceptance and independent approval remain separate gates.
+
 ## Visual identity reset and continuity ingestion — 2026-12-17
 
 The owner reports the GUI remains stale, bland and non-fluid. PR #210 now includes an original animated Aether Sigil and original Canvas navigation glyphs. See GUI_RESEARCH_AND_DIRECTION.md for implementation and screenshot/device acceptance. PROJECT_CHAT_INGESTION_PROTOCOL.md and PROJECT_CHAT_INGESTION_REGISTER.md establish auditable history review; project chat threads are not guaranteed enumerable, so full owner-exported transcripts must be added to the project Library.

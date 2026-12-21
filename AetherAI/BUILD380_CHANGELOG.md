@@ -336,3 +336,11 @@ Commit 5f80c6ba83ba671ff332ee014230746f64be1b11 adds a pure Kotlin A2A 1.0 publi
 Added metadata-only A2A 1.0 Agent Card validation and bounded HTTPS retrieval. The fetcher reuses OkHttp and the existing DNS policy; disables redirects, cookies, system proxy and automatic retries; limits time and response bytes; rejects private/mixed DNS answers; and does not send credentials or execute remote tasks.
 
 The first exact-head CI attempt caught MockWebServer 5 API mismatches in the new tests. The tests now use the current MockWebServer 5 API (one-argument useHttps, close, and request headers). The non-null OkHttp response-body warning was also removed. Exact-head Full/Lite and process-death checks must pass before this increment is accepted.
+
+## Build380 + Jarvis bridge + current-main reconciliation — 2026-12-21
+
+- PR #221's unified execution bridge is merged into the Build380 branch through merge commit `6c9f0679afca93093d46551614cf66990bc5732d`.
+- The bridge adds bounded Maps/Dialer/Clock Android intent adapters, exact selected-capability re-resolution, owner/argument checks, task-executor delegation, result-verification requirements, live Android permission-readiness snapshots and A2A Agent Card validation.
+- Current mainline was merged into the Build380 branch through `873fa24d9298e90ce2e67c56f973a6338efea98e`, adding the diagnostics-only Android capability probe, A2A Agent Card parser, and emulator ADB-readiness recovery tests/scripts.
+- Build380 remains the baseline; no Build395 code has been ported in this checkpoint. Full/Lite CI, process-death/no-replay, docs hygiene, continuity, independent review and physical-device acceptance remain release gates.
+- NOCA is not integrated. Its safety ideas are implemented only as NOUS-native design constraints; no external computer-use runtime or dependency is added.
