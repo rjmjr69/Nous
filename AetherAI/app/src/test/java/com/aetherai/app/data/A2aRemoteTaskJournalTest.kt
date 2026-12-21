@@ -107,7 +107,7 @@ class A2aRemoteTaskJournalTest {
         val original = prefs.getString("encrypted_a2a_remote_task_journal_v1", null)
         val store = A2aRemoteTaskJournal(prefs, TestCipher(), gate())
         assertTrue(runCatching { store.list() }.isFailure)
-        assertFalse(store.delete("missing"))
+        assertTrue(runCatching { store.delete("missing") }.isFailure)
         assertEquals(original, prefs.getString("encrypted_a2a_remote_task_journal_v1", null))
     }
 }
