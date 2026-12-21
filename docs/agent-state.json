@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-21T14:02:31.274Z",
+  "updated_at_utc": "2026-12-21T14:04:37.737Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -49,27 +49,32 @@
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV",
         "status": "unverified",
-        "head_sha": "b4ee114b085395b1747576034b6bb5540fe956ac"
+        "head_sha": "725b0d224fc5fcf0dd6c5dbd6e8fc838641e57b5"
       },
       {
         "name": "Process-death/no-replay and startup model-promotion recovery",
         "status": "unverified",
-        "head_sha": "b4ee114b085395b1747576034b6bb5540fe956ac"
+        "head_sha": "725b0d224fc5fcf0dd6c5dbd6e8fc838641e57b5"
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "head_sha": "b4ee114b085395b1747576034b6bb5540fe956ac"
+        "head_sha": "725b0d224fc5fcf0dd6c5dbd6e8fc838641e57b5"
       },
       {
         "name": "Agent continuity",
         "status": "unverified",
-        "head_sha": "b4ee114b085395b1747576034b6bb5540fe956ac"
+        "head_sha": "725b0d224fc5fcf0dd6c5dbd6e8fc838641e57b5"
       },
       {
         "name": "Independent review",
         "status": "unverified",
-        "head_sha": "b4ee114b085395b1747576034b6bb5540fe956ac"
+        "head_sha": "725b0d224fc5fcf0dd6c5dbd6e8fc838641e57b5"
+      },
+      {
+        "name": "Release workflow syntax and action pins",
+        "status": "success",
+        "head_sha": "9bff0ae65f9ba1f51414859396d8a3ae42fdbb70"
       }
     ],
     "owner_gates": [
@@ -78,9 +83,9 @@
       "No Galaxy S23 acceptance is claimed until the owner tests the exact APK SHA.",
       "Keep Free Only, owner authorization, metered-data consent, provider credentials, signing and secrets unchanged."
     ],
-    "next_action": "The first PR #280 exact-head run failed continuity preflight because the candidate status value was not in the validator's allowed evidence-state enum. Set status to INTEGRATION_CANDIDATE_CHECKS_RUNNING; fetch the new head after this commit and rerun all exact-head checks.",
-    "code_head_before_ledger_commit": "b4ee114b085395b1747576034b6bb5540fe956ac",
-    "head_sha": "b4ee114b085395b1747576034b6bb5540fe956ac",
+    "next_action": "PR #280's first preflight caught an invalid status enum and a stale Build378 source-contract assertion before Gradle began. Both are corrected. Fetch the live head after this documentation checkpoint and inspect the rerun Full/Lite, process-death, docs hygiene, continuity and release syntax checks.",
+    "code_head_before_ledger_commit": "725b0d224fc5fcf0dd6c5dbd6e8fc838641e57b5",
+    "head_sha": "725b0d224fc5fcf0dd6c5dbd6e8fc838641e57b5",
     "ahead_behind": {
       "ahead": 313,
       "behind": 0
@@ -486,7 +491,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "PR #280 exact-head preflight caught an invalid active_integration_candidate.status enum value. Corrected to INTEGRATION_CANDIDATE_CHECKS_RUNNING. Fetch the new live PR head and inspect rerun Full/Lite, process-death, docs hygiene and continuity checks; no Android Gradle tests ran in the failed preflight.",
+  "next_action": "PR #280 exact-head preflight failures were limited to the agent-state status enum and a stale source-contract assertion; both are corrected. Fetch the new live head after this docs checkpoint and inspect the rerun Full/Lite, process-death, docs hygiene, continuity and release syntax checks. No Android Gradle tests ran in the failed preflight.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
