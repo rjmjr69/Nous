@@ -3091,7 +3091,7 @@
     "pr": 283,
     "url": "https://github.com/rjmjr69/Nous/pull/283",
     "branch": "feature/jarvis-connected-agent-ui-20261221",
-    "head_sha": "95b513ce24b08ac38de97f40004d4ac1fc85a29b",
+    "head_sha": "2c9f7fef392ed064c83cf0f4c8aff837eff36cd5",
     "base": "feature/unified-capability-catalog-20261216",
     "status": "INTEGRATION_VALIDATION_IN_PROGRESS",
     "implemented": [
@@ -3105,7 +3105,8 @@
       "Guest and locked sessions cannot access pairing/delegation or owner journal data; only explicit task text is sent, excluding chat history, files, contacts and location.",
       "Encrypted pairing verification/write/revocation and journal reads run on Dispatchers.IO; coroutine CancellationException is propagated.",
       "Navigation and remote-task action policy tests cover owner/guest, pairing, fresh consent and busy-state gates.",
-      "Earlier compile defects (missing onOpenAgents callback and Compose background/Brush imports) corrected on combined GUI branch."
+      "Earlier compile defects (missing onOpenAgents callback and Compose background/Brush imports) corrected on combined GUI branch.",
+      "Chat top-bar Connected agents shortcut opens the owner-facing workspace and pre-fills the current chat draft, bounded to 12,000 characters, for explicit review only; no data is sent until a separate send approval and button tap."
     ],
     "not_yet_implemented": [
       "Chat dispatch and existing task executor are not yet wired to A2aDelegationCoordinator; do not expose remote A2A as a generic model-callable capability.",
@@ -3118,10 +3119,10 @@
     "latest_observed_ci": {
       "run_id": "50923421731",
       "head_sha": "95b513ce24b08ac38de97f40004d4ac1fc85a29b",
-      "conclusion": "in_progress",
-      "reason": "Exact-head combined PR #283 Full/Lite Android CI triggered after UI I/O correction; earlier PR #281 run 50921924726 failed due missing Work Center onOpenAgents callback and missing Compose background/Brush imports, both corrected on this head."
+      "conclusion": "cancelled",
+      "reason": "Run was superseded by subsequent UI/draft-handoff and documentation commits; a fresh exact-head Full/Lite run is required."
     },
-    "next": "Complete exact-head Full/Lite CI and docs checks; repair any failures; add process-death/no-replay and owner/guest UI regression coverage; then seek independent review. Next implementation slice is safe progress/status polling and artifact receipt handling with strict provenance and output-verification gates, followed by host-authored chat dispatch only after a user-visible per-task approval design. Preserve Build380 and PR #210's independent approval gate.",
+    "next": "Trigger exact-head Full/Lite CI after the chat-to-agent handoff change; repair any failures. Then add process-death/no-replay and UI acceptance coverage, obtain independent review, and continue progress/status polling plus safe artifact receipt/verification. Chat draft handoff is manual and owner-approved; do not silently dispatch from chat. Preserve Build380 and PR #210's independent approval gate.",
     "free_ai_directory_research": {
       "repository": "https://github.com/KhairallahA/awesome-free-ai",
       "license": "MIT",
@@ -3144,7 +3145,7 @@
     "docs_hygiene_run": {
       "run_id": "50923421970",
       "head_sha": "95b513ce24b08ac38de97f40004d4ac1fc85a29b",
-      "conclusion": "queued"
+      "conclusion": "success"
     },
     "milestone_doc": "docs/JARVIS_CONNECTED_AGENTS_GUI_MILESTONE_2026-12-21.md"
   }
