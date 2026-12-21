@@ -1,6 +1,6 @@
 ## 2026-12-21 — A2A task transport foundation
 
-Implemented bounded A2A 1.0 JSON-RPC send/status/cancel transport with owner-session, exact card fingerprint, per-call data-egress approval, public HTTPS/DNS validation, bounded request/response, no redirects or replay, and explicit unknown-outcome behavior. Tests added. Still required: persistent paired-agent approval store, durable task journal/idempotency, streaming/progress, artifacts, chat/capability bridge integration, independent output verification and physical-device tests. Details: [A2A_TASK_TRANSPORT_MILESTONE_2026-12-21.md](A2A_TASK_TRANSPORT_MILESTONE_2026-12-21.md).
+Implemented encrypted owner-paired Agent Card fingerprint/origin storage plus bounded A2A 1.0 JSON-RPC send/status/cancel transport with per-call data-egress approval, public HTTPS/DNS validation, bounded request/response, no redirects or replay, and explicit unknown-outcome behavior. Tests added. Still required: durable task journal/idempotency, streaming/progress, artifacts, chat/capability bridge integration, independent output verification and physical-device tests. Details: [A2A_TASK_TRANSPORT_MILESTONE_2026-12-21.md](A2A_TASK_TRANSPORT_MILESTONE_2026-12-21.md).
 
 ---
 
