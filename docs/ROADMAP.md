@@ -1,3 +1,9 @@
+## 2026-12-21 — A2A task transport foundation
+
+Implemented bounded A2A 1.0 JSON-RPC send/status/cancel transport with owner-session, exact card fingerprint, per-call data-egress approval, public HTTPS/DNS validation, bounded request/response, no redirects or replay, and explicit unknown-outcome behavior. Tests added. Still required: persistent paired-agent approval store, durable task journal/idempotency, streaming/progress, artifacts, chat/capability bridge integration, independent output verification and physical-device tests. Details: [A2A_TASK_TRANSPORT_MILESTONE_2026-12-21.md](A2A_TASK_TRANSPORT_MILESTONE_2026-12-21.md).
+
+---
+
 ## 2026-12-21 — Restore Full/Lite first-run local-model setup
 
 First-run fallback now checks Gemini Nano/AICore availability without starting inference. AICore client initialization/status exceptions are treated as `UNAVAILABLE` (cancellation is rethrown), matching the observed device error instead of leaving the setup prompt hidden. When Nano is unavailable and no local model exists, Full opens its existing verified Qwen3 installer; Lite explains that offline execution requires Full, hides unusable model controls, and opens the public Full APK build-artifact page. Lite local-device failures use the same explanation. Download remains optional, Wi-Fi-first, cancellable, and SHA-256 verified. CI failure on the initial attempt was a transient Gradle plugin-resolution failure (`org.cyclonedx.bom:3.6.1` could not be resolved), not a Kotlin compile/test result; rerun exact-head CI before acceptance. Physical device validation remains required.
