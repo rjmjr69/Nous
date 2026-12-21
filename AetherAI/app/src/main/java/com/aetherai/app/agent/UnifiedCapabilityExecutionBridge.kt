@@ -45,7 +45,9 @@ class UnifiedCapabilityExecutionBridge(
         approvalRequester: AgentApprovalRequester,
         resultVerifier: AgentToolResultVerifier,
         trustedIntent: AgentTrustedTaskIntent? = null,
-        onEvent: suspend (AgentExecutionEvent) -> Unit = {}
+        onEvent: suspend (AgentExecutionEvent) -> Unit = {},
+        dispatchAuthorization: () -> Boolean = { true },
+        recordCheckpoints: Boolean = true
     ): CapabilityExecutionOutcome {
         val snapshot = runCatching { catalogProvider() }.getOrElse {
             val unavailable = unavailableResolution(
@@ -123,6 +125,8 @@ class UnifiedCapabilityExecutionBridge(
             approvalRequester = approvalRequester,
             resultVerifier = resultVerifier,
             trustedIntent = trustedIntent,
+            dispatchAuthorization = dispatchAuthorization,
+            recordCheckpoints = recordCheckpoints,
             onEvent = onEvent
         )
         return CapabilityExecutionOutcome(resolution = resolution, execution = execution)
