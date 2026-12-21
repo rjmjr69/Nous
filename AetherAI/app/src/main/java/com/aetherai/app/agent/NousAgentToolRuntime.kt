@@ -187,16 +187,26 @@ class NousAgentToolRuntime private constructor(
         val trustedIntent = AgentTrustedTaskIntent.create(taskId, intent, owner)
             ?: return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "Could not bind this note request to the active owner session.")
         val arguments = mapOf("title" to title.trim(), "body" to body.trim(), "destination" to OwnerLocalNoteStore.DESTINATION_LABEL)
-        val plan = AgentTaskPlan(taskId, intent, listOf(
-            AgentTaskStep("create-note", "nous.notes.create", "Create one encrypted private note after owner approval.", arguments)
-        ))
-        val execution = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            taskExecutor.execute(
-                plan = plan,
-                ownerSessionId = owner,
-                approvalRequester = AgentApprovalRequester { request ->
-                    approvalInboxController.requestApproval(request, owner)
-                },
+        val noteSpec = registry.find("nous.notes.create")
+            ?: return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "The private-note capability is not registered.")
+        val requirement = CapabilityRequirement(
+            id = "chat.nous.notes.create",
+            goal = intent,
+            tags = noteSpec.capabilityTags.ifEmpty { setOf("notes") },
+            paidUseAuthorized = false,
+            requireLocalExecution = true,
+            allowedSources = setOf(CapabilitySource.BUILT_IN_TOOL),
+            maximumRisk = CapabilityRisk.LOCAL_WRITE,
+            maximumDataEgress = CapabilityDataEgress.LOCAL_ONLY
+        )
+        val outcome = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            executeCapability(
+                requirement = requirement,
+                capabilityId = "nous.notes.create",
+                arguments = arguments,
+                taskId = taskId,
+                stepId = "create-note",
+                intent = intent,
                 resultVerifier = AgentToolResultVerifier { step, result ->
                     if (step.toolName != "nous.notes.create" || result.status != AgentToolResultStatus.SUCCEEDED) {
                         false
@@ -211,6 +221,11 @@ class NousAgentToolRuntime private constructor(
                 trustedIntent = trustedIntent
             )
         }
+        val execution = outcome.execution
+            ?: return AgentToolResult(
+                if (outcome.resolution.kind == CapabilityResolutionKind.BLOCKED) AgentToolResultStatus.UNAVAILABLE else AgentToolResultStatus.FAILED,
+                outcome.refusalReason ?: "The private-note capability could not be executed."
+            )
         if (currentOwnerSessionId() != owner) {
             return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "Owner session changed before note verification completed.")
         }
