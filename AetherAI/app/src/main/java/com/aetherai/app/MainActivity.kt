@@ -10534,9 +10534,9 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                 )
                                 check(smokeReply.isNotBlank()) { "Local model returned an empty smoke-test response." }
                                 if (guestMode || !ownerDataGate.canAccessOwnerData()) {
-                                    LocalDeviceProvider.rejectModelActivationAndRestorePrevious(java.io.File(info.absolutePath))
                                     kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
-                                        runCatching { LocalEngineHolder.unloadAndWait(info.absolutePath) }
+                                        val unloaded = runCatching { LocalEngineHolder.unloadAndWait(info.absolutePath) }.isSuccess
+                                        if (unloaded) LocalDeviceProvider.rejectModelActivationAndRestorePrevious(java.io.File(info.absolutePath))
                                     }
                                     starterDownloadStatus = "Owner access ended before activation. The downloaded model was not enabled."
                                     localEngineStatus = starterDownloadStatus.orEmpty()
@@ -10559,18 +10559,18 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             } catch (activationFailure: CancellationException) {
                                 // A downloaded candidate that never passed smoke inference must
                                 // not be rediscovered as an accepted model after restart.
-                                LocalDeviceProvider.rejectModelActivationAndRestorePrevious(java.io.File(info.absolutePath))
                                 kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
-                                    runCatching { LocalEngineHolder.unloadAndWait(info.absolutePath) }
+                                    val unloaded = runCatching { LocalEngineHolder.unloadAndWait(info.absolutePath) }.isSuccess
+                                    if (unloaded) LocalDeviceProvider.rejectModelActivationAndRestorePrevious(java.io.File(info.absolutePath))
                                 }
                                 importedLocalModels = LocalDeviceProvider.listImportedModels(context)
                                 throw activationFailure
                             } catch (activationFailure: Exception) {
                                 // A failed smoke inference must remain outside model inventory
                                 // and all automatic path resolution, not merely unload from RAM.
-                                LocalDeviceProvider.rejectModelActivationAndRestorePrevious(java.io.File(info.absolutePath))
                                 kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
-                                    runCatching { LocalEngineHolder.unloadAndWait(info.absolutePath) }
+                                    val unloaded = runCatching { LocalEngineHolder.unloadAndWait(info.absolutePath) }.isSuccess
+                                    if (unloaded) LocalDeviceProvider.rejectModelActivationAndRestorePrevious(java.io.File(info.absolutePath))
                                 }
                                 importedLocalModels = LocalDeviceProvider.listImportedModels(context)
                                 localEngineStatus = "Download verified, but this device could not initialize the model: ${activationFailure.message ?: "unsupported runtime"}. It was not activated."
