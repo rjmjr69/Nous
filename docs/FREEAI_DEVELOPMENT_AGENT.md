@@ -11,6 +11,16 @@
 
 FreeAI's browser coding agent works in a cloud copy of a connected repository and can run tests and prepare a draft pull request. This connection is separate from NOUS's in-app FreeAI model-provider authorization. The in-app device flow does not grant GitHub repository access.
 
+## GitHub permission scope
+
+- Prefer FreeAI's official GitHub App installation / repository authorization flow over a personal access token.
+- Select only `rjmjr69/Nous`; do not grant account-wide or all-repository access.
+- If FreeAI explicitly requires a fine-grained personal access token, create it at https://github.com/settings/personal-access-tokens, set an expiration, and select **Only select repositories** → `rjmjr69/Nous`.
+- Grant `Contents: Read and write` only if the agent must create branches or commits; grant `Pull requests: Read and write` only if it must open/update draft PRs; grant `Issues: Read and write` only if issue management is part of the task; grant `Actions: Read-only` only if it needs CI inspection.
+- Leave Administration, Secrets, Deployments, Environments, Workflows, and all other permissions disabled unless a documented task requires them and the owner separately approves.
+- Enter the credential only in FreeAI's official GitHub authorization screen. Never paste it into ChatGPT, a prompt, a repository file, an issue, or a PR comment. Revoke it after the pilot if no longer needed.
+- If FreeAI does not expose repository-scoped authorization or cannot explain its requested scopes, do not connect it; ask the owner before proceeding.
+
 ## Agent operating boundaries
 
 - Work only on a new, isolated branch named `freeai/<short-task>`.
