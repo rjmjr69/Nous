@@ -187,6 +187,59 @@ class A2aTaskClientTest {
     }
 
     @Test
+    fun discoveryFetchesOnlyUserSuppliedHttpsCardAndDoesNotPairIt() = runBlocking {
+        val cardUrl = "https://agent.example.com:${server.port}/.well-known/agent-card.json"
+        val endpoint = "https://agent.example.com:${server.port}/a2a/v1"
+        val card = """
+            {
+              "name":"Research Agent",
+              "description":"A test agent",
+              "version":"1.0",
+              "supportedInterfaces":[{"url":"$endpoint","protocolBinding":"JSONRPC","protocolVersion":"1.0"}],
+              "defaultInputModes":["text/plain"],
+              "defaultOutputModes":["text/plain"],
+              "capabilities":{"streaming":false},
+              "skills":[{"id":"research","name":"Research","description":"Research public sources","tags":["research"]}]
+            }
+        """.trimIndent()
+        server.enqueue(
+            MockResponse.Builder().code(200)
+                .addHeader("Content-Type", "application/a2a+json")
+                .body(card).build()
+        )
+        val discovered = A2aAgentCardDiscoveryClient(client).discover(cardUrl)
+        val request = server.takeRequest(1, TimeUnit.SECONDS)!!
+        assertEquals("GET", request.method)
+        assertEquals("/.well-known/agent-card.json", request.url.encodedPath)
+        assertEquals("Research Agent", discovered.name)
+        assertEquals("JSONRPC", discovered.selectedInterface.protocolBinding)
+        assertFalse(discovered.executionAuthorized)
+        assertFalse(discovered.costIsVerifiedFree)
+    }
+
+    @Test
+    fun discoveryRejectsRedirectsAndOversizedAgentCards() = runBlocking {
+        val cardUrl = "https://agent.example.com:${server.port}/.well-known/agent-card.json"
+        server.enqueue(
+            MockResponse.Builder().code(302)
+                .addHeader("Location", "/elsewhere")
+                .build()
+        )
+        assertTrue(runCatching {
+            A2aAgentCardDiscoveryClient(client).discover(cardUrl)
+        }.isFailure)
+        server.enqueue(
+            MockResponse.Builder().code(200)
+                .addHeader("Content-Type", "application/json")
+                .body("x".repeat(A2aAgentCardPolicy.MAX_CARD_BYTES + 1))
+                .build()
+        )
+        assertTrue(runCatching {
+            A2aAgentCardDiscoveryClient(client).discover(cardUrl)
+        }.isFailure)
+    }
+
+    @Test
     fun coordinatorPersistsRemoteTaskIdentityAndNeverStoresSubmittedText() = runBlocking {
         val profile = profile()
         val store = pairingStore(profile, "a2a_coordinator_pairing")
