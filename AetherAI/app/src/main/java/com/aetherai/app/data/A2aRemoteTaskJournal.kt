@@ -4,7 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import com.aetherai.app.OwnerDataAccessGate
 import com.aetherai.app.agent.AgentTaskCheckpointCipher
-import com.aetherai.app.agent.SecureAgentTaskCheckpointCipher
+import com.aetherai.app.SecureKeyVault
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.URI
@@ -42,6 +42,14 @@ data class A2aRemoteTaskJournalEntry(
     val expiresAtMillis: Long
 )
 
+private class SecureA2aRemoteTaskJournalCipher(context: Context) : AgentTaskCheckpointCipher {
+    private val app = context.applicationContext
+    override fun encrypt(plaintext: String): String =
+        SecureKeyVault.encryptLocalData(app, "a2a_remote_task_journal_v1", plaintext)
+    override fun decrypt(ciphertext: String): String =
+        SecureKeyVault.decryptLocalData(app, "a2a_remote_task_journal_v1", ciphertext)
+}
+
 class A2aRemoteTaskJournal(
     private val preferences: SharedPreferences,
     private val cipher: AgentTaskCheckpointCipher,
@@ -60,7 +68,7 @@ class A2aRemoteTaskJournal(
             val app = context.applicationContext
             return A2aRemoteTaskJournal(
                 app.getSharedPreferences("nous_a2a_remote_task_journal_v1", Context.MODE_PRIVATE),
-                SecureAgentTaskCheckpointCipher(app),
+                SecureA2aRemoteTaskJournalCipher(app),
                 ownerGate
             )
         }
