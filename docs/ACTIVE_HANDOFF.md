@@ -1,3 +1,43 @@
+# Latest checkpoint — 2026-12-17 20:08 UTC — Aether Seed GUI implementation
+
+**Live main:** `6c360b88e494770e09a364e6989e048a12eaa951` — Build378 / 1.10.324 / versionCode 378.  
+**Active Build380 candidate:** PR #210, branch `feature/unified-capability-catalog-20261216`, exact head `8c7eea8fc7486dbc78e2e4f9fd30d06c9e0fb8c7`; 528 commits ahead, 0 behind main; mergeable flag true, but not merge-ready.
+
+## Owner GUI direction now implemented on the branch
+
+Owner selected concepts 2 + 3 as a hybrid and asked to remove concept 3's outer rings. Implemented the **ringless Aether Seed**:
+- Original asymmetric seed silhouette with a connected three-turn luminous current.
+- No external ring/orbit, enclosing circle, detached satellites, eyes/mouth or robot-head trope.
+- Cyan/ice-blue + violet spectral edge; no new bitmap, font, dependency, permission or network resource.
+- One 1.35-second entrance, then static; Android animator-off settles immediately.
+- Existing `NousAetherSigil` API/call sites retained.
+- Source commit: `3188a6a59832a98e2670069811a0c4955d591e07`.
+
+The ChatTopBar now uses the mark directly without a circular frame, detached glints or continuous logo-glow loop. Its More action uses the original NOUS three-node glyph on a 48dp target. Source commit: `20f22da7b6bc852910fc457a5b09497727b49c6b`. GUI spec, GUI research and Build380 changelog have been updated. No new dependencies or permissions.
+
+Originality is a design goal; do not claim global uniqueness without prior-art/trademark review.
+
+## Live validation and review state
+
+- Android Full/Lite run `50144560886` and process-death run `50144560823` were cancelled on superseded source head `436e3d75ad2cd03a80678de371f23bcbb54b6b74`.
+- Docs hygiene `50144560915` and continuity `50144560866` passed on that earlier head only.
+- No workflow run is currently visible for exact head `8c7eea8`; all earlier CI evidence is stale for the new GUI source. Fresh exact-head Full/Lite, process-death, docs and continuity gates are required.
+- Live PR #210 review query returns 23 threads, all 23 unresolved. Three latest reviews are COMMENTED; there is no independent approval. This supersedes older handoff statements that claimed all threads resolved.
+- PR #210 remains open/unmerged. Do not merge until review state is reconciled and exact-head gates pass.
+- Previously retrieved Build380 APKs do not contain this Aether Seed/header refinement. No current-head APK is verified.
+
+## Other open workstreams observed
+
+Open PRs: #223 SMS/Bluetooth permission safety; #222 emulator ADB recovery; #221 trusted capability execution bridge; #212 Android assistant/AppFunctions diagnostics; #211 optional FunctionGemma router; #205 Gradle bootstrap; #204 combined security/restore; #203 chat UI/provenance; #201, #200, #199 and #195 security/build work. PRs #199/#200/#201/#203/#195 currently report mergeable=false in the open-PR inventory; do not force integration. Keep independent lanes moving and reconcile overlapping work before merging.
+
+## Next actions
+
+1. Trigger fresh exact-head Android Full/Lite, process-death/no-replay, docs hygiene and continuity checks for `8c7eea8` or its newest descendant.
+2. Continue the GUI: bespoke Chat/Tasks/Search/More glyph refinements, composer/send/voice controls and adaptive surfaces; preserve sparse chat-first layout.
+3. Test icon/face rendering at 24dp, 32dp, 36dp and 88dp; test TalkBack, large text, 48dp targets, contrast, reduced motion, frame time and idle power on the owner handset.
+4. Retrieve a fresh Build380 Full/Lite artifact from the exact validated head, inspect metadata, sizes and SHA-256, then archive to Dropbox. Old APKs are stale for this GUI change.
+5. Resolve the 23 review threads, obtain independent human approval and complete remaining device/security gates before merge. Verify resulting main CI and artifact provenance afterward.
+
 ## A2A Agent Card HTTPS fetcher CI repair — 2026-12-17
 
 - Code head before repair: af065db205100d285c263282170f4fbf0a29391c.
