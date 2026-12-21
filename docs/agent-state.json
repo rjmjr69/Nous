@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-21T22:29:00.000Z",
+  "updated_at_utc": "2026-12-21T23:59:00.000Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -3086,5 +3086,35 @@
       "upper-midrange Android",
       "4-6 GB RAM budget Android"
     ]
+  },
+  "active_jarvis_workstream": {
+    "pr": 281,
+    "url": "https://github.com/rjmjr69/Nous/pull/281",
+    "branch": "fix/keyless-first-run-model-setup-20261221",
+    "head_sha": "5f4ced77738f538ccc5305444e84c31a17aa0104",
+    "base": "feature/unified-capability-catalog-20261216",
+    "status": "IMPLEMENTATION_IN_PROGRESS_VALIDATION_REQUIRED",
+    "implemented": [
+      "Encrypted owner-paired A2A 1.0 JSON-RPC SendMessage/GetTask/CancelTask transport.",
+      "Encrypted bounded remote task journal stores task identity/status metadata only; no raw task text, credentials, history, files or remote output.",
+      "Interrupted submissions and active tasks become owner-review states; unknown send outcomes are never replayed automatically.",
+      "Host-authored A2A delegation coordinator requires owner unlock, exact Agent Card pairing and fresh data-egress approval per operation; persists before send and supports explicit refresh/cancel.",
+      "Signal Loom Work Center Jarvis execution surface uses only host-supplied task/approval/review counts and routes to existing task center.",
+      "MockWebServer tests corrected to consume nullable Okio ByteString request bodies and model A2A SendMessage task response envelope."
+    ],
+    "not_yet_implemented": [
+      "Chat dispatch and existing task executor are not yet wired to A2aDelegationCoordinator.",
+      "User-visible Agent Card discovery, pairing, revocation and per-request data disclosure UI.",
+      "Remote progress streaming/polling UI and artifact retrieval.",
+      "Independent verification of remote agent outputs and safe artifact materialization.",
+      "Fresh exact-head Full/Lite tests/lint/APK assembly, process-death/no-replay, docs/continuity validation and APK signing inspection."
+    ],
+    "latest_observed_ci": {
+      "run_id": "50919008789",
+      "head_sha": "6a8f070a3f40939aa9ec1b13776bc9360bc4a2f4",
+      "conclusion": "failure",
+      "reason": "A2aTaskClientTest MockWebServer request-body type mismatch; corrected on descendant commits."
+    },
+    "next": "Trigger and pass exact-head validation on the final PR #281 head. Continue with owner-facing pairing/consent UI and host-authored integration into Jarvis chat/task lifecycle. Preserve Build380; do not recommend installing CI-signed APKs until certificate compatibility is proven. PR #210 remains the mainline integration candidate and requires its independent approval/merge gate."
   }
 }
