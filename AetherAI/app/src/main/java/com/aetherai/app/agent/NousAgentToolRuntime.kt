@@ -178,12 +178,16 @@ class NousAgentToolRuntime private constructor(
         if (!hasOwnerTaskAccess() || owner.isBlank()) {
             return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "An unlocked owner session is required.")
         }
-        if (title.isBlank() || title.length > OwnerLocalNoteStore.MAX_TITLE_CHARS ||
-            body.isBlank() || body.length > OwnerLocalNoteStore.MAX_BODY_CHARS) {
-            return AgentToolResult(AgentToolResultStatus.INVALID_ARGUMENTS, "A title and note body are required within the displayed length limits.")
+        if (!OwnerLocalNoteStore.isValidContent(title, body)) {
+            return AgentToolResult(
+                AgentToolResultStatus.INVALID_ARGUMENTS,
+                "A title and note body are required within the displayed length limits; NUL characters are not accepted."
+            )
         }
         val taskId = java.util.UUID.randomUUID().toString()
-        val intent = "Create a private NOUS note titled: ${title.trim().take(OwnerLocalNoteStore.MAX_TITLE_CHARS)}"
+        // Preserve the original explicit user request in the authorization envelope. The model-
+        // proposed title/body remain action arguments and are shown separately in the approval UI.
+        val intent = AgentLocalNoteIntentPolicy.trustedTaskIntent(trustedUserIntent, title)
         val trustedIntent = AgentTrustedTaskIntent.create(taskId, intent, owner)
             ?: return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "Could not bind this note request to the active owner session.")
         val arguments = mapOf("title" to title.trim(), "body" to body.trim(), "destination" to OwnerLocalNoteStore.DESTINATION_LABEL)
