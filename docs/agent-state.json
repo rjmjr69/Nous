@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T18:55:00Z",
+  "updated_at_utc": "2026-12-21T18:24:08.529Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -14,13 +14,16 @@
       "README.md",
       "Dropbox living engineering handoff",
       "docs/NOUS_HANDOFF_2026-12-12_BUILD378_COMBINED.md",
-      "docs/ACTIVE_HANDOFF.md"
+      "docs/ACTIVE_HANDOFF.md",
+      "docs/PROJECT_CHAT_INGESTION_PROTOCOL.md",
+      "docs/PROJECT_CHAT_INGESTION_REGISTER.md",
+      "docs/OPENAI_ANDROID_AGENT_ARCHITECTURE_RESEARCH_2026-12-17.md"
     ],
-    "rule": "Read AGENTS.md, docs/AGENT_CONTINUITY_PROTOCOL.md, docs/INTEGRATION_ACCEPTANCE_POLICY.md, docs/GUI_RESEARCH_AND_DIRECTION.md, docs/agent-state.json, docs/ROADMAP.md and docs/ACTIVE_HANDOFF.md; then verify live refs and exact-head checks. Resume next_action. Do not recreate completed investigations, invent status, or call branch-only work integrated.",
+    "rule": "Read AGENTS.md, docs/AGENT_CONTINUITY_PROTOCOL.md, docs/INTEGRATION_ACCEPTANCE_POLICY.md, docs/GUI_RESEARCH_AND_DIRECTION.md, docs/agent-state.json, docs/ROADMAP.md and docs/ACTIVE_HANDOFF.md; then verify live refs and exact-head checks. Resume next_action. Do not recreate completed investigations, invent status, or call branch-only work integrated. Read the project chat ingestion protocol/register, scan accessible project Library files and current conversation attachments, read every registered pending source, and never claim complete project-chat coverage when threads are not exported or accessible.",
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
+    "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -32,111 +35,108 @@
       "artifact_id": "16956102362",
       "note": "Exact-main push CI passed source verification, Full/Lite unit tests, lint, R8 release minification, APK assembly, size checks, SBOM and OSV on d0370f8. Application identity remains Build378 / 1.10.324 / versionCode 378 / app source b3f969c62f8faea92257b52856cb43a7dbda673f."
     },
-    "note": "Live main 6c360b88e494770e09a364e6989e048a12eaa951 remains Build378 / 1.10.324 / versionCode 378. Latest verified mainline Android CI is run 49701934173 on source d0370f8 with artifact 16956102362. Build380 remains unmerged."
+    "note": "Main remains Build378 at 40a2357c6f42c8086fbd89515502a6fa19c1250c. Build380 remains the protected working baseline; PR #221 is stacked on PR #210 to preserve the Build380 GUI, keyless setup and capability catalog while adding the owner-approved execution bridge."
   },
   "active_integration_candidate": {
     "pr": 210,
     "url": "https://github.com/rjmjr69/Nous/pull/210",
     "branch": "feature/unified-capability-catalog-20261216",
-    "head_sha": "4d4937f321f6f28086b5ff888f9475e3174c48a8",
-    "code_head_before_ledger_commit": "f28d4eff7fd92d5c262d390c2e5c204aad9141ea",
+    "head_sha": "05b5832d16c8616d2443d022ef423a3b7c216ec3",
+    "code_head_before_ledger_commit": "20f22da7b6bc852910fc457a5b09497727b49c6b",
     "base": "main",
     "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
     "main_is_ancestor": true,
     "purpose": "Build380 keyless-first Android assistant: Gemini Nano where runtime-supported, Full-only optional Qwen3 local inference, safe saved-provider normalization and one-time setup prompt, unified read-only capability catalog, hardened model vault and serialized LiteRT-LM lifecycle.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_PASSED",
+    "status": "exact_head_full_lite_and_process_death_running",
     "ahead_behind": {
-      "ahead": 439,
+      "ahead": 530,
       "behind": 0
     },
     "changed_files": 74,
     "checks": [
       {
-        "name": "Android Full/Lite tests, lint, R8, Debug/Release APK assembly, size budgets, SBOM/OSV",
-        "status": "success",
-        "head_sha": "4d4937f321f6f28086b5ff888f9475e3174c48a8",
-        "run_id": "50108339412",
-        "artifact_id": "17143677746",
-        "note": "Exact latest PR #210 continuity head passed run #4228; source/APK archive digest sha256:e7e5b6da7febbf2440f7702413f565743886b103a0862e1811a5055b560e0940."
+        "name": "Android Full/Lite build, unit tests, lint, R8 and APK assembly",
+        "status": "in_progress",
+        "head_sha": "05b5832d16c8616d2443d022ef423a3b7c216ec3",
+        "run_id": "50146925897",
+        "job_id": "154633950261",
+        "note": "Source verification passed; Full/Lite unit tests, lint, R8 and APK assembly are running."
       },
       {
-        "name": "Process-death/no-replay",
+        "name": "Continuity ledger validation",
         "status": "success",
-        "head_sha": "4d4937f321f6f28086b5ff888f9475e3174c48a8",
-        "run_id": "50108339315",
-        "note": "Exact latest PR #210 continuity head passed process-death run #1419."
+        "head_sha": "05b5832d16c8616d2443d022ef423a3b7c216ec3",
+        "run_id": "50146925959",
+        "job_id": "154633951560",
+        "note": "Passed after correcting evidence-state schema."
       },
       {
         "name": "Docs hygiene",
         "status": "success",
-        "head_sha": "4d4937f321f6f28086b5ff888f9475e3174c48a8",
-        "run_id": "50108339471",
-        "note": "Exact latest PR #210 continuity head passed docs hygiene."
+        "head_sha": "05b5832d16c8616d2443d022ef423a3b7c216ec3",
+        "run_id": "50146925930",
+        "job_id": "154633950640",
+        "note": "Passed on current PR validation event."
       },
       {
-        "name": "Continuity",
-        "status": "success",
-        "head_sha": "4d4937f321f6f28086b5ff888f9475e3174c48a8",
-        "run_id": "50108339357",
-        "note": "Exact latest PR #210 continuity head passed agent continuity."
+        "name": "Process-death/no-replay",
+        "status": "in_progress",
+        "head_sha": "05b5832d16c8616d2443d022ef423a3b7c216ec3",
+        "run_id": "50146925911",
+        "job_id": "154634019765",
+        "note": "Emulator process-death test still running."
       },
       {
-        "name": "Physical-device model download close/reopen/cancel",
+        "name": "Independent PR review",
         "status": "unverified",
-        "head_sha": "4d4937f321f6f28086b5ff888f9475e3174c48a8",
-        "note": "Owner must test the fresh APK containing persistent transfer state and serialized download gate."
+        "note": "23 review threads remain unresolved; independent approval not recorded."
       },
       {
-        "name": "Independent human approval and remaining integration gates",
+        "name": "Fresh Full/Lite APK and owner device acceptance",
         "status": "unverified",
-        "head_sha": "4d4937f321f6f28086b5ff888f9475e3174c48a8",
-        "note": "PR #210 remains open/unmerged; automated COMMENTED review is not an independent approval."
+        "note": "Await successful build and exact-head artifacts; physical handset validation remains pending."
       }
     ],
     "owner_gates": [
-      "Run exact-head Full/Lite Android CI, lint/R8/size/SBOM/OSV and process-death/no-replay for latest download UI/state/gate code.",
-      "Physical-device verify Back/Close during Qwen3 transfer, continued progress after guide closes and reopens, Cancel/partial cleanup, and duplicate-download prevention.",
-      "Test optional Qwen3 0.6B local setup/inference; Gemini Nano direct support is not listed for Galaxy S23 Ultra.",
-      "Verify signing/install compatibility and 16 KB alignment; test answer correctness, RAM, thermal and battery behavior.",
-      "Obtain independent human approval; automated COMMENTED reviews do not satisfy approval.",
-      "Bind Context7 query-docs and resolve-library-id review/fingerprints together, and bind Penpot inspection approval/fingerprint to the actual fixed bridge definition.",
-      "Archive updated verified Full/Lite APKs, source, diagnostics and SBOM in Dropbox.",
-      "After owner/device and review gates, merge PR #210, verify resulting main SHA, and run post-merge main CI before declaring Build380 integrated."
+      "Complete current-head Full/Lite unit tests, lint, R8 and APK assembly.",
+      "Complete process-death/no-replay emulator test.",
+      "Retrieve APKs and verify application IDs, version, sizes and SHA-256 before device testing.",
+      "Resolve 23 PR #210 review threads and obtain independent approval.",
+      "Keep Build380 debug/test-only until all acceptance and release gates pass."
     ],
-    "next": "Use the retrieved Build380 Full Debug APK for owner testing without uninstalling the existing installation. Verify download-guide close/reopen/cancel behavior and model inference. Then complete signing/16KB checks, archive approved exact artifacts, obtain independent review, and merge PR #210 only after gates.",
+    "next": "Fix candidate SHA alignment in check entries [2..6], rerun continuity and Android Full/Lite; poll process-death. Then retrieve a fresh Build380 artifact and complete owner device acceptance. Keep the AI interoperability research implementation stages owner-gated.",
     "artifact_evidence": {
       "workflow_run_id": "50108339412",
-      "source_sha": "4d4937f321f6f28086b5ff888f9475e3174c48a8",
-      "artifact_id": "17143677746",
-      "archive_size_bytes": 70352808,
-      "archive_sha256": "e7e5b6da7febbf2440f7702413f565743886b103a0862e1811a5055b560e0940",
+      "workflow_run_number": 4228,
+      "process_death_run_id": "50108339315",
+      "docs_hygiene_run_id": "50108339471",
+      "continuity_run_id": "50108339357",
+      "artifact_ids": {
+        "full_lite_apk_archive": "17143677746",
+        "diagnostics": "17141877853",
+        "source_archive": "17144485387",
+        "supply_chain_evidence": "17143887384"
+      },
+      "apk_debug": {
+        "full": {
+          "package": "com.aetherai.app",
+          "size_bytes": 51916086,
+          "sha256": "39df8840a71168a99a05c71196f1d98d2f2c044f9d0691f9966ed4ce8e20c2bf"
+        },
+        "lite": {
+          "package": "com.aetherai.app.lite",
+          "size_bytes": 31137659,
+          "sha256": "6b98bc03867e0160a9493dae648086142f452d7226b2866d44c2af8e4c45d74c"
+        }
+      },
+      "archive": {
+        "size_bytes": 70352808,
+        "sha256": "e7e5b6da7febbf2440f7702413f565743886b103a0862e1811a5055b560e0940"
+      },
       "version_name": "1.10.326",
       "version_code": 380,
       "classification": "DEBUG_TEST_ONLY",
-      "full": {
-        "package": "com.aetherai.app",
-        "file": "NOUS-v1.10.326-full-debug.apk",
-        "size_bytes": 51916086,
-        "sha256": "39df8840a71168a99a05c71196f1d98d2f2c044f9d0691f9966ed4ce8e20c2bf"
-      },
-      "lite": {
-        "package": "com.aetherai.app.lite",
-        "file": "NOUS-v1.10.326-lite-debug.apk",
-        "size_bytes": 31137659,
-        "sha256": "6b98bc03867e0160a9493dae648086142f452d7226b2866d44c2af8e4c45d74c"
-      },
-      "independently_verified": [
-        "GitHub artifact downloaded",
-        "ZIP integrity verified",
-        "APK SHA-256 independently matched CI metadata"
-      ],
-      "unverified": [
-        "APK signing identity via apksigner",
-        "16 KB page-size alignment",
-        "owner-device install/upgrade compatibility",
-        "new model-download close/reopen/cancel acceptance"
-      ],
-      "note": "Release APKs were assembled and R8/size-checked with an ephemeral CI key and were not uploaded. Only debug APKs are owner test candidates."
+      "production_release_signed": false
     },
     "owner_device_acceptance": {
       "status": "PASS_FOR_FULL_QA",
@@ -145,7 +145,33 @@
       "package": "com.aetherai.app",
       "owner_feedback": "Installed successfully; ordinary questions return answers; NOUS visibly reports its actions/recovery path including agent rollbacks.",
       "limitations": "Does not establish Qwen3 local inference, Gemini Nano availability, or acceptance of the new download-navigation fix."
-    }
+    },
+    "documentation_commit_sha": "6affabf23772c19ac77e51423c657c77e62155b6",
+    "research_checkpoint": {
+      "date": "2026-12-17",
+      "report": "docs/FREE_AI_BACKENDS_AND_CHATBOT_INTEROP_RESEARCH_2026-12-17.md",
+      "report_commit": "02f7a0a3f1f90815d09274e04fa4faad37749270",
+      "bridge_research_commit": "1b13e22748d699854fc5b005469c8bfeb391950f",
+      "active_handoff_commit": "4c0d23c373fa045bed1b2c0499ecdf392aac0d55",
+      "roadmap_commit": "782b220d5377eb5c6db089e73f60bc99007c8b9b",
+      "conclusions": [
+        "No supported free background API exists for silently invoking consumer Gemini or ChatGPT app sessions.",
+        "Gemini Nano through ML Kit/AICore is keyless and local only where device runtime supports it; owner handset must be probed and cannot be assumed supported.",
+        "LiteRT-LM remains the local/offline fallback; model downloads remain explicit and tool proposals must be manually mediated by AgentToolRegistry.",
+        "Firebase AI Logic with Gemini Developer API on Spark is the strongest official cloud Gemini candidate without an API key embedded in the APK; App Check, owner cloud-egress consent and no-billing guardrails are required.",
+        "OpenRouter free and Cloudflare Workers AI are limited optional routes; ChatGPT subscription does not include free API usage.",
+        "AppFunctions is an inbound Gemini/system-agent to NOUS bridge; ordinary cross-app invocation remains privileged."
+      ],
+      "implementation_sequence": [
+        "Runtime-probe Gemini Nano/AICore on the actual handset.",
+        "Finish exact-head Build380 validation and owner test.",
+        "Prototype Firebase AI Logic behind AiProvider with Spark-only and hard no-billing enforcement.",
+        "Benchmark LiteRT-LM on-device and retain manual tool-call mediation.",
+        "Later evaluate owner-paired Ollama/LM Studio LAN endpoints and ADK Kotlin as isolated experiments."
+      ],
+      "guardrails": "No provider, Firebase project, key, billing account, permission, endpoint or background service was enabled by research. Consumer-app UI automation, private endpoints, session/cookie reuse and hidden paid fallbacks are prohibited."
+    },
+    "docs_head_before_ledger_commit": "2d64347d865a98111117007497678b6c831b235e"
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -443,71 +469,58 @@
     {
       "pr": 211,
       "branch": "feature/functiongemma-local-tool-router-20261217",
-      "head": "2984a5fd745a64425f7f08fa0e2e8ff113005ef4",
+      "head": "c10ff22abc6a4ae345e3722557ec62c2cf71ed22",
       "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
-      "status": "PROCESS_DEATH_EMULATOR_PROFILE_REPAIR_IN_PROGRESS",
+      "status": "OPTIONAL_LOCAL_TOOL_ROUTER_POC_NOT_INTEGRATED",
       "ahead_behind": {
         "ahead": 11,
         "behind": 2
       },
       "checks": [
         {
-          "name": "Android Full/Lite CI",
-          "run_id": "50127768124",
-          "status": "in_progress",
-          "head_sha": "2984a5fd745a64425f7f08fa0e2e8ff113005ef4"
+          "name": "Android Full/Lite",
+          "status": "unverified",
+          "head_sha": null
         },
         {
-          "name": "Process-death/no-replay",
-          "run_id": "50127768262",
-          "status": "in_progress",
-          "head_sha": "2984a5fd745a64425f7f08fa0e2e8ff113005ef4"
+          "name": "Device inference/latency",
+          "status": "unverified",
+          "head_sha": null
         }
       ],
       "owner_gates": [
         "Keep separate from Build380 core; this is an optional FunctionGemma local tool-router POC.",
-        "Reconcile against current main after PR #210 stabilizes; verify model footprint, on-device latency, tool accuracy and safe executor integration.",
-        "The earlier process-death failure was an emulator telephony/system-service startup timeout, not a FunctionGemma assertion. AOSP ATD API 30 profile and bounded runner scripts were ported in 2984a5f; require fresh exact-head pass."
+        "Reconcile against current main after PR #210 stabilizes; verify model footprint, on-device latency, tool accuracy and safe executor integration."
       ],
-      "next": "Poll current Android CI and process-death runs; if the emulator still fails, capture system-service logs and keep FunctionGemma optional."
+      "next": "Review POC model/runtime details and decide whether to rebase onto current main or retain as an isolated research branch."
     },
     {
       "pr": 212,
       "branch": "feature/android-agent-capability-probe-20261217",
       "head": "7d499de37ea8026be9f06d6c7ec7e25d787bd982",
       "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
-      "status": "ANDROID_CI_PASSED_PROCESS_DEATH_EMULATOR_FAILURE",
+      "status": "INTEROPERABILITY_DIAGNOSTIC_REQUIRES_CURRENT_MAIN_RECONCILIATION",
       "ahead_behind": {
         "ahead": 16,
         "behind": 2
       },
       "checks": [
         {
-          "name": "Android CI run 49985972678",
-          "status": "success",
-          "head_sha": "7d499de37ea8026be9f06d6c7ec7e25d787bd982"
+          "name": "Android Full/Lite",
+          "status": "unverified",
+          "head_sha": null
         },
         {
-          "name": "Process-death run 49985972748",
-          "status": "failure",
-          "head_sha": "7d499de37ea8026be9f06d6c7ec7e25d787bd982"
-        },
-        {
-          "name": "Docs hygiene run 49985972699",
-          "status": "success",
-          "head_sha": "7d499de37ea8026be9f06d6c7ec7e25d787bd982"
-        },
-        {
-          "name": "Continuity run 49985972692",
-          "status": "success",
-          "head_sha": "7d499de37ea8026be9f06d6c7ec7e25d787bd982"
+          "name": "Process-death/no-replay",
+          "status": "unverified",
+          "head_sha": null
         }
       ],
       "owner_gates": [
         "Diagnostics-only probe for Android assistant role and AppFunctions privileges; does not request privileges or execute actions.",
         "Reconcile against current main and validate API-level/RoleManager guards before merge."
       ],
-      "next": "Keep diagnostics-only; do not assume ROLE_ASSISTANT grants EXECUTE_APP_FUNCTIONS. Re-run process-death after hosted emulator reliability is corrected."
+      "next": "Reconcile current main, run exact-head Full/Lite and process-death tests, then merge as a separate interoperability diagnostic if green."
     },
     {
       "pr": 213,
@@ -660,173 +673,6 @@
         "Review this dependency/action update independently and run the appropriate workflow before merge."
       ],
       "next": "Review after Build380 stabilization; do not merge a dependency batch without exact-head validation."
-    },
-    {
-      "name": "Android and installed-app interoperability",
-      "status": "PLANNED",
-      "next": "Audit supported intents, Sharesheet, alarms/reminders, maps/navigation and app APIs against manifest permissions.",
-      "branch": null,
-      "pr": null,
-      "head": null,
-      "base_sha": null,
-      "ahead_behind": null,
-      "checks": [],
-      "owner_gates": []
-    },
-    {
-      "name": "FunctionGemma local tool selector",
-      "status": "IN_PROGRESS",
-      "next": "Inspect and repair PR #211 process-death failure; keep optional and evaluate tool-selection quality/resource use.",
-      "branch": null,
-      "pr": null,
-      "head": null,
-      "base_sha": null,
-      "ahead_behind": null,
-      "checks": [],
-      "owner_gates": []
-    },
-    {
-      "name": "Android AppFunctions diagnostics",
-      "status": "IN_PROGRESS",
-      "next": "Continue PR #212 runtime/permission diagnostics; do not assume privileged cross-app invocation.",
-      "branch": null,
-      "pr": null,
-      "head": null,
-      "base_sha": null,
-      "ahead_behind": null,
-      "checks": [],
-      "owner_gates": []
-    },
-    {
-      "name": "MCP/A2A interoperability",
-      "status": "RESEARCH_AND_DESIGN",
-      "next": "Audit MCP SDK/protocol compatibility; design bounded A2A discovery/task/artifact lifecycle and threat tests.",
-      "branch": null,
-      "pr": null,
-      "head": null,
-      "base_sha": null,
-      "ahead_behind": null,
-      "checks": [],
-      "owner_gates": []
-    },
-    {
-      "name": "Local intelligence and model routing",
-      "status": "IN_PROGRESS",
-      "next": "Validate device runtime availability, optional Qwen3 inference, FunctionGemma selector, free fallback, RAM/thermal/battery.",
-      "branch": null,
-      "pr": null,
-      "head": null,
-      "base_sha": null,
-      "ahead_behind": null,
-      "checks": [],
-      "owner_gates": []
-    },
-    {
-      "name": "Low-power background intelligence",
-      "status": "PLANNED",
-      "next": "Audit WorkManager/lifecycle recovery and event-driven triggers; preserve no-replay and avoid polling.",
-      "branch": null,
-      "pr": null,
-      "head": null,
-      "base_sha": null,
-      "ahead_behind": null,
-      "checks": [],
-      "owner_gates": []
-    },
-    {
-      "name": "GUI/product completion",
-      "status": "IN_PROGRESS",
-      "next": "Continue minimal conversation-first polish and task/approval status without adding first-run clutter.",
-      "branch": null,
-      "pr": null,
-      "head": null,
-      "base_sha": null,
-      "ahead_behind": null,
-      "checks": [],
-      "owner_gates": []
-    },
-    {
-      "pr": 221,
-      "branch": "feature/unified-capability-execution-bridge-20261217",
-      "head": "5f80c6ba83ba671ff332ee014230746f64be1b11",
-      "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
-      "ahead_behind": null,
-      "status": "A2A_AGENT_CARD_PARSER_CI_IN_PROGRESS",
-      "checks": [
-        {
-          "name": "Android Full/Lite tests, lint, R8, APK assembly, SBOM/OSV",
-          "run_id": "50127396977",
-          "status": "in_progress",
-          "head_sha": "5f80c6ba83ba671ff332ee014230746f64be1b11"
-        },
-        {
-          "name": "Process-death/no-replay",
-          "run_id": "50127397081",
-          "status": "in_progress",
-          "head_sha": "5f80c6ba83ba671ff332ee014230746f64be1b11"
-        },
-        {
-          "name": "Docs hygiene",
-          "run_id": "50127397077",
-          "status": "success",
-          "head_sha": "5f80c6ba83ba671ff332ee014230746f64be1b11"
-        },
-        {
-          "name": "Agent continuity",
-          "run_id": "50127397090",
-          "status": "success",
-          "head_sha": "5f80c6ba83ba671ff332ee014230746f64be1b11"
-        }
-      ],
-      "owner_gates": [
-        "Exact-head Full/Lite CI and docs/continuity gates pass.",
-        "Process-death/no-replay passes; cancelled or emulator-infrastructure failures are not passes.",
-        "Physical device acceptance of Maps, dialer ACTION_DIAL and Clock alarm-list handoffs.",
-        "Task-time permission readiness must not be confused with NOUS owner consent.",
-        "Independent human review before merge."
-      ],
-      "next": "Poll A2A parser exact-head CI; if green proceed to bounded HTTPS retrieval and local endpoint pairing."
-    },
-    {
-      "pr": 223,
-      "branch": "feature/android-permission-safety-sms-flow-20261217",
-      "head": "1ebf1542c2abb270acdab5492829331cd6be7fd2",
-      "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
-      "ahead_behind": null,
-      "status": "EXACT_HEAD_CI_IN_PROGRESS",
-      "checks": [
-        {
-          "name": "Android Full/Lite",
-          "run_id": "50127057773",
-          "status": "in_progress",
-          "head_sha": "1ebf1542c2abb270acdab5492829331cd6be7fd2"
-        },
-        {
-          "name": "Process-death/no-replay",
-          "run_id": "50127057810",
-          "status": "in_progress",
-          "head_sha": "1ebf1542c2abb270acdab5492829331cd6be7fd2"
-        },
-        {
-          "name": "Docs hygiene",
-          "run_id": "50127057830",
-          "status": "success",
-          "head_sha": "1ebf1542c2abb270acdab5492829331cd6be7fd2"
-        },
-        {
-          "name": "Continuity",
-          "run_id": "50127057821",
-          "status": "success",
-          "head_sha": "1ebf1542c2abb270acdab5492829331cd6be7fd2"
-        }
-      ],
-      "owner_gates": [
-        "No direct SmsManager sends; owner confirms exact editable SMS draft/reply.",
-        "Assistant role and READ_SMS are separate prerequisites; Notification Access remains fallback.",
-        "Bluetooth state must be read only after BLUETOOTH_CONNECT check.",
-        "Physical Galaxy S23 Ultra test and Play restricted-permission policy review."
-      ],
-      "next": "Poll latest exact-head CI and process-death checks; review the Bluetooth runtime permission refactor and SMS role gating before merge."
     }
   ],
   "dropbox": {
@@ -908,7 +754,7 @@
     "Independent human approval is required before merge.",
     "Do not merge PR #207 separately; it is consolidated into PR #210."
   ],
-  "next_action": "Verify the new exact-head Full/Lite CI and process-death checks. Continue independent PR #223 permission-safety and PR #212 assistant-role checks. Once A2A tests pass, implement OpenRouter PKCE persistence/expiry/disconnect hardening and local-agent pairing.",
+  "next_action": "Resolve the remaining PR #221-to-#210 mergeability gate, validate the stacked capability bridge on the Build380 source, then reconcile current mainline and port Build395 model-acceptance repairs without replacing Build380 behavior.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -966,11 +812,15 @@
     }
   },
   "last_completed": {
-    "action": "Diagnosed and corrected the first A2A HTTPS fetcher test compile failure.",
+    "action": "Owner confirmed Build380 Full ordinary Q&A and visible agent/recovery reporting. Implemented dismissible model guide, persistent download status/Job across close/reopen, serialized transfers and concurrency regression test.",
     "evidence": [
-      "Android CI run 50130159895 failed only at test compilation in A2aAgentCardHttpClientTest.kt: legacy MockWebServer API calls.",
-      "Production A2aAgentCardHttpClient compiled; warning about nullable ResponseBody Elvis operator removed.",
-      "Process-death run 50130159884 was in progress and will be superseded by the repair commit."
+      "owner_device_acceptance:Build380_Full_QA_PASS",
+      "ui_fix:be60b7320fde798cb4dd5656b26950807111edab",
+      "download_gate:1bdf303d36d2d8633d2aabbaf7844521e39dc914",
+      "persistent_download_state:f28d4eff7fd92d5c262d390c2e5c204aad9141ea",
+      "concurrency_test:LocalDeviceProviderTest.starterModelDownloadGateSerializesConcurrentTransfers",
+      "changelog:3ac948f8a653de49d860f058054fcc03a8fd8577",
+      "handoff:d6ac27235a26197c5710f47c1831b0b50e908502"
     ]
   },
   "mainline_validation": {
@@ -1044,7 +894,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Poll exact-head Android CI and process-death for PR #221 A2A parser tests (latest code head e2606ab66cbe0dc72687bc653369721e5e28334c; later docs commit does not change source). Poll PR #211 emulator repair and PR #223 SMS cancellation fix. After parser tests pass, implement bounded HTTPS Agent Card retrieval using NousEndpointDnsPolicy, then implement owner-paired local Ollama/LM Studio/Open WebUI endpoint connection; audit Kotlin MCP SDK 0.16.0 against 2026-07-28 before adding services.",
+  "next": "Finish PR #221 as a stacked extension of PR #210; only merge after exact-head Full/Lite, process-death, docs hygiene, continuity and independent review. Then reconcile current main and integrate Build395 model-acceptance fixes plus the remaining GUI/permission-safety work.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -1064,6 +914,69 @@
     }
   },
   "process_registry": [
+    {
+      "kind": "github_actions",
+      "id": "50146426079",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "d4302659d71492cfeb8430da3edfacea892e3f78",
+      "pr": 210,
+      "workflow": "NOUS Android CI — committed source",
+      "job_ids": [
+        "154632212331"
+      ],
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-12-17T20:08:42Z",
+      "last_checked_at": "2026-12-17T20:12:00Z",
+      "next_action": "Rerun on the corrected continuity ledger."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50146426148",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "d4302659d71492cfeb8430da3edfacea892e3f78",
+      "pr": 210,
+      "workflow": "NOUS Agent Continuity Gate",
+      "job_ids": [
+        "154632217606"
+      ],
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-12-17T20:08:42Z",
+      "last_checked_at": "2026-12-17T20:12:00Z",
+      "next_action": "Rerun after correcting candidate status/check evidence schema."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50146426108",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "d4302659d71492cfeb8430da3edfacea892e3f78",
+      "pr": 210,
+      "workflow": "Docs hygiene",
+      "job_ids": [
+        "154632214004"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-17T20:08:42Z",
+      "last_checked_at": "2026-12-17T20:12:00Z",
+      "next_action": "No action; passed on the candidate head."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50146426189",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "d4302659d71492cfeb8430da3edfacea892e3f78",
+      "pr": 210,
+      "workflow": "NOUS Android agent process-death recovery test",
+      "job_ids": [
+        "154632212816"
+      ],
+      "status": "in_progress",
+      "started_at": "2026-12-17T20:08:42Z",
+      "last_checked_at": "2026-12-17T20:12:00Z",
+      "next_action": "Poll emulator process-death/no-replay result."
+    },
     {
       "kind": "github_actions",
       "id": "50121082407",
@@ -1281,13 +1194,7 @@
     "snapshot_main_sha": "7d06a77497857bd26da3e9e8b5d0810e89c4528c",
     "open_prs": 7,
     "active_jobs_at_snapshot": 2,
-    "artifact_retention_expires_at": "2027-01-14T21:19:41Z",
-    "latest_observed_at_utc": "2026-12-17T18:00:00Z",
-    "build380_validation_head": "4d4937f321f6f28086b5ff888f9475e3174c48a8",
-    "build380_android_run": "50108339412",
-    "build380_process_death_run": "50108339315",
-    "capability_execution_branch": "feature/unified-capability-execution-bridge-20261217",
-    "capability_execution_base_sha": "4d4937f321f6f28086b5ff888f9475e3174c48a8"
+    "artifact_retention_expires_at": "2027-01-14T21:19:41Z"
   },
   "continuity_project": {
     "status": "active_recovery_pipeline_operational",
@@ -1537,55 +1444,97 @@
     "superseded_by_pr": 210
   },
   "active_capability_workstream": {
-    "branch": "feature/unified-capability-execution-bridge-20261217",
+    "status": "BUILD380_EXACT_HEAD_VALIDATION_RUNNING",
+    "pr_number": 210,
+    "url": "https://github.com/rjmjr69/Nous/pull/210",
+    "branch": "feature/unified-capability-catalog-20261216",
     "base_branch": "main",
-    "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
-    "design": "docs/superpowers/specs/2026-12-17-unified-capability-execution-bridge-design.md",
-    "plan": "docs/superpowers/plans/2026-12-17-unified-capability-execution-bridge.md",
-    "status": "ANDROID_CI_REPAIR_COMMITTED_CHECKS_RUNNING",
-    "scope": "Thin bridge for exact current READY built-in/native/device capabilities into AgentTaskExecutor; no provider/MCP/A2A/AppFunctions generic execution in the first slice.",
-    "next": "Rerun exact-head Full/Lite tests, lint, APK assembly and process-death after the MockWebServer 5 test API repair. Then continue OpenRouter PKCE persistence/expiry/disconnect hardening and local-agent pairing.",
-    "pr": 221,
-    "head_sha": "af065db205100d285c263282170f4fbf0a29391c",
-    "completed": [
-      "UnifiedCapabilityExecutionBridge connected to AgentTaskExecutor and AgentToolRegistry",
-      "Six bridge regression tests",
-      "Maps, ACTION_DIAL and Clock SHOW_ALARMS adapters with bounded inputs and exact-action verification",
-      "Pure Android capability readiness resolver and regression tests",
-      "Live Android capability access snapshot provider and parser tests",
-      "Runtime per-capability readiness API",
-      "Full/Lite exact-head CI, process-death/no-replay, docs hygiene and continuity passed on f24cf28",
-      "Build380 Full/Lite debug APKs retrieved, extracted and independently hashed against CI supply-chain evidence",
-      "Pure A2A 1.0 Agent Card parser and adversarial tests added in 5f80c6ba83ba671ff332ee014230746f64be1b11; parser is metadata-only and does not fetch, authenticate, register or execute remote agents."
+    "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
+    "latest_observed_head_sha": "eb1c214abff3165f23f017216bbc9f8cd29182f3",
+    "latest_source_head_sha": "eb1c214abff3165f23f017216bbc9f8cd29182f3",
+    "version_commit_sha": "54d21434ca72ac5d4d07cdd1bdfb8e482989d5f5",
+    "build_number": 380,
+    "version_name": "1.10.326",
+    "main_baseline": "Build378 / 1.10.324",
+    "merge_state": "open; mergeable; blocked; not merged",
+    "purpose": "Interoperable Android assistant and task-execution orchestrator with keyless Android-managed/local inference and a unified read-only capability catalog. First-run setup must not require user-entered AI API keys.",
+    "implementation": [
+      "Gemini Nano ML Kit Prompt API 1.0.0 / Android AICore provider: no user key, no bundled model weights, runtime availability gating, no silent model download, bounded history, system-prompt preservation, cancellation propagation and client cleanup.",
+      "Unified capability catalog over local tools, provider metadata, Android AppFunctions and owner-reviewed MCP definitions; immutable snapshots and duplicate rejection.",
+      "Context7 composite query-docs/resolver approval and fingerprint; Penpot fixed-script execute_code bridge approval and fingerprint.",
+      "Ready eligible routes preferred over blocked, unreviewed or unknown-egress alternatives; locality and constraint diagnostics corrected.",
+      "HTTPS origin validation; network egress classifications for built-in web search and source preview; model-specific provider readiness and effective billing classification.",
+      "Build380 / 1.10.326 version bump and dedicated BUILD380_CHANGELOG.md.",
+      "Provider catalog accepts host-supplied exact configured model IDs and per-model readiness; custom IDs are surfaced and unconfigured presets remain unavailable.",
+      "Penpot inspection composite fingerprint includes the fixed execute_code bridge definition and owner approval; schema changes require renewed owner review.",
+      "Non-device capability descriptors default to UNKNOWN data egress; network-backed built-ins explicitly declare OWNER_DATA_ALLOWED and device-local tools declare LOCAL_ONLY.",
+      "HTTPS origin validation rejects zero and out-of-range ports in addition to malformed hosts, credentials, paths, queries and fragments.",
+      "Qwen3 starter download is Wi-Fi/unmetered by default; metered download requires a distinct explicit 347 MB owner action. The downloader enforces the rule independently of UI state, with a three-case policy regression test.",
+      "Gemini Nano Prompt API requests now use native USER/MODEL turns, separate SystemInstruction, bounded history and output, and exclude tool/protocol transcripts.",
+      "Router fallback now treats UNSUPPORTED_CAPABILITY as eligible for the next free provider; regression tests cover Gemini Nano unavailable -> Pollinations for normal and streaming requests.",
+      "Local LiteRT-LM Engine/Conversation lifecycle is serialized on a dedicated owner thread; unload waits for active generation, initialization cancellation is propagated safely, and failed initialize() engines are discarded rather than closed.",
+      "Local model import is cancellable in 64 KB chunks, capped at 6 GB, and preserves 512 MB free internal storage; selected model is cleared before safe deletion.",
+      "First-run onboarding now makes keyless mode the default and presents provider credentials as optional advanced setup.",
+      "Process-death CI now installs the Lite variant because the Full variant's unrelated LiteRT native libraries stalled PackageManager on the API 30 emulator; component names are fully qualified."
     ],
-    "pr_base": "main",
-    "code_head": "5f80c6ba83ba671ff332ee014230746f64be1b11",
-    "checks": [
-      {
-        "name": "Android Full/Lite tests, lint, R8, APK assembly, SBOM/OSV",
-        "run_id": "50127396977",
-        "status": "in_progress",
-        "head_sha": "5f80c6ba83ba671ff332ee014230746f64be1b11"
+    "known_limits": [
+      "Gemini Nano is device/system-image dependent; do not claim S23/S23 Ultra Gemini Nano support.",
+      "Google documents an SM8550 Gemma 3 1B NPU model (~657 MB / 1,280 context) and generic CPU/GPU model (~584 MB), gated by Gemma terms/Hugging Face login.",
+      "Matching Qualcomm QAIRT/QNN/dispatch libraries are not packaged; NPU acceleration is not claimed. Validate generic GPU/CPU inference on physical device.",
+      "Firebase AI Logic remains research-only; no owner-controlled Firebase project/App Check configuration exists in repository.",
+      "Kotlin 2.5.0 upgrade is deferred pending KSP/Compose compatibility.",
+      "The optional Qwen3 0.6B starter can now be downloaded with explicit consent and SHA-256 verification; local inference remains Full-flavor only and physical-device performance/quality are unverified.",
+      "Kotlin 2.5.0 + KSP 2.3.15 compatibility is not conclusively blocked: the official KSP quickstart uses that pair while the overview matrix is narrower. Run an isolated AppFunctions/Compose canary after Build380.",
+      "The broad application data-package R8 keep rule has been removed; release mapping/usage evidence and serialization/JNI reflection checks remain mandatory before claiming size savings.",
+      "Gemini Nano is not listed for Galaxy S23 Ultra; on unsupported devices NOUS must fall back to another free provider or the optional downloaded Qwen3 model. Qwen quality/thermal performance is not yet physically validated.",
+      "Firebase AI Logic is the preferred keyless cloud fallback candidate, but requires a real owner-controlled Firebase Spark project, Android app registration and App Check configuration; no project config exists in the repository."
+    ],
+    "owner_feedback": "The owner previously reported that ordinary questions failed. The Gemini Nano unsupported-capability fallback defect is now fixed in code with router regression tests, but Q&A remains an unpassed acceptance gate until exact-head CI and physical-device tests confirm a real answer.",
+    "validation": {
+      "previous_head": "8c5a465f2eacd7b67c1db05c4873872be624dcbc",
+      "previous_android_run": 49968920259,
+      "previous_android_result": "failed one Lite unit test: OpenRouter openrouter/free billing alias expected FREE_TIER_LIMITED but classified UNKNOWN; fixed in 9b0c774c3dd89cc930b8403a4b5e2c2f0a4312cf and regression-tested in 53c6e38aadc505c94feaad4360685e02de46837a.",
+      "source_head_before_build_bump": "47a32e61ee409a4dcdbaf52f6a1d049f507f2ca8",
+      "source_head_docs_hygiene_run": 49969806299,
+      "source_head_docs_hygiene": "success",
+      "source_head_continuity_run": 49969806479,
+      "source_head_continuity": "success",
+      "build380_exact_head": "Docs hygiene and continuity passed on prior exact docs head 564dc811437534b0bfc98a5e55ecc98cc59683f4; Android CI and process-death were in progress on that head but are superseded by later documentation commits. Fresh exact-head workflows are required for current PR head. No APK verified.",
+      "apk_artifacts": "none verified for Build380",
+      "build380_source_verification_failure": {
+        "head_sha": "1dd23bc1ce6518a9dc64ca232317d1f3feadec67",
+        "run_id": 49970128394,
+        "result": "failed before Gradle tests; source-verification contract still expected Build379 / 1.10.325",
+        "fixed_in": "2701ee7b796242569b263227aa0a17ad0c9ae072",
+        "repair": "ci/test_build378_acceptance_contract.py now requires versionCode 380 and versionName 1.10.326"
       },
-      {
-        "name": "Process-death/no-replay",
-        "run_id": "50127397081",
-        "status": "in_progress",
-        "head_sha": "5f80c6ba83ba671ff332ee014230746f64be1b11"
-      },
-      {
-        "name": "Docs hygiene",
-        "run_id": "50127397077",
-        "status": "success",
-        "head_sha": "5f80c6ba83ba671ff332ee014230746f64be1b11"
-      },
-      {
-        "name": "Agent continuity",
-        "run_id": "50127397090",
-        "status": "success",
-        "head_sha": "5f80c6ba83ba671ff332ee014230746f64be1b11"
+      "current_exact_head": {
+        "head_sha": "eb1c214abff3165f23f017216bbc9f8cd29182f3",
+        "code_head_sha": "eb1c214abff3165f23f017216bbc9f8cd29182f3",
+        "docs_hygiene": {
+          "run_id": 49986895634,
+          "status": "success"
+        },
+        "continuity": {
+          "run_id": 49986895741,
+          "status": "success"
+        },
+        "android_full_lite": {
+          "run_id": 49986895678,
+          "status": "in_progress"
+        },
+        "process_death_no_replay": {
+          "run_id": 49986895790,
+          "status": "in_progress"
+        },
+        "apk_artifacts": "not yet produced or verified"
       }
-    ]
+    },
+    "next_action": "Poll exact-head Android Full/Lite tests, lint, R8, APK assembly, SBOM/OSV and Lite-variant process-death/no-replay. Repair failures without weakening assertions, then verify APK metadata and physical ARM64 Q&A. Continue the isolated Kotlin/Compose/AGP dependency canary and obtain owner Firebase project/App Check setup before implementing cloud fallback.",
+    "source_head_after_ci_contract_fix": "2701ee7b796242569b263227aa0a17ad0c9ae072",
+    "latest_docs_checkpoint_sha": "e330028e506484ed805f847a2942e0c8fa5ab3f1",
+    "review_context": "An earlier CodeRabbit pre-merge check still described PR #207 scope and suggested moving the capability catalog/keyless files to PR #210. Those changes are intentionally in this PR because #210 is the current capability/keyless mission. Do not remove them as out of scope; re-run review on the current PR head. The Gemini Nano lifecycle/prompt findings and Penpot bridge approval/fingerprint finding have been addressed.",
+    "source_head_exact_model_readiness": "d53126e31d704cec4990dd600cfcd88f290541a0"
   },
   "lean_core_audit": {
     "audit_date": "2026-12-17",
@@ -1704,26 +1653,209 @@
       "Benchmark alternate quantized models on physical device before replacing Qwen starter.",
       "Verify 16 KB alignment before release."
     ],
-    "summary": "Kotlin 2.5.0 + KSP 2.3.15 compatibility; Compose BOM 2026.12.00; ML Kit Prompt/Decisions/Agent; Firebase AI Logic no-user-key cloud fallback; LiteRT-LM 0.20.2 source vs 0.20.1 Android AAR; INT4 model/KV cache; R8/native/ABI/16 KB alignment; baseline profiles; battery/network efficiency.",
-    "agent_interoperability": {
-      "date": "2026-12-17",
-      "document": "docs/AGENT_INTEROPERABILITY_RESEARCH_2026-12-17.md",
-      "key_decisions": [
-        "Android intents/App Links/Sharesheet are the first low-friction app-to-app route.",
-        "MCP connects tools/resources; A2A delegates to independent agents; neither protocol provides free compute or trust.",
-        "Ollama and LM Studio on an owner-paired LAN host are the best practical zero-token remote compute route.",
-        "OpenRouter Free currently lists 25+ free models and 50 requests/day but requires an account/API key; Hugging Face Free currently has no included inference credits.",
-        "Android AppFunctions requires EXECUTE_APP_FUNCTIONS for callers; Computer Control is currently for OEM-preloaded assistants with privileged ACCESS_COMPUTER_CONTROL.",
-        "ML Kit Agent API is preview/AICore-dependent; do not assume Galaxy S23 Ultra eligibility."
-      ],
-      "next": "Implement pure A2A Agent Card validation, then bounded HTTPS retrieval and owner pairing; evaluate local OpenAI-compatible Ollama/LM Studio pairing in parallel."
+    "summary": "Kotlin 2.5.0 + KSP 2.3.15 compatibility; Compose BOM 2026.12.00; ML Kit Prompt/Decisions/Agent; Firebase AI Logic no-user-key cloud fallback; LiteRT-LM 0.20.2 source vs 0.20.1 Android AAR; INT4 model/KV cache; R8/native/ABI/16 KB alignment; baseline profiles; battery/network efficiency."
+  },
+  "binding_decision_0001": {
+    "status": "ACCEPTED_BINDING",
+    "path": "docs/decisions/0001-interoperable-agent-orchestrator.md",
+    "scope": "All branches, PRs, builds, runtime integrations, docs and future agents",
+    "summary": "NOUS is the sole front-facing assistant and trusted orchestration authority; local/free-first; supported APIs only; no consumer chatbot UI automation, embedded secrets, silent billing, model self-authorization or unapproved cloud egress. Priority references: Knotwork typed pipeline/MCP/approval; Mobile Agent verified model catalog and WorkManager download; PokeClaw keyless Gemma4 local proof; EdgeCat planner/evaluator; MCP-Phone-Use test-only relay.",
+    "comparative_projects": [
+      "Knotwork",
+      "Mobile Agent",
+      "PokeClaw",
+      "EdgeCat",
+      "PalmClaw",
+      "Kiora",
+      "Jandal AI",
+      "Droy",
+      "MagicPhone",
+      "Mobilerun",
+      "MCP-Phone-Use"
+    ],
+    "adoption": "Research/adapt patterns only; no third-party agent runtime dependency approved."
+  },
+  "latest_pr210_validation": {
+    "head_sha": "9146c33d035d3b80eb53211dcc6c3ba8128cf65d",
+    "android_ci_run": "50140236781",
+    "process_death_run": "50140237391",
+    "docs_hygiene_run": "50140236683",
+    "continuity_run": "50140236682",
+    "android_status": "failure_compile_missing_animateFloat_extension_import",
+    "process_death_status": "in_progress_at_last_poll",
+    "docs_hygiene_status": "success",
+    "continuity_status": "success",
+    "current_head_apk_artifact": null,
+    "diagnostics_artifact": "17157700969",
+    "diagnosis": "CustomBrandGraphics.kt missing androidx.compose.animation.core.animateFloat import; build failed before tests/lint/APK/SBOM; no APK produced."
+  },
+  "next_actions": [
+    "Add missing Compose animateFloat extension import in CustomBrandGraphics.kt; rerun exact-head Full/Lite and process-death/no-replay.",
+    "Inspect new visual CI for additional Compose Canvas/API issues, fix and rerun until exact head passes.",
+    "Complete physical-device screenshots and owner acceptance; do not reuse older Build380 APK as proof of new visual work.",
+    "Poll PR #211 FunctionGemma and #212 AppFunctions exact-head CI; fix any compile/test/process-death regressions before review.",
+    "Poll PR #205 Linux/Windows bootstrap, Android and process-death after the ADB readiness port; inspect logs and correct any failures.",
+    "Advance PR #221 execution bridge and #223 permission-safety toward independent review; do not self-approve or bypass branch protection.",
+    "Reconcile PR #204 security/restore work with current main; preserve unique commits and run fresh exact-head CI.",
+    "Port PR #199 HTML/CDATА linear parser and PR #203 GUI/provider-attribution fixes selectively after file-level conflict and regression review.",
+    "Evaluate dependency PRs individually; keep AGP major upgrade isolated behind a dedicated canary.",
+    "Keep Firebase Spark POC disabled until developer project, production App Check, owner-approved cloud egress and zero-billing guard are in place."
+  ],
+  "parallel_branch_status": {
+    "205": {
+      "head": "010db9204dc105273b7400a18213dd8a5168d9fd",
+      "android": "in_progress",
+      "process_death": "in_progress",
+      "linux_bootstrap": "success",
+      "windows_bootstrap": "success",
+      "docs": "success",
+      "continuity": "success",
+      "changes": "ported bounded ADB-offline recovery helper and regression test from #222; switched process-death emulator to API30 AOSP ATD"
+    },
+    "211": {
+      "head": "f1ac97d52f65e66285d2282340a9f43e6d9e943b",
+      "android": "in_progress",
+      "process_death": "in_progress",
+      "docs": "success",
+      "continuity": "success",
+      "changes": "bounded FunctionGemma intent; reject multiple raw model tool calls before filtering; add regression test"
+    },
+    "212": {
+      "head": "b6c2231393d1a1b1469516a8ee13f55771fc7f2a",
+      "android": "in_progress",
+      "process_death": "in_progress",
+      "docs": "success",
+      "continuity": "success",
+      "changes": "runtime-probe AppFunctionManager availability; include system execution permission in cross-app eligibility; add regression test"
+    },
+    "221": {
+      "head": "6f4dff46ddd1d8dfc3585372915f06676312736a",
+      "android": "success",
+      "process_death": "success",
+      "docs": "success",
+      "continuity": "success",
+      "review": "independent human approval still required"
+    },
+    "222": {
+      "head": "517549971097750ce3ea48b60307a30ef56eb07d",
+      "android": "not_applicable",
+      "process_death": "success",
+      "docs": "success",
+      "continuity": "success"
+    },
+    "223": {
+      "head": "a5bb978ff250d0521528d6795062e215bd6ff0d4",
+      "android": "success",
+      "process_death": "success",
+      "docs": "success",
+      "continuity": "success",
+      "review": "independent human approval still required"
     }
+  },
+  "gui_visual_reset": {
+    "status": "original_fluid_aether_orb_implemented_pending_ci",
+    "branch": "feature/unified-capability-catalog-20261216",
+    "commits": [
+      "0f1aaa4b724d113ca44311876474ab60e81c9956",
+      "6c843f52f19ae58dcbef9a3004ca537293af9440"
+    ],
+    "features": [
+      "original glass-like fluid orb rendered with Compose Canvas",
+      "cyan/teal/violet light ribbons and radial depth",
+      "slow orbit and breathing highlight",
+      "system reduced-motion respected",
+      "original Chat/Tasks/Search/More navigation glyphs"
+    ],
+    "acceptance": "exact-head Full/Lite and process-death pending; screenshot/device and owner acceptance pending",
+    "latest_code_commit": "ad175105755098fabce0c6625871a3bdc88039af",
+    "reference_assets": [
+      "NOUS Futuristic Assistant Showcase.png",
+      "NOUS: Three AI Assistant Design Directions.png",
+      "Three NOUS App UI Concepts.png"
+    ]
+  },
+  "project_chat_ingestion": {
+    "protocol": "docs/PROJECT_CHAT_INGESTION_PROTOCOL.md",
+    "register": "docs/PROJECT_CHAT_INGESTION_REGISTER.md",
+    "inventory_items": 86,
+    "complete_threads_enumerable": false,
+    "known_transcript_read_full": [
+      "NOUS Development Conversation Transcript (1).pdf",
+      "Where's the link for addons_573692481487092549.pdf"
+    ],
+    "pending_sources": [],
+    "note": "Two historical NOUS conversation PDFs were read in full. Remaining ChatGPT project threads are not fully enumerable via available tools; owner-exported transcripts must be added to project Library.",
+    "extracted_historical_security_invariants": [
+      "approval token bound to tool name and argument hash, expiry and one-time use",
+      "recheck permission at execution time to close check-then-act race",
+      "rethrow CancellationException from suspend functions",
+      "sanitize model-facing tool errors",
+      "reject NaN and infinity; bound string arguments and validate per-tool ranges/enums",
+      "unknown cost is blocked unless explicit owner policy permits it"
+    ],
+    "known_project_artifacts_read_full": [
+      "NOUS_Build140_Change_Report_ChatGPT_GPT6.pdf",
+      "AETHER_AI_PROJECT_CHECKPOINT_v1.4.0.md",
+      "AetherAI-v1.4.0-TEST-REPORT.json",
+      "NOUS Futuristic Assistant Showcase.png",
+      "NOUS: Three AI Assistant Design Directions.png",
+      "Three NOUS App UI Concepts.png"
+    ]
+  },
+  "gui_direction": {
+    "status": "binding",
+    "system": "Aether Flow",
+    "source_commit": "f311892318eed90c92d547a670734268c15661c4",
+    "research_document": "docs/GUI_RESEARCH_AND_DIRECTION.md",
+    "validation": "pending_exact_head_full_lite_and_process_death",
+    "owner_feedback": "Existing GUI remains stale/bland; preserve minimal layout but substantially improve original visual identity and purposeful fluid motion."
+  },
+  "gui_candidate": {
+    "pr": 210,
+    "url": "https://github.com/rjmjr69/Nous/pull/210",
+    "branch": "feature/unified-capability-catalog-20261216",
+    "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
+    "status": "IN_PROGRESS_EXACT_HEAD_VALIDATION_PENDING",
+    "implementation": "Retain original Aether Sigil artwork; replace 28s orbit, 3.6s breathe and 5.2s ribbon-flow infinite idle animations with a one-shot ~1.45s entrance; honor Android animator-duration setting; reduce welcome mark 132dp to 88dp.",
+    "no_new_dependencies": true,
+    "validation": "Exact-head Full/Lite CI, lint, R8, APK size, docs hygiene, continuity and process-death/no-replay pending after GUI change; physical ARM64 owner visual acceptance pending.",
+    "next_action": "Poll exact-head PR #210 CI, repair any failures, inspect fresh Build380 Full/Lite artifacts and checksums, then request owner install/visual acceptance."
+  },
+  "conversation_archive_inventory": {
+    "checkpoint_utc": "2026-12-17T20:00:00Z",
+    "library_surface": "ChatGPT project Library",
+    "library_items": 86,
+    "unique_conversation_export_or_capture_files": 2,
+    "fully_read_conversation_export_or_capture_files": 2,
+    "sources": [
+      {
+        "name": "NOUS Development Conversation Transcript (1).pdf",
+        "pages": 4,
+        "status": "READ_FULL"
+      },
+      {
+        "name": "Where's the link for addons_573692481487092549.pdf",
+        "pages": 6,
+        "status": "READ_FULL",
+        "note": "Mixed conversation capture with NOUS/GitHub review excerpts; not proof of complete source thread."
+      }
+    ],
+    "not_counted": [
+      "NOUS_Build140_Change_Report_ChatGPT_GPT6.pdf",
+      "NOUS_Continuation_Handoff_2026-12-11.md",
+      "NOUS_Continuation_Handoff_2026-12-11.pdf"
+    ],
+    "unexported_chat_threads": "NOT_ACCESSIBLE; count unknown because ChatGPT project thread list is not enumerable.",
+    "canonical_register": "docs/PROJECT_CHAT_INGESTION_REGISTER.md",
+    "dropbox_no_us_folder_entries": 92,
+    "dropbox_conversation_transcripts_found_by_name_search": 0,
+    "note": "ChatGPT Library and Dropbox are separate storage surfaces; do not add their counts together."
   },
   "active_android_interop_workstream": {
     "branch": "feature/unified-capability-execution-bridge-20261217",
     "test_first_commit": "61ea4027f503fb2fd2304bce87d2b943ef71fd30",
     "implementation_commit": "e0a119fdf58e6eb2981b1e4b0d16fa74c0740263",
-    "status": "A2A_AGENT_CARD_PARSER_CI_IN_PROGRESS",
+    "status": "STACKED_ON_PR210_MERGE_CONFLICTS_BEING_RESOLVED",
     "tools": [
       "nous.android.maps.open",
       "nous.android.dialer.open",
@@ -1741,12 +1873,14 @@
     "design": "docs/superpowers/specs/2026-12-17-android-intent-capability-adapter-design.md",
     "plan_task": "Task 4 in docs/superpowers/plans/2026-12-17-unified-capability-execution-bridge.md",
     "compile_fix_commit": "6e1f692943ed4b2bcfd72cf0e68c61c8b4a235ea",
-    "regression_test_commit": "52dc137e23a6f77ae29a460638e945a66f197fb0"
+    "regression_test_commit": "52dc137e23a6f77ae29a460638e945a66f197fb0",
+    "base_pr": 210,
+    "base_branch": "feature/unified-capability-catalog-20261216"
   },
   "active_permission_readiness_workstream": {
     "branch": "feature/unified-capability-execution-bridge-20261217",
     "tests_first_commit": "23bef2c8f9218743e6b6cffea8cfdc2de21855b4",
-    "status": "EXACT_HEAD_CI_PASSED_PENDING_DEVICE_ACCEPTANCE",
+    "status": "STACKED_ON_PR210_PENDING_EXACT_HEAD_VALIDATION",
     "design": "docs/superpowers/specs/2026-12-17-android-permission-readiness-design.md",
     "plan_task": "Task 5 in docs/superpowers/plans/2026-12-17-unified-capability-execution-bridge.md",
     "next": "Connect readiness to contextual chat permission explanations after device test. Keep the SMS/Bluetooth permission cleanup on independent PR #223; do not merge until its exact-head Full/Lite and process-death checks pass.",
@@ -1756,7 +1890,8 @@
     "tests": [
       "AndroidCapabilityReadinessResolverTest",
       "AndroidCapabilityAccessSnapshotProviderTest"
-    ]
+    ],
+    "base_pr": 210
   },
   "parallel_ci": {
     "emulator_reliability_pr": 222,
