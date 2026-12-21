@@ -40,7 +40,7 @@ class ConversationStore(
     private val indexFile = File(dir, "index.json")
     // A delete that wins the store lock must prevent a delayed conversation-switch save
     // from recreating the removed transcript later in this process.
-    private val deletedConversationIds = mutableSetOf<String>()
+    private val deletedConversationIds = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
     @Volatile var lastReadError: String? = null
         private set
 
