@@ -1,0 +1,44 @@
+# Jarvis Connected Agents GUI milestone — 2026-12-21
+
+## Status
+The existing A2A transport, encrypted pairing store, remote-task journal and host-owned delegation coordinator now have an owner-facing Compose screen wired into NOUS navigation.
+
+- PR: https://github.com/rjmjr69/Nous/pull/283
+- Branch: `feature/jarvis-connected-agent-ui-20261221`
+- Code head at this milestone: `95b513ce24b08ac38de97f40004d4ac1fc85a29b`
+- PR base: `feature/unified-capability-catalog-20261216` (the PR #210 integration branch)
+- Exact-head Android CI: run [50923421731](https://github.com/rjmjr69/Nous/actions/runs/50923421731), in progress when recorded.
+- Docs hygiene run: [50923421970](https://github.com/rjmjr69/Nous/actions/runs/50923421970), queued when recorded.
+
+## GUI behavior now connected
+
+- More > Agents opens the existing Connected Agents workspace; compact navigation still keeps Chat and Tasks as the two primary destinations.
+- Work Center's Jarvis Execution card opens the Agents destination.
+- Owner-only flow supports public HTTPS Agent Card discovery, identity/capability review, exact-card pairing, revocation, explicit task submission and encrypted task-journal review.
+- Each task submission requires a separate explicit disclosure approval. Only the exact visible task text is sent; no chat history, attachments, contacts or location are included.
+- Status refresh and cancellation require a fresh one-use approval. The task ID is sent only for that operation.
+- Guest and locked owner sessions cannot use pairing/delegation or view owner journal data.
+- Pairing verification, pairing writes, revocation and journal reads are moved off the Compose main thread to Dispatchers.IO. CancellationException is propagated through coroutine work.
+- Unknown send outcomes and interrupted work are review-only; automatic replay remains prohibited. Remote completion is not represented as independently verified.
+
+## CI failure investigation and correction
+
+Earlier exact-head Android CI run 50921924726 failed during Kotlin compilation on PR #281:
+- MainActivity did not supply the newly required Work Center `onOpenAgents` callback.
+- SignalLoomWorkCenter was missing the Compose `background` and `Brush` imports.
+
+The GUI integration branch now supplies the callback and imports. The PR was retargeted to the PR #210 integration branch so the existing Android CI branch filter runs against the combined change set. A follow-up code change moved encrypted pairing and journal I/O off the UI thread and triggered exact-head run 50923421731.
+
+## Still required before merge or device installation
+
+1. Exact-head Full and Lite unit tests, lint, R8, APK assembly, SBOM and OSV must pass.
+2. Process-death/no-replay and docs/continuity gates must pass on the final combined head.
+3. Inspect artifact contents, package IDs, versionCode, hashes and signing certificate. CI ephemeral-key APKs are validation artifacts, not owner release builds.
+4. Preserve the currently installed Build380. Do not uninstall or overwrite it; verify signing continuity or create a side-by-side preview package before device installation.
+5. Physically test Full and Lite first-run setup on the Galaxy S23, plus owner/guest A2A discovery, pairing, send, status, cancellation, lock/revoke behavior.
+6. External agent results and artifacts still require independent verification and safe materialization. Streaming/progress UI and artifact retrieval remain incomplete.
+7. Chat intent dispatch is not yet connected to the external A2A coordinator. Do not expose it as a generic model-callable tool.
+8. PR #210 remains subject to its independent human review/approval gate. No merge to main is authorized by this milestone.
+
+## Safety boundary
+This is a user-initiated, owner-approved external-agent workspace, not unrestricted autonomous remote execution. Discovery is metadata-only; pairing is explicit; each data-egress operation requires fresh consent; the host remains responsible for task lifecycle and output verification.
