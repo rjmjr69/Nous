@@ -696,3 +696,8 @@ PR #281 exact-head Android CI run 50913527047 exposed a missing return in encryp
 ## 2026-12-21 — Parallel Jarvis remote-task lifecycle and Work Center UI
 
 Added encrypted `A2aRemoteTaskJournal` and host-authored `A2aDelegationCoordinator` on PR #281. The journal stores bounded remote task identity/status metadata only, not task text or credentials; interrupted submissions become review-only and are never replayed. Coordinator requires owner unlock, exact card pairing and fresh data-egress approval, persists before send, and supports explicit status refresh/cancel. Added journal recovery/unknown-outcome/owner-lock/corruption tests and coordinator flow test. Signal Loom Work Center now includes a Jarvis execution card showing only host-supplied task/approval/review counts and opening the existing task center. The remote coordinator is not yet wired into chat dispatch or user-visible pairing UI; remote outputs still require independent verification. See [ACTIVE_HANDOFF.md](ACTIVE_HANDOFF.md) and [A2A_TASK_TRANSPORT_MILESTONE_2026-12-21.md](A2A_TASK_TRANSPORT_MILESTONE_2026-12-21.md).
+
+
+## 2026-12-21 — Jarvis Work Center visibility
+
+The Signal Loom Jarvis card now reads active, owner-review/unknown-outcome, and completed remote-task counts from the encrypted journal. The Work Center host supplies those counts only when owner mode is unlocked and guest mode is off. The card uses the original Aether Sigil and a restrained gradient; the chat top-bar mark now has a finite entrance animation that respects Android animator settings and does not animate continuously at idle. This is visibility for the journal foundation, not proof of an active remote delegation path; chat dispatch remains to be connected.
