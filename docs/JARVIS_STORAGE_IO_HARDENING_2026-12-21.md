@@ -27,3 +27,7 @@ This follow-up removes synchronous encrypted A2A pairing/journal operations from
 3. Independent code review and PR #210 approval gate.
 4. Inspect artifact contents, package IDs, versionCode, SHA-256 and signing certificate.
 5. Physical Galaxy S23 acceptance remains owner action.
+
+
+## CI trigger preservation
+The follow-up also restores the two-line `pull_request.branches` filter in `.github/workflows/build.yml` for `feature/unified-capability-catalog-20261216`. The PR #283 branch was one commit behind its integration base because it lacked this filter; carrying the current base version forward prevents the combined integration from accidentally removing Full/Lite CI coverage for stacked follow-up PRs. This workflow-only change must be included in the next exact-head validation.
