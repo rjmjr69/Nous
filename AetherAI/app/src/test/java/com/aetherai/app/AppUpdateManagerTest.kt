@@ -122,6 +122,17 @@ class AppUpdateManagerTest {
         assertEquals(liteHash, AppUpdateManager.requirePublishedHash(lite.downloadUrl))
         assertEquals("1.10.325", lite.remoteVersionName)
         assertEquals(379, lite.remoteVersionCode)
+
+        val liteTest = AppUpdateManager.parseManifestBody(
+            release, "https://api.github.com/repos/rjmjr69/Nous/releases/latest",
+            "1.10.324-lite-test", 378, "com.aetherai.app.lite.test"
+        )
+        assertTrue(liteTest.isUpdateAvailable)
+        assertEquals(liteUrl, liteTest.downloadUrl)
+        assertTrue(AppUpdateManager.isLitePackageName("com.aetherai.app.lite"))
+        assertTrue(AppUpdateManager.isLitePackageName("com.aetherai.app.lite.test"))
+        assertFalse(AppUpdateManager.isLitePackageName("com.aetherai.app.test"))
+        assertFalse(AppUpdateManager.isLitePackageName("com.aetherai.app"))
     }
 
     @Test
