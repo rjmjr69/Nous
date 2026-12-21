@@ -1,3 +1,15 @@
+## 2026-12-21 — Crash-safe model promotion hardening
+
+PR #279 remains the single consolidated Build395 main-target candidate. A deeper audit found and repaired the process-death gap between file promotion and activation-marker creation.
+
+- Promotion now persists an explicit pending marker before either rename and keeps the prior accepted model until runtime smoke inference is accepted.
+- Startup recovery handles pending-with-previous, pending-without-previous, and rejected-candidate states; a previously rejected candidate is never retained as the known-good rollback model.
+- Added regression tests for interruption before the first rename, interruption after promotion without a previous model, retained backup/pending marker, and replacing a rejected candidate.
+- The previous exact-head validation at `031135d1b861a0047c302d3a08722579df66afeb` passed all four workflows but is superseded by this code change. Do not use its artifacts as the final candidate.
+- Next: fetch the new final head, wait for exact-head Full/Lite, process-death, docs hygiene and continuity checks, inspect test logs/artifacts, and obtain independent review before merge. Preserve Build380 and do not claim Galaxy S23 acceptance.
+
+---
+
 ## 2026-12-21 — Owner-authorized Build395 model acceptance repair (PR #279)
 
 **Status:** Implemented on an isolated branch; exact-head CI and independent review pending.  
