@@ -1802,6 +1802,16 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
             var freeAiConnecting by remember(currentSpec.id) { mutableStateOf(false) }
             var freeAiJob by remember(currentSpec.id) { mutableStateOf<kotlinx.coroutines.Job?>(null) }
             var freeAiUserCode by remember(currentSpec.id) { mutableStateOf<String?>(null) }
+            // The authorization attempt belongs to this provider-settings surface. Leaving it
+            // cancels polling so a late approval cannot write a credential after the UI is gone.
+            androidx.compose.runtime.DisposableEffect(currentSpec.id) {
+                onDispose {
+                    freeAiJob?.cancel()
+                    freeAiJob = null
+                    freeAiConnecting = false
+                    freeAiUserCode = null
+                }
+            }
             OutlinedButton(
                 onClick = {
                     if (freeAiConnecting) {
@@ -1820,6 +1830,10 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                                 androidx.browser.customtabs.CustomTabsIntent.Builder().build()
                                     .launchUrl(context, android.net.Uri.parse(deviceSession.verificationUrl))
                                 val issuedToken = com.aetherai.app.data.FreeAiDeviceAuthorization.awaitApproval(deviceSession)
+                                kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                                if (freeAiJob?.isActive != true) {
+                                    throw kotlinx.coroutines.CancellationException("FreeAI settings authorization attempt is no longer active.")
+                                }
                                 val updatedKeys = providerKeys + ("freeai" to issuedToken)
                                 SecureKeyVault.saveProviderKeys(context, prefs, updatedKeys)
                                 providerKeys = updatedKeys
