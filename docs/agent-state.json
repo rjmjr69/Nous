@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-21T14:17:55.188Z",
+  "updated_at_utc": "2026-12-21T14:26:26.584Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -18,7 +18,7 @@
       "docs/NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md",
       "docs/FREE_AI_DEVELOPMENT_ASSISTANCE.md"
     ],
-    "rule": "Resume the owner-authorized Build395 model acceptance repair on PR #279, now retargeted to main as the consolidated Build395 candidate. Preserve Build380. Run exact-head Full/Lite, process-death, docs hygiene and continuity; resolve independent review findings; merge only after gates pass. Preserve displaced PR #245 model recovery/security work and remaining GUI/security workstreams in the queue.",
+    "rule": "PR #280 is the consolidated Build395 main-target candidate. Do not merge predecessor PRs #279, #276, #245 or #244 separately. Finish exact-head validation, independent review and required approval before merge. Preserve Build380 and do not bypass branch protection. Continue remaining GUI/security workstreams after Build395 acceptance.",
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
@@ -44,32 +44,37 @@
     "code_repair_sha": "680a2928f5fe2ffa6d99635a32b51435574d0c37",
     "documentation_checkpoint_before_ledger_commit": "9134331e9b5c90a0d65563c5d6ba458529f8cd76",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "purpose": "Consolidated Build395 candidate including model acceptance/retry repair and high-priority security, variant, trace, cancellation and UI review remediations.",
+    "purpose": "Consolidated Build395 candidate: retryable first-run model setup and accepted-model rollback plus security, OAuth, updater, cancellation, trace, FreeAI provenance, GUI and review remediations.",
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV",
         "status": "unverified",
-        "head_sha": "e59c099fd66fbb3dd18b8fe172aac5256210a5c3"
+        "head_sha": "072a5374cf31eeb4fed948bb66c8354e9a9429b1"
       },
       {
-        "name": "Process-death/no-replay and startup model-promotion recovery",
+        "name": "Process-death/no-replay and model-promotion recovery",
         "status": "unverified",
-        "head_sha": "e59c099fd66fbb3dd18b8fe172aac5256210a5c3"
+        "head_sha": "072a5374cf31eeb4fed948bb66c8354e9a9429b1"
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "head_sha": "e59c099fd66fbb3dd18b8fe172aac5256210a5c3"
+        "head_sha": "072a5374cf31eeb4fed948bb66c8354e9a9429b1"
       },
       {
         "name": "Agent continuity",
         "status": "unverified",
-        "head_sha": "e59c099fd66fbb3dd18b8fe172aac5256210a5c3"
+        "head_sha": "072a5374cf31eeb4fed948bb66c8354e9a9429b1"
+      },
+      {
+        "name": "Release workflow identity validation",
+        "status": "unverified",
+        "head_sha": "072a5374cf31eeb4fed948bb66c8354e9a9429b1"
       },
       {
         "name": "Independent review",
         "status": "unverified",
-        "head_sha": "e59c099fd66fbb3dd18b8fe172aac5256210a5c3"
+        "head_sha": "072a5374cf31eeb4fed948bb66c8354e9a9429b1"
       }
     ],
     "owner_gates": [
@@ -78,11 +83,11 @@
       "No Galaxy S23 acceptance is claimed until the owner tests the exact APK SHA.",
       "Keep Free Only, owner authorization, metered-data consent, provider credentials, signing and secrets unchanged."
     ],
-    "next_action": "Final source checkpoint pins the Qwen3 no-think artifact to verified immutable Hugging Face revision 677c3daa175e7950962460ef052355a7f92e3049; exact size/SHA/redirect host are recorded. Fetch the live PR head after this ledger commit and inspect exact-head Full/Lite, process-death, docs hygiene, continuity and independent review.",
-    "code_head_before_ledger_commit": "e59c099fd66fbb3dd18b8fe172aac5256210a5c3",
-    "head_sha": "e59c099fd66fbb3dd18b8fe172aac5256210a5c3",
+    "next_action": "Final source checkpoint repairs the missing localFallbackEnabled binding and prevents rejected candidates from being retained as rollback sources. The preceding exact-head Android CI failed at MainActivity.kt:1553; validate the corrected final source SHA through Full/Lite, process-death, docs hygiene, continuity and release-workflow checks; obtain independent review before merge.",
+    "code_head_before_ledger_commit": "072a5374cf31eeb4fed948bb66c8354e9a9429b1",
+    "head_sha": "072a5374cf31eeb4fed948bb66c8354e9a9429b1",
     "ahead_behind": {
-      "ahead": 340,
+      "ahead": 348,
       "behind": 0
     }
   },
@@ -486,7 +491,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Final source checkpoint e59c099fd66fbb3dd18b8fe172aac5256210a5c3 pins the Qwen3 no-think artifact to a verified immutable revision with matching size/SHA and allowlisted redirect host. Fetch the new live PR head after this ledger commit and inspect exact-head Full/Lite, process-death, docs hygiene, continuity and independent review.",
+  "next_action": "Final source checkpoint repairs the missing localFallbackEnabled binding and prevents rejected candidates from being retained as rollback sources. The preceding exact-head Android CI failed at MainActivity.kt:1553; validate the corrected final source SHA through Full/Lite, process-death, docs hygiene, continuity and release-workflow checks; obtain independent review before merge.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -1837,11 +1842,11 @@
     "approvals_current_candidates": 0
   },
   "latest_owner_update": {
-    "observed_at_utc": "2026-12-21T14:12:38.576Z",
-    "instruction": "Owner authorized repairs and branch consolidation; keep one main-target PR and finish exact-head validation.",
-    "priority": "Finish Build395 candidate, resolve review findings, run exact-head gates, merge one candidate.",
+    "observed_at_utc": "2026-12-21T14:26:26.584Z",
+    "instruction": "Owner authorized repairs and wants branches finished and merged.",
+    "priority": "Finish consolidated Build395 candidate PR #280, validate exact final head, obtain independent approval, merge without bypassing protection, then reconcile remaining branches against updated main.",
     "protected_build": "Build380",
-    "main_merge_policy": "Merge only after exact-head Full/Lite, process-death, docs hygiene, continuity and independent security review pass."
+    "main_merge_policy": "No branch-protection bypass; require exact-head checks and review approval."
   },
   "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
   "handset_compatibility_research": {
