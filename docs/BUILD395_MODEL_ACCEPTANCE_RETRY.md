@@ -21,6 +21,14 @@ The previous flow persisted the first-run prompt as handled when the owner selec
 - Download selection and picker launch no longer persist the prompt as handled. Successful activation or an explicit owner dismissal/provider choice does.
 - First-run prompt evaluation is suppressed while a download is actively running, then becomes eligible again after cancellation/failure.
 
+## Additional crash-window hardening
+
+A second-pass source audit found that the initial repair wrote the activation-rejection marker immediately after the two-rename promotion. A process death between the promotion and marker write could therefore leave the new candidate looking accepted and discard the rollback path at startup. The promotion transaction now writes an explicit pending state before either rename, retains the previous file, and transitions the marker to activation-rejected before reporting success. Startup recovery distinguishes:
+- pending replacement with a previous model and no backup: the old target was not renamed, so clear the pending marker and keep it;
+- pending replacement with a previous-model backup: remove the candidate and restore the previous model;
+- pending replacement without a previous model: keep the candidate excluded from inventory and routing;
+- a previously rejected candidate: never treat it as a known-good rollback source during another replacement.
+
 ## Regression coverage added
 
 - Rejected model is absent from inventory and automatic path resolution.
@@ -37,7 +45,7 @@ The previous flow persisted the first-run prompt as handled when the owner selec
 
 ## Verification and remaining acceptance
 
-No exact-head CI or artifact is claimed in this record. PR #279 must pass Full/Lite compilation and tests, lint, R8, APK size, SBOM/OSV, process-death, docs hygiene and continuity on its final head. Independent review must inspect the final diff. Galaxy S23 acceptance remains separate and must not overwrite or uninstall Build380.
+The earlier validation on head `031135d1b861a0047c302d3a08722579df66afeb` passed, but it is superseded by this crash-window hardening. Exact-head CI and artifacts for the current final head are pending. PR #279 must pass Full/Lite compilation and tests, lint, R8, APK size, SBOM/OSV, process-death, docs hygiene and continuity on its final head. Independent review must inspect the final diff. Galaxy S23 acceptance remains separate and must not overwrite or uninstall Build380.
 
 ## Rollback
 
