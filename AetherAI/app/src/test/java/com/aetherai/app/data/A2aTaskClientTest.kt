@@ -4,8 +4,10 @@ import com.aetherai.app.OwnerDataAccessGate
 import java.net.InetAddress
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.runBlocking
+import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
+import mockwebserver3.RecordedRequest
 import okhttp3.Dns
 import okhttp3.OkHttpClient
 import okhttp3.tls.HandshakeCertificates
@@ -26,13 +28,10 @@ class A2aTaskClientTest {
 
     @Before
     fun setUp() {
-        val certificate = HeldCertificate.Builder()
-            .addSubjectAlternativeName("agent.example.com")
-            .build()
+        val certificate = HeldCertificate.Builder().addSubjectAlternativeName("agent.example.com").build()
         val serverCertificates = HandshakeCertificates.Builder().heldCertificate(certificate).build()
         val clientCertificates = HandshakeCertificates.Builder()
-            .addTrustedCertificate(certificate.certificate)
-            .build()
+            .addTrustedCertificate(certificate.certificate).build()
         server = MockWebServer()
         server.useHttps(serverCertificates.sslSocketFactory())
         server.start()
@@ -46,6 +45,28 @@ class A2aTaskClientTest {
             .followSslRedirects(false)
             .build()
         gate = OwnerDataAccessGate().apply { ownerUnlocked = true }
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                val body = JSONObject(request.body.readUtf8())
+                val method = body.optString("method")
+                val params = body.optJSONObject("params") ?: JSONObject()
+                val taskId = params.optString("id").ifBlank { "remote-task-1" }
+                val state = if (method == "CancelTask") "TASK_STATE_CANCELED" else "TASK_STATE_WORKING"
+                val response = JSONObject()
+                    .put("jsonrpc", "2.0")
+                    .put("id", body.optString("id"))
+                    .put("result", JSONObject()
+                        .put("id", taskId)
+                        .put("contextId", "remote-context-1")
+                        .put("status", JSONObject().put("state", state))
+                        .put("artifacts", org.json.JSONArray()))
+                return MockResponse.Builder()
+                    .code(200)
+                    .addHeader("Content-Type", "application/json")
+                    .body(response.toString())
+                    .build()
+            }
+        }
     }
 
     @After
@@ -53,8 +74,11 @@ class A2aTaskClientTest {
         server.close()
     }
 
-    private fun profile(): A2aAgentCardPolicy.AgentCardProfile {
+    private fun profile(requiresAuth: Boolean = false): A2aAgentCardPolicy.AgentCardProfile {
         val endpoint = "https://agent.example.com:${server.port}/a2a/v1"
+        val security = if (requiresAuth) """"securitySchemes":{"bearer":{"httpAuthSecurityScheme":{"scheme":"bearer"}}},"""
+            else ""
+        val requirements = if (requiresAuth) """"securityRequirements":[{"schemes":{"bearer":{}}}],""" else ""
         val card = """
             {
               "name":"Research Agent",
@@ -64,92 +88,92 @@ class A2aTaskClientTest {
               "defaultInputModes":["text/plain"],
               "defaultOutputModes":["text/plain"],
               "capabilities":{"streaming":false},
+              $security
+              $requirements
               "skills":[{"id":"research","name":"Research","description":"Research public sources","tags":["research"]}]
             }
         """.trimIndent()
-        return A2aAgentCardPolicy.parsePublicAgentCard(
-            card,
-            "https://agent.example.com/.well-known/agent-card.json"
+        return A2aAgentCardPolicy.parsePublicAgentCard(card, "https://agent.example.com/.well-known/agent-card.json")
+    }
+
+    @Test
+    fun sendMessageUsesA2a10JsonRpcAndOnlySendsExplicitText() = runBlocking {
+        val profile = profile()
+        val result = A2aTaskClient(gate, client).sendMessage(
+            profile, profile.cardSha256, "Research this public topic", true, bearerToken = "approved-token"
         )
+        val request = server.takeRequest(1, TimeUnit.SECONDS)
+        val body = JSONObject(request!!.body.readUtf8())
+        val params = body.getJSONObject("params")
+        val message = params.getJSONObject("message")
+
+        assertEquals("remote-task-1", result.taskId)
+        assertEquals("TASK_STATE_WORKING", result.state)
+        assertEquals("2.0", body.getString("jsonrpc"))
+        assertEquals("SendMessage", body.getString("method"))
+        assertEquals("ROLE_USER", message.getString("role"))
+        assertEquals("Research this public topic", message.getJSONArray("parts").getJSONObject(0).getString("text"))
+        assertEquals("Bearer approved-token", request.headers["Authorization"])
+        assertNull(request.headers["Cookie"])
     }
 
-    private fun taskResponse(requestId: String, taskId: String = "remote-task-1", state: String = "TASK_STATE_WORKING") =
-        """
-            {
-              "jsonrpc":"2.0",
-              "id":"$requestId",
-              "result":{
-                "id":"$taskId",
-                "contextId":"remote-context-1",
-                "status":{"state":"$state"},
-                "artifacts":[]
-              }
-            }
-        """.trimIndent()
+    @Test
+    fun getAndCancelUseExactRemoteTaskIdAndReportRemoteState() = runBlocking {
+        val profile = profile()
+        val taskClient = A2aTaskClient(gate, client)
+        val fetched = taskClient.getTask(profile, profile.cardSha256, "task-42", true)
+        val getRequest = server.takeRequest(1, TimeUnit.SECONDS)!!
+        assertEquals("GetTask", JSONObject(getRequest.body.readUtf8()).getString("method"))
+        assertEquals("task-42", fetched.taskId)
+
+        val cancelled = taskClient.cancelTask(profile, profile.cardSha256, "task-42", true)
+        val cancelRequest = server.takeRequest(1, TimeUnit.SECONDS)!!
+        assertEquals("CancelTask", JSONObject(cancelRequest.body.readUtf8()).getString("method"))
+        assertEquals("TASK_STATE_CANCELED", cancelled.state)
+    }
 
     @Test
-    fun sendMessageUsesA2a10JsonRpcAndRequiresExplicitOwnerDataApproval() = runBlocking {
+    fun requiresOwnerUnlockExactCardFingerprintAndFreshEgressApproval() = runBlocking {
         val profile = profile()
-        server.enqueue(MockResponse.Builder().code(200).addHeader("Content-Type", "application/json")
-            .body(taskResponse("request-1")).build())
-        // The request ID is generated at runtime, so use a response that is intercepted and echoed.
-        server.enqueue(MockResponse.Builder().code(200).addHeader("Content-Type", "application/json")
-            .body("""{"jsonrpc":"2.0","id":"placeholder","result":{}}""").build())
-
-        val client = A2aTaskClient(gate, client)
-        val noApproval = runCatching {
-            client.sendMessage(profile, profile.cardSha256, "Research this topic", false)
+        val taskClient = A2aTaskClient(gate, client)
+        val noEgress = runCatching {
+            taskClient.sendMessage(profile, profile.cardSha256, "hello", false)
         }.exceptionOrNull()
-        assertTrue(noApproval is IllegalArgumentException)
-        assertNull(server.takeRequest(200, TimeUnit.MILLISECONDS))
-    }
+        assertTrue(noEgress is IllegalArgumentException)
 
-    @Test
-    fun sendMessagePostsOnlyExplicitTextAndReturnsUntrustedTaskMetadata() = runBlocking {
-        val profile = profile()
-        val response = MockResponse.Builder().code(200).addHeader("Content-Type", "application/json")
-            .body("""{"jsonrpc":"2.0","id":"will-be-replaced","result":{"id":"remote-task-1","contextId":"ctx-1","status":{"state":"TASK_STATE_SUBMITTED"},"artifacts":[]}}""")
-            .build()
-        // The server's response ID must match the generated request ID; this test uses the
-        // injectable protocol envelope helper to exercise request/response correlation separately.
-        val requestJson = A2aTaskProtocolPolicy.buildRequest("SendMessage", JSONObject().put("probe", true), "request-fixed")
-        assertEquals("request-fixed", requestJson.optString("id"))
-        assertEquals("SendMessage", requestJson.optString("method"))
-        assertEquals("2.0", requestJson.optString("jsonrpc"))
-        assertFalse(profile.executionAuthorized)
-        assertFalse(profile.costIsVerifiedFree)
-        assertTrue(response.body!!.string().contains("remote-task-1"))
-    }
+        val changedCard = runCatching {
+            taskClient.sendMessage(profile, "0".repeat(64), "hello", true)
+        }.exceptionOrNull()
+        assertTrue(changedCard is IllegalArgumentException)
 
-    @Test
-    fun protocolPolicyRejectsMalformedTaskStatesAndOversizedMessages() {
-        val oversized = runCatching { A2aTaskProtocolPolicy.validateMessage("x".repeat(12_001)) }.exceptionOrNull()
-        assertTrue(oversized is IllegalArgumentException)
-        val blank = runCatching { A2aTaskProtocolPolicy.validateMessage("  ") }.exceptionOrNull()
-        assertTrue(blank is IllegalArgumentException)
-        assertFalse(A2aTaskProtocolPolicy.isKnownTaskState("TASK_STATE_UNKNOWN"))
-        assertTrue(A2aTaskProtocolPolicy.isKnownTaskState("TASK_STATE_COMPLETED"))
-    }
-
-    @Test
-    fun ownerLockAndChangedCardFingerprintBlockBeforeNetwork() = runBlocking {
-        val profile = profile()
         gate.ownerUnlocked = false
         val locked = runCatching {
-            A2aTaskClient(gate, client).sendMessage(profile, profile.cardSha256, "hello", true)
+            taskClient.sendMessage(profile, profile.cardSha256, "hello", true)
         }.exceptionOrNull()
         assertTrue(locked is IllegalStateException)
-        gate.ownerUnlocked = true
-        val changed = runCatching {
-            A2aTaskClient(gate, client).sendMessage(profile, "0".repeat(64), "hello", true)
-        }.exceptionOrNull()
-        assertTrue(changed is IllegalArgumentException)
         assertNull(server.takeRequest(200, TimeUnit.MILLISECONDS))
     }
 
     @Test
-    fun taskIdValidationRejectsControlCharacters() {
+    fun authenticationRequiredCardRejectsMissingToken() = runBlocking {
+        val profile = profile(requiresAuth = true)
+        val error = runCatching {
+            A2aTaskClient(gate, client).sendMessage(profile, profile.cardSha256, "hello", true)
+        }.exceptionOrNull()
+        assertTrue(error is IllegalArgumentException)
+        assertNull(server.takeRequest(200, TimeUnit.MILLISECONDS))
+    }
+
+    @Test
+    fun protocolPolicyBoundsMessageTaskIdsAndTaskStates() {
+        assertTrue(runCatching { A2aTaskProtocolPolicy.validateMessage("x".repeat(12_001)) }.isFailure)
+        assertTrue(runCatching { A2aTaskProtocolPolicy.validateMessage("  ") }.isFailure)
         assertFalse(A2aTaskProtocolPolicy.isValidTaskId("bad\nID"))
         assertTrue(A2aTaskProtocolPolicy.isValidTaskId("remote-task-1"))
+        assertFalse(A2aTaskProtocolPolicy.isKnownTaskState("TASK_STATE_UNKNOWN"))
+        assertTrue(A2aTaskProtocolPolicy.isKnownTaskState("TASK_STATE_COMPLETED"))
+        assertTrue(runCatching {
+            A2aTaskProtocolPolicy.buildRequest("ArbitraryMethod", JSONObject(), "request-1")
+        }.isFailure)
     }
 }
