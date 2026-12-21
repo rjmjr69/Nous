@@ -6,7 +6,7 @@ NOUS debug APKs use isolated test package IDs so they can be installed beside th
 
 Create a PKCS#12 keystore and add these repository Actions secrets:
 
-- `NOUS_DEV_KEYSTORE_BASE64` — base64 encoding of the complete `.p12` file.
+- `NOUS_DEV_KEYSTORE_BASE64` — base64 encoding of the complete `.p12` file. The build and release-preview workflows use this same exact secret name.
 - `NOUS_DEV_SIGNING_STORE_PASSWORD` — keystore password.
 - `NOUS_DEV_SIGNING_KEY_ALIAS` — alias of the signing key.
 - `NOUS_DEV_SIGNING_KEY_PASSWORD` — private-key password.
