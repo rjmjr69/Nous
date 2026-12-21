@@ -40,7 +40,9 @@ import com.aetherai.app.data.A2aRemoteJournalState
 import com.aetherai.app.data.A2aRemoteTaskJournalEntry
 import java.net.URI
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Owner-facing discovery and consent surface. Discovery is read-only; pairing and every
@@ -74,7 +76,15 @@ fun A2aAgentWorkspaceScreen(
     var entries by remember { mutableStateOf(emptyList<A2aRemoteTaskJournalEntry>()) }
 
     LaunchedEffect(ownerUnlocked, guestMode) {
-        entries = if (ownerUnlocked && !guestMode) runCatching(onListTasks).getOrDefault(emptyList()) else emptyList()
+        entries = if (ownerUnlocked && !guestMode) {
+            try {
+                withContext(Dispatchers.IO) { onListTasks() }
+            } catch (failure: CancellationException) {
+                throw failure
+            } catch (_: Exception) {
+                emptyList()
+            }
+        } else emptyList()
         if (!ownerUnlocked || guestMode) {
             profile = null
             paired = false
@@ -143,7 +153,7 @@ fun A2aAgentWorkspaceScreen(
                                 try {
                                     val found = onDiscover(cardUrl.trim())
                                     profile = found
-                                    paired = onIsPaired(found)
+                                    paired = withContext(Dispatchers.IO) { onIsPaired(found) }
                                     pairConsent = false
                                     sendConsent = false
                                     taskText = ""
@@ -206,20 +216,24 @@ fun A2aAgentWorkspaceScreen(
                             Button(
                                 enabled = pairConsent && !busy,
                                 onClick = {
-                                    busy = true
-                                    error = null
-                                    try {
-                                        paired = onPair(agent)
-                                        status = if (paired) "Agent paired. Sending task data still requires separate approval." else "Pairing could not be verified."
-                                        pairConsent = false
-                                    } catch (failure: Exception) {
-                                        error = failure.message ?: "Pairing failed."
-                                    } finally {
-                                        busy = false
+                                    pairConsent = false
+                                    scope.launch {
+                                        busy = true
+                                        error = null
+                                        try {
+                                            paired = withContext(Dispatchers.IO) { onPair(agent) }
+                                            status = if (paired) "Agent paired. Sending task data still requires separate approval." else "Pairing could not be verified."
+                                        } catch (failure: CancellationException) {
+                                            throw failure
+                                        } catch (failure: Exception) {
+                                            error = failure.message ?: "Pairing failed."
+                                        } finally {
+                                            busy = false
+                                        }
                                     }
                                 },
                                 modifier = Modifier.fillMaxWidth()
-                            ) { Text("Pair this agent") }
+                            ) { Text(if (busy) "Pairing…" else "Pair this agent") }
                         } else {
                             Text("Paired to this exact Agent Card fingerprint.", color = colors.primary, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
                             OutlinedTextField(
@@ -255,7 +269,7 @@ fun A2aAgentWorkspaceScreen(
                                         try {
                                             val receipt = onSubmit(agent, taskText.trim(), true)
                                             status = "Remote task ${receipt.remoteTask.taskId} · ${receipt.remoteTask.state}. Remote completion is not independently verified."
-                                            entries = runCatching(onListTasks).getOrDefault(entries)
+                                            entries = withContext(Dispatchers.IO) { onListTasks() }
                                             sendConsent = false
                                         } catch (failure: CancellationException) {
                                             throw failure
@@ -271,12 +285,29 @@ fun A2aAgentWorkspaceScreen(
                             TextButton(
                                 enabled = !busy,
                                 onClick = {
-                                    runCatching { onRevoke(agent) }
-                                        .onSuccess { paired = false; status = "Agent pairing revoked."; taskText = ""; sendConsent = false }
-                                        .onFailure { error = it.message ?: "Pairing could not be revoked." }
+                                    scope.launch {
+                                        busy = true
+                                        try {
+                                            val revoked = withContext(Dispatchers.IO) { onRevoke(agent) }
+                                            if (revoked) {
+                                                paired = false
+                                                status = "Agent pairing revoked."
+                                                taskText = ""
+                                                sendConsent = false
+                                            } else {
+                                                error = "Pairing could not be verified as revoked."
+                                            }
+                                        } catch (failure: CancellationException) {
+                                            throw failure
+                                        } catch (failure: Exception) {
+                                            error = failure.message ?: "Pairing could not be revoked."
+                                        } finally {
+                                            busy = false
+                                        }
+                                    }
                                 },
                                 modifier = Modifier.align(Alignment.End)
-                            ) { Text("Revoke pairing") }
+                            ) { Text(if (busy) "Revoking…" else "Revoke pairing") }
                         }
                     }
                 }
@@ -326,7 +357,7 @@ fun A2aAgentWorkspaceScreen(
                                                 busy = true
                                                 try {
                                                     onRefresh(agent, remoteId.orEmpty(), true)
-                                                    entries = runCatching(onListTasks).getOrDefault(entries)
+                                                    entries = withContext(Dispatchers.IO) { onListTasks() }
                                                     status = "Remote task status refreshed."
                                                 } catch (failure: CancellationException) {
                                                     throw failure
@@ -342,7 +373,7 @@ fun A2aAgentWorkspaceScreen(
                                                 busy = true
                                                 try {
                                                     onCancel(agent, remoteId.orEmpty(), true)
-                                                    entries = runCatching(onListTasks).getOrDefault(entries)
+                                                    entries = withContext(Dispatchers.IO) { onListTasks() }
                                                     status = "Remote cancellation request sent."
                                                 } catch (failure: CancellationException) {
                                                     throw failure
