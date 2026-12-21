@@ -10,6 +10,7 @@
 - Added FreeAI OpenAI-compatible Chat Completions endpoint to `ProviderCatalog`.
 - Added three exact free Auto model IDs and a fail-closed Free Only allowlist.
 - Added the documented device authorization flow: begin device request, display verification URL/user code, poll with pending/slow-down/denial/expiry handling, test a short response, then return the credential to the existing encrypted provider vault.
+- Approval URLs are restricted to HTTPS on FreeAI's exact hostnames; untrusted URLs are rejected. The verified token is persisted immediately, and the existing Pollinations account-tagging controls remain unchanged.
 - Added a Connect FreeAI action in Settings; the API key text field is hidden for this provider. The owner must approve the matching code in their browser.
 - Added unit tests for device authorization state parsing and Free Only model classification.
 - No credentials have been issued or stored in this development session. No live FreeAI account connection or model response is claimed.
