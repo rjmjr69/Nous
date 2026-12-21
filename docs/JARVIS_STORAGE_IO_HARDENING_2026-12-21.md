@@ -1,0 +1,29 @@
+# Jarvis storage I/O hardening — 2026-12-21
+
+## Scope
+This follow-up removes synchronous encrypted A2A pairing/journal operations from Compose's main thread and makes interrupted submission bookkeeping durable under coroutine cancellation.
+
+- Follow-up branch: `feature/jarvis-storage-io-final-20261221`
+- Base PR: #283, exact base head `a5128a01c942e1c49057a41367966a29679ec5e0`
+- Current follow-up code commits: `b01cd77f400259edbf68ad4e6bbe046d1bb5bf20`, `aa70f08fd47d5fcedf60908b7d5fda89d10c4c73`
+- Validation: pending on combined final head.
+
+## Changes
+- `A2aDelegationCoordinator`: pairing verification, submission-intent journal write, remote identity/status writes and refresh/cancel journal lookup/write use `Dispatchers.IO`.
+- If submission fails or is cancelled after the intent checkpoint, mark the journal entry `UNKNOWN_OUTCOME` under `NonCancellable + Dispatchers.IO` before rethrowing cancellation. This preserves the no-auto-replay safety record without blocking the UI.
+- Work Center remote-journal counts load asynchronously in `LaunchedEffect` on `Dispatchers.IO`; locked/guest state clears the snapshot.
+- Connected Agents UI already moves pairing verification/write/revocation and journal reads off the Compose main thread.
+
+## Safety invariants
+- The journal stores no raw task text, credentials, chat history, files, contacts, location or remote output.
+- Unknown outcomes are never automatically replayed.
+- Every operation requires owner access, exact Agent Card pairing and fresh data-egress approval.
+- Remote output is not treated as independently verified.
+- Build380 remains protected; no APK is an install recommendation without signing verification.
+
+## Validation required
+1. Full/Lite unit tests, lint, R8, APK assembly, SBOM/OSV and docs hygiene on the combined final head.
+2. Exact-head emulator process-death/no-replay workflow.
+3. Independent code review and PR #210 approval gate.
+4. Inspect artifact contents, package IDs, versionCode, SHA-256 and signing certificate.
+5. Physical Galaxy S23 acceptance remains owner action.
