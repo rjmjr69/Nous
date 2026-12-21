@@ -16,4 +16,7 @@ object NousNavigationPolicy {
         selectedTab != "Chat" && selectedTab != "Tasks" && isKnownDestination(selectedTab)
 
     fun isKnownDestination(tab: String): Boolean = tab in allTabs
+
+    /** Guest sessions remain chat-only, including specialist overflow destinations. */
+    fun canNavigateTo(tab: String, guestMode: Boolean): Boolean = !guestMode || tab == "Chat"
 }
