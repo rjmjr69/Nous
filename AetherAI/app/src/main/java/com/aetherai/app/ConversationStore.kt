@@ -38,6 +38,9 @@ class ConversationStore(
 ) {
     private val dir = File(root, "conversations").apply { mkdirs() }
     private val indexFile = File(dir, "index.json")
+    // A delete that wins the store lock must prevent a delayed conversation-switch save
+    // from recreating the removed transcript later in this process.
+    private val deletedConversationIds = mutableSetOf<String>()
     @Volatile var lastReadError: String? = null
         private set
 
@@ -173,7 +176,7 @@ class ConversationStore(
     }
 
     fun load(id: String): List<ChatMessage> {
-        if (!canAccessOwnerData()) return emptyList()
+        if (!canAccessOwnerData() || id in deletedConversationIds) return emptyList()
         lastReadError = null
         return try { loadStrict(id) } catch (e: Throwable) {
             lastReadError = e.message ?: "Conversation could not be opened."
@@ -183,7 +186,7 @@ class ConversationStore(
 
     @Synchronized
     fun save(id: String, messages: List<ChatMessage>) {
-        if (!canAccessOwnerData() || messages.isEmpty()) return
+        if (!canAccessOwnerData() || messages.isEmpty() || id in deletedConversationIds) return
         lastReadError = null
         val items = readIndexStrict().toMutableList()
         if (!canAccessOwnerData()) return
@@ -233,7 +236,13 @@ class ConversationStore(
         val updated = readIndexStrict().filterNot { it.id == id }
         if (!canAccessOwnerData()) return
         writeIndex(updated)
-        file.delete()
+        // Publish the in-process tombstone before releasing the synchronized store lock.
+        // A queued save from a conversation switch will then be unable to recreate this ID.
+        deletedConversationIds.add(id)
+        if (file.exists() && !file.delete()) {
+            lastReadError = "Conversation was removed from History, but its encrypted file could not be deleted."
+            throw IllegalStateException(lastReadError)
+        }
     }
 
     fun search(query: String): List<ConversationInfo> {
