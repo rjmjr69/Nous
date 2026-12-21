@@ -132,13 +132,13 @@ The FreeAI connection UI now explicitly warns that FreeAI routes prompts to thir
 
 ---
 
-## 2026-12-21 — FreeAI NOUS GUI Builder delegation brief
+## 2026-12-21 — FreeAI external-assistance policy (supersedes prior delegation brief)
 
-- Added `docs/FREEAI_NOUS_GUI_BUILDER_AGENT.md` (commit `063c187d568406f3c125996adf6110439dd004b3`) with FreeAI launch steps, exact repository/base-branch expectations, an isolated GUI-builder task prompt, relevant tools/add-ons guidance, protected-scope boundaries, verification gates, and required draft-PR deliverables.
-- FreeAI official site documents a GitHub-connected cloud sandbox, repository edits, test execution and live previews; FreeAI agent setup also describes project/task workflows. This does not prove the user's GitHub connection is active or that an agent task has been created.
-- ChatGPT has no authenticated FreeAI account/browser session in this environment, so it cannot inspect the user's connected-repository list, instantiate the FreeAI task, enable account add-ons, or verify GitHub authorization. Owner must launch the documented task in FreeAI. Do not claim external agent activation before a FreeAI task ID / sandbox / branch / PR is returned.
-- GUI task is isolated to `freeai/gui-builder-build395`, based on `integration/build394-validation`; draft PR must target integration branch, never main. Preserve Build380 and all security/signing/permission/provider policies.
-
+- FreeAI may be used only for advisory review of a small, manually supplied, sanitized source excerpt or written question.
+- Do not connect GitHub, provide repository credentials, clone NOUS, authorize a write-enabled agent, create branches, open PRs, or let an external service execute repository commands.
+- The in-app FreeAI device authorization is a model-provider connection only; it does not grant repository access.
+- The replacement instructions are in `docs/FREEAI_DEVELOPMENT_AGENT.md` and `docs/FREEAI_NOUS_GUI_BUILDER_AGENT.md`. Both are advisory-only and supersede all earlier launch/branch instructions.
+- No external agent is connected or claimed. Preserve Build380 and all security/signing/permission/provider policies.
 ## 2026-12-21 — Build395 FreeAI metadata test correction
 
 - Exact-head Android CI at `e29ccf25f047451d80af70b6ebc1ba1a48ce7c6b` failed in `ProviderAccountLinkerTest.allBuiltInProvidersHaveAuthMetadata`: the legacy catch-all test branch assumed every non-keyless/non-OAuth provider used WEB_SSO_CONSOLE, but FreeAI is correctly DEVICE_CODE.
@@ -152,8 +152,8 @@ The FreeAI connection UI now explicitly warns that FreeAI routes prompts to thir
 - Exact-head Android CI run `50699583684` failed only when compiling the new FreeAI test source because `assertTrue` and `assertFalse` imports were missing. Production Full/Lite Kotlin compilation had completed; no APKs were produced.
 - Corrected the missing imports in commit `3cfe962679fa04ccebb69e9a497ad4295ecdaf22`.
 - Added the Build395 changelog and expanded the integration validation record. The next exact-head CI run must confirm the fix and produce inspected Full/Lite artifacts.
-- FreeAI's GitHub coding-agent connection is still awaiting owner authorization. Open FreeAI, connect GitHub, authorize only `rjmjr69/Nous` if repository-scoped access is offered, then ask the FreeAI agent to perform the read-only Build395 review described in `docs/FREEAI_DEVELOPMENT_AGENT.md`. No external agent work is claimed before that link is approved.
-- In-app FreeAI device authorization and external GitHub repository authorization are distinct. Neither should be reported as connected until the respective approval and test succeed.
+- External FreeAI repository access is explicitly prohibited. Use only the advisory-only sanitized packet workflow in the current FreeAI docs; do not connect GitHub or authorize a repository agent.
+- In-app FreeAI device authorization remains separate and only enables the model provider after owner approval and a successful test.
 - Build380, signing configuration, keystores, credentials, and Actions secrets remain untouched.
 
 ## New isolated provider/agent pilot — 2026-12-21
@@ -173,11 +173,11 @@ The FreeAI connection UI now explicitly warns that FreeAI routes prompts to thir
 - Added unit tests for device authorization state parsing and Free Only model classification.
 - No credentials have been issued or stored in this development session. No live FreeAI account connection or model response is claimed.
 
-### External development-agent connection
-- Added `docs/FREEAI_DEVELOPMENT_AGENT.md` with owner-controlled GitHub connection steps and strict isolated-branch/draft-PR boundaries.
-- The in-app FreeAI device connection is separate from FreeAI's GitHub repository authorization. The owner must connect GitHub to FreeAI in the FreeAI web account before the external coding agent can access NOUS.
-- FreeAI's policy says providers may receive prompts and some may train on them. Do not upload private user data, secrets, signing material, or unrestricted source until the owner reviews model-level data handling.
+### External review boundary
 
+- External FreeAI assistance is advisory-only. Supply a minimal sanitized excerpt manually and request findings/test suggestions only.
+- Do not connect GitHub, provide repository credentials, create a branch/PR, or grant an external agent repository access.
+- Treat any external suggestions as untrusted and independently verify them in the current NOUS branch/CI workflow.
 ### Safety boundaries
 - No changes to Build380, signing configuration, keystores, passwords, GitHub Actions secrets, or release credentials.
 - FreeAI is optional and does not replace Gemini, OpenRouter, Pollinations, or local providers.
