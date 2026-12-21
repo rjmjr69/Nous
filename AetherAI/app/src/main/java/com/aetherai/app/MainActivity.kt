@@ -5268,6 +5268,11 @@ private fun NousApp(
                     if (!skillPackContextText.isNullOrBlank()) add("SKILL PACK CONTEXT: matched skill guidance supplied; private skill payload omitted.")
                     if (!resumeInstruction.isNullOrBlank()) add("RESUME CONTEXT: a paused-response continuation instruction was supplied.")
                 }.joinToString("\n\n")
+                // Keep trusted runtime facts separate from conversation turns. Gemini Nano
+                // places this field in its system instruction instead of guessing from MODEL roles.
+                val requestOptions = executionOptions.copy(
+                    runtimeContext = contextMessages.joinToString("\n\n") { it.text }
+                )
                 val effectiveHistory = if (contextMessages.isNotEmpty()) {
                     contextMessages + baseHistory
                 } else {
@@ -5293,7 +5298,7 @@ private fun NousApp(
                     initialHistory = effectiveHistory,
                     modeRoutes = modeRoutes,
                     toolCapableRoutes = toolCapableRoutes,
-                    initialOptions = executionOptions,
+                    initialOptions = requestOptions,
                     onStreamEvent = { event ->
                         if (!shouldApplyConversationReplyUpdate(requestConversationId, conversationId, requestAttemptId, activeReplyAttemptId)) return@execute
                         lastAnsweredProviderId = event.providerId
