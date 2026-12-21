@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-21T14:05:24.293Z",
+  "updated_at_utc": "2026-12-21T14:07:19.393Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -486,7 +486,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "PR #280 preflight rejected one release-workflow evidence entry because its head_sha did not match the active candidate. Removed the stale entry. The release syntax check passed at SHA 9bff0ae65f9ba1f51414859396d8a3ae42fdbb70 and release.yml is unchanged since. Fetch the new head and inspect rerun Full/Lite, process-death, docs hygiene and continuity checks; no Android Gradle tests ran in the failed preflight.",
+  "next_action": "Continue exact-head PR #280 validation. Freebuff remains advisory-only with no GitHub connection; PR #245 is superseded by PR #280 and must not be merged separately.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -2168,15 +2168,15 @@
   },
   "external_development_resources": {
     "freebuff": {
-      "status": "RESEARCHED_NOT_CONNECTED",
+      "status": "RESEARCHED_NOT_CONNECTED_ADVISORY_ONLY",
       "mode": "browser_cloud_no_local_install",
       "url": "https://freebuff.com/app",
       "github_connection_requires_owner_auth": true,
-      "required_permissions": "repository read/write to push and pull per official Freebuff docs",
+      "required_permissions": "Repository read/write is required for agent commits and pull requests; this conflicts with NOUS policy and must not be granted.",
       "direct_connector_available_in_this_workspace": false,
       "agent_execution_claimed": false,
-      "privacy_notes": "Ad-funded; prompt/agent activity may be used for advertising; some models/features may use data for AI training. Privacy policy published with effective date 2026-12-26; do not send secrets or signing material.",
-      "next_action": "Owner may sign in through the isolated Freebuff browser session and authorize the GitHub app for the NOUS repository; then run isolated branch-only tasks and require independent CI."
+      "privacy_notes": "Ad-funded; prompt/agent activity may be used for advertising; some models/features may use data for AI training. Privacy policy published with effective date 2026-12-26; do not send secrets or signing material. Policy boundary: no GitHub repository connection or write access; sanitized advisory-only use.",
+      "next_action": "Do not connect the GitHub app or authorize repository access. If used, supply only a manually sanitized minimal source packet for advisory review; no repo credentials or write authority."
     },
     "firecrawl": {
       "status": "CONNECTED_RESEARCH_RESOURCE",
@@ -2191,8 +2191,8 @@
     {
       "pr": 245,
       "branch": "fix/build391-model-download-safety",
-      "status": "queued",
-      "reason": "Earlier local model safety and CodeRabbit findings; reconcile against PR #279 repair and avoid duplicate changes."
+      "status": "superseded_by_280",
+      "reason": "PR #280 carries the PR #245 ancestry and includes the new model acceptance/retry repair; do not merge the old branch separately."
     },
     {
       "pr": 276,
