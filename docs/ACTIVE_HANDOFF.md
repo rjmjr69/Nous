@@ -1,3 +1,9 @@
+# Latest implementation checkpoint — 2026-12-21 — Full/Lite model setup repair
+
+A focused repair branch, `fix/full-lite-model-setup-20261221`, is based on PR #210 head `db800de067c2780aba269f62aed76cf743331ddf`. Full now offers a one-time first-launch local-model setup prompt when the runtime is present and no model is installed; the existing verified Qwen3 download and explicit Wi-Fi/mobile-data confirmation remain the download mechanism. Lite now shows an edition-specific upgrade dialog when Gemini Nano is unsupported or local-device inference is requested, instead of the previous dead-end error. Lite does not download Qwen weights because it cannot execute them. Its upgrade action opens the public GitHub Actions artifact page; this is not a published Release installer. New policy tests cover Full/Lite routing. Exact-head CI and physical-device acceptance are pending. Preserve the owner-tested Build380 install; prior CI signing did not match its certificate. See [MODEL_SETUP_REPAIR_2026-12-21.md](MODEL_SETUP_REPAIR_2026-12-21.md).
+
+---
+
 # Latest implementation checkpoint — 2026-12-21 — Jarvis bridge and review fixes
 
 **PR #210 / Build380 integration:** code head before this documentation sync `4384e8c9556fa3b4bdac2a5f5e3ad28b34a2eca9`; 582 commits ahead of main, 0 behind; branch remains unmerged.  
