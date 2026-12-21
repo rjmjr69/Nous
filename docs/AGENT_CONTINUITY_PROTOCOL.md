@@ -169,3 +169,8 @@ A session is not handoff-ready until:
 - the next action is executable without asking the owner to repeat context.
 
 **If an agent has insufficient time, it must stop at a safe checkpoint and write the handoff before doing more speculative work.**
+
+
+## 16. Owner-approved parallel development — 2026-12-17
+
+The owner approved the staged NOUS product roadmap and parallel workstreams. Do not stop project progress while one build, review, emulator, device test or branch is pending. Recover the exact GitHub state and continue independent engineering. The next feature is the Unified Capability Execution Bridge; its design and plan live in `docs/superpowers/specs/2026-12-17-unified-capability-execution-bridge-design.md` and `docs/superpowers/plans/2026-12-17-unified-capability-execution-bridge.md`. Extend existing capability, registry, planner, executor, owner approval and idempotency authorities. Do not create competing systems.

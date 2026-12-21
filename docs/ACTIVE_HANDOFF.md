@@ -38,7 +38,154 @@ Open PRs: #223 SMS/Bluetooth permission safety; #222 emulator ADB recovery; #221
 4. Retrieve a fresh Build380 Full/Lite artifact from the exact validated head, inspect metadata, sizes and SHA-256, then archive to Dropbox. Old APKs are stale for this GUI change.
 5. Resolve the 23 review threads, obtain independent human approval and complete remaining device/security gates before merge. Verify resulting main CI and artifact provenance afterward.
 
+## A2A Agent Card HTTPS fetcher CI repair — 2026-12-17
 
+- Code head before repair: af065db205100d285c263282170f4fbf0a29391c.
+- Android CI run 50130159895 failed during Kotlin test compilation, not production compilation. The new MockWebServer 5 tests used legacy API calls: two-argument useHttps, shutdown(), and RecordedRequest.getHeader.
+- Fixed test calls to the MockWebServer 5 API: one-argument useHttps, close(), and headers.get(...). Removed the redundant nullable-body Elvis check in A2aAgentCardHttpClient.
+- The previous process-death run 50130159884 was still in progress when this repair was prepared; the new commit supersedes it and must receive a fresh exact-head run.
+- The A2A implementation remains metadata-only: parse and fetch a public card, validate HTTPS/same-origin interface, bound bytes/time, reject redirects/cookies/private DNS and never execute the remote agent.
+- Next: rerun exact-head Full/Lite tests, lint, assembly and process-death; inspect any failures; then proceed to owner pairing and task transport.
+
+---
+
+## Live engineering checkpoint — 2026-12-17 18:35 UTC
+
+**Main remains Build378 / 1.10.324 / versionCode 378** at `6c360b88e494770e09a364e6989e048a12eaa951`. Build380 is not merged.
+
+### Build380 / PR #221 test APK candidate
+
+- PR #221: `feature/unified-capability-execution-bridge-20261217`, exact head `f24cf28858eb17c13c0a29b79c7d36681c0d3e82`, base `main`.
+- Android Full/Lite CI run `50121082407`: success; process-death/no-replay `50121082676`: success; docs hygiene `50121082431`: success; continuity `50121082622`: success.
+- Workflow build-evidence source commit: `5de7736b8d5b4dfc0ebc2c4f15c4e89d71bdba6a` (PR merge ref used by the workflow). Full/Lite each ran 970 unit tests with zero failures/errors/skips.
+- Downloadable debug APK archive: artifact `17149445918`; diagnostics and provenance: artifact `17149555731`. Both APKs were independently extracted and SHA-256 checked against CI evidence.
+- Full: `com.aetherai.app`, 51,932,470 bytes, SHA-256 `61eb7793ee5abf4297cd85ddf39c66305bc1d2005f8c206d6490d8921047d4e0`.
+- Lite: `com.aetherai.app.lite`, 31,170,427 bytes, SHA-256 `efc36c3430aec51292cbce978331b78670e33c70149efc17c1ed187bcc39e737`.
+- VersionName `1.10.326`, versionCode `380`. These are debug test APKs, not production-signed releases. Release variants were assembled and size-checked (Full 25,420,373 bytes; Lite 4,871,357 bytes) but were not uploaded in this artifact.
+- Owner device acceptance is still pending. Back up app data before replacing an existing install if Android reports a package/signature conflict.
+
+### Parallel permission safety work — PR #223
+
+- Branch `feature/android-permission-safety-sms-flow-20261217`.
+- Compile run `50124494049` exposed a duplicate `@SuppressLint("MissingPermission")` annotation in `DeviceCapabilities.kt`; fixed by commit `326b93758013c82054094c735fdd260863e5f35c`.
+- Current exact-head Android CI `50126637021` and process-death `50126636937` are in progress; docs hygiene `50126637342` and continuity `50126636866` passed. Do not claim the code fix is validated until the two running checks finish.
+
+### Emulator reliability work
+
+- PR #222's ADB offline-to-online policy test passed, but process-death run `50115361935` still failed after emulator boot because Android Settings/Input/phone framework services returned Broken pipe / startup failures. This is a hosted emulator runtime failure, not an application assertion result.
+- PR #211 FunctionGemma and PR #212 assistant-role/AppFunctions probes each have successful Android CI but failed process-death jobs on the hosted emulator. PR #221's own process-death check passed. Continue the emulator investigation independently; do not hold the APK delivery on it.
+
+### Agent interoperability research and next build increment
+
+- Added `docs/AGENT_INTEROPERABILITY_RESEARCH_2026-12-17.md`, `docs/superpowers/specs/2026-12-17-a2a-agent-card-validation-design.md` and `docs/superpowers/plans/2026-12-17-a2a-agent-card-validation.md`.
+- Recommendation: standard Android intents/App Links/Sharesheet for immediate app handoffs; MCP for tools/data; A2A 1.0 for peer-agent delegation; local Ollama/LM Studio via one-time QR/endpoint pairing and the existing OpenAI-compatible provider; optional AGNTCY directory discovery later.
+- No generic third-party access to another app's private AI session is available. Android AppFunctions callers require EXECUTE_APP_FUNCTIONS; Computer Control currently describes OEM-preloaded assistants and privileged ACCESS_COMPUTER_CONTROL. Keep both fail-closed.
+- Free cloud is not guaranteed: OpenRouter currently lists 25+ free models and 50 requests/day but needs an account/API key; Hugging Face free users have no included Inference Provider credits. Do not claim either is keyless or unlimited.
+- The next code slice is pure A2A 1.0 Agent Card validation only: metadata, not execution. After that, add bounded HTTPS retrieval, owner pairing, and SendMessage/GetTask/CancelTask.
+
+### Next exact actions
+
+1. Poll PR #223 Android CI `50126637021` and process-death `50126636937`; fix any new exact-head source/test issue.
+2. Implement and test the pure A2A Agent Card parser on PR #221's branch, without adding an SDK or network behavior.
+3. Keep the current Build380 debug APK available for owner testing; next artifact must be built from the latest exact head after A2A changes.
+4. Continue PR #211 FunctionGemma evaluation and hosted emulator diagnostics independently.
+5. Keep PR #210, #221 and #223 unmerged until exact-head gates, review and device acceptance are satisfied.
+6. Mirror the updated engineering state into the existing Dropbox Paper master and continuation handoffs; verify revisions after update.
+
+---
+
+## Agent interoperability research and Build380 artifact checkpoint — 2026-12-17
+
+Owner requested deep research into connecting existing agents and using local/free resources. Full research and staged implementation plan:
+- `docs/research/2026-12-17-agent-interoperability-research.md`
+- `docs/superpowers/plans/2026-12-17-agent-interoperability-implementation-plan.md`
+
+Key outcome: use A2A for remote-agent task delegation; keep MCP for tools/resources; use Android AppFunctions only when the OS confirms caller privilege; use intents/deep links/Sharesheet for broad installed-app handoffs; add opt-in NSD discovery for local Ollama/OpenAI-compatible, MCP and A2A hosts; consider Termux RUN_COMMAND + ACP as an advanced opt-in connector; evaluate ADK Kotlin 2.0.0 without duplicating NOUS's policy/executor. No public remote agent or free tier is assumed free without current pricing/auth/egress verification. Galaxy S23 Ultra is not listed in current Gemini Nano 4 production support, so use runtime detection and fallback.
+
+### Build380 APK retrieval
+- Source: `4d4937f321f6f28086b5ff888f9475e3174c48a8`; Android run `50108339412`; artifact `17143677746`.
+- Artifact ZIP: 70,352,808 bytes; SHA-256 `e7e5b6da7febbf2440f7702413f565743886b103a0862e1811a5055b560e0940`.
+- Full Debug: `NOUS-v1.10.326-full-debug.apk`, package `com.aetherai.app`, versionCode 380, 51,916,086 bytes, SHA-256 `39df8840a71168a99a05c71196f1d98d2f2c044f9d0691f9966ed4ce8e20c2bf`.
+- Lite Debug: `NOUS-v1.10.326-lite-debug.apk`, package `com.aetherai.app.lite`, versionCode 380, 31,137,659 bytes, SHA-256 `6b98bc03867e0160a9493dae648086142f452d7226b2866d44c2af8e4c45d74c`.
+- Both debug APKs were extracted and ZIP-tested; hashes match CI metadata. Debug/test only. No independent apksigner or 16 KB alignment verification yet; no owner-device upgrade test yet.
+- Release Full/Lite builds assembled and passed R8/size checks but were signed with an ephemeral CI key and were not uploaded or owner-installable.
+
+### Current PR gates
+- PR #210 Build380: exact head `4d4937f321f6f28086b5ff888f9475e3174c48a8`; Android Full/Lite, process-death, docs hygiene and continuity all passed. Still open/unmerged; human approval and device gates remain.
+- PR #221 capability execution + Android intent bridge: exact head `f24cf28858eb17c13c0a29b79c7d36681c0d3e82`; Android CI run `50121082407`, process-death `50121082676`, docs `50121082431`, continuity `50121082622` all passed. Physical Maps/dialer/Clock acceptance and merge-order reconciliation remain.
+- PR #223 permission-safe SMS/Bluetooth: earlier Android run `50124494049` failed compile at `DeviceCapabilities.kt` around Bluetooth helper annotation ("This annotation is not repeatable"). Fix committed `1ebf1542c2abb270acdab5492829331cd6be7fd2`; verify exact-head CI and process-death before merge. Do not report PR #223 green yet.
+
+### Dropbox archive
+Previously approved folders: `/NOUS/Builds/APK/`, `/NOUS/Builds/Source-Archives/`, `/NOUS/Builds/Diagnostics/`. Prior filename pattern: `Build222-debug-APK-run588.zip`, `Build222-patched-source-run588.zip`, `Build222-diagnostics-run588.zip`. Archive the exact Build380 APK/source/diagnostics packages; supply-chain evidence has no separately approved folder convention yet.
+
+---
+
+
+## Android intent interoperability increment — 2026-12-17
+
+Forensic review found that DeviceCapabilities already wraps documented Android intents for dialer, Maps, Clock, SMS composer/direct SMS, settings and installed-app launching, while NousAgentToolRuntime registered only three tools (private notes, public web search and bounded source preview). The gap is registry integration, not a new Android intent framework.
+
+The first interoperability slice registers three host-owned tools through AndroidIntentCapabilityAdapter:
+- nous.android.maps.open — plain-text place/address query, trimmed, 1–160 characters, rejects control characters, never accepts an arbitrary URL.
+- nous.android.dialer.open — strict phone-number validation, opens ACTION_DIAL only, never places a call, and does not put the number in result output.
+- nous.android.clock.open — opens the alarm list only; does not create, modify or delete alarms.
+
+All three are free, read-only, owner-session gated by AgentToolRegistry, and use existing DeviceCapabilities wrappers. Chat verification checks that Android accepted the exact expected action. That proves the intent handoff, not that a user completed navigation or a call.
+
+Test-first specification was committed at 61ea4027f503fb2fd2304bce87d2b943ef71fd30. Production adapter and runtime wiring were committed at e0a119fdf58e6eb2981b1e4b0d16fa74c0740263. No local Gradle checkout is available in this session. PR #221 is stacked on PR #210, and the Android CI workflow only targets main, so the new adapter tests remain UNVERIFIED until PR #210 is integrated and this stack is retargeted to main.
+
+Explicitly excluded from this increment: direct calls, SMS read/send, contacts, settings writes, arbitrary package launch, document mutation, permission grants and background automation. Each needs a separate scoped risk, permission, approval and verification design.
+
+---
+# 2026-12-17 — Owner-approved capability execution roadmap and parallel development
+
+**Owner approval:** The owner explicitly approved the proposed project roadmap and authorized implementation of the Unified Capability Execution Bridge plus the sequenced interoperability, local intelligence, background reliability and product-completion workstreams. Continue independently; do not wait for one fix or CI lane to finish.
+
+## Build380 release checkpoint
+
+- Main remains `6c360b88e494770e09a364e6989e048a12eaa951`, Build378 / 1.10.324 / versionCode 378.
+- PR #210 branch `feature/unified-capability-catalog-20261216` exact head and continuity commit: `4d4937f321f6f28086b5ff888f9475e3174c48a8`; application code head before ledger commit: `f28d4eff7fd92d5c262d390c2e5c204aad9141ea`.
+- Android Full/Lite CI #4228, run `50108339412`, completed **success**. Process-death/no-replay #1419, run `50108339315`, completed **success**. Docs hygiene #1404, run `50108339471`, **success**. Continuity #1434, run `50108339357`, **success**.
+- CI artifacts: APK archive `17143677746`, diagnostics `17141877853`, source archive `17144485387`, supply-chain evidence `17143887384`. Artifact archive digest: `sha256:e7e5b6da7febbf2440f7702413f565743886b103a0862e1811a5055b560e0940`.
+- These exact-head checks validate the persistent model-download guide state and serialized transfer code. The previously delivered APKs predate these fixes; retrieve and verify the fresh APK archive before delivery. Physical-device download close/reopen/cancel verification is still required.
+- PR #210 remains open and unmerged; independent human approval, Context7/Penpot integration gates and owner device transfer acceptance remain outstanding.
+
+## Next engineering workstream — Unified Capability Execution Bridge
+
+New branch: `feature/unified-capability-execution-bridge-20261217`, based on PR #210 exact validated documentation head `4d4937f321f6f28086b5ff888f9475e3174c48a8`.
+
+The forensic review found existing implementations for `UnifiedCapabilityCatalog`, `CapabilityGapAnalyzer`, `AgentToolRegistry`, `AgentTaskPlanValidator`, `AgentTaskExecutor`, owner approval, provenance and idempotency. Do not build a second planner, catalog, permission manager or agent runtime.
+
+First implementation slice: a thin `UnifiedCapabilityExecutionBridge` re-resolves the exact requested capability at dispatch, accepts only a current READY built-in/native/device descriptor that exactly matches a registered handler, checks owner executability and arguments, then delegates a one-step plan to `AgentTaskExecutor`. The caller supplies approval and independent result verification. Remote MCP/A2A, provider and AppFunctions descriptors remain non-executable through this initial adapter until their own host-authored adapters are explicitly reviewed and tested.
+
+Design: `docs/superpowers/specs/2026-12-17-unified-capability-execution-bridge-design.md`.  
+Implementation plan: `docs/superpowers/plans/2026-12-17-unified-capability-execution-bridge.md`.
+
+## Product roadmap — approved
+
+1. **Capability execution bridge:** catalog-to-policy-to-trusted-executor-to-independent-verification.
+2. **Android and installed-app interoperability:** documented intents, Sharesheet, alarms/reminders, maps/navigation, supported app workflows and official APIs.
+3. **Permission and connection intelligence:** on-demand least-privilege permission requests, per-capability controls, scoped temporary grants and clear unavailable-state guidance.
+4. **MCP interoperability:** complete reviewed Context7/Penpot workflows, then add host-authored adapters for selected services; protocol/version/endpoint fingerprints and OAuth scopes remain pinned.
+5. **A2A collaboration:** discover approved agents, delegate bounded tasks, track async status/artifacts, enforce endpoint and data-sharing policy, verify results.
+6. **Local intelligence:** runtime-supported Android-managed inference, optional owner-approved local models, measured FunctionGemma tool selection and free fallback; no mandatory API keys or hidden paid routing.
+7. **Proactive background intelligence:** event-driven and scheduled work, WorkManager/lifecycle correctness, recovery, very low idle power, no continuous polling/model loop.
+8. **Product completion:** minimal conversation-first adaptive GUI, clear task/approval status, accessibility, Full/Lite size, memory/thermal/battery, signing and release acceptance.
+
+## Parallel lanes — do not serialize the whole project
+
+- Build380: retrieve fresh Full/Lite artifacts from run #4228; verify package/version/size/SHA/signing; archive to Dropbox; complete device download-flow test and PR #210 review gates.
+- Execution bridge: implement the approved first slice on the new branch using tests-first development.
+- FunctionGemma: investigate process-death run #1305 failure from PR #211, keep the experiment optional and separate.
+- Android AppFunctions: continue PR #212 device/permission probe; do not assume third-party AppFunctions execution permission.
+- MCP/A2A: protocol compatibility research and threat-model/test design; do not add dependencies or enable generic remote tool execution without a host adapter.
+- GUI and local AI: keep polishing and measuring independently without expanding first-run clutter or automatic model downloads.
+
+## Immediate next action
+
+Implement bridge tests and the narrow bridge on the new branch. Use exact-head GitHub Android CI and process-death runs as verification because this session has no local checkout/Gradle runner. After implementation, update this handoff and ledger with the exact code SHA, CI evidence and next action. Do not merge before review and all required gates.
+
+---
 # Build380 owner feedback — model-download navigation and persistent transfer controls — 2026-12-17
 
 **Owner device acceptance:** The owner installed Build380 Full and confirmed ordinary questions return answers. The owner also confirmed NOUS visibly reports its actions/recovery path, including agent rollbacks. This confirms ordinary Full Q&A on the owner's phone; optional Qwen3 local inference remains unverified.
@@ -386,111 +533,67 @@ Do not publish an APK until the current Build380 head passes and its artifacts, 
 - `AetherAI/BUILD380_CHANGELOG.md` (current candidate)
 
 
-## Latest verified Build380 checkpoint — 2026-12-17 18:50 UTC
-
-**Mainline:** `main` remains `6c360b88e494770e09a364e6989e048a12eaa951`, Build378 / 1.10.324 / versionCode 378. PR #210 remains open and unmerged.
-
-**Candidate:** PR [#210](https://github.com/rjmjr69/Nous/pull/210), branch `feature/unified-capability-catalog-20261216`, exact PR documentation/continuity head `4a8e173ef35acf1731d54c4b96a7434677533f20`; download-flow implementation `f28d4eff7fd92d5c262d390c2e5c204aad9141ea`.
-
-**Exact-head gates — all passed:** Android Full/Lite CI `50108339412` (#4228), process-death/no-replay `50108339315` (#1419), docs hygiene `50108339471` (#1404), continuity `50108339357` (#1434). Full/Lite tests, lint, APK assembly, release R8/size budgets, CycloneDX SBOM and OSV passed.
-
-**Retrieved and inspected APK artifact:** `17143677746`, archive 70,352,808 bytes, SHA-256 `e7e5b6da7febbf2440f7702413f565743886b103a0862e1811a5055b560e0940`. Both packages are versionName `1.10.326`, versionCode `380`, DEBUG_TEST_ONLY:
-- Full `com.aetherai.app`: 51,916,086 bytes; SHA-256 `39df8840a71168a99a05c71196f1d98d2f2c044f9d0691f9966ed4ce8e20c2bf`.
-- Lite `com.aetherai.app.lite`: 31,137,659 bytes; SHA-256 `6b98bc03867e0160a9493dae648086142f452d7226b2866d44c2af8e4c45d74c`.
-Diagnostics artifact `17141877853`; source archive `17144485387`; supply-chain evidence `17143887384`. These are test installers, not production-signed releases.
-
-**Owner acceptance:** Galaxy S23 Ultra Build380 Full ordinary Q&A and action/recovery reporting were confirmed by the owner. Optional Qwen3 local inference and the updated download-guide behavior remain unverified on-device.
-
-**Remaining gates:** physical test Back/Close during transfer, progress after guide close/reopen, Cancel and partial-file cleanup, and duplicate-download prevention; verify install/signature compatibility and 16 KB alignment; obtain independent human approval; archive APK/source/diagnostics/SBOM in Dropbox; then merge only after all gates and verify exact-main post-merge CI. Context7 compound-tool and Penpot inspection approval/fingerprint bindings remain required before production use.
-
-**Next action:** owner tests the Full APK transfer flow while engineering continues independent review, Dropbox artifact archiving and the separate Android permission-safety / capability-bridge workstreams. Do not call Build380 integrated until merged and exact-main CI passes.
+Android intent adapter design and implementation plan are recorded at docs/superpowers/specs/2026-12-17-android-intent-capability-adapter-design.md and Task 4 in docs/superpowers/plans/2026-12-17-unified-capability-execution-bridge.md. The adapter code commit is e0a119fdf58e6eb2981b1e4b0d16fa74c0740263; tests-first commit is 61ea4027f503fb2fd2304bce87d2b943ef71fd30. Android CI is pending because PR #221 is stacked on PR #210 and build.yml targets main only.
 
 
-## Owner-reported download panel exit defect — 2026-12-17 (latest)
+## Just-in-time Android permission readiness foundation — 2026-12-17
 
-Owner confirms Build380 Full works for ordinary questions, but the optional local-model download panel still stays visible with no usable exit. Treat the earlier download-guide dismissal work as **FAILED OWNER ACCEPTANCE**, not resolved.
+The typed NousCapabilityRegistry contains 17 capability descriptors; NousCapabilityAuthorizationPolicy and the encrypted grant store already enforce owner policy. A separate pure AndroidCapabilityReadinessResolver now distinguishes Android prerequisites from owner consent: READY, NEEDS_RUNTIME_PERMISSION, NEEDS_SPECIAL_SETTINGS_ACCESS, NEEDS_SYSTEM_BOUND_SERVICE, NEEDS_USER_SELECTION, MISSING_MANIFEST_DECLARATION and UNSUPPORTED_API. It reports exact missing permissions/settings action/rationale and per-action approval metadata but never prompts, opens Settings or grants access.
 
-Source correction: commit `c2e407f6a1ab7137e16eb1fd5d791261539f1a63` in `MainActivity.kt` adds a prominent top-right CLOSE control, explicitly prioritizes `showLocalModelGuideDialog` in the app-level Android BackHandler, retains Cancel download as a separate stop action, and explains that the transfer continues while NOUS remains open after closing the panel.
-
-The source correction is not yet validated. Require exact-head Full/Lite Android CI, process-death/no-replay, docs hygiene and continuity; retrieve a fresh Build380 APK; owner must install it and verify top-right CLOSE, Android Back, transfer continuation after closing, reopening/progress, and explicit Cancel/partial cleanup. Do not mark the bug fixed or owner-accepted before that device test.
-
-Latest code commit: `c2e407f6a1ab7137e16eb1fd5d791261539f1a63`. The subsequent changelog commit is `a5f9f20dfee6b539f0a1777a4c5f37d33ae34efd`; exact current PR head and CI runs must be refreshed after all documentation updates.
+Test-first contract: 23bef2c8f9218743e6b6cffea8cfdc2de21855b4. Implementation and plan/docs follow in this branch. The resolver is policy-only and not yet wired to a UI or live Android snapshot provider. Next: implement the host snapshot provider, add task-time contextual GUI prompts, and complete manifest-to-feature/distribution review. Do not introduce a first-launch permission sweep.
 
 
-## Follow-up correction and validation state — 2026-12-17 19:22 UTC
+## PR #221 Android interoperability and live permission readiness — 2026-12-17
 
-- Owner's latest feedback: Build380 Full Q&A works; the optional local-model download panel still has no usable exit and remains visible. Prior UI fix is not accepted.
-- Code correction: `c2e407f6a1ab7137e16eb1fd5d791261539f1a63` adds a top-right CLOSE action and gives the guide priority in the app-level BackHandler. Closing the panel leaves the download running while NOUS remains open; Cancel remains a separate explicit stop action.
-- Changelog and continuity ledger updated. First continuity run `50133915603` failed because the ledger used unsupported custom status labels and omitted exact-head fields. The state schema was repaired in commit `ce04ac12353c570455f2ddaacff933d7b4edbf6e`; a fresh continuity/docs run is required.
-- Android Full/Lite run `50133915691` and process-death run `50133915503` were in progress on the preceding PR head. Check the latest exact-head runs before any APK claim.
-- Required acceptance remains: fresh APK after this code change; owner verifies top-right CLOSE and Android Back while transfer is active, transfer continues after close, guide can reopen with progress retained, and Cancel removes the incomplete file. Do not call fixed before the physical-device retest.
+The owner-approved Unified Capability Execution Bridge is now an open main-target PR: https://github.com/rjmjr69/Nous/pull/221. The branch is `feature/unified-capability-execution-bridge-20261217`; current code/test head is `52dc137e23a6f77ae29a460638e945a66f197fb0`. PR #221 is independent of Build380 PR #210.
 
-## CI findings after AI interoperability research documentation — 2026-12-17
+Implemented on this branch:
+- Thin `UnifiedCapabilityExecutionBridge` reuses `AgentToolRegistry`, `AgentTaskExecutor`, owner approval, idempotency, checkpoints, cancellation and independent outcome verification.
+- Three bounded Android handoffs are registered: Maps search (plain text only), dialer (`ACTION_DIAL`, no call), and Clock alarm list (`ACTION_SHOW_ALARMS`, no alarm mutation).
+- A live on-demand Android access snapshot now reads manifest/runtime permission state, notification-listener and accessibility service state, package-install eligibility and coarse persisted URI-grant presence. It never requests permissions or grants NOUS owner consent.
+- `NousAgentToolRuntime.androidCapabilityReadinessSnapshot()` exposes task-time readiness for the typed capability registry.
 
-- Latest PR #210 source/docs head before this handoff note: `0153e27fb4e7df095113ec70b856e9ff7fd21885`.
-- Docs hygiene run `50136439594` (#1467) passed on `6affabf23772c19ac77e51423c657c77e62155b6`.
-- Android CI run `50136439631` (#4277) failed in the committed-source verification step before Gradle tests/build. Its source-tree/bootstrap checks passed, but the integrated continuity validator rejected `active_integration_candidate.checks[2..6].head_sha` because those fields still referenced stale `7c196b2` while the candidate checkpoint had advanced to `782b220`. Gradle tests, lint, APK assembly, SBOM and OSV were skipped. This is a documentation-ledger validation failure, not an observed Kotlin compile/test failure.
-- Continuity run `50136439596` (#1487) reported the same stale SHA mismatch. Commit `0153e27fb4e7df095113ec70b856e9ff7fd21885` aligns the five check entries to candidate checkpoint `6affabf23772c19ac77e51423c657c77e62155b6`.
-- Process-death run `50136439724` (#1470) was still running at the last observation; its job `154597169590` must be polled.
-- New exact-head CI after the ledger correction is required. No current-head Full/Lite build or fresh APK is verified. Do not use the older Build380 artifact as evidence for the download-panel fix or research update.
+Exact-head CI found and isolated two source-level compile defects on superseded head `887bbeda590e7c860abd8c5c607d8ce75280fc6f`: two unqualified Maps policy-limit references and an unavailable Android SDK constant for the notification-listener settings key. Commit `6e1f692943ed4b2bcfd72cf0e68c61c8b4a235ea` fixes both; `52dc137e23a6f77ae29a460638e945a66f197fb0` adds a regression assertion for the stable `enabled_notification_listeners` key.
 
-**Next action:** obtain fresh workflow runs for the corrected candidate, confirm continuity passes, then finish Full/Lite and process-death. Only after a successful current-head Android run should the Full/Lite artifacts be retrieved and inspected.
+Current exact-head Android CI run `50118459444` is pending and docs hygiene `50118459504` is queued on `52dc137e23a6f77ae29a460638e945a66f197fb0`. Process-death run `50118372698` is in progress on the preceding source head `6e1f692943ed4b2bcfd72cf0e68c61c8b4a235ea`; the latest 52dc137 change is test-only. Earlier failed run `50117525760` must remain recorded as a compile failure on the superseded head, not hidden or described as passing.
 
+The separate emulator-readiness PR #222 passed its shell-policy regression but its exact emulator job still failed after the emulator reported booted: Android Settings/Input services returned Broken pipe. Do not classify that as an app process-death assertion. Continue diagnosis independently.
 
-**Additional priority projects found:** Knotwork (Apache-2.0; local LiteRT-LM + typed pipeline graph + MCP + execution-side approval), PokeClaw (Apache-2.0; keyless Gemma 4 E2B local phone agent but Accessibility-based and latency-heavy), EdgeCat (Apache-2.0; LiteRT-LM planner/executor/evaluator, status note dated May 2026), Mobile Agent (MIT; WorkManager downloads with SHA-256/size/min-RAM catalog and MCP catalog fallback), and MCP-Phone-Use (self-hosted public HTTPS relay + Accessibility; test harness only). Full comparison and NOUS actions are in the research report. Knotwork and Mobile Agent are the highest-priority architecture/download references; no code import is approved.
+Next: verify current Full/Lite CI and process-death; then build one just-in-time permission explanation in chat (never a first-launch permission sweep), add device instrumentation for special access and selected URI state, audit manifest permissions, and extend interoperability with a Sharesheet adapter that previews exact outgoing data and requires owner confirmation. Device acceptance of Maps/dialer/Clock remains pending.
 
 
-## December 17 visual and continuity work
-- Owner feedback: GUI remains stale, bland and insufficiently fluid. This is now a first-class release requirement.
-- PR #210 now contains original Canvas-drawn Aether Sigil motion and custom navigation glyphs in CustomBrandGraphics.kt, plus idle welcome and Chat/Tasks/Search navigation replacements in MainActivity.kt. Exact commits: 0f1aaa4b724d113ca44311876474ab60e81c9956 and 6c843f52f19ae58dcbef9a3004ca537293af9440. Exact-head CI pending.
-- Added project-chat ingestion protocol/register. Future agents must distinguish complete transcript review from snippets and handoff summaries. Project chat threads are not guaranteed enumerable; full owner-exported Markdown/PDF is required for coverage.
-- Added OpenAI architecture research: Responses API / typed tool loop, Java SDK (no separately documented Android Kotlin SDK), Agents SDK/API patterns, Realtime ephemeral credentials and Apps SDK/MCP distinction. No API provider activated.
+## Current checkpoint — 2026-12-17 18:40 UTC
 
-## Build380 visual CI failure and correction — 2026-12-17
+### Verified Build380 APKs
 
-Exact visual source checkpoint `9146c33d035d3b80eb53211dcc6c3ba8128cf65d` failed Kotlin compilation in `CustomBrandGraphics.kt`: the `InfiniteTransition.animateFloat` extension was not imported. Source verification, repository bootstrap and signing setup passed; compilation failed before unit tests, lint, APK assembly, metadata, SBOM and Full/Lite artifacts. Android CI run `50140236781`; process-death run `50140237391` was still running at the time of this note. No APK was produced from this checkpoint. Add the missing Compose animation extension import, then rerun exact-head Full/Lite, process-death/no-replay, docs hygiene and continuity. Do not offer the prior Build380 artifact as containing this new visual work.
+A fresh Build380 1.10.326 versionCode 380 Full/Lite debug APK pair was retrieved from CI run 50121082407, artifact 17149445918, source head f24cf28858eb17c13c0a29b79c7d36681c0d3e82. Full is 51,932,470 bytes (SHA-256 61eb7793ee5abf4297cd85ddf39c66305bc1d2005f8c206d6490d8921047d4e0); Lite is 31,170,427 bytes (SHA-256 efc36c3430aec51292cbce978331b78670e33c70149efc17c1ed187bcc39e737). Exact-head Full/Lite tests, lint, R8, debug/release assembly, APK size gates, SBOM/OSV and process-death/no-replay passed. Release variants were ephemeral CI-signed and not uploaded; the downloadable archive contains debug APKs only. Owner device acceptance remains pending. Full debug update signature must not be assumed compatible with the owner's installed copy; Lite uses a separate package ID.
+
+### A2A and agent resource research
+
+Research is in docs/AGENT_INTEROPERABILITY_RESEARCH_2026-12-17.md. It evaluates Android AppFunctions, Android Computer Control, intents/Sharesheet, local Ollama/LM Studio/Open WebUI, MCP, A2A 1.0, AGNTCY Directory, Nearby Connections, NSD and managed on-device Agent APIs. NOUS already exposes a limited owner-controlled read-only AppFunctions surface. Android Computer Control is restricted to OEM-preloaded assistants holding ACCESS_COMPUTER_CONTROL and per-app consent; it is not an ordinary app integration route. AGNTCY discovers records; it does not provide free inference. Local Ollama/Open WebUI/LM Studio on an owner PC is the best optional no-cloud-key compute route.
+
+PR #221 commit 5f80c6ba83ba671ff332ee014230746f64be1b11 adds pure A2A 1.0 Agent Card parsing and tests. It is metadata-only: no network fetch, credentials, registration, cost authorization or execution. Current exact-head Android CI run 50127396977 and process-death run 50127397081 are in progress; docs hygiene 50127397077 and continuity 50127397090 passed. Do not call the A2A client integrated until transport, endpoint/DNS validation, pairing, authorization and task lifecycle are implemented and tested.
+
+### Parallel work
+
+- PR #211 FunctionGemma: original process-death run 49984411434 failed because the Android emulator's telephony/system process did not become ready; this was infrastructure timeout, not a FunctionGemma assertion. Ported the API 30 AOSP ATD process-death runner and bounded ADB/test scripts in commit 2984a5fd745a64425f7f08fa0e2e8ff113005ef4. Exact-head Android CI 50127768124 and process-death 50127768262 are running. FunctionGemma remains an optional Full-only tool selector; it is not an executor.
+- PR #223 permission safety: latest head 1ebf1542c2abb270acdab5492829331cd6be7fd2. Android Full/Lite 50127057773 and process-death 50127057810 are running; docs hygiene 50127057830 and continuity 50127057821 passed. Previous duplicate-annotation compile failure is superseded by the new head.
+- PR #221 A2A parser CI is running as above. Do not wait for one lane; continue separate adapter research and source review.
+
+### Next actions
+
+1. Poll PR #221 Android CI/process-death; fix parser or test failures without relaxing validation.
+2. Implement bounded Agent Card retrieval as a separate slice: 64 KiB cap, no redirects initially, short timeouts, HTTPS only, DNS/IP classification and pinning, no credentials during discovery, no unpaired private-network endpoints.
+3. Build owner-configured local Ollama/LM Studio/Open WebUI connection using existing OpenAI-compatible and MCP transports; test local auth and cost/egress display. Add NSD only after owner action and authenticated pairing.
+4. Poll PR #211 and #223; inspect exact logs and repair failures independently.
+5. Get owner device acceptance of the downloaded Build380 Full/Lite APK pair; then rebuild and retrieve a fresh APK after A2A parser integration if CI passes.
+6. PR #221 is still a large stacked integration over PR #210. PR #210 must merge first; do not merge #221 ahead of it. Independent review and owner device acceptance remain required.
 
 
-## December 17 visual-reference reconciliation
+## Protocol and Android capability research corrections — 2026-12-17
 
-Inspected all three Library GUI concepts. The intended visual direction is now Quiet Core + Quiet Signal: near-black OLED surface, a large original luminous glass orb, fluid cyan/teal/violet light, calm chat-first composition and stable navigation. Context Appears is used only for task-relevant suggestions, not a permanent card grid. The first thin Aether Sigil was replaced by a more substantial original fluid Aether Orb built from Compose Canvas paths and gradients. Source commit: ad175105755098fabce0c6625871a3bdc88039af. Exact-head CI is pending.
-
-
-### Shared identity treatment
-The Aether Orb is the single NOUS identity mark. Use a low-frequency animated treatment only on the visible idle welcome surface; use a static vector treatment in the app header, guest-session bar and small assistant identity surfaces. This avoids multiple concurrent animations while making the visual language consistent. A separate audit will replace remaining generic navigation/action symbols with NOUS-owned glyphs where they are part of the primary interface.
-
-
-## 2026-12-17 GUI research checkpoint
-
-
-## 2026-12-17 — human-perception research and visual direction (binding)
-
-Owner feedback supersedes the earlier "calm but restrained" visual execution: the existing GUI is still perceived as stale, bland and insufficiently fluid. Preserve the minimal interaction model, but increase the quality and personality of the visual system. Do not add more permanent controls or dashboard cards to achieve visual richness.
-
-### Research reviewed
-
-- Google Gemini's 2026 Neural Expressive visual language uses luminous gradients, a floating composer, rich answer layouts and a dynamic thinking state. Independent hands-on review praised the appearance and criticized burying functions in an overloaded combined menu and reported perceived lag. Sources: Android Authority, 2026-05-22, https://www.androidauthority.com/gemini-neural-expressive-android-app-hands-on-3668985/ ; Google's official presentation, https://www.youtube.com/watch?v=fQqDN-3dfB4 .
-- ChatGPT and Claude current Play Store listings were reviewed as references for conversation-first composition, rich content, voice and tool discovery. NOUS must not copy their branding or icons.
-- MobileHCI 2020 visual-saliency work studied 193 mobile UIs and 30 participants; expected placement, text and imagery influenced attention strongly, while color and size alone were weaker predictors. Video/presentation: https://www.youtube.com/watch?v=8Z0iLxUKUU4 .
-- Eye-tracking study on mobile app attention: https://link.springer.com/article/10.1007/s11571-021-09760-4 .
-- 2026 study on mobile animation and cognition/emotion found relevant dynamic stimuli can capture attention faster, but irrelevant motion distracts; transitions evoke different affective responses: https://www.tandfonline.com/doi/full/10.1080/10447318.2026.2630289 .
-- Nielsen Norman Group motion guidance: https://www.nngroup.com/articles/animation-duration/ . Motion should have a trigger and purpose, natural easing and duration, and respect accessibility.
-- 2026 mobile-display research found readability/comfort depend on screen luminance, ambient light and adaptation: https://library.imaging.org/ei/articles/38/10/HVEI-223 ; additional psychophysical study: https://onlinelibrary.wiley.com/doi/full/10.1002/col.22820 .
-
-### Binding design system: Aether Flow
-
-1. Keep the compact-phone home as one conversation surface. No permanent capability-card grid, provider chips, diagnostics dashboard or duplicate toolbars.
-2. Use a dark ink/graphite base with restrained deep-blue depth, cool cyan as the primary energy, violet as the secondary spectral edge, and tiny warm-white/amber glints only for focal highlights. Keep large text and reading surfaces low-glare and high contrast.
-3. Make NOUS identity original: custom vector Aether Sigil and a coherent hand-drawn glyph family. No stock icon packs, Material icons, emoji glyphs or copied competitor marks in branded identity/navigation.
-4. Motion has three intentional modes: IDLE (slow organic ribbon breathing and sparse glints), THINKING (one directional luminous current with a progress cue), RESULT (brief light convergence then settle). Never continuously animate the whole screen while the user reads.
-5. Transitions use continuity and spatial meaning: composer expands into voice/task modes; contextual sheets emerge from the initiating control; navigation transitions preserve orientation. Use short, eased transitions; avoid spring overshoot and long decorative travel.
-6. Reduce-motion/system animator-off must produce a complete static design. Avoid flashes, rapid hue cycling, parallax and high-frequency particles.
-7. Use motion to signal state, not to increase perceived waiting. The user must be able to read, copy, cancel, navigate and close without waiting for animation.
-8. Adapt using window size and accessibility settings; keep touch targets, font scaling, TalkBack semantics, contrast and keyboard behavior intact.
-
-### Current implementation checkpoint
-
-- PR #210 contains the original Aether Sigil and original Chat/Tasks/Search/More navigation glyphs.
-- Commit `f311892318eed90c92d547a670734268c15661c4` adds a slow, bounded organic ribbon morph (5.2 s ease-in-out, reverse) and softens the breathing cycle to 3.6 s. It bends the two original vector ribbons rather than rotating the entire mark. Existing 28 s orbit remains subtle. System animator disable remains honored.
-- This is a source-level visual enhancement, not a claim of successful compile, frame-time validation, or physical-device acceptance. Exact-head Full/Lite, process-death, docs and continuity gates must pass. Then inspect screenshots on the actual Galaxy S23-class test handset, especially at 360–400 dp width and larger font scale.
-- Generated concept reference is an exploratory mockup only; it is not a screenshot of the current APK and is not yet the final production layout.
+- AndroidX AppFunctions 1.0.0 is stable since 2026-11-18, but Android's platform AppFunctions overview still labels the platform integration experimental preview. Cross-app execution still requires privileged EXECUTE_APP_FUNCTIONS. Do not conflate library stability with ordinary third-party caller access.
+- The project pins Kotlin MCP SDK 0.16.0. Its release notes say SEP-2575 discovery types are present but not yet used by the SDK client/server. MCP 2026-07-28 removes the initialize/session handshake and adds per-request metadata/headers and MRTR. NOUS must not claim that current MCP client is 2026-07-28 compliant until protocol conformance tests pass; add a compatibility adapter only after tests.
+- Reuse existing NousEndpointDnsPolicy for A2A remote HTTP requests; remote A2A must not inherit the private-IP exception for user-configured custom providers. Local private endpoints require a separate owner-paired policy.
+- Android 17 / target SDK 37 local-network discovery requires ACCESS_LOCAL_NETWORK; Nearby Connections also requires Bluetooth/Wi-Fi permissions, explicit mutual acceptance and authentication. Keep discovery foreground and user-initiated to protect battery and privacy.
+- OpenRouter Free is not keyless: current free plan lists 25+ free models, four providers and 50 requests/day, with API account/key required. Hugging Face Inference Providers are not a reliable free default because free users have no included inference credits.

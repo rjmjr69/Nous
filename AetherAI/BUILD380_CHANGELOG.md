@@ -261,3 +261,78 @@ ChatTopBar now presents the ringless Aether Seed without an enclosing circular f
 - A later PR-head update superseded/cancelled the in-flight Android and process-death jobs before APK assembly and emulator completion. No APK artifact was produced by that attempt.
 - This changelog commit deliberately restarts exact-head Android validation after the GUI and continuity changes. Do not treat earlier Build380 APK artifacts as containing the Aether Seed header refinement.
 - Release remains blocked on Full/Lite unit tests, lint, R8, APK size/metadata, process-death/no-replay, review resolution and physical-device acceptance.
+
+## Owner-approved next product milestone — 2026-12-17
+
+The owner approved the staged NOUS roadmap and parallel work. The next engineering feature is the Unified Capability Execution Bridge, on branch `feature/unified-capability-execution-bridge-20261217`.
+
+The current source already contains the unified capability catalog, deterministic resolver, AgentToolRegistry, AgentTaskPlanValidator, AgentTaskExecutor, owner approval, provenance and durable idempotency. The bridge must reuse these authorities. Its first adapter is deliberately limited to exact current READY built-in/native/device registry tools; provider inference remains on the existing provider path, and MCP/A2A/AppFunctions/connected-service descriptors require their own reviewed host-authored adapters. Dispatch must re-resolve and compare exact IDs/registry metadata, check owner executability, validate arguments, use the task executor and require independent result verification.
+
+Design: `docs/superpowers/specs/2026-12-17-unified-capability-execution-bridge-design.md`. Plan: `docs/superpowers/plans/2026-12-17-unified-capability-execution-bridge.md`. Owner approval includes Android/installed-app interoperability, permission intelligence, MCP, A2A, local intelligence, low-power background operation and final GUI/release polish as sequenced roadmap workstreams.
+
+
+## Android intent interoperability increment — 2026-12-17
+
+Forensic review found that DeviceCapabilities already wraps documented Android intents for dialer, Maps, Clock, SMS composer/direct SMS, settings and installed-app launching, while NousAgentToolRuntime registered only three tools (private notes, public web search and bounded source preview). The gap is registry integration, not a new Android intent framework.
+
+The first interoperability slice registers three host-owned tools through AndroidIntentCapabilityAdapter:
+- nous.android.maps.open — plain-text place/address query, trimmed, 1–160 characters, rejects control characters, never accepts an arbitrary URL.
+- nous.android.dialer.open — strict phone-number validation, opens ACTION_DIAL only, never places a call, and does not put the number in result output.
+- nous.android.clock.open — opens the alarm list only; does not create, modify or delete alarms.
+
+All three are free, read-only, owner-session gated by AgentToolRegistry, and use existing DeviceCapabilities wrappers. Chat verification checks that Android accepted the exact expected action. That proves the intent handoff, not that a user completed navigation or a call.
+
+Test-first specification was committed at 61ea4027f503fb2fd2304bce87d2b943ef71fd30. Production adapter and runtime wiring were committed at e0a119fdf58e6eb2981b1e4b0d16fa74c0740263. No local Gradle checkout is available in this session. PR #221 is stacked on PR #210, and the Android CI workflow only targets main, so the new adapter tests remain UNVERIFIED until PR #210 is integrated and this stack is retargeted to main.
+
+Explicitly excluded from this increment: direct calls, SMS read/send, contacts, settings writes, arbitrary package launch, document mutation, permission grants and background automation. Each needs a separate scoped risk, permission, approval and verification design.
+
+
+## Just-in-time Android permission readiness foundation — 2026-12-17
+
+The typed NousCapabilityRegistry contains 17 capability descriptors; NousCapabilityAuthorizationPolicy and the encrypted grant store already enforce owner policy. A separate pure AndroidCapabilityReadinessResolver now distinguishes Android prerequisites from owner consent: READY, NEEDS_RUNTIME_PERMISSION, NEEDS_SPECIAL_SETTINGS_ACCESS, NEEDS_SYSTEM_BOUND_SERVICE, NEEDS_USER_SELECTION, MISSING_MANIFEST_DECLARATION and UNSUPPORTED_API. It reports exact missing permissions/settings action/rationale and per-action approval metadata but never prompts, opens Settings or grants access.
+
+Test-first contract: 23bef2c8f9218743e6b6cffea8cfdc2de21855b4. Implementation and plan/docs follow in this branch. The resolver is policy-only and not yet wired to a UI or live Android snapshot provider. Next: implement the host snapshot provider, add task-time contextual GUI prompts, and complete manifest-to-feature/distribution review. Do not introduce a first-launch permission sweep.
+
+
+## Android interop and live permission readiness compile repair — 2026-12-17
+
+The first exact-head PR #221 build found three Kotlin unresolved-reference diagnostics: two uses of the Maps query maximum lacked the policy object qualifier, and the Android compile SDK did not expose `Settings.Secure.ENABLED_NOTIFICATION_LISTENERS` as a constant. Fixed in `6e1f692943ed4b2bcfd72cf0e68c61c8b4a235ea` by qualifying the policy constant and using the stable Android secure-setting key string `enabled_notification_listeners`. Added a regression assertion in `52dc137e23a6f77ae29a460638e945a66f197fb0`. Exact-head Full/Lite CI is pending; the previous failure is not treated as a pass.
+
+The live permission snapshot provider is now called by `NousAgentToolRuntime.androidCapabilityReadinessSnapshot()`. It reads current prerequisites only and never requests permissions or creates owner grants. The task-time permission explanation UI and device instrumentation remain future work.
+
+
+## Agent interoperability research — 2026-12-17
+
+Research and implementation plan added:
+- `docs/research/2026-12-17-agent-interoperability-research.md`
+- `docs/superpowers/plans/2026-12-17-agent-interoperability-implementation-plan.md`
+
+The next NOUS evolution is interoperable specialist execution rather than adding a disconnected collection of agents. A2A will handle remote agent delegation; MCP remains the tool/resource bridge; Android AppFunctions/intents/Sharesheet cover on-device app handoffs; Android NSD can discover explicitly selected LAN model/agent hosts; Termux/ACP remains advanced opt-in; ADK Kotlin 2.0.0 is a POC candidate only. Every remote/local agent remains subordinate to NOUS owner policy, approval, cost/egress limits, task persistence and independent verification. Free tiers are not assumed permanent or free without validation. See the research doc for security, S23 Ultra limitations, implementation gates and references.
+
+
+## PR #221 integrated test candidate — 2026-12-17
+
+The Build380 versionCode 380 Full/Lite debug test APKs were built from the PR #221 merge ref. This is a test candidate, not a mainline release. Android Full/Lite CI and process-death/no-replay passed on PR head `f24cf28858eb17c13c0a29b79c7d36681c0d3e82`; docs hygiene and continuity passed as well. Each flavor ran 970 unit tests with zero failures/errors/skips.
+
+- Full debug: 51,932,470 bytes; SHA-256 `61eb7793ee5abf4297cd85ddf39c66305bc1d2005f8c206d6490d8921047d4e0`.
+- Lite debug: 31,170,427 bytes; SHA-256 `efc36c3430aec51292cbce978331b78670e33c70149efc17c1ed187bcc39e737`.
+- Artifact `17149445918`; diagnostics/provenance `17149555731`; workflow run `50121082407`.
+- VersionName `1.10.326`, versionCode `380`. Debug builds are not production-signed; release variants were size-checked but not delivered in this archive.
+
+Owner-device acceptance remains pending. The A2A/agent interoperability research is documented separately; this candidate does not yet contain a working A2A network client or local Ollama/LM Studio pairing.
+
+
+## Fresh Build380 artifact — exact-head evidence
+
+The uploaded artifact 17149445918 from run 50121082407 contains Full/Lite debug APKs built from PR #221 head f24cf28858eb17c13c0a29b79c7d36681c0d3e82. VersionName 1.10.326, versionCode 380. Full: 51,932,470 bytes, SHA-256 61eb7793ee5abf4297cd85ddf39c66305bc1d2005f8c206d6490d8921047d4e0. Lite: 31,170,427 bytes, SHA-256 efc36c3430aec51292cbce978331b78670e33c70149efc17c1ed187bcc39e737. Archive SHA-256 a8477d30e747ae69a52c7422ce0bd1743b4c5d5231a4a5ef0d2000ebba5e7998. Full/Lite unit tests, lint, R8, debug/release assembly, size gates, SBOM/OSV and process-death/no-replay passed. Release outputs were signed with an ephemeral CI key and are not uploaded; only debug APKs are owner-testable from this artifact. Device acceptance remains pending.
+
+## A2A Agent Card validation increment — 2026-12-17
+
+Commit 5f80c6ba83ba671ff332ee014230746f64be1b11 adds a pure Kotlin A2A 1.0 public Agent Card parser and adversarial unit tests. It validates bounded JSON, HTTPS/same-origin interface URLs, JSONRPC 1.0, bounded skill metadata and declared security scheme references. Signature presence is explicitly unverified; cost is not proven free; execution is not authorized. No network or credential flow is included. Exact-head Android CI 50127396977 and process-death 50127397081 are in progress; docs hygiene and continuity passed. Next slice must separately implement bounded HTTPS retrieval and DNS/SSRF protections before pairing or execution.
+
+
+## A2A Agent Card HTTPS fetcher CI repair — 2026-12-17
+
+Added metadata-only A2A 1.0 Agent Card validation and bounded HTTPS retrieval. The fetcher reuses OkHttp and the existing DNS policy; disables redirects, cookies, system proxy and automatic retries; limits time and response bytes; rejects private/mixed DNS answers; and does not send credentials or execute remote tasks.
+
+The first exact-head CI attempt caught MockWebServer 5 API mismatches in the new tests. The tests now use the current MockWebServer 5 API (one-argument useHttps, close, and request headers). The non-null OkHttp response-body warning was also removed. Exact-head Full/Lite and process-death checks must pass before this increment is accepted.

@@ -56,7 +56,7 @@ class NousEndpointDnsPolicyTest {
 
     @Test
     fun rejectsLinkLocalSharedAndDocumentationIpv4Ranges() {
-        listOf("169.254.1.1", "100.64.0.1", "192.0.2.1", "198.18.0.1", "198.51.100.1", "203.0.113.1", "224.0.0.1").forEach {
+        listOf("169.254.1.1", "100.64.0.1", "192.0.2.1", "192.88.99.1", "198.18.0.1", "198.51.100.1", "203.0.113.1", "224.0.0.1").forEach {
             assertThrows(UnknownHostException::class.java) {
                 NousEndpointDnsPolicy.validateResolvedAddresses(it, "custom", listOf(address(it)))
             }

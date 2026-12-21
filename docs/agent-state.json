@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T20:14:00Z",
+  "updated_at_utc": "2026-12-21T18:24:08.529Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -23,7 +23,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
+    "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -35,7 +35,7 @@
       "artifact_id": "16956102362",
       "note": "Exact-main push CI passed source verification, Full/Lite unit tests, lint, R8 release minification, APK assembly, size checks, SBOM and OSV on d0370f8. Application identity remains Build378 / 1.10.324 / versionCode 378 / app source b3f969c62f8faea92257b52856cb43a7dbda673f."
     },
-    "note": "Live main 6c360b88e494770e09a364e6989e048a12eaa951 remains Build378 / 1.10.324 / versionCode 378. Latest verified mainline Android CI is run 49701934173 on source d0370f8 with artifact 16956102362. Build380 remains unmerged."
+    "note": "Main remains Build378 at 40a2357c6f42c8086fbd89515502a6fa19c1250c. Build380 remains the protected working baseline; PR #221 is stacked on PR #210 to preserve the Build380 GUI, keyless setup and capability catalog while adding the owner-approved execution bridge."
   },
   "active_integration_candidate": {
     "pr": 210,
@@ -754,7 +754,7 @@
     "Independent human approval is required before merge.",
     "Do not merge PR #207 separately; it is consolidated into PR #210."
   ],
-  "next_action": "Poll the current Full/Lite Android CI and process-death emulator jobs to completion; if both pass, download and inspect the exact-head APK artifacts, then continue branch-by-branch reconciliation and review cleanup.",
+  "next_action": "Resolve the remaining PR #221-to-#210 mergeability gate, validate the stacked capability bridge on the Build380 source, then reconcile current mainline and port Build395 model-acceptance repairs without replacing Build380 behavior.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -894,7 +894,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Poll the current Full/Lite Android CI and process-death emulator jobs to completion; if both pass, download and inspect the exact-head APK artifacts, then continue branch-by-branch reconciliation and review cleanup.",
+  "next": "Finish PR #221 as a stacked extension of PR #210; only merge after exact-head Full/Lite, process-death, docs hygiene, continuity and independent review. Then reconcile current main and integrate Build395 model-acceptance fixes plus the remaining GUI/permission-safety work.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -976,6 +976,182 @@
       "started_at": "2026-12-17T20:08:42Z",
       "last_checked_at": "2026-12-17T20:12:00Z",
       "next_action": "Poll emulator process-death/no-replay result."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50121082407",
+      "branch": "feature/unified-capability-execution-bridge-20261217",
+      "head_sha": "f24cf28858eb17c13c0a29b79c7d36681c0d3e82",
+      "pr": 221,
+      "workflow": "NOUS Android CI — committed source",
+      "job_ids": [
+        "154543108573"
+      ],
+      "status": "success",
+      "conclusion": "success",
+      "started_at": "2026-12-17T18:02:37Z",
+      "last_checked_at": "2026-12-17T18:35:00Z",
+      "next_action": "Retrieve and verify PR #221 test APK artifacts."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50121082676",
+      "branch": "feature/unified-capability-execution-bridge-20261217",
+      "head_sha": "f24cf28858eb17c13c0a29b79c7d36681c0d3e82",
+      "pr": 221,
+      "workflow": "NOUS Android agent process-death recovery test",
+      "job_ids": [
+        "154543183572"
+      ],
+      "status": "success",
+      "conclusion": "success",
+      "started_at": "2026-12-17T18:02:37Z",
+      "last_checked_at": "2026-12-17T18:35:00Z",
+      "next_action": "Retain exact-head process-death pass as release evidence."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50121082431",
+      "branch": "feature/unified-capability-execution-bridge-20261217",
+      "head_sha": "f24cf28858eb17c13c0a29b79c7d36681c0d3e82",
+      "pr": 221,
+      "workflow": "Docs hygiene",
+      "job_ids": [
+        "154543107953"
+      ],
+      "status": "success",
+      "conclusion": "success",
+      "started_at": "2026-12-17T18:02:37Z",
+      "last_checked_at": "2026-12-17T18:35:00Z",
+      "next_action": "Retain exact-head docs hygiene pass."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50121082622",
+      "branch": "feature/unified-capability-execution-bridge-20261217",
+      "head_sha": "f24cf28858eb17c13c0a29b79c7d36681c0d3e82",
+      "pr": 221,
+      "workflow": "NOUS Agent Continuity Gate",
+      "job_ids": [
+        "154543108541"
+      ],
+      "status": "success",
+      "conclusion": "success",
+      "started_at": "2026-12-17T18:02:37Z",
+      "last_checked_at": "2026-12-17T18:35:00Z",
+      "next_action": "Retain exact-head continuity pass."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50126637021",
+      "branch": "feature/android-permission-safety-sms-flow-20261217",
+      "head_sha": "326b93758013c82054094c735fdd260863e5f35c",
+      "pr": 223,
+      "workflow": "NOUS Android CI — committed source",
+      "job_ids": [
+        "154562625683"
+      ],
+      "status": "in_progress",
+      "conclusion": null,
+      "started_at": "2026-12-17T18:29:35Z",
+      "last_checked_at": "2026-12-17T18:35:00Z",
+      "next_action": "Poll exact-head Full/Lite build; inspect any new compile or test failure."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50126636937",
+      "branch": "feature/android-permission-safety-sms-flow-20261217",
+      "head_sha": "326b93758013c82054094c735fdd260863e5f35c",
+      "pr": 223,
+      "workflow": "NOUS Android agent process-death recovery test",
+      "job_ids": [
+        "154562669612"
+      ],
+      "status": "in_progress",
+      "conclusion": null,
+      "started_at": "2026-12-17T18:29:35Z",
+      "last_checked_at": "2026-12-17T18:35:00Z",
+      "next_action": "Poll process-death/no-replay on the corrected PR #223 head."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50126637342",
+      "branch": "feature/android-permission-safety-sms-flow-20261217",
+      "head_sha": "326b93758013c82054094c735fdd260863e5f35c",
+      "pr": 223,
+      "workflow": "Docs hygiene",
+      "job_ids": [
+        "154562624260"
+      ],
+      "status": "success",
+      "conclusion": "success",
+      "started_at": "2026-12-17T18:29:35Z",
+      "last_checked_at": "2026-12-17T18:35:00Z",
+      "next_action": "Retain exact-head docs hygiene pass."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50126636866",
+      "branch": "feature/android-permission-safety-sms-flow-20261217",
+      "head_sha": "326b93758013c82054094c735fdd260863e5f35c",
+      "pr": 223,
+      "workflow": "NOUS Agent Continuity Gate",
+      "job_ids": [
+        "154562624322"
+      ],
+      "status": "success",
+      "conclusion": "success",
+      "started_at": "2026-12-17T18:29:35Z",
+      "last_checked_at": "2026-12-17T18:35:00Z",
+      "next_action": "Retain exact-head continuity pass."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50115361935",
+      "branch": "fix/process-death-emulator-adb-recovery-20261217",
+      "head_sha": "c802e2ee5e8e34d3038a26203ff8f014012fffe0",
+      "pr": 222,
+      "workflow": "NOUS Android agent process-death recovery test",
+      "job_ids": [
+        "154522958835"
+      ],
+      "status": "failure",
+      "conclusion": "failure",
+      "started_at": "2026-12-17T17:34:42Z",
+      "last_checked_at": "2026-12-17T18:35:00Z",
+      "next_action": "Continue diagnosing Settings/Input/phone service Broken pipe after emulator boot."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50130159895",
+      "branch": "feature/unified-capability-execution-bridge-20261217",
+      "head_sha": "af065db205100d285c263282170f4fbf0a29391c",
+      "pr": 221,
+      "workflow": "NOUS Android CI — committed source",
+      "job_ids": [
+        "154575257916"
+      ],
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-12-17T18:47:05Z",
+      "last_checked_at": "2026-12-17T18:55:00Z",
+      "next_action": "MockWebServer 5 test API mismatch fixed; exact-head rerun required."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50130159884",
+      "branch": "feature/unified-capability-execution-bridge-20261217",
+      "head_sha": "af065db205100d285c263282170f4fbf0a29391c",
+      "pr": 221,
+      "workflow": "NOUS Android agent process-death recovery test",
+      "job_ids": [
+        "154575067263"
+      ],
+      "status": "cancelled",
+      "conclusion": "superseded_by_repair_commit",
+      "started_at": "2026-12-17T18:47:05Z",
+      "last_checked_at": "2026-12-17T18:55:00Z",
+      "next_action": "Rerun process-death on the repaired exact head."
     }
   ],
   "deferred_workstreams": [
@@ -1674,5 +1850,175 @@
     "dropbox_no_us_folder_entries": 92,
     "dropbox_conversation_transcripts_found_by_name_search": 0,
     "note": "ChatGPT Library and Dropbox are separate storage surfaces; do not add their counts together."
+  },
+  "active_android_interop_workstream": {
+    "branch": "feature/unified-capability-execution-bridge-20261217",
+    "test_first_commit": "61ea4027f503fb2fd2304bce87d2b943ef71fd30",
+    "implementation_commit": "e0a119fdf58e6eb2981b1e4b0d16fa74c0740263",
+    "status": "STACKED_ON_PR210_MERGE_CONFLICTS_BEING_RESOLVED",
+    "tools": [
+      "nous.android.maps.open",
+      "nous.android.dialer.open",
+      "nous.android.clock.open"
+    ],
+    "safety_invariants": [
+      "Maps plain text 1..160 chars; no URL input",
+      "Dialer ACTION_DIAL only; no direct call",
+      "Clock ACTION_SHOW_ALARMS only; no alarm mutation",
+      "No phone number or map query copied into result output",
+      "Existing AgentToolRegistry owner/guest gates retained",
+      "No new permissions or dependencies"
+    ],
+    "next": "After parser CI, implement separate bounded HTTPS retrieval and endpoint identity validation; proceed with Sharesheet and local endpoint connector in parallel.",
+    "design": "docs/superpowers/specs/2026-12-17-android-intent-capability-adapter-design.md",
+    "plan_task": "Task 4 in docs/superpowers/plans/2026-12-17-unified-capability-execution-bridge.md",
+    "compile_fix_commit": "6e1f692943ed4b2bcfd72cf0e68c61c8b4a235ea",
+    "regression_test_commit": "52dc137e23a6f77ae29a460638e945a66f197fb0",
+    "base_pr": 210,
+    "base_branch": "feature/unified-capability-catalog-20261216"
+  },
+  "active_permission_readiness_workstream": {
+    "branch": "feature/unified-capability-execution-bridge-20261217",
+    "tests_first_commit": "23bef2c8f9218743e6b6cffea8cfdc2de21855b4",
+    "status": "STACKED_ON_PR210_PENDING_EXACT_HEAD_VALIDATION",
+    "design": "docs/superpowers/specs/2026-12-17-android-permission-readiness-design.md",
+    "plan_task": "Task 5 in docs/superpowers/plans/2026-12-17-unified-capability-execution-bridge.md",
+    "next": "Connect readiness to contextual chat permission explanations after device test. Keep the SMS/Bluetooth permission cleanup on independent PR #223; do not merge until its exact-head Full/Lite and process-death checks pass.",
+    "live_snapshot_provider": "AetherAI/app/src/main/java/com/aetherai/app/data/AndroidCapabilityAccessSnapshotProvider.kt",
+    "runtime_api": "NousAgentToolRuntime.androidCapabilityReadinessSnapshot()",
+    "implementation_commit": "6e1f692943ed4b2bcfd72cf0e68c61c8b4a235ea",
+    "tests": [
+      "AndroidCapabilityReadinessResolverTest",
+      "AndroidCapabilityAccessSnapshotProviderTest"
+    ],
+    "base_pr": 210
+  },
+  "parallel_ci": {
+    "emulator_reliability_pr": 222,
+    "emulator_reliability_head": "c802e2ee5e8e34d3038a26203ff8f014012fffe0",
+    "process_death_run_id": "50127397081",
+    "process_death_status": "in_progress",
+    "adb_policy_test": "PASS",
+    "pr221_base": "main",
+    "pr221_head": "5f80c6ba83ba671ff332ee014230746f64be1b11",
+    "docs_hygiene_run_id": "50127397077",
+    "docs_hygiene_status": "success",
+    "android_ci_status": "in_progress",
+    "emulator_reliability_run_id": "50115361935",
+    "android_ci_run_id": "50127396977",
+    "prior_compile_failure_run_id": "50117525760",
+    "prior_compile_failure_head": "887bbeda590e7c860abd8c5c607d8ce75280fc6f",
+    "prior_compile_failure_summary": "Kotlin unresolved references for unqualified MAX_MAP_QUERY_CHARS and Settings.Secure.ENABLED_NOTIFICATION_LISTENERS; fixed in 6e1f692 and regression test added in 52dc137.",
+    "process_death_head": "6e1f692943ed4b2bcfd72cf0e68c61c8b4a235ea",
+    "emulator_reliability_status": "FAILED_EMULATOR_SYSTEM_SERVICE_BROKEN_PIPE",
+    "emulator_reliability_note": "ADB reconnect policy unit tests passed; exact-head emulator run still failed after boot because Android Settings/Input services returned Broken pipe. This is a separate emulator/runtime reliability issue, not an application assertion failure.",
+    "pr223": 223,
+    "continuity_run_id": "50127397090",
+    "continuity_status": "success",
+    "pr223_head": "326b93758013c82054094c735fdd260863e5f35c",
+    "pr223_android_ci_run_id": "50126637021",
+    "pr223_android_ci_status": "in_progress",
+    "pr223_process_death_run_id": "50126636937",
+    "pr223_process_death_status": "in_progress",
+    "pr223_docs_hygiene_run_id": "50126637342",
+    "pr223_docs_hygiene_status": "success",
+    "pr223_continuity_run_id": "50126636866",
+    "pr223_continuity_status": "success",
+    "agent_interop_research": "docs/AGENT_INTEROPERABILITY_RESEARCH_2026-12-17.md",
+    "a2a_design": "docs/superpowers/specs/2026-12-17-a2a-agent-card-validation-design.md",
+    "a2a_plan": "docs/superpowers/plans/2026-12-17-a2a-agent-card-validation.md"
+  },
+  "pr_test_artifact": {
+    "pr": 221,
+    "branch": "feature/unified-capability-execution-bridge-20261217",
+    "pr_head": "f24cf28858eb17c13c0a29b79c7d36681c0d3e82",
+    "workflow_run_id": "50121082407",
+    "workflow_source_commit": "5de7736b8d5b4dfc0ebc2c4f15c4e89d71bdba6a",
+    "version_name": "1.10.326",
+    "version_code": 380,
+    "variant": "debug",
+    "artifact_id": "17149445918",
+    "diagnostics_artifact_id": "17149555731",
+    "full": {
+      "package": "com.aetherai.app",
+      "bytes": 51932470,
+      "sha256": "61eb7793ee5abf4297cd85ddf39c66305bc1d2005f8c206d6490d8921047d4e0"
+    },
+    "lite": {
+      "package": "com.aetherai.app.lite",
+      "bytes": 31170427,
+      "sha256": "efc36c3430aec51292cbce978331b78670e33c70149efc17c1ed187bcc39e737"
+    },
+    "test_results": {
+      "full": {
+        "tests": 970,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "lite": {
+        "tests": 970,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "release_apk_uploaded": false,
+    "device_acceptance": "PENDING"
+  },
+  "latest_test_apk": {
+    "build": "Build380",
+    "version_name": "1.10.326",
+    "version_code": 380,
+    "source_sha": "f24cf28858eb17c13c0a29b79c7d36681c0d3e82",
+    "branch": "feature/unified-capability-execution-bridge-20261217",
+    "pr": 221,
+    "workflow_run_id": "50121082407",
+    "workflow_run_number": 4236,
+    "process_death_run_id": "50121082676",
+    "artifact_id": "17149445918",
+    "archive_bytes": 70387719,
+    "archive_sha256": "a8477d30e747ae69a52c7422ce0bd1743b4c5d5231a4a5ef0d2000ebba5e7998",
+    "debug_only": true,
+    "owner_device_acceptance": "PENDING",
+    "full": {
+      "package": "com.aetherai.app",
+      "file": "NOUS-v1.10.326-full-debug.apk",
+      "bytes": 51932470,
+      "sha256": "61eb7793ee5abf4297cd85ddf39c66305bc1d2005f8c206d6490d8921047d4e0"
+    },
+    "lite": {
+      "package": "com.aetherai.app.lite",
+      "file": "NOUS-v1.10.326-lite-debug.apk",
+      "bytes": 31170427,
+      "sha256": "efc36c3430aec51292cbce978331b78670e33c70149efc17c1ed187bcc39e737"
+    },
+    "release_measurements": {
+      "full_bytes_rounded": "25 MiB",
+      "full_sha256": "cd468fdd7688365bd7e36cc6504b0ceb5a273d401bbd8a4f5e57650525448124",
+      "lite_bytes_rounded": "4.7 MiB",
+      "lite_sha256": "e600ac4628bc310b9981eff62d65c8058f21368d37990f29018cf28a41b78670",
+      "signing": "ephemeral CI-only; not uploaded"
+    }
+  },
+  "agent_interoperability_research": {
+    "document": "docs/AGENT_INTEROPERABILITY_RESEARCH_2026-12-17.md",
+    "status": "RESEARCH_COMPLETE_A2A_PARSER_CI_RUNNING",
+    "conclusions": [
+      "NOUS already exposes a small owner-controlled read-only AppFunctions surface; cross-app AppFunctions requires privileged execution permission.",
+      "Android Computer Control is preview-only for OEM-preloaded assistants with ACCESS_COMPUTER_CONTROL and per-app system consent; not a normal third-party integration.",
+      "Best optional no-cloud-key compute is an owner-hosted Ollama/LM Studio/Open WebUI server; local network connection needs explicit pairing/authentication.",
+      "MCP is tool/resource protocol; A2A 1.0 is delegated-agent protocol; AGNTCY Directory is a federated metadata discovery system, not free compute.",
+      "Nearby Connections supports encrypted offline P2P with both peers accepting; Android NSD is local service discovery only.",
+      "OpenRouter free variants require an API key and are capped at 20/minute and 50/day unless the account has purchased credits; Hugging Face free users have no included inference credits."
+    ],
+    "next": "Implement A2A retrieval with the existing DNS policy; audit Kotlin MCP SDK 0.16.0 protocol compatibility; build owner-paired local Ollama/LM Studio connection and optional Nearby/NSD discovery.",
+    "additional_findings": [
+      "Jetpack AppFunctions 1.0.0 stable since 2026-11-18; Android platform AppFunctions integration still experimental preview and cross-app caller requires EXECUTE_APP_FUNCTIONS.",
+      "Kotlin MCP SDK 0.16.0 release notes state SEP-2575 discovery types are not yet used by the SDK client/server; NOUS must test 2026-07-28 compatibility before claiming support.",
+      "Reuse NousEndpointDnsPolicy for remote A2A DNS/IP pinning; local private endpoints need a distinct owner-paired policy.",
+      "Android 17 / target SDK 37 local LAN discovery requires ACCESS_LOCAL_NETWORK; Nearby also requires runtime radio permissions and explicit mutual acceptance.",
+      "OpenRouter free tier requires account/API key and lists 25+ free models, 4 providers and 50 requests/day; Hugging Face free inference has no included credits."
+    ]
   }
 }

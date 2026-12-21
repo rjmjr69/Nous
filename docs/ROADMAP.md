@@ -28,6 +28,91 @@ No provider, Firebase project, API key, cloud billing, new permission or backend
 
 ---
 
+# Approved product roadmap — 2026-12-17
+
+**Owner decision:** The owner approved the complete staged roadmap and authorized parallel development. NOUS must progress across independent lanes rather than stopping when one defect, branch or CI run is pending.
+
+
+
+## Agent interoperability research checkpoint — 2026-12-17
+
+The owner asked for deep research into connecting existing agents online and on-device while using free resources. The research is recorded in `docs/research/2026-12-17-agent-interoperability-research.md` and the implementation sequence in `docs/superpowers/plans/2026-12-17-agent-interoperability-implementation-plan.md`.
+
+Key decisions:
+- A2A is the remote-agent delegation protocol; MCP remains the tool/resource protocol. Neither guarantees a free hosted agent directory.
+- Android AppFunctions, intents/deep links and Sharesheet are the native installed-app interoperability layer; privileged AppFunctions invocation is not assumed.
+- Add owner-managed A2A endpoints and local/LAN agent hosts. Use Android NSD's system picker on API 37+; avoid continuous scans and broad local-network access.
+- Termux RUN_COMMAND plus ACP is an optional advanced path for local command-line agents; it requires explicit Android and Termux configuration and strict script allowlisting.
+- Evaluate Google ADK Kotlin 2.0.0 as a model/agent adapter, not as a replacement for NOUS's existing owner policy and task executor.
+- Gemini Nano 4 is not listed for Galaxy S23 Ultra; runtime probe and fallback remain mandatory. Local LiteRT-LM and owner-controlled LAN model hosts are the dependable keyless options.
+- Free Only means local/no-fee or an explicitly verified free route; unknown billing, quota, credentials or egress is blocked.
+
+Continue all lanes in parallel: Build380 APK/device acceptance, PR #221 Android bridge, PR #223 permission safety, A2A discovery design, LAN model/agent connector, Termux/ACP evaluation and GUI/product hardening. Do not let one failing CI lane stop unrelated work.
+
+## Product objective
+
+NOUS is an install-and-use Android assistant and task-execution orchestrator. It should understand the owner's goal, identify the best legitimate capability, request only necessary permission/approval, perform the work and verify the result. Prefer on-device and free capabilities; no mandatory API keys, hidden paid routes, or automatic paid use. Keep setup visual and permission-based, minimize idle power and app footprint, and retain one simple conversation-first experience.
+
+## Approved feature sequence
+
+### 1. Unified Capability Execution Bridge — active next feature
+Connect the existing unified catalog to the existing trusted execution lifecycle. Re-resolve capabilities at dispatch; require exact IDs and current registry metadata; use host-authored adapters; enforce owner/session, permissions, cost, provenance, approval and idempotency; independently verify results. Initial slice supports only exact registered built-in native device tools. Other protocols remain explicitly unimplemented until dedicated adapters are reviewed.
+
+### 2. Android and installed-app interoperability — active increment
+
+The first host-owned adapters are Maps search (bounded plain text only), dialer (ACTION_DIAL only; no call placed), and Clock (alarm list only; no alarm mutation). They reuse DeviceCapabilities through AndroidIntentCapabilityAdapter, are free/read-only/owner-gated, and add no permissions or dependencies. SMS, contacts, settings writes and arbitrary app launches remain separately scoped future features.
+
+Use supported Android intents, Sharesheet, alarms/reminders, maps/navigation, deep links and official app APIs. Audit every manifest permission against a real feature and request permissions just in time. Do not assume privileged AppFunctions invocation is available to third-party apps.
+
+### 3. Permission and connection intelligence — policy foundation active
+
+A pure AndroidCapabilityReadinessResolver now distinguishes Android runtime permissions, special Settings access, system-bound services, user-selected URI grants, missing manifest declarations and unsupported API levels. It does not request permissions or grant owner authorization. Next add the live host snapshot provider and contextual task-time UI; never use a first-launch permission sweep.
+
+Detect missing access at task time; explain the reason; request minimum scope; support allow/deny per capability and temporary grants; detect revocation; never make first launch a permission dump.
+
+### 4. MCP interoperability
+Finish compound Context7 documentation and Penpot read-only inspection workflows. Add a reviewed service adapter only when endpoint, protocol version, tool fingerprint, auth scopes, data egress, cost and host execution behavior are pinned. Remote definitions are untrusted metadata, not executable code.
+
+### 5. A2A agent collaboration
+Implement approved agent discovery, Agent Cards, bounded task delegation, asynchronous task state, artifacts, cancellation, owner approval and result verification. Keep endpoint identity, HTTPS, DNS/private-network and payload/time bounds.
+
+### 6. Local intelligence and model routing
+Prefer Android-managed on-device inference when runtime-supported; retain optional owner-confirmed LiteRT-LM models; evaluate FunctionGemma as a tool selector rather than an executor; choose routes using device resources, task complexity, privacy, availability and cost. Preserve free-only defaults and fallback. No required API keys or silent model downloads.
+
+### 7. Proactive background intelligence
+Use event-driven signals and WorkManager/lifecycle mechanisms for approved work. Keep idle activity minimal, avoid continuous polling and resident model loops, and preserve process-death recovery and no-replay semantics.
+
+### 8. Product completion and release hardening
+Maintain minimal adaptive chat UI, progressive disclosure, clear task progress/approval and diagnostics; improve motion and polish; test accessibility, memory, battery, thermal and network use; keep Full/Lite sizes measured; verify signing, 16 KB compatibility, release provenance and owner-device acceptance.
+
+## Agent connection and free-resource implementation detail
+
+The owner-approved interoperability research is recorded in `docs/AGENT_INTEROPERABILITY_RESEARCH_2026-12-17.md`. Implement in this order:
+
+1. A2A 1.0 public Agent Card validation and direct URL/QR pairing; no remote execution until a host-authored adapter, owner connection grant and cost/auth policy are ready.
+2. Local Ollama/LM Studio through the existing OpenAI-compatible provider with explicit one-time pairing, authenticated LAN transport and task-scoped Android local-network permission.
+3. Expand MCP with reviewed server profiles and scoped OAuth; keep tool fingerprints and owner approvals.
+4. Optional AGNTCY directory lookup only after direct connection trust UX is proven.
+5. Evaluate ML Kit Agent API only on supported hardware and Android Computer Control only if NOUS obtains the required OEM/system privileges.
+
+Use protocols as transport and discovery, not as permission or trust systems. Remote metadata is untrusted; unknown cost fails closed in Free Only. Never scrape another app's logged-in AI session or silently consume its subscription. Local agent discovery is user-triggered, not continuous.
+
+## Cross-cutting engineering rules
+
+- Extend existing `UnifiedCapabilityCatalog`, `CapabilityGapAnalyzer`, `AgentToolRegistry`, `AgentTaskPlanValidator`, `AgentTaskExecutor`, `NousAgentToolRuntime`, provider adapters, MCP client, AppFunctions policy and encrypted stores.
+- Never create a second planner/executor/permission authority without a measured gap and explicit design review.
+- Model/agent output is untrusted; it cannot register handlers, grant permissions, approve paid use or self-certify task completion.
+- Read-only first; writes, messages, purchases, deletion and device-state changes require exact-scope approval and durable idempotency.
+- Unknown cost, endpoint, trust, data egress or outcome fails closed.
+- Keep optional model weights and service connections opt-in.
+- All code, directives, dependency, security, build-number and workflow changes must be documented.
+- Keep the Build380 release lane, execution bridge, Android integration, FunctionGemma evaluation, MCP/A2A research, GUI and local AI work moving in parallel.
+
+## Current next workstream
+
+See `docs/superpowers/specs/2026-12-17-unified-capability-execution-bridge-design.md` and `docs/superpowers/plans/2026-12-17-unified-capability-execution-bridge.md`. New branch: `feature/unified-capability-execution-bridge-20261217`.
+
+---
 # NOUS Roadmap v2 — Build System That Cannot Drift
 
 ## Live Build380 checkpoint — 2026-12-17 15:33 UTC
@@ -529,3 +614,23 @@ Removed `PromptTemplateLibrary.kt` after confirming its symbols had no productio
 ### Lean-core measurement checkpoint — 2026-12-17
 
 After the first five trims, production Kotlin files decreased from 130 to 127 and MainActivity decreased from 692,335 to 686,715 bytes. Removed files: quantum simulator, unused GitHub App Factory and unused PromptTemplateLibrary. Social integrations now use native sharing only. No direct runtime dependency was proven unused in the first pass. These figures measure source only; do not claim APK-size savings until Full/Lite R8 and artifact breakdowns are captured.
+
+
+## Phase 2 execution update — Android interoperability and permission intelligence (2026-12-17)
+
+PR #221 now carries the first implementation slice of the Unified Capability Execution Bridge. It reuses the existing task executor and registry rather than creating a parallel execution system. The initial registered Android handoffs are Maps plain-text search, dialer ACTION_DIAL and Clock SHOW_ALARMS; no call, alarm mutation, arbitrary package launch or data write is performed.
+
+The permission readiness foundation now includes a live Android snapshot provider and a task-time runtime API. The snapshot is descriptive only: it does not request runtime permissions, open Settings or create owner grants. The pure resolver continues to distinguish Android prerequisites from NOUS owner authorization. First-run permission sweeps remain prohibited.
+
+The first exact-head CI attempt exposed two compile defects; both were corrected, and a regression test was added for the notification-listener settings key. Current exact-head Full/Lite CI is pending on `52dc137e23a6f77ae29a460638e945a66f197fb0`. The earlier compile failure and separate emulator system-service failure are retained in the handoff; neither is misreported as a passing check.
+
+Next parallel work: contextual permission explanation UI, instrumentation for special Settings access and URI grants, manifest permission audit, Sharesheet adapter design/tests, plus continued Build380 artifact/device acceptance and FunctionGemma evaluation.
+
+
+## Agent resource discovery and A2A validation — 2026-12-17
+
+The full interoperability research matrix is recorded in [docs/AGENT_INTEROPERABILITY_RESEARCH_2026-12-17.md](AGENT_INTEROPERABILITY_RESEARCH_2026-12-17.md). It adds Android Computer Control, AppFunctions, AGNTCY Directory, local Ollama/LM Studio/Open WebUI, MCP, A2A, Nearby Connections, local NSD discovery and managed on-device agent APIs to the roadmap. The key platform constraint is that Android Computer Control is a preview for OEM-preloaded assistants with privileged ACCESS_COMPUTER_CONTROL and explicit per-app system consent; NOUS must not treat it as available to a normal Play-installed app. AGNTCY is a federated discovery registry, not a free compute pool; a local Directory setup requires a separate host/runtime and its own taxonomy model.
+
+PR #221 has added a pure A2A 1.0 Agent Card parser and adversarial unit tests in commit 5f80c6ba83ba671ff332ee014230746f64be1b11. It accepts only bounded metadata, a supported JSONRPC 1.0 interface, HTTPS and same-origin endpoint URLs; it reports authentication and signature presence but does not verify signatures, prove cost is free, obtain credentials, register tools or execute agents. Exact-head Android Full/Lite and process-death checks are running; docs hygiene and continuity have passed. No network retrieval is included yet.
+
+The Build380 Full/Lite debug APK pair from source head f24cf28 remains available for device testing; it predates the A2A parser. A fresh APK from the A2A parser head must be retrieved after its exact-head CI succeeds.

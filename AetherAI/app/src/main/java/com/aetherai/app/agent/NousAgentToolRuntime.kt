@@ -2,6 +2,11 @@ package com.aetherai.app.agent
 
 import android.content.Context
 import com.aetherai.app.data.ModelPreset
+import com.aetherai.app.data.AndroidCapabilityAccessSnapshotProvider
+import com.aetherai.app.data.AndroidCapabilityReadiness
+import com.aetherai.app.data.AndroidCapabilityReadinessResolver
+import com.aetherai.app.data.NousCapabilityId
+import com.aetherai.app.data.DeviceCapabilities
 import com.aetherai.app.data.OwnerAccessController
 import com.aetherai.app.data.ProviderSpec
 import com.aetherai.app.data.ProviderToolDefinition
@@ -31,6 +36,17 @@ class NousAgentToolRuntime private constructor(
     private val localNoteStore: OwnerLocalNoteStore
 ) {
     fun currentOwnerSessionId(): String = ownerSessionIdProvider()
+
+    /**
+     * Reads live Android prerequisites for each registered NOUS capability at task time.
+     * This is descriptive only: it does not request permissions, open Settings, or grant authority.
+     */
+    fun androidCapabilityReadinessSnapshot(): List<AndroidCapabilityReadiness> {
+        val access = AndroidCapabilityAccessSnapshotProvider.snapshot(appContext)
+        return NousCapabilityId.values().map { capabilityId ->
+            AndroidCapabilityReadinessResolver.resolve(capabilityId, access)
+        }
+    }
 
     /**
      * Produces one host-owned, read-only capability view for planning and diagnostics.
@@ -81,6 +97,49 @@ class NousAgentToolRuntime private constructor(
                 McpCapabilityCatalogSource(mcpEntries)
             )
         ).snapshot()
+    }
+
+    /**
+     * Executes one exact catalog-selected built-in capability through the existing trusted task
+     * executor. The bridge re-resolves current metadata; this runtime supplies the owner gate and
+     * the app-owned approval inbox. The caller must independently verify the tool result.
+     */
+    suspend fun executeCapability(
+        requirement: CapabilityRequirement,
+        capabilityId: String,
+        arguments: Map<String, Any?>,
+        taskId: String,
+        stepId: String,
+        intent: String,
+        resultVerifier: AgentToolResultVerifier,
+        trustedIntent: AgentTrustedTaskIntent? = null,
+        onEvent: suspend (AgentExecutionEvent) -> Unit = {}
+    ): CapabilityExecutionOutcome {
+        val owner = currentOwnerSessionId().takeIf { hasOwnerTaskAccess() }.orEmpty()
+        val bridge = UnifiedCapabilityExecutionBridge(
+            catalogProvider = { capabilityCatalogSnapshot() },
+            registry = registry,
+            taskExecutor = taskExecutor
+        )
+        return bridge.executeSelected(
+            requirement = requirement,
+            capabilityId = capabilityId,
+            arguments = arguments,
+            ownerSessionId = owner,
+            taskId = taskId,
+            stepId = stepId,
+            intent = intent,
+            approvalRequester = AgentApprovalRequester { request ->
+                if (owner.isBlank() || currentOwnerSessionId() != owner || !hasOwnerTaskAccess()) {
+                    null
+                } else {
+                    approvalInboxController.requestApproval(request, owner)
+                }
+            },
+            resultVerifier = resultVerifier,
+            trustedIntent = trustedIntent,
+            onEvent = onEvent
+        )
     }
 
     val pendingApprovals: kotlinx.coroutines.flow.StateFlow<List<AgentApprovalRequest>>
@@ -316,6 +375,8 @@ class NousAgentToolRuntime private constructor(
                         "nous.fetch_source_preview" -> (result.output["finalUrl"] as? String)?.startsWith("https://", true) == true &&
                             !(result.output["excerpt"] as? String).isNullOrBlank() &&
                             (result.output["contentSha256"] as? String)?.matches(Regex("[a-fA-F0-9]{64}")) == true
+                        "nous.android.maps.open", "nous.android.dialer.open", "nous.android.clock.open" ->
+                            AndroidIntentCapabilityPolicy.isVerifiedLaunch(step.toolName, result)
                         else -> false
                     }
                 },
@@ -540,6 +601,13 @@ class NousAgentToolRuntime private constructor(
                         )
                     }
                 }
+            )
+
+            AndroidIntentCapabilityAdapter.register(
+                registry = registry,
+                openMapsSearch = { query -> DeviceCapabilities.openMapsSearch(appContext, query) },
+                openDialer = { number -> DeviceCapabilities.openDialer(appContext, number) },
+                openClock = { DeviceCapabilities.openClockApp(appContext) }
             )
 
             val approvalInbox = AgentApprovalInboxController(
