@@ -249,6 +249,26 @@ class LocalDeviceProviderTest {
     }
 
     @Test
+    fun newPromotionDoesNotTreatRejectedCandidateAsKnownGoodBackup() {
+        val directory = createTempDirectory("nous-model-rejected-replacement-").toFile()
+        try {
+            val target = File(directory, "starter.litertlm").apply { writeBytes(ByteArray(2048) { 1 }) }
+            val marker = File(directory, "starter.litertlm.activation-rejected").apply {
+                writeText("activation rejected")
+            }
+            val staged = File(directory, "starter.litertlm.download").apply { writeBytes(ByteArray(2048) { 2 }) }
+            val backup = File(directory, "starter.litertlm.previous")
+
+            assertTrue(com.aetherai.app.data.promoteVerifiedModelFile(staged, target, retainPreviousUntilAcceptance = true))
+            assertEquals(2, target.readBytes().first().toInt())
+            assertFalse(backup.exists())
+            assertTrue(marker.exists())
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
     fun promotionMarksCandidatePendingBeforeRetainingPreviousBackup() {
         val directory = createTempDirectory("nous-model-promotion-pending-").toFile()
         try {
