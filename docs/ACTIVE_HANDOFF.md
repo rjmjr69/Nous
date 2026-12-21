@@ -1,3 +1,8 @@
+
+
+## GUI + live journal visibility update — 2026-12-21
+
+Signal Loom's Jarvis card now uses the original Aether Sigil (static at rest) and reads actual remote-task journal counts from the encrypted owner-only store: active, needs-review/unknown-outcome, and completed. Guest/locked sessions receive an empty owner-scoped snapshot. The chat top-bar Aether Sigil now uses its existing finite 1.35-second entrance animation; it is not an infinite idle animation and respects Android's animator-duration setting. MainActivity's Work Center reads the journal only while owner mode is unlocked and guest mode is off. The coordinator still is not called from chat dispatch, so these counts remain zero until a host-approved remote delegation path is wired.
 # Parallel Jarvis + GUI implementation checkpoint — 2026-12-21
 
 **PR #281 latest source head at this checkpoint:** `5f4ced77738f538ccc5305444e84c31a17aa0104` on `fix/keyless-first-run-model-setup-20261221`, stacked on `feature/unified-capability-catalog-20261216` (PR #210). Not merged; exact-head validation still required.
