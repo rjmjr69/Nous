@@ -33,7 +33,7 @@ class LocalDeviceProviderTest {
         assertTrue(spec.isFreeTierDefault)
         assertTrue(!spec.requiresApiKey)
         assertTrue(ProviderCatalog.isModelFreeTier("local_device", "auto-local"))
-        assertFalse(ProviderCatalog.isModelFreeTier("local_device", "gemma-4-e2b-it"))
+        assertTrue(ProviderCatalog.isModelFreeTier("local_device", "gemma-4-e2b-it"))
     }
 
     @Test
