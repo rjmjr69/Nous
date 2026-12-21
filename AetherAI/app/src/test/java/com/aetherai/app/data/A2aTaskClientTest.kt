@@ -1,5 +1,6 @@
 package com.aetherai.app.data
 
+import android.content.Context
 import com.aetherai.app.OwnerDataAccessGate
 import java.net.InetAddress
 import java.util.concurrent.TimeUnit
@@ -20,7 +21,11 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 
+@RunWith(RobolectricTestRunner::class)
 class A2aTaskClientTest {
     private lateinit var server: MockWebServer
     private lateinit var client: OkHttpClient
@@ -96,11 +101,20 @@ class A2aTaskClientTest {
         return A2aAgentCardPolicy.parsePublicAgentCard(card, "https://agent.example.com:${server.port}/.well-known/agent-card.json")
     }
 
+    private fun pairingStore(profile: A2aAgentCardPolicy.AgentCardProfile, name: String): A2aAgentPairingStore {
+        val prefs = RuntimeEnvironment.getApplication().getSharedPreferences(name, Context.MODE_PRIVATE)
+        prefs.edit().clear().commit()
+        return A2aAgentPairingStore(RuntimeEnvironment.getApplication(), gate, prefs).also {
+            assertTrue(it.approve(profile, ownerConfirmed = true))
+        }
+    }
+
     @Test
     fun sendMessageUsesA2a10JsonRpcAndOnlySendsExplicitText() = runBlocking {
         val profile = profile()
-        val result = A2aTaskClient(gate, client).sendMessage(
-            profile, profile.cardSha256, "Research this public topic", true, bearerToken = "approved-token"
+        val store = pairingStore(profile, "a2a_task_send_pairing")
+        val result = A2aTaskClient(gate, store, client).sendMessage(
+            profile, "Research this public topic", true, bearerToken = "approved-token"
         )
         val request = server.takeRequest(1, TimeUnit.SECONDS)
         val body = JSONObject(request!!.body.readUtf8())
@@ -120,13 +134,14 @@ class A2aTaskClientTest {
     @Test
     fun getAndCancelUseExactRemoteTaskIdAndReportRemoteState() = runBlocking {
         val profile = profile()
-        val taskClient = A2aTaskClient(gate, client)
-        val fetched = taskClient.getTask(profile, profile.cardSha256, "task-42", true)
+        val store = pairingStore(profile, "a2a_task_status_pairing")
+        val taskClient = A2aTaskClient(gate, store, client)
+        val fetched = taskClient.getTask(profile, "task-42", true)
         val getRequest = server.takeRequest(1, TimeUnit.SECONDS)!!
         assertEquals("GetTask", JSONObject(getRequest.body.readUtf8()).getString("method"))
         assertEquals("task-42", fetched.taskId)
 
-        val cancelled = taskClient.cancelTask(profile, profile.cardSha256, "task-42", true)
+        val cancelled = taskClient.cancelTask(profile, "task-42", true)
         val cancelRequest = server.takeRequest(1, TimeUnit.SECONDS)!!
         assertEquals("CancelTask", JSONObject(cancelRequest.body.readUtf8()).getString("method"))
         assertEquals("TASK_STATE_CANCELED", cancelled.state)
@@ -135,20 +150,22 @@ class A2aTaskClientTest {
     @Test
     fun requiresOwnerUnlockExactCardFingerprintAndFreshEgressApproval() = runBlocking {
         val profile = profile()
-        val taskClient = A2aTaskClient(gate, client)
+        val store = pairingStore(profile, "a2a_task_owner_pairing")
+        val taskClient = A2aTaskClient(gate, store, client)
         val noEgress = runCatching {
-            taskClient.sendMessage(profile, profile.cardSha256, "hello", false)
+            taskClient.sendMessage(profile, "hello", false)
         }.exceptionOrNull()
         assertTrue(noEgress is IllegalArgumentException)
 
+        val changed = profile.copy(cardSha256 = "0".repeat(64))
         val changedCard = runCatching {
-            taskClient.sendMessage(profile, "0".repeat(64), "hello", true)
+            taskClient.sendMessage(changed, "hello", true)
         }.exceptionOrNull()
         assertTrue(changedCard is IllegalArgumentException)
 
         gate.ownerUnlocked = false
         val locked = runCatching {
-            taskClient.sendMessage(profile, profile.cardSha256, "hello", true)
+            taskClient.sendMessage(profile, "hello", true)
         }.exceptionOrNull()
         assertTrue(locked is IllegalStateException)
         assertNull(server.takeRequest(200, TimeUnit.MILLISECONDS))
@@ -158,7 +175,7 @@ class A2aTaskClientTest {
     fun authenticationRequiredCardRejectsMissingToken() = runBlocking {
         val profile = profile(requiresAuth = true)
         val error = runCatching {
-            A2aTaskClient(gate, client).sendMessage(profile, profile.cardSha256, "hello", true)
+            A2aTaskClient(gate, pairingStore(profile, "a2a_task_auth_pairing"), client).sendMessage(profile, "hello", true)
         }.exceptionOrNull()
         assertTrue(error is IllegalArgumentException)
         assertNull(server.takeRequest(200, TimeUnit.MILLISECONDS))
