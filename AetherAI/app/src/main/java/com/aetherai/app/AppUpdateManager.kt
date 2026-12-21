@@ -131,6 +131,9 @@ object AppUpdateManager {
         return obj.toString(2)
     }
 
+    internal fun isLitePackageName(packageName: String?): Boolean =
+        packageName?.split('.')?.any { it.equals("lite", ignoreCase = true) } == true
+
     fun parseManifestBody(
         body: String,
         sourceUrl: String,
@@ -148,7 +151,7 @@ object AppUpdateManager {
                 .find(tagName)?.groupValues?.get(1)?.toIntOrNull()
             val notes = jsonObj.optString("body", "GitHub Release $releaseVersionName").trim()
             val assets = jsonObj.optJSONArray("assets")
-            val expectedEdition = if (installedPackageName?.endsWith(".lite", ignoreCase = true) == true) "lite" else "full"
+            val expectedEdition = if (isLitePackageName(installedPackageName)) "lite" else "full"
             val eligibleAssets = mutableListOf<Triple<String, String, String>>()
             val matchingAssets = mutableListOf<Pair<String, String>>()
             if (assets != null) {
