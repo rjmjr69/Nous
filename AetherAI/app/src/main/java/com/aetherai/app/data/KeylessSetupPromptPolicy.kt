@@ -15,10 +15,15 @@ object KeylessSetupPromptPolicy {
         if (localModelAvailable || alreadyPrompted) return false
         return when (failure.providerId) {
             // Lite must explain why Nano is unavailable and direct the owner to Full.
-            "gemini_nano" -> failure.kind == ProviderFailureKind.UNSUPPORTED_CAPABILITY
+            "gemini_nano" -> isGeminiNanoUnavailable(failure)
             // Lite still needs an edition-specific explanation when local inference is requested.
             "local_device" -> failure.kind == ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE
             else -> false
         }
     }
+
+    private fun isGeminiNanoUnavailable(failure: ProviderException): Boolean =
+        failure.kind == ProviderFailureKind.UNSUPPORTED_CAPABILITY ||
+            (failure.kind == ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE &&
+                failure.message.orEmpty().contains("could not be initialized", ignoreCase = true))
 }
