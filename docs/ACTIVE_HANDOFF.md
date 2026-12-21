@@ -1,3 +1,32 @@
+## New isolated provider/agent pilot — 2026-12-21
+
+**Build:** 395  
+**Version:** 1.10.341  
+**Branch:** `feature/freeai-provider-build395`  
+**Base:** `integration/build394-validation` at `2a63838ed0eec8928a2a447cfa6fa230566e8b5e`  
+**Status:** In progress; not merged; exact-head CI pending.
+
+### FreeAI app-provider implementation
+- Added FreeAI OpenAI-compatible Chat Completions endpoint to `ProviderCatalog`.
+- Added three exact free Auto model IDs and a fail-closed Free Only allowlist.
+- Added the documented device authorization flow: begin device request, display verification URL/user code, poll with pending/slow-down/denial/expiry handling, test a short response, then return the credential to the existing encrypted provider vault.
+- Added a Connect FreeAI action in Settings; the API key text field is hidden for this provider. The owner must approve the matching code in their browser.
+- Added unit tests for device authorization state parsing and Free Only model classification.
+- No credentials have been issued or stored in this development session. No live FreeAI account connection or model response is claimed.
+
+### External development-agent connection
+- Added `docs/FREEAI_DEVELOPMENT_AGENT.md` with owner-controlled GitHub connection steps and strict isolated-branch/draft-PR boundaries.
+- The in-app FreeAI device connection is separate from FreeAI's GitHub repository authorization. The owner must connect GitHub to FreeAI in the FreeAI web account before the external coding agent can access NOUS.
+- FreeAI's policy says providers may receive prompts and some may train on them. Do not upload private user data, secrets, signing material, or unrestricted source until the owner reviews model-level data handling.
+
+### Safety boundaries
+- No changes to Build380, signing configuration, keystores, passwords, GitHub Actions secrets, or release credentials.
+- FreeAI is optional and does not replace Gemini, OpenRouter, Pollinations, or local providers.
+- FreeAI function/tool calling is not enabled in NOUS yet. It must be separately tested before NOUS exposes tool execution through this route.
+- Full/Lite tests, lint, R8, APK assembly, supply-chain checks and exact-head artifact inspection are still required.
+
+---
+
 ## Latest exact-head validation and independent review — 2026-12-20
 
 **PR #245:** https://github.com/rjmjr69/Nous/pull/245  
