@@ -1,0 +1,47 @@
+# Build395 independent-review remediation
+
+**Observed:** 2026-12-21T13:57:20.477Z  
+**Parent integration PR:** https://github.com/rjmjr69/Nous/pull/279  
+**Stacked remediation PR:** https://github.com/rjmjr69/Nous/pull/280  
+**Branch:** `fix/build395-review-findings`  
+**Branch head before this documentation checkpoint:** `74c24b2fd4d880f0872bfb89a6577ad0e8c27a00`  
+**Base:** PR #279 branch at `031135d1b861a0047c302d3a08722579df66afeb`  
+**State:** Source changes committed; draft stacked PR; exact-head validation pending.
+
+## Review findings fixed
+
+1. **Quoted cookie redaction:** The diagnostic redactor now handles JSON-quoted `Cookie` and `Set-Cookie` header names and quoted values, including arbitrary cookie names such as `sid`. Regression test added.
+2. **Conversation-copy truncation:** Conversation text is redacted without the diagnostic 48,000-character global cap. Provenance additions remain separately bounded; long conversation regression test added.
+3. **New Chat while replying:** The UI now calls the conversation-switch coordinator directly. That coordinator owns cancellation, join and persistence, avoiding the prior interrupt-then-switch guard race.
+4. **Tool provenance retention:** Stream message replacement carries forward completed tool outcomes; tool-loop failure exits return accumulated trace; a regression test covers a later incomplete provider stream.
+5. **Lite test identity:** Updater edition detection now recognizes package segment `lite` in both `com.aetherai.app.lite` and `com.aetherai.app.lite.test`; Full/Lite release/test identities are covered.
+6. **Release preview consistency:** Release workflow consumes the same `NOUS_DEV_KEYSTORE_BASE64` secret as build CI and validates actual test package/version suffixes, preserving side-by-side installation with Build380.
+7. **Penpot callback routing:** Runtime redirect URI now derives from `BuildConfig.APPLICATION_ID`, matching the existing `${applicationId}` manifest intent filter. Hosted client metadata branch `penpot-cimd-v3` advertises Full/Lite release/test redirect URIs; metadata commit `653b0e3fba8057fafa6232756687eace157d9b8b`.
+8. **Freebuff access boundary:** Documentation now limits use to manually supplied sanitized advisory packets. GitHub repository read/write integration is blocked unless the owner separately changes policy.
+9. **Local model recovery and fallback:** Saved model-path validation now runs after promotion-backup recovery. Deleting the selected model disables local fallback.
+10. **Local model concurrency/cancellation:** Starter initialization acquires the single-engine model lease. HTTP connection disconnect is registered for cancellation onset rather than job completion.
+11. **Unload status:** UI status reports Unloading immediately while native close is queued.
+12. **Conversation persistence test:** Cancellation test now asserts the save actually completed, not merely that it started.
+
+## Validation status
+
+Parent PR #279 exact-head evidence at `031135d1b861a0047c302d3a08722579df66afeb`:
+- Process-death/no-replay: success (run 50814393498).
+- Agent continuity: success (run 50814393564).
+- Docs hygiene: success (run 50814393464).
+- Full/Lite Gradle tests, lint, R8, APK assembly, SBOM/OSV: still running at this checkpoint (run 50814393510).
+- CodeRabbit: skipped by service review limit; no fresh CodeRabbit approval is claimed.
+- Copilot review: requested; no completed independent response recorded yet.
+
+The remediation branch has not yet been tested at its exact head. After PR #280 is merged into PR #279, all exact-head checks must rerun on the resulting PR #279 head. Inspect test reports, APK hashes, signer metadata, SBOM and OSV output. No Galaxy S23 acceptance is claimed.
+
+## Protected boundaries
+
+- Build380 and `main` remain untouched.
+- No production signing keys, secrets, provider credentials, Free Only behavior or owner permissions changed.
+- Freebuff did not receive repository access; no external coding-agent task or result is claimed.
+- The Penpot metadata update is limited to callback URI declarations for the existing public client; no token or secret material was added.
+
+## Next action
+
+Wait for PR #279 Full/Lite CI to finish. Inspect its diagnostics and process-death report. Then obtain a fresh review of PR #280, merge the stacked fixes into PR #279, reconcile the handoff/state ledger on the resulting head, and rerun all exact-head gates before any mainline merge.
