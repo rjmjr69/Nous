@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-21T14:01:07.841Z",
+  "updated_at_utc": "2026-12-21T14:02:31.274Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -43,7 +43,7 @@
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "code_repair_sha": "680a2928f5fe2ffa6d99635a32b51435574d0c37",
     "documentation_checkpoint_before_ledger_commit": "9134331e9b5c90a0d65563c5d6ba458529f8cd76",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_PENDING",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "purpose": "Consolidated Build395 candidate including model acceptance/retry repair and high-priority security, variant, trace, cancellation and UI review remediations.",
     "checks": [
       {
@@ -78,7 +78,7 @@
       "No Galaxy S23 acceptance is claimed until the owner tests the exact APK SHA.",
       "Keep Free Only, owner authorization, metered-data consent, provider credentials, signing and secrets unchanged."
     ],
-    "next_action": "PR #280 is now the consolidated main-target candidate and supersedes PR #279. Fetch its live head after this docs checkpoint; inspect exact-head Full/Lite, process-death, docs hygiene and continuity runs; resolve findings and merge only after all gates pass.",
+    "next_action": "The first PR #280 exact-head run failed continuity preflight because the candidate status value was not in the validator's allowed evidence-state enum. Set status to INTEGRATION_CANDIDATE_CHECKS_RUNNING; fetch the new head after this commit and rerun all exact-head checks.",
     "code_head_before_ledger_commit": "b4ee114b085395b1747576034b6bb5540fe956ac",
     "head_sha": "b4ee114b085395b1747576034b6bb5540fe956ac",
     "ahead_behind": {
@@ -486,7 +486,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Run exact-head validation on consolidated PR #280. Earlier PR #279 checks at SHA 031135d1b861a0047c302d3a08722579df66afeb passed process-death, docs hygiene and continuity; its Full/Lite run was still in progress. PR #279 is superseded and must not be merged separately. Merge PR #280 to main only after all exact-head tests and independent review pass.",
+  "next_action": "PR #280 exact-head preflight caught an invalid active_integration_candidate.status enum value. Corrected to INTEGRATION_CANDIDATE_CHECKS_RUNNING. Fetch the new live PR head and inspect rerun Full/Lite, process-death, docs hygiene and continuity checks; no Android Gradle tests ran in the failed preflight.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
