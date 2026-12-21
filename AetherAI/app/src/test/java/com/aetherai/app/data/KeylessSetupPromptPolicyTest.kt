@@ -84,10 +84,22 @@ class KeylessSetupPromptPolicyTest {
         )
     }
     @Test
-    fun liteRuntimeDoesNotOfferAnUnusableLocalModelDownload() {
-        assertFalse(
+    fun liteRuntimeStillExplainsUnsupportedNanoAndDirectsOwnerToFull() {
+        assertTrue(
             KeylessSetupPromptPolicy.shouldOfferLocalModelSetup(
                 failure("gemini_nano", ProviderFailureKind.UNSUPPORTED_CAPABILITY),
+                localRuntimeAvailable = false,
+                localModelAvailable = false,
+                alreadyPrompted = false
+            )
+        )
+    }
+
+    @Test
+    fun liteRuntimeDoesNotOfferLocalDeviceModelDownloadWithoutExecutionRuntime() {
+        assertFalse(
+            KeylessSetupPromptPolicy.shouldOfferLocalModelSetup(
+                failure("local_device", ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE),
                 localRuntimeAvailable = false,
                 localModelAvailable = false,
                 alreadyPrompted = false
