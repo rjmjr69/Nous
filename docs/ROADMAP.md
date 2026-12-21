@@ -1,3 +1,33 @@
+## Visual identity reset and continuity ingestion — 2026-12-17
+
+The owner reports the GUI remains stale, bland and non-fluid. PR #210 now includes an original animated Aether Sigil and original Canvas navigation glyphs. See GUI_RESEARCH_AND_DIRECTION.md for implementation and screenshot/device acceptance. PROJECT_CHAT_INGESTION_PROTOCOL.md and PROJECT_CHAT_INGESTION_REGISTER.md establish auditable history review; project chat threads are not guaranteed enumerable, so full owner-exported transcripts must be added to the project Library.
+
+## Binding NOUS interoperability decision — 2026-12-17
+
+[Decision 0001 — NOUS Interoperable Agent Orchestrator](decisions/0001-interoperable-agent-orchestrator.md) is ACCEPTED and binding across all branches. NOUS remains the single front-facing assistant and trusted orchestration/execution authority. Local/free-first; no consumer-app UI automation; no embedded secrets; no silent billing or paid fallback; explicit cloud-egress consent; external agents are untrusted proposers; all actions pass AgentToolRegistry/AgentTaskExecutor. Provider order and integration gates are defined in the decision record.
+
+The comparative scan of Knotwork, Mobile Agent, PokeClaw, EdgeCat, PalmClaw, Kiora, Jandal AI, Droy, MagicPhone, Mobilerun and MCP-Phone-Use is documented in [FREE_AI_BACKENDS_AND_CHATBOT_INTEROP_RESEARCH_2026-12-17.md](FREE_AI_BACKENDS_AND_CHATBOT_INTEROP_RESEARCH_2026-12-17.md). Use as architecture/test-pattern research only; no competing agent runtime or new external dependency is approved.
+
+## AI backend interoperability research checkpoint — 2026-12-17
+
+Research report: [Free AI Backends and Chatbot Interoperability](FREE_AI_BACKENDS_AND_CHATBOT_INTEROP_RESEARCH_2026-12-17.md).
+
+**Recommended architecture:** NOUS remains the only user-facing assistant and owns routing, task context, authorization, execution and verification. Model providers are replaceable collaborators. Do not automate consumer Gemini/ChatGPT app UIs or rely on private app endpoints.
+
+**Provider direction:**
+1. ML Kit GenAI / Gemini Nano via AICore where the handset runtime reports support (keyless/local; not guaranteed on Galaxy S23 / SM-S911U1).
+2. Existing LiteRT-LM open-weight route for offline/private inference (optional user-approved model download; no auto-download; tool calling remains manual and registry-mediated).
+3. Firebase AI Logic + Gemini Developer API on Spark as the preferred official cloud Gemini experiment (managed authorization and App Check, no API key embedded in APK; strict no-billing and data-egress gates).
+4. Optional OpenRouter free variants / Cloudflare Workers AI only with explicit owner account setup, free-model allowlists, hard quota ceilings and no shared credentials in APK.
+5. Optional owner-paired Ollama/LM Studio/llama.cpp host over a separately authorized private-LAN policy.
+6. ChatGPT consumer subscription is not a free API; OpenAI API billing is separate. No hidden UI automation.
+
+**Implementation sequence:** runtime-probe AICore; complete current Build380 provider/capability foundation; make an isolated Firebase AI Logic proof of concept behind AiProvider; measure LiteRT-LM on the actual handset; later evaluate paired LAN hosts and ADK Kotlin. Keep AppFunctions directionality clear: Gemini/system assistants may call authorized NOUS functions through Connected Apps; ordinary NOUS apps cannot assume privileged cross-app invocation.
+
+No provider, Firebase project, API key, cloud billing, new permission or backend was enabled by the research. All model tool calls remain proposals routed through AgentToolRegistry and the owner approval gates. Documentation-only commits on PR #210 require fresh exact-head validation.
+
+---
+
 # Approved product roadmap — 2026-12-17
 
 **Owner decision:** The owner approved the complete staged roadmap and authorized parallel development. NOUS must progress across independent lanes rather than stopping when one defect, branch or CI run is pending.
