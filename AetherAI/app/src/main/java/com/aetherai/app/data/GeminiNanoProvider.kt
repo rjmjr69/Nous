@@ -85,7 +85,7 @@ class GeminiNanoProvider : AiProvider {
                 else -> throw unavailable("Android AICore returned an unknown availability status.", IllegalStateException("Unknown FeatureStatus: $status"))
             }
 
-            val request = GeminiNanoRequestPolicy.buildRequest(history, options.systemPrompt)
+            val request = GeminiNanoRequestPolicy.buildRequest(history, options.systemPrompt, options.runtimeContext)
             var accumulated = ""
             try {
                 generativeModel.generateContentStream(request).collect { chunk ->
