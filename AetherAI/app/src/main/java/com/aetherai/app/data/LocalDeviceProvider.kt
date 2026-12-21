@@ -546,7 +546,7 @@ class LocalDeviceProvider(
 
             // 1. Check already-approved & configured path inside app storage
             val existing = existingConfiguredPath.trim()
-            if (existing.isNotBlank() && File(existing).let { it.exists() && it.length() > 1024L }) {
+            if (existing.isNotBlank() && File(existing).let { isModelActivationAccepted(it) && it.length() > 1024L }) {
                 val f = File(existing)
                 return@withContext AutoSetupOutcome(
                     autoConfigured = true,
@@ -848,10 +848,33 @@ class LocalDeviceProvider(
             }
         }
 
+        private const val ACTIVATION_REJECTED_SUFFIX = ".activation-rejected"
+
+        /**
+         * Records whether a model passed runtime initialization and smoke inference.
+         * Rejected candidates remain on disk for diagnosis/retry but are invisible to
+         * import inventory and automatic routing until a later activation succeeds.
+         */
+        fun markModelActivationRejected(modelFile: File): Boolean = runCatching {
+            require(isSupportedModelFileName(modelFile.name))
+            File(modelFile.absolutePath + ACTIVATION_REJECTED_SUFFIX).writeText("activation rejected")
+            true
+        }.getOrDefault(false)
+
+        fun markModelActivationAccepted(modelFile: File): Boolean = runCatching {
+            require(isSupportedModelFileName(modelFile.name))
+            val marker = File(modelFile.absolutePath + ACTIVATION_REJECTED_SUFFIX)
+            !marker.exists() || marker.delete()
+        }.getOrDefault(false)
+
+        fun isModelActivationAccepted(modelFile: File): Boolean =
+            modelFile.isFile && modelFile.length() > 0L &&
+                !File(modelFile.absolutePath + ACTIVATION_REJECTED_SUFFIX).exists()
+
         fun listImportedModels(context: Context): List<LocalModelFileInfo> {
             val dir = modelsDirectory(context)
             return dir.listFiles()
-                ?.filter { it.isFile && it.length() > 0L && (it.name.endsWith(".litertlm", true) || it.name.endsWith(".task", true)) }
+                ?.filter { isModelActivationAccepted(it) && (it.name.endsWith(".litertlm", true) || it.name.endsWith(".task", true)) }
                 ?.sortedByDescending { it.lastModified() }
                 ?.map { LocalModelFileInfo(name = it.name, absolutePath = it.absolutePath, sizeBytes = it.length()) }
                 .orEmpty()
@@ -859,7 +882,7 @@ class LocalDeviceProvider(
 
         fun resolveModelFilePath(context: Context, configuredPath: String, requestedModelId: String): String? {
             val direct = configuredPath.trim()
-            if (direct.isNotBlank() && File(direct).exists()) return direct
+            if (direct.isNotBlank() && isModelActivationAccepted(File(direct))) return direct
             val imported = listImportedModels(context)
             if (imported.isEmpty()) return null
             val cleanModel = requestedModelId.trim().lowercase()
