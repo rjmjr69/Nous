@@ -4517,28 +4517,55 @@ private fun NousApp(
             }
         }
     }
-    var pendingCodeExportContent by remember { mutableStateOf("") }
+    // Persist only a small cache-file path across Activity recreation; never put large code
+    // payloads in rememberSaveable/Bundle state.
+    var pendingCodeExportPath by rememberSaveable { mutableStateOf<String?>(null) }
     val codeExportFileLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { uri: Uri? ->
-        if (uri != null && pendingCodeExportContent.isNotEmpty()) {
-            runCatching {
-                val output = context.contentResolver.openOutputStream(uri)
-                    ?: error("Android could not open the selected destination.")
-                output.use { out -> out.write(pendingCodeExportContent.toByteArray(Charsets.UTF_8)) }
-                android.widget.Toast.makeText(context, "File saved successfully", android.widget.Toast.LENGTH_SHORT).show()
-            }.onFailure { err ->
-                error = err.message ?: "Could not save generated file."
+        val sourcePath = pendingCodeExportPath
+        pendingCodeExportPath = null
+        if (!sourcePath.isNullOrBlank()) {
+            val sourceFile = java.io.File(sourcePath)
+            if (uri != null) {
+                scope.launch {
+                    runCatching {
+                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            val cacheRoot = context.cacheDir.canonicalFile
+                            require(sourceFile.canonicalFile.parentFile == cacheRoot && sourceFile.isFile) {
+                                "The pending generated file is no longer available."
+                            }
+                            val output = context.contentResolver.openOutputStream(uri)
+                                ?: error("Android could not open the selected destination.")
+                            sourceFile.inputStream().use { input -> output.use { input.copyTo(it) } }
+                        }
+                    }.onSuccess {
+                        android.widget.Toast.makeText(context, "File saved successfully", android.widget.Toast.LENGTH_SHORT).show()
+                    }.onFailure { err ->
+                        error = err.message ?: "Could not save generated file."
+                    }
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        sourceFile.delete()
+                    }
+                }
+            } else {
+                scope.launch(kotlinx.coroutines.Dispatchers.IO) { sourceFile.delete() }
             }
         }
-        pendingCodeExportContent = ""
     }
     val saveCodeFile: (String, String) -> Unit = { language, code ->
         val extension = com.aetherai.app.data.CodeCanvasExporter.fileExtensionForLanguage(language, code)
-        pendingCodeExportContent = code
-        runCatching {
-            codeExportFileLauncher.launch("NOUS-${System.currentTimeMillis()}.$extension")
-        }.onFailure { err ->
-            pendingCodeExportContent = ""
-            error = err.message ?: "Could not open Android's file-save dialog."
+        scope.launch {
+            val sourceFile = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                java.io.File(context.cacheDir, "nous-code-export-${java.util.UUID.randomUUID()}.$extension")
+                    .apply { writeText(code, Charsets.UTF_8) }
+            }
+            pendingCodeExportPath = sourceFile.absolutePath
+            runCatching {
+                codeExportFileLauncher.launch("NOUS-${System.currentTimeMillis()}.$extension")
+            }.onFailure { err ->
+                pendingCodeExportPath = null
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { sourceFile.delete() }
+                error = err.message ?: "Could not open Android's file-save dialog."
+            }
         }
     }
     var busy by remember { mutableStateOf(false) }
