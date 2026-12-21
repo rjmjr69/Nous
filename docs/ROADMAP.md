@@ -1,3 +1,18 @@
+## 2026-12-21 — PR #279 crash-safe promotion ported into PR #280
+
+The latest consolidated Build395 source head is ca057d3c27f8f024878682abc2f0feb7ce094ca2 (documentation checkpoint after code checkpoint de377a56a65ec33f7933ebdab66440040acf0e4d). The branch comparison showed PR #279 had a newer model-promotion transaction that PR #280 had not inherited. Its essential state machine has now been ported and adapted:
+- Write a pending marker with previous/no-previous state before either rename.
+- Retain the prior accepted model until runtime smoke inference succeeds.
+- Recover marker-only and backup-file states after process death.
+- Never restore a rejected candidate as a known-good model.
+- Remove the rejection marker before consuming the backup, so interrupted rollback remains recoverable.
+- Require the exact candidate's final activation-rejected marker for the one-time smoke resolver; normal routing still excludes it.
+- Added regression tests for interruption before rename, no-previous recovery, retained backup, rejected candidate replacement, and exact candidate resolution.
+
+PR #280 already contains the OpenRouter free-router alias quota guard. PR #279 will remain open until the exact-head candidate validates and is merged. Previous CI is stale for this source head.
+
+---
+
 ## 2026-12-21 — Final review-repair source checkpoint
 
 Latest code checkpoint: '0751b1896113d83baccb52974de49814cecf6d1c'.
