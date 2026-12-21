@@ -717,3 +717,12 @@ PR #221 commit 5f80c6ba83ba671ff332ee014230746f64be1b11 adds pure A2A 1.0 Agent 
 
 **Status:** source edits committed to the follow-up branch; docs hygiene passed. Full/Lite Android CI and device verification are pending. Do not call this fixed until the acceptance gates pass.
 
+
+
+## 2026-12-21 — External capability discovery research and next action
+
+Research report: [EXTERNAL_CAPABILITY_SOURCES_RESEARCH_2026-12-21.md](EXTERNAL_CAPABILITY_SOURCES_RESEARCH_2026-12-21.md). New qualified discovery candidates: free-llm-api-hub, free-inference.dev, mcpHQ/awesome-mcp-servers and the official MCP registry; search research candidates WebSearchFree, RustXNG and SearXNG; Android inference comparison candidates EdgeDroid, PolyEngineInfer and the Android on-device PoC. Treat all as untrusted discovery sources, not runtime policy or proof of free access.
+
+Next implementation step: Phase A only — NOUS-owned pinned source manifest and inert JSON/schema parser with strict HTTPS host allowlist, size/time bounds, no redirects/private destinations, provenance/tier/freshness preservation, stale/conflict handling, and adversarial parser/URL tests. Keep providers and MCP tools disabled until separate official evidence, protocol, privacy and free-only gates pass. Search/extraction adapter research is prioritized ahead of adding more chat models. EdgeDroid remains benchmark-only; do not replace LiteRT-LM or alter Build380 without measured superiority.
+
+Live PR #281 head at research time: 10976ee458ee5da6c323a2ca9b7cc185a15a533c. Open/draft, stacked on PR #210. No exact-head CI, current APK artifact/signing validation, physical S23 acceptance or complete external-agent UI/dispatch integration is established. Preserve Build380; do not merge either PR without its own required gates/approval.
