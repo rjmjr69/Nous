@@ -25,3 +25,8 @@ A durable `A2aRemoteTaskJournal` and host-authored `A2aDelegationCoordinator` ar
 ## Validation and safety
 
 Exact-head Full/Lite tests, lint, APK assembly, R8/size, SBOM/OSV, process-death/no-replay and docs/continuity checks are required before acceptance. Physical-device testing is also required. Keep Build380 installed; do not overwrite it until signing continuity is proven.
+
+
+## Journal visibility and interface update
+
+The Signal Loom Work Center now shows active, owner-review/unknown-outcome, and completed remote-task counts read from `A2aRemoteTaskJournal`. MainActivity supplies those values only when the owner session is unlocked and guest mode is off. The Jarvis card uses the original Aether Sigil and a restrained gradient. The chat top-bar Aether Sigil uses the existing finite entrance animation; it is not an infinite idle animation and respects Android animator settings. This is a UI surface for journal visibility only: no remote task is yet dispatched from the chat tool loop.
