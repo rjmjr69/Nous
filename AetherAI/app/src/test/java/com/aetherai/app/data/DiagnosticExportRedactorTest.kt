@@ -94,6 +94,13 @@ Set-Cookie: refresh=third-secret; HttpOnly
     }
 
     @Test
+    fun callerCanRedactLongConversationWithoutApplyingDiagnosticTruncation() {
+        val conversation = "ordinary conversation ".repeat(3_000)
+        val safe = DiagnosticExportRedactor.redact(conversation, maxChars = Int.MAX_VALUE)
+        assertEquals(conversation, safe)
+    }
+
+    @Test
     fun enforcesTotalExportLimitAndMarksTruncation() {
         val safe = DiagnosticExportRedactor.redact("x".repeat(200), maxChars = 80)
         assertEquals(80, safe.length)
