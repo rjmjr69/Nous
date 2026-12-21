@@ -129,7 +129,7 @@ internal fun recoverModelPromotionBackup(target: File): Boolean {
     val parent = target.parentFile ?: return false
     val backup = File(parent, "${target.name}.previous")
     if (!backup.exists()) return true
-    val rejectedMarker = File(target.absolutePath + MODEL_MODEL_ACTIVATION_REJECTED_SUFFIX)
+    val rejectedMarker = File(target.absolutePath + MODEL_ACTIVATION_REJECTED_SUFFIX)
     if (rejectedMarker.exists()) {
         val rejectedTargetRemoved = !target.exists() || target.delete()
         if (!rejectedTargetRemoved || !backup.renameTo(target)) return false
@@ -875,6 +875,13 @@ class LocalDeviceProvider(
             require(isSupportedModelFileName(modelFile.name))
             File(modelFile.absolutePath + MODEL_ACTIVATION_REJECTED_SUFFIX).writeText("activation rejected")
             true
+        }.getOrDefault(false)
+
+        fun rejectModelActivationAndRestorePrevious(modelFile: File): Boolean = runCatching {
+            require(isSupportedModelFileName(modelFile.name))
+            val marker = File(modelFile.absolutePath + MODEL_ACTIVATION_REJECTED_SUFFIX)
+            if (!marker.exists()) markModelActivationRejected(modelFile)
+            recoverModelPromotionBackup(modelFile)
         }.getOrDefault(false)
 
         fun markModelActivationAccepted(modelFile: File): Boolean = runCatching {
