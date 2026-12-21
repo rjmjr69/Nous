@@ -92,6 +92,8 @@ Development-time model access does not authorize adding those providers to NOUS.
 
 The Android app must not embed development-only provider keys or call a developer's personal model account. No secret may be compiled into an APK.
 
+- The NOUS runtime FreeAI provider is distinct from development-time external-agent tools. Its connection flow surfaces the external-provider privacy warning; Auto-routed JSON/SSE responses retain the actual served model, provider when supplied, request ID and token usage in diagnostics/provenance.
+
 ## 8. Acceptance criteria
 
 This capability is operational only when a truly no-payment source is verified for the intended task and account; terms, privacy, quotas and availability are recorded; a sanitized packet is used; output is independently checked against source and CI; no paid usage or credential exposure occurs; and the source SHA plus validation evidence are recorded in the handoff.
@@ -99,7 +101,7 @@ This capability is operational only when a truly no-payment source is verified f
 **Governing rule:** Free AI models can increase the number of independent opinions available to NOUS development. They do not replace engineering judgment, source-of-truth documentation, automated tests, security review or owner authority.
 
 
-## 7. Freebuff Cloud — advisory-only research; repository write access blocked
+## 9. Freebuff Cloud — advisory-only research; repository write access blocked
 
 Official product: https://freebuff.com/app  
 Official coding agent: https://freebuff.com/code  
@@ -126,7 +128,7 @@ Public source repository: https://github.com/CodebuffAI/freebuff
 ### Recommendation
 Use Freebuff only for sanitized, advisory-only second opinions. Continue repository work through the approved maintainer workflow and connected GitHub tools; do not claim Freebuff has performed or committed work.
 
-## 8. Firecrawl research capacity — 2026-12-20
+## 10. Firecrawl research capacity — 2026-12-20
 - Authenticated current usage check: 42 credits remaining out of 1,000 plan credits.
 - Reported billing period: 2026-12-04 through 2027-01-04.
 - Use targeted instant searches and focused scrapes for official Android/Gradle/LiteRT documentation, dependency security research, and independent verification. Recheck the balance before larger crawls or agent jobs.
