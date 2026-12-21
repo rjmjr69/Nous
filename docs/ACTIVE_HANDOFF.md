@@ -1,3 +1,18 @@
+# Latest implementation checkpoint — 2026-12-21 — Jarvis chat execution bridge connected
+
+**PR #210 / integration branch:** `feature/unified-capability-catalog-20261216`; code head before this documentation sync `50096a846018111a40ee2f8977a7be59a3d7bec2`; 575 commits ahead, 0 behind main; 105 changed files.  
+**Implementation:** active OpenRouter chat tool proposals now route through `executeCapability` and `UnifiedCapabilityExecutionBridge.executeSelected`; both read-only calls and the explicitly owner-approved encrypted-note workflow use the bridge. Exact registry-owned descriptor, owner/guest, trusted-intent, argument, dispatch-authorization, checkpoint, approval and independent verification controls are retained.  
+**GUI:** removed the transcript-wide pinch gesture. Assistant response text retains per-response pinch zoom and double-tap reset; user message text is not zoomed. Diagnostics distinguish configured provider/route from actual serving provider.  
+**Validation on code head `50096a846018111a40ee2f8977a7be59a3d7bec2`:** Android Full/Lite CI run 50903656096 and process-death run 50903656367 were in progress at last check; docs hygiene 50903656102 and continuity 50903656093 passed. Fresh documentation/continuity checks are required on the final documentation head.  
+**Review:** fresh CodeRabbit read-only review requested in PR #210 comment 7927226842; no fresh review result yet.  
+**Merge:** not yet merged. Merge only after exact-head Android/process-death validation, fresh review disposition, full diff inspection and approval requirements are satisfied. After merge, verify main CI and artifact provenance.  
+**Preservation:** keep the known-working Build380 installation untouched. PR #280 model recovery/privacy repairs remain separate; do not wholesale merge that branch.  
+**Freebuff:** research/advice only; no GitHub write access and no coding/commit/merge assignment.
+
+See [JARVIS_CHAT_BRIDGE_INTEGRATION_2026-12-21.md](JARVIS_CHAT_BRIDGE_INTEGRATION_2026-12-21.md) for exact paths, behavior and acceptance gates.
+
+---
+
 # Latest verified branch checkpoint — 2026-12-21 — Build380 + Jarvis + current main
 
 **Main baseline:** `40a2357c6f42c8086fbd89515502a6fa19c1250c` — Build378 / 1.10.324.

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-21T18:30:49.766Z",
+  "updated_at_utc": "2026-12-21T21:31:59.611Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -41,62 +41,63 @@
     "pr": 210,
     "url": "https://github.com/rjmjr69/Nous/pull/210",
     "branch": "feature/unified-capability-catalog-20261216",
-    "head_sha": "873fa24d9298e90ce2e67c56f973a6338efea98e",
-    "code_head_before_ledger_commit": "873fa24d9298e90ce2e67c56f973a6338efea98e",
+    "head_sha": "50096a846018111a40ee2f8977a7be59a3d7bec2",
+    "code_head_before_ledger_commit": "50096a846018111a40ee2f8977a7be59a3d7bec2",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "main_is_ancestor": true,
     "purpose": "Build380 keyless-first Android assistant: Gemini Nano where runtime-supported, Full-only optional Qwen3 local inference, safe saved-provider normalization and one-time setup prompt, unified read-only capability catalog, hardened model vault and serialized LiteRT-LM lifecycle.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
+    "status": "JARVIS_CHAT_BRIDGE_WIRED_VALIDATION_PENDING",
     "ahead_behind": {
-      "ahead": 568,
+      "ahead": 575,
       "behind": 0
     },
-    "changed_files": 74,
+    "changed_files": 105,
     "checks": [
       {
         "name": "Android Full/Lite CI, tests, lint, R8, APK assembly, size, SBOM/OSV",
-        "status": "failure",
-        "head_sha": "873fa24d9298e90ce2e67c56f973a6338efea98e",
-        "run_id": "50869668168",
-        "job_id": "157012931794",
-        "note": "Stopped in source verification because the ledger still referenced stale head/status fields; Gradle tests and APK assembly did not run. Re-run after this ledger repair."
+        "status": "in_progress",
+        "head_sha": "50096a846018111a40ee2f8977a7be59a3d7bec2",
+        "run_id": "50903656096",
+        "job_id": "157130281864",
+        "note": "Exact code head. Full/Lite tests, lint and APK assembly were running at last poll; final result and artifacts not yet verified."
       },
       {
         "name": "Process-death/no-replay",
         "status": "in_progress",
-        "head_sha": "873fa24d9298e90ce2e67c56f973a6338efea98e",
-        "run_id": "50869668352",
-        "job_id": "157012923200",
-        "note": "Running on the pre-ledger code head; superseded by this documentation sync, fresh run required."
+        "head_sha": "50096a846018111a40ee2f8977a7be59a3d7bec2",
+        "run_id": "50903656367",
+        "job_id": "157130281578",
+        "note": "Exact code head. Emulator boot and process-death validation were running at last poll."
       },
       {
         "name": "Docs hygiene",
         "status": "success",
-        "head_sha": "873fa24d9298e90ce2e67c56f973a6338efea98e",
-        "run_id": "50869668072",
-        "job_id": "157012923553",
-        "note": "Passed on the pre-ledger code head; fresh docs check will run on this ledger commit."
+        "head_sha": "50096a846018111a40ee2f8977a7be59a3d7bec2",
+        "run_id": "50903656102",
+        "job_id": "157130281155",
+        "note": "Passed on the exact code head before this documentation sync; rerun required on the final docs head."
       },
       {
         "name": "Agent continuity",
-        "status": "failure",
-        "head_sha": "873fa24d9298e90ce2e67c56f973a6338efea98e",
-        "run_id": "50869668141",
-        "job_id": "157012922762",
-        "note": "Detected stale candidate status/head in this ledger; this commit repairs those fields and triggers a fresh continuity check."
+        "status": "success",
+        "head_sha": "50096a846018111a40ee2f8977a7be59a3d7bec2",
+        "run_id": "50903656093",
+        "job_id": "157130282000",
+        "note": "Passed on the exact code head before this documentation sync; rerun required on the final docs head."
       },
       {
         "name": "Independent review",
-        "status": "unverified",
-        "head_sha": "873fa24d9298e90ce2e67c56f973a6338efea98e",
-        "note": "Fresh review and authorized approval still required."
+        "status": "pending",
+        "head_sha": "50096a846018111a40ee2f8977a7be59a3d7bec2",
+        "review_comment_id": "7927226842",
+        "note": "Fresh read-only CodeRabbit review requested for exact code head; no fresh review response received yet."
       },
       {
         "name": "Owner device acceptance",
-        "status": "unverified",
-        "head_sha": "873fa24d9298e90ce2e67c56f973a6338efea98e",
-        "note": "Physical Galaxy S23 acceptance of the integrated Build380+Jarvis branch remains pending."
+        "status": "pending",
+        "head_sha": "50096a846018111a40ee2f8977a7be59a3d7bec2",
+        "note": "Previously owner-tested Build380 is preserved. The newly wired Jarvis bridge candidate has not yet been tested on the owner handset."
       }
     ],
     "owner_gates": [
@@ -108,7 +109,7 @@
       "Port PR #280 Build395 model-acceptance repairs only after source-level reconciliation and regression tests.",
       "Physical Galaxy S23 acceptance remains separate; do not assume Gemini Nano/AICore support."
     ],
-    "next": "Fix candidate SHA alignment in check entries [2..6], rerun continuity and Android Full/Lite; poll process-death. Then retrieve a fresh Build380 artifact and complete owner device acceptance. Keep the AI interoperability research implementation stages owner-gated.",
+    "next": "Complete the exact-head Android Full/Lite and process-death runs for the Jarvis bridge wiring. Refresh the independent review on the final head, inspect the complete PR diff, then merge PR #210 only when all gates pass. After merge, validate main CI and inspect artifact provenance. Keep Build380 installed and unchanged; port PR #280 model/privacy repairs separately after fixing its race findings.",
     "artifact_evidence": {
       "workflow_run_id": "50108339412",
       "workflow_run_number": 4228,
@@ -761,7 +762,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Wait for the fresh exact-head Full/Lite, process-death, docs hygiene and continuity workflows triggered by this ledger commit. Inspect failures and artifacts. Then request fresh independent review and port the verified Build395 model-acceptance repair without losing Build380 behavior.",
+  "next_action": "Poll exact-head runs 50903656096 and 50903656367, inspect test/build results and artifacts, then disposition the fresh CodeRabbit review requested in PR #210. Merge only after all required gates pass. Preserve Build380; keep PR #280 repairs separate.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -897,7 +898,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Wait for the fresh exact-head Full/Lite, process-death, docs hygiene and continuity workflows triggered by this ledger commit. Inspect failures and artifacts. Then request fresh independent review and port the verified Build395 model-acceptance repair without losing Build380 behavior.",
+  "next": "Poll exact-head runs 50903656096 and 50903656367, inspect test/build results and artifacts, then disposition the fresh CodeRabbit review requested in PR #210. Merge only after all required gates pass. Preserve Build380; keep PR #280 repairs separate.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -2148,6 +2149,58 @@
       "started_at": "2026-12-21T18:29:22Z",
       "last_checked_at": "2026-12-21T18:30:49.766Z",
       "next_action": "Fresh process-death/no-replay run required after ledger sync."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50903656096",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "50096a846018111a40ee2f8977a7be59a3d7bec2",
+      "status": "in_progress",
+      "job_ids": [
+        "157130281864"
+      ],
+      "started_at": "2026-12-21T21:31:59.611Z",
+      "last_checked_at": "2026-12-21T21:31:59.611Z",
+      "next_action": "Exact-head Full/Lite tests, lint, R8, APK assembly, size, SBOM and OSV; poll final result."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50903656367",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "50096a846018111a40ee2f8977a7be59a3d7bec2",
+      "status": "in_progress",
+      "job_ids": [
+        "157130281578"
+      ],
+      "started_at": "2026-12-21T21:31:59.611Z",
+      "last_checked_at": "2026-12-21T21:31:59.611Z",
+      "next_action": "Exact-head emulator process-death/no-replay test; poll final result."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50903656102",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "50096a846018111a40ee2f8977a7be59a3d7bec2",
+      "status": "success",
+      "job_ids": [
+        "157130281155"
+      ],
+      "started_at": "2026-12-21T21:31:59.611Z",
+      "last_checked_at": "2026-12-21T21:31:59.611Z",
+      "next_action": "Docs hygiene passed on code head before final docs sync; rerun after documentation update."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50903656093",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "50096a846018111a40ee2f8977a7be59a3d7bec2",
+      "status": "success",
+      "job_ids": [
+        "157130282000"
+      ],
+      "started_at": "2026-12-21T21:31:59.611Z",
+      "last_checked_at": "2026-12-21T21:31:59.611Z",
+      "next_action": "Agent continuity passed on code head before final docs sync; rerun after documentation update."
     }
   ],
   "deferred_workstreams": [
@@ -2672,18 +2725,19 @@
     "adoption": "Research/adapt patterns only; no third-party agent runtime dependency approved."
   },
   "latest_pr210_validation": {
-    "head_sha": "9146c33d035d3b80eb53211dcc6c3ba8128cf65d",
-    "android_ci_run": "50140236781",
-    "process_death_run": "50140237391",
-    "docs_hygiene_run": "50140236683",
-    "continuity_run": "50140236682",
-    "android_status": "failure_compile_missing_animateFloat_extension_import",
+    "head_sha": "50096a846018111a40ee2f8977a7be59a3d7bec2",
+    "android_ci_run": "50903656096",
+    "process_death_run": "50903656367",
+    "docs_hygiene_run": "50903656102",
+    "continuity_run": "50903656093",
+    "android_status": "in_progress_at_last_poll",
     "process_death_status": "in_progress_at_last_poll",
     "docs_hygiene_status": "success",
     "continuity_status": "success",
     "current_head_apk_artifact": null,
-    "diagnostics_artifact": "17157700969",
-    "diagnosis": "CustomBrandGraphics.kt missing androidx.compose.animation.core.animateFloat import; build failed before tests/lint/APK/SBOM; no APK produced."
+    "diagnostics_artifact": null,
+    "review_comment_id": "7927226842",
+    "diagnosis": "Jarvis chat tool dispatch and owner-approved private-note execution are now wired through the unified capability bridge. Transcript-wide zoom removed; assistant-response-only zoom preserved. Exact-head Full/Lite and process-death validation still pending."
   },
   "next_actions": [
     "Add missing Compose animateFloat extension import in CustomBrandGraphics.kt; rerun exact-head Full/Lite and process-death/no-replay.",

@@ -1,3 +1,15 @@
+## 2026-12-21 Jarvis chat bridge wiring checkpoint
+
+Code head before the documentation sync: `50096a846018111a40ee2f8977a7be59a3d7bec2` on PR #210's Build380 integration branch (575 commits ahead, 0 behind main; 105 files). The active OpenRouter chat path now delegates provider tool proposals to `NousAgentToolRuntime.executeChatToolCall`, which routes read-only tools and the owner-approved encrypted-note workflow through `executeCapability` and `UnifiedCapabilityExecutionBridge.executeSelected`. The bridge performs fresh catalog resolution narrowed to the exact host-owned registry ID, checks descriptor equality, built-in/native/device execution, owner/guest state, validated arguments and trusted intent, and preserves caller dispatch authorization and checkpoint recording. Read-only source/Android-intent verification and note approval/hash verification remain in place.
+
+The transcript-wide pinch gesture was removed; assistant responses retain their own saved pinch scale and double-tap reset, while user messages remain unscaled. Provider diagnostics now clearly separate configured route from actual serving provider. A bridge test verifies denied caller authorization blocks handler execution.
+
+Validation on code head `50096a846018111a40ee2f8977a7be59a3d7bec2`: Android Full/Lite CI run 50903656096 and process-death/no-replay run 50903656367 were in progress at last poll; docs hygiene 50903656102 and continuity 50903656093 passed. Fresh CodeRabbit review requested at PR #210 comment 7927226842. Merge remains gated on final exact-head CI, review disposition, diff inspection and approval requirements. Build380 remains protected; PR #280 recovery/privacy repairs must be selectively ported only after their independent race findings are resolved.
+
+Implementation detail and acceptance checklist: [JARVIS_CHAT_BRIDGE_INTEGRATION_2026-12-21.md](JARVIS_CHAT_BRIDGE_INTEGRATION_2026-12-21.md).
+
+---
+
 ## 2026-12-21 integration checkpoint — preserve Build380, add Jarvis execution, reconcile main
 
 The Build380 branch is now a two-parent integration of the tested Build380 baseline, PR #221's unified capability execution bridge, and current mainline A2A/Android capability/emulator-readiness work. The integration is still a PR candidate, not a mainline release. Build380's original Aether Seed GUI, keyless setup, starter-model download and model lifecycle are preserved. NOCA is not used; only its safety controls are adapted to NOUS's existing Android-native task runtime. Build395 model-acceptance fixes remain a separate porting task from PR #280. Exact-head Full/Lite CI, process-death, docs hygiene and continuity must pass before merge; owner device acceptance and independent approval remain separate gates.
