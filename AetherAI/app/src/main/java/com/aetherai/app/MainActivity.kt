@@ -5621,7 +5621,7 @@ private fun NousApp(
                         onCopyDiagnostics = {
                             copyText(buildString {
                                 appendLine("NOUS routing diagnostics")
-                                appendLine("Configured provider/route: ${m.providerName}")
+                                appendLine("Responding provider: ${m.providerName}")
                                 appendLine("Requested model: ${m.modelId}")
                                 appendLine("Actual model: ${m.actualModelId.ifBlank { "Not reported by provider" }}")
                                 appendLine("Actual serving provider: ${com.aetherai.app.data.ProviderAttributionFormatter.actualServingProvider(m.actualProviderName)}")
