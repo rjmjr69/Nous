@@ -68,7 +68,7 @@ fun A2aAgentWorkspaceScreen(
     var cardUrl by remember { mutableStateOf("https://") }
     var profile by remember { mutableStateOf<A2aAgentCardPolicy.AgentCardProfile?>(null) }
     var paired by remember { mutableStateOf(false) }
-    var taskText by remember { mutableStateOf(initialTaskText.take(12_000)) }
+    var taskText by remember { mutableStateOf(A2aAgentWorkspacePolicy.initialTaskText(initialTaskText)) }
     var pairConsent by remember { mutableStateOf(false) }
     var sendConsent by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
@@ -130,7 +130,7 @@ fun A2aAgentWorkspaceScreen(
                             cardUrl = it.take(2_048)
                             profile = null
                             paired = false
-                            taskText = initialTaskText.take(12_000)
+                            taskText = A2aAgentWorkspacePolicy.initialTaskText(initialTaskText)
                             pairConsent = false
                             sendConsent = false
                             error = null
@@ -157,7 +157,7 @@ fun A2aAgentWorkspaceScreen(
                                     paired = withContext(Dispatchers.IO) { onIsPaired(found) }
                                     pairConsent = false
                                     sendConsent = false
-                                    taskText = initialTaskText.take(12_000)
+                                    taskText = A2aAgentWorkspacePolicy.initialTaskText(initialTaskText)
                                     status = "Agent Card parsed. Review identity and capabilities before pairing."
                                 } catch (failure: CancellationException) {
                                     throw failure
@@ -246,7 +246,7 @@ fun A2aAgentWorkspaceScreen(
                             }
                             OutlinedTextField(
                                 value = taskText,
-                                onValueChange = { taskText = it.take(12_000); sendConsent = false },
+                                onValueChange = { taskText = it.take(A2aAgentWorkspacePolicy.MAX_TASK_TEXT_CHARS); sendConsent = false },
                                 modifier = Modifier.fillMaxWidth(),
                                 label = { Text("Exact task text to send") },
                                 minLines = 3,
