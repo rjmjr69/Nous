@@ -1,0 +1,339 @@
+package com.aetherai.app.agent
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.aetherai.app.data.A2aAgentCardPolicy
+import com.aetherai.app.data.A2aDelegationReceipt
+import com.aetherai.app.data.A2aRemoteJournalState
+import com.aetherai.app.data.A2aRemoteTaskJournalEntry
+import java.net.URI
+import kotlinx.coroutines.launch
+
+/**
+ * Owner-facing discovery and consent surface. Discovery is read-only; pairing and every
+ * task send are separate explicit approvals. Raw task text is UI-only and is never journaled.
+ */
+@Composable
+fun A2aAgentWorkspaceScreen(
+    ownerUnlocked: Boolean,
+    guestMode: Boolean,
+    onDiscover: suspend (String) -> A2aAgentCardPolicy.AgentCardProfile,
+    onIsPaired: (A2aAgentCardPolicy.AgentCardProfile) -> Boolean,
+    onPair: (A2aAgentCardPolicy.AgentCardProfile) -> Boolean,
+    onRevoke: (A2aAgentCardPolicy.AgentCardProfile) -> Boolean,
+    onSubmit: suspend (A2aAgentCardPolicy.AgentCardProfile, String, Boolean) -> A2aDelegationReceipt,
+    onRefresh: suspend (A2aAgentCardPolicy.AgentCardProfile, String, Boolean) -> A2aDelegationReceipt,
+    onCancel: suspend (A2aAgentCardPolicy.AgentCardProfile, String, Boolean) -> A2aDelegationReceipt,
+    onListTasks: () -> List<A2aRemoteTaskJournalEntry>,
+    modifier: Modifier = Modifier
+) {
+    val colors = MaterialTheme.colorScheme
+    val scope = rememberCoroutineScope()
+    var cardUrl by remember { mutableStateOf("https://") }
+    var profile by remember { mutableStateOf<A2aAgentCardPolicy.AgentCardProfile?>(null) }
+    var paired by remember { mutableStateOf(false) }
+    var taskText by remember { mutableStateOf("") }
+    var pairConsent by remember { mutableStateOf(false) }
+    var sendConsent by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    var status by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf<String?>(null) }
+    var entries by remember { mutableStateOf(emptyList<A2aRemoteTaskJournalEntry>()) }
+
+    LaunchedEffect(ownerUnlocked, guestMode) {
+        entries = if (ownerUnlocked && !guestMode) runCatching(onListTasks).getOrDefault(emptyList()) else emptyList()
+        if (!ownerUnlocked || guestMode) {
+            profile = null
+            paired = false
+            taskText = ""
+            pairConsent = false
+            sendConsent = false
+        }
+    }
+
+    Column(
+        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text("CONNECTED AGENTS", color = colors.primary, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+            Text("Extend Jarvis safely", color = colors.onBackground, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            Text(
+                "NOUS remains in control. External agents are untrusted collaborators; discovery never grants permission to send data or execute actions.",
+                color = colors.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
+
+        if (!ownerUnlocked || guestMode) {
+            Card(colors = CardDefaults.cardColors(containerColor = colors.surfaceContainerHigh)) {
+                Text(
+                    "Unlock the owner session to discover, pair or delegate to external agents. Guest sessions cannot access owner agent connections.",
+                    modifier = Modifier.padding(16.dp),
+                    color = colors.onSurface
+                )
+            }
+        } else {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = colors.surfaceContainerHigh),
+                border = BorderStroke(1.dp, colors.primary.copy(alpha = 0.24f))
+            ) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("1 · Discover an agent", color = colors.onSurface, fontWeight = FontWeight.SemiBold)
+                    OutlinedTextField(
+                        value = cardUrl,
+                        onValueChange = { cardUrl = it.take(2_048); error = null },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("Public HTTPS Agent Card URL") },
+                        singleLine = true
+                    )
+                    Text(
+                        "Only the exact URL you enter is fetched. Redirects, private-network destinations and oversized cards are rejected.",
+                        color = colors.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Button(
+                        enabled = !busy && cardUrl.startsWith("https://", ignoreCase = true),
+                        onClick = {
+                            scope.launch {
+                                busy = true
+                                error = null
+                                status = "Fetching the public Agent Card…"
+                                try {
+                                    val found = onDiscover(cardUrl.trim())
+                                    profile = found
+                                    paired = onIsPaired(found)
+                                    pairConsent = false
+                                    sendConsent = false
+                                    taskText = ""
+                                    status = "Agent Card parsed. Review identity and capabilities before pairing."
+                                } catch (failure: Exception) {
+                                    error = failure.message ?: "Agent Card discovery failed."
+                                    status = ""
+                                } finally {
+                                    busy = false
+                                }
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text(if (busy) "Working…" else "Discover agent") }
+                }
+            }
+
+            profile?.let { agent ->
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = colors.surfaceContainer),
+                    border = BorderStroke(1.dp, colors.secondary.copy(alpha = 0.28f))
+                ) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("2 · Review agent identity", color = colors.primary, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                        Text(agent.name, color = colors.onSurface, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text("Version ${agent.version}${agent.providerOrganization?.let { " · $it" }.orEmpty()}", color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                        Text(agent.description, color = colors.onSurface, style = MaterialTheme.typography.bodyMedium)
+                        Text("Endpoint: ${originOf(agent.selectedInterface.url)}", color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                        Text("Protocol: A2A ${agent.selectedInterface.protocolVersion} · ${agent.selectedInterface.protocolBinding}", color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                        Text("Agent Card SHA-256", color = colors.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                        SelectionContainer {
+                            Text(agent.cardSha256, color = colors.onSurface, style = MaterialTheme.typography.bodySmall)
+                        }
+                        Text("Advertised skills", color = colors.onSurface, fontWeight = FontWeight.SemiBold)
+                        agent.skills.take(8).forEach { skill ->
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(skill.name, color = colors.onSurface, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                                Text(skill.description, color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                        if (agent.signaturePresentButUnverified) {
+                            Text("Warning: the Agent Card contains a signature, but NOUS has not verified it.", color = colors.error, style = MaterialTheme.typography.bodySmall)
+                        }
+                        Text("Pricing is not verified by the Agent Card. NOUS will not assume this agent is free.", color = colors.tertiary, style = MaterialTheme.typography.bodySmall)
+                        if (agent.requiresAuthentication) {
+                            Text("This agent requires authentication. Credential setup is not available in this screen, so task sending is disabled.", color = colors.error, style = MaterialTheme.typography.bodySmall)
+                        }
+
+                        if (!paired) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(checked = pairConsent, onCheckedChange = { pairConsent = it })
+                                Text(
+                                    "I approve pairing this exact Agent Card and endpoint with NOUS.",
+                                    color = colors.onSurface,
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
+                            Button(
+                                enabled = pairConsent && !busy,
+                                onClick = {
+                                    busy = true
+                                    error = null
+                                    try {
+                                        paired = onPair(agent)
+                                        status = if (paired) "Agent paired. Sending task data still requires separate approval." else "Pairing could not be verified."
+                                        pairConsent = false
+                                    } catch (failure: Exception) {
+                                        error = failure.message ?: "Pairing failed."
+                                    } finally {
+                                        busy = false
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            ) { Text("Pair this agent") }
+                        } else {
+                            Text("Paired to this exact Agent Card fingerprint.", color = colors.primary, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                            OutlinedTextField(
+                                value = taskText,
+                                onValueChange = { taskText = it.take(12_000); sendConsent = false },
+                                modifier = Modifier.fillMaxWidth(),
+                                label = { Text("Exact task text to send") },
+                                minLines = 3,
+                                maxLines = 6
+                            )
+                            Surface(color = colors.surfaceContainerHigh, shape = RoundedCornerShape(12.dp)) {
+                                Text(
+                                    "Only the text shown above is sent. No chat history, attachments, contacts or location are included.",
+                                    modifier = Modifier.padding(12.dp),
+                                    color = colors.onSurfaceVariant,
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(checked = sendConsent, onCheckedChange = { sendConsent = it })
+                                Text(
+                                    "I approve sending only this task text to this agent now.",
+                                    color = colors.onSurface,
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
+                            Button(
+                                enabled = !agent.requiresAuthentication && taskText.isNotBlank() && sendConsent && !busy,
+                                onClick = {
+                                    scope.launch {
+                                        busy = true
+                                        error = null
+                                        try {
+                                            val receipt = onSubmit(agent, taskText.trim(), true)
+                                            status = "Remote task ${receipt.remoteTask.taskId} · ${receipt.remoteTask.state}. Remote completion is not independently verified."
+                                            entries = runCatching(onListTasks).getOrDefault(entries)
+                                            sendConsent = false
+                                        } catch (failure: Exception) {
+                                            error = failure.message ?: "Remote task submission failed."
+                                        } finally {
+                                            busy = false
+                                        }
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            ) { Text(if (busy) "Sending…" else "Send approved task") }
+                            TextButton(
+                                enabled = !busy,
+                                onClick = {
+                                    runCatching { onRevoke(agent) }
+                                        .onSuccess { paired = false; status = "Agent pairing revoked."; taskText = ""; sendConsent = false }
+                                        .onFailure { error = it.message ?: "Pairing could not be revoked." }
+                                },
+                                modifier = Modifier.align(Alignment.End)
+                            ) { Text("Revoke pairing") }
+                        }
+                    }
+                }
+            }
+
+            if (status.isNotBlank()) Text(status, color = colors.primary, style = MaterialTheme.typography.bodySmall)
+            error?.let { Text(it, color = colors.error, style = MaterialTheme.typography.bodySmall) }
+
+            Card(colors = CardDefaults.cardColors(containerColor = colors.surfaceContainerHigh)) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("3 · Remote task journal", color = colors.onSurface, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "Encrypted status metadata only. Interrupted work requires review and is never automatically replayed.",
+                        color = colors.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    if (entries.isEmpty()) {
+                        Text("No remote tasks have been recorded.", color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                    } else {
+                        entries.take(12).forEach { entry ->
+                            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Text(entry.remoteTaskId ?: "Submission outcome unknown", color = colors.onSurface, fontWeight = FontWeight.Medium)
+                                Text(entry.safeSummary, color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                                Text(entry.state.name.replace('_', ' '), color = if (entry.state in setOf(A2aRemoteJournalState.UNKNOWN_OUTCOME, A2aRemoteJournalState.INTERRUPTED_NEEDS_REVIEW)) colors.error else colors.primary, style = MaterialTheme.typography.labelSmall)
+                                val matchingAgent = profile?.let {
+                                    entry.cardFingerprint == it.cardSha256 && entry.endpointOrigin == originOf(it.selectedInterface.url)
+                                } == true
+                                if (matchingAgent && paired && !entry.remoteTaskId.isNullOrBlank() &&
+                                    entry.state !in setOf(A2aRemoteJournalState.COMPLETED, A2aRemoteJournalState.CANCELED, A2aRemoteJournalState.FAILED)
+                                ) {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        TextButton(enabled = !busy, onClick = {
+                                            val agent = profile ?: return@TextButton
+                                            scope.launch {
+                                                busy = true
+                                                try {
+                                                    onRefresh(agent, entry.remoteTaskId, true)
+                                                    entries = runCatching(onListTasks).getOrDefault(entries)
+                                                    status = "Remote task status refreshed."
+                                                } catch (failure: Exception) {
+                                                    error = failure.message ?: "Remote status check failed."
+                                                } finally { busy = false }
+                                            }
+                                        }) { Text("Check status") }
+                                        TextButton(enabled = !busy, onClick = {
+                                            val agent = profile ?: return@TextButton
+                                            scope.launch {
+                                                busy = true
+                                                try {
+                                                    onCancel(agent, entry.remoteTaskId, true)
+                                                    entries = runCatching(onListTasks).getOrDefault(entries)
+                                                    status = "Remote cancellation request sent."
+                                                } catch (failure: Exception) {
+                                                    error = failure.message ?: "Remote cancellation failed."
+                                                } finally { busy = false }
+                                            }
+                                        }) { Text("Cancel task") }
+                                    }
+                                }
+                            }
+                            Spacer(Modifier.height(6.dp))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun originOf(url: String): String = runCatching {
+    val uri = URI(url)
+    "${uri.scheme}://${uri.host}${if (uri.port == -1) "" else ":${uri.port}"}"
+}.getOrDefault("")
