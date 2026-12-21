@@ -4,7 +4,7 @@
 **Consolidated main-target PR:** https://github.com/rjmjr69/Nous/pull/280 (supersedes PR #279)  
   
 **Branch:** `fix/build395-review-findings`  
-**Code head before this documentation checkpoint:** `b4ee114b085395b1747576034b6bb5540fe956ac`  
+**Code head before this documentation checkpoint:** `c15330448dec1ef30807463e0162cf868a153ceb`  
 **Base:** `main` at `40a2357c6f42c8086fbd89515502a6fa19c1250c`  
 **State:** Source changes committed; PR #280 is ready for review; exact-head validation pending.
 
@@ -36,7 +36,7 @@ Prior PR #279 exact-head evidence at `031135d1b861a0047c302d3a08722579df66afeb` 
 - CodeRabbit: skipped by service review limit; no fresh CodeRabbit approval is claimed.
 - Copilot review: requested; no completed independent response recorded yet.
 
-The remediation branch has not yet been tested at its exact head. PR #280 carries the full PR #279 ancestry plus these review fixes. Its first preflight caught an invalid agent-state status enum and a stale Build378 source-contract assertion before Gradle began; both were corrected. All exact-head checks must run on PR #280's final head before mainline merge. Inspect test reports, APK hashes, signer metadata, SBOM and OSV output. No Galaxy S23 acceptance is claimed.
+The remediation branch has not yet been validated at its final exact head. PR #280 carries the full PR #279 ancestry plus these review fixes. Initial preflights caught an invalid agent-state status enum, a stale Build378 source-contract assertion, and a stale release-evidence SHA; all were corrected. A subsequent Gradle attempt reached project configuration but could not resolve the CycloneDX 3.6.1 plugin from the configured repositories before compilation; the failed job was retried. Treat this as dependency-resolution infrastructure failure, not a source compile result. All exact-head checks must pass on PR #280's final head before mainline merge. Inspect test reports, APK hashes, signer metadata, SBOM and OSV output. No Galaxy S23 acceptance is claimed.
 
 ## Protected boundaries
 
