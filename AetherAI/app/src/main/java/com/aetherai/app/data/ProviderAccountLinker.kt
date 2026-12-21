@@ -140,13 +140,14 @@ object ProviderAccountLinker {
             providerId = "freeai",
             supportMode = ProviderAuthSupportMode.DEVICE_CODE,
             consoleLoginUrl = "https://www.freeai.com/connect",
-            apiKeysPortalUrl = "https://www.freeai.com/connect",
+            apiKeysPortalUrl = "",
             ssoSummary = "Connect NOUS through FreeAI's device authorization flow. You approve the matching code in your browser; NOUS stores the resulting credential in the Android Keystore-backed encrypted provider vault.",
             keySetupSteps = listOf(
                 "1. Tap Connect FreeAI in NOUS.",
                 "2. Open the displayed FreeAI approval link and compare the short code.",
                 "3. Approve only when the code matches. NOUS completes a short test request and saves the credential securely.",
-                "FreeAI free-model availability can change. NOUS uses only the documented :free Auto model IDs and never opts into paid model IDs."
+                "FreeAI free-model availability can change. NOUS uses only the documented :free Auto model IDs and never opts into paid model IDs.",
+                "FreeAI sends prompts to the selected model provider; some providers may train on submitted inputs. Do not send secrets, private files, or sensitive personal data."
             )
         ),
         "local_device" to ProviderAuthMetadata(
