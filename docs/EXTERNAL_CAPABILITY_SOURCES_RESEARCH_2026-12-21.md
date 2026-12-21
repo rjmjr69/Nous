@@ -96,3 +96,10 @@ PR #281 is open and draft, branch fix/keyless-first-run-model-setup-20261221, st
 
 ## Limitations
 README/indexed repository inspection is not a complete source-code security audit or live endpoint test. Counts and pricing are snapshots. Sources not fully qualified remain in the research queue. Next: implement inert source manifest/parser and tests before activating any provider.
+
+
+## Existing NOUS research/search infrastructure — important integration constraint
+
+A follow-up source-tree inspection found that NOUS already contains ResearchSourceIntelligence.kt, ResearchWorkspacePolicy, WebSearchHelper, ResearchWorkspaceScreen and a registered research-source tool in NousAgentToolRuntime. ResearchSourceIntelligence performs user-initiated bounded HTTPS capture, rejects private/reserved DNS answers, pins DNS to the resolved addresses, disables automatic redirects/proxy, bounds response size/time and preserves requested/final URL, retrieval time and content hash. Its own KDoc correctly says retrieval provenance is not independent fact verification.
+
+Therefore do not create a second generic web fetch/search subsystem. The new discovery pipeline should add a small, typed catalog-ingestion layer and connect candidate source records to the existing research workspace/source intelligence path. Reuse existing URL policy, provenance and approval boundaries where their contract fits; audit any differences (especially feed redirects, DNS pinning and redirect revalidation) before reusing. The gap to investigate is actual search discovery/engine fan-out and machine-feed ingestion, not basic page capture. Existing source retrieval is not a live web-search index and does not itself prove provider pricing/terms.
