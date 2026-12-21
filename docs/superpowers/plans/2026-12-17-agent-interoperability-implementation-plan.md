@@ -49,7 +49,7 @@ Build380 APK evidence:
 
 ## Task 6 — A2A bounded task client
 - [ ] Reuse existing Ktor transport and task executor; no duplicate executor.
-- [ ] Implement create/send/status/stream/cancel/artifact lifecycle and durable task ID/idempotency.
+- [x] Implement bounded A2A 1.0 JSON-RPC send/status/cancel transport with owner session, exact card fingerprint, explicit data-egress approval, TLS/DNS/size/deadline guards, and no automatic replay (streaming/artifact contents/durable task journal remain pending).
 - [ ] Bound deadlines, bytes, task depth, concurrency and cost.
 - [ ] Enforce data-egress approval before sharing conversation/files/location.
 - [ ] Test process death, cancellation, owner lock, remote timeout, unknown result and no-replay.
