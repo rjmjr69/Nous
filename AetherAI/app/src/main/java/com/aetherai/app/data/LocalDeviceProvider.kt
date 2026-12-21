@@ -119,31 +119,55 @@ internal fun restorePreviousModelAfterFailedPromotion(backup: File, target: File
     !hadPrevious || backup.renameTo(target)
 
 /**
- * Recover a two-rename promotion after process death. If the target is missing, restore
- * the last known-good backup. If the target exists, it is the committed file and the
- * leftover backup can be discarded.
+ * A promotion marker is written before either rename. Its state lets startup distinguish
+ * a crash before replacement from a crash after the candidate became the target.
  */
 private const val MODEL_ACTIVATION_REJECTED_SUFFIX = ".activation-rejected"
+private const val MODEL_PROMOTION_PENDING_WITH_PREVIOUS = "promotion-pending-with-previous"
+private const val MODEL_PROMOTION_PENDING_WITHOUT_PREVIOUS = "promotion-pending-without-previous"
+private const val MODEL_ACTIVATION_REJECTED = "activation rejected"
 
 internal fun recoverModelPromotionBackup(target: File): Boolean {
     val parent = target.parentFile ?: return false
     val backup = File(parent, "${target.name}.previous")
-    if (!backup.exists()) return true
-    val rejectedMarker = File(target.absolutePath + MODEL_ACTIVATION_REJECTED_SUFFIX)
-    if (rejectedMarker.exists()) {
-        val rejectedTargetRemoved = !target.exists() || target.delete()
-        if (!rejectedTargetRemoved) return false
-        // Remove the rejection marker before consuming the backup. If the process dies
-        // after this deletion, the next recovery sees a missing target and restores backup.
-        if (!rejectedMarker.delete() && rejectedMarker.exists()) return false
-        return backup.renameTo(target)
+    val marker = File(target.absolutePath + MODEL_ACTIVATION_REJECTED_SUFFIX)
+    val markerState = if (marker.isFile) runCatching { marker.readText() }.getOrNull() else null
+
+    if (backup.exists()) {
+        if (marker.exists()) {
+            val rejectedTargetRemoved = !target.exists() || target.delete()
+            if (!rejectedTargetRemoved) return false
+            // Delete the marker before consuming the backup. If the process dies after
+            // this point, the next pass sees a missing target plus backup and restores it.
+            if (!marker.delete() && marker.exists()) return false
+            return backup.renameTo(target)
+        }
+        return if (!target.exists()) backup.renameTo(target) else backup.delete()
     }
-    return if (!target.exists()) backup.renameTo(target) else backup.delete()
+
+    return when (markerState) {
+        MODEL_PROMOTION_PENDING_WITH_PREVIOUS -> {
+            // The old target was never renamed, so it remains the accepted model.
+            if (!target.isFile) return false
+            !marker.exists() || marker.delete()
+        }
+        MODEL_PROMOTION_PENDING_WITHOUT_PREVIOUS -> {
+            // The candidate may have reached the target, but there was no previous model.
+            if (!target.exists()) !marker.exists() || marker.delete()
+            else runCatching { marker.writeText(MODEL_ACTIVATION_REJECTED); true }.getOrDefault(false)
+        }
+        MODEL_ACTIVATION_REJECTED -> true
+        else -> {
+            // Unknown/partial marker content is not proof of acceptance. If no target
+            // exists, the incomplete pre-rename marker can be removed; otherwise block.
+            if (!target.exists()) !marker.exists() || marker.delete() else !marker.exists()
+        }
+    }
 }
 
 /**
- * Promote a fully copied/verified staging file from the same directory. The old target
- * is recoverable if the second rename fails or the process dies between the two renames.
+ * Promote a fully copied/verified staging file from the same directory. The pending marker
+ * is durable before either rename; the previous accepted model remains until smoke inference.
  * Callers must hold LocalModelPathCoordinator's mutation lease and await engine close.
  */
 internal fun promoteVerifiedModelFile(
@@ -159,32 +183,56 @@ internal fun promoteVerifiedModelFile(
 
     val parent = target.parentFile ?: return false
     val backup = File(parent, "${target.name}.previous")
-    val rejectedMarker = File(target.absolutePath + MODEL_ACTIVATION_REJECTED_SUFFIX)
-    // A rejected candidate is never a valid rollback source. Remove stale rejected bytes
-    // and their marker before promoting a replacement (including a user-imported model).
-    if (rejectedMarker.exists() && !backup.exists()) {
+    val marker = File(target.absolutePath + MODEL_ACTIVATION_REJECTED_SUFFIX)
+    if (marker.exists() && !backup.exists() && marker.readTextOrNull() == MODEL_ACTIVATION_REJECTED) {
+        // A rejected candidate is never a valid rollback source.
         if (target.exists() && !target.delete()) return false
-        if (!rejectedMarker.delete()) return false
+        if (!marker.delete()) return false
     }
     val hadPrevious = target.exists()
-    if (hadPrevious && !target.renameTo(backup)) return false
-    // Persist the pending marker after the old file is safely backed up but before the
-    // candidate becomes the live target. Startup recovery can now distinguish a candidate
-    // promotion from a previously accepted model at every process-death boundary.
-    if (markPendingUntilAcceptance && !LocalDeviceProvider.markModelActivationRejected(target)) {
-        // The marker writer may fail after creating a partial marker. Recover through the
-        // same marker-aware path so the old accepted model is never restored as rejected.
-        if (hadPrevious) recoverModelPromotionBackup(target) else rejectedMarker.delete()
+    val pendingAcceptance = retainPreviousUntilAcceptance || markPendingUntilAcceptance
+
+    if (pendingAcceptance) {
+        val pendingState = if (hadPrevious) MODEL_PROMOTION_PENDING_WITH_PREVIOUS else MODEL_PROMOTION_PENDING_WITHOUT_PREVIOUS
+        val written = runCatching { marker.writeText(pendingState); marker.readText() == pendingState }.getOrDefault(false)
+        if (!written) {
+            if (marker.exists() && !marker.delete()) return false
+            return false
+        }
+    }
+
+    if (hadPrevious && !target.renameTo(backup)) {
+        if (pendingAcceptance) marker.delete()
         return false
     }
     if (!staged.renameTo(target)) {
-        if (markPendingUntilAcceptance) File(target.absolutePath + ".activation-rejected").delete()
-        if (hadPrevious) restorePreviousModelAfterFailedPromotion(backup, target, hadPrevious = true)
+        val restored = !hadPrevious || restorePreviousModelAfterFailedPromotion(backup, target, hadPrevious = true)
+        if (pendingAcceptance && restored) marker.delete()
         return false
     }
-    if (hadPrevious && !retainPreviousUntilAcceptance) backup.delete()
+
+    if (pendingAcceptance) {
+        val rejectedWritten = runCatching {
+            marker.writeText(MODEL_ACTIVATION_REJECTED)
+            marker.readText() == MODEL_ACTIVATION_REJECTED
+        }.getOrDefault(false)
+        if (!rejectedWritten) {
+            val candidateRemoved = target.delete()
+            val previousRestored = !hadPrevious || (candidateRemoved && backup.renameTo(target))
+            if (previousRestored) {
+                val recoveryState = if (hadPrevious) MODEL_PROMOTION_PENDING_WITH_PREVIOUS else MODEL_PROMOTION_PENDING_WITHOUT_PREVIOUS
+                runCatching { marker.writeText(recoveryState) }
+                if (!marker.delete() && marker.exists()) return false
+            }
+            return false
+        }
+    } else if (hadPrevious) {
+        backup.delete()
+    }
     return true
 }
+
+private fun File.readTextOrNull(): String? = runCatching { readText() }.getOrNull()
 
 internal fun isManagedModelPath(modelsDirectory: File, candidate: File): Boolean {
     val root = runCatching { modelsDirectory.canonicalFile }.getOrNull() ?: return false
@@ -198,6 +246,13 @@ internal fun recoverAllModelPromotionBackups(directory: File): Boolean {
     val backups = files.filter { it.isFile && it.name.endsWith(".previous", ignoreCase = false) }
     for (backup in backups) {
         val target = File(directory, backup.name.removeSuffix(".previous"))
+        if (!recoverModelPromotionBackup(target)) return false
+    }
+    val pendingMarkers = directory.listFiles { file ->
+        file.isFile && file.name.endsWith(MODEL_ACTIVATION_REJECTED_SUFFIX)
+    } ?: return false
+    for (marker in pendingMarkers) {
+        val target = File(directory, marker.name.removeSuffix(MODEL_ACTIVATION_REJECTED_SUFFIX))
         if (!recoverModelPromotionBackup(target)) return false
     }
     val staleStagingFiles = directory.listFiles { file ->
@@ -981,7 +1036,8 @@ class LocalDeviceProvider(
             val marker = File(candidate.absolutePath + MODEL_ACTIVATION_REJECTED_SUFFIX)
             return candidate.absolutePath.takeIf {
                 isManagedModelPath(modelsDirectory(context), candidate) &&
-                    candidate.isFile && candidate.length() > 0L && marker.isFile
+                    candidate.isFile && candidate.length() > 0L &&
+                    marker.isFile && marker.readTextOrNull() == MODEL_ACTIVATION_REJECTED
             }
         }
 
