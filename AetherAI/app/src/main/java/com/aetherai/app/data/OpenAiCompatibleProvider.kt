@@ -594,7 +594,10 @@ class QuotaAwareRouter(
                     kind = ProviderFailureKind.UNSUPPORTED_CAPABILITY,
                     message = "${provider.displayName} does not support these attachments."
                 )
-                if (!options.automaticFallback || index == eligibleRoutes.lastIndex) break
+                if (!options.automaticFallback ||
+                    shouldStopAfterUnsupportedOnDeviceCapability(provider.id) ||
+                    index == eligibleRoutes.lastIndex
+                ) break
                 continue
             }
 
@@ -700,7 +703,10 @@ class QuotaAwareRouter(
                     kind = ProviderFailureKind.UNSUPPORTED_CAPABILITY,
                     message = "${provider.displayName} does not support these attachments."
                 )
-                if (!options.automaticFallback || index == eligibleRoutes.lastIndex) break
+                if (!options.automaticFallback ||
+                    shouldStopAfterUnsupportedOnDeviceCapability(provider.id) ||
+                    index == eligibleRoutes.lastIndex
+                ) break
                 continue
             }
 

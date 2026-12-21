@@ -2897,10 +2897,14 @@ private fun BehaviorSettingsSection(bindings: BehaviorSettingsBindings) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f)) {
                 Text("Automatic Fallback", color = OnInk, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-                Text("Switch to backup providers on rate limits", color = Muted, fontSize = 13.sp)
+                Text("May send this conversation to backup providers after rate limits or provider errors.", color = Muted, fontSize = 13.sp)
             }
             Switch(checked = automaticFallback, onCheckedChange = { automaticFallback = it })
         }
+        Text(
+            "Backup providers receive the messages and context needed to answer. Unsupported on-device AI does not trigger cloud fallback automatically.",
+            color = Muted, fontSize = 11.sp, lineHeight = 15.sp
+        )
 
         if (automaticFallback) {
             val availableBackups = ProviderCatalog.builtIn.filter { spec ->
