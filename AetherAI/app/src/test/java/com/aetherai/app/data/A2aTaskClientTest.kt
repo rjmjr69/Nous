@@ -6,11 +6,14 @@ import com.aetherai.app.agent.AgentTaskCheckpointCipher
 import java.net.InetAddress
 import java.util.Base64
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import mockwebserver3.RecordedRequest
+import mockwebserver3.SocketPolicy
 import okhttp3.Dns
 import okhttp3.OkHttpClient
 import okhttp3.tls.HandshakeCertificates
@@ -269,6 +272,44 @@ class A2aTaskClientTest {
         assertEquals(A2aRemoteJournalState.WORKING, receipt.journalEntry.state)
         val encrypted = prefs.getString("encrypted_a2a_remote_task_journal_v1", "").orEmpty()
         assertFalse(cipher.decrypt(encrypted).contains("Research this public topic"))
+    }
+
+    @Test
+    fun cancellationAfterRemoteSendStartsPersistsUnknownOutcomeWithoutReplay() = runBlocking {
+        val profile = profile()
+        val store = pairingStore(profile, "a2a_coordinator_cancel_pairing")
+        val prefs = RuntimeEnvironment.getApplication()
+            .getSharedPreferences("a2a_coordinator_cancel_journal", Context.MODE_PRIVATE)
+        prefs.edit().clear().commit()
+        val cipher = object : AgentTaskCheckpointCipher {
+            override fun encrypt(plaintext: String): String =
+                Base64.getEncoder().encodeToString(plaintext.toByteArray(Charsets.UTF_8))
+            override fun decrypt(ciphertext: String): String =
+                Base64.getDecoder().decode(ciphertext).toString(Charsets.UTF_8)
+        }
+        val journal = A2aRemoteTaskJournal(prefs, cipher, gate)
+        val requestReceived = java.util.concurrent.CountDownLatch(1)
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                requestReceived.countDown()
+                return MockResponse.Builder().socketPolicy(SocketPolicy.NO_RESPONSE).build()
+            }
+        }
+        val coordinator = A2aDelegationCoordinator(
+            gate, store, journal, A2aTaskClient(gate, store, client)
+        )
+        val submission = launch {
+            coordinator.submit(profile, "Owner-approved public research", dataEgressApproved = true)
+        }
+
+        assertTrue("A2A request should reach the test server before cancellation", requestReceived.await(2, TimeUnit.SECONDS))
+        submission.cancelAndJoin()
+
+        val recovered = journal.list().single()
+        assertEquals(A2aRemoteJournalState.UNKNOWN_OUTCOME, recovered.state)
+        assertNull(recovered.remoteTaskId)
+        assertTrue(recovered.safeSummary.contains("do not retry") || recovered.safeSummary.contains("review"))
+        assertEquals(1, journal.list().size)
     }
 
     @Test
