@@ -1,3 +1,11 @@
+## 2026-12-21 — Activity recreation export edge case
+
+The pending generated-code export no longer stores the potentially large source text only in transient Compose state. It writes the payload to a temporary app-cache file, saves only that file path with rememberSaveable, streams the file to the user-selected destination, and deletes the temporary file on success, failure, or picker cancellation. The path is validated to remain directly inside NOUS's cache directory before reading.
+
+Current exact source checkpoint: '0751b1896113d83baccb52974de49814cecf6d1c'. Exact-head validation is pending.
+
+---
+
 ## 2026-12-21 — Additional review findings addressed
 
 - **Fallback/data egress:** Unsupported-capability errors are no longer automatic failover-eligible errors. Gemini Nano and local-device preflight capability failures stop before a cloud route; settings copy now discloses that enabled backups receive conversation/context.

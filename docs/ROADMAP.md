@@ -1,3 +1,14 @@
+## 2026-12-21 — Final review-repair source checkpoint
+
+Latest code checkpoint: '0751b1896113d83baccb52974de49814cecf6d1c'.
+- Added lifecycle-safe code export: only a temporary cache-file path is saved across Activity recreation, not a potentially large code payload; cancellation or completion removes the temporary file.
+- Earlier corrections in this candidate cover exact pending-model smoke inference and rollback, cancellation-safe model promotion, Gemini Nano runtime-context preservation, no automatic cloud failover for unsupported on-device capability, local-model Free Only compatibility, Full/Lite/test Penpot callbacks, FreeAI authorization ownership and intermediate provenance, updater version suffixes, JSON Authorization redaction, tool-trace continuation, and exact inventory matching.
+- NOCA remains explicitly excluded. General action-safety lessons are documented for native NOUS implementation only.
+
+Exact-head CI must run on the final documentation/ledger head. No merge, release-signed APK, or Galaxy S23 acceptance is claimed until independently verified.
+
+---
+
 ## 2026-12-21 — Build395 review repair checkpoint
 
 Source head: '46fdd6321f3ef8eece45f3cd51cca11ea3b56fe4'. Additional code repairs now include:
