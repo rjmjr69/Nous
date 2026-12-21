@@ -3117,12 +3117,12 @@
       "Inspect final APK artifact contents, package IDs, versionCode, hashes and signing certificate; preserve Build380 and establish signing continuity or side-by-side preview before installation."
     ],
     "latest_observed_ci": {
-      "run_id": "50924656794",
-      "head_sha": "a5128a01c942e1c49057a41367966a29679ec5e0",
-      "conclusion": "failure",
-      "reason": "1,040 Full tests executed; three failures: outdated expected secondary navigation list omitted Agents, and two A2A discovery tests incorrectly called MockWebServer.enqueue after installing a custom Dispatcher. Both issues are corrected on source head 550e416e9da75ac9d4409eb1d16743924ebe4c00; fresh exact-head checks pending."
+      "run_id": "50925678065",
+      "head_sha": "bee8fe3a27a59a0433e31d84e6456c9111067c29",
+      "conclusion": "in_progress",
+      "reason": "Exact-head Full/Lite Android CI still running; Docs hygiene and continuity passed on same head. Process-death workflow 50925678073 passed."
     },
-    "next": "Complete PR #283 exact-head Full/Lite and process-death runs on bee8fe3. Then integrate this rebased storage-I/O follow-up and re-run all checks on the final combined head. Obtain independent review where available; CodeRabbit review was skipped on the validation PR because its 131-file diff exceeds the free review limit. PR #210 has all 23 inline threads resolved but still requires human APPROVED review. Preserve Build380.",
+    "next": "Complete exact-head Full/Lite CI on PR #283. Then validate PR #287 cancellation persistence and storage-I/O changes on a combined head, including a dedicated A2A journal recovery test if possible. Obtain independent review; PR #210 has 23/23 inline threads resolved but still needs an APPROVED human review. Preserve Build380.",
     "free_ai_directory_research": {
       "repository": "https://github.com/KhairallahA/awesome-free-ai",
       "license": "MIT",
@@ -3143,14 +3143,14 @@
       ]
     },
     "docs_hygiene_run": {
-      "run_id": "50924688463",
-      "head_sha": "a5128a01c942e1c49057a41367966a29679ec5e0",
+      "run_id": "50925677988",
+      "head_sha": "bee8fe3a27a59a0433e31d84e6456c9111067c29",
       "conclusion": "success"
     },
     "milestone_doc": "docs/JARVIS_CONNECTED_AGENTS_GUI_MILESTONE_2026-12-21.md",
     "continuity_gate": {
-      "run_id": "50924688483",
-      "head_sha": "a5128a01c942e1c49057a41367966a29679ec5e0",
+      "run_id": "50925678003",
+      "head_sha": "bee8fe3a27a59a0433e31d84e6456c9111067c29",
       "conclusion": "success"
     },
     "follow_up_branch": {
@@ -3187,6 +3187,12 @@
         }
       ],
       "approval": "PENDING_HUMAN_APPROVAL"
+    },
+    "process_death_gate": {
+      "run_id": "50925678073",
+      "head_sha": "bee8fe3a27a59a0433e31d84e6456c9111067c29",
+      "conclusion": "success",
+      "scope": "Lite debug host agent task replay guard across force-stop/restart; second attempt UNAVAILABLE, handler_count=1, review_count=1. This is not an A2A remote-journal process-death test."
     }
   }
 }
