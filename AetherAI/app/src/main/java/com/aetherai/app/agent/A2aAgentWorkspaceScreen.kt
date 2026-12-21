@@ -39,6 +39,7 @@ import com.aetherai.app.data.A2aDelegationReceipt
 import com.aetherai.app.data.A2aRemoteJournalState
 import com.aetherai.app.data.A2aRemoteTaskJournalEntry
 import java.net.URI
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /**
@@ -114,7 +115,15 @@ fun A2aAgentWorkspaceScreen(
                     Text("1 · Discover an agent", color = colors.onSurface, fontWeight = FontWeight.SemiBold)
                     OutlinedTextField(
                         value = cardUrl,
-                        onValueChange = { cardUrl = it.take(2_048); error = null },
+                        onValueChange = {
+                            cardUrl = it.take(2_048)
+                            profile = null
+                            paired = false
+                            taskText = ""
+                            pairConsent = false
+                            sendConsent = false
+                            error = null
+                        },
                         modifier = Modifier.fillMaxWidth(),
                         label = { Text("Public HTTPS Agent Card URL") },
                         singleLine = true
@@ -139,6 +148,8 @@ fun A2aAgentWorkspaceScreen(
                                     sendConsent = false
                                     taskText = ""
                                     status = "Agent Card parsed. Review identity and capabilities before pairing."
+                                } catch (failure: CancellationException) {
+                                    throw failure
                                 } catch (failure: Exception) {
                                     error = failure.message ?: "Agent Card discovery failed."
                                     status = ""
@@ -246,6 +257,8 @@ fun A2aAgentWorkspaceScreen(
                                             status = "Remote task ${receipt.remoteTask.taskId} · ${receipt.remoteTask.state}. Remote completion is not independently verified."
                                             entries = runCatching(onListTasks).getOrDefault(entries)
                                             sendConsent = false
+                                        } catch (failure: CancellationException) {
+                                            throw failure
                                         } catch (failure: Exception) {
                                             error = failure.message ?: "Remote task submission failed."
                                         } finally {
@@ -289,39 +302,56 @@ fun A2aAgentWorkspaceScreen(
                                 Text(entry.safeSummary, color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                                 Text(entry.state.name.replace('_', ' '), color = if (entry.state in setOf(A2aRemoteJournalState.UNKNOWN_OUTCOME, A2aRemoteJournalState.INTERRUPTED_NEEDS_REVIEW)) colors.error else colors.primary, style = MaterialTheme.typography.labelSmall)
                                 val remoteId = entry.remoteTaskId
+                                var taskActionConsent by remember(remoteId) { mutableStateOf(false) }
                                 val matchingAgent = profile?.let {
                                     entry.cardFingerprint == it.cardSha256 && entry.endpointOrigin == originOf(it.selectedInterface.url)
                                 } == true
                                 if (matchingAgent && paired && !remoteId.isNullOrBlank() &&
                                     entry.state !in setOf(A2aRemoteJournalState.COMPLETED, A2aRemoteJournalState.CANCELED, A2aRemoteJournalState.FAILED)
                                 ) {
-                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        TextButton(enabled = !busy, onClick = {
+                                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Checkbox(checked = taskActionConsent, onCheckedChange = { taskActionConsent = it })
+                                            Text(
+                                                "I approve sending this task ID to the paired agent for one status or cancellation request.",
+                                                color = colors.onSurfaceVariant,
+                                                style = MaterialTheme.typography.bodySmall
+                                            )
+                                        }
+                                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        TextButton(enabled = A2aAgentWorkspacePolicy.canPerformRemoteTaskAction(ownerUnlocked, guestMode, paired, taskActionConsent, busy), onClick = {
                                             val agent = profile ?: return@TextButton
+                                            taskActionConsent = false
                                             scope.launch {
                                                 busy = true
                                                 try {
                                                     onRefresh(agent, remoteId.orEmpty(), true)
                                                     entries = runCatching(onListTasks).getOrDefault(entries)
                                                     status = "Remote task status refreshed."
+                                                } catch (failure: CancellationException) {
+                                                    throw failure
                                                 } catch (failure: Exception) {
                                                     error = failure.message ?: "Remote status check failed."
                                                 } finally { busy = false }
                                             }
                                         }) { Text("Check status") }
-                                        TextButton(enabled = !busy, onClick = {
+                                        TextButton(enabled = A2aAgentWorkspacePolicy.canPerformRemoteTaskAction(ownerUnlocked, guestMode, paired, taskActionConsent, busy), onClick = {
                                             val agent = profile ?: return@TextButton
+                                            taskActionConsent = false
                                             scope.launch {
                                                 busy = true
                                                 try {
                                                     onCancel(agent, remoteId.orEmpty(), true)
                                                     entries = runCatching(onListTasks).getOrDefault(entries)
                                                     status = "Remote cancellation request sent."
+                                                } catch (failure: CancellationException) {
+                                                    throw failure
                                                 } catch (failure: Exception) {
                                                     error = failure.message ?: "Remote cancellation failed."
                                                 } finally { busy = false }
                                             }
                                         }) { Text("Cancel task") }
+                                        }
                                     }
                                 }
                             }
