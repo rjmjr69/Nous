@@ -520,7 +520,18 @@ class LocalDeviceProvider(
                 }
                 Result.success(LocalModelFileInfo(target.name, target.absolutePath, target.length()))
             } catch (cancelled: CancellationException) {
-                // Cleanup is best-effort here: never replace the owner's cancellation signal.
+                // If cancellation arrives after the candidate was promoted but before the
+                // downloader returned it to the activation flow, restore the prior model now.
+                // The pending marker makes this safe even if cancellation follows a process
+                // restart; startup recovery uses the same marker/backup contract.
+                withContext(kotlinx.coroutines.NonCancellable) {
+                    runCatching {
+                        LocalModelPathCoordinator.withModelMutation(target.absolutePath) {
+                            LocalEngineHolder.unloadAndWait(target.absolutePath)
+                            recoverModelPromotionBackup(target)
+                        }
+                    }
+                }
                 cleanupPartialModelDownload(partial)
                 throw cancelled
             } catch (failure: Exception) {
