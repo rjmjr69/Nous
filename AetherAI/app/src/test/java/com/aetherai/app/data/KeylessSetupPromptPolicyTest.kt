@@ -96,8 +96,8 @@ class KeylessSetupPromptPolicyTest {
     }
 
     @Test
-    fun liteRuntimeDoesNotOfferLocalDeviceModelDownloadWithoutExecutionRuntime() {
-        assertFalse(
+    fun liteRuntimeExplainsLocalDeviceFailureWithoutOfferingModelDownload() {
+        assertTrue(
             KeylessSetupPromptPolicy.shouldOfferLocalModelSetup(
                 failure("local_device", ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE),
                 localRuntimeAvailable = false,
