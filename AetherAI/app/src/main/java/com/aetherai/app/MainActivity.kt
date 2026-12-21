@@ -1035,6 +1035,7 @@ private data class ProviderSettingsBindings(
     val localAcceleratorId: MutableState<String>,
     val importedLocalModels: MutableState<List<com.aetherai.app.data.LocalModelFileInfo>>,
     val localEngineStatus: MutableState<String>,
+    val localFallbackEnabled: MutableState<Boolean>,
     val showLocalAiAdvantagesDialog: MutableState<Boolean>,
     val showLocalModelGuideDialog: MutableState<Boolean>,
     val showVaultBackupDialog: MutableState<Boolean>,
@@ -1065,6 +1066,7 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
     var localAcceleratorId by bindings.localAcceleratorId
     var importedLocalModels by bindings.importedLocalModels
     var localEngineStatus by bindings.localEngineStatus
+    var localFallbackEnabled by bindings.localFallbackEnabled
     var showLocalAiAdvantagesDialog by bindings.showLocalAiAdvantagesDialog
     var showLocalModelGuideDialog by bindings.showLocalModelGuideDialog
     var showVaultBackupDialog by bindings.showVaultBackupDialog
@@ -9098,6 +9100,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     localAcceleratorId = localAcceleratorIdState,
                                     importedLocalModels = importedLocalModelsState,
                                     localEngineStatus = localEngineStatusState,
+                                    localFallbackEnabled = localFallbackEnabledState,
                                     showLocalAiAdvantagesDialog = showLocalAiAdvantagesDialogState,
                                     showLocalModelGuideDialog = showLocalModelGuideDialogState,
                                     showVaultBackupDialog = showVaultBackupDialogState,
