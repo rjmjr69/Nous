@@ -47,3 +47,12 @@ This is a user-initiated, owner-approved external-agent workspace, not unrestric
 ## 2026-12-21 — Chat-to-agent review handoff
 
 Added a Connected agents item to the Chat top-bar menu. Opening it navigates to the Agents workspace and pre-fills the current chat draft (bounded to 12,000 characters) into the task field for review. The UI explicitly says the draft is only copied for review; it is not sent until the owner checks the separate one-use send approval and taps Send approved task. The draft is not copied with chat history, attachments, contacts or location. This is a user-controlled handoff, not autonomous chat dispatch. Code commits: `74ee23063f39de5cb77797458901ab5e988ed825` and `2c9f7fef392ed064c83cf0f4c8aff837eff36cd5`.
+
+
+## 2026-12-21 — Work Center callback test repair and validation routing
+
+Exact-head Android CI run 50923854288 on source head `95b1503332aaf230e737d75f38b49a8943e230dd` compiled production code but failed while compiling Full/Lite UI tests: eight existing Signal Loom Work Center test call sites did not supply the newly required `onOpenAgents` callback. Added the callback to all four accessibility-test and all four responsive-configuration-test invocations. Current source head after those test repairs: `b450579bb138b9eecfee8578e6b21085ab3046a9`.
+
+The workflow did not automatically retrigger for connector-authored follow-up commits. To obtain exact-head evidence without changing the integration PR base, create a temporary validation PR from the identical head SHA to `main`; this should trigger Android CI and the dedicated emulator process-death workflow. Close the validation-only PR after recording exact-head results. This does not authorize merge to main.
+
+The storage-I/O follow-up is separately tracked in draft PR #284 and must be integrated and revalidated after this GUI/test repair. PR #281 is a subset of the combined PR #283 and can be closed as superseded after validation. PR #210's human approval gate remains independent.
