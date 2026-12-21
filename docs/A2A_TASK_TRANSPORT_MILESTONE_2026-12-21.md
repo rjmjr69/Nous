@@ -16,11 +16,11 @@ Added encrypted `A2aAgentPairingStore` and `A2aTaskClient` as a bounded A2A 1.0 
 
 ## Regression coverage
 
-Added `A2aTaskClientTest` and `A2aAgentPairingStoreTest` for send/status/cancel request shapes, exact task IDs, encrypted pairing, owner lock, revocation, corrupt-registry fail-closed behavior, changed card fingerprint, explicit data-egress approval, authentication requirements, and bounded protocol validation.
+Added `A2aTaskClientTest`, `A2aAgentPairingStoreTest`, and `A2aRemoteTaskJournalTest` for send/status/cancel request shapes, exact task IDs, encrypted pairing, owner lock, revocation, corrupt-registry fail-closed behavior, changed card fingerprint, explicit data-egress approval, authentication requirements, bounded protocol validation, interrupted process recovery, unknown send outcomes, and journal identity binding. A coordinator integration test verifies that the host persists remote task identity without persisting submitted task text.
 
 ## Deliberate limitations
 
-This is a transport layer milestone, not yet a user-visible connected-agent feature. It is not yet wired into the chat tool loop, capability catalog execution bridge, durable remote task journal, progress UI, or result-verification workflow. Do not advertise generic A2A delegation as complete or expose this client to model-authored calls. Next work must add a durable owner-paired profile and remote task journal, then connect a user-approved delegation action to the existing task executor with cancellation and independent output verification.
+A durable `A2aRemoteTaskJournal` and host-authored `A2aDelegationCoordinator` are now implemented. The journal encrypts bounded task identity/status metadata, excludes raw task text and credentials, verifies writes, fails closed on corruption, and marks interrupted work for owner review without replay. The coordinator requires owner unlock, exact card pairing and fresh egress approval; it persists before send, records unknown outcomes conservatively, and supports explicit refresh/cancel. Signal Loom now includes a Jarvis execution card using only host-supplied local task/approval/review counts. However, this remains an integration foundation rather than a complete user-visible connected-agent feature: chat dispatch and task UI are not yet wired to the coordinator, pairing UI is absent, progress streaming/artifact retrieval are absent, and remote outputs are not independently verified. Do not expose generic A2A delegation as a model-callable capability. Next work is owner-facing pairing/consent UI, controlled chat/task orchestration, progress/artifact handling, and independent result verification.
 
 ## Validation and safety
 
