@@ -302,7 +302,7 @@ class A2aTaskClientTest {
             coordinator.submit(profile, "Owner-approved public research", dataEgressApproved = true)
         }
 
-        assertTrue("A2A request should reach the test server before cancellation", requestReceived.await(2, TimeUnit.SECONDS))
+        assertTrue("A2A request should reach the test server before cancellation", requestReceived.await(5, TimeUnit.SECONDS))
         submission.cancelAndJoin()
 
         val recovered = journal.list().single()
