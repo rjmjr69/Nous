@@ -16,7 +16,7 @@ Added encrypted `A2aAgentPairingStore` and `A2aTaskClient` as a bounded A2A 1.0 
 
 ## Regression coverage
 
-Added `A2aTaskClientTest` and `A2aAgentPairingStoreTest` for send/status/cancel request shapes, exact task IDs, encrypted pairing, owner lock, revocation, changed card fingerprint, explicit data-egress approval, authentication requirements, and bounded protocol validation.
+Added `A2aTaskClientTest` and `A2aAgentPairingStoreTest` for send/status/cancel request shapes, exact task IDs, encrypted pairing, owner lock, revocation, corrupt-registry fail-closed behavior, changed card fingerprint, explicit data-egress approval, authentication requirements, and bounded protocol validation.
 
 ## Deliberate limitations
 
