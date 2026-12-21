@@ -183,7 +183,7 @@ class NousAgentToolRuntime private constructor(
             return AgentToolResult(AgentToolResultStatus.INVALID_ARGUMENTS, "A title and note body are required within the displayed length limits.")
         }
         val taskId = java.util.UUID.randomUUID().toString()
-        val intent = "Create a private NOUS note titled: \${title.trim().take(OwnerLocalNoteStore.MAX_TITLE_CHARS)}"
+        val intent = "Create a private NOUS note titled: ${title.trim().take(OwnerLocalNoteStore.MAX_TITLE_CHARS)}"
         val trustedIntent = AgentTrustedTaskIntent.create(taskId, intent, owner)
             ?: return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "Could not bind this note request to the active owner session.")
         val arguments = mapOf("title" to title.trim(), "body" to body.trim(), "destination" to OwnerLocalNoteStore.DESTINATION_LABEL)
