@@ -125,6 +125,7 @@ internal fun restorePreviousModelAfterFailedPromotion(backup: File, target: File
 private const val MODEL_ACTIVATION_REJECTED_SUFFIX = ".activation-rejected"
 private const val MODEL_PROMOTION_PENDING_WITH_PREVIOUS = "promotion-pending-with-previous"
 private const val MODEL_PROMOTION_PENDING_WITHOUT_PREVIOUS = "promotion-pending-without-previous"
+private const val MODEL_ACTIVATION_PENDING = "activation pending"
 private const val MODEL_ACTIVATION_REJECTED = "activation rejected"
 
 /**
@@ -175,6 +176,11 @@ internal fun recoverModelPromotionBackup(target: File): Boolean {
         }
         MODEL_PROMOTION_PENDING_WITHOUT_PREVIOUS -> {
             // The candidate may have reached the target, but there was no previous model.
+            if (!target.exists()) !marker.exists() || marker.delete()
+            else writeModelPromotionMarkerAtomically(marker, MODEL_ACTIVATION_REJECTED)
+        }
+        MODEL_ACTIVATION_PENDING -> {
+            // A promoted but not yet smoke-tested candidate is never normal inventory.
             if (!target.exists()) !marker.exists() || marker.delete()
             else writeModelPromotionMarkerAtomically(marker, MODEL_ACTIVATION_REJECTED)
         }
@@ -235,9 +241,9 @@ internal fun promoteVerifiedModelFile(
     }
 
     if (pendingAcceptance) {
-        val rejectedWritten = writeModelPromotionMarkerAtomically(marker, MODEL_ACTIVATION_REJECTED) &&
-            marker.readTextOrNull() == MODEL_ACTIVATION_REJECTED
-        if (!rejectedWritten) {
+        val pendingWritten = writeModelPromotionMarkerAtomically(marker, MODEL_ACTIVATION_PENDING) &&
+            marker.readTextOrNull() == MODEL_ACTIVATION_PENDING
+        if (!pendingWritten) {
             val candidateRemoved = !target.exists() || target.delete()
             val previousRestored = if (hadPrevious) {
                 candidateRemoved && backup.renameTo(target)
@@ -1081,7 +1087,7 @@ class LocalDeviceProvider(
             return candidate.absolutePath.takeIf {
                 isManagedModelPath(modelsDirectory(context), candidate) &&
                     candidate.isFile && candidate.length() > 0L &&
-                    marker.isFile && marker.readTextOrNull() == MODEL_ACTIVATION_REJECTED
+                    marker.isFile && marker.readTextOrNull() == MODEL_ACTIVATION_PENDING
             }
         }
 
