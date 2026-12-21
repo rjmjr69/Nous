@@ -3091,7 +3091,7 @@
     "pr": 283,
     "url": "https://github.com/rjmjr69/Nous/pull/283",
     "branch": "feature/jarvis-connected-agent-ui-20261221",
-    "head_sha": "2c9f7fef392ed064c83cf0f4c8aff837eff36cd5",
+    "head_sha": "95b1503332aaf230e737d75f38b49a8943e230dd",
     "base": "feature/unified-capability-catalog-20261216",
     "status": "INTEGRATION_VALIDATION_IN_PROGRESS",
     "implemented": [
@@ -3117,12 +3117,12 @@
       "Inspect final APK artifact contents, package IDs, versionCode, hashes and signing certificate; preserve Build380 and establish signing continuity or side-by-side preview before installation."
     ],
     "latest_observed_ci": {
-      "run_id": "50923421731",
-      "head_sha": "95b513ce24b08ac38de97f40004d4ac1fc85a29b",
-      "conclusion": "cancelled",
-      "reason": "Run was superseded by subsequent UI/draft-handoff and documentation commits; a fresh exact-head Full/Lite run is required."
+      "run_id": "50923854288",
+      "head_sha": "95b1503332aaf230e737d75f38b49a8943e230dd",
+      "conclusion": "in_progress",
+      "reason": "Exact-head Full/Lite Android CI run for PR #283 combined GUI/chat-draft handoff; Docs hygiene run 50923854118 passed on the same head."
     },
-    "next": "Finish exact-head Full/Lite CI on PR #283. Integrate the storage-I/O hardening follow-up, rerun Full/Lite and docs checks, run exact-head emulator process-death/no-replay validation, and obtain independent review. Then continue progress/status polling and safe artifact receipt/verification. Preserve Build380 and PR #210's independent approval gate.",
+    "next": "Wait for PR #283 exact-head Android CI run 50923854288; inspect and repair any failure. Then integrate PR #284 storage-I/O hardening into PR #283 and rerun exact-head Full/Lite and docs checks. Obtain dedicated process-death/no-replay evidence and independent review. Continue remote progress/artifact handling only after output-verification gates are defined. Preserve Build380 and PR #210's independent approval gate.",
     "free_ai_directory_research": {
       "repository": "https://github.com/KhairallahA/awesome-free-ai",
       "license": "MIT",
@@ -3143,15 +3143,15 @@
       ]
     },
     "docs_hygiene_run": {
-      "run_id": "50923421970",
-      "head_sha": "95b513ce24b08ac38de97f40004d4ac1fc85a29b",
+      "run_id": "50923854118",
+      "head_sha": "95b1503332aaf230e737d75f38b49a8943e230dd",
       "conclusion": "success"
     },
     "milestone_doc": "docs/JARVIS_CONNECTED_AGENTS_GUI_MILESTONE_2026-12-21.md",
     "follow_up_branch": {
       "branch": "feature/jarvis-storage-io-hardening-20261221",
-      "head_sha": "c979de865596635ee6efc5c670c5d62e81061bb4",
-      "status": "READY_FOR_EXACT_HEAD_VALIDATION",
+      "head_sha": "30cd9d00be5917642fec17437ff4c1f6e81ce510",
+      "status": "OPEN_DRAFT_PR_284_VALIDATION_PENDING",
       "changes": [
         "Coordinator pairing checks and encrypted journal persistence/lookups run on Dispatchers.IO.",
         "Unknown-outcome journal write uses NonCancellable + Dispatchers.IO before propagating cancellation.",
