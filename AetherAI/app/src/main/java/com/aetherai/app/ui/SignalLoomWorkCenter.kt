@@ -1,5 +1,7 @@
 package com.aetherai.app.ui
 
+import androidx.compose.animation.animateContentSize
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -211,6 +213,12 @@ fun SignalLoomWorkCenter(
                 WorkCenterOverviewCard(snapshot, Modifier.fillMaxWidth())
                 WorkCenterRouteCard(snapshot, Modifier.fillMaxWidth())
             }
+
+            JarvisExecutionCard(
+                snapshot = snapshot,
+                onOpenTasks = onOpenTasks,
+                modifier = Modifier.fillMaxWidth()
+            )
 
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 SectionHeading("QUICK ACCESS", "Jump straight into a workspace")
@@ -565,3 +573,96 @@ private fun SectionHeading(kicker: String, title: String) {
 }
 
 
+
+
+/**
+ * Compact Jarvis execution surface. Every number is sourced from the host snapshot;
+ * remote delegation is clearly described as owner-gated and is not represented as live
+ * until the host supplies a real remote-task count.
+ */
+@Composable
+private fun JarvisExecutionCard(
+    snapshot: SignalLoomWorkCenterSnapshot,
+    onOpenTasks: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = MaterialTheme.colorScheme
+    Card(
+        modifier = modifier.animateContentSize(),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = colors.surfaceContainerHigh),
+        border = BorderStroke(1.dp, colors.primary.copy(alpha = 0.28f))
+    ) {
+        Column(
+            modifier = Modifier
+                .background(
+                    Brush.linearGradient(
+                        listOf(
+                            colors.primary.copy(alpha = 0.12f),
+                            colors.tertiary.copy(alpha = 0.07f),
+                            colors.surfaceContainerHigh
+                        )
+                    )
+                )
+                .padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(46.dp)
+                        .background(
+                            Brush.linearGradient(listOf(colors.primary, colors.tertiary)),
+                            CircleShape
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        "N",
+                        color = colors.onPrimary,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        "JARVIS EXECUTION",
+                        color = colors.primary,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        "One request. The right capability.",
+                        color = colors.onSurface,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+            val status = when {
+                snapshot.unresolvedActionOutcomes > 0 ->
+                    "${snapshot.unresolvedActionOutcomes} action outcome(s) need your review"
+                snapshot.pendingApprovals > 0 ->
+                    "${snapshot.pendingApprovals} action approval(s) waiting"
+                snapshot.activeTasks > 0 ->
+                    "${snapshot.activeTasks} task(s) currently active"
+                else -> "Ready for your next task"
+            }
+            Text(status, color = colors.onSurface, style = MaterialTheme.typography.bodyMedium)
+            Text(
+                "Local actions use the approved capability bridge. External-agent delegation requires owner pairing and fresh approval before any task data leaves this device.",
+                color = colors.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall
+            )
+            OutlinedButton(onClick = onOpenTasks, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Filled.List, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text("Open task center")
+            }
+        }
+    }
+}
