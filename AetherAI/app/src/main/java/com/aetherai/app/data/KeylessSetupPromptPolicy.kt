@@ -16,9 +16,8 @@ object KeylessSetupPromptPolicy {
         return when (failure.providerId) {
             // Lite must explain why Nano is unavailable and direct the owner to Full.
             "gemini_nano" -> failure.kind == ProviderFailureKind.UNSUPPORTED_CAPABILITY
-            // A missing local-device runtime in Lite cannot be repaired by downloading a model.
-            "local_device" -> localRuntimeAvailable &&
-                failure.kind == ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE
+            // Lite still needs an edition-specific explanation when local inference is requested.
+            "local_device" -> failure.kind == ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE
             else -> false
         }
     }
