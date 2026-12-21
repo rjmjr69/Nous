@@ -95,6 +95,47 @@ class OpenRouterChatToolLoopCoordinatorTest {
     }
 
     @Test
+    fun preservesCompletedToolTraceWhenLaterStreamEndsWithoutFinalResponse() = runBlocking {
+        var requests = 0
+        val coordinator = OpenRouterChatToolLoopCoordinator(
+            stream = { _, _, _ ->
+                requests += 1
+                flow {
+                    if (requests == 1) {
+                        emit(StreamRouteEvent(
+                            providerId = "openrouter", providerName = "OpenRouter",
+                            modelId = "free-tool-model", didFailOver = false,
+                            accumulatedText = "", isDone = true, toolCalls = listOf(call),
+                            reasoningDetailsJson = """[{"type":"reasoning.text","text":"reasoning","signature":"sig","id":"r1"}]"""
+                        ))
+                    } else {
+                        emit(StreamRouteEvent(
+                            providerId = "openrouter", providerName = "OpenRouter",
+                            modelId = "free-tool-model", didFailOver = false,
+                            accumulatedText = "partial only", isDone = false
+                        ))
+                    }
+                }
+            },
+            currentOwnerSessionId = { "owner-session-1" },
+            isGuestSession = { false },
+            executeToolCall = { _, _, _ ->
+                AgentToolResult(AgentToolResultStatus.SUCCEEDED, "Retrieved public sources.")
+            }
+        )
+
+        val result = coordinator.execute(
+            initialHistory = listOf(ChatMessage(text = "Find NOUS", fromUser = true)),
+            modeRoutes = ordinaryRoutes,
+            toolCapableRoutes = toolRoutes,
+            initialOptions = toolOptions
+        )
+
+        assertTrue(result.stopReason.orEmpty().contains("before a final response"))
+        assertTrue(result.toolTrace.any { it.contains("nous.web_search: SUCCEEDED") })
+    }
+
+    @Test
     fun missingToolCapableRouteFallsBackToOrdinaryProviderWithoutTools() = runBlocking {
         var selectedRoutes: List<ProviderRoute>? = null
         var selectedOptions: ChatOptions? = null
