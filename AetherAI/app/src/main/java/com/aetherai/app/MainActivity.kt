@@ -3803,8 +3803,8 @@ private fun NousApp(
 
     // Offer the local setup path on first Full launch, not only after a failed request.
     // The versioned seen flag is written only after the owner dismisses or chooses an action.
-    LaunchedEffect(LocalEngineHolder.isAvailable, importedLocalModels.isEmpty(), ownerDataGate.canAccessOwnerData(), guestMode) {
-        if (guestMode || !ownerDataGate.canAccessOwnerData()) return@LaunchedEffect
+    LaunchedEffect(LocalEngineHolder.isAvailable, importedLocalModels.isEmpty(), ownerDataGate.canAccessOwnerData(), guestMode, starterDownloadBusy) {
+        if (guestMode || starterDownloadBusy || !ownerDataGate.canAccessOwnerData()) return@LaunchedEffect
         val alreadyPrompted = prefs.getBoolean(KeylessSetupPromptPolicy.FULL_SETUP_PROMPT_SEEN_KEY, false)
         if (!showLocalAiSetupPromptDialog && KeylessSetupPromptPolicy.shouldOfferFirstRunLocalModelSetup(
                 localRuntimeAvailable = LocalEngineHolder.isAvailable,
@@ -10541,25 +10541,33 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     localEngineStatus = starterDownloadStatus.orEmpty()
                                     return@onSuccess
                                 }
+                                check(LocalDeviceProvider.markModelActivationAccepted(java.io.File(info.absolutePath))) {
+                                    "The activated model could not be recorded as accepted."
+                                }
                                 localModelPath = info.absolutePath
                                 localFallbackEnabled = true
                                 prefs.edit()
                                     .putString("local_model_path", info.absolutePath)
                                     .putBoolean("local_ai_fallback_enabled", true)
+                                    .putBoolean(KeylessSetupPromptPolicy.FULL_SETUP_PROMPT_SEEN_KEY, true)
                                     .apply()
+                                showLocalAiSetupPromptDialog = false
                                 importedLocalModels = LocalDeviceProvider.listImportedModels(context)
                                 localEngineStatus = "Runtime ready: ${info.name} · ${session.activeBackendLabel} · automatically enabled as local fallback."
                                 starterDownloadStatus = "Ready: ${info.name} verified and runtime-initialized. NOUS can route to it automatically."
                             } catch (activationFailure: CancellationException) {
-                                // Do not leave a successfully initialized but unactivated Engine
-                                // resident after the owner cancels the setup flow.
+                                // A downloaded candidate that never passed smoke inference must
+                                // not be rediscovered as an accepted model after restart.
+                                LocalDeviceProvider.markModelActivationRejected(java.io.File(info.absolutePath))
                                 kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
                                     runCatching { LocalEngineHolder.unloadAndWait(info.absolutePath) }
                                 }
+                                importedLocalModels = LocalDeviceProvider.listImportedModels(context)
                                 throw activationFailure
                             } catch (activationFailure: Exception) {
-                                // A failed smoke inference must not leave a model consuming RAM
-                                // while the UI correctly reports it as inactive.
+                                // A failed smoke inference must remain outside model inventory
+                                // and all automatic path resolution, not merely unload from RAM.
+                                LocalDeviceProvider.markModelActivationRejected(java.io.File(info.absolutePath))
                                 kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
                                     runCatching { LocalEngineHolder.unloadAndWait(info.absolutePath) }
                                 }
@@ -10699,10 +10707,12 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                     Button(
                         enabled = LocalEngineHolder.isAvailable,
                         onClick = {
-                            if (markLocalSetupPromptHandled()) {
-                                showLocalModelGuideDialog = true
-                                showStarterDownloadConfirm = true
-                            }
+                            // Choosing download is not successful setup or dismissal. Keep the
+                            // first-run prompt eligible until activation succeeds or the owner
+                            // explicitly chooses another path.
+                            showLocalAiSetupPromptDialog = false
+                            showLocalModelGuideDialog = true
+                            showStarterDownloadConfirm = true
                         },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(10.dp)
@@ -10711,7 +10721,9 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                     }
                     OutlinedButton(
                         onClick = {
-                            if (markLocalSetupPromptHandled()) importLocalModelLauncher.launch(arrayOf("*/*"))
+                            // A picker launch/cancel is not proof that a usable model was added.
+                            showLocalAiSetupPromptDialog = false
+                            importLocalModelLauncher.launch(arrayOf("*/*"))
                         },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(10.dp)
@@ -10720,7 +10732,8 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                     }
                     TextButton(
                         onClick = {
-                            if (markLocalSetupPromptHandled()) showLocalModelGuideDialog = true
+                            showLocalAiSetupPromptDialog = false
+                            showLocalModelGuideDialog = true
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) {
