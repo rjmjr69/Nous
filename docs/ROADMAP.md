@@ -1,3 +1,13 @@
+## 2026-12-21 — Multi-source capability discovery research
+
+Completed a deeper GitHub scan beyond awesome-free-ai. Added [EXTERNAL_CAPABILITY_SOURCES_RESEARCH_2026-12-21.md](EXTERNAL_CAPABILITY_SOURCES_RESEARCH_2026-12-21.md). Strong complementary feeds: pacocartones/free-llm-api-hub (provider-owned evidence, schema, verification dates and freshness methodology); surendranb/free-inference (cross-domain model/coding/voice/vision discovery); mcpHQ/awesome-mcp-servers plus the official MCP registry (tool discovery, not auto-trust); WebSearchFree/RustXNG/SearXNG (search and extraction); EdgeDroid/PolyEngineInfer/device PoCs (on-device runtime comparisons only).
+
+Decision: adopt a NOUS-owned multi-source, inert discovery pipeline. Phase A is a pinned source manifest, strict structured-feed ingestion, schema/freshness/provenance validation, deduplication with conflicts retained, and tests. No provider activation, account/key setup, endpoint invocation, auto-MCP connection, background polling or changes to existing provider order. Search/extraction is the highest-value new Jarvis capability area; EdgeDroid is benchmark-only because its native runtime adds material APK size and could duplicate the existing LiteRT-LM model vault. SearXNG/RustXNG are AGPL-3.0 and require license review before any code reuse/distribution.
+
+PR #281 remains open/draft and stacked on PR #210; exact-head CI and device/artifact/signing checks remain pending. Preserve Build380 and the independent PR #210 approval gate.
+
+---
+
 ## 2026-12-21 — A2A task transport foundation
 
 Implemented encrypted owner-paired Agent Card fingerprint/origin storage plus bounded A2A 1.0 JSON-RPC send/status/cancel transport with per-call data-egress approval, public HTTPS/DNS validation, bounded request/response, no redirects or replay, and explicit unknown-outcome behavior. Tests added. Still required: durable task journal/idempotency, streaming/progress, artifacts, chat/capability bridge integration, independent output verification and physical-device tests. Details: [A2A_TASK_TRANSPORT_MILESTONE_2026-12-21.md](A2A_TASK_TRANSPORT_MILESTONE_2026-12-21.md).
