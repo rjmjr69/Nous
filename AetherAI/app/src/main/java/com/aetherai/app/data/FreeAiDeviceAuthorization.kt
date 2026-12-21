@@ -136,8 +136,9 @@ internal object FreeAiDeviceAuthorization {
 
     internal fun isTrustedVerificationUrl(rawUrl: String): Boolean {
         val uri = runCatching { java.net.URI(rawUrl.trim()) }.getOrNull() ?: return false
+        val host = uri.host?.lowercase() ?: return false
         return uri.scheme.equals("https", ignoreCase = true) &&
-            uri.host?.lowercase() in setOf("freeai.com", "www.freeai.com") &&
+            host in setOf("freeai.com", "www.freeai.com") &&
             uri.userInfo.isNullOrBlank()
     }
 
