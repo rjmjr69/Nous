@@ -15,11 +15,12 @@
 - The generic OpenAI-compatible provider implementation supplies chat and streaming. FreeAI function/tool calling is intentionally not exposed in NOUS yet; it requires a separate schema, transcript, and authorization integration test.
 - Does not replace Gemini, OpenRouter, Pollinations, local models, or existing routing preferences.
 
-## External development-agent pilot
+## External model assistance policy
 
-- Adds `docs/FREEAI_DEVELOPMENT_AGENT.md` with owner-controlled GitHub repository authorization, isolated branch naming, draft-PR-only boundaries, and a safe initial review task.
-- FreeAI's external coding-agent GitHub authorization is separate from the in-app device authorization. The repository owner must explicitly connect GitHub to FreeAI; no external repository authorization or live agent task is claimed.
-- External model providers may receive submitted prompts and some may train on them. Only minimum, non-sensitive code context may be sent; never upload user records, secrets, signing material, or private conversation history.
+- FreeAI may be used only for manually supplied, sanitized advisory packets. No GitHub connection, repository credentials, repository clone, branch creation, PR creation, or write-enabled external agent is permitted.
+- The in-app FreeAI device authorization is only a model-provider connection and does not grant repository access.
+- NOCA was evaluated and explicitly rejected as an integration/runtime. General action-safety principles are documented in `docs/NOUS_ACTION_SAFETY_PRINCIPLES.md` for incremental implementation inside the existing Android-native NOUS architecture.
+- External providers may receive prompts and outputs and may retain or use them under their own terms. Never send secrets, signing material, private user data, or confidential source without a separate owner-approved data-sharing decision.
 
 ## Tests and validation
 
