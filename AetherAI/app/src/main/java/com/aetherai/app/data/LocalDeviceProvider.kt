@@ -123,7 +123,7 @@ internal fun restorePreviousModelAfterFailedPromotion(backup: File, target: File
  * the last known-good backup. If the target exists, it is the committed file and the
  * leftover backup can be discarded.
  */
-private const val MODEL_MODEL_ACTIVATION_REJECTED_SUFFIX = ".activation-rejected"
+private const val MODEL_ACTIVATION_REJECTED_SUFFIX = ".activation-rejected"
 
 internal fun recoverModelPromotionBackup(target: File): Boolean {
     val parent = target.parentFile ?: return false
@@ -865,8 +865,6 @@ class LocalDeviceProvider(
                 false
             }
         }
-
-        private const val MODEL_ACTIVATION_REJECTED_SUFFIX = ".activation-rejected"
 
         /**
          * Records whether a model passed runtime initialization and smoke inference.
