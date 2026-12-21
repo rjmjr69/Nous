@@ -111,7 +111,8 @@ class A2aRemoteTaskJournal(
         require(previous.state == A2aRemoteJournalState.SUBMITTING ||
             previous.state == A2aRemoteJournalState.SUBMITTED ||
             previous.state == A2aRemoteJournalState.WORKING ||
-            previous.state == A2aRemoteJournalState.INPUT_REQUIRED) {
+            previous.state == A2aRemoteJournalState.INPUT_REQUIRED ||
+            previous.state == A2aRemoteJournalState.INTERRUPTED_NEEDS_REVIEW) {
             "This remote task can no longer accept a state update."
         }
         val updated = previous.copy(
