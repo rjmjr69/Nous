@@ -30,16 +30,16 @@ import org.json.JSONObject
  */
 class A2aTaskClient(
     private val ownerDataGate: OwnerDataAccessGate,
+    private val pairingStore: A2aAgentPairingStore,
     private val client: OkHttpClient = secureClient()
 ) {
     suspend fun sendMessage(
         profile: A2aAgentCardPolicy.AgentCardProfile,
-        approvedCardSha256: String,
         text: String,
         dataEgressApproved: Boolean,
         bearerToken: String? = null
     ): A2aRemoteTaskSnapshot {
-        validateAuthorization(profile, approvedCardSha256, dataEgressApproved, bearerToken)
+        validateAuthorization(profile, dataEgressApproved, bearerToken)
         A2aTaskProtocolPolicy.validateMessage(text)
         val messageId = UUID.randomUUID().toString()
         val requestId = UUID.randomUUID().toString()
@@ -58,7 +58,6 @@ class A2aTaskClient(
 
     suspend fun getTask(
         profile: A2aAgentCardPolicy.AgentCardProfile,
-        approvedCardSha256: String,
         taskId: String,
         dataEgressApproved: Boolean,
         bearerToken: String? = null
@@ -86,7 +85,6 @@ class A2aTaskClient(
 
     private fun validateAuthorization(
         profile: A2aAgentCardPolicy.AgentCardProfile,
-        approvedCardSha256: String,
         dataEgressApproved: Boolean,
         bearerToken: String?
     ) {
@@ -96,9 +94,8 @@ class A2aTaskClient(
         require(dataEgressApproved) {
             "Explicit owner approval is required before sending task data to an external agent."
         }
-        require(approvedCardSha256.matches(Regex("[a-f0-9]{64}")) &&
-            MessageDigestCompat.constantTimeEquals(profile.cardSha256, approvedCardSha256)) {
-            "The Agent Card has not been approved or its fingerprint changed; review it again before connecting."
+        require(pairingStore.isApproved(profile)) {
+            "This Agent Card is not paired or its fingerprint changed; review and pair it again before connecting."
         }
         require(profile.selectedInterface.protocolBinding == "JSONRPC" &&
             profile.selectedInterface.protocolVersion == "1.0") {
@@ -231,51 +228,4 @@ data class A2aRemoteTaskSnapshot(
     val contextId: String?,
     val state: String,
     val artifactCount: Int
-)
-
-/** Constant-time comparison for the persisted owner-approved Agent Card fingerprint. */
-private object MessageDigestCompat {
-    fun constantTimeEquals(left: String, right: String): Boolean {
-        val a = left.toByteArray(Charsets.US_ASCII)
-        val b = right.toByteArray(Charsets.US_ASCII)
-        return java.security.MessageDigest.isEqual(a, b)
-    }
-}
-
-/** Pure protocol validation shared by the transport and regression tests. */
-internal object A2aTaskProtocolPolicy {
-    private const val MAX_MESSAGE_CHARS = 12_000
-    private val METHODS = setOf("SendMessage", "GetTask", "CancelTask")
-    private val TASK_STATES = setOf(
-        "TASK_STATE_UNSPECIFIED", "TASK_STATE_SUBMITTED", "TASK_STATE_WORKING",
-        "TASK_STATE_COMPLETED", "TASK_STATE_FAILED", "TASK_STATE_CANCELED",
-        "TASK_STATE_INPUT_REQUIRED", "TASK_STATE_REJECTED", "TASK_STATE_AUTH_REQUIRED"
-    )
-
-    fun validateMessage(text: String) {
-        require(text.isNotBlank() && text.length <= MAX_MESSAGE_CHARS && text.none { it.isISOControl() && it != '\\n' && it != '\\t' }) {
-            "Delegated task text is empty, contains unsupported control characters, or exceeds the supported size."
-        }
-    }
-
-    fun isValidTaskId(taskId: String): Boolean =
-        taskId.isNotBlank() && taskId.length <= 256 && taskId.none { it.isISOControl() }
-
-    fun requireValidTaskId(taskId: String) {
-        require(isValidTaskId(taskId)) { "A2A task ID is invalid." }
-    }
-
-    fun isKnownTaskState(state: String): Boolean = state in TASK_STATES
-
-    fun buildRequest(method: String, params: JSONObject, requestId: String): JSONObject {
-        require(method in METHODS) { "Unsupported A2A method." }
-        require(requestId.isNotBlank() && requestId.length <= 128 && requestId.none { it.isISOControl() }) {
-            "A2A JSON-RPC request ID is invalid."
-        }
-        return JSONObject()
-            .put("jsonrpc", "2.0")
-            .put("id", requestId)
-            .put("method", method)
-            .put("params", params)
-    }
-}
+)\n
