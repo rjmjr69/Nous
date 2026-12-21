@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-21T18:20:00Z",
+  "updated_at_utc": "2026-12-21T18:22:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -49,32 +49,32 @@
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV",
         "status": "unverified",
-        "head_sha": "0751b1896113d83baccb52974de49814cecf6d1c"
+        "head_sha": "996642a9e8da72d2acf5b70851d91a332f65c48c"
       },
       {
         "name": "Process-death/no-replay and model-promotion recovery",
         "status": "unverified",
-        "head_sha": "0751b1896113d83baccb52974de49814cecf6d1c"
+        "head_sha": "996642a9e8da72d2acf5b70851d91a332f65c48c"
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "head_sha": "0751b1896113d83baccb52974de49814cecf6d1c"
+        "head_sha": "996642a9e8da72d2acf5b70851d91a332f65c48c"
       },
       {
         "name": "Agent continuity",
         "status": "unverified",
-        "head_sha": "0751b1896113d83baccb52974de49814cecf6d1c"
+        "head_sha": "996642a9e8da72d2acf5b70851d91a332f65c48c"
       },
       {
         "name": "Release workflow identity validation",
         "status": "unverified",
-        "head_sha": "0751b1896113d83baccb52974de49814cecf6d1c"
+        "head_sha": "996642a9e8da72d2acf5b70851d91a332f65c48c"
       },
       {
         "name": "Independent review",
         "status": "unverified",
-        "head_sha": "0751b1896113d83baccb52974de49814cecf6d1c"
+        "head_sha": "996642a9e8da72d2acf5b70851d91a332f65c48c"
       }
     ],
     "owner_gates": [
@@ -86,8 +86,8 @@
       "Do not claim validation from checks run before the exact-candidate smoke-test correction."
     ],
     "next_action": "Validate the latest source and documentation head through Full/Lite Android CI, process-death recovery, docs hygiene, continuity, release-workflow and supply-chain checks. Review all remaining CodeRabbit findings and obtain independent approval. Then merge PR #280 only if all gates pass. Galaxy S23 acceptance remains an owner-only post-build gate.",
-    "code_head_before_ledger_commit": "0751b1896113d83baccb52974de49814cecf6d1c",
-    "head_sha": "0751b1896113d83baccb52974de49814cecf6d1c",
+    "code_head_before_ledger_commit": "996642a9e8da72d2acf5b70851d91a332f65c48c",
+    "head_sha": "996642a9e8da72d2acf5b70851d91a332f65c48c",
     "ahead_behind": {
       "ahead": 360,
       "behind": 0
