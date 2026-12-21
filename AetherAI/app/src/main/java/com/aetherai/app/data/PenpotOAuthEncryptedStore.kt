@@ -15,6 +15,10 @@ object PenpotOAuthClientMetadata {
         "https://cdn.jsdelivr.net/gh/rjmjr69/Nous@penpot-cimd-v3/oauth/penpot-client-metadata.json"
     val REDIRECT_URI: String
         get() = "${BuildConfig.APPLICATION_ID}://oauth/callback"
+
+    internal fun isCallbackUri(scheme: String?, host: String?, path: String?, applicationId: String): Boolean =
+        scheme == applicationId && host == "oauth" && path == "/callback"
+
     const val RESOURCE = "https://design.penpot.app/mcp/stream"
     const val ISSUER = "https://design.penpot.app/api/mcp/oauth"
     const val RESOURCE_METADATA_URL = "https://design.penpot.app/api/mcp/oauth/resource"

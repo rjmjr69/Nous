@@ -35,6 +35,8 @@ object NousSecurityHardening {
         if (cleanModel.isBlank()) return ModelBillingTier.UNKNOWN
         val spec = ProviderCatalog.byId(providerId)
         if (!spec.id.equals(providerId.trim(), ignoreCase = true)) return ModelBillingTier.UNKNOWN
+        // Local inference never incurs provider/API billing; legacy model IDs remain Free Only eligible.
+        if (spec.id == "local_device") return ModelBillingTier.FREE
         if (spec.id == "openrouter") return OpenRouterModelCatalog.tierFor(cleanModel)
         if (spec.id == "freeai") {
             return if (cleanModel in setOf("auto/chat:free", "auto/coding:free", "auto/reasoning:free")) {

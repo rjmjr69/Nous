@@ -23,6 +23,19 @@ class PenpotOAuthCallbackValidatorTest {
         assertEquals("${com.aetherai.app.BuildConfig.APPLICATION_ID}://oauth/callback", PenpotOAuthClientMetadata.REDIRECT_URI)
     }
 
+    @Test fun recognizesInstalledFullLiteAndDebugTestCallbackSchemes() {
+        listOf(
+            "com.aetherai.app",
+            "com.aetherai.app.test",
+            "com.aetherai.app.lite",
+            "com.aetherai.app.lite.test"
+        ).forEach { applicationId ->
+            assertTrue(PenpotOAuthClientMetadata.isCallbackUri(applicationId, "oauth", "/callback", applicationId))
+            assertFalse(PenpotOAuthClientMetadata.isCallbackUri("com.aetherai.app", "oauth", "/callback", applicationId)
+                .takeIf { applicationId != "com.aetherai.app" } ?: false)
+        }
+    }
+
     @Test fun acceptsExactReverseDomainCallbackWithStateAndIssuer() {
         val callback = pending.redirectUri + "?code=one-time&state=${pending.state}&iss=${pending.issuer}"
         val result = PenpotOAuthCallbackValidator.validate(callback, pending, now)

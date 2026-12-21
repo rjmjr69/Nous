@@ -314,7 +314,7 @@ class MainActivity : ComponentActivity() {
         setIntent(intent)
         intent.data?.takeIf {
             (it.scheme == "aetherai" && it.host == "oauth" && it.path == "/callback") ||
-                (it.scheme == "com.aetherai.app" && it.host == "oauth" && it.path == "/callback")
+                PenpotOAuthClientMetadata.isCallbackUri(it.scheme, it.host, it.path, BuildConfig.APPLICATION_ID)
         }?.let { uri ->
             incomingOAuthUriState.value = uri
         }
@@ -329,7 +329,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         intent?.data?.takeIf {
             (it.scheme == "aetherai" && it.host == "oauth" && it.path == "/callback") ||
-                (it.scheme == "com.aetherai.app" && it.host == "oauth" && it.path == "/callback")
+                PenpotOAuthClientMetadata.isCallbackUri(it.scheme, it.host, it.path, BuildConfig.APPLICATION_ID)
         }?.let { uri ->
             incomingOAuthUriState.value = uri
         }
@@ -3906,8 +3906,9 @@ private fun NousApp(
 
     LaunchedEffect(oauthCallbackUri, ownerDataGate.canAccessOwnerData()) {
         val uri = oauthCallbackUri ?: return@LaunchedEffect
-        val isPenpotCallback = uri.scheme == "com.aetherai.app" &&
-            uri.host == "oauth" && uri.path == "/callback"
+        val isPenpotCallback = PenpotOAuthClientMetadata.isCallbackUri(
+            uri.scheme, uri.host, uri.path, BuildConfig.APPLICATION_ID
+        )
         if (isPenpotCallback && !ownerDataGate.canAccessOwnerData()) {
             oauthStatusBanner = "Unlock NOUS owner mode to complete Penpot sign-in."
             return@LaunchedEffect

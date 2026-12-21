@@ -354,10 +354,11 @@ class LocalDeviceProvider(
             allowMetered: Boolean = false,
             onProgress: (downloadedBytes: Long, totalBytes: Long) -> Unit = { _, _ -> }
         ): Result<LocalModelFileInfo> = modelFileOperationGate.withExclusiveOperation {
-            withContext(Dispatchers.IO) {
-                val modelDirectory = modelsDirectory(context)
-                val target = File(modelDirectory, STARTER_MODEL_FILE_NAME)
-                val partial = File(modelDirectory, "$STARTER_MODEL_FILE_NAME.download")
+            val modelDirectory = modelsDirectory(context)
+            val target = File(modelDirectory, STARTER_MODEL_FILE_NAME)
+            val partial = File(modelDirectory, "$STARTER_MODEL_FILE_NAME.download")
+            try {
+                withContext(Dispatchers.IO) {
                 var connection: HttpURLConnection? = null
                 var cancellationRegistration: DisposableHandle? = null
                 try {
@@ -560,6 +561,20 @@ class LocalDeviceProvider(
                 cancellationRegistration?.dispose()
                 connection?.disconnect()
             }
+                }
+            } catch (cancelled: CancellationException) {
+                // withContext can deliver prompt cancellation after its IO block has completed.
+                // Keep the operation gate and reconcile the promoted candidate before rethrowing.
+                withContext(kotlinx.coroutines.NonCancellable) {
+                    runCatching {
+                        LocalModelPathCoordinator.withModelMutation(target.absolutePath) {
+                            LocalEngineHolder.unloadAndWait(target.absolutePath)
+                            recoverModelPromotionBackup(target)
+                        }
+                    }
+                }
+                cleanupPartialModelDownload(partial)
+                throw cancelled
             }
         }
 
