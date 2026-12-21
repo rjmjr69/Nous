@@ -147,6 +147,7 @@ fun SignalLoomWorkCenter(
     snapshot: SignalLoomWorkCenterSnapshot,
     onNewChat: () -> Unit,
     onOpenTasks: () -> Unit,
+    onOpenAgents: () -> Unit,
     onOpenResearch: () -> Unit,
     onOpenModels: () -> Unit,
     onOpenApprovals: () -> Unit,
@@ -222,6 +223,7 @@ fun SignalLoomWorkCenter(
             JarvisExecutionCard(
                 snapshot = snapshot,
                 onOpenTasks = onOpenTasks,
+                onOpenAgents = onOpenAgents,
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -589,6 +591,7 @@ private fun SectionHeading(kicker: String, title: String) {
 private fun JarvisExecutionCard(
     snapshot: SignalLoomWorkCenterSnapshot,
     onOpenTasks: () -> Unit,
+    onOpenAgents: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
@@ -662,10 +665,15 @@ private fun JarvisExecutionCard(
                 color = colors.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall
             )
-            OutlinedButton(onClick = onOpenTasks, modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.Filled.List, contentDescription = null)
-                Spacer(Modifier.width(8.dp))
-                Text("Open task center")
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedButton(onClick = onOpenTasks, modifier = Modifier.weight(1f)) {
+                    Icon(Icons.Filled.List, contentDescription = null)
+                    Spacer(Modifier.width(6.dp))
+                    Text("Tasks")
+                }
+                Button(onClick = onOpenAgents, modifier = Modifier.weight(1f)) {
+                    Text("Manage agents")
+                }
             }
         }
     }
