@@ -1,3 +1,13 @@
+## FreeAI Build395 validation update — 2026-12-21
+
+- Official FreeAI connect-agent instructions were inspected directly. They confirm the device authorization endpoints already implemented in Build395, the 10-minute approval window, user-code comparison, token secrecy requirements, and the required test completion before reporting success.
+- Exact-head Android CI run `50699583684` failed only when compiling the new FreeAI test source because `assertTrue` and `assertFalse` imports were missing. Production Full/Lite Kotlin compilation had completed; no APKs were produced.
+- Corrected the missing imports in commit `3cfe962679fa04ccebb69e9a497ad4295ecdaf22`.
+- Added the Build395 changelog and expanded the integration validation record. The next exact-head CI run must confirm the fix and produce inspected Full/Lite artifacts.
+- FreeAI's GitHub coding-agent connection is still awaiting owner authorization. Open FreeAI, connect GitHub, authorize only `rjmjr69/Nous` if repository-scoped access is offered, then ask the FreeAI agent to perform the read-only Build395 review described in `docs/FREEAI_DEVELOPMENT_AGENT.md`. No external agent work is claimed before that link is approved.
+- In-app FreeAI device authorization and external GitHub repository authorization are distinct. Neither should be reported as connected until the respective approval and test succeed.
+- Build380, signing configuration, keystores, credentials, and Actions secrets remain untouched.
+
 ## New isolated provider/agent pilot — 2026-12-21
 
 **Build:** 395  
