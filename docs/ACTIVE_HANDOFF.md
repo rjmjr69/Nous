@@ -749,3 +749,8 @@ Earlier Full/Lite CI run 50921924726 failed on PR #281 because MainActivity omit
 ## 2026-12-21 — Chat-to-agent review handoff
 
 Added a Connected agents item to the Chat top-bar menu. Opening it navigates to the Agents workspace and pre-fills the current chat draft (bounded to 12,000 characters) into the task field for review. The UI explicitly says the draft is only copied for review; it is not sent until the owner checks the separate one-use send approval and taps Send approved task. The draft is not copied with chat history, attachments, contacts or location. This is a user-controlled handoff, not autonomous chat dispatch. Code commits: `74ee23063f39de5cb77797458901ab5e988ed825` and `2c9f7fef392ed064c83cf0f4c8aff837eff36cd5`.
+
+
+## 2026-12-21 — Jarvis storage I/O hardening follow-up
+
+A follow-up branch, `feature/jarvis-storage-io-hardening-20261221`, removes synchronous encrypted A2A pairing/journal reads and writes from Compose's main thread. Coordinator pairing verification, submission checkpoint, remote receipt persistence and refresh/cancel journal operations now run on Dispatchers.IO. Unknown-outcome persistence after failure/cancellation runs under NonCancellable + IO before cancellation is rethrown. Work Center journal counts load asynchronously in LaunchedEffect and remain hidden for guest/locked sessions. No journal content or remote data policy changed. Exact-head validation is still pending. Details: [JARVIS_STORAGE_IO_HARDENING_2026-12-21.md](JARVIS_STORAGE_IO_HARDENING_2026-12-21.md).
