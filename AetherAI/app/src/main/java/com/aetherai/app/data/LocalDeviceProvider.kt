@@ -123,10 +123,19 @@ internal fun restorePreviousModelAfterFailedPromotion(backup: File, target: File
  * the last known-good backup. If the target exists, it is the committed file and the
  * leftover backup can be discarded.
  */
+private const val MODEL_MODEL_ACTIVATION_REJECTED_SUFFIX = ".activation-rejected"
+
 internal fun recoverModelPromotionBackup(target: File): Boolean {
     val parent = target.parentFile ?: return false
     val backup = File(parent, "${target.name}.previous")
     if (!backup.exists()) return true
+    val rejectedMarker = File(target.absolutePath + MODEL_MODEL_ACTIVATION_REJECTED_SUFFIX)
+    if (rejectedMarker.exists()) {
+        val rejectedTargetRemoved = !target.exists() || target.delete()
+        if (!rejectedTargetRemoved || !backup.renameTo(target)) return false
+        rejectedMarker.delete()
+        return true
+    }
     return if (!target.exists()) backup.renameTo(target) else backup.delete()
 }
 
@@ -135,7 +144,11 @@ internal fun recoverModelPromotionBackup(target: File): Boolean {
  * is recoverable if the second rename fails or the process dies between the two renames.
  * Callers must hold LocalModelPathCoordinator's mutation lease and await engine close.
  */
-internal fun promoteVerifiedModelFile(staged: File, target: File): Boolean {
+internal fun promoteVerifiedModelFile(
+    staged: File,
+    target: File,
+    retainPreviousUntilAcceptance: Boolean = false
+): Boolean {
     if (!staged.isFile || staged.length() <= 1024L) return false
     val stagedParent = runCatching { staged.canonicalFile.parentFile }.getOrNull() ?: return false
     val targetParent = runCatching { target.canonicalFile.parentFile }.getOrNull() ?: return false
@@ -149,7 +162,7 @@ internal fun promoteVerifiedModelFile(staged: File, target: File): Boolean {
         if (hadPrevious) restorePreviousModelAfterFailedPromotion(backup, target, hadPrevious = true)
         return false
     }
-    if (hadPrevious) backup.delete()
+    if (hadPrevious && !retainPreviousUntilAcceptance) backup.delete()
     return true
 }
 
@@ -473,7 +486,7 @@ class LocalDeviceProvider(
                 // lease waits for active inference and the native Engine before touching the file.
                 val promoted = LocalModelPathCoordinator.withModelMutation(target.absolutePath) {
                     LocalEngineHolder.unloadAndWait(target.absolutePath)
-                    promoteVerifiedModelFile(partial, target)
+                    promoteVerifiedModelFile(partial, target, retainPreviousUntilAcceptance = true)
                 }
                 if (!promoted) {
                     val recovered = LocalModelPathCoordinator.withModelMutation(target.absolutePath) {
@@ -483,6 +496,11 @@ class LocalDeviceProvider(
                         error("Verified model could not be promoted, and the previous model could not be restored automatically. Recovery copy remains at ${File(modelDirectory, "$STARTER_MODEL_FILE_NAME.previous").absolutePath}.")
                     }
                     error("Verified model could not be promoted; the previous model was restored.")
+                }
+                // Mark the promoted bytes as pending until runtime smoke inference succeeds.
+                // If the process dies before acceptance, startup recovery restores .previous.
+                check(markModelActivationRejected(target)) {
+                    "Verified download could not be marked pending runtime acceptance."
                 }
                 withContext(kotlinx.coroutines.Dispatchers.Main.immediate) {
                     onProgress(STARTER_MODEL_SIZE_BYTES, STARTER_MODEL_SIZE_BYTES)
@@ -848,7 +866,7 @@ class LocalDeviceProvider(
             }
         }
 
-        private const val ACTIVATION_REJECTED_SUFFIX = ".activation-rejected"
+        private const val MODEL_ACTIVATION_REJECTED_SUFFIX = ".activation-rejected"
 
         /**
          * Records whether a model passed runtime initialization and smoke inference.
@@ -857,19 +875,21 @@ class LocalDeviceProvider(
          */
         fun markModelActivationRejected(modelFile: File): Boolean = runCatching {
             require(isSupportedModelFileName(modelFile.name))
-            File(modelFile.absolutePath + ACTIVATION_REJECTED_SUFFIX).writeText("activation rejected")
+            File(modelFile.absolutePath + MODEL_ACTIVATION_REJECTED_SUFFIX).writeText("activation rejected")
             true
         }.getOrDefault(false)
 
         fun markModelActivationAccepted(modelFile: File): Boolean = runCatching {
             require(isSupportedModelFileName(modelFile.name))
-            val marker = File(modelFile.absolutePath + ACTIVATION_REJECTED_SUFFIX)
-            !marker.exists() || marker.delete()
+            val marker = File(modelFile.absolutePath + MODEL_ACTIVATION_REJECTED_SUFFIX)
+            val markerRemoved = !marker.exists() || marker.delete()
+            val backup = File(modelFile.parentFile, "${modelFile.name}.previous")
+            markerRemoved && (!backup.exists() || backup.delete())
         }.getOrDefault(false)
 
         fun isModelActivationAccepted(modelFile: File): Boolean =
             modelFile.isFile && modelFile.length() > 0L &&
-                !File(modelFile.absolutePath + ACTIVATION_REJECTED_SUFFIX).exists()
+                !File(modelFile.absolutePath + MODEL_ACTIVATION_REJECTED_SUFFIX).exists()
 
         fun listImportedModels(context: Context): List<LocalModelFileInfo> {
             val dir = modelsDirectory(context)
