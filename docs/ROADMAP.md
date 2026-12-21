@@ -1,3 +1,27 @@
+## 2026-12-21 — Owner-authorized Build395 model acceptance repair (PR #279)
+
+**Status:** Implemented on an isolated branch; exact-head CI and independent review pending.  
+**PR:** https://github.com/rjmjr69/Nous/pull/279  
+**Branch:** `fix/build395-model-acceptance-retry`  
+**Code repair checkpoint:** `680a2928f5fe2ffa6d99635a32b51435574d0c37`  
+**Base:** `integration/build394-validation` at `91b28ac30a501ea30ac3659aa863a77febe9e6f4`
+
+- Owner explicitly authorized repairs and branch consolidation on 2026-12-21.
+- Fixed the first-run setup lifecycle: choosing Download or launching the import picker no longer sets the persistent handled flag; successful activation or explicit owner dismissal/provider choice does.
+- Pending/failed model candidates are marked and excluded from model inventory, configured-path resolution and automatic discovery.
+- The starter download retains the previous model backup until runtime smoke inference passes. Failure, activation cancellation and owner-access loss close the engine before rollback; previous accepted model is restored when present. With no prior model, the candidate remains excluded.
+- Startup recovery restores the previous model when a pending/rejected marker and backup are present.
+- Added regression tests for failed-candidate exclusion, retry acceptance, immediate rollback and process-recovery rollback.
+- Preserved Qwen3 URL/size/SHA pin, HTTPS/network/metered consent, owner gate, Free Only behavior, credentials, permissions, signing, secrets, Build380 and main.
+
+**Documentation:** `docs/BUILD395_MODEL_ACCEPTANCE_RETRY.md` records scope, tests, verification gates and rollback.
+
+**Validation:** No exact-head CI, artifact, independent review or Galaxy S23 acceptance is claimed yet. Any earlier Build395 CI is invalid for this changed head.
+
+**Next exact action:** Freeze PR #279 after this documentation checkpoint; inspect the exact-head Full/Lite, process-death, docs hygiene and continuity runs; fix failures; request independent review on the final SHA. Once PR #279 is green/reviewed, merge it into `integration/build394-validation`, rerun PR #276 validation on its new exact head, then consolidate the stack toward main without merging duplicate historical PRs independently. Preserve Build380; never install over it.
+
+---
+
 ## Latest exact-head validation and independent review — 2026-12-20
 
 **PR #245:** https://github.com/rjmjr69/Nous/pull/245  
