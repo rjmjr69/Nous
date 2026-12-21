@@ -1,3 +1,13 @@
+# Current policy override — NOUS action safety and external-agent boundary
+
+**Updated 2026-12-21.** Read this before following older handoff entries. NOUS will not integrate NVIDIA NOCA or adopt another computer-agent framework as a runtime. The only retained lessons are documented in `docs/NOUS_ACTION_SAFETY_PRINCIPLES.md`: deterministic authorization, fresh observation-bound actions, durable reconciliation, exact-action approvals, and evidence-gated completion. Implement these within the existing Android-native architecture.
+
+The consolidated Build395 candidate is PR #280, branch `fix/build395-review-findings`. The candidate passed all five checks at prior head `4f26e72c8742244ad2340ca09e0593d1df1e20cd`; that evidence does not validate later commits. A critical smoke-test path issue was fixed at code commit `fb9d76ac6c1b133e5a784766988839705d80a895`: the acceptance smoke test now has a candidate-only resolver for the exact pending artifact, and owner-access loss attempts rollback before exit. The new head and subsequent documentation commit still require exact-head CI and review. Do not merge until all review blockers are resolved.
+
+Preserve Build380 and the existing owner/Free Only/network-consent/signing boundaries. Do not claim Galaxy S23 acceptance or production signing from CI artifacts.
+
+---
+
 ## 2026-12-21 — OpenRouter free-router alias quota guard
 
 A final branch-inventory comparison found PR #260's one-commit quota fix was not yet present in the consolidated candidate. Ported it into PR #280: `OpenRouterFreeQuotaManager.isFreeModelId` now treats both `:free` variants and the exact `openrouter/free` alias as free models; request preflight and quota accounting use the same predicate. Added tests proving the alias shares daily exhaustion and the persisted 20-requests-per-minute window with named free variants. Documented the finding in `docs/OPENROUTER_FREE_ROUTER_QUOTA_FIX.md`. PR #260 is now a predecessor to close only after PR #280 merges and exact-main verification passes.

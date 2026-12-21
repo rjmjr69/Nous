@@ -1,3 +1,13 @@
+## 2026-12-21 — Exact-candidate activation smoke test and action-safety policy
+
+- Verified and fixed CodeRabbit's major starter-model issue: pending candidates are excluded from normal routing by design, so the activation smoke test must not use normal resolver fallback. PR #280 now uses a candidate-only resolver under the model-use lease and has a regression test for exact candidate selection.
+- Owner-access loss immediately after download now attempts non-cancellable engine unload and rollback before returning.
+- Marker-aware recovery removes the rejection marker before consuming the backup; failed marker writes route through recovery.
+- Adopted five general safety principles in `docs/NOUS_ACTION_SAFETY_PRINCIPLES.md`; explicitly rejected NOCA integration, dependency, controllers, sandbox and runtime.
+- **Still outstanding:** CodeRabbit identified additional review issues (Gemini Nano context preservation, fallback/data-egress consent, FreeAI attempt ownership, updater test-suffix comparison, redaction edge cases, tool-trace duplication, and other correctness findings). These must be individually verified, fixed or documented as false positives, tested, and reviewed before merge. Green checks from the prior SHA are not current validation.
+
+---
+
 ## 2026-12-21 — FreeAI downstream privacy disclosure
 
 The FreeAI connection UI now explicitly warns that FreeAI routes prompts to third-party model providers, that providers may receive prompts/outputs and some may retain or use inputs for training, and that users should not send passwords, private keys, sensitive personal information or confidential material without checking the selected provider's terms. This closes the privacy-UX gap identified in the official FreeAI API documentation. The warning is separate from the Free Only billing restriction; free pricing does not imply private processing.

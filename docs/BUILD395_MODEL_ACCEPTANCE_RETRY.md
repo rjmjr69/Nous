@@ -1,3 +1,16 @@
+## 2026-12-21 — Exact-candidate smoke-test correction
+
+The CodeRabbit major finding was verified: normal local-model routing intentionally excludes a pending activation marker, so using that same resolver for the starter smoke test either failed on a fresh install or could fall through to a different accepted model. Corrected at `fb9d76ac6c1b133e5a784766988839705d80a895`:
+- Added an activation-only resolver that accepts only the exact managed candidate path while its pending marker exists.
+- Added an explicit opt-in constructor flag used only by the one-time starter acceptance smoke provider; normal routing remains unchanged and cannot see pending candidates.
+- Added a regression test proving the resolver selects only the exact marked candidate and rejects an already-accepted model and a path outside NOUS's private model directory.
+- Owner-access loss immediately after download now attempts non-cancellable unload and marker-aware rollback before leaving the flow.
+- Recovery now removes the rejection marker before consuming the previous-model backup, preserving recovery if the process dies between those steps. A failed marker write uses the same recovery path.
+
+**Validation:** The source commit is pushed to PR #280. The prior five green checks at `4f26e72c8742244ad2340ca09e0593d1df1e20cd` do not validate this correction. Exact-head Full/Lite CI, process-death, docs hygiene, continuity and release-workflow checks are required on the final documentation head. Independent review remains open. No device acceptance is claimed.
+
+---
+
 # Build395 first-run model acceptance and retry repair
 
 **Observed:** 2026-12-21T13:42:53.063Z  

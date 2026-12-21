@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-21T14:32:38.524Z",
+  "updated_at_utc": "2026-12-21T15:00:00.000Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -18,7 +18,7 @@
       "docs/NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md",
       "docs/FREE_AI_DEVELOPMENT_ASSISTANCE.md"
     ],
-    "rule": "PR #280 is the consolidated Build395 main-target candidate, now including PR #260's OpenRouter free-router alias quota fix. Do not merge predecessor PRs #279, #276, #260, #245 or #244 separately. Finish exact-head validation, independent review and required approval before merge. Preserve Build380 and do not bypass branch protection.",
+    "rule": "PR #280 is the consolidated Build395 main-target candidate. NOCA was evaluated and explicitly rejected as an integration/runtime; only general action-safety principles were retained in docs/NOUS_ACTION_SAFETY_PRINCIPLES.md. Candidate code fix fb9d76ac6c1b133e5a784766988839705d80a895 fixes exact pending-candidate smoke resolution and owner-access rollback. Prior checks at 4f26e72 are stale for this new head. Finish all review findings and exact-head validation before merge. Preserve Build380 and do not bypass branch protection.",
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
@@ -41,51 +41,53 @@
     "branch": "fix/build395-review-findings",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
-    "code_repair_sha": "680a2928f5fe2ffa6d99635a32b51435574d0c37",
+    "code_repair_sha": "fb9d76ac6c1b133e5a784766988839705d80a895",
     "documentation_checkpoint_before_ledger_commit": "9134331e9b5c90a0d65563c5d6ba458529f8cd76",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
+    "status": "REVIEW_REMEDIATION_IN_PROGRESS",
     "purpose": "Consolidated Build395 candidate: retryable first-run model setup and accepted-model rollback plus security, OAuth, updater, cancellation, trace, FreeAI provenance, GUI and review remediations.",
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV",
         "status": "unverified",
-        "head_sha": "596430bebc4191b33eaf4ced7b045b0b52c37128"
+        "head_sha": "fb9d76ac6c1b133e5a784766988839705d80a895"
       },
       {
         "name": "Process-death/no-replay and model-promotion recovery",
         "status": "unverified",
-        "head_sha": "596430bebc4191b33eaf4ced7b045b0b52c37128"
+        "head_sha": "fb9d76ac6c1b133e5a784766988839705d80a895"
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "head_sha": "596430bebc4191b33eaf4ced7b045b0b52c37128"
+        "head_sha": "fb9d76ac6c1b133e5a784766988839705d80a895"
       },
       {
         "name": "Agent continuity",
         "status": "unverified",
-        "head_sha": "596430bebc4191b33eaf4ced7b045b0b52c37128"
+        "head_sha": "fb9d76ac6c1b133e5a784766988839705d80a895"
       },
       {
         "name": "Release workflow identity validation",
         "status": "unverified",
-        "head_sha": "596430bebc4191b33eaf4ced7b045b0b52c37128"
+        "head_sha": "fb9d76ac6c1b133e5a784766988839705d80a895"
       },
       {
         "name": "Independent review",
         "status": "unverified",
-        "head_sha": "596430bebc4191b33eaf4ced7b045b0b52c37128"
+        "head_sha": "fb9d76ac6c1b133e5a784766988839705d80a895"
       }
     ],
     "owner_gates": [
       "Preserve Build380; do not uninstall or overwrite it.",
       "Do not treat debug test APKs as release-signed or device-accepted.",
       "No Galaxy S23 acceptance is claimed until the owner tests the exact APK SHA.",
-      "Keep Free Only, owner authorization, metered-data consent, provider credentials, signing and secrets unchanged."
+      "Keep Free Only, owner authorization, metered-data consent, provider credentials, signing and secrets unchanged.",
+      "Do not integrate NVIDIA NOCA or grant external agents repository write access.",
+      "Do not claim validation from checks run before the exact-candidate smoke-test correction."
     ],
-    "next_action": "Final source checkpoint also incorporates PR #260's OpenRouter free-router alias quota fix, with a shared free-model predicate and daily/20-RPM regression coverage. Validate this exact source head through Full/Lite, process-death, docs hygiene, continuity and release-workflow checks; obtain independent review and required approval before merge.",
-    "code_head_before_ledger_commit": "596430bebc4191b33eaf4ced7b045b0b52c37128",
-    "head_sha": "596430bebc4191b33eaf4ced7b045b0b52c37128",
+    "next_action": "Verify the exact-candidate pending-model smoke fix with Full/Lite CI and process-death tests on the final docs head. Resolve all remaining CodeRabbit findings or document verified false positives, obtain independent review and required approval, then merge PR #280 only if all gates pass.",
+    "code_head_before_ledger_commit": "fb9d76ac6c1b133e5a784766988839705d80a895",
+    "head_sha": "fb9d76ac6c1b133e5a784766988839705d80a895",
     "ahead_behind": {
       "ahead": 360,
       "behind": 0
