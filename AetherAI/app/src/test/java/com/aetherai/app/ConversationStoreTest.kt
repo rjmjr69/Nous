@@ -31,6 +31,21 @@ class ConversationStoreTest {
         assertTrue(store.list().isEmpty())
     }
 
+    @Test fun delayedSaveCannotResurrectDeletedConversation() {
+        val store = store()
+        val id = store.newId()
+        store.save(id, listOf(ChatMessage(text = "Private transcript", fromUser = true)))
+        val file = java.io.File(java.io.File(tmp.root, "conversations"), "$id.json")
+
+        store.delete(id)
+        // Simulate the delayed I/O save captured by a conversation-switch coroutine.
+        store.save(id, listOf(ChatMessage(text = "Stale delayed snapshot", fromUser = true)))
+
+        assertTrue(store.list().isEmpty())
+        assertTrue(store.load(id).isEmpty())
+        assertFalse(file.exists())
+    }
+
     @Test fun oversizedOptionalDiagnosticsAreDroppedBeforeTranscript() {
         val store = store()
         val id = store.newId()
