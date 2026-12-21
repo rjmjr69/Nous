@@ -4209,6 +4209,21 @@ private fun NousApp(
         if (localModelPath.isBlank()) {
             localEngineStatus = "Chipset Ready (${hw.recommendedBackend.label}) · No local model installed (0 MB)"
         }
+
+        // First-run fallback is proactive: do not wait for the owner to send a failed chat.
+        // AICore's status is device-specific and can change after system updates.
+        if (
+            selectedProvider == "gemini_nano" &&
+            localModelPath.isBlank() &&
+            LocalDeviceProvider.listImportedModels(context).isEmpty() &&
+            !prefs.getBoolean("keyless_local_setup_prompt_seen", false)
+        ) {
+            val nanoStatus = runCatching { GeminiNanoProvider().checkAvailability() }.getOrNull()
+            if (nanoStatus == com.google.mlkit.genai.common.FeatureStatus.UNAVAILABLE) {
+                prefs.edit().putBoolean("keyless_local_setup_prompt_seen", true).apply()
+                showLocalAiSetupPromptDialog = true
+            }
+        }
     }
 
     // Automatic vault mirroring is intentionally disabled. Explicit owner export remains available.
@@ -9996,7 +10011,13 @@ exportTarget?.let { (chatTitle, chatMessages) ->
             title = {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     NousLogoMark(size = 24.dp)
-                    Text("Set Up On-Device Local AI?", color = OnInk, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                    Text(
+                        if (LocalEngineHolder.isAvailable) "Set Up On-Device Local AI?"
+                        else "NOUS Full Required for Offline AI",
+                        color = OnInk,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 17.sp
+                    )
                 }
             },
             text = {
@@ -10005,7 +10026,11 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
-                        "Android's built-in Gemini Nano isn't available on every device. If this phone can't use it and no local model is installed, the verified Qwen3 starter can provide keyless on-device chat. The optional download is 347 MB, Wi-Fi-first, and needs no API key or model-hosting account.",
+                        if (LocalEngineHolder.isAvailable) {
+                            "Android's built-in Gemini Nano isn't available on this device. NOUS Full can use the verified Qwen3 starter for optional keyless on-device chat. The download is 347 MB, Wi-Fi-first, and needs no API key or model-hosting account."
+                        } else {
+                            "Android's built-in Gemini Nano isn't available on this device, and this installation is NOUS Lite. Lite does not include the offline model runtime. Install NOUS Full to unlock the verified 347 MB Qwen3 download and offline chat. Your existing online providers remain available in Lite."
+                        },
                         color = Muted,
                         fontSize = 13.sp,
                         lineHeight = 18.sp
@@ -10015,31 +10040,48 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                         color = Cyan,
                         fontSize = 12.sp
                     )
-                    Text(
-                        "You can import a quantized .litertlm model file (such as Gemma 3 1B, Gemma 4 E2B, or Qwen 3 0.6B) to run AI directly on your phone's NPU/GPU, or read why it's useful first.",
-                        color = OnInk,
-                        fontSize = 12.sp,
-                        lineHeight = 17.sp
-                    )
-                    Button(
-                        onClick = {
-                            showLocalAiSetupPromptDialog = false
-                            importLocalModelLauncher.launch(arrayOf("*/*"))
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Text("Import .litertlm Model File Now", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                    }
-                    OutlinedButton(
-                        onClick = {
-                            showLocalAiSetupPromptDialog = false
-                            showLocalModelGuideDialog = true
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Text("Download Keyless Starter · 347 MB", color = Cyan, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    if (LocalEngineHolder.isAvailable) {
+                        Text(
+                            "You can download the verified Qwen3 starter or import a compatible .litertlm model file. NOUS checks available storage and verifies downloaded bytes before activating a model.",
+                            color = OnInk,
+                            fontSize = 12.sp,
+                            lineHeight = 17.sp
+                        )
+                        Button(
+                            onClick = {
+                                showLocalAiSetupPromptDialog = false
+                                showLocalModelGuideDialog = true
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(10.dp)
+                        ) {
+                            Text("Open Model Installer · Download Qwen3 347 MB", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                showLocalAiSetupPromptDialog = false
+                                importLocalModelLauncher.launch(arrayOf("*/*"))
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(10.dp)
+                        ) {
+                            Text("Import an Existing .litertlm Model", color = Cyan, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                    } else {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            color = Color(0xFF2B2518),
+                            shape = RoundedCornerShape(10.dp),
+                            border = BorderStroke(1.dp, Color(0xFF8A682B))
+                        ) {
+                            Text(
+                                "Model installer unavailable in Lite. Install the NOUS Full APK first; its first-run screen includes the Qwen3 download and import controls.",
+                                modifier = Modifier.padding(12.dp),
+                                color = Color(0xFFFFD98A),
+                                fontSize = 12.sp,
+                                lineHeight = 17.sp
+                            )
+                        }
                     }
                     OutlinedButton(
                         onClick = {
