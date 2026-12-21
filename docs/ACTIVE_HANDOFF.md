@@ -1,3 +1,9 @@
+## 2026-12-21 — OpenRouter free-router alias quota guard
+
+A final branch-inventory comparison found PR #260's one-commit quota fix was not yet present in the consolidated candidate. Ported it into PR #280: `OpenRouterFreeQuotaManager.isFreeModelId` now treats both `:free` variants and the exact `openrouter/free` alias as free models; request preflight and quota accounting use the same predicate. Added tests proving the alias shares daily exhaustion and the persisted 20-requests-per-minute window with named free variants. Documented the finding in `docs/OPENROUTER_FREE_ROUTER_QUOTA_FIX.md`. PR #260 is now a predecessor to close only after PR #280 merges and exact-main verification passes.
+
+---
+
 ## 2026-12-21 — FreeAI downstream privacy disclosure
 
 The FreeAI connection UI now explicitly warns that FreeAI routes prompts to third-party model providers, that providers may receive prompts/outputs and some may retain or use inputs for training, and that users should not send passwords, private keys, sensitive personal information or confidential material without checking the selected provider's terms. This closes the privacy-UX gap identified in the official FreeAI API documentation. The warning is separate from the Free Only billing restriction; free pricing does not imply private processing.
