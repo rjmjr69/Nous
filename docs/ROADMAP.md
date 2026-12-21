@@ -686,3 +686,8 @@ The full interoperability research matrix is recorded in [docs/AGENT_INTEROPERAB
 PR #221 has added a pure A2A 1.0 Agent Card parser and adversarial unit tests in commit 5f80c6ba83ba671ff332ee014230746f64be1b11. It accepts only bounded metadata, a supported JSONRPC 1.0 interface, HTTPS and same-origin endpoint URLs; it reports authentication and signature presence but does not verify signatures, prove cost is free, obtain credentials, register tools or execute agents. Exact-head Android Full/Lite and process-death checks are running; docs hygiene and continuity have passed. No network retrieval is included yet.
 
 The Build380 Full/Lite debug APK pair from source head f24cf28 remains available for device testing; it predates the A2A parser. A fresh APK from the A2A parser head must be retrieved after its exact-head CI succeeds.
+
+
+## Jarvis A2A transport compile repair — 2026-12-21
+
+PR #281 exact-head Android CI run 50913527047 exposed a missing return in encrypted pairing persistence, a missing bounded A2A task protocol policy, and a malformed trailing token in the transport source. All three were repaired; exact-head Android CI run 50918849551 and Docs hygiene run 50918849595 are queued for head `b9a6bc9fdf2864fdd7d731498c88135f600253b9`. Continue with durable encrypted remote-task journaling and host-authored chat orchestration only after exact-head validation. Do not expose the A2A client as a generic model-callable capability. PR #281 remains stacked on PR #210; merge requires independent review and approval. Preserve Build380 signing/install state.
