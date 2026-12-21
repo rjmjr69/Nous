@@ -3725,8 +3725,26 @@ private fun NousApp(
     var showLocalAiAdvantagesDialog by showLocalAiAdvantagesDialogState
     val showLocalAiSetupPromptDialogState = remember { mutableStateOf(false) }
     var showLocalAiSetupPromptDialog by showLocalAiSetupPromptDialogState
+    var showLiteFullUpgradeDialog by remember { mutableStateOf(false) }
     val showLocalModelGuideDialogState = remember { mutableStateOf(false) }
     var showLocalModelGuideDialog by showLocalModelGuideDialogState
+    LaunchedEffect(Unit) {
+        val localModelAvailable = runCatching {
+            LocalDeviceProvider.resolveModelFilePath(
+                context,
+                localModelPath,
+                providerModels["local_device"].orEmpty()
+            ) != null
+        }.getOrDefault(false)
+        if (com.aetherai.app.data.KeylessSetupPromptPolicy.shouldOfferFullFirstRunSetup(
+                localRuntimeAvailable = LocalEngineHolder.isAvailable,
+                localModelAvailable = localModelAvailable,
+                alreadyPrompted = prefs.getBoolean("keyless_local_setup_prompt_seen", false)
+            )
+        ) {
+            showLocalAiSetupPromptDialog = true
+        }
+    }
     val pendingLocalImportUriState = remember { mutableStateOf<Uri?>(null) }
     var pendingLocalImportUri by pendingLocalImportUriState
     val pendingLocalPreflightState = remember { mutableStateOf<LocalModelPreflightReport?>(null) }
@@ -5100,11 +5118,14 @@ private fun NousApp(
                     showLocalAiSetupPromptDialog = true
                     error = null
                 } else if (
-                    providerFailure?.providerId == "gemini_nano" &&
-                    providerFailure.kind == com.aetherai.app.data.ProviderFailureKind.UNSUPPORTED_CAPABILITY &&
-                    !LocalEngineHolder.isAvailable
+                    providerFailure != null &&
+                    com.aetherai.app.data.KeylessSetupPromptPolicy.shouldOfferLiteUpgrade(
+                        failure = providerFailure,
+                        localRuntimeAvailable = LocalEngineHolder.isAvailable
+                    )
                 ) {
-                    error = "This device does not support Gemini Nano. NOUS Lite excludes the offline model runtime; install NOUS Full for the optional keyless Qwen model."
+                    showLiteFullUpgradeDialog = true
+                    error = null
                 } else {
                     error = e.message ?: "Something went wrong."
                 }
@@ -9991,7 +10012,10 @@ exportTarget?.let { (chatTitle, chatMessages) ->
     if (showLocalAiSetupPromptDialog) {
         val hwReport = remember { LocalDeviceProvider.inspectHardware(context) }
         AlertDialog(
-            onDismissRequest = { showLocalAiSetupPromptDialog = false },
+            onDismissRequest = {
+                prefs.edit().putBoolean("keyless_local_setup_prompt_seen", true).apply()
+                showLocalAiSetupPromptDialog = false
+            },
             containerColor = Panel,
             title = {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -10023,6 +10047,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                     )
                     Button(
                         onClick = {
+                            prefs.edit().putBoolean("keyless_local_setup_prompt_seen", true).apply()
                             showLocalAiSetupPromptDialog = false
                             importLocalModelLauncher.launch(arrayOf("*/*"))
                         },
@@ -10033,6 +10058,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                     }
                     OutlinedButton(
                         onClick = {
+                            prefs.edit().putBoolean("keyless_local_setup_prompt_seen", true).apply()
                             showLocalAiSetupPromptDialog = false
                             showLocalModelGuideDialog = true
                         },
@@ -10065,8 +10091,60 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showLocalAiSetupPromptDialog = false }) {
+                TextButton(onClick = {
+                    prefs.edit().putBoolean("keyless_local_setup_prompt_seen", true).apply()
+                    showLocalAiSetupPromptDialog = false
+                }) {
                     Text("Not Now", color = Muted)
+                }
+            }
+        )
+    }
+
+    if (showLiteFullUpgradeDialog) {
+        AlertDialog(
+            onDismissRequest = { showLiteFullUpgradeDialog = false },
+            containerColor = Panel,
+            title = {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    NousLogoMark(size = 24.dp)
+                    Text("NOUS Full adds offline AI", color = OnInk, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                }
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        "This device cannot use Gemini Nano, and NOUS Lite does not include the local inference runtime. Your online AI providers still work in Lite.",
+                        color = Muted,
+                        fontSize = 13.sp,
+                        lineHeight = 18.sp
+                    )
+                    Text(
+                        "NOUS Full includes the optional offline runtime and the verified, keyless Qwen3 starter download (347 MB). Downloading model files in Lite would not make offline chat work, so Lite does not offer that unusable download.",
+                        color = OnInk,
+                        fontSize = 12.sp,
+                        lineHeight = 17.sp
+                    )
+                }
+            },
+            confirmButton = {
+                Column(horizontalAlignment = Alignment.End) {
+                    Button(
+                        onClick = {
+                            showLiteFullUpgradeDialog = false
+                            runCatching {
+                                context.startActivity(
+                                    android.content.Intent(
+                                        android.content.Intent.ACTION_VIEW,
+                                        android.net.Uri.parse("https://github.com/rjmjr69/Nous/actions")
+                                    )
+                                )
+                            }.onFailure { error = "Could not open the NOUS Full build page." }
+                        }
+                    ) { Text("Open NOUS Full APK builds") }
+                    TextButton(onClick = { showLiteFullUpgradeDialog = false }) {
+                        Text("Continue with online AI", color = Muted)
+                    }
                 }
             }
         )
