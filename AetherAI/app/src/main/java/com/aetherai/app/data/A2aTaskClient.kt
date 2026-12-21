@@ -47,7 +47,7 @@ class A2aTaskClient(
             .put("message", JSONObject()
                 .put("messageId", messageId)
                 .put("role", "ROLE_USER")
-                .put("parts", org.json.JSONArray().put(JSONObject().put("text", text))))
+                .put("parts", org.json.JSONArray().put(JSONObject().put("text", text).put("mediaType", "text/plain"))))
             .put("configuration", JSONObject().put("acceptedOutputModes", org.json.JSONArray().put("text/plain")))
         val response = call(profile, "SendMessage", params, requestId, bearerToken)
         val result = response.getJSONObject("result")
