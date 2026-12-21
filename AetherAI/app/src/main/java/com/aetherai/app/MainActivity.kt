@@ -343,6 +343,7 @@ class MainActivity : ComponentActivity() {
             ownerUnlocked = !ownerLockEnabledAtStartup
             guestMode = false
         }
+        nousAgentToolRuntime?.configureA2aDelegation(ownerDataGate)
         val store = ConversationStore(filesDir, { ownerDataGate.canAccessOwnerData() }, SecureConversationCipher(this))
         if (ownerDataGate.canAccessOwnerData()) {
             runCatching { SecureKeyVault.recoverPendingSystemRestore(this, store) }.getOrNull()?.let { notice ->
