@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-21T14:12:38.576Z",
+  "updated_at_utc": "2026-12-21T14:17:55.188Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -49,27 +49,27 @@
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV",
         "status": "unverified",
-        "head_sha": "c15330448dec1ef30807463e0162cf868a153ceb"
+        "head_sha": "e59c099fd66fbb3dd18b8fe172aac5256210a5c3"
       },
       {
         "name": "Process-death/no-replay and startup model-promotion recovery",
         "status": "unverified",
-        "head_sha": "c15330448dec1ef30807463e0162cf868a153ceb"
+        "head_sha": "e59c099fd66fbb3dd18b8fe172aac5256210a5c3"
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "head_sha": "c15330448dec1ef30807463e0162cf868a153ceb"
+        "head_sha": "e59c099fd66fbb3dd18b8fe172aac5256210a5c3"
       },
       {
         "name": "Agent continuity",
         "status": "unverified",
-        "head_sha": "c15330448dec1ef30807463e0162cf868a153ceb"
+        "head_sha": "e59c099fd66fbb3dd18b8fe172aac5256210a5c3"
       },
       {
         "name": "Independent review",
         "status": "unverified",
-        "head_sha": "c15330448dec1ef30807463e0162cf868a153ceb"
+        "head_sha": "e59c099fd66fbb3dd18b8fe172aac5256210a5c3"
       }
     ],
     "owner_gates": [
@@ -78,11 +78,11 @@
       "No Galaxy S23 acceptance is claimed until the owner tests the exact APK SHA.",
       "Keep Free Only, owner authorization, metered-data consent, provider credentials, signing and secrets unchanged."
     ],
-    "next_action": "Final code checkpoint includes FreeAI Auto response provenance capture for JSON and SSE. Fetch the new live PR head after this ledger commit and inspect exact-head Full/Lite, process-death, docs hygiene, continuity and independent review. PR #279 and PR #245 remain superseded.",
-    "code_head_before_ledger_commit": "c15330448dec1ef30807463e0162cf868a153ceb",
-    "head_sha": "c15330448dec1ef30807463e0162cf868a153ceb",
+    "next_action": "Final source checkpoint pins the Qwen3 no-think artifact to verified immutable Hugging Face revision 677c3daa175e7950962460ef052355a7f92e3049; exact size/SHA/redirect host are recorded. Fetch the live PR head after this ledger commit and inspect exact-head Full/Lite, process-death, docs hygiene, continuity and independent review.",
+    "code_head_before_ledger_commit": "e59c099fd66fbb3dd18b8fe172aac5256210a5c3",
+    "head_sha": "e59c099fd66fbb3dd18b8fe172aac5256210a5c3",
     "ahead_behind": {
-      "ahead": 330,
+      "ahead": 340,
       "behind": 0
     }
   },
@@ -486,7 +486,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Final code checkpoint c15330448dec1ef30807463e0162cf868a153ceb includes the FreeAI actual-model/provider/usage metadata fix. Fetch the new live PR head after this ledger commit and inspect exact-head Full/Lite, process-death, docs hygiene, continuity and independent review. PR #279 and PR #245 are superseded and must not be merged separately.",
+  "next_action": "Final source checkpoint e59c099fd66fbb3dd18b8fe172aac5256210a5c3 pins the Qwen3 no-think artifact to a verified immutable revision with matching size/SHA and allowlisted redirect host. Fetch the new live PR head after this ledger commit and inspect exact-head Full/Lite, process-death, docs hygiene, continuity and independent review.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
