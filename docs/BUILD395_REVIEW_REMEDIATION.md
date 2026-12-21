@@ -1,3 +1,17 @@
+## 2026-12-21 — Ported PR #279 crash-safe model-promotion state machine
+
+The branch comparison found that PR #279 had eight unique commits after the point where PR #280 forked. The critical model-promotion code and regression coverage have now been ported rather than dropping that work:
+- Pending state written before either rename, with distinct previous/no-previous states.
+- Recovery processes both backups and marker-only transactions.
+- Rejected candidates cannot become rollback sources.
+- Marker deletion precedes backup consumption during rollback.
+- Smoke activation accepts only the exact managed candidate with the final rejected marker.
+- Tests cover process-death windows and exact candidate resolution.
+
+PR #280 already contains the OpenRouter free-router quota alias guard; the unique PR #260 commit does not need a separate cherry-pick. Current source checkpoint: de377a56a65ec33f7933ebdab66440040acf0e4d. Exact-head CI and independent review remain pending.
+
+---
+
 ## 2026-12-21 — Activity recreation export edge case
 
 The pending generated-code export no longer stores the potentially large source text only in transient Compose state. It writes the payload to a temporary app-cache file, saves only that file path with rememberSaveable, streams the file to the user-selected destination, and deletes the temporary file on success, failure, or picker cancellation. The path is validated to remain directly inside NOUS's cache directory before reading.
