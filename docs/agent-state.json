@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-21T21:35:45.049Z",
+  "updated_at_utc": "2026-12-21T22:13:00.000Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -3065,11 +3065,11 @@
     ]
   },
   "latest_owner_update": {
-    "date": "2026-12-17",
-    "pr": 212,
-    "branch_head": "updated_by_followup_commit",
-    "summary": "## 2026-12-17 AppFunctions privilege probe correction  Commits `0ca66165f2e3d21c8a40882e0731cabe19990adb` and `e59cea9474ba76c61533a14e022b8702a765fca4` correct the diagnostic so a held assistant role plus `EXECUTE_APP_FUNCTIONS_SYSTEM` is not falsely reported as lacking cross-app invocation privilege. Runtime availability is based on `AppFunctionManager.getInstance(appContext)` rather than AndroidX class presence alone; system privilege still does not bypass NOUS host-adapter or owner-authorization gates. Exact-head Android and process-death checks are pending; Docs and continuity passed.",
-    "exact_head_validation": "pending"
+    "date": "2026-12-21",
+    "pr": 281,
+    "branch_head": "947caba6c7f0270b08ac9298c8f6fbde04c7179f",
+    "summary": "Full/Lite first-run model setup repair: non-inference AICore readiness check maps client initialization/status exceptions to UNAVAILABLE; Full opens the existing verified Qwen3 installer; Lite explains Full-only offline runtime, hides unusable model controls and links to Full APK build artifacts. Lite local-device and unsupported Nano failures are routed to the explanation. PR #282 was closed as duplicate and consolidated into PR #281.",
+    "exact_head_validation": "Android Full/Lite CI queued/in progress on 947caba6c7f0270b08ac9298c8f6fbde04c7179f (run 50911612233); Docs hygiene passed on the same SHA (run 50911612311). Initial attempt failed before compilation due unresolved org.cyclonedx.bom:3.6.1 plugin resolution. Device acceptance, APK provenance/signing and process-death validation remain pending."
   },
   "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
   "handset_compatibility_research": {
