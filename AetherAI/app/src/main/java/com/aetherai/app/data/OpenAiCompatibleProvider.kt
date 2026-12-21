@@ -299,7 +299,12 @@ class OpenAiCompatibleProvider(
                     val delta = if (deltaObject.isNull("content")) "" else deltaObject.optString("content", "")
                     if (delta.isNotEmpty()) {
                         accumulated.append(delta)
-                        emit(ProviderStreamChunk(accumulated.toString()))
+                        // Carry metadata already observed on every text chunk. If the stream later
+                        // fails, the router still retains served-model/request provenance.
+                        emit(ProviderStreamChunk(
+                            accumulated.toString(),
+                            metadata.takeIf { supportsProviderResponseMetadata(id) }
+                        ))
                     }
                 }
                 val toolCalls = if (id == "openrouter") toolCallAccumulator.build() else emptyList()
