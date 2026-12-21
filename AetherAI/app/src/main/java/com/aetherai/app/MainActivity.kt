@@ -6896,6 +6896,14 @@ private fun NousApp(
                 )
                 "Explore" -> ExploreScreen(onOpenSkillPacks = { showSkillPackDialog = true })
                 "Work Center" -> {
+                    val remoteTaskJournal = remember(context) {
+                        com.aetherai.app.data.A2aRemoteTaskJournal.create(context, ownerDataGate)
+                    }
+                    val remoteJournalEntries = remember(ownerUnlocked, guestMode) {
+                        if (ownerUnlocked && !guestMode) {
+                            runCatching { remoteTaskJournal.list() }.getOrDefault(emptyList())
+                        } else emptyList()
+                    }
                     val latestAssistant = messages.lastOrNull { !it.fromUser }
                     val activeStatuses = setOf(
                         com.aetherai.app.agent.AgentJobStatus.QUEUED,
@@ -6910,6 +6918,23 @@ private fun NousApp(
                         snapshot = com.aetherai.app.ui.SignalLoomWorkCenterPolicy.forOwnerSession(
                             com.aetherai.app.ui.SignalLoomWorkCenterSnapshot(
                             activeTasks = recoveredAgentJobs.count { it.status in activeStatuses },
+                            remoteAgentActiveTasks = remoteJournalEntries.count {
+                                it.state in setOf(
+                                    com.aetherai.app.data.A2aRemoteJournalState.SUBMITTING,
+                                    com.aetherai.app.data.A2aRemoteJournalState.SUBMITTED,
+                                    com.aetherai.app.data.A2aRemoteJournalState.WORKING,
+                                    com.aetherai.app.data.A2aRemoteJournalState.INPUT_REQUIRED
+                                )
+                            },
+                            remoteAgentNeedsReview = remoteJournalEntries.count {
+                                it.state in setOf(
+                                    com.aetherai.app.data.A2aRemoteJournalState.UNKNOWN_OUTCOME,
+                                    com.aetherai.app.data.A2aRemoteJournalState.INTERRUPTED_NEEDS_REVIEW
+                                )
+                            },
+                            remoteAgentCompletedTasks = remoteJournalEntries.count {
+                                it.state == com.aetherai.app.data.A2aRemoteJournalState.COMPLETED
+                            },
                             pendingApprovals = if (ownerUnlocked && !guestMode) pendingApprovalRequests.size else 0,
                             savedNotes = if (ownerUnlocked && !guestMode) recoveredOwnerNotes.size else 0,
                             unresolvedActionOutcomes = if (ownerUnlocked && !guestMode) recoveredActionOutcomeReviews.size else 0,
