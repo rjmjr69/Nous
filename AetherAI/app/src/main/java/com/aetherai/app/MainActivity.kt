@@ -10520,6 +10520,13 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                         }.onSuccess { info ->
                             // Guest sessions may use chat but cannot activate persistent owner models.
                             if (guestMode || !ownerDataGate.canAccessOwnerData()) {
+                                // The downloader has already promoted a pending candidate and
+                                // retained the previous accepted model. Roll it back before exit.
+                                kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                                    val unloaded = runCatching { LocalEngineHolder.unloadAndWait(info.absolutePath) }.isSuccess
+                                    if (unloaded) LocalDeviceProvider.rejectModelActivationAndRestorePrevious(java.io.File(info.absolutePath))
+                                }
+                                importedLocalModels = LocalDeviceProvider.listImportedModels(context)
                                 starterDownloadStatus = "Download completed, but owner access ended before activation. The model was not enabled."
                                 localEngineStatus = starterDownloadStatus.orEmpty()
                                 return@onSuccess
@@ -10542,7 +10549,8 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                 val smokeProvider = LocalDeviceProvider(
                                     context,
                                     modelPathProvider = { info.absolutePath },
-                                    acceleratorModeProvider = { acceleratorMode }
+                                    acceleratorModeProvider = { acceleratorMode },
+                                    allowPendingCandidateActivation = true
                                 )
                                 val smokeReply = smokeProvider.generateReply(
                                     history = listOf(ChatMessage(text = "Reply with exactly OK.", fromUser = true)),

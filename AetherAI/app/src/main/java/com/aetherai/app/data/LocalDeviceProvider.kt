@@ -132,9 +132,11 @@ internal fun recoverModelPromotionBackup(target: File): Boolean {
     val rejectedMarker = File(target.absolutePath + MODEL_ACTIVATION_REJECTED_SUFFIX)
     if (rejectedMarker.exists()) {
         val rejectedTargetRemoved = !target.exists() || target.delete()
-        if (!rejectedTargetRemoved || !backup.renameTo(target)) return false
-        rejectedMarker.delete()
-        return true
+        if (!rejectedTargetRemoved) return false
+        // Remove the rejection marker before consuming the backup. If the process dies
+        // after this deletion, the next recovery sees a missing target and restores backup.
+        if (!rejectedMarker.delete() && rejectedMarker.exists()) return false
+        return backup.renameTo(target)
     }
     return if (!target.exists()) backup.renameTo(target) else backup.delete()
 }
@@ -170,7 +172,9 @@ internal fun promoteVerifiedModelFile(
     // candidate becomes the live target. Startup recovery can now distinguish a candidate
     // promotion from a previously accepted model at every process-death boundary.
     if (markPendingUntilAcceptance && !LocalDeviceProvider.markModelActivationRejected(target)) {
-        if (hadPrevious) restorePreviousModelAfterFailedPromotion(backup, target, hadPrevious = true)
+        // The marker writer may fail after creating a partial marker. Recover through the
+        // same marker-aware path so the old accepted model is never restored as rejected.
+        if (hadPrevious) recoverModelPromotionBackup(target) else rejectedMarker.delete()
         return false
     }
     if (!staged.renameTo(target)) {
@@ -209,7 +213,8 @@ internal fun cleanupPartialModelDownload(partial: File): Boolean =
 class LocalDeviceProvider(
     private val appContext: Context,
     private val modelPathProvider: () -> String,
-    private val acceleratorModeProvider: () -> LocalAcceleratorMode
+    private val acceleratorModeProvider: () -> LocalAcceleratorMode,
+    private val allowPendingCandidateActivation: Boolean = false
 ) : AiProvider {
     override val id: String = "local_device"
     override val displayName: String = if (LocalEngineHolder.isAvailable) "On-Device Local AI (NPU / GPU)" else "On-Device Local AI (full runtime required)"
@@ -243,8 +248,11 @@ class LocalDeviceProvider(
         LocalModelPathCoordinator.withModelUse("single-native-engine") {
             // Resolve and validate only after acquiring the lease so a concurrent import,
             // download promotion or delete cannot change the selected path mid-resolution.
-            val resolvedPath = resolveModelFilePath(appContext, requestedModelPath, model)
-                ?: throw ProviderException(
+            val resolvedPath = if (allowPendingCandidateActivation) {
+                resolvePendingModelPathForActivation(appContext, requestedModelPath)
+            } else {
+                resolveModelFilePath(appContext, requestedModelPath, model)
+            } ?: throw ProviderException(
                     providerId = id,
                     model = model,
                     kind = ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE,
@@ -946,6 +954,20 @@ class LocalDeviceProvider(
                 imported.firstOrNull { it.name.lowercase().contains(cleanModel) }?.let { return it.absolutePath }
             }
             return imported.first().absolutePath
+        }
+
+        /**
+         * Resolve only the exact pending candidate during its one-time acceptance smoke test.
+         * This deliberately does not consult normal inventory or fall back to another model.
+         * Callers must hold the model-use lease and may not expose this path to ordinary routing.
+         */
+        internal fun resolvePendingModelPathForActivation(context: Context, candidatePath: String): String? {
+            val candidate = File(candidatePath.trim())
+            val marker = File(candidate.absolutePath + MODEL_ACTIVATION_REJECTED_SUFFIX)
+            return candidate.absolutePath.takeIf {
+                isManagedModelPath(modelsDirectory(context), candidate) &&
+                    candidate.isFile && candidate.length() > 0L && marker.isFile
+            }
         }
 
         suspend fun importModelFromUri(context: Context, uri: Uri, displayName: String? = null): Result<LocalModelFileInfo> =

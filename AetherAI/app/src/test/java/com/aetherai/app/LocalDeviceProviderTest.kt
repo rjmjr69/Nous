@@ -481,4 +481,26 @@ class LocalDeviceProviderTest {
         assertTrue(secondStarted.isCompleted)
     }
 
+
+    @Test
+    fun pendingActivationResolverUsesOnlyTheExactMarkedCandidate() {
+        val context = org.robolectric.RuntimeEnvironment.getApplication()
+        val models = LocalDeviceProvider.modelsDirectory(context)
+        val candidate = File(models, "pending-candidate.litertlm").apply { writeBytes(ByteArray(2048) { 7 }) }
+        val marker = File(candidate.absolutePath + ".activation-rejected").apply { writeText("pending") }
+        val accepted = File(models, "already-accepted.litertlm").apply { writeBytes(ByteArray(2048) { 3 }) }
+        try {
+            assertEquals(
+                candidate.absolutePath,
+                LocalDeviceProvider.resolvePendingModelPathForActivation(context, candidate.absolutePath)
+            )
+            assertNull(LocalDeviceProvider.resolvePendingModelPathForActivation(context, accepted.absolutePath))
+            assertNull(LocalDeviceProvider.resolvePendingModelPathForActivation(context, File(context.cacheDir, "outside.litertlm").absolutePath))
+        } finally {
+            marker.delete()
+            candidate.delete()
+            accepted.delete()
+        }
+    }
+
 }
