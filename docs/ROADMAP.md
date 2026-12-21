@@ -758,3 +758,7 @@ Added a Robolectric/MockWebServer regression test that starts an approved A2A su
 ## 2026-12-21 — PR #210 review gate checkpoint
 
 Live review-thread check: all 23 inline review threads on PR #210 are resolved (23 resolved, 0 unresolved). The three recorded review submissions are COMMENTED, not APPROVED. Therefore the technical comment-resolution work is complete, but the independent human approval gate is still outstanding. Do not merge PR #210 to main until an authorized reviewer supplies the required approval and the final exact-head checks pass.
+
+
+### Locked-session draft handoff correction
+The Connected Agents screen now applies the copied chat draft only after owner unlock. If opened while locked or as a guest, the draft is cleared; when the owner unlocks for the first time in that screen session, the bounded draft is applied once for review. A later lock clears it and does not silently repopulate it after unlock. This preserves the user-visible review-only handoff without leaving owner draft text in a locked/guest UI state.
