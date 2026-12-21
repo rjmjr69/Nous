@@ -136,6 +136,19 @@ object ProviderAccountLinker {
             oauthAuthorizeUrl = "https://openrouter.ai/auth",
             oauthTokenUrl = "https://openrouter.ai/api/v1/auth/keys"
         ),
+        "freeai" to ProviderAuthMetadata(
+            providerId = "freeai",
+            supportMode = ProviderAuthSupportMode.DEVICE_CODE,
+            consoleLoginUrl = "https://www.freeai.com/connect",
+            apiKeysPortalUrl = "https://www.freeai.com/connect",
+            ssoSummary = "Connect NOUS through FreeAI's device authorization flow. You approve the matching code in your browser; NOUS stores the resulting credential in the Android Keystore-backed encrypted provider vault.",
+            keySetupSteps = listOf(
+                "1. Tap Connect FreeAI in NOUS.",
+                "2. Open the displayed FreeAI approval link and compare the short code.",
+                "3. Approve only when the code matches. NOUS completes a short test request and saves the credential securely.",
+                "FreeAI free-model availability can change. NOUS uses only the documented :free Auto model IDs and never opts into paid model IDs."
+            )
+        ),
         "local_device" to ProviderAuthMetadata(
             providerId = "local_device",
             supportMode = ProviderAuthSupportMode.KEYLESS_FREE,
