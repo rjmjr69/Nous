@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-21T18:24:08.529Z",
+  "updated_at_utc": "2026-12-21T18:28:54.917Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -35,21 +35,21 @@
       "artifact_id": "16956102362",
       "note": "Exact-main push CI passed source verification, Full/Lite unit tests, lint, R8 release minification, APK assembly, size checks, SBOM and OSV on d0370f8. Application identity remains Build378 / 1.10.324 / versionCode 378 / app source b3f969c62f8faea92257b52856cb43a7dbda673f."
     },
-    "note": "Main remains Build378 at 40a2357c6f42c8086fbd89515502a6fa19c1250c. Build380 remains the protected working baseline; PR #221 is stacked on PR #210 to preserve the Build380 GUI, keyless setup and capability catalog while adding the owner-approved execution bridge."
+    "note": "Main remains Build378 at 40a2357c6f42c8086fbd89515502a6fa19c1250c. Build380 and the PR #221 Jarvis execution bridge are preserved together on PR #210's branch; current-main emulator/A2A additions are being reconciled before fresh exact-head validation."
   },
   "active_integration_candidate": {
     "pr": 210,
     "url": "https://github.com/rjmjr69/Nous/pull/210",
     "branch": "feature/unified-capability-catalog-20261216",
-    "head_sha": "05b5832d16c8616d2443d022ef423a3b7c216ec3",
-    "code_head_before_ledger_commit": "20f22da7b6bc852910fc457a5b09497727b49c6b",
+    "head_sha": "6c9f0679afca93093d46551614cf66990bc5732d",
+    "code_head_before_ledger_commit": "6c9f0679afca93093d46551614cf66990bc5732d",
     "base": "main",
-    "base_sha": "6c360b88e494770e09a364e6989e048a12eaa951",
+    "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "main_is_ancestor": true,
     "purpose": "Build380 keyless-first Android assistant: Gemini Nano where runtime-supported, Full-only optional Qwen3 local inference, safe saved-provider normalization and one-time setup prompt, unified read-only capability catalog, hardened model vault and serialized LiteRT-LM lifecycle.",
-    "status": "exact_head_full_lite_and_process_death_running",
+    "status": "BUILD380_JARVIS_BRIDGE_MERGED_PENDING_CURRENT_MAIN_CI",
     "ahead_behind": {
-      "ahead": 530,
+      "ahead": 567,
       "behind": 0
     },
     "changed_files": 74,
@@ -752,9 +752,12 @@
     "Verify Full/Lite APK artifacts, package/versionCode, size, SHA-256 and provenance.",
     "Physical ARM64 installation and ordinary-question acceptance remain mandatory.",
     "Independent human approval is required before merge.",
-    "Do not merge PR #207 separately; it is consolidated into PR #210."
+    "Do not merge PR #207 separately; it is consolidated into PR #210.",
+    "Install the exact PR #171 integrated mainline Full/Lite APK after merge; verify active-chat header, Chat/Tasks/More destinations, routing dropdown, backup/restore, keyboard/landscape/resizing and accessibility.",
+    "Physical ARM64 acceptance is pending; CI is not device acceptance.",
+    "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Resolve the remaining PR #221-to-#210 mergeability gate, validate the stacked capability bridge on the Build380 source, then reconcile current mainline and port Build395 model-acceptance repairs without replacing Build380 behavior.",
+  "next_action": "Run fresh exact-head Full/Lite Android CI, process-death/no-replay, docs hygiene and continuity after the Build380+Jarvis+current-main merge. Then port Build395 model-acceptance fixes and reconcile GUI/permission-safety work without losing the tested Build380 baseline.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -894,7 +897,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Finish PR #221 as a stacked extension of PR #210; only merge after exact-head Full/Lite, process-death, docs hygiene, continuity and independent review. Then reconcile current main and integrate Build395 model-acceptance fixes plus the remaining GUI/permission-safety work.",
+  "next": "Run fresh exact-head Full/Lite Android CI, process-death/no-replay, docs hygiene and continuity after the Build380+Jarvis+current-main merge. Then port Build395 model-acceptance fixes and reconcile GUI/permission-safety work without losing the tested Build380 baseline.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -1152,6 +1155,947 @@
       "started_at": "2026-12-17T18:47:05Z",
       "last_checked_at": "2026-12-17T18:55:00Z",
       "next_action": "Rerun process-death on the repaired exact head."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49655300814",
+      "branch": "main",
+      "head_sha": "2a0c4259feba7c9d14fe3f0b1c41c38ce816b611",
+      "workflow": "Docs hygiene",
+      "job_ids": [
+        "152938888923"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "last_checked_at": "2026-12-15T22:30:00Z",
+      "next_action": "Docs hygiene passed on exact main SHA 2a0c425.",
+      "started_at": "2026-12-15T21:46:08Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49655302396",
+      "branch": "main",
+      "head_sha": "2a0c4259feba7c9d14fe3f0b1c41c38ce816b611",
+      "workflow": "NOUS Agent Continuity Gate",
+      "job_ids": [
+        "152938895209"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "last_checked_at": "2026-12-15T22:30:00Z",
+      "next_action": "Continuity gate passed on exact main SHA 2a0c425.",
+      "started_at": "2026-12-15T21:46:08Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49655300829",
+      "branch": "main",
+      "head_sha": "2a0c4259feba7c9d14fe3f0b1c41c38ce816b611",
+      "workflow": "NOUS Agent Recovery Snapshot",
+      "job_ids": [
+        "152938992366"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "last_checked_at": "2026-12-15T22:30:00Z",
+      "artifact_ids": [
+        "16934256463"
+      ],
+      "next_action": "Recovery snapshot uploaded successfully; artifact 16934256463.",
+      "started_at": "2026-12-15T21:46:08Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49412900410",
+      "branch": "main",
+      "head_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
+      "workflow": "NOUS Android CI — committed source",
+      "job_ids": [
+        "152099456883"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "last_checked_at": "2026-12-15T21:20:00Z",
+      "next_action": "Verified Build378 Full/Lite artifacts; no Build379 APK is verified.",
+      "started_at": "2026-12-15T22:50:01Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49373621544",
+      "branch": "main",
+      "head_sha": "cb82bdb343488f97c329a5cf49917a461e891f6c",
+      "workflow": "NOUS Android agent process-death recovery test",
+      "job_ids": [
+        "151952838473"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "last_checked_at": "2026-12-15T21:20:00Z",
+      "next_action": "Historical process-death pass only; rerun on latest main after relevant merges.",
+      "started_at": "2026-12-15T19:31:39Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49668097037",
+      "branch": "main",
+      "head_sha": "1c4a4a9d184f1877d0e00836f7b1c6f3bee5efad",
+      "workflow": "Docs hygiene",
+      "job_ids": [
+        "152984537564"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "last_checked_at": "2026-12-15T23:10:00Z",
+      "next_action": "Docs hygiene passed on exact main SHA 1c4a4a9.",
+      "started_at": "2026-12-15T22:54:04Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49668096987",
+      "branch": "main",
+      "head_sha": "1c4a4a9d184f1877d0e00836f7b1c6f3bee5efad",
+      "workflow": "NOUS Agent Continuity Gate",
+      "job_ids": [
+        "152984537383"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "last_checked_at": "2026-12-15T23:10:00Z",
+      "next_action": "Continuity gate passed on exact main SHA 1c4a4a9.",
+      "started_at": "2026-12-15T22:54:04Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49668097053",
+      "branch": "main",
+      "head_sha": "1c4a4a9d184f1877d0e00836f7b1c6f3bee5efad",
+      "workflow": "NOUS Agent Recovery Snapshot",
+      "job_ids": [
+        "152984537881"
+      ],
+      "status": "in_progress",
+      "conclusion": null,
+      "last_checked_at": "2026-12-15T23:10:00Z",
+      "next_action": "Recovery snapshot still running; recheck artifact after completion.",
+      "started_at": "2026-12-15T22:54:04Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49668338108",
+      "branch": "main",
+      "head_sha": "f601fd1734ce68079656a79d2cc602f0422fb5d9",
+      "workflow": "Docs hygiene",
+      "job_ids": [
+        "152985395500"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "last_checked_at": "2026-12-15T23:16:00Z",
+      "next_action": "Docs hygiene passed on exact main SHA f601fd1.",
+      "started_at": "2026-12-15T22:55:26Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49668338087",
+      "branch": "main",
+      "head_sha": "f601fd1734ce68079656a79d2cc602f0422fb5d9",
+      "workflow": "NOUS Agent Continuity Gate",
+      "job_ids": [
+        "152985394585"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "last_checked_at": "2026-12-15T23:16:00Z",
+      "next_action": "Continuity gate passed on exact main SHA f601fd1 after ledger schema repair.",
+      "started_at": "2026-12-15T22:55:26Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49668338120",
+      "branch": "main",
+      "head_sha": "f601fd1734ce68079656a79d2cc602f0422fb5d9",
+      "workflow": "NOUS Agent Recovery Snapshot",
+      "job_ids": [
+        "152985395095"
+      ],
+      "artifact_ids": [
+        "16940196415"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "last_checked_at": "2026-12-15T23:16:00Z",
+      "next_action": "Recovery snapshot artifact 16940196415 is available.",
+      "started_at": "2026-12-15T22:55:26Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49671793219",
+      "branch": "integration/pr195-combined-mainline-20261215",
+      "head_sha": "2baec372158259fce337fc498a435bd45fc3d80b",
+      "workflow": "NOUS Android CI — committed source",
+      "job_ids": [
+        "152997614063"
+      ],
+      "status": "superseded_by_docs_sync",
+      "conclusion": null,
+      "last_checked_at": "2026-12-15T23:18:00Z",
+      "next_action": "Historical earlier candidate head; superseded by newer exact candidate head. Do not use as current validation evidence.",
+      "started_at": "2026-12-15T23:15:04Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49671793240",
+      "branch": "integration/pr195-combined-mainline-20261215",
+      "head_sha": "2baec372158259fce337fc498a435bd45fc3d80b",
+      "workflow": "NOUS Android agent process-death recovery test",
+      "job_ids": [
+        "152997640748"
+      ],
+      "status": "superseded_by_docs_sync",
+      "conclusion": null,
+      "last_checked_at": "2026-12-15T23:18:00Z",
+      "next_action": "Historical earlier candidate head; superseded by newer exact candidate head. Do not use as current validation evidence.",
+      "started_at": "2026-12-15T23:15:04Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49671793441",
+      "branch": "integration/pr195-combined-mainline-20261215",
+      "head_sha": "2baec372158259fce337fc498a435bd45fc3d80b",
+      "workflow": "Docs hygiene",
+      "job_ids": [
+        "152997591763"
+      ],
+      "status": "superseded_by_docs_sync",
+      "conclusion": "success",
+      "last_checked_at": "2026-12-15T23:18:00Z",
+      "next_action": "Historical earlier candidate head; superseded by newer exact candidate head. Do not use as current validation evidence.",
+      "started_at": "2026-12-15T23:15:04Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49671793144",
+      "branch": "integration/pr195-combined-mainline-20261215",
+      "head_sha": "2baec372158259fce337fc498a435bd45fc3d80b",
+      "workflow": "NOUS Agent Continuity Gate",
+      "job_ids": [
+        "152997590015"
+      ],
+      "status": "superseded_by_docs_sync",
+      "conclusion": "success",
+      "last_checked_at": "2026-12-15T23:18:00Z",
+      "next_action": "Historical earlier candidate head; superseded by newer exact candidate head. Do not use as current validation evidence.",
+      "started_at": "2026-12-15T23:15:04Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49670807812",
+      "branch": "integration/pr201-gradle-bootstrap-mainline-20261215",
+      "head_sha": "3fd71347e0c0c692d26a5a769a065ecc60928295",
+      "workflow": "NOUS Android CI — committed source",
+      "job_ids": [
+        "152994144721"
+      ],
+      "status": "superseded_by_docs_sync",
+      "conclusion": null,
+      "last_checked_at": "2026-12-15T23:18:00Z",
+      "next_action": "Historical earlier candidate head; superseded by newer exact candidate head. Do not use as current validation evidence.",
+      "started_at": "2026-12-15T23:09:26Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49670807878",
+      "branch": "integration/pr201-gradle-bootstrap-mainline-20261215",
+      "head_sha": "3fd71347e0c0c692d26a5a769a065ecc60928295",
+      "workflow": "NOUS Android agent process-death recovery test",
+      "job_ids": [
+        "152994161767"
+      ],
+      "status": "superseded_by_docs_sync",
+      "conclusion": null,
+      "last_checked_at": "2026-12-15T23:18:00Z",
+      "next_action": "Historical earlier candidate head; superseded by newer exact candidate head. Do not use as current validation evidence.",
+      "started_at": "2026-12-15T23:09:26Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49670807819",
+      "branch": "integration/pr201-gradle-bootstrap-mainline-20261215",
+      "head_sha": "3fd71347e0c0c692d26a5a769a065ecc60928295",
+      "workflow": "NOUS Windows Gradle Bootstrap",
+      "job_ids": [
+        "152994203733"
+      ],
+      "status": "superseded_by_docs_sync",
+      "conclusion": "success",
+      "last_checked_at": "2026-12-15T23:18:00Z",
+      "next_action": "Historical earlier candidate head; superseded by newer exact candidate head. Do not use as current validation evidence.",
+      "started_at": "2026-12-15T23:09:26Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49670808003",
+      "branch": "integration/pr201-gradle-bootstrap-mainline-20261215",
+      "head_sha": "3fd71347e0c0c692d26a5a769a065ecc60928295",
+      "workflow": "Docs hygiene",
+      "job_ids": [
+        "152994114288"
+      ],
+      "status": "superseded_by_docs_sync",
+      "conclusion": "success",
+      "last_checked_at": "2026-12-15T23:18:00Z",
+      "next_action": "Historical earlier candidate head; superseded by newer exact candidate head. Do not use as current validation evidence.",
+      "started_at": "2026-12-15T23:09:26Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49670807805",
+      "branch": "integration/pr201-gradle-bootstrap-mainline-20261215",
+      "head_sha": "3fd71347e0c0c692d26a5a769a065ecc60928295",
+      "workflow": "NOUS Agent Continuity Gate",
+      "job_ids": [
+        "152994112110"
+      ],
+      "status": "superseded_by_docs_sync",
+      "conclusion": "success",
+      "last_checked_at": "2026-12-15T23:18:00Z",
+      "next_action": "Historical earlier candidate head; superseded by newer exact candidate head. Do not use as current validation evidence.",
+      "started_at": "2026-12-15T23:09:26Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49672253465",
+      "branch": "main",
+      "head_sha": "6fc279542d2dea094ad9f6932063e5cb8c657052",
+      "workflow": "Docs hygiene",
+      "status": "completed",
+      "conclusion": "success",
+      "last_checked_at": "2026-12-15T23:58:00Z",
+      "next_action": "Passed on observed main SHA.",
+      "job_ids": [
+        "152999227076"
+      ],
+      "started_at": "2026-12-15T23:17:43Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49672253320",
+      "branch": "main",
+      "head_sha": "6fc279542d2dea094ad9f6932063e5cb8c657052",
+      "workflow": "NOUS Agent Continuity Gate",
+      "status": "completed",
+      "conclusion": "success",
+      "last_checked_at": "2026-12-15T23:58:00Z",
+      "next_action": "Passed on observed main SHA.",
+      "job_ids": [
+        "152999226608"
+      ],
+      "started_at": "2026-12-15T23:17:43Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49672253400",
+      "branch": "main",
+      "head_sha": "6fc279542d2dea094ad9f6932063e5cb8c657052",
+      "workflow": "NOUS Agent Recovery Snapshot",
+      "status": "completed",
+      "conclusion": "success",
+      "artifact_ids": [
+        "16942002399"
+      ],
+      "last_checked_at": "2026-12-15T23:58:00Z",
+      "next_action": "Recovery snapshot artifact 16942002399 available.",
+      "job_ids": [
+        "152999304211"
+      ],
+      "started_at": "2026-12-15T23:17:43Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49672683674",
+      "branch": "integration/pr195-combined-mainline-20261215",
+      "head_sha": "5e96edca41d18608c6bd2e4c105258979c13e975",
+      "workflow": "NOUS Android CI — committed source",
+      "status": "cancelled",
+      "conclusion": "cancelled",
+      "job_ids": [
+        "153000738081"
+      ],
+      "last_checked_at": "2026-12-16T02:21:06.913Z",
+      "next_action": "Historical Android run reported SecureKeyVaultReadPolicyTest.kt:268 assertion failure before cancellation. Test expected IllegalStateException but require() throws IllegalArgumentException; corrected on PR204 head 440d28c and exact-head Android run 49699092316 is active.",
+      "started_at": "2026-12-15T23:20:13Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49672683600",
+      "branch": "integration/pr195-combined-mainline-20261215",
+      "head_sha": "5e96edca41d18608c6bd2e4c105258979c13e975",
+      "workflow": "NOUS Android agent process-death recovery test",
+      "status": "completed",
+      "conclusion": "success",
+      "job_ids": [
+        "153000780343"
+      ],
+      "last_checked_at": "2026-12-15T23:58:00Z",
+      "next_action": "Exact-head process-death/no-replay passed.",
+      "started_at": "2026-12-15T23:20:13Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49672683601",
+      "branch": "integration/pr195-combined-mainline-20261215",
+      "head_sha": "5e96edca41d18608c6bd2e4c105258979c13e975",
+      "workflow": "Docs hygiene",
+      "status": "completed",
+      "conclusion": "success",
+      "last_checked_at": "2026-12-15T23:58:00Z",
+      "next_action": "Exact-head docs hygiene passed.",
+      "job_ids": [
+        "153000737533"
+      ],
+      "started_at": "2026-12-15T23:20:13Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49672683651",
+      "branch": "integration/pr195-combined-mainline-20261215",
+      "head_sha": "5e96edca41d18608c6bd2e4c105258979c13e975",
+      "workflow": "NOUS Agent Continuity Gate",
+      "status": "completed",
+      "conclusion": "success",
+      "last_checked_at": "2026-12-15T23:58:00Z",
+      "next_action": "Exact-head continuity passed.",
+      "job_ids": [
+        "153000738167"
+      ],
+      "started_at": "2026-12-15T23:20:13Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49680568039",
+      "branch": "integration/pr201-gradle-bootstrap-mainline-20261215",
+      "head_sha": "c24403cd01cfee14b2476228faeff6af33fe267a",
+      "workflow": "NOUS Linux Gradle Bootstrap",
+      "job_id": 153028430004,
+      "status": "success",
+      "next_action": "Exact-head POSIX bootstrap passed.",
+      "last_checked_at": "2026-12-16T00:34:00Z",
+      "started_at": "2026-12-16T00:08:35Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49680568222",
+      "branch": "integration/pr201-gradle-bootstrap-mainline-20261215",
+      "head_sha": "c24403cd01cfee14b2476228faeff6af33fe267a",
+      "workflow": "NOUS Windows Gradle Bootstrap",
+      "job_id": 153028430476,
+      "status": "success",
+      "next_action": "Exact-head Windows bootstrap passed.",
+      "last_checked_at": "2026-12-16T00:34:00Z",
+      "started_at": "2026-12-16T00:08:35Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49680568003",
+      "branch": "integration/pr201-gradle-bootstrap-mainline-20261215",
+      "head_sha": "c24403cd01cfee14b2476228faeff6af33fe267a",
+      "workflow": "NOUS Agent Continuity Gate",
+      "job_id": 153028429624,
+      "status": "success",
+      "next_action": "Exact-head continuity passed.",
+      "last_checked_at": "2026-12-16T00:34:00Z",
+      "started_at": "2026-12-16T00:08:35Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49680568107",
+      "branch": "integration/pr201-gradle-bootstrap-mainline-20261215",
+      "head_sha": "c24403cd01cfee14b2476228faeff6af33fe267a",
+      "workflow": "Docs hygiene",
+      "job_id": 153028430193,
+      "status": "success",
+      "next_action": "Exact-head docs hygiene passed.",
+      "last_checked_at": "2026-12-16T00:34:00Z",
+      "started_at": "2026-12-16T00:08:35Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49680568060",
+      "branch": "integration/pr201-gradle-bootstrap-mainline-20261215",
+      "head_sha": "c24403cd01cfee14b2476228faeff6af33fe267a",
+      "workflow": "NOUS Android CI — committed source",
+      "job_id": 153028430296,
+      "status": "success",
+      "next_action": "Exact-head Full/Lite tests, lint, R8, APK assembly and evidence completed; branch APK artifact 16945802979 awaits independent metadata/hash inspection.",
+      "last_checked_at": "2026-12-16T00:34:00Z",
+      "started_at": "2026-12-16T00:08:35Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49680568023",
+      "branch": "integration/pr201-gradle-bootstrap-mainline-20261215",
+      "head_sha": "c24403cd01cfee14b2476228faeff6af33fe267a",
+      "workflow": "NOUS Android agent process-death recovery test",
+      "job_id": 153043000529,
+      "job_ids": [
+        "153028429665",
+        "153043000529"
+      ],
+      "status": "failure",
+      "next_action": "Historical retry on c24403c failed at foreground probe because emulator Android system services repeatedly failed to start com.android.phone; not a demonstrated NOUS assertion failure.",
+      "last_checked_at": "2026-12-16T02:21:06.913Z",
+      "conclusion": "failure",
+      "started_at": "2026-12-16T00:34:53Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49685054763",
+      "branch": "main",
+      "head_sha": "d0e58d96ee2be1083b27fd0335f76904f5f92b32",
+      "workflow": "Docs hygiene",
+      "status": "success",
+      "conclusion": "success",
+      "job_ids": [
+        "153044099792"
+      ],
+      "last_checked_at": "2026-12-16T02:12:13.427Z",
+      "next_action": "Main docs hygiene passed on d0e58d9.",
+      "started_at": "2026-12-16T00:36:55Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49685054826",
+      "branch": "main",
+      "head_sha": "d0e58d96ee2be1083b27fd0335f76904f5f92b32",
+      "workflow": "NOUS Agent Recovery Snapshot",
+      "status": "success",
+      "conclusion": "success",
+      "job_ids": [
+        "153044100135"
+      ],
+      "last_checked_at": "2026-12-16T02:12:13.427Z",
+      "next_action": "Recovery snapshot 101 artifact 16948541067 captured main and PR process state.",
+      "started_at": "2026-12-16T00:36:55Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49699092316",
+      "branch": "integration/pr195-combined-mainline-20261215",
+      "head_sha": "440d28c0885295b76febd6d562bcd5cfdceb038f",
+      "workflow": "NOUS Android CI — committed source",
+      "status": "in_progress",
+      "conclusion": null,
+      "job_ids": [
+        "153091685546"
+      ],
+      "last_checked_at": "2026-12-16T02:29:06.471Z",
+      "next_action": "PR204 exact-head Android Full/Lite validation remains in progress.",
+      "started_at": "2026-12-16T02:10:11Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49699092336",
+      "branch": "integration/pr195-combined-mainline-20261215",
+      "head_sha": "440d28c0885295b76febd6d562bcd5cfdceb038f",
+      "workflow": "NOUS Android agent process-death recovery test",
+      "status": "success",
+      "conclusion": "success",
+      "job_ids": [
+        "153091686972"
+      ],
+      "last_checked_at": "2026-12-16T02:29:06.471Z",
+      "next_action": "PR204 exact-head process-death/no-replay passed.",
+      "started_at": "2026-12-16T02:10:11Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49699092307",
+      "branch": "integration/pr195-combined-mainline-20261215",
+      "head_sha": "440d28c0885295b76febd6d562bcd5cfdceb038f",
+      "workflow": "NOUS docs hygiene",
+      "status": "success",
+      "conclusion": "success",
+      "job_ids": [
+        "153091685586"
+      ],
+      "last_checked_at": "2026-12-16T02:21:06.913Z",
+      "next_action": "PR204 exact-head docs hygiene passed.",
+      "started_at": "2026-12-16T02:10:11Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49699092247",
+      "branch": "integration/pr195-combined-mainline-20261215",
+      "head_sha": "440d28c0885295b76febd6d562bcd5cfdceb038f",
+      "workflow": "NOUS Agent Continuity Gate",
+      "status": "success",
+      "conclusion": "success",
+      "job_ids": [
+        "153091685449"
+      ],
+      "last_checked_at": "2026-12-16T02:21:06.913Z",
+      "next_action": "PR204 exact-head continuity gate passed.",
+      "started_at": "2026-12-16T02:10:11Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49698971281",
+      "branch": "integration/pr201-gradle-bootstrap-mainline-20261215",
+      "head_sha": "8ff45d450813f8ed5fdfab4d5f593e10eb2a9275",
+      "workflow": "NOUS Android CI — committed source",
+      "status": "cancelled",
+      "conclusion": "cancelled",
+      "job_ids": [
+        "153091977265"
+      ],
+      "last_checked_at": "2026-12-16T02:21:06.913Z",
+      "next_action": "Older PR205 Android retry on 8ff45d4 was cancelled when the branch advanced to 9fd3771; new exact-head Android run 49699616243 is active.",
+      "started_at": "2026-12-16T02:10:44Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49698971323",
+      "branch": "integration/pr201-gradle-bootstrap-mainline-20261215",
+      "head_sha": "8ff45d450813f8ed5fdfab4d5f593e10eb2a9275",
+      "workflow": "NOUS Linux Gradle Bootstrap",
+      "status": "success",
+      "conclusion": "success",
+      "job_ids": [
+        "153091290737"
+      ],
+      "last_checked_at": "2026-12-16T02:12:13.427Z",
+      "next_action": "PR205 exact-head Linux bootstrap passed.",
+      "started_at": "2026-12-16T02:09:19Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49698971199",
+      "branch": "integration/pr201-gradle-bootstrap-mainline-20261215",
+      "head_sha": "8ff45d450813f8ed5fdfab4d5f593e10eb2a9275",
+      "workflow": "NOUS Windows Gradle Bootstrap",
+      "status": "success",
+      "conclusion": "success",
+      "job_ids": [
+        "153091305372"
+      ],
+      "last_checked_at": "2026-12-16T02:12:13.427Z",
+      "next_action": "PR205 exact-head Windows bootstrap passed on windows-latest.",
+      "started_at": "2026-12-16T02:09:19Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49698971238",
+      "branch": "integration/pr201-gradle-bootstrap-mainline-20261215",
+      "head_sha": "8ff45d450813f8ed5fdfab4d5f593e10eb2a9275",
+      "workflow": "Docs hygiene",
+      "status": "success",
+      "conclusion": "success",
+      "job_ids": [
+        "153091271584"
+      ],
+      "last_checked_at": "2026-12-16T02:12:13.427Z",
+      "next_action": "PR205 exact-head docs hygiene passed.",
+      "started_at": "2026-12-16T02:09:19Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49698971270",
+      "branch": "integration/pr201-gradle-bootstrap-mainline-20261215",
+      "head_sha": "8ff45d450813f8ed5fdfab4d5f593e10eb2a9275",
+      "workflow": "NOUS Agent Continuity Gate",
+      "status": "success",
+      "conclusion": "success",
+      "job_ids": [
+        "153091271658"
+      ],
+      "last_checked_at": "2026-12-16T02:12:13.427Z",
+      "next_action": "PR205 exact-head continuity gate passed.",
+      "started_at": "2026-12-16T02:09:19Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "49699497085",
+      "branch": "main",
+      "head_sha": "4426258fd7fae34c0ec6582d7c872f554bf93f74",
+      "workflow": "Docs hygiene",
+      "status": "success",
+      "conclusion": "success",
+      "job_ids": [
+        "153093052378"
+      ],
+      "started_at": "2026-12-16T02:12:54Z",
+      "last_checked_at": "2026-12-16T02:21:06.913Z",
+      "next_action": "Main docs hygiene passed on 4426258."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49699497124",
+      "branch": "main",
+      "head_sha": "4426258fd7fae34c0ec6582d7c872f554bf93f74",
+      "workflow": "NOUS Agent Continuity Gate",
+      "status": "success",
+      "conclusion": "success",
+      "job_ids": [
+        "153093046032"
+      ],
+      "started_at": "2026-12-16T02:12:54Z",
+      "last_checked_at": "2026-12-16T02:21:06.913Z",
+      "next_action": "Main continuity validation passed on 4426258."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49699497139",
+      "branch": "main",
+      "head_sha": "4426258fd7fae34c0ec6582d7c872f554bf93f74",
+      "workflow": "NOUS Agent Recovery Snapshot",
+      "status": "success",
+      "conclusion": "success",
+      "job_ids": [
+        "153093167142"
+      ],
+      "started_at": "2026-12-16T02:12:54Z",
+      "last_checked_at": "2026-12-16T02:21:06.913Z",
+      "next_action": "Recovery snapshot 104 artifact 16954910976 captured current main and PR state."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49699616243",
+      "branch": "integration/pr201-gradle-bootstrap-mainline-20261215",
+      "head_sha": "9fd37711a034d828fb7f42f7761f1ac2c8579e41",
+      "workflow": "NOUS Android CI — committed source",
+      "status": "success",
+      "conclusion": "success",
+      "job_ids": [
+        "153093467546"
+      ],
+      "started_at": "2026-12-16T02:13:42Z",
+      "last_checked_at": "2026-12-16T02:29:06.471Z",
+      "next_action": "PR205 Android Full/Lite tests, lint, APK assembly, SBOM and OSV scan passed; inspect artifacts 16954747641 and 16954179306."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49699616290",
+      "branch": "integration/pr201-gradle-bootstrap-mainline-20261215",
+      "head_sha": "9fd37711a034d828fb7f42f7761f1ac2c8579e41",
+      "workflow": "NOUS Android agent process-death recovery test",
+      "status": "in_progress",
+      "conclusion": null,
+      "job_ids": [
+        "153093571889"
+      ],
+      "started_at": "2026-12-16T02:13:42Z",
+      "last_checked_at": "2026-12-16T02:29:06.471Z",
+      "next_action": "PR205 exact-head process-death/no-replay validation remains in progress."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49699616260",
+      "branch": "integration/pr201-gradle-bootstrap-mainline-20261215",
+      "head_sha": "9fd37711a034d828fb7f42f7761f1ac2c8579e41",
+      "workflow": "NOUS Windows Gradle Bootstrap",
+      "status": "success",
+      "conclusion": "success",
+      "job_ids": [
+        "153093485802"
+      ],
+      "started_at": "2026-12-16T02:13:42Z",
+      "last_checked_at": "2026-12-16T02:21:06.913Z",
+      "next_action": "PR205 exact-head Windows bootstrap passed."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49699616382",
+      "branch": "integration/pr201-gradle-bootstrap-mainline-20261215",
+      "head_sha": "9fd37711a034d828fb7f42f7761f1ac2c8579e41",
+      "workflow": "Docs hygiene",
+      "status": "success",
+      "conclusion": "success",
+      "job_ids": [
+        "153093496407"
+      ],
+      "started_at": "2026-12-16T02:13:42Z",
+      "last_checked_at": "2026-12-16T02:21:06.913Z",
+      "next_action": "PR205 exact-head docs hygiene passed."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49699616310",
+      "branch": "integration/pr201-gradle-bootstrap-mainline-20261215",
+      "head_sha": "9fd37711a034d828fb7f42f7761f1ac2c8579e41",
+      "workflow": "NOUS Agent Continuity Gate",
+      "status": "success",
+      "conclusion": "success",
+      "job_ids": [
+        "153093452726"
+      ],
+      "started_at": "2026-12-16T02:13:42Z",
+      "last_checked_at": "2026-12-16T02:21:06.913Z",
+      "next_action": "PR205 exact-head continuity gate passed."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49700753262",
+      "branch": "main",
+      "head_sha": "f0f5e56b69015e4155b469289a29f0514480346b",
+      "workflow": "Docs hygiene",
+      "status": "success",
+      "conclusion": "success",
+      "job_ids": [
+        "153097212737"
+      ],
+      "started_at": "2026-12-16T02:21:13Z",
+      "last_checked_at": "2026-12-16T02:21:54.057Z",
+      "next_action": "Main docs hygiene passed on f0f5e56."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49700753245",
+      "branch": "main",
+      "head_sha": "f0f5e56b69015e4155b469289a29f0514480346b",
+      "workflow": "NOUS Agent Continuity Gate",
+      "status": "failure",
+      "conclusion": "failure",
+      "job_ids": [
+        "153097212070"
+      ],
+      "started_at": "2026-12-16T02:21:13Z",
+      "last_checked_at": "2026-12-16T02:21:54.057Z",
+      "next_action": "Continuity validator caught process_registry[44] missing kind and id; corrected in this ledger repair and must pass on the next main SHA."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49700753276",
+      "branch": "main",
+      "head_sha": "f0f5e56b69015e4155b469289a29f0514480346b",
+      "workflow": "NOUS Agent Recovery Snapshot",
+      "status": "success",
+      "conclusion": "success",
+      "job_ids": [
+        "153097212907"
+      ],
+      "started_at": "2026-12-16T02:21:13Z",
+      "last_checked_at": "2026-12-16T02:21:54.057Z",
+      "next_action": "Recovery snapshot 105 artifact 16954923598 captured main and PR process state."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49700932267",
+      "branch": "main",
+      "head_sha": "7d06a77497857bd26da3e9e8b5d0810e89c4528c",
+      "workflow": "Docs hygiene",
+      "status": "success",
+      "conclusion": "success",
+      "job_ids": [
+        "153097818950"
+      ],
+      "started_at": "2026-12-16T02:22:27Z",
+      "last_checked_at": "2026-12-16T02:29:06.471Z",
+      "next_action": "Main docs hygiene passed on f47147e."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49700932295",
+      "branch": "main",
+      "head_sha": "7d06a77497857bd26da3e9e8b5d0810e89c4528c",
+      "workflow": "NOUS Agent Continuity Gate",
+      "status": "success",
+      "conclusion": "success",
+      "job_ids": [
+        "153097819138"
+      ],
+      "started_at": "2026-12-16T02:22:27Z",
+      "last_checked_at": "2026-12-16T02:29:06.471Z",
+      "next_action": "Main continuity passed on f47147e."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49700932286",
+      "branch": "main",
+      "head_sha": "7d06a77497857bd26da3e9e8b5d0810e89c4528c",
+      "workflow": "NOUS Agent Recovery Snapshot",
+      "status": "success",
+      "conclusion": "success",
+      "job_ids": [
+        "153097819019"
+      ],
+      "started_at": "2026-12-16T02:22:27Z",
+      "last_checked_at": "2026-12-16T02:29:06.471Z",
+      "next_action": "Recovery snapshot 107 artifact 16954597479 captured main and PR state."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49701433471",
+      "branch": "main",
+      "head_sha": "7d06a77497857bd26da3e9e8b5d0810e89c4528c",
+      "workflow": "NOUS Android CI — committed source",
+      "status": "failure",
+      "conclusion": "failure",
+      "job_ids": [
+        "153099478429"
+      ],
+      "started_at": "2026-12-16T02:25:48Z",
+      "last_checked_at": "2026-12-16T02:29:06.471Z",
+      "next_action": "Historical run failed before tests because ci/check_agent_state.py referenced timezone without importing it; fixed in this commit. Rerun Android CI on the new main SHA."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49701433483",
+      "branch": "main",
+      "head_sha": "7d06a77497857bd26da3e9e8b5d0810e89c4528c",
+      "workflow": "NOUS Agent Continuity Gate",
+      "status": "failure",
+      "conclusion": "failure",
+      "job_ids": [
+        "153099479065"
+      ],
+      "started_at": "2026-12-16T02:25:48Z",
+      "last_checked_at": "2026-12-16T02:29:06.471Z",
+      "next_action": "Continuity failed with NameError timezone not defined in ci/check_agent_state.py; import fixed in this commit."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49701433442",
+      "branch": "main",
+      "head_sha": "7d06a77497857bd26da3e9e8b5d0810e89c4528c",
+      "workflow": "Docs hygiene",
+      "status": "success",
+      "conclusion": "success",
+      "job_ids": [
+        "153099478950"
+      ],
+      "started_at": "2026-12-16T02:25:48Z",
+      "last_checked_at": "2026-12-16T02:29:06.471Z",
+      "next_action": "Main docs hygiene passed on 7d06a77."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49701433434",
+      "branch": "main",
+      "head_sha": "7d06a77497857bd26da3e9e8b5d0810e89c4528c",
+      "workflow": "NOUS Agent Recovery Snapshot",
+      "status": "success",
+      "conclusion": "success",
+      "job_ids": [
+        "153099478914"
+      ],
+      "started_at": "2026-12-16T02:25:48Z",
+      "last_checked_at": "2026-12-16T02:29:06.471Z",
+      "next_action": "Recovery snapshot 108 artifact 16954488846 captured main and PR state."
+    },
+    {
+      "kind": "github_actions",
+      "id": "49699616218",
+      "branch": "integration/pr201-gradle-bootstrap-mainline-20261215",
+      "head_sha": "9fd37711a034d828fb7f42f7761f1ac2c8579e41",
+      "workflow": "NOUS Linux Gradle Bootstrap",
+      "status": "success",
+      "conclusion": "success",
+      "job_ids": [
+        "153095891092"
+      ],
+      "started_at": "2026-12-16T02:13:42Z",
+      "last_checked_at": "2026-12-16T02:29:06.471Z",
+      "next_action": "PR205 exact-head Linux bootstrap passed."
     }
   ],
   "deferred_workstreams": [
@@ -1444,13 +2388,13 @@
     "superseded_by_pr": 210
   },
   "active_capability_workstream": {
-    "status": "BUILD380_EXACT_HEAD_VALIDATION_RUNNING",
+    "status": "PR221_BRIDGE_MERGED_INTO_PR210_PENDING_EXACT_HEAD_CI",
     "pr_number": 210,
     "url": "https://github.com/rjmjr69/Nous/pull/210",
     "branch": "feature/unified-capability-catalog-20261216",
     "base_branch": "main",
     "base_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
-    "latest_observed_head_sha": "eb1c214abff3165f23f017216bbc9f8cd29182f3",
+    "latest_observed_head_sha": "6c9f0679afca93093d46551614cf66990bc5732d",
     "latest_source_head_sha": "eb1c214abff3165f23f017216bbc9f8cd29182f3",
     "version_commit_sha": "54d21434ca72ac5d4d07cdd1bdfb8e482989d5f5",
     "build_number": 380,
@@ -1855,7 +2799,7 @@
     "branch": "feature/unified-capability-execution-bridge-20261217",
     "test_first_commit": "61ea4027f503fb2fd2304bce87d2b943ef71fd30",
     "implementation_commit": "e0a119fdf58e6eb2981b1e4b0d16fa74c0740263",
-    "status": "STACKED_ON_PR210_MERGE_CONFLICTS_BEING_RESOLVED",
+    "status": "MERGED_INTO_PR210_BUILD380_BRANCH_PENDING_EXACT_HEAD_CI",
     "tools": [
       "nous.android.maps.open",
       "nous.android.dialer.open",
@@ -1880,7 +2824,7 @@
   "active_permission_readiness_workstream": {
     "branch": "feature/unified-capability-execution-bridge-20261217",
     "tests_first_commit": "23bef2c8f9218743e6b6cffea8cfdc2de21855b4",
-    "status": "STACKED_ON_PR210_PENDING_EXACT_HEAD_VALIDATION",
+    "status": "MERGED_INTO_PR210_BUILD380_BRANCH_PENDING_EXACT_HEAD_CI",
     "design": "docs/superpowers/specs/2026-12-17-android-permission-readiness-design.md",
     "plan_task": "Task 5 in docs/superpowers/plans/2026-12-17-unified-capability-execution-bridge.md",
     "next": "Connect readiness to contextual chat permission explanations after device test. Keep the SMS/Bluetooth permission cleanup on independent PR #223; do not merge until its exact-head Full/Lite and process-death checks pass.",
@@ -2019,6 +2963,29 @@
       "Reuse NousEndpointDnsPolicy for remote A2A DNS/IP pinning; local private endpoints need a distinct owner-paired policy.",
       "Android 17 / target SDK 37 local LAN discovery requires ACCESS_LOCAL_NETWORK; Nearby also requires runtime radio permissions and explicit mutual acceptance.",
       "OpenRouter free tier requires account/API key and lists 25+ free models, 4 providers and 50 requests/day; Hugging Face free inference has no included credits."
+    ]
+  },
+  "latest_owner_update": {
+    "date": "2026-12-17",
+    "pr": 212,
+    "branch_head": "updated_by_followup_commit",
+    "summary": "## 2026-12-17 AppFunctions privilege probe correction  Commits `0ca66165f2e3d21c8a40882e0731cabe19990adb` and `e59cea9474ba76c61533a14e022b8702a765fca4` correct the diagnostic so a held assistant role plus `EXECUTE_APP_FUNCTIONS_SYSTEM` is not falsely reported as lacking cross-app invocation privilege. Runtime availability is based on `AppFunctionManager.getInstance(appContext)` rather than AndroidX class presence alone; system privilege still does not bypass NOUS host-adapter or owner-authorization gates. Exact-head Android and process-death checks are pending; Docs and continuity passed.",
+    "exact_head_validation": "pending"
+  },
+  "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+  "handset_compatibility_research": {
+    "document": "docs/HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md",
+    "decision": "Lite is the lean model-independent default; Full is optional enhanced local-inference edition with separately downloaded models; no large model bundled.",
+    "owner_device": "Samsung Galaxy S23",
+    "aicore_status": "Not listed in Google's current ML Kit direct Gemini Nano custom-generation/agent support matrix; runtime availability must be probed.",
+    "global_compatible_handset_count": "No reliable universal public count found; do not infer from OEM AI marketing or number of supported model names.",
+    "physical_device_acceptance": "pending owner test of Build378 Full/Lite APKs",
+    "next_validation": [
+      "Galaxy S23",
+      "official Gemini Nano 4 handset",
+      "Pixel 9 / Nano 3",
+      "upper-midrange Android",
+      "4-6 GB RAM budget Android"
     ]
   }
 }

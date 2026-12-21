@@ -1,3 +1,15 @@
+# Live integration checkpoint — 2026-12-21 — Build380 + Jarvis bridge
+
+**Current main:** `40a2357c6f42c8086fbd89515502a6fa19c1250c` (Build378).
+**Build380 integration branch:** `feature/unified-capability-catalog-20261216`; PR #221 capability bridge merged into PR #210 with merge commit `6c9f0679afca93093d46551614cf66990bc5732d`.
+**Preservation rule:** the Build380 Aether Seed GUI, keyless setup, local-model download flow and capability catalog remain the baseline. Build395 model-acceptance repairs are not yet ported into this branch.
+**Android interoperability:** unified capability execution bridge, Maps/Dialer/Clock intent adapters, live permission-readiness checks, A2A Agent Card validation and exact-action verification are now in the Build380 branch. Remote metadata is not executed as a tool.
+**Handset constraint:** Galaxy S23 direct Gemini Nano/AICore support remains unconfirmed; runtime probing is mandatory. Lite must remain useful without downloaded model weights.
+**NVIDIA NOCA decision:** NOCA is not being used or embedded. Its five safety ideas are being adapted inside NOUS's own authorization, observation, reconciliation, approval and evidence controls.
+**Next gate:** reconcile current-main A2A/emulator-readiness additions, then run fresh Full/Lite CI, process-death/no-replay, docs hygiene and continuity on the merged head. Keep Build380 installed and untouched.
+
+---
+
 # Latest checkpoint — 2026-12-17 20:08 UTC — Aether Seed GUI implementation
 
 **Live main:** `6c360b88e494770e09a364e6989e048a12eaa951` — Build378 / 1.10.324 / versionCode 378.  
