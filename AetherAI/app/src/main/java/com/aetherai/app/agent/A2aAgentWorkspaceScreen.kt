@@ -60,6 +60,7 @@ fun A2aAgentWorkspaceScreen(
     onRefresh: suspend (A2aAgentCardPolicy.AgentCardProfile, String, Boolean) -> A2aDelegationReceipt,
     onCancel: suspend (A2aAgentCardPolicy.AgentCardProfile, String, Boolean) -> A2aDelegationReceipt,
     onListTasks: () -> List<A2aRemoteTaskJournalEntry>,
+    initialTaskText: String = "",
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
@@ -67,7 +68,7 @@ fun A2aAgentWorkspaceScreen(
     var cardUrl by remember { mutableStateOf("https://") }
     var profile by remember { mutableStateOf<A2aAgentCardPolicy.AgentCardProfile?>(null) }
     var paired by remember { mutableStateOf(false) }
-    var taskText by remember { mutableStateOf("") }
+    var taskText by remember { mutableStateOf(initialTaskText.take(12_000)) }
     var pairConsent by remember { mutableStateOf(false) }
     var sendConsent by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
@@ -129,7 +130,7 @@ fun A2aAgentWorkspaceScreen(
                             cardUrl = it.take(2_048)
                             profile = null
                             paired = false
-                            taskText = ""
+                            taskText = initialTaskText.take(12_000)
                             pairConsent = false
                             sendConsent = false
                             error = null
@@ -156,7 +157,7 @@ fun A2aAgentWorkspaceScreen(
                                     paired = withContext(Dispatchers.IO) { onIsPaired(found) }
                                     pairConsent = false
                                     sendConsent = false
-                                    taskText = ""
+                                    taskText = initialTaskText.take(12_000)
                                     status = "Agent Card parsed. Review identity and capabilities before pairing."
                                 } catch (failure: CancellationException) {
                                     throw failure
@@ -236,6 +237,13 @@ fun A2aAgentWorkspaceScreen(
                             ) { Text(if (busy) "Pairing…" else "Pair this agent") }
                         } else {
                             Text("Paired to this exact Agent Card fingerprint.", color = colors.primary, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                            if (initialTaskText.isNotBlank()) {
+                                Text(
+                                    "Your current chat draft has been copied here for review only. Nothing is sent until you approve the task below.",
+                                    color = colors.tertiary,
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
                             OutlinedTextField(
                                 value = taskText,
                                 onValueChange = { taskText = it.take(12_000); sendConsent = false },
