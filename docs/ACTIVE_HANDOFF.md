@@ -679,5 +679,7 @@ PR #221 commit 5f80c6ba83ba671ff332ee014230746f64be1b11 adds pure A2A 1.0 Agent 
 5. Full and Lite unit tests, lint, APK assembly, SBOM and OSV all pass.
 6. Physical Galaxy S23 acceptance must verify the screen and Qwen download; preserve the owner-tested Build380 installation until signing continuity or a side-by-side package is available.
 
-**Status:** source edits committed to the follow-up branch; CI and device verification are pending. Do not call this fixed until the acceptance gates pass.
+**CI routing:** the Build workflow now also recognizes PRs targeting `feature/unified-capability-catalog-20261216`, so this stacked change can receive Full/Lite Android validation without retargeting the PR to `main` and importing the entire integration diff.
+
+**Status:** source edits committed to the follow-up branch; docs hygiene passed. Full/Lite Android CI and device verification are pending. Do not call this fixed until the acceptance gates pass.
 
