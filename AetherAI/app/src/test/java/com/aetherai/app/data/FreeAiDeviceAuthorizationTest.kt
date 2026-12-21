@@ -5,6 +5,16 @@ import org.junit.Test
 
 class FreeAiDeviceAuthorizationTest {
     @Test
+    fun approvalUrlMustUseTrustedFreeAiHttpsHost() {
+        assertTrue(FreeAiDeviceAuthorization.isTrustedVerificationUrl("https://www.freeai.com/connect?code=abc"))
+        assertTrue(FreeAiDeviceAuthorization.isTrustedVerificationUrl("https://freeai.com/connect"))
+        assertFalse(FreeAiDeviceAuthorization.isTrustedVerificationUrl("http://www.freeai.com/connect"))
+        assertFalse(FreeAiDeviceAuthorization.isTrustedVerificationUrl("https://freeai.example/connect"))
+        assertFalse(FreeAiDeviceAuthorization.isTrustedVerificationUrl("https://www.freeai.com.evil.example/connect"))
+        assertFalse(FreeAiDeviceAuthorization.isTrustedVerificationUrl("https://user@www.freeai.com/connect"))
+    }
+
+    @Test
     fun pendingAuthorizationContinuesPolling() {
         assertEquals(
             FreeAiDeviceAuthorization.PollDecision.PENDING,
