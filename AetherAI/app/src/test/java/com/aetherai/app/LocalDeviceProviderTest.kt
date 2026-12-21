@@ -198,6 +198,23 @@ class LocalDeviceProviderTest {
     }
 
     @Test
+    fun rejectedCandidateRestoresPreviousAcceptedModelDuringStartupRecovery() {
+        val directory = createTempDirectory("nous-model-rejected-recovery-").toFile()
+        try {
+            val target = File(directory, "starter.litertlm").apply { writeText("new-candidate") }
+            val backup = File(directory, "starter.litertlm.previous").apply { writeText("previous-accepted-model") }
+            File(directory, "starter.litertlm.activation-rejected").writeText("pending")
+
+            assertTrue(com.aetherai.app.data.recoverModelPromotionBackup(target))
+            assertEquals("previous-accepted-model", target.readText())
+            assertFalse(backup.exists())
+            assertFalse(File(directory, "starter.litertlm.activation-rejected").exists())
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
     fun failedPromotionReportsWhenPreviousModelCannotBeRestored() {
         val directory = createTempDirectory("nous-model-rollback-failure-").toFile()
         try {
