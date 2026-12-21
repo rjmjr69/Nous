@@ -1550,7 +1550,11 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                                             if (deleted) {
                                                 if (localModelPath == fileInfo.absolutePath) {
                                                     localModelPath = ""
-                                                    prefs.edit().remove("local_model_path").apply()
+                                                    localFallbackEnabled = false
+                                                    prefs.edit()
+                                                        .remove("local_model_path")
+                                                        .putBoolean("local_ai_fallback_enabled", false)
+                                                        .apply()
                                                 }
                                                 importedLocalModels = LocalDeviceProvider.listImportedModels(context)
                                                 localEngineStatus = LocalEngineHolder.currentStatusLabel()
@@ -3783,6 +3787,16 @@ private fun NousApp(
     LaunchedEffect(Unit) {
         val recovered = LocalDeviceProvider.recoverModelFiles(context)
         importedLocalModels = LocalDeviceProvider.listImportedModels(context)
+        // Validate the selected path only after promotion-backup recovery has completed.
+        // Otherwise this effect can erase a path while its previous accepted model is restorable.
+        if (localModelPath.isNotBlank() && !java.io.File(localModelPath).exists()) {
+            localModelPath = ""
+            localFallbackEnabled = false
+            prefs.edit()
+                .remove("local_model_path")
+                .putBoolean("local_ai_fallback_enabled", false)
+                .apply()
+        }
         if (!recovered) {
             localEngineStatus = "Model recovery needs attention; existing model files were preserved."
         }
@@ -4289,15 +4303,6 @@ private fun NousApp(
         if (prefs.getString("local_accelerator_mode", "").isNullOrBlank()) {
             localAcceleratorId = hw.recommendedBackend.id
             prefs.edit().putString("local_accelerator_mode", hw.recommendedBackend.id).apply()
-        }
-        // Only link an existing model if the user previously installed one into NOUS's vault
-        if (localModelPath.isNotBlank() && !java.io.File(localModelPath).exists()) {
-            localModelPath = ""
-            localFallbackEnabled = false
-            prefs.edit()
-                .remove("local_model_path")
-                .putBoolean("local_ai_fallback_enabled", false)
-                .apply()
         }
         if (localModelPath.isBlank()) {
             localEngineStatus = "Chipset Ready (${hw.recommendedBackend.label}) · No local model installed (0 MB)"
@@ -10517,11 +10522,13 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             try {
                                 localEngineStatus = "Download verified — initializing and testing local inference…"
                                 val acceleratorMode = LocalAcceleratorMode.fromId(localAcceleratorId)
-                                val session = LocalEngineHolder.getOrInitialize(
-                                    context,
-                                    info.absolutePath,
-                                    acceleratorMode
-                                )
+                                val session = com.aetherai.app.data.LocalModelPathCoordinator.withModelUse("single-native-engine") {
+                                    LocalEngineHolder.getOrInitialize(
+                                        context,
+                                        info.absolutePath,
+                                        acceleratorMode
+                                    )
+                                }
                                 // Engine.initialize() alone does not prove that a Conversation
                                 // can answer. Run one short, local-only smoke prompt before enabling
                                 // this artifact as a route for the owner's real questions.
