@@ -288,10 +288,11 @@ fun A2aAgentWorkspaceScreen(
                                 Text(entry.remoteTaskId ?: "Submission outcome unknown", color = colors.onSurface, fontWeight = FontWeight.Medium)
                                 Text(entry.safeSummary, color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                                 Text(entry.state.name.replace('_', ' '), color = if (entry.state in setOf(A2aRemoteJournalState.UNKNOWN_OUTCOME, A2aRemoteJournalState.INTERRUPTED_NEEDS_REVIEW)) colors.error else colors.primary, style = MaterialTheme.typography.labelSmall)
+                                val remoteId = entry.remoteTaskId
                                 val matchingAgent = profile?.let {
                                     entry.cardFingerprint == it.cardSha256 && entry.endpointOrigin == originOf(it.selectedInterface.url)
                                 } == true
-                                if (matchingAgent && paired && !entry.remoteTaskId.isNullOrBlank() &&
+                                if (matchingAgent && paired && !remoteId.isNullOrBlank() &&
                                     entry.state !in setOf(A2aRemoteJournalState.COMPLETED, A2aRemoteJournalState.CANCELED, A2aRemoteJournalState.FAILED)
                                 ) {
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -300,7 +301,7 @@ fun A2aAgentWorkspaceScreen(
                                             scope.launch {
                                                 busy = true
                                                 try {
-                                                    onRefresh(agent, entry.remoteTaskId, true)
+                                                    onRefresh(agent, remoteId.orEmpty(), true)
                                                     entries = runCatching(onListTasks).getOrDefault(entries)
                                                     status = "Remote task status refreshed."
                                                 } catch (failure: Exception) {
@@ -313,7 +314,7 @@ fun A2aAgentWorkspaceScreen(
                                             scope.launch {
                                                 busy = true
                                                 try {
-                                                    onCancel(agent, entry.remoteTaskId, true)
+                                                    onCancel(agent, remoteId.orEmpty(), true)
                                                     entries = runCatching(onListTasks).getOrDefault(entries)
                                                     status = "Remote cancellation request sent."
                                                 } catch (failure: Exception) {
