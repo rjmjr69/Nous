@@ -280,6 +280,61 @@ class LocalDeviceProviderTest {
     }
 
     @Test
+    fun startupRecoveryClearsPendingMarkerWhenPreviousTargetWasNotRenamed() {
+        val directory = createTempDirectory("nous-model-promotion-before-rename-").toFile()
+        try {
+            val target = File(directory, "starter.litertlm").apply { writeText("previous-accepted-model") }
+            val marker = File(directory, "starter.litertlm.activation-rejected").apply {
+                writeText("promotion-pending-with-previous")
+            }
+
+            assertTrue(com.aetherai.app.data.recoverAllModelPromotionBackups(directory))
+            assertEquals("previous-accepted-model", target.readText())
+            assertFalse(marker.exists())
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun startupRecoveryMarksPromotedCandidateRejectedWhenNoPreviousModelExisted() {
+        val directory = createTempDirectory("nous-model-promotion-no-previous-").toFile()
+        try {
+            val target = File(directory, "starter.litertlm").apply { writeText("new-candidate") }
+            val marker = File(directory, "starter.litertlm.activation-rejected").apply {
+                writeText("promotion-pending-without-previous")
+            }
+
+            assertTrue(com.aetherai.app.data.recoverAllModelPromotionBackups(directory))
+            assertTrue(marker.exists())
+            assertFalse(LocalDeviceProvider.isModelActivationAccepted(target))
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun promotionMarksCandidatePendingBeforeRetainingPreviousBackup() {
+        val directory = createTempDirectory("nous-model-promotion-pending-").toFile()
+        try {
+            val target = File(directory, "starter.litertlm").apply { writeBytes(ByteArray(2048) { 1 }) }
+            val staged = File(directory, "starter.litertlm.download").apply { writeBytes(ByteArray(2048) { 2 }) }
+            val backup = File(directory, "starter.litertlm.previous")
+            val marker = File(directory, "starter.litertlm.activation-rejected")
+
+            assertTrue(com.aetherai.app.data.promoteVerifiedModelFile(
+                staged, target, retainPreviousUntilAcceptance = true
+            ))
+            assertEquals(2, target.readBytes().first().toInt())
+            assertEquals(1, backup.readBytes().first().toInt())
+            assertEquals("activation rejected", marker.readText())
+            assertFalse(LocalDeviceProvider.isModelActivationAccepted(target))
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
     fun failedRuntimeActivationImmediatelyRestoresPreviousModel() {
         val directory = createTempDirectory("nous-model-activation-rollback-").toFile()
         try {
@@ -487,7 +542,7 @@ class LocalDeviceProviderTest {
         val context = org.robolectric.RuntimeEnvironment.getApplication()
         val models = LocalDeviceProvider.modelsDirectory(context)
         val candidate = File(models, "pending-candidate.litertlm").apply { writeBytes(ByteArray(2048) { 7 }) }
-        val marker = File(candidate.absolutePath + ".activation-rejected").apply { writeText("pending") }
+        val marker = File(candidate.absolutePath + ".activation-rejected").apply { writeText("activation rejected") }
         val accepted = File(models, "already-accepted.litertlm").apply { writeBytes(ByteArray(2048) { 3 }) }
         try {
             assertEquals(
