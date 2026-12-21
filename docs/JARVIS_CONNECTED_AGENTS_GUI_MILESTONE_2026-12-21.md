@@ -47,3 +47,8 @@ This is a user-initiated, owner-approved external-agent workspace, not unrestric
 ## 2026-12-21 — Chat-to-agent review handoff
 
 Added a Connected agents item to the Chat top-bar menu. Opening it navigates to the Agents workspace and pre-fills the current chat draft (bounded to 12,000 characters) into the task field for review. The UI explicitly says the draft is only copied for review; it is not sent until the owner checks the separate one-use send approval and taps Send approved task. The draft is not copied with chat history, attachments, contacts or location. This is a user-controlled handoff, not autonomous chat dispatch. Code commits: `74ee23063f39de5cb77797458901ab5e988ed825` and `2c9f7fef392ed064c83cf0f4c8aff837eff36cd5`.
+
+
+## Exact-head validation update — 2026-12-21
+
+The combined GUI/chat-draft handoff head `95b1503332aaf230e737d75f38b49a8943e230dd` triggered Android CI run [50923854288](https://github.com/rjmjr69/Nous/actions/runs/50923854288); Docs hygiene run [50923854118](https://github.com/rjmjr69/Nous/actions/runs/50923854118) passed on that same head. Android CI was still running at this update. A separate draft follow-up PR [#284](https://github.com/rjmjr69/Nous/pull/284) now contains storage-I/O hardening for coordinator and Work Center journal operations; it is not yet integrated or validated.
