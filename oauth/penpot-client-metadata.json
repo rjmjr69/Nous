@@ -3,7 +3,10 @@
   "client_name": "NOUS",
   "client_uri": "https://github.com/rjmjr69/Nous",
   "redirect_uris": [
-    "com.aetherai.app://oauth/callback"
+    "com.aetherai.app://oauth/callback",
+    "com.aetherai.app.test://oauth/callback",
+    "com.aetherai.app.lite://oauth/callback",
+    "com.aetherai.app.lite.test://oauth/callback"
   ],
   "grant_types": [
     "authorization_code"
