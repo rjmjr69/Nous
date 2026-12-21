@@ -1,3 +1,9 @@
+## A2A task transport checkpoint — 2026-12-21
+
+Added bounded A2A 1.0 JSON-RPC `SendMessage`, `GetTask`, and `CancelTask` transport in `A2aTaskClient`. Every call requires unlocked owner mode, exact owner-approved card fingerprint, and fresh data-egress approval. Only explicitly supplied text is sent; no history/files/location are attached. Transport uses public-HTTPS DNS validation, no redirects/proxy/cookies/retries, bounded bodies/deadlines, response-ID/state validation, and does not mark remote output verified. Added transport tests. This is not yet connected to chat/capability execution, persistent pairing/task journal, progress UI, or result verification. Do not expose as generic model-callable capability yet. See [A2A_TASK_TRANSPORT_MILESTONE_2026-12-21.md](A2A_TASK_TRANSPORT_MILESTONE_2026-12-21.md).
+
+---
+
 # Latest implementation checkpoint — 2026-12-21 — Jarvis bridge and review fixes
 
 **PR #210 / Build380 integration:** code head before this documentation sync `4384e8c9556fa3b4bdac2a5f5e3ad28b34a2eca9`; 582 commits ahead of main, 0 behind; branch remains unmerged.  
