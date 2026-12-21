@@ -763,3 +763,7 @@ The storage-I/O follow-up is separately tracked in draft PR #284 and must be int
 ## 2026-12-21 — Jarvis storage I/O hardening follow-up
 
 Follow-up branch `feature/jarvis-storage-io-final-20261221` removes synchronous encrypted A2A pairing/journal operations from Compose's main thread. Coordinator pairing verification, submission checkpoint, remote receipt persistence and refresh/cancel journal operations use Dispatchers.IO. Unknown-outcome persistence after failure/cancellation runs under NonCancellable + IO before cancellation is rethrown. Work Center journal counts load asynchronously in LaunchedEffect and remain hidden for guest/locked sessions. No journal content or remote data policy changed. Exact-head validation is pending after integration into PR #283. Details: [JARVIS_STORAGE_IO_HARDENING_2026-12-21.md](JARVIS_STORAGE_IO_HARDENING_2026-12-21.md).
+
+
+### CI trigger preservation
+The storage-I/O follow-up also restores the integration branch filter in `.github/workflows/build.yml` (`feature/unified-capability-catalog-20261216`) so stacked PRs retain Full/Lite CI coverage. This resolves the single-commit divergence between PR #283 and its PR #210 base. The workflow change must be included in final exact-head validation.
