@@ -1,3 +1,24 @@
+## Isolated Build394 Header repair — 2026-12-20/21
+
+**Branch:** `fix/build394-header-declaration`  
+**Base:** `eb6cd8e5c57faf4c59e2b02a7ea546d1fffec87b`  
+**Source commit:** `c525fbbdd184909c1fbe6c285eccc01b30c6d6b4`  
+**Scope:** Restore the missing `@Composable`, `private fun Header(`, and `title: String,` declaration prefix in `AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt`. Existing `onSettings`, optional parameters, callback behavior and function body are preserved. One source file is changed.
+**State:** IMPLEMENTED / UNVALIDATED. No build or process-death result is claimed; no APK artifact exists from this repair. Not merged. Build380 and `main` are untouched.
+
+### Verified evidence
+- Branch created from exact live Build394 integrated head `eb6cd8e5c57faf4c59e2b02a7ea546d1fffec87b`.
+- Commit: `c525fbbdd184909c1fbe6c285eccc01b30c6d6b4` — `fix(gui): restore Build394 Header declaration`.
+- GitHub compare confirms one commit ahead, zero behind, and exactly one modified source file.
+- The diff restores the declaration prefix only. It does not add `onSettingsButton`, alter `ChatTopBar`, change callback wiring, or insert braces elsewhere.
+- Exact-head CI and process-death validation remain pending.
+- Hands-free first-run model-download investigation remains separate; this repair does not change setup/runtime code.
+
+### Next exact action
+Open a draft PR from `fix/build394-header-declaration` into `feature/build394-integrated` to trigger exact-head validation. Inspect Android Full/Lite compile/tests, lint/R8/assembly/size/SBOM/OSV, docs hygiene, continuity and process-death results. Fix only failures demonstrated on this exact head. Keep it unmerged until checks and review pass; do not install over or uninstall Build380.
+
+---
+
 ## Latest exact-head validation and independent review — 2026-12-20
 
 **PR #245:** https://github.com/rjmjr69/Nous/pull/245  

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-20T20:00:00Z",
+  "updated_at_utc": "2026-12-21T02:40:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -2260,5 +2260,20 @@
       "billing_period_end": "2027-01-04T02:59:34.755Z",
       "last_checked_at": "2026-12-20T19:33:17.853Z"
     }
+  },
+  "isolated_header_repair": {
+    "branch": "fix/build394-header-declaration",
+    "base_sha": "eb6cd8e5c57faf4c59e2b02a7ea546d1fffec87b",
+    "source_commit": "c525fbbdd184909c1fbe6c285eccc01b30c6d6b4",
+    "source_path": "AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt",
+    "scope": "Restore missing @Composable Header declaration and title parameter only; preserve all existing Header parameters and body.",
+    "status": "IMPLEMENTED_UNVALIDATED",
+    "exact_diff": "One source file; three missing declaration lines restored.",
+    "build_validation": "PENDING",
+    "process_death_validation": "PENDING",
+    "apk_artifacts": "NONE",
+    "merge_status": "NOT_MERGED",
+    "device_acceptance": "NOT_TESTED",
+    "next_action": "Open a draft PR against feature/build394-integrated to run exact-head CI; inspect compiler, Full/Lite, docs and process-death results."
   }
 }

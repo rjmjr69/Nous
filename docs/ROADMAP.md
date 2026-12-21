@@ -1,3 +1,7 @@
+## Build394 isolated Header repair — 2026-12-20/21
+
+A focused branch `fix/build394-header-declaration` was created from `eb6cd8e5c57faf4c59e2b02a7ea546d1fffec87b`. Commit `c525fbbdd184909c1fbe6c285eccc01b30c6d6b4` restores only the missing Header declaration prefix in `MainActivity.kt`; existing parameters and body are preserved. Source diff verified as one file. **Validation is pending**: no exact-head Android CI, process-death result or APK artifact is claimed. This branch is not merged. Build380 and `main` remain untouched. The separate hands-free model-download investigation must not be conflated with this compile repair.
+
 ## Latest exact-head validation and independent review — 2026-12-20
 
 **PR #245:** https://github.com/rjmjr69/Nous/pull/245  
