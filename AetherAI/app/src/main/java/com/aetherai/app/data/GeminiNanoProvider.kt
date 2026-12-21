@@ -23,7 +23,7 @@ class GeminiNanoProvider : AiProvider {
      * Reads AICore readiness without sending a prompt or starting inference.
      * The first-run setup flow uses this to explain unsupported devices before chat fails.
      */
-    suspend fun checkAvailability(): FeatureStatus {
+    suspend fun checkAvailability(): Int {
         val generativeModel = try {
             Generation.getClient()
         } catch (cancelled: CancellationException) {
