@@ -9,6 +9,7 @@
 
 - Addressed verified CodeRabbit findings from the Build394/395 review: quoted JSON Cookie/Set-Cookie redaction, conversation copy truncation, New Chat during active reply, tool trace loss, Lite test package updater detection, release preview package/signing mismatch, Penpot callback variant mismatch, and Freebuff repository-write policy contradiction.
 - Also repaired local model recovery ordering, active-model deletion fallback state, starter initialization lease, HTTP cancellation disconnect timing, immediate unload status and a weak conversation persistence test.
+- FreeAI Auto JSON/SSE responses now retain the actual served model, provider when supplied, request ID and token usage; the connection UI already surfaces the external-provider privacy warning.
 - Penpot metadata branch `penpot-cimd-v3` now advertises four app-variant callbacks (commit `653b0e3fba8057fafa6232756687eace157d9b8b`).
 - Added `docs/BUILD395_REVIEW_REMEDIATION.md` with scope, validation state and rollback/acceptance boundaries.
 - No external Freebuff repository access was granted; no external coding agent execution is claimed.
@@ -18,8 +19,8 @@
 - Process-death/no-replay: passed, run `50814393498`.
 - Agent continuity: passed, run `50814393564`.
 - Docs hygiene: passed, run `50814393464`.
-- Full/Lite tests, lint, R8, APK assembly, SBOM/OSV: still in progress, run `50814393510`.
-- CodeRabbit: skipped due service review limit. Copilot review requested; no completed independent response yet.
+- Full/Lite tests, lint, R8, APK assembly, SBOM/OSV: passed, run `50814393510` (969 tests per variant; zero failures/errors).
+- CodeRabbit review on the predecessor was incomplete/skipped; Copilot review requested, no completed independent response yet.
 
 **Next action:** Inspect the rerun Full/Lite and process-death checks on the latest PR #280 head; confirm continuity and docs checks pass; resolve any new code/test failures; obtain independent review; merge only after all gates pass. PR #279 remains superseded.
 
