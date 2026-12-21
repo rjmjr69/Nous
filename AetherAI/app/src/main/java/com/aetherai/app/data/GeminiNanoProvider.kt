@@ -19,6 +19,19 @@ class GeminiNanoProvider : AiProvider {
     override val displayName: String = "Android On-Device AI (Gemini Nano)"
     override val supportsImages: Boolean = false
 
+    /**
+     * Reads AICore readiness without sending a prompt or starting inference.
+     * The first-run setup flow uses this to explain unsupported devices before chat fails.
+     */
+    suspend fun checkAvailability(): FeatureStatus {
+        val generativeModel = Generation.getClient()
+        return try {
+            generativeModel.checkStatus()
+        } finally {
+            generativeModel.close()
+        }
+    }
+
     override suspend fun generateReply(
         history: List<ChatMessage>,
         apiKey: String,
