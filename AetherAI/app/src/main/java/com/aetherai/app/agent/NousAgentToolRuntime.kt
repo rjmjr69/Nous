@@ -113,11 +113,19 @@ class NousAgentToolRuntime private constructor(
         intent: String,
         resultVerifier: AgentToolResultVerifier,
         trustedIntent: AgentTrustedTaskIntent? = null,
-        onEvent: suspend (AgentExecutionEvent) -> Unit = {}
+        onEvent: suspend (AgentExecutionEvent) -> Unit = {},
+        dispatchAuthorization: () -> Boolean = { true },
+        recordCheckpoints: Boolean = true
     ): CapabilityExecutionOutcome {
         val owner = currentOwnerSessionId().takeIf { hasOwnerTaskAccess() }.orEmpty()
         val bridge = UnifiedCapabilityExecutionBridge(
-            catalogProvider = { capabilityCatalogSnapshot() },
+            catalogProvider = {
+                val snapshot = capabilityCatalogSnapshot()
+                // A provider proposal can request a registered name, but it cannot select or
+                // substitute a different catalog descriptor. The host narrows resolution to
+                // this exact registry-owned ID before the bridge performs its fresh validation.
+                snapshot.copy(capabilities = snapshot.capabilities.filter { it.id == capabilityId })
+            },
             registry = registry,
             taskExecutor = taskExecutor
         )
@@ -138,7 +146,9 @@ class NousAgentToolRuntime private constructor(
             },
             resultVerifier = resultVerifier,
             trustedIntent = trustedIntent,
-            onEvent = onEvent
+            onEvent = onEvent,
+            dispatchAuthorization = dispatchAuthorization,
+            recordCheckpoints = recordCheckpoints
         )
     }
 
@@ -361,14 +371,25 @@ class NousAgentToolRuntime private constructor(
         val taskId = java.util.UUID.randomUUID().toString()
         val intentLock = AgentTrustedTaskIntent.create(taskId, trustedUserIntent, expectedOwnerSessionId)
             ?: return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "Could not bind the original user intent to this task.")
-        val plan = AgentTaskPlan(taskId, trustedUserIntent, listOf(
-            AgentTaskStep("tool-1", call.name, "Run the app-registered read-only handler.", args)
-        ))
-        val execution = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            taskExecutor.execute(
-                plan, expectedOwnerSessionId,
-                AgentApprovalRequester { null },
-                AgentToolResultVerifier { step, result ->
+        val requirement = CapabilityRequirement(
+            id = "chat.${call.name}",
+            goal = spec.description,
+            tags = spec.capabilityTags.ifEmpty { setOf("tool") },
+            paidUseAuthorized = false,
+            requireLocalExecution = true,
+            allowedSources = setOf(CapabilitySource.BUILT_IN_TOOL),
+            maximumRisk = CapabilityRisk.READ_ONLY,
+            maximumDataEgress = CapabilityDataEgress.OWNER_DATA_ALLOWED
+        )
+        val outcome = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            executeCapability(
+                requirement = requirement,
+                capabilityId = call.name,
+                arguments = args,
+                taskId = taskId,
+                stepId = "tool-1",
+                intent = trustedUserIntent,
+                resultVerifier = AgentToolResultVerifier { step, result ->
                     if (result.status != AgentToolResultStatus.SUCCEEDED) false else when (step.toolName) {
                         "nous.web_search" -> (result.output["sourceUrl"] as? String)?.startsWith("https://", true) == true &&
                             !(result.output["summary"] as? String).isNullOrBlank()
@@ -385,6 +406,11 @@ class NousAgentToolRuntime private constructor(
                 recordCheckpoints = recordOwnerCheckpoint
             )
         }
+        val execution = outcome.execution
+            ?: return AgentToolResult(
+                AgentToolResultStatus.UNAVAILABLE,
+                outcome.refusalReason ?: "The unified capability bridge refused this tool request."
+            )
         if (currentOwnerSessionId() != expectedOwnerSessionId)
             return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "Owner session changed while the tool was running.")
         val step = execution.stepResults.firstOrNull()
