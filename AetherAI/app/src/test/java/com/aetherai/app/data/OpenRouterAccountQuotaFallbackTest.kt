@@ -106,7 +106,8 @@ class OpenRouterAccountQuotaFallbackTest {
         assertEquals("second-openrouter-model", result.text)
         assertEquals(listOf("test/model-a:free", "test/model-b:free"), attempts)
     }
-    @Test fun unsupportedOnDeviceModelFallsBackToConfiguredFreeGeminiProvider() = runBlocking {
+    @Test fun unsupportedOnDeviceCapabilityDoesNotSilentlyFallbackToCloud() = runBlocking {
+        var cloudCalls = 0
         val nano = FakeProvider("gemini_nano") {
             throw ProviderException(
                 providerId = "gemini_nano",
@@ -115,7 +116,10 @@ class OpenRouterAccountQuotaFallbackTest {
                 message = "This device does not expose Gemini Nano."
             )
         }
-        val gemini = FakeProvider("gemini") { "gemini-answer" }
+        val gemini = FakeProvider("gemini") {
+            cloudCalls++
+            "gemini-answer"
+        }
         val router = QuotaAwareRouter(
             providers = mapOf("gemini_nano" to nano, "gemini" to gemini),
             apiKeys = mapOf("gemini" to "test-gemini-key")
@@ -125,14 +129,19 @@ class OpenRouterAccountQuotaFallbackTest {
             ProviderRoute("gemini", "gemini-2.5-flash", isFreeTier = true)
         )
 
-        val result = router.executeWithMetadata(routes, emptyList(), ChatOptions())
+        val failure = try {
+            router.executeWithMetadata(routes, emptyList(), ChatOptions())
+            throw AssertionError("Unsupported on-device capability must not silently send the prompt to a cloud provider.")
+        } catch (error: ProviderException) {
+            error
+        }
 
-        assertEquals("gemini", result.providerId)
-        assertEquals("gemini-answer", result.text)
-        assertTrue(result.didFailOver)
+        assertEquals(ProviderFailureKind.UNSUPPORTED_CAPABILITY, failure.kind)
+        assertEquals(0, cloudCalls)
     }
 
-    @Test fun streamingUnsupportedOnDeviceModelFallsBackToConfiguredFreeGeminiBeforeFirstChunk() = runBlocking {
+    @Test fun streamingUnsupportedOnDeviceCapabilityDoesNotSilentlyFallbackToCloud() = runBlocking {
+        var cloudCalls = 0
         val nano = FakeProvider("gemini_nano") {
             throw ProviderException(
                 providerId = "gemini_nano",
@@ -141,7 +150,10 @@ class OpenRouterAccountQuotaFallbackTest {
                 message = "This device does not expose Gemini Nano."
             )
         }
-        val gemini = FakeProvider("gemini") { "streamed-gemini-answer" }
+        val gemini = FakeProvider("gemini") {
+            cloudCalls++
+            "streamed-gemini-answer"
+        }
         val router = QuotaAwareRouter(
             providers = mapOf("gemini_nano" to nano, "gemini" to gemini),
             apiKeys = mapOf("gemini" to "test-gemini-key")
@@ -151,11 +163,14 @@ class OpenRouterAccountQuotaFallbackTest {
             ProviderRoute("gemini", "gemini-2.5-flash", isFreeTier = true)
         )
 
-        val events = router.streamExecute(routes, emptyList(), ChatOptions()).toList()
+        val failure = try {
+            router.streamExecute(routes, emptyList(), ChatOptions()).toList()
+            throw AssertionError("Unsupported on-device capability must not silently stream the prompt to a cloud provider.")
+        } catch (error: ProviderException) {
+            error
+        }
 
-        assertTrue(events.isNotEmpty())
-        assertEquals("gemini", events.last().providerId)
-        assertTrue(events.last().didFailOver)
+        assertEquals(ProviderFailureKind.UNSUPPORTED_CAPABILITY, failure.kind)
+        assertEquals(0, cloudCalls)
     }
-
 }
