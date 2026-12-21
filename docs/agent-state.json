@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-21T13:45:56.325Z",
+  "updated_at_utc": "2026-12-21T13:57:32.364Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -48,28 +48,28 @@
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV",
-        "status": "unverified",
-        "head_sha": "d69c8af248e103ece4b304eca52aa7b5794a1be2"
+        "status": "in_progress",
+        "head_sha": "031135d1b861a0047c302d3a08722579df66afeb"
       },
       {
         "name": "Process-death/no-replay and startup model-promotion recovery",
-        "status": "unverified",
-        "head_sha": "d69c8af248e103ece4b304eca52aa7b5794a1be2"
+        "status": "success",
+        "head_sha": "031135d1b861a0047c302d3a08722579df66afeb"
       },
       {
         "name": "Docs hygiene",
-        "status": "unverified",
-        "head_sha": "d69c8af248e103ece4b304eca52aa7b5794a1be2"
+        "status": "success",
+        "head_sha": "031135d1b861a0047c302d3a08722579df66afeb"
       },
       {
         "name": "Agent continuity",
-        "status": "unverified",
-        "head_sha": "d69c8af248e103ece4b304eca52aa7b5794a1be2"
+        "status": "success",
+        "head_sha": "031135d1b861a0047c302d3a08722579df66afeb"
       },
       {
         "name": "Independent review",
         "status": "unverified",
-        "head_sha": "d69c8af248e103ece4b304eca52aa7b5794a1be2"
+        "head_sha": "031135d1b861a0047c302d3a08722579df66afeb"
       }
     ],
     "owner_gates": [
@@ -80,7 +80,7 @@
     ],
     "next_action": "The first exact-head run on the previous ledger revision failed the continuity preflight because active_integration_candidate omitted required SHA/status/ahead-behind/check fields. Corrected this schema. Fetch the new PR #279 head after this commit, inspect the rerun Full/Lite, process-death, docs hygiene and continuity checks, then fix any code/test failures.",
     "code_head_before_ledger_commit": "680a2928f5fe2ffa6d99635a32b51435574d0c37",
-    "head_sha": "d69c8af248e103ece4b304eca52aa7b5794a1be2",
+    "head_sha": "031135d1b861a0047c302d3a08722579df66afeb",
     "ahead_behind": {
       "ahead": 286,
       "behind": 0
@@ -376,6 +376,42 @@
       },
       "mergeable": true,
       "mergeable_state": "blocked"
+    },
+    {
+      "branch": "fix/build395-review-findings",
+      "pr": 280,
+      "head": "bc7df83ee06d1f56ae20bf8041a1b23d796db720",
+      "base_sha": "031135d1b861a0047c302d3a08722579df66afeb",
+      "ahead_behind": {
+        "ahead": 20,
+        "behind": 0
+      },
+      "status": "REVIEW_REMEDIATION_IN_PROGRESS",
+      "next": "Complete source review and exact-head regression validation; merge into PR #279 only after the parent Full/Lite run is inspected and review findings are resolved.",
+      "checks": [
+        {
+          "name": "Full/Lite build and tests",
+          "status": "unverified"
+        },
+        {
+          "name": "Process-death and continuity after stack merge",
+          "status": "unverified"
+        },
+        {
+          "name": "Docs hygiene",
+          "status": "unverified"
+        },
+        {
+          "name": "Independent review",
+          "status": "unverified"
+        }
+      ],
+      "owner_gates": [
+        "Stack into PR #279 only; do not merge independently to main.",
+        "Keep Build380 and main untouched.",
+        "No production signing, credentials or provider routing changes.",
+        "No Freebuff GitHub repository access."
+      ]
     }
   ],
   "dropbox": {
@@ -453,7 +489,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "The first exact-head run on the previous ledger revision failed the continuity preflight because active_integration_candidate omitted required SHA/status/ahead-behind/check fields. Corrected this schema. Fetch the new PR #279 head after this commit, inspect the rerun Full/Lite, process-death, docs hygiene and continuity checks, then fix any code/test failures.",
+  "next_action": "Inspect PR #279 Full/Lite CI run 50814393510; process-death, docs hygiene and continuity already passed at exact head 031135d1b861a0047c302d3a08722579df66afeb. Review PR #280's source/tests and independent findings, then merge #280 into #279 and rerun exact-head gates before mainline merge.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -1804,11 +1840,11 @@
     "approvals_current_candidates": 0
   },
   "latest_owner_update": {
-    "observed_at_utc": "2026-12-21T13:43:25.015Z",
-    "instruction": "Owner authorized repairs as needed and wants branches finished and merged.",
-    "priority": "Finish Build395 first-run model acceptance/retry repair, then consolidate and merge validated branch stack.",
+    "observed_at_utc": "2026-12-21T13:57:32.364Z",
+    "instruction": "Owner authorized repairs and branch consolidation; prioritize material, validated results.",
+    "priority": "Finish Build395 model acceptance and review remediation, consolidate validated branches, then merge the single main-target candidate.",
     "protected_build": "Build380",
-    "main_merge_policy": "Merge only after exact-head tests, security review and integration acceptance gates; no bypasses."
+    "main_merge_policy": "Merge only after exact-head Full/Lite, process-death, continuity, docs hygiene and independent review gates pass."
   },
   "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
   "handset_compatibility_research": {
