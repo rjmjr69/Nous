@@ -308,7 +308,7 @@ class A2aTaskClientTest {
         val recovered = journal.list().single()
         assertEquals(A2aRemoteJournalState.UNKNOWN_OUTCOME, recovered.state)
         assertNull(recovered.remoteTaskId)
-        assertTrue(recovered.safeSummary.contains("do not retry") || recovered.safeSummary.contains("review"))
+        assertEquals("The remote send outcome is unknown. Check the agent before retrying.", recovered.safeSummary)
         assertEquals(1, journal.list().size)
     }
 
