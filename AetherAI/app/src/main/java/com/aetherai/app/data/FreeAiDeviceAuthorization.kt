@@ -63,6 +63,9 @@ internal object FreeAiDeviceAuthorization {
             if (deviceCode.isBlank() || verificationUrl.isBlank() || userCode.isBlank()) {
                 throw IOException("FreeAI returned an incomplete device authorization response.")
             }
+            if (!isTrustedVerificationUrl(verificationUrl)) {
+                throw IOException("FreeAI returned an untrusted verification URL; authorization was stopped.")
+            }
             DeviceSession(
                 deviceCode = deviceCode,
                 verificationUrl = verificationUrl,
@@ -129,6 +132,13 @@ internal object FreeAiDeviceAuthorization {
                 throw IOException("FreeAI connection test did not return a valid reply (HTTP ${response.code}).")
             }
         }
+    }
+
+    internal fun isTrustedVerificationUrl(rawUrl: String): Boolean {
+        val uri = runCatching { java.net.URI(rawUrl.trim()) }.getOrNull() ?: return false
+        return uri.scheme.equals("https", ignoreCase = true) &&
+            uri.host?.lowercase() in setOf("freeai.com", "www.freeai.com") &&
+            uri.userInfo.isNullOrBlank()
     }
 
     internal fun parsePollDecision(httpCode: Int, error: String, accessToken: String): PollDecision {
