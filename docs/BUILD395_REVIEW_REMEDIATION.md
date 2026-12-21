@@ -22,6 +22,8 @@
 10. **Local model concurrency/cancellation:** Starter initialization acquires the single-engine model lease. HTTP connection disconnect is registered for cancellation onset rather than job completion.
 11. **Unload status:** UI status reports Unloading immediately while native close is queued.
 12. **Conversation persistence test:** Cancellation test now asserts the save actually completed, not merely that it started.
+13. **Pending promotion boundary:** The activation-rejection marker is written after the prior file is safely backed up but before the candidate is renamed into the live path. Cancellation in this window restores the prior accepted model under the mutation lease. Regression coverage verifies pending promotion rollback.
+14. **Acceptance contract:** Updated the legacy Build378 source contract to assert the new Lite package-segment helper and `.lite.test` coverage rather than the obsolete `.endsWith(".lite")` implementation.
 
 ## Validation status
 
@@ -29,11 +31,11 @@ Prior PR #279 exact-head evidence at `031135d1b861a0047c302d3a08722579df66afeb` 
 - Process-death/no-replay: success (run 50814393498).
 - Agent continuity: success (run 50814393564).
 - Docs hygiene: success (run 50814393464).
-- Full/Lite Gradle tests, lint, R8, APK assembly, SBOM/OSV: still running at this checkpoint (run 50814393510).
+- Full/Lite Gradle tests, lint, R8, APK assembly, SBOM/OSV: passed on predecessor PR #279 (run 50814393510; 969 tests per variant, zero failures/errors).
 - CodeRabbit: skipped by service review limit; no fresh CodeRabbit approval is claimed.
 - Copilot review: requested; no completed independent response recorded yet.
 
-The remediation branch has not yet been tested at its exact head. PR #280 now carries the full PR #279 ancestry plus these review fixes. All exact-head checks must run on PR #280's final head before mainline merge. Inspect test reports, APK hashes, signer metadata, SBOM and OSV output. No Galaxy S23 acceptance is claimed.
+The remediation branch has not yet been tested at its exact head. PR #280 carries the full PR #279 ancestry plus these review fixes. Its first preflight caught an invalid agent-state status enum and a stale Build378 source-contract assertion before Gradle began; both were corrected. All exact-head checks must run on PR #280's final head before mainline merge. Inspect test reports, APK hashes, signer metadata, SBOM and OSV output. No Galaxy S23 acceptance is claimed.
 
 ## Protected boundaries
 
@@ -44,4 +46,4 @@ The remediation branch has not yet been tested at its exact head. PR #280 now ca
 
 ## Next action
 
-Wait for PR #280's exact-head Full/Lite, process-death, docs hygiene and continuity runs; inspect APK hashes/signers/SBOM/OSV and obtain independent review. PR #279 is now a superseded predecessor and must not be merged separately. Merge PR #280 to main only after every required gate passes.
+Wait for PR #280's latest exact-head Full/Lite and process-death runs; inspect APK hashes/signers/SBOM/OSV and obtain independent review. PR #279 is now a superseded predecessor and must not be merged separately. Merge PR #280 to main only after every required gate passes.
