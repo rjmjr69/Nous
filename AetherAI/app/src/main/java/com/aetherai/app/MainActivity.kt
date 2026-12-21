@@ -1740,6 +1740,7 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
             }
         }
 
+        if (currentSpec.id != "freeai") {
         OutlinedTextField(
             value = currentKey,
             onValueChange = { newKey -> providerKeys = providerKeys + (currentSpec.id to newKey) },
@@ -1753,6 +1754,7 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                 )
             }
         )
+        }
 
         if (currentSpec.id == "gemini") {
             var geminiTestRunning by remember { mutableStateOf(false) }
@@ -1788,6 +1790,56 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
             }
             Text("This test contacts Google directly, lists models available to this key, clears NOUS's stored Gemini cooldowns, and sends one tiny test prompt to a listed model. It does not use OpenRouter or Pollinations.",
                 color = Muted, fontSize = 10.sp, lineHeight = 14.sp)
+        }
+
+        if (currentSpec.id == "freeai") {
+            var freeAiConnecting by remember(currentSpec.id) { mutableStateOf(false) }
+            var freeAiJob by remember(currentSpec.id) { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+            var freeAiUserCode by remember(currentSpec.id) { mutableStateOf<String?>(null) }
+            OutlinedButton(
+                onClick = {
+                    if (freeAiConnecting) {
+                        freeAiJob?.cancel()
+                        freeAiConnecting = false
+                        freeAiUserCode = null
+                        oauthStatusBanner = "FreeAI connection cancelled. No credential was saved."
+                    } else {
+                        freeAiConnecting = true
+                        oauthStatusBanner = "Starting FreeAI secure device authorization…"
+                        freeAiJob = scope.launch {
+                            try {
+                                val deviceSession = com.aetherai.app.data.FreeAiDeviceAuthorization.begin()
+                                freeAiUserCode = deviceSession.userCode
+                                oauthStatusBanner = "Approve NOUS in the FreeAI browser page. Compare the code shown below before approving."
+                                androidx.browser.customtabs.CustomTabsIntent.Builder().build()
+                                    .launchUrl(context, android.net.Uri.parse(deviceSession.verificationUrl))
+                                val issuedToken = com.aetherai.app.data.FreeAiDeviceAuthorization.awaitApproval(deviceSession)
+                                providerKeys = providerKeys + ("freeai" to issuedToken)
+                                oauthStatusBanner = "FreeAI connected and test reply verified. Credential saved in NOUS secure storage."
+                                android.widget.Toast.makeText(context, "FreeAI connected", android.widget.Toast.LENGTH_SHORT).show()
+                            } catch (e: kotlinx.coroutines.CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
+                                oauthStatusBanner = "FreeAI connection failed: ${e.message}"
+                            } finally {
+                                freeAiConnecting = false
+                                freeAiUserCode = null
+                            }
+                        }
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(10.dp)
+            ) {
+                Text(if (freeAiConnecting) "Waiting for FreeAI approval… (tap to cancel)" else if (currentKey.isNotBlank()) "Reconnect FreeAI" else "Connect FreeAI (Free Models)", color = Cyan, fontSize = 13.sp)
+            }
+            freeAiUserCode?.let { code ->
+                Text("Approval code: $code. Approve only if the code on the FreeAI page matches exactly.", color = Muted, fontSize = 12.sp)
+            }
+            Text(
+                "NOUS uses FreeAI's device authorization, tests the connection, and stores the credential in Android Keystore-backed encrypted storage. Only FreeAI's documented :free models are eligible; paid model IDs are rejected by Free Only routing.",
+                color = Muted, fontSize = 11.sp, lineHeight = 15.sp
+            )
         }
 
         if (currentSpec.id == "pollinations") {
@@ -1991,7 +2043,8 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
             }
         }
 
-        if (authMeta.supportMode != ProviderAuthSupportMode.API_KEY_ONLY) {
+        if (authMeta.supportMode != ProviderAuthSupportMode.API_KEY_ONLY &&
+            authMeta.supportMode != ProviderAuthSupportMode.DEVICE_CODE) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedButton(
                     onClick = {
