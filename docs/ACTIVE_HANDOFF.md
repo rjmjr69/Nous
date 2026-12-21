@@ -4,7 +4,7 @@
 **Superseded predecessor:** https://github.com/rjmjr69/Nous/pull/279  
 **Consolidated main-target PR:** https://github.com/rjmjr69/Nous/pull/280  
 **Branch:** `fix/build395-review-findings`  
-**Code checkpoint:** `725b0d224fc5fcf0dd6c5dbd6e8fc838641e57b5`  
+**Code checkpoint:** `c15330448dec1ef30807463e0162cf868a153ceb`  
 **Docs checkpoint before ledger commit:** `bc7df83ee06d1f56ae20bf8041a1b23d796db720`
 
 - Addressed verified CodeRabbit findings from the Build394/395 review: quoted JSON Cookie/Set-Cookie redaction, conversation copy truncation, New Chat during active reply, tool trace loss, Lite test package updater detection, release preview package/signing mismatch, Penpot callback variant mismatch, and Freebuff repository-write policy contradiction.
