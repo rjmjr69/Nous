@@ -4091,7 +4091,7 @@ private fun NousApp(
     val tabHistory = remember { mutableStateListOf<String>() }
     var showExitConfirmDialog by remember { mutableStateOf(false) }
     fun navigateToTab(target: String) {
-        if (guestMode && target != "Chat") return
+        if (!com.aetherai.app.data.NousNavigationPolicy.canNavigateTo(target, guestMode)) return
         if (target != selectedTab) {
             if (tabHistory.lastOrNull() != selectedTab) {
                 tabHistory.add(selectedTab)
@@ -6896,6 +6896,39 @@ private fun NousApp(
                     onReportError = { msg -> error = msg }
                 )
                 "Explore" -> ExploreScreen(onOpenSkillPacks = { showSkillPackDialog = true })
+                "Agents" -> com.aetherai.app.agent.A2aAgentWorkspaceScreen(
+                    ownerUnlocked = ownerUnlocked,
+                    guestMode = guestMode,
+                    onDiscover = { cardUrl ->
+                        requireNotNull(agentToolRuntime) { "NOUS agent runtime is unavailable." }
+                            .discoverA2aAgent(cardUrl)
+                    },
+                    onIsPaired = { profile ->
+                        agentToolRuntime?.isA2aAgentPaired(profile) == true
+                    },
+                    onPair = { profile ->
+                        agentToolRuntime?.pairA2aAgent(profile, ownerConfirmed = true) == true
+                    },
+                    onRevoke = { profile ->
+                        agentToolRuntime?.revokeA2aAgent(profile) == true
+                    },
+                    onSubmit = { profile, taskText, approved ->
+                        requireNotNull(agentToolRuntime) { "NOUS agent runtime is unavailable." }
+                            .submitA2aTask(profile, taskText, approved)
+                    },
+                    onRefresh = { profile, remoteTaskId, approved ->
+                        requireNotNull(agentToolRuntime) { "NOUS agent runtime is unavailable." }
+                            .refreshA2aTask(profile, remoteTaskId, approved)
+                    },
+                    onCancel = { profile, remoteTaskId, approved ->
+                        requireNotNull(agentToolRuntime) { "NOUS agent runtime is unavailable." }
+                            .cancelA2aTask(profile, remoteTaskId, approved)
+                    },
+                    onListTasks = {
+                        if (ownerUnlocked && !guestMode) agentToolRuntime?.listA2aRemoteTasks().orEmpty()
+                        else emptyList()
+                    }
+                )
                 "Work Center" -> {
                     val remoteTaskJournal = remember(context) {
                         com.aetherai.app.data.A2aRemoteTaskJournal.create(context, ownerDataGate)
