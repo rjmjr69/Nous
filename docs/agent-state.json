@@ -3150,8 +3150,8 @@
     "milestone_doc": "docs/JARVIS_CONNECTED_AGENTS_GUI_MILESTONE_2026-12-21.md",
     "follow_up_branch": {
       "branch": "feature/jarvis-storage-io-final-20261221",
-      "head_sha": "current branch tip after this documentation update",
-      "status": "OPEN_DRAFT_PR_286_WITH_CANCELLATION_REGRESSION",
+      "head_sha": "1dda9156f93a48c73b288afd6f82a54fac777d1f",
+      "status": "DRAFT_PR_286_CODE_HEAD_READY_DOCS_UPDATED",
       "changes": [
         "Coordinator pairing verification, submission checkpoint, remote receipt writes and refresh/cancel journal operations moved to Dispatchers.IO.",
         "Unknown-outcome journal write runs under NonCancellable + Dispatchers.IO before cancellation is rethrown.",
