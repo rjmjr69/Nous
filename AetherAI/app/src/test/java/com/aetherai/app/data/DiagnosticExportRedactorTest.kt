@@ -62,6 +62,16 @@ Set-Cookie: refresh=third-secret; HttpOnly
     }
 
     @Test
+    fun redactsQuotedJsonAuthorizationValuesForAnyAuthenticationScheme() {
+        val safe = DiagnosticExportRedactor.redact(
+            """{"Authorization":"Bearer private-bearer-value","authorization":"Basic private-basic-value","AUTHORIZATION":"Token private-token-value"}"""
+        )
+        listOf("private-bearer-value", "private-basic-value", "private-token-value")
+            .forEach { assertFalse("Expected authorization value to be redacted: $it", safe.contains(it)) }
+        assertTrue(safe.contains("\"Authorization\":\"[REDACTED]\""))
+    }
+
+    @Test
     fun redactsDeviceDerivedLocationFromDurableSourceTrace() {
         val safe = DiagnosticExportRedactor.redact(
             "Verified Reverse-Geocoded Address: 123 Private Road, Melrose, FL\nlatitude=29.7001 longitude=-82.0456"

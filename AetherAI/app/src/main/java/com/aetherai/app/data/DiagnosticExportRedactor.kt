@@ -15,7 +15,9 @@ object DiagnosticExportRedactor {
         RegexOption.IGNORE_CASE
     )
     private val bearerCredential = Regex("(?i)\\b(Bearer\\s+)[A-Za-z0-9._~+/=-]{8,}")
-    private val authorizationHeader = Regex("(?im)(\\bauthorization\\s*:\\s*)[^\\r\\n]+")
+    private val authorizationHeader = Regex(
+        """(?im)(["']?\\bauthorization["']?\\s*:\\s*)("[^"\\\\]*(?:\\\\.[^"\\\\]*)*"|'[^'\\\\]*(?:\\\\.[^'\\\\]*)*'|[^\\r\\n]+)"""
+    )
     private val cookieHeader = Regex(
         """(?im)(\b(?:cookie|set-cookie)["']?\s*:\s*)("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^\r\n]+)"""
     )
@@ -53,7 +55,15 @@ object DiagnosticExportRedactor {
                 }
                 match.groupValues[1] + safeValue
             }
-            .replace(authorizationHeader) { match -> match.groupValues[1] + "[REDACTED]" }
+            .replace(authorizationHeader) { match ->
+                val rawValue = match.groupValues[2]
+                val safeValue = when {
+                    rawValue.startsWith('"') && rawValue.endsWith('"') -> "\"[REDACTED]\""
+                    rawValue.startsWith('\'') && rawValue.endsWith('\'') -> "'[REDACTED]'"
+                    else -> "[REDACTED]"
+                }
+                match.groupValues[1] + safeValue
+            }
             .replace(bearerCredential) { match -> match.groupValues[1] + "[REDACTED]" }
             .replace(basicCredential) { match -> match.groupValues[1] + "[REDACTED]" }
             .replace(credentialAssignment) { match -> match.groupValues[1] + "[REDACTED]" }

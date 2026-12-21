@@ -136,6 +136,14 @@ class AppUpdateManagerTest {
     }
 
     @Test
+    fun normalizesTestAndLiteTestSuffixesForVersionNameComparison() {
+        assertEquals("1.10.341", AppUpdateManager.normalizeInstalledVersionName("1.10.341-test"))
+        assertEquals("1.10.341", AppUpdateManager.normalizeInstalledVersionName("1.10.341-lite-test"))
+        assertEquals("1.10.341", AppUpdateManager.normalizeInstalledVersionName("1.10.341-lite"))
+        assertEquals("1.10.341", AppUpdateManager.normalizeInstalledVersionName("1.10.341"))
+    }
+
+    @Test
     fun installedLiteReleaseBuildIsNotAdvertisedAsAnUpdateAgain() {
         val url = "https://github.com/rjmjr69/Nous/releases/download/nous-v1.10.324-build378-abcdef12/NOUS-Lite-v1.10.324-build378.apk"
         val hash = "c1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0"

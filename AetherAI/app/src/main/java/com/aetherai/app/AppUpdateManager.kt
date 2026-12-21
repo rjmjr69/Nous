@@ -67,6 +67,9 @@ object AppUpdateManager {
         .followSslRedirects(false)
         .build()
 
+    internal fun normalizeInstalledVersionName(versionName: String): String =
+        versionName.removeSuffix("-test").removeSuffix("-lite")
+
     fun getCurrentVersionInfo(context: Context): Pair<String, Int> {
         return runCatching {
             val pInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -199,7 +202,7 @@ object AppUpdateManager {
             val (selectedAssetName, apkDownloadUrl, selectedDigest) = eligibleAssets.single()
             rememberHash(apkDownloadUrl, selectedDigest)
             val hasUsableDigest = true
-            val installedComparableName = curName.removeSuffix("-lite")
+            val installedComparableName = normalizeInstalledVersionName(curName)
             val newerVersion = when {
                 releaseBuildCode != null -> releaseBuildCode > curCode
                 releaseVersionName.isNotBlank() -> releaseVersionName != installedComparableName

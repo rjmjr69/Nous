@@ -5217,6 +5217,7 @@ private fun NousApp(
                 val requestStartMs = android.os.SystemClock.elapsedRealtime()
                 var lastAnsweredProviderId = selectedProvider
                 val observedToolCalls = mutableListOf<com.aetherai.app.data.ProviderToolCall>()
+                var currentAttemptToolTrace = ""
                 val coordinator = OpenRouterChatToolLoopCoordinator(
                     stream = { routes, history, options -> router.streamExecute(routes, history, options) },
                     currentOwnerSessionId = { agentToolRuntime?.currentOwnerSessionId().orEmpty() },
@@ -5265,7 +5266,7 @@ private fun NousApp(
                             costCredits = event.costCredits,
                             sourceContextSummary = com.aetherai.app.data.DiagnosticExportRedactor.redact(combineAttemptEvidence(previousAttemptSourceContext, suppliedContextManifest, 12_000), maxChars = 12_000),
                             toolExecutionTrace = com.aetherai.app.data.DiagnosticExportRedactor.redact(
-                                combineAttemptEvidence(previousAttemptToolTrace, messages.lastOrNull { it.id == streamMsgId }?.toolExecutionTrace.orEmpty(), 4_000),
+                                combineAttemptEvidence(previousAttemptToolTrace, currentAttemptToolTrace, 4_000),
                                 maxChars = 4_000
                             ),
                             toolProposalTrace = com.aetherai.app.data.DiagnosticExportRedactor.redact(combineAttemptEvidence(previousAttemptToolProposal, observedToolCalls.distinctBy { it.id }.joinToString("; ") { call -> "${call.name} [callId=${call.id}]" }, 2_000), maxChars = 2_000),
@@ -5288,10 +5289,11 @@ private fun NousApp(
                     },
                     onToolTrace = { trace ->
                         if (!shouldApplyConversationReplyUpdate(requestConversationId, conversationId, requestAttemptId, activeReplyAttemptId)) return@execute
+                        currentAttemptToolTrace = trace.joinToString("\n")
                         val idx = messages.indexOfLast { it.id == streamMsgId }
                         if (idx >= 0) messages[idx] = messages[idx].copy(
                             toolExecutionTrace = com.aetherai.app.data.DiagnosticExportRedactor.redact(
-                                combineAttemptEvidence(previousAttemptToolTrace, trace.joinToString("\n"), 4_000), maxChars = 4_000
+                                combineAttemptEvidence(previousAttemptToolTrace, currentAttemptToolTrace, 4_000), maxChars = 4_000
                             )
                         )
                     }
@@ -13038,11 +13040,11 @@ private fun NousAdaptiveContextInspector(
 internal fun isNousToolInventoryQuestion(prompt: String): Boolean {
     val q = prompt.trim().lowercase().replace(Regex("\\s+"), " ")
     return q.length <= 180 && (
-        Regex("\\bwhat (?:tools|capabilities) (?:does|do) nous (?:have|possess|include|support)\\b").containsMatchIn(q) ||
-        Regex("\\bwhat (?:tools|capabilities) nous (?:has|have|possess|include|support)\\b").containsMatchIn(q) ||
+        Regex("^what (?:tools|capabilities) (?:does|do) nous (?:have|possess|include|support)[?.!]*$").matches(q) ||
+        Regex("^what (?:tools|capabilities) nous (?:has|have|possess|include|support)[?.!]*$").matches(q) ||
         Regex("^what tools (?:do you|can you) (?:have|use|possess)(?: (?:in nous|for nous|available in nous|available here))?[?.!]*$").matches(q) ||
         Regex("^\\s*(?:list|show|describe) (?:the )?(?:available )?(?:nous )?(?:tools|capabilities)(?: (?:available|in nous|for nous))?\\s*[?.!]*$").matches(q) ||
-        Regex("\\bwhat can nous do\\b").containsMatchIn(q) ||
+        Regex("^what can nous do[?.!]*$").matches(q) ||
         Regex("^what are your tools(?: (?:in nous|available in nous|available here))?[?.!]*$").matches(q)
     )
 }
