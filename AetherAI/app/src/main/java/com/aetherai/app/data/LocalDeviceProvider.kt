@@ -127,6 +127,28 @@ private const val MODEL_PROMOTION_PENDING_WITH_PREVIOUS = "promotion-pending-wit
 private const val MODEL_PROMOTION_PENDING_WITHOUT_PREVIOUS = "promotion-pending-without-previous"
 private const val MODEL_ACTIVATION_REJECTED = "activation rejected"
 
+/**
+ * Publish a marker through a same-directory, fsynced temporary file and atomic rename.
+ * A crash can leave the old complete marker or the new complete marker, never a truncated one.
+ */
+internal fun writeModelPromotionMarkerAtomically(marker: File, value: String): Boolean {
+    val parent = marker.parentFile ?: return false
+    if (!parent.exists() && !parent.mkdirs()) return false
+    val temporary = runCatching { File.createTempFile(marker.name + ".", ".tmp", parent) }.getOrNull()
+        ?: return false
+    return try {
+        FileOutputStream(temporary).use { stream ->
+            stream.write(value.toByteArray(Charsets.UTF_8))
+            stream.fd.sync()
+        }
+        android.system.Os.rename(temporary.absolutePath, marker.absolutePath)
+        true
+    } catch (_: Exception) {
+        temporary.delete()
+        false
+    }
+}
+
 internal fun recoverModelPromotionBackup(target: File): Boolean {
     val parent = target.parentFile ?: return false
     val backup = File(parent, "${target.name}.previous")
@@ -154,7 +176,7 @@ internal fun recoverModelPromotionBackup(target: File): Boolean {
         MODEL_PROMOTION_PENDING_WITHOUT_PREVIOUS -> {
             // The candidate may have reached the target, but there was no previous model.
             if (!target.exists()) !marker.exists() || marker.delete()
-            else runCatching { marker.writeText(MODEL_ACTIVATION_REJECTED); true }.getOrDefault(false)
+            else writeModelPromotionMarkerAtomically(marker, MODEL_ACTIVATION_REJECTED)
         }
         MODEL_ACTIVATION_REJECTED -> true
         else -> {
@@ -194,7 +216,8 @@ internal fun promoteVerifiedModelFile(
 
     if (pendingAcceptance) {
         val pendingState = if (hadPrevious) MODEL_PROMOTION_PENDING_WITH_PREVIOUS else MODEL_PROMOTION_PENDING_WITHOUT_PREVIOUS
-        val written = runCatching { marker.writeText(pendingState); marker.readText() == pendingState }.getOrDefault(false)
+        val written = writeModelPromotionMarkerAtomically(marker, pendingState) &&
+            marker.readTextOrNull() == pendingState
         if (!written) {
             if (marker.exists() && !marker.delete()) return false
             return false
@@ -212,16 +235,20 @@ internal fun promoteVerifiedModelFile(
     }
 
     if (pendingAcceptance) {
-        val rejectedWritten = runCatching {
-            marker.writeText(MODEL_ACTIVATION_REJECTED)
-            marker.readText() == MODEL_ACTIVATION_REJECTED
-        }.getOrDefault(false)
+        val rejectedWritten = writeModelPromotionMarkerAtomically(marker, MODEL_ACTIVATION_REJECTED) &&
+            marker.readTextOrNull() == MODEL_ACTIVATION_REJECTED
         if (!rejectedWritten) {
-            val candidateRemoved = target.delete()
-            val previousRestored = !hadPrevious || (candidateRemoved && backup.renameTo(target))
+            val candidateRemoved = !target.exists() || target.delete()
+            val previousRestored = if (hadPrevious) {
+                candidateRemoved && backup.renameTo(target)
+            } else {
+                // With no previous model, rollback is successful only if the rejected
+                // candidate is actually gone. Never clear its marker while it remains.
+                candidateRemoved
+            }
             if (previousRestored) {
                 val recoveryState = if (hadPrevious) MODEL_PROMOTION_PENDING_WITH_PREVIOUS else MODEL_PROMOTION_PENDING_WITHOUT_PREVIOUS
-                runCatching { marker.writeText(recoveryState) }
+                if (!writeModelPromotionMarkerAtomically(marker, recoveryState)) return false
                 if (!marker.delete() && marker.exists()) return false
             }
             return false
@@ -303,11 +330,12 @@ class LocalDeviceProvider(
         LocalModelPathCoordinator.withModelUse("single-native-engine") {
             // Resolve and validate only after acquiring the lease so a concurrent import,
             // download promotion or delete cannot change the selected path mid-resolution.
-            val resolvedPath = if (allowPendingCandidateActivation) {
-                resolvePendingModelPathForActivation(appContext, requestedModelPath)
-            } else {
-                resolveModelFilePath(appContext, requestedModelPath, model)
-            } ?: throw ProviderException(
+            val resolvedPath = resolveModelPathForRuntime(
+                appContext,
+                requestedModelPath,
+                model,
+                allowPendingCandidateActivation
+            ) ?: throw ProviderException(
                     providerId = id,
                     model = model,
                     kind = ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE,
@@ -982,8 +1010,10 @@ class LocalDeviceProvider(
          */
         fun markModelActivationRejected(modelFile: File): Boolean = runCatching {
             require(isSupportedModelFileName(modelFile.name))
-            File(modelFile.absolutePath + MODEL_ACTIVATION_REJECTED_SUFFIX).writeText("activation rejected")
-            true
+            writeModelPromotionMarkerAtomically(
+                File(modelFile.absolutePath + MODEL_ACTIVATION_REJECTED_SUFFIX),
+                MODEL_ACTIVATION_REJECTED
+            )
         }.getOrDefault(false)
 
         fun rejectModelActivationAndRestorePrevious(modelFile: File): Boolean = runCatching {
@@ -1031,6 +1061,20 @@ class LocalDeviceProvider(
          * This deliberately does not consult normal inventory or fall back to another model.
          * Callers must hold the model-use lease and may not expose this path to ordinary routing.
          */
+        internal fun resolveModelPathForRuntime(
+            context: Context,
+            requestedPath: String,
+            requestedModelId: String,
+            allowPendingCandidateActivation: Boolean
+        ): String? {
+            if (allowPendingCandidateActivation) {
+                resolvePendingModelPathForActivation(context, requestedPath)?.let { return it }
+            }
+            // The smoke-test provider may also be used to revalidate an already accepted
+            // starter. In that case there is no pending marker, so use normal accepted inventory.
+            return resolveModelFilePath(context, requestedPath, requestedModelId)
+        }
+
         internal fun resolvePendingModelPathForActivation(context: Context, candidatePath: String): String? {
             val candidate = File(candidatePath.trim())
             val marker = File(candidate.absolutePath + MODEL_ACTIVATION_REJECTED_SUFFIX)
