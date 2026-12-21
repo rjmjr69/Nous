@@ -324,6 +324,7 @@ class LocalDeviceProvider(
                 ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) == true
         }
 
+        @OptIn(kotlinx.coroutines.InternalCoroutinesApi::class)
         suspend fun downloadVerifiedStarterModel(
             context: Context,
             allowMetered: Boolean = false,
@@ -380,7 +381,10 @@ class LocalDeviceProvider(
                     // a default-network switch from silently moving the transfer onto mobile data.
                     var requestUrl = URL(STARTER_MODEL_DOWNLOAD_URL)
                     var resolvedConnection: HttpURLConnection? = null
-                    cancellationRegistration = currentCoroutineContext().job.invokeOnCompletion { cause ->
+                    cancellationRegistration = currentCoroutineContext().job.invokeOnCompletion(
+                        onCancelling = true,
+                        invokeImmediately = true
+                    ) { cause ->
                         if (cause is CancellationException) connection?.disconnect()
                     }
                     for (redirectCount in 0..5) {
