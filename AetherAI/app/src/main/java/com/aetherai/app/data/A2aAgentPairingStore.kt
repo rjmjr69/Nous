@@ -120,8 +120,18 @@ class A2aAgentPairingStore(
         }
         val verified = runCatching {
             val readBack = preferences.getString(KEY, null) ?: return@runCatching false
-            val plaintext = SecureKeyVault.decryptLocalData(appContext, PURPOSE, readBack)
-            JSONObject(plaintext).optJSONArray("pairings")?.length() == pairings.size
+            val rows = JSONObject(SecureKeyVault.decryptLocalData(appContext, PURPOSE, readBack))
+                .optJSONArray("pairings") ?: return@runCatching false
+            if (rows.length() != pairings.size) return@runCatching false
+            pairings.all { (key, expected) ->
+                val actual = (0 until rows.length())
+                    .map { rows.getJSONObject(it) }
+                    .singleOrNull { it.optString("key") == key }
+                    ?: return@all false
+                actual.optString("origin") == expected.origin &&
+                    actual.optString("cardSha256") == expected.cardSha256 &&
+                    actual.optLong("approvedAtMillis") == expected.approvedAtMillis
+            }
         }.getOrDefault(false)
         if (!verified) {
             UNVERIFIED_PREFERENCES[preferences] = true
