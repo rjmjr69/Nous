@@ -2,7 +2,9 @@ package com.aetherai.app.data
 
 import android.content.Context
 import com.aetherai.app.OwnerDataAccessGate
+import com.aetherai.app.agent.AgentTaskCheckpointCipher
 import java.net.InetAddress
+import java.util.Base64
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.runBlocking
 import mockwebserver3.Dispatcher
@@ -182,6 +184,38 @@ class A2aTaskClientTest {
         }.exceptionOrNull()
         assertTrue(error is IllegalArgumentException)
         assertNull(server.takeRequest(200, TimeUnit.MILLISECONDS))
+    }
+
+    @Test
+    fun coordinatorPersistsRemoteTaskIdentityAndNeverStoresSubmittedText() = runBlocking {
+        val profile = profile()
+        val store = pairingStore(profile, "a2a_coordinator_pairing")
+        val prefs = RuntimeEnvironment.getApplication()
+            .getSharedPreferences("a2a_coordinator_journal", Context.MODE_PRIVATE)
+        prefs.edit().clear().commit()
+        val cipher = object : AgentTaskCheckpointCipher {
+            override fun encrypt(plaintext: String): String =
+                Base64.getEncoder().encodeToString(plaintext.toByteArray(Charsets.UTF_8))
+            override fun decrypt(ciphertext: String): String =
+                Base64.getDecoder().decode(ciphertext).toString(Charsets.UTF_8)
+        }
+        val journal = A2aRemoteTaskJournal(prefs, cipher, gate)
+        val coordinator = A2aDelegationCoordinator(
+            gate, store, journal, A2aTaskClient(gate, store, client)
+        )
+        val blocked = runCatching {
+            coordinator.submit(profile, "private prompt must not be stored", dataEgressApproved = false)
+        }.exceptionOrNull()
+        assertTrue(blocked is IllegalArgumentException)
+        assertTrue(journal.list().isEmpty())
+
+        val receipt = coordinator.submit(
+            profile, "Research this public topic", dataEgressApproved = true
+        )
+        assertEquals("remote-task-1", receipt.journalEntry.remoteTaskId)
+        assertEquals(A2aRemoteJournalState.WORKING, receipt.journalEntry.state)
+        val encrypted = prefs.getString("encrypted_a2a_remote_task_journal_v1", "").orEmpty()
+        assertFalse(cipher.decrypt(encrypted).contains("Research this public topic"))
     }
 
     @Test
