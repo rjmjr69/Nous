@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-21T14:04:37.737Z",
+  "updated_at_utc": "2026-12-21T14:05:24.293Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -70,11 +70,6 @@
         "name": "Independent review",
         "status": "unverified",
         "head_sha": "725b0d224fc5fcf0dd6c5dbd6e8fc838641e57b5"
-      },
-      {
-        "name": "Release workflow syntax and action pins",
-        "status": "success",
-        "head_sha": "9bff0ae65f9ba1f51414859396d8a3ae42fdbb70"
       }
     ],
     "owner_gates": [
@@ -83,7 +78,7 @@
       "No Galaxy S23 acceptance is claimed until the owner tests the exact APK SHA.",
       "Keep Free Only, owner authorization, metered-data consent, provider credentials, signing and secrets unchanged."
     ],
-    "next_action": "PR #280's first preflight caught an invalid status enum and a stale Build378 source-contract assertion before Gradle began. Both are corrected. Fetch the live head after this documentation checkpoint and inspect the rerun Full/Lite, process-death, docs hygiene, continuity and release syntax checks.",
+    "next_action": "The previous preflight run rejected a release-workflow evidence entry because its head_sha referenced an older code checkpoint. Removed that stale evidence entry; the release syntax check itself passed at SHA 9bff0ae65f9ba1f51414859396d8a3ae42fdbb70 and release.yml is unchanged since. Fetch the new live PR head and inspect rerun exact-head checks.",
     "code_head_before_ledger_commit": "725b0d224fc5fcf0dd6c5dbd6e8fc838641e57b5",
     "head_sha": "725b0d224fc5fcf0dd6c5dbd6e8fc838641e57b5",
     "ahead_behind": {
@@ -491,7 +486,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "PR #280 exact-head preflight failures were limited to the agent-state status enum and a stale source-contract assertion; both are corrected. Fetch the new live head after this docs checkpoint and inspect the rerun Full/Lite, process-death, docs hygiene, continuity and release syntax checks. No Android Gradle tests ran in the failed preflight.",
+  "next_action": "PR #280 preflight rejected one release-workflow evidence entry because its head_sha did not match the active candidate. Removed the stale entry. The release syntax check passed at SHA 9bff0ae65f9ba1f51414859396d8a3ae42fdbb70 and release.yml is unchanged since. Fetch the new head and inspect rerun Full/Lite, process-death, docs hygiene and continuity checks; no Android Gradle tests ran in the failed preflight.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
