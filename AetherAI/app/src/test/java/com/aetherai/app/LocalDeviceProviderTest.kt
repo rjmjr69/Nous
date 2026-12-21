@@ -4,6 +4,7 @@ import com.aetherai.app.data.ChatMessage
 import com.aetherai.app.data.LocalAcceleratorMode
 import com.aetherai.app.data.LocalEngineHolder
 import com.aetherai.app.data.LocalDeviceProvider
+import com.aetherai.app.data.promoteVerifiedModelFile
 import kotlinx.coroutines.yield
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.async
@@ -209,6 +210,31 @@ class LocalDeviceProviderTest {
             assertEquals("previous-accepted-model", target.readText())
             assertFalse(backup.exists())
             assertFalse(File(directory, "starter.litertlm.activation-rejected").exists())
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun pendingPromotionKeepsPreviousModelUntilRuntimeAcceptance() {
+        val directory = createTempDirectory("nous-model-pending-promotion-").toFile()
+        try {
+            val target = File(directory, "starter.litertlm").apply { writeText("previous-accepted-model") }
+            val staged = File(directory, "starter.litertlm.download").apply {
+                writeBytes(ByteArray(2048) { 9 })
+            }
+
+            assertTrue(promoteVerifiedModelFile(
+                staged,
+                target,
+                retainPreviousUntilAcceptance = true,
+                markPendingUntilAcceptance = true
+            ))
+            assertFalse(LocalDeviceProvider.isModelActivationAccepted(target))
+            assertTrue(File(directory, "starter.litertlm.previous").exists())
+            assertTrue(LocalDeviceProvider.rejectModelActivationAndRestorePrevious(target))
+            assertEquals("previous-accepted-model", target.readText())
+            assertFalse(File(directory, "starter.litertlm.previous").exists())
         } finally {
             directory.deleteRecursively()
         }
