@@ -1,5 +1,10 @@
 
 
+## 2026-12-21 — awesome-free-ai upstream discovery research
+
+Reviewed KhairallahA/awesome-free-ai (MIT) and its raw provider/model data against NOUS's existing provider architecture. Observed 142 provider records (94 LLM, 11 coding, 8 media, 3 embed, 9 search, 4 GPU, 13 local); 80 declare OpenAI compatibility and 62 do not. All provider rows were marked checked 2026-12-15, so they are not automatically current. The raw model data contains 851 records; upstream README distinguishes 110 direct-$0 endpoints from 542 credit-covered routes, so NOUS must not treat all model records as permanently free. NOUS already has Gemini/OpenRouter/Groq/Pollinations routes, generic OpenAI-compatible transport, OpenRouter live price/endpoint catalogs, Free Only enforcement, quota and privacy policies. Recommendation: use upstream only as an optional, pinned, provenance-preserving discovery feed; do not replace existing live catalogs or bulk-enable providers. First phase should parse/validate data only, show tier/card/evidence/check date/limits/privacy, and make no provider calls. Subsequent providers/search/media/embedding adapters require official proof refresh, protocol tests, privacy review and hard no-paid-spend gates. Full analysis: [AWESOME_FREE_AI_INTEGRATION_RESEARCH_2026-12-21.md](AWESOME_FREE_AI_INTEGRATION_RESEARCH_2026-12-21.md).
+
+
 ## GUI + live journal visibility update — 2026-12-21
 
 Signal Loom's Jarvis card now uses the original Aether Sigil (static at rest) and reads actual remote-task journal counts from the encrypted owner-only store: active, needs-review/unknown-outcome, and completed. Guest/locked sessions receive an empty owner-scoped snapshot. The chat top-bar Aether Sigil now uses its existing finite 1.35-second entrance animation; it is not an infinite idle animation and respects Android's animator-duration setting. MainActivity's Work Center reads the journal only while owner mode is unlocked and guest mode is off. The coordinator still is not called from chat dispatch, so these counts remain zero until a host-approved remote delegation path is wired.
