@@ -202,11 +202,13 @@ class A2aTaskClientTest {
               "skills":[{"id":"research","name":"Research","description":"Research public sources","tags":["research"]}]
             }
         """.trimIndent()
-        server.enqueue(
-            MockResponse.Builder().code(200)
-                .addHeader("Content-Type", "application/a2a+json")
-                .body(card).build()
-        )
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse =
+                MockResponse.Builder().code(200)
+                    .addHeader("Content-Type", "application/a2a+json")
+                    .body(card)
+                    .build()
+        }
         val discovered = A2aAgentCardDiscoveryClient(client).discover(cardUrl)
         val request = server.takeRequest(1, TimeUnit.SECONDS)!!
         assertEquals("GET", request.method)
@@ -220,20 +222,21 @@ class A2aTaskClientTest {
     @Test
     fun discoveryRejectsRedirectsAndOversizedAgentCards() = runBlocking {
         val cardUrl = "https://agent.example.com:${server.port}/.well-known/agent-card.json"
-        server.enqueue(
-            MockResponse.Builder().code(302)
-                .addHeader("Location", "/elsewhere")
-                .build()
-        )
+        val responses = ArrayDeque<MockResponse>().apply {
+            add(MockResponse.Builder().code(302).addHeader("Location", "/elsewhere").build())
+            add(
+                MockResponse.Builder().code(200)
+                    .addHeader("Content-Type", "application/json")
+                    .body("x".repeat(A2aAgentCardPolicy.MAX_CARD_BYTES + 1))
+                    .build()
+            )
+        }
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse = responses.removeFirst()
+        }
         assertTrue(runCatching {
             A2aAgentCardDiscoveryClient(client).discover(cardUrl)
         }.isFailure)
-        server.enqueue(
-            MockResponse.Builder().code(200)
-                .addHeader("Content-Type", "application/json")
-                .body("x".repeat(A2aAgentCardPolicy.MAX_CARD_BYTES + 1))
-                .build()
-        )
         assertTrue(runCatching {
             A2aAgentCardDiscoveryClient(client).discover(cardUrl)
         }.isFailure)
