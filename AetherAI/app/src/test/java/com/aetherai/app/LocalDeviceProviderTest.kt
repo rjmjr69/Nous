@@ -327,7 +327,7 @@ class LocalDeviceProviderTest {
             ))
             assertEquals(2, target.readBytes().first().toInt())
             assertEquals(1, backup.readBytes().first().toInt())
-            assertEquals("activation rejected", marker.readText())
+            assertEquals("activation pending", marker.readText())
             assertFalse(LocalDeviceProvider.isModelActivationAccepted(target))
         } finally {
             directory.deleteRecursively()
@@ -536,6 +536,51 @@ class LocalDeviceProviderTest {
         assertTrue(secondStarted.isCompleted)
     }
 
+
+    @Test
+    fun smokeResolverSupportsPendingAndPreviouslyAcceptedModelsButRejectsFailedCandidates() {
+        val context = org.robolectric.RuntimeEnvironment.getApplication()
+        val models = LocalDeviceProvider.modelsDirectory(context)
+        val accepted = File(models, "accepted-smoke-model.litertlm").apply { writeBytes(ByteArray(2048) { 3 }) }
+        val pending = File(models, "pending-smoke-model.litertlm").apply { writeBytes(ByteArray(2048) { 4 }) }
+        val rejected = File(models, "rejected-smoke-model.litertlm").apply { writeBytes(ByteArray(2048) { 5 }) }
+        val pendingMarker = File(pending.absolutePath + ".activation-rejected").apply { writeText("activation pending") }
+        val rejectedMarker = File(rejected.absolutePath + ".activation-rejected").apply { writeText("activation rejected") }
+        try {
+            assertEquals(
+                accepted.absolutePath,
+                LocalDeviceProvider.resolveModelPathForRuntime(context, accepted.absolutePath, "auto-local", true)
+            )
+            assertEquals(
+                pending.absolutePath,
+                LocalDeviceProvider.resolveModelPathForRuntime(context, pending.absolutePath, "auto-local", true)
+            )
+            assertNull(
+                LocalDeviceProvider.resolveModelPathForRuntime(context, rejected.absolutePath, "auto-local", true)
+            )
+        } finally {
+            accepted.delete()
+            pending.delete()
+            rejected.delete()
+            pendingMarker.delete()
+            rejectedMarker.delete()
+        }
+    }
+
+    @Test
+    fun atomicPromotionMarkerWritesPublishCompleteReplacement() {
+        val directory = createTempDirectory("nous-model-atomic-marker-").toFile()
+        try {
+            val marker = File(directory, "candidate.activation-rejected")
+            assertTrue(com.aetherai.app.data.writeModelPromotionMarkerAtomically(marker, "activation pending"))
+            assertEquals("activation pending", marker.readText())
+            assertTrue(com.aetherai.app.data.writeModelPromotionMarkerAtomically(marker, "activation rejected"))
+            assertEquals("activation rejected", marker.readText())
+            assertTrue(directory.listFiles().orEmpty().none { it.name.endsWith(".tmp") })
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
 
     @Test
     fun pendingActivationResolverUsesOnlyTheExactMarkedCandidate() {
