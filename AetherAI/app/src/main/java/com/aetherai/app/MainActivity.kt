@@ -1814,7 +1814,9 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                                 androidx.browser.customtabs.CustomTabsIntent.Builder().build()
                                     .launchUrl(context, android.net.Uri.parse(deviceSession.verificationUrl))
                                 val issuedToken = com.aetherai.app.data.FreeAiDeviceAuthorization.awaitApproval(deviceSession)
-                                providerKeys = providerKeys + ("freeai" to issuedToken)
+                                val updatedKeys = providerKeys + ("freeai" to issuedToken)
+                                SecureKeyVault.saveProviderKeys(context, prefs, updatedKeys)
+                                providerKeys = updatedKeys
                                 oauthStatusBanner = "FreeAI connected and test reply verified. Credential saved in NOUS secure storage."
                                 android.widget.Toast.makeText(context, "FreeAI connected", android.widget.Toast.LENGTH_SHORT).show()
                             } catch (e: kotlinx.coroutines.CancellationException) {
