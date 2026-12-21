@@ -14,10 +14,10 @@ object KeylessSetupPromptPolicy {
 
     fun shouldOfferLiteUpgrade(failure: ProviderException, localRuntimeAvailable: Boolean): Boolean {
         if (localRuntimeAvailable) return false
-        return failure.providerId == "gemini_nano" &&
-            failure.kind == ProviderFailureKind.UNSUPPORTED_CAPABILITY ||
-            failure.providerId == "local_device" &&
-            failure.kind == ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE
+        return (failure.providerId == "gemini_nano" &&
+            failure.kind == ProviderFailureKind.UNSUPPORTED_CAPABILITY) ||
+            (failure.providerId == "local_device" &&
+            failure.kind == ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE)
     }
 
     fun shouldOfferLocalModelSetup(
