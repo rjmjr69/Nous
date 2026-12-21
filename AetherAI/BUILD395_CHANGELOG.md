@@ -17,6 +17,7 @@
 - NOUS displays the user code, opens the verification URL, polls authorization with pending/slow-down/denial/expiry handling, and verifies a short chat response before saving.
 - Access credentials are kept out of UI status text and are saved through the existing Android Keystore-backed encrypted provider credential vault.
 - Connection can be cancelled before authorization; no credential is saved until the test reply succeeds.
+- A verified token is persisted immediately through the secure vault; the existing Pollinations sign-in and account-tagging controls remain unchanged.
 - FreeAI is optional. Existing routes remain available when it is disconnected or unavailable.
 
 ## Development-agent workflow
