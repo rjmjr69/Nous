@@ -4,7 +4,7 @@
 **Consolidated main-target PR:** https://github.com/rjmjr69/Nous/pull/280 (supersedes PR #279)  
   
 **Branch:** `fix/build395-review-findings`  
-**Code head before this documentation checkpoint:** `c15330448dec1ef30807463e0162cf868a153ceb`  
+**Code head before this documentation checkpoint:** `e59c099fd66fbb3dd18b8fe172aac5256210a5c3`  
 **Base:** `main` at `40a2357c6f42c8086fbd89515502a6fa19c1250c`  
 **State:** Source changes committed; PR #280 is ready for review; exact-head validation pending.
 
@@ -25,6 +25,7 @@
 13. **Pending promotion boundary:** The activation-rejection marker is written after the prior file is safely backed up but before the candidate is renamed into the live path. Cancellation in this window restores the prior accepted model under the mutation lease. Regression coverage verifies pending promotion rollback.
 14. **Acceptance contract:** Updated the legacy Build378 source contract to assert the new Lite package-segment helper and `.lite.test` coverage rather than the obsolete `.endsWith(".lite")` implementation.
 15. **FreeAI route provenance:** FreeAI Auto responses now capture the actual served model, provider (when supplied) and token usage in response metadata for both JSON and SSE responses; regression tests cover the `auto/chat:free` route.
+16. **Starter model source pin:** The Qwen3 no-think artifact URL is pinned to the reviewed immutable Hugging Face revision. Live redirect metadata confirmed HTTPS 302 to the allowlisted `us.aws.cdn.hf.co`, final 200, expected 347,251,840-byte size and SHA-256; regression coverage locks URL, size, hash and host.
 
 ## Validation status
 
