@@ -67,6 +67,21 @@ object ProviderCatalog {
             extraHeaders = mapOf("HTTP-Referer" to "https://github.com/rjmjr69/Nous", "X-Title" to "NOUS")
         ),
         ProviderSpec(
+            id = "freeai",
+            displayName = "FreeAI (Free Models)",
+            chatCompletionsUrl = "https://www.freeai.com/api/v1/chat/completions",
+            defaultModel = "auto/chat:free",
+            presetModels = listOf(
+                ModelPreset("auto/chat:free", "FreeAI Auto Chat (Free)", isFreeTier = true),
+                ModelPreset("auto/coding:free", "FreeAI Auto Coding (Free)", isFreeTier = true),
+                ModelPreset("auto/reasoning:free", "FreeAI Auto Reasoning (Free)", isFreeTier = true)
+            ),
+            isFreeTierDefault = true,
+            supportsImages = false,
+            supportsWebSearch = false,
+            requiresApiKey = true
+        ),
+        ProviderSpec(
             id = "groq",
             displayName = "Groq",
             chatCompletionsUrl = "https://api.groq.com/openai/v1/chat/completions",
