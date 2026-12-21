@@ -780,3 +780,5 @@ Live review-thread check: all 23 inline review threads on PR #210 are resolved (
 
 ### Locked-session draft handoff correction
 The Connected Agents screen now applies the copied chat draft only after owner unlock. If opened while locked or as a guest, the draft is cleared; when the owner unlocks for the first time in that screen session, the bounded draft is applied once for review. A later lock clears it and does not silently repopulate it after unlock. This preserves the user-visible review-only handoff without leaving owner draft text in a locked/guest UI state.
+
+The initial Compose state for the task text is now empty; the copied chat draft is applied only from the owner-unlocked LaunchedEffect. This prevents the draft from residing in the screen state at all while the screen first renders locked/guest content.
