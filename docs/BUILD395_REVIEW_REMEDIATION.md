@@ -24,6 +24,7 @@
 12. **Conversation persistence test:** Cancellation test now asserts the save actually completed, not merely that it started.
 13. **Pending promotion boundary:** The activation-rejection marker is written after the prior file is safely backed up but before the candidate is renamed into the live path. Cancellation in this window restores the prior accepted model under the mutation lease. Regression coverage verifies pending promotion rollback.
 14. **Acceptance contract:** Updated the legacy Build378 source contract to assert the new Lite package-segment helper and `.lite.test` coverage rather than the obsolete `.endsWith(".lite")` implementation.
+15. **FreeAI route provenance:** FreeAI Auto responses now capture the actual served model, provider (when supplied) and token usage in response metadata for both JSON and SSE responses; regression tests cover the `auto/chat:free` route.
 
 ## Validation status
 
