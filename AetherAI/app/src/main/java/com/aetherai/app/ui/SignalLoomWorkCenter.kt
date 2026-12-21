@@ -53,6 +53,9 @@ import androidx.compose.foundation.clickable
  */
 data class SignalLoomWorkCenterSnapshot(
     val activeTasks: Int = 0,
+    val remoteAgentActiveTasks: Int = 0,
+    val remoteAgentNeedsReview: Int = 0,
+    val remoteAgentCompletedTasks: Int = 0,
     val pendingApprovals: Int = 0,
     val savedNotes: Int = 0,
     val unresolvedActionOutcomes: Int = 0,
@@ -636,15 +639,24 @@ private fun JarvisExecutionCard(
                 }
             }
             val status = when {
+                snapshot.remoteAgentNeedsReview > 0 ->
+                    "${snapshot.remoteAgentNeedsReview} remote task(s) need owner review"
                 snapshot.unresolvedActionOutcomes > 0 ->
                     "${snapshot.unresolvedActionOutcomes} action outcome(s) need your review"
                 snapshot.pendingApprovals > 0 ->
                     "${snapshot.pendingApprovals} action approval(s) waiting"
-                snapshot.activeTasks > 0 ->
-                    "${snapshot.activeTasks} task(s) currently active"
+                snapshot.activeTasks + snapshot.remoteAgentActiveTasks > 0 ->
+                    "${snapshot.activeTasks + snapshot.remoteAgentActiveTasks} task(s) currently active"
                 else -> "Ready for your next task"
             }
             Text(status, color = colors.onSurface, style = MaterialTheme.typography.bodyMedium)
+            if (snapshot.remoteAgentActiveTasks + snapshot.remoteAgentNeedsReview + snapshot.remoteAgentCompletedTasks > 0) {
+                Text(
+                    "Remote agents: ${snapshot.remoteAgentActiveTasks} active · ${snapshot.remoteAgentNeedsReview} need review · ${snapshot.remoteAgentCompletedTasks} completed",
+                    color = colors.primary,
+                    style = MaterialTheme.typography.labelMedium
+                )
+            }
             Text(
                 "Local actions use the approved capability bridge. External-agent delegation requires owner pairing and fresh approval before any task data leaves this device.",
                 color = colors.onSurfaceVariant,
