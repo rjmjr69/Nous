@@ -1,3 +1,30 @@
+## 2026-12-21 — Build395 review remediation stack (PR #280)
+
+**Status:** Source fixes committed; stacked PR #280 is open as a draft against PR #279.  
+**Parent candidate:** https://github.com/rjmjr69/Nous/pull/279  
+**Remediation PR:** https://github.com/rjmjr69/Nous/pull/280  
+**Branch:** `fix/build395-review-findings`  
+**Code checkpoint:** `74c24b2fd4d880f0872bfb89a6577ad0e8c27a00`  
+**Docs checkpoint before ledger commit:** `bc7df83ee06d1f56ae20bf8041a1b23d796db720`
+
+- Addressed verified CodeRabbit findings from the Build394/395 review: quoted JSON Cookie/Set-Cookie redaction, conversation copy truncation, New Chat during active reply, tool trace loss, Lite test package updater detection, release preview package/signing mismatch, Penpot callback variant mismatch, and Freebuff repository-write policy contradiction.
+- Also repaired local model recovery ordering, active-model deletion fallback state, starter initialization lease, HTTP cancellation disconnect timing, immediate unload status and a weak conversation persistence test.
+- Penpot metadata branch `penpot-cimd-v3` now advertises four app-variant callbacks (commit `653b0e3fba8057fafa6232756687eace157d9b8b`).
+- Added `docs/BUILD395_REVIEW_REMEDIATION.md` with scope, validation state and rollback/acceptance boundaries.
+- No external Freebuff repository access was granted; no external coding agent execution is claimed.
+- Build380 and `main` remain untouched.
+
+**Parent PR #279 exact-head evidence (SHA `031135d1b861a0047c302d3a08722579df66afeb`):**
+- Process-death/no-replay: passed, run `50814393498`.
+- Agent continuity: passed, run `50814393564`.
+- Docs hygiene: passed, run `50814393464`.
+- Full/Lite tests, lint, R8, APK assembly, SBOM/OSV: still in progress, run `50814393510`.
+- CodeRabbit: skipped due service review limit. Copilot review requested; no completed independent response yet.
+
+**Next action:** Inspect PR #279 Full/Lite diagnostics when complete; review PR #280 exact diff and tests; merge #280 into #279 only after review; then rerun every required exact-head gate on the resulting consolidated PR #279 head. Do not merge to main before all gates pass.
+
+---
+
 ## 2026-12-21 — Owner-authorized Build395 model acceptance repair (PR #279)
 
 **Status:** Implemented on an isolated branch; exact-head CI and independent review pending.  
