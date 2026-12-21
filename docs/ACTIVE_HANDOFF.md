@@ -666,7 +666,7 @@ PR #221 commit 5f80c6ba83ba671ff332ee014230746f64be1b11 adds pure A2A 1.0 Agent 
 
 ### Changes on this branch
 - `KeylessSetupPromptPolicy`: unsupported Gemini Nano now offers the explanatory setup screen even in Lite; local-device runtime failures still do not offer an unusable Lite download.
-- `GeminiNanoProvider.checkAvailability()`: checks AICore feature status without running inference and closes the client.
+- `GeminiNanoProvider.checkAvailability()`: checks AICore feature status without running inference and closes the client. If AICore client creation or status checking throws, it returns `UNAVAILABLE` (while preserving coroutine cancellation), so the exact “could not be initialized” failure opens setup instead of silently skipping the prompt.
 - `MainActivity`: on first launch with Gemini Nano selected and no installed model, checks AICore status and proactively opens setup when status is `UNAVAILABLE`.
 - Setup screen now differentiates Full from Lite. Full opens the verified Qwen3 model installer/download flow and retains manual import. Lite clearly explains that Full is required, hides local-model controls it cannot execute, and opens the public Full APK build-artifact page. Lite local-device failures also route to this explanation.
 - Qwen3 download remains owner-confirmed, Wi-Fi-first, cancellable, and size/SHA-256 verified. No automatic 347 MB download or metered-data use.
