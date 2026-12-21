@@ -1,6 +1,15 @@
 package com.aetherai.app.agent
 
 import android.content.Context
+import com.aetherai.app.OwnerDataAccessGate
+import com.aetherai.app.data.A2aAgentCardDiscoveryClient
+import com.aetherai.app.data.A2aAgentCardPolicy
+import com.aetherai.app.data.A2aAgentPairingStore
+import com.aetherai.app.data.A2aDelegationCoordinator
+import com.aetherai.app.data.A2aDelegationReceipt
+import com.aetherai.app.data.A2aRemoteTaskJournal
+import com.aetherai.app.data.A2aRemoteTaskJournalEntry
+import com.aetherai.app.data.A2aTaskClient
 import com.aetherai.app.data.ModelPreset
 import com.aetherai.app.data.AndroidCapabilityAccessSnapshotProvider
 import com.aetherai.app.data.AndroidCapabilityReadiness
@@ -35,6 +44,85 @@ class NousAgentToolRuntime private constructor(
     val approvalInboxController: AgentApprovalInboxController,
     private val localNoteStore: OwnerLocalNoteStore
 ) {
+    @Volatile private var a2aPairingStore: A2aAgentPairingStore? = null
+    @Volatile private var a2aJournal: A2aRemoteTaskJournal? = null
+    @Volatile private var a2aCoordinator: A2aDelegationCoordinator? = null
+    private val a2aDiscoveryClient by lazy { A2aAgentCardDiscoveryClient() }
+
+    /** Installs owner-session-bound A2A services after the Activity creates its live owner gate. */
+    @Synchronized
+    fun configureA2aDelegation(ownerDataGate: OwnerDataAccessGate) {
+        val pairing = A2aAgentPairingStore(appContext, ownerDataGate)
+        val journal = A2aRemoteTaskJournal.create(appContext, ownerDataGate)
+        a2aPairingStore = pairing
+        a2aJournal = journal
+        a2aCoordinator = A2aDelegationCoordinator(
+            ownerDataGate, pairing, journal, A2aTaskClient(ownerDataGate, pairing)
+        )
+    }
+
+    suspend fun discoverA2aAgent(cardUrl: String): A2aAgentCardPolicy.AgentCardProfile {
+        requireA2aOwner()
+        return a2aDiscoveryClient.discover(cardUrl)
+    }
+
+    fun isA2aAgentPaired(profile: A2aAgentCardPolicy.AgentCardProfile): Boolean {
+        requireA2aOwner()
+        return requireNotNull(a2aPairingStore) { "A2A services are not configured." }.isApproved(profile)
+    }
+
+    fun pairA2aAgent(profile: A2aAgentCardPolicy.AgentCardProfile, ownerConfirmed: Boolean): Boolean {
+        requireA2aOwner()
+        return requireNotNull(a2aPairingStore) { "A2A services are not configured." }
+            .approve(profile, ownerConfirmed)
+    }
+
+    fun revokeA2aAgent(profile: A2aAgentCardPolicy.AgentCardProfile): Boolean {
+        requireA2aOwner()
+        return requireNotNull(a2aPairingStore) { "A2A services are not configured." }.revoke(profile)
+    }
+
+    fun listA2aRemoteTasks(): List<A2aRemoteTaskJournalEntry> {
+        requireA2aOwner()
+        return requireNotNull(a2aJournal) { "A2A services are not configured." }.list()
+    }
+
+    suspend fun submitA2aTask(
+        profile: A2aAgentCardPolicy.AgentCardProfile,
+        explicitTaskText: String,
+        dataEgressApproved: Boolean
+    ): A2aDelegationReceipt {
+        requireA2aOwner()
+        return requireNotNull(a2aCoordinator) { "A2A services are not configured." }
+            .submit(profile, explicitTaskText, dataEgressApproved)
+    }
+
+    suspend fun refreshA2aTask(
+        profile: A2aAgentCardPolicy.AgentCardProfile,
+        remoteTaskId: String,
+        dataEgressApproved: Boolean
+    ): A2aDelegationReceipt {
+        requireA2aOwner()
+        return requireNotNull(a2aCoordinator) { "A2A services are not configured." }
+            .refresh(profile, remoteTaskId, dataEgressApproved)
+    }
+
+    suspend fun cancelA2aTask(
+        profile: A2aAgentCardPolicy.AgentCardProfile,
+        remoteTaskId: String,
+        dataEgressApproved: Boolean
+    ): A2aDelegationReceipt {
+        requireA2aOwner()
+        return requireNotNull(a2aCoordinator) { "A2A services are not configured." }
+            .cancel(profile, remoteTaskId, dataEgressApproved)
+    }
+
+    private fun requireA2aOwner() {
+        check(currentOwnerSessionId().isNotBlank() && hasOwnerTaskAccess() &&
+            guestSessionManager.authorize(GuestOperation.EXECUTE_AGENT_TOOL).decision == GuestDecision.NO_ACTIVE_SESSION) {
+            "Unlock the NOUS owner session before connecting to or delegating work to an external agent."
+        }
+    }
     fun currentOwnerSessionId(): String = ownerSessionIdProvider()
 
     /**
