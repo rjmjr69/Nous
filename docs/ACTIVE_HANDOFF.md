@@ -730,3 +730,17 @@ Live PR #281 head at research time: 10976ee458ee5da6c323a2ca9b7cc185a15a533c. Op
 
 ### Existing research subsystem reuse correction
 A source-tree read of the PR branch confirmed existing ResearchSourceIntelligence, ResearchWorkspacePolicy, WebSearchHelper, ResearchWorkspaceScreen and registered research-source tool. It already performs bounded user-initiated HTTPS capture with private/reserved DNS rejection, DNS pinning, bounded response/time, redirect revalidation and URL/time/hash provenance. Do not duplicate it. The discovery increment is typed catalog/feed ingestion and search-engine discovery; reuse existing source capture and provenance only after contract review. Retrieval is not search and is not independent verification. The updated architecture boundary is in EXTERNAL_CAPABILITY_SOURCES_RESEARCH_2026-12-21.md.
+
+
+## 2026-12-21 — Jarvis Connected Agents GUI integration
+
+**Current implementation PR:** [#283](https://github.com/rjmjr69/Nous/pull/283)  
+**Branch:** `feature/jarvis-connected-agent-ui-20261221`  
+**Code head at milestone:** `95b513ce24b08ac38de97f40004d4ac1fc85a29b`  
+**Base:** `feature/unified-capability-catalog-20261216` (PR #210 integration line).
+
+The existing A2A owner-paired transport, encrypted journal and host-owned coordinator are now connected to the existing More > Agents destination. Work Center Jarvis Execution card links to it. Owner flow supports public HTTPS Agent Card discovery, review, exact-card pairing/revocation, explicit task submission, remote journal listing, and one-use consent for status/cancel. Guest and locked sessions remain blocked. Only explicitly displayed task text is sent; no history/files/contacts/location. Unknown outcomes are never automatically replayed; remote output is not independently verified. Pairing/journal disk operations now run on Dispatchers.IO, and coroutine cancellation is propagated.
+
+Earlier Full/Lite CI run 50921924726 failed on PR #281 because MainActivity omitted Work Center's required `onOpenAgents` callback and SignalLoomWorkCenter lacked `background` and `Brush` imports. Those integration omissions are corrected on the combined PR #283 branch. The PR was retargeted to PR #210's integration branch to activate the repository's existing Android CI branch filter. Exact-head Android CI run 50923421731 and Docs hygiene run 50923421970 were in progress/queued at the time of this handoff update. Do not report success until both complete on the final head.
+
+**Still open:** final Full/Lite tests, lint, R8, APK/SBOM/OSV, process-death/no-replay, device tests, artifact/hash/signing checks, progress/streaming UI, artifact retrieval and independent remote-output verification. Chat dispatch is not yet wired to A2A; do not make remote execution a generic model-callable tool. Preserve Build380; no install/overwrite until signing continuity or side-by-side preview is proven. PR #210 retains its separate human review/approval gate. Detailed milestone: [JARVIS_CONNECTED_AGENTS_GUI_MILESTONE_2026-12-21.md](JARVIS_CONNECTED_AGENTS_GUI_MILESTONE_2026-12-21.md).
