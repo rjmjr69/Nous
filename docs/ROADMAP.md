@@ -1,3 +1,13 @@
+## 2026-12-21 — Final Build395 review-remediation checkpoint
+
+- Fixed the exact-head Kotlin compile failure in `ProviderSettingsSection`: `localFallbackEnabled` is now included in `ProviderSettingsBindings`, delegated in the composable, and passed from the owning state.
+- Hardened model replacement so a previously rejected candidate is not treated as the known-good rollback file. The stale rejected bytes and marker are removed before replacement; a new starter candidate is marked pending after the previous accepted file is safely backed up and before the new bytes become the target.
+- Added a regression test for replacing a rejected candidate without preserving it as the previous model.
+- The preceding exact-head run failed compilation at `MainActivity.kt:1553` because the binding was missing. That run is superseded; final-head Full/Lite, process-death, docs hygiene, continuity and release-workflow checks must be verified after this checkpoint.
+- PR #280 is the consolidated main-target candidate; PR #279, #276, #245 and #244 are predecessor branches and must not be merged separately. Preserve Build380 and do not claim device acceptance or production signing.
+
+---
+
 ## 2026-12-21 — Build395 review remediation stack (PR #280)
 
 **Status:** Source fixes committed; PR #280 is the consolidated main-target candidate, ready for review.  
