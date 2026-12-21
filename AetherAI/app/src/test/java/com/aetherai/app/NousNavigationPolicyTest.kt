@@ -10,12 +10,13 @@ class NousNavigationPolicyTest {
     }
 
     @Test fun secondaryDestinationsRemainReachable() {
-        assertEquals(listOf("Research", "Tools", "Explore", "History", "Work Center"), NousNavigationPolicy.overflowTabs)
+        assertEquals(listOf("Research", "Tools", "Explore", "History", "Work Center", "Agents"), NousNavigationPolicy.overflowTabs)
         assertTrue(NousNavigationPolicy.isKnownDestination("Research"))
         assertTrue(NousNavigationPolicy.isKnownDestination("Tools"))
         assertTrue(NousNavigationPolicy.isKnownDestination("Explore"))
         assertTrue(NousNavigationPolicy.isKnownDestination("History"))
         assertTrue(NousNavigationPolicy.isKnownDestination("Work Center"))
+        assertTrue(NousNavigationPolicy.isKnownDestination("Agents"))
     }
 
     @Test fun overflowIsSelectedForSecondaryDestinations() {
@@ -24,6 +25,7 @@ class NousNavigationPolicyTest {
         assertTrue(NousNavigationPolicy.isOverflowSelected("Explore"))
         assertTrue(NousNavigationPolicy.isOverflowSelected("History"))
         assertTrue(NousNavigationPolicy.isOverflowSelected("Work Center"))
+        assertTrue(NousNavigationPolicy.isOverflowSelected("Agents"))
         assertFalse(NousNavigationPolicy.isOverflowSelected("Chat"))
         assertFalse(NousNavigationPolicy.isOverflowSelected("Tasks"))
         assertFalse(NousNavigationPolicy.isOverflowSelected("Unknown"))
