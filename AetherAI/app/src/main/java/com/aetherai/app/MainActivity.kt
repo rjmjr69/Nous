@@ -1848,6 +1848,10 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                 "NOUS uses FreeAI's device authorization, tests the connection, and stores the credential in Android Keystore-backed encrypted storage. Only FreeAI's documented :free models are eligible; paid model IDs are rejected by Free Only routing.",
                 color = Muted, fontSize = 11.sp, lineHeight = 15.sp
             )
+            Text(
+                "Privacy warning: FreeAI routes prompts to third-party model providers. Those providers may receive your prompts and outputs, and some may retain or use inputs for training. Do not send passwords, private keys, sensitive personal information, or confidential material unless you have verified the selected provider's data terms.",
+                color = Color(0xFFFBBF24), fontSize = 11.sp, lineHeight = 15.sp
+            )
         }
 
         if (currentSpec.id == "pollinations") {
