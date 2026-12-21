@@ -758,3 +758,8 @@ Exact-head Android CI run 50923854288 on source head `95b1503332aaf230e737d75f38
 The workflow did not automatically retrigger for connector-authored follow-up commits. To obtain exact-head evidence without changing the integration PR base, create a temporary validation PR from the identical head SHA to `main`; this should trigger Android CI and the dedicated emulator process-death workflow. Close the validation-only PR after recording exact-head results. This does not authorize merge to main.
 
 The storage-I/O follow-up is separately tracked in draft PR #284 and must be integrated and revalidated after this GUI/test repair. PR #281 is a subset of the combined PR #283 and can be closed as superseded after validation. PR #210's human approval gate remains independent.
+
+
+## 2026-12-21 — Jarvis storage I/O hardening follow-up
+
+Follow-up branch `feature/jarvis-storage-io-final-20261221` removes synchronous encrypted A2A pairing/journal operations from Compose's main thread. Coordinator pairing verification, submission checkpoint, remote receipt persistence and refresh/cancel journal operations use Dispatchers.IO. Unknown-outcome persistence after failure/cancellation runs under NonCancellable + IO before cancellation is rethrown. Work Center journal counts load asynchronously in LaunchedEffect and remain hidden for guest/locked sessions. No journal content or remote data policy changed. Exact-head validation is pending after integration into PR #283. Details: [JARVIS_STORAGE_IO_HARDENING_2026-12-21.md](JARVIS_STORAGE_IO_HARDENING_2026-12-21.md).
