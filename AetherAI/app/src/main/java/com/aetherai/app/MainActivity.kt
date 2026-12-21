@@ -6992,7 +6992,8 @@ private fun NousApp(
                         onOpenResearch = { navigateToTab("Research") },
                         onOpenModels = { showSettings = true },
                         onOpenApprovals = { navigateToTab("Tasks") },
-                        onOpenNotes = { navigateToTab("Tasks") }
+                        onOpenNotes = { navigateToTab("Tasks") },
+                        onOpenAgents = { navigateToTab("Agents") }
                     )
                 }
                 "Research" -> ResearchWorkspaceScreen(
