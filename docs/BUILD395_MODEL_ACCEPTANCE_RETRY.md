@@ -1,3 +1,18 @@
+## 2026-12-21 — PR #279 promotion transaction ported to PR #280
+
+The PR #279 branch comparison exposed a crash-safe promotion state machine missing from the PR #280 fork. The essential behavior is now in PR #280, with additional safeguards:
+- A pending marker is persisted before either rename.
+- Marker values distinguish a pending replacement with a previous model from one with no previous model.
+- Startup recovery handles marker-only states as well as .previous backups.
+- Rollback removes the marker before consuming the backup, so a crash between those operations is recoverable on the next startup.
+- An incomplete/unknown marker with an existing target is not treated as proof of acceptance.
+- The smoke-only resolver accepts the exact managed candidate only after the final activation-rejected marker has been written.
+- Regression tests cover interrupted-before-rename, no-previous candidate recovery, retained backup, rejected candidate replacement, and exact pending candidate resolution.
+
+The current source checkpoint is de377a56a65ec33f7933ebdab66440040acf0e4d. Later documentation/ledger commits do not change source; all checks from earlier heads are stale and must be rerun on the final ledger head.
+
+---
+
 ## 2026-12-21 — Follow-up review hardening
 
 The exact-candidate smoke fix is now accompanied by cancellation-boundary recovery, rollback-marker recovery, and owner-access rollback. Additional cross-cutting repairs on the consolidated candidate:
