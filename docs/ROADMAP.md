@@ -4,7 +4,7 @@
 **PR:** https://github.com/rjmjr69/Nous/pull/279  
 **Branch:** `fix/build395-model-acceptance-retry`  
 **Code repair checkpoint:** `680a2928f5fe2ffa6d99635a32b51435574d0c37`  
-**Base:** `integration/build394-validation` at `91b28ac30a501ea30ac3659aa863a77febe9e6f4`
+**Base:** `main` at `40a2357c6f42c8086fbd89515502a6fa19c1250c` (PR #279 is now the consolidated main-target candidate, including the previous PR #276 ancestry).
 
 - Owner explicitly authorized repairs and branch consolidation on 2026-12-21.
 - Fixed the first-run setup lifecycle: choosing Download or launching the import picker no longer sets the persistent handled flag; successful activation or explicit owner dismissal/provider choice does.
