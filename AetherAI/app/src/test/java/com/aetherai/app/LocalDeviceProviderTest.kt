@@ -141,6 +141,20 @@ class LocalDeviceProviderTest {
         ))
     }
     @Test
+    fun starterModelSourceIsPinnedToReviewedImmutableRevisionAndIntegrityMetadata() {
+        assertTrue(LocalDeviceProvider.STARTER_MODEL_DOWNLOAD_URL.contains(
+            "/resolve/677c3daa175e7950962460ef052355a7f92e3049/"
+        ))
+        assertTrue(LocalDeviceProvider.STARTER_MODEL_DOWNLOAD_URL.endsWith("?download=true"))
+        assertEquals(
+            "2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139",
+            LocalDeviceProvider.STARTER_MODEL_SHA256
+        )
+        assertEquals(347_251_840L, LocalDeviceProvider.STARTER_MODEL_SIZE_BYTES)
+        assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "us.aws.cdn.hf.co", 443))
+    }
+
+    @Test
     fun starterModelDownloadRedirectsRequireApprovedHttpsHostsAndPorts() {
         assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "huggingface.co", -1))
         assertTrue(LocalDeviceProvider.isStarterModelRedirectAllowed("https", "huggingface.co", 443))
