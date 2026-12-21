@@ -52,7 +52,7 @@ class A2aTaskClientTest {
         gate = OwnerDataAccessGate().apply { ownerUnlocked = true }
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
-                val body = JSONObject(request.body.readUtf8())
+                val body = JSONObject(request.body!!.utf8())
                 val method = body.optString("method")
                 val params = body.optJSONObject("params") ?: JSONObject()
                 val taskId = params.optString("id").ifBlank { "remote-task-1" }
@@ -117,7 +117,7 @@ class A2aTaskClientTest {
             profile, "Research this public topic", true, bearerToken = "approved-token"
         )
         val request = server.takeRequest(1, TimeUnit.SECONDS)
-        val body = JSONObject(request!!.body.readUtf8())
+        val body = JSONObject(request!!.body!!.utf8())
         val params = body.getJSONObject("params")
         val message = params.getJSONObject("message")
 
@@ -139,12 +139,12 @@ class A2aTaskClientTest {
         val taskClient = A2aTaskClient(gate, store, client)
         val fetched = taskClient.getTask(profile, "task-42", true)
         val getRequest = server.takeRequest(1, TimeUnit.SECONDS)!!
-        assertEquals("GetTask", JSONObject(getRequest.body.readUtf8()).getString("method"))
+        assertEquals("GetTask", JSONObject(getRequest.body!!.utf8()).getString("method"))
         assertEquals("task-42", fetched.taskId)
 
         val cancelled = taskClient.cancelTask(profile, "task-42", true)
         val cancelRequest = server.takeRequest(1, TimeUnit.SECONDS)!!
-        assertEquals("CancelTask", JSONObject(cancelRequest.body.readUtf8()).getString("method"))
+        assertEquals("CancelTask", JSONObject(cancelRequest.body!!.utf8()).getString("method"))
         assertEquals("TASK_STATE_CANCELED", cancelled.state)
     }
 
