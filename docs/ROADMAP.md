@@ -1,3 +1,7 @@
+## Build394 Header repair — 2026-12-21
+
+PR #277 (`fix/build394-header-declaration`) is Draft/open against `feature/build394-integrated`, base SHA `eb6cd8e5c57faf4c59e2b02a7ea546d1fffec87b`, head `7b7f121161f8fc305e791a6491d4f6dcfedcb259`. Header declaration restoration is committed and documented. Docs hygiene run **50715513133** passed on the exact head. Android Full/Lite CI and process-death validation have **not** run: the automatic workflows filter for `main` only, while this isolated PR targets the feature branch. The build workflow exposes manual `workflow_dispatch`; no dispatch action is available in this session. No APK exists from this repair. Keep unmerged; Build380 and `main` remain untouched.
+
 ## Build394 isolated Header repair — 2026-12-20/21
 
 A focused branch `fix/build394-header-declaration` was created from `eb6cd8e5c57faf4c59e2b02a7ea546d1fffec87b`. Commit `c525fbbdd184909c1fbe6c285eccc01b30c6d6b4` restores only the missing Header declaration prefix in `MainActivity.kt`; existing parameters and body are preserved. Source diff verified as one file. **Validation is pending**: no exact-head Android CI, process-death result or APK artifact is claimed. This branch is not merged. Build380 and `main` remain untouched. The separate hands-free model-download investigation must not be conflated with this compile repair.

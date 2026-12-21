@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-21T02:40:00Z",
+  "updated_at_utc": "2026-12-21T02:42:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -2267,13 +2267,34 @@
     "source_commit": "c525fbbdd184909c1fbe6c285eccc01b30c6d6b4",
     "source_path": "AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt",
     "scope": "Restore missing @Composable Header declaration and title parameter only; preserve all existing Header parameters and body.",
-    "status": "IMPLEMENTED_UNVALIDATED",
+    "status": "IMPLEMENTED_DOCS_HYGIENE_PASSED_BUILD_VALIDATION_PENDING",
     "exact_diff": "One source file; three missing declaration lines restored.",
     "build_validation": "PENDING",
     "process_death_validation": "PENDING",
     "apk_artifacts": "NONE",
     "merge_status": "NOT_MERGED",
     "device_acceptance": "NOT_TESTED",
-    "next_action": "Open a draft PR against feature/build394-integrated to run exact-head CI; inspect compiler, Full/Lite, docs and process-death results."
+    "next_action": "Run .github/workflows/build.yml manually via GitHub Actions workflow_dispatch on ref fix/build394-header-declaration; then run process-death validation on this exact SHA if workflow dispatch is available, or integrate only after exact-head evidence is obtained.",
+    "pr": {
+      "number": 277,
+      "url": "https://github.com/rjmjr69/Nous/pull/277",
+      "base": "feature/build394-integrated",
+      "base_sha": "eb6cd8e5c57faf4c59e2b02a7ea546d1fffec87b",
+      "head_sha": "7b7f121161f8fc305e791a6491d4f6dcfedcb259",
+      "status": "OPEN_DRAFT"
+    },
+    "docs_hygiene": {
+      "run_id": 50715513133,
+      "head_sha": "7b7f121161f8fc305e791a6491d4f6dcfedcb259",
+      "status": "SUCCESS"
+    },
+    "android_ci": {
+      "status": "NOT_TRIGGERED",
+      "reason": "build.yml pull_request and push filters target main only; this isolated PR targets feature/build394-integrated. The workflow_dispatch trigger is available but this agent has no GitHub Actions dispatch/write action."
+    },
+    "process_death": {
+      "status": "NOT_TRIGGERED",
+      "reason": "agent-process-death.yml push filter targets main only; this branch PR is not eligible."
+    }
   }
 }

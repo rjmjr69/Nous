@@ -1,3 +1,30 @@
+## Build394 Header repair — exact branch checkpoint — 2026-12-21
+
+**PR #277:** https://github.com/rjmjr69/Nous/pull/277 (Draft / open)  
+**Branch:** `fix/build394-header-declaration`  
+**Base:** `feature/build394-integrated` at `eb6cd8e5c57faf4c59e2b02a7ea546d1fffec87b`  
+**Current head:** `7b7f121161f8fc305e791a6491d4f6dcfedcb259`  
+**Source repair commit:** `c525fbbdd184909c1fbe6c285eccc01b30c6d6b4`  
+**Documentation checkpoint:** `7b7f121161f8fc305e791a6491d4f6dcfedcb259`
+
+### Verified
+- Header declaration prefix restored in `MainActivity.kt`; existing `onSettings`, optional parameters, callbacks and body preserved.
+- The source repair commit changed only `MainActivity.kt`; subsequent commit records the work in `docs/agent-state.json`, this handoff and `docs/ROADMAP.md`.
+- PR #277 is open, Draft, unmerged, and targets `feature/build394-integrated`; it does not touch `main` or Build380.
+- Docs hygiene run **50715513133** passed on exact head `7b7f121161f8fc305e791a6491d4f6dcfedcb259`.
+- No Android Full/Lite CI, process-death result or APK artifact is claimed.
+
+### CI trigger limitation
+- `.github/workflows/build.yml` has `workflow_dispatch`, but its automatic push and pull_request branch filters target `main` only. PR #277 targets `feature/build394-integrated`, so Android CI did not auto-trigger.
+- `.github/workflows/agent-process-death.yml` automatic push trigger also targets `main`; it did not run for this feature-branch PR.
+- No available connected GitHub action in this session can dispatch a workflow. Do not misrepresent the passing docs check as a build.
+- Owner action if desired: GitHub mobile → Actions → “NOUS Android CI — committed source” → Run workflow → select ref `fix/build394-header-declaration` → Run workflow. Verify the run's source SHA is exactly `7b7f121161f8fc305e791a6491d4f6dcfedcb259`. The process-death workflow can be separately dispatched only if it exposes workflow_dispatch; inspect its trigger first.
+
+### Next exact action
+Obtain exact-head Android Full/Lite validation on `7b7f121161f8fc305e791a6491d4f6dcfedcb259`; inspect compiler/test/lint/R8/APK/SBOM/OSV results. Keep PR #277 Draft/unmerged until build and applicable process-death evidence are complete. Do not install over or uninstall Build380. Continue the separate hands-free setup regression investigation independently.
+
+---
+
 ## Isolated Build394 Header repair — 2026-12-20/21
 
 **Branch:** `fix/build394-header-declaration`  
