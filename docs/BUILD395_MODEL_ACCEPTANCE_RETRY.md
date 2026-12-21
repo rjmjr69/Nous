@@ -36,6 +36,14 @@ The previous flow persisted the first-run prompt as handled when the owner selec
 - Owner access gate, Free Only policy, provider routing, credentials, permissions, signing and secrets unchanged.
 - Build380 and `main` untouched.
 
+## Starter model source verification (2026-12-21)
+
+- Artifact: `qwen3_0.6b_nothink_q4_block32_ekv1280.litertlm` from `litert-community/Qwen3-0.6B-int4`.
+- Immutable Hugging Face file revision: `677c3daa175e7950962460ef052355a7f92e3049`; the app URL is now pinned to that revision rather than the mutable `main` branch.
+- Upstream file metadata: 347,251,840 bytes; SHA-256 `2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139`; Apache-2.0 license.
+- Live redirect check returned HTTPS 302 to `us.aws.cdn.hf.co`, then HTTP 200 with matching content length and `x-linked-etag` SHA-256. That final host is in the app's allowlist and covered by a unit test.
+- Upstream model card documents a chat-template incompatibility for the separate thinking variant on LiteRT-LM 0.18+; NOUS selects the distinct `nothink` artifact. This distinction does **not** replace the required on-device smoke-inference acceptance test. No Galaxy S23 runtime acceptance is claimed yet.
+
 ## Verification and remaining acceptance
 
 No exact-head CI or artifact is claimed in this record. PR #279 must pass Full/Lite compilation and tests, lint, R8, APK size, SBOM/OSV, process-death, docs hygiene and continuity on its final head. Independent review must inspect the final diff. Galaxy S23 acceptance remains separate and must not overwrite or uninstall Build380.
