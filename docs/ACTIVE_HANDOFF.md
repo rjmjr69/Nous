@@ -1,3 +1,10 @@
+## 2026-12-21 — FreeAI NOUS GUI Builder delegation brief
+
+- Added `docs/FREEAI_NOUS_GUI_BUILDER_AGENT.md` (commit `063c187d568406f3c125996adf6110439dd004b3`) with FreeAI launch steps, exact repository/base-branch expectations, an isolated GUI-builder task prompt, relevant tools/add-ons guidance, protected-scope boundaries, verification gates, and required draft-PR deliverables.
+- FreeAI official site documents a GitHub-connected cloud sandbox, repository edits, test execution and live previews; FreeAI agent setup also describes project/task workflows. This does not prove the user's GitHub connection is active or that an agent task has been created.
+- ChatGPT has no authenticated FreeAI account/browser session in this environment, so it cannot inspect the user's connected-repository list, instantiate the FreeAI task, enable account add-ons, or verify GitHub authorization. Owner must launch the documented task in FreeAI. Do not claim external agent activation before a FreeAI task ID / sandbox / branch / PR is returned.
+- GUI task is isolated to `freeai/gui-builder-build395`, based on `integration/build394-validation`; draft PR must target integration branch, never main. Preserve Build380 and all security/signing/permission/provider policies.
+
 ## 2026-12-21 — Build395 FreeAI metadata test correction
 
 - Exact-head Android CI at `e29ccf25f047451d80af70b6ebc1ba1a48ce7c6b` failed in `ProviderAccountLinkerTest.allBuiltInProvidersHaveAuthMetadata`: the legacy catch-all test branch assumed every non-keyless/non-OAuth provider used WEB_SSO_CONSOLE, but FreeAI is correctly DEVICE_CODE.
