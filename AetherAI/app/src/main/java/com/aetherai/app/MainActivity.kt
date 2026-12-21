@@ -2046,7 +2046,7 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
         }
 
         if (authMeta.supportMode != ProviderAuthSupportMode.API_KEY_ONLY &&
-            authMeta.supportMode != ProviderAuthSupportMode.DEVICE_CODE) {
+            currentSpec.id != "freeai") {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedButton(
                     onClick = {
