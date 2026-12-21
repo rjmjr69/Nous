@@ -23,8 +23,8 @@ import org.json.JSONObject
 /**
  * Bounded A2A 1.0 JSON-RPC task transport.
  *
- * This is deliberately not a generic tool runner. A host caller must present the exact
- * owner-approved Agent Card fingerprint and a fresh data-egress approval for every operation.
+ * This is deliberately not a generic tool runner. A host caller must have an exact encrypted
+ * owner-paired Agent Card profile and a fresh data-egress approval for every operation.
  * It sends only the explicit task text; no chat history, files, location, or credentials are
  * inferred or attached. Remote output remains untrusted and is never treated as verified work.
  */
@@ -62,7 +62,7 @@ class A2aTaskClient(
         dataEgressApproved: Boolean,
         bearerToken: String? = null
     ): A2aRemoteTaskSnapshot {
-        validateAuthorization(profile, approvedCardSha256, dataEgressApproved, bearerToken)
+        validateAuthorization(profile, dataEgressApproved, bearerToken)
         A2aTaskProtocolPolicy.requireValidTaskId(taskId)
         val params = JSONObject().put("id", taskId).put("historyLength", 10)
         val response = call(profile, "GetTask", params, UUID.randomUUID().toString(), bearerToken)
@@ -71,12 +71,11 @@ class A2aTaskClient(
 
     suspend fun cancelTask(
         profile: A2aAgentCardPolicy.AgentCardProfile,
-        approvedCardSha256: String,
         taskId: String,
         dataEgressApproved: Boolean,
         bearerToken: String? = null
     ): A2aRemoteTaskSnapshot {
-        validateAuthorization(profile, approvedCardSha256, dataEgressApproved, bearerToken)
+        validateAuthorization(profile, dataEgressApproved, bearerToken)
         A2aTaskProtocolPolicy.requireValidTaskId(taskId)
         val params = JSONObject().put("id", taskId)
         val response = call(profile, "CancelTask", params, UUID.randomUUID().toString(), bearerToken)
