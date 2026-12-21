@@ -175,6 +175,13 @@ internal fun promoteVerifiedModelFile(
     val parent = target.parentFile ?: return false
     val backup = File(parent, "${target.name}.previous")
     val marker = File(target.absolutePath + MODEL_ACTIVATION_REJECTED_SUFFIX)
+
+    // A prior rejected candidate is not a known-good rollback target. Remove it before
+    // beginning a new promotion rather than accidentally restoring it as accepted.
+    if (marker.exists() && !backup.exists()) {
+        if (target.exists() && !target.delete()) return false
+        if (!marker.delete()) return false
+    }
     val hadPrevious = target.exists()
 
     if (retainPreviousUntilAcceptance) {
