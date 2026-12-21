@@ -10558,7 +10558,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             } catch (activationFailure: CancellationException) {
                                 // A downloaded candidate that never passed smoke inference must
                                 // not be rediscovered as an accepted model after restart.
-                                LocalDeviceProvider.markModelActivationRejected(java.io.File(info.absolutePath))
+                                LocalDeviceProvider.rejectModelActivationAndRestorePrevious(java.io.File(info.absolutePath))
                                 kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
                                     runCatching { LocalEngineHolder.unloadAndWait(info.absolutePath) }
                                 }
@@ -10567,7 +10567,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             } catch (activationFailure: Exception) {
                                 // A failed smoke inference must remain outside model inventory
                                 // and all automatic path resolution, not merely unload from RAM.
-                                LocalDeviceProvider.markModelActivationRejected(java.io.File(info.absolutePath))
+                                LocalDeviceProvider.rejectModelActivationAndRestorePrevious(java.io.File(info.absolutePath))
                                 kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
                                     runCatching { LocalEngineHolder.unloadAndWait(info.absolutePath) }
                                 }
