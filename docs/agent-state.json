@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-21T14:26:26.584Z",
+  "updated_at_utc": "2026-12-21T14:29:45.396Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -49,32 +49,32 @@
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV",
         "status": "unverified",
-        "head_sha": "072a5374cf31eeb4fed948bb66c8354e9a9429b1"
+        "head_sha": "454dab557d169340460993d9e11cbf0e58351853"
       },
       {
         "name": "Process-death/no-replay and model-promotion recovery",
         "status": "unverified",
-        "head_sha": "072a5374cf31eeb4fed948bb66c8354e9a9429b1"
+        "head_sha": "454dab557d169340460993d9e11cbf0e58351853"
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "head_sha": "072a5374cf31eeb4fed948bb66c8354e9a9429b1"
+        "head_sha": "454dab557d169340460993d9e11cbf0e58351853"
       },
       {
         "name": "Agent continuity",
         "status": "unverified",
-        "head_sha": "072a5374cf31eeb4fed948bb66c8354e9a9429b1"
+        "head_sha": "454dab557d169340460993d9e11cbf0e58351853"
       },
       {
         "name": "Release workflow identity validation",
         "status": "unverified",
-        "head_sha": "072a5374cf31eeb4fed948bb66c8354e9a9429b1"
+        "head_sha": "454dab557d169340460993d9e11cbf0e58351853"
       },
       {
         "name": "Independent review",
         "status": "unverified",
-        "head_sha": "072a5374cf31eeb4fed948bb66c8354e9a9429b1"
+        "head_sha": "454dab557d169340460993d9e11cbf0e58351853"
       }
     ],
     "owner_gates": [
@@ -83,11 +83,11 @@
       "No Galaxy S23 acceptance is claimed until the owner tests the exact APK SHA.",
       "Keep Free Only, owner authorization, metered-data consent, provider credentials, signing and secrets unchanged."
     ],
-    "next_action": "Final source checkpoint repairs the missing localFallbackEnabled binding and prevents rejected candidates from being retained as rollback sources. The preceding exact-head Android CI failed at MainActivity.kt:1553; validate the corrected final source SHA through Full/Lite, process-death, docs hygiene, continuity and release-workflow checks; obtain independent review before merge.",
-    "code_head_before_ledger_commit": "072a5374cf31eeb4fed948bb66c8354e9a9429b1",
-    "head_sha": "072a5374cf31eeb4fed948bb66c8354e9a9429b1",
+    "next_action": "Final source checkpoint adds the FreeAI third-party model-provider data-handling/training disclosure, in addition to the provider-settings binding fix and rejected-candidate replacement guard. Validate this exact source head through Full/Lite, process-death, docs hygiene, continuity and release-workflow checks; obtain independent review and required approval before merge.",
+    "code_head_before_ledger_commit": "454dab557d169340460993d9e11cbf0e58351853",
+    "head_sha": "454dab557d169340460993d9e11cbf0e58351853",
     "ahead_behind": {
-      "ahead": 348,
+      "ahead": 353,
       "behind": 0
     }
   },
@@ -491,7 +491,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Final source checkpoint repairs the missing localFallbackEnabled binding and prevents rejected candidates from being retained as rollback sources. The preceding exact-head Android CI failed at MainActivity.kt:1553; validate the corrected final source SHA through Full/Lite, process-death, docs hygiene, continuity and release-workflow checks; obtain independent review before merge.",
+  "next_action": "Final source checkpoint adds the FreeAI third-party model-provider data-handling/training disclosure, in addition to the provider-settings binding fix and rejected-candidate replacement guard. Validate this exact source head through Full/Lite, process-death, docs hygiene, continuity and release-workflow checks; obtain independent review and required approval before merge.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
