@@ -41,3 +41,8 @@ Added a Robolectric/MockWebServer regression test that starts an approved A2A su
 The Connected Agents screen now applies the copied chat draft only after owner unlock. If opened while locked or as a guest, the draft is cleared; when the owner unlocks for the first time in that screen session, the bounded draft is applied once for review. A later lock clears it and does not silently repopulate it after unlock. This preserves the user-visible review-only handoff without leaving owner draft text in a locked/guest UI state.
 
 The initial Compose state for the task text is now empty; the copied chat draft is applied only from the owner-unlocked LaunchedEffect. This prevents the draft from residing in the screen state at all while the screen first renders locked/guest content.
+
+
+## Process-death evidence interpretation — run 50925678073
+
+The exact-head emulator workflow passed on `bee8fe3a27a59a0433e31d84e6456c9111067c29`. It ran the Lite debug host probe, force-stopped the entire app process, then launched a fresh process and attempted the same consequential task/step. The second probe returned `status=UNAVAILABLE`, while `handler_count=1` and `review_count=1` remained unchanged. Its `replay=true` field means the duplicate attempt was detected as a replay; it did not execute the handler a second time. This validates the existing host agent task replay guard across process death. It is not a dedicated process-death test of the new A2A remote-task journal; that journal's recovery behavior is covered by its unit tests, and the new cancellation-persistence test still needs exact-head Full/Lite CI.
