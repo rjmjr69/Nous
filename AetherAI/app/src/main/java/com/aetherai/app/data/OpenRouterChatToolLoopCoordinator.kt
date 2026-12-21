@@ -102,7 +102,7 @@ class OpenRouterChatToolLoopCoordinator(
                 }
                 return OpenRouterToolLoopResult(
                     lastProviderId, lastEvent, rounds, callsExecuted, reason
-                )
+                , toolTrace.toList())
             }
 
             var completed: StreamRouteEvent? = null
@@ -118,18 +118,18 @@ class OpenRouterChatToolLoopCoordinator(
             val finalEvent = completed ?: return OpenRouterToolLoopResult(
                 lastProviderId, lastEvent, rounds, callsExecuted,
                 "The provider stream ended before a final response was received."
-            )
+            , toolTrace.toList())
             if (pinnedToolRoute != null) {
                 val pinned = pinnedToolRoute ?: return OpenRouterToolLoopResult(
                     lastProviderId, lastEvent, rounds, callsExecuted,
                     "The exact tool transcript route was lost. Execution was stopped."
-                )
+                , toolTrace.toList())
                 val actualModel = finalEvent.actualModelId.takeIf { it.isNotBlank() } ?: finalEvent.modelId
                 if (finalEvent.providerId != pinned.providerId || actualModel != pinned.model) {
                     return OpenRouterToolLoopResult(
                         lastProviderId, lastEvent, rounds, callsExecuted,
                         "The provider/model changed during a tool transcript. NOUS stopped to protect reasoning integrity."
-                    )
+                    , toolTrace.toList())
                 }
             }
             val calls = finalEvent.toolCalls
@@ -140,13 +140,13 @@ class OpenRouterChatToolLoopCoordinator(
                 return OpenRouterToolLoopResult(
                     lastProviderId, lastEvent, rounds, callsExecuted,
                     "The provider returned tool calls even though NOUS did not offer tools. The request was stopped safely."
-                )
+                , toolTrace.toList())
             }
             if (activeOptions.toolChoice == "none") {
                 return OpenRouterToolLoopResult(
                     lastProviderId, lastEvent, rounds, callsExecuted,
                     "The provider returned a tool call after NOUS disabled tool execution for the final response."
-                )
+                , toolTrace.toList())
             }
             if (pinnedToolRoute == null) {
                 val responseModel = finalEvent.actualModelId.takeIf { it.isNotBlank() } ?: finalEvent.modelId
@@ -155,14 +155,14 @@ class OpenRouterChatToolLoopCoordinator(
                 } ?: return OpenRouterToolLoopResult(
                     lastProviderId, lastEvent, rounds, callsExecuted,
                     "NOUS could not pin the exact OpenRouter model that issued the tool call. Execution was stopped."
-                )
+                , toolTrace.toList())
             }
             if (!finalEvent.reasoningDetailsComplete ||
                 finalEvent.reasoningDetailsJson?.contains("[REDACTED]") == true) {
                 return OpenRouterToolLoopResult(
                     lastProviderId, lastEvent, rounds, callsExecuted,
                     "The model's signed/encrypted reasoning details were incomplete. NOUS stopped before executing tools."
-                )
+                , toolTrace.toList())
             }
             if (calls.size > OpenRouterToolTranscript.MAX_CALLS_PER_TURN ||
                 calls.any { !it.id.matches(Regex("[A-Za-z0-9_-]{1,128}")) ||
@@ -172,20 +172,20 @@ class OpenRouterChatToolLoopCoordinator(
                 return OpenRouterToolLoopResult(
                     lastProviderId, lastEvent, rounds, callsExecuted,
                     "The provider returned a malformed or over-limit tool call. The request was stopped safely."
-                )
+                , toolTrace.toList())
             }
             val advertisedToolNames = activeOptions.toolDefinitions.map { it.name }.toSet()
             if (calls.any { it.name !in advertisedToolNames }) {
                 return OpenRouterToolLoopResult(
                     lastProviderId, lastEvent, rounds, callsExecuted,
                     "The provider requested a tool that was not advertised for this request. The call was blocked."
-                )
+                , toolTrace.toList())
             }
             if (calls.map { it.id }.toSet().size != calls.size || calls.any { it.id in usedCallIds }) {
                 return OpenRouterToolLoopResult(
                     lastProviderId, lastEvent, rounds, callsExecuted,
                     "The provider reused a tool-call ID. The request was stopped to protect transcript integrity."
-                )
+                , toolTrace.toList())
             }
 
             rounds += 1
