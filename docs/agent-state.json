@@ -3150,13 +3150,14 @@
     "milestone_doc": "docs/JARVIS_CONNECTED_AGENTS_GUI_MILESTONE_2026-12-21.md",
     "follow_up_branch": {
       "branch": "feature/jarvis-storage-io-final-20261221",
-      "head_sha": "d4976a9d6c8a9903a4b541f7c9d9ae1edef9410e",
-      "status": "OPEN_DRAFT_PR_286_MERGEABLE",
+      "head_sha": "e4515026132b675a9b11296be0cac40a68b80374",
+      "status": "OPEN_DRAFT_PR_286_WITH_CANCELLATION_REGRESSION",
       "changes": [
         "Coordinator pairing verification, submission checkpoint, remote receipt writes and refresh/cancel journal operations moved to Dispatchers.IO.",
         "Unknown-outcome journal write runs under NonCancellable + Dispatchers.IO before cancellation is rethrown.",
         "Work Center journal counts load asynchronously and are cleared for locked/guest sessions.",
-        "Restores the PR #210 integration branch filter in .github/workflows/build.yml so stacked follow-up PRs retain Full/Lite CI triggers."
+        "Restores the PR #210 integration branch filter in .github/workflows/build.yml so stacked follow-up PRs retain Full/Lite CI triggers.",
+        "Added a Robolectric/MockWebServer regression test that cancels a submission after the request reaches the server and verifies the encrypted journal durably records UNKNOWN_OUTCOME without replay."
       ],
       "research_doc": "docs/JARVIS_STORAGE_IO_HARDENING_2026-12-21.md",
       "validation": "Pending integration into PR #283 and exact-head Full/Lite/docs/process-death checks."
