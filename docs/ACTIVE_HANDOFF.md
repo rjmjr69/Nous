@@ -1,3 +1,10 @@
+## 2026-12-21 — Build395 FreeAI metadata test correction
+
+- Exact-head Android CI at `e29ccf25f047451d80af70b6ebc1ba1a48ce7c6b` failed in `ProviderAccountLinkerTest.allBuiltInProvidersHaveAuthMetadata`: the legacy catch-all test branch assumed every non-keyless/non-OAuth provider used WEB_SSO_CONSOLE, but FreeAI is correctly DEVICE_CODE.
+- Corrected the test to assert FreeAI's DEVICE_CODE mode, HTTPS approval URL, blank API-key portal, and device-authorization summary.
+- Test-only correction committed as `f39fa941610314697e29c0bec3645ed98447a842` on `integration/build394-validation`; new exact-head CI is required. Do not treat Build395 as build-passing or merge-ready until Full/Lite tests, lint, APK assembly and supply-chain checks pass.
+- Process-death recovery CI and Docs hygiene passed at `e29ccf25f047451d80af70b6ebc1ba1a48ce7c6b`; Android Full/Lite CI failed on the single metadata assertion. Build380 remains untouched; no signing or secret changes.
+
 ## FreeAI Build395 validation update — 2026-12-21
 
 - Official FreeAI connect-agent instructions were inspected directly. They confirm the device authorization endpoints already implemented in Build395, the 10-minute approval window, user-code comparison, token secrecy requirements, and the required test completion before reporting success.
