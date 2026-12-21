@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-21T13:43:25.015Z",
+  "updated_at_utc": "2026-12-21T13:44:35.612Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -18,7 +18,7 @@
       "docs/NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md",
       "docs/FREE_AI_DEVELOPMENT_ASSISTANCE.md"
     ],
-    "rule": "Resume the owner-authorized Build395 model acceptance repair on PR #279 at the latest live branch head. Preserve Build380. Run exact-head Full/Lite, process-death, docs hygiene and continuity; resolve independent review findings; merge the repair into integration/build394-validation only after gates pass, then revalidate the consolidated PR #276 candidate before mainline integration. Preserve the displaced PR #245 model recovery/security work and remaining GUI/security workstreams in the queue.",
+    "rule": "Resume the owner-authorized Build395 model acceptance repair on PR #279, now retargeted to main as the consolidated Build395 candidate. Preserve Build380. Run exact-head Full/Lite, process-death, docs hygiene and continuity; resolve independent review findings; merge only after gates pass. Preserve displaced PR #245 model recovery/security work and remaining GUI/security workstreams in the queue.",
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
@@ -39,11 +39,11 @@
     "pr": 279,
     "url": "https://github.com/rjmjr69/Nous/pull/279",
     "branch": "fix/build395-model-acceptance-retry",
-    "base": "integration/build394-validation",
-    "base_sha": "91b28ac30a501ea30ac3659aa863a77febe9e6f4",
+    "base": "main",
+    "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "code_repair_sha": "680a2928f5fe2ffa6d99635a32b51435574d0c37",
     "documentation_checkpoint_before_ledger_commit": "9134331e9b5c90a0d65563c5d6ba458529f8cd76",
-    "status": "IMPLEMENTED_VALIDATION_PENDING",
+    "status": "IMPLEMENTED_MAIN_TARGET_VALIDATION_PENDING",
     "purpose": "Repair Build395 first-run setup persistence and local-model runtime acceptance, retain/restore previous accepted model, and prevent failed candidates from entering model inventory or automatic routing.",
     "checks": [
       {
@@ -73,7 +73,7 @@
       "No Galaxy S23 acceptance is claimed until the owner tests the exact APK SHA.",
       "Keep Free Only, owner authorization, metered-data consent, provider credentials, signing and secrets unchanged."
     ],
-    "next_action": "Fetch the live PR #279 head after this ledger commit, freeze the branch, inspect exact-head Full/Lite, process-death, docs hygiene and continuity runs, and resolve failures before requesting independent review."
+    "next_action": "PR #279 is the consolidated main-target candidate, including the previous PR #276 ancestry. Convert it to ready for review after documentation is current; inspect exact-head Full/Lite, process-death, docs hygiene and continuity workflows; resolve review findings before merge."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -442,7 +442,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Continue PR #279: verify latest live head after this docs commit; inspect exact-head CI and process-death; fix failures; obtain fresh independent review; then merge into integration/build394-validation and revalidate PR #276.",
+  "next_action": "On PR #279's final live head, convert the draft to ready for review, inspect exact-head Full/Lite, process-death, docs hygiene and continuity checks, resolve failures and independent review findings, then merge the consolidated candidate if all required gates pass.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
