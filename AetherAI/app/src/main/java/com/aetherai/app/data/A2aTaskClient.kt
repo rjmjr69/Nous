@@ -40,9 +40,7 @@ class A2aTaskClient(
         bearerToken: String? = null
     ): A2aRemoteTaskSnapshot {
         validateAuthorization(profile, approvedCardSha256, dataEgressApproved, bearerToken)
-        require(text.isNotBlank() && text.length <= MAX_MESSAGE_CHARS) {
-            "Delegated task text is empty or exceeds the supported size."
-        }
+        A2aTaskProtocolPolicy.validateMessage(text)
         val messageId = UUID.randomUUID().toString()
         val requestId = UUID.randomUUID().toString()
         val params = JSONObject()
@@ -66,7 +64,7 @@ class A2aTaskClient(
         bearerToken: String? = null
     ): A2aRemoteTaskSnapshot {
         validateAuthorization(profile, approvedCardSha256, dataEgressApproved, bearerToken)
-        requireValidTaskId(taskId)
+        A2aTaskProtocolPolicy.requireValidTaskId(taskId)
         val params = JSONObject().put("id", taskId).put("historyLength", 10)
         val response = call(profile, "GetTask", params, UUID.randomUUID().toString(), bearerToken)
         return parseTask(response.getJSONObject("result"))
@@ -80,7 +78,7 @@ class A2aTaskClient(
         bearerToken: String? = null
     ): A2aRemoteTaskSnapshot {
         validateAuthorization(profile, approvedCardSha256, dataEgressApproved, bearerToken)
-        requireValidTaskId(taskId)
+        A2aTaskProtocolPolicy.requireValidTaskId(taskId)
         val params = JSONObject().put("id", taskId)
         val response = call(profile, "CancelTask", params, UUID.randomUUID().toString(), bearerToken)
         return parseTask(response.getJSONObject("result"))
@@ -129,12 +127,7 @@ class A2aTaskClient(
         bearerToken: String?
     ): JSONObject {
         val endpoint = profile.selectedInterface.url
-        val payload = JSONObject()
-            .put("jsonrpc", "2.0")
-            .put("id", requestId)
-            .put("method", method)
-            .put("params", params)
-            .toString()
+        val payload = A2aTaskProtocolPolicy.buildRequest(method, params, requestId).toString()
         val request = Request.Builder()
             .url(endpoint)
             .post(payload.toRequestBody(JSON_MEDIA_TYPE))
@@ -194,35 +187,22 @@ class A2aTaskClient(
 
     private fun parseTask(task: JSONObject): A2aRemoteTaskSnapshot {
         val id = task.optString("id").trim()
-        requireValidTaskId(id)
+        A2aTaskProtocolPolicy.requireValidTaskId(id)
         val contextId = task.optString("contextId").takeIf { it.isNotBlank() }
         val status = task.optJSONObject("status")
             ?: throw IOException("A2A task response is missing status.")
         val state = status.optString("state").trim()
-        require(state in TASK_STATES) { "A2A task returned an unknown state." }
+        require(A2aTaskProtocolPolicy.isKnownTaskState(state)) { "A2A task returned an unknown state." }
         val artifactCount = task.optJSONArray("artifacts")?.length() ?: 0
         require(artifactCount <= MAX_ARTIFACTS) { "A2A task returned too many artifacts." }
         return A2aRemoteTaskSnapshot(id, contextId, state, artifactCount)
     }
 
-    private fun requireValidTaskId(taskId: String) {
-        require(taskId.isNotBlank() && taskId.length <= 256 && taskId.none { it.isISOControl() }) {
-            "A2A task ID is invalid."
-        }
-    }
-
     companion object {
         private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
-        private const val MAX_MESSAGE_CHARS = 12_000
         private const val MAX_TOKEN_CHARS = 8_192
         private const val MAX_RESPONSE_BYTES = 256 * 1024
         private const val MAX_ARTIFACTS = 32
-        private val TASK_STATES = setOf(
-            "TASK_STATE_UNSPECIFIED", "TASK_STATE_SUBMITTED", "TASK_STATE_WORKING",
-            "TASK_STATE_COMPLETED", "TASK_STATE_FAILED", "TASK_STATE_CANCELED",
-            "TASK_STATE_INPUT_REQUIRED", "TASK_STATE_REJECTED", "TASK_STATE_AUTH_REQUIRED"
-        )
-
         internal fun secureClient(): OkHttpClient {
             val dns = Dns { hostname ->
                 NousEndpointDnsPolicy.validateResolvedAddresses(
@@ -259,5 +239,43 @@ private object MessageDigestCompat {
         val a = left.toByteArray(Charsets.US_ASCII)
         val b = right.toByteArray(Charsets.US_ASCII)
         return java.security.MessageDigest.isEqual(a, b)
+    }
+}
+
+/** Pure protocol validation shared by the transport and regression tests. */
+internal object A2aTaskProtocolPolicy {
+    private const val MAX_MESSAGE_CHARS = 12_000
+    private val METHODS = setOf("SendMessage", "GetTask", "CancelTask")
+    private val TASK_STATES = setOf(
+        "TASK_STATE_UNSPECIFIED", "TASK_STATE_SUBMITTED", "TASK_STATE_WORKING",
+        "TASK_STATE_COMPLETED", "TASK_STATE_FAILED", "TASK_STATE_CANCELED",
+        "TASK_STATE_INPUT_REQUIRED", "TASK_STATE_REJECTED", "TASK_STATE_AUTH_REQUIRED"
+    )
+
+    fun validateMessage(text: String) {
+        require(text.isNotBlank() && text.length <= MAX_MESSAGE_CHARS && text.none { it.isISOControl() && it != '\\n' && it != '\\t' }) {
+            "Delegated task text is empty, contains unsupported control characters, or exceeds the supported size."
+        }
+    }
+
+    fun isValidTaskId(taskId: String): Boolean =
+        taskId.isNotBlank() && taskId.length <= 256 && taskId.none { it.isISOControl() }
+
+    fun requireValidTaskId(taskId: String) {
+        require(isValidTaskId(taskId)) { "A2A task ID is invalid." }
+    }
+
+    fun isKnownTaskState(state: String): Boolean = state in TASK_STATES
+
+    fun buildRequest(method: String, params: JSONObject, requestId: String): JSONObject {
+        require(method in METHODS) { "Unsupported A2A method." }
+        require(requestId.isNotBlank() && requestId.length <= 128 && requestId.none { it.isISOControl() }) {
+            "A2A JSON-RPC request ID is invalid."
+        }
+        return JSONObject()
+            .put("jsonrpc", "2.0")
+            .put("id", requestId)
+            .put("method", method)
+            .put("params", params)
     }
 }
