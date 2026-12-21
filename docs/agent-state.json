@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-21T22:24:00.000Z",
+  "updated_at_utc": "2026-12-21T22:29:00.000Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -3067,9 +3067,9 @@
   "latest_owner_update": {
     "date": "2026-12-21",
     "pr": 281,
-    "branch_head": "13cf46482adf680c25197dd5eed4ac5f13165cb2",
-    "summary": "Continued Full/Lite first-run repair and added A2A 1.0 JSON-RPC task transport foundation: send/status/cancel with exact approved Agent Card fingerprint, owner-unlocked session, fresh per-call data-egress approval, public HTTPS/DNS validation, bounded payloads/deadlines, no redirects/proxy/cookies/retries, and no automatic replay. Added transport tests and updated plan/handoff/roadmap. Not yet integrated into chat/capability bridge or persistent task journal.",
-    "exact_head_validation": "Android CI run 50912900611 and docs hygiene run 50912900637 were triggered on SHA 232a5138d33e5827168b571b0ad3d5b1bcde8629; subsequent A2A transport source/tests/docs commits superseded that SHA and require fresh exact-head CI. Previous CI failure on 8198cf559c47ccb13454dcc11baac75e58d8ab59 was three Kotlin type mismatches in GeminiNanoProvider.checkAvailability; signature corrected to Int. Do not claim build acceptance until latest-head CI passes."
+    "branch_head": "f73c6072324aca16744601728a6b6b3843123f3a",
+    "summary": "Full/Lite first-run setup repair plus A2A interoperability foundation. Gemini Nano readiness check return type fixed to ML Kit Int status; A2ICore init exceptions route to Full setup/Lite guidance. Added encrypted A2aAgentPairingStore with explicit owner confirmation, exact card fingerprint/origin, owner-only verification/revocation, exact readback verification and corrupt-state fail-closed behavior. Added bounded A2A 1.0 JSON-RPC SendMessage/GetTask/CancelTask transport requiring owner unlock, persisted pairing and fresh per-call data-egress approval; sends only explicit text and does not replay unknown outcomes. Added pairing and transport tests. A2A not yet integrated into chat/bridge, durable remote task journal, streaming/artifacts/progress, or independent output verification.",
+    "exact_head_validation": "Earlier Full/Lite CI on 8198cf559c47ccb13454dcc11baac75e58d8ab59 failed with three FeatureStatus type mismatches, fixed by returning Int. All later CI runs were canceled by superseding commits. Exact final-head Full/Lite CI, docs hygiene and process-death/no-replay must run after final source/docs updates. Preserve Build380 signing and installation."
   },
   "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
   "handset_compatibility_research": {
