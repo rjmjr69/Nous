@@ -1,3 +1,9 @@
+## 2026-12-21 Full/Lite model setup repair
+
+Full first-run now offers optional local-model setup when LiteRT-LM is included and no local model exists; it reuses the pinned-SHA Qwen3 download, explicit network consent, and verified installation path. Lite now routes unsupported Gemini Nano/local-device failures to a clear Full-upgrade explanation while retaining online AI. Lite intentionally does not download model weights it cannot execute. New policy tests cover first-run and edition-specific routing. Exact-head CI and physical device validation remain pending; preserve Build380 signing continuity. Details: [MODEL_SETUP_REPAIR_2026-12-21.md](MODEL_SETUP_REPAIR_2026-12-21.md).
+
+---
+
 ## 2026-12-21 Jarvis bridge + review-remediation checkpoint
 
 Code head before this documentation sync: `4384e8c9556fa3b4bdac2a5f5e3ad28b34a2eca9` (582 commits ahead, 0 behind main). The active OpenRouter chat dispatcher now routes read-only proposals and the owner-approved encrypted-note workflow through the unified capability bridge. The host narrows resolver input to the exact registry-owned capability ID; fresh descriptor equality, built-in/native/device restrictions, owner/guest checks, validated arguments, trusted intent, caller dispatch authorization, checkpoint recording, approval and independent verification remain enforced.
