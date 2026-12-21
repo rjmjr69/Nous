@@ -138,7 +138,7 @@ class A2aAgentPairingStore(
             return false
         }
         UNVERIFIED_PREFERENCES.remove(preferences)
-        true
+        return true
     }
 
     private data class Pairing(
