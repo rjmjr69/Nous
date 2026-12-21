@@ -326,6 +326,33 @@ class LocalDeviceProviderTest {
     }
 
     @Test
+    fun failedActivationIsExcludedFromInventoryAndRoutingUntilA laterActivationIsAccepted() {
+        val context = org.robolectric.RuntimeEnvironment.getApplication()
+        val modelDirectory = File(context.filesDir, "models").apply { mkdirs() }
+        val candidate = File(modelDirectory, "retry-candidate.litertlm").apply {
+            writeBytes(ByteArray(2048) { 7 })
+        }
+        try {
+            assertTrue(LocalDeviceProvider.isModelActivationAccepted(candidate))
+            assertTrue(LocalDeviceProvider.listImportedModels(context).any { it.absolutePath == candidate.absolutePath })
+
+            assertTrue(LocalDeviceProvider.markModelActivationRejected(candidate))
+            assertFalse(LocalDeviceProvider.isModelActivationAccepted(candidate))
+            assertFalse(LocalDeviceProvider.listImportedModels(context).any { it.absolutePath == candidate.absolutePath })
+            assertNull(LocalDeviceProvider.resolveModelFilePath(context, candidate.absolutePath, "auto-local"))
+
+            // A retry that completes runtime smoke inference clears the rejection marker.
+            assertTrue(LocalDeviceProvider.markModelActivationAccepted(candidate))
+            assertTrue(LocalDeviceProvider.isModelActivationAccepted(candidate))
+            assertTrue(LocalDeviceProvider.listImportedModels(context).any { it.absolutePath == candidate.absolutePath })
+            assertEquals(candidate.absolutePath, LocalDeviceProvider.resolveModelFilePath(context, candidate.absolutePath, "auto-local"))
+        } finally {
+            File(candidate.absolutePath + ".activation-rejected").delete()
+            candidate.delete()
+        }
+    }
+
+    @Test
     fun modelFileOperationGateSerializesConcurrentFileOperations() = runBlocking {
         val gate = LocalModelFileOperationGate()
         val firstStarted = CompletableDeferred<Unit>()
