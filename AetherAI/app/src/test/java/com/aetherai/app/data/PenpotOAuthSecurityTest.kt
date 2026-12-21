@@ -19,6 +19,10 @@ class PenpotOAuthCallbackValidatorTest {
         expiresAtMillis = now + 600_000
     )
 
+    @Test fun redirectUriMatchesTheInstalledFullOrLiteVariant() {
+        assertEquals("${com.aetherai.app.BuildConfig.APPLICATION_ID}://oauth/callback", PenpotOAuthClientMetadata.REDIRECT_URI)
+    }
+
     @Test fun acceptsExactReverseDomainCallbackWithStateAndIssuer() {
         val callback = pending.redirectUri + "?code=one-time&state=${pending.state}&iss=${pending.issuer}"
         val result = PenpotOAuthCallbackValidator.validate(callback, pending, now)
