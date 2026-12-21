@@ -40,6 +40,12 @@ class OwnerLocalNoteStore(
         private const val MAX_PLAINTEXT_BYTES = 128 * 1024
         private const val MAX_CIPHERTEXT_CHARS = 200_000
 
+        /** Shared validation used before approval and again at the encrypted-storage boundary. */
+        fun isValidContent(title: String, body: String): Boolean =
+            title.isNotBlank() && body.isNotBlank() &&
+                title.length <= MAX_TITLE_CHARS && body.length <= MAX_BODY_CHARS &&
+                '\u0000' !in title && '\u0000' !in body
+
         fun create(context: Context): OwnerLocalNoteStore {
             val app = context.applicationContext
             return OwnerLocalNoteStore(
@@ -51,9 +57,9 @@ class OwnerLocalNoteStore(
 
     @Synchronized
     fun create(title: String, body: String): OwnerLocalNote? {
-        val safeTitle = title.trim().replace("\u0000", "").take(MAX_TITLE_CHARS)
-        val safeBody = body.trim().replace("\u0000", "").take(MAX_BODY_CHARS)
-        if (safeTitle.isBlank() || safeBody.isBlank() || title.length > MAX_TITLE_CHARS || body.length > MAX_BODY_CHARS) return null
+        if (!isValidContent(title, body)) return null
+        val safeTitle = title.trim()
+        val safeBody = body.trim()
         val current = readStrict() ?: return null
         if (current.size >= MAX_NOTES) return null
         val note = OwnerLocalNote(

@@ -160,6 +160,8 @@ dependencies {
     implementation("androidx.datastore:datastore-core:1.3.0")
     implementation("com.google.crypto.tink:tink-android:1.24.0")
     add("fullImplementation", "com.google.ai.edge.litertlm:litertlm-android:0.20.1")
+    testImplementation("com.squareup.okhttp3:mockwebserver3:5.5.1")
+    testImplementation("com.squareup.okhttp3:okhttp-tls:5.5.1")
     testImplementation("junit:junit:4.13.2")
     testImplementation("androidx.appfunctions:appfunctions-testing:1.0.0")
     testImplementation("org.robolectric:robolectric:4.18.1")

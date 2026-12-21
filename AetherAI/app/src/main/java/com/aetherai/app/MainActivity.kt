@@ -6001,7 +6001,7 @@ private fun NousApp(
                     MessageBubble(
                         message = m,
                         expandedWidth = chatFocusMode,
-                        textScale = responseTextScale,
+                        textScale = if (m.fromUser) 1f else responseTextScale,
                         onCopy = { copyText(m.text) },
                         onFeedback = { positive ->
                             if (!guestMode) {
@@ -6016,10 +6016,10 @@ private fun NousApp(
                         onCopyDiagnostics = {
                             copyText(buildString {
                                 appendLine("NOUS routing diagnostics")
-                                appendLine("Provider: ${m.providerName}")
+                                appendLine("Responding provider: ${m.providerName}")
                                 appendLine("Requested model: ${m.modelId}")
                                 appendLine("Actual model: ${m.actualModelId.ifBlank { "Not reported by provider" }}")
-                                appendLine("Serving provider: ${m.actualProviderName.ifBlank { m.providerName.ifBlank { "Not reported" } }}")
+                                appendLine("Actual serving provider: ${com.aetherai.app.data.ProviderAttributionFormatter.actualServingProvider(m.actualProviderName)}")
                                 if(m.requestId.isNotBlank()) appendLine("OpenRouter request ID: ${m.requestId}")
                                 appendLine("Token usage: prompt=${m.promptTokens ?: "unknown"}, completion=${m.completionTokens ?: "unknown"}, total=${m.totalTokens ?: "unknown"}")
                                 appendLine("Reported cost: ${m.costCredits.takeIf { it.isNotBlank() }?.let { "$it credits" } ?: "Not reported"}")

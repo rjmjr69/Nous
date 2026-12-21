@@ -1,7 +1,14 @@
 package com.aetherai.app.agent
 
 import android.content.Context
+import com.aetherai.app.data.ModelPreset
+import com.aetherai.app.data.AndroidCapabilityAccessSnapshotProvider
+import com.aetherai.app.data.AndroidCapabilityReadiness
+import com.aetherai.app.data.AndroidCapabilityReadinessResolver
+import com.aetherai.app.data.NousCapabilityId
+import com.aetherai.app.data.DeviceCapabilities
 import com.aetherai.app.data.OwnerAccessController
+import com.aetherai.app.data.ProviderSpec
 import com.aetherai.app.data.ProviderToolDefinition
 import com.aetherai.app.data.WebSearchHelper
 import com.aetherai.app.data.ProviderToolCall
@@ -30,6 +37,121 @@ class NousAgentToolRuntime private constructor(
 ) {
     fun currentOwnerSessionId(): String = ownerSessionIdProvider()
 
+    /**
+     * Reads live Android prerequisites for each registered NOUS capability at task time.
+     * This is descriptive only: it does not request permissions, open Settings, or grant authority.
+     */
+    fun androidCapabilityReadinessSnapshot(): List<AndroidCapabilityReadiness> {
+        val access = AndroidCapabilityAccessSnapshotProvider.snapshot(appContext)
+        return NousCapabilityId.values().map { capabilityId ->
+            AndroidCapabilityReadinessResolver.resolve(capabilityId, access)
+        }
+    }
+
+    /**
+     * Produces one host-owned, read-only capability view for planning and diagnostics.
+     * Snapshot creation performs no network discovery and grants no execution authority.
+     * MCP definitions must be supplied by a separate completed, owner-reviewed discovery flow.
+     */
+    fun capabilityCatalogSnapshot(
+        appFunctionsEnabled: Boolean = false,
+        mcpEntries: () -> Collection<McpCapabilityCatalogEntry> = { emptyList() },
+        configuredProviderModelIds: Map<String, Set<String>> = emptyMap(),
+        providerStateForModel: ((ProviderSpec, ModelPreset) -> CapabilityState)? = null
+    ): CapabilityCatalogSnapshot {
+        val owner = currentOwnerSessionId()
+        val ownerUnlocked = owner.isNotBlank() && hasOwnerTaskAccess()
+        val guestMode = guestSessionManager.authorize(GuestOperation.EXECUTE_AGENT_TOOL).decision !=
+            GuestDecision.NO_ACTIVE_SESSION
+        val appFunctionTools = {
+            val tools = registry.listTools()
+            val executableNames = tools.asSequence()
+                .filter { registry.isExecutableForOwner(it.name, owner) }
+                .map { it.name }
+                .toSet()
+            NousAppFunctionExposurePolicy.eligibleTools(
+                tools = tools,
+                explicitlyAllowlistedNames = AppFunctionCapabilityCatalogSource.DEFAULT_ALLOWLIST,
+                executableToolNames = executableNames,
+                sdkInt = android.os.Build.VERSION.SDK_INT,
+                ownerUnlocked = ownerUnlocked,
+                guestMode = guestMode,
+                featureEnabled = appFunctionsEnabled
+            )
+        }
+        val appFunctions = AppFunctionCapabilityCatalogSource(
+            eligibleTools = appFunctionTools,
+            isExposureAuthorized = {
+                appFunctionsEnabled && ownerUnlocked && !guestMode &&
+                    currentOwnerSessionId() == owner && hasOwnerTaskAccess()
+            }
+        )
+        return UnifiedCapabilityCatalog(
+            listOf(
+                AgentToolRegistryCapabilitySource(registry),
+                ProviderCatalogCapabilitySource(
+                    stateForModel = providerStateForModel,
+                    configuredModelIds = configuredProviderModelIds
+                ),
+                appFunctions,
+                McpCapabilityCatalogSource(mcpEntries)
+            )
+        ).snapshot()
+    }
+
+    /**
+     * Executes one exact catalog-selected built-in capability through the existing trusted task
+     * executor. The bridge re-resolves current metadata; this runtime supplies the owner gate and
+     * the app-owned approval inbox. The caller must independently verify the tool result.
+     */
+    suspend fun executeCapability(
+        requirement: CapabilityRequirement,
+        capabilityId: String,
+        arguments: Map<String, Any?>,
+        taskId: String,
+        stepId: String,
+        intent: String,
+        resultVerifier: AgentToolResultVerifier,
+        trustedIntent: AgentTrustedTaskIntent? = null,
+        onEvent: suspend (AgentExecutionEvent) -> Unit = {},
+        dispatchAuthorization: () -> Boolean = { true },
+        recordCheckpoints: Boolean = true
+    ): CapabilityExecutionOutcome {
+        val owner = currentOwnerSessionId().takeIf { hasOwnerTaskAccess() }.orEmpty()
+        val bridge = UnifiedCapabilityExecutionBridge(
+            catalogProvider = {
+                val snapshot = capabilityCatalogSnapshot()
+                // A provider proposal can request a registered name, but it cannot select or
+                // substitute a different catalog descriptor. The host narrows resolution to
+                // this exact registry-owned ID before the bridge performs its fresh validation.
+                snapshot.copy(capabilities = snapshot.capabilities.filter { it.id == capabilityId })
+            },
+            registry = registry,
+            taskExecutor = taskExecutor
+        )
+        return bridge.executeSelected(
+            requirement = requirement,
+            capabilityId = capabilityId,
+            arguments = arguments,
+            ownerSessionId = owner,
+            taskId = taskId,
+            stepId = stepId,
+            intent = intent,
+            approvalRequester = AgentApprovalRequester { request ->
+                if (owner.isBlank() || currentOwnerSessionId() != owner || !hasOwnerTaskAccess()) {
+                    null
+                } else {
+                    approvalInboxController.requestApproval(request, owner)
+                }
+            },
+            resultVerifier = resultVerifier,
+            trustedIntent = trustedIntent,
+            onEvent = onEvent,
+            dispatchAuthorization = dispatchAuthorization,
+            recordCheckpoints = recordCheckpoints
+        )
+    }
+
     val pendingApprovals: kotlinx.coroutines.flow.StateFlow<List<AgentApprovalRequest>>
         get() = approvalInboxController.pendingRequests
 
@@ -56,25 +178,39 @@ class NousAgentToolRuntime private constructor(
         if (!hasOwnerTaskAccess() || owner.isBlank()) {
             return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "An unlocked owner session is required.")
         }
-        if (title.isBlank() || title.length > OwnerLocalNoteStore.MAX_TITLE_CHARS ||
-            body.isBlank() || body.length > OwnerLocalNoteStore.MAX_BODY_CHARS) {
-            return AgentToolResult(AgentToolResultStatus.INVALID_ARGUMENTS, "A title and note body are required within the displayed length limits.")
+        if (!OwnerLocalNoteStore.isValidContent(title, body)) {
+            return AgentToolResult(
+                AgentToolResultStatus.INVALID_ARGUMENTS,
+                "A title and note body are required within the displayed length limits; NUL characters are not accepted."
+            )
         }
         val taskId = java.util.UUID.randomUUID().toString()
-        val intent = "Create a private NOUS note titled: \${title.trim().take(OwnerLocalNoteStore.MAX_TITLE_CHARS)}"
+        // Preserve the original explicit user request in the authorization envelope. The model-
+        // proposed title/body remain action arguments and are shown separately in the approval UI.
+        val intent = AgentLocalNoteIntentPolicy.trustedTaskIntent(trustedUserIntent, title)
         val trustedIntent = AgentTrustedTaskIntent.create(taskId, intent, owner)
             ?: return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "Could not bind this note request to the active owner session.")
         val arguments = mapOf("title" to title.trim(), "body" to body.trim(), "destination" to OwnerLocalNoteStore.DESTINATION_LABEL)
-        val plan = AgentTaskPlan(taskId, intent, listOf(
-            AgentTaskStep("create-note", "nous.notes.create", "Create one encrypted private note after owner approval.", arguments)
-        ))
-        val execution = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            taskExecutor.execute(
-                plan = plan,
-                ownerSessionId = owner,
-                approvalRequester = AgentApprovalRequester { request ->
-                    approvalInboxController.requestApproval(request, owner)
-                },
+        val noteSpec = registry.find("nous.notes.create")
+            ?: return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "The private-note capability is not registered.")
+        val requirement = CapabilityRequirement(
+            id = "chat.nous.notes.create",
+            goal = intent,
+            tags = noteSpec.capabilityTags.ifEmpty { setOf("notes") },
+            paidUseAuthorized = false,
+            requireLocalExecution = true,
+            allowedSources = setOf(CapabilitySource.BUILT_IN_TOOL),
+            maximumRisk = CapabilityRisk.LOCAL_WRITE,
+            maximumDataEgress = CapabilityDataEgress.LOCAL_ONLY
+        )
+        val outcome = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            executeCapability(
+                requirement = requirement,
+                capabilityId = "nous.notes.create",
+                arguments = arguments,
+                taskId = taskId,
+                stepId = "create-note",
+                intent = intent,
                 resultVerifier = AgentToolResultVerifier { step, result ->
                     if (step.toolName != "nous.notes.create" || result.status != AgentToolResultStatus.SUCCEEDED) {
                         false
@@ -89,6 +225,11 @@ class NousAgentToolRuntime private constructor(
                 trustedIntent = trustedIntent
             )
         }
+        val execution = outcome.execution
+            ?: return AgentToolResult(
+                if (outcome.resolution.kind == CapabilityResolutionKind.BLOCKED) AgentToolResultStatus.UNAVAILABLE else AgentToolResultStatus.FAILED,
+                outcome.refusalReason ?: "The private-note capability could not be executed."
+            )
         if (currentOwnerSessionId() != owner) {
             return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "Owner session changed before note verification completed.")
         }
@@ -249,20 +390,33 @@ class NousAgentToolRuntime private constructor(
         val taskId = java.util.UUID.randomUUID().toString()
         val intentLock = AgentTrustedTaskIntent.create(taskId, trustedUserIntent, expectedOwnerSessionId)
             ?: return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "Could not bind the original user intent to this task.")
-        val plan = AgentTaskPlan(taskId, trustedUserIntent, listOf(
-            AgentTaskStep("tool-1", call.name, "Run the app-registered read-only handler.", args)
-        ))
-        val execution = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            taskExecutor.execute(
-                plan, expectedOwnerSessionId,
-                AgentApprovalRequester { null },
-                AgentToolResultVerifier { step, result ->
+        val requirement = CapabilityRequirement(
+            id = "chat.${call.name}",
+            goal = spec.description,
+            tags = spec.capabilityTags.ifEmpty { setOf("tool") },
+            paidUseAuthorized = false,
+            requireLocalExecution = true,
+            allowedSources = setOf(CapabilitySource.BUILT_IN_TOOL),
+            maximumRisk = CapabilityRisk.READ_ONLY,
+            maximumDataEgress = CapabilityDataEgress.OWNER_DATA_ALLOWED
+        )
+        val outcome = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            executeCapability(
+                requirement = requirement,
+                capabilityId = call.name,
+                arguments = args,
+                taskId = taskId,
+                stepId = "tool-1",
+                intent = trustedUserIntent,
+                resultVerifier = AgentToolResultVerifier { step, result ->
                     if (result.status != AgentToolResultStatus.SUCCEEDED) false else when (step.toolName) {
                         "nous.web_search" -> (result.output["sourceUrl"] as? String)?.startsWith("https://", true) == true &&
                             !(result.output["summary"] as? String).isNullOrBlank()
                         "nous.fetch_source_preview" -> (result.output["finalUrl"] as? String)?.startsWith("https://", true) == true &&
                             !(result.output["excerpt"] as? String).isNullOrBlank() &&
                             (result.output["contentSha256"] as? String)?.matches(Regex("[a-fA-F0-9]{64}")) == true
+                        "nous.android.maps.open", "nous.android.dialer.open", "nous.android.clock.open" ->
+                            AndroidIntentCapabilityPolicy.isVerifiedLaunch(step.toolName, result)
                         else -> false
                     }
                 },
@@ -271,6 +425,11 @@ class NousAgentToolRuntime private constructor(
                 recordCheckpoints = recordOwnerCheckpoint
             )
         }
+        val execution = outcome.execution
+            ?: return AgentToolResult(
+                AgentToolResultStatus.UNAVAILABLE,
+                outcome.refusalReason ?: "The unified capability bridge refused this tool request."
+            )
         if (currentOwnerSessionId() != expectedOwnerSessionId)
             return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "Owner session changed while the tool was running.")
         val step = execution.stepResults.firstOrNull()
@@ -487,6 +646,13 @@ class NousAgentToolRuntime private constructor(
                         )
                     }
                 }
+            )
+
+            AndroidIntentCapabilityAdapter.register(
+                registry = registry,
+                openMapsSearch = { query -> DeviceCapabilities.openMapsSearch(appContext, query) },
+                openDialer = { number -> DeviceCapabilities.openDialer(appContext, number) },
+                openClock = { DeviceCapabilities.openClockApp(appContext) }
             )
 
             val approvalInbox = AgentApprovalInboxController(
