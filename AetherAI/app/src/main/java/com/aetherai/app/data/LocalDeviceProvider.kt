@@ -157,6 +157,13 @@ internal fun promoteVerifiedModelFile(
 
     val parent = target.parentFile ?: return false
     val backup = File(parent, "${target.name}.previous")
+    val rejectedMarker = File(target.absolutePath + MODEL_ACTIVATION_REJECTED_SUFFIX)
+    // A rejected candidate is never a valid rollback source. Remove stale rejected bytes
+    // and their marker before promoting a replacement (including a user-imported model).
+    if (rejectedMarker.exists() && !backup.exists()) {
+        if (target.exists() && !target.delete()) return false
+        if (!rejectedMarker.delete()) return false
+    }
     val hadPrevious = target.exists()
     if (hadPrevious && !target.renameTo(backup)) return false
     // Persist the pending marker after the old file is safely backed up but before the
