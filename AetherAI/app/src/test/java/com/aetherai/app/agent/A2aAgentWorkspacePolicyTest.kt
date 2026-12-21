@@ -6,6 +6,17 @@ import org.junit.Test
 
 class A2aAgentWorkspacePolicyTest {
     @Test
+    fun chatDraftPrefillPreservesTextWithinTheTaskLimit() {
+        assertTrue(A2aAgentWorkspacePolicy.initialTaskText("review this task") == "review this task")
+    }
+
+    @Test
+    fun chatDraftPrefillIsBoundedToTheMaximumTaskLength() {
+        val result = A2aAgentWorkspacePolicy.initialTaskText("x".repeat(A2aAgentWorkspacePolicy.MAX_TASK_TEXT_CHARS + 1))
+        assertTrue(result.length == A2aAgentWorkspacePolicy.MAX_TASK_TEXT_CHARS)
+    }
+
+    @Test
     fun remoteTaskActionRequiresOwnerSessionAndFreshConsent() {
         assertTrue(
             A2aAgentWorkspacePolicy.canPerformRemoteTaskAction(
