@@ -767,3 +767,7 @@ Follow-up branch `feature/jarvis-storage-io-final-20261221` removes synchronous 
 
 ### CI trigger preservation
 The storage-I/O follow-up also restores the integration branch filter in `.github/workflows/build.yml` (`feature/unified-capability-catalog-20261216`) so stacked PRs retain Full/Lite CI coverage. This resolves the single-commit divergence between PR #283 and its PR #210 base. The workflow change must be included in final exact-head validation.
+
+
+### Cancellation durability regression test
+Added a Robolectric/MockWebServer regression test that starts an approved A2A submission, waits until the request reaches the server, cancels the coroutine while the server withholds its response, and asserts the encrypted journal retains exactly one `UNKNOWN_OUTCOME` entry with no remote task ID and the explicit retry warning. This exercises the NonCancellable + IO checkpoint path; it does not replay or retry the remote request.
