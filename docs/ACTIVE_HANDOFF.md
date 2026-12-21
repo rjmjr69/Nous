@@ -4,12 +4,13 @@
 **Superseded predecessor:** https://github.com/rjmjr69/Nous/pull/279  
 **Consolidated main-target PR:** https://github.com/rjmjr69/Nous/pull/280  
 **Branch:** `fix/build395-review-findings`  
-**Code checkpoint:** `c15330448dec1ef30807463e0162cf868a153ceb`  
+**Code checkpoint:** `e59c099fd66fbb3dd18b8fe172aac5256210a5c3`  
 **Docs checkpoint before ledger commit:** `bc7df83ee06d1f56ae20bf8041a1b23d796db720`
 
 - Addressed verified CodeRabbit findings from the Build394/395 review: quoted JSON Cookie/Set-Cookie redaction, conversation copy truncation, New Chat during active reply, tool trace loss, Lite test package updater detection, release preview package/signing mismatch, Penpot callback variant mismatch, and Freebuff repository-write policy contradiction.
 - Also repaired local model recovery ordering, active-model deletion fallback state, starter initialization lease, HTTP cancellation disconnect timing, immediate unload status and a weak conversation persistence test.
 - FreeAI Auto JSON/SSE responses now retain the actual served model, provider when supplied, request ID and token usage; the connection UI already surfaces the external-provider privacy warning.
+- Starter Qwen3 no-think download is pinned to immutable Hugging Face revision `677c3daa175e7950962460ef052355a7f92e3049`; live redirect/size/SHA metadata matched and the final CDN host is allowlisted. Device runtime smoke acceptance remains pending.
 - Penpot metadata branch `penpot-cimd-v3` now advertises four app-variant callbacks (commit `653b0e3fba8057fafa6232756687eace157d9b8b`).
 - Added `docs/BUILD395_REVIEW_REMEDIATION.md` with scope, validation state and rollback/acceptance boundaries.
 - No external Freebuff repository access was granted; no external coding agent execution is claimed.
