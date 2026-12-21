@@ -11181,7 +11181,10 @@ private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,routi
     }
 }
 
-   onSettings: () -> Unit,
+@Composable
+private fun Header(
+    title: String,
+    onSettings: () -> Unit,
     canExport: Boolean = false,
     onExport: () -> Unit = {},
     onCopyChat: () -> Unit = {},
