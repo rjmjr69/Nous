@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-21T21:31:59.611Z",
+  "updated_at_utc": "2026-12-21T21:32:59.749Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -47,7 +47,7 @@
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "main_is_ancestor": true,
     "purpose": "Build380 keyless-first Android assistant: Gemini Nano where runtime-supported, Full-only optional Qwen3 local inference, safe saved-provider normalization and one-time setup prompt, unified read-only capability catalog, hardened model vault and serialized LiteRT-LM lifecycle.",
-    "status": "JARVIS_CHAT_BRIDGE_WIRED_VALIDATION_PENDING",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "ahead_behind": {
       "ahead": 575,
       "behind": 0
@@ -176,7 +176,7 @@
       ],
       "guardrails": "No provider, Firebase project, key, billing account, permission, endpoint or background service was enabled by research. Consumer-app UI automation, private endpoints, session/cookie reuse and hidden paid fallbacks are prohibited."
     },
-    "docs_head_before_ledger_commit": "2d64347d865a98111117007497678b6c831b235e"
+    "docs_head_before_ledger_commit": "452e65845fc0fc2c605306f40972b7b5780a91b6"
   },
   "component_branch_evidence": {
     "gui_pr": 155,
