@@ -57,14 +57,16 @@ class A2aTaskClientTest {
                 val params = body.optJSONObject("params") ?: JSONObject()
                 val taskId = params.optString("id").ifBlank { "remote-task-1" }
                 val state = if (method == "CancelTask") "TASK_STATE_CANCELED" else "TASK_STATE_WORKING"
+                val task = JSONObject()
+                    .put("id", taskId)
+                    .put("contextId", "remote-context-1")
+                    .put("status", JSONObject().put("state", state))
+                    .put("artifacts", org.json.JSONArray())
+                val result = if (method == "SendMessage") JSONObject().put("task", task) else task
                 val response = JSONObject()
                     .put("jsonrpc", "2.0")
                     .put("id", body.optString("id"))
-                    .put("result", JSONObject()
-                        .put("id", taskId)
-                        .put("contextId", "remote-context-1")
-                        .put("status", JSONObject().put("state", state))
-                        .put("artifacts", org.json.JSONArray()))
+                    .put("result", result)
                 return MockResponse.Builder()
                     .code(200)
                     .addHeader("Content-Type", "application/json")
