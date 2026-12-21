@@ -235,7 +235,7 @@ class OpenAiCompatibleProvider(
                 if ("application/json" in contentType) {
                     val body = response.body?.string().orEmpty()
                     val obj = JSONObject(body)
-                    if (id == "openrouter") metadata = parseOpenRouterResponseMetadata(obj, model)
+                    if (id == "openrouter" || id == "freeai") metadata = parseOpenRouterResponseMetadata(obj, model)
                     val message = obj.optJSONArray("choices")?.optJSONObject(0)?.optJSONObject("message") ?: JSONObject()
                     val full = if (message.isNull("content")) "" else message.optString("content", "")
                     val toolCalls = if (id == "openrouter") OpenRouterToolCalling.parseMessageToolCalls(message) else emptyList()
@@ -244,7 +244,7 @@ class OpenAiCompatibleProvider(
                     val reasoningComplete = OpenRouterToolCalling.isReasoningDetailsComplete(reasoningDetails)
                     if (full.isBlank() && toolCalls.isEmpty()) throw ProviderException(providerId=id, model=model, kind=ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE, message="The provider returned an empty response.")
                     emit(ProviderStreamChunk(
-                        full, metadata.takeIf { id == "openrouter" }, toolCalls,
+                        full, metadata.takeIf { id == "openrouter" || id == "freeai" }, toolCalls,
                         reasoningText, reasoningDetails, reasoningComplete
                     ))
                     return@use
@@ -280,6 +280,8 @@ class OpenAiCompatibleProvider(
                                 message = errorMessage, statusCode = errorCode, quotaScope = quotaScope
                             )
                         }
+                    }
+                    if (id == "openrouter" || id == "freeai") {
                         metadata = mergeOpenRouterMetadata(metadata, parseOpenRouterResponseMetadata(obj, model))
                     }
                     val choice = obj.optJSONArray("choices")?.optJSONObject(0) ?: continue
@@ -305,7 +307,7 @@ class OpenAiCompatibleProvider(
                 val reasoningText = reasoningTextAccumulator.toString().takeIf { it.isNotBlank() }
                 if (accumulated.isBlank() && toolCalls.isEmpty()) throw ProviderException(providerId=id, model=model, kind=ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE, message="The provider returned an empty response.")
                 emit(ProviderStreamChunk(
-                    accumulated.toString(), metadata.takeIf { id == "openrouter" }, toolCalls,
+                    accumulated.toString(), metadata.takeIf { id == "openrouter" || id == "freeai" }, toolCalls,
                     reasoningText, reasoningSnapshot.json, reasoningSnapshot.complete
                 ))
             }
