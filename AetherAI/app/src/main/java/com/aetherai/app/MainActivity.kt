@@ -5253,6 +5253,10 @@ private fun NousApp(
                             completionTokens = event.completionTokens, totalTokens = event.totalTokens,
                             costCredits = event.costCredits,
                             sourceContextSummary = com.aetherai.app.data.DiagnosticExportRedactor.redact(combineAttemptEvidence(previousAttemptSourceContext, suppliedContextManifest, 12_000), maxChars = 12_000),
+                            toolExecutionTrace = com.aetherai.app.data.DiagnosticExportRedactor.redact(
+                                combineAttemptEvidence(previousAttemptToolTrace, messages.lastOrNull { it.id == streamMsgId }?.toolExecutionTrace.orEmpty(), 4_000),
+                                maxChars = 4_000
+                            ),
                             toolProposalTrace = com.aetherai.app.data.DiagnosticExportRedactor.redact(combineAttemptEvidence(previousAttemptToolProposal, observedToolCalls.distinctBy { it.id }.joinToString("; ") { call -> "${call.name} [callId=${call.id}]" }, 2_000), maxChars = 2_000),
                             reasoningText = event.reasoningText,
                             reasoningDetailsJson = event.reasoningDetailsJson,
@@ -7043,7 +7047,7 @@ private fun NousApp(
                     },
                     responseTextScale=responseTextScale,
                     onSetResponseTextScale={ updateResponseTextScale(it) },
-                    onNewChat={ if(busy) interruptThinking(); openChat(null) }, onHistory={ navigateToTab("History") }, onNavigateTab={ navigateToTab(it) }, onSettings={ showSettings=true },
+                    onNewChat={ openChat(null) }, onHistory={ navigateToTab("History") }, onNavigateTab={ navigateToTab(it) }, onSettings={ showSettings=true },
                     onCopyChat={ copyText(buildConversationClipboard(messages)) },
                     onExport={ exportTarget=currentChatTitle to messages.toList() },
                     onGrantGuest={ showGuestGrantDialog = true },
@@ -13084,7 +13088,7 @@ private fun buildNousToolInventory(
  * routing/tool provenance actually retained by ChatMessage. Missing fields are
  * called out as unrecorded rather than guessed.
  */
-private fun buildConversationClipboard(messages: List<ChatMessage>): String = com.aetherai.app.data.DiagnosticExportRedactor.redact(buildString {
+private fun buildConversationClipboard(messages: List<ChatMessage>): String = buildString {
     appendLine("NOUS conversation + execution trace")
     appendLine("The trace below contains metadata retained by this conversation; it does not invent missing agent or source records.")
     appendLine()
@@ -13095,7 +13099,7 @@ private fun buildConversationClipboard(messages: List<ChatMessage>): String = co
             else -> "NOUS"
         }
         appendLine("[$index] $role")
-        appendLine(message.text)
+        appendLine(com.aetherai.app.data.DiagnosticExportRedactor.redact(message.text, maxChars = Int.MAX_VALUE))
         if (!message.fromUser) {
             val trace = mutableListOf<String>()
             if (message.providerName.isNotBlank()) trace += "Requested/selected provider: ${message.providerName}"
@@ -13124,7 +13128,12 @@ private fun buildConversationClipboard(messages: List<ChatMessage>): String = co
             if (trace.isEmpty()) trace += "Provider, agent, tool and routing provenance: not recorded for this message."
             appendLine()
             appendLine("EXECUTION PROVENANCE")
-            trace.forEach { appendLine("- $it") }
+            appendLine(
+                com.aetherai.app.data.DiagnosticExportRedactor.redact(
+                    trace.joinToString("\n") { "- $it" },
+                    maxChars = 12_000
+                )
+            )
             if (message.sourceContextSummary.isNotBlank()) {
                 appendLine("SOURCE CONTEXT SENT TO THE MODEL")
                 appendLine(message.sourceContextSummary)
@@ -13134,7 +13143,7 @@ private fun buildConversationClipboard(messages: List<ChatMessage>): String = co
         }
         appendLine()
     }
-})
+} 
  
 private fun buildNousRouteDiagnostics(
     message: ChatMessage?,
