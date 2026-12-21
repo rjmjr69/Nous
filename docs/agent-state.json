@@ -3150,7 +3150,7 @@
     "milestone_doc": "docs/JARVIS_CONNECTED_AGENTS_GUI_MILESTONE_2026-12-21.md",
     "follow_up_branch": {
       "branch": "feature/jarvis-storage-io-final-20261221",
-      "head_sha": "7794b1ca27d2af2a42eb629491b6fda5c8a0b3a9",
+      "head_sha": "current branch tip after this documentation update",
       "status": "OPEN_DRAFT_PR_286_WITH_CANCELLATION_REGRESSION",
       "changes": [
         "Coordinator pairing verification, submission checkpoint, remote receipt writes and refresh/cancel journal operations moved to Dispatchers.IO.",
@@ -3158,7 +3158,8 @@
         "Work Center journal counts load asynchronously and are cleared for locked/guest sessions.",
         "Restores the PR #210 integration branch filter in .github/workflows/build.yml so stacked follow-up PRs retain Full/Lite CI triggers.",
         "Added a Robolectric/MockWebServer regression test that cancels a submission after the request reaches the server and verifies the encrypted journal durably records UNKNOWN_OUTCOME without replay.",
-        "Chat draft prefill now occurs only after owner unlock, is applied once per screen session, and is cleared without repopulating after a later lock."
+        "Chat draft prefill now occurs only after owner unlock, is applied once per screen session, and is cleared without repopulating after a later lock.",
+        "Initial task-text state is empty; the chat draft is copied into the task field only after owner unlock."
       ],
       "research_doc": "docs/JARVIS_STORAGE_IO_HARDENING_2026-12-21.md",
       "validation": "Pending integration into PR #283 and exact-head Full/Lite/docs/process-death checks."
