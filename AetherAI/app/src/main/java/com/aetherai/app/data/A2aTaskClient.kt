@@ -227,4 +227,4 @@ data class A2aRemoteTaskSnapshot(
     val contextId: String?,
     val state: String,
     val artifactCount: Int
-)\n
+)
