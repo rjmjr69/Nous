@@ -127,6 +127,7 @@ class A2aTaskClientTest {
         assertEquals("SendMessage", body.getString("method"))
         assertEquals("ROLE_USER", message.getString("role"))
         assertEquals("Research this public topic", message.getJSONArray("parts").getJSONObject(0).getString("text"))
+        assertEquals("text/plain", message.getJSONArray("parts").getJSONObject(0).getString("mediaType"))
         assertEquals("Bearer approved-token", request.headers["Authorization"])
         assertNull(request.headers["Cookie"])
     }
