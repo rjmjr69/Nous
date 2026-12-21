@@ -36,6 +36,12 @@ class ProviderAccountLinkerTest {
                     assertEquals(ProviderAuthSupportMode.DIRECT_OAUTH_PKCE, meta.supportMode)
                     assertTrue(meta.apiKeysPortalUrl.startsWith("https://"))
                 }
+                "freeai" -> {
+                    assertEquals(ProviderAuthSupportMode.DEVICE_CODE, meta.supportMode)
+                    assertTrue(meta.consoleLoginUrl.startsWith("https://"))
+                    assertTrue(meta.apiKeysPortalUrl.isBlank())
+                    assertTrue(meta.ssoSummary.contains("device authorization"))
+                }
                 "local_device" -> {
                     assertEquals(ProviderAuthSupportMode.KEYLESS_FREE, meta.supportMode)
                     assertTrue(meta.apiKeysPortalUrl.isBlank())
