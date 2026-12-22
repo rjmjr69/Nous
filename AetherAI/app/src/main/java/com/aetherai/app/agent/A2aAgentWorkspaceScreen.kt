@@ -60,6 +60,7 @@ fun A2aAgentWorkspaceScreen(
     onSubmit: suspend (A2aAgentCardPolicy.AgentCardProfile, String, Boolean) -> A2aDelegationReceipt,
     onRefresh: suspend (A2aAgentCardPolicy.AgentCardProfile, String, Boolean) -> A2aDelegationReceipt,
     onCancel: suspend (A2aAgentCardPolicy.AgentCardProfile, String, Boolean) -> A2aDelegationReceipt,
+    onDismissUnknownOutcome: suspend (String) -> Boolean,
     onListTasks: () -> List<A2aRemoteTaskJournalEntry>,
     initialTaskText: String = "",
     modifier: Modifier = Modifier
@@ -446,6 +447,60 @@ fun A2aAgentWorkspaceScreen(
                                         }) { Text("Cancel task") }
                                         }
                                     }
+                                }
+                            }
+                            if (remoteId.isNullOrBlank() && entry.state in setOf(
+                                    A2aRemoteJournalState.UNKNOWN_OUTCOME,
+                                    A2aRemoteJournalState.INTERRUPTED_NEEDS_REVIEW
+                                )
+                            ) {
+                                var reviewedUnknownOutcome by remember(entry.localId) { mutableStateOf(false) }
+                                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Text(
+                                        "NOUS cannot query or cancel this send because the agent did not return a task ID. Its remote outcome remains unknown.",
+                                        color = colors.error,
+                                        style = MaterialTheme.typography.bodySmall
+                                    )
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Checkbox(
+                                            checked = reviewedUnknownOutcome,
+                                            enabled = !busy,
+                                            onCheckedChange = { reviewedUnknownOutcome = it }
+                                        )
+                                        Text(
+                                            "I reviewed this unknown outcome. Removing this local record will not cancel or verify remote work.",
+                                            color = colors.onSurfaceVariant,
+                                            style = MaterialTheme.typography.bodySmall
+                                        )
+                                    }
+                                    OutlinedButton(
+                                        enabled = reviewedUnknownOutcome && !busy,
+                                        onClick = {
+                                            // Consume the explicit review acknowledgement before storage I/O.
+                                            reviewedUnknownOutcome = false
+                                            scope.launch {
+                                                busy = true
+                                                error = null
+                                                try {
+                                                    val removed = onDismissUnknownOutcome(entry.localId)
+                                                    if (removed) {
+                                                        entries = entries.filterNot { it.localId == entry.localId }
+                                                        status = "Reviewed unknown-outcome record removed locally. No remote task was canceled or verified."
+                                                    } else {
+                                                        error = "The reviewed journal record could not be removed."
+                                                    }
+                                                } catch (failure: CancellationException) {
+                                                    throw failure
+                                                } catch (failure: Exception) {
+                                                    error = failure.message ?: "The reviewed journal record could not be removed."
+                                                } finally {
+                                                    reviewedUnknownOutcome = false
+                                                    busy = false
+                                                }
+                                            }
+                                        },
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) { Text("Remove reviewed local record") }
                                 }
                             }
                             Spacer(Modifier.height(6.dp))
