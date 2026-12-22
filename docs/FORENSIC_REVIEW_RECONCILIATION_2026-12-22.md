@@ -87,3 +87,10 @@ Additional implemented repairs on the Jarvis branch:
 - **F10:** inactive nested workflow removed; root workflow is canonical. License-file existence still pending verification.
 
 Exact repair commits are listed in `docs/ACTIVE_HANDOFF.md`. Changes remain branch-only pending exact-head CI and independent review. The independent report's F7/F8 counts and social WebView subframe behavior remain open for targeted audit; F6 requires a permission-by-permission owner-approval audit, not blanket permission removal.
+
+
+### F6 permission/approval audit — 2026-12-22
+
+Targeted source trace confirms `PhoneCommandExecutor.execute` first requires an active owner session and calls `NousDeepControlGuard.authorizeAndRecord` for phone actions. Screen read and UI automation additionally require timed arming; `NousAccessibilityControlService` independently checks armed state and foreground package allowlisting, with financial/credential app keyword blocks. The guard defaults to accessibility locked OFF and per-action confirmation enabled. Phone call/SMS outcomes are staged for explicit confirmation rather than sending/placing immediately. These safeguards were present; the weakness was missing focused regression coverage, not absence of all controls.
+
+Added `AetherAI/app/src/test/java/com/aetherai/app/data/NousDeepControlGuardTest.kt` with tests for locked defaults, expiry, financial/credential package blocks, explicit allowlisting, and blank/unknown foreground packages. Commit: `d0f8b6e08a78c13958142d24204b19a4a5ff8170`. This is branch-only until exact-head Android CI passes. Further audit remains necessary for confirmation UI wiring and every capability's permission request/use path; do not remove intended Jarvis permissions wholesale.
