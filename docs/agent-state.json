@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-22T22:00:00.000Z",
+  "updated_at_utc": "2026-12-22T22:25:00.000Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -3449,6 +3449,20 @@
       ],
       "pending": "Exact-head CI, owner signing-secret configuration and Build380 certificate continuity; F6 permissions approval audit; F7/F8 targeted audit; social WebView subframe audit; LICENSE check.",
       "release_status": "No new APK approved; preserve Build380."
+    },
+    "f6_permission_audit": {
+      "source_trace": "PhoneCommandExecutor requires active owner session and calls NousDeepControlGuard.authorizeAndRecord; accessibility service independently requires timed armed session and foreground package allowlist; financial/credential package keyword blocks; call/SMS results stage explicit confirmation; default policy locked and requirePerActionConfirm=true.",
+      "test_file": "AetherAI/app/src/test/java/com/aetherai/app/data/NousDeepControlGuardTest.kt",
+      "test_commit": "d0f8b6e08a78c13958142d24204b19a4a5ff8170",
+      "coverage": [
+        "locked defaults",
+        "expired session",
+        "financial/credential package blocks",
+        "explicit package allowlist",
+        "blank/unknown foreground package"
+      ],
+      "remaining": "Verify confirmation UI wiring and permission request/use path for each capability; do not remove intended Jarvis permissions wholesale.",
+      "status": "Branch-only; exact-head CI pending."
     }
   }
 }
