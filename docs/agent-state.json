@@ -3317,22 +3317,17 @@
       "Welcome/empty state and contextual tool width"
     ]
   },
-  "current_product_head": "e88e52532c2cc0bc81963f12c195b17dbe158ae9",
+  "current_product_head": "b3e3a052ac98ed016608051fc079b1bcd259b3be",
   "current_product_validation": {
-    "full_lite_run": "prior run 51131658405 is superseded by journal capacity remediation; fresh exact-head run required",
-    "docs_hygiene_run": "51131658327 passed before journal capacity remediation; fresh exact-head run required",
-    "full_lite_status": "Owner-reviewed unknown-outcome dismissal implemented with constrained journal API, explicit UI acknowledgement, owner-gated IO runtime path, full-journal capacity and UI tests. Exact-head validation pending.",
-    "process_death": "prior runs were on earlier source; fresh exact-head run required",
-    "apk": "not produced by prior failed runs; current remediation not yet built",
-    "install": "not authorized; preserve Build380",
-    "latest_repair_commit": "23f1d573b90ad56e355dca24daa233d884d4eba9",
-    "diagnostics_artifact": 17569578242,
-    "validation_pr": 289,
-    "validation_branch": "validation/jarvis-exact-head-20261222",
-    "validation_marker_commit": "884cb7f6dd21ba3a0abfe98bd781991826a69389",
-    "validation_parent": "a0acb0c1a455189c549f61ef0bb04592bf8fa24e",
-    "prior_validation_pr_285": "closed_unmerged_stale_head",
-    "latest_review_remediation_commit": "e88e52532c2cc0bc81963f12c195b17dbe158ae9"
+    "full_lite_run": "51132388622 failed on prior code head 369b21851d669dca90dcfb9aaaf0b26b972c2f48; both Full and Lite compilation failed on A2aAgentWorkspaceScreen.kt:452 due to remoteId scope. Fixed in b3e3a052ac98ed016608051fc079b1bcd259b3be; exact-head rerun required.",
+    "docs_hygiene_run": "51132388315 passed on prior head; rerun required after latest code and docs changes.",
+    "full_lite_status": "The remoteTaskId declaration is now in the enclosing entries.forEach scope so both remote controls and no-ID unknown-outcome recovery can reference it. No compile pass established yet.",
+    "process_death": "51132624554 failed before the process-death probe because Lite Kotlin compilation hit the same unresolved remoteId reference. Fresh exact-head run required.",
+    "apk": "No APK produced by failed Full/Lite runs.",
+    "install": "Not authorized; preserve Build380.",
+    "source_fix_commit": "b3e3a052ac98ed016608051fc079b1bcd259b3be",
+    "prior_validation_pr": 294,
+    "validation_only": "PR #294 is a CI mirror only and must never be merged."
   },
   "latest_jarvis_journal_capacity_remediation": {
     "review_finding": "24 unresolved no-ID UNKNOWN_OUTCOME entries could permanently block new submissions; no owner-facing dismissal path.",
@@ -3354,5 +3349,27 @@
       "Compose UI action disabled until acknowledgement and callback runs only after owner click."
     ],
     "validation": "Pending exact-head Full/Lite, lint, APK assembly, docs hygiene, continuity and process-death/no-replay."
+  },
+  "latest_noca_research": {
+    "reviewed": "2026-12-22",
+    "sources": [
+      "NVIDIA/NOCA repository and v0.0.1 release",
+      "NOCA white paper arXiv:2612.29645",
+      "NVIDIA NOCA architecture, platform requirements, controller, task, and artifact documentation",
+      "NVIDIA OpenShell documentation"
+    ],
+    "findings": [
+      "NOCA is an Apache-2.0 experimental computer-use research framework, not a hosted free agent and not a bundled model.",
+      "Three trust domains: host, OpenShell agent sandbox, and target machine; host retains model/tool credentials and relays approved access.",
+      "Native runtime persists task state and events, records in-flight actions before dispatch, reconciles uncertain outcomes instead of replaying them, and gates completion on evidence citations.",
+      "Native approvals are bound to exact calls and arguments; desktop approvals also bind to the observation/state from which the action was selected and are invalidated after target changes.",
+      "Computer controller has stale-observation checks, resource scheduling, action preflight, idempotency, and input cleanup; browser and terminal controls have weaker state binding.",
+      "Security is not absolute: agent still has the target user's account authority within the target; evidence citation eligibility does not prove semantic correctness; browser page changes can occur outside controller mediation.",
+      "Lite and Codex entry points do not inherit all native runtime properties: no equivalent native approvals or evidence-gated completion; Lite reports uncertain outcomes but does not reconcile them.",
+      "Requires Linux/macOS operator host or Windows via WSL2, Docker engine, OpenShell, controller target desktop and model endpoint; Android phone is not a supported operator/target platform.",
+      "Latest published release observed v0.0.1 dated 2026-12-16; migration/release docs still list public image access and live release validation as pending."
+    ],
+    "recommendation": "Do not port or replace Jarvis with NOCA. Adopt a small set of independently testable design requirements: deterministic policy outside the model, per-action exact-scope approvals, observation/version-bound actions, write-ahead intent and explicit unknown-outcome reconciliation, evidence-linked completion, credential isolation, and auditable task event records. Evaluate only in a disposable external desktop sandbox if resources become available.",
+    "integration_status": "Research only. No NOCA dependency, runtime, service, model, or code imported into NOUS."
   }
 }
