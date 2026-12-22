@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import com.aetherai.app.data.A2aAgentCardPolicy
 import kotlinx.coroutines.awaitCancellation
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -31,7 +32,12 @@ class A2aAgentWorkspaceScreenTest {
                 A2aAgentWorkspaceScreen(
                     ownerUnlocked = ownerUnlocked.value,
                     guestMode = false,
-                    onDiscover = { error("Not called by draft privacy test") },
+                    onDiscover = {
+                        A2aAgentCardPolicy.parsePublicAgentCard(
+                            """{"name":"Privacy Test Agent","description":"Test agent","version":"1.0","supportedInterfaces":[{"url":"https://agent.example.com/a2a","protocolBinding":"JSONRPC","protocolVersion":"1.0"}],"defaultInputModes":["text/plain"],"defaultOutputModes":["text/plain"],"capabilities":{"streaming":false},"skills":[{"id":"test","name":"Test","description":"Test skill","tags":["test"]}]}""",
+                            "https://agent.example.com/.well-known/agent-card.json"
+                        )
+                    },
                     onIsPaired = { true },
                     onPair = { false },
                     onRevoke = { true },
@@ -47,6 +53,10 @@ class A2aAgentWorkspaceScreenTest {
         composeRule.waitForIdle()
         assertEquals(0, composeRule.onAllNodesWithText("Private chat draft must remain hidden").fetchSemanticsNodes().size)
         composeRule.runOnIdle { ownerUnlocked.value = true }
+        composeRule.waitForIdle()
+        // The draft is deliberately not exposed until an Agent Card has been reviewed
+        // and the existing pairing is confirmed.
+        composeRule.onNodeWithText("Discover agent").performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Private chat draft must remain hidden").assertIsDisplayed()
     }
