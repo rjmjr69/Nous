@@ -5593,7 +5593,7 @@ private fun NousApp(
                     runCatching { voiceLauncher.launch(intent) }.onFailure { error = "Speech recognition is unavailable on this device." }
                 },
                 onOpenAttachments = { docPicker.launch(arrayOf("text/*", "application/pdf", "application/json")) },
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f).widthIn(max = 820.dp).align(Alignment.CenterHorizontally)
             )
         } else {
             val lastMsgLen = messages.lastOrNull()?.text?.length ?: 0
