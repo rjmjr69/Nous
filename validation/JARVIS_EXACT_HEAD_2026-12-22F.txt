@@ -1,0 +1,9 @@
+VALIDATION ONLY — DO NOT MERGE.
+
+This branch mirrors the exact NOUS Jarvis product source for main-targeted CI and process-death/no-replay validation.
+- Product PR: #283
+- Product source branch: feature/jarvis-connected-agent-ui-20261221
+- Exact product source parent: 0ac9e088288459a3dc9b0c23511e844641158ffe
+- Marker commit adds no product code and exists only to trigger main-targeted checks.
+
+This PR must never be merged. Product implementation remains in PR #283. Preserve the owner-tested Build380 installation. No APK/install approval until exact-head checks, artifact provenance and signing continuity are verified.
