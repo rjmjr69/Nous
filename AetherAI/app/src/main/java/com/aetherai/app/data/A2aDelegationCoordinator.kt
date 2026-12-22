@@ -4,6 +4,9 @@ import com.aetherai.app.OwnerDataAccessGate
 import java.io.IOException
 import java.net.URI
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 
 /**
  * Host-authored A2A orchestration boundary. This is intentionally not a model-callable
@@ -25,24 +28,30 @@ class A2aDelegationCoordinator(
         A2aTaskProtocolPolicy.validateMessage(explicitTaskText)
 
         // Persist intent before the network call. The raw task text is deliberately omitted.
-        val pending = journal.createSubmission(
-            cardFingerprint = profile.cardSha256,
-            endpointOrigin = endpointOrigin(profile.selectedInterface.url),
-            safeSummary = "Owner-approved task submission. Only the explicitly approved task text was sent."
-        )
+        val pending = withContext(Dispatchers.IO) {
+            journal.createSubmission(
+                cardFingerprint = profile.cardSha256,
+                endpointOrigin = endpointOrigin(profile.selectedInterface.url),
+                safeSummary = "Owner-approved task submission. Only the explicitly approved task text was sent."
+            )
+        }
         try {
             val remote = client.sendMessage(profile, explicitTaskText, dataEgressApproved, bearerToken)
-            val recorded = journal.recordRemoteTask(
-                localId = pending.localId,
-                remoteTaskId = remote.taskId,
-                contextId = remote.contextId,
-                state = remote.toJournalState(),
-                safeSummary = remote.safeSummary()
-            )
+            val recorded = withContext(Dispatchers.IO) {
+                journal.recordRemoteTaskAfterAuthorizedOperation(
+                    localId = pending.localId,
+                    remoteTaskId = remote.taskId,
+                    contextId = remote.contextId,
+                    state = remote.toJournalState(),
+                    safeSummary = remote.safeSummary()
+                )
+            }
             return A2aDelegationReceipt(recorded, remote)
         } catch (failure: Exception) {
             // Once the request may have left the device, do not guess whether the agent accepted it.
-            runCatching { journal.markUnknownOutcome(pending.localId) }
+            withContext(NonCancellable + Dispatchers.IO) {
+                runCatching { journal.markUnknownOutcomeAfterAuthorizedOperation(pending.localId) }
+            }
             if (failure is CancellationException) throw failure
             if (failure is IOException) throw failure
             throw IOException(
@@ -59,15 +68,17 @@ class A2aDelegationCoordinator(
         bearerToken: String? = null
     ): A2aDelegationReceipt {
         requireOwnerApproval(profile, dataEgressApproved)
-        val existing = findExisting(profile, remoteTaskId)
+        val existing = withContext(Dispatchers.IO) { findExisting(profile, remoteTaskId) }
         val remote = client.getTask(profile, remoteTaskId, dataEgressApproved, bearerToken)
-        val recorded = journal.recordRemoteTask(
-            localId = existing.localId,
-            remoteTaskId = remote.taskId,
-            contextId = remote.contextId ?: existing.contextId,
-            state = remote.toJournalState(),
-            safeSummary = remote.safeSummary()
-        )
+        val recorded = withContext(Dispatchers.IO) {
+            journal.recordRemoteTaskAfterAuthorizedOperation(
+                localId = existing.localId,
+                remoteTaskId = remote.taskId,
+                contextId = remote.contextId ?: existing.contextId,
+                state = remote.toJournalState(),
+                safeSummary = remote.safeSummary()
+            )
+        }
         return A2aDelegationReceipt(recorded, remote)
     }
 
@@ -78,25 +89,28 @@ class A2aDelegationCoordinator(
         bearerToken: String? = null
     ): A2aDelegationReceipt {
         requireOwnerApproval(profile, dataEgressApproved)
-        val existing = findExisting(profile, remoteTaskId)
+        val existing = withContext(Dispatchers.IO) { findExisting(profile, remoteTaskId) }
         val remote = client.cancelTask(profile, remoteTaskId, dataEgressApproved, bearerToken)
-        val recorded = journal.recordRemoteTask(
-            localId = existing.localId,
-            remoteTaskId = remote.taskId,
-            contextId = remote.contextId ?: existing.contextId,
-            state = remote.toJournalState(),
-            safeSummary = remote.safeSummary()
-        )
+        val recorded = withContext(Dispatchers.IO) {
+            journal.recordRemoteTaskAfterAuthorizedOperation(
+                localId = existing.localId,
+                remoteTaskId = remote.taskId,
+                contextId = remote.contextId ?: existing.contextId,
+                state = remote.toJournalState(),
+                safeSummary = remote.safeSummary()
+            )
+        }
         return A2aDelegationReceipt(recorded, remote)
     }
 
-    private fun requireOwnerApproval(
+    private suspend fun requireOwnerApproval(
         profile: A2aAgentCardPolicy.AgentCardProfile,
         dataEgressApproved: Boolean
     ) {
         check(ownerGate.canAccessOwnerData()) { "Unlock NOUS owner mode before using remote agents." }
         require(dataEgressApproved) { "Fresh owner approval is required for every remote-agent request." }
-        require(pairingStore.isApproved(profile)) {
+        val paired = withContext(Dispatchers.IO) { pairingStore.isApproved(profile) }
+        require(paired) {
             "This agent is not paired to the current Agent Card fingerprint."
         }
         require(profile.selectedInterface.protocolBinding == "JSONRPC" &&
