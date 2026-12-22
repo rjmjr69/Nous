@@ -3254,7 +3254,7 @@
     "validation": "Awaiting exact-head Full/Lite Android CI, docs hygiene, continuity and process-death/no-replay."
   },
   "latest_jarvis_privacy_hardening": {
-    "commit_pending": true,
+    "commit_pending": false,
     "changes": [
       "Chat draft starts empty while owner is locked or guest mode is active",
       "Draft is copied once only after owner unlock; lock/guest transition clears it",
@@ -3264,7 +3264,7 @@
       "A2aAgentWorkspaceScreenTest.chatDraftIsNotHydratedUntilOwnerUnlocks",
       "A2aTaskClientTest.cancellationAfterSendStartsPersistsUnknownOutcomeWithoutReplay"
     ],
-    "validation": "Await exact-head Full/Lite CI retry and subsequent final-head docs/continuity/process-death checks."
+    "validation": "Process-death/no-replay passed on pre-test-repair head 5e191cc; Full/Lite CI failed at Kotlin test compilation because assertDoesNotExist was unavailable."
   },
   "latest_ci_failure": {
     "run_id": 50954836910,
@@ -3273,5 +3273,26 @@
     "cause": "CycloneDX Gradle plugin marker org.cyclonedx.bom:3.6.1 could not be resolved from configured plugin repositories in 21 seconds.",
     "interpretation": "Dependency-resolution/environment failure; no Kotlin/Compose compile result and no APK artifact.",
     "action": "Rerun exact job once; if it recurs, inspect repository reachability and Gradle plugin marker resolution before changing versions."
+  },
+  "latest_jarvis_compose_test_repair": {
+    "failing_runs": [
+      50961403465,
+      50961420040
+    ],
+    "failing_head": "5e191cc6b68f7c20a1671ebb69becc125006b46b",
+    "failure": "Unresolved reference assertDoesNotExist in A2aAgentWorkspaceScreenTest.kt; compile-time Compose test API mismatch.",
+    "repair_commit": "74757778e54a31602984c7d74035c4d237dcf107",
+    "repair": "Replaced assertDoesNotExist calls with onAllNodesWithText(...).fetchSemanticsNodes().size == 0 and existing JUnit assertEquals.",
+    "validation": {
+      "process_death_run": 50961420120,
+      "process_death": "success on pre-repair head",
+      "docs_hygiene_run": 50961403455,
+      "docs_hygiene": "success",
+      "continuity_run": 50961420140,
+      "continuity": "success",
+      "full_lite": "failed before repair; exact-head rerun required",
+      "apk": "not produced"
+    },
+    "next_action": "Run and verify Full/Lite, Docs hygiene, continuity, and process-death checks on repaired exact head."
   }
 }
