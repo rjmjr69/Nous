@@ -77,6 +77,47 @@ class A2aRemoteTaskJournalTest {
     }
 
     @Test
+    fun expiredEntriesArePrunedBeforeJournalCapacityCheck() {
+        var now = 1_800_000_000_000L
+        val store = journal("a2a_journal_expiry_capacity", gate()) { now }
+        repeat(24) { index ->
+            store.createSubmission(
+                (index.toString().padStart(64, 'a')).takeLast(64),
+                "https://agent.example.com",
+                "Expired task $index",
+                ttlMillis = 60_000L
+            )
+        }
+        assertEquals(24, store.list().size)
+        now += 60_001L
+        val fresh = store.createSubmission(
+            "f".repeat(64),
+            "https://agent.example.com",
+            "Fresh task",
+            ttlMillis = 60_000L
+        )
+        assertEquals(listOf(fresh.localId), store.list().map { it.localId })
+    }
+
+    @Test
+    fun authorizedOperationCanPersistReceiptAfterOwnerLocksDuringNetworkCall() {
+        val owner = gate()
+        val store = journal("a2a_journal_authorized_finalize", owner)
+        val pending = store.createSubmission("e".repeat(64), "https://agent.example.com", "Safe summary")
+        owner.ownerUnlocked = false
+        val updated = store.recordRemoteTaskAfterAuthorizedOperation(
+            pending.localId,
+            "remote-after-lock",
+            null,
+            A2aRemoteJournalState.WORKING,
+            "Remote agent is processing the task."
+        )
+        assertEquals(A2aRemoteJournalState.WORKING, updated.state)
+        owner.ownerUnlocked = true
+        assertEquals("remote-after-lock", store.list().single().remoteTaskId)
+    }
+
+    @Test
     fun ownerLockPreventsReadingOrChangingRemoteTaskHistory() {
         val owner = gate()
         val store = journal("a2a_journal_owner", owner)
