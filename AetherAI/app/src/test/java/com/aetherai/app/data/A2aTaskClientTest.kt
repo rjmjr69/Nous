@@ -153,6 +153,52 @@ class A2aTaskClientTest {
     }
 
     @Test
+    fun getAndCancelRejectResponseForDifferentTaskId() = runBlocking {
+        val profile = profile()
+        val store = pairingStore(profile, "a2a_task_mismatched_id_pairing")
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                val body = JSONObject(request.body!!.utf8())
+                val response = JSONObject()
+                    .put("jsonrpc", "2.0")
+                    .put("id", body.optString("id"))
+                    .put("result", JSONObject()
+                        .put("id", "different-task")
+                        .put("status", JSONObject().put("state", "TASK_STATE_WORKING")))
+                return MockResponse.Builder().code(200)
+                    .addHeader("Content-Type", "application/json")
+                    .body(response.toString()).build()
+            }
+        }
+        val taskClient = A2aTaskClient(gate, store, client)
+        assertTrue(runCatching { taskClient.getTask(profile, "requested-task", true) }.isFailure)
+        assertTrue(runCatching { taskClient.cancelTask(profile, "requested-task", true) }.isFailure)
+    }
+
+    @Test
+    fun sendMessageRequestIsOneShotAndIsNotRetriedAfterRetryAfterZero() = runBlocking {
+        val profile = profile()
+        val store = pairingStore(profile, "a2a_task_one_shot_pairing")
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse =
+                MockResponse.Builder().code(503)
+                    .addHeader("Retry-After", "0")
+                    .addHeader("Content-Type", "application/json")
+                    .body("""{"error":"temporary"}""")
+                    .build()
+        }
+        val retryingClient = client.newBuilder().retryOnConnectionFailure(true).build()
+        val taskClient = A2aTaskClient(gate, store, retryingClient)
+        assertTrue(runCatching {
+            taskClient.sendMessage(profile, "Do not replay this task", true)
+        }.isFailure)
+        assertTrue("Exactly one SendMessage request may leave the device",
+            server.takeRequest(1, TimeUnit.SECONDS) != null)
+        assertNull("A one-shot body must prevent an automatic second POST",
+            server.takeRequest(500, TimeUnit.MILLISECONDS))
+    }
+
+    @Test
     fun requiresOwnerUnlockExactCardFingerprintAndFreshEgressApproval() = runBlocking {
         val profile = profile()
         val store = pairingStore(profile, "a2a_task_owner_pairing")
