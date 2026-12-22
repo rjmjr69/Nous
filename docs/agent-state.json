@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-22T00:30:00.000Z",
+  "updated_at_utc": "2026-12-22T02:32:00.000Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -3184,5 +3184,13 @@
         "cancellation durable unknown outcome test"
       ]
     }
+  },
+  "latest_jarvis_ci_repair": {
+    "failing_head": "b043b425a7c273966c02eaedb965a2208db564af",
+    "failing_run_id": "50953053451",
+    "failure": "A2aAgentWorkspaceScreenTest unresolved reference createComposeRule due wrong import package",
+    "repair_commit": "0ee099dc6ae401ab8e5d54a21b6cc9c44cb4d24c",
+    "repair": "Use androidx.compose.ui.test.junit4.createComposeRule; existing ui-test-junit4 dependency retained.",
+    "validation": "Fresh exact-head Full/Lite CI and process-death reruns required."
   }
 }
