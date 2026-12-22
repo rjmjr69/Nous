@@ -379,11 +379,11 @@ fun A2aAgentWorkspaceScreen(
                         Text("No remote tasks have been recorded.", color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                     } else {
                         entries.forEach { entry ->
+                            val remoteId = entry.remoteTaskId
                             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                 Text(entry.remoteTaskId ?: "Submission outcome unknown", color = colors.onSurface, fontWeight = FontWeight.Medium)
                                 Text(entry.safeSummary, color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                                 Text(entry.state.name.replace('_', ' '), color = if (entry.state in setOf(A2aRemoteJournalState.UNKNOWN_OUTCOME, A2aRemoteJournalState.INTERRUPTED_NEEDS_REVIEW)) colors.error else colors.primary, style = MaterialTheme.typography.labelSmall)
-                                val remoteId = entry.remoteTaskId
                                 var taskActionConsent by remember(remoteId) { mutableStateOf(false) }
                                 val matchingAgent = profile?.let {
                                     entry.cardFingerprint == it.cardSha256 && entry.endpointOrigin == originOf(it.selectedInterface.url)
