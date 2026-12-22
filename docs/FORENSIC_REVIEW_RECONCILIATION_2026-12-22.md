@@ -74,3 +74,16 @@ F4 repair is in:
 - `9bd744fc58894e477c1dbae6e7261d66cfe2f709` — regression tests
 
 Both are on `feature/jarvis-connected-agent-ui-20261221`, stacked on PR #283. They are not merged and do not yet constitute a verified build.
+
+
+## Repair update — 2026-12-22
+
+Additional implemented repairs on the Jarvis branch:
+
+- **F1/F2:** release workflow now consumes dedicated minified release APKs; requires persistent owner keystore secrets and `NOUS_EXPECTED_CERT_SHA256`; refuses missing signing identity; verifies non-debuggable APKs, edition package IDs, version metadata and exact expected signer fingerprint. No debug fallback remains. Build workflow uploads release APK artifact separately. Owner secret configuration and Build380 signer continuity remain to be verified before release.
+- **F3:** new releases are stable rather than prereleases, matching GitHub `releases/latest`; explicit tag URLs remain available for old previews. GitHub version-name fallback now rejects equal/older numeric versions.
+- **F5:** 256 KiB manifest and 128 MiB APK size caps; package name, increasing versionCode and installed signing certificate are checked before installer launch. SHA-256 remains checked.
+- **F11:** FileProvider roots narrowed to `cache/exports/` and `cache/updates/` after repository search found only those two consumers.
+- **F10:** inactive nested workflow removed; root workflow is canonical. License-file existence still pending verification.
+
+Exact repair commits are listed in `docs/ACTIVE_HANDOFF.md`. Changes remain branch-only pending exact-head CI and independent review. The independent report's F7/F8 counts and social WebView subframe behavior remain open for targeted audit; F6 requires a permission-by-permission owner-approval audit, not blanket permission removal.
