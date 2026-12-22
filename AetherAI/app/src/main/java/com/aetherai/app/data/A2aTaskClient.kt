@@ -82,7 +82,9 @@ class A2aTaskClient(
         A2aTaskProtocolPolicy.requireValidTaskId(taskId)
         val params = JSONObject().put("id", taskId)
         val response = call(profile, "CancelTask", params, UUID.randomUUID().toString(), bearerToken)
-        return parseTask(response.getJSONObject("result"))
+        return parseTask(response.getJSONObject("result")).also { returned ->
+            require(returned.taskId == taskId) { "A2A returned a different task ID than the requested task." }
+        }
     }
 
     private fun validateAuthorization(
