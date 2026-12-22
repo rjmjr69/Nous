@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-22T20:00:00.000Z",
+  "updated_at_utc": "2026-12-22T21:20:00.000Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -3399,5 +3399,38 @@
     "validation_pr_policy": "DO NOT MERGE; main-targeted validation mirror only.",
     "next_action": "Run fresh exact-head Full/Lite CI, docs hygiene, continuity and process-death/no-replay checks; inspect APK provenance and signing only if builds succeed. Preserve Build380.",
     "artifact_status": "No APK produced by latest failed Full/Lite run; no install candidate approved."
+  },
+  "forensic_review": {
+    "source": "Uploaded NOUS forensic code review PDF, reviewed 2026-12-22 against main 40a2357c6",
+    "reconciliation_doc": "docs/FORENSIC_REVIEW_RECONCILIATION_2026-12-22.md",
+    "confirmed_high_findings": [
+      "F1 published APKs are debug variants",
+      "F2 release workflow allows debug signing fallback"
+    ],
+    "confirmed_updater_findings": [
+      "F3 releases/latest excludes prereleases while workflow publishes prereleases",
+      "F4 custom manifest false-positive update (repaired branch-only)",
+      "F5 digest source not independent, no explicit download size cap, no pre-installer APK identity/certificate verification"
+    ],
+    "other_findings": [
+      "F6 broad permissions present; retain intentional phone-assistant features but require owner opt-in/per-action approval",
+      "F10 nested stale workflow present; license check pending",
+      "F11 broad FileProvider paths confirmed; social WebView subframe review pending"
+    ],
+    "stale_or_already_fixed": [
+      "F9 blanket data-package R8 keep rule already absent in current main source"
+    ],
+    "not_remeasured": [
+      "F7 MainActivity line count",
+      "F8 exception handling count"
+    ],
+    "branch_only_repairs": {
+      "updater": "7f5ba593a56baaa42a6b7afed9736fbd19c134b1",
+      "tests": "9bd744fc58894e477c1dbae6e7261d66cfe2f709",
+      "status": "Committed to feature/jarvis-connected-agent-ui-20261221; not merged; fresh exact-head Android CI required."
+    },
+    "release_gate": "Do not publish further APK until non-debuggable minified release APKs are built, owner signing key is mandatory, expected Build380 certificate fingerprint is verified, package/version metadata and SHA-256 are checked.",
+    "owner_action_required": "Repository signing secrets and Build380 signing certificate fingerprint cannot be inspected through current repository source access. Do not rotate key or require reinstall until owner signing identity continuity is established.",
+    "preservation": "Preserve Build380; do not merge validation-only PRs #295/#296."
   }
 }
