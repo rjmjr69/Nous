@@ -9,6 +9,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.net.URI
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Encrypted lifecycle journal for remote A2A tasks.
@@ -324,5 +325,21 @@ class A2aRemoteTaskJournal(
         if (!preferences.edit().putString(KEY, encrypted).commit()) return false
         // Verify committed readback before reporting success.
         return runCatching { readStored() == entries }.getOrDefault(false)
+    }
+}
+
+
+/** Ensures process-death classification runs once per app process, not on every journal read. */
+class A2aRemoteTaskRecoveryGuard {
+    private val completed = AtomicBoolean(false)
+
+    fun recoverOnce(journal: A2aRemoteTaskJournal): List<A2aRemoteTaskJournalEntry> {
+        if (!completed.compareAndSet(false, true)) return journal.list()
+        return try {
+            journal.recoverAfterProcessDeath()
+        } catch (failure: Exception) {
+            completed.set(false)
+            throw failure
+        }
     }
 }
