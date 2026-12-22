@@ -1,0 +1,3 @@
+VALIDATION ONLY — NEVER MERGE.
+Exact product source parent: 1c585b55cf39d84d99ce47b503fe814580e77959
+This inert marker exists only to trigger main-targeted CI for the exact product source.
