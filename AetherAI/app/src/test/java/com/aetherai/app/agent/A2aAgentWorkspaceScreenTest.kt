@@ -3,8 +3,11 @@ package com.aetherai.app.agent
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.onNode
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -58,6 +61,7 @@ class A2aAgentWorkspaceScreenTest {
                     onSubmit = { _, _, _ -> error("Not called by draft privacy test") },
                     onRefresh = { _, _, _ -> error("Not called by draft privacy test") },
                     onCancel = { _, _, _ -> error("Not called by draft privacy test") },
+                    onDismissUnknownOutcome = { false },
                     onListTasks = { emptyList() },
                     initialTaskText = "Private chat draft must remain hidden"
                 )
@@ -99,6 +103,7 @@ class A2aAgentWorkspaceScreenTest {
                     onSubmit = { _, _, _ -> error("Guest submission must remain blocked") },
                     onRefresh = { _, _, _ -> error("Guest refresh must remain blocked") },
                     onCancel = { _, _, _ -> error("Guest cancellation must remain blocked") },
+                    onDismissUnknownOutcome = { error("Guest dismissal must remain blocked") },
                     onListTasks = { journalReadCount++; emptyList() }
                 )
             }
@@ -130,6 +135,7 @@ class A2aAgentWorkspaceScreenTest {
                     onSubmit = { _, _, _ -> error("Not called by discovery test") },
                     onRefresh = { _, _, _ -> error("Not called by discovery test") },
                     onCancel = { _, _, _ -> error("Not called by discovery test") },
+                    onDismissUnknownOutcome = { false },
                     onListTasks = { emptyList() }
                 )
             }
@@ -142,4 +148,55 @@ class A2aAgentWorkspaceScreenTest {
         composeRule.runOnIdle { assertEquals(true, discoveryStarted.get()) }
         composeRule.onNodeWithText("Public HTTPS Agent Card URL").assertIsNotEnabled()
     }
+    @Test
+    fun unknownOutcomeRequiresOwnerAcknowledgementBeforeLocalDismissal() {
+        val dismissedId = AtomicReference<String?>(null)
+        val now = 1_800_000_000_000L
+        val unknown = A2aRemoteTaskJournalEntry(
+            localId = "unknown-1",
+            remoteTaskId = null,
+            cardFingerprint = "a".repeat(64),
+            endpointOrigin = "https://agent.example.com",
+            contextId = null,
+            state = com.aetherai.app.data.A2aRemoteJournalState.UNKNOWN_OUTCOME,
+            safeSummary = "The remote send outcome is unknown. Check the agent before retrying.",
+            createdAtMillis = now,
+            updatedAtMillis = now,
+            expiresAtMillis = now + 7L * 24L * 60L * 60L * 1000L
+        )
+        composeRule.setContent {
+            MaterialTheme {
+                A2aAgentWorkspaceScreen(
+                    ownerUnlocked = true,
+                    guestMode = false,
+                    onDiscover = { error("Not called by dismissal test") },
+                    onIsPaired = { false },
+                    onPair = { false },
+                    onRevoke = { true },
+                    onSubmit = { _, _, _ -> error("Not called by dismissal test") },
+                    onRefresh = { _, _, _ -> error("Not called by dismissal test") },
+                    onCancel = { _, _, _ -> error("Not called by dismissal test") },
+                    onDismissUnknownOutcome = { localId ->
+                        dismissedId.set(localId)
+                        true
+                    },
+                    onListTasks = { listOf(unknown) }
+                )
+            }
+        }
+
+        composeRule.waitUntil(5_000) {
+            composeRule.onAllNodesWithText("Remove reviewed local record")
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText("Remove reviewed local record").assertIsNotEnabled()
+        assertEquals(null, dismissedId.get())
+
+        composeRule.onNode(isToggleable()).performClick()
+        composeRule.onNodeWithText("Remove reviewed local record").assertIsEnabled()
+        composeRule.onNodeWithText("Remove reviewed local record").performClick()
+        composeRule.runOnIdle { assertEquals("unknown-1", dismissedId.get()) }
+        composeRule.onNodeWithText("No remote tasks have been recorded.").assertIsDisplayed()
+    }
+
 }
