@@ -96,7 +96,7 @@ class NousAgentToolRuntime private constructor(
     suspend fun dismissA2aUnknownOutcomeAfterOwnerReview(localId: String): Boolean {
         requireA2aOwner()
         return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            requireNotNull(a2aJournal) { "A2A services are not configured." }.delete(localId)
+            requireNotNull(a2aJournal) { "A2A services are not configured." }.dismissUnknownOutcomeAfterOwnerReview(localId)
         }
     }
 
