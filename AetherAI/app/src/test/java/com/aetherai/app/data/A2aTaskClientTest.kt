@@ -321,6 +321,45 @@ class A2aTaskClientTest {
     }
 
     @Test
+    fun coordinatorPersistsRemoteReceiptIfOwnerLocksDuringNetworkWait() = runBlocking {
+        val profile = profile()
+        val store = pairingStore(profile, "a2a_coordinator_lock_pairing")
+        val prefs = RuntimeEnvironment.getApplication()
+            .getSharedPreferences("a2a_coordinator_lock_journal", Context.MODE_PRIVATE)
+        prefs.edit().clear().commit()
+        val cipher = object : AgentTaskCheckpointCipher {
+            override fun encrypt(plaintext: String): String =
+                Base64.getEncoder().encodeToString(plaintext.toByteArray(Charsets.UTF_8))
+            override fun decrypt(ciphertext: String): String =
+                Base64.getDecoder().decode(ciphertext).toString(Charsets.UTF_8)
+        }
+        val journal = A2aRemoteTaskJournal(prefs, cipher, gate)
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                gate.ownerUnlocked = false
+                val body = JSONObject(request.body!!.utf8())
+                val task = JSONObject()
+                    .put("id", "remote-during-lock")
+                    .put("contextId", "context-1")
+                    .put("status", JSONObject().put("state", "TASK_STATE_WORKING"))
+                val response = JSONObject().put("jsonrpc", "2.0")
+                    .put("id", body.optString("id"))
+                    .put("result", JSONObject().put("task", task))
+                return MockResponse.Builder().code(200)
+                    .addHeader("Content-Type", "application/json")
+                    .body(response.toString()).build()
+            }
+        }
+        val coordinator = A2aDelegationCoordinator(
+            gate, store, journal, A2aTaskClient(gate, store, client)
+        )
+        val receipt = coordinator.submit(profile, "Approved task", dataEgressApproved = true)
+        assertEquals("remote-during-lock", receipt.journalEntry.remoteTaskId)
+        gate.ownerUnlocked = true
+        assertEquals("remote-during-lock", journal.list().single().remoteTaskId)
+    }
+
+    @Test
     fun protocolPolicyBoundsMessageTaskIdsAndTaskStates() {
         assertTrue(runCatching { A2aTaskProtocolPolicy.validateMessage("x".repeat(12_001)) }.isFailure)
         assertTrue(runCatching { A2aTaskProtocolPolicy.validateMessage("  ") }.isFailure)
