@@ -3091,9 +3091,9 @@
     "pr": 283,
     "url": "https://github.com/rjmjr69/Nous/pull/283",
     "branch": "feature/jarvis-connected-agent-ui-20261221",
-    "head_sha": "6fe0f03f4791adb7a8af28bf51c5cd5fd72bcd3a",
+    "head_sha": "2cbabd4c109e29fe3edb3ea58fb434ee53b658d2",
     "base": "feature/unified-capability-catalog-20261216",
-    "status": "REMEDIATION_COMPILE_FIX_COMMITTED_VALIDATION_PENDING",
+    "status": "UI_REFINEMENT_AND_TEST_FIX_COMMITTED_VALIDATION_PENDING",
     "implemented": [
       "Encrypted owner-paired A2A 1.0 JSON-RPC SendMessage/GetTask/CancelTask transport with bounded HTTPS/DNS validation and no automatic retries.",
       "Encrypted bounded remote task journal stores remote identity/status metadata only; no raw task text, credentials, history, files or remote output.",
@@ -3122,7 +3122,7 @@
       "conclusion": "failure",
       "reason": "1,040 Full tests executed; three failures: outdated expected secondary navigation list omitted Agents, and two A2A discovery tests incorrectly called MockWebServer.enqueue after installing a custom Dispatcher. Both issues are corrected on source head 550e416e9da75ac9d4409eb1d16743924ebe4c00; fresh exact-head checks pending."
     },
-    "next": "Re-run exact-head Full/Lite Android CI and process-death/no-replay on latest head. Previous CI exposed unsupported MockWebServer SocketPolicy API in cancellation test; replaced with supported latch-controlled dispatcher. Check full/lite compile and test results, repair further issues, then resolve review threads only after final evidence. Preserve PR #210 approval gate and Build380.",
+    "next": "Validate latest head with Full/Lite Android CI and process-death/no-replay. Prior failure was test-only unsupported MockWebServer SocketPolicy and has been replaced by a latch dispatcher. GUI now locks task text and consent controls during in-flight actions and displays status/errors in distinct theme-aware surfaces. Continue with GUI review and fix all new validation failures before merge.",
     "free_ai_directory_research": {
       "repository": "https://github.com/KhairallahA/awesome-free-ai",
       "license": "MIT",
