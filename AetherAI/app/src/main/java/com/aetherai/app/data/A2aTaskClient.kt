@@ -15,7 +15,8 @@ import okhttp3.Dns
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.RequestBody
+import okio.BufferedSink
 import okhttp3.Response
 import okio.Buffer
 import org.json.JSONObject
@@ -66,7 +67,9 @@ class A2aTaskClient(
         A2aTaskProtocolPolicy.requireValidTaskId(taskId)
         val params = JSONObject().put("id", taskId).put("historyLength", 10)
         val response = call(profile, "GetTask", params, UUID.randomUUID().toString(), bearerToken)
-        return parseTask(response.getJSONObject("result"))
+        return parseTask(response.getJSONObject("result")).also { returned ->
+            require(returned.taskId == taskId) { "A2A returned a different task ID than the requested task." }
+        }
     }
 
     suspend fun cancelTask(
@@ -124,9 +127,18 @@ class A2aTaskClient(
     ): JSONObject {
         val endpoint = profile.selectedInterface.url
         val payload = A2aTaskProtocolPolicy.buildRequest(method, params, requestId).toString()
+        val payloadBytes = payload.toByteArray(Charsets.UTF_8)
+        val oneShotBody = object : RequestBody() {
+            override fun contentType() = JSON_MEDIA_TYPE
+            override fun contentLength() = payloadBytes.size.toLong()
+            override fun isOneShot() = true
+            override fun writeTo(sink: BufferedSink) {
+                sink.write(payloadBytes)
+            }
+        }
         val request = Request.Builder()
             .url(endpoint)
-            .post(payload.toRequestBody(JSON_MEDIA_TYPE))
+            .post(oneShotBody)
             .header("Accept", "application/json")
             .header("Cache-Control", "no-store")
             .apply {
