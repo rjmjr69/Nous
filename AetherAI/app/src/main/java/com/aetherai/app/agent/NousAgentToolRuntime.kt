@@ -89,6 +89,17 @@ class NousAgentToolRuntime private constructor(
         return requireNotNull(a2aJournal) { "A2A services are not configured." }.list()
     }
 
+    /**
+     * Removes only a local unknown-outcome record after an explicit owner acknowledgement.
+     * This does not send a cancellation request or assert that remote work stopped.
+     */
+    suspend fun dismissA2aUnknownOutcomeAfterOwnerReview(localId: String): Boolean {
+        requireA2aOwner()
+        return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            requireNotNull(a2aJournal) { "A2A services are not configured." }.delete(localId)
+        }
+    }
+
     /** Process-scoped recovery: classify interrupted work once after owner access, never replay. */
     private fun recoverA2aRemoteTasksOnce() {
         a2aRecoveryGuard.recoverOnce(
