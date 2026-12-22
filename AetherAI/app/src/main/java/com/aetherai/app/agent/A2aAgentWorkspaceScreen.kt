@@ -69,7 +69,9 @@ fun A2aAgentWorkspaceScreen(
     var cardUrl by remember { mutableStateOf("https://") }
     var profile by remember { mutableStateOf<A2aAgentCardPolicy.AgentCardProfile?>(null) }
     var paired by remember { mutableStateOf(false) }
-    var taskText by remember { mutableStateOf(A2aAgentWorkspacePolicy.initialTaskText(initialTaskText)) }
+    // Chat content is sensitive owner data: do not even hydrate the draft while locked/guest.
+    var taskText by remember { mutableStateOf("") }
+    var didApplyInitialTaskDraft by remember { mutableStateOf(false) }
     var pairConsent by remember { mutableStateOf(false) }
     var sendConsent by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
@@ -78,16 +80,20 @@ fun A2aAgentWorkspaceScreen(
     var entries by remember { mutableStateOf(emptyList<A2aRemoteTaskJournalEntry>()) }
 
     LaunchedEffect(ownerUnlocked, guestMode) {
-        entries = if (ownerUnlocked && !guestMode) {
-            try {
+        if (ownerUnlocked && !guestMode) {
+            if (!didApplyInitialTaskDraft) {
+                taskText = A2aAgentWorkspacePolicy.initialTaskText(initialTaskText)
+                didApplyInitialTaskDraft = true
+            }
+            entries = try {
                 withContext(Dispatchers.IO) { onListTasks() }
             } catch (failure: CancellationException) {
                 throw failure
             } catch (_: Exception) {
                 emptyList()
             }
-        } else emptyList()
-        if (!ownerUnlocked || guestMode) {
+        } else {
+            entries = emptyList()
             profile = null
             paired = false
             taskText = ""

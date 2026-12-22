@@ -384,6 +384,7 @@ class A2aTaskClientTest {
         assertNull(recovered.remoteTaskId)
         assertEquals("The remote send outcome is unknown. Check the agent before retrying.", recovered.safeSummary)
         assertEquals(1, journal.list().size)
+        assertEquals("Cancelled A2A submission must never be replayed.", 1, server.requestCount)
     }
 
     @Test

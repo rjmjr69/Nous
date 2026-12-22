@@ -1,6 +1,7 @@
 package com.aetherai.app.agent
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -21,6 +22,34 @@ import org.robolectric.annotation.Config
 class A2aAgentWorkspaceScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
+
+    @Test
+    fun chatDraftIsNotHydratedUntilOwnerUnlocks() {
+        val ownerUnlocked = mutableStateOf(false)
+        composeRule.setContent {
+            MaterialTheme {
+                A2aAgentWorkspaceScreen(
+                    ownerUnlocked = ownerUnlocked.value,
+                    guestMode = false,
+                    onDiscover = { error("Not called by draft privacy test") },
+                    onIsPaired = { false },
+                    onPair = { false },
+                    onRevoke = { true },
+                    onSubmit = { _, _, _ -> error("Not called by draft privacy test") },
+                    onRefresh = { _, _, _ -> error("Not called by draft privacy test") },
+                    onCancel = { _, _, _ -> error("Not called by draft privacy test") },
+                    onListTasks = { emptyList() },
+                    initialTaskText = "Private chat draft must remain hidden"
+                )
+            }
+        }
+
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Private chat draft must remain hidden").assertDoesNotExist()
+        composeRule.runOnIdle { ownerUnlocked.value = true }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Private chat draft must remain hidden").assertIsDisplayed()
+    }
 
     @Test
     fun guestSessionCannotDiscoverOrReadOwnerJournal() {

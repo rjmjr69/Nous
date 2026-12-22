@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-22T02:55:00.000Z",
+  "updated_at_utc": "2026-12-22T03:02:00.000Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -3252,5 +3252,26 @@
       "Existing A2aRemoteTaskJournalTest.processRecoveryGuardRunsOnlyOnceAndNeverInterruptsNewWork"
     ],
     "validation": "Awaiting exact-head Full/Lite Android CI, docs hygiene, continuity and process-death/no-replay."
+  },
+  "latest_jarvis_privacy_hardening": {
+    "commit_pending": true,
+    "changes": [
+      "Chat draft starts empty while owner is locked or guest mode is active",
+      "Draft is copied once only after owner unlock; lock/guest transition clears it",
+      "Cancellation test now asserts exactly one network request and UNKNOWN_OUTCOME persistence"
+    ],
+    "tests": [
+      "A2aAgentWorkspaceScreenTest.chatDraftIsNotHydratedUntilOwnerUnlocks",
+      "A2aTaskClientTest.cancellationAfterSendStartsPersistsUnknownOutcomeWithoutReplay"
+    ],
+    "validation": "Await exact-head Full/Lite CI retry and subsequent final-head docs/continuity/process-death checks."
+  },
+  "latest_ci_failure": {
+    "run_id": 50954836910,
+    "head": "7a57bf8f01703790b5d7da1255f49889be0b3388",
+    "failed_at": "Gradle configuration before Kotlin compilation",
+    "cause": "CycloneDX Gradle plugin marker org.cyclonedx.bom:3.6.1 could not be resolved from configured plugin repositories in 21 seconds.",
+    "interpretation": "Dependency-resolution/environment failure; no Kotlin/Compose compile result and no APK artifact.",
+    "action": "Rerun exact job once; if it recurs, inspect repository reachability and Gradle plugin marker resolution before changing versions."
   }
 }
