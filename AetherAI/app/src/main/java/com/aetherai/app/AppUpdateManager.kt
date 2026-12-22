@@ -52,6 +52,23 @@ object AppUpdateManager {
         }
     }
 
+    /** Compare numeric dotted versions; unknown or non-numeric versions are never upgrades. */
+    private fun isStrictlyNewerVersion(remote: String, installed: String): Boolean {
+        fun parts(value: String): List<Int>? {
+            val match = Regex("""\d+(?:\.\d+)+""").find(value) ?: return null
+            return match.value.split('.').map { it.toIntOrNull() ?: return null }
+        }
+        val remoteParts = parts(remote) ?: return false
+        val installedParts = parts(installed) ?: return false
+        val width = maxOf(remoteParts.size, installedParts.size)
+        for (index in 0 until width) {
+            val remotePart = remoteParts.getOrElse(index) { 0 }
+            val installedPart = installedParts.getOrElse(index) { 0 }
+            if (remotePart != installedPart) return remotePart > installedPart
+        }
+        return false
+    }
+
     internal fun requirePublishedHash(url: String): String {
         val hash = publishedHashes[url.trim()]
         if (hash.isNullOrBlank()) {
@@ -229,8 +246,8 @@ object AppUpdateManager {
             rememberHash(apkUrl, manifestDigest.orEmpty())
             val available = when {
                 remoteCode != null && remoteCode > 0 -> remoteCode > curCode
-                remoteName != null && remoteName != curName -> true
-                else -> true
+                remoteName != null -> isStrictlyNewerVersion(remoteName, curName.removeSuffix("-lite"))
+                else -> false
             }
             val msg = if (available) {
                 "Upgrade available (${remoteName ?: "remote"} / code ${remoteCode ?: "?"}) over installed $curName ($curCode)."
