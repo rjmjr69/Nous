@@ -6579,7 +6579,8 @@ private fun NousApp(
             focusRequester = composerFocusRequester,
             compactMode = chatFocusMode,
             allowAttachments = !guestMode,
-            allowTools = !guestMode
+            allowTools = !guestMode,
+            modifier = Modifier.widthIn(max = 820.dp).align(Alignment.CenterHorizontally)
         )
     }
     val adaptiveWindowConfig = androidx.compose.ui.platform.LocalConfiguration.current
@@ -11041,7 +11042,8 @@ private fun Composer(
     focusRequester: FocusRequester = remember { FocusRequester() },
     compactMode: Boolean = false,
     allowAttachments: Boolean = true,
-    allowTools: Boolean = true
+    allowTools: Boolean = true,
+    modifier: Modifier = Modifier
 ) {
     var attachMenuExpanded by remember { mutableStateOf(false) }
     val composerShape = RoundedCornerShape(if (compactMode) 22.dp else 26.dp)
@@ -11059,7 +11061,7 @@ private fun Composer(
                 )
             )
         ),
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = if (compactMode) 10.dp else 16.dp, vertical = if (compactMode) 6.dp else 9.dp)
     ) {
