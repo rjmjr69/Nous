@@ -3276,25 +3276,18 @@
   },
   "latest_jarvis_compose_test_repair": {
     "failing_runs": [
-      51065610767,
-      51065675163
+      51110757617,
+      51110873441
     ],
-    "failing_head": "dd6d12506f6b13e1803ac68f8099acd6091c4d10",
-    "failure": "1,053 Full unit tests ran; two A2aAgentWorkspaceScreenTest failures: draft test never set a valid Agent Card URL, so Discover remained disabled; discovery callback synchronization used a plain Boolean.",
-    "repair_commit": "4782bdc0e11259a9c3023856a6c9eecacdedfbe8",
-    "repair": "Supply a valid HTTPS Agent Card URL before discovery in the draft test; use mutableStateOf for the callback-start signal in the busy-state test. Production code unchanged.",
-    "validation": {
-      "process_death_run": 51065675066,
-      "process_death": "success on prior head dd6d125; rerun required",
-      "full_lite": "failed with two test failures; exact-head rerun required",
-      "docs_hygiene_run": 51065611127,
-      "docs_hygiene": "success on prior head dd6d125; rerun required",
-      "apk": "not produced"
-    },
+    "failing_head": "a0acb0c1a455189c549f61ef0bb04592bf8fa24e",
+    "failure": "Two ComposeTimeoutException failures at lines 62 and 123; 1,053 tests executed.",
+    "repair_commit": "40d3eeb3a3080bd163b20798ef0b13fd89cea2bb",
+    "repair": "Use performTextReplacement with complete HTTPS URL; observe callback with AtomicBoolean; draft test waits for paired-agent review UI instead of raw TextField contents.",
+    "validation": "Fresh exact-head Full/Lite, docs hygiene, continuity and process-death reruns required.",
     "next_action": "Run Full/Lite, Docs hygiene, continuity and process-death checks on the repaired exact head 4782bdc.",
     "latest_run": 51006113249,
     "latest_result": "Full unit tests ran; two A2aAgentWorkspaceScreenTest failures traced to invalid raw-string JSON fixture and brittle busy-label semantics wait.",
-    "diagnostics_artifact": 17548584502,
+    "diagnostics_artifact": 17569578242,
     "diagnostics_sha256": "b9477a16cf8cc2502dc430aea498513fa0733487fea2971bc84e73389bb25df4",
     "follow_up_commits": [
       "780a4a13820e5270146a43a6fa279911f9e2aee9",
@@ -3323,16 +3316,16 @@
       "Welcome/empty state and contextual tool width"
     ]
   },
-  "current_product_head": "a0acb0c1a455189c549f61ef0bb04592bf8fa24e",
+  "current_product_head": "b00853aee2c457702a92dd7a8e2264ab41474171",
   "current_product_validation": {
-    "full_lite_run": "51065610767 failed on prior head dd6d125; exact-head rerun required after 4782bdc",
-    "docs_hygiene_run": "51065611127 passed on prior head dd6d125; rerun required after 4782bdc",
-    "full_lite_status": "Corrected A2A Compose test setup/synchronization in 4782bdc; exact-head runs pending.",
-    "process_death": "51065675066 passed on prior product head dd6d125; rerun required against 4782bdc",
-    "apk": "not produced by prior failed run; new exact-head run required",
+    "full_lite_run": "51110757617 failed on prior head; exact-head rerun required",
+    "docs_hygiene_run": "51110873469 passed on prior source parent; rerun required",
+    "full_lite_status": "Third test-only repair 40d3eeb replaces full Agent Card URL and uses AtomicBoolean callback observation; latest prior Full/Lite runs failed two Compose timeouts.",
+    "process_death": "51110757652 passed on prior source parent; rerun required",
+    "apk": "not produced by failed Full unit tests",
     "install": "not authorized; preserve Build380",
-    "latest_repair_commit": "4782bdc0e11259a9c3023856a6c9eecacdedfbe8",
-    "diagnostics_artifact": 17548584502,
+    "latest_repair_commit": "40d3eeb3a3080bd163b20798ef0b13fd89cea2bb",
+    "diagnostics_artifact": 17569578242,
     "validation_pr": 289,
     "validation_branch": "validation/jarvis-exact-head-20261222",
     "validation_marker_commit": "884cb7f6dd21ba3a0abfe98bd781991826a69389",
