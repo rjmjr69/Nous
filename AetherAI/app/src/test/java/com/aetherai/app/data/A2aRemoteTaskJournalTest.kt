@@ -51,6 +51,23 @@ class A2aRemoteTaskJournalTest {
     }
 
     @Test
+    fun processRecoveryGuardRunsOnlyOnceAndNeverInterruptsNewWork() {
+        val store = journal("a2a_journal_guard_once", gate())
+        val guard = A2aRemoteTaskRecoveryGuard()
+        val first = store.createSubmission("a".repeat(64), "https://agent.example.com", "First task")
+        val firstRecovery = guard.recoverOnce(store)
+        assertEquals(A2aRemoteJournalState.INTERRUPTED_NEEDS_REVIEW, firstRecovery.single().state)
+
+        val second = store.createSubmission("b".repeat(64), "https://agent.example.com", "Current process task")
+        val secondRead = guard.recoverOnce(store)
+        assertEquals(2, secondRead.size)
+        assertEquals(A2aRemoteJournalState.INTERRUPTED_NEEDS_REVIEW,
+            secondRead.single { it.localId == first.localId }.state)
+        assertEquals(A2aRemoteJournalState.SUBMITTING,
+            secondRead.single { it.localId == second.localId }.state)
+    }
+
+    @Test
     fun unknownSendOutcomeIsDurableAndCannotBeMarkedAsFreshSubmission() {
         val store = journal("a2a_journal_unknown", gate())
         val pending = store.createSubmission("b".repeat(64), "https://agent.example.com", "Public research")
