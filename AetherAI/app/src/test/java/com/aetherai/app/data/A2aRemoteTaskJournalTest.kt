@@ -51,6 +51,32 @@ class A2aRemoteTaskJournalTest {
     }
 
     @Test
+    fun expiredUnresolvedTaskRetainsStatusAndControlPath() {
+        val now = 1_000_000L
+        val store = journal("a2a_journal_expired_unresolved", gate(), { now })
+        val entry = store.createSubmission(
+            "a".repeat(64),
+            "https://agent.example.com",
+            "Long-running remote task",
+            ttlMillis = 60_000L
+        )
+        val submitted = store.recordRemoteTask(
+            entry.localId,
+            "remote-long-running",
+            null,
+            A2aRemoteJournalState.WORKING,
+            "Remote agent is processing the task."
+        )
+        // Move beyond the original expiry while the remote task is still active.
+        val expiredStore = journal("a2a_journal_expired_unresolved", gate(), { now + 7L * 24L * 60L * 60L * 1000L })
+        assertEquals(submitted.localId, expiredStore.list().single().localId)
+        val recovered = expiredStore.recoverAfterProcessDeath().single()
+        assertEquals(A2aRemoteJournalState.INTERRUPTED_NEEDS_REVIEW, recovered.state)
+        assertTrue(recovered.expiresAtMillis > now + 7L * 24L * 60L * 60L * 1000L)
+        assertEquals(recovered.localId, expiredStore.list().single().localId)
+    }
+
+    @Test
     fun processRecoveryGuardRunsOnlyOnceAndNeverInterruptsNewWork() {
         val store = journal("a2a_journal_guard_once", gate())
         val guard = A2aRemoteTaskRecoveryGuard()
