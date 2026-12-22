@@ -890,3 +890,30 @@ Commits: UI `d235c5bd5473e5a818175e9222ca17b09a4e027b`; runtime `4ecfe1f78e09aae
 
 Fresh exact-head Full/Lite, lint, APK assembly, docs hygiene, continuity and process-death/no-replay validation required. No new APK is approved. Preserve Build380; PR #283 and PR #210 remain unmerged. Validation-only PR #292 is stale after these changes and must not be merged; create a fresh mirror from the final product head.
 
+
+
+## 2026-12-22 — NOCA research and exact-head Kotlin compile repair
+
+### NOCA research decision
+
+Reviewed NVIDIA-Labs Open Computer Agent (NOCA), its Apache-2.0 repository and v0.0.1 release, the arXiv paper (2612.29645), NVIDIA's architecture/platform/controller/task/artifact documentation, and OpenShell documentation. NOCA is a research toolkit, not a hosted free agent or bundled model. It runs the agent in an OpenShell sandbox, keeps provider/tool credentials on the host, controls a separate desktop/browser/terminal target through authenticated controllers, and persists task records and evidence.
+
+Recommended NOUS design lessons (research only; no NOCA code imported):
+- Keep authority outside the model: the model proposes actions, deterministic host/runtime policy decides whether they execute.
+- Bind consequential approvals to exact action arguments, identity, and the observation/state version on which the action was based; invalidate stale approvals.
+- Persist intent before dispatch; after uncertain delivery, reconcile from fresh target state or ask the owner. Never blindly replay.
+- Require verifiable, traceable evidence for completion; a model's assertion or an eligible citation alone is not proof that the evidence semantically establishes success.
+- Keep provider credentials and broad host authority outside the agent sandbox; scope target credentials and network/filesystem access.
+- Preserve an auditable task event trail and inspectable artifacts.
+
+Limitations: NOCA is experimental; latest release observed v0.0.1 (2026-12-16); no model weights are bundled. The operator requires Linux/macOS or Windows via WSL2, Docker, OpenShell, and a supported desktop target. Android is not a supported operator or target platform. Native mode has stronger approval/recovery/evidence guarantees than Lite or Codex entry points. Even native target controllers operate with the target account's authority. Browser state binding is weaker than desktop state binding, and evidence eligibility does not establish semantic correctness. Do not port the full runtime or replace Jarvis. If resources permit, evaluate in a disposable external desktop sandbox only.
+
+Sources: https://github.com/NVIDIA/NOCA ; https://arxiv.org/abs/2612.29645 ; https://docs.nvidia.com/noca/docs/quickstart/requirements ; https://docs.nvidia.com/noca/docs/how-it-works/controllers/computer-architecture ; https://docs.nvidia.com/noca/docs/cua-task-management ; https://docs.nvidia.com/openshell/latest/about/overview
+
+### Exact-head CI failure and repair
+
+Product head 369b21851d669dca90dcfb9aaaf0b26b972c2f48 failed Full and Lite Kotlin compilation at A2aAgentWorkspaceScreen.kt:452:33: remoteId was declared inside the inner journal Column but referenced after that scope by the unknown-outcome recovery UI. Validation mirror PR #294 reproduced the same compile error. Emulator process-death run 51132624554 was blocked before the test by the same compile failure; it is not a behavioral process-death failure.
+
+Fixed in b3e3a052ac98ed016608051fc079b1bcd259b3be: moved val remoteId = entry.remoteTaskId to the enclosing entries.forEach scope. This makes the value available to both remote task controls and the no-ID unknown-outcome branch without changing task authorization or recovery behavior.
+
+Docs/state checkpoint: 7564d2fc2e3ca06816703a6dda8f1f88ad30f16c records NOCA findings, the compile repair and required exact-head validation. Fresh Full/Lite, lint, APK assembly, docs hygiene, continuity and process-death/no-replay checks are required on the new final source. No APK is approved; preserve Build380. PR #283 remains unmerged. PR #294 is validation-only and must never be merged.
