@@ -2,13 +2,14 @@ package com.aetherai.app.agent
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
+import java.util.concurrent.atomic.AtomicBoolean
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import com.aetherai.app.data.A2aAgentCardPolicy
 import kotlinx.coroutines.awaitCancellation
 import org.junit.Assert.assertEquals
@@ -27,12 +28,14 @@ class A2aAgentWorkspaceScreenTest {
     @Test
     fun chatDraftIsNotHydratedUntilOwnerUnlocks() {
         val ownerUnlocked = mutableStateOf(false)
+        val discoveryCalled = AtomicBoolean(false)
         composeRule.setContent {
             MaterialTheme {
                 A2aAgentWorkspaceScreen(
                     ownerUnlocked = ownerUnlocked.value,
                     guestMode = false,
                     onDiscover = {
+                        discoveryCalled.set(true)
                         A2aAgentCardPolicy.parsePublicAgentCard(
                             """{"name":"Privacy Test Agent","description":"Test agent","version":"1.0","supportedInterfaces":[{"url":"https://agent.example.com/a2a","protocolBinding":"JSONRPC","protocolVersion":"1.0"}],"defaultInputModes":["text/plain"],"defaultOutputModes":["text/plain"],"capabilities":{"streaming":false},"skills":[{"id":"test","name":"Test","description":"Test skill","tags":["test"]}]}""",
                             "https://agent.example.com/.well-known/agent-card.json"
@@ -57,12 +60,16 @@ class A2aAgentWorkspaceScreenTest {
         // Discovery is unavailable until a valid HTTPS Agent Card URL is supplied.
         // The draft remains hidden until discovery confirms the existing pairing.
         composeRule.onNodeWithText("Public HTTPS Agent Card URL")
-            .performTextInput("agent.example.com/.well-known/agent-card.json")
+            .performTextReplacement("https://agent.example.com/.well-known/agent-card.json")
         composeRule.onNodeWithText("Discover agent").performClick()
+        composeRule.runOnIdle { assertEquals(true, discoveryCalled.get()) }
         composeRule.waitUntil(5_000) {
-            composeRule.onAllNodesWithText("Private chat draft must remain hidden").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Your current chat draft has been copied here for review only.")
+                .fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithText("Private chat draft must remain hidden").assertIsDisplayed()
+        composeRule.onNodeWithText("Your current chat draft has been copied here for review only.")
+            .assertIsDisplayed()
+        composeRule.onNodeWithText("Exact task text to send").assertIsDisplayed()
     }
 
     @Test
@@ -95,14 +102,14 @@ class A2aAgentWorkspaceScreenTest {
 
     @Test
     fun discoveryLocksEndpointEditingUntilTheRequestFinishes() {
-        val discoveryStarted = mutableStateOf(false)
+        val discoveryStarted = AtomicBoolean(false)
         composeRule.setContent {
             MaterialTheme {
                 A2aAgentWorkspaceScreen(
                     ownerUnlocked = true,
                     guestMode = false,
                     onDiscover = {
-                        discoveryStarted.value = true
+                        discoveryStarted.set(true)
                         awaitCancellation()
                     },
                     onIsPaired = { false },
@@ -117,11 +124,10 @@ class A2aAgentWorkspaceScreenTest {
         }
 
         composeRule.onNodeWithText("Public HTTPS Agent Card URL")
-            .performTextInput("agent.example.com/.well-known/agent-card.json")
+            .performTextReplacement("https://agent.example.com/.well-known/agent-card.json")
         composeRule.onNodeWithText("Discover agent").performClick()
 
-        composeRule.waitUntil(5_000) { discoveryStarted.value }
-        composeRule.waitForIdle()
+        composeRule.runOnIdle { assertEquals(true, discoveryStarted.get()) }
         composeRule.onNodeWithText("Public HTTPS Agent Card URL").assertIsNotEnabled()
     }
 }
