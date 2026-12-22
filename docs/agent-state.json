@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-22T02:34:00.000Z",
+  "updated_at_utc": "2026-12-22T02:38:00.000Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -3188,26 +3188,19 @@
   "latest_jarvis_ci_repair": {
     "failing_head": "b043b425a7c273966c02eaedb965a2208db564af",
     "failing_run_id": "50953053451",
-    "failure": "A2aAgentWorkspaceScreenTest unresolved reference createComposeRule due incorrect package import",
+    "failure": "A2aAgentWorkspaceScreenTest imported createComposeRule from incorrect package.",
     "repair_commit": "0ee099dc6ae401ab8e5d54a21b6cc9c44cb4d24c",
-    "repair": "Corrected import to androidx.compose.ui.test.junit4.createComposeRule; ui-test-junit4 dependency was already declared.",
-    "current_documented_head": "883a0dfffc2a71fdb9942397972bcc92e73d4fac",
-    "validation_runs": {
-      "android": 50953891550,
-      "docs_hygiene": 50953891351
-    },
-    "validation_status": "QUEUED",
-    "process_death": "No exact-head process-death run discovered yet."
+    "repair": "Changed import to androidx.compose.ui.test.junit4.createComposeRule; ui-test-junit4 dependency already exists.",
+    "latest_run_on_pre_docs_head": "50953891550",
+    "latest_run_state": "QUEUED_ON_HEAD_883a0dff; new documentation commits subsequently changed the product head; rerun required on current exact head.",
+    "current_head_before_state_update": "3f4273330b6fc88b124ec044e3b99d133b463d03"
   },
   "n8n_jarvis_evaluation": {
     "research_doc": "docs/N8N_JARVIS_INTEGRATION_EVALUATION_2026-12-21.md",
-    "branch": "research/n8n-jarvis-poc-20261221",
-    "pull_request": 288,
-    "based_on_pr283_head": "b043b425a7c273966c02eaedb965a2208db564af",
     "decision": "Optional external workflow provider POC only; no Android dependency or production adoption.",
-    "preferred_interface": "Workflow-level MCP Server Trigger with Bearer/Header authentication; fixed authenticated webhook/API fallback if NOUS has no safe generic MCP client.",
-    "protocol_note": "A2A and MCP are different protocols; existing NOUS A2A client is not an MCP client.",
-    "license_gate": "n8n Sustainable Use License requires written review/commercial agreement before customer-configurable workflow functionality is distributed.",
+    "preferred_interface": "Workflow-level MCP Server Trigger with Bearer/Header auth; fixed authenticated webhook/API fallback if NOUS has no safe generic MCP client.",
+    "protocol_note": "A2A and MCP are different protocols; the existing NOUS A2A client is not an MCP client.",
+    "license_gate": "Obtain written n8n licensing guidance or commercial agreement before customer-configurable workflow functionality is distributed.",
     "test_status": "BLOCKED_NOT_RUN",
     "environment": [
       "Node.js v22.16.0",
@@ -3215,9 +3208,15 @@
       "Docker unavailable",
       "Podman unavailable",
       "npm registry request timed out",
-      "No test instance or credentials"
+      "No n8n instance, credentials or test destination"
     ],
-    "next_action": "Run read-only research and approval-gated notification workflows plus security/recovery tests against a pinned disposable n8n instance.",
+    "completed": [
+      "Official MCP docs reviewed",
+      "Official licensing docs reviewed",
+      "Workflow-scoped vs instance-level MCP risk assessed",
+      "POC workflow and security test matrix documented"
+    ],
+    "next_action": "Execute read-only research and approval-gated notification workflows plus security/recovery tests against a pinned disposable n8n instance.",
     "build380_preservation": "Do not uninstall, overwrite, or replace the owner-tested Build380 install."
   }
 }
