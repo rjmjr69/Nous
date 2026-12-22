@@ -1,0 +1,6 @@
+VALIDATION ONLY — NEVER MERGE THIS BRANCH OR PULL REQUEST.
+
+Exact product source parent: a0acb0c1a455189c549f61ef0bb04592bf8fa24e
+Product branch: feature/jarvis-connected-agent-ui-20261221
+Purpose: trigger main-targeted validation workflows against the exact product source plus this inert marker file.
+The marker contains no application code and must not be merged.
