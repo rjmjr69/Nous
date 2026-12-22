@@ -175,7 +175,8 @@ class A2aRemoteTaskJournal(
             contextId = contextId,
             state = state,
             safeSummary = safeSummary,
-            updatedAtMillis = now
+            updatedAtMillis = now,
+            expiresAtMillis = now + MAX_TTL_MILLIS
         )
         check(write(current.map { if (it.localId == localId) updated else it })) {
             "Could not persist the remote task state."
@@ -201,11 +202,12 @@ class A2aRemoteTaskJournal(
             ?: throw IllegalArgumentException("Remote task journal entry was not found.")
         require(previous.state == A2aRemoteJournalState.SUBMITTING ||
             previous.state == A2aRemoteJournalState.UNKNOWN_OUTCOME)
+        val now = clock()
         val updated = previous.copy(
             state = A2aRemoteJournalState.UNKNOWN_OUTCOME,
             safeSummary = "The remote send outcome is unknown. Check the agent before retrying.",
-            updatedAtMillis = clock(),
-            expiresAtMillis = clock() + MAX_TTL_MILLIS
+            updatedAtMillis = now,
+            expiresAtMillis = now + MAX_TTL_MILLIS
         )
         check(write(current.map { if (it.localId == localId) updated else it })) {
             "Could not persist the unknown remote send outcome."
