@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-22T03:02:00.000Z",
+  "updated_at_utc": "2026-12-22T19:30:00.000Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -3372,10 +3372,20 @@
     "recommendation": "Do not port or replace Jarvis with NOCA. Adopt a small set of independently testable design requirements: deterministic policy outside the model, per-action exact-scope approvals, observation/version-bound actions, write-ahead intent and explicit unknown-outcome reconciliation, evidence-linked completion, credential isolation, and auditable task event records. Evaluate only in a disposable external desktop sandbox if resources become available.",
     "integration_status": "Research only. No NOCA dependency, runtime, service, model, or code imported into NOUS."
   },
-  "validation_mirror_20261222e": {
-    "purpose": "Documentation-only mirror to run main-targeted exact-source validation on product code parent 7b7e4d29f0d89f7c8b09cb47053d9ec1d06f37a7.",
-    "product_source_parent": "7b7e4d29f0d89f7c8b09cb47053d9ec1d06f37a7",
-    "rule": "Validation-only. NEVER MERGE this branch or its pull request.",
-    "code_changes": "None; marker commit changes continuity metadata only."
+  "latest_jarvis_validation": {
+    "product_pr": 283,
+    "branch": "feature/jarvis-connected-agent-ui-20261221",
+    "source_head_before_repair": "7b7e4d29f0d89f7c8b09cb47053d9ec1d06f37a7",
+    "repair_commit": "7b6fc1b77a4d8e8951e39355cd07e56a8a6be707",
+    "failure_run": "51145564557",
+    "failure": "Full and Lite test compilation: invalid import androidx.compose.ui.test.onNode in A2aAgentWorkspaceScreenTest.kt; removed unused import, production code unchanged.",
+    "docs_hygiene_run": "51145564584",
+    "docs_hygiene_conclusion": "success on pre-repair head",
+    "exact_head_validation": "required after repair",
+    "merge_status": "not merged",
+    "main_parent_pr": 210,
+    "validation_only_pr": 295,
+    "preserve_build380": true,
+    "apk_verified": false
   }
 }
