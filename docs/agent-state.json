@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-22T21:20:00.000Z",
+  "updated_at_utc": "2026-12-22T22:00:00.000Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -3431,6 +3431,24 @@
     },
     "release_gate": "Do not publish further APK until non-debuggable minified release APKs are built, owner signing key is mandatory, expected Build380 certificate fingerprint is verified, package/version metadata and SHA-256 are checked.",
     "owner_action_required": "Repository signing secrets and Build380 signing certificate fingerprint cannot be inspected through current repository source access. Do not rotate key or require reinstall until owner signing identity continuity is established.",
-    "preservation": "Preserve Build380; do not merge validation-only PRs #295/#296."
+    "preservation": "Preserve Build380; do not merge validation-only PRs #295/#296.",
+    "repair_batch_2026_12_22": {
+      "release_pipeline": "Dedicated minified release APK artifact; fail-closed owner keystore + expected certificate fingerprint; no debug fallback; debuggable flag/package/version/certificate verification.",
+      "updater": "256KiB manifest cap; 128MiB APK cap; package ID, strictly newer versionCode and installed signing-certificate validation before installer; GitHub version-name fallback strict; stable release channel.",
+      "file_provider": "Restricted to cache/exports and cache/updates; root external cache and camera cache roots removed.",
+      "nested_workflow": "Inactive nested AetherAI workflow removed; root workflow canonical.",
+      "commits": [
+        "59367be9fa1c014e01e526860674049b2e75bcd6",
+        "d9ae59ab9a4fcd74ec12a2c95f75d9b0e5417076",
+        "ced85430a0900c302078842f1d039a131b6443bf",
+        "943fa50ff877d655d9695c702933bdf0513e2f8b",
+        "e22feff82ca484fda98aeb0d21b1c90f1fddd44c",
+        "80e29c91cad9a9c384c694d124ff191ad770ab37",
+        "6b6dcd64e387c0fe23d94fd3a18a1994d4a1409d",
+        "e7567b84b0702f7522577898b58f585d99bc6fbd"
+      ],
+      "pending": "Exact-head CI, owner signing-secret configuration and Build380 certificate continuity; F6 permissions approval audit; F7/F8 targeted audit; social WebView subframe audit; LICENSE check.",
+      "release_status": "No new APK approved; preserve Build380."
+    }
   }
 }
