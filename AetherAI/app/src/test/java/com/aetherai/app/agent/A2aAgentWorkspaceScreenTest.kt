@@ -54,8 +54,10 @@ class A2aAgentWorkspaceScreenTest {
         assertEquals(0, composeRule.onAllNodesWithText("Private chat draft must remain hidden").fetchSemanticsNodes().size)
         composeRule.runOnIdle { ownerUnlocked.value = true }
         composeRule.waitForIdle()
-        // The draft is deliberately not exposed until an Agent Card has been reviewed
-        // and the existing pairing is confirmed.
+        // Discovery is unavailable until a valid HTTPS Agent Card URL is supplied.
+        // The draft remains hidden until discovery confirms the existing pairing.
+        composeRule.onNodeWithText("Public HTTPS Agent Card URL")
+            .performTextInput("agent.example.com/.well-known/agent-card.json")
         composeRule.onNodeWithText("Discover agent").performClick()
         composeRule.waitUntil(5_000) {
             composeRule.onAllNodesWithText("Private chat draft must remain hidden").fetchSemanticsNodes().isNotEmpty()
@@ -93,14 +95,14 @@ class A2aAgentWorkspaceScreenTest {
 
     @Test
     fun discoveryLocksEndpointEditingUntilTheRequestFinishes() {
-        var discoveryStarted = false
+        val discoveryStarted = mutableStateOf(false)
         composeRule.setContent {
             MaterialTheme {
                 A2aAgentWorkspaceScreen(
                     ownerUnlocked = true,
                     guestMode = false,
                     onDiscover = {
-                        discoveryStarted = true
+                        discoveryStarted.value = true
                         awaitCancellation()
                     },
                     onIsPaired = { false },
@@ -118,7 +120,7 @@ class A2aAgentWorkspaceScreenTest {
             .performTextInput("agent.example.com/.well-known/agent-card.json")
         composeRule.onNodeWithText("Discover agent").performClick()
 
-        composeRule.waitUntil(5_000) { discoveryStarted }
+        composeRule.waitUntil(5_000) { discoveryStarted.value }
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Public HTTPS Agent Card URL").assertIsNotEnabled()
     }
