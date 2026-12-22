@@ -237,7 +237,7 @@ class A2aRemoteTaskJournal(
                 } else {
                     "The app stopped during remote work. Check the existing remote task before continuing."
                 },
-                updatedAtMillis = if (interrupted) now else entry.updatedAtMillis,
+                updatedAtMillis = now,
                 expiresAtMillis = now + MAX_TTL_MILLIS
             ) else entry
         }
