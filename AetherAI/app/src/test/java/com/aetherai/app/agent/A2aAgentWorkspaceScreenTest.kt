@@ -32,7 +32,7 @@ class A2aAgentWorkspaceScreenTest {
                     ownerUnlocked = ownerUnlocked.value,
                     guestMode = false,
                     onDiscover = { error("Not called by draft privacy test") },
-                    onIsPaired = { false },
+                    onIsPaired = { true },
                     onPair = { false },
                     onRevoke = { true },
                     onSubmit = { _, _, _ -> error("Not called by draft privacy test") },
@@ -102,6 +102,9 @@ class A2aAgentWorkspaceScreenTest {
             .performTextInput("agent.example.com/.well-known/agent-card.json")
         composeRule.onNodeWithText("Discover agent").performClick()
 
+        composeRule.waitUntil(5_000) {
+            composeRule.onAllNodesWithText("Working…").fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithText("Working…").assertIsDisplayed()
         composeRule.onNodeWithText("Public HTTPS Agent Card URL").assertIsNotEnabled()
     }
