@@ -181,8 +181,14 @@ jobs:
           fi
           "$apksigner" verify --verbose "release-assets/$full_apk"
           "$apksigner" verify --verbose "release-assets/$lite_apk"
-          "$apksigner" verify --print-certs "release-assets/$full_apk" | grep -F "$NOUS_EXPECTED_CERT_SHA256"
-          "$apksigner" verify --print-certs "release-assets/$lite_apk" | grep -F "$NOUS_EXPECTED_CERT_SHA256"
+          expected_cert="$(printf '%s' "$NOUS_EXPECTED_CERT_SHA256" | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          for apk in "release-assets/$full_apk" "release-assets/$lite_apk"; do
+            actual_cert="$("$apksigner" verify --print-certs "$apk" | awk -F': ' '/certificate SHA-256 digest:/ {print $NF; exit}' | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+            if [[ -z "$actual_cert" || "$actual_cert" != "$expected_cert" ]]; then
+              echo "APK signing certificate does not match NOUS_EXPECTED_CERT_SHA256." >&2
+              exit 1
+            fi
+          done
           "$apksigner" verify --print-certs "release-assets/$full_apk" > release-assets/full-signature.txt
           "$apksigner" verify --print-certs "release-assets/$lite_apk" > release-assets/lite-signature.txt
           (
