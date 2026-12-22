@@ -5608,6 +5608,8 @@ private fun NousApp(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
+                    .widthIn(max = 820.dp)
+                    .align(Alignment.CenterHorizontally)
                     .padding(horizontal = if (chatFocusMode) 12.dp else 18.dp),
                 contentPadding = PaddingValues(vertical = if (chatFocusMode) 10.dp else 18.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
