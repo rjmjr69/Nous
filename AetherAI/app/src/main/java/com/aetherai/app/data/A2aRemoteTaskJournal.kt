@@ -254,6 +254,26 @@ class A2aRemoteTaskJournal(
             .sortedByDescending { it.updatedAtMillis }
     }
 
+    /**
+     * Removes only a no-ID unresolved send after the owner explicitly reviews the warning.
+     * This is local journal cleanup only; it never contacts the agent or cancels remote work.
+     */
+    @Synchronized
+    fun dismissUnknownOutcomeAfterOwnerReview(localId: String): Boolean {
+        requireOwner()
+        require(localId.length in 1..64)
+        val current = readStored()
+        val entry = current.firstOrNull { it.localId == localId } ?: return false
+        require(
+            entry.remoteTaskId == null &&
+                entry.state in setOf(
+                    A2aRemoteJournalState.UNKNOWN_OUTCOME,
+                    A2aRemoteJournalState.INTERRUPTED_NEEDS_REVIEW
+                )
+        ) { "Only an unresolved remote send without a task ID can be dismissed after owner review." }
+        return write(current.filterNot { it.localId == localId })
+    }
+
     @Synchronized
     fun delete(localId: String): Boolean {
         requireOwner()
