@@ -72,7 +72,18 @@ Official license sources:
 
 The current PR #283 work has an owner-paired A2A client and encrypted remote-task journal. A2A and MCP are different protocols; the A2A client must not be misrepresented as an MCP client. Current repository research retrieval (ResearchSourceIntelligence) already provides bounded HTTPS capture and provenance; do not create a duplicate general-purpose fetcher.
 
-Before implementation, inspect whether an MCP client library is already present and whether its transport/security properties meet the NOUS policy. If not, the first POC should be a narrow HTTPS webhook/API adapter or a disposable external bridge—not a large generic MCP runtime. Do not add a second task journal or authorization system.
+### Existing NOUS MCP foundation verified
+
+The current PR #283 source already includes:
+- Official Kotlin MCP SDK client 0.16.0 and Streamable HTTP transport dependency.
+- McpSdkConnectorClient, which connects using StreamableHttpClientTransport and Bearer authorization.
+- HTTPS-only endpoint validation, DNS answer validation through NousEndpointDnsPolicy, DNS address pinning through the OkHttp DNS resolver, redirects disabled, and bounded connect/request/socket deadlines (15s/30s/45s).
+- Host-authored read-only profiles for Context7 and Penpot. Unknown generic MCP servers can be discovered/listed, but generic tool invocation is deliberately rejected with discovery-only mode.
+- Existing owner-data checks for Penpot. The generic connector path is not a model-callable arbitrary tool executor.
+
+This changes the recommended implementation: **do not add another MCP SDK/client.** If n8n proves compatible, add a narrowly scoped, host-authored n8n workflow profile to the existing connector boundary. It should allowlist one or two stable workflow tool names, validate exact input/output schemas, bind workflow IDs and endpoint identity, preserve owner approval and the existing NOUS task journal, and enforce strict output byte/character bounds. No arbitrary tool-name or argument forwarding from model text.
+
+The current generic MCP client does not yet establish n8n compatibility, and the existing discovery-only branch cannot execute n8n workflow tools. A live n8n Streamable HTTP handshake and invocation are still required before implementing that profile. A fixed authenticated webhook/API is a fallback only if the workflow-level MCP trigger is incompatible or the transport contract cannot be safely bounded. Do not add a second task journal or authorization system.
 
 ## Test plan and acceptance criteria
 
