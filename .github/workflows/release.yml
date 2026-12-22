@@ -255,7 +255,7 @@ jobs:
           fi
           if ! gh release view "$tag" >/dev/null 2>&1; then
             gh release create "$tag" --title "$title" \
-              --notes-file release-assets/RELEASE-NOTES.md --prerelease --verify-tag
+              --notes-file release-assets/RELEASE-NOTES.md --verify-tag
           fi
           source_archive="release-input/source-archive/NOUS-source-run-${{ steps.source.outputs.run_number }}.zip"
           test -s "$source_archive"
