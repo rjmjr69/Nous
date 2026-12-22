@@ -3371,5 +3371,11 @@
     ],
     "recommendation": "Do not port or replace Jarvis with NOCA. Adopt a small set of independently testable design requirements: deterministic policy outside the model, per-action exact-scope approvals, observation/version-bound actions, write-ahead intent and explicit unknown-outcome reconciliation, evidence-linked completion, credential isolation, and auditable task event records. Evaluate only in a disposable external desktop sandbox if resources become available.",
     "integration_status": "Research only. No NOCA dependency, runtime, service, model, or code imported into NOUS."
+  },
+  "validation_mirror_20261222e": {
+    "purpose": "Documentation-only mirror to run main-targeted exact-source validation on product code parent 7b7e4d29f0d89f7c8b09cb47053d9ec1d06f37a7.",
+    "product_source_parent": "7b7e4d29f0d89f7c8b09cb47053d9ec1d06f37a7",
+    "rule": "Validation-only. NEVER MERGE this branch or its pull request.",
+    "code_changes": "None; marker commit changes continuity metadata only."
   }
 }
