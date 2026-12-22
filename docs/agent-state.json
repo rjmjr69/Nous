@@ -3091,9 +3091,9 @@
     "pr": 283,
     "url": "https://github.com/rjmjr69/Nous/pull/283",
     "branch": "feature/jarvis-connected-agent-ui-20261221",
-    "head_sha": "550e416e9da75ac9d4409eb1d16743924ebe4c00",
+    "head_sha": "67f316a130b6f812814300e207338ebd53d20a21",
     "base": "feature/unified-capability-catalog-20261216",
-    "status": "GUI_WIRED_TEST_REPAIR_VALIDATION_PENDING",
+    "status": "CODE_REVIEW_REMEDIATION_IMPLEMENTED_VALIDATION_PENDING",
     "implemented": [
       "Encrypted owner-paired A2A 1.0 JSON-RPC SendMessage/GetTask/CancelTask transport with bounded HTTPS/DNS validation and no automatic retries.",
       "Encrypted bounded remote task journal stores remote identity/status metadata only; no raw task text, credentials, history, files or remote output.",
@@ -3122,7 +3122,7 @@
       "conclusion": "failure",
       "reason": "1,040 Full tests executed; three failures: outdated expected secondary navigation list omitted Agents, and two A2A discovery tests incorrectly called MockWebServer.enqueue after installing a custom Dispatcher. Both issues are corrected on source head 550e416e9da75ac9d4409eb1d16743924ebe4c00; fresh exact-head checks pending."
     },
-    "next": "Advance validation-only PR #285 branch to latest product head 550e416e9da75ac9d4409eb1d16743924ebe4c00 and rerun Full/Lite, docs/continuity and process-death. Repair any remaining failures. Then rebase/integrate storage-I/O hardening PR #286 onto the corrected latest product head and run all gates again. Preserve Build380 and PR #210's independent approval gate.",
+    "next": "Run fresh exact-head Full/Lite tests, lint, R8 and APK assembly plus Docs hygiene, continuity and emulator process-death/no-replay checks on the latest PR #283 head. Fix any failures. Resolve all independent review threads. Integrate with PR #210 only after its required human approval; verify artifact package/version/hash/signing before install and preserve Build380.",
     "free_ai_directory_research": {
       "repository": "https://github.com/KhairallahA/awesome-free-ai",
       "license": "MIT",
@@ -3152,6 +3152,33 @@
       "run_id": "50924688483",
       "head_sha": "a5128a01c942e1c49057a41367966a29679ec5e0",
       "conclusion": "success"
+    },
+    "review_remediation": {
+      "document": "docs/JARVIS_CODE_REVIEW_REMEDIATION_2026-12-21.md",
+      "items": [
+        "Discovery URL/card race prevented while busy",
+        "One-use send consent consumed and cleared",
+        "Journal reloaded after submission failure/cancellation",
+        "All retained entries visible",
+        "A2A process recovery once per process",
+        "Coordinator storage I/O on Dispatchers.IO",
+        "Authorized receipt/unknown-outcome write survives owner lock",
+        "Expired journal entries pruned before append",
+        "GetTask/CancelTask exact task ID validation",
+        "SendMessage one-shot request body prevents HTTP retry replay",
+        "IP literal Agent Card endpoint rejection",
+        "Work Center journal read off composition/main thread",
+        "Stacked PR Android CI filter restored"
+      ],
+      "tests": [
+        "IP literal policy test",
+        "journal expiry pruning test",
+        "authorized receipt after owner lock test",
+        "process recovery guard test",
+        "task ID mismatch tests",
+        "one-shot 503 Retry-After test",
+        "cancellation durable unknown outcome test"
+      ]
     }
   }
 }
