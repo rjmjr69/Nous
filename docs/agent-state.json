@@ -3294,16 +3294,17 @@
       "apk": "not produced"
     },
     "next_action": "Run and verify Full/Lite, Docs hygiene, continuity, and process-death checks on repaired exact head.",
-    "latest_run": 50997142858,
-    "latest_result": "Kotlin compilation succeeded; 1053 Full unit tests executed; three failed due to test fixture/scheduling issues.",
-    "diagnostics_artifact": 17521850457,
+    "latest_run": 51006113249,
+    "latest_result": "Full unit tests ran; two A2aAgentWorkspaceScreenTest failures traced to invalid raw-string JSON fixture and brittle busy-label semantics wait.",
+    "diagnostics_artifact": 17524896719,
     "diagnostics_sha256": "b9477a16cf8cc2502dc430aea498513fa0733487fea2971bc84e73389bb25df4",
     "follow_up_commits": [
       "780a4a13820e5270146a43a6fa279911f9e2aee9",
       "871334066ebcbc64fea3e9433c68e9a4b40429d8",
-      "fe502206af13562631383319bc05733784f974db"
+      "fe502206af13562631383319bc05733784f974db",
+      "0424bea2efcfbbb2b8fa620d74058cf81883c252"
     ],
-    "follow_up": "Corrected the UI regression fixture to exercise unlock -> Agent Card discovery -> already-paired state before asserting draft visibility; waits for the busy label in discovery test; cancellation test uses Dispatchers.IO and a 10s request-arrival latch with pre-network exception surfacing. Production behavior unchanged. Exact-head rerun required."
+    "follow_up": "Corrected raw triple-quoted Agent Card fixture to valid JSON; discovery test waits for callback-start signal and verifies endpoint field is disabled. Test-only change; exact-head Full/Lite, docs/continuity and process-death reruns required."
   },
   "gui_adaptive_width_refinement": {
     "commits": [
@@ -3324,12 +3325,12 @@
       "Welcome/empty state and contextual tool width"
     ]
   },
-  "current_product_head": "09214e4e57cb25f576dafaa4245ce3dd80dad3b0",
+  "current_product_head": "0424bea2efcfbbb2b8fa620d74058cf81883c252",
   "current_product_validation": {
-    "full_lite_run": 51005596354,
-    "docs_hygiene_run": 51005596461,
-    "full_lite_status": "Previous exact-head run superseded by transcript width modifier correction; rerun required.",
-    "process_death": "not yet run on current product head; validation-only PR #285 required",
+    "full_lite_run": "pending exact-head trigger",
+    "docs_hygiene_run": "pending exact-head trigger",
+    "full_lite_status": "Two test failures diagnosed and test-only corrections committed; rerun required.",
+    "process_death": "must rerun against current product source head via validation-only PR #285",
     "apk": "not produced by a passing exact-head run",
     "install": "not authorized; preserve Build380"
   }
