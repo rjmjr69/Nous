@@ -5,10 +5,12 @@ import androidx.compose.runtime.mutableStateOf
 import java.util.concurrent.atomic.AtomicBoolean
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextReplacement
 import com.aetherai.app.data.A2aAgentCardPolicy
 import kotlinx.coroutines.awaitCancellation
@@ -37,7 +39,16 @@ class A2aAgentWorkspaceScreenTest {
                     onDiscover = {
                         discoveryCalled.set(true)
                         A2aAgentCardPolicy.parsePublicAgentCard(
-                            """{"name":"Privacy Test Agent","description":"Test agent","version":"1.0","supportedInterfaces":[{"url":"https://agent.example.com/a2a","protocolBinding":"JSONRPC","protocolVersion":"1.0"}],"defaultInputModes":["text/plain"],"defaultOutputModes":["text/plain"],"capabilities":{"streaming":false},"skills":[{"id":"test","name":"Test","description":"Test skill","tags":["test"]}]}""",
+                            """{
+                                "name":"Privacy Test Agent",
+                                "description":"Test agent",
+                                "version":"1.0",
+                                "supportedInterfaces":[{"url":"https://agent.example.com/a2a","protocolBinding":"JSONRPC","protocolVersion":"1.0"}],
+                                "capabilities":{"streaming":false,"pushNotifications":false},
+                                "defaultInputModes":["text/plain"],
+                                "defaultOutputModes":["text/plain"],
+                                "skills":[{"id":"test","name":"Test","description":"Test skill","tags":["test"]}]
+                            }""",
                             "https://agent.example.com/.well-known/agent-card.json"
                         )
                     },
