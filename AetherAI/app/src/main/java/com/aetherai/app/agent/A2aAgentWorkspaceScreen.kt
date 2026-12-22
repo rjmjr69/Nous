@@ -209,7 +209,7 @@ fun A2aAgentWorkspaceScreen(
 
                         if (!paired) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Checkbox(checked = pairConsent, onCheckedChange = { pairConsent = it })
+                                Checkbox(checked = pairConsent, enabled = !busy, onCheckedChange = { pairConsent = it })
                                 Text(
                                     "I approve pairing this exact Agent Card and endpoint with NOUS.",
                                     color = colors.onSurface,
@@ -251,6 +251,7 @@ fun A2aAgentWorkspaceScreen(
                                 onValueChange = { taskText = it.take(A2aAgentWorkspacePolicy.MAX_TASK_TEXT_CHARS); sendConsent = false },
                                 modifier = Modifier.fillMaxWidth(),
                                 label = { Text("Exact task text to send") },
+                                enabled = !busy,
                                 minLines = 3,
                                 maxLines = 6
                             )
@@ -263,7 +264,7 @@ fun A2aAgentWorkspaceScreen(
                                 )
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Checkbox(checked = sendConsent, onCheckedChange = { sendConsent = it })
+                                Checkbox(checked = sendConsent, enabled = !busy, onCheckedChange = { sendConsent = it })
                                 Text(
                                     "I approve sending only this task text to this agent now.",
                                     color = colors.onSurface,
@@ -331,8 +332,33 @@ fun A2aAgentWorkspaceScreen(
                 }
             }
 
-            if (status.isNotBlank()) Text(status, color = colors.primary, style = MaterialTheme.typography.bodySmall)
-            error?.let { Text(it, color = colors.error, style = MaterialTheme.typography.bodySmall) }
+            if (status.isNotBlank()) {
+                Surface(
+                    color = colors.secondaryContainer.copy(alpha = 0.72f),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text(
+                        status,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp),
+                        color = colors.onSecondaryContainer,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
+            error?.let { message ->
+                Surface(
+                    color = colors.errorContainer,
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, colors.error.copy(alpha = 0.25f))
+                ) {
+                    Text(
+                        message,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp),
+                        color = colors.onErrorContainer,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
 
             Card(colors = CardDefaults.cardColors(containerColor = colors.surfaceContainerHigh)) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -360,7 +386,7 @@ fun A2aAgentWorkspaceScreen(
                                 ) {
                                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
-                                            Checkbox(checked = taskActionConsent, onCheckedChange = { taskActionConsent = it })
+                                            Checkbox(checked = taskActionConsent, enabled = !busy, onCheckedChange = { taskActionConsent = it })
                                             Text(
                                                 "I approve sending this task ID to the paired agent for one status or cancellation request.",
                                                 color = colors.onSurfaceVariant,
