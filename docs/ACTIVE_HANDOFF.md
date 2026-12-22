@@ -1,3 +1,23 @@
+# Current live checkpoint — 2026-12-22 23:56 UTC
+
+**Jarvis product PR #283:** branch `feature/jarvis-connected-agent-ui-20261221`; test-repair commit `f29f7e6f0b265b3e2412ed3d56caff0581368440`; documentation checkpoint `cfb6ce2dd871c1c59c35b58eee509f6fac749a01`. This remains branch-only and stacked on PR #210. No merge is authorized.
+
+**Latest failed exact-head CI:** run [51170667920](https://github.com/rjmjr69/Nous/actions/runs/51170667920), source head `3a43a76c0ce19526247f87ac034fa8842748c19a`. Full tests executed 1,065 tests and failed in two Compose tests. Diagnostics artifact [17595226169](https://github.com/rjmjr69/Nous/actions/runs/51170667920/artifacts/17595226169) was downloaded and inspected. The failure causes and test-only repair are recorded in [JARVIS_COMPOSE_CI_REPAIR_2026-12-22.md](JARVIS_COMPOSE_CI_REPAIR_2026-12-22.md). Docs hygiene run 51170667814 passed on the failed source head.
+
+**Repair:** `A2aAgentWorkspaceScreenTest.kt` now waits for the owner acknowledgement state before asserting the enabled local-dismissal control. The draft test separately observes discovery parsing, pairing lookup, discovered identity and paired state before checking the review-only draft. Production behavior and authorization were not weakened.
+
+**Current validation:** No workflow run was returned immediately for the contents-API commit. Exact-head Full/Lite, docs hygiene, continuity, process-death/no-replay and artifact verification remain PENDING. A main-targeted validation-only mirror is required to trigger the exact-head checks; it must be marked DO NOT MERGE.
+
+**Dependency:** PR #287 is stale and mergeable=false: its base is `bee8fe3a27a59a0433e31d84e6456c9111067c29`, not the current PR #283 head. Reconcile it only after #283's repaired source is validated.
+
+**Parent gate:** PR #283 remains stacked on PR #210. PR #210 current head is `db800de067c2780aba269f62aed76cf743331ddf`; prior green checks target an older head and independent human approval remains outstanding. Do not merge either PR without current exact-head validation and required review.
+
+**Preservation:** Build380 remains the owner-tested baseline. No new APK is approved for installation; do not uninstall or overwrite Build380.
+
+**Next action:** Create a DO NOT MERGE main-targeted validation mirror from the repaired product source, inspect exact-head Full/Lite/docs/continuity/process-death results, and repair any remaining failures on PR #283. Then reconcile PR #287 and continue the GUI/first-run acceptance work.
+
+---
+
 
 
 ## 2026-12-21 — awesome-free-ai upstream discovery research
