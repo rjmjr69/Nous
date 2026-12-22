@@ -2,11 +2,11 @@ package com.aetherai.app.agent
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import kotlinx.coroutines.awaitCancellation
@@ -45,7 +45,7 @@ class A2aAgentWorkspaceScreenTest {
         }
 
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("Private chat draft must remain hidden").assertDoesNotExist()
+        assertEquals(0, composeRule.onAllNodesWithText("Private chat draft must remain hidden").fetchSemanticsNodes().size)
         composeRule.runOnIdle { ownerUnlocked.value = true }
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Private chat draft must remain hidden").assertIsDisplayed()
@@ -74,8 +74,8 @@ class A2aAgentWorkspaceScreenTest {
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Guest sessions cannot access owner agent connections.", substring = true)
             .assertIsDisplayed()
-        composeRule.onNodeWithText("Discover agent").assertDoesNotExist()
-        composeRule.onNodeWithText("Public HTTPS Agent Card URL").assertDoesNotExist()
+        assertEquals(0, composeRule.onAllNodesWithText("Discover agent").fetchSemanticsNodes().size)
+        assertEquals(0, composeRule.onAllNodesWithText("Public HTTPS Agent Card URL").fetchSemanticsNodes().size)
         assertEquals(0, journalReadCount)
     }
 
