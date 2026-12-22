@@ -98,7 +98,7 @@ class A2aRemoteTaskJournal(
             expiresAtMillis = now + ttlMillis
         )
         // Expired records must not permanently consume the bounded journal capacity.
-        val retained = readStored().filter { it.expiresAtMillis > now }
+        val retained = readStored().filter { it.expiresAtMillis > now || it.state.requiresOwnerReviewOrControl() }
         check(write(retained + entry)) { "Could not persist the remote task submission checkpoint." }
         return entry
     }
@@ -131,7 +131,8 @@ class A2aRemoteTaskJournal(
             contextId = contextId,
             state = state,
             safeSummary = safeSummary,
-            updatedAtMillis = now
+            updatedAtMillis = now,
+            expiresAtMillis = now + MAX_TTL_MILLIS
         )
         check(write(current.map { if (it.localId == localId) updated else it })) {
             "Could not persist the remote task state."
@@ -203,7 +204,8 @@ class A2aRemoteTaskJournal(
         val updated = previous.copy(
             state = A2aRemoteJournalState.UNKNOWN_OUTCOME,
             safeSummary = "The remote send outcome is unknown. Check the agent before retrying.",
-            updatedAtMillis = clock()
+            updatedAtMillis = clock(),
+            expiresAtMillis = clock() + MAX_TTL_MILLIS
         )
         check(write(current.map { if (it.localId == localId) updated else it })) {
             "Could not persist the unknown remote send outcome."
@@ -216,22 +218,25 @@ class A2aRemoteTaskJournal(
     fun recoverAfterProcessDeath(): List<A2aRemoteTaskJournalEntry> {
         requireOwner()
         val now = clock()
-        val retained = readStored().filter { it.expiresAtMillis > now }
+        // Expiry removes only terminal history. Unresolved tasks retain their owner control path
+        // until a verified terminal state or an explicit owner deletion.
+        val retained = readStored().filter { it.expiresAtMillis > now || it.state.requiresOwnerReviewOrControl() }
         val recovered = retained.map { entry ->
-            if (entry.state in setOf(
-                    A2aRemoteJournalState.SUBMITTING,
-                    A2aRemoteJournalState.SUBMITTED,
-                    A2aRemoteJournalState.WORKING,
-                    A2aRemoteJournalState.INPUT_REQUIRED
-                )
-            ) entry.copy(
-                state = A2aRemoteJournalState.INTERRUPTED_NEEDS_REVIEW,
-                safeSummary = if (entry.remoteTaskId == null) {
+            val interrupted = entry.state in setOf(
+                A2aRemoteJournalState.SUBMITTING,
+                A2aRemoteJournalState.SUBMITTED,
+                A2aRemoteJournalState.WORKING,
+                A2aRemoteJournalState.INPUT_REQUIRED
+            )
+            if (entry.state.requiresOwnerReviewOrControl()) entry.copy(
+                state = if (interrupted) A2aRemoteJournalState.INTERRUPTED_NEEDS_REVIEW else entry.state,
+                safeSummary = if (!interrupted) entry.safeSummary else if (entry.remoteTaskId == null) {
                     "The app stopped while sending. The remote outcome is unknown; do not replay automatically."
                 } else {
                     "The app stopped during remote work. Check the existing remote task before continuing."
                 },
-                updatedAtMillis = now
+                updatedAtMillis = if (interrupted) now else entry.updatedAtMillis,
+                expiresAtMillis = now + MAX_TTL_MILLIS
             ) else entry
         }
         if (recovered != retained) {
@@ -243,7 +248,7 @@ class A2aRemoteTaskJournal(
     @Synchronized
     fun list(): List<A2aRemoteTaskJournalEntry> {
         requireOwner()
-        return readStored().filter { it.expiresAtMillis > clock() }
+        return readStored().filter { it.expiresAtMillis > clock() || it.state.requiresOwnerReviewOrControl() }
             .sortedByDescending { it.updatedAtMillis }
     }
 
@@ -272,7 +277,7 @@ class A2aRemoteTaskJournal(
         require(entry.createdAtMillis > 0 && entry.updatedAtMillis >= entry.createdAtMillis)
         require(entry.updatedAtMillis <= clock() + 60_000L)
         require(entry.expiresAtMillis > entry.updatedAtMillis &&
-            entry.expiresAtMillis - entry.createdAtMillis <= MAX_TTL_MILLIS)
+            entry.expiresAtMillis - entry.updatedAtMillis <= MAX_TTL_MILLIS)
     }
 
     private fun readStored(): List<A2aRemoteTaskJournalEntry> {
@@ -343,3 +348,13 @@ class A2aRemoteTaskRecoveryGuard {
         }
     }
 }
+
+
+private fun A2aRemoteJournalState.requiresOwnerReviewOrControl(): Boolean = this in setOf(
+    A2aRemoteJournalState.SUBMITTING,
+    A2aRemoteJournalState.UNKNOWN_OUTCOME,
+    A2aRemoteJournalState.SUBMITTED,
+    A2aRemoteJournalState.WORKING,
+    A2aRemoteJournalState.INPUT_REQUIRED,
+    A2aRemoteJournalState.INTERRUPTED_NEEDS_REVIEW
+)
