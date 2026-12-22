@@ -14,7 +14,6 @@ import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import mockwebserver3.RecordedRequest
-import mockwebserver3.SocketPolicy
 import okhttp3.Dns
 import okhttp3.OkHttpClient
 import okhttp3.tls.HandshakeCertificates
@@ -339,10 +338,12 @@ class A2aTaskClientTest {
         }
         val journal = A2aRemoteTaskJournal(prefs, cipher, gate)
         val requestReceived = CountDownLatch(1)
+        val releaseServer = CountDownLatch(1)
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 requestReceived.countDown()
-                return MockResponse.Builder().socketPolicy(SocketPolicy.NO_RESPONSE).build()
+                releaseServer.await(5, TimeUnit.SECONDS)
+                return MockResponse.Builder().code(200).body("{}").build()
             }
         }
         val coordinator = A2aDelegationCoordinator(
@@ -354,6 +355,7 @@ class A2aTaskClientTest {
         assertTrue("A2A request should reach the server before cancellation",
             requestReceived.await(2, TimeUnit.SECONDS))
         submission.cancelAndJoin()
+        releaseServer.countDown()
         val recovered = journal.list().single()
         assertEquals(A2aRemoteJournalState.UNKNOWN_OUTCOME, recovered.state)
         assertNull(recovered.remoteTaskId)
