@@ -404,9 +404,15 @@ fun A2aAgentWorkspaceScreen(
                                                     entries = withContext(Dispatchers.IO) { onListTasks() }
                                                     status = "Remote task status refreshed."
                                                 } catch (failure: CancellationException) {
+                                                    entries = withContext(NonCancellable + Dispatchers.IO) {
+                                                        runCatching { onListTasks() }.getOrDefault(entries)
+                                                    }
                                                     throw failure
                                                 } catch (failure: Exception) {
                                                     error = failure.message ?: "Remote status check failed."
+                                                    entries = withContext(Dispatchers.IO) {
+                                                        runCatching { onListTasks() }.getOrDefault(entries)
+                                                    }
                                                 } finally { busy = false }
                                             }
                                         }) { Text("Check status") }
@@ -420,9 +426,15 @@ fun A2aAgentWorkspaceScreen(
                                                     entries = withContext(Dispatchers.IO) { onListTasks() }
                                                     status = "Remote cancellation request sent."
                                                 } catch (failure: CancellationException) {
+                                                    entries = withContext(NonCancellable + Dispatchers.IO) {
+                                                        runCatching { onListTasks() }.getOrDefault(entries)
+                                                    }
                                                     throw failure
                                                 } catch (failure: Exception) {
                                                     error = failure.message ?: "Remote cancellation failed."
+                                                    entries = withContext(Dispatchers.IO) {
+                                                        runCatching { onListTasks() }.getOrDefault(entries)
+                                                    }
                                                 } finally { busy = false }
                                             }
                                         }) { Text("Cancel task") }
