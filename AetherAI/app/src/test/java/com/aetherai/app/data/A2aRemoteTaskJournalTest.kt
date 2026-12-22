@@ -68,11 +68,14 @@ class A2aRemoteTaskJournalTest {
             "Remote agent is processing the task."
         )
         // Move beyond the original expiry while the remote task is still active.
-        val expiredStore = journal("a2a_journal_expired_unresolved", gate(), { now + 7L * 24L * 60L * 60L * 1000L })
+        val expiryClock = now + 8L * 24L * 60L * 60L * 1000L
+        val prefs = RuntimeEnvironment.getApplication()
+            .getSharedPreferences("a2a_journal_expired_unresolved", Context.MODE_PRIVATE)
+        val expiredStore = A2aRemoteTaskJournal(prefs, TestCipher(), gate(), { expiryClock })
         assertEquals(submitted.localId, expiredStore.list().single().localId)
         val recovered = expiredStore.recoverAfterProcessDeath().single()
         assertEquals(A2aRemoteJournalState.INTERRUPTED_NEEDS_REVIEW, recovered.state)
-        assertTrue(recovered.expiresAtMillis > now + 7L * 24L * 60L * 60L * 1000L)
+        assertTrue(recovered.expiresAtMillis > expiryClock)
         assertEquals(recovered.localId, expiredStore.list().single().localId)
     }
 
