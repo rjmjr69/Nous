@@ -857,3 +857,12 @@ Repair commit: `4782bdc0e11259a9c3023856a6c9eecacdedfbe8` on `feature/jarvis-con
 ## 2026-12-22 — exact-head validation mirror refreshed
 
 The corrected test and continuity ledger are at product source head `a0acb0c1a455189c549f61ef0bb04592bf8fa24e`. Created validation-only PR #289 from branch `validation/jarvis-exact-head-20261222`; its source parent is exactly that product head and it adds only `validation/JARVIS_EXACT_HEAD_2026-12-22.txt`. PR #289 targets main solely to trigger main-targeted CI and is explicitly DO NOT MERGE. Stale validation-only PR #285 was closed unmerged after its prior-head results were recorded. PR #283 remains open against the integration parent; no product merge is authorized. Fresh Full/Lite, docs hygiene, continuity and process-death/no-replay checks are now required on the new exact head. Preserve Build380.
+
+
+## 2026-12-22 — A2A Compose test synchronization hardened (third pass)
+
+Exact-head Full/Lite runs 51110757617 (validation PR #289) and 51110873441 (product PR #283) both failed in the same two tests, each with `ComposeTimeoutException` at test lines 62 and 123 after 1,053 tests. Diagnostics artifact 17569578242 was downloaded and XML inspected. Process-death/no-replay passed on the same source parent (run 51110757652); Docs hygiene passed (run 51110873469).
+
+The second repair's test setup still depended on text-entry append behavior and Compose snapshot polling around a callback signal. Third repair commit `40d3eeb3a3080bd163b20798ef0b13fd89cea2bb` changes both tests to replace the full URL explicitly with `performTextReplacement`; callback execution is observed with `AtomicBoolean` and an immediate Compose-idle assertion. The draft test now waits for the paired-agent review copy and task field to appear after discovery, instead of matching only the draft contents inside a text field. This is test-only; production code and security gates remain unchanged. Fresh exact-head Full/Lite and process-death validation are required.
+
+No APK was produced by runs 51110757617/51110873441. Preserve Build380; PR #283 remains unmerged. PR #289 is validation-only and must never be merged.
