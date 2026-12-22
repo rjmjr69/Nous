@@ -3091,9 +3091,9 @@
     "pr": 283,
     "url": "https://github.com/rjmjr69/Nous/pull/283",
     "branch": "feature/jarvis-connected-agent-ui-20261221",
-    "head_sha": "2cbabd4c109e29fe3edb3ea58fb434ee53b658d2",
+    "head_sha": "cfd751a15f82bbe6d312483fd9958222a0f2514d",
     "base": "feature/unified-capability-catalog-20261216",
-    "status": "UI_REFINEMENT_AND_TEST_FIX_COMMITTED_VALIDATION_PENDING",
+    "status": "JARVIS_UI_REFINEMENT_COMMITTED_VALIDATION_PENDING",
     "implemented": [
       "Encrypted owner-paired A2A 1.0 JSON-RPC SendMessage/GetTask/CancelTask transport with bounded HTTPS/DNS validation and no automatic retries.",
       "Encrypted bounded remote task journal stores remote identity/status metadata only; no raw task text, credentials, history, files or remote output.",
@@ -3122,7 +3122,7 @@
       "conclusion": "failure",
       "reason": "1,040 Full tests executed; three failures: outdated expected secondary navigation list omitted Agents, and two A2A discovery tests incorrectly called MockWebServer.enqueue after installing a custom Dispatcher. Both issues are corrected on source head 550e416e9da75ac9d4409eb1d16743924ebe4c00; fresh exact-head checks pending."
     },
-    "next": "Validate latest head with Full/Lite Android CI and process-death/no-replay. Prior failure was test-only unsupported MockWebServer SocketPolicy and has been replaced by a latch dispatcher. GUI now locks task text and consent controls during in-flight actions and displays status/errors in distinct theme-aware surfaces. Continue with GUI review and fix all new validation failures before merge.",
+    "next": "Run fresh exact-head Full/Lite CI, process-death/no-replay, Docs hygiene and continuity. Fix failures. Continue GUI improvements with targeted Compose tests. Resolve review threads only after exact-head evidence. Preserve PR #210's approval requirement and Build380.",
     "free_ai_directory_research": {
       "repository": "https://github.com/KhairallahA/awesome-free-ai",
       "license": "MIT",
@@ -3169,7 +3169,8 @@
         "IP literal Agent Card endpoint rejection",
         "Work Center journal read off composition/main thread",
         "Stacked PR Android CI filter restored",
-        "First A2A process-recovery pass runs on Dispatchers.IO for suspend submit/refresh/cancel; list recovery is called from existing IO loading effects."
+        "First A2A process-recovery pass runs on Dispatchers.IO for suspend submit/refresh/cancel; list recovery is called from existing IO loading effects.",
+        "Remote status and cancellation failures/cancellations reload the encrypted journal to expose durable receipt or unknown-outcome changes."
       ],
       "tests": [
         "IP literal policy test",
