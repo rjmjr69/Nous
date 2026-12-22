@@ -77,6 +77,9 @@ object AppUpdateManager {
         return hash
     }
 
+    private const val MAX_MANIFEST_BYTES = 256L * 1024L
+    private const val MAX_APK_BYTES = 128L * 1024L * 1024L
+
     private val client = OkHttpClient.Builder()
         .connectTimeout(20, TimeUnit.SECONDS)
         .readTimeout(60, TimeUnit.SECONDS)
@@ -216,7 +219,7 @@ object AppUpdateManager {
             val installedComparableName = curName.removeSuffix("-lite")
             val newerVersion = when {
                 releaseBuildCode != null -> releaseBuildCode > curCode
-                releaseVersionName.isNotBlank() -> releaseVersionName != installedComparableName
+                releaseVersionName.isNotBlank() -> isStrictlyNewerVersion(releaseVersionName, installedComparableName)
                 else -> false
             }
             val available = newerVersion && hasUsableDigest
@@ -356,8 +359,11 @@ object AppUpdateManager {
                     )
                 }
 
-                val body = response.body?.string().orEmpty().trim()
-                parseManifestBody(body, trimmed, curName, curCode, context.packageName)
+                val responseBody = response.body ?: throw IOException("Upgrade service returned an empty manifest.")
+                if (responseBody.contentLength() > MAX_MANIFEST_BYTES) throw IOException("Upgrade manifest exceeds the 256 KiB safety limit.")
+                val bytes = responseBody.byteStream().use { it.readNBytes((MAX_MANIFEST_BYTES + 1).toInt()) }
+                if (bytes.size.toLong() > MAX_MANIFEST_BYTES) throw IOException("Upgrade manifest exceeds the 256 KiB safety limit.")
+                parseManifestBody(bytes.toString(Charsets.UTF_8).trim(), trimmed, curName, curCode, context.packageName)
             }
         }
 
@@ -393,11 +399,15 @@ object AppUpdateManager {
                 throw IOException("Failed to download APK (HTTP ${response.code}).")
             }
             val body = response.body ?: throw IOException("Upgrade server returned an empty download body.")
+            if (body.contentLength() > MAX_APK_BYTES) throw IOException("Upgrade APK exceeds the 128 MiB safety limit.")
             body.byteStream().use { input ->
                 FileOutputStream(apkFile).use { output ->
                     val buf = ByteArray(8192)
+                    var total = 0L
                     var read: Int
                     while (input.read(buf).also { read = it } != -1) {
+                        total += read
+                        if (total > MAX_APK_BYTES) throw IOException("Upgrade APK exceeded the 128 MiB safety limit and was rejected.")
                         output.write(buf, 0, read)
                     }
                     output.flush()
@@ -424,6 +434,44 @@ object AppUpdateManager {
         if (expectedHash != actualHash) {
             apkFile.delete()
             throw IOException("The downloaded APK does not match the published SHA-256 checksum, so it was deleted. Do not install it.")
+        }
+        val archiveFlags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES
+        } else {
+            @Suppress("DEPRECATION")
+            android.content.pm.PackageManager.GET_SIGNATURES
+        }
+        val archiveInfo = context.packageManager.getPackageArchiveInfo(apkFile.absolutePath, archiveFlags)
+            ?: run { apkFile.delete(); throw IOException("Downloaded file is not a readable Android package.") }
+        if (archiveInfo.packageName != context.packageName) {
+            apkFile.delete()
+            throw IOException("Update package identity mismatch. Expected ${context.packageName}, received ${archiveInfo.packageName}.")
+        }
+        val currentVersion = getCurrentVersionInfo(context).second
+        val candidateVersion = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) archiveInfo.longVersionCode.toInt() else {
+            @Suppress("DEPRECATION")
+            archiveInfo.versionCode
+        }
+        if (candidateVersion <= currentVersion) {
+            apkFile.delete()
+            throw IOException("Update package version is not newer than the installed build.")
+        }
+        val candidateSignatures = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            val signingInfo = archiveInfo.signingInfo
+            if (signingInfo != null) {
+                if (signingInfo.hasMultipleSigners()) signingInfo.apkContentsSigners else signingInfo.signingCertificateHistory
+            } else emptyArray()
+        } else {
+            @Suppress("DEPRECATION")
+            archiveInfo.signatures ?: emptyArray()
+        }
+        val installedFingerprint = getInstalledSigningSha256(context).replace(":", "").lowercase()
+        val candidateFingerprints = candidateSignatures.map { signature ->
+            MessageDigest.getInstance("SHA-256").digest(signature.toByteArray()).joinToString("") { "%02x".format(it) }
+        }
+        if (installedFingerprint == "unavailable" || installedFingerprint !in candidateFingerprints) {
+            apkFile.delete()
+            throw IOException("Update signing certificate does not match the installed NOUS signing identity. The APK was deleted.")
         }
         val sizeKb = apkFile.length() / 1024
         onProgress(
