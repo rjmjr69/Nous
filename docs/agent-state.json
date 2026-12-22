@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-22T22:25:00.000Z",
+  "updated_at_utc": "2026-12-22T23:56:37.000Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -3186,14 +3186,25 @@
     }
   },
   "latest_jarvis_ci_repair": {
-    "failing_head": "b043b425a7c273966c02eaedb965a2208db564af",
-    "failing_run_id": "50953053451",
-    "failure": "A2aAgentWorkspaceScreenTest imported createComposeRule from incorrect package.",
-    "repair_commit": "0ee099dc6ae401ab8e5d54a21b6cc9c44cb4d24c",
-    "repair": "Changed import to androidx.compose.ui.test.junit4.createComposeRule; ui-test-junit4 dependency already exists.",
-    "latest_run_on_pre_docs_head": "50953891550",
-    "latest_run_state": "QUEUED_ON_HEAD_883a0dff; new documentation commits subsequently changed the product head; rerun required on current exact head.",
-    "current_head_before_state_update": "3f4273330b6fc88b124ec044e3b99d133b463d03"
+    "product_pr": 283,
+    "product_branch": "feature/jarvis-connected-agent-ui-20261221",
+    "previous_failed_head": "3a43a76c0ce19526247f87ac034fa8842748c19a",
+    "failed_full_lite_run": "51170667920",
+    "diagnostics_artifact": "17595226169",
+    "failure_summary": "1,065 Full unit tests executed; two Compose tests failed: unknownOutcomeRequiresOwnerAcknowledgementBeforeLocalDismissal asserted enabled before Compose state settled; chatDraftIsNotHydratedUntilOwnerUnlocks timed out after discovery callback start.",
+    "repair_commit": "f29f7e6f0b265b3e2412ed3d56caff0581368440",
+    "documentation_commit": "cfb6ce2dd871c1c59c35b58eee509f6fac749a01",
+    "changed_scope": "Test-only A2aAgentWorkspaceScreenTest.kt; production source unchanged.",
+    "validation_status": "PENDING — no exact-head workflow runs returned immediately for the contents-API commit. Main-targeted validation mirror required.",
+    "process_death_status": "PENDING on repaired exact source head.",
+    "apk_status": "No APK from failed run; no repaired-head APK verified; no install recommendation.",
+    "parent_pr": 210,
+    "parent_pr_head": "db800de067c2780aba269f62aed76cf743331ddf",
+    "parent_approval": "Independent human approval remains outstanding.",
+    "stale_followup_pr": 287,
+    "stale_followup_base": "bee8fe3a27a59a0433e31d84e6456c9111067c29",
+    "preserve_build380": true,
+    "next_action": "Create a DO NOT MERGE main-targeted validation mirror from repaired product source; inspect exact-head Full/Lite, docs hygiene, continuity and process-death; then reconcile PR #287 onto the validated PR #283 head."
   },
   "n8n_jarvis_evaluation": {
     "research_doc": "docs/N8N_JARVIS_INTEGRATION_EVALUATION_2026-12-21.md",
@@ -3391,14 +3402,14 @@
   "latest_work_checkpoint": {
     "product_pr": 283,
     "product_branch": "feature/jarvis-connected-agent-ui-20261221",
-    "product_head_sha": "557f8bb078c0f7695f60519aeaa7eae15afd8285",
-    "latest_failed_full_lite_run": "51151482155",
-    "failure": "A2aAgentWorkspaceScreenTest.kt imported unresolved androidx.compose.ui.test.onNode; the unnecessary import was removed.",
-    "repair_commit": "557f8bb078c0f7695f60519aeaa7eae15afd8285",
-    "validation_pr": 295,
+    "product_head_sha": "b2a0c1f52403cfffa1740948f4e6b22b14006f68",
+    "latest_failed_full_lite_run": "51170667920",
+    "failure": "Two Compose tests failed on prior head 3a43a76; test-only repair committed as f29f7e6; exact-head validation pending.",
+    "repair_commit": "f29f7e6f0b265b3e2412ed3d56caff0581368440",
+    "validation_pr": "pending creation",
     "validation_pr_policy": "DO NOT MERGE; main-targeted validation mirror only.",
-    "next_action": "Run fresh exact-head Full/Lite CI, docs hygiene, continuity and process-death/no-replay checks; inspect APK provenance and signing only if builds succeed. Preserve Build380.",
-    "artifact_status": "No APK produced by latest failed Full/Lite run; no install candidate approved."
+    "next_action": "Create a DO NOT MERGE main-targeted validation mirror for exact-head checks, inspect failures, preserve Build380.",
+    "artifact_status": "No APK produced by failed run 51170667920; repaired-head artifact pending."
   },
   "forensic_review": {
     "source": "Uploaded NOUS forensic code review PDF, reviewed 2026-12-22 against main 40a2357c6",
