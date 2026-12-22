@@ -3283,7 +3283,7 @@
     "failure": "Two Compose discovery timeouts; 1,053 tests executed.",
     "repair_commit": "23f1d573b90ad56e355dca24daa233d884d4eba9",
     "repair": "40d66bd clears prefilled URL, replaces with complete HTTPS URL, asserts Discover enabled and uses canonical required Agent Card fixture. 23f1d57 restores exact draft-visible assertion after owner unlock, discovery and existing pairing.",
-    "validation": "Exact current-head Full/Lite, docs hygiene, continuity and process-death/no-replay required.",
+    "validation": "Earlier test repair is separate from the new journal-capacity remediation; all exact-head gates must rerun after final docs/state commit.",
     "next_action": "Run exact-head Full/Lite, docs hygiene, continuity and process-death on latest product head.",
     "latest_run": 51006113249,
     "latest_result": "Full unit tests ran; two A2aAgentWorkspaceScreenTest failures traced to invalid raw-string JSON fixture and brittle busy-label semantics wait.",
@@ -3295,7 +3295,8 @@
       "fe502206af13562631383319bc05733784f974db",
       "0424bea2efcfbbb2b8fa620d74058cf81883c252"
     ],
-    "follow_up": "Corrected raw triple-quoted Agent Card fixture to valid JSON; discovery test waits for callback-start signal and verifies endpoint field is disabled. Test-only change; exact-head Full/Lite, docs/continuity and process-death reruns required."
+    "follow_up": "Corrected raw triple-quoted Agent Card fixture to valid JSON; discovery test waits for callback-start signal and verifies endpoint field is disabled. Test-only change; exact-head Full/Lite, docs/continuity and process-death reruns required.",
+    "latest_repair_commit": "eb639db83b194e9e8637e125fb7a77751165633b"
   },
   "gui_adaptive_width_refinement": {
     "commits": [
@@ -3316,13 +3317,13 @@
       "Welcome/empty state and contextual tool width"
     ]
   },
-  "current_product_head": "293d24b8f9ccd2bb8e0683f8e70b0ad7b76ba314",
+  "current_product_head": "e88e52532c2cc0bc81963f12c195b17dbe158ae9",
   "current_product_validation": {
-    "full_lite_run": "51110757617 and 51110873441 failed on earlier source parent; new exact-head run required",
-    "docs_hygiene_run": "51110873469 passed on earlier source parent; rerun required",
-    "full_lite_status": "Third test-only repair 40d66bd explicitly clears/replaces URL, checks Discover enabled and uses canonical Agent Card fields; follow-up 23f1d57 asserts exact draft visible only after discovery/pairing. Fresh exact-head validation required.",
-    "process_death": "51110757652 passed on earlier source parent; rerun required",
-    "apk": "not produced by failed Full/Lite runs",
+    "full_lite_run": "prior run 51131658405 is superseded by journal capacity remediation; fresh exact-head run required",
+    "docs_hygiene_run": "51131658327 passed before journal capacity remediation; fresh exact-head run required",
+    "full_lite_status": "Owner-reviewed unknown-outcome dismissal implemented with constrained journal API, explicit UI acknowledgement, owner-gated IO runtime path, full-journal capacity and UI tests. Exact-head validation pending.",
+    "process_death": "prior runs were on earlier source; fresh exact-head run required",
+    "apk": "not produced by prior failed runs; current remediation not yet built",
     "install": "not authorized; preserve Build380",
     "latest_repair_commit": "23f1d573b90ad56e355dca24daa233d884d4eba9",
     "diagnostics_artifact": 17569578242,
@@ -3330,6 +3331,28 @@
     "validation_branch": "validation/jarvis-exact-head-20261222",
     "validation_marker_commit": "884cb7f6dd21ba3a0abfe98bd781991826a69389",
     "validation_parent": "a0acb0c1a455189c549f61ef0bb04592bf8fa24e",
-    "prior_validation_pr_285": "closed_unmerged_stale_head"
+    "prior_validation_pr_285": "closed_unmerged_stale_head",
+    "latest_review_remediation_commit": "e88e52532c2cc0bc81963f12c195b17dbe158ae9"
+  },
+  "latest_jarvis_journal_capacity_remediation": {
+    "review_finding": "24 unresolved no-ID UNKNOWN_OUTCOME entries could permanently block new submissions; no owner-facing dismissal path.",
+    "commits": [
+      "d235c5bd5473e5a818175e9222ca17b09a4e027b",
+      "4ecfe1f78e09aae52c698d444f41de8420930e34",
+      "212926a002e60d771a405d7a5f831b84ad6a6098",
+      "8692a00ade47d48e6effacd62476f2d56380e75d",
+      "dce41d7dcb2e586abb398965a57dc7b5a6d0570c",
+      "7f93b1e9341ec1080702125a33e7a69d4f92cb1f",
+      "7a591ed3f47062c772383aca07ecf5b43d7facba",
+      "eb639db83b194e9e8637e125fb7a77751165633b"
+    ],
+    "decision": "Owner acknowledgement required; local dismissal only for UNKNOWN_OUTCOME or INTERRUPTED_NEEDS_REVIEW with no remote task ID. Explicitly does not cancel or verify remote work. Runtime and journal enforce owner access; journal rejects known task IDs and other states.",
+    "tests": [
+      "Full 24-entry unknown-outcome journal blocks 25th; owner-reviewed dismissal frees one slot and next submission succeeds.",
+      "Known remote task cannot be dismissed by this API.",
+      "Owner lock blocks dismissal.",
+      "Compose UI action disabled until acknowledgement and callback runs only after owner click."
+    ],
+    "validation": "Pending exact-head Full/Lite, lint, APK assembly, docs hygiene, continuity and process-death/no-replay."
   }
 }
