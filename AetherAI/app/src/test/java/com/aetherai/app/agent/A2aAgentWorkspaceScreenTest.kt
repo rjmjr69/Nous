@@ -80,6 +80,7 @@ class A2aAgentWorkspaceScreenTest {
         }
         composeRule.onNodeWithText("Your current chat draft has been copied here for review only.")
             .assertIsDisplayed()
+        composeRule.onNodeWithText("Private chat draft must remain hidden").assertIsDisplayed()
         composeRule.onNodeWithText("Exact task text to send").assertIsDisplayed()
     }
 
