@@ -163,6 +163,20 @@ class AppUpdateManagerTest {
     }
 
     @Test
+    fun githubReleaseWithOlderVersionNameIsNotAdvertisedAsAnUpdate() {
+        val url = "https://github.com/rjmjr69/Nous/releases/download/v1.10.29/NOUS-Full-v1.10.29-build75.apk"
+        val hash = "a1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0"
+        val release = """{"tag_name":"nous-v1.10.29","assets":[
+            {"name":"NOUS-Full-v1.10.29-build75.apk","browser_download_url":"$url","digest":"sha256:$hash"}
+        ]}"""
+        val parsed = AppUpdateManager.parseManifestBody(
+            release, "https://api.github.com/repos/rjmjr69/Nous/releases/latest",
+            "1.10.30", 76, "com.aetherai.app"
+        )
+        assertFalse(parsed.isUpdateAvailable)
+    }
+
+    @Test
     fun githubReleaseWithoutSelectedAssetDigestIsNotOfferedForInstall() {
         val url = "https://github.com/rjmjr69/Nous/releases/download/v1.10.325/NOUS-Lite-v1.10.325-build379.apk"
         val release = """{"tag_name":"v1.10.325","assets":[
