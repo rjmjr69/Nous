@@ -3300,16 +3300,18 @@
     "diagnostics_sha256": "b9477a16cf8cc2502dc430aea498513fa0733487fea2971bc84e73389bb25df4",
     "follow_up_commits": [
       "780a4a13820e5270146a43a6fa279911f9e2aee9",
-      "871334066ebcbc64fea3e9433c68e9a4b40429d8"
+      "871334066ebcbc64fea3e9433c68e9a4b40429d8",
+      "fe502206af13562631383319bc05733784f974db"
     ],
-    "follow_up": "Adjusted paired-agent fixture, waited for Compose busy state, and moved cancellation test launch to IO with a 10s server-arrival checkpoint and pre-network exception surfacing. Production behavior unchanged. Rerun exact-head checks."
+    "follow_up": "Corrected the UI regression fixture to exercise unlock -> Agent Card discovery -> already-paired state before asserting draft visibility; waits for the busy label in discovery test; cancellation test uses Dispatchers.IO and a 10s request-arrival latch with pre-network exception surfacing. Production behavior unchanged. Exact-head rerun required."
   },
   "gui_adaptive_width_refinement": {
     "commits": [
       "e8695b88d770c9e248282798178899a6012ef82d",
-      "b736a964269b6845d7bc90b1bfde71a4c629d9ca"
+      "b736a964269b6845d7bc90b1bfde71a4c629d9ca",
+      "65bc4547b78d6ee5c0b2826748d91f6a0af1c7f8"
     ],
-    "change": "Centered the active chat transcript and persistent composer with an 820dp maximum readable width on expanded windows; compact phone remains full width within existing gutters.",
+    "change": "Centered the active conversation transcript, persistent composer and empty/welcome state with an 820dp maximum readable width on expanded windows; phone layout retains existing gutters.",
     "validation": "Not yet validated on exact final head or physical devices.",
     "acceptance_remaining": [
       "Compact/medium/expanded and window-size boundaries",
@@ -3320,5 +3322,14 @@
       "Draft and scroll preservation",
       "Welcome/empty state and contextual tool width"
     ]
+  },
+  "current_product_head": "fe502206af13562631383319bc05733784f974db",
+  "current_product_validation": {
+    "full_lite_run": 51005596354,
+    "docs_hygiene_run": 51005596461,
+    "full_lite_status": "in progress at checkpoint",
+    "process_death": "not yet run on current product head; validation-only PR #285 required",
+    "apk": "not produced by a passing exact-head run",
+    "install": "not authorized; preserve Build380"
   }
 }
