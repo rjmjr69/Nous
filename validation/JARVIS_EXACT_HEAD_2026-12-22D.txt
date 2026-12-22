@@ -1,0 +1,4 @@
+VALIDATION ONLY — NEVER MERGE THIS BRANCH OR PULL REQUEST.
+Exact product source parent: 369b21851d669dca90dcfb9aaaf0b26b972c2f48
+Product branch: feature/jarvis-connected-agent-ui-20261221
+Inert marker only; no application code.
