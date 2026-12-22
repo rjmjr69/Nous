@@ -3303,5 +3303,22 @@
       "871334066ebcbc64fea3e9433c68e9a4b40429d8"
     ],
     "follow_up": "Adjusted paired-agent fixture, waited for Compose busy state, and moved cancellation test launch to IO with a 10s server-arrival checkpoint and pre-network exception surfacing. Production behavior unchanged. Rerun exact-head checks."
+  },
+  "gui_adaptive_width_refinement": {
+    "commits": [
+      "e8695b88d770c9e248282798178899a6012ef82d",
+      "b736a964269b6845d7bc90b1bfde71a4c629d9ca"
+    ],
+    "change": "Centered the active chat transcript and persistent composer with an 820dp maximum readable width on expanded windows; compact phone remains full width within existing gutters.",
+    "validation": "Not yet validated on exact final head or physical devices.",
+    "acceptance_remaining": [
+      "Compact/medium/expanded and window-size boundaries",
+      "Split-screen and landscape",
+      "Keyboard-open behavior",
+      "TalkBack and 48dp touch targets",
+      "Font scaling and reduced motion",
+      "Draft and scroll preservation",
+      "Welcome/empty state and contextual tool width"
+    ]
   }
 }
