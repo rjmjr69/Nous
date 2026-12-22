@@ -127,15 +127,22 @@ class A2aRemoteTaskJournalTest {
         var now = 1_800_000_000_000L
         val store = journal("a2a_journal_expiry_capacity", gate()) { now }
         repeat(24) { index ->
-            store.createSubmission(
+            val pending = store.createSubmission(
                 (index.toString().padStart(64, 'a')).takeLast(64),
                 "https://agent.example.com",
-                "Expired task $index",
+                "Terminal task $index",
                 ttlMillis = 60_000L
+            )
+            store.recordRemoteTask(
+                pending.localId,
+                "remote-terminal-$index",
+                null,
+                A2aRemoteJournalState.FAILED,
+                "Remote agent reports a terminal failure."
             )
         }
         assertEquals(24, store.list().size)
-        now += 60_001L
+        now += 7L * 24L * 60L * 60L * 1000L + 1L
         val fresh = store.createSubmission(
             "f".repeat(64),
             "https://agent.example.com",
