@@ -96,7 +96,9 @@ class A2aRemoteTaskJournal(
             updatedAtMillis = now,
             expiresAtMillis = now + ttlMillis
         )
-        check(write(readStored() + entry)) { "Could not persist the remote task submission checkpoint." }
+        // Expired records must not permanently consume the bounded journal capacity.
+        val retained = readStored().filter { it.expiresAtMillis > now }
+        check(write(retained + entry)) { "Could not persist the remote task submission checkpoint." }
         return entry
     }
 
@@ -136,10 +138,62 @@ class A2aRemoteTaskJournal(
         return updated
     }
 
+    /** Finalizes a task receipt after a previously approved request, even if owner UI locked meanwhile. */
+    @Synchronized
+    internal fun recordRemoteTaskAfterAuthorizedOperation(
+        localId: String,
+        remoteTaskId: String,
+        contextId: String?,
+        state: A2aRemoteJournalState,
+        safeSummary: String
+    ): A2aRemoteTaskJournalEntry = recordRemoteTaskInternal(localId, remoteTaskId, contextId, state, safeSummary)
+
+    private fun recordRemoteTaskInternal(
+        localId: String,
+        remoteTaskId: String,
+        contextId: String?,
+        state: A2aRemoteJournalState,
+        safeSummary: String
+    ): A2aRemoteTaskJournalEntry {
+        require(state !in setOf(A2aRemoteJournalState.SUBMITTING, A2aRemoteJournalState.UNKNOWN_OUTCOME,
+            A2aRemoteJournalState.INTERRUPTED_NEEDS_REVIEW))
+        val now = clock()
+        val current = readStored()
+        val previous = current.firstOrNull { it.localId == localId }
+            ?: throw IllegalArgumentException("Remote task journal entry was not found.")
+        require(previous.state == A2aRemoteJournalState.SUBMITTING ||
+            previous.state == A2aRemoteJournalState.SUBMITTED ||
+            previous.state == A2aRemoteJournalState.WORKING ||
+            previous.state == A2aRemoteJournalState.INPUT_REQUIRED ||
+            previous.state == A2aRemoteJournalState.INTERRUPTED_NEEDS_REVIEW) {
+            "This remote task can no longer accept a state update."
+        }
+        val updated = previous.copy(
+            remoteTaskId = remoteTaskId,
+            contextId = contextId,
+            state = state,
+            safeSummary = safeSummary,
+            updatedAtMillis = now
+        )
+        check(write(current.map { if (it.localId == localId) updated else it })) {
+            "Could not persist the remote task state."
+        }
+        return updated
+    }
+
     /** Explicitly records a timeout/connection loss where the remote send may have succeeded. */
     @Synchronized
     fun markUnknownOutcome(localId: String): A2aRemoteTaskJournalEntry {
         requireOwner()
+        return markUnknownOutcomeInternal(localId)
+    }
+
+    /** Completes bookkeeping for an already-approved request if the owner locks during network I/O. */
+    @Synchronized
+    internal fun markUnknownOutcomeAfterAuthorizedOperation(localId: String): A2aRemoteTaskJournalEntry =
+        markUnknownOutcomeInternal(localId)
+
+    private fun markUnknownOutcomeInternal(localId: String): A2aRemoteTaskJournalEntry {
         val current = readStored()
         val previous = current.firstOrNull { it.localId == localId }
             ?: throw IllegalArgumentException("Remote task journal entry was not found.")
