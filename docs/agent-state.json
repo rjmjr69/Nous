@@ -3091,9 +3091,9 @@
     "pr": 283,
     "url": "https://github.com/rjmjr69/Nous/pull/283",
     "branch": "feature/jarvis-connected-agent-ui-20261221",
-    "head_sha": "c41504725318698ea90741aee75a5c501735b301",
+    "head_sha": "2ca819a12c27584916102ce1c324a3a386f61855",
     "base": "feature/unified-capability-catalog-20261216",
-    "status": "REVIEW_REMEDIATION_TEST_BOUNDARY_CORRECTED_VALIDATION_PENDING",
+    "status": "REVIEW_HARDENING_GUI_AND_CONTINUITY_DOCS_UPDATED_VALIDATION_PENDING",
     "implemented": [
       "Encrypted owner-paired A2A 1.0 JSON-RPC SendMessage/GetTask/CancelTask transport with bounded HTTPS/DNS validation and no automatic retries.",
       "Encrypted bounded remote task journal stores remote identity/status metadata only; no raw task text, credentials, history, files or remote output.",
@@ -3122,7 +3122,7 @@
       "conclusion": "failure",
       "reason": "1,040 Full tests executed; three failures: outdated expected secondary navigation list omitted Agents, and two A2A discovery tests incorrectly called MockWebServer.enqueue after installing a custom Dispatcher. Both issues are corrected on source head 550e416e9da75ac9d4409eb1d16743924ebe4c00; fresh exact-head checks pending."
     },
-    "next": "Run fresh exact-head Full/Lite CI, Compose/Robolectric, lint/R8/APK, docs hygiene, continuity and process-death/no-replay. Verify terminal-only expiry test and unresolved-task retention test both pass. Then resolve review threads and merge PR #283 into PR #210 base after checks, keeping PR #210's main approval gate intact.",
+    "next": "Run exact-head Full/Lite Android CI, Compose/Robolectric tests, lint/R8/APK assembly, Docs hygiene, continuity and emulator process-death/no-replay on current PR #283 head. Fix any failures. After all checks pass, resolve the 12 inline review threads, confirm architecture findings, then merge #283 into #210 base. Do not merge #210 to main without its independent approval. Preserve Build380.",
     "free_ai_directory_research": {
       "repository": "https://github.com/KhairallahA/awesome-free-ai",
       "license": "MIT",
