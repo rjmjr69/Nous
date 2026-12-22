@@ -751,3 +751,10 @@ Full/Lite CI run 50924656794 on source head `a5128a01c942e1c49057a41367966a29679
 3. `A2aTaskClientTest.discoveryRejectsRedirectsAndOversizedAgentCards` had the same QueueDispatcher/custom-Dispatcher mismatch. Replaced queue enqueues with a deterministic in-memory response deque consumed by the custom Dispatcher.
 
 The repairs are committed on the product branch; current source head at this update is `550e416e9da75ac9d4409eb1d16743924ebe4c00`. A fresh exact-head run is required; no pass is claimed from the failed run. The validation-only PR #285 branch will be advanced to this exact head to rerun Android CI, docs/continuity and the dedicated process-death workflow.
+
+
+## 2026-12-21 — Independent review remediation in progress
+
+After exact-head baseline run #4958 passed Full/Lite build, lint/assembly and separate process-death checks, independent review identified additional A2A edge cases. Implemented remediation directly on PR #283: one-shot SendMessage body, exact GetTask/CancelTask identity checks, IP-literal endpoint rejection, once-per-process A2A recovery, journal expiry pruning, durable authorized receipt finalization across owner lock, coordinator IO dispatch, Work Center asynchronous journal read, discovery URL freeze while busy, one-use send consent clearing, failure/cancellation journal refresh and complete journal entry visibility. Added regression tests for each critical behavior. Full detail: [JARVIS_CODE_REVIEW_REMEDIATION_2026-12-21.md](JARVIS_CODE_REVIEW_REMEDIATION_2026-12-21.md).
+
+**Validation status:** all new remediation commits remain unvalidated until a fresh exact-head Full/Lite Android CI, Docs hygiene, continuity and process-death/no-replay run completes. Prior #4958 results apply only to source head bee8fe3a and must not be reused as proof for the later head. PR #283 remains open; no merge. PR #210 remains the separate approval gate. Build380 stays protected.
