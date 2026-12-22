@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-22T19:30:00.000Z",
+  "updated_at_utc": "2026-12-22T20:00:00.000Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -3387,5 +3387,17 @@
     "validation_only_pr": 295,
     "preserve_build380": true,
     "apk_verified": false
+  },
+  "latest_work_checkpoint": {
+    "product_pr": 283,
+    "product_branch": "feature/jarvis-connected-agent-ui-20261221",
+    "product_head_sha": "557f8bb078c0f7695f60519aeaa7eae15afd8285",
+    "latest_failed_full_lite_run": "51151482155",
+    "failure": "A2aAgentWorkspaceScreenTest.kt imported unresolved androidx.compose.ui.test.onNode; the unnecessary import was removed.",
+    "repair_commit": "557f8bb078c0f7695f60519aeaa7eae15afd8285",
+    "validation_pr": 295,
+    "validation_pr_policy": "DO NOT MERGE; main-targeted validation mirror only.",
+    "next_action": "Run fresh exact-head Full/Lite CI, docs hygiene, continuity and process-death/no-replay checks; inspect APK provenance and signing only if builds succeed. Preserve Build380.",
+    "artifact_status": "No APK produced by latest failed Full/Lite run; no install candidate approved."
   }
 }
