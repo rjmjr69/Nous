@@ -1,0 +1,8 @@
+VALIDATION ONLY — DO NOT MERGE.
+
+Product PR: #283
+Product branch: feature/jarvis-connected-agent-ui-20261221
+Exact product source + documentation parent: 91c7d27b9c4f9d70d5c69e62155e6c52ac0ef6a1
+Test repair: f29f7e6f0b265b3e2412ed3d56caff0581368440
+
+This inert marker exists only to trigger main-targeted GitHub Actions checks for the exact product source above. It adds no Android product code. Never merge this validation branch or its PR. Preserve Build380.
