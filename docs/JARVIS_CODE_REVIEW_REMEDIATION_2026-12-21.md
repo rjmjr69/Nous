@@ -41,3 +41,5 @@ The combined Connected Agents / Jarvis integration PR #283 passed exact-head Ful
 Do not merge #283 until the new exact-head Full/Lite tests, lint, R8, APK assembly, docs hygiene, continuity and process-death/no-replay checks pass; independent review threads are resolved; PR #210's required approval is obtained; and the resulting artifact's signing continuity is verified.
 
 14. **Recovery on the main dispatcher** — runtime's first A2A process-recovery pass is now dispatched to `Dispatchers.IO` before suspend submit/refresh/cancel operations; list calls remain invoked from the UI's existing IO loading effect.
+
+15. **Cancellation test API compatibility** — replaced unsupported MockWebServer `SocketPolicy` with a deterministic two-latch dispatcher. The test now waits until the request is received, cancels the coroutine, then releases the server; it still asserts one durable `UNKNOWN_OUTCOME` journal record.
