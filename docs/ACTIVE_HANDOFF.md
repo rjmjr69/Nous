@@ -917,3 +917,8 @@ Product head 369b21851d669dca90dcfb9aaaf0b26b972c2f48 failed Full and Lite Kotli
 Fixed in b3e3a052ac98ed016608051fc079b1bcd259b3be: moved val remoteId = entry.remoteTaskId to the enclosing entries.forEach scope. This makes the value available to both remote task controls and the no-ID unknown-outcome branch without changing task authorization or recovery behavior.
 
 Docs/state checkpoint: 7564d2fc2e3ca06816703a6dda8f1f88ad30f16c records NOCA findings, the compile repair and required exact-head validation. Fresh Full/Lite, lint, APK assembly, docs hygiene, continuity and process-death/no-replay checks are required on the new final source. No APK is approved; preserve Build380. PR #283 remains unmerged. PR #294 is validation-only and must never be merged.
+
+
+### 2026-12-22 exact-head Compose test import repair
+
+Product branch head before repair: 7b7e4d29f0d89f7c8b09cb47053d9ec1d06f37a7. Full/Lite CI run 51145564557 failed during test-source compilation in both variants: A2aAgentWorkspaceScreenTest.kt line 11 imported androidx.compose.ui.test.onNode, which is not a top-level import in the resolved Compose test API. The test calls composeRule.onNode(isToggleable()) through the rule receiver, so the invalid standalone import was unnecessary. Removed only that import in commit 7b6fc1b77a4d8e8951e39355cd07e56a8a6be707; no production code changed. Docs hygiene run 51145564584 passed on the pre-repair head. Fresh exact-head Full/Lite, docs hygiene, continuity and process-death/no-replay validation are required. PR #283 remains unmerged; PR #295 is validation-only and must never be merged. PR #210 remains the main integration parent and is not yet approved/merged. Preserve the owner-tested Build380 install; no new APK is verified or approved.
