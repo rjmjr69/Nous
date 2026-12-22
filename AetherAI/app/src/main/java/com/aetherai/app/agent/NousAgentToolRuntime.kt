@@ -103,7 +103,7 @@ class NousAgentToolRuntime private constructor(
         dataEgressApproved: Boolean
     ): A2aDelegationReceipt {
         requireA2aOwner()
-        recoverA2aRemoteTasksOnce()
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { recoverA2aRemoteTasksOnce() }
         return requireNotNull(a2aCoordinator) { "A2A services are not configured." }
             .submit(profile, explicitTaskText, dataEgressApproved)
     }
@@ -114,7 +114,7 @@ class NousAgentToolRuntime private constructor(
         dataEgressApproved: Boolean
     ): A2aDelegationReceipt {
         requireA2aOwner()
-        recoverA2aRemoteTasksOnce()
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { recoverA2aRemoteTasksOnce() }
         return requireNotNull(a2aCoordinator) { "A2A services are not configured." }
             .refresh(profile, remoteTaskId, dataEgressApproved)
     }
@@ -125,7 +125,7 @@ class NousAgentToolRuntime private constructor(
         dataEgressApproved: Boolean
     ): A2aDelegationReceipt {
         requireA2aOwner()
-        recoverA2aRemoteTasksOnce()
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { recoverA2aRemoteTasksOnce() }
         return requireNotNull(a2aCoordinator) { "A2A services are not configured." }
             .cancel(profile, remoteTaskId, dataEgressApproved)
     }
