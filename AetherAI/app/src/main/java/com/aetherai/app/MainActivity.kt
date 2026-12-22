@@ -6931,13 +6931,10 @@ private fun NousApp(
                     initialTaskText = draft
                 )
                 "Work Center" -> {
-                    val remoteTaskJournal = remember(context) {
-                        com.aetherai.app.data.A2aRemoteTaskJournal.create(context, ownerDataGate)
-                    }
                     var remoteJournalEntries by remember {
                         mutableStateOf(emptyList<com.aetherai.app.data.A2aRemoteTaskJournalEntry>())
                     }
-                    LaunchedEffect(ownerUnlocked, guestMode, remoteTaskJournal) {
+                    LaunchedEffect(ownerUnlocked, guestMode, agentToolRuntime) {
                         remoteJournalEntries = if (ownerUnlocked && !guestMode) {
                             try {
                                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
