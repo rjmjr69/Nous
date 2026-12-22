@@ -1,0 +1,8 @@
+VALIDATION ONLY — DO NOT MERGE.
+
+Exact-head main CI mirror for product PR #283.
+- Exact product source parent: d0f8b6e08a78c13958142d24204b19a4a5ff8170
+- Includes the forensic release/updater/FileProvider repairs and new F6 least-privilege regression tests.
+- This marker branch adds no product implementation.
+
+Never merge this PR. Product work remains in PR #283. Preserve Build380. Release publication remains blocked pending owner signing identity and Build380 certificate continuity.
