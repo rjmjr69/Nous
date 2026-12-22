@@ -3091,9 +3091,9 @@
     "pr": 283,
     "url": "https://github.com/rjmjr69/Nous/pull/283",
     "branch": "feature/jarvis-connected-agent-ui-20261221",
-    "head_sha": "2ca819a12c27584916102ce1c324a3a386f61855",
+    "head_sha": "a0acb0c1a455189c549f61ef0bb04592bf8fa24e",
     "base": "feature/unified-capability-catalog-20261216",
-    "status": "REVIEW_HARDENING_GUI_AND_CONTINUITY_DOCS_UPDATED_VALIDATION_PENDING",
+    "status": "EXACT_HEAD_TEST_REPAIR_COMMITTED_VALIDATION_PR_289_OPEN",
     "implemented": [
       "Encrypted owner-paired A2A 1.0 JSON-RPC SendMessage/GetTask/CancelTask transport with bounded HTTPS/DNS validation and no automatic retries.",
       "Encrypted bounded remote task journal stores remote identity/status metadata only; no raw task text, credentials, history, files or remote output.",
@@ -3122,7 +3122,7 @@
       "conclusion": "failure",
       "reason": "1,040 Full tests executed; three failures: outdated expected secondary navigation list omitted Agents, and two A2A discovery tests incorrectly called MockWebServer.enqueue after installing a custom Dispatcher. Both issues are corrected on source head 550e416e9da75ac9d4409eb1d16743924ebe4c00; fresh exact-head checks pending."
     },
-    "next": "Run exact-head Full/Lite Android CI, Compose/Robolectric tests, lint/R8/APK assembly, Docs hygiene, continuity and emulator process-death/no-replay on current PR #283 head. Fix any failures. After all checks pass, resolve the 12 inline review threads, confirm architecture findings, then merge #283 into #210 base. Do not merge #210 to main without its independent approval. Preserve Build380.",
+    "next": "Validate exact product head a0acb0c1 with Full/Lite, docs hygiene, continuity and process-death/no-replay. PR #289 is a validation-only mirror and must never be merged. Do not merge PR #283 or parent PR #210 without owner approval; preserve Build380.",
     "free_ai_directory_research": {
       "repository": "https://github.com/KhairallahA/awesome-free-ai",
       "license": "MIT",
@@ -3323,15 +3323,20 @@
       "Welcome/empty state and contextual tool width"
     ]
   },
-  "current_product_head": "be831c725c07632d9ed83ff0e476dfbe9f1e02e9",
+  "current_product_head": "a0acb0c1a455189c549f61ef0bb04592bf8fa24e",
   "current_product_validation": {
     "full_lite_run": "51065610767 failed on prior head dd6d125; exact-head rerun required after 4782bdc",
     "docs_hygiene_run": "51065611127 passed on prior head dd6d125; rerun required after 4782bdc",
-    "full_lite_status": "Prior test-only correction was incomplete; diagnostics confirmed invalid default HTTPS URL prevented draft discovery and a plain Boolean was an unsafe callback synchronization signal. Corrected in 4782bdc0e11259a9c3023856a6c9eecacdedfbe8.",
+    "full_lite_status": "Corrected A2A Compose test setup/synchronization in 4782bdc; exact-head runs pending.",
     "process_death": "51065675066 passed on prior product head dd6d125; rerun required against 4782bdc",
-    "apk": "not produced; build stopped at Full unit tests",
+    "apk": "not produced by prior failed run; new exact-head run required",
     "install": "not authorized; preserve Build380",
     "latest_repair_commit": "4782bdc0e11259a9c3023856a6c9eecacdedfbe8",
-    "diagnostics_artifact": 17548584502
+    "diagnostics_artifact": 17548584502,
+    "validation_pr": 289,
+    "validation_branch": "validation/jarvis-exact-head-20261222",
+    "validation_marker_commit": "884cb7f6dd21ba3a0abfe98bd781991826a69389",
+    "validation_parent": "a0acb0c1a455189c549f61ef0bb04592bf8fa24e",
+    "prior_validation_pr_285": "closed_unmerged_stale_head"
   }
 }
