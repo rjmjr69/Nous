@@ -9,6 +9,7 @@ import com.aetherai.app.data.A2aDelegationCoordinator
 import com.aetherai.app.data.A2aDelegationReceipt
 import com.aetherai.app.data.A2aRemoteTaskJournal
 import com.aetherai.app.data.A2aRemoteTaskJournalEntry
+import com.aetherai.app.data.A2aRemoteTaskRecoveryGuard
 import com.aetherai.app.data.A2aTaskClient
 import com.aetherai.app.data.ModelPreset
 import com.aetherai.app.data.AndroidCapabilityAccessSnapshotProvider
@@ -24,7 +25,6 @@ import com.aetherai.app.data.ProviderToolCall
 import com.aetherai.app.data.OpenRouterToolCalling
 import com.aetherai.app.data.OpenRouterToolTranscript
 import org.json.JSONObject
-import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * App-owned composition root for the first read-only agent tools.
@@ -49,7 +49,7 @@ class NousAgentToolRuntime private constructor(
     @Volatile private var a2aJournal: A2aRemoteTaskJournal? = null
     @Volatile private var a2aCoordinator: A2aDelegationCoordinator? = null
     private val a2aDiscoveryClient by lazy { A2aAgentCardDiscoveryClient() }
-    private val a2aRecoveryCompleted = AtomicBoolean(false)
+    private val a2aRecoveryGuard = A2aRemoteTaskRecoveryGuard()
 
     /** Installs owner-session-bound A2A services after the Activity creates its live owner gate. */
     @Synchronized
@@ -92,13 +92,9 @@ class NousAgentToolRuntime private constructor(
 
     /** Process-scoped recovery: classify interrupted work once after owner access, never replay. */
     private fun recoverA2aRemoteTasksOnce() {
-        if (!a2aRecoveryCompleted.compareAndSet(false, true)) return
-        try {
-            requireNotNull(a2aJournal) { "A2A services are not configured." }.recoverAfterProcessDeath()
-        } catch (failure: Exception) {
-            a2aRecoveryCompleted.set(false)
-            throw failure
-        }
+        a2aRecoveryGuard.recoverOnce(
+            requireNotNull(a2aJournal) { "A2A services are not configured." }
+        )
     }
 
     suspend fun submitA2aTask(
