@@ -843,3 +843,12 @@ Responsive chat width correction: reviewed Compose modifier constraint order and
 ## 2026-12-22 — A2A Compose test root causes corrected
 
 Full/Lite run 51006113249 reached unit tests and failed two A2aAgentWorkspaceScreenTest cases. Diagnostic artifact 17524896719 was downloaded and inspected. The locked-draft test fixture encoded JSON with backslash-escaped quotes inside a Kotlin raw triple-quoted string, so it supplied invalid JSON to the Agent Card parser; the expected draft field was therefore never rendered. Corrected the fixture to valid raw JSON and changed the assertion to wait for the draft node after discovery. The discovery-busy test's wait for a merged button-label node was brittle; it now waits for a callback-side discovery-start signal and then asserts the actual endpoint field is disabled. These are test-only corrections; production lock/privacy behavior is unchanged. Commit 0424bea2efcfbbb2b8fa620d74058cf81883c252. Full/Lite exact-head validation and process-death validation must be rerun. Build380 remains protected; no APK or merge approval is implied.
+
+
+## 2026-12-22 — A2A Compose test root causes corrected (second pass)
+
+Exact-head Full/Lite CI runs 51065610767 (PR #283) and 51065675163 (validation-only PR #285) both failed in `:app:testFullDebugUnitTest`: 1,053 tests ran, with two failures in `A2aAgentWorkspaceScreenTest`. The process-death/no-replay run 51065675066 passed on the same product source head. Diagnostics artifact 17548584502 was downloaded and its XML inspected.
+
+The previous test-only repair was incomplete. The draft test never supplied a valid Agent Card URL, leaving the Discover button disabled at its default `https://` value; therefore discovery/pairing never occurred and the paired-only draft field correctly remained absent. The busy-state test used a plain cross-callback Boolean as its synchronization signal; it is now backed by Compose `mutableStateOf` so the test observes the callback start safely. Both corrections are test-only; production owner-lock, guest-isolation, pairing and busy-state logic are unchanged.
+
+Repair commit: `4782bdc0e11259a9c3023856a6c9eecacdedfbe8` on `feature/jarvis-connected-agent-ui-20261221`. New exact-head Full/Lite, Docs hygiene, continuity and process-death validation are required. No APK was produced by the failed runs. Keep Build380 installed and untouched; do not merge PR #283 or validation-only PR #285. PR #285 remains validation-only and must never be merged.
