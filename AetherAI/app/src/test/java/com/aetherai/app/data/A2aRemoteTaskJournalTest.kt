@@ -153,6 +153,58 @@ class A2aRemoteTaskJournalTest {
     }
 
     @Test
+    fun ownerCanDismissReviewedUnknownOutcomeToRecoverFullJournalCapacity() {
+        val store = journal("a2a_journal_reviewed_unknown_capacity", gate())
+        val entries = mutableListOf<A2aRemoteTaskJournalEntry>()
+        repeat(24) { index ->
+            val pending = store.createSubmission(
+                "a".repeat(63) + (index % 10),
+                "https://agent.example.com",
+                "Approved remote task $index"
+            )
+            entries += store.markUnknownOutcome(pending.localId)
+        }
+        assertEquals(24, store.list().size)
+        assertTrue(runCatching {
+            store.createSubmission("f".repeat(64), "https://agent.example.com", "Blocked until review")
+        }.isFailure)
+
+        val reviewed = entries.first()
+        assertTrue(store.dismissUnknownOutcomeAfterOwnerReview(reviewed.localId))
+        val fresh = store.createSubmission("f".repeat(64), "https://agent.example.com", "Fresh approved task")
+
+        assertEquals(24, store.list().size)
+        assertFalse(store.list().any { it.localId == reviewed.localId })
+        assertTrue(store.list().any { it.localId == fresh.localId })
+    }
+
+    @Test
+    fun reviewedUnknownOutcomeDismissalRejectsKnownRemoteTasksAndRequiresOwnerUnlock() {
+        val owner = gate()
+        val store = journal("a2a_journal_reviewed_unknown_policy", owner)
+        val pending = store.createSubmission("b".repeat(64), "https://agent.example.com", "Task")
+        val active = store.recordRemoteTask(
+            pending.localId,
+            "remote-task-1",
+            null,
+            A2aRemoteJournalState.WORKING,
+            "Remote agent is processing the task."
+        )
+        assertTrue(runCatching {
+            store.dismissUnknownOutcomeAfterOwnerReview(active.localId)
+        }.isFailure)
+
+        val unknownPending = store.createSubmission("c".repeat(64), "https://agent.example.com", "Unknown task")
+        val unknown = store.markUnknownOutcome(unknownPending.localId)
+        owner.ownerUnlocked = false
+        assertTrue(runCatching {
+            store.dismissUnknownOutcomeAfterOwnerReview(unknown.localId)
+        }.isFailure)
+        owner.ownerUnlocked = true
+        assertTrue(store.dismissUnknownOutcomeAfterOwnerReview(unknown.localId))
+    }
+
+    @Test
     fun authorizedOperationCanPersistReceiptAfterOwnerLocksDuringNetworkCall() {
         val owner = gate()
         val store = journal("a2a_journal_authorized_finalize", owner)
