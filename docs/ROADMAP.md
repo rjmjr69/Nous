@@ -772,3 +772,8 @@ Current PR #283 head and exact-head validation state must be read live. Full/Lit
 ## 2026-12-21 — Jarvis Compose regression test compile repair
 
 Exact-head Android CI run 50953053451 on PR #283 head b043b425 failed because A2aAgentWorkspaceScreenTest imported createComposeRule from androidx.compose.ui.test instead of androidx.compose.ui.test.junit4. The required ui-test-junit4 dependency was already declared; this was an incorrect package import, not a missing dependency. Corrected the import in commit 0ee099dc6ae401ab8e5d54a21b6cc9c44cb4d24c. Fresh Full/Lite CI and process-death validation are required on the new exact head; no pass is inferred from the earlier head. n8n docs-only PR #288 is separate and does not change product code.
+
+
+## 2026-12-21 — n8n optional Jarvis workflow-provider evaluation
+
+Added [N8N_JARVIS_INTEGRATION_EVALUATION_2026-12-21.md](N8N_JARVIS_INTEGRATION_EVALUATION_2026-12-21.md). Decision: evaluate n8n only as an optional externally hosted workflow provider; NOUS retains intent, authorization, task journal, verification and reporting. Prefer workflow-level MCP Server Trigger with Bearer/Header auth, or a fixed authenticated webhook if a generic MCP client is not available. Do not expose instance-level MCP management, arbitrary workflow authoring, or auto-exposed workflows. A2A and MCP are distinct protocols. n8n Sustainable Use License is a blocking distribution/commercial question; obtain written guidance before any customer-configurable workflow feature. Live instance tests are blocked in this environment (no Docker/Podman; npm registry timed out); no n8n runtime/MCP pass is claimed. POC test matrix and pass gates are documented. Preserve Build380 and keep n8n outside the Android dependency graph.
