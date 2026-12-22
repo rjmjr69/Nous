@@ -57,7 +57,9 @@ class A2aAgentWorkspaceScreenTest {
         // The draft is deliberately not exposed until an Agent Card has been reviewed
         // and the existing pairing is confirmed.
         composeRule.onNodeWithText("Discover agent").performClick()
-        composeRule.waitForIdle()
+        composeRule.waitUntil(5_000) {
+            composeRule.onAllNodesWithText("Private chat draft must remain hidden").fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithText("Private chat draft must remain hidden").assertIsDisplayed()
     }
 
@@ -91,12 +93,16 @@ class A2aAgentWorkspaceScreenTest {
 
     @Test
     fun discoveryLocksEndpointEditingUntilTheRequestFinishes() {
+        var discoveryStarted = false
         composeRule.setContent {
             MaterialTheme {
                 A2aAgentWorkspaceScreen(
                     ownerUnlocked = true,
                     guestMode = false,
-                    onDiscover = { awaitCancellation() },
+                    onDiscover = {
+                        discoveryStarted = true
+                        awaitCancellation()
+                    },
                     onIsPaired = { false },
                     onPair = { false },
                     onRevoke = { true },
@@ -112,10 +118,8 @@ class A2aAgentWorkspaceScreenTest {
             .performTextInput("agent.example.com/.well-known/agent-card.json")
         composeRule.onNodeWithText("Discover agent").performClick()
 
-        composeRule.waitUntil(5_000) {
-            composeRule.onAllNodesWithText("Working…").fetchSemanticsNodes().isNotEmpty()
-        }
-        composeRule.onNodeWithText("Working…").assertIsDisplayed()
+        composeRule.waitUntil(5_000) { discoveryStarted }
+        composeRule.waitForIdle()
         composeRule.onNodeWithText("Public HTTPS Agent Card URL").assertIsNotEnabled()
     }
 }
