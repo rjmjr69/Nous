@@ -1,0 +1,8 @@
+VALIDATION ONLY — DO NOT MERGE.
+
+Exact-head validation mirror for product PR #283.
+- Product source parent: 3a43a76c0ce19526247f87ac034fa8842748c19a
+- Includes F1/F2 release signing hardening, F3/F4 updater handling, F5 bounded APK download and identity validation, F6 permission/approval regression tests, F10 nested workflow cleanup, F11 FileProvider narrowing, and handoff updates.
+- Marker branch adds no product implementation.
+
+Never merge this validation PR. Preserve Build380. Owner signing identity and Build380 certificate continuity must be verified before any release.
