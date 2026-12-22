@@ -7,6 +7,7 @@ import java.util.concurrent.atomic.AtomicReference
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -33,6 +34,8 @@ class A2aAgentWorkspaceScreenTest {
     fun chatDraftIsNotHydratedUntilOwnerUnlocks() {
         val ownerUnlocked = mutableStateOf(false)
         val discoveryCalled = AtomicBoolean(false)
+        val pairingCheckCalled = AtomicBoolean(false)
+        val discoveryFailure = AtomicReference<String?>(null)
         composeRule.setContent {
             MaterialTheme {
                 A2aAgentWorkspaceScreen(
@@ -40,7 +43,8 @@ class A2aAgentWorkspaceScreenTest {
                     guestMode = false,
                     onDiscover = {
                         discoveryCalled.set(true)
-                        A2aAgentCardPolicy.parsePublicAgentCard(
+                        try {
+                            A2aAgentCardPolicy.parsePublicAgentCard(
                             """{
                                 "name":"Privacy Test Agent",
                                 "description":"Test agent",
@@ -52,9 +56,16 @@ class A2aAgentWorkspaceScreenTest {
                                 "skills":[{"id":"test","name":"Test","description":"Test skill","tags":["test"]}]
                             }""",
                             "https://agent.example.com/.well-known/agent-card.json"
-                        )
+                            )
+                        } catch (failure: Exception) {
+                            discoveryFailure.set(failure.message ?: failure.javaClass.simpleName)
+                            throw failure
+                        }
                     },
-                    onIsPaired = { true },
+                    onIsPaired = {
+                        pairingCheckCalled.set(true)
+                        true
+                    },
                     onPair = { false },
                     onRevoke = { true },
                     onSubmit = { _, _, _ -> error("Not called by draft privacy test") },
@@ -78,9 +89,16 @@ class A2aAgentWorkspaceScreenTest {
         composeRule.onNodeWithText("Discover agent").performClick()
         composeRule.runOnIdle { assertEquals(true, discoveryCalled.get()) }
         composeRule.waitUntil(5_000) {
-            composeRule.onAllNodesWithText("Your current chat draft has been copied here for review only.")
+            pairingCheckCalled.get() || discoveryFailure.get() != null
+        }
+        assertEquals("Agent Card parsing must succeed before pairing is checked: ${discoveryFailure.get()}", true, pairingCheckCalled.get())
+        composeRule.waitUntil(5_000) {
+            composeRule.onAllNodesWithText("Paired to this exact Agent Card fingerprint.")
                 .fetchSemanticsNodes().isNotEmpty()
         }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Privacy Test Agent").assertIsDisplayed()
+        composeRule.onNodeWithText("Paired to this exact Agent Card fingerprint.").assertIsDisplayed()
         composeRule.onNodeWithText("Your current chat draft has been copied here for review only.")
             .assertIsDisplayed()
         composeRule.onNodeWithText("Private chat draft must remain hidden").assertIsDisplayed()
@@ -192,6 +210,8 @@ class A2aAgentWorkspaceScreenTest {
         assertEquals(null, dismissedId.get())
 
         composeRule.onNode(isToggleable()).performClick()
+        composeRule.waitForIdle()
+        composeRule.onNode(isToggleable()).assertIsOn()
         composeRule.onNodeWithText("Remove reviewed local record").assertIsEnabled()
         composeRule.onNodeWithText("Remove reviewed local record").performClick()
         composeRule.runOnIdle { assertEquals("unknown-1", dismissedId.get()) }
