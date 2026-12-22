@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-22T02:38:00.000Z",
+  "updated_at_utc": "2026-12-22T02:42:00.000Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -3217,6 +3217,21 @@
       "POC workflow and security test matrix documented"
     ],
     "next_action": "Execute read-only research and approval-gated notification workflows plus security/recovery tests against a pinned disposable n8n instance.",
-    "build380_preservation": "Do not uninstall, overwrite, or replace the owner-tested Build380 install."
+    "build380_preservation": "Do not uninstall, overwrite, or replace the owner-tested Build380 install.",
+    "existing_nous_mcp_client": {
+      "dependency": "io.modelcontextprotocol:kotlin-sdk-client:0.16.0",
+      "implementation": "AetherAI/app/src/main/java/com/aetherai/app/data/McpSdkConnectorClient.kt",
+      "transport": "StreamableHttpClientTransport",
+      "auth": "Bearer authorization header",
+      "network_controls": [
+        "HTTPS endpoint validation",
+        "DNS address validation and pinning via NousEndpointDnsPolicy",
+        "redirects disabled",
+        "15s connect / 30s request / 45s socket timeouts"
+      ],
+      "current_scope": "Host-authored read-only Context7 and Penpot profiles; unknown MCP servers discovery-only; arbitrary generic tool invocation rejected.",
+      "next_design": "Do not add another MCP client. If n8n live tests pass, add a host-authored n8n workflow profile with fixed allowlisted tool/workflow IDs and typed bounded input/output schemas."
+    },
+    "test_blocker": "No Docker/Podman, no live n8n endpoint or test credentials, and npm registry request timed out."
   }
 }
