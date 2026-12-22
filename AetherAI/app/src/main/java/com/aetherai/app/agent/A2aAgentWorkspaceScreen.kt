@@ -41,6 +41,7 @@ import com.aetherai.app.data.A2aRemoteTaskJournalEntry
 import java.net.URI
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -136,6 +137,7 @@ fun A2aAgentWorkspaceScreen(
                             error = null
                         },
                         modifier = Modifier.fillMaxWidth(),
+                        enabled = !busy,
                         label = { Text("Public HTTPS Agent Card URL") },
                         singleLine = true
                     )
@@ -271,6 +273,8 @@ fun A2aAgentWorkspaceScreen(
                             Button(
                                 enabled = !agent.requiresAuthentication && taskText.isNotBlank() && sendConsent && !busy,
                                 onClick = {
+                                    // Consume the one-use disclosure approval before any suspend point.
+                                    sendConsent = false
                                     scope.launch {
                                         busy = true
                                         error = null
@@ -278,12 +282,18 @@ fun A2aAgentWorkspaceScreen(
                                             val receipt = onSubmit(agent, taskText.trim(), true)
                                             status = "Remote task ${receipt.remoteTask.taskId} · ${receipt.remoteTask.state}. Remote completion is not independently verified."
                                             entries = withContext(Dispatchers.IO) { onListTasks() }
-                                            sendConsent = false
                                         } catch (failure: CancellationException) {
+                                            entries = withContext(NonCancellable + Dispatchers.IO) {
+                                                runCatching { onListTasks() }.getOrDefault(entries)
+                                            }
                                             throw failure
                                         } catch (failure: Exception) {
                                             error = failure.message ?: "Remote task submission failed."
+                                            entries = withContext(Dispatchers.IO) {
+                                                runCatching { onListTasks() }.getOrDefault(entries)
+                                            }
                                         } finally {
+                                            sendConsent = false
                                             busy = false
                                         }
                                     }
@@ -335,7 +345,7 @@ fun A2aAgentWorkspaceScreen(
                     if (entries.isEmpty()) {
                         Text("No remote tasks have been recorded.", color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                     } else {
-                        entries.take(12).forEach { entry ->
+                        entries.forEach { entry ->
                             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                 Text(entry.remoteTaskId ?: "Submission outcome unknown", color = colors.onSurface, fontWeight = FontWeight.Medium)
                                 Text(entry.safeSummary, color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
