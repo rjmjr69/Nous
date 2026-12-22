@@ -8,6 +8,7 @@ import java.net.UnknownHostException
 import java.util.Base64
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -372,11 +373,14 @@ class A2aTaskClientTest {
         val coordinator = A2aDelegationCoordinator(
             gate, store, journal, A2aTaskClient(gate, store, client)
         )
-        val submission = launch {
+        val submission = launch(Dispatchers.IO) {
             coordinator.submit(profile, "Approved public research", dataEgressApproved = true)
         }
-        assertTrue("A2A request should reach the server before cancellation",
-            requestReceived.await(2, TimeUnit.SECONDS))
+        val reachedServer = requestReceived.await(10, TimeUnit.SECONDS)
+        if (!reachedServer && submission.isCompleted) {
+            submission.join() // Surface any pre-network authorization or journal failure.
+        }
+        assertTrue("A2A request should reach the server before cancellation", reachedServer)
         submission.cancelAndJoin()
         releaseServer.countDown()
         val recovered = journal.list().single()
