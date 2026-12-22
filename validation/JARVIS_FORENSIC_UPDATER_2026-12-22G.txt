@@ -1,0 +1,10 @@
+VALIDATION ONLY — DO NOT MERGE.
+
+This PR mirrors the exact Jarvis product source for main-targeted CI, docs hygiene, agent continuity and process-death/no-replay validation.
+- Product PR: #283
+- Product branch: feature/jarvis-connected-agent-ui-20261221
+- Exact product source parent: e272aa8feb3b528d1d0420cf302fc2f9c5601b18
+- Contains no product-code change; marker exists solely to trigger main-targeted validation.
+- Includes forensic review reconciliation and F4 updater repair.
+
+Never merge this validation PR. Product implementation remains in PR #283. Preserve owner-tested Build380. No APK approved until release signing identity and provenance gates pass.
