@@ -767,3 +767,8 @@ PR #283 now includes follow-up fixes for the three architecture findings and 12 
 Connected Agents UI now disables endpoint editing and consent/task controls during in-flight work, refreshes the journal after failed or canceled status/cancel requests, and uses distinct status/error surfaces. Added Robolectric Compose coverage for busy-state endpoint locking, plus an eight-day journal retention regression and updated terminal-only expiry-capacity test.
 
 Current PR #283 head and exact-head validation state must be read live. Full/Lite Android CI, lint/R8/APK assembly, Docs hygiene, continuity and emulator process-death/no-replay must pass before merge. PR #210 remains the independent approval gate; Build380 remains protected.
+
+
+## 2026-12-21 — n8n optional Jarvis workflow-provider evaluation
+
+Added [N8N_JARVIS_INTEGRATION_EVALUATION_2026-12-21.md](N8N_JARVIS_INTEGRATION_EVALUATION_2026-12-21.md). Decision: evaluate n8n only as an optional externally hosted workflow provider; NOUS retains intent, authorization, task journal, verification and reporting. Prefer workflow-level MCP Server Trigger with Bearer/Header auth, or a fixed authenticated webhook if a generic MCP client is not available. Do not expose instance-level MCP management, arbitrary workflow authoring, or auto-exposed workflows. A2A and MCP are distinct protocols. n8n Sustainable Use License is a blocking distribution/commercial question; obtain written guidance before any customer-configurable workflow feature. Live instance tests are blocked in this environment (no Docker/Podman; npm registry timed out); no n8n runtime/MCP pass is claimed. POC test matrix and pass gates are documented. Preserve Build380 and keep n8n outside the Android dependency graph.
