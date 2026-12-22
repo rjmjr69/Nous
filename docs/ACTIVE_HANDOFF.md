@@ -838,3 +838,8 @@ Added the empty/welcome chat state to the same centered 820dp responsive width a
 
 
 Responsive chat width correction: reviewed Compose modifier constraint order and moved the active transcript's `widthIn(max = 820.dp)` before `fillMaxWidth()` so the max-width cap is actually propagated into the measured content. Commit 17e7da7b5c750a4657abe742e36f3cae07132e44; GUI design record updated in commit 7eb60582052b96a7f284f7533b0e72a274cbd14d. This advances the product head, so previously running Android CI does not validate this latest source change. Start a final exact-head CI run after updating the validation mirror. Do not claim device acceptance.
+
+
+## 2026-12-22 — A2A Compose test root causes corrected
+
+Full/Lite run 51006113249 reached unit tests and failed two A2aAgentWorkspaceScreenTest cases. Diagnostic artifact 17524896719 was downloaded and inspected. The locked-draft test fixture encoded JSON with backslash-escaped quotes inside a Kotlin raw triple-quoted string, so it supplied invalid JSON to the Agent Card parser; the expected draft field was therefore never rendered. Corrected the fixture to valid raw JSON and changed the assertion to wait for the draft node after discovery. The discovery-busy test's wait for a merged button-label node was brittle; it now waits for a callback-side discovery-start signal and then asserts the actual endpoint field is disabled. These are test-only corrections; production lock/privacy behavior is unchanged. Commit 0424bea2efcfbbb2b8fa620d74058cf81883c252. Full/Lite exact-head validation and process-death validation must be rerun. Build380 remains protected; no APK or merge approval is implied.
