@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-22T02:32:00.000Z",
+  "updated_at_utc": "2026-12-22T02:34:00.000Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -3188,9 +3188,36 @@
   "latest_jarvis_ci_repair": {
     "failing_head": "b043b425a7c273966c02eaedb965a2208db564af",
     "failing_run_id": "50953053451",
-    "failure": "A2aAgentWorkspaceScreenTest unresolved reference createComposeRule due wrong import package",
+    "failure": "A2aAgentWorkspaceScreenTest unresolved reference createComposeRule due incorrect package import",
     "repair_commit": "0ee099dc6ae401ab8e5d54a21b6cc9c44cb4d24c",
-    "repair": "Use androidx.compose.ui.test.junit4.createComposeRule; existing ui-test-junit4 dependency retained.",
-    "validation": "Fresh exact-head Full/Lite CI and process-death reruns required."
+    "repair": "Corrected import to androidx.compose.ui.test.junit4.createComposeRule; ui-test-junit4 dependency was already declared.",
+    "current_documented_head": "883a0dfffc2a71fdb9942397972bcc92e73d4fac",
+    "validation_runs": {
+      "android": 50953891550,
+      "docs_hygiene": 50953891351
+    },
+    "validation_status": "QUEUED",
+    "process_death": "No exact-head process-death run discovered yet."
+  },
+  "n8n_jarvis_evaluation": {
+    "research_doc": "docs/N8N_JARVIS_INTEGRATION_EVALUATION_2026-12-21.md",
+    "branch": "research/n8n-jarvis-poc-20261221",
+    "pull_request": 288,
+    "based_on_pr283_head": "b043b425a7c273966c02eaedb965a2208db564af",
+    "decision": "Optional external workflow provider POC only; no Android dependency or production adoption.",
+    "preferred_interface": "Workflow-level MCP Server Trigger with Bearer/Header authentication; fixed authenticated webhook/API fallback if NOUS has no safe generic MCP client.",
+    "protocol_note": "A2A and MCP are different protocols; existing NOUS A2A client is not an MCP client.",
+    "license_gate": "n8n Sustainable Use License requires written review/commercial agreement before customer-configurable workflow functionality is distributed.",
+    "test_status": "BLOCKED_NOT_RUN",
+    "environment": [
+      "Node.js v22.16.0",
+      "npm 10.9.2",
+      "Docker unavailable",
+      "Podman unavailable",
+      "npm registry request timed out",
+      "No test instance or credentials"
+    ],
+    "next_action": "Run read-only research and approval-gated notification workflows plus security/recovery tests against a pinned disposable n8n instance.",
+    "build380_preservation": "Do not uninstall, overwrite, or replace the owner-tested Build380 install."
   }
 }
