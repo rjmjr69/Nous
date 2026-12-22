@@ -800,3 +800,8 @@ Added `docs/N8N_JARVIS_INTEGRATION_EVALUATION_2026-12-21.md`. n8n is approved fo
 ## 2026-12-21 — Existing MCP client discovered for n8n POC
 
 Repository inspection on PR #283 head confirmed that NOUS already includes McpSdkConnectorClient and StreamableHttpClientTransport from the official Kotlin MCP SDK 0.16.0. The client sends Bearer auth, enforces HTTPS endpoint syntax, validates and pins DNS answers through NousEndpointDnsPolicy, disables redirects, and sets 15s connect / 30s request / 45s socket timeouts. Context7 and Penpot have host-authored read-only profiles; unknown servers are discovery-only and arbitrary generic tool calls are rejected. Do not add another MCP client dependency. If n8n passes live tests, extend the existing connector with a host-authored, allowlisted n8n workflow profile and bounded typed schemas. No live n8n test has been run; Docker/Podman and a reachable test instance are still unavailable. Report corrected with this discovery. No production integration yet.
+
+
+## 2026-12-21 — Guest isolation GUI regression test
+
+Added a Compose/Robolectric regression to A2aAgentWorkspaceScreenTest proving that a guest session remains blocked even if the owner-unlocked flag is true: discovery controls are absent and the owner remote-task journal callback is never invoked. This complements the existing in-flight discovery URL lock test. The test is part of the next exact-head Full/Lite CI run; no pass is claimed until that run completes.

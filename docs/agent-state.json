@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-22T02:42:00.000Z",
+  "updated_at_utc": "2026-12-22T02:46:00.000Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -3233,5 +3233,13 @@
       "next_design": "Do not add another MCP client. If n8n live tests pass, add a host-authored n8n workflow profile with fixed allowlisted tool/workflow IDs and typed bounded input/output schemas."
     },
     "test_blocker": "No Docker/Podman, no live n8n endpoint or test credentials, and npm registry request timed out."
+  },
+  "latest_jarvis_ui_regression": {
+    "test": "A2aAgentWorkspaceScreenTest.guestSessionCannotDiscoverOrReadOwnerJournal",
+    "coverage": [
+      "guestMode blocks agent discovery UI even when ownerUnlocked is true",
+      "owner journal callback is not invoked for guest session"
+    ],
+    "validation": "Awaiting exact-head Full/Lite Android CI."
   }
 }
