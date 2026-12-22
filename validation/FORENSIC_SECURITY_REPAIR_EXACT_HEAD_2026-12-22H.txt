@@ -1,0 +1,9 @@
+VALIDATION ONLY — DO NOT MERGE.
+
+Exact-head CI mirror for product PR #283.
+- Product branch: feature/jarvis-connected-agent-ui-20261221
+- Exact product source parent: ef7ebdce87f6d6c6a38db5fe4d6e806558a002be
+- Contains no product implementation; marker exists only to trigger main-targeted CI and continuity validation.
+- Includes F1/F2 release pipeline hardening, F3/F4 updater version/channel handling, F5 download/package identity checks, F11 FileProvider narrowing, F10 inactive nested workflow removal, and documentation updates.
+
+Never merge this PR. All product work remains in PR #283. Preserve owner-tested Build380. Release publication remains blocked until owner signing identity and Build380 certificate continuity are verified.
