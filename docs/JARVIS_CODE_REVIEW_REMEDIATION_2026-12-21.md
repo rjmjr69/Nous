@@ -45,3 +45,5 @@ Do not merge #283 until the new exact-head Full/Lite tests, lint, R8, APK assemb
 15. **Cancellation test API compatibility** — replaced unsupported MockWebServer `SocketPolicy` with a deterministic two-latch dispatcher. The test now waits until the request is received, cancels the coroutine, then releases the server; it still asserts one durable `UNKNOWN_OUTCOME` journal record.
 
 16. **Busy-state UI consistency** — task text and all pairing/send/status/cancel consent checkboxes are disabled while a remote operation is in progress, preventing mid-flight edits or consent toggles. Status and error feedback now use distinct rounded container surfaces with accessible theme-aware foreground colors.
+
+17. **Stale journal after failed status/cancel requests** — both remote status refresh and cancellation now reload the encrypted journal after exceptions and cancellation (using `NonCancellable + Dispatchers.IO` for cancellation), so the visible task state reflects any durable receipt or unknown outcome.
