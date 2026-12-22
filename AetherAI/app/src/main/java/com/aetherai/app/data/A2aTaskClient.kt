@@ -2,6 +2,7 @@ package com.aetherai.app.data
 
 import com.aetherai.app.OwnerDataAccessGate
 import java.io.IOException
+import java.net.InetAddress
 import java.net.Proxy
 import java.util.UUID
 import java.util.concurrent.TimeUnit
@@ -222,6 +223,20 @@ class A2aTaskClient(
                 )
             }
             return OkHttpClient.Builder()
+                .addInterceptor { chain ->
+                    // OkHttp bypasses the custom Dns resolver for IP-literal hosts.
+                    // Apply the same public-address policy before any connection attempt.
+                    val host = chain.request().url.host
+                    if (NousEndpointDnsPolicy.isIpLiteral(host) || host.matches(Regex("[0-9]+"))) {
+                        val address = InetAddress.getByName(host)
+                        NousEndpointDnsPolicy.validateResolvedAddresses(
+                            hostname = host,
+                            providerId = "a2a",
+                            addresses = listOf(address)
+                        )
+                    }
+                    chain.proceed(chain.request())
+                }
                 .dns(dns)
                 .proxy(Proxy.NO_PROXY)
                 .cookieJar(CookieJar.NO_COOKIES)

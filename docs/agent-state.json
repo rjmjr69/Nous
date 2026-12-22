@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-22T02:46:00.000Z",
+  "updated_at_utc": "2026-12-22T02:55:00.000Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -3241,5 +3241,16 @@
       "owner journal callback is not invoked for guest session"
     ],
     "validation": "Awaiting exact-head Full/Lite Android CI."
+  },
+  "latest_jarvis_security_hardening": {
+    "commit_scope": [
+      "Reject private/reserved A2A IP-literal destinations before OkHttp connection",
+      "Share A2A process-recovery guard across runtime instances"
+    ],
+    "tests": [
+      "A2aTaskClientTest.secureClientRejectsPrivateIpLiteralBeforeAnyConnectionAttempt",
+      "Existing A2aRemoteTaskJournalTest.processRecoveryGuardRunsOnlyOnceAndNeverInterruptsNewWork"
+    ],
+    "validation": "Awaiting exact-head Full/Lite Android CI, docs hygiene, continuity and process-death/no-replay."
   }
 }

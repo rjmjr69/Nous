@@ -805,3 +805,8 @@ Repository inspection on PR #283 head confirmed that NOUS already includes McpSd
 ## 2026-12-21 — Guest isolation GUI regression test
 
 Added a Compose/Robolectric regression to A2aAgentWorkspaceScreenTest proving that a guest session remains blocked even if the owner-unlocked flag is true: discovery controls are absent and the owner remote-task journal callback is never invoked. This complements the existing in-flight discovery URL lock test. The test is part of the next exact-head Full/Lite CI run; no pass is claimed until that run completes.
+
+
+## 2026-12-21 — Final A2A review hardening
+
+Two defense-in-depth corrections were added after re-reading the open inline review threads. First, A2aTaskClient.secureClient now applies NousEndpointDnsPolicy to IP-literal hosts in an application interceptor before OkHttp can connect; OkHttp otherwise bypasses the custom DNS resolver for literals. A2aTaskClientTest now proves 127.0.0.1 is rejected before the MockWebServer receives any request and that a public IPv4 address passes the address policy. Agent Card parsing also independently rejects IPv4, IPv6 and numeric host literals. Second, A2aRemoteTaskRecoveryGuard is now held in the runtime companion object, so all NousAgentToolRuntime instances share one recovery guard for the process and it resets naturally on process restart. Exact-head Android CI and process-death/no-replay must pass after this commit; no APK is approved for installation. Build380 remains protected.

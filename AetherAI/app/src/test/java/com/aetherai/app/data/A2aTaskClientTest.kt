@@ -4,6 +4,7 @@ import android.content.Context
 import com.aetherai.app.OwnerDataAccessGate
 import com.aetherai.app.agent.AgentTaskCheckpointCipher
 import java.net.InetAddress
+import java.net.UnknownHostException
 import java.util.Base64
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -16,6 +17,7 @@ import mockwebserver3.MockWebServer
 import mockwebserver3.RecordedRequest
 import okhttp3.Dns
 import okhttp3.OkHttpClient
+import okhttp3.Request
 import okhttp3.tls.HandshakeCertificates
 import okhttp3.tls.HeldCertificate
 import org.json.JSONObject
@@ -321,6 +323,27 @@ class A2aTaskClientTest {
         assertEquals(A2aRemoteJournalState.WORKING, receipt.journalEntry.state)
         val encrypted = prefs.getString("encrypted_a2a_remote_task_journal_v1", "").orEmpty()
         assertFalse(cipher.decrypt(encrypted).contains("Research this public topic"))
+    }
+
+    @Test
+    fun secureClientRejectsPrivateIpLiteralBeforeAnyConnectionAttempt() {
+        val secure = A2aTaskClient.secureClient()
+        val request = Request.Builder()
+            .url("https://127.0.0.1:${server.port}/a2a/v1")
+            .get()
+            .build()
+
+        val failure = runCatching { secure.newCall(request).execute().close() }.exceptionOrNull()
+        assertTrue("Private IP literal must be rejected by the host policy.", failure is UnknownHostException)
+        assertEquals("No socket request may reach the loopback server.", 0, server.requestCount)
+        assertEquals(
+            1,
+            NousEndpointDnsPolicy.validateResolvedAddresses(
+                "8.8.8.8",
+                "a2a",
+                listOf(InetAddress.getByName("8.8.8.8"))
+            ).size
+        )
     }
 
     @Test

@@ -49,7 +49,6 @@ class NousAgentToolRuntime private constructor(
     @Volatile private var a2aJournal: A2aRemoteTaskJournal? = null
     @Volatile private var a2aCoordinator: A2aDelegationCoordinator? = null
     private val a2aDiscoveryClient by lazy { A2aAgentCardDiscoveryClient() }
-    private val a2aRecoveryGuard = A2aRemoteTaskRecoveryGuard()
 
     /** Installs owner-session-bound A2A services after the Activity creates its live owner gate. */
     @Synchronized
@@ -603,6 +602,8 @@ class NousAgentToolRuntime private constructor(
     companion object {
         private val processRecoveryGuard = AgentTaskRecoveryGuard()
         private val processJobRecoveryGuard = AgentJobRecoveryGuard()
+        // Shared by every runtime instance in this process; reset naturally on process restart.
+        private val a2aRecoveryGuard = A2aRemoteTaskRecoveryGuard()
 
         fun create(context: Context, guestSessionManager: GuestSessionManager): NousAgentToolRuntime {
             val appContext = context.applicationContext
