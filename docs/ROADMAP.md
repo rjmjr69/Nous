@@ -767,3 +767,8 @@ PR #283 now includes follow-up fixes for the three architecture findings and 12 
 Connected Agents UI now disables endpoint editing and consent/task controls during in-flight work, refreshes the journal after failed or canceled status/cancel requests, and uses distinct status/error surfaces. Added Robolectric Compose coverage for busy-state endpoint locking, plus an eight-day journal retention regression and updated terminal-only expiry-capacity test.
 
 Current PR #283 head and exact-head validation state must be read live. Full/Lite Android CI, lint/R8/APK assembly, Docs hygiene, continuity and emulator process-death/no-replay must pass before merge. PR #210 remains the independent approval gate; Build380 remains protected.
+
+
+## 2026-12-21 — Jarvis Compose regression test compile repair
+
+Exact-head Android CI run 50953053451 on PR #283 head b043b425 failed because A2aAgentWorkspaceScreenTest imported createComposeRule from androidx.compose.ui.test instead of androidx.compose.ui.test.junit4. The required ui-test-junit4 dependency was already declared; this was an incorrect package import, not a missing dependency. Corrected the import in commit 0ee099dc6ae401ab8e5d54a21b6cc9c44cb4d24c. Fresh Full/Lite CI and process-death validation are required on the new exact head; no pass is inferred from the earlier head. n8n docs-only PR #288 is separate and does not change product code.
