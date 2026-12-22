@@ -1,3 +1,19 @@
+# Live checkpoint — 2026-12-22 CI acceleration workstream
+
+**Owner direction:** reduce NOUS development turnaround; identify an actually usable coding agent and accelerate CI without weakening acceptance gates.
+
+**CI optimization PR:** [#301](https://github.com/rjmjr69/Nous/pull/301), draft, branch `ci/gradle-cache-speedup-20261222`. Base main SHA: `40a2357c6f42c8086fbd89515502a6fa19c1250c`. Current branch head before this checkpoint update: `1fa6d10e0999192fe225d012a62b70f041f44325`. Adds only pinned Gradle setup/cache v4.4.2 and its measurement/safety record; no app code, signing, tests, or release gates changed. Exact-head CI is not yet verified.
+
+**Verified workflow baseline:** main `.github/workflows/build.yml` had one Ubuntu job, 90-minute timeout, two-worker Gradle invocation, and a combined Full/Lite test + four lint + two R8 minification + Full/Lite APK assembly + CycloneDX task. The workflow contained no Gradle cache setup. A recent main push did not run Android CI due to its path filter, so no valid Android build timing baseline exists yet. See `docs/CI_PERFORMANCE_OPTIMIZATION_2026-12-22.md`.
+
+**Agent delegation finding:** GitHub's current official Copilot plan documentation says Copilot in the cloud is available on all plans, including Free, subject to account/org policies; the newer GitHub.com/GitHub Mobile experience supports repository research, planning, code edits and PR review. The older standalone “Copilot cloud agent” flow is still documented as paid-plan-only, so use the newer Copilot in the cloud surface, not the old Assignee=Copilot recipe. Owner can access it from GitHub Mobile / github.com/copilot; actual account entitlement and repo write permission still need to be confirmed in the UI. No agent session has been launched from this chat.
+
+**Parallel work:** keep PR #301 isolated from the Build391/Jarvis candidate and GUI branches. Do not merge until exact-head Android CI, docs hygiene, continuity, fresh review and cache timing evidence are available. Keep Build380 untouched.
+
+**Next exact action:** open GitHub Copilot on GitHub Mobile or github.com/copilot, select `rjmjr69/Nous`, and delegate one self-contained research/code-review task (do not delegate overlapping edits yet); meanwhile monitor PR #301's exact-head workflows and compare cold/warm cache timing. If Copilot Free is blocked by the account's current policy/credits, record the exact UI error before selecting a fallback.
+
+---
+
 # Live checkpoint — 2026-12-17 handset research and APK direction
 
 **Main at research start:** `69684f4ec729465f2bf2d26651dd1b39f794cf97`.
