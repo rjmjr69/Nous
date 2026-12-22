@@ -41,6 +41,28 @@ class AppUpdateManagerTest {
 
 
     @Test
+    fun customManifestWithEqualVersionNameDoesNotAdvertiseAnUpdate() {
+        val json = """{"versionName":"1.10.30","apkUrl":"https://example.com/app.apk","sha256":"a1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0"}"""
+        val parsed = AppUpdateManager.parseManifestBody(json, "https://example.com/manifest.json", "1.10.30", 76)
+        assertFalse(parsed.isUpdateAvailable)
+    }
+
+    @Test
+    fun customManifestWithoutVersionInformationDoesNotAdvertiseAnUpdate() {
+        val json = """{"apkUrl":"https://example.com/app.apk","sha256":"a1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0"}"""
+        val parsed = AppUpdateManager.parseManifestBody(json, "https://example.com/manifest.json", "1.10.30", 76)
+        assertFalse(parsed.isUpdateAvailable)
+    }
+
+    @Test
+    fun customManifestWithoutVersionCodeRequiresStrictlyNewerNumericVersion() {
+        val newer = """{"versionName":"1.10.31","apkUrl":"https://example.com/new.apk","sha256":"a1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0"}"""
+        val older = """{"versionName":"1.10.29","apkUrl":"https://example.com/old.apk","sha256":"b1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0"}"""
+        assertTrue(AppUpdateManager.parseManifestBody(newer, "https://example.com/manifest.json", "1.10.30", 76).isUpdateAvailable)
+        assertFalse(AppUpdateManager.parseManifestBody(older, "https://example.com/manifest.json", "1.10.30", 76).isUpdateAvailable)
+    }
+
+    @Test
     fun laterManifestWithoutDigestRevokesPreviouslyCachedDigest() {
         val url = "https://example.com/releases/revoked-digest.apk"
         val validHash = "a1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0"
