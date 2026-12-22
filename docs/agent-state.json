@@ -3293,6 +3293,15 @@
       "full_lite": "failed before repair; exact-head rerun required",
       "apk": "not produced"
     },
-    "next_action": "Run and verify Full/Lite, Docs hygiene, continuity, and process-death checks on repaired exact head."
+    "next_action": "Run and verify Full/Lite, Docs hygiene, continuity, and process-death checks on repaired exact head.",
+    "latest_run": 50997142858,
+    "latest_result": "Kotlin compilation succeeded; 1053 Full unit tests executed; three failed due to test fixture/scheduling issues.",
+    "diagnostics_artifact": 17521850457,
+    "diagnostics_sha256": "b9477a16cf8cc2502dc430aea498513fa0733487fea2971bc84e73389bb25df4",
+    "follow_up_commits": [
+      "780a4a13820e5270146a43a6fa279911f9e2aee9",
+      "871334066ebcbc64fea3e9433c68e9a4b40429d8"
+    ],
+    "follow_up": "Adjusted paired-agent fixture, waited for Compose busy state, and moved cancellation test launch to IO with a 10s server-arrival checkpoint and pre-network exception surfacing. Production behavior unchanged. Rerun exact-head checks."
   }
 }
