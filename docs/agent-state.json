@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T22:48:22Z",
+  "updated_at_utc": "2026-12-23T23:20:03Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -799,7 +799,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Finish child PR #310 on its current exact head: inspect Android Full/Lite run 51456798343 and process-death run 51456798333; then fix the notification-display-name fallback edge case, add static SMS permission/direct-send acceptance, bump Build396/versionCode 396/versionName 1.10.342 and update the required docs. Revalidate the final exact head before returning to #210 review/approval.",
+  "next_action": "Continue the selected #310 SMS lane: repair display-name/verified-number fallback; add static manifest permission and no-direct-SMS acceptance; bump Build396 / versionCode 396 / versionName 1.10.342; update changelog, README, handoff, agent-state and roadmap; freeze and rerun Full/Lite, lint, R8, size, SBOM/OSV, process-death, Docs and Continuity on the final exact head. In parallel, prepare read-only #210 review and selective-port maps for #280/#306; preserve their generation-ID race and parser diagnostic gates. Do not merge without fresh independent approval and owner authorization.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -2072,9 +2072,9 @@
       "status": "completed",
       "conclusion": "success",
       "started_at": "2026-12-23T22:47:54Z",
-      "last_checked_at": "2026-12-23T22:48:22Z",
-      "completed_at": "2026-12-23T22:48:22Z",
-      "next_action": "Docs hygiene passed on the exact current SMS child head."
+      "last_checked_at": "2026-12-23T23:20:03Z",
+      "completed_at": "2026-12-23T23:07:17Z",
+      "next_action": "Docs hygiene passed on PR #310 run head; re-run after final Build396 docs/version update."
     },
     {
       "kind": "github_actions",
@@ -2086,10 +2086,18 @@
       "job_ids": [
         "159011800192"
       ],
-      "status": "in_progress",
+      "status": "completed",
       "started_at": "2026-12-23T22:47:54Z",
-      "last_checked_at": "2026-12-23T22:48:22Z",
-      "next_action": "Poll exact-head Full/Lite tests, lint, R8, APK size and supply-chain validation; do not mutate this head while the run is active unless a material repair is required."
+      "last_checked_at": "2026-12-23T23:20:03Z",
+      "next_action": "Full/Lite tests, lint, R8, size and supply-chain gates passed on the PR #310 run head; inspect Build396 final head after fallback/static-contract repairs. Artifact IDs: 17714459427, 17714119949, 17716318042, 17714799730. DEBUG_TEST_ONLY; not for installation.",
+      "conclusion": "success",
+      "completed_at": "2026-12-23T23:07:28Z",
+      "artifact_ids": [
+        "17714459427",
+        "17714119949",
+        "17716318042",
+        "17714799730"
+      ]
     },
     {
       "kind": "github_actions",
@@ -2101,10 +2109,15 @@
       "job_ids": [
         "159011793158"
       ],
-      "status": "in_progress",
+      "status": "completed",
       "started_at": "2026-12-23T22:47:54Z",
-      "last_checked_at": "2026-12-23T22:48:22Z",
-      "next_action": "Poll exact-head process-death/no-replay; preserve the run and inspect recovery evidence on completion."
+      "last_checked_at": "2026-12-23T23:20:03Z",
+      "next_action": "Process-death/no-replay passed on PR #310 run head; evidence artifact 17715147536. Re-run on final Build396 head after changes.",
+      "conclusion": "success",
+      "completed_at": "2026-12-23T23:00:57Z",
+      "artifact_ids": [
+        "17715147536"
+      ]
     }
   ],
   "deferred_workstreams": [
@@ -2304,8 +2317,9 @@
     "date": "2026-12-23",
     "pr": 310,
     "branch_head": "822d63012384ce1ed88b5c4440c3013b564b37a1",
-    "summary": "Owner-directed SMS child implementation now removes direct SMS send/receive permissions and SmsManager, role-gates READ_SMS, binds confirmation and permission callbacks to owner session, and uses notification reply/system composer. Current exact-head Docs hygiene passed; Android and process-death checks are running. Build396 version/docs and static acceptance remain outstanding; source review found a display-name versus verified-number fallback edge case.",
-    "exact_head_validation": "Docs 51456798303 passed; Android 51456798343 and process-death 51456798333 in progress."
+    "summary": "Exact-head Full/Lite Android CI, process-death/no-replay and Docs hygiene all passed. Independently downloaded and inspected artifacts: Full 1,173 tests / Lite 1,164 tests, zero failures; R8 release sizes within budgets; OSV empty; 318-component CycloneDX SBOM. Debug APK hashes recomputed and matched SHA256SUMS. Artifacts remain DEBUG_TEST_ONLY; no production-signed release or device acceptance. A confirmed display-name-vs-number fallback bug was posted for repair.",
+    "exact_head_validation": "Android 51456798343 passed; process-death 51456798333 passed; Docs 51456798303 passed. APK artifact 17714459427; diagnostics 17714119949; supply-chain 17716318042; source 17714799730; process-death artifact 17715147536.",
+    "remaining": "Fix verified-number fallback, add static permission/direct-send contract, bump Build396/versionCode396/versionName1.10.342, update changelog and required docs, rerun all final-head gates. #310 is not merge-ready until this work and independent review/owner approval."
   },
   "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
   "handset_compatibility_research": {
@@ -2368,9 +2382,9 @@
     }
   ],
   "owner_directive_queue": {
-    "observed_at_utc": "2026-12-23T22:48:22Z",
-    "current_owner_direction": "Follow the newly supplied AI-Psychiatry execution guardrails and current repository directives. Continue independent mandatory work without idle waiting, preserve task ancestry and semantic retry history, and prioritize the security/integration gates blocking #210 while preserving GUI work for the correct parent-sync sequence.",
-    "prior_next_action_queued": "After Build395 exact-head validation, obtain independent review and owner approval for #210; sync #283 and selectively port verified #280/#306 changes.",
-    "reason": "Owner explicitly directed use of the newly added repository directives; live source shows the #210 SMS blocker has a current child PR #310 and that earlier handoff details require refresh."
+    "observed_at_utc": "2026-12-23T23:20:03Z",
+    "current_owner_direction": "Expand the use of connected tools and keep progressing across independent NOUS workstreams; report verified milestones. Preserve Build380/381, exact-SHA evidence, owner-only authorization and approval boundaries. Avoid duplicate implementations and do not idle while independent work remains.",
+    "prior_next_action_queued": "Finish child PR #310 on its current exact head: inspect Android Full/Lite run 51456798343 and process-death run 51456798333; then fix the notification-display-name fallback edge case, add static SMS permission/direct-send acceptance, bump Build396/versionCode 396/versionName 1.10.342 and update the required docs. Revalidate the final exact head before returning to #210 review/approval.",
+    "reason": "Live GitHub refresh completed; PR #310 exact-head gates finished successfully and artifacts were independently inspected. Two focused SMS findings and one FreeAI concurrency finding were posted to the responsible PRs. Linear/Notion searches found no NOUS project records; GitHub remains canonical."
   }
 }
