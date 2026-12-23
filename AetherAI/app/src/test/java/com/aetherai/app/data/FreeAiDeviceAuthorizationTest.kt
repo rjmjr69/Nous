@@ -3,6 +3,10 @@ package com.aetherai.app.data
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.ResponseBody.Companion.toResponseBody
+import java.io.IOException
+import java.util.concurrent.TimeUnit
 import org.junit.Test
 
 class FreeAiDeviceAuthorizationTest {
@@ -14,6 +18,8 @@ class FreeAiDeviceAuthorizationTest {
         assertFalse(FreeAiDeviceAuthorization.isTrustedVerificationUrl("https://freeai.example/connect"))
         assertFalse(FreeAiDeviceAuthorization.isTrustedVerificationUrl("https://www.freeai.com.evil.example/connect"))
         assertFalse(FreeAiDeviceAuthorization.isTrustedVerificationUrl("https://user@www.freeai.com/connect"))
+        assertTrue(FreeAiDeviceAuthorization.isTrustedVerificationUrl("https://www.freeai.com:443/connect"))
+        assertFalse(FreeAiDeviceAuthorization.isTrustedVerificationUrl("https://www.freeai.com:444/connect"))
     }
 
     @Test
@@ -42,6 +48,38 @@ class FreeAiDeviceAuthorizationTest {
             FreeAiDeviceAuthorization.PollDecision.EXPIRED,
             FreeAiDeviceAuthorization.parsePollDecision(400, "expired_token", "")
         )
+    }
+
+    @Test
+    fun unknownOauthErrorCannotBeOverriddenByAnAccessToken() {
+        assertEquals(
+            FreeAiDeviceAuthorization.PollDecision.FAILED,
+            FreeAiDeviceAuthorization.parsePollDecision(200, "unexpected_error", "credential")
+        )
+    }
+
+    @Test
+    fun pollingIntervalsAndWaitsAreBoundedByTheRemainingDeadline() {
+        assertEquals(1L, FreeAiDeviceAuthorization.boundedPollIntervalSeconds(Long.MIN_VALUE))
+        assertEquals(30L, FreeAiDeviceAuthorization.boundedPollIntervalSeconds(Long.MAX_VALUE))
+        assertEquals(30L, FreeAiDeviceAuthorization.nextPollIntervalSeconds(Long.MAX_VALUE))
+        assertEquals(30L, FreeAiDeviceAuthorization.nextPollIntervalSeconds(30L))
+        assertEquals(
+            2_000L,
+            FreeAiDeviceAuthorization.pollDelayMillis(30L, TimeUnit.SECONDS.toNanos(2L))
+        )
+        assertEquals(0L, FreeAiDeviceAuthorization.pollDelayMillis(30L, 0L))
+    }
+
+    @Test
+    fun authorizationResponseBodyIsBounded() {
+        val body = "12345".toResponseBody("text/plain".toMediaType())
+        try {
+            FreeAiDeviceAuthorization.readBoundedBody(body, maxBytes = 4)
+            throw AssertionError("Oversized response should be rejected.")
+        } catch (_: IOException) {
+            // Expected: the helper reads at most maxBytes + 1 before rejecting.
+        }
     }
 
     @Test
