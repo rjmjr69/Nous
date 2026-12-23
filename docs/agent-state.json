@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T20:24:00Z",
+  "updated_at_utc": "2026-12-23T20:35:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -674,48 +674,47 @@
     {
       "pr": 283,
       "branch": "feature/jarvis-connected-agent-ui-20261221",
-      "head": "aee64abf942190efe88fbe640f17c00bac7ef13d",
+      "head": "4a208d8ae40d336988b0c8b831c9b62fcac58bb1",
       "base_sha": "09c080aea67ea1e99583a69de0a1eb504e3c67a0",
-      "status": "gui_test_import_fixed_exact_head_validation_running",
+      "status": "routing_mode_persistence_and_backup_restore_added_exact_head_validation_pending",
       "checks": [
         {
           "name": "Android Full/Lite",
-          "status": "in_progress",
-          "head_sha": "aee64abf942190efe88fbe640f17c00bac7ef13d",
-          "run_id": "51425644848"
+          "status": "pending",
+          "head_sha": "4a208d8ae40d336988b0c8b831c9b62fcac58bb1"
         },
         {
           "name": "Process-death/no-replay",
-          "status": "in_progress",
-          "head_sha": "aee64abf942190efe88fbe640f17c00bac7ef13d",
-          "run_id": "51425644806"
+          "status": "pending",
+          "head_sha": "4a208d8ae40d336988b0c8b831c9b62fcac58bb1"
         },
         {
           "name": "Docs hygiene",
-          "status": "success",
-          "head_sha": "aee64abf942190efe88fbe640f17c00bac7ef13d",
-          "run_id": "51425644941"
+          "status": "pending",
+          "head_sha": "4a208d8ae40d336988b0c8b831c9b62fcac58bb1"
         },
         {
           "name": "Agent continuity",
-          "status": "success",
-          "head_sha": "aee64abf942190efe88fbe640f17c00bac7ef13d",
-          "run_id": "51425645028"
+          "status": "pending",
+          "head_sha": "4a208d8ae40d336988b0c8b831c9b62fcac58bb1"
         },
         {
           "name": "Release validation",
-          "status": "success",
-          "head_sha": "aee64abf942190efe88fbe640f17c00bac7ef13d",
-          "run_id": "51425644898"
+          "status": "pending",
+          "head_sha": "4a208d8ae40d336988b0c8b831c9b62fcac58bb1"
         }
       ],
       "owner_gates": [
-        "PR #210 remains the integration parent; no direct merge to main.",
-        "Exact-head Android, process-death, docs, continuity, release validation and independent review must pass.",
+        "Exact-head Full/Lite tests, lint, R8/APK assembly, size, SBOM/OSV and process-death/no-replay must pass on the current source head.",
+        "Independent read-only review must be reconciled against current A2A and GUI source.",
+        "PR #210 remains the integration parent; #307 is validation-only and must not merge.",
         "Preserve Build380 signing and owner-device acceptance boundaries."
       ],
-      "next": "Inspect Android Full/Lite and child process-death results on aee64ab; fix only demonstrated issues and request independent review.",
-      "ahead_behind": null
+      "next": "Poll exact-head validation on 4a208d8; inspect Full/Lite, process-death, artifacts and review. Then reconcile #283 selectively into parent #210 only after all gates.",
+      "ahead_behind": {
+        "ahead": 359,
+        "behind": 0
+      }
     }
   ],
   "dropbox": {
@@ -800,7 +799,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Poll Android CI 51425644848 and process-death 51425644806 on PR #283 code head aee64ab. If both pass, refresh independent review and continue controlled integration after PR #210 gates.",
+  "next_action": "Continue independent work across #280 Build395, #283 Jarvis GUI/A2A, #306 parser and parent #210. Current #283 source head 4a208d8 persists routing mode and backup restore; exact-head validation pending.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -858,14 +857,14 @@
     }
   },
   "last_completed": {
-    "action": "Fixed the evidenced Full/Lite test compilation failure in the Jarvis response-mode policy tests.",
+    "action": "Persisted ChatTopBar response mode, included it in settings backup export/restore, made effective routing respect Free-Tier Only changes, added policy tests, and fast-forwarded validation mirror #307 to the product head.",
     "evidence": [
-      "aee64abf942190efe88fbe640f17c00bac7ef13d",
-      "51425644941",
-      "51425645028",
-      "51425644898"
+      "4a208d8ae40d336988b0c8b831c9b62fcac58bb1",
+      "01b4a7bf45ff90342bbcbd78ba5f41419a6f5128",
+      "ec3dc5259510b8649d5b4958a7c334ac57bbc2a8",
+      "2d42dfd9666a769ed738cdc76ef26907cc2cb06e"
     ],
-    "completed_at_utc": "2026-12-23T20:02:18Z"
+    "completed_at_utc": "2026-12-23T20:35:00Z"
   },
   "mainline_validation": {
     "latest_main_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
