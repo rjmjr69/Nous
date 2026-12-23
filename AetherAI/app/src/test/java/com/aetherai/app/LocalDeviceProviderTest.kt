@@ -480,7 +480,7 @@ class LocalDeviceProviderTest {
     }
 
     @Test
-    fun rejectedMarkerWriteFailureIsReportedAndDoesNotPromoteCandidate() {
+    fun unreadableMarkerBlocksPromotionWithoutTouchingTarget() {
         val directory = createTempDirectory("nous-model-marker-write-failure-").toFile()
         try {
             val target = File(directory, "starter.litertlm").apply { writeText("previous-accepted-model") }
