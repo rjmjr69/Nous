@@ -149,7 +149,7 @@ class ConversationStore(
 
     private fun writeIndex(items: List<ConversationInfo>) = writeEncrypted(indexFile, encodeIndex(items), INDEX_PURPOSE, MAX_INDEX_BYTES)
 
-    @Synchronized\n    @Synchronized
+    @Synchronized
     fun list(): List<ConversationInfo> {
         if (!canAccessOwnerData()) return emptyList()
         lastReadError = null
