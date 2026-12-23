@@ -15,6 +15,7 @@ import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -76,6 +77,33 @@ class LocalEngineHolderLifecycleTest {
         assertTrue(events.indexOf("second.engine.initialize") > events.indexOf("first.engine.close"))
         assertEquals("/models/second.litertlm", LocalEngineHolder.currentModelPath())
         LocalEngineHolder.unloadAndWait("/models/second.litertlm")
+    }
+
+    @Test
+    fun cancellationAfterSuccessfulBlockingInitializeClosesUnpublishedEngine() = runBlocking {
+        val events = CopyOnWriteArrayList<String>()
+        val engine = FakeEngine("cancelled-successful-init", events)
+        val entered = CompletableDeferred<Unit>()
+        val release = CountDownLatch(1)
+        engine.initializeAction = {
+            entered.complete(Unit)
+            check(release.await(5, TimeUnit.SECONDS))
+            events += "cancelled-successful-init.initialize-returned"
+        }
+        LocalEngineHolder.nativeEngineFactory = LocalEngineNativeEngineFactory { engine }
+
+        val caller = async {
+            LocalEngineHolder.getOrInitialize(context, "/models/cancelled-success.litertlm", LocalAcceleratorMode.CPU)
+        }
+        withTimeout(5_000) { entered.await() }
+        caller.cancel()
+        release.countDown()
+        val failure = runCatching { caller.await() }.exceptionOrNull()
+
+        assertTrue(failure is CancellationException)
+        assertEquals(1, engine.closeCalls.get())
+        assertNull(LocalEngineHolder.currentModelPath())
+        assertEquals(0, engine.createConversationCalls.get())
     }
 
     @Test
