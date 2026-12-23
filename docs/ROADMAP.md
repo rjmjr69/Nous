@@ -1,3 +1,9 @@
+## 2026-12-23 — parent/child integration checkpoint
+
+PR #210 remains the protected Build380 parent integration branch; its current-head Android, process-death, docs and continuity checks passed. The owner-tested Build380 APK signing certificate differs from current CI debug artifacts, so no replacement install is safe. PR #283 GUI and PR #280 Build395 changes remain in exact-head validation; PR #306 parser checks are green with 901 Full + 901 Lite tests and the 8,000-script performance guard; PR #301 cache work remains draft pending owner decision; PR #305 task-cache experiment is closed as inconclusive. See [active handoff](ACTIVE_HANDOFF.md).
+
+---
+
 ## 2026-12-21 Jarvis bridge + review-remediation checkpoint
 
 Code head before this documentation sync: `4384e8c9556fa3b4bdac2a5f5e3ad28b34a2eca9` (582 commits ahead, 0 behind main). The active OpenRouter chat dispatcher now routes read-only proposals and the owner-approved encrypted-note workflow through the unified capability bridge. The host narrows resolver input to the exact registry-owned capability ID; fresh descriptor equality, built-in/native/device restrictions, owner/guest checks, validated arguments, trusted intent, caller dispatch authorization, checkpoint recording, approval and independent verification remain enforced.
