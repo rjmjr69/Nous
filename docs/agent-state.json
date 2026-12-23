@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T00:06:41Z",
+  "updated_at_utc": "2026-12-23T00:08:00.000Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -43,38 +43,38 @@
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "code_repair_sha": "b9704e9ce3d037d85ceefc784020671fb1bc18a4",
     "documentation_checkpoint_before_ledger_commit": "f205f11df8599673edd5de0252e97d9273eb4fc2",
-    "status": "REVIEW_REMEDIATION_COMMITTED_VALIDATION_PENDING",
+    "status": "BLOCKED",
     "purpose": "Consolidated Build395 candidate: retryable first-run model setup and accepted-model rollback plus security, OAuth, updater, cancellation, trace, FreeAI provenance, GUI and review remediations.",
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV",
-        "status": "pending_exact_head_validation",
-        "head_sha": "f205f11df8599673edd5de0252e97d9273eb4fc2"
+        "status": "unverified",
+        "head_sha": "b9704e9ce3d037d85ceefc784020671fb1bc18a4"
       },
       {
         "name": "Process-death/no-replay and model-promotion recovery",
-        "status": "pending_exact_head_validation",
-        "head_sha": "f205f11df8599673edd5de0252e97d9273eb4fc2"
+        "status": "unverified",
+        "head_sha": "b9704e9ce3d037d85ceefc784020671fb1bc18a4"
       },
       {
         "name": "Docs hygiene",
-        "status": "pending_exact_head_validation",
-        "head_sha": "f205f11df8599673edd5de0252e97d9273eb4fc2"
+        "status": "unverified",
+        "head_sha": "b9704e9ce3d037d85ceefc784020671fb1bc18a4"
       },
       {
         "name": "Agent continuity",
-        "status": "pending_exact_head_validation",
-        "head_sha": "f205f11df8599673edd5de0252e97d9273eb4fc2"
+        "status": "unverified",
+        "head_sha": "b9704e9ce3d037d85ceefc784020671fb1bc18a4"
       },
       {
         "name": "Release workflow identity validation",
-        "status": "pending_exact_head_validation",
-        "head_sha": "f205f11df8599673edd5de0252e97d9273eb4fc2"
+        "status": "unverified",
+        "head_sha": "b9704e9ce3d037d85ceefc784020671fb1bc18a4"
       },
       {
         "name": "Independent review",
-        "status": "pending_exact_head_validation",
-        "head_sha": "f205f11df8599673edd5de0252e97d9273eb4fc2"
+        "status": "unverified",
+        "head_sha": "b9704e9ce3d037d85ceefc784020671fb1bc18a4"
       }
     ],
     "owner_gates": [
@@ -86,9 +86,9 @@
       "Do not claim validation from checks run before the exact-candidate smoke-test correction.",
       "PR #280 must not merge directly to main as a standalone candidate; wait for PR #210 Build380/Jarvis exact-head validation and independent review, then port/rebase selectively into that approved integration path."
     ],
-    "next_action": "Create a DO NOT MERGE main-targeted validation mirror for this final ledger head. Require exact-head Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV, process-death/model-promotion recovery, docs hygiene and continuity. Obtain fresh independent review. Keep PR #280 separate; after PR #210 completes exact-head validation and independent approval, selectively integrate Build395 into that path. Preserve Build380 and Galaxy S23 acceptance separately.",
+    "next_action": "Exact-head validation is pending. The current candidate is blocked from standalone main merge by the PR #210 Build380/Jarvis integration and independent-review prerequisite. After exact-head Full/Lite, process-death, docs and continuity checks pass, selectively integrate into PR #210's approved path and validate the combined head.",
     "code_head_before_ledger_commit": "b9704e9ce3d037d85ceefc784020671fb1bc18a4",
-    "head_sha": "f205f11df8599673edd5de0252e97d9273eb4fc2",
+    "head_sha": "b9704e9ce3d037d85ceefc784020671fb1bc18a4",
     "ahead_behind": {
       "ahead": 360,
       "behind": 0
@@ -494,7 +494,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Create a DO NOT MERGE main-targeted validation mirror for this final ledger head. Require exact-head Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV, process-death/model-promotion recovery, docs hygiene and continuity. Obtain fresh independent review. Keep PR #280 separate; after PR #210 completes exact-head validation and independent approval, selectively integrate Build395 into that path. Preserve Build380 and Galaxy S23 acceptance separately.",
+  "next_action": "Exact-head validation is pending. The current candidate is blocked from standalone main merge by the PR #210 Build380/Jarvis integration and independent-review prerequisite. After exact-head Full/Lite, process-death, docs and continuity checks pass, selectively integrate into PR #210's approved path and validate the combined head.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -2250,13 +2250,13 @@
       "AetherAI/app/src/test/java/com/aetherai/app/LocalDeviceProviderTest.kt",
       "docs/FREEAI_NOUS_GUI_BUILDER_AGENT.md"
     ],
-    "validation": "PENDING exact-head validation. Prior green run 50868008886 is stale.",
+    "validation": "PENDING exact-head validation; the first validation attempt failed continuity because the ledger used non-enumerated status strings. Ledger status values corrected to the validator's allowed evidence vocabulary; new exact-head validation is required.",
     "review": "Fresh CodeRabbit review requested. Previous state: 16/24 inline threads resolved, 8 unresolved; no approval.",
     "parent_pr": 210,
     "parent_pr_head": "db800de067c2780aba269f62aed76cf743331ddf",
     "integration_policy": "Do not merge PR #280 directly to main; wait for PR #210 exact-head validation and independent review, then selectively port/rebase into that integration path.",
     "preserve_build380": true,
-    "next_action": "Create a DO NOT MERGE main-targeted validation mirror for this final ledger head. Require exact-head Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV, process-death/model-promotion recovery, docs hygiene and continuity. Obtain fresh independent review. Keep PR #280 separate; after PR #210 completes exact-head validation and independent approval, selectively integrate Build395 into that path. Preserve Build380 and Galaxy S23 acceptance separately.",
+    "next_action": "Exact-head validation is pending. The current candidate is blocked from standalone main merge by the PR #210 Build380/Jarvis integration and independent-review prerequisite. After exact-head Full/Lite, process-death, docs and continuity checks pass, selectively integrate into PR #210's approved path and validate the combined head.",
     "latest_code_fixes": [
       "Gemini Nano runtime context now uses explicit host-authored isRuntimeContext metadata; retained assistant replies cannot be treated as trusted context.",
       "Model activation markers use synced temp files and atomic same-directory rename.",
