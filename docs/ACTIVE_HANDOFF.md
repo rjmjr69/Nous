@@ -1,3 +1,49 @@
+# Live recovery checkpoint — 2026-12-23T22:31:27Z (UTC)
+
+> This section supersedes stale status claims below. Preserve historical records; verify every status against the exact live refs and workflow runs cited here.
+
+## Owner direction
+
+Continue NOUS in parallel across independent branches and the GUI. Do not wait for one workstream to finish before advancing another. Report material milestones, finish existing work before creating duplicate branches, keep the working Build380/381 installs protected, and do not claim a feature is integrated until it is merged and verified on main. Preserve the previous queue in `docs/agent-state.json`.
+
+## Live mainline state
+
+- **Main:** `40a2357c6f42c8086fbd89515502a6fa19c1250c` (observed 2026-12-23T22:31:27Z). Branch protection is enabled, but the reported required-status-check list is empty; CI is evidence, not an enforced merge barrier.
+- **Latest previously verified integrated APK pair:** Build378 / 1.10.324 / versionCode 378, source `b3f969c62f8faea92257b52856cb43a7dbda673f`, Android CI `49412900410`. This artifact is not built from current main.
+- **Current-main build gap:** main contains 178 commits after the Build378 source, including Android app source changes (AndroidAgentCapabilityProbe and A2AAgentCard). No Android CI run is recorded on current main SHA `40a2357...`; its latest push workflows are docs, continuity, recovery snapshot and process-death. Therefore current main is not yet Android-build-verified and Build378 must not be represented as the current-main APK.
+
+## Active parallel workstreams
+
+| PR | Branch / exact head | Base comparison | Exact-head evidence | Next action |
+|---|---|---:|---|---|
+| #306 parser security | `androidharness-evaluation` / `48e8a4bb7d8d8fff38a4b6464a14ed60b267c318` | main +41 / -0 | Android `51452634191` in progress; Docs `51452634264` pass; Continuity `51452634164` pass | Finish Full/Lite CI; reconcile fresh read-only review; then integrate the bounded parser fix as a focused unit. |
+| #280 Build395 reliability | `fix/build395-review-findings` / `27ba37f497d421c52cd449508c1f90abc75b8c4f` | main +522 / -0 | Android `51452842517` in progress; process-death `51452842544` in progress; Docs `51452842502`, Continuity `51452842816`, release validation `51452842488` pass | Finish exact-head checks and review; address any remaining candidate-smoke, consent, authorization ownership, rollback, deletion-race or updater identity issues before merge. |
+| #210 Build380 foundation | `feature/unified-capability-catalog-20261216` / `b981df741be7a544c9dcabe3ad1aa1430961b79e` | main +663 / -0 | Android `51451341973` in progress; process-death `51451341979`, Docs `51451341967`, Continuity `51451341970`, release validation `51451341975` pass | Complete exact-head Full/Lite CI and reconcile its child branches before integration. |
+| #283 Jarvis connected agents + GUI | `feature/jarvis-connected-agent-ui-20261221` / `72ab7567284d49b92abeca9f4668f6ac689d54dc` | parent #210 current head +383 / -14 | Android `51449924217` failed (1,210 tests; 9 failures); process-death `51449924222`, Docs `51449924196`, Continuity `51449924228`, release validation `51449924256` pass | Await the requested read-only review, then repair failures against product semantics and sync the 14 missing parent commits. Do not allow unsupported Gemini Nano to silently send content to cloud. |
+| #301 Gradle dependency cache | `ci/gradle-cache-speedup-20261222` / `35a314b0d92d5b399b1ec452d4b255ab7dabfdea` | main +10 / -0 | Android `51227527258`, Docs `51227527264`, Continuity `51227527333` pass | Keep draft pending owner decision. Cache restore/no dependency downloads are proven; end-to-end speedup is not. |
+| #230 GUI source branch | `feature/gui-redesign-20261217` / `d6f4447277fe909b122c049ecd0437afb94d9c1e` | main +314 / -0 | Historical exact-head Android/process-death/Docs/Continuity checks passed on this SHA | Do not merge wholesale. Audit unique SMS/permission, redaction and chat-reply changes; selectively port only missing non-conflicting work into Jarvis. |
+
+## Stale or divergent branch inventory
+
+- #199 parser and #203 chat provenance are each 136 commits behind current main and diverged; newer focused parser #306 and Jarvis #283 contain overlapping work. Preserve until unique changes are audited and either ported or explicitly superseded.
+- #204 and #205 are also divergent from current main (58/58 and 66/54 ahead/behind respectively). Reconcile their unique credential/Gradle work against #280/#210 before deciding whether to close.
+- GUI stack #269 and #271–273 remains open and draft. #283 contains recent response zoom, compact controls and runtime-aware NOUS mark work; audit exact unique deltas before closing any stacked branch.
+- PR #307 is a validation mirror for the Jarvis code SHA, not a product branch; do not merge it.
+
+## Integration order and guardrails
+
+1. Finish #306 and #280 exact-head validation/reviews in parallel; do not wait idly on either.
+2. Finish #210 exact-head Full/Lite CI while #283 is reconciled with its current parent.
+3. Repair #283's nine test failures without weakening privacy, security, consent or recovery guarantees; re-run exact-head Full/Lite and process-death checks.
+4. Selectively integrate GUI and phone-capability work only after diff/ancestry review. No wholesale merges of stale divergent branches.
+5. After an approved coherent merge, run Android CI on the resulting main SHA and verify Full/Lite artifact provenance, package IDs, versionCode, sizes and SHA-256. Owner device acceptance on Galaxy S23 remains separate.
+
+## Research update
+
+Android AppFunctions / Android MCP is now a relevant interoperability target: it exposes narrowly scoped app actions as discoverable on-device tools on Android 16+, while remote MCP remains the cross-platform path. AppFunctions is still experimental/beta and access to system-agent integrations is gated; do not promise universal third-party agent access. Start with safe, non-destructive NOUS actions and keep owner authorization and least privilege. Sources: Android Developers AppFunctions overview and Android MCP guidance.
+
+---
+
 # Live checkpoint — 2026-12-17 handset research and APK direction
 
 **Main at research start:** `69684f4ec729465f2bf2d26651dd1b39f794cf97`.
