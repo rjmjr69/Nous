@@ -1,3 +1,9 @@
+## 2026-12-23 — deleted transcript resurrection blocked on PR #280
+
+On `fix/build395-review-findings`, code/test checkpoint `855f0eb4f0259912e4a8bbcd56e0cc8a21c6143a`, ConversationStore now treats deletion as authoritative for the store lifetime. `newId()` registers new IDs; `save()` cannot implicitly create an arbitrary missing ID; deleted IDs are tombstoned; synchronized load/list/search prevent a stale deleted transcript from resurfacing. Regression coverage exercises save → delete → stale save and confirms file/index/load/search remain absent, while a newly allocated ID still saves and loads. Exact-head validation is pending; prior runs on intermediate commits do not validate this checkpoint. PR #280 remains behind PR #210's integration/approval gate and must not merge directly to main.
+
+---
+
 ## 2026-12-21 — PR #279 crash-safe promotion ported into PR #280
 
 The latest consolidated Build395 source head is ca057d3c27f8f024878682abc2f0feb7ce094ca2 (documentation checkpoint after code checkpoint de377a56a65ec33f7933ebdab66440040acf0e4d). The branch comparison showed PR #279 had a newer model-promotion transaction that PR #280 had not inherited. Its essential state machine has now been ported and adapted:
