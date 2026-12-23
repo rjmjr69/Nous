@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T22:31:27Z",
+  "updated_at_utc": "2026-12-23T22:35:09Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -34,49 +34,58 @@
     "note": "Current main observed 2026-12-23. Build378 / 1.10.324 at app source b3f969c remains the latest previously verified integrated APK pair (Android CI 49412900410), but is not built from current main. Current main contains 178 commits after that app source, including AndroidAgentCapabilityProbe and A2AAgentCard app changes; no Android CI run is recorded on current main SHA 40a2357. Push checks on current main include docs, continuity, recovery snapshot and process-death only. Branch protection is enabled but required status checks are empty."
   },
   "active_integration_candidate": {
-    "pr": 306,
-    "url": "https://github.com/rjmjr69/Nous/pull/306",
-    "branch": "androidharness-evaluation",
-    "head_sha": "48e8a4bb7d8d8fff38a4b6464a14ed60b267c318",
-    "code_head_before_ledger_commit": "e10a48bae4b1929e4b5f47aa4cfd9e6de11aa075",
+    "pr": 210,
+    "url": "https://github.com/rjmjr69/Nous/pull/210",
+    "branch": "feature/unified-capability-catalog-20261216",
+    "head_sha": "b981df741be7a544c9dcabe3ad1aa1430961b79e",
+    "code_head_before_ledger_commit": "b981df741be7a544c9dcabe3ad1aa1430961b79e",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "main_is_ancestor": true,
-    "purpose": "Focused bounded HTML/CDATA parser hardening, attachment truncation propagation and regression coverage.",
+    "purpose": "Build380 keyless-first foundation, universal capability catalog, Full/Lite local model download/activation and integrated Jarvis base.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "ahead_behind": {
-      "ahead": 41,
+      "ahead": 663,
       "behind": 0
     },
     "checks": [
       {
-        "name": "Android Full/Lite tests, lint, R8, APK size and supply-chain gates",
+        "name": "Android Full/Lite tests, lint, R8, APK assembly and supply-chain gates",
         "status": "in_progress",
-        "head_sha": "48e8a4bb7d8d8fff38a4b6464a14ed60b267c318",
-        "run_id": "51452634191"
+        "head_sha": "b981df741be7a544c9dcabe3ad1aa1430961b79e",
+        "run_id": "51451341973"
+      },
+      {
+        "name": "Process-death/no-replay",
+        "status": "success",
+        "head_sha": "b981df741be7a544c9dcabe3ad1aa1430961b79e",
+        "run_id": "51451341979"
       },
       {
         "name": "Docs hygiene",
         "status": "success",
-        "head_sha": "48e8a4bb7d8d8fff38a4b6464a14ed60b267c318",
-        "run_id": "51452634264"
+        "head_sha": "b981df741be7a544c9dcabe3ad1aa1430961b79e",
+        "run_id": "51451341967"
       },
       {
         "name": "Agent continuity",
         "status": "success",
-        "head_sha": "48e8a4bb7d8d8fff38a4b6464a14ed60b267c318",
-        "run_id": "51452634164"
+        "head_sha": "b981df741be7a544c9dcabe3ad1aa1430961b79e",
+        "run_id": "51451341970"
       },
       {
-        "name": "Process-death/no-replay",
-        "status": "not_required"
+        "name": "Release workflow validation",
+        "status": "success",
+        "head_sha": "b981df741be7a544c9dcabe3ad1aa1430961b79e",
+        "run_id": "51451341975"
       }
     ],
     "owner_gates": [
-      "Complete exact-head Android Full/Lite CI.",
-      "Obtain fresh independent review on current source/test head; no approval is currently recorded.",
-      "Resolve all blocking findings and review conversations before merge.",
-      "Run Android CI on resulting main SHA and verify Full/Lite artifacts; Galaxy S23 device acceptance remains separate."
+      "Finish R8/minification, Full/Lite APK assembly, SBOM/OSV and artifact inspection on exact head.",
+      "Obtain fresh independent review and owner approval; no approval is currently recorded.",
+      "Preserve owner-tested Build380 installation and signing state.",
+      "After parent integration, sync #283 and selectively port #280/#306; do not merge divergent histories wholesale.",
+      "Galaxy S23 physical-device acceptance remains separate."
     ]
   },
   "component_branch_evidence": {
@@ -154,53 +163,41 @@
   },
   "other_workstreams": [
     {
-      "pr": 210,
-      "branch": "feature/unified-capability-catalog-20261216",
-      "head": "b981df741be7a544c9dcabe3ad1aa1430961b79e",
+      "pr": 306,
+      "branch": "androidharness-evaluation",
+      "head": "48e8a4bb7d8d8fff38a4b6464a14ed60b267c318",
       "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
       "ahead_behind": {
-        "ahead": 663,
+        "ahead": 41,
         "behind": 0
       },
-      "status": "IN_PROGRESS_FOUNDATION_CANDIDATE",
+      "status": "DIVERGENT_PARSER_SELECTIVE_PORT_AFTER_PARENT",
       "checks": [
         {
           "name": "Android Full/Lite",
           "status": "in_progress",
-          "head_sha": "b981df741be7a544c9dcabe3ad1aa1430961b79e",
-          "run_id": "51451341973"
-        },
-        {
-          "name": "Process-death/no-replay",
-          "status": "success",
-          "head_sha": "b981df741be7a544c9dcabe3ad1aa1430961b79e",
-          "run_id": "51451341979"
+          "head_sha": "48e8a4bb7d8d8fff38a4b6464a14ed60b267c318",
+          "run_id": "51452634191"
         },
         {
           "name": "Docs hygiene",
           "status": "success",
-          "head_sha": "b981df741be7a544c9dcabe3ad1aa1430961b79e",
-          "run_id": "51451341967"
+          "head_sha": "48e8a4bb7d8d8fff38a4b6464a14ed60b267c318",
+          "run_id": "51452634264"
         },
         {
           "name": "Agent continuity",
           "status": "success",
-          "head_sha": "b981df741be7a544c9dcabe3ad1aa1430961b79e",
-          "run_id": "51451341970"
-        },
-        {
-          "name": "Release workflow validation",
-          "status": "success",
-          "head_sha": "b981df741be7a544c9dcabe3ad1aa1430961b79e",
-          "run_id": "51451341975"
+          "head_sha": "48e8a4bb7d8d8fff38a4b6464a14ed60b267c318",
+          "run_id": "51452634164"
         }
       ],
       "owner_gates": [
-        "Complete exact-head Android CI.",
-        "Reconcile child PR #283 against current parent before integration.",
-        "Protect Build380/381 and require post-merge mainline validation."
+        "Do not merge 41-commit history wholesale into #210.",
+        "After parent integration, port only parser-only source/tests; production blobs already match #210 and one WebSearchHelper output-limit test is unique.",
+        "Finish exact-head CI/review and obtain approval."
       ],
-      "next": "Finish exact-head Android Full/Lite CI, then reconcile #283 against this live parent head."
+      "next": "Finish parser exact-head CI and review; after #210 integration, port the unique output-limit test and any still-missing parser-only docs."
     },
     {
       "pr": 280,
@@ -211,7 +208,7 @@
         "ahead": 522,
         "behind": 0
       },
-      "status": "IN_PROGRESS_EXACT_HEAD_CI_AND_REVIEW",
+      "status": "DIVERGENT_BUILDER_SELECTIVE_PORT_AFTER_PARENT",
       "checks": [
         {
           "name": "Android Full/Lite",
@@ -245,12 +242,12 @@
         }
       ],
       "owner_gates": [
-        "Fresh read-only review requested on exact current head 27ba37f.",
-        "Resolve starter candidate acceptance, cloud-consent, FreeAI attempt ownership, updater package identity, conversation delete/save race and rollback idempotency findings.",
-        "No merge until exact-head CI and independent review are complete.",
-        "Do not modify Build380/381, secrets or signing."
+        "Do not merge 522-commit history wholesale into #210.",
+        "Preserve code checkpoint 181e7da51fc39c0b43c7f6b7a023646ecf681e49.",
+        "After parent integration, selectively port model lifecycle, starter-download verification and transactional ConversationStore changes.",
+        "Finish exact-head CI and independent review; no approval is recorded."
       ],
-      "next": "Complete exact-head Android and process-death runs; reconcile current review findings and only then prepare a coherent merge."
+      "next": "Inspect exact-head Full/Lite and process-death results; then port only verified Build395 fixes into the integrated parent."
     },
     {
       "pr": 283,
@@ -261,10 +258,51 @@
         "ahead": 383,
         "behind": 14
       },
-      "status": "FAILED_ANDROID_TESTS_PARENT_SYNC_REQUIRED",
+      "status": "WAITING_FOR_PARENT_INTEGRATION_AND_SYNC",
       "checks": [
         {
-          "name": "Android Full/Lite",
+          "name": "PR #283 intended-parent Android Full/Lite",
+          "status": "unverified"
+        },
+        {
+          "name": "PR #283 intended-parent process-death/no-replay",
+          "status": "unverified"
+        },
+        {
+          "name": "PR #307 validation mirror Android against main (wrong base; not applicable to intended stack)",
+          "status": "failure",
+          "head_sha": "72ab7567284d49b92abeca9f4668f6ac689d54dc",
+          "run_id": "51449924217"
+        },
+        {
+          "name": "PR #307 validation mirror process-death",
+          "status": "success",
+          "head_sha": "72ab7567284d49b92abeca9f4668f6ac689d54dc",
+          "run_id": "51449924222"
+        }
+      ],
+      "owner_gates": [
+        "Do not rewrite GUI code to satisfy #307's stale-main test failures.",
+        "Wait for #210 exact-head artifacts, then sync 14 parent commits into #283.",
+        "Run Full/Lite, lint, R8, APK assembly, process-death, Docs and Continuity on the combined tree.",
+        "Preserve response-mode nested controls, response-only pinch zoom, reduced-motion BusyMark, original no-ring Aether Seed sigil and A2A owner-approval/DNS/journal safeguards.",
+        "Obtain fresh independent review and owner approval."
+      ],
+      "next": "After #210 passes artifact verification, synchronize with its current head and validate the combined Jarvis tree on its intended parent."
+    },
+    {
+      "pr": 307,
+      "branch": "validation/jarvis-busy-mark-response-scale-20261223",
+      "head": "72ab7567284d49b92abeca9f4668f6ac689d54dc",
+      "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+      "ahead_behind": {
+        "ahead": 1032,
+        "behind": 0
+      },
+      "status": "VALIDATION_ONLY_DO_NOT_MERGE",
+      "checks": [
+        {
+          "name": "Android Full/Lite against main (wrong base)",
           "status": "failure",
           "head_sha": "72ab7567284d49b92abeca9f4668f6ac689d54dc",
           "run_id": "51449924217"
@@ -274,33 +312,13 @@
           "status": "success",
           "head_sha": "72ab7567284d49b92abeca9f4668f6ac689d54dc",
           "run_id": "51449924222"
-        },
-        {
-          "name": "Docs hygiene",
-          "status": "success",
-          "head_sha": "72ab7567284d49b92abeca9f4668f6ac689d54dc",
-          "run_id": "51449924196"
-        },
-        {
-          "name": "Agent continuity",
-          "status": "success",
-          "head_sha": "72ab7567284d49b92abeca9f4668f6ac689d54dc",
-          "run_id": "51449924228"
-        },
-        {
-          "name": "Release workflow validation",
-          "status": "success",
-          "head_sha": "72ab7567284d49b92abeca9f4668f6ac689d54dc",
-          "run_id": "51449924256"
         }
       ],
       "owner_gates": [
-        "Fresh read-only Copilot review is requested; no edits while that review is in flight.",
-        "Repair nine Full unit-test failures without weakening owner consent, privacy or security.",
-        "Sync 14 commits from parent #210 and rerun all exact-head gates.",
-        "Do not merge validation mirror PR #307."
+        "Validation mirror only; never merge.",
+        "Its base is main rather than #210, so its nine test failures are stale-parent mismatches and do not establish #283's intended-parent result."
       ],
-      "next": "After the read-only review returns, repair the nine test failures and sync the current parent before another exact-head validation."
+      "next": "Keep as evidence only; close after #283's combined parent validation is complete."
     },
     {
       "pr": 301,
@@ -333,10 +351,10 @@
         }
       ],
       "owner_gates": [
-        "Owner decides whether to retain dependency-cache-only maintenance.",
-        "Do not claim end-to-end build speedup; measured task-output caching experiment was inconclusive."
+        "Owner decision pending.",
+        "Do not claim end-to-end build speedup; cache restore/no dependency downloads proven, total duration improvement not proven."
       ],
-      "next": "Keep draft pending owner decision; preserve the measured conclusion and do not merge on performance claims."
+      "next": "Keep draft pending owner decision; do not merge on performance claims."
     },
     {
       "pr": 230,
@@ -350,36 +368,23 @@
       "status": "SOURCE_ONLY_SELECTIVE_PORT_PENDING",
       "checks": [
         {
-          "name": "Android Full/Lite",
+          "name": "Historical Android Full/Lite",
           "status": "success",
           "head_sha": "d6f4447277fe909b122c049ecd0437afb94d9c1e",
           "run_id": "50418837431"
         },
         {
-          "name": "Process-death/no-replay",
+          "name": "Historical process-death/no-replay",
           "status": "success",
           "head_sha": "d6f4447277fe909b122c049ecd0437afb94d9c1e",
           "run_id": "50418837555"
-        },
-        {
-          "name": "Docs hygiene",
-          "status": "success",
-          "head_sha": "d6f4447277fe909b122c049ecd0437afb94d9c1e",
-          "run_id": "50418837427"
-        },
-        {
-          "name": "Agent continuity",
-          "status": "success",
-          "head_sha": "d6f4447277fe909b122c049ecd0437afb94d9c1e",
-          "run_id": "50418837489"
         }
       ],
       "owner_gates": [
-        "Do not merge wholesale; this is an older source branch.",
-        "Audit unique SMS/permission, redaction and chat-reply changes before selective port.",
-        "The old CI pass does not validate the combined Jarvis tree."
+        "Do not merge wholesale.",
+        "Audit unique SMS/permission, redaction and chat-reply changes against current #283."
       ],
-      "next": "Audit unique paths against #283 and port only still-missing non-conflicting functionality."
+      "next": "Port only missing non-conflicting GUI functionality into the current Jarvis integration."
     },
     {
       "pr": 199,
@@ -390,7 +395,7 @@
         "ahead": 124,
         "behind": 136
       },
-      "status": "DIVERGED_PARSER_SCOPE_SUPERSEDED_PENDING_AUDIT",
+      "status": "DIVERGED_PARSER_SCOPE_AUDIT",
       "checks": [
         {
           "name": "Current exact-head validation",
@@ -399,9 +404,9 @@
       ],
       "owner_gates": [
         "Preserve unique commits until audited.",
-        "Do not merge while 136 commits behind and diverged."
+        "Do not merge while 136 behind and diverged."
       ],
-      "next": "Compare unique parser/archive changes against #306 and port any missing security fix before closing or marking superseded."
+      "next": "Audit unique parser/archive changes against #306; port only missing security fixes."
     },
     {
       "pr": 203,
@@ -412,7 +417,7 @@
         "ahead": 76,
         "behind": 136
       },
-      "status": "DIVERGED_GUI_SCOPE_SUPERSEDED_PENDING_AUDIT",
+      "status": "DIVERGED_GUI_SCOPE_AUDIT",
       "checks": [
         {
           "name": "Current exact-head validation",
@@ -421,9 +426,9 @@
       ],
       "owner_gates": [
         "Preserve unique commits until audited.",
-        "Do not merge while 136 commits behind and diverged."
+        "Do not merge while 136 behind and diverged."
       ],
-      "next": "Compare progressive-disclosure changes against current Jarvis GUI and selectively port any missing behavior."
+      "next": "Audit progressive-disclosure changes against current Jarvis GUI; port only missing behavior."
     },
     {
       "pr": 204,
@@ -445,7 +450,7 @@
         "Do not merge stale divergent integration branch.",
         "Preserve credential and restore safety work until unique-scope audit is complete."
       ],
-      "next": "Audit unique security/persistence work against #280 and #210; port only missing behavior."
+      "next": "Audit unique credential/restore changes against #280/#210; port only missing behavior."
     },
     {
       "pr": 205,
@@ -467,7 +472,7 @@
         "Do not merge stale divergent integration branch.",
         "Preserve validated Gradle bootstrap hardening until unique-scope audit is complete."
       ],
-      "next": "Audit bootstrap and recovery workflow changes against current main and #301; port only missing hardening."
+      "next": "Audit Gradle/bootstrap and recovery workflow changes against current main/#301; port only missing hardening."
     }
   ],
   "dropbox": {
@@ -545,7 +550,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Continue the independent #306 parser and #280 Build395 workstreams while their exact-head CI runs; reconcile fresh reviews and resolve all blockers. In parallel, finish #210's exact-head Android CI and then sync/repair Jarvis PR #283, preserving owner consent, privacy, no-replay and Build380/381 safeguards.",
+  "next_action": "Finish PR #210 exact-head R8, Full/Lite APK assembly, SBOM/OSV and artifact verification; obtain fresh independent review and owner approval. Then sync Jarvis PR #283 to the current parent and validate the combined tree. Continue #280 and #306 CI/reviews in parallel, but selectively port their verified changes after parent integration; never merge their divergent histories wholesale.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -603,14 +608,13 @@
     }
   },
   "last_completed": {
-    "action": "Completed live NOUS recovery audit, exact branch/PR ancestry and workflow inventory, retrieved PR #283 failure diagnostics, and refreshed agent delegation target for PR #280.",
+    "action": "Reconciled latest owner handoffs and corrected the validation-base diagnosis: #210 is the parent integration candidate; #283's nine-test failure belongs to wrong-base mirror #307; #280/#306 are selective-port branches.",
     "evidence": [
-      "main SHA 40a2357c6f42c8086fbd89515502a6fa19c1250c; Build378 artifact provenance remains source b3f969c62f8faea92257b52856cb43a7dbda673f / Android CI 49412900410.",
-      "PR #306 exact head 48e8a4bb7d8d8fff38a4b6464a14ed60b267c318; Android CI 51452634191 in progress; Docs 51452634264 and Continuity 51452634164 passed.",
-      "PR #280 exact head 27ba37f497d421c52cd449508c1f90abc75b8c4f; Android CI 51452842517 and process-death 51452842544 in progress; Docs 51452842502, Continuity 51452842816 and release validation 51452842488 passed.",
-      "PR #210 exact head b981df741be7a544c9dcabe3ad1aa1430961b79e; Android CI 51451341973 in progress; process-death 51451341979, Docs 51451341967 and Continuity 51451341970 passed.",
-      "PR #283 exact head 72ab7567284d49b92abeca9f4668f6ac689d54dc; Android run 51449924217 failed with 9 of 1,210 Full tests; process-death 51449924222 passed; docs 51449924196 and continuity 51449924228 passed.",
-      "Official Android Developers AppFunctions overview: https://developer.android.com/ai/appfunctions ; Android MCP AEP guidance: https://developer.android.com/distribute/aep/aep-req-android-mcp"
+      "PR #210 head b981df741be7a544c9dcabe3ad1aa1430961b79e: Full/Lite unit tests and lint completed; R8/APK assembly still in progress in run 51451341973; process-death 51451341979, Docs 51451341967, Continuity 51451341970 and release validation 51451341975 passed.",
+      "PR #283 head 72ab7567284d49b92abeca9f4668f6ac689d54dc is 383 ahead and 14 behind #210. The nine-test failure run 51449924217 was on validation mirror #307 against main, not on the intended #210 parent. Owner handoff says do not rewrite GUI to compensate; sync after #210 artifact validation.",
+      "PR #306 source blobs WebSearchHelper.kt and DocumentExtractor.kt and DocumentExtractorTest.kt match #210 exactly. WebSearchHelperTest has 45 test methods on #306 versus 44 on #210; the unique test covers strict output-limit ellipsis.",
+      "PR #280 code checkpoint 181e7da51fc39c0b43c7f6b7a023646ecf681e49; current docs ledger head 27ba37f497d421c52cd449508c1f90abc75b8c4f. Exact Android 51452842517 and process-death 51452842544 still in progress; Docs 51452842502, Continuity 51452842816 and release validation 51452842488 passed.",
+      "PR #306 exact head 48e8a4bb7d8d8fff38a4b6464a14ed60b267c318; Android 51452634191 in progress; Docs 51452634264 and Continuity 51452634164 passed."
     ]
   },
   "mainline_validation": {
@@ -1737,7 +1741,7 @@
       "status": "failure",
       "started_at": "2026-12-23T22:09:39Z",
       "last_checked_at": "2026-12-23T22:31:27Z",
-      "next_action": "Preserve diagnostic artifact and repair nine failed Full unit tests after read-only review."
+      "next_action": "This failure belongs to validation mirror PR #307 built against main rather than intended parent #210; treat as stale-base evidence only, not PR #283 acceptance failure."
     }
   ],
   "deferred_workstreams": [
@@ -2001,9 +2005,9 @@
     }
   ],
   "owner_directive_queue": {
-    "observed_at_utc": "2026-12-23T22:31:27Z",
-    "current_owner_direction": "Use available resources to finish NOUS; progress independent branches and GUI concurrently without waiting; report material milestones; preserve working Build380/381 and all security/owner-consent constraints.",
-    "prior_next_action_queued": "Verify docs hygiene, continuity and Android source verification on the new main SHA after importing timezone in ci/check_agent_state.py. Monitor PR204 Android 49699092316; its process-death test passed. Monitor PR205 process-death 49699616290; Android Full/Lite, Linux/Windows bootstrap, docs, continuity, SBOM and OSV passed. After all gates, reconcile #204/#205 with current main and obtain fresh independent review/approval. Dropbox Paper is synced to parent 4426258; refresh after main validator repair passes.",
-    "reason": "Explicit owner reprioritization supersedes the stale December 17 queue; prior work remains preserved in the workstream ledger."
+    "observed_at_utc": "2026-12-23T22:35:09Z",
+    "current_owner_direction": "Continue NOUS in parallel without idle waiting; follow latest owner handoffs: #210 parent first, #283 sync after parent validation, #280/#306 selective ports after parent integration, preserve Build380/381 and owner-consent/security safeguards.",
+    "prior_next_action_queued": "Continue the independent #306 parser and #280 Build395 workstreams while their exact-head CI runs; reconcile fresh reviews and resolve all blockers. In parallel, finish #210's exact-head Android CI and then sync/repair Jarvis PR #283, preserving owner consent, privacy, no-replay and Build380/381 safeguards.",
+    "reason": "Latest owner-authored PR handoffs supersede the previous provisional branch order; prior queue remains preserved."
   }
 }
