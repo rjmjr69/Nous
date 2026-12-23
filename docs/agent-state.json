@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T22:44:11Z",
+  "updated_at_utc": "2026-12-23T22:45:51Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -62,7 +62,7 @@
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "main_is_ancestor": true,
     "purpose": "Build380 keyless-first foundation, universal capability catalog, Full/Lite local model download/activation and integrated Jarvis base.",
-    "status": "INTEGRATION_CANDIDATE_CI_PASSED_ARTIFACTS_AVAILABLE_REVIEW_PENDING",
+    "status": "BLOCKED",
     "ahead_behind": {
       "ahead": 663,
       "behind": 0
@@ -104,7 +104,8 @@
       "Obtain fresh independent review and owner approval; no approval is currently recorded.",
       "Preserve owner-tested Build380 installation and signing state.",
       "After parent integration, sync #283 and selectively port #280/#306; do not merge divergent histories wholesale.",
-      "Galaxy S23 physical-device acceptance remains separate."
+      "Galaxy S23 physical-device acceptance remains separate.",
+      "SMS dispatch remains incomplete in the parent. Do not merge until child PR #310 removes SEND_SMS/RECEIVE_SMS and direct SmsManager paths, enforces default-Assistant + READ_SMS role gating, and wires owner-session-bound confirmation/permission handling with tests."
     ],
     "artifacts": {
       "artifact_class": "DEBUG_TEST_ONLY",
@@ -357,11 +358,11 @@
         "ahead": 522,
         "behind": 0
       },
-      "status": "DIVERGENT_BUILDER_SELECTIVE_PORT_AFTER_PARENT",
+      "status": "CI_PASSED_REVIEW_PENDING_FREEAI_ATTEMPT_RACE",
       "checks": [
         {
           "name": "Android Full/Lite",
-          "status": "in_progress",
+          "status": "success",
           "head_sha": "27ba37f497d421c52cd449508c1f90abc75b8c4f",
           "run_id": "51452842517"
         },
@@ -397,7 +398,64 @@
         "Finish exact-head CI and independent review; no approval is recorded.",
         "Source-level review found a possible FreeAI stale-attempt race in MainActivity: shared freeAiJob activity check and unconditional finally cleanup are not attempt-identity-safe. Require generation token and deterministic A-cancel/B-start/A-late-completion test."
       ],
-      "next": "Inspect exact-head Full/Lite and process-death results; then port only verified Build395 fixes into the integrated parent."
+      "next": "Inspect exact-head Full/Lite and process-death results; then port only verified Build395 fixes into the integrated parent.",
+      "artifacts": {
+        "artifact_class": "DEBUG_TEST_ONLY",
+        "source_commit": "faed126f2df44b00b4fbb315c60638e35974f54b",
+        "artifacts": [
+          {
+            "id": "17714942138",
+            "name": "nous-source-build-diagnostics-run-5367",
+            "purpose": "APK metadata, test reports, R8 mappings, SBOM and OSV"
+          },
+          {
+            "id": "17713818226",
+            "name": "nous-source-build-full-lite-apks-run-5367",
+            "purpose": "Full/Lite debug APK archive"
+          },
+          {
+            "id": "17714821235",
+            "name": "nous-supply-chain-evidence-run-5367",
+            "purpose": "SHA256SUMS and CycloneDX evidence"
+          },
+          {
+            "id": "17714413432",
+            "name": "nous-source-archive-run-5367",
+            "purpose": "exact source archive"
+          }
+        ],
+        "tests": {
+          "full": {
+            "passed": 1017,
+            "failed": 0
+          },
+          "lite": {
+            "passed": 1008,
+            "failed": 0
+          }
+        },
+        "apks": [
+          {
+            "variant": "Full debug",
+            "size_bytes": 31619122,
+            "sha256": "90a3a9b2139f36c04071f03a28d85e6146aad925714154f160da32e848e08a7f"
+          },
+          {
+            "variant": "Lite debug",
+            "size_bytes": 11020934,
+            "sha256": "a5307c73534eeba5ae547caa0e7ea8f2bd81778a21bb7c6f049f7db421b706eb"
+          }
+        ],
+        "version_code": 395,
+        "version_name": "1.10.341",
+        "sbom": {
+          "format": "CycloneDX",
+          "version": "1.6",
+          "components": 316
+        },
+        "osv_findings": 0,
+        "production_release_signed": false
+      }
     },
     {
       "pr": 283,
@@ -623,6 +681,38 @@
         "Preserve validated Gradle bootstrap hardening until unique-scope audit is complete."
       ],
       "next": "Audit Gradle/bootstrap and recovery workflow changes against current main/#301; port only missing hardening."
+    },
+    {
+      "pr": 310,
+      "branch": "fix/sms-owner-safe-dispatch-20261223",
+      "head": "bb3d9f6f785880deb494cd7a7d5c1b7cc303f806",
+      "base_sha": "b981df741be7a544c9dcabe3ad1aa1430961b79e",
+      "ahead_behind": {
+        "ahead": 4,
+        "behind": 0
+      },
+      "status": "IN_PROGRESS_SMS_OWNER_SAFE_DISPATCH_CHILD",
+      "checks": [
+        {
+          "name": "Docs hygiene",
+          "status": "success",
+          "head_sha": "bb3d9f6f785880deb494cd7a7d5c1b7cc303f806",
+          "run_id": "51456196714"
+        },
+        {
+          "name": "Android Full/Lite",
+          "status": "in_progress",
+          "head_sha": "bb3d9f6f785880deb494cd7a7d5c1b7cc303f806",
+          "run_id": "51456196732"
+        }
+      ],
+      "owner_gates": [
+        "Keep PR base on #210; do not merge #230 wholesale.",
+        "Remove SEND_SMS/RECEIVE_SMS and SmsManager; gate READ_SMS on default Assistant role + permission.",
+        "Revalidate owner session for permission results and each outbound action; no direct SMS send; composer drafts must not be reported as sent.",
+        "Add static permission contract and dispatcher/policy tests; bump Build396 and update docs."
+      ],
+      "next": "Complete SMS-only wiring in parent files, tests, Build396 version and docs; then run exact-head Full/Lite, lint, R8, size, process-death, Docs and Continuity."
     }
   ],
   "dropbox": {
@@ -700,7 +790,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Obtain fresh independent review and owner approval for #210; exact-head Build395 Full/Lite CI and artifacts are verified. In parallel finish #280 Android CI and remediate the FreeAI attempt-generation race after review; finish #306 review/wording correction. Then sync #283 to #210 and validate the combined GUI/A2A tree. Selectively port #280/#306 verified deltas after parent integration.",
+  "next_action": "Complete child PR #310 SMS safety wiring and exact-head Full/Lite validation; #210's Build395 CI/artifacts passed but the parent remains blocked until SMS dispatch is safe. In parallel, review #280's FreeAI attempt-identity race and #306's 1 MiB diagnostic wording; then sync #283 after the parent is accepted.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -758,14 +848,12 @@
     }
   },
   "last_completed": {
-    "action": "Confirmed PR #306 exact-head Android CI success and verified its diagnostics; PR #280 process-death/no-replay also passed. Audited Jarvis GUI and A2A source behaviors and identified a concrete FreeAI attempt-identity race in #280.",
+    "action": "Recorded #280 exact-head Build395 Android CI and process-death success; started focused SMS safety child PR #310 from #210.",
     "evidence": [
-      "PR #306 head 48e8a4bb7d8d8fff38a4b6464a14ed60b267c318: Android run 51452634191 passed; 910 Full and 910 Lite tests, zero failures; lint, R8, APK assembly, size and SBOM passed. Debug-only artifact IDs 17713797724/17714790772/17713108860/17713958771.",
-      "PR #306 Build versionCode 378/versionName 1.10.324; Full debug SHA-256 dab0ce591d2cfa70aa3e2b0762331722702b1c4688ffeb10548bd5d7d2833639; Lite debug SHA-256 fdfb286f91fa2444bd5d18b38d5b42b739211c933eb1ef850117385c75c1383a; SBOM 296 components; OSV zero; no production signing.",
-      "PR #280 process-death run 51452842544 passed; Android Full/Lite run 51452842517 still in progress.",
-      "PR #280 MainActivity FreeAI auth coroutine lines 1826-1849 checks shared freeAiJob.isActive after awaitApproval and unconditionally clears freeAiConnecting/userCode in finally; this is not bound to the attempt that received the token. A precise source finding and deterministic test requirement were posted to PR #280.",
-      "PR #283 GUI audit: ChatScreenPolicy.sharedScaleForMessage applies scale only to assistant responses; MessageBubble has two-pointer pinch and double-tap reset; ChatTopBar nests response controls; no-ring Aether Seed respects system animation settings; Signal Loom has accessibility semantics.",
-      "PR #283 A2A audit: requested task ID is checked on replies, redirects are disabled, DNS/IP checks are applied, explicit owner approval is required for every remote request, and unknown outcomes are journaled without automatic replay."
+      "PR #280 run 51452842517 passed; Full 1,017/Lite 1,008 tests, zero failures; lint, R8, APK assembly, size budgets and SBOM passed. Process-death run 51452842544 passed.",
+      "PR #280 debug-only artifact hashes: Full 90a3a9b2139f36c04071f03a28d85e6146aad925714154f160da32e848e08a7f; Lite a5307c73534eeba5ae547caa0e7ea8f2bd81778a21bb7c6f049f7db421b706eb. SBOM 316 components, OSV zero; no production signing.",
+      "PR #280 source audit found FreeAI authorization coroutine lines 1826–1849 use shared freeAiJob activity state and unconditional finally cleanup; an attempt-generation token and A-cancel/B-start/A-late-completion test were requested on PR #280.",
+      "PR #310 child of #210 created on branch fix/sms-owner-safe-dispatch-20261223; initial SmsAccessPolicy, SmsActionDispatcher and unit tests committed. Initial Android run 51456196732 in progress; Docs run 51456196714 passed."
     ]
   },
   "mainline_validation": {
@@ -1854,10 +1942,17 @@
       "job_ids": [
         "158998397517"
       ],
-      "status": "in_progress",
+      "status": "success",
       "started_at": "2026-12-23T22:25:23Z",
-      "last_checked_at": "2026-12-23T22:31:27Z",
-      "next_action": "Wait for exact-head Build395 Full/Lite validation and inspect all failures/artifacts."
+      "last_checked_at": "2026-12-23T22:45:51Z",
+      "next_action": "Android CI passed: Full 1,017/Lite 1,008, zero failures; process-death passed. Fix FreeAI attempt-identity race before selectively porting Build395 code.",
+      "completed_at": "2026-12-23T22:43:01Z",
+      "artifact_ids": [
+        "17714942138",
+        "17713818226",
+        "17714821235",
+        "17714413432"
+      ]
     },
     {
       "kind": "github_actions",
@@ -1870,8 +1965,8 @@
       ],
       "status": "success",
       "started_at": "2026-12-23T22:25:23Z",
-      "last_checked_at": "2026-12-23T22:40:43Z",
-      "next_action": "Process-death/no-replay passed; Android Full/Lite CI remains in progress.",
+      "last_checked_at": "2026-12-23T22:45:51Z",
+      "next_action": "Process-death/no-replay passed on exact Build395 head.",
       "completed_at": "2026-12-23T22:35:54Z"
     },
     {
@@ -1908,6 +2003,20 @@
       "started_at": "2026-12-23T22:09:39Z",
       "last_checked_at": "2026-12-23T22:31:27Z",
       "next_action": "This failure belongs to validation mirror PR #307 built against main rather than intended parent #210; treat as stale-base evidence only, not PR #283 acceptance failure."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51456196732",
+      "branch": "fix/sms-owner-safe-dispatch-20261223",
+      "head_sha": "bb3d9f6f785880deb494cd7a7d5c1b7cc303f806",
+      "workflow": "NOUS Android CI — committed source",
+      "job_ids": [
+        "159009741078"
+      ],
+      "status": "in_progress",
+      "started_at": "2026-12-23T22:44:34Z",
+      "last_checked_at": "2026-12-23T22:45:51Z",
+      "next_action": "Verify initial SmsActionDispatcher and SmsAccessPolicy test classes compile and pass while Copilot completes the rest of the SMS child."
     }
   ],
   "deferred_workstreams": [
@@ -2171,9 +2280,9 @@
     }
   ],
   "owner_directive_queue": {
-    "observed_at_utc": "2026-12-23T22:35:09Z",
-    "current_owner_direction": "Continue NOUS in parallel without idle waiting; follow latest owner handoffs: #210 parent first, #283 sync after parent validation, #280/#306 selective ports after parent integration, preserve Build380/381 and owner-consent/security safeguards.",
-    "prior_next_action_queued": "Continue the independent #306 parser and #280 Build395 workstreams while their exact-head CI runs; reconcile fresh reviews and resolve all blockers. In parallel, finish #210's exact-head Android CI and then sync/repair Jarvis PR #283, preserving owner consent, privacy, no-replay and Build380/381 safeguards.",
-    "reason": "Latest owner-authored PR handoffs supersede the previous provisional branch order; prior queue remains preserved."
+    "observed_at_utc": "2026-12-23T22:45:51Z",
+    "current_owner_direction": "Continue NOUS in parallel without idle waiting. #210 Build395 CI passed but is blocked by incomplete SMS dispatch; finish child PR #310. Keep #280/#306 in parallel for review and selective ports; sync #283 after parent acceptance. Preserve Build380/381 and all owner-consent/security constraints.",
+    "prior_next_action_queued": "Obtain fresh independent review and owner approval for #210; exact-head Build395 Full/Lite CI and artifacts are verified. In parallel finish #280 Android CI and remediate the FreeAI attempt-generation race after review; finish #306 review/wording correction. Then sync #283 to #210 and validate the combined GUI/A2A tree. Selectively port #280/#306 verified deltas after parent integration.",
+    "reason": "New owner-authored SMS safety blocker supersedes the prior integration-ready assumption; preserve prior workstream queue."
   }
 }
