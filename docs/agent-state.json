@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T03:20:00Z",
+  "updated_at_utc": "2026-12-23T02:23:02.708Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1692,7 +1692,7 @@
         "158221507607"
       ],
       "started_at": "2026-12-23T02:03:21Z",
-      "last_checked_at": "2026-12-23T03:00:00Z",
+      "last_checked_at": "2026-12-23T02:23:02.708Z",
       "next_action": "995 Full tests, one failed assertion: duplicate fixture saved a random UUID without reserving it. The new deleted-ID restore test passed. Fixture fixed at 094c6aa; rerun exact head."
     },
     {
@@ -1706,7 +1706,7 @@
         "158221508189"
       ],
       "started_at": "2026-12-23T02:03:20Z",
-      "last_checked_at": "2026-12-23T03:00:00Z",
+      "last_checked_at": "2026-12-23T02:23:02.708Z",
       "next_action": "Docs hygiene passed on the c1347 source/docs checkpoint; rerun after final test-fix docs sync."
     },
     {
@@ -1720,7 +1720,7 @@
         "158221508477"
       ],
       "started_at": "2026-12-23T02:03:30Z",
-      "last_checked_at": "2026-12-23T03:00:00Z",
+      "last_checked_at": "2026-12-23T02:23:02.708Z",
       "next_action": "Continuity gate passed on the c1347 source/docs checkpoint; rerun after final test-fix docs sync."
     },
     {
@@ -1734,7 +1734,7 @@
         "158221507802"
       ],
       "started_at": "2026-12-23T02:03:21Z",
-      "last_checked_at": "2026-12-23T03:00:00Z",
+      "last_checked_at": "2026-12-23T02:23:02.708Z",
       "next_action": "Release workflow identity passed on c1347; rerun after final test-fix docs sync."
     }
   ],
@@ -1905,7 +1905,7 @@
     "approvals_current_candidates": 0
   },
   "latest_owner_update": {
-    "observed_at_utc": "2026-12-23T03:20:00Z",
+    "observed_at_utc": "2026-12-23T02:23:02.708Z",
     "instruction": "Owner directs independent progress, fixing demonstrated issues, updating all other agents' next-task instructions, and reporting material milestones. Do not wait idle."
   },
   "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
