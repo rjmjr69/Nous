@@ -1687,3 +1687,15 @@ Verified the exact linked Gemma artifact is `gemma3-1b-it-int4.litertlm`, listed
 - Docs hygiene passed on that head (`50664712271`). Agent continuity rejected the status label (`50664712299`). Android CI stopped at its source-verification gate before Gradle/tests/APK assembly (`50664712459`); do not describe this as an Android source/test failure. Process-death run `50664712342` was still running at last poll.
 - Corrected the status to `INTEGRATION_CANDIDATE_CHECKS_RUNNING` and marked the fresh exact-head gates pending/running. The prior successful APK archive and hashes remain evidence for code head `8c8300fc...` only, not for the docs-only head.
 - Fresh Full/Lite, process-death, docs hygiene and continuity checks are required after this correction. Build380 remains protected; no install-over or merge is authorized.
+
+
+## 2026-12-23 — independent delete-path remediation checkpoint
+
+Source commits added on `fix/build395-review-findings`:
+- `3d1c65d823c1ef54057ee9729ed78acb700b5ada` — `ConversationStore.delete()` now returns a success result, verifies actual transcript-file removal, restores the prior index when file deletion fails, removes the in-memory tombstone when index persistence fails before commit, and retains the tombstone if rollback itself fails.
+- `33f4f0c1882806b23df34a243289cf471357a359` — added deterministic tests for transcript file-delete failure and index-write failure.
+- `a7b20b494289bd322a70f28fff9bafbf85e7c66f` — MainActivity clears/switches the active conversation only when store deletion returns true; failures preserve the active transcript and surface an error.
+
+The change is now the exact PR #280 head. Fresh exact-head workflows: Android Full/Lite `51230047289`, process-death/no-replay `51230047120`, docs hygiene `51230047334`, continuity `51230047118`, release validation `51230047141` — all queued/pending at checkpoint. Previous run `51227516120` and process-death `51227516105` are superseded by this source head.
+
+Still required before PR #280 acceptance: deterministic Full native-engine lifecycle tests for unload/cancel/close ordering and failure poisoning; verify all new deletion tests in Full/Lite; review rollback failure behavior and exact-head CI. No merge.
