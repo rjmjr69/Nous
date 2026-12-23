@@ -1011,7 +1011,11 @@ class LocalDeviceProvider(
         fun rejectModelActivationAndRestorePrevious(modelFile: File): Boolean = runCatching {
             require(isSupportedModelFileName(modelFile.name))
             val marker = File(modelFile.absolutePath + MODEL_ACTIVATION_REJECTED_SUFFIX)
-            if (!marker.exists() && !markModelActivationRejected(modelFile)) return@runCatching false
+            // Only roll back a candidate that still has its own pending/rejected marker.
+            // Startup recovery or successful acceptance consumes that marker. A late
+            // Activity cancellation callback must never synthesize a new rejection marker
+            // on the restored predecessor (or on a candidate already accepted).
+            if (!marker.isFile) return@runCatching false
             recoverModelPromotionBackup(modelFile)
         }.getOrDefault(false)
 
