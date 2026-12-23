@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-21T21:35:45.049Z",
+  "updated_at_utc": "2026-12-23T04:00:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -890,7 +890,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Run exact-head Full/Lite, process-death/no-replay, docs hygiene and continuity after the latest review-remediation commits. Obtain fresh independent review of the new head and inspect the full PR diff. Merge PR #210 only after all required gates pass, then verify main CI and artifact provenance. Preserve Build380 and keep PR #280 repairs separate.",
+  "next": "Continue PR #210 selective integration and signing-continuity review. Monitor PR #280/#283 exact-head validation. PR #306 ready for independent review. PR #301 draft pending owner decision. PR #305 closed inconclusive. No merges/main changes without approval.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -3065,11 +3065,8 @@
     ]
   },
   "latest_owner_update": {
-    "date": "2026-12-17",
-    "pr": 212,
-    "branch_head": "updated_by_followup_commit",
-    "summary": "## 2026-12-17 AppFunctions privilege probe correction  Commits `0ca66165f2e3d21c8a40882e0731cabe19990adb` and `e59cea9474ba76c61533a14e022b8702a765fca4` correct the diagnostic so a held assistant role plus `EXECUTE_APP_FUNCTIONS_SYSTEM` is not falsely reported as lacking cross-app invocation privilege. Runtime availability is based on `AppFunctionManager.getInstance(appContext)` rather than AndroidX class presence alone; system privilege still does not bypass NOUS host-adapter or owner-authorization gates. Exact-head Android and process-death checks are pending; Docs and continuity passed.",
-    "exact_head_validation": "pending"
+    "observed_at_utc": "2026-12-23T04:00:00Z",
+    "instruction": "Owner asked continue Project NOUS, finish branches, update all other agents' next-task instructions, report milestones; do not wait idle."
   },
   "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
   "handset_compatibility_research": {
@@ -3086,5 +3083,45 @@
       "upper-midrange Android",
       "4-6 GB RAM budget Android"
     ]
+  },
+  "parent_integration_checkpoint": {
+    "pr": 210,
+    "head": "db800de067c2780aba269f62aed76cf743331ddf",
+    "base": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+    "status": "CI_GREEN_INDEPENDENT_REVIEW_AND_SIGNING_CONTINUITY_PENDING",
+    "android_run": "50910356511",
+    "process_death_run": "50910356546",
+    "docs_run": "50910362618",
+    "continuity_run": "50910356638",
+    "owner_tested_build380_signing_mismatch": true,
+    "next_action": "Continue selective child integration mapping and conflict review while PR280/283 validation runs. Obtain independent human review and approval. Resolve signing continuity without overwriting owner-tested Build380. No merge or main changes."
+  },
+  "child_branch_status": {
+    "pr283": {
+      "head": "4fa7eb11cad48c2a8a830579dd63c1664323dc26",
+      "mirror": 307,
+      "status": "validation_in_progress",
+      "next": "Rerun exact-head CI after transient CycloneDX plugin-resolution failure; verify Full/Lite and process-death."
+    },
+    "pr280": {
+      "head": "ccd1129d51736b862d3153733919d14a3ca5afe1",
+      "mirror": 304,
+      "status": "validation_in_progress",
+      "next": "Verify canonical UUID, restore and tombstone tests in fresh Full/Lite; process-death/no-replay."
+    },
+    "pr306": {
+      "head": "fac6463ed6db5462937d03cbe2b9b2aa4ed54e22",
+      "status": "exact_head_checks_passed_review_pending",
+      "next": "Independent read-only review; selective integration only."
+    },
+    "pr301": {
+      "head": "eb9d039942d5693635822a6d62af35f2ddf8b10c",
+      "status": "draft_owner_decision_pending",
+      "next": "Owner decide whether dependency-cache restoration benefits justify maintenance; no speed claim."
+    },
+    "pr305": {
+      "head": "3e6ebde65c54ff431316520e38389d400a446a12",
+      "status": "closed_inconclusive_no_merge"
+    }
   }
 }
