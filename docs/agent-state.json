@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T21:28:00Z",
+  "updated_at_utc": "2026-12-23T21:47:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -41,15 +41,15 @@
     "pr": 210,
     "url": "https://github.com/rjmjr69/Nous/pull/210",
     "branch": "feature/unified-capability-catalog-20261216",
-    "head_sha": "4233461658a662672b6fa2bcbc04ba640910faed",
-    "code_head_before_ledger_commit": "4233461658a662672b6fa2bcbc04ba640910faed",
+    "head_sha": "85417f0df93fc6988c9c8392bc7f5205c3eccd35",
+    "code_head_before_ledger_commit": "85417f0df93fc6988c9c8392bc7f5205c3eccd35",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "main_is_ancestor": true,
     "purpose": "Build380 keyless-first Android assistant: Gemini Nano where runtime-supported, Full-only optional Qwen3 local inference, safe saved-provider normalization and one-time setup prompt, unified read-only capability catalog, hardened model vault and serialized LiteRT-LM lifecycle.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "ahead_behind": {
-      "ahead": 642,
+      "ahead": 649,
       "behind": 0
     },
     "changed_files": 145,
@@ -57,43 +57,44 @@
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV",
         "status": "in_progress",
-        "head_sha": "4233461658a662672b6fa2bcbc04ba640910faed"
+        "head_sha": "85417f0df93fc6988c9c8392bc7f5205c3eccd35",
+        "run_id": "51444778867",
+        "job_id": "158971037015"
       },
       {
         "name": "Process-death/no-replay",
         "status": "in_progress",
-        "head_sha": "4233461658a662672b6fa2bcbc04ba640910faed"
+        "head_sha": "85417f0df93fc6988c9c8392bc7f5205c3eccd35",
+        "run_id": "51444778882",
+        "job_id": "158971075172"
       },
       {
         "name": "Docs hygiene",
         "status": "success",
-        "head_sha": "4233461658a662672b6fa2bcbc04ba640910faed",
-        "run_id": "51441065692",
-        "job_id": "158958221295"
+        "head_sha": "85417f0df93fc6988c9c8392bc7f5205c3eccd35",
+        "run_id": "51444778868"
       },
       {
         "name": "Agent continuity",
-        "status": "unverified",
-        "head_sha": "4233461658a662672b6fa2bcbc04ba640910faed",
-        "run_id": "51441065647",
-        "job_id": "158958221302"
+        "status": "success",
+        "head_sha": "85417f0df93fc6988c9c8392bc7f5205c3eccd35",
+        "run_id": "51444778929"
       },
       {
         "name": "Release workflow validation",
         "status": "success",
-        "head_sha": "4233461658a662672b6fa2bcbc04ba640910faed",
-        "run_id": "51441065861",
-        "job_id": "158958222578"
+        "head_sha": "85417f0df93fc6988c9c8392bc7f5205c3eccd35",
+        "run_id": "51444778878"
       },
       {
         "name": "Independent review",
-        "status": "unverified",
-        "head_sha": "4233461658a662672b6fa2bcbc04ba640910faed"
+        "status": "pending",
+        "head_sha": "85417f0df93fc6988c9c8392bc7f5205c3eccd35"
       },
       {
         "name": "Owner device acceptance",
         "status": "unverified",
-        "head_sha": "4233461658a662672b6fa2bcbc04ba640910faed"
+        "head_sha": "85417f0df93fc6988c9c8392bc7f5205c3eccd35"
       }
     ],
     "owner_gates": [
@@ -105,7 +106,7 @@
       "Preserve Build380 signing and owner-tested installation; do not overwrite Build380.",
       "Physical Galaxy S23 acceptance of this integration candidate remains separate from CI."
     ],
-    "next": "Correct the agent-state schema and exact-head continuity record; rerun Full/Lite and process-death after the previous runs were blocked by the invalid state ledger. Inspect Gradle diagnostics only after the committed-source verification step passes.",
+    "next": "Poll parent #210 Android Full/Lite run 51444778867 and process-death run 51444778882. Resolve any source/test failures before integrating children; retain #210 as the parent for #283 and selectively port #280/#306 only after their own exact-head gates and review.",
     "artifact_evidence": {
       "workflow_run_id": "50108339412",
       "workflow_run_number": 4228,
@@ -678,158 +679,179 @@
     {
       "pr": 280,
       "branch": "fix/build395-review-findings",
-      "head": "97ae6e25091dfe22677c4f2846c5a32d3276b0dd",
+      "head": "f83cee1aa13b1cd71317337ec2f036efa30bb9b3",
       "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
       "ahead_behind": {
-        "ahead": 512,
+        "ahead": 519,
         "behind": 0
       },
-      "status": "build395_source_repairs_committed_process_death_passed_android_running_review_pending",
+      "status": "build395_android_and_process_death_running_review_pending",
       "checks": [
+        {
+          "name": "Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV",
+          "status": "in_progress",
+          "head_sha": "f83cee1aa13b1cd71317337ec2f036efa30bb9b3",
+          "run_id": "51444663711",
+          "job_id": "158970634887"
+        },
+        {
+          "name": "Process-death/no-replay",
+          "status": "in_progress",
+          "head_sha": "f83cee1aa13b1cd71317337ec2f036efa30bb9b3",
+          "run_id": "51444663701",
+          "job_id": "158970634270"
+        },
         {
           "name": "Docs hygiene",
           "status": "success",
-          "head_sha": "97ae6e25091dfe22677c4f2846c5a32d3276b0dd",
-          "run_id": "51425935913"
+          "head_sha": "f83cee1aa13b1cd71317337ec2f036efa30bb9b3",
+          "run_id": "51444663681"
         },
         {
           "name": "Agent continuity",
           "status": "success",
-          "head_sha": "97ae6e25091dfe22677c4f2846c5a32d3276b0dd",
-          "run_id": "51425935698"
+          "head_sha": "f83cee1aa13b1cd71317337ec2f036efa30bb9b3",
+          "run_id": "51444663639"
         },
         {
           "name": "Release validation",
           "status": "success",
-          "head_sha": "97ae6e25091dfe22677c4f2846c5a32d3276b0dd",
-          "run_id": "51425935936"
+          "head_sha": "f83cee1aa13b1cd71317337ec2f036efa30bb9b3",
+          "run_id": "51444663679"
         },
         {
-          "name": "Process-death/no-replay",
-          "status": "success",
-          "head_sha": "97ae6e25091dfe22677c4f2846c5a32d3276b0dd",
-          "run_id": "51425935966"
-        },
-        {
-          "name": "Android Full/Lite",
-          "status": "in_progress",
-          "head_sha": "97ae6e25091dfe22677c4f2846c5a32d3276b0dd",
-          "run_id": "51425936010"
+          "name": "Independent review",
+          "status": "pending",
+          "head_sha": "f83cee1aa13b1cd71317337ec2f036efa30bb9b3"
         }
       ],
       "owner_gates": [
-        "Full/Lite tests, lint, R8/APK size, SBOM/OSV must pass on exact head.",
-        "Fresh independent review of lifecycle, FreeAI OAuth, ConversationStore and starter-model changes.",
-        "Selective integration into #210 only after semantic comparison; do not merge broad divergent branch wholesale.",
-        "No signing/secret changes or Build380/381 installation changes."
+        "Do not merge #280 directly to main; port unique changes into #210 only after validation.",
+        "Protect Build380/381 and owner signing.",
+        "Do not claim CI debug APK is production signed or device accepted."
       ],
-      "next": "Poll Android run 51425936010; inspect logs and artifacts. Reconcile independent review on exact head 97ae6e2 and then port only unique validated fixes into parent #210."
+      "next": "Poll Android and process-death on f83cee1; inspect exact logs/artifacts, then selectively integrate into parent #210 after independent review."
     },
     {
       "pr": 283,
       "branch": "feature/jarvis-connected-agent-ui-20261221",
-      "head": "04d790b7d29bb18d498df66af8f3342e10c07b0d",
-      "base_sha": "09c080aea67ea1e99583a69de0a1eb504e3c67a0",
+      "head": "eb6dfe7a86ae416a9205fcb5f97fe92f31c82f4f",
+      "base_sha": "85417f0df93fc6988c9c8392bc7f5205c3eccd35",
       "ahead_behind": {
-        "ahead": 363,
+        "ahead": 376,
         "behind": 0
       },
-      "status": "jarvis_gui_routing_mode_persisted_mirror_synced_android_and_process_death_running",
+      "status": "jarvis_gui_chat_top_bar_syntax_repaired_exact_head_ci_running",
       "checks": [
+        {
+          "name": "Android Full/Lite",
+          "status": "in_progress",
+          "head_sha": "eb6dfe7a86ae416a9205fcb5f97fe92f31c82f4f",
+          "run_id": "51445570803",
+          "job_id": "158973711314"
+        },
+        {
+          "name": "Process-death/no-replay",
+          "status": "in_progress",
+          "head_sha": "eb6dfe7a86ae416a9205fcb5f97fe92f31c82f4f",
+          "run_id": "51445570801",
+          "job_id": "158973752611"
+        },
         {
           "name": "Docs hygiene",
           "status": "success",
-          "head_sha": "04d790b7d29bb18d498df66af8f3342e10c07b0d",
-          "run_id": "51427788100"
+          "head_sha": "eb6dfe7a86ae416a9205fcb5f97fe92f31c82f4f",
+          "run_id": "51445570783",
+          "job_id": "158973711400"
         },
         {
           "name": "Agent continuity",
           "status": "success",
-          "head_sha": "04d790b7d29bb18d498df66af8f3342e10c07b0d",
-          "run_id": "51427788037"
+          "head_sha": "eb6dfe7a86ae416a9205fcb5f97fe92f31c82f4f",
+          "run_id": "51445570785",
+          "job_id": "158973710746"
         },
         {
           "name": "Release validation",
           "status": "success",
-          "head_sha": "04d790b7d29bb18d498df66af8f3342e10c07b0d",
-          "run_id": "51427788006"
+          "head_sha": "eb6dfe7a86ae416a9205fcb5f97fe92f31c82f4f",
+          "run_id": "51445589418",
+          "job_id": "158973787019"
         },
         {
-          "name": "Android Full/Lite",
-          "status": "in_progress",
-          "head_sha": "04d790b7d29bb18d498df66af8f3342e10c07b0d",
-          "run_id": "51427788124"
-        },
-        {
-          "name": "Process-death/no-replay",
-          "status": "in_progress",
-          "head_sha": "04d790b7d29bb18d498df66af8f3342e10c07b0d",
-          "run_id": "51427788002"
+          "name": "Independent review",
+          "status": "pending",
+          "head_sha": "eb6dfe7a86ae416a9205fcb5f97fe92f31c82f4f"
         }
       ],
       "owner_gates": [
-        "Full/Lite and child A2A process-death/no-replay must pass exact current head.",
-        "Fresh independent read-only review of A2A and GUI current source.",
-        "#210 remains integration parent; #307 is validation-only and must not merge.",
+        "PR #210 remains integration parent; do not merge #283 directly to main.",
+        "PR #307 is validation-only and must never merge.",
+        "Full/Lite and child process-death/no-replay must pass exact current head.",
+        "Fresh independent review of A2A and GUI source is mandatory.",
         "Preserve Build380 signing and owner-device acceptance boundaries."
       ],
-      "next": "Poll exact-head Android and process-death runs; inspect artifacts and independent review. Keep #307 synchronized to exact #283 head and do not merge it."
+      "next": "Poll exact-head #283 Android run 51445570803 and child process-death run 51445570801. Inspect compiler/test output and artifacts; refresh docs after results."
     },
     {
       "pr": 306,
       "branch": "androidharness-evaluation",
-      "head": "3a02d32ff05f2e99a20a00072511931cf114e2c6",
+      "head": "2eb875ff1dd2c64c54dc685b03ab7e4968aad6f9",
       "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
       "ahead_behind": {
-        "ahead": 35,
+        "ahead": 39,
         "behind": 0
       },
-      "status": "parser_and_attachment_review_findings_fixed_docs_continuity_passed_android_running",
+      "status": "parser_android_full_lite_running_review_pending",
       "checks": [
+        {
+          "name": "Android Full/Lite",
+          "status": "in_progress",
+          "head_sha": "2eb875ff1dd2c64c54dc685b03ab7e4968aad6f9",
+          "run_id": "51444240614",
+          "job_id": "158969218789"
+        },
         {
           "name": "Docs hygiene",
           "status": "success",
-          "head_sha": "3a02d32ff05f2e99a20a00072511931cf114e2c6",
-          "run_id": "51426440456"
+          "head_sha": "2eb875ff1dd2c64c54dc685b03ab7e4968aad6f9",
+          "run_id": "51444240601"
         },
         {
           "name": "Agent continuity",
           "status": "success",
-          "head_sha": "3a02d32ff05f2e99a20a00072511931cf114e2c6",
-          "run_id": "51426440291"
-        },
-        {
-          "name": "Android Full/Lite",
-          "status": "in_progress",
-          "head_sha": "3a02d32ff05f2e99a20a00072511931cf114e2c6",
-          "run_id": "51426440516"
+          "head_sha": "2eb875ff1dd2c64c54dc685b03ab7e4968aad6f9",
+          "run_id": "51444240706"
         },
         {
           "name": "Process-death/no-replay",
-          "status": "not_required"
+          "status": "not_required",
+          "head_sha": "2eb875ff1dd2c64c54dc685b03ab7e4968aad6f9"
         }
       ],
       "owner_gates": [
-        "Exact-head Full/Lite tests, lint, R8/APK size, SBOM/OSV must pass.",
-        "Fresh independent read-only review of parser and attachment changes.",
-        "Keep parser scope isolated; integrate only the four parser/test files and associated docs after review.",
-        "Debug Build378 artifacts are not Build380 owner-signed release artifacts."
+        "Exact-head Full/Lite tests, lint, R8/APK size and SBOM/OSV must pass.",
+        "Fresh independent review of parser/attachment changes required.",
+        "Integrate only parser source/test files and required docs into #210 after review."
       ],
-      "next": "Poll Android run 51426440516; inspect diagnostics, Full/Lite test counts, parser stress-test timings and artifacts. Then port parser source/test changes selectively into parent #210."
+      "next": "Poll Android run 51444240614 and inspect parser stress-test timing, diagnostics, tests and artifacts. Compare parser branch to parent before selective integration."
     },
     {
       "pr": 307,
       "branch": "validation/jarvis-busy-mark-response-scale-20261223",
-      "head": "04d790b7d29bb18d498df66af8f3342e10c07b0d",
+      "head": "eb6dfe7a86ae416a9205fcb5f97fe92f31c82f4f",
       "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
-      "ahead_behind": null,
-      "status": "validation_only_mirror_fast_forwarded_to_exact_pr283_head_do_not_merge",
+      "ahead_behind": {
+        "ahead": 376,
+        "behind": 0
+      },
+      "status": "validation_only_mirror_synced_to_current_pr283_head_do_not_merge",
       "checks": [],
       "owner_gates": [
-        "Mirror must remain validation-only and never be merged.",
-        "Mirror head must match PR #283 product head exactly."
+        "DO NOT MERGE. This branch exists only to run exact-SHA CI against the same code head as PR #283.",
+        "Use PR #283's exact-head validation as product evidence; keep mirror synchronized."
       ],
-      "next": "Verify mirror branch ref equals PR #283 head after each product update; reuse exact-SHA #283 checks and do not merge mirror."
+      "next": "Verify mirror ref remains equal to PR #283 after future changes; never merge or treat mirror as a product branch."
     }
   ],
   "dropbox": {
@@ -914,7 +936,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "The source-tree repair commit 4233461658a662672b6fa2bcbc04ba640910faed is committed. Android run 51441235423 and continuity 51441235508 were blocked by the state-ledger schema, not Kotlin compilation. Fix the invalid candidate status and process_registry records, then rerun exact-head Full/Lite and process-death; continue #283/#306 in parallel.",
+  "next_action": "Continue all independent lanes. Poll exact-head Android and process-death jobs for #210, #280 and #283, plus parser Android CI #306; inspect logs and artifacts for concrete failures, fix only demonstrated issues, and keep docs/ledger current. Do not wait on reviews or any one workflow; do not merge #307, bypass approvals, or touch Build380/381.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -972,13 +994,13 @@
     }
   },
   "last_completed": {
-    "action": "Parent source tree repair committed; MainActivity dependencies restored and social UI aligned with native-share-only helper. Current CI is blocked by invalid continuity ledger schema, now corrected in this commit.",
+    "action": "Repaired malformed Jarvis ChatTopBar response-mode menu state and synchronized the validation-only mirror to the exact product branch head.",
     "evidence": [
-      "4233461658a662672b6fa2bcbc04ba640910faed",
-      "51441235423",
-      "51441235508"
+      "eb6dfe7a86ae416a9205fcb5f97fe92f31c82f4f",
+      "51445570785",
+      "51445570783"
     ],
-    "completed_at_utc": "2026-12-23T21:28:00Z"
+    "completed_at_utc": "2026-12-23T21:47:00Z"
   },
   "mainline_validation": {
     "latest_main_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
@@ -2815,6 +2837,111 @@
       "last_checked_at": "2026-12-23T21:28:00Z",
       "next_action": "Release workflow validation passed on docs checkpoint.",
       "conclusion": "success"
+    },
+    {
+      "kind": "github_actions",
+      "id": "51445570803",
+      "branch": "feature/jarvis-connected-agent-ui-20261221",
+      "head_sha": "eb6dfe7a86ae416a9205fcb5f97fe92f31c82f4f",
+      "pr": 283,
+      "workflow": "NOUS Android CI — committed source",
+      "job_ids": [
+        "158973711314"
+      ],
+      "status": "in_progress",
+      "started_at": "2026-12-23T21:47:00Z",
+      "last_checked_at": "2026-12-23T21:47:00Z",
+      "next_action": "Poll Full/Lite unit tests, lint, R8, APK assembly, size and SBOM/OSV."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51445570801",
+      "branch": "feature/jarvis-connected-agent-ui-20261221",
+      "head_sha": "eb6dfe7a86ae416a9205fcb5f97fe92f31c82f4f",
+      "pr": 283,
+      "workflow": "NOUS Android agent process-death recovery test",
+      "job_ids": [
+        "158973752611"
+      ],
+      "status": "in_progress",
+      "started_at": "2026-12-23T21:47:00Z",
+      "last_checked_at": "2026-12-23T21:47:00Z",
+      "next_action": "Poll emulator process-death/no-replay validation for A2A."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51444778867",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "85417f0df93fc6988c9c8392bc7f5205c3eccd35",
+      "pr": 210,
+      "workflow": "NOUS Android CI — committed source",
+      "job_ids": [
+        "158971037015"
+      ],
+      "status": "in_progress",
+      "started_at": "2026-12-23T21:47:00Z",
+      "last_checked_at": "2026-12-23T21:47:00Z",
+      "next_action": "Poll parent Full/Lite validation."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51444778882",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "85417f0df93fc6988c9c8392bc7f5205c3eccd35",
+      "pr": 210,
+      "workflow": "NOUS Android agent process-death recovery test",
+      "job_ids": [
+        "158971075172"
+      ],
+      "status": "in_progress",
+      "started_at": "2026-12-23T21:47:00Z",
+      "last_checked_at": "2026-12-23T21:47:00Z",
+      "next_action": "Poll parent process-death/no-replay validation."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51444663711",
+      "branch": "fix/build395-review-findings",
+      "head_sha": "f83cee1aa13b1cd71317337ec2f036efa30bb9b3",
+      "pr": 280,
+      "workflow": "NOUS Android CI — committed source",
+      "job_ids": [
+        "158970634887"
+      ],
+      "status": "in_progress",
+      "started_at": "2026-12-23T21:47:00Z",
+      "last_checked_at": "2026-12-23T21:47:00Z",
+      "next_action": "Poll Build395 Full/Lite tests, lint, R8, APK size and supply-chain evidence."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51444663701",
+      "branch": "fix/build395-review-findings",
+      "head_sha": "f83cee1aa13b1cd71317337ec2f036efa30bb9b3",
+      "pr": 280,
+      "workflow": "NOUS Android agent process-death recovery test",
+      "job_ids": [
+        "158970634270"
+      ],
+      "status": "in_progress",
+      "started_at": "2026-12-23T21:47:00Z",
+      "last_checked_at": "2026-12-23T21:47:00Z",
+      "next_action": "Poll Build395 process-death/no-replay validation."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51444240614",
+      "branch": "androidharness-evaluation",
+      "head_sha": "2eb875ff1dd2c64c54dc685b03ab7e4968aad6f9",
+      "pr": 306,
+      "workflow": "NOUS Android CI — committed source",
+      "job_ids": [
+        "158969218789"
+      ],
+      "status": "in_progress",
+      "started_at": "2026-12-23T21:47:00Z",
+      "last_checked_at": "2026-12-23T21:47:00Z",
+      "next_action": "Poll parser Full/Lite tests, lint, R8, APK size and supply-chain evidence."
     }
   ],
   "deferred_workstreams": [
