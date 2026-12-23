@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T23:20:03Z",
+  "updated_at_utc": "2026-12-23T23:28:05Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -799,7 +799,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Continue the selected #310 SMS lane: repair display-name/verified-number fallback; add static manifest permission and no-direct-SMS acceptance; bump Build396 / versionCode 396 / versionName 1.10.342; update changelog, README, handoff, agent-state and roadmap; freeze and rerun Full/Lite, lint, R8, size, SBOM/OSV, process-death, Docs and Continuity on the final exact head. In parallel, prepare read-only #210 review and selective-port maps for #280/#306; preserve their generation-ID race and parser diagnostic gates. Do not merge without fresh independent approval and owner authorization.",
+  "next_action": "Finish the selected #310 SMS lane on its owner-controlled branch: fix display-name/verified-number fallback, add static SMS manifest/direct-send acceptance, bump Build396/versionCode396/versionName1.10.342, update changelog/README/handoff/ledger/roadmap, and rerun all exact-final-head gates. In parallel, continue read-only #210 review and selective-port mapping for #280/#306; preserve the FreeAI generation-ID race and parser diagnostic gates. Separately, trigger Docs hygiene and Continuity on PR #308 exact head b7394b631ac47eb1115e1877ac860a7704fa93d2/a544d10ba9afbb391512fee68875e38ac43ba1bb; do not treat prior runs as current.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -2404,5 +2404,19 @@
         "Parallel official-source research"
       ]
     }
-  ]
+  ],
+  "docs_branch_checkpoint": {
+    "pr": 308,
+    "branch": "docs/live-checkpoint-20261223",
+    "head_sha": "a544d10ba9afbb391512fee68875e38ac43ba1bb",
+    "latest_handoff_commit": "b7394b631ac47eb1115e1877ac860a7704fa93d2",
+    "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+    "mergeable": true,
+    "docs_hygiene": "UNVERIFIED_ON_LATEST_HEAD",
+    "continuity": "UNVERIFIED_ON_LATEST_HEAD",
+    "prior_head_with_both_passed": "f5ac3b64dc56f197b5b6dafecb53ab6d6e4e62f8",
+    "prior_docs_run": "51457675104",
+    "prior_continuity_run": "51457675082",
+    "note": "Latest docs-only commits added AppFunctions research and refreshed handoff/ledger. No workflow runs or combined statuses were returned for the current head. Prior checks do not transfer."
+  }
 }
