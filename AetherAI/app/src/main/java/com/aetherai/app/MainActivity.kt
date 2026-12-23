@@ -6305,133 +6305,62 @@ private fun NousApp(
             }
         }
         var selectedSocialPlatform by remember { mutableStateOf(SocialHubHelper.platforms.first()) }
-        var socialBrowserUrl by remember { mutableStateOf(SocialHubHelper.platforms.first().loginUrl) }
         var socialPostDraft by remember { mutableStateOf("") }
-        var activeSocialWebView by remember { mutableStateOf<WebView?>(null) }
         if (showSocialHubDialog) {
             AlertDialog(
                 onDismissRequest = { showSocialHubDialog = false },
                 containerColor = Panel,
-                title = {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text("Social Session Browser & Post", color = Cyan, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                        TextButton(onClick = {
-                            SocialHubHelper.clearAllSocialSessions()
-                            activeSocialWebView?.reload()
-                            android.widget.Toast.makeText(context, "Cleared social session cookies", android.widget.Toast.LENGTH_SHORT).show()
-                        }) {
-                            Text("Logout All", color = Color(0xFFFF9B9B), fontSize = 11.sp)
-                        }
-                    }
-                },
+                title = { Text("Share a draft", color = Cyan, fontSize = 15.sp, fontWeight = FontWeight.Bold) },
                 text = {
                     Column(
                         modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .horizontalScroll(rememberScrollState()),
+                            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             SocialHubHelper.platforms.forEach { spec ->
                                 FilterChip(
                                     selected = selectedSocialPlatform.id == spec.id,
-                                    onClick = {
-                                        selectedSocialPlatform = spec
-                                        socialBrowserUrl = spec.loginUrl
-                                        activeSocialWebView?.loadUrl(spec.loginUrl)
-                                    },
+                                    onClick = { selectedSocialPlatform = spec },
                                     label = { Text(spec.name, fontSize = 11.sp) }
                                 )
                             }
                         }
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(250.dp)
-                        ) {
-                            AndroidView(
-                                factory = { ctx ->
-                                    WebView(ctx).also { webView ->
-                                        SocialHubHelper.configureSecureSocialWebView(webView, socialBrowserUrl)
-                                        activeSocialWebView = webView
-                                    }
-                                },
-                                modifier = Modifier.fillMaxSize()
-                            )
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Button(
-                                onClick = {
-                                    val wv = activeSocialWebView
-                                    if (wv != null) {
-                                        val currentUrl = wv.url ?: socialBrowserUrl
-                                        wv.evaluateJavascript("(function(){return document.body ? document.body.innerText : '';})();") { rawText ->
-                                            val cleaned = rawText
-                                                ?.trim('"')
-                                                ?.replace("\\n", "\n")
-                                                ?.replace("\\t", " ")
-                                                ?.replace("\\\"", "\"")
-                                                ?.take(3200)
-                                                .orEmpty()
-                                            draft = "Analyze this logged-in ${selectedSocialPlatform.name} page ($currentUrl):\n\n$cleaned"
-                                            showSocialHubDialog = false
-                                        }
-                                    }
-                                },
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text("Scrape Page to Chat", fontSize = 11.sp)
-                            }
-                        }
                         OutlinedTextField(
                             value = socialPostDraft,
-                            onValueChange = { socialPostDraft = it },
+                            onValueChange = { socialPostDraft = it.take(8_000) },
                             modifier = Modifier.fillMaxWidth(),
-                            placeholder = { Text("Write or paste post text for ${selectedSocialPlatform.name}…", fontSize = 12.sp) },
-                            maxLines = 3
+                            label = { Text("Draft for ${selectedSocialPlatform.name}") },
+                            placeholder = { Text("Write or paste text to share…", fontSize = 12.sp) },
+                            minLines = 3,
+                            maxLines = 6
                         )
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Button(
-                                onClick = {
-                                    val textToPost = socialPostDraft.ifBlank { draft }
-                                    val (ok, msg) = SocialHubHelper.shareToSocialPlatform(context, selectedSocialPlatform.id, textToPost)
-                                    android.widget.Toast.makeText(context, msg, android.widget.Toast.LENGTH_SHORT).show()
-                                    if (ok) showSocialHubDialog = false
-                                },
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text("Post via App", fontSize = 11.sp)
-                            }
-                            Button(
-                                onClick = {
-                                    val textToPost = socialPostDraft.ifBlank { draft }
-                                    val composeUrl = SocialHubHelper.buildComposeUrl(selectedSocialPlatform, textToPost)
-                                    activeSocialWebView?.loadUrl(composeUrl)
-                                },
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text("Post in Web Session", fontSize = 11.sp)
-                            }
-                        }
+                        Text(
+                            "NOUS opens the selected app or Android share sheet. Review and publish there; NOUS does not sign in to social accounts or store social cookies.",
+                            color = Muted,
+                            fontSize = 11.sp
+                        )
                     }
                 },
                 confirmButton = {
-                    TextButton(onClick = { showSocialHubDialog = false }) {
-                        Text("Close", color = Cyan)
-                    }
+                    TextButton(onClick = {
+                        val textToShare = socialPostDraft.ifBlank { draft }
+                        val (ok, message) = SocialHubHelper.shareToSocialPlatform(
+                            context,
+                            selectedSocialPlatform.id,
+                            textToShare
+                        )
+                        android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_SHORT).show()
+                        if (ok) {
+                            socialPostDraft = ""
+                            showSocialHubDialog = false
+                        }
+                    }) { Text("Share", color = Cyan) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showSocialHubDialog = false }) { Text("Close", color = Muted) }
                 }
             )
         }
