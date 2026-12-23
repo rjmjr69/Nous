@@ -30,4 +30,14 @@ class ChatScreenPolicyTest {
   assertTrue(ChatScreenPolicy.sharedScaleForMessage(Float.NaN,false)==1f)
  }
 
+
+    @Test
+    fun routingModeLabelsRemainCompactAndUnknownModesDefaultToSmart() {
+        assertEquals("Smart", ChatScreenPolicy.routingModeLabel("auto"))
+        assertEquals("Free Only", ChatScreenPolicy.routingModeLabel("free_only"))
+        assertEquals("Fastest", ChatScreenPolicy.routingModeLabel("speed"))
+        assertEquals("Reasoning", ChatScreenPolicy.routingModeLabel("reasoning"))
+        assertEquals("Smart", ChatScreenPolicy.routingModeLabel("unknown"))
+        assertEquals("auto", ChatScreenPolicy.normalizeRoutingMode("unknown"))
+    }
 }
