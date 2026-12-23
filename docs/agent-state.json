@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T00:40:00.000Z",
+  "updated_at_utc": "2026-12-23T02:55:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -505,14 +505,14 @@
     }
   },
   "last_completed": {
-    "action": "Repaired continuity-validator import failure and completed PR205 Android Full/Lite artifact verification.",
+    "action": "PR #306 parser exact-head Full/Lite validation passed, including 8,000-script-block performance guard.",
     "evidence": [
-      "PR205 Android CI 49699616243 passed Full/Lite tests, Lint, APK assembly, CycloneDX SBOM and OSV scan. Linux 49699616218 and Windows 49699616260 bootstrap tests passed; docs/continuity passed; process-death 49699616290 remains active.",
-      "PR205 merge-ref source commit e49138fcd9c923a18cf43f834628e50dfbb5f4f1 has parents main 4426258 and PR head 9fd3771. The artifacts are debug-only, versionName 1.10.324/versionCode378, not Build379.",
-      "Full APK 49,988,742 bytes SHA-256 f47a51a1c9aeb155fb9e1acb1108f95cfd7c2b14d8c09d8994b5c11f7f9c30f3; Lite APK 28,936,332 bytes SHA-256 ccfc0c2b45fd0a74bdcde6b8a6a8c9e50b3d2b9a7e24c3a6a6e1c8b2b9a1d7a5. Their ZIP entry payloads match the Build378 APKs; whole-file hashes differ because signing/ZIP metadata differs.",
-      "SBOM contains 296 components; OSV scan result is empty. Gradle diagnostics contain 557 warning lines, mainly AGP/plugin deprecations; these need a tracked toolchain follow-up.",
-      "PR204 process-death/no-replay 49699092336 passed; Android Full/Lite 49699092316 remains active.",
-      "Main docs hygiene 49701433442 and recovery snapshot 49701433434 passed; Android CI and continuity failed because timezone was not imported in the new timestamp validator. Import corrected in this commit."
+      "PR #306 head fac6463ed6db5462937d03cbe2b9b2aa4ed54e22",
+      "Android CI 51219414662 / job 158205453483",
+      "Docs hygiene 51219414622",
+      "Continuity 51219414694",
+      "Full/Lite 901 tests each, zero failures; performance 0.042s/0.035s",
+      "Artifacts 17617455218, 17616807142, 17616378246, 17615524009"
     ]
   },
   "mainline_validation": {
@@ -610,7 +610,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "Continue monitoring #204 Full/Lite 49672683674 and #205 Full/Lite 49680568060 plus process-death 49680568023; inspect reports/artifacts when complete. Reconcile docs-only main commits into candidates without overwriting code, then rerun exact-head gates. Resolve Gradle 9.9.4/Kotlin 2.4.21 compatibility. Reconcile PR199 bounded ZIP/parser changes and PR203 provider attribution/UI minimally against main; obtain exact-head CI. Keep legacy PRs Draft until replacements merge. Sync Dropbox after current GitHub state.",
+  "next": "Complete independent review of PR #306 parser implementation. In parallel, monitor PR #280 Build395 restore/deletion validation and PR #283 Jarvis GUI validation; reconcile PR #279 differences. No merges/main changes without owner approval; protect Build380.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -1570,6 +1570,48 @@
       "started_at": "2026-12-16T02:13:42Z",
       "last_checked_at": "2026-12-16T02:29:06.471Z",
       "next_action": "PR205 exact-head Linux bootstrap passed."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51219414662",
+      "branch": "androidharness-evaluation",
+      "head_sha": "fac6463ed6db5462937d03cbe2b9b2aa4ed54e22",
+      "workflow": "NOUS Android CI — committed source",
+      "status": "success",
+      "job_ids": [
+        "158205453483"
+      ],
+      "started_at": "2026-12-23T01:33:07Z",
+      "last_checked_at": "2026-12-23T02:55:00Z",
+      "next_action": "Full/Lite 901 tests each, lint, R8, APK assembly/size, SBOM and OSV all passed. 8,000-script guard: 0.042s Full / 0.035s Lite."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51219414622",
+      "branch": "androidharness-evaluation",
+      "head_sha": "fac6463ed6db5462937d03cbe2b9b2aa4ed54e22",
+      "workflow": "Docs hygiene",
+      "status": "success",
+      "job_ids": [
+        "158205453465"
+      ],
+      "started_at": "2026-12-23T01:33:05Z",
+      "last_checked_at": "2026-12-23T02:55:00Z",
+      "next_action": "Exact-head docs hygiene passed."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51219414694",
+      "branch": "androidharness-evaluation",
+      "head_sha": "fac6463ed6db5462937d03cbe2b9b2aa4ed54e22",
+      "workflow": "NOUS Agent Continuity Gate",
+      "status": "success",
+      "job_ids": [
+        "158205453792"
+      ],
+      "started_at": "2026-12-23T01:33:08Z",
+      "last_checked_at": "2026-12-23T02:55:00Z",
+      "next_action": "Exact-head continuity gate passed."
     }
   ],
   "deferred_workstreams": [
@@ -1766,11 +1808,10 @@
     "approvals_current_candidates": 0
   },
   "latest_owner_update": {
-    "date": "2026-12-17",
-    "pr": 212,
-    "branch_head": "updated_by_followup_commit",
-    "summary": "## 2026-12-17 AppFunctions privilege probe correction  Commits `0ca66165f2e3d21c8a40882e0731cabe19990adb` and `e59cea9474ba76c61533a14e022b8702a765fca4` correct the diagnostic so a held assistant role plus `EXECUTE_APP_FUNCTIONS_SYSTEM` is not falsely reported as lacking cross-app invocation privilege. Runtime availability is based on `AppFunctionManager.getInstance(appContext)` rather than AndroidX class presence alone; system privilege still does not bypass NOUS host-adapter or owner-authorization gates. Exact-head Android and process-death checks are pending; Docs and continuity passed.",
-    "exact_head_validation": "pending"
+    "date": "2026-12-23",
+    "pr": 306,
+    "branch_head": "fac6463ed6db5462937d03cbe2b9b2aa4ed54e22",
+    "summary": "Parser PR #306 exact-head Full/Lite CI, 8,000-script performance guard, lint, R8/APK, SBOM/OSV, docs hygiene and continuity passed. Independent review remains before integration; debug Build378 artifacts are not install recommendations."
   },
   "latest_observed_main_sha": "7620309b892801d5dce76bdd8e264dc3afe0a248",
   "handset_compatibility_research": {
@@ -1863,5 +1904,52 @@
     "validation": "PENDING — exact-head Full/Lite tests, lint and CI required on 0c553a18e. Local Gradle unavailable (Linux aarch64 native-library load failure). Earlier 85eeed38d run failed 6 tests (per-segment regression) and was replaced.",
     "archive_extraction": "Deferred — PR199 DocumentExtractor archive bounds and ResearchWorkspace partial-preview UI need separate current-main reconciliation.",
     "next_action": "Check exact-head CI run for 0c553a18e (rerun 51215681213) and the 8,000-script performance guard; merge only if all Full/Lite tests and compilation pass."
+  },
+  "parser_validation": {
+    "pr": 306,
+    "branch": "androidharness-evaluation",
+    "product_head_sha": "fac6463ed6db5462937d03cbe2b9b2aa4ed54e22",
+    "documentation_checkpoint": "6a1da75f160c5ce0e0921cffd2cf1a56fa3ca4ff",
+    "status": "EXACT_HEAD_VALIDATION_PASSED_INDEPENDENT_REVIEW_PENDING",
+    "android_run": "51219414662",
+    "android_job": "158205453483",
+    "full_tests": {
+      "count": 901,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "lite_tests": {
+      "count": 901,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "performance_guard": {
+      "test": "ResearchSourceIntelligenceTest.htmlConversionHandlesManyPairedActiveContentBlocksInBoundedTime",
+      "blocks": 8000,
+      "budget_seconds": 2,
+      "full_seconds": 0.042,
+      "lite_seconds": 0.035
+    },
+    "docs_run": "51219414622",
+    "continuity_run": "51219414694",
+    "artifacts": {
+      "apk_archive": "17617455218",
+      "diagnostics": "17616807142",
+      "source_archive": "17616378246",
+      "supply_chain": "17615524009",
+      "apk_archive_sha256": "02e0cff48422ef57e171c8bacd9e898dc4d10aaa09ba586184f2018753672dc3",
+      "diagnostics_sha256": "daa0fd17eac52b94248aea421dfa61eaf5ef373638f0fb4ff91ab27182111045"
+    },
+    "apk_identity": {
+      "build": "Build378",
+      "version_name": "1.10.324",
+      "version_code": 378,
+      "full_sha256": "6cec776ce51a06f8b44e7137992ea13862f31b6ad10b00e881b47d9c1781886e",
+      "lite_sha256": "23155ecd540137d8a36ec79a02660a09f5b9ca6d2bf87a8445e28e7cfae8fc46",
+      "signing": "debug/test output; not owner-signed release"
+    },
+    "next_action": "Independent read-only review of exact parser diff and test suite, then selective integration planning only. No merge or main changes without owner approval; do not port PR199 unrelated work."
   }
 }
