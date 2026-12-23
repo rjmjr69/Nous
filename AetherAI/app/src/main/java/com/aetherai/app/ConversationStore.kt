@@ -259,6 +259,7 @@ class ConversationStore(
         file.delete()
     }
 
+    @Synchronized
     fun search(query: String): List<ConversationInfo> {
         if (!canAccessOwnerData()) return emptyList()
         val q = query.trim().lowercase()
