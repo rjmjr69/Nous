@@ -11077,7 +11077,7 @@ private fun Composer(
             if (pendingImages.isNotEmpty()) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        "\${pendingImages.size}/$MAX_IMAGES_PER_PROMPT attachments",
+                        "${pendingImages.size}/$MAX_IMAGES_PER_PROMPT attachments",
                         color = ui.accentColor,
                         fontSize = 11.sp,
                         modifier = Modifier.weight(1f)
@@ -11100,7 +11100,7 @@ private fun Composer(
                             } else if (bitmap != null) {
                                 Image(
                                     bitmap,
-                                    contentDescription = "Selected image \${index + 1}",
+                                    contentDescription = "Selected image ${index + 1}",
                                     modifier = Modifier
                                         .size(68.dp)
                                         .clip(RoundedCornerShape(13.dp))
