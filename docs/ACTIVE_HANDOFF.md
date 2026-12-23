@@ -788,3 +788,8 @@ PR #221 commit 5f80c6ba83ba671ff332ee014230746f64be1b11 adds pure A2A 1.0 Agent 
 ## CI re-queue note — 2026-12-23 22:06 UTC
 
 The prior parent validation runs `51446761418` (Android Full/Lite) and `51446761524` (process-death/no-replay) were cancelled when the documentation checkpoint was advanced from code head `d09f446104c3e653dafdc47b5e2ad158a8ba8477` to docs head `d65afab4fb1217a626a38370a3b8a096dc3d118e`. The source repair remains unchanged. This handoff-only commit intentionally re-queues exact-head validation; record the new run IDs after GitHub creates them. Do not treat the cancelled runs as passes or failures.
+
+
+## Final validation queue — 2026-12-23 22:19 UTC
+
+Source/test checkpoint `31c7113e7b55b2e6a3ebee8e12f3046f5810e0cf` is frozen for validation. It includes the dynamic Lite debug package-ID harness and iterative long-quoted credential redactor with regression coverage. This handoff-only commit is intended to trigger the final exact-head CI and process-death runs; no source changes should be made while those runs are active. Record the new run IDs and outcomes when available.
