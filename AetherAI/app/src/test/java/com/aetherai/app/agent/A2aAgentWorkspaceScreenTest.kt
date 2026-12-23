@@ -11,6 +11,8 @@ import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
@@ -97,12 +99,12 @@ class A2aAgentWorkspaceScreenTest {
                 .fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("Privacy Test Agent").assertIsDisplayed()
-        composeRule.onNodeWithText("Paired to this exact Agent Card fingerprint.").assertIsDisplayed()
+        composeRule.onNodeWithText("Privacy Test Agent").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Paired to this exact Agent Card fingerprint.").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Your current chat draft has been copied here for review only.")
-            .assertIsDisplayed()
-        composeRule.onNodeWithText("Private chat draft must remain hidden").assertIsDisplayed()
-        composeRule.onNodeWithText("Exact task text to send").assertIsDisplayed()
+            .performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Private chat draft must remain hidden").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Exact task text to send").performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -209,9 +211,11 @@ class A2aAgentWorkspaceScreenTest {
         composeRule.onNodeWithText("Remove reviewed local record").assertIsNotEnabled()
         assertEquals(null, dismissedId.get())
 
-        composeRule.onNode(isToggleable()).performClick()
+        val acknowledgement = composeRule.onNodeWithContentDescription("Acknowledge unknown remote outcome")
+        acknowledgement.performScrollTo()
+        acknowledgement.performClick()
         composeRule.waitForIdle()
-        composeRule.onNode(isToggleable()).assertIsOn()
+        acknowledgement.assertIsOn()
         composeRule.onNodeWithText("Remove reviewed local record").assertIsEnabled()
         composeRule.onNodeWithText("Remove reviewed local record").performClick()
         composeRule.runOnIdle { assertEquals("unknown-1", dismissedId.get()) }
