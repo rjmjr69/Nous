@@ -56,7 +56,8 @@ class ConversationStore(
                 com.aetherai.app.data.NousSecurityHardening.isValidConversationId(candidate) &&
                 allocatedIds.none { it.equals(candidate, ignoreCase = true) } &&
                 deletedIds.none { it.equals(candidate, ignoreCase = true) } &&
-                readIndexStrict().none { it.id.trim().equals(candidate, ignoreCase = true) }
+                readIndexStrict().none { it.id == candidate } &&
+                com.aetherai.app.data.NousSecurityHardening.resolveSafeConversationFile(dir, candidate)?.exists() != true
         }
         val id = preferred ?: run {
             var generated: String
@@ -204,6 +205,7 @@ class ConversationStore(
     private fun loadStrict(id: String): List<ChatMessage> {
         val canonicalId = normalizeId(id) ?: return emptyList()
         if (!canAccessOwnerData() || canonicalId in deletedIds) return emptyList()
+        if (canonicalId !in allocatedIds && readIndexStrict().none { it.id == canonicalId }) return emptyList()
         val file = com.aetherai.app.data.NousSecurityHardening.resolveSafeConversationFile(dir, canonicalId) ?: return emptyList()
         if (!file.exists()) return emptyList()
         val raw = readValidated(file, purposeFor(canonicalId)) { JSONArray(it) }
