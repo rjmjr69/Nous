@@ -10573,7 +10573,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                 // retained the previous accepted model. Roll it back before exit.
                                 kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
                                     val unloaded = runCatching { LocalEngineHolder.unloadAndWait(info.absolutePath) }.isSuccess
-                                    if (unloaded) LocalDeviceProvider.rejectModelActivationAndRestorePrevious(java.io.File(info.absolutePath))
+                                    if (unloaded && !info.reusedAcceptedModel) LocalDeviceProvider.rejectModelActivationAndRestorePrevious(java.io.File(info.absolutePath))
                                 }
                                 importedLocalModels = LocalDeviceProvider.listImportedModels(context)
                                 starterDownloadStatus = "Download completed, but owner access ended before activation. The model was not enabled."
@@ -10599,7 +10599,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     context,
                                     modelPathProvider = { info.absolutePath },
                                     acceleratorModeProvider = { acceleratorMode },
-                                    allowPendingCandidateActivation = true
+                                    allowPendingCandidateActivation = !info.reusedAcceptedModel
                                 )
                                 val smokeReply = smokeProvider.generateReply(
                                     history = listOf(ChatMessage(text = "Reply with exactly OK.", fromUser = true)),
@@ -10611,7 +10611,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                 if (guestMode || !ownerDataGate.canAccessOwnerData()) {
                                     kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
                                         val unloaded = runCatching { LocalEngineHolder.unloadAndWait(info.absolutePath) }.isSuccess
-                                        if (unloaded) LocalDeviceProvider.rejectModelActivationAndRestorePrevious(java.io.File(info.absolutePath))
+                                        if (unloaded && !info.reusedAcceptedModel) LocalDeviceProvider.rejectModelActivationAndRestorePrevious(java.io.File(info.absolutePath))
                                     }
                                     starterDownloadStatus = "Owner access ended before activation. The downloaded model was not enabled."
                                     localEngineStatus = starterDownloadStatus.orEmpty()
@@ -10636,7 +10636,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                 // not be rediscovered as an accepted model after restart.
                                 kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
                                     val unloaded = runCatching { LocalEngineHolder.unloadAndWait(info.absolutePath) }.isSuccess
-                                    if (unloaded) LocalDeviceProvider.rejectModelActivationAndRestorePrevious(java.io.File(info.absolutePath))
+                                    if (unloaded && !info.reusedAcceptedModel) LocalDeviceProvider.rejectModelActivationAndRestorePrevious(java.io.File(info.absolutePath))
                                 }
                                 importedLocalModels = LocalDeviceProvider.listImportedModels(context)
                                 throw activationFailure
@@ -10645,7 +10645,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                 // and all automatic path resolution, not merely unload from RAM.
                                 kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
                                     val unloaded = runCatching { LocalEngineHolder.unloadAndWait(info.absolutePath) }.isSuccess
-                                    if (unloaded) LocalDeviceProvider.rejectModelActivationAndRestorePrevious(java.io.File(info.absolutePath))
+                                    if (unloaded && !info.reusedAcceptedModel) LocalDeviceProvider.rejectModelActivationAndRestorePrevious(java.io.File(info.absolutePath))
                                 }
                                 importedLocalModels = LocalDeviceProvider.listImportedModels(context)
                                 localEngineStatus = "Download verified, but this device could not initialize the model: ${activationFailure.message ?: "unsupported runtime"}. It was not activated."
