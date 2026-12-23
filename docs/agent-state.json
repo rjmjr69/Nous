@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T22:20:00Z",
+  "updated_at_utc": "2026-12-23T00:25:00.000Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1831,5 +1831,36 @@
       "status": "closed_superseded_by_pr_233",
       "branch_preserved": true
     }
-  ]
+  ],
+  "androidharness_evaluation": {
+    "branch": "androidharness-evaluation",
+    "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+    "agent_commit": "bab1a722d4b93b23c72db42497c130fc9b6ae3b0",
+    "corrected_parser_commit": "15731171bc08b96815a3822b218f5b1752c3258c",
+    "regression_test_commit": "a5d5c1e055cbc4a4718b15313a9faab8e7163bf4",
+    "documentation_commit": "5c9629a5c6b1958a769af252e7ca71c5be432eb5",
+    "status": "BLOCKED",
+    "changed_scope": [
+      "AetherAI/app/src/main/java/com/aetherai/app/data/WebSearchHelper.kt",
+      "AetherAI/app/src/test/java/com/aetherai/app/WebSearchHelperTest.kt"
+    ],
+    "behavior": [
+      "200,000-character input cap",
+      "Forward linear CDATA scan",
+      "Literal CDATA entity preservation",
+      "Safe-prefix behavior for unclosed CDATA",
+      "UUID-backed placeholder collision avoidance"
+    ],
+    "tests_added": [
+      "multiple CDATA sections",
+      "unclosed CDATA safe prefix",
+      "CDATA inside comments",
+      "placeholder collision",
+      "oversized input cap"
+    ],
+    "dependencies_added": 0,
+    "validation": "UNVERIFIED — exact-head Full/Lite tests and lint pending.",
+    "apk_status": "No APK or release produced.",
+    "next_action": "Open parser PR from androidharness-evaluation after docs checkpoint; require exact-head Full/Lite unit tests, lint and source review; do not merge before checks pass."
+  }
 }
