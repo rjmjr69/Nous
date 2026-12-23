@@ -465,6 +465,32 @@ class LocalDeviceProviderTest {
     }
 
     @Test
+    fun activationMarkerReplacementPublishesCompleteValueAndCleansTemporaryFile() {
+        val directory = createTempDirectory("nous-activation-marker-atomic-").toFile()
+        try {
+            val marker = File(directory, "starter.litertlm.activation-rejected")
+            marker.writeText("promotion-pending-without-previous")
+
+            assertTrue(com.aetherai.app.data.writeTextAtomically(marker, "activation rejected"))
+            assertEquals("activation rejected", marker.readText())
+            assertEquals(setOf(marker.name), directory.listFiles()?.map { it.name }?.toSet())
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun localModelFileInfoDistinguishesReusedAcceptedStarterFromNewCandidate() {
+        val fresh = com.aetherai.app.data.LocalModelFileInfo("fresh.litertlm", "/models/fresh.litertlm", 2048L)
+        val reused = com.aetherai.app.data.LocalModelFileInfo(
+            "starter.litertlm", "/models/starter.litertlm", 2048L, reusedAcceptedModel = true
+        )
+
+        assertFalse(fresh.reusedAcceptedModel)
+        assertTrue(reused.reusedAcceptedModel)
+    }
+
+    @Test
     fun partialModelDownloadCleanupRemovesIncompleteFile() {
         val directory = createTempDirectory("nous-model-partial-").toFile()
         try {
