@@ -139,6 +139,18 @@ password="$password"
     }
 
     @Test
+    fun redactsQuotedCredentialValuesContainingEscapedQuotes() {
+        val safe = DiagnosticExportRedactor.redact(
+            "password=\"first \\\"nested\\\" secret\""
+        )
+
+        assertFalse(safe.contains("first"))
+        assertFalse(safe.contains("nested"))
+        assertFalse(safe.contains("secret"))
+        assertTrue(safe.contains("password=\"[REDACTED]\""))
+    }
+
+    @Test
     fun enforcesTotalExportLimitAndMarksTruncation() {
         val safe = DiagnosticExportRedactor.redact("x".repeat(200), maxChars = 80)
         assertEquals(80, safe.length)
