@@ -55,3 +55,14 @@ Backup-imported conversation UUIDs are now trimmed and lowercased with Locale.RO
 - Conversation IDs are normalized consistently across store operations and encryption purposes. Legacy uppercase index/file records are resolved as the same UUID, case-variant index duplicates collapse to the newest record, and orphaned files cannot be reopened after their index entry is removed.
 - Added regression coverage for OAuth error precedence, polling limits, response/field size limits, HTTPS port validation, and legacy uppercase UUID operations.
 - Full native-engine lifecycle tests and exact-head Full/Lite validation remain pending. This is a PR #280 branch candidate, not a release or Build380 update.
+
+
+## 2026-12-23 review follow-up — rollback and updater safety
+
+- Prevents a delayed starter-model cancellation callback from creating a rejection marker after startup recovery or acceptance has already consumed the candidate marker. Adds regressions for late rollback after recovery and after acceptance.
+- Makes Build395 release previews explicit test variants in their asset names. The updater selects test APKs only for `.test` package IDs; production Full/Lite installs cannot be offered a test preview as an in-place upgrade.
+- Verifies the downloaded APK's package identity matches the installed app before invoking Android's package installer; deletes and rejects unreadable/mismatched APKs.
+- Updates the CI source-acceptance contract to enforce updater variant/package checks, late rollback protection, and deleted-conversation tombstone coverage.
+- ConversationStore's deleted-ID tombstone/stale-save protection was independently checked in the current source and existing regression suite.
+
+Source/test checkpoint: `6fa9bbee2d3c4110a06a6c65bb073ca67c688049`. Exact-head validation runs: docs `51425324685` and continuity `51425324705` passed; release `51425324723`, Android Full/Lite `51425324682`, process-death `51425324733` were in progress. This is not a merge or physical-device acceptance claim.
