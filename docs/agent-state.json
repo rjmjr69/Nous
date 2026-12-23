@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T22:45:51Z",
+  "updated_at_utc": "2026-12-23T22:48:22Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -100,12 +100,11 @@
       }
     ],
     "owner_gates": [
-      "Finish R8/minification, Full/Lite APK assembly, SBOM/OSV and artifact inspection on exact head.",
-      "Obtain fresh independent review and owner approval; no approval is currently recorded.",
-      "Preserve owner-tested Build380 installation and signing state.",
-      "After parent integration, sync #283 and selectively port #280/#306; do not merge divergent histories wholesale.",
-      "Galaxy S23 physical-device acceptance remains separate.",
-      "SMS dispatch remains incomplete in the parent. Do not merge until child PR #310 removes SEND_SMS/RECEIVE_SMS and direct SmsManager paths, enforces default-Assistant + READ_SMS role gating, and wires owner-session-bound confirmation/permission handling with tests."
+      "Build395 exact-head Full/Lite, lint, R8, size, SBOM/OSV and process-death evidence passed on b981df741be7a544c9dcabe3ad1aa1430961b79e; do not reuse as evidence for later heads.",
+      "SMS dispatch is the remaining integration blocker; child PR #310 must complete and pass exact-head validation before #210 can be considered for merge.",
+      "Obtain fresh independent review and explicit owner approval; no submitted approval is recorded.",
+      "Preserve owner-tested Build380 installation and signing state; do not install or overwrite debug artifacts without owner device acceptance.",
+      "Galaxy S23 physical-device acceptance remains separate and unverified."
     ],
     "artifacts": {
       "artifact_class": "DEBUG_TEST_ONLY",
@@ -685,41 +684,51 @@
     {
       "pr": 310,
       "branch": "fix/sms-owner-safe-dispatch-20261223",
-      "head": "bb3d9f6f785880deb494cd7a7d5c1b7cc303f806",
+      "head": "822d63012384ce1ed88b5c4440c3013b564b37a1",
       "base_sha": "b981df741be7a544c9dcabe3ad1aa1430961b79e",
       "ahead_behind": {
         "ahead": 4,
         "behind": 0
       },
-      "status": "IN_PROGRESS_SMS_OWNER_SAFE_DISPATCH_CHILD",
+      "status": "IN_PROGRESS_SMS_OWNER_SAFE_DISPATCH_BUILD396_PENDING",
       "checks": [
         {
           "name": "Docs hygiene",
           "status": "success",
-          "head_sha": "bb3d9f6f785880deb494cd7a7d5c1b7cc303f806",
-          "run_id": "51456196714"
+          "head_sha": "822d63012384ce1ed88b5c4440c3013b564b37a1",
+          "run_id": "51456798303"
         },
         {
           "name": "Android Full/Lite",
           "status": "in_progress",
-          "head_sha": "bb3d9f6f785880deb494cd7a7d5c1b7cc303f806",
-          "run_id": "51456196732"
+          "head_sha": "822d63012384ce1ed88b5c4440c3013b564b37a1",
+          "run_id": "51456798343"
+        },
+        {
+          "name": "Process-death/no-replay",
+          "status": "in_progress",
+          "head_sha": "822d63012384ce1ed88b5c4440c3013b564b37a1",
+          "run_id": "51456798333"
         }
       ],
       "owner_gates": [
         "Keep PR base on #210; do not merge #230 wholesale.",
-        "Remove SEND_SMS/RECEIVE_SMS and SmsManager; gate READ_SMS on default Assistant role + permission.",
-        "Revalidate owner session for permission results and each outbound action; no direct SMS send; composer drafts must not be reported as sent.",
-        "Add static permission contract and dispatcher/policy tests; bump Build396 and update docs."
+        "Manifest source now contains READ_SMS only; no SEND_SMS/RECEIVE_SMS, SmsManager, sendDirectSms or hasSendSmsPermission references were found in the reviewed implementation.",
+        "DeviceCapabilities.readSmsInbox enforces default-Assistant role + READ_SMS at its own boundary; permission callback also checks the owner-session ID and role.",
+        "SMS notification reply and system composer dispatch are owner-session-bound; composer drafts explicitly remain unsent until the owner taps Send.",
+        "Source review found fallbackRecipient currently chooses a nonblank notification display name before a valid inbox number; fix to choose the first valid normalized number and add regression coverage.",
+        "Add static acceptance coverage for manifest permission declarations and forbidden direct SMS API use.",
+        "Build396/versionCode 396/versionName 1.10.342 and BUILD396_CHANGELOG.md plus required README/ACTIVE_HANDOFF/agent-state/ROADMAP updates are not yet present.",
+        "Run Full/Lite, lint, R8, APK size, process-death, Docs hygiene and Continuity on the final frozen Build396 head."
       ],
-      "next": "Complete SMS-only wiring in parent files, tests, Build396 version and docs; then run exact-head Full/Lite, lint, R8, size, process-death, Docs and Continuity."
+      "next": "Allow current exact-head Android CI 51456798343 and process-death/no-replay 51456798333 to finish; fix the valid-number fallback edge case, add static SMS permission/direct-send acceptance, bump to Build396 / 1.10.342 and update required docs, then rerun all gates on the final head."
     }
   ],
   "dropbox": {
     "latest_archived_apk_set": "Build378 exact-main APK archive from workflow 49412900410; four canonical Dropbox archive files confirmed by metadata and content_hash.",
     "build377_gui_run_2810_archived": false,
     "combined_pr166_artifacts_archived": false,
-    "status": "Dropbox Paper revisions 117/289/216/213 are synchronized to main 4426258. Refresh the Paper checkpoint after the timezone-import repair and successful continuity validation on the new main SHA; Build378 archive remains verified.",
+    "status": "Compared against the existing Dropbox Paper handoff and Project Control Center on 2026-12-23T22:48Z. Both are stale relative to current GitHub checkpoint: handoff server_modified 2026-12-20T03:52:35Z; Control Center server_modified 2026-12-23T03:01:31Z. Mirror update remains pending until this GitHub checkpoint is committed and verified.",
     "document_sync": {
       "checked_at_utc": "2026-12-16T02:21:06.913Z",
       "handoff": {
@@ -790,7 +799,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Complete child PR #310 SMS safety wiring and exact-head Full/Lite validation; #210's Build395 CI/artifacts passed but the parent remains blocked until SMS dispatch is safe. In parallel, review #280's FreeAI attempt-identity race and #306's 1 MiB diagnostic wording; then sync #283 after the parent is accepted.",
+  "next_action": "Finish child PR #310 on its current exact head: inspect Android Full/Lite run 51456798343 and process-death run 51456798333; then fix the notification-display-name fallback edge case, add static SMS permission/direct-send acceptance, bump Build396/versionCode 396/versionName 1.10.342 and update the required docs. Revalidate the final exact head before returning to #210 review/approval.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -951,7 +960,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "Continue monitoring #204 Full/Lite 49672683674 and #205 Full/Lite 49680568060 plus process-death 49680568023; inspect reports/artifacts when complete. Reconcile docs-only main commits into candidates without overwriting code, then rerun exact-head gates. Resolve Gradle 9.9.4/Kotlin 2.4.21 compatibility. Reconcile PR199 bounded ZIP/parser changes and PR203 provider attribution/UI minimally against main; obtain exact-head CI. Keep legacy PRs Draft until replacements merge. Sync Dropbox after current GitHub state.",
+  "next": "After #310 Build396 is fully validated, integrate the focused SMS child into #210 and rerun parent exact-head gates; obtain independent review and owner approval. Then synchronize #283 to the accepted parent and validate the combined GUI/A2A tree. Keep #280's FreeAI attempt-generation race and #306's parser wording correction as pre-port gates; do not port divergent histories wholesale.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -2017,6 +2026,85 @@
       "started_at": "2026-12-23T22:44:34Z",
       "last_checked_at": "2026-12-23T22:45:51Z",
       "next_action": "Verify initial SmsActionDispatcher and SmsAccessPolicy test classes compile and pass while Copilot completes the rest of the SMS child."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51456481968",
+      "branch": "docs/live-checkpoint-20261223",
+      "head_sha": "235a40a3e377ebcba8b03d0927d23ed537f14765",
+      "workflow": "Docs hygiene",
+      "job_ids": [
+        "159010694321"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-23T22:46:04Z",
+      "last_checked_at": "2026-12-23T22:48:22Z",
+      "completed_at": "2026-12-23T22:46:17Z",
+      "next_action": "Docs hygiene passed on the AI-Psychiatry governance checkpoint; no Android rebuild applies to this docs-only PR."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51456481932",
+      "branch": "docs/live-checkpoint-20261223",
+      "head_sha": "235a40a3e377ebcba8b03d0927d23ed537f14765",
+      "workflow": "NOUS Agent Continuity Gate",
+      "job_ids": [
+        "159010694200"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-23T22:46:04Z",
+      "last_checked_at": "2026-12-23T22:48:22Z",
+      "completed_at": "2026-12-23T22:46:17Z",
+      "next_action": "Continuity passed on the governance checkpoint; candidate policy remains unmerged until review/approval."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51456798303",
+      "branch": "fix/sms-owner-safe-dispatch-20261223",
+      "head_sha": "822d63012384ce1ed88b5c4440c3013b564b37a1",
+      "pr": 310,
+      "workflow": "Docs hygiene",
+      "job_ids": [
+        "159011769759"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-23T22:47:54Z",
+      "last_checked_at": "2026-12-23T22:48:22Z",
+      "completed_at": "2026-12-23T22:48:22Z",
+      "next_action": "Docs hygiene passed on the exact current SMS child head."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51456798343",
+      "branch": "fix/sms-owner-safe-dispatch-20261223",
+      "head_sha": "822d63012384ce1ed88b5c4440c3013b564b37a1",
+      "pr": 310,
+      "workflow": "NOUS Android CI — committed source",
+      "job_ids": [
+        "159011800192"
+      ],
+      "status": "in_progress",
+      "started_at": "2026-12-23T22:47:54Z",
+      "last_checked_at": "2026-12-23T22:48:22Z",
+      "next_action": "Poll exact-head Full/Lite tests, lint, R8, APK size and supply-chain validation; do not mutate this head while the run is active unless a material repair is required."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51456798333",
+      "branch": "fix/sms-owner-safe-dispatch-20261223",
+      "head_sha": "822d63012384ce1ed88b5c4440c3013b564b37a1",
+      "pr": 310,
+      "workflow": "NOUS Android agent process-death recovery test",
+      "job_ids": [
+        "159011793158"
+      ],
+      "status": "in_progress",
+      "started_at": "2026-12-23T22:47:54Z",
+      "last_checked_at": "2026-12-23T22:48:22Z",
+      "next_action": "Poll exact-head process-death/no-replay; preserve the run and inspect recovery evidence on completion."
     }
   ],
   "deferred_workstreams": [
@@ -2213,13 +2301,13 @@
     "approvals_current_candidates": 0
   },
   "latest_owner_update": {
-    "date": "2026-12-17",
-    "pr": 212,
-    "branch_head": "updated_by_followup_commit",
-    "summary": "## 2026-12-17 AppFunctions privilege probe correction  Commits `0ca66165f2e3d21c8a40882e0731cabe19990adb` and `e59cea9474ba76c61533a14e022b8702a765fca4` correct the diagnostic so a held assistant role plus `EXECUTE_APP_FUNCTIONS_SYSTEM` is not falsely reported as lacking cross-app invocation privilege. Runtime availability is based on `AppFunctionManager.getInstance(appContext)` rather than AndroidX class presence alone; system privilege still does not bypass NOUS host-adapter or owner-authorization gates. Exact-head Android and process-death checks are pending; Docs and continuity passed.",
-    "exact_head_validation": "pending"
+    "date": "2026-12-23",
+    "pr": 310,
+    "branch_head": "822d63012384ce1ed88b5c4440c3013b564b37a1",
+    "summary": "Owner-directed SMS child implementation now removes direct SMS send/receive permissions and SmsManager, role-gates READ_SMS, binds confirmation and permission callbacks to owner session, and uses notification reply/system composer. Current exact-head Docs hygiene passed; Android and process-death checks are running. Build396 version/docs and static acceptance remain outstanding; source review found a display-name versus verified-number fallback edge case.",
+    "exact_head_validation": "Docs 51456798303 passed; Android 51456798343 and process-death 51456798333 in progress."
   },
-  "latest_observed_main_sha": "7620309b892801d5dce76bdd8e264dc3afe0a248",
+  "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
   "handset_compatibility_research": {
     "document": "docs/HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md",
     "decision": "Lite is the lean model-independent default; Full is optional enhanced local-inference edition with separately downloaded models; no large model bundled.",
@@ -2280,9 +2368,9 @@
     }
   ],
   "owner_directive_queue": {
-    "observed_at_utc": "2026-12-23T22:45:51Z",
-    "current_owner_direction": "Continue NOUS in parallel without idle waiting. #210 Build395 CI passed but is blocked by incomplete SMS dispatch; finish child PR #310. Keep #280/#306 in parallel for review and selective ports; sync #283 after parent acceptance. Preserve Build380/381 and all owner-consent/security constraints.",
-    "prior_next_action_queued": "Obtain fresh independent review and owner approval for #210; exact-head Build395 Full/Lite CI and artifacts are verified. In parallel finish #280 Android CI and remediate the FreeAI attempt-generation race after review; finish #306 review/wording correction. Then sync #283 to #210 and validate the combined GUI/A2A tree. Selectively port #280/#306 verified deltas after parent integration.",
-    "reason": "New owner-authored SMS safety blocker supersedes the prior integration-ready assumption; preserve prior workstream queue."
+    "observed_at_utc": "2026-12-23T22:48:22Z",
+    "current_owner_direction": "Follow the newly supplied AI-Psychiatry execution guardrails and current repository directives. Continue independent mandatory work without idle waiting, preserve task ancestry and semantic retry history, and prioritize the security/integration gates blocking #210 while preserving GUI work for the correct parent-sync sequence.",
+    "prior_next_action_queued": "After Build395 exact-head validation, obtain independent review and owner approval for #210; sync #283 and selectively port verified #280/#306 changes.",
+    "reason": "Owner explicitly directed use of the newly added repository directives; live source shows the #210 SMS blocker has a current child PR #310 and that earlier handoff details require refresh."
   }
 }
