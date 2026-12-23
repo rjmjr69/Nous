@@ -98,25 +98,26 @@ object NousCapabilityRegistry {
             rationale = "Place a call only after reviewing the recipient and confirming the action."
         ),
         NousCapabilityDescriptor(
-            NousCapabilityId.SMS_READ, "Read SMS messages",
+            NousCapabilityId.SMS_READ, "Read SMS inbox",
             AndroidAccessClass.RUNTIME_PERMISSION, listOf("android.permission.READ_SMS"),
             sensitivity = CapabilitySensitivity.VERY_HIGH, requiresPerActionApproval = true,
             distributionReviewRequired = true,
-            rationale = "Read message content only for an explicitly requested task."
+            rationale = "Requires READ_SMS and NOUS selected as the default Android Assistant; SmsAccessPolicy enforces both at the inbox-read boundary."
         ),
         NousCapabilityDescriptor(
-            NousCapabilityId.SMS_RECEIVE, "Receive SMS events",
-            AndroidAccessClass.RUNTIME_PERMISSION, listOf("android.permission.RECEIVE_SMS"),
+            NousCapabilityId.SMS_RECEIVE, "Read incoming message notifications",
+            AndroidAccessClass.SPECIAL_SETTINGS_ACCESS,
+            settingsAction = "android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS",
             sensitivity = CapabilitySensitivity.VERY_HIGH, requiresPerActionApproval = true,
             distributionReviewRequired = true,
-            rationale = "Receive SMS events only when the owner has enabled a specific feature."
+            rationale = "Uses the owner's selected notification access for message notifications. NOUS does not request or receive raw SMS broadcasts."
         ),
         NousCapabilityDescriptor(
-            NousCapabilityId.SMS_SEND, "Send SMS messages",
-            AndroidAccessClass.RUNTIME_PERMISSION, listOf("android.permission.SEND_SMS"),
+            NousCapabilityId.SMS_SEND, "Prepare SMS draft or confirm notification reply",
+            AndroidAccessClass.NORMAL_PERMISSION,
             sensitivity = CapabilitySensitivity.VERY_HIGH, requiresPerActionApproval = true,
-            distributionReviewRequired = true,
-            rationale = "Send a message only after reviewing its exact recipient and contents."
+            distributionReviewRequired = false,
+            rationale = "After explicit owner confirmation, NOUS may use the original app's notification reply action or open Android's system SMS composer. NOUS never requests SEND_SMS or uses SmsManager; composer drafts require the owner to tap Send."
         ),
         NousCapabilityDescriptor(
             NousCapabilityId.BLUETOOTH_CONNECT, "Connect to Bluetooth devices",
