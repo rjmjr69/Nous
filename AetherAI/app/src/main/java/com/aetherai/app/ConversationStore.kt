@@ -281,7 +281,7 @@ class ConversationStore(
         val existing = readIndexStrict()
         val updated = existing.filterNot { it.id == canonicalId }
         if (!canAccessOwnerData()) return false
-        if (existing.none { it.id == id } && !file.exists()) return false
+        if (existing.none { it.id == canonicalId } && !file.exists()) return false
 
         // Serialize against save(), then tombstone before changing durable state so a
         // queued stale snapshot cannot recreate this ID after a successful deletion.
@@ -292,7 +292,7 @@ class ConversationStore(
         } catch (error: Exception) {
             // The durable index was not changed. Restore normal access because deletion
             // did not commit; the caller must keep the active transcript visible.
-            deletedIds.remove(id)
+            deletedIds.remove(canonicalId)
             throw error
         }
 
@@ -303,7 +303,7 @@ class ConversationStore(
                 // Roll back the index when the transcript still exists. If rollback itself
                 // fails, keep the in-memory tombstone so this process cannot expose/save it.
                 val rollbackSucceeded = runCatching { writeIndex(existing) }.isSuccess
-                if (rollbackSucceeded) deletedIds.remove(id)
+                if (rollbackSucceeded) deletedIds.remove(canonicalId)
                 throw IllegalStateException(
                     if (rollbackSucceeded) {
                         "Conversation transcript could not be deleted; the original conversation was restored."
