@@ -1,3 +1,15 @@
+# Current Jarvis CI checkpoint — 2026-12-23 00:05 UTC
+
+**Product PR #283:** branch `feature/jarvis-connected-agent-ui-20261221`; latest product source commit `033257fab26749044450378dc300ab87538a9c94`. Second Compose test repair committed after inspecting diagnostics from run `51203063936`. The first repair did not pass; the precise causes and second repair are recorded in [JARVIS_COMPOSE_CI_REPAIR_FOLLOWUP_2026-12-23.md](JARVIS_COMPOSE_CI_REPAIR_FOLLOWUP_2026-12-23.md).
+
+**Exact failure evidence:** run `51203063936`, diagnostics artifact `17608743494`, 1,065 Full tests with two failures. The unknown-outcome checkbox was off-screen and the generic toggleable selector did not toggle it. The draft test reached the paired state, but the visible-content assertion ran before scrolling the vertical page. The second repair adds an accessible name to the acknowledgement checkbox, targets and scrolls it explicitly, and scrolls the paired agent/draft content into view before display assertions. No privacy or authorization rules were weakened.
+
+**Validation history:** prior validation-only PR #302 tested source head `7fc93bfd87515b9c8a302aff9301eef8d3487b84`; Android CI failed on the two tests above. Docs hygiene, continuity and release-workflow validation passed on that previous head. Process-death run `51203064013` was still in progress at this checkpoint. None of those checks validates the new `033257f` source head.
+
+**Next action:** allow historical process-death run `51203064013` to finish, then create a new DO NOT MERGE main-targeted validation mirror from the current product source and documentation checkpoint. Require exact-head Full/Lite, docs hygiene, continuity and process-death/no-replay results. Preserve Build380 and do not install unverified APKs.
+
+---
+
 # Current live checkpoint — 2026-12-22 23:56 UTC
 
 **Jarvis product PR #283:** branch `feature/jarvis-connected-agent-ui-20261221`; test-repair commit `f29f7e6f0b265b3e2412ed3d56caff0581368440`; documentation checkpoint `cfb6ce2dd871c1c59c35b58eee509f6fac749a01`. This remains branch-only and stacked on PR #210. No merge is authorized.
