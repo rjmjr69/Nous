@@ -50,8 +50,12 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         self.assertIn("productionPackageCannotSelectSideBySideTestPreviewAsset", tests)
         self.assertIn("downloadedApkMustMatchInstalledPackageIdentity", tests)
         self.assertIn("githubReleaseWithoutSelectedAssetDigestIsNotOfferedForInstall", tests)
-        self.assertIn("NOUS-Full-Test-v", workflow)
-        self.assertIn("NOUS-Lite-Test-v", workflow)
+        self.assertIn('full_apk="NOUS-Full-Test-v${version_name}-build${version_code}.apk"', workflow)
+        self.assertIn('lite_apk="NOUS-Lite-Test-v${version_name}-build${version_code}.apk"', workflow)
+        self.assertIn("name=\'com.aetherai.app.test\'", workflow)
+        self.assertIn("name=\'com.aetherai.app.lite.test\'", workflow)
+        self.assertIn("versionName=\'$version_name-test\'", workflow)
+        self.assertIn("versionName=\'$version_name-lite-test\'", workflow)
 
     def test_late_model_rollback_requires_a_live_activation_marker(self):
         provider = source("AetherAI/app/src/main/java/com/aetherai/app/data/LocalDeviceProvider.kt")
