@@ -72,6 +72,14 @@ class FreeAiDeviceAuthorizationTest {
     }
 
     @Test
+    fun deviceAuthorizationFieldsHaveExplicitLengthBounds() {
+        assertTrue(FreeAiDeviceAuthorization.areDeviceAuthorizationFieldsValid("device", "https://www.freeai.com/connect", "ABCD-EFGH"))
+        assertFalse(FreeAiDeviceAuthorization.areDeviceAuthorizationFieldsValid("x".repeat(2_049), "https://www.freeai.com/connect", "ABCD"))
+        assertFalse(FreeAiDeviceAuthorization.areDeviceAuthorizationFieldsValid("device", "https://www.freeai.com/connect", "U".repeat(65)))
+        assertFalse(FreeAiDeviceAuthorization.areDeviceAuthorizationFieldsValid("device", "x".repeat(2_049), "ABCD"))
+    }
+
+    @Test
     fun authorizationResponseBodyIsBounded() {
         val body = "12345".toResponseBody("text/plain".toMediaType())
         try {
