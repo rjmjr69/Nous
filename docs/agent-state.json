@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T03:35:00Z",
+  "updated_at_utc": "2026-12-23T02:23:02.708Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1764,7 +1764,7 @@
     "approvals_current_candidates": 0
   },
   "latest_owner_update": {
-    "observed_at_utc": "2026-12-23T03:35:00Z",
+    "observed_at_utc": "2026-12-23T02:23:02.708Z",
     "instruction": "Owner requested no idle open branches. Complete experiments with evidence, close inconclusive experiments without merging, and keep product work moving."
   },
   "latest_observed_main_sha": "7620309b892801d5dce76bdd8e264dc3afe0a248",
