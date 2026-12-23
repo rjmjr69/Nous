@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T03:45:00Z",
+  "updated_at_utc": "2026-12-23T02:23:02.708Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1579,7 +1579,7 @@
         "158135098708"
       ],
       "started_at": "2026-12-22T23:31:53Z",
-      "last_checked_at": "2026-12-23T03:45:00Z",
+      "last_checked_at": "2026-12-23T02:23:02.708Z",
       "next_action": "Warm dependency-cache sample: 12m26s; cache restored, 0 FROM-CACHE, 9 UP-TO-DATE, no dependency downloads."
     },
     {
@@ -1593,7 +1593,7 @@
         "158154076301"
       ],
       "started_at": "2026-12-23T00:03:50Z",
-      "last_checked_at": "2026-12-23T03:45:00Z",
+      "last_checked_at": "2026-12-23T02:23:02.708Z",
       "next_action": "Same-head rerun: 15m23s; cache restored, 0 FROM-CACHE, 9 UP-TO-DATE, no dependency downloads."
     },
     {
@@ -1607,7 +1607,7 @@
         "158164813048"
       ],
       "started_at": "2026-12-23T00:21:43Z",
-      "last_checked_at": "2026-12-23T03:45:00Z",
+      "last_checked_at": "2026-12-23T02:23:02.708Z",
       "next_action": "Exact-head Android CI passed with dependency cache; no end-to-end speedup claim."
     },
     {
@@ -1621,7 +1621,7 @@
         "158164811886"
       ],
       "started_at": "2026-12-23T00:21:43Z",
-      "last_checked_at": "2026-12-23T03:45:00Z",
+      "last_checked_at": "2026-12-23T02:23:02.708Z",
       "next_action": "Exact-head docs hygiene passed."
     },
     {
@@ -1635,7 +1635,7 @@
         "158164811105"
       ],
       "started_at": "2026-12-23T00:21:43Z",
-      "last_checked_at": "2026-12-23T03:45:00Z",
+      "last_checked_at": "2026-12-23T02:23:02.708Z",
       "next_action": "Exact-head continuity passed."
     }
   ],
@@ -1833,7 +1833,7 @@
     "approvals_current_candidates": 0
   },
   "latest_owner_update": {
-    "observed_at_utc": "2026-12-23T03:45:00Z",
+    "observed_at_utc": "2026-12-23T02:23:02.708Z",
     "instruction": "Owner asked for no idle branches and for other agents' next tasks to be updated. Cache experiment PR #305 closed as inconclusive; PR #301 remains draft with explicit owner decision pending."
   },
   "latest_observed_main_sha": "7620309b892801d5dce76bdd8e264dc3afe0a248",
