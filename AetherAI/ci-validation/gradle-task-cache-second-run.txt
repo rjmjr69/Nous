@@ -1,0 +1,1 @@
+Inert CI trigger only. This file is outside Gradle source sets and build scripts; it exists to repeat the exact same task-cache experiment without changing Gradle inputs.
