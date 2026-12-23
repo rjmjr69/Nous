@@ -73,7 +73,7 @@ class LocalEngineHolderLifecycleTest {
 
         assertTrue(events.indexOf("first.conversation.close") >= 0)
         assertTrue(events.indexOf("first.engine.close") < events.indexOf("second.engine.initialize"))
-        assertSame(second.conversation, second.createdConversation)
+        assertEquals("/models/second.litertlm", LocalEngineHolder.currentModelPath())
         LocalEngineHolder.unloadAndWait("/models/second.litertlm")
     }
 
