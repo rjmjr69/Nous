@@ -1,3 +1,11 @@
+## 2026-12-23 — Jarvis GUI busy mark and response sizing
+
+PR #283 now uses the original NOUS identity mark in the actual active-request row, with a reduced-motion-aware pulse and static accessible fallback. The ChatTopBar adds persistent response-only Smaller/Larger/Reset controls using a separate preference from global UI scale. Existing per-message pinch zoom and double-tap reset remain in place and compose with the shared response scale. Policy tests cover reduced-motion behavior and response-scale bounds. No dependency was added. Exact-head Full/Lite, lint, R8/APK, responsive/accessibility, process-death and docs/continuity validation are pending. Preserve Build380 and keep #283 stacked on PR #210.
+
+See [JARVIS_GUI_BUSY_MARK_RESPONSE_SCALE_2026-12-23.md](JARVIS_GUI_BUSY_MARK_RESPONSE_SCALE_2026-12-23.md).
+
+---
+
 ## 2026-12-21 — Multi-source capability discovery research
 
 Completed a deeper GitHub scan beyond awesome-free-ai. Added [EXTERNAL_CAPABILITY_SOURCES_RESEARCH_2026-12-21.md](EXTERNAL_CAPABILITY_SOURCES_RESEARCH_2026-12-21.md). Strong complementary feeds: pacocartones/free-llm-api-hub (provider-owned evidence, schema, verification dates and freshness methodology); surendranb/free-inference (cross-domain model/coding/voice/vision discovery); mcpHQ/awesome-mcp-servers plus the official MCP registry (tool discovery, not auto-trust); WebSearchFree/RustXNG/SearXNG (search and extraction); EdgeDroid/PolyEngineInfer/device PoCs (on-device runtime comparisons only).
