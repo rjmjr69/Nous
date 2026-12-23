@@ -1,3 +1,31 @@
+# Live observation — 2026-12-23T22:48:22Z (UTC)
+
+**Governance:** The owner has directed this work session to use the newly added [AI-Psychiatry Execution Guardrails](AI_PSYCHIATRY_EXECUTION_GUARDRAILS.md). They are committed on this documentation branch (PR #308), not yet merged to main; apply them for this owner-directed continuation without claiming mainline adoption. Docs hygiene run `51456481968` and Agent Continuity run `51456481932` passed on the then-current docs head `235a40a3e377ebcba8b03d0927d23ed537f14765`. This checkpoint changes the ledger/handoff again; rerun Docs and Continuity on the resulting #308 head.
+
+## Live source and integration state
+
+- **Main:** `40a2357c6f42c8086fbd89515502a6fa19c1250c`. Latest previously verified integrated APK pair remains Build378 / 1.10.324 / versionCode 378, source `b3f969c62f8faea92257b52856cb43a7dbda673f`, Android CI `49412900410`. No Android CI is recorded on the current main SHA; do not call current main APK-verified.
+- **PR #210 parent:** `b981df741be7a544c9dcabe3ad1aa1430961b79e`. Build395 exact-head Full/Lite, lint, R8, size, SBOM/OSV, process-death, Docs and Continuity evidence passed (Android `51451341973`, process-death `51451341979`, Docs `51451341967`, Continuity `51451341970`, release validation `51451341975`). The artifacts are DEBUG_TEST_ONLY; no production-signed release or device acceptance is established. Parent remains blocked by SMS safety and independent review/owner approval.
+- **PR #310 SMS child:** branch `fix/sms-owner-safe-dispatch-20261223`, current exact head `822d63012384ce1ed88b5c4440c3013b564b37a1`, base #210 at `b981df741be7a544c9dcabe3ad1aa1430961b79e`. Docs hygiene `51456798303` passed. Android Full/Lite `51456798343` (job `159011800192`) and process-death/no-replay `51456798333` (job `159011793158`) were in progress at last observation. Do not mutate the head while these run unless a material repair is necessary.
+- **Verified source findings on #310:** manifest declares READ_SMS only; no SEND_SMS/RECEIVE_SMS or SmsManager/direct-send helper remains in the reviewed app source. `DeviceCapabilities.readSmsInbox` enforces default-Assistant role + READ_SMS at its own boundary. Permission result and outbound confirmation are bound to the current owner session; outbound path uses a live notification reply action or the system composer, and composer drafts are explicitly not described as sent.
+- **Remaining #310 acceptance:** fix the verified-number fallback edge case (a notification display name currently wins over a valid inbox number before number validation); add static acceptance coverage for manifest permission declarations and absence of direct-SMS bytecode/API use; bump to Build396 / versionCode 396 / versionName 1.10.342; add `AetherAI/BUILD396_CHANGELOG.md`; update `AetherAI/README.md`, this handoff, `docs/agent-state.json` and `docs/ROADMAP.md`; then rerun all required gates on the final frozen Build396 head.
+- **PR #280 Build395:** exact-head Android `51452842517`, process-death `51452842544`, Docs `51452842502`, Continuity `51452842816` and release validation `51452842488` passed. Keep its FreeAI attempt-identity race as a pre-port gate: a late attempt A can observe attempt B through shared `freeAiJob`, persist A's credential and clear B's UI. An exact reproduction and generation-ID regression test are required before selective port.
+- **PR #306 parser:** exact-head Android `51452634191`, Docs `51452634264` and Continuity `51452634164` passed. Keep the diagnostic correction (1,048,576 UTF-16 code units is not 1 MiB) and one unique WebSearchHelper output-limit test as selective-port gates.
+- **PR #283 GUI/A2A:** head `72ab7567284d49b92abeca9f4668f6ac689d54dc`, still 383 commits ahead / 14 behind its intended #210 parent at last recorded comparison; no exact intended-parent validation. Preserve its completed GUI/A2A work, but synchronize only after the #210 + #310 parent is accepted; do not merge the validation-only #307 mirror.
+
+## Phase 0/1 trust-floor audit
+
+- Current main has eight workflow files; the reviewed action references are SHA-pinned. The ordinary CI and Penpot workflows declare read-only contents permissions; no `git push`/main-writing command was found in the Penpot workflow. The release publisher is the intentional exception: it has `contents: write` solely to publish an explicitly owner-dispatched, signed-tag-verified prerelease; the `workflow_run` event cannot publish.
+- The source verifier `ci/verify_committed_source.py` still contains brittle literal-source/version assertions (Compose markers, quota marker strings, AGP/Kotlin plugin and wrapper versions). This conflicts with the roadmap's rule that checks must test behavior rather than source text; retain as a separate Phase 0 CI-hardening task, not mixed into the SMS patch.
+- Branch-protection settings could not be read through the connected GitHub integration (API 403). The current handoff records an empty required-check list from the last authorized observation; re-verification/changes require owner-side repository settings access. Secret inventory/environment scoping likewise remains unverified.
+- Dropbox comparison: the existing Paper handoff was last server-modified `2026-12-20T03:52:35Z`; Project Control Center `2026-12-23T03:01:31Z`. Both are stale relative to this GitHub observation and must be mirrored after the GitHub checkpoint passes Docs/Continuity.
+
+## Next executable action
+
+Poll #310 Android job `159011800192` and process-death job `159011793158`. After they finish, repair the fallback-number edge case, add the static permission/direct-send contract, complete Build396 version/changelog/docs, freeze the final head and rerun Full/Lite, lint, R8, APK size, process-death, Docs and Continuity. Keep #210 blocked until the child and independent review/owner approval are complete; continue #280/#306 read-only selective-port preparation meanwhile.
+
+---
+
 # Governance update — AI-Psychiatry execution corrections — 2026-12-23
 
 **Policy:** [AI-Psychiatry Execution Guardrails](AI_PSYCHIATRY_EXECUTION_GUARDRAILS.md)  
