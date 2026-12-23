@@ -296,7 +296,7 @@ object LocalEngineHolder {
             }
             var lastError: Throwable? = null
             for ((label, backend) in candidates) {
-                var engine: Engine? = null
+                var engine: LocalEngineNativeEngine? = null
                 var initialized = false
                 try {
                     engine = nativeEngineFactory.create(
@@ -321,10 +321,6 @@ object LocalEngineHolder {
                     if (initialized) runCatching { engine?.close() }
                     throw error
                 } catch (error: Throwable) {
-                    // initialize() is blocking and may throw after its caller was cancelled.
-                    // Re-check cancellation before trying another backend so cancellation is
-                    // never converted into a provider failure or a second native init attempt.
-                    currentCoroutineContext().ensureActive()
                     // initialize() is blocking and may throw after its caller was cancelled.
                     // Re-check cancellation before trying another backend so cancellation is
                     // never converted into a provider failure or a second native init attempt.
