@@ -1,3 +1,11 @@
+## 2026-12-23 — parser correction exact-head validation passed
+
+PR #306 exact head `fac6463ed6db5462937d03cbe2b9b2aa4ed54e22` passed Full/Lite CI `51219414662` (901 tests each, zero failures), including the existing 8,000-script-block performance guard (0.042 s Full / 0.035 s Lite versus a 2-second budget). Lint, R8, APK assembly/size, SBOM, OSV, docs hygiene and continuity passed. Debug Build378 artifacts are not Build380 and are not owner-signed release APKs. PR #306 is review-ready but remains unmerged.
+
+See [parser evaluation and validation](ANDROIDHARNESS_PARSER_EVALUATION_2026-12-23.md).
+
+---
+
 # Live integration update — 2026-12-17 handset compatibility and APK tiers
 
 See [HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md](HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md) for the full device matrix, market context and packaging decision.
