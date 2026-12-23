@@ -345,11 +345,41 @@ $sourceLines
         return output.toString()
     }
 
-    /**\n     * Linear, bounded extraction of CDATA sections into protected placeholders.\n     * Unclosed CDATA terminates the scan (safe prefix only); CDATA contents are\n     * preserved verbatim and never entity-decoded by callers.\n     */\n    private fun protectCdata(html: String): Pair<String, List<String>> {\n        val segments = mutableListOf<String>()\n        val output = StringBuilder(html.length)\n        var index = 0\n        while (index < html.length) {\n            val open = html.indexOf(\"<![CDATA[\", index, ignoreCase = true)\n            if (open < 0) {\n                output.append(html, index, html.length)\n                break\n            }\n            output.append(html, index, open)\n            val close = html.indexOf(\"]]>\", open + 9)\n            if (close < 0) {\n                // Malformed/unclosed CDATA: keep only the safe prefix.\n                break\n            }\n            segments += html.substring(open + 9, close)\n            output.append(\"\\uE000NOUSCDATA${segments.size - 1}\\uE001\")\n            index = close + 3\n        }\n        return output.toString() to segments\n    }\n\n    fun htmlToReadableText(html: String, maxChars: Int = 2800): String {
+        /**
+     * Linear, bounded extraction of CDATA sections into protected placeholders.
+     * Unclosed CDATA terminates the scan (safe prefix only); CDATA contents are
+     * preserved verbatim and never entity-decoded by callers.
+     */
+    private fun protectCdata(html: String): Triple<String, List<String>, String> {
+        val segments = mutableListOf<String>()
+        val output = StringBuilder(html.length)
+        // Use a per-call marker that cannot be supplied in advance by untrusted HTML.
+        val markerPrefix = "\uE000NOUSCDATA${java.util.UUID.randomUUID()}_"
+        var index = 0
+        while (index < html.length) {
+            val open = html.indexOf("<![CDATA[", index, ignoreCase = true)
+            if (open < 0) {
+                output.append(html, index, html.length)
+                break
+            }
+            output.append(html, index, open)
+            val close = html.indexOf("]]>", open + 9)
+            if (close < 0) {
+                // Malformed/unclosed CDATA: keep only the safe prefix.
+                break
+            }
+            segments += html.substring(open + 9, close)
+            output.append("$markerPrefix${segments.lastIndex}\uE001")
+            index = close + 3
+        }
+        return Triple(output.toString(), segments, markerPrefix)
+    }
+
+    fun htmlToReadableText(html: String, maxChars: Int = 2800): String {
         // Bound hostile/oversized input before any linear scan or regex work.
         val boundedHtml = if (html.length > 200_000) html.take(200_000) else html
         val metaDesc = extractMetaDescription(boundedHtml)
-        val (cdataProtectedHtml, cdataSegments) = protectCdata(boundedHtml)
+        val (cdataProtectedHtml, cdataSegments, cdataMarkerPrefix) = protectCdata(boundedHtml)
         val normalizedWithoutCdata = stripMarkupTagsToReadableText(
             stripHtmlCommentsOutsideTags(
                 stripElementContents(
@@ -375,7 +405,7 @@ $sourceLines
         // Restore CDATA only after all HTML entity decoding and markup removal.
         // CDATA is literal character data, so entity-like text inside it must not decode.
         val withoutScripts = cdataSegments.indices.fold(normalizedWithoutCdata) { text, index ->
-            text.replace("\uE000NOUSCDATA${index}\uE001", cdataSegments[index])
+            text.replace("$cdataMarkerPrefix${index}\uE001", cdataSegments[index])
         }
 
         val combined = buildString {
