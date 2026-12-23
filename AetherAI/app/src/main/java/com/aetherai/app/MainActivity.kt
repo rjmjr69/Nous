@@ -4555,9 +4555,20 @@ private fun NousApp(
     val saveCodeFile: (String, String) -> Unit = { language, code ->
         val extension = com.aetherai.app.data.CodeCanvasExporter.fileExtensionForLanguage(language, code)
         scope.launch {
-            val sourceFile = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                java.io.File(context.cacheDir, "nous-code-export-${java.util.UUID.randomUUID()}.$extension")
-                    .apply { writeText(code, Charsets.UTF_8) }
+            val sourceFile = java.io.File(context.cacheDir, "nous-code-export-${java.util.UUID.randomUUID()}.$extension")
+            try {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    sourceFile.writeText(code, Charsets.UTF_8)
+                }
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable + kotlinx.coroutines.Dispatchers.IO) {
+                    sourceFile.delete()
+                }
+                throw cancelled
+            } catch (failure: Exception) {
+                sourceFile.delete()
+                error = failure.message ?: "Could not prepare the generated file for export."
+                return@launch
             }
             pendingCodeExportPath = sourceFile.absolutePath
             runCatching {
