@@ -12,7 +12,6 @@ import android.hardware.camera2.CameraManager
 import android.location.Location
 import android.location.LocationManager
 import android.provider.Telephony
-import android.telephony.SmsManager
 import android.media.AudioManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
@@ -114,17 +113,26 @@ object DeviceCapabilities {
         return ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED
     }
 
-    val smsReadSendPermissions: Array<String> = arrayOf(
-        Manifest.permission.READ_SMS,
-        Manifest.permission.RECEIVE_SMS,
-        Manifest.permission.SEND_SMS
-    )
+    /** Only READ_SMS is used, and only while NOUS holds Android's default Assistant role. */
+    val smsReadPermissions: Array<String> = arrayOf(Manifest.permission.READ_SMS)
 
-    fun hasReadSmsPermission(context: Context): Boolean =
-        ContextCompat.checkSelfPermission(context, Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED
+    fun hasReadSmsPermission(context: Context): Boolean {
+        val assistantRoleHeld = NousAssistantRoleController.status(context) == NousAssistantRoleStatus.SELECTED
+        val permissionGranted = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.READ_SMS
+        ) == PackageManager.PERMISSION_GRANTED
+        return SmsAccessPolicy.canReadInbox(assistantRoleHeld, permissionGranted)
+    }
 
-    fun hasSendSmsPermission(context: Context): Boolean =
-        ContextCompat.checkSelfPermission(context, Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED
+    fun shouldRequestSmsReadPermission(context: Context): Boolean {
+        val assistantRoleHeld = NousAssistantRoleController.status(context) == NousAssistantRoleStatus.SELECTED
+        val permissionGranted = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.READ_SMS
+        ) == PackageManager.PERMISSION_GRANTED
+        return SmsAccessPolicy.shouldRequestReadPermission(assistantRoleHeld, permissionGranted)
+    }
 
     fun formatCurrentClock(now: ZonedDateTime = ZonedDateTime.now(ZoneId.systemDefault())): String {
         val formatter = DateTimeFormatter.ofPattern("EEEE, MMMM d, yyyy 'at' hh:mm:ss a z", Locale.getDefault())
@@ -483,36 +491,6 @@ object DeviceCapabilities {
             }
         }
         return results
-    }
-
-    /** Sends a direct SMS via SmsManager. Caller must obtain explicit user confirmation first. */
-    fun sendDirectSms(context: Context, phoneNumber: String, messageBody: String): Result<String> {
-        val cleaned = phoneNumber.filter { it.isDigit() || it == '+' }
-        if (cleaned.length < 3) {
-            return Result.failure(IllegalArgumentException("Enter a valid recipient phone number."))
-        }
-        if (messageBody.isBlank()) {
-            return Result.failure(IllegalArgumentException("Message text cannot be empty."))
-        }
-        if (!hasSendSmsPermission(context)) {
-            return Result.failure(SecurityException("SEND_SMS permission is not granted (check App info → Allow restricted settings on sideloaded builds)."))
-        }
-        return runCatching {
-            val smsManager: SmsManager? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                context.getSystemService(SmsManager::class.java)
-            } else {
-                @Suppress("DEPRECATION")
-                SmsManager.getDefault()
-            }
-            requireNotNull(smsManager) { "SMS service unavailable on this device." }
-            val parts = smsManager.divideMessage(messageBody)
-            if (parts.size > 1) {
-                smsManager.sendMultipartTextMessage(cleaned, null, parts, null, null)
-            } else {
-                smsManager.sendTextMessage(cleaned, null, messageBody, null, null)
-            }
-            "Sent SMS to $cleaned."
-        }
     }
 
     fun openSmsComposer(context: Context, phoneNumber: String = "", body: String = ""): Boolean {
