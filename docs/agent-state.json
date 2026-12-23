@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T19:55:42Z",
+  "updated_at_utc": "2026-12-23T20:02:18Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -674,47 +674,47 @@
     {
       "pr": 283,
       "branch": "feature/jarvis-connected-agent-ui-20261221",
-      "head": "5b90f189f98d9e59164f248cf6eebc44d749bc38",
+      "head": "aee64abf942190efe88fbe640f17c00bac7ef13d",
       "base_sha": "09c080aea67ea1e99583a69de0a1eb504e3c67a0",
-      "ahead_behind": {
-        "ahead": 344,
-        "behind": 0
-      },
-      "status": "parent_synced_stacked_ci_gates_enabled_validation_pending",
+      "status": "gui_test_import_fixed_exact_head_validation_running",
       "checks": [
         {
           "name": "Android Full/Lite",
-          "status": "unverified",
-          "head_sha": null
+          "status": "in_progress",
+          "head_sha": "aee64abf942190efe88fbe640f17c00bac7ef13d",
+          "run_id": "51425644848"
         },
         {
           "name": "Process-death/no-replay",
-          "status": "unverified",
-          "head_sha": null
+          "status": "in_progress",
+          "head_sha": "aee64abf942190efe88fbe640f17c00bac7ef13d",
+          "run_id": "51425644806"
         },
         {
           "name": "Docs hygiene",
-          "status": "unverified",
-          "head_sha": null
+          "status": "success",
+          "head_sha": "aee64abf942190efe88fbe640f17c00bac7ef13d",
+          "run_id": "51425644941"
         },
         {
           "name": "Agent continuity",
-          "status": "unverified",
-          "head_sha": null
+          "status": "success",
+          "head_sha": "aee64abf942190efe88fbe640f17c00bac7ef13d",
+          "run_id": "51425645028"
         },
         {
-          "name": "Release workflow validation",
-          "status": "unverified",
-          "head_sha": null
+          "name": "Release validation",
+          "status": "success",
+          "head_sha": "aee64abf942190efe88fbe640f17c00bac7ef13d",
+          "run_id": "51425644898"
         }
       ],
       "owner_gates": [
-        "PR #210 remains the integration prerequisite; do not merge #283 directly to main.",
-        "Exact-head Full/Lite, process-death, docs, continuity and release validation must pass on child head.",
-        "Fresh independent review of A2A runtime, journal, workspace UI and GUI follow-up must have no unresolved blocker.",
-        "Preserve Build380 signing and working installation; no owner-device acceptance claim."
+        "PR #210 remains the integration parent; no direct merge to main.",
+        "Exact-head Android, process-death, docs, continuity, release validation and independent review must pass.",
+        "Preserve Build380 signing and owner-device acceptance boundaries."
       ],
-      "next": "Verify the broadened stacked-PR workflows produce fresh exact-head runs on this branch; resolve source/CI findings and request independent review."
+      "next": "Inspect Android Full/Lite and child process-death results on aee64ab; fix only demonstrated issues and request independent review."
     }
   ],
   "dropbox": {
@@ -799,7 +799,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Inspect fresh exact-head Android Full/Lite, process-death/no-replay, docs hygiene, continuity and release-validation runs for PR #283 after the parent sync; do not use old #283 or parent #210 checks as substitutes.",
+  "next_action": "Poll Android CI 51425644848 and process-death 51425644806 on PR #283 code head aee64ab. If both pass, refresh independent review and continue controlled integration after PR #210 gates.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -857,15 +857,14 @@
     }
   },
   "last_completed": {
-    "action": "Synced Jarvis GUI branch with latest parent CI workflow changes and enabled every required gate for stacked PR targets.",
+    "action": "Fixed the evidenced Full/Lite test compilation failure in the Jarvis response-mode policy tests.",
     "evidence": [
-      "1c1ae39ea1ccbadaaacf8a4eda81736c286fc2b1",
-      "1855fc3709493a05e9b862e7e97f442a51c6d957",
-      "b6a670867f5369a0b29fb5675e4650e77bb73252",
-      "7295be3fd4f52604a6e5ae4403ad7224986e7f9f",
-      "5b90f189f98d9e59164f248cf6eebc44d749bc38"
+      "aee64abf942190efe88fbe640f17c00bac7ef13d",
+      "51425644941",
+      "51425645028",
+      "51425644898"
     ],
-    "completed_at_utc": "2026-12-23T19:55:42Z"
+    "completed_at_utc": "2026-12-23T20:02:18Z"
   },
   "mainline_validation": {
     "latest_main_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
@@ -3229,6 +3228,13 @@
         "Accessible selected-state semantics",
         "All pull-request target branches enabled for Full/Lite, process-death, continuity and release validation"
       ]
+    },
+    "jarvis_gui_ci_repair": {
+      "pr": 283,
+      "code_head": "aee64abf942190efe88fbe640f17c00bac7ef13d",
+      "issue": "ChatScreenPolicyTest.kt missing org.junit.Assert.assertEquals import caused Full/Lite test compilation failure on bef04722.",
+      "fix_commit": "aee64abf942190efe88fbe640f17c00bac7ef13d",
+      "status": "exact_head_validation_running"
     }
   },
   "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
