@@ -3514,7 +3514,6 @@ private fun NousApp(
     var routingMode by remember {
         mutableStateOf(if (initialFreeOnlyMode) "free_only" else "auto")
     }
-    var showRoutingModeMenu by remember { mutableStateOf(false) }
     val fallbackOrderState = remember { mutableStateOf(initialFallbackOrder) }
     var fallbackOrder by fallbackOrderState
     val themeModeState = remember { mutableStateOf(initialThemeMode) }
@@ -6350,50 +6349,6 @@ private fun NousApp(
                 }
             }
         }
-        if (!chatFocusMode) {
-            val currentModeLabel = when (routingMode) {
-                "free_only" -> "Free Only"
-                "speed" -> "Fastest"
-                "reasoning" -> "Reasoning"
-                else -> "Smart"
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp),
-                horizontalArrangement = Arrangement.End
-            ) {
-                Box {
-                    TextButton(
-                        onClick = { showRoutingModeMenu = true },
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
-                    ) {
-                        Text("$currentModeLabel  ▾", fontSize = 11.sp, color = Muted)
-                    }
-                    DropdownMenu(
-                        expanded = showRoutingModeMenu,
-                        onDismissRequest = { showRoutingModeMenu = false }
-                    ) {
-                        listOf(
-                            "auto" to "Smart",
-                            "free_only" to "Free Only",
-                            "speed" to "Fastest",
-                            "reasoning" to "Reasoning"
-                        ).forEach { (modeKey, modeLabel) ->
-                            DropdownMenuItem(
-                                text = { Text(modeLabel) },
-                                onClick = {
-                                    routingMode = modeKey
-                                    when (modeKey) {
-                                        "free_only" -> freeOnlyMode = true
-                                        "auto" -> freeOnlyMode = false
-                                    }
-                                    showRoutingModeMenu = false
-                                }
-                            )
-                        }
-                    }
-                }
-            }
-        }
         if (!chatFocusMode && showChatTips) {
             Column(
                 modifier = Modifier
@@ -6716,6 +6671,14 @@ private fun NousApp(
                 ChatTopBar(title=currentChatTitle, hasMessages=messages.isNotEmpty(), isExpanded=chatFocusMode,
                     responseTextScale = responseTextScale,
                     onSetResponseTextScale = { updateResponseTextScale(it) },
+                    routingMode = routingMode,
+                    onSelectRoutingMode = { modeKey ->
+                        routingMode = com.aetherai.app.data.ChatScreenPolicy.normalizeRoutingMode(modeKey)
+                        when (routingMode) {
+                            "free_only" -> freeOnlyMode = true
+                            "auto" -> freeOnlyMode = false
+                        }
+                    },
                     onNewChat={ if(busy) interruptThinking(); openChat(null) }, onHistory={ navigateToTab("History") }, onNavigateTab={ navigateToTab(it) }, onSettings={ showSettings=true },
                     onCopyChat={ copyText(messages.joinToString("\n\n") { (if(it.fromUser) "You: " else "NOUS: ")+it.text }) },
                     onExport={ exportTarget=currentChatTitle to messages.toList() },
@@ -10578,10 +10541,17 @@ private fun NousBusyMark(isActive: Boolean) {
 }
 
 @Composable
-private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,responseTextScale:Float=1f,onSetResponseTextScale:(Float)->Unit={},onNewChat:()->Unit,onHistory:()->Unit,onNavigateTab:(String)->Unit,onSettings:()->Unit,onCopyChat:()->Unit,onExport:()->Unit,onLock:()->Unit={},onGrantGuest:()->Unit={},onToggleExpand:()->Unit) {
+private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,responseTextScale:Float=1f,onSetResponseTextScale:(Float)->Unit={},routingMode:String="auto",onSelectRoutingMode:(String)->Unit={},onNewChat:()->Unit,onHistory:()->Unit,onNavigateTab:(String)->Unit,onSettings:()->Unit,onCopyChat:()->Unit,onExport:()->Unit,onLock:()->Unit={},onGrantGuest:()->Unit={},onToggleExpand:()->Unit) {
     val ui = LocalNousUi.current
     var menu by remember { mutableStateOf(false) }
     var showTextSizeOptions by remember { mutableStateOf(false) }
+    var showResponseModeOptions by remember { mutableStateOf(false) }
+    fun dismissMenu() {
+        menu = false
+        showTextSizeOptions = false
+        showResponseModeOptions = false
+    }
+    val responseModeLabel = com.aetherai.app.data.ChatScreenPolicy.routingModeLabel(routingMode)
     val barShape = RoundedCornerShape(22.dp)
     Row(
         modifier = Modifier
@@ -10603,7 +10573,7 @@ private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,respo
         verticalAlignment = Alignment.CenterVertically
     ) {
         // The identity mark stands on its own: no rotating halo, enclosing ring or particles.
-        NousAetherSigil(size = 36.dp, accent = ui.accentColor, secondary = ui.primaryColor, animated = true)
+        NousAetherSigil(size = 36.dp, accent = ui.accentColor, secondary = ui.primaryColor, animated = com.aetherai.app.data.BusyMarkMotionPolicy.shouldAnimateSigil(ValueAnimator.areAnimatorsEnabled()))
         Spacer(Modifier.width(11.dp))
         Column(Modifier.weight(1f)) {
             Text("NOUS", color = ui.textPrimary, fontWeight = FontWeight.Bold, fontSize = 17.sp, letterSpacing = 1.0.sp)
@@ -10615,43 +10585,70 @@ private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,respo
         ) {
             NousOriginalGlyph(type = NousOriginalGlyphType.MORE, tint = ui.textPrimary, size = 22.dp)
         }
-        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-            DropdownMenuItem(text = { Text("New chat") }, leadingIcon = { Icon(Icons.Default.Add, null) }, onClick = { menu = false; onNewChat() })
-            DropdownMenuItem(text = { Text("Conversation history") }, leadingIcon = { Icon(Icons.Default.History, null) }, onClick = { menu = false; onHistory() })
-            DropdownMenuItem(text = { Text("Explore") }, leadingIcon = { Icon(Icons.Default.Explore, null) }, onClick = { menu = false; onNavigateTab("Explore") })
-            DropdownMenuItem(text = { Text("Phone tools") }, leadingIcon = { Icon(Icons.Default.Build, null) }, onClick = { menu = false; onNavigateTab("Tools") })
-            DropdownMenuItem(text = { Text("Connected agents") }, onClick = { menu = false; onNavigateTab("Agents") })
+        DropdownMenu(expanded = menu, onDismissRequest = { dismissMenu() }) {
+            DropdownMenuItem(text = { Text("New chat") }, leadingIcon = { Icon(Icons.Default.Add, null) }, onClick = { dismissMenu(); onNewChat() })
+            DropdownMenuItem(text = { Text("Conversation history") }, leadingIcon = { Icon(Icons.Default.History, null) }, onClick = { dismissMenu(); onHistory() })
+            DropdownMenuItem(text = { Text("Explore") }, leadingIcon = { Icon(Icons.Default.Explore, null) }, onClick = { dismissMenu(); onNavigateTab("Explore") })
+            DropdownMenuItem(text = { Text("Phone tools") }, leadingIcon = { Icon(Icons.Default.Build, null) }, onClick = { dismissMenu(); onNavigateTab("Tools") })
+            DropdownMenuItem(text = { Text("Connected agents") }, onClick = { dismissMenu(); onNavigateTab("Agents") })
             DropdownMenuItem(
                 text = { Text("Response text · ${(responseTextScale * 100).toInt()}%") },
                 trailingIcon = { Icon(if (showTextSizeOptions) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = if (showTextSizeOptions) "Collapse response text controls" else "Show response text controls") },
-                onClick = { showTextSizeOptions = !showTextSizeOptions }
+                onClick = {
+                    showTextSizeOptions = !showTextSizeOptions
+                    showResponseModeOptions = false
+                }
             )
+            DropdownMenuItem(
+                text = { Text("Response mode · ${responseModeLabel}") },
+                trailingIcon = { Icon(if (showResponseModeOptions) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = if (showResponseModeOptions) "Collapse response mode controls" else "Show response mode controls") },
+                onClick = {
+                    showResponseModeOptions = !showResponseModeOptions
+                    showTextSizeOptions = false
+                }
+            )
+            if (showResponseModeOptions) {
+                listOf(
+                    "auto" to "Smart",
+                    "free_only" to "Free Only",
+                    "speed" to "Fastest",
+                    "reasoning" to "Reasoning"
+                ).forEach { (modeKey, modeLabel) ->
+                    DropdownMenuItem(
+                        text = { Text("${modeLabel}${if (responseModeLabel == modeLabel) " · selected" else ""}") },
+                        onClick = {
+                            dismissMenu()
+                            onSelectRoutingMode(modeKey)
+                        }
+                    )
+                }
+            }
             if (showTextSizeOptions) {
                 DropdownMenuItem(
                     text = { Text("    Smaller text") },
                     enabled = responseTextScale > 0.8f,
-                    onClick = { menu = false; showTextSizeOptions = false; onSetResponseTextScale(com.aetherai.app.data.ChatScreenPolicy.scaleResponseText(responseTextScale, 1f / 1.12f)) }
+                    onClick = { dismissMenu(); onSetResponseTextScale(com.aetherai.app.data.ChatScreenPolicy.scaleResponseText(responseTextScale, 1f / 1.12f)) }
                 )
                 DropdownMenuItem(
                     text = { Text("    Larger text") },
                     enabled = responseTextScale < 2.4f,
-                    onClick = { menu = false; showTextSizeOptions = false; onSetResponseTextScale(com.aetherai.app.data.ChatScreenPolicy.scaleResponseText(responseTextScale, 1.12f)) }
+                    onClick = { dismissMenu(); onSetResponseTextScale(com.aetherai.app.data.ChatScreenPolicy.scaleResponseText(responseTextScale, 1.12f)) }
                 )
                 DropdownMenuItem(
                     text = { Text("    Reset to 100%") },
                     enabled = responseTextScale != 1f,
-                    onClick = { menu = false; showTextSizeOptions = false; onSetResponseTextScale(1f) }
+                    onClick = { dismissMenu(); onSetResponseTextScale(1f) }
                 )
             }
-            DropdownMenuItem(text = { Text(if (isExpanded) "Exit full screen" else "Full-screen chat") }, leadingIcon = { Icon(Icons.Default.Fullscreen, null) }, onClick = { menu = false; onToggleExpand() })
+            DropdownMenuItem(text = { Text(if (isExpanded) "Exit full screen" else "Full-screen chat") }, leadingIcon = { Icon(Icons.Default.Fullscreen, null) }, onClick = { dismissMenu(); onToggleExpand() })
             if (hasMessages) {
-                DropdownMenuItem(text = { Text("Copy conversation") }, leadingIcon = { Icon(Icons.Default.ContentCopy, null) }, onClick = { menu = false; onCopyChat() })
-                DropdownMenuItem(text = { Text("Export conversation") }, leadingIcon = { Icon(Icons.Default.FileDownload, null) }, onClick = { menu = false; onExport() })
+                DropdownMenuItem(text = { Text("Copy conversation") }, leadingIcon = { Icon(Icons.Default.ContentCopy, null) }, onClick = { dismissMenu(); onCopyChat() })
+                DropdownMenuItem(text = { Text("Export conversation") }, leadingIcon = { Icon(Icons.Default.FileDownload, null) }, onClick = { dismissMenu(); onExport() })
             }
             HorizontalDivider()
-            DropdownMenuItem(text = { Text("Settings & models") }, leadingIcon = { Icon(Icons.Default.Tune, null) }, onClick = { menu = false; onSettings() })
-            DropdownMenuItem(text = { Text("Grant temporary guest access") }, leadingIcon = { Icon(Icons.Default.PersonAdd, null) }, onClick = { menu = false; onGrantGuest() })
-            DropdownMenuItem(text = { Text("Lock NOUS") }, leadingIcon = { Icon(Icons.Default.Lock, null) }, onClick = { menu = false; onLock() })
+            DropdownMenuItem(text = { Text("Settings & models") }, leadingIcon = { Icon(Icons.Default.Tune, null) }, onClick = { dismissMenu(); onSettings() })
+            DropdownMenuItem(text = { Text("Grant temporary guest access") }, leadingIcon = { Icon(Icons.Default.PersonAdd, null) }, onClick = { dismissMenu(); onGrantGuest() })
+            DropdownMenuItem(text = { Text("Lock NOUS") }, leadingIcon = { Icon(Icons.Default.Lock, null) }, onClick = { dismissMenu(); onLock() })
         }
     }
     HorizontalDivider(color = ui.borderColor.copy(alpha = 0.65f))
