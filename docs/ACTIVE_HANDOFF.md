@@ -1,3 +1,19 @@
+# Current Build395 review-remediation checkpoint — 2026-12-23 00:01 UTC
+
+**PR #280:** `fix/build395-review-findings`; source fixes committed through `f8a3f9389e68ab95dcf7b1527ea889de2c1b4298`; review-remediation document `472dccc50e364413dffe204747dc864623ed1580`; external-review input policy correction `391beb265079266764d359254c8983c1d9645bbe`. Branch-only; no merge or install approval.
+
+**Review remediation committed:** Gemini Nano now distinguishes host-authored runtime context from retained assistant replies; model activation markers use synced atomic same-directory rename; first-install rollback no longer treats a failed candidate deletion as success; repeated setup records whether the existing accepted starter was reused and avoids rejecting that accepted model; code export catches cache-write failures and cleans partial files; FreeAI GUI-review instructions now prohibit screenshots in accordance with the external data policy. Regression tests cover runtime-context provenance and marker replacement/reused-model state. Full details: [BUILD395_REVIEW_REMEDIATION_2026-12-22.md](BUILD395_REVIEW_REMEDIATION_2026-12-22.md).
+
+**Validation:** Previous PR #280 green run `50868008886` targeted older head `4315703fdd0dd0204d2d52104e506b71086b0861`; it does not validate this repair batch. Exact-head Full/Lite, lint, R8, APK assembly/size, SBOM/OSV, process-death/model-promotion recovery, docs hygiene and continuity remain PENDING. Fresh independent review is required; do not resolve outstanding review threads until a new review confirms the fixes.
+
+**Integration prerequisite:** PR #210 current head is `db800de067c2780aba269f62aed76cf743331ddf`; its prior green checks targeted an older head and independent human approval remains outstanding. PR #280 must not merge directly to main as a standalone candidate. Keep Build395 separate until PR #210's Build380/Jarvis integration completes exact-head validation and independent review; then selectively port/rebase and validate the combined integration head.
+
+**Preservation:** Keep the owner-tested Build380 installation and signing identity intact. Do not uninstall, overwrite, or install an unverified debug artifact.
+
+**Next action:** Trigger exact-head validation for PR #280's final ledger head, inspect all tests and artifact evidence, resolve remaining review threads only after fresh review, and preserve the PR #210 integration prerequisite.
+
+---
+
 ## 2026-12-21 — PR #279 crash-safe promotion ported into PR #280
 
 The latest consolidated Build395 source head is d7cf1455e533448eaa304bcf60fb5b73d8971985 (documentation ledger after code checkpoint de377a56a65ec33f7933ebdab66440040acf0e4d). The branch comparison showed PR #279 had a newer model-promotion transaction that PR #280 had not inherited. Its essential state machine has now been ported and adapted:
