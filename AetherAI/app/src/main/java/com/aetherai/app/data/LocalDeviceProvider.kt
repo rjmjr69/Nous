@@ -89,7 +89,9 @@ data class LocalModelIntrospection(
 data class LocalModelFileInfo(
     val name: String,
     val absolutePath: String,
-    val sizeBytes: Long
+    val sizeBytes: Long,
+    /** True when setup reused an already accepted model rather than downloading a pending candidate. */
+    val reusedAcceptedModel: Boolean = false
 ) {
     val sizeFormatted: String
         get() {
@@ -127,6 +129,25 @@ private const val MODEL_PROMOTION_PENDING_WITH_PREVIOUS = "promotion-pending-wit
 private const val MODEL_PROMOTION_PENDING_WITHOUT_PREVIOUS = "promotion-pending-without-previous"
 private const val MODEL_ACTIVATION_REJECTED = "activation rejected"
 
+internal fun writeTextAtomically(target: File, value: String): Boolean {
+    val parent = target.parentFile ?: return false
+    if (!parent.exists() && !parent.mkdirs()) return false
+    val temporary = File(parent, ".${target.name}.${java.util.UUID.randomUUID()}.tmp")
+    return try {
+        FileOutputStream(temporary).use { output ->
+            output.write(value.toByteArray(Charsets.UTF_8))
+            output.fd.sync()
+        }
+        // Same-directory rename is atomic on Android/Linux and replaces an existing marker.
+        android.system.Os.rename(temporary.absolutePath, target.absolutePath)
+        true
+    } catch (_: Exception) {
+        false
+    } finally {
+        temporary.delete()
+    }
+}
+
 internal fun recoverModelPromotionBackup(target: File): Boolean {
     val parent = target.parentFile ?: return false
     val backup = File(parent, "${target.name}.previous")
@@ -154,7 +175,7 @@ internal fun recoverModelPromotionBackup(target: File): Boolean {
         MODEL_PROMOTION_PENDING_WITHOUT_PREVIOUS -> {
             // The candidate may have reached the target, but there was no previous model.
             if (!target.exists()) !marker.exists() || marker.delete()
-            else runCatching { marker.writeText(MODEL_ACTIVATION_REJECTED); true }.getOrDefault(false)
+            else writeTextAtomically(marker, MODEL_ACTIVATION_REJECTED)
         }
         MODEL_ACTIVATION_REJECTED -> true
         else -> {
@@ -194,7 +215,7 @@ internal fun promoteVerifiedModelFile(
 
     if (pendingAcceptance) {
         val pendingState = if (hadPrevious) MODEL_PROMOTION_PENDING_WITH_PREVIOUS else MODEL_PROMOTION_PENDING_WITHOUT_PREVIOUS
-        val written = runCatching { marker.writeText(pendingState); marker.readText() == pendingState }.getOrDefault(false)
+        val written = writeTextAtomically(marker, pendingState) && marker.readTextOrNull() == pendingState
         if (!written) {
             if (marker.exists() && !marker.delete()) return false
             return false
@@ -212,16 +233,14 @@ internal fun promoteVerifiedModelFile(
     }
 
     if (pendingAcceptance) {
-        val rejectedWritten = runCatching {
-            marker.writeText(MODEL_ACTIVATION_REJECTED)
-            marker.readText() == MODEL_ACTIVATION_REJECTED
-        }.getOrDefault(false)
+        val rejectedWritten = writeTextAtomically(marker, MODEL_ACTIVATION_REJECTED) &&
+            marker.readTextOrNull() == MODEL_ACTIVATION_REJECTED
         if (!rejectedWritten) {
             val candidateRemoved = target.delete()
-            val previousRestored = !hadPrevious || (candidateRemoved && backup.renameTo(target))
+            val previousRestored = if (hadPrevious) candidateRemoved && backup.renameTo(target) else candidateRemoved
             if (previousRestored) {
                 val recoveryState = if (hadPrevious) MODEL_PROMOTION_PENDING_WITH_PREVIOUS else MODEL_PROMOTION_PENDING_WITHOUT_PREVIOUS
-                runCatching { marker.writeText(recoveryState) }
+                writeTextAtomically(marker, recoveryState)
                 if (!marker.delete() && marker.exists()) return false
             }
             return false
@@ -428,7 +447,7 @@ class LocalDeviceProvider(
                         if (target.isFile && target.length() == STARTER_MODEL_SIZE_BYTES &&
                             sha256Hex(target).equals(STARTER_MODEL_SHA256, ignoreCase = true)
                         ) {
-                            LocalModelFileInfo(target.name, target.absolutePath, target.length())
+                            LocalModelFileInfo(target.name, target.absolutePath, target.length(), reusedAcceptedModel = true)
                         } else {
                             null
                         }
@@ -982,7 +1001,7 @@ class LocalDeviceProvider(
          */
         fun markModelActivationRejected(modelFile: File): Boolean = runCatching {
             require(isSupportedModelFileName(modelFile.name))
-            File(modelFile.absolutePath + MODEL_ACTIVATION_REJECTED_SUFFIX).writeText("activation rejected")
+            writeTextAtomically(File(modelFile.absolutePath + MODEL_ACTIVATION_REJECTED_SUFFIX), MODEL_ACTIVATION_REJECTED)
             true
         }.getOrDefault(false)
 
