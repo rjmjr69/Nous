@@ -1,3 +1,39 @@
+# Build395 review follow-up — 2026-12-23
+
+**PR #280** · `fix/build395-review-findings` · code/test checkpoint `6fa9bbee2d3c4110a06a6c65bb073ca67c688049`
+**Base:** `main` at `40a2357c6f42c8086fbd89515502a6fa19c1250c` · **ahead/behind:** 505 / 0
+**Status:** targeted review fixes committed; exact-head validation is running. PR #280 remains blocked from standalone merge because PR #210 is the required Build380/Jarvis integration parent.
+
+## Review findings and changes
+
+1. **Late model rollback race — fixed.** `rejectModelActivationAndRestorePrevious()` now requires the candidate's pending/rejected marker to still exist. It no longer synthesizes a new rejection marker after startup recovery or acceptance has consumed the marker. Added regressions for late cancellation after recovery and late cancellation after acceptance with backup cleanup interrupted.
+2. **Preview updater package mismatch — fixed.** Release preview assets are explicitly named `NOUS-Full-Test-...` / `NOUS-Lite-Test-...`. The updater matches test assets only to installed `.test` packages, and production packages cannot select those preview assets. Before opening Android's installer, the downloaded APK package identity must exactly match the installed application ID; an unreadable or mismatched APK is deleted and rejected.
+3. **Conversation resurrection finding — verified already fixed in current source.** `ConversationStore` tombstones deleted IDs for the store lifetime, rejects stale saves for tombstoned IDs, and has a regression that saves, deletes, then attempts a stale save and confirms file/index/load/search remain absent. No duplicate change was made.
+4. **CI acceptance contract — corrected.** The source-contract test expected the old updater test method name after the test was renamed for test-variant isolation. Updated it to assert the new updater tests, package-identity check, test-only release asset names, rollback guard and deleted-ID tombstone coverage.
+
+## Commits
+
+- `102e09811f18677b2f8d9c0f3534190ed56f1345` — prevent late rollback from rejecting restored model
+- `0dc0a4e78d8b20c221c4da3f6a0447d0c8d02c7d` — late rollback/accepted-model regression tests
+- `bdfbf26ea02b049ee7882e0cc7acf4b94f01327b` — updater test-variant and package-identity enforcement
+- `98100ac953e9dc8779cb9e574e227b71b88a2efc` — updater regression tests
+- `0cb91f897a5f9cc785753e530175280d84b0cf3c` — test-preview release asset naming
+- `6fa9bbee2d3c4110a06a6c65bb073ca67c688049` — update CI acceptance contract for the new safeguards
+
+## Exact-head checks on `6fa9bbee2d3c4110a06a6c65bb073ca67c688049`
+
+- Docs hygiene `51425324685`, job `158904082116`: passed.
+- Agent continuity `51425324705`, job `158904081921`: passed.
+- Release workflow validation `51425324723`, job `158904082186`: running.
+- Android Full/Lite `51425324682`, job `158904082496`: running.
+- Process-death/no-replay `51425324733`, job `158904132773`: running.
+
+The preceding Android run `51425081604` on `0cb91f8` failed before Gradle compilation because the Python acceptance contract still expected the old test method name. The exact assertion was updated in `6fa9bbee`; that failure is superseded and is not evidence of a Kotlin test or APK failure. Do not carry earlier green checks forward to a different head.
+
+No merge, owner-signed APK, or physical-device acceptance is claimed. Preserve Build380/381 and keep PR #280 separate until PR #210 completes its exact-head validation/review and the approved selective integration route is ready.
+
+---
+
 ## 2026-12-23 — imported conversation UUIDs canonicalized
 
 PR #280 now normalizes imported UUIDs (trim + Locale.ROOT lowercase), checks index/allocation/tombstone collisions case-insensitively, and respects the owner-data gate before index reads. A regression covers uppercase/whitespace input and duplicate canonical IDs. Source/test checkpoint: `a7b0f8c894b628b045e935e6482cdff1f28dd64c`. Prior CI on `1e464fade4223ec260fa0616d83a7ca1c3b3b59b` is superseded; fresh exact-head validation is required.
