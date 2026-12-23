@@ -73,3 +73,15 @@ The ChatTopBar response-mode selection is now persisted in `aether_settings/rout
 - Code checkpoint: `4a208d8ae40d336988b0c8b831c9b62fcac58bb1` (359 commits ahead / 0 behind parent #210 `09c080aea67ea1e99583a69de0a1eb504e3c67a0`).
 - Previous exact-head run set on `2d42dfd9666a769ed738cdc76ef26907cc2cb06e` is superseded by this source change. Fresh Full/Lite, process-death/no-replay, docs hygiene, continuity and release validation are required on the new head.
 - Validation mirror PR #307 now points to the same commit `4a208d8ae40d336988b0c8b831c9b62fcac58bb1`; it remains validation-only and must never be merged.
+
+
+## ChatTopBar source repair — 2026-12-23
+
+A current-head source audit found the response-mode overflow-menu edit had left an orphaned `Column(` token, retained unused `showRoutingOptions`/close-menu state, and referenced `showResponseModeOptions` without declaring it. This is a Kotlin source defect, not a cosmetic issue.
+
+- Removed the orphaned `Column(` and obsolete routing-menu state.
+- Declared `showResponseModeOptions` as Compose state beside the text-size expansion state.
+- Consolidated dismissal so it closes the menu and resets both expandable groups.
+- Kept the compact overflow-menu interaction, Smart / Free Only / Fastest / Reasoning choices, selected-state semantics, persisted routing-mode callback, response-only text scaling, and reduced-motion Aether Sigil behavior.
+
+Fix commit: `eb6dfe7a86ae416a9205fcb5f97fe92f31c82f4f`. The validation-only mirror PR #307 was fast-forwarded to the same SHA. Exact-head Android Full/Lite and A2A process-death validation are still running; no compile/test pass is claimed until those workflows finish.
