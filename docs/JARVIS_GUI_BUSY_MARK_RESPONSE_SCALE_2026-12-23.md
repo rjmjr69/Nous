@@ -34,3 +34,9 @@ The shared scale is applied to assistant response text. Existing per-message pin
 A second read-only pass verified that the shared preference is loaded from `aether_settings/response_text_scale`, normalized on startup, persisted on every change, and kept separate from the app-wide appearance scale. The assistant response renderer multiplies the shared scale by the existing per-message pinch scale; user-authored messages use the unmodified font scale. Pinch updates use the same bounded policy and double-tap resets only the per-message factor.
 
 Added explicit policy coverage for pinch zoom bounds, invalid zoom factors, and multiplication with the shared preference. Code/test checkpoint: `89f1ccafad3ab8b3e604a47e8c3a0ddd4c0eadf6`. Any earlier CI run on `535969e5ddf03b6b6b0ef95e92b716831aeaf431` is now superseded for this test addition; exact-head validation must be repeated.
+
+## Follow-up — shared scale restricted to assistant replies
+
+A final UI audit found that the persisted shared "Response text" preference was being passed to every chat bubble, including user-authored messages. The preference now applies only to assistant replies through `ChatScreenPolicy.sharedScaleForMessage`; user messages retain their normal base size. Existing per-message pinch zoom remains independent. Added policy tests for assistant-only scaling and invalid stored values.
+
+Code checkpoints: policy helper and test additions precede the MainActivity wiring commit `0903215926c631d92e7e65f3940753d290fef701`. Exact-head CI on the previous source head is superseded; rerun Full/Lite and all supporting gates after docs sync.
