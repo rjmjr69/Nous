@@ -11295,18 +11295,12 @@ private fun NousBusyMark(isActive: Boolean) {
 private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,responseTextScale:Float=1f,onSetResponseTextScale:(Float)->Unit={},routingMode:String="auto",onSelectRoutingMode:(String)->Unit={},onNewChat:()->Unit,onHistory:()->Unit,onNavigateTab:(String)->Unit,onSettings:()->Unit,onCopyChat:()->Unit,onExport:()->Unit,onLock:()->Unit={},onGrantGuest:()->Unit={},onToggleExpand:()->Unit) {
     val ui = LocalNousUi.current
     var menu by remember { mutableStateOf(false) }
-    var showRoutingOptions by remember { mutableStateOf(false) }
+    var showResponseModeOptions by remember { mutableStateOf(false) }
     var showTextSizeOptions by remember { mutableStateOf(false) }
-    fun closeMenu() {
-        menu = false
-        showRoutingOptions = false
-        showTextSizeOptions = false
-    }
-    Column(
     fun dismissMenu() {
         menu = false
-        showTextSizeOptions = false
         showResponseModeOptions = false
+        showTextSizeOptions = false
     }
     val responseModeLabel = com.aetherai.app.data.ChatScreenPolicy.routingModeLabel(routingMode)
     val barShape = RoundedCornerShape(22.dp)
