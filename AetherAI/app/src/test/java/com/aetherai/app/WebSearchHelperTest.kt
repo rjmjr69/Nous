@@ -392,4 +392,52 @@ class WebSearchHelperTest {
         assertFalse(result.text.contains("b"))
     }
 
+
+    @Test
+    fun metadataDescriptionUsesRecognizedPropertyWhenNameIsUnrecognized() {
+        val html = "<meta name='other' property='og:description' content='Page summary'><p>visible</p>"
+        assertTrue(WebSearchHelper.htmlToReadableText(html).contains("Summary: Page summary"))
+    }
+
+    @Test
+    fun metadataSkipsSelfClosingActiveTagThroughMatchingClose() {
+        val html = "<script/><meta name='description' content='hidden'></script><p>visible</p>"
+        val result = WebSearchHelper.htmlToReadableText(html)
+        assertFalse(result.contains("hidden"))
+        assertFalse(result.contains("Summary:"))
+        assertTrue(result.contains("visible"))
+    }
+
+    @Test
+    fun metadataContinuesAfterUnpairedSelfClosingActiveTag() {
+        val html = "<script/><meta name='description' content='visible summary'><p>visible</p>"
+        val result = WebSearchHelper.htmlToReadableText(html)
+        assertTrue(result.contains("Summary: visible summary"))
+        assertTrue(result.contains("visible"))
+    }
+
+    @Test
+    fun repeatedSelfClosingActiveTagsWithoutPartnersStayWithinLinearTimeBudget() {
+        val paired = buildString {
+            repeat(2_000) { append("<script/><script>hidden()</script>") }
+            repeat(2_000) { append("<style/><style>.hidden{}</style>") }
+            repeat(2_000) { append("<noscript/><noscript>fallback()</noscript>") }
+        }
+        val unpaired = "<script/>".repeat(4_000) + "<style/>".repeat(4_000) + "<noscript/>".repeat(4_000)
+        val started = System.nanoTime()
+        val result = WebSearchHelper.htmlToReadableText(paired + unpaired + "<p>visible</p>")
+        val elapsedMs = (System.nanoTime() - started) / 1_000_000
+        assertTrue(result.contains("visible"))
+        assertFalse(result.contains("hidden"))
+        assertTrue("Parser exceeded 2s budget: ${elapsedMs}ms", elapsedMs < 2_000)
+    }
+
+    @Test
+    fun outputEllipsisNeverExceedsRequestedCharacterLimit() {
+        val result = WebSearchHelper.htmlToReadableTextWithStatus("<p>${"x".repeat(100)}</p>", maxChars = 10)
+        assertTrue(result.outputTruncated)
+        assertTrue(result.text.length <= 10)
+        assertTrue(result.text.endsWith("…"))
+    }
+
 }
