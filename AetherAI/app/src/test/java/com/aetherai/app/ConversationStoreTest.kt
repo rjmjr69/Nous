@@ -9,8 +9,12 @@ import java.util.Base64
 
 class ConversationStoreTest {
     @get:Rule val tmp = TemporaryFolder()
-    private fun store(root: java.io.File = tmp.root, gate: () -> Boolean = { true }) =
-        ConversationStore(root, gate, TestConversationCipher())
+    private fun store(
+        root: java.io.File = tmp.root,
+        gate: () -> Boolean = { true },
+        cipher: ConversationCipher = TestConversationCipher(),
+        deleteFile: (java.io.File) -> Boolean = { it.delete() }
+    ) = ConversationStore(root, gate, cipher, deleteFile)
 
     @Test fun conversationSwitchAbortsWhenActiveSaveFails() {
         assertTrue(ConversationSwitchPolicy.shouldAbortAfterSave(saveSucceeded = false, storeError = null))
@@ -52,6 +56,44 @@ class ConversationStoreTest {
         assertTrue("deleted ID must not be loadable", store.load(id).isEmpty())
         assertTrue("deleted ID must not appear in search", store.search("private transcript").isEmpty())
         assertTrue("index file remains present and readable", indexFile.exists())
+    }
+
+    @Test fun deleteFailureRestoresIndexAndKeepsTranscriptReadable() {
+        val store = store(deleteFile = { false })
+        val id = store.newId()
+        val transcript = listOf(ChatMessage(text = "Keep this transcript", fromUser = true))
+        store.save(id, transcript)
+
+        val failure = runCatching { store.delete(id) }.exceptionOrNull()
+        assertNotNull("file deletion failure must be reported", failure)
+        assertTrue(failure!!.message.orEmpty().contains("could not be deleted"))
+        assertEquals(id, store.list().single().id)
+        assertEquals("Keep this transcript", store.load(id).single().text)
+    }
+
+    @Test fun indexWriteFailureDoesNotTombstoneOrPretendDeletionSucceeded() {
+        val delegate = TestConversationCipher()
+        var failIndexWrites = false
+        val cipher = object : ConversationCipher {
+            override fun encrypt(plaintext: String, purpose: String): String {
+                if (failIndexWrites && purpose == "conversation_index_v1") {
+                    throw IllegalStateException("simulated index write failure")
+                }
+                return delegate.encrypt(plaintext, purpose)
+            }
+            override fun decrypt(ciphertext: String, purpose: String): String =
+                delegate.decrypt(ciphertext, purpose)
+        }
+        val store = store(cipher = cipher)
+        val id = store.newId()
+        store.save(id, listOf(ChatMessage(text = "Preserve on failure", fromUser = true)))
+        failIndexWrites = true
+
+        val failure = runCatching { store.delete(id) }.exceptionOrNull()
+        assertNotNull("index write failure must be reported", failure)
+        assertTrue(failure!!.message.orEmpty().contains("simulated index write failure"))
+        assertEquals(id, store.list().single().id)
+        assertEquals("Preserve on failure", store.load(id).single().text)
     }
 
     @Test fun newlyAllocatedConversationIdCanStillBeSaved() {
