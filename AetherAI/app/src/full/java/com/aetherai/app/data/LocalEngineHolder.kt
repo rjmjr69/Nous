@@ -287,6 +287,10 @@ object LocalEngineHolder {
                     if (initialized) runCatching { engine?.close() }
                     throw error
                 } catch (error: Throwable) {
+                    // initialize() is blocking and may throw after its caller was cancelled.
+                    // Re-check cancellation before trying another backend so cancellation is
+                    // never converted into a provider failure or a second native init attempt.
+                    currentCoroutineContext().ensureActive()
                     // LiteRT-LM documents that an Engine whose initialize() threw must not
                     // be closed; retain the failure and move to the next backend candidate.
                     lastError = error
