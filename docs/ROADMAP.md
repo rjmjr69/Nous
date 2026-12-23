@@ -1,3 +1,9 @@
+## 2026-12-23 — parent/child integration checkpoint
+
+PR #210 remains the protected Build380 parent integration branch; its current-head Android, process-death, docs and continuity checks passed. The owner-tested Build380 APK signing certificate differs from current CI debug artifacts, so no replacement install is safe. PR #283 GUI and PR #280 Build395 changes remain in exact-head validation; PR #306 parser checks are green with 901 Full + 901 Lite tests and the 8,000-script performance guard; PR #301 cache work remains draft pending owner decision; PR #305 task-cache experiment is closed as inconclusive. See [active handoff](ACTIVE_HANDOFF.md).
+
+---
+
 ## 2026-12-23 — shared response scale limited to assistant replies
 
 Final GUI audit found the shared "Response text" preference was also scaling user-authored bubbles. It now applies only to assistant messages; user messages retain normal base scale, while per-message pinch zoom remains independent. Added policy tests. MainActivity wiring commit: `0903215926c631d92e7e65f3940753d290fef701`. Exact-head validation must be rerun after docs sync.
@@ -808,3 +814,11 @@ Added [N8N_JARVIS_INTEGRATION_EVALUATION_2026-12-21.md](N8N_JARVIS_INTEGRATION_E
 ## 2026-12-21 — Existing MCP client inventory correction
 
 Verified that PR #283 already contains the official Kotlin MCP SDK 0.16.0, McpSdkConnectorClient and StreamableHttpClientTransport. The existing client supports Bearer auth, HTTPS validation, DNS address validation/pinning, redirects disabled and bounded transport timeouts. Context7/Penpot have host-authored read-only profiles; generic MCP servers are discovery-only and arbitrary tool invocation is explicitly rejected. Therefore n8n must not add another MCP client library. If a live n8n workflow-level MCP endpoint passes testing, add a host-authored n8n profile to the existing connector boundary with fixed tool/workflow allowlists, typed bounded schemas and the existing NOUS owner-approval/journal controls. Live n8n compatibility remains untested due to the unavailable runtime environment.
+
+
+## 2026-12-23 — GUI and Build395 review update
+
+- Jarvis GUI automated Full/Lite build passed on source `4fa7eb11cad48c2a8a830579dd63c1664323dc26` (PR #283 `51225782197`; mirror #307 `51225790117`); mirror process-death/docs/continuity/release gates passed. Device acceptance/signing continuity remain pending.
+- Build395 #280 remains in validation; new delete-failure semantics and native engine lifecycle tests are required before acceptance.
+- Parent #210 process-death passed; Full/Lite remains running. Parser #306 source acceptance remains green; docs-only head validation is running.
+- Preserve Build380; no merge, main change or replacement install without explicit owner approval.
