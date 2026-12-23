@@ -8,7 +8,7 @@ Provide independent design and usability critique for the actual NOUS Android in
 
 ## Review scope
 
-The owner may provide selected screenshots, a sanitized UI description, or limited source excerpts. Do not infer unseen implementation details or claim that a prototype has been integrated into the Android app.
+The owner may provide a sanitized written UI description or limited source excerpts. Screenshots are not permitted under the current external-review data policy. Do not infer unseen implementation details or claim that a prototype has been integrated into the Android app.
 
 Evaluate:
 - Chat hierarchy, composer reachability, message readability and navigation clarity.
