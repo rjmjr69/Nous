@@ -61,6 +61,7 @@ internal fun interface LocalEngineNativeEngineFactory {
 private class LiteRtLocalEngineNativeEngine(config: LocalEngineNativeConfig) : LocalEngineNativeEngine {
     private val engine = Engine(
         EngineConfig(
+            // Respect each model artifact's declared KV-cache metadata; do not apply a global maxNumTokens override.
             modelPath = config.modelPath,
             backend = when (config.backend) {
                 LocalEngineBackendKind.NPU -> Backend.NPU(nativeLibraryDir = config.nativeLibraryDir.orEmpty())
