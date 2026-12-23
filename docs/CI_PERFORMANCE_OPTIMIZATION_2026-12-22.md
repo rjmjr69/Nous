@@ -52,3 +52,14 @@ Both runs report `GRADLE_BUILD_ACTION_CACHE_RESTORED=true` and cache hits for Gr
 **Conclusion:** the dependency cache is demonstrably restored and eliminates observed dependency downloads in these warm runs, but end-to-end build-time improvement is not established. Both runs invoked the same 201 tasks and had zero `FROM-CACHE` task outcomes. Do not claim a percentage speedup or merge this PR on performance grounds alone.
 
 A separate experiment, PR #305, enables `org.gradle.caching=true` without changing parallelism or worker limits to test task-output reuse. Keep configuration cache and parallelism as separate experiments. The current PR #301 change remains limited to dependency/User Home caching.
+
+## Exact-head cache evidence and decision — 2026-12-23
+
+PR #301 head `eb9d039942d5693635822a6d62af35f2ddf8b10c` passed Android CI `51207271812`, docs hygiene `51207271715` and continuity `51207271600`.
+
+Two same-head warm samples:
+- `51198444824`: 12m26s.
+- `51198412112` rerun: 15m23s.
+- Both restored Gradle User Home cache (12 restore indicators), observed 201 tasks, 9 UP-TO-DATE, 0 FROM-CACHE and zero dependency downloads.
+
+This proves dependency-cache restoration and avoided dependency downloads; it does not prove end-to-end speedup. No controlled cold-cache baseline exists and runner load varies. Separate task-output cache experiment PR #305 is closed as inconclusive (9m43s then 16m06s despite 21 FROM-CACHE hits). Do not import `org.gradle.caching=true` from #305. Keep PR #301 Draft pending owner decision whether dependency-cache restoration/reproducibility alone justifies maintenance. No speedup percentage is claimed.
