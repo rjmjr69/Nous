@@ -1,3 +1,17 @@
+# Current Build395 activation-marker checkpoint — 2026-12-23
+
+**PR #280:** latest source/test fixes are committed on `fix/build395-review-findings`. The previous validation mirror #304 run `51206683614` reached Full unit tests and reported six failures in `LocalDeviceProviderTest`. Root cause: `android.system.Os.rename` did not replace an existing marker in the Robolectric test environment as expected, leaving the pending marker unchanged. Additionally, `markModelActivationRejected` ignored the writer's Boolean result and could report success without a rejection marker. The correction uses synced temp files plus Java NIO `Files.move(ATOMIC_MOVE, REPLACE_EXISTING)` and propagates marker-write failure. Added regression tests cover unreadable markers and failed publication. Details: [BUILD395_REVIEW_REMEDIATION_2026-12-22.md](BUILD395_REVIEW_REMEDIATION_2026-12-22.md).
+
+**Validation:** PR #304 run `51206683614` is failed on the previous head; six tests failed. Process-death run `51206683653` was still running on that previous head. The corrected code has not yet been validated. Fresh exact-head Full/Lite, lint, R8, APK assembly/size, SBOM/OSV, process-death/model-promotion recovery, docs hygiene and continuity are pending. Prior green run `50868008886` is stale. Fresh CodeRabbit review remains pending; 8 prior inline threads remain unresolved and no approval is recorded.
+
+**Integration prerequisite:** PR #210 current head `db800de067c2780aba269f62aed76cf743331ddf` has exact-head Android CI `50910356511`, process-death `50910356546`, docs `50910362618`, continuity `50910356638` all successful; OSV result empty. Its Build380 artifacts are debug-only, not an install candidate. Independent human approval remains outstanding. PR #280 must not merge directly to main; after PR #210 owner approval, selectively port/rebase Build395 into the integration path and validate combined source.
+
+**Preservation:** keep the owner's working Build380 installation and signing identity intact. Do not install unverified APKs.
+
+**Next action:** refresh validation PR #304 with the latest marker writer and tests, then rerun exact-head validation.
+
+---
+
 # Current Build395 validation checkpoint — 2026-12-23
 
 **PR #280:** `fix/build395-review-findings`; latest source repair commit `e08802b9e785252708f19e73b6f2b5b8392ca61a`. The previous exact-head validation mirror #304 failed before tests: Android CI `51204961810` reported two Kotlin nullable-to-non-null assignment errors in `MainActivity.kt` lines 10595 and 10636. Process-death `51204961734` booted the emulator but hit the same compile error; it is not an emulator/ADB failure. The two assignments now use `.orEmpty()`. Full details are in [BUILD395_REVIEW_REMEDIATION_2026-12-22.md](BUILD395_REVIEW_REMEDIATION_2026-12-22.md).
