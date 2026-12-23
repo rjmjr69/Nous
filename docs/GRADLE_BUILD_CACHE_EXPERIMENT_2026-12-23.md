@@ -27,3 +27,14 @@ This isolated experiment enables Gradle's local build cache while leaving parall
 - PR #301 run 51198444824: 12m26s, cache restored, 201 tasks invoked, 9 UP-TO-DATE, 0 FROM-CACHE.
 - PR #301 same-head rerun 51198412112: 15m23s, cache restored, 201 tasks invoked, 9 UP-TO-DATE, 0 FROM-CACHE.
 - The two warm timings differ by 2m57s; no cold-cache baseline exists. The earlier PR #280 21m48s run is not a controlled comparison because its source tree is materially larger.
+
+
+## First task-cache run — 2026-12-23
+
+- Exact-head Android CI run: `51207214678` — success.
+- Gradle duration: `9m43s`.
+- Gradle User Home/dependency cache restored: yes (`GRADLE_BUILD_ACTION_CACHE_RESTORED=true`).
+- Tasks invoked: 201; `FROM-CACHE`: 21; `UP-TO-DATE`: 9; `NO-SOURCE`: 8; dependency downloads: 0.
+- Full/Lite tests, lint, APK assembly, R8, SBOM/OSV and other workflow gates completed successfully.
+
+This is promising: compared with the two dependency-cache-only warm runs (12m26s and 15m23s), this run was faster and demonstrated 21 task-output cache hits. It is still only one task-cache-enabled sample and runner load is uncontrolled. A second same-input run is required before claiming repeatable improvement. The second run is triggered by an inert marker outside the Gradle project; no build inputs or product code change.
