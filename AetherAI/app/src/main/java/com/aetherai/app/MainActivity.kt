@@ -6676,7 +6676,10 @@ private fun NousApp(
                 ChatTopBar(title=currentChatTitle, hasMessages=messages.isNotEmpty(), isExpanded=chatFocusMode,
                     responseTextScale = responseTextScale,
                     onSetResponseTextScale = { updateResponseTextScale(it) },
-                    routingMode = routingMode,
+                    routingMode = com.aetherai.app.data.ChatScreenPolicy.effectiveRoutingMode(
+                        selectedMode = routingMode,
+                        freeOnlyMode = freeOnlyMode
+                    ),
                     onSelectRoutingMode = { modeKey ->
                         routingMode = com.aetherai.app.data.ChatScreenPolicy.normalizeRoutingMode(modeKey)
                         when (routingMode) {
