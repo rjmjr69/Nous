@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T22:35:09Z",
+  "updated_at_utc": "2026-12-23T22:38:01Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -43,7 +43,7 @@
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "main_is_ancestor": true,
     "purpose": "Build380 keyless-first foundation, universal capability catalog, Full/Lite local model download/activation and integrated Jarvis base.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
+    "status": "INTEGRATION_CANDIDATE_CI_PASSED_ARTIFACTS_AVAILABLE_REVIEW_PENDING",
     "ahead_behind": {
       "ahead": 663,
       "behind": 0
@@ -51,7 +51,7 @@
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly and supply-chain gates",
-        "status": "in_progress",
+        "status": "success",
         "head_sha": "b981df741be7a544c9dcabe3ad1aa1430961b79e",
         "run_id": "51451341973"
       },
@@ -86,7 +86,80 @@
       "Preserve owner-tested Build380 installation and signing state.",
       "After parent integration, sync #283 and selectively port #280/#306; do not merge divergent histories wholesale.",
       "Galaxy S23 physical-device acceptance remains separate."
-    ]
+    ],
+    "artifacts": {
+      "artifact_class": "DEBUG_TEST_ONLY",
+      "source_commit": "b4a651e4cd62ed3ce0c5072ada4214d73ae61e3a",
+      "workflow_run_id": "51451341973",
+      "artifacts": [
+        {
+          "id": "17712824132",
+          "name": "nous-source-build-full-lite-apks-run-5364",
+          "purpose": "Full/Lite debug APK archive"
+        },
+        {
+          "id": "17714790319",
+          "name": "nous-source-build-diagnostics-run-5364",
+          "purpose": "APK metadata, sizes, test reports, R8 mappings, SBOM and supply-chain evidence"
+        },
+        {
+          "id": "17713677552",
+          "name": "nous-supply-chain-evidence-run-5364",
+          "purpose": "SHA256SUMS and CycloneDX evidence"
+        },
+        {
+          "id": "17712953904",
+          "name": "nous-source-archive-run-5364",
+          "purpose": "Exact source archive"
+        }
+      ],
+      "tests": {
+        "full": {
+          "passed": 1157,
+          "failed": 0
+        },
+        "lite": {
+          "passed": 1148,
+          "failed": 0
+        }
+      },
+      "apks": [
+        {
+          "variant": "Full debug",
+          "package_id": "com.aetherai.app.test",
+          "size_bytes": 31487750,
+          "sha256": "2faef2d9cc544dfcd67bb677342e049337264c107f3ebf709079f73621065539"
+        },
+        {
+          "variant": "Lite debug",
+          "package_id": "com.aetherai.app.lite.test",
+          "size_bytes": 10889566,
+          "sha256": "43c0b95d7013dfc9a5a527b7f735dea3be0932a1af19138b056b05d9573e4d57"
+        }
+      ],
+      "version_code": 395,
+      "version_name": "1.10.341",
+      "min_sdk": 26,
+      "target_sdk": 37,
+      "release_sizes": {
+        "full": {
+          "bytes": 25485909,
+          "budget_bytes": 33554432
+        },
+        "lite": {
+          "bytes": 4953273,
+          "budget_bytes": 16777216
+        }
+      },
+      "sbom": {
+        "format": "CycloneDX",
+        "version": "1.6",
+        "components": 318
+      },
+      "osv_findings": 0,
+      "release_attestation": "deferred_until_production_signing",
+      "production_release_signed": false
+    }
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -283,12 +356,12 @@
       ],
       "owner_gates": [
         "Do not rewrite GUI code to satisfy #307's stale-main test failures.",
-        "Wait for #210 exact-head artifacts, then sync 14 parent commits into #283.",
+        "Parent #210 has passed Full/Lite CI and produced verified debug/test artifacts; synchronize with current parent after review, then rerun all exact combined-tree gates.",
         "Run Full/Lite, lint, R8, APK assembly, process-death, Docs and Continuity on the combined tree.",
         "Preserve response-mode nested controls, response-only pinch zoom, reduced-motion BusyMark, original no-ring Aether Seed sigil and A2A owner-approval/DNS/journal safeguards.",
         "Obtain fresh independent review and owner approval."
       ],
-      "next": "After #210 passes artifact verification, synchronize with its current head and validate the combined Jarvis tree on its intended parent."
+      "next": "After #210's exact-head CI/artifact pass, obtain the read-only review result, sync the 14 parent commits, then validate the combined Jarvis tree. Do not rewrite GUI code for the wrong-base mirror."
     },
     {
       "pr": 307,
@@ -550,7 +623,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Finish PR #210 exact-head R8, Full/Lite APK assembly, SBOM/OSV and artifact verification; obtain fresh independent review and owner approval. Then sync Jarvis PR #283 to the current parent and validate the combined tree. Continue #280 and #306 CI/reviews in parallel, but selectively port their verified changes after parent integration; never merge their divergent histories wholesale.",
+  "next_action": "Obtain fresh independent review and owner approval for PR #210; its exact-head Build395 CI and debug/test artifacts are verified. Then synchronize Jarvis PR #283 to current parent b981df7 and run combined exact-head validation. Continue #280 and #306 CI/reviews in parallel; after parent integration, selectively port their verified changes without merging divergent histories wholesale.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -608,13 +681,14 @@
     }
   },
   "last_completed": {
-    "action": "Reconciled latest owner handoffs and corrected the validation-base diagnosis: #210 is the parent integration candidate; #283's nine-test failure belongs to wrong-base mirror #307; #280/#306 are selective-port branches.",
+    "action": "PR #210 exact-head Build395 Android CI passed; Full/Lite test reports, APKs, diagnostics and supply-chain evidence downloaded and inspected.",
     "evidence": [
-      "PR #210 head b981df741be7a544c9dcabe3ad1aa1430961b79e: Full/Lite unit tests and lint completed; R8/APK assembly still in progress in run 51451341973; process-death 51451341979, Docs 51451341967, Continuity 51451341970 and release validation 51451341975 passed.",
-      "PR #283 head 72ab7567284d49b92abeca9f4668f6ac689d54dc is 383 ahead and 14 behind #210. The nine-test failure run 51449924217 was on validation mirror #307 against main, not on the intended #210 parent. Owner handoff says do not rewrite GUI to compensate; sync after #210 artifact validation.",
-      "PR #306 source blobs WebSearchHelper.kt and DocumentExtractor.kt and DocumentExtractorTest.kt match #210 exactly. WebSearchHelperTest has 45 test methods on #306 versus 44 on #210; the unique test covers strict output-limit ellipsis.",
-      "PR #280 code checkpoint 181e7da51fc39c0b43c7f6b7a023646ecf681e49; current docs ledger head 27ba37f497d421c52cd449508c1f90abc75b8c4f. Exact Android 51452842517 and process-death 51452842544 still in progress; Docs 51452842502, Continuity 51452842816 and release validation 51452842488 passed.",
-      "PR #306 exact head 48e8a4bb7d8d8fff38a4b6464a14ed60b267c318; Android 51452634191 in progress; Docs 51452634264 and Continuity 51452634164 passed."
+      "Run 51451341973 completed success on PR head b981df741be7a544c9dcabe3ad1aa1430961b79e; merge ref b4a651e4cd62ed3ce0c5072ada4214d73ae61e3a.",
+      "Full tests 1,157 passed/0 failed; Lite tests 1,148 passed/0 failed; Full/Lite lint, R8, debug APK assembly, ephemeral-signed release assembly, size budgets and SBOM generation passed.",
+      "Full debug package com.aetherai.app.test 31,487,750 bytes SHA-256 2faef2d9cc544dfcd67bb677342e049337264c107f3ebf709079f73621065539; Lite debug package com.aetherai.app.lite.test 10,889,566 bytes SHA-256 43c0b95d7013dfc9a5a527b7f735dea3be0932a1af19138b056b05d9573e4d57.",
+      "Build versionCode 395, versionName 1.10.341; Full release size 25,485,909/33,554,432 bytes; Lite release size 4,953,273/16,777,216 bytes. Release APKs are not exported or production-signed.",
+      "CycloneDX 1.6 SBOM has 318 components; OSV findings 0; release attestations deferred until production signing. Asset optimization saved 454,873 bytes losslessly.",
+      "Process-death run 51451341979 passed; Docs 51451341967, Continuity 51451341970 and release validation 51451341975 passed. PR remains open/blocked with no submitted approval."
     ]
   },
   "mainline_validation": {
@@ -1724,10 +1798,17 @@
       "job_ids": [
         "158993286418"
       ],
-      "status": "in_progress",
+      "status": "success",
       "started_at": "2026-12-23T22:17:14Z",
-      "last_checked_at": "2026-12-23T22:31:27Z",
-      "next_action": "Finish Full/Lite validation for parent PR #210; do not merge its Jarvis child until synced."
+      "last_checked_at": "2026-12-23T22:38:01Z",
+      "next_action": "CI passed and artifacts verified. Obtain fresh independent review/owner approval; then sync #283 and selectively port #280/#306.",
+      "completed_at": "2026-12-23T22:36:19Z",
+      "artifact_ids": [
+        "17712824132",
+        "17714790319",
+        "17713677552",
+        "17712953904"
+      ]
     },
     {
       "kind": "github_actions",
