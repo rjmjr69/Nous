@@ -127,6 +127,18 @@ password="$password"
     }
 
     @Test
+    fun redactsVeryLongQuotedAuthorizationValuesWithoutRegexRecursion() {
+        val token = "t".repeat(4_096)
+        val safe = DiagnosticExportRedactor.redact(
+            """Authorization: "Token $token"
+{"authorization":"Bearer $token"}"""
+        )
+        assertFalse(safe.contains(token))
+        assertTrue(safe.contains("Authorization: \"[REDACTED]\""))
+        assertTrue(safe.contains("\"authorization\":\"[REDACTED]\""))
+    }
+
+    @Test
     fun enforcesTotalExportLimitAndMarksTruncation() {
         val safe = DiagnosticExportRedactor.redact("x".repeat(200), maxChars = 80)
         assertEquals(80, safe.length)
