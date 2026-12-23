@@ -16,4 +16,10 @@ class BusyMarkMotionPolicyTest {
         assertTrue(BusyMarkMotionPolicy.shouldAnimate(true, true))
         assertFalse(BusyMarkMotionPolicy.shouldAnimate(true, false))
     }
+
+    @Test
+    fun topBarSigilIsStaticWhenSystemAnimationsAreDisabled() {
+        assertTrue(BusyMarkMotionPolicy.shouldAnimateSigil(true))
+        assertFalse(BusyMarkMotionPolicy.shouldAnimateSigil(false))
+    }
 }
