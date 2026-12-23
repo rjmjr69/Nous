@@ -1,4 +1,17 @@
 
+## 2026-12-23 follow-up — canonical imported UUID handling
+
+A final security review found that UUID validation intentionally accepts upper-case hexadecimal and trims whitespace, while the file-path and encryption-purpose helpers preserve different portions of the raw identifier. Without canonicalization, an uppercase/whitespace-padded backup UUID could be treated as distinct from the same lower-case indexed UUID.
+
+Repair on PR #280:
+- `ConversationStore.newId(preferredId)` now trims and lowercases the preferred UUID using `Locale.ROOT`, checks indexed/allocated/tombstoned IDs case-insensitively, and consults the owner-data gate before reading the encrypted index.
+- `SecureKeyVault.restoreAllConversationsDetailed` canonicalizes imported IDs before duplicate lookup and reservation.
+- Added a regression test for uppercase/whitespace normalization and case-insensitive collision avoidance.
+- This preserves the stale-save tombstone and explicit restore behavior; it does not weaken the ID allocation guard.
+
+Source/test checkpoint: `a7b0f8c894b628b045e935e6482cdff1f28dd64c`. All earlier CI runs on `1e464fade4223ec260fa0616d83a7ca1c3b3b59b` are superseded for this change; fresh exact-head validation is required.
+
+
 ## 2026-12-23 validation follow-up — test fixture allocation correction
 
 Fresh mirror run `51224248657` on product checkpoint `c1347cae51705e598acffba4b83f20bcb71afbcf` ran 995 Full tests and failed one assertion in `BackupRestoreReportTest.restoreOperationReportsImportsDuplicatesMalformedAndFailedSaves`: expected one imported conversation but observed two. The diagnostic XML shows the new tombstoned-restore regression passed. The actual issue was the older test fixture seeding its "existing duplicate" via `store.save(duplicateId, ...)` without first allocating that UUID. The new production guard correctly rejected that fixture write, so the subsequent backup restore was no longer a duplicate.
