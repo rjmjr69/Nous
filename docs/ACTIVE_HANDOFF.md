@@ -1,3 +1,11 @@
+# Current Jarvis GUI refinement checkpoint — 2026-12-23
+
+**PR #283:** implemented the runtime-aware NOUS busy mark and persistent response-text sizing on `feature/jarvis-connected-agent-ui-20261221`. Code/test checkpoint before this report: `0bd00cd33e84f5b2a3ae43b088824e9d02a09c95`. Busy mark pulses only for an active request when Android animations are enabled; otherwise it is static and accessible. Chat menu response sizing persists independently of global UI scale and composes with existing per-message pinch zoom/double-tap reset. Details: [JARVIS_GUI_BUSY_MARK_RESPONSE_SCALE_2026-12-23.md](JARVIS_GUI_BUSY_MARK_RESPONSE_SCALE_2026-12-23.md).
+
+**Validation:** exact-head Full/Lite, lint, R8/APK, responsive/accessibility, process-death, docs hygiene and continuity are pending after the final documentation/state update. Ancestor CI/artifacts do not validate this change. PR #283 remains stacked on PR #210; do not merge or change main. Build380/381 remain untouched.
+
+---
+
 # Current Jarvis GUI and update-manifest checkpoint — 2026-12-23
 
 **Product PR #283:** latest source/test correction `923a91a7d6194cb3652ea96a1253340876c54e17`. The latest prior validation PR #303 run `51206323650` completed 2,142 Full/Lite tests with zero failures, but lint failed because `AppUpdateManager.kt` used API-33 `InputStream.readNBytes` despite minSdk 26. Replaced it with a bounded API-26-compatible read loop that still reads at most 256 KiB + 1 and rejects oversized manifests. Added tests for limit-plus-one and short-input behavior. See [APP_UPDATE_MANIFEST_BOUNDED_READ_2026-12-23.md](APP_UPDATE_MANIFEST_BOUNDED_READ_2026-12-23.md).
