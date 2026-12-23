@@ -111,3 +111,15 @@ The remediation branch has not yet been validated at its final exact head. PR #2
 ## Next action
 
 Wait for PR #280's latest exact-head Full/Lite and process-death runs; inspect APK hashes/signers/SBOM/OSV and obtain independent review. PR #279 is now a superseded predecessor and must not be merged separately. Merge PR #280 to main only after every required gate passes.
+
+
+## 2026-12-23 — delete failure-path remediation
+
+Independent review found that the previous implementation ignored the return value of `File.delete()` and the MainActivity caller could clear the active transcript after a failed store operation. Remediation on current branch:
+- `ConversationStore.delete(id)` returns Boolean and throws on durable I/O failure.
+- The transcript index is updated under the store monitor; if transcript deletion fails, the old index is restored. If index persistence fails before the delete commit, the in-memory tombstone is removed and the original conversation remains accessible.
+- If rollback also fails, the tombstone remains in memory so the current process does not expose or save the conversation.
+- MainActivity clears the active transcript only on a confirmed `true` result.
+- Added fault-injection tests for file-delete failure and index-write failure.
+
+Current exact head `a7b20b494289bd322a70f28fff9bafbf85e7c66f`; fresh Full/Lite, process-death, docs, continuity and release checks queued as runs `51230047289`, `51230047120`, `51230047334`, `51230047118`, `51230047141`. The new Full native-engine lifecycle test seam remains outstanding; do not mark Build395 complete until those tests and exact-head gates pass.
