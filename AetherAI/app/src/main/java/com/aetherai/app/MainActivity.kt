@@ -2817,7 +2817,10 @@ private fun BehaviorSettingsSection(bindings: BehaviorSettingsBindings) {
                 Text("Free-Tier Only", color = OnInk, fontSize = 15.sp, fontWeight = FontWeight.Medium)
                 Text("Avoid paid models unless enabled below", color = Muted, fontSize = 13.sp)
             }
-            Switch(checked = freeOnlyMode, onCheckedChange = { freeOnlyMode = it })
+            Switch(checked = freeOnlyMode, onCheckedChange = {
+                freeOnlyMode = it
+                prefs.edit().putBoolean("free_only_mode", it).apply()
+            })
         }
 
         HorizontalDivider(color = Color(0xFF202B43))
