@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T02:23:02.708Z",
+  "updated_at_utc": "2026-12-23T02:34:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -3123,5 +3123,70 @@
       "head": "3e6ebde65c54ff431316520e38389d400a446a12",
       "status": "closed_inconclusive_no_merge"
     }
+  },
+  "latest_owner_instruction": "Continue Project NOUS autonomously; complete branches, update agent next-task instructions, report material milestones; do not idle while remote CI runs.",
+  "jarvis_gui_milestone": {
+    "product_pr": 283,
+    "product_head": "3bb820cda07c5bb3d3257e502303df76356100f8",
+    "tested_source": "4fa7eb11cad48c2a8a830579dd63c1664323dc26",
+    "android_run": 51225782197,
+    "mirror_pr": 307,
+    "mirror_head": "4fa7eb11cad48c2a8a830579dd63c1664323dc26",
+    "mirror_android_run": 51225790117,
+    "process_death_run": 51225790062,
+    "docs_run": 51225790085,
+    "continuity_run": 51225790050,
+    "release_identity_run": 51225790052,
+    "status": "FULL_LITE_CI_AND_AUTOMATED_GATES_PASSED_DEVICE_ACCEPTANCE_PENDING",
+    "artifact_ids": {
+      "product_diagnostics": 17618837471,
+      "product_release_apks": 17618787474,
+      "product_supply_chain": 17618363399,
+      "product_debug_apks": 17618128789,
+      "product_source": 17617969105,
+      "mirror_diagnostics": 17619531040,
+      "mirror_release_apks": 17618587965,
+      "mirror_supply_chain": 17619456106,
+      "mirror_debug_apks": 17618757593,
+      "mirror_source": 17620120040
+    },
+    "install_warning": "CI artifacts are debug/ephemeral-signed and do not match owner-tested Build380 signing; do not install over owner-tested app."
+  },
+  "build395_review_blockers": {
+    "pr": 280,
+    "head": "46ec1b946b6417d93a97de9c3e0db03abfea83f7",
+    "android_run": 51227516120,
+    "process_death_run": 51227516105,
+    "blockers": [
+      "ConversationStore.delete ignores file.delete result; writeIndex failure can still clear active UI; add explicit success/failure semantics and fault-injection tests.",
+      "Full LocalEngineHolder native lifecycle rewrite needs deterministic fake-based cancellation/unload/close tests."
+    ],
+    "status": "VALIDATION_RUNNING_REVIEW_BLOCKED"
+  },
+  "parent_integration": {
+    "pr": 210,
+    "head": "a2bddf99e75f6120f3f9a75a7e23832f84a17388",
+    "base": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+    "android_run": 51227550817,
+    "process_death_run": 51227550921,
+    "status": "PROCESS_DEATH_PASSED_ANDROID_CI_RUNNING"
+  },
+  "parser": {
+    "pr": 306,
+    "tested_source": "fac6463ed6db5462937d03cbe2b9b2aa4ed54e22",
+    "current_docs_head": "bd37706ac068e04b0e8d13e79a8e42ed4ea08355",
+    "android_run": 51227543869,
+    "status": "SOURCE_GATES_GREEN_CURRENT_DOCS_HEAD_CI_RUNNING"
+  },
+  "branch_reconciliation": {
+    "pr279_head": "559fc71d2a85ffe79b052fbe7bc86063b290c69b",
+    "pr280_head": "46ec1b946b6417d93a97de9c3e0db03abfea83f7",
+    "ahead": 169,
+    "behind": 8,
+    "shared_paths": 69,
+    "identical_patches": 41,
+    "different_patches": 28,
+    "first_run_prompt_and_model_guide_identical": true,
+    "status": "REMAINING_SEMANTIC_REVIEW_AND_PR280_BLOCKERS_PENDING"
   }
 }
