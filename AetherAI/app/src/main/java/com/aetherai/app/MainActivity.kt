@@ -3530,13 +3530,13 @@ private fun NousApp(
     val prefs = remember { context.getSharedPreferences("aether_settings", Context.MODE_PRIVATE) }
     var responseTextScale by rememberSaveable {
         mutableStateOf(
-            prefs.getFloat("response_text_scale", 1f)
-                .takeIf { it.isFinite() }
-                ?.coerceIn(0.8f, 2.4f) ?: 1f
+            com.aetherai.app.data.ChatScreenPolicy.normalizeResponseTextScale(
+                prefs.getFloat("response_text_scale", 1f)
+            )
         )
     }
     fun updateResponseTextScale(nextScale: Float) {
-        val normalized = if (nextScale.isFinite()) nextScale.coerceIn(0.8f, 2.4f) else 1f
+        val normalized = com.aetherai.app.data.ChatScreenPolicy.normalizeResponseTextScale(nextScale)
         responseTextScale = normalized
         prefs.edit().putFloat("response_text_scale", normalized).apply()
     }
