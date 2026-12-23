@@ -829,7 +829,7 @@ class LocalDeviceProviderTest {
             ChatMessage(text = "current question", fromUser = true)
         )
 
-        val prompt = LocalDeviceProvider.buildConversationPrompt(history)
+        val prompt = LocalDeviceProvider.buildConversationPrompt(history, systemPrompt = "system rules")
 
         assertTrue(prompt.length <= 8_000)
         assertTrue(prompt.contains("current question"))
