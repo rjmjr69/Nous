@@ -1,8 +1,6 @@
 package com.aetherai.app.data
 
 import android.content.Context
-import com.google.ai.edge.litertlm.ConversationConfig
-import com.google.ai.edge.litertlm.EngineConfig
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
@@ -258,7 +256,7 @@ class LocalEngineHolderLifecycleTest {
 
         override fun initialize() = initializeAction()
 
-        override fun createConversation(config: ConversationConfig): LocalEngineNativeConversation {
+        override fun createConversation(config: LocalEngineConversationConfig): LocalEngineNativeConversation {
             createConversationCalls.incrementAndGet()
             createdConversation = conversation
             return conversation
