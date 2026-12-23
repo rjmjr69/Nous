@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T22:21:00Z",
+  "updated_at_utc": "2026-12-23T22:22:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -41,48 +41,48 @@
     "pr": 210,
     "url": "https://github.com/rjmjr69/Nous/pull/210",
     "branch": "feature/unified-capability-catalog-20261216",
-    "head_sha": "31c7113e7b55b2e6a3ebee8e12f3046f5810e0cf",
-    "code_head_before_ledger_commit": "31c7113e7b55b2e6a3ebee8e12f3046f5810e0cf",
+    "head_sha": "46afabaed0ec565bbb8db906cb33570f81ee0f8d",
+    "code_head_before_ledger_commit": "46afabaed0ec565bbb8db906cb33570f81ee0f8d",
     "base": "main",
     "base_sha": "40a2357c6f42c8086c9c8392bc7f5205c3eccd35",
     "main_is_ancestor": true,
     "purpose": "Current parent integration candidate: core NOUS runtime, reliability, Jarvis/A2A and security fixes reconciled before mainline integration.",
-    "status": "EXACT_HEAD_VALIDATION_PENDING_AFTER_SOURCE_REPAIRS",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "ahead_behind": {
-      "ahead": 657,
+      "ahead": 659,
       "behind": 0
     },
     "changed_files": 147,
     "checks": [
       {
-        "name": "Android Full/Lite",
+        "name": "Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV",
         "status": "pending",
-        "head_sha": "31c7113e7b55b2e6a3ebee8e12f3046f5810e0cf"
+        "head_sha": "46afabaed0ec565bbb8db906cb33570f81ee0f8d"
       },
       {
         "name": "Process-death/no-replay",
         "status": "pending",
-        "head_sha": "31c7113e7b55b2e6a3ebee8e12f3046f5810e0cf"
+        "head_sha": "46afabaed0ec565bbb8db906cb33570f81ee0f8d"
       },
       {
         "name": "Docs hygiene",
         "status": "pending",
-        "head_sha": "31c7113e7b55b2e6a3ebee8e12f3046f5810e0cf"
+        "head_sha": "46afabaed0ec565bbb8db906cb33570f81ee0f8d"
       },
       {
         "name": "Agent Continuity",
         "status": "pending",
-        "head_sha": "31c7113e7b55b2e6a3ebee8e12f3046f5810e0cf"
+        "head_sha": "46afabaed0ec565bbb8db906cb33570f81ee0f8d"
       },
       {
         "name": "Release workflow validation",
         "status": "pending",
-        "head_sha": "31c7113e7b55b2e6a3ebee8e12f3046f5810e0cf"
+        "head_sha": "46afabaed0ec565bbb8db906cb33570f81ee0f8d"
       },
       {
         "name": "Independent review",
         "status": "pending",
-        "head_sha": "31c7113e7b55b2e6a3ebee8e12f3046f5810e0cf"
+        "head_sha": "46afabaed0ec565bbb8db906cb33570f81ee0f8d"
       }
     ],
     "owner_gates": [
@@ -836,15 +836,15 @@
     {
       "pr": 210,
       "branch": "feature/unified-capability-catalog-20261216",
-      "head": "31c7113e7b55b2e6a3ebee8e12f3046f5810e0cf",
+      "head": "46afabaed0ec565bbb8db906cb33570f81ee0f8d",
       "base_sha": "40a2357c6f42c8086c9c8392bc7f5205c3eccd35",
       "ahead_behind": {
         "ahead": 657,
         "behind": 0
       },
       "status": "parent_exact_head_validation_pending_after_source_repairs",
-      "head_sha": "31c7113e7b55b2e6a3ebee8e12f3046f5810e0cf",
-      "next": "Run exact-head Full/Lite and process-death on code checkpoint 31c7113; source includes diagnostic redactor and dynamic debug package harness.",
+      "head_sha": "46afabaed0ec565bbb8db906cb33570f81ee0f8d",
+      "next": "Run exact-head Full/Lite and process-death on the final source/test head 46afaba; source includes dynamic debug package harness and diagnostic redactor hardening.",
       "checks": [],
       "owner_gates": [
         "Exact-head Full/Lite and process-death must pass.",
@@ -3981,7 +3981,7 @@
     {
       "pr": 210,
       "branch": "feature/unified-capability-catalog-20261216",
-      "head_sha": "31c7113e7b55b2e6a3ebee8e12f3046f5810e0cf",
+      "head_sha": "46afabaed0ec565bbb8db906cb33570f81ee0f8d",
       "status": "parent_exact_head_validation_pending",
       "base_sha": "40a2357c6f42c8086c9c8392bc7f5205c3eccd35"
     },
