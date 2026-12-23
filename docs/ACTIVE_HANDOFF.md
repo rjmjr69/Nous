@@ -1,3 +1,27 @@
+# Parser final regression checkpoint — 2026-12-23 21:40 UTC
+
+**PR #306:** `androidharness-evaluation`
+**Latest PR head:** `e10a48bae4b1929e4b5f47aa4cfd9e6de11aa075` (31 ahead / 0 behind main `40a2357c6f42c8086fbd89515502a6fa19c1250c`).
+**Code/test checkpoint:** `e10a48bae4b1929e4b5f47aa4cfd9e6de11aa075`; this adds an output-cap boundary regression test. Earlier implementation checkpoint `3a02d32ff05f2e99a20a00072511931cf114e2c6` contains the parser and attachment implementation.
+**Validation:** Docs hygiene `51443723199` passed; Agent Continuity `51443723182` queued; Android Full/Lite `51443723203` running.
+
+## Parser and attachment invariants
+- HTML input is bounded to 1 MiB; output including ellipsis is bounded to `maxChars`, including the one-character edge case.
+- Active script/style/noscript removal occurs while segmenting CDATA in one pass; CDATA payloads remain literal.
+- Raw-text close searches cache negative results per tag during monotonic scans; repeated unpaired self-closing active tags do not rescan the same suffix.
+- Metadata recognizes `name` and `property` independently and applies the same self-closing active-tag rule.
+- HTML attachments consume parser status results; input/output truncation propagates into `wasTruncated` and a user-visible warning, including blank retained prefixes.
+- The duplicate unused active-element helper path is removed after checking callers.
+
+## Remaining gates
+- Exact-head Full/Lite tests, lint, R8, APK assembly/size and SBOM/OSV on `e10a48`.
+- Fresh independent review; prior CodeRabbit review was on `fac6463`, not this latest test head.
+- No merge, release or owner-device acceptance is claimed. Keep deferred PR #199 archive work separate.
+
+**Next action:** finish exact-head CI and continuity, inspect any failures, then complete independent review and selective integration planning.
+
+---
+
 # Parser follow-up fixes committed — 2026-12-23
 
 **PR #306** — [androidharness-evaluation](https://github.com/rjmjr69/Nous/pull/306)
