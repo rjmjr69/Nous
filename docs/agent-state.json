@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T21:25:00Z",
+  "updated_at_utc": "2026-12-23T21:28:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -47,7 +47,7 @@
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "main_is_ancestor": true,
     "purpose": "Build380 keyless-first Android assistant: Gemini Nano where runtime-supported, Full-only optional Qwen3 local inference, safe saved-provider normalization and one-time setup prompt, unified read-only capability catalog, hardened model vault and serialized LiteRT-LM lifecycle.",
-    "status": "SOURCE_TREE_REPAIRED_EXACT_HEAD_VALIDATION_RUNNING",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "ahead_behind": {
       "ahead": 642,
       "behind": 0
@@ -56,33 +56,34 @@
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV",
-        "status": "queued",
-        "head_sha": "4233461658a662672b6fa2bcbc04ba640910faed",
-        "run_id": "51441065673"
+        "status": "in_progress",
+        "head_sha": "4233461658a662672b6fa2bcbc04ba640910faed"
       },
       {
         "name": "Process-death/no-replay",
-        "status": "pending",
-        "head_sha": "4233461658a662672b6fa2bcbc04ba640910faed",
-        "run_id": "51441065703"
+        "status": "in_progress",
+        "head_sha": "4233461658a662672b6fa2bcbc04ba640910faed"
       },
       {
         "name": "Docs hygiene",
-        "status": "queued",
+        "status": "success",
         "head_sha": "4233461658a662672b6fa2bcbc04ba640910faed",
-        "run_id": "51441065692"
+        "run_id": "51441065692",
+        "job_id": "158958221295"
       },
       {
         "name": "Agent continuity",
-        "status": "queued",
+        "status": "unverified",
         "head_sha": "4233461658a662672b6fa2bcbc04ba640910faed",
-        "run_id": "51441065647"
+        "run_id": "51441065647",
+        "job_id": "158958221302"
       },
       {
         "name": "Release workflow validation",
-        "status": "queued",
+        "status": "success",
         "head_sha": "4233461658a662672b6fa2bcbc04ba640910faed",
-        "run_id": "51441065861"
+        "run_id": "51441065861",
+        "job_id": "158958222578"
       },
       {
         "name": "Independent review",
@@ -104,7 +105,7 @@
       "Preserve Build380 signing and owner-tested installation; do not overwrite Build380.",
       "Physical Galaxy S23 acceptance of this integration candidate remains separate from CI."
     ],
-    "next": "Inspect exact-head run 51441065673, process-death 51441065703, docs 51441065692, continuity 51441065647 and release validation 51441065861. If compilation fails, inspect diagnostics before another source change. Continue #283 stack reconciliation and #306 parser review in parallel.",
+    "next": "Correct the agent-state schema and exact-head continuity record; rerun Full/Lite and process-death after the previous runs were blocked by the invalid state ledger. Inspect Gradle diagnostics only after the committed-source verification step passes.",
     "artifact_evidence": {
       "workflow_run_id": "50108339412",
       "workflow_run_number": 4228,
@@ -913,7 +914,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Parent #210 head 4233461658a662672b6fa2bcbc04ba640910faed repairs deleted MainActivity dependencies and replaces stale social WebView UI with native sharing. Exact-head Full/Lite/process-death/docs/continuity/release checks are queued; inspect results and continue #283/306 lanes in parallel.",
+  "next_action": "The source-tree repair commit 4233461658a662672b6fa2bcbc04ba640910faed is committed. Android run 51441235423 and continuity 51441235508 were blocked by the state-ledger schema, not Kotlin compilation. Fix the invalid candidate status and process_registry records, then rerun exact-head Full/Lite and process-death; continue #283/#306 in parallel.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -971,14 +972,13 @@
     }
   },
   "last_completed": {
-    "action": "Repaired #210 source-tree compilation: restored three still-referenced app components and tests, restored credential draft merge and reduced-motion policy, and aligned SocialHub UI with native-share-only SocialHubHelper.",
+    "action": "Parent source tree repair committed; MainActivity dependencies restored and social UI aligned with native-share-only helper. Current CI is blocked by invalid continuity ledger schema, now corrected in this commit.",
     "evidence": [
       "4233461658a662672b6fa2bcbc04ba640910faed",
-      "51439940314",
-      "51441065673",
-      "51441065703"
+      "51441235423",
+      "51441235508"
     ],
-    "completed_at_utc": "2026-12-23T21:25:00Z"
+    "completed_at_utc": "2026-12-23T21:28:00Z"
   },
   "mainline_validation": {
     "latest_main_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
@@ -1051,7 +1051,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Finish #210 exact-head validation and independent review, reconcile #283 against the refreshed parent, and selectively integrate validated #280/#306 work. Do not merge to main until gates and approval pass. Preserve Build380.",
+  "next": "Keep #210 as integration parent. Finish exact-head CI/process-death after ledger repair. Reconcile #283's 36-commit divergence carefully; do not wholesale merge. #280 is green but requires independent review and selective integration. Preserve Build380/381.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -2666,11 +2666,13 @@
       "pr": 210,
       "head_sha": "4233461658a662672b6fa2bcbc04ba640910faed",
       "workflow": "NOUS Android CI — committed source",
-      "status": "pending",
-      "job_ids": [],
+      "job_ids": [
+        "158958403455"
+      ],
+      "status": "superseded_by_docs_sync",
       "started_at": "2026-12-23T21:21:54Z",
-      "last_checked_at": "2026-12-23T21:25:00Z",
-      "next_action": "Poll exact-head validation; inspect diagnostics before changes."
+      "last_checked_at": "2026-12-23T21:28:00Z",
+      "next_action": "Cancelled when docs checkpoint advanced; rerun exact source gates."
     },
     {
       "kind": "github_actions",
@@ -2679,11 +2681,13 @@
       "pr": 210,
       "head_sha": "4233461658a662672b6fa2bcbc04ba640910faed",
       "workflow": "NOUS Android agent process-death recovery test",
-      "status": "pending",
-      "job_ids": [],
+      "job_ids": [
+        "158958259539"
+      ],
+      "status": "superseded_by_docs_sync",
       "started_at": "2026-12-23T21:21:54Z",
-      "last_checked_at": "2026-12-23T21:25:00Z",
-      "next_action": "Poll exact-head validation; inspect diagnostics before changes."
+      "last_checked_at": "2026-12-23T21:28:00Z",
+      "next_action": "Cancelled when docs checkpoint advanced; rerun exact source gates."
     },
     {
       "kind": "github_actions",
@@ -2692,11 +2696,14 @@
       "pr": 210,
       "head_sha": "4233461658a662672b6fa2bcbc04ba640910faed",
       "workflow": "Docs hygiene",
-      "status": "queued",
-      "job_ids": [],
+      "job_ids": [
+        "158958221295"
+      ],
+      "status": "completed",
       "started_at": "2026-12-23T21:21:54Z",
-      "last_checked_at": "2026-12-23T21:25:00Z",
-      "next_action": "Poll exact-head validation; inspect diagnostics before changes."
+      "last_checked_at": "2026-12-23T21:28:00Z",
+      "next_action": "Docs hygiene passed on the source checkpoint.",
+      "conclusion": "success"
     },
     {
       "kind": "github_actions",
@@ -2705,11 +2712,14 @@
       "pr": 210,
       "head_sha": "4233461658a662672b6fa2bcbc04ba640910faed",
       "workflow": "NOUS Agent Continuity Gate",
-      "status": "queued",
-      "job_ids": [],
+      "job_ids": [
+        "158958221302"
+      ],
+      "status": "completed",
       "started_at": "2026-12-23T21:21:54Z",
-      "last_checked_at": "2026-12-23T21:25:00Z",
-      "next_action": "Poll exact-head validation; inspect diagnostics before changes."
+      "last_checked_at": "2026-12-23T21:28:00Z",
+      "next_action": "Historical success before latest state mutation; fresh continuity rerun required.",
+      "conclusion": "success"
     },
     {
       "kind": "github_actions",
@@ -2718,11 +2728,93 @@
       "pr": 210,
       "head_sha": "4233461658a662672b6fa2bcbc04ba640910faed",
       "workflow": "Validate NOUS release workflow",
-      "status": "queued",
-      "job_ids": [],
+      "job_ids": [
+        "158958222578"
+      ],
+      "status": "completed",
       "started_at": "2026-12-23T21:21:54Z",
-      "last_checked_at": "2026-12-23T21:25:00Z",
-      "next_action": "Poll exact-head validation; inspect diagnostics before changes."
+      "last_checked_at": "2026-12-23T21:28:00Z",
+      "next_action": "Release workflow validation passed on the source checkpoint.",
+      "conclusion": "success"
+    },
+    {
+      "kind": "github_actions",
+      "id": "51441235423",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "pr": 210,
+      "head_sha": "36cdc3329139da8fe85136a21a29f9bdfd83da83",
+      "workflow": "NOUS Android CI — committed source",
+      "job_ids": [
+        "158958847186"
+      ],
+      "status": "failure",
+      "started_at": "2026-12-23T21:21:54Z",
+      "last_checked_at": "2026-12-23T21:28:00Z",
+      "next_action": "Stopped at committed-source verification because agent-state status/process_registry schema was invalid; no Kotlin compile ran.",
+      "conclusion": "failure"
+    },
+    {
+      "kind": "github_actions",
+      "id": "51441235454",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "pr": 210,
+      "head_sha": "36cdc3329139da8fe85136a21a29f9bdfd83da83",
+      "workflow": "NOUS Android agent process-death recovery test",
+      "job_ids": [
+        "158958848358"
+      ],
+      "status": "in_progress",
+      "started_at": "2026-12-23T21:21:54Z",
+      "last_checked_at": "2026-12-23T21:28:00Z",
+      "next_action": "Poll; current emulator run still active."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51441235496",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "pr": 210,
+      "head_sha": "36cdc3329139da8fe85136a21a29f9bdfd83da83",
+      "workflow": "Docs hygiene",
+      "job_ids": [
+        "158958813233"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-23T21:21:54Z",
+      "last_checked_at": "2026-12-23T21:28:00Z",
+      "next_action": "Docs hygiene passed on the docs checkpoint.",
+      "conclusion": "success"
+    },
+    {
+      "kind": "github_actions",
+      "id": "51441235508",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "pr": 210,
+      "head_sha": "36cdc3329139da8fe85136a21a29f9bdfd83da83",
+      "workflow": "NOUS Agent Continuity Gate",
+      "job_ids": [
+        "158958813451"
+      ],
+      "status": "failure",
+      "started_at": "2026-12-23T21:21:54Z",
+      "last_checked_at": "2026-12-23T21:28:00Z",
+      "next_action": "Failed due invalid candidate status and process_registry entries; schema corrected in subsequent commit.",
+      "conclusion": "failure"
+    },
+    {
+      "kind": "github_actions",
+      "id": "51441235583",
+      "branch": "feature/unified-capability-catalog-20261216",
+      "pr": 210,
+      "head_sha": "36cdc3329139da8fe85136a21a29f9bdfd83da83",
+      "workflow": "Validate NOUS release workflow",
+      "job_ids": [
+        "158958921510"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-23T21:21:54Z",
+      "last_checked_at": "2026-12-23T21:28:00Z",
+      "next_action": "Release workflow validation passed on docs checkpoint.",
+      "conclusion": "success"
     }
   ],
   "deferred_workstreams": [
