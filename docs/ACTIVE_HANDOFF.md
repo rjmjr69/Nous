@@ -1,3 +1,9 @@
+# GUI scale interaction test follow-up — 2026-12-23
+
+PR #283 now has an additional policy test commit `89f1ccafad3ab8b3e604a47e8c3a0ddd4c0eadf6`, covering pinch zoom clamping, invalid zoom factors and composition with the shared response-size preference. This is a test-only refinement to the existing busy-mark and persistent response-size work. The previous validation run on `535969e5ddf03b6b6b0ef95e92b716831aeaf431` does not validate the new test; rerun all exact-head gates after final docs sync. See [GUI refinement report](JARVIS_GUI_BUSY_MARK_RESPONSE_SCALE_2026-12-23.md).
+
+---
+
 # Jarvis GUI validation-ledger repair — 2026-12-23
 
 PR #283 product source is `fdb2fa11c1cd004b5000f3c8820f384e31b1bf9d`; agent-state ledger repair is committed at `8e82bc0d46d22ac6063368a814127861503ee06b`. The busy mark and persistent response-scale refinements remain in place. Validation mirror PR #307's first attempt failed before Gradle because process_registry entries 86–92 lacked job IDs and timestamps. Docs hygiene and release workflow identity passed; the Android CI result is not a compile/test result. The ledger now records actual job IDs, statuses and UTC timestamps; stale cancelled records were removed. Re-run exact-head CI, process-death, docs, continuity and release gates on the synchronized mirror. See [GUI refinement report](JARVIS_GUI_BUSY_MARK_RESPONSE_SCALE_2026-12-23.md).
