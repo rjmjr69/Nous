@@ -351,13 +351,18 @@ $sourceLines
      * preserved verbatim and never entity-decoded by callers.
      */
     private fun protectCdata(html: String): Triple<String, List<String>, String> {
+        // Most pages have no CDATA. Return the original bounded string without
+        // allocating a builder or UUID when no section needs protection.
+        val firstOpen = html.indexOf("<![CDATA[", 0, ignoreCase = true)
+        if (firstOpen < 0) return Triple(html, emptyList(), "")
+
         val segments = mutableListOf<String>()
         val output = StringBuilder(html.length)
         // Use a per-call marker that cannot be supplied in advance by untrusted HTML.
         val markerPrefix = "\uE000NOUSCDATA${java.util.UUID.randomUUID()}_"
         var index = 0
+        var open = firstOpen
         while (index < html.length) {
-            val open = html.indexOf("<![CDATA[", index, ignoreCase = true)
             if (open < 0) {
                 output.append(html, index, html.length)
                 break
@@ -371,6 +376,7 @@ $sourceLines
             segments += html.substring(open + 9, close)
             output.append("$markerPrefix${segments.lastIndex}\uE001")
             index = close + 3
+            open = html.indexOf("<![CDATA[", index, ignoreCase = true)
         }
         return Triple(output.toString(), segments, markerPrefix)
     }
