@@ -1,3 +1,38 @@
+# Parser follow-up fixes committed — 2026-12-23
+
+**PR #306** — [androidharness-evaluation](https://github.com/rjmjr69/Nous/pull/306)
+**Code checkpoint:** `d8d8e68325647388561d5e70d445f934a1cb7cfb` (27 commits ahead / 0 behind main `40a2357c6f42c8086fbd89515502a6fa19c1250c`).
+**Status:** fixes committed; exact-head validation running. Do not use earlier green parser run `51219414662` as evidence for these new changes.
+
+## Verified source changes on this checkpoint
+
+- Raw-text close searches now cache a missing closing token per tag during monotonic scans. Repeated unpaired self-closing `script`, `style` and `noscript` tags no longer rescan the same suffix.
+- Metadata extraction checks `name` and `property` independently; an unsupported `name` no longer masks `og:description`.
+- Metadata scanning follows the sanitizer's self-closing active-tag rule: consume through a matching close when present; otherwise skip only the self-closing opener.
+- Removed the unused duplicate `findTagToken` / `stripElementContents` / `HtmlSanitizationResult` path after confirming it had no callers.
+- HTML attachment extraction now consumes `htmlToReadableTextWithStatus()`, propagates parser input/output truncation into `wasTruncated`, and emits a warning even when no readable prefix remains.
+- Output ellipsis now remains within the requested parser character cap.
+- Added parser regression coverage for mixed metadata identifiers, paired/unpaired self-closing active tags, repeated-tag scan bounds, output cap, and attachment-level 1 MiB truncation (including blank retained prefix).
+
+## Commits
+
+- Parser scan/metadata + dead helper removal: `9cda2ed7344e54b36f3531ea0bb3eb8926741733`
+- DocumentExtractor truncation propagation: `4b36a08d4d94a80d3561fa75b9f769907bf81c1f`
+- Parser regression tests: `191f5fb13cdfabfe2ff97e2c092ce914fb03f232`
+- Attachment regression tests: `60b5e0a61f0e64c095e13b9aa8a5da2c4d01de44`
+- Independent metadata identifier fix: `d8d8e68325647388561d5e70d445f934a1cb7cfb`
+
+## Exact-head validation
+
+- Agent continuity run `51423604836`, job `158898193945`: **passed** on `d8d8e68325647388561d5e70d445f934a1cb7cfb`.
+- Docs hygiene run `51423604912`, job `158898217841`: in progress when checkpoint written.
+- Android Full/Lite run `51423605007`, job `158898221373`: in progress when checkpoint written.
+- The earlier successful 901-test / 8,000-block timings and Build378 debug artifact hashes belong to source `fac6463ed6db5462937d03cbe2b9b2aa4ed54e22` only; they do not validate this new code.
+
+No merge, release, or owner-device acceptance is claimed. PR #199's unrelated archive-expansion and ResearchWorkspace work remains deferred.
+
+---
+
 # Parser exact-head validation passed — 2026-12-23
 
 PR #306 parser head `fac6463ed6db5462937d03cbe2b9b2aa4ed54e22` passed exact-head Android CI `51219414662`: Full and Lite each 901 tests, zero failures/errors/skips; the 8,000-script-block performance guard passed in 0.042 s (Full) and 0.035 s (Lite), below its 2-second budget. Android Lint, R8, APK assembly/size, CycloneDX SBOM and OSV scan passed. Docs hygiene `51219414622` and continuity `51219414694` passed. Diagnostics and artifact hashes are recorded in [the parser evaluation report](ANDROIDHARNESS_PARSER_EVALUATION_2026-12-23.md).
