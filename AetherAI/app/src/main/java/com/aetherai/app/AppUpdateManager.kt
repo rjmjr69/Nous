@@ -11,10 +11,12 @@ import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
+import java.io.InputStream
 import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
@@ -52,6 +54,23 @@ object AppUpdateManager {
         }
     }
 
+    /** Compare numeric dotted versions; unknown or non-numeric versions are never upgrades. */
+    private fun isStrictlyNewerVersion(remote: String, installed: String): Boolean {
+        fun parts(value: String): List<Int>? {
+            val match = Regex("""\d+(?:\.\d+)+""").find(value) ?: return null
+            return match.value.split('.').map { it.toIntOrNull() ?: return null }
+        }
+        val remoteParts = parts(remote) ?: return false
+        val installedParts = parts(installed) ?: return false
+        val width = maxOf(remoteParts.size, installedParts.size)
+        for (index in 0 until width) {
+            val remotePart = remoteParts.getOrElse(index) { 0 }
+            val installedPart = installedParts.getOrElse(index) { 0 }
+            if (remotePart != installedPart) return remotePart > installedPart
+        }
+        return false
+    }
+
     internal fun requirePublishedHash(url: String): String {
         val hash = publishedHashes[url.trim()]
         if (hash.isNullOrBlank()) {
@@ -59,6 +78,33 @@ object AppUpdateManager {
         }
         return hash
     }
+
+    internal fun readBounded(input: InputStream, maxBytes: Int): ByteArray {
+        require(maxBytes >= 0) { "Maximum byte count must not be negative." }
+        val output = ByteArrayOutputStream(minOf(maxBytes, 8 * 1024))
+        val buffer = ByteArray(8 * 1024)
+        var total = 0
+        while (total < maxBytes) {
+            val count = input.read(buffer, 0, minOf(buffer.size, maxBytes - total))
+            when {
+                count < 0 -> break
+                count == 0 -> {
+                    val single = input.read()
+                    if (single < 0) break
+                    output.write(single)
+                    total++
+                }
+                else -> {
+                    output.write(buffer, 0, count)
+                    total += count
+                }
+            }
+        }
+        return output.toByteArray()
+    }
+
+    private const val MAX_MANIFEST_BYTES = 256L * 1024L
+    private const val MAX_APK_BYTES = 128L * 1024L * 1024L
 
     private val client = OkHttpClient.Builder()
         .connectTimeout(20, TimeUnit.SECONDS)
@@ -113,12 +159,37 @@ object AppUpdateManager {
         }.getOrDefault("Unavailable")
     }
 
+    internal fun normalizeInstalledVersionName(versionName: String): String =
+        versionName.trim().removeSuffix("-test").removeSuffix("-lite").removeSuffix("-test")
+
+    internal fun isLitePackageName(packageName: String?): Boolean =
+        packageName?.split('.')?.any { it.equals("lite", ignoreCase = true) } == true
+
+    internal fun isTestPackageName(packageName: String?): Boolean =
+        packageName?.split('.')?.any { it.equals("test", ignoreCase = true) } == true
+
+    internal fun isTestAssetName(assetName: String): Boolean =
+        Regex("""(?:^|[-_.])test(?:[-_.]|$)""", RegexOption.IGNORE_CASE).containsMatchIn(assetName)
+
+    internal fun requireMatchingPackageName(installedPackageName: String, candidatePackageName: String?) {
+        if (installedPackageName.isBlank() || candidatePackageName.isNullOrBlank()) {
+            throw IOException("The downloaded APK package identity could not be verified. The APK will not be installed.")
+        }
+        if (candidatePackageName != installedPackageName) {
+            throw IOException(
+                "The downloaded APK belongs to $candidatePackageName, not the installed $installedPackageName app. " +
+                    "Preview/test builds must be installed side by side, not through Install Upgrade."
+            )
+        }
+    }
+
     fun generateReleaseManifestJson(
         versionName: String,
         versionCode: Int,
         apkUrl: String,
         sha256Hex: String,
-        releaseNotes: String
+        releaseNotes: String,
+        packageName: String? = null
     ): String {
         val obj = JSONObject()
         obj.put("versionName", versionName.trim())
@@ -128,6 +199,7 @@ object AppUpdateManager {
             obj.put("sha256", sha256Hex.removePrefix("sha256:").trim().lowercase())
         }
         obj.put("notes", releaseNotes.trim())
+        packageName?.trim()?.takeIf { it.isNotBlank() }?.let { obj.put("packageName", it) }
         return obj.toString(2)
     }
 
@@ -148,9 +220,11 @@ object AppUpdateManager {
                 .find(tagName)?.groupValues?.get(1)?.toIntOrNull()
             val notes = jsonObj.optString("body", "GitHub Release $releaseVersionName").trim()
             val assets = jsonObj.optJSONArray("assets")
-            val expectedEdition = if (installedPackageName?.endsWith(".lite", ignoreCase = true) == true) "lite" else "full"
+            val expectedEdition = if (isLitePackageName(installedPackageName)) "lite" else "full"
+            val expectedTestVariant = isTestPackageName(installedPackageName)
             val eligibleAssets = mutableListOf<Triple<String, String, String>>()
             val matchingAssets = mutableListOf<Pair<String, String>>()
+            val variantMismatchAssets = mutableListOf<Pair<String, String>>()
             if (assets != null) {
                 for (i in 0 until assets.length()) {
                     val asset = assets.optJSONObject(i) ?: continue
@@ -160,6 +234,10 @@ object AppUpdateManager {
                         !assetName.contains(expectedEdition, ignoreCase = true) ||
                         browserUrl.isBlank()
                     ) continue
+                    if (isTestAssetName(assetName) != expectedTestVariant) {
+                        variantMismatchAssets += assetName to browserUrl
+                        continue
+                    }
                     matchingAssets += assetName to browserUrl
                     val digest = asset.optString("digest", "")
                         .removePrefix("sha256:")
@@ -169,6 +247,21 @@ object AppUpdateManager {
                         eligibleAssets += Triple(assetName, browserUrl, digest)
                     }
                 }
+            }
+            if (eligibleAssets.isEmpty() && matchingAssets.isEmpty() && variantMismatchAssets.isNotEmpty()) {
+                variantMismatchAssets.forEach { (_, url) -> rememberHash(url, "") }
+                val previewKind = if (expectedTestVariant) "production" else "preview/test"
+                return UpdateCheckResult(
+                    currentVersionName = curName,
+                    currentVersionCode = curCode,
+                    remoteVersionName = releaseVersionName.ifBlank { "GitHub Release" },
+                    remoteVersionCode = releaseBuildCode,
+                    downloadUrl = sourceUrl,
+                    releaseNotes = notes,
+                    isUpdateAvailable = false,
+                    summaryMessage = "This release contains only $previewKind APK assets for a different package identity. It is not an in-place upgrade; install it side by side if that is what you intend.",
+                    publishedSha256 = null
+                )
             }
             if (eligibleAssets.isEmpty() && matchingAssets.isNotEmpty()) {
                 // A digest-less release is a normal, non-installable update state, not a parser crash.
@@ -196,10 +289,10 @@ object AppUpdateManager {
             val (selectedAssetName, apkDownloadUrl, selectedDigest) = eligibleAssets.single()
             rememberHash(apkDownloadUrl, selectedDigest)
             val hasUsableDigest = true
-            val installedComparableName = curName.removeSuffix("-lite")
+            val installedComparableName = normalizeInstalledVersionName(curName)
             val newerVersion = when {
                 releaseBuildCode != null -> releaseBuildCode > curCode
-                releaseVersionName.isNotBlank() -> releaseVersionName != installedComparableName
+                releaseVersionName.isNotBlank() -> isStrictlyNewerVersion(releaseVersionName, installedComparableName)
                 else -> false
             }
             val available = newerVersion && hasUsableDigest
@@ -226,11 +319,28 @@ object AppUpdateManager {
             val apkUrl = jsonObj.optString("apkUrl", jsonObj.optString("url", sourceUrl)).ifBlank { sourceUrl }.trim()
             val notes = jsonObj.optString("notes", jsonObj.optString("changelog", "Upgrade package from configured service.")).trim()
             val manifestDigest = normalizedHash(jsonObj.optString("sha256", ""))
+            val manifestPackageName = jsonObj.optString("packageName", "").trim()
+            if (installedPackageName != null && manifestPackageName.isNotBlank() &&
+                manifestPackageName != installedPackageName
+            ) {
+                rememberHash(apkUrl, "")
+                return UpdateCheckResult(
+                    currentVersionName = curName,
+                    currentVersionCode = curCode,
+                    remoteVersionName = remoteName,
+                    remoteVersionCode = remoteCode,
+                    downloadUrl = sourceUrl,
+                    releaseNotes = notes,
+                    isUpdateAvailable = false,
+                    summaryMessage = "The update manifest targets $manifestPackageName, not installed package $installedPackageName. It cannot replace this installation.",
+                    publishedSha256 = null
+                )
+            }
             rememberHash(apkUrl, manifestDigest.orEmpty())
             val available = when {
                 remoteCode != null && remoteCode > 0 -> remoteCode > curCode
-                remoteName != null && remoteName != curName -> true
-                else -> true
+                remoteName != null -> isStrictlyNewerVersion(remoteName, normalizeInstalledVersionName(curName))
+                else -> false
             }
             val msg = if (available) {
                 "Upgrade available (${remoteName ?: "remote"} / code ${remoteCode ?: "?"}) over installed $curName ($curCode)."
@@ -339,8 +449,11 @@ object AppUpdateManager {
                     )
                 }
 
-                val body = response.body?.string().orEmpty().trim()
-                parseManifestBody(body, trimmed, curName, curCode, context.packageName)
+                val responseBody = response.body ?: throw IOException("Upgrade service returned an empty manifest.")
+                if (responseBody.contentLength() > MAX_MANIFEST_BYTES) throw IOException("Upgrade manifest exceeds the 256 KiB safety limit.")
+                val bytes = responseBody.byteStream().use { readBounded(it, (MAX_MANIFEST_BYTES + 1).toInt()) }
+                if (bytes.size.toLong() > MAX_MANIFEST_BYTES) throw IOException("Upgrade manifest exceeds the 256 KiB safety limit.")
+                parseManifestBody(bytes.toString(Charsets.UTF_8).trim(), trimmed, curName, curCode, context.packageName)
             }
         }
 
@@ -376,11 +489,15 @@ object AppUpdateManager {
                 throw IOException("Failed to download APK (HTTP ${response.code}).")
             }
             val body = response.body ?: throw IOException("Upgrade server returned an empty download body.")
+            if (body.contentLength() > MAX_APK_BYTES) throw IOException("Upgrade APK exceeds the 128 MiB safety limit.")
             body.byteStream().use { input ->
                 FileOutputStream(apkFile).use { output ->
                     val buf = ByteArray(8192)
+                    var total = 0L
                     var read: Int
                     while (input.read(buf).also { read = it } != -1) {
+                        total += read
+                        if (total > MAX_APK_BYTES) throw IOException("Upgrade APK exceeded the 128 MiB safety limit and was rejected.")
                         output.write(buf, 0, read)
                     }
                     output.flush()
@@ -407,6 +524,46 @@ object AppUpdateManager {
         if (expectedHash != actualHash) {
             apkFile.delete()
             throw IOException("The downloaded APK does not match the published SHA-256 checksum, so it was deleted. Do not install it.")
+        }
+        val archiveFlags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES
+        } else {
+            @Suppress("DEPRECATION")
+            android.content.pm.PackageManager.GET_SIGNATURES
+        }
+        val archiveInfo = context.packageManager.getPackageArchiveInfo(apkFile.absolutePath, archiveFlags)
+            ?: run { apkFile.delete(); throw IOException("Downloaded file is not a readable Android package.") }
+        try {
+            requireMatchingPackageName(context.packageName, archiveInfo.packageName)
+        } catch (failure: IOException) {
+            apkFile.delete()
+            throw failure
+        }
+        val currentVersion = getCurrentVersionInfo(context).second
+        val candidateVersion = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) archiveInfo.longVersionCode.toInt() else {
+            @Suppress("DEPRECATION")
+            archiveInfo.versionCode
+        }
+        if (candidateVersion <= currentVersion) {
+            apkFile.delete()
+            throw IOException("Update package version is not newer than the installed build.")
+        }
+        val candidateSignatures = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            val signingInfo = archiveInfo.signingInfo
+            if (signingInfo != null) {
+                if (signingInfo.hasMultipleSigners()) signingInfo.apkContentsSigners else signingInfo.signingCertificateHistory
+            } else emptyArray()
+        } else {
+            @Suppress("DEPRECATION")
+            archiveInfo.signatures ?: emptyArray()
+        }
+        val installedFingerprint = getInstalledSigningSha256(context).replace(":", "").lowercase()
+        val candidateFingerprints = candidateSignatures.map { signature ->
+            MessageDigest.getInstance("SHA-256").digest(signature.toByteArray()).joinToString("") { "%02x".format(it) }
+        }
+        if (installedFingerprint == "unavailable" || installedFingerprint !in candidateFingerprints) {
+            apkFile.delete()
+            throw IOException("Update signing certificate does not match the installed NOUS signing identity. The APK was deleted.")
         }
         val sizeKb = apkFile.length() / 1024
         onProgress(
