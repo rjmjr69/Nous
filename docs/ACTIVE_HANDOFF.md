@@ -763,3 +763,8 @@ PR #221 commit 5f80c6ba83ba671ff332ee014230746f64be1b11 adds pure A2A 1.0 Agent 
 - PR #301 dependency-cache draft Android CI `51227527258` running; dependency cache restore works but no controlled speedup is proven. PR #305 task-cache experiment closed inconclusive without merge.
 - #279/#280 semantic reconciliation: #280 is 169 commits ahead and 8 behind #279; all 69 #279 changed paths are present in #280, 41 identical patches and 28 different. First-run prompt and model-guide blocks are byte-identical; the 347 MB download action and import path already exist in #280. Keyless prompt policy/tests, model-path coordinator tests and Lite engine holder are identical; all 29 #279 LocalDeviceProvider test names appear in #280's 36 tests. #280's no-silent-cloud-fallback is an intentional data-egress safety change; explicit owner-approved cloud continuation remains to verify. Keep #279 open until remaining semantic review and #280 blockers/CI resolve.
 - No PR merged and no main change. Build380 remains protected. Do not uninstall, overwrite, merge or release without explicit owner approval.
+
+
+## CI re-queue note — 2026-12-23 22:06 UTC
+
+The prior parent validation runs `51446761418` (Android Full/Lite) and `51446761524` (process-death/no-replay) were cancelled when the documentation checkpoint was advanced from code head `d09f446104c3e653dafdc47b5e2ad158a8ba8477` to docs head `d65afab4fb1217a626a38370a3b8a096dc3d118e`. The source repair remains unchanged. This handoff-only commit intentionally re-queues exact-head validation; record the new run IDs after GitHub creates them. Do not treat the cancelled runs as passes or failures.
