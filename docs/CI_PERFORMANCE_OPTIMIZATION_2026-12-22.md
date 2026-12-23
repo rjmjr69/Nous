@@ -36,3 +36,19 @@ Add the pinned Gradle-maintained `gradle/actions/setup-gradle@017a9effdb900e5b5b
 - GitHub dependency caching: https://docs.github.com/en/actions/concepts/workflows-and-actions/dependency-caching
 - Gradle setup-gradle documentation: https://github.com/gradle/actions/blob/main/docs/setup-gradle.md
 - GitHub's pinned Gradle action example: https://github.com/github/docs/blob/main/content/actions/tutorials/build-and-test-code/java-with-gradle.md
+
+
+## Measured results — 2026-12-23
+
+Two same-head warm-cache runs completed on the exact PR #301 head `f834f66e4ffa10682ca8e8d10edf442c9dbe24b5`:
+
+| Run | Gradle duration | Cache restored | Tasks invoked | UP-TO-DATE | FROM-CACHE | Dependency downloads |
+|---|---:|---:|---:|---:|---:|---:|
+| `51198444824` | 12m26s | yes | 201 | 9 | 0 | 0 |
+| `51198412112` (rerun attempt) | 15m23s | yes | 201 | 9 | 0 | 0 |
+
+Both runs report `GRADLE_BUILD_ACTION_CACHE_RESTORED=true` and cache hits for Gradle User Home/dependency state. The second warm run was 2m57s slower than the first. The canceled initial attempt did not retain logs, so there is no valid cold-cache timing sample. A pre-cache run on PR #280 took 21m48s but has a materially different source tree and is not a controlled comparison.
+
+**Conclusion:** the dependency cache is demonstrably restored and eliminates observed dependency downloads in these warm runs, but end-to-end build-time improvement is not established. Both runs invoked the same 201 tasks and had zero `FROM-CACHE` task outcomes. Do not claim a percentage speedup or merge this PR on performance grounds alone.
+
+A separate experiment, PR #305, enables `org.gradle.caching=true` without changing parallelism or worker limits to test task-output reuse. Keep configuration cache and parallelism as separate experiments. The current PR #301 change remains limited to dependency/User Home caching.
