@@ -1,3 +1,26 @@
+# Jarvis GUI CI repair — 2026-12-23
+
+**PR #283** code checkpoint `aee64abf942190efe88fbe640f17c00bac7ef13d` · parent PR #210 head `09c080aea67ea1e99583a69de0a1eb504e3c67a0`.
+**Status:** missing test import corrected; exact-head Android and child process-death validation running.
+
+## Evidence-backed CI failure and repair
+
+The first Android run on parent-synchronized head `bef04722d4189cdb0743a4149adc52cf06709054` failed at Kotlin test compilation in both Full and Lite. The exact compiler errors were six unresolved references to `assertEquals` in `ChatScreenPolicyTest.kt` lines 36–41. This was a missing JUnit static import, not a production-source or UI runtime failure. Added `import org.junit.Assert.assertEquals` in commit `aee64abf942190efe88fbe640f17c00bac7ef13d`.
+
+## Exact-head checks on `aee64abf942190efe88fbe640f17c00bac7ef13d`
+
+- Android Full/Lite CI `51425644848`, job `158905141913`: running.
+- Process-death/no-replay `51425644806`, job `158905185218`: running.
+- Docs hygiene `51425644941`, job `158905142521`: passed.
+- Agent continuity `51425645028`, job `158905142586`: passed.
+- Release workflow validation `51425644898`, job `158905141507`: passed.
+
+The prior Android failure `51424527769` is superseded by the import fix; process-death run `51424527776` was cancelled when the head changed. Do not carry those results forward. The child is now receiving its own process-death workflow because the parent PR #210 trigger covers stacked PR targets.
+
+No merge or physical-device acceptance is claimed. PR #210 remains the parent integration prerequisite.
+
+---
+
 # Stacked PR CI gates fully enabled — 2026-12-23
 
 Parent #210 has broadened its Android CI, process-death/no-replay, agent continuity and release-validation workflows to accept all PR target branches. PR #283 is now synchronized with parent head `09c080aea67ea1e99583a69de0a1eb504e3c67a0` in merge commit `5b90f189f98d9e59164f248cf6eebc44d749bc38`.
