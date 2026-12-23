@@ -72,6 +72,7 @@ if [[ "$package_id" == "com.aetherai.app.lite" || "$package_id" != com.aetherai.
   echo "Lite debug applicationId is not isolated from the release package: $package_id" >&2
   exit 1
 fi
+# Use the resolved debug ID for every package-manager, launcher and run-as operation below.
 echo "Derived Lite debug applicationId from AGP metadata: $package_id"
 
 # Android 15 can expose a ready-looking device before PackageManager/StorageManager
