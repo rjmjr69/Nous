@@ -66,10 +66,7 @@ internal object FreeAiDeviceAuthorization {
             val deviceCode = json.optString("device_code")
             val verificationUrl = json.optString("verification_uri_complete")
             val userCode = json.optString("user_code")
-            if (deviceCode.isBlank() || deviceCode.length > MAX_DEVICE_CODE_CHARS ||
-                verificationUrl.isBlank() || verificationUrl.length > MAX_VERIFICATION_URL_CHARS ||
-                userCode.isBlank() || userCode.length > MAX_USER_CODE_CHARS
-            ) {
+            if (!areDeviceAuthorizationFieldsValid(deviceCode, verificationUrl, userCode)) {
                 throw IOException("FreeAI returned invalid or oversized device authorization fields.")
             }
             if (!isTrustedVerificationUrl(verificationUrl)) {
@@ -161,7 +158,13 @@ internal object FreeAiDeviceAuthorization {
         )
     }
 
+    internal fun areDeviceAuthorizationFieldsValid(deviceCode: String, verificationUrl: String, userCode: String): Boolean =
+        deviceCode.isNotBlank() && deviceCode.length <= MAX_DEVICE_CODE_CHARS &&
+            verificationUrl.isNotBlank() && verificationUrl.length <= MAX_VERIFICATION_URL_CHARS &&
+            userCode.isNotBlank() && userCode.length <= MAX_USER_CODE_CHARS
+
     internal fun readBoundedBody(body: ResponseBody?, maxBytes: Int = MAX_RESPONSE_BODY_BYTES): String {
+        require(maxBytes >= 0) { "Response size limit must not be negative." }
         if (body == null) return ""
         body.source().use { source ->
             source.request(maxBytes.toLong() + 1L)
