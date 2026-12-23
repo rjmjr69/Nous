@@ -1,3 +1,19 @@
+# Current Build395 remediation checkpoint — 2026-12-23
+
+**PR #280:** branch `fix/build395-review-findings`; source repairs through `b9704e9ce3d037d85ceefc784020671fb1bc18a4`; documentation checkpoint `574a5a9122ab526d26e49266212954982e0e9e26`. No merge or install approval.
+
+**Review fixes committed:** explicit host-runtime-context provenance for Gemini Nano; atomic model activation markers; correct first-install rollback failure semantics; existing starter reused only when it is already accepted; repeated setup no longer rejects an accepted starter; accurate UI messages when a reused accepted model is retained after a failed recheck; code-export cache-write failure handling; external GUI review input policy excludes screenshots. Regression tests cover retained assistant context and atomic marker replacement/reused model metadata. Full details: [BUILD395_REVIEW_REMEDIATION_2026-12-22.md](BUILD395_REVIEW_REMEDIATION_2026-12-22.md).
+
+**Validation:** prior green Android CI run `50868008886` targeted old head `4315703fdd0dd0204d2d52104e506b71086b0861`. It does not validate these changes. Exact-head Full/Lite, lint, R8, APK assembly/size, SBOM/OSV, process-death/model-promotion recovery, docs hygiene and continuity remain PENDING. Fresh CodeRabbit review was requested; previous review had 8 unresolved inline threads and no approval. Do not resolve them until the fresh review and exact-head checks confirm the fixes.
+
+**Integration prerequisite:** PR #210 current head remains `db800de067c2780aba269f62aed76cf743331ddf`; independent human approval remains outstanding. PR #280 must not merge directly to main as a standalone candidate. Keep Build395 separate until PR #210's Build380/Jarvis integration completes exact-head validation and independent review; then selectively port/rebase and validate the combined integration head.
+
+**Preservation:** keep the owner-tested Build380 installation and signing identity intact. Do not uninstall, overwrite or install an unverified debug artifact.
+
+**Next action:** create a DO NOT MERGE main-targeted validation mirror from the final PR #280 source and documentation checkpoint; inspect all checks and artifact evidence; obtain fresh independent review; then follow the PR #210 integration gate.
+
+---
+
 # Current Build395 review-remediation checkpoint — 2026-12-23 00:01 UTC
 
 **PR #280:** `fix/build395-review-findings`; source fixes committed through `f8a3f9389e68ab95dcf7b1527ea889de2c1b4298`; review-remediation document `472dccc50e364413dffe204747dc864623ed1580`; external-review input policy correction `391beb265079266764d359254c8983c1d9645bbe`. Branch-only; no merge or install approval.
