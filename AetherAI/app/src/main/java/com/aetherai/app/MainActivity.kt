@@ -3512,7 +3512,12 @@ private fun NousApp(
     val allowPaidApiState = remember { mutableStateOf(initialAllowPaidApi) }
     var allowPaidApi by allowPaidApiState
     var routingMode by remember {
-        mutableStateOf(if (initialFreeOnlyMode) "free_only" else "auto")
+        mutableStateOf(
+            com.aetherai.app.data.ChatScreenPolicy.initialRoutingMode(
+                prefs.getString("routing_mode", null),
+                initialFreeOnlyMode
+            )
+        )
     }
     val fallbackOrderState = remember { mutableStateOf(initialFallbackOrder) }
     var fallbackOrder by fallbackOrderState
@@ -4306,6 +4311,7 @@ private fun NousApp(
                     "system_prompt" to instructions,
                     "web_search" to webSearch,
                     "free_only_mode" to freeOnlyMode,
+                    "routing_mode" to routingMode,
                     "automatic_fallback" to automaticFallback,
                     "allow_paid_api" to allowPaidApi,
                     "theme_mode" to themeMode,
@@ -4775,12 +4781,11 @@ private fun NousApp(
                 } else {
                     filteredRoutes
                 }
-                val effectiveRoutingMode = if (guestMode) "free_only" else when (routingMode) {
-                    "free_only" -> "free_only"
-                    "speed" -> "speed"
-                    "reasoning" -> "reasoning"
-                    else -> if (freeOnlyMode) "free_only" else "auto"
-                }
+                val effectiveRoutingMode = com.aetherai.app.data.ChatScreenPolicy.effectiveRoutingMode(
+                    selectedMode = routingMode,
+                    freeOnlyMode = freeOnlyMode,
+                    isGuest = guestMode
+                )
                 val selectedModeOptions = when (effectiveRoutingMode) {
                     "free_only" -> options.copy(freeOnlyMode = true, automaticFallback = true)
                     "speed" -> options.copy(
@@ -6678,6 +6683,10 @@ private fun NousApp(
                             "free_only" -> freeOnlyMode = true
                             "auto" -> freeOnlyMode = false
                         }
+                        prefs.edit()
+                            .putString("routing_mode", routingMode)
+                            .putBoolean("free_only_mode", freeOnlyMode)
+                            .apply()
                     },
                     onNewChat={ if(busy) interruptThinking(); openChat(null) }, onHistory={ navigateToTab("History") }, onNavigateTab={ navigateToTab(it) }, onSettings={ showSettings=true },
                     onCopyChat={ copyText(messages.joinToString("\n\n") { (if(it.fromUser) "You: " else "NOUS: ")+it.text }) },
@@ -9227,6 +9236,10 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         (restored.settings["show_chat_tips"] as? Boolean)?.let { tipsEnabled = it }
                                         (restored.settings["web_search"] as? Boolean)?.let { webSearch = it }
                                         (restored.settings["free_only_mode"] as? Boolean)?.let { freeOnlyMode = it }
+                                        routingMode = com.aetherai.app.data.ChatScreenPolicy.initialRoutingMode(
+                                            restored.settings["routing_mode"]?.toString(),
+                                            freeOnlyMode
+                                        )
                                         (restored.settings["automatic_fallback"] as? Boolean)?.let { automaticFallback = it }
                                         (restored.settings["allow_paid_api"] as? Boolean)?.let { allowPaidApi = it }
                                         (restored.settings["fallback_priority_csv"] as? String)?.let { csv ->
