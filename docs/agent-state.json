@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T20:00:47Z",
+  "updated_at_utc": "2026-12-23T20:20:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -460,7 +460,9 @@
           "run_id": "51424394542"
         }
       ],
-      "next": "Complete parent Full/Lite and process-death exact-head gates, then integrate child branches selectively."
+      "next": "Complete parent Full/Lite and process-death exact-head gates, then integrate child branches selectively.",
+      "ahead_behind": null,
+      "owner_gates": []
     },
     {
       "pr": 283,
@@ -500,7 +502,9 @@
           "run_id": "51424527790"
         }
       ],
-      "next": "Inspect Android CI failure on child head bef047; fix if source/contract issue, then rerun exact-head Full/Lite. Keep #210 parent dependency."
+      "next": "Inspect Android CI failure on child head bef047; fix if source/contract issue, then rerun exact-head Full/Lite. Keep #210 parent dependency.",
+      "ahead_behind": null,
+      "owner_gates": []
     },
     {
       "pr": 306,
@@ -528,7 +532,9 @@
           "run_id": "51423827896"
         }
       ],
-      "next": "Inspect parser Full/Lite tests, lint, R8/APK, size and SBOM/OSV; fix only evidenced failures and request independent review."
+      "next": "Inspect parser Full/Lite tests, lint, R8/APK, size and SBOM/OSV; fix only evidenced failures and request independent review.",
+      "ahead_behind": null,
+      "owner_gates": []
     }
   ],
   "dropbox": {
@@ -1862,10 +1868,10 @@
         "158903429308"
       ],
       "workflow": "NOUS Android CI — committed source",
-      "status": "failed",
+      "status": "failure",
       "conclusion": "failure",
       "head_sha": "0cb91f897a5f9cc785753e530175280d84b0cf3c",
-      "next_action": "Historical/superseded. Failure was stale Python acceptance assertion for renamed updater test; corrected in 6fa9bbee.",
+      "next_action": "Historical failure was caused by incomplete ledger schema on PR #280 head 72f8bee; schema fields and status normalized in follow-up commit. Re-run exact-head Android and continuity gates.",
       "started_at": "2026-12-23T20:00:47Z",
       "last_checked_at": "2026-12-23T20:00:47Z"
     },
