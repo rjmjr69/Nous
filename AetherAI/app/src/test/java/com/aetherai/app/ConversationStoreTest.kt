@@ -162,6 +162,39 @@ class ConversationStoreTest {
         assertTrue(duplicate != preferred)
     }
 
+    @Test fun legacyUppercaseIndexAndFileAreOneCanonicalIdentityAndDeleteViaLowercase() {
+        val store = store()
+        val id = java.util.UUID.randomUUID().toString()
+        assertEquals(id, store.newId(id.uppercase()))
+        store.save(id, listOf(ChatMessage(text = "Legacy uppercase transcript", fromUser = true)))
+
+        val directory = java.io.File(tmp.root, "conversations")
+        val lowercaseFile = java.io.File(directory, "$id.json")
+        val uppercaseFile = java.io.File(directory, "${id.uppercase()}.json")
+        assertTrue(lowercaseFile.renameTo(uppercaseFile))
+
+        val indexFile = java.io.File(directory, "index.json")
+        val cipher = TestConversationCipher()
+        val indexPlain = cipher.decrypt(indexFile.readText().removePrefix("nousenc:v1:"), "conversation_index_v1")
+        val index = org.json.JSONArray(indexPlain)
+        index.getJSONObject(0).put("id", id.uppercase())
+        indexFile.writeText("nousenc:v1:" + cipher.encrypt(index.toString(), "conversation_index_v1"))
+
+        assertEquals(id, store.list().single().id)
+        assertEquals("Legacy uppercase transcript", store.load(id.uppercase()).single().text)
+        store.rename(id.uppercase(), "Canonicalized legacy")
+        assertEquals("Canonicalized legacy", store.list().single().title)
+
+        assertTrue(store.delete(id))
+        assertFalse(uppercaseFile.exists())
+        assertTrue(store.list().isEmpty())
+        store.save(id.uppercase(), listOf(ChatMessage(text = "Stale alternate-case save", fromUser = true)))
+        assertTrue(store.load(id.uppercase()).isEmpty())
+        assertFalse(store.delete(id.uppercase()))
+        store.rename(id.uppercase(), "Must not reappear")
+        assertTrue(store.list().isEmpty())
+    }
+
     @Test fun ciphertextCannotBeMovedBetweenConversationIds() {
         val store = store()
         val first = store.newId()
