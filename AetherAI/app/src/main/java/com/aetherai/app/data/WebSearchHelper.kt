@@ -153,11 +153,12 @@ $sourceLines
             val selfClosing = html.substring(tagStart, tagEnd).trimEnd().endsWith("/")
             if (!closingTag && tagName == "meta") {
                 val attributes = parseTagAttributes(html, nameEnd, tagEnd)
-                val descriptionType = attributes["name"] ?: attributes["property"]
-                if (descriptionType.equals("description", true) ||
-                    descriptionType.equals("og:description", true) ||
-                    descriptionType.equals("twitter:description", true)
-                ) {
+                val hasDescriptionIdentifier = listOf(attributes["name"], attributes["property"]).any { identifier ->
+                    identifier.equals("description", true) ||
+                        identifier.equals("og:description", true) ||
+                        identifier.equals("twitter:description", true)
+                }
+                if (hasDescriptionIdentifier) {
                     val content = attributes["content"].orEmpty().trim()
                     if (content.isNotBlank()) {
                         return decodeHtmlEntities(content)
