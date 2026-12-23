@@ -9,4 +9,6 @@ object ChatScreenPolicy {
   if(!zoomFactor.isFinite()||zoomFactor<=0f) return safeCurrent
   return normalizeResponseTextScale(safeCurrent*zoomFactor)
  }
+ fun sharedScaleForMessage(sharedScale:Float,isFromUser:Boolean):Float =
+  if(isFromUser) 1f else normalizeResponseTextScale(sharedScale)
 }
