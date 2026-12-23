@@ -34,17 +34,38 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         self.assertIn("fun isRequestedEnabled(context: Context)", service)
         self.assertIn("NousAppFunctionRuntimeBridge.isRequestedEnabled(context)", activity)
 
-    def test_github_updater_selects_installed_edition_and_requires_asset_digest(self):
+    def test_github_updater_selects_installed_edition_and_test_variant_and_requires_package_identity(self):
         updater = source("AetherAI/app/src/main/java/com/aetherai/app/AppUpdateManager.kt")
         tests = source("AetherAI/app/src/test/java/com/aetherai/app/AppUpdateManagerTest.kt")
+        workflow = source(".github/workflows/release.yml")
         self.assertIn("isLitePackageName(installedPackageName)", updater)
+        self.assertIn("isTestPackageName(installedPackageName)", updater)
+        self.assertIn("isTestAssetName(assetName) != expectedTestVariant", updater)
         self.assertIn("packageName?.split('.')?.any", updater)
-        self.assertIn("com.aetherai.app.lite.test", tests)
         self.assertIn("assetName.contains(expectedEdition", updater)
         self.assertIn("val hasUsableDigest", updater)
-        self.assertIn("context.packageName)", updater)
-        self.assertIn("githubReleaseSelectsApkForInstalledEditionAndUsesItsDigest", tests)
+        self.assertIn("requireMatchingPackageName(context.packageName, packageInfo?.packageName)", updater)
+        self.assertIn("verifyDownloadedApkPackageMatchesInstalledApp(context, apkFile)", updater)
+        self.assertIn("githubReleaseSelectsOnlyTheInstalledTestEditionAndUsesItsDigest", tests)
+        self.assertIn("productionPackageCannotSelectSideBySideTestPreviewAsset", tests)
+        self.assertIn("downloadedApkMustMatchInstalledPackageIdentity", tests)
         self.assertIn("githubReleaseWithoutSelectedAssetDigestIsNotOfferedForInstall", tests)
+        self.assertIn("NOUS-Full-Test-v", workflow)
+        self.assertIn("NOUS-Lite-Test-v", workflow)
+
+    def test_late_model_rollback_requires_a_live_activation_marker(self):
+        provider = source("AetherAI/app/src/main/java/com/aetherai/app/data/LocalDeviceProvider.kt")
+        tests = source("AetherAI/app/src/test/java/com/aetherai/app/LocalDeviceProviderTest.kt")
+        self.assertIn("if (!marker.isFile) return@runCatching false", provider)
+        self.assertIn("lateRollbackAfterStartupRecoveryDoesNotRejectRestoredPreviousModel", tests)
+        self.assertIn("lateRollbackDoesNotRejectAcceptedCandidateWhenBackupCleanupWasInterrupted", tests)
+
+    def test_deleted_conversation_ids_cannot_be_revived_by_stale_saves(self):
+        store = source("AetherAI/app/src/main/java/com/aetherai/app/ConversationStore.kt")
+        tests = source("AetherAI/app/src/test/java/com/aetherai/app/ConversationStoreTest.kt")
+        self.assertIn("deletedIds.add(canonicalId)", store)
+        self.assertIn("canonicalId in deletedIds", store)
+        self.assertIn("deletedConversationCannotBeResurrectedByAStaleSave", tests)
 
     def test_html_active_content_recognizes_self_closing_tag_boundary(self):
         helper = source("AetherAI/app/src/main/java/com/aetherai/app/data/WebSearchHelper.kt")
