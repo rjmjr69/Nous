@@ -55,3 +55,8 @@ Code checkpoint before parent sync: `356e1fa538916550256d1f4b79b4b4386da38014`; 
 Commits: `d40138d8fdf151b93ef44ff1efc9d3b62acbdc1d`, `6746112ab7a14cce636e658d1a5d7fb420723819`, `c2244a24c8aafd17f4e2166762c8405e6f653583`, `a67f7103a672b2f7149d454245e7f530a7b9cea3`, `ad9407f8bbd5773ff59614cac15cfc732993f932`, `356e1fa538916550256d1f4b79b4b4386da38014`.
 
 The stacked process-death workflow trigger was widened on parent #210 to include feature-branch PR targets; a new child run is required after this parent-sync commit. The earlier CycloneDX plugin-resolution failure on `ad9407f` occurred before Kotlin compilation and is infrastructure evidence only; new exact-head validation is required.
+
+
+## Stacked CI policy sync — 2026-12-23
+
+The GUI branch was synced with parent #210 through merge commit `5b90f189f98d9e59164f248cf6eebc44d749bc38` (parent head `09c080aea67ea1e99583a69de0a1eb504e3c67a0`). Parent workflows now accept any PR target branch for Android Full/Lite, process-death/no-replay, agent continuity and release validation. The child `.github/workflows/build.yml` was also updated to `pull_request.branches: ['**']` while preserving its source-validation and release APK artifact upload steps. Fresh exact-head checks are required; parent-only runs do not validate the child.
