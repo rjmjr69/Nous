@@ -1,3 +1,21 @@
+# Parent integration checkpoint — 2026-12-23
+
+**PR #210:** `db800de067c2780aba269f62aed76cf743331ddf` → main `40a2357c6f42c8086fbd89515502a6fa19c1250c`. Its exact-head Android CI, process-death/no-replay, docs hygiene and continuity passed (runs `50910356511`, `50910356546`, `50910362618`, `50910356638`). The Build380 CI APKs are DEBUG_TEST_ONLY and their signing certificate differs from the owner-tested Build380 installation; do not install over or replace the known-working APK until a valid signing-continuity or side-by-side package path is established. Independent human review and required approval remain mandatory.
+
+## Child work — current verified checkpoints
+
+- **PR #283 Jarvis GUI:** product head `4fa7eb11cad48c2a8a830579dd63c1664323dc26`; mirror #307 matches. Shared response scale applies only to assistant replies; user messages retain normal base size; pinch zoom is separate; reduced-motion-aware busy mark is implemented. Docs/continuity/release passed on this head. Android CI had a transient CycloneDX plugin-resolution failure and was rerun; Full/Lite and process-death are still running.
+- **PR #280 Build395 privacy:** product head `ccd1129d51736b862d3153733919d14a3ca5afe1`; mirror #304 matches. Includes stale-save tombstones, safe backup restore ID reservation/remapping, fixture allocation correction, UUID canonicalization and owner-gate checks. Continuity/release passed on this head; Full/Lite and process-death are still running.
+- **PR #306 parser:** exact source `fac6463ed6db5462937d03cbe2b9b2aa4ed54e22` passed 901 Full + 901 Lite tests, 8,000-script-block guard (0.042s/0.035s), lint, R8/APK, SBOM/OSV, docs and continuity. Debug Build378 artifacts are not Build380 release artifacts; independent review remains.
+- **PR #301 dependency cache:** exact-head gates passed; two warm runs restored dependencies without downloads, but no controlled speedup was proven. Draft pending owner decision.
+- **PR #305 task-output cache experiment:** closed as inconclusive, no merge; 9m43s and 16m06s same-input runs did not prove repeatable speedup.
+
+## Parent next actions
+
+Continue selective integration mapping and conflict review while child checks run. Verify Build380 signing continuity without overwriting the owner-tested installation. Obtain independent human review and required approval for #210. Do not pull unvalidated child code into this parent, do not merge, and do not modify main without explicit owner approval.
+
+---
+
 # Latest implementation checkpoint — 2026-12-21 — Jarvis bridge and review fixes
 
 **PR #210 / Build380 integration:** code head before this documentation sync `4384e8c9556fa3b4bdac2a5f5e3ad28b34a2eca9`; 582 commits ahead of main, 0 behind; branch remains unmerged.  
