@@ -459,15 +459,24 @@ $sourceLines
                 while (nameEnd < end && isXmlNameCharacter(html[nameEnd])) nameEnd++
                 val tagName = html.substring(nameStart, nameEnd).lowercase()
                 val selfClosing = html.substring(index, end).trimEnd().endsWith("/")
-                if (!closingTag && !selfClosing && tagName in setOf("script", "style", "noscript")) {
-                    // Remove the entire active element, skipping any CDATA inside it so a
-                    // </script> inside CDATA does not close early.
+                if (!closingTag && tagName in setOf("script", "style", "noscript")) {
+                    // Remove the active element. For a self-closing opening tag, remove just
+                    // the tag when no closing tag exists; when one exists, remove through it
+                    // so legacy `<script/>body</script>` input is still cleaned.
                     val closing = findRawTextClosingTag(html, "</$tagName", end + 1)
-                    if (closing < 0) { normal.append(' '); malformed = true; break }
-                    val closingEnd = findMarkupTagEnd(html, closing + 1)
-                    if (closingEnd < 0) { normal.append(' '); malformed = true; break }
-                    normal.append(' ')
-                    index = closingEnd + 1
+                    if (closing < 0) {
+                        if (selfClosing) {
+                            normal.append(' ')
+                            index = end + 1
+                        } else {
+                            normal.append(' '); malformed = true; break
+                        }
+                    } else {
+                        val closingEnd = findMarkupTagEnd(html, closing + 1)
+                        if (closingEnd < 0) { normal.append(' '); malformed = true; break }
+                        normal.append(' ')
+                        index = closingEnd + 1
+                    }
                 } else if (!closingTag && !selfClosing && tagName in setOf("textarea", "title")) {
                     val closing = findRawTextClosingTag(html, "</$tagName", end + 1)
                     if (closing < 0) {
