@@ -118,6 +118,60 @@ class WebSearchHelperTest {
     }
 
     @Test
+    fun multipleCdataSectionsRemainLiteralAndOrdered() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            "<root><![CDATA[first &amp; <b>literal</b>]]><p>middle</p><![CDATA[second &lt;y&gt;]]></root>"
+        )
+
+        assertTrue(readable.contains("first &amp; <b>literal</b>"))
+        assertTrue(readable.contains("middle"))
+        assertTrue(readable.contains("second &lt;y&gt;"))
+        assertFalse(readable.contains("second <y>"))
+    }
+
+    @Test
+    fun unclosedCdataKeepsOnlySafePrefix() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            "<p>safe prefix</p><![CDATA[unfinished <p>unsafe suffix</p>"
+        )
+
+        assertTrue(readable.contains("safe prefix"))
+        assertFalse(readable.contains("unfinished"))
+        assertFalse(readable.contains("unsafe suffix"))
+    }
+
+    @Test
+    fun cdataInsideHtmlCommentDoesNotLeakCommentedText() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            "<!-- <![CDATA[hidden comment payload]]> --><p>visible</p>"
+        )
+
+        assertTrue(readable.contains("visible"))
+        assertFalse(readable.contains("hidden comment payload"))
+    }
+
+    @Test
+    fun literalPlaceholderLikeTextDoesNotCollideWithCdataRestoration() {
+        val literal = "\uE000NOUSCDATA0\uE001"
+        val readable = WebSearchHelper.htmlToReadableText(
+            "<p>$literal</p><![CDATA[actual &lt;tag&gt;]]>"
+        )
+
+        assertTrue(readable.contains(literal))
+        assertTrue(readable.contains("actual &lt;tag&gt;"))
+    }
+
+    @Test
+    fun oversizedHtmlIsBoundedBeforeParsing() {
+        val html = "<p>safe prefix</p>" + "x".repeat(200_000) + "<p>outside-cap</p>"
+        val readable = WebSearchHelper.htmlToReadableText(html, maxChars = 210_000)
+
+        assertTrue(readable.startsWith("safe prefix"))
+        assertFalse(readable.contains("outside-cap"))
+        assertTrue(readable.length <= 200_000)
+    }
+
+    @Test
     fun selfClosingTitleDoesNotDropFollowingVisibleContent() {
         val readable = WebSearchHelper.htmlToReadableText(
             "<root><title/><p>visible</p></root>"
