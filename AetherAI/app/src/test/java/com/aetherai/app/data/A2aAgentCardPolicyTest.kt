@@ -68,6 +68,18 @@ class A2aAgentCardPolicyTest {
     }
 
     @Test
+    fun rejectsIpv4Ipv6AndNumericHostLiterals() {
+        listOf(
+            "https://127.0.0.1/.well-known/agent-card.json",
+            "https://[::1]/.well-known/agent-card.json",
+            "https://2130706433/.well-known/agent-card.json"
+        ).forEach { url ->
+            val error = runCatching { A2aAgentCardPolicy.validatePublicCardUrl(url) }.exceptionOrNull()
+            assertTrue("Expected IP literal to be rejected: $url", error is IllegalArgumentException)
+        }
+    }
+
+    @Test
     fun rejectsNonHttpsCardUrl() {
         val error = runCatching {
             A2aAgentCardPolicy.parsePublicAgentCard(card(), "http://agent.example.com/.well-known/agent-card.json")

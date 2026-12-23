@@ -84,10 +84,48 @@ class KeylessSetupPromptPolicyTest {
         )
     }
     @Test
-    fun liteRuntimeDoesNotOfferAnUnusableLocalModelDownload() {
-        assertFalse(
+    fun liteRuntimeStillExplainsUnsupportedNanoAndDirectsOwnerToFull() {
+        assertTrue(
             KeylessSetupPromptPolicy.shouldOfferLocalModelSetup(
                 failure("gemini_nano", ProviderFailureKind.UNSUPPORTED_CAPABILITY),
+                localRuntimeAvailable = false,
+                localModelAvailable = false,
+                alreadyPrompted = false
+            )
+        )
+    }
+
+    @Test
+    fun liteRuntimeExplainsLocalDeviceFailureWithoutOfferingModelDownload() {
+        assertTrue(
+            KeylessSetupPromptPolicy.shouldOfferLocalModelSetup(
+                failure("local_device", ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE),
+                localRuntimeAvailable = false,
+                localModelAvailable = false,
+                alreadyPrompted = false
+            )
+        )
+    }
+
+    @Test
+    fun aicoreInitializationFailureOffersSetupWithoutTreatingDownloadableNanoAsUnsupported() {
+        val initializationFailure = ProviderException(
+            providerId = "gemini_nano",
+            model = "gemini-nano-system",
+            kind = ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE,
+            message = "Android AICore could not be initialized on this device."
+        )
+        assertTrue(
+            KeylessSetupPromptPolicy.shouldOfferLocalModelSetup(
+                initializationFailure,
+                localRuntimeAvailable = false,
+                localModelAvailable = false,
+                alreadyPrompted = false
+            )
+        )
+        assertFalse(
+            KeylessSetupPromptPolicy.shouldOfferLocalModelSetup(
+                failure("gemini_nano", ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE),
                 localRuntimeAvailable = false,
                 localModelAvailable = false,
                 alreadyPrompted = false
