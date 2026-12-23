@@ -4528,7 +4528,7 @@ private fun NousApp(
             val sourceFile = java.io.File(sourcePath)
             if (uri != null) {
                 scope.launch {
-                    runCatching {
+                    try {
                         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                             val cacheRoot = context.cacheDir.canonicalFile
                             require(sourceFile.canonicalFile.parentFile == cacheRoot && sourceFile.isFile) {
@@ -4538,13 +4538,19 @@ private fun NousApp(
                                 ?: error("Android could not open the selected destination.")
                             sourceFile.inputStream().use { input -> output.use { input.copyTo(it) } }
                         }
-                    }.onSuccess {
                         android.widget.Toast.makeText(context, "File saved successfully", android.widget.Toast.LENGTH_SHORT).show()
-                    }.onFailure { err ->
-                        error = err.message ?: "Could not save generated file."
-                    }
-                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                        sourceFile.delete()
+                    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                        throw cancelled
+                    } catch (failure: Exception) {
+                        error = failure.message ?: "Could not save generated file."
+                    } finally {
+                        // Activity/scope cancellation must not strand the temporary export after
+                        // pendingCodeExportPath has been cleared above.
+                        kotlinx.coroutines.withContext(
+                            kotlinx.coroutines.NonCancellable + kotlinx.coroutines.Dispatchers.IO
+                        ) {
+                            sourceFile.delete()
+                        }
                     }
                 }
             } else {
