@@ -92,11 +92,19 @@ object DocumentExtractor {
         maxChars: Int = DEFAULT_MAX_EXTRACTED_CHARS
     ): ExtractedDocument {
         val format = formatLabelFor(fileName, mimeType)
+        val htmlResult = if (format == "HTML") {
+            WebSearchHelper.htmlToReadableTextWithStatus(
+                String(bytes, StandardCharsets.UTF_8),
+                maxChars = maxChars.coerceAtLeast(1) * 2
+            )
+        } else {
+            null
+        }
         val rawText = when (format) {
             "DOCX" -> extractDocxText(bytes)
             "XLSX" -> extractXlsxText(bytes)
             "PDF" -> extractPdfTextFallback(bytes)
-            "HTML" -> WebSearchHelper.htmlToReadableText(String(bytes, StandardCharsets.UTF_8), maxChars = maxChars * 2)
+            "HTML" -> htmlResult?.text.orEmpty()
             else -> String(bytes, StandardCharsets.UTF_8)
         }
         val normalized = rawText
@@ -104,11 +112,15 @@ object DocumentExtractor {
             .replace("\r", "\n")
             .replace(multiNewlineRegex, "\n\n")
             .trim()
-        val truncated = normalized.length > maxChars
-        val finalContent = if (truncated) {
-            normalized.take(maxChars) + "\n...[truncated for context budget]"
-        } else {
-            normalized
+        val contextTruncated = normalized.length > maxChars
+        val htmlInputTruncated = htmlResult?.inputTruncated == true
+        val htmlOutputTruncated = htmlResult?.outputTruncated == true
+        val truncated = contextTruncated || htmlInputTruncated || htmlOutputTruncated
+        val finalContent = buildString {
+            append(normalized.take(maxChars.coerceAtLeast(0)))
+            if (contextTruncated) append("\n...[truncated for context budget]")
+            if (htmlInputTruncated) append("\n...[HTML input truncated at 1 MiB; extracted content may be incomplete]")
+            if (htmlOutputTruncated) append("\n...[HTML extraction output limit reached]")
         }
         return ExtractedDocument(
             fileName = fileName,
