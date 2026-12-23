@@ -65,6 +65,14 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         self.assertIn("backend = when (config.backend)", holder)
         self.assertIn("Respect each model artifact's declared KV-cache metadata", holder)
         self.assertNotIn("maxNumTokens = 2048", holder)
+    def test_code_export_temp_file_cleanup_is_cancellation_safe(self):
+        activity = source("AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt")
+        export_flow = activity[activity.index("var pendingCodeExportPath"):activity.index("var busy by remember")]
+        self.assertIn("catch (cancelled: kotlinx.coroutines.CancellationException)", export_flow)
+        self.assertIn("finally", export_flow)
+        self.assertIn("kotlinx.coroutines.NonCancellable + kotlinx.coroutines.Dispatchers.IO", export_flow)
+        self.assertIn("sourceFile.delete()", export_flow)
+
     def test_debug_app_name_uses_source_resource_not_res_value(self):
         gradle = source("AetherAI/app/build.gradle.kts")
         self.assertNotIn('resValue("string", "app_name", "NOUS Test")', gradle)
