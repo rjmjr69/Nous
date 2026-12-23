@@ -1,13 +1,35 @@
 package com.aetherai.app
 
+import java.io.ByteArrayInputStream
 import java.io.IOException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertArrayEquals
 import org.junit.Test
 
 class AppUpdateManagerTest {
+
+    @Test
+    fun boundedManifestReaderStopsAtLimitPlusOne() {
+        val source = ByteArray(300_000) { (it % 251).toByte() }
+        val limit = 256 * 1024 + 1
+
+        val result = AppUpdateManager.readBounded(ByteArrayInputStream(source), limit)
+
+        assertEquals(limit, result.size)
+        assertArrayEquals(source.copyOf(limit), result)
+    }
+
+    @Test
+    fun boundedManifestReaderReturnsShortInputCompletely() {
+        val source = "small signed manifest".toByteArray()
+
+        val result = AppUpdateManager.readBounded(ByteArrayInputStream(source), 1024)
+
+        assertArrayEquals(source, result)
+    }
 
     @Test
     fun generatesAndParsesSignedUpdateManifestCorrectly() {
@@ -39,6 +61,28 @@ class AppUpdateManagerTest {
         assertFalse(parsed.isUpdateAvailable)
     }
 
+
+    @Test
+    fun customManifestWithEqualVersionNameDoesNotAdvertiseAnUpdate() {
+        val json = """{"versionName":"1.10.30","apkUrl":"https://example.com/app.apk","sha256":"a1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0"}"""
+        val parsed = AppUpdateManager.parseManifestBody(json, "https://example.com/manifest.json", "1.10.30", 76)
+        assertFalse(parsed.isUpdateAvailable)
+    }
+
+    @Test
+    fun customManifestWithoutVersionInformationDoesNotAdvertiseAnUpdate() {
+        val json = """{"apkUrl":"https://example.com/app.apk","sha256":"a1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0"}"""
+        val parsed = AppUpdateManager.parseManifestBody(json, "https://example.com/manifest.json", "1.10.30", 76)
+        assertFalse(parsed.isUpdateAvailable)
+    }
+
+    @Test
+    fun customManifestWithoutVersionCodeRequiresStrictlyNewerNumericVersion() {
+        val newer = """{"versionName":"1.10.31","apkUrl":"https://example.com/new.apk","sha256":"a1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0"}"""
+        val older = """{"versionName":"1.10.29","apkUrl":"https://example.com/old.apk","sha256":"b1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0"}"""
+        assertTrue(AppUpdateManager.parseManifestBody(newer, "https://example.com/manifest.json", "1.10.30", 76).isUpdateAvailable)
+        assertFalse(AppUpdateManager.parseManifestBody(older, "https://example.com/manifest.json", "1.10.30", 76).isUpdateAvailable)
+    }
 
     @Test
     fun laterManifestWithoutDigestRevokesPreviouslyCachedDigest() {
@@ -138,6 +182,20 @@ class AppUpdateManagerTest {
         assertFalse(parsed.isUpdateAvailable)
         assertEquals("1.10.324", parsed.remoteVersionName)
         assertEquals(378, parsed.remoteVersionCode)
+    }
+
+    @Test
+    fun githubReleaseWithOlderVersionNameIsNotAdvertisedAsAnUpdate() {
+        val url = "https://github.com/rjmjr69/Nous/releases/download/v1.10.29/NOUS-Full-v1.10.29-build75.apk"
+        val hash = "a1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0"
+        val release = """{"tag_name":"nous-v1.10.29","assets":[
+            {"name":"NOUS-Full-v1.10.29-build75.apk","browser_download_url":"$url","digest":"sha256:$hash"}
+        ]}"""
+        val parsed = AppUpdateManager.parseManifestBody(
+            release, "https://api.github.com/repos/rjmjr69/Nous/releases/latest",
+            "1.10.30", 76, "com.aetherai.app"
+        )
+        assertFalse(parsed.isUpdateAvailable)
     }
 
     @Test

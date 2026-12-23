@@ -7,7 +7,7 @@ package com.aetherai.app.data
  */
 object NousNavigationPolicy {
     val primaryTabs = listOf("Chat", "Tasks")
-    val overflowTabs = listOf("Research", "Tools", "Explore", "History", "Work Center")
+    val overflowTabs = listOf("Research", "Tools", "Explore", "History", "Work Center", "Agents")
     val allTabs = primaryTabs + overflowTabs
 
     // Chat and Tasks are the only always-visible destinations in the compact UI.
@@ -16,4 +16,7 @@ object NousNavigationPolicy {
         selectedTab != "Chat" && selectedTab != "Tasks" && isKnownDestination(selectedTab)
 
     fun isKnownDestination(tab: String): Boolean = tab in allTabs
+
+    /** Guest sessions remain chat-only, including specialist overflow destinations. */
+    fun canNavigateTo(tab: String, guestMode: Boolean): Boolean = !guestMode || tab == "Chat"
 }

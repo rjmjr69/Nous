@@ -343,6 +343,7 @@ class MainActivity : ComponentActivity() {
             ownerUnlocked = !ownerLockEnabledAtStartup
             guestMode = false
         }
+        nousAgentToolRuntime?.configureA2aDelegation(ownerDataGate)
         val store = ConversationStore(filesDir, { ownerDataGate.canAccessOwnerData() }, SecureConversationCipher(this))
         if (ownerDataGate.canAccessOwnerData()) {
             runCatching { SecureKeyVault.recoverPendingSystemRestore(this, store) }.getOrNull()?.let { notice ->
@@ -3511,9 +3512,13 @@ private fun NousApp(
     val allowPaidApiState = remember { mutableStateOf(initialAllowPaidApi) }
     var allowPaidApi by allowPaidApiState
     var routingMode by remember {
-        mutableStateOf(if (initialFreeOnlyMode) "free_only" else "auto")
+        mutableStateOf(
+            com.aetherai.app.data.ChatScreenPolicy.initialRoutingMode(
+                prefs.getString("routing_mode", null),
+                initialFreeOnlyMode
+            )
+        )
     }
-    var showRoutingModeMenu by remember { mutableStateOf(false) }
     val fallbackOrderState = remember { mutableStateOf(initialFallbackOrder) }
     var fallbackOrder by fallbackOrderState
     val themeModeState = remember { mutableStateOf(initialThemeMode) }
@@ -3527,6 +3532,18 @@ private fun NousApp(
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val prefs = remember { context.getSharedPreferences("aether_settings", Context.MODE_PRIVATE) }
+    var responseTextScale by rememberSaveable {
+        mutableStateOf(
+            com.aetherai.app.data.ChatScreenPolicy.normalizeResponseTextScale(
+                prefs.getFloat("response_text_scale", 1f)
+            )
+        )
+    }
+    fun updateResponseTextScale(nextScale: Float) {
+        val normalized = com.aetherai.app.data.ChatScreenPolicy.normalizeResponseTextScale(nextScale)
+        responseTextScale = normalized
+        prefs.edit().putFloat("response_text_scale", normalized).apply()
+    }
     val ownerLifecycle = context as? androidx.lifecycle.LifecycleOwner
     // Activity ON_STOP also fires when Android opens the document picker, permission UI,
     // or another app. Those transitions must never be treated as a phone lock.
@@ -4090,7 +4107,7 @@ private fun NousApp(
     val tabHistory = remember { mutableStateListOf<String>() }
     var showExitConfirmDialog by remember { mutableStateOf(false) }
     fun navigateToTab(target: String) {
-        if (guestMode && target != "Chat") return
+        if (!com.aetherai.app.data.NousNavigationPolicy.canNavigateTo(target, guestMode)) return
         if (target != selectedTab) {
             if (tabHistory.lastOrNull() != selectedTab) {
                 tabHistory.add(selectedTab)
@@ -4209,6 +4226,21 @@ private fun NousApp(
         if (localModelPath.isBlank()) {
             localEngineStatus = "Chipset Ready (${hw.recommendedBackend.label}) · No local model installed (0 MB)"
         }
+
+        // First-run fallback is proactive: do not wait for the owner to send a failed chat.
+        // AICore's status is device-specific and can change after system updates.
+        if (
+            selectedProvider == "gemini_nano" &&
+            localModelPath.isBlank() &&
+            LocalDeviceProvider.listImportedModels(context).isEmpty() &&
+            !prefs.getBoolean("keyless_local_setup_prompt_seen", false)
+        ) {
+            val nanoStatus = runCatching { GeminiNanoProvider().checkAvailability() }.getOrNull()
+            if (nanoStatus == com.google.mlkit.genai.common.FeatureStatus.UNAVAILABLE) {
+                prefs.edit().putBoolean("keyless_local_setup_prompt_seen", true).apply()
+                showLocalAiSetupPromptDialog = true
+            }
+        }
     }
 
     // Automatic vault mirroring is intentionally disabled. Explicit owner export remains available.
@@ -4279,6 +4311,7 @@ private fun NousApp(
                     "system_prompt" to instructions,
                     "web_search" to webSearch,
                     "free_only_mode" to freeOnlyMode,
+                    "routing_mode" to routingMode,
                     "automatic_fallback" to automaticFallback,
                     "allow_paid_api" to allowPaidApi,
                     "theme_mode" to themeMode,
@@ -4748,12 +4781,11 @@ private fun NousApp(
                 } else {
                     filteredRoutes
                 }
-                val effectiveRoutingMode = if (guestMode) "free_only" else when (routingMode) {
-                    "free_only" -> "free_only"
-                    "speed" -> "speed"
-                    "reasoning" -> "reasoning"
-                    else -> if (freeOnlyMode) "free_only" else "auto"
-                }
+                val effectiveRoutingMode = com.aetherai.app.data.ChatScreenPolicy.effectiveRoutingMode(
+                    selectedMode = routingMode,
+                    freeOnlyMode = freeOnlyMode,
+                    isGuest = guestMode
+                )
                 val selectedModeOptions = when (effectiveRoutingMode) {
                     "free_only" -> options.copy(freeOnlyMode = true, automaticFallback = true)
                     "speed" -> options.copy(
@@ -5577,7 +5609,7 @@ private fun NousApp(
                     runCatching { voiceLauncher.launch(intent) }.onFailure { error = "Speech recognition is unavailable on this device." }
                 },
                 onOpenAttachments = { docPicker.launch(arrayOf("text/*", "application/pdf", "application/json")) },
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f).widthIn(max = 820.dp).align(Alignment.CenterHorizontally)
             )
         } else {
             val lastMsgLen = messages.lastOrNull()?.text?.length ?: 0
@@ -5591,7 +5623,9 @@ private fun NousApp(
                 state = chatListState,
                 modifier = Modifier
                     .weight(1f)
+                    .widthIn(max = 820.dp)
                     .fillMaxWidth()
+                    .align(Alignment.CenterHorizontally)
                     .padding(horizontal = if (chatFocusMode) 12.dp else 18.dp),
                 contentPadding = PaddingValues(vertical = if (chatFocusMode) 10.dp else 18.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -5606,7 +5640,7 @@ private fun NousApp(
                     MessageBubble(
                         message = m,
                         expandedWidth = chatFocusMode,
-                        textScale = 1f,
+                        textScale = com.aetherai.app.data.ChatScreenPolicy.sharedScaleForMessage(responseTextScale, m.fromUser),
                         onCopy = { copyText(m.text) },
                         onFeedback = { positive ->
                             if (!guestMode) {
@@ -5666,7 +5700,7 @@ private fun NousApp(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        CircularProgressIndicator(Modifier.size(18.dp), color = Cyan, strokeWidth = 2.dp)
+                        NousBusyMark(isActive = busy)
                         Text("NOUS is thinking…", color = Muted, fontSize = 13.sp, modifier = Modifier.weight(1f))
                         OutlinedButton(
                             onClick = { interruptThinking() },
@@ -6320,50 +6354,6 @@ private fun NousApp(
                 }
             }
         }
-        if (!chatFocusMode) {
-            val currentModeLabel = when (routingMode) {
-                "free_only" -> "Free Only"
-                "speed" -> "Fastest"
-                "reasoning" -> "Reasoning"
-                else -> "Smart"
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp),
-                horizontalArrangement = Arrangement.End
-            ) {
-                Box {
-                    TextButton(
-                        onClick = { showRoutingModeMenu = true },
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
-                    ) {
-                        Text("$currentModeLabel  ▾", fontSize = 11.sp, color = Muted)
-                    }
-                    DropdownMenu(
-                        expanded = showRoutingModeMenu,
-                        onDismissRequest = { showRoutingModeMenu = false }
-                    ) {
-                        listOf(
-                            "auto" to "Smart",
-                            "free_only" to "Free Only",
-                            "speed" to "Fastest",
-                            "reasoning" to "Reasoning"
-                        ).forEach { (modeKey, modeLabel) ->
-                            DropdownMenuItem(
-                                text = { Text(modeLabel) },
-                                onClick = {
-                                    routingMode = modeKey
-                                    when (modeKey) {
-                                        "free_only" -> freeOnlyMode = true
-                                        "auto" -> freeOnlyMode = false
-                                    }
-                                    showRoutingModeMenu = false
-                                }
-                            )
-                        }
-                    }
-                }
-            }
-        }
         if (!chatFocusMode && showChatTips) {
             Column(
                 modifier = Modifier
@@ -6561,7 +6551,8 @@ private fun NousApp(
             focusRequester = composerFocusRequester,
             compactMode = chatFocusMode,
             allowAttachments = !guestMode,
-            allowTools = !guestMode
+            allowTools = !guestMode,
+            modifier = Modifier.widthIn(max = 820.dp).align(Alignment.CenterHorizontally)
         )
     }
     val adaptiveWindowConfig = androidx.compose.ui.platform.LocalConfiguration.current
@@ -6683,6 +6674,23 @@ private fun NousApp(
                 GuestSessionTopBar(remainingSeconds = guestRemainingSeconds, onEnd = { endGuestSession() })
             } else if (selectedTab == "Chat") {
                 ChatTopBar(title=currentChatTitle, hasMessages=messages.isNotEmpty(), isExpanded=chatFocusMode,
+                    responseTextScale = responseTextScale,
+                    onSetResponseTextScale = { updateResponseTextScale(it) },
+                    routingMode = com.aetherai.app.data.ChatScreenPolicy.effectiveRoutingMode(
+                        selectedMode = routingMode,
+                        freeOnlyMode = freeOnlyMode
+                    ),
+                    onSelectRoutingMode = { modeKey ->
+                        routingMode = com.aetherai.app.data.ChatScreenPolicy.normalizeRoutingMode(modeKey)
+                        when (routingMode) {
+                            "free_only" -> freeOnlyMode = true
+                            "auto" -> freeOnlyMode = false
+                        }
+                        prefs.edit()
+                            .putString("routing_mode", routingMode)
+                            .putBoolean("free_only_mode", freeOnlyMode)
+                            .apply()
+                    },
                     onNewChat={ if(busy) interruptThinking(); openChat(null) }, onHistory={ navigateToTab("History") }, onNavigateTab={ navigateToTab(it) }, onSettings={ showSettings=true },
                     onCopyChat={ copyText(messages.joinToString("\n\n") { (if(it.fromUser) "You: " else "NOUS: ")+it.text }) },
                     onExport={ exportTarget=currentChatTitle to messages.toList() },
@@ -6880,7 +6888,61 @@ private fun NousApp(
                     onReportError = { msg -> error = msg }
                 )
                 "Explore" -> ExploreScreen(onOpenSkillPacks = { showSkillPackDialog = true })
+                "Agents" -> com.aetherai.app.agent.A2aAgentWorkspaceScreen(
+                    ownerUnlocked = ownerUnlocked,
+                    guestMode = guestMode,
+                    onDiscover = { cardUrl ->
+                        requireNotNull(agentToolRuntime) { "NOUS agent runtime is unavailable." }
+                            .discoverA2aAgent(cardUrl)
+                    },
+                    onIsPaired = { profile ->
+                        agentToolRuntime?.isA2aAgentPaired(profile) == true
+                    },
+                    onPair = { profile ->
+                        agentToolRuntime?.pairA2aAgent(profile, ownerConfirmed = true) == true
+                    },
+                    onRevoke = { profile ->
+                        agentToolRuntime?.revokeA2aAgent(profile) == true
+                    },
+                    onSubmit = { profile, taskText, approved ->
+                        requireNotNull(agentToolRuntime) { "NOUS agent runtime is unavailable." }
+                            .submitA2aTask(profile, taskText, approved)
+                    },
+                    onRefresh = { profile, remoteTaskId, approved ->
+                        requireNotNull(agentToolRuntime) { "NOUS agent runtime is unavailable." }
+                            .refreshA2aTask(profile, remoteTaskId, approved)
+                    },
+                    onCancel = { profile, remoteTaskId, approved ->
+                        requireNotNull(agentToolRuntime) { "NOUS agent runtime is unavailable." }
+                            .cancelA2aTask(profile, remoteTaskId, approved)
+                    },
+                    onDismissUnknownOutcome = { localId ->
+                        requireNotNull(agentToolRuntime) { "NOUS agent runtime is unavailable." }
+                            .dismissA2aUnknownOutcomeAfterOwnerReview(localId)
+                    },
+                    onListTasks = {
+                        if (ownerUnlocked && !guestMode) agentToolRuntime?.listA2aRemoteTasks().orEmpty()
+                        else emptyList()
+                    },
+                    initialTaskText = draft
+                )
                 "Work Center" -> {
+                    var remoteJournalEntries by remember {
+                        mutableStateOf(emptyList<com.aetherai.app.data.A2aRemoteTaskJournalEntry>())
+                    }
+                    LaunchedEffect(ownerUnlocked, guestMode, agentToolRuntime) {
+                        remoteJournalEntries = if (ownerUnlocked && !guestMode) {
+                            try {
+                                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                    agentToolRuntime?.listA2aRemoteTasks().orEmpty()
+                                }
+                            } catch (failure: kotlinx.coroutines.CancellationException) {
+                                throw failure
+                            } catch (_: Exception) {
+                                emptyList()
+                            }
+                        } else emptyList()
+                    }
                     val latestAssistant = messages.lastOrNull { !it.fromUser }
                     val activeStatuses = setOf(
                         com.aetherai.app.agent.AgentJobStatus.QUEUED,
@@ -6895,6 +6957,23 @@ private fun NousApp(
                         snapshot = com.aetherai.app.ui.SignalLoomWorkCenterPolicy.forOwnerSession(
                             com.aetherai.app.ui.SignalLoomWorkCenterSnapshot(
                             activeTasks = recoveredAgentJobs.count { it.status in activeStatuses },
+                            remoteAgentActiveTasks = remoteJournalEntries.count {
+                                it.state in setOf(
+                                    com.aetherai.app.data.A2aRemoteJournalState.SUBMITTING,
+                                    com.aetherai.app.data.A2aRemoteJournalState.SUBMITTED,
+                                    com.aetherai.app.data.A2aRemoteJournalState.WORKING,
+                                    com.aetherai.app.data.A2aRemoteJournalState.INPUT_REQUIRED
+                                )
+                            },
+                            remoteAgentNeedsReview = remoteJournalEntries.count {
+                                it.state in setOf(
+                                    com.aetherai.app.data.A2aRemoteJournalState.UNKNOWN_OUTCOME,
+                                    com.aetherai.app.data.A2aRemoteJournalState.INTERRUPTED_NEEDS_REVIEW
+                                )
+                            },
+                            remoteAgentCompletedTasks = remoteJournalEntries.count {
+                                it.state == com.aetherai.app.data.A2aRemoteJournalState.COMPLETED
+                            },
                             pendingApprovals = if (ownerUnlocked && !guestMode) pendingApprovalRequests.size else 0,
                             savedNotes = if (ownerUnlocked && !guestMode) recoveredOwnerNotes.size else 0,
                             unresolvedActionOutcomes = if (ownerUnlocked && !guestMode) recoveredActionOutcomeReviews.size else 0,
@@ -6918,7 +6997,8 @@ private fun NousApp(
                         onOpenResearch = { navigateToTab("Research") },
                         onOpenModels = { showSettings = true },
                         onOpenApprovals = { navigateToTab("Tasks") },
-                        onOpenNotes = { navigateToTab("Tasks") }
+                        onOpenNotes = { navigateToTab("Tasks") },
+                        onOpenAgents = { navigateToTab("Agents") }
                     )
                 }
                 "Research" -> ResearchWorkspaceScreen(
@@ -9159,6 +9239,10 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         (restored.settings["show_chat_tips"] as? Boolean)?.let { tipsEnabled = it }
                                         (restored.settings["web_search"] as? Boolean)?.let { webSearch = it }
                                         (restored.settings["free_only_mode"] as? Boolean)?.let { freeOnlyMode = it }
+                                        routingMode = com.aetherai.app.data.ChatScreenPolicy.initialRoutingMode(
+                                            restored.settings["routing_mode"]?.toString(),
+                                            freeOnlyMode
+                                        )
                                         (restored.settings["automatic_fallback"] as? Boolean)?.let { automaticFallback = it }
                                         (restored.settings["allow_paid_api"] as? Boolean)?.let { allowPaidApi = it }
                                         (restored.settings["fallback_priority_csv"] as? String)?.let { csv ->
@@ -9996,7 +10080,13 @@ exportTarget?.let { (chatTitle, chatMessages) ->
             title = {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     NousLogoMark(size = 24.dp)
-                    Text("Set Up On-Device Local AI?", color = OnInk, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                    Text(
+                        if (LocalEngineHolder.isAvailable) "Set Up On-Device Local AI?"
+                        else "NOUS Full Required for Offline AI",
+                        color = OnInk,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 17.sp
+                    )
                 }
             },
             text = {
@@ -10005,7 +10095,11 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
-                        "Android's built-in Gemini Nano isn't available on every device. If this phone can't use it and no local model is installed, the verified Qwen3 starter can provide keyless on-device chat. The optional download is 347 MB, Wi-Fi-first, and needs no API key or model-hosting account.",
+                        if (LocalEngineHolder.isAvailable) {
+                            "Android's built-in Gemini Nano isn't available on this device. NOUS Full can use the verified Qwen3 starter for optional keyless on-device chat. The download is 347 MB, Wi-Fi-first, and needs no API key or model-hosting account."
+                        } else {
+                            "Android's built-in Gemini Nano isn't available on this device, and this installation is NOUS Lite. Lite does not include the offline model runtime. Install NOUS Full to unlock the verified 347 MB Qwen3 download and offline chat. Your existing online providers remain available in Lite."
+                        },
                         color = Muted,
                         fontSize = 13.sp,
                         lineHeight = 18.sp
@@ -10015,52 +10109,87 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                         color = Cyan,
                         fontSize = 12.sp
                     )
-                    Text(
-                        "You can import a quantized .litertlm model file (such as Gemma 3 1B, Gemma 4 E2B, or Qwen 3 0.6B) to run AI directly on your phone's NPU/GPU, or read why it's useful first.",
-                        color = OnInk,
-                        fontSize = 12.sp,
-                        lineHeight = 17.sp
-                    )
-                    Button(
-                        onClick = {
-                            showLocalAiSetupPromptDialog = false
-                            importLocalModelLauncher.launch(arrayOf("*/*"))
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Text("Import .litertlm Model File Now", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    if (LocalEngineHolder.isAvailable) {
+                        Text(
+                            "You can download the verified Qwen3 starter or import a compatible .litertlm model file. NOUS checks available storage and verifies downloaded bytes before activating a model.",
+                            color = OnInk,
+                            fontSize = 12.sp,
+                            lineHeight = 17.sp
+                        )
+                        Button(
+                            onClick = {
+                                showLocalAiSetupPromptDialog = false
+                                showLocalModelGuideDialog = true
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(10.dp)
+                        ) {
+                            Text("Open Model Installer · Download Qwen3 347 MB", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                showLocalAiSetupPromptDialog = false
+                                importLocalModelLauncher.launch(arrayOf("*/*"))
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(10.dp)
+                        ) {
+                            Text("Import an Existing .litertlm Model", color = Cyan, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                    } else {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            color = Color(0xFF2B2518),
+                            shape = RoundedCornerShape(10.dp),
+                            border = BorderStroke(1.dp, Color(0xFF8A682B))
+                        ) {
+                            Text(
+                                "Model installer unavailable in Lite. Install the NOUS Full APK first; its first-run screen includes the Qwen3 download and import controls. Your online AI providers continue to work here.",
+                                modifier = Modifier.padding(12.dp),
+                                color = Color(0xFFFFD98A),
+                                fontSize = 12.sp,
+                                lineHeight = 17.sp
+                            )
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                showLocalAiSetupPromptDialog = false
+                                runCatching {
+                                    context.startActivity(
+                                        Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/rjmjr69/Nous/actions"))
+                                    )
+                                }.onFailure {
+                                    error = "Could not open the NOUS Full APK build page."
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(10.dp)
+                        ) {
+                            Text("Open NOUS Full APK builds", color = Cyan, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        }
                     }
-                    OutlinedButton(
-                        onClick = {
-                            showLocalAiSetupPromptDialog = false
-                            showLocalModelGuideDialog = true
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Text("Download Keyless Starter · 347 MB", color = Cyan, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                    }
-                    OutlinedButton(
-                        onClick = {
-                            showLocalAiSetupPromptDialog = false
-                            showLocalAiAdvantagesDialog = true
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Text("See Advantages of On-Device NPU / GPU AI", color = OnInk, fontSize = 13.sp)
-                    }
-                    OutlinedButton(
-                        onClick = {
-                            showLocalAiSetupPromptDialog = false
-                            selectedProvider = "local_device"
-                            showSettings = true
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Text("Adjust Local AI Settings", color = OnInk, fontSize = 13.sp)
+                    if (LocalEngineHolder.isAvailable) {
+                        OutlinedButton(
+                            onClick = {
+                                showLocalAiSetupPromptDialog = false
+                                showLocalAiAdvantagesDialog = true
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(10.dp)
+                        ) {
+                            Text("See Advantages of On-Device NPU / GPU AI", color = OnInk, fontSize = 13.sp)
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                showLocalAiSetupPromptDialog = false
+                                selectedProvider = "local_device"
+                                showSettings = true
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(10.dp)
+                        ) {
+                            Text("Adjust Local AI Settings", color = OnInk, fontSize = 13.sp)
+                        }
                     }
                 }
             },
@@ -10390,9 +10519,55 @@ private fun GuestSessionTopBar(remainingSeconds: Long, onEnd: () -> Unit) {
 }
 
 @Composable
-private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,onNewChat:()->Unit,onHistory:()->Unit,onNavigateTab:(String)->Unit,onSettings:()->Unit,onCopyChat:()->Unit,onExport:()->Unit,onLock:()->Unit={},onGrantGuest:()->Unit={},onToggleExpand:()->Unit) {
+private fun NousBusyMark(isActive: Boolean) {
+    val shouldAnimate = com.aetherai.app.data.BusyMarkMotionPolicy.shouldAnimate(
+        isActive = isActive,
+        systemAnimationsEnabled = ValueAnimator.areAnimatorsEnabled()
+    )
+    if (shouldAnimate) {
+        val transition = rememberInfiniteTransition(label = "nous-busy-mark")
+        val alpha by transition.animateFloat(
+            initialValue = 0.62f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 950),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "nous-busy-mark-alpha"
+        )
+        Box(
+            modifier = Modifier
+                .size(22.dp)
+                .graphicsLayer { this.alpha = alpha }
+                .semantics { contentDescription = "NOUS is working" },
+            contentAlignment = Alignment.Center
+        ) {
+            NousLogoMark(size = 18.dp)
+        }
+    } else {
+        Box(
+            modifier = Modifier
+                .size(22.dp)
+                .semantics { contentDescription = "NOUS is working" },
+            contentAlignment = Alignment.Center
+        ) {
+            NousLogoMark(size = 18.dp)
+        }
+    }
+}
+
+@Composable
+private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,responseTextScale:Float=1f,onSetResponseTextScale:(Float)->Unit={},routingMode:String="auto",onSelectRoutingMode:(String)->Unit={},onNewChat:()->Unit,onHistory:()->Unit,onNavigateTab:(String)->Unit,onSettings:()->Unit,onCopyChat:()->Unit,onExport:()->Unit,onLock:()->Unit={},onGrantGuest:()->Unit={},onToggleExpand:()->Unit) {
     val ui = LocalNousUi.current
     var menu by remember { mutableStateOf(false) }
+    var showTextSizeOptions by remember { mutableStateOf(false) }
+    var showResponseModeOptions by remember { mutableStateOf(false) }
+    fun dismissMenu() {
+        menu = false
+        showTextSizeOptions = false
+        showResponseModeOptions = false
+    }
+    val responseModeLabel = com.aetherai.app.data.ChatScreenPolicy.routingModeLabel(routingMode)
     val barShape = RoundedCornerShape(22.dp)
     Row(
         modifier = Modifier
@@ -10414,7 +10589,7 @@ private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,onNew
         verticalAlignment = Alignment.CenterVertically
     ) {
         // The identity mark stands on its own: no rotating halo, enclosing ring or particles.
-        NousAetherSigil(size = 36.dp, accent = ui.accentColor, secondary = ui.primaryColor, animated = false)
+        NousAetherSigil(size = 36.dp, accent = ui.accentColor, secondary = ui.primaryColor, animated = com.aetherai.app.data.BusyMarkMotionPolicy.shouldAnimateSigil(ValueAnimator.areAnimatorsEnabled()))
         Spacer(Modifier.width(11.dp))
         Column(Modifier.weight(1f)) {
             Text("NOUS", color = ui.textPrimary, fontWeight = FontWeight.Bold, fontSize = 17.sp, letterSpacing = 1.0.sp)
@@ -10426,20 +10601,73 @@ private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,onNew
         ) {
             NousOriginalGlyph(type = NousOriginalGlyphType.MORE, tint = ui.textPrimary, size = 22.dp)
         }
-        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-            DropdownMenuItem(text = { Text("New chat") }, leadingIcon = { Icon(Icons.Default.Add, null) }, onClick = { menu = false; onNewChat() })
-            DropdownMenuItem(text = { Text("Conversation history") }, leadingIcon = { Icon(Icons.Default.History, null) }, onClick = { menu = false; onHistory() })
-            DropdownMenuItem(text = { Text("Explore") }, leadingIcon = { Icon(Icons.Default.Explore, null) }, onClick = { menu = false; onNavigateTab("Explore") })
-            DropdownMenuItem(text = { Text("Phone tools") }, leadingIcon = { Icon(Icons.Default.Build, null) }, onClick = { menu = false; onNavigateTab("Tools") })
-            DropdownMenuItem(text = { Text(if (isExpanded) "Exit full screen" else "Full-screen chat") }, leadingIcon = { Icon(Icons.Default.Fullscreen, null) }, onClick = { menu = false; onToggleExpand() })
+        DropdownMenu(expanded = menu, onDismissRequest = { dismissMenu() }) {
+            DropdownMenuItem(text = { Text("New chat") }, leadingIcon = { Icon(Icons.Default.Add, null) }, onClick = { dismissMenu(); onNewChat() })
+            DropdownMenuItem(text = { Text("Conversation history") }, leadingIcon = { Icon(Icons.Default.History, null) }, onClick = { dismissMenu(); onHistory() })
+            DropdownMenuItem(text = { Text("Explore") }, leadingIcon = { Icon(Icons.Default.Explore, null) }, onClick = { dismissMenu(); onNavigateTab("Explore") })
+            DropdownMenuItem(text = { Text("Phone tools") }, leadingIcon = { Icon(Icons.Default.Build, null) }, onClick = { dismissMenu(); onNavigateTab("Tools") })
+            DropdownMenuItem(text = { Text("Connected agents") }, onClick = { dismissMenu(); onNavigateTab("Agents") })
+            DropdownMenuItem(
+                text = { Text("Response text · ${(responseTextScale * 100).toInt()}%") },
+                trailingIcon = { Icon(if (showTextSizeOptions) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = if (showTextSizeOptions) "Collapse response text controls" else "Show response text controls") },
+                onClick = {
+                    showTextSizeOptions = !showTextSizeOptions
+                    showResponseModeOptions = false
+                }
+            )
+            DropdownMenuItem(
+                text = { Text("Response mode · ${responseModeLabel}") },
+                trailingIcon = { Icon(if (showResponseModeOptions) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = if (showResponseModeOptions) "Collapse response mode controls" else "Show response mode controls") },
+                onClick = {
+                    showResponseModeOptions = !showResponseModeOptions
+                    showTextSizeOptions = false
+                }
+            )
+            if (showResponseModeOptions) {
+                listOf(
+                    "auto" to "Smart",
+                    "free_only" to "Free Only",
+                    "speed" to "Fastest",
+                    "reasoning" to "Reasoning"
+                ).forEach { (modeKey, modeLabel) ->
+                    DropdownMenuItem(
+                        modifier = Modifier.semantics {
+                            stateDescription = if (responseModeLabel == modeLabel) "Selected" else "Not selected"
+                        },
+                        text = { Text("${modeLabel}${if (responseModeLabel == modeLabel) " · selected" else ""}") },
+                        onClick = {
+                            dismissMenu()
+                            onSelectRoutingMode(modeKey)
+                        }
+                    )
+                }
+            }
+            if (showTextSizeOptions) {
+                DropdownMenuItem(
+                    text = { Text("    Smaller text") },
+                    enabled = responseTextScale > 0.8f,
+                    onClick = { dismissMenu(); onSetResponseTextScale(com.aetherai.app.data.ChatScreenPolicy.scaleResponseText(responseTextScale, 1f / 1.12f)) }
+                )
+                DropdownMenuItem(
+                    text = { Text("    Larger text") },
+                    enabled = responseTextScale < 2.4f,
+                    onClick = { dismissMenu(); onSetResponseTextScale(com.aetherai.app.data.ChatScreenPolicy.scaleResponseText(responseTextScale, 1.12f)) }
+                )
+                DropdownMenuItem(
+                    text = { Text("    Reset to 100%") },
+                    enabled = responseTextScale != 1f,
+                    onClick = { dismissMenu(); onSetResponseTextScale(1f) }
+                )
+            }
+            DropdownMenuItem(text = { Text(if (isExpanded) "Exit full screen" else "Full-screen chat") }, leadingIcon = { Icon(Icons.Default.Fullscreen, null) }, onClick = { dismissMenu(); onToggleExpand() })
             if (hasMessages) {
-                DropdownMenuItem(text = { Text("Copy conversation") }, leadingIcon = { Icon(Icons.Default.ContentCopy, null) }, onClick = { menu = false; onCopyChat() })
-                DropdownMenuItem(text = { Text("Export conversation") }, leadingIcon = { Icon(Icons.Default.FileDownload, null) }, onClick = { menu = false; onExport() })
+                DropdownMenuItem(text = { Text("Copy conversation") }, leadingIcon = { Icon(Icons.Default.ContentCopy, null) }, onClick = { dismissMenu(); onCopyChat() })
+                DropdownMenuItem(text = { Text("Export conversation") }, leadingIcon = { Icon(Icons.Default.FileDownload, null) }, onClick = { dismissMenu(); onExport() })
             }
             HorizontalDivider()
-            DropdownMenuItem(text = { Text("Settings & models") }, leadingIcon = { Icon(Icons.Default.Tune, null) }, onClick = { menu = false; onSettings() })
-            DropdownMenuItem(text = { Text("Grant temporary guest access") }, leadingIcon = { Icon(Icons.Default.PersonAdd, null) }, onClick = { menu = false; onGrantGuest() })
-            DropdownMenuItem(text = { Text("Lock NOUS") }, leadingIcon = { Icon(Icons.Default.Lock, null) }, onClick = { menu = false; onLock() })
+            DropdownMenuItem(text = { Text("Settings & models") }, leadingIcon = { Icon(Icons.Default.Tune, null) }, onClick = { dismissMenu(); onSettings() })
+            DropdownMenuItem(text = { Text("Grant temporary guest access") }, leadingIcon = { Icon(Icons.Default.PersonAdd, null) }, onClick = { dismissMenu(); onGrantGuest() })
+            DropdownMenuItem(text = { Text("Lock NOUS") }, leadingIcon = { Icon(Icons.Default.Lock, null) }, onClick = { dismissMenu(); onLock() })
         }
     }
     HorizontalDivider(color = ui.borderColor.copy(alpha = 0.65f))
@@ -10819,9 +11047,9 @@ private fun MessageBubble(
                 if (message.text.isNotBlank()) {
                     SelectionContainer {
                         if (message.fromUser) {
-                            val fs = LocalNousUi.current.fontScale * textScale; Text(message.text, color = LocalNousUi.current.textBody, fontSize = (15f * fs).sp, lineHeight = (22f * fs).sp)
+                            val fs = LocalNousUi.current.fontScale; Text(message.text, color = LocalNousUi.current.textBody, fontSize = (15f * fs).sp, lineHeight = (22f * fs).sp)
                         } else {
-                            var responseTextScale by rememberSaveable(message.id) { mutableStateOf(1f) }
+                            var messagePinchScale by rememberSaveable(message.id) { mutableStateOf(1f) }
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -10840,7 +11068,7 @@ private fun MessageBubble(
                                                     val newDistance = kotlin.math.sqrt(newX * newX + newY * newY)
                                                     val zoom = if (oldDistance > 0f) newDistance / oldDistance else 1f
                                                     if (zoom.isFinite() && zoom > 0f && zoom != 1f) {
-                                                        responseTextScale = com.aetherai.app.data.ChatScreenPolicy.scaleResponseText(responseTextScale, zoom)
+                                                        messagePinchScale = com.aetherai.app.data.ChatScreenPolicy.scaleResponseText(messagePinchScale, zoom)
                                                     }
                                                     event.changes.forEach { it.consume() }
                                                 }
@@ -10848,12 +11076,12 @@ private fun MessageBubble(
                                         }
                                     }
                                     .pointerInput(message.id) {
-                                        detectTapGestures(onDoubleTap = { responseTextScale = 1f })
+                                        detectTapGestures(onDoubleTap = { messagePinchScale = 1f })
                                     }
                             ) {
                                 RichMessageText(
                                     text = message.text,
-                                    textScale = textScale * responseTextScale,
+                                    textScale = textScale * messagePinchScale,
                                     onCopyCode = onCopyCode,
                                     onUseCode = onUseCode,
                                     onPreviewCode = onPreviewCode,
@@ -10909,37 +11137,43 @@ private fun Composer(
     focusRequester: FocusRequester = remember { FocusRequester() },
     compactMode: Boolean = false,
     allowAttachments: Boolean = true,
-    allowTools: Boolean = true
+    allowTools: Boolean = true,
+    modifier: Modifier = Modifier
 ) {
-    var attachMenuExpanded by remember { mutableStateOf(false) }
-    val composerShape = RoundedCornerShape(if (compactMode) 22.dp else 26.dp)
+    var actionMenuExpanded by remember { mutableStateOf(false) }
+    val ui = LocalNousUi.current
     Surface(
-        color = Panel.copy(alpha = 0.98f),
-        shape = composerShape,
-        shadowElevation = 4.dp,
+        color = ui.panelColor.copy(alpha = 0.97f),
+        shape = RoundedCornerShape(if (compactMode) 22.dp else 28.dp),
+        shadowElevation = 8.dp,
         border = BorderStroke(
             1.dp,
             Brush.linearGradient(
                 listOf(
-                    Cyan.copy(alpha = 0.54f),
-                    Color(0xFF34425D).copy(alpha = 0.82f),
-                    Violet.copy(alpha = 0.42f)
+                    ui.accentColor.copy(alpha = 0.50f),
+                    ui.borderColor.copy(alpha = 0.76f),
+                    ui.primaryColor.copy(alpha = 0.38f)
                 )
             )
         ),
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = if (compactMode) 10.dp else 16.dp, vertical = if (compactMode) 6.dp else 9.dp)
+            .padding(horizontal = if (compactMode) 12.dp else 20.dp, vertical = if (compactMode) 7.dp else 10.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 10.dp, vertical = 8.dp)
+                .padding(horizontal = 10.dp, vertical = 9.dp)
         ) {
             if (pendingImages.isNotEmpty()) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("${pendingImages.size}/$MAX_IMAGES_PER_PROMPT attachments", color = Cyan, fontSize = 12.sp, modifier = Modifier.weight(1f))
-                    Text("Tap × to remove", color = Muted, fontSize = 11.sp)
+                    Text(
+                        "${pendingImages.size}/$MAX_IMAGES_PER_PROMPT attachments",
+                        color = ui.accentColor,
+                        fontSize = 11.sp,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Text("Tap × to remove", color = ui.textMuted, fontSize = 10.sp)
                 }
                 Row(
                     Modifier
@@ -10952,39 +11186,83 @@ private fun Composer(
                         Box {
                             val bytes = remember(image.previewBase64) { Base64.decode(image.previewBase64, Base64.DEFAULT) }
                             val bitmap = remember(image.previewBase64) { BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap() }
-                            if (!image.mimeType.startsWith("image/")) DocChip(image.label, image.mimeType)
-                            else if (bitmap != null) Image(bitmap, contentDescription = "Selected image ${index + 1}", modifier = Modifier.size(72.dp).background(Color(0xFF243653), RoundedCornerShape(10.dp)))
-                            IconButton(onClick = { onRemoveImage(index) }, modifier = Modifier.align(Alignment.TopEnd).size(24.dp).background(Color(0xDD0B1020), CircleShape)) {
+                            if (!image.mimeType.startsWith("image/")) {
+                                DocChip(image.label, image.mimeType)
+                            } else if (bitmap != null) {
+                                Image(
+                                    bitmap,
+                                    contentDescription = "Selected image ${index + 1}",
+                                    modifier = Modifier
+                                        .size(68.dp)
+                                        .clip(RoundedCornerShape(13.dp))
+                                        .background(ui.bgColor)
+                                )
+                            }
+                            IconButton(
+                                onClick = { onRemoveImage(index) },
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .size(25.dp)
+                                    .background(Color(0xDD0B1020), CircleShape)
+                            ) {
                                 NousVectorIcon(icon = NousExtraIcon.CLEAR, tint = Color.White, size = 13.dp)
                             }
                         }
                     }
                 }
+                Spacer(Modifier.height(3.dp))
             }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (allowAttachments) Box {
-                    IconButton(onClick = { attachMenuExpanded = true }, enabled = enabled, modifier = Modifier.size(38.dp)) {
-                        Icon(Icons.Default.AttachFile, contentDescription = "Attach photos or files", tint = OnInk, modifier = Modifier.size(20.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                if (shouldShowComposerActionMenu(allowAttachments, allowTools, enabled)) {
+                    Box {
+                        IconButton(
+                            onClick = { actionMenuExpanded = true },
+                            enabled = enabled,
+                            modifier = Modifier
+                                .size(48.dp)
+                                .semantics { contentDescription = "Attachments and tools" }
+                                .clip(CircleShape)
+                                .background(ui.bgColor.copy(alpha = 0.62f))
+                        ) {
+                            NousVectorIcon(
+                                icon = if (toolsExpanded) NousExtraIcon.CLEAR else NousExtraIcon.ADD,
+                                tint = if (toolsExpanded) ui.accentColor else ui.textPrimary,
+                                size = 21.dp
+                            )
+                        }
+                        DropdownMenu(
+                            expanded = actionMenuExpanded,
+                            onDismissRequest = { actionMenuExpanded = false }
+                        ) {
+                            if (allowAttachments) {
+                                DropdownMenuItem(
+                                    text = { Text("Photos and images") },
+                                    leadingIcon = { Icon(Icons.Default.Image, null) },
+                                    onClick = { actionMenuExpanded = false; onPickImages() }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("Files and documents") },
+                                    leadingIcon = { Icon(Icons.Default.Description, null) },
+                                    onClick = { actionMenuExpanded = false; onPickFiles() }
+                                )
+                            }
+                            DropdownMenuItem(
+                                text = { Text("Voice input") },
+                                leadingIcon = { Icon(Icons.Default.Mic, null) },
+                                onClick = { actionMenuExpanded = false; onVoice() }
+                            )
+                            if (allowTools) {
+                                DropdownMenuItem(
+                                    text = { Text("Tools and shortcuts") },
+                                    leadingIcon = { Icon(Icons.Default.Build, null) },
+                                    onClick = { actionMenuExpanded = false; onOpenTools() }
+                                )
+                            }
+                        }
                     }
-                    DropdownMenu(expanded = attachMenuExpanded, onDismissRequest = { attachMenuExpanded = false }) {
-                        DropdownMenuItem(
-                            text = { Text("Photos and images") },
-                            leadingIcon = { Icon(Icons.Default.Image, null) },
-                            onClick = { attachMenuExpanded = false; onPickImages() }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Files and documents") },
-                            leadingIcon = { Icon(Icons.Default.Description, null) },
-                            onClick = { attachMenuExpanded = false; onPickFiles() }
-                        )
-                    }
-                }
-                if (allowTools) IconButton(onClick = onOpenTools, enabled = enabled, modifier = Modifier.size(38.dp)) {
-                    NousVectorIcon(
-                        icon = if (toolsExpanded) NousExtraIcon.CLEAR else NousExtraIcon.ADD,
-                        tint = if (toolsExpanded) Cyan else OnInk,
-                        size = 20.dp
-                    )
                 }
                 BasicTextField(
                     value = value,
@@ -10992,46 +11270,79 @@ private fun Composer(
                     modifier = Modifier
                         .weight(1f)
                         .focusRequester(focusRequester)
-                        .padding(horizontal = 4.dp, vertical = 12.dp),
-                    textStyle = androidx.compose.ui.text.TextStyle(color = OnInk, fontSize = (16f * LocalNousUi.current.fontScale).sp),
-                    cursorBrush = Brush.linearGradient(listOf(Cyan, Violet)),
+                        .padding(horizontal = 5.dp, vertical = 12.dp),
+                    textStyle = androidx.compose.ui.text.TextStyle(
+                        color = ui.textPrimary,
+                        fontSize = (16f * ui.fontScale).sp
+                    ),
+                    cursorBrush = Brush.linearGradient(listOf(ui.accentColor, ui.primaryColor)),
                     maxLines = 5,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                     keyboardActions = KeyboardActions(onSend = { onSend() }),
                     decorationBox = { inner ->
                         if (value.isEmpty()) {
-                            Text("Message NOUS…", color = Muted, fontSize = (16f * LocalNousUi.current.fontScale).sp)
+                            Text("Message NOUS", color = ui.textMuted, fontSize = (16f * ui.fontScale).sp)
                         }
                         inner()
                     }
                 )
                 if (value.isNotEmpty()) {
-                    IconButton(onClick = { onValueChange("") }, enabled = enabled, modifier = Modifier.size(34.dp)) {
-                        NousVectorIcon(icon = NousExtraIcon.CLEAR, tint = Muted, size = 16.dp)
+                    IconButton(
+                        onClick = { onValueChange("") },
+                        enabled = enabled,
+                        modifier = Modifier.size(48.dp)
+                    ) {
+                        NousVectorIcon(icon = NousExtraIcon.CLEAR, tint = ui.textMuted, size = 16.dp)
                     }
                 }
-                IconButton(onClick = onVoice, enabled = enabled, modifier = Modifier.size(38.dp)) {
-                    NousCustomIcon(type = NousIconType.MIC, tint = OnInk, size = 20.dp)
-                }
                 if (isBusy) {
-                    IconButton(onClick = onStop, modifier = Modifier.size(44.dp).background(Color(0xFFB71C1C), CircleShape)) {
+                    IconButton(
+                        onClick = onStop,
+                        modifier = Modifier
+                            .size(48.dp)
+                            .semantics { contentDescription = "Stop response" }
+                            .background(Color(0xFFB32632), CircleShape)
+                    ) {
                         NousVectorIcon(icon = NousExtraIcon.STOP, tint = Color.White, size = 18.dp)
+                    }
+                } else if (shouldShowComposerSendAction(value.isNotBlank(), pendingImages.isNotEmpty())) {
+                    IconButton(
+                        onClick = onSend,
+                        enabled = enabled,
+                        modifier = Modifier
+                            .size(48.dp)
+                            .semantics { contentDescription = "Send message" }
+                            .background(
+                                Brush.linearGradient(listOf(ui.accentColor, ui.primaryColor)),
+                                CircleShape
+                            )
+                    ) {
+                        NousCustomIcon(type = NousIconType.SEND, tint = Color.White, size = 19.dp)
                     }
                 } else {
                     IconButton(
-                        onClick = onSend,
-                        enabled = enabled && (value.isNotBlank() || pendingImages.isNotEmpty()),
+                        onClick = onVoice,
+                        enabled = enabled,
                         modifier = Modifier
-                            .size(44.dp)
-                            .background(Brush.linearGradient(listOf(Cyan, Violet)), CircleShape)
+                            .size(48.dp)
+                            .semantics { contentDescription = "Voice input" }
                     ) {
-                        NousCustomIcon(type = NousIconType.SEND, tint = Color.White, size = 19.dp)
+                        NousCustomIcon(type = NousIconType.MIC, tint = ui.textPrimary, size = 20.dp)
                     }
                 }
             }
         }
     }
 }
+
+internal fun shouldShowComposerSendAction(hasText: Boolean, hasAttachments: Boolean): Boolean =
+    hasText || hasAttachments
+
+internal fun shouldShowComposerActionMenu(
+    allowAttachments: Boolean,
+    allowTools: Boolean,
+    enabled: Boolean
+): Boolean = allowAttachments || allowTools || enabled
 
 
 private data class ToolShortcutItem(
