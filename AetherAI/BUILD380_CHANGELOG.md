@@ -355,3 +355,6 @@ Build380 remains the protected integration baseline (version 1.10.326 / code 380
 
 These refinements are not yet part of an approved/released Build380 APK. Exact-head Full/Lite, lint, R8/APK, process-death and continuity validation are still required. Do not install over or replace the known-working Build380 baseline.
 
+### PR #283 response-size interaction test follow-up
+
+Added policy tests for bounded per-message pinch zoom, invalid zoom factors and composition with the shared persisted response-size preference. This is a stacked candidate refinement, not a released Build380 artifact. Fresh exact-head validation is required before integration.
