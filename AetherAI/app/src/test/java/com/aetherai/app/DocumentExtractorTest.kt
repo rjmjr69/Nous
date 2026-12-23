@@ -97,4 +97,29 @@ class DocumentExtractorTest {
         assertTrue(block!!.contains("config.json (JSON)"))
         assertTrue(block.contains("\"build\":152"))
     }
+
+    @Test
+    fun htmlAttachmentReportsInputTruncationEvenWhenRetainedPrefixIsBlank() {
+        val html = "<script>" + "x".repeat(1_048_576) + "</script><p>late content</p>"
+        val b64 = java.util.Base64.getEncoder().encodeToString(html.toByteArray(StandardCharsets.UTF_8))
+        val attachment = ImageAttachment(dataBase64 = b64, mimeType = "text/html", previewBase64 = "", label = "large.html")
+        val context = DocumentExtractor.buildDocumentContextBlock(listOf(attachment), maxTotalChars = 4_000)
+        assertNotNull(context)
+        assertTrue(context!!.contains("HTML input truncated at 1 MiB"))
+        assertFalse(context.contains("late content"))
+    }
+
+    @Test
+    fun htmlAttachmentReportsInputTruncationWhenUsefulPrefixExists() {
+        val html = "<p>safe prefix</p>" + "x".repeat(1_048_576) + "<p>late content</p>"
+        val extracted = DocumentExtractor.extractFromBytes(
+            fileName = "large.html", mimeType = "text/html",
+            bytes = html.toByteArray(StandardCharsets.UTF_8), maxChars = 4_000
+        )
+        assertTrue(extracted.wasTruncated)
+        assertTrue(extracted.extractedText.contains("safe prefix"))
+        assertTrue(extracted.extractedText.contains("HTML input truncated at 1 MiB"))
+        assertFalse(extracted.extractedText.contains("late content"))
+    }
+
 }
