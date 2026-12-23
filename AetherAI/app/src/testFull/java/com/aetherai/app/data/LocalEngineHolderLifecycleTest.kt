@@ -5,7 +5,6 @@ import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.EngineConfig
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.CountDownLatch
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.collect
@@ -24,6 +23,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -72,7 +72,8 @@ class LocalEngineHolderLifecycleTest {
         stream.join()
 
         assertTrue(events.indexOf("first.conversation.close") >= 0)
-        assertTrue(events.indexOf("first.engine.close") < events.indexOf("second.engine.initialize"))
+        assertTrue(events.indexOf("first.engine.close") >= 0)
+        assertTrue(events.indexOf("second.engine.initialize") > events.indexOf("first.engine.close"))
         assertEquals("/models/second.litertlm", LocalEngineHolder.currentModelPath())
         LocalEngineHolder.unloadAndWait("/models/second.litertlm")
     }
