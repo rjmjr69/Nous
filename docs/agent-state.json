@@ -1851,7 +1851,8 @@
     "documentation_commit": "8f7674c286a76cd47ea55273f6292ce096388a17",
     "pr_number": 306,
     "status": "CORRECTION_PUSHED_VALIDATION_PENDING",
-    "fix_commit": "85eeed38dd6370ec4129f9bf91e3e888d533ec03",
+    "fix_commit": "0c553a18e3f4fdd55555f50ac7c95256901831e0",
+    "intermediate_commit": "85eeed38dd6370ec4129f9bf91e3e888d533ec03",
     "fix_summary": "Segment CDATA before script/style/noscript removal; add regression tests for tokens inside CDATA, unclosed raw-text in CDATA, mixed input, literal entities, and malformed safe-prefix.",
     "changed_scope": [
       "AetherAI/app/src/main/java/com/aetherai/app/data/WebSearchHelper.kt",
@@ -1859,8 +1860,8 @@
     ],
     "max_input_chars": 1048576,
     "tests_added_total": 25,
-    "validation": "PENDING — exact-head Full/Lite tests, lint and CI required on 85eeed38d. Local Gradle unavailable (Linux aarch64 native-library load failure).",
+    "validation": "PENDING — exact-head Full/Lite tests, lint and CI required on 0c553a18e. Local Gradle unavailable (Linux aarch64 native-library load failure). Earlier 85eeed38d run failed 6 tests (per-segment regression) and was replaced.",
     "archive_extraction": "Deferred — PR199 DocumentExtractor archive bounds and ResearchWorkspace partial-preview UI need separate current-main reconciliation.",
-    "next_action": "Check exact-head CI run for 85eeed38d and the 8,000-script performance guard; merge only if all Full/Lite tests and compilation pass."
+    "next_action": "Check exact-head CI run for 0c553a18e (rerun 51215681213) and the 8,000-script performance guard; merge only if all Full/Lite tests and compilation pass."
   }
 }

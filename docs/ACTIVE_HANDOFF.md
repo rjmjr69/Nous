@@ -14,9 +14,9 @@
 
 **Scope:** only `WebSearchHelper.kt` and its unit tests plus documentation. Input cap 1,048,576 characters (1 MiB); O(n) forward scan; literal CDATA; safe-prefix behavior for unclosed sections; no sentinel tokens are inserted into user text. No new dependencies or changes to Build380, Jarvis, model activation, security vault, GUI, signing or release.
 
-**Follow-up correction:** commit `85eeed38dd6370ec4129f9bf91e3e888d533ec03` segments CDATA before script/style/noscript removal, so literal active-content tokens inside CDATA are no longer stripped. Added regression tests for tokens in CDATA, unclosed raw-text in CDATA followed by legitimate content, mixed comments/CDATA/active content, literal entities, and malformed safe-prefix. The independent review's High finding is addressed in source.
+**Follow-up correction:** commit `0c553a18e3f4fdd55555f50ac7c95256901831e0` removes script/style/noscript while splitting CDATA in one pass, so literal active-content tokens inside CDATA are no longer stripped (intermediate `85eeed38d` regressed style/script edge cases and failed 6 tests). Added regression tests for tokens in CDATA, unclosed raw-text in CDATA followed by legitimate content, mixed comments/CDATA/active content, literal entities, and malformed safe-prefix. The independent review's High finding is addressed in source.
 
-**Validation:** exact-head Full/Lite tests and lint are pending on `85eeed38d`; local Gradle cannot run (Linux AArch64 native-library load failure). No APK/release is claimed. No merge until CI and review pass.
+**Validation:** exact-head Full/Lite tests and lint are pending on `0c553a18e` (rerun 51215681213 in progress); earlier 85eeed38d run failed 6 tests and was replaced. Local Gradle cannot run (Linux AArch64 native-library load failure). No APK/release is claimed. No merge until CI and review pass.
 
 ---
 

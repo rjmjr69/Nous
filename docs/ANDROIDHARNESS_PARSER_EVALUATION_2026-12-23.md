@@ -42,7 +42,7 @@ The two previous AndroidHarness-prototype CI runs failed the existing 8,000-scri
 
 An independent review found a processing-order regression: `script`/`style`/`noscript` stripping ran on the whole HTML before CDATA was segmented, so literal active-content tokens inside CDATA (and unclosed raw-text tokens there) were misinterpreted, dropping or altering legitimate content.
 
-Correction in `85eeed38dd6370ec4129f9bf91e3e888d533ec03`:
+Correction in `0c553a18e3f4fdd55555f50ac7c95256901831e0` (intermediate `85eeed38d` removed active elements per ordinary segment but regressed style/script edge cases and failed 6 tests; `0c553a18e` removes active elements while splitting CDATA in one pass):
 - `htmlToReadableTextWithStatus` now segments CDATA/comments first, then applies `sanitizeOrdinarySegment` (script/style/noscript removal) only to ordinary segments.
 - CDATA payloads remain literal; entity decoding still happens only on ordinary text.
 - Malformed/unclosed CDATA policy unchanged (space + `malformedInput`, safe prefix).
