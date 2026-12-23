@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T00:25:00.000Z",
+  "updated_at_utc": "2026-12-23T00:40:00.000Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1836,31 +1836,28 @@
     "branch": "androidharness-evaluation",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "agent_commit": "bab1a722d4b93b23c72db42497c130fc9b6ae3b0",
-    "corrected_parser_commit": "15731171bc08b96815a3822b218f5b1752c3258c",
-    "regression_test_commit": "a5d5c1e055cbc4a4718b15313a9faab8e7163bf4",
-    "documentation_commit": "5c9629a5c6b1958a769af252e7ca71c5be432eb5",
-    "status": "BLOCKED",
+    "prototype_repair_commit": "15731171bc08b96815a3822b218f5b1752c3258c",
+    "prototype_test_commit": "a5d5c1e055cbc4a4718b15313a9faab8e7163bf4",
+    "prototype_fast_path_commit": "78472c348c006524c8d159b0ad8bcad907709342",
+    "prototype_failed_runs": [
+      "51207842967",
+      "51209070637"
+    ],
+    "prototype_failure": "Existing 8,000-script-block performance guard exceeded 2 seconds twice; simple helper did not solve broader parser scan cost.",
+    "selective_source_pr": 199,
+    "selective_source_head": "56cf54c428b404ac5b585b23b1d5ef13fd751510",
+    "selective_parser_commit": "934242f57407531929c762c5b516a918a885a59c",
+    "selective_tests_commit": "8e5ea74e2add5134bb6d6e9eeeafccfae6623f58",
+    "documentation_commit": "8f7674c286a76cd47ea55273f6292ce096388a17",
+    "pr_number": 306,
+    "status": "ACTIVE_VALIDATION",
     "changed_scope": [
       "AetherAI/app/src/main/java/com/aetherai/app/data/WebSearchHelper.kt",
       "AetherAI/app/src/test/java/com/aetherai/app/WebSearchHelperTest.kt"
     ],
-    "behavior": [
-      "200,000-character input cap",
-      "Forward linear CDATA scan",
-      "Literal CDATA entity preservation",
-      "Safe-prefix behavior for unclosed CDATA",
-      "UUID-backed placeholder collision avoidance"
-    ],
-    "tests_added": [
-      "multiple CDATA sections",
-      "unclosed CDATA safe prefix",
-      "CDATA inside comments",
-      "placeholder collision",
-      "oversized input cap"
-    ],
-    "dependencies_added": 0,
-    "validation": "UNVERIFIED — exact-head Full/Lite tests and lint pending.",
-    "apk_status": "No APK or release produced.",
-    "next_action": "Open parser PR from androidharness-evaluation after docs checkpoint; require exact-head Full/Lite unit tests, lint and source review; do not merge before checks pass."
+    "tests_added": 18,
+    "validation": "PENDING — exact-head Full/Lite tests, lint and CI required on selective PR199 parser port.",
+    "archive_extraction": "Deferred — PR199 DocumentExtractor archive bounds and ResearchWorkspace partial-preview UI need separate current-main reconciliation.",
+    "next_action": "Run exact-head Full/Lite tests, lint and CI for selective PR199 parser port; close the AndroidHarness prototype path only after this port passes."
   }
 }
