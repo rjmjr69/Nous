@@ -11049,35 +11049,40 @@ private fun Composer(
     allowTools: Boolean = true,
     modifier: Modifier = Modifier
 ) {
-    var attachMenuExpanded by remember { mutableStateOf(false) }
-    val composerShape = RoundedCornerShape(if (compactMode) 22.dp else 26.dp)
+    var actionMenuExpanded by remember { mutableStateOf(false) }
+    val ui = LocalNousUi.current
     Surface(
-        color = Panel.copy(alpha = 0.98f),
-        shape = composerShape,
-        shadowElevation = 4.dp,
+        color = ui.panelColor.copy(alpha = 0.97f),
+        shape = RoundedCornerShape(if (compactMode) 22.dp else 28.dp),
+        shadowElevation = 8.dp,
         border = BorderStroke(
             1.dp,
             Brush.linearGradient(
                 listOf(
-                    Cyan.copy(alpha = 0.54f),
-                    Color(0xFF34425D).copy(alpha = 0.82f),
-                    Violet.copy(alpha = 0.42f)
+                    ui.accentColor.copy(alpha = 0.50f),
+                    ui.borderColor.copy(alpha = 0.76f),
+                    ui.primaryColor.copy(alpha = 0.38f)
                 )
             )
         ),
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = if (compactMode) 10.dp else 16.dp, vertical = if (compactMode) 6.dp else 9.dp)
+            .padding(horizontal = if (compactMode) 12.dp else 20.dp, vertical = if (compactMode) 7.dp else 10.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 10.dp, vertical = 8.dp)
+                .padding(horizontal = 10.dp, vertical = 9.dp)
         ) {
             if (pendingImages.isNotEmpty()) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("${pendingImages.size}/$MAX_IMAGES_PER_PROMPT attachments", color = Cyan, fontSize = 12.sp, modifier = Modifier.weight(1f))
-                    Text("Tap × to remove", color = Muted, fontSize = 11.sp)
+                    Text(
+                        "\${pendingImages.size}/$MAX_IMAGES_PER_PROMPT attachments",
+                        color = ui.accentColor,
+                        fontSize = 11.sp,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Text("Tap × to remove", color = ui.textMuted, fontSize = 10.sp)
                 }
                 Row(
                     Modifier
@@ -11090,39 +11095,83 @@ private fun Composer(
                         Box {
                             val bytes = remember(image.previewBase64) { Base64.decode(image.previewBase64, Base64.DEFAULT) }
                             val bitmap = remember(image.previewBase64) { BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap() }
-                            if (!image.mimeType.startsWith("image/")) DocChip(image.label, image.mimeType)
-                            else if (bitmap != null) Image(bitmap, contentDescription = "Selected image ${index + 1}", modifier = Modifier.size(72.dp).background(Color(0xFF243653), RoundedCornerShape(10.dp)))
-                            IconButton(onClick = { onRemoveImage(index) }, modifier = Modifier.align(Alignment.TopEnd).size(24.dp).background(Color(0xDD0B1020), CircleShape)) {
+                            if (!image.mimeType.startsWith("image/")) {
+                                DocChip(image.label, image.mimeType)
+                            } else if (bitmap != null) {
+                                Image(
+                                    bitmap,
+                                    contentDescription = "Selected image \${index + 1}",
+                                    modifier = Modifier
+                                        .size(68.dp)
+                                        .clip(RoundedCornerShape(13.dp))
+                                        .background(ui.bgColor)
+                                )
+                            }
+                            IconButton(
+                                onClick = { onRemoveImage(index) },
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .size(25.dp)
+                                    .background(Color(0xDD0B1020), CircleShape)
+                            ) {
                                 NousVectorIcon(icon = NousExtraIcon.CLEAR, tint = Color.White, size = 13.dp)
                             }
                         }
                     }
                 }
+                Spacer(Modifier.height(3.dp))
             }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (allowAttachments) Box {
-                    IconButton(onClick = { attachMenuExpanded = true }, enabled = enabled, modifier = Modifier.size(38.dp)) {
-                        Icon(Icons.Default.AttachFile, contentDescription = "Attach photos or files", tint = OnInk, modifier = Modifier.size(20.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                if (shouldShowComposerActionMenu(allowAttachments, allowTools, enabled)) {
+                    Box {
+                        IconButton(
+                            onClick = { actionMenuExpanded = true },
+                            enabled = enabled,
+                            modifier = Modifier
+                                .size(48.dp)
+                                .semantics { contentDescription = "Attachments and tools" }
+                                .clip(CircleShape)
+                                .background(ui.bgColor.copy(alpha = 0.62f))
+                        ) {
+                            NousVectorIcon(
+                                icon = if (toolsExpanded) NousExtraIcon.CLEAR else NousExtraIcon.ADD,
+                                tint = if (toolsExpanded) ui.accentColor else ui.textPrimary,
+                                size = 21.dp
+                            )
+                        }
+                        DropdownMenu(
+                            expanded = actionMenuExpanded,
+                            onDismissRequest = { actionMenuExpanded = false }
+                        ) {
+                            if (allowAttachments) {
+                                DropdownMenuItem(
+                                    text = { Text("Photos and images") },
+                                    leadingIcon = { Icon(Icons.Default.Image, null) },
+                                    onClick = { actionMenuExpanded = false; onPickImages() }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("Files and documents") },
+                                    leadingIcon = { Icon(Icons.Default.Description, null) },
+                                    onClick = { actionMenuExpanded = false; onPickFiles() }
+                                )
+                            }
+                            DropdownMenuItem(
+                                text = { Text("Voice input") },
+                                leadingIcon = { Icon(Icons.Default.Mic, null) },
+                                onClick = { actionMenuExpanded = false; onVoice() }
+                            )
+                            if (allowTools) {
+                                DropdownMenuItem(
+                                    text = { Text("Tools and shortcuts") },
+                                    leadingIcon = { Icon(Icons.Default.Build, null) },
+                                    onClick = { actionMenuExpanded = false; onOpenTools() }
+                                )
+                            }
+                        }
                     }
-                    DropdownMenu(expanded = attachMenuExpanded, onDismissRequest = { attachMenuExpanded = false }) {
-                        DropdownMenuItem(
-                            text = { Text("Photos and images") },
-                            leadingIcon = { Icon(Icons.Default.Image, null) },
-                            onClick = { attachMenuExpanded = false; onPickImages() }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Files and documents") },
-                            leadingIcon = { Icon(Icons.Default.Description, null) },
-                            onClick = { attachMenuExpanded = false; onPickFiles() }
-                        )
-                    }
-                }
-                if (allowTools) IconButton(onClick = onOpenTools, enabled = enabled, modifier = Modifier.size(38.dp)) {
-                    NousVectorIcon(
-                        icon = if (toolsExpanded) NousExtraIcon.CLEAR else NousExtraIcon.ADD,
-                        tint = if (toolsExpanded) Cyan else OnInk,
-                        size = 20.dp
-                    )
                 }
                 BasicTextField(
                     value = value,
@@ -11130,46 +11179,79 @@ private fun Composer(
                     modifier = Modifier
                         .weight(1f)
                         .focusRequester(focusRequester)
-                        .padding(horizontal = 4.dp, vertical = 12.dp),
-                    textStyle = androidx.compose.ui.text.TextStyle(color = OnInk, fontSize = (16f * LocalNousUi.current.fontScale).sp),
-                    cursorBrush = Brush.linearGradient(listOf(Cyan, Violet)),
+                        .padding(horizontal = 5.dp, vertical = 12.dp),
+                    textStyle = androidx.compose.ui.text.TextStyle(
+                        color = ui.textPrimary,
+                        fontSize = (16f * ui.fontScale).sp
+                    ),
+                    cursorBrush = Brush.linearGradient(listOf(ui.accentColor, ui.primaryColor)),
                     maxLines = 5,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                     keyboardActions = KeyboardActions(onSend = { onSend() }),
                     decorationBox = { inner ->
                         if (value.isEmpty()) {
-                            Text("Message NOUS…", color = Muted, fontSize = (16f * LocalNousUi.current.fontScale).sp)
+                            Text("Message NOUS", color = ui.textMuted, fontSize = (16f * ui.fontScale).sp)
                         }
                         inner()
                     }
                 )
                 if (value.isNotEmpty()) {
-                    IconButton(onClick = { onValueChange("") }, enabled = enabled, modifier = Modifier.size(34.dp)) {
-                        NousVectorIcon(icon = NousExtraIcon.CLEAR, tint = Muted, size = 16.dp)
+                    IconButton(
+                        onClick = { onValueChange("") },
+                        enabled = enabled,
+                        modifier = Modifier.size(48.dp)
+                    ) {
+                        NousVectorIcon(icon = NousExtraIcon.CLEAR, tint = ui.textMuted, size = 16.dp)
                     }
                 }
-                IconButton(onClick = onVoice, enabled = enabled, modifier = Modifier.size(38.dp)) {
-                    NousCustomIcon(type = NousIconType.MIC, tint = OnInk, size = 20.dp)
-                }
                 if (isBusy) {
-                    IconButton(onClick = onStop, modifier = Modifier.size(44.dp).background(Color(0xFFB71C1C), CircleShape)) {
+                    IconButton(
+                        onClick = onStop,
+                        modifier = Modifier
+                            .size(48.dp)
+                            .semantics { contentDescription = "Stop response" }
+                            .background(Color(0xFFB32632), CircleShape)
+                    ) {
                         NousVectorIcon(icon = NousExtraIcon.STOP, tint = Color.White, size = 18.dp)
+                    }
+                } else if (shouldShowComposerSendAction(value.isNotBlank(), pendingImages.isNotEmpty())) {
+                    IconButton(
+                        onClick = onSend,
+                        enabled = enabled,
+                        modifier = Modifier
+                            .size(48.dp)
+                            .semantics { contentDescription = "Send message" }
+                            .background(
+                                Brush.linearGradient(listOf(ui.accentColor, ui.primaryColor)),
+                                CircleShape
+                            )
+                    ) {
+                        NousCustomIcon(type = NousIconType.SEND, tint = Color.White, size = 19.dp)
                     }
                 } else {
                     IconButton(
-                        onClick = onSend,
-                        enabled = enabled && (value.isNotBlank() || pendingImages.isNotEmpty()),
+                        onClick = onVoice,
+                        enabled = enabled,
                         modifier = Modifier
-                            .size(44.dp)
-                            .background(Brush.linearGradient(listOf(Cyan, Violet)), CircleShape)
+                            .size(48.dp)
+                            .semantics { contentDescription = "Voice input" }
                     ) {
-                        NousCustomIcon(type = NousIconType.SEND, tint = Color.White, size = 19.dp)
+                        NousCustomIcon(type = NousIconType.MIC, tint = ui.textPrimary, size = 20.dp)
                     }
                 }
             }
         }
     }
 }
+
+internal fun shouldShowComposerSendAction(hasText: Boolean, hasAttachments: Boolean): Boolean =
+    hasText || hasAttachments
+
+internal fun shouldShowComposerActionMenu(
+    allowAttachments: Boolean,
+    allowTools: Boolean,
+    enabled: Boolean
+): Boolean = allowAttachments || allowTools || enabled
 
 
 private data class ToolShortcutItem(
