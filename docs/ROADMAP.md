@@ -1,3 +1,42 @@
+# Jarvis GUI follow-up and stacked-branch sync — 2026-12-23
+
+**PR #283** product branch `feature/jarvis-connected-agent-ui-20261221`
+**Current code checkpoint before ledger sync:** `d0c21f5288168180c3715656b990bee6315d7bdd`
+**Parent PR #210:** `c5d6e63aaba76b91daf3ea81fc659e5ed594666d` → main `40a2357c6f42c8086fbd89515502a6fa19c1250c`
+**Status:** parent synced into child; exact-head validation must run on the new merge commit. No merge of either PR is implied.
+
+## GUI changes now present
+
+- Aether Sigil animation follows `ValueAnimator.areAnimatorsEnabled()`; reduced-motion users get the same static mark.
+- The compact expandable Response mode selector is restored in the ChatTopBar overflow menu: Smart, Free Only, Fastest and Reasoning. It collapses the response-text section when opened; dismissal resets both sections.
+- The previous duplicate routing row under the composer was removed.
+- Selected response mode is exposed to accessibility services through `stateDescription`.
+- Added policy tests for response-mode normalization/labels and reduced-motion sigil behavior.
+
+## Commits
+
+- `d40138d8fdf151b93ef44ff1efc9d3b62acbdc1d` — compact response-mode UI and reduced-motion gate
+- `6746112ab7a14cce636e658d1a5d7fb420723819` — sigil motion policy
+- `c2244a24c8aafd17f4e2166762c8405e6f653583` — reduced-motion tests
+- `a67f7103a672b2f7149d454245e7f530a7b9cea3` — response-mode policy
+- `ad9407f8bbd5773ff59614cac15cfc732993f932` — response-mode policy tests
+- `356e1fa538916550256d1f4b79b4b4386da38014` — accessible selected-state semantics
+- `d0c21f5288168180c3715656b990bee6315d7bdd` — merge commit syncing parent #210
+
+## CI policy correction
+
+The process-death workflow on parent #210 now accepts stacked PR target branches (`pull_request.branches: ['**']`) while retaining main-only push validation and existing source-path filters. This fixes the previous blind spot where PR #283 targeted #210 rather than main and therefore received no child A2A process-death run. The child must receive a fresh process-death run after the next PR synchronize event; parent-only evidence is not a substitute.
+
+## Validation history
+
+- Android run `51423225795` on prior head `ad9407f8...` failed before Kotlin compilation because Gradle could not resolve CycloneDX plugin marker `org.cyclonedx.bom:3.6.1`; this is an external plugin-resolution failure, not a test or source failure. The job was retried, but its evidence is superseded by the new parent-sync head.
+- Docs hygiene `51423225924` passed on `ad9407f8...`; it does not validate the merge commit.
+- Exact-head Full/Lite, lint, R8/APK, SBOM/OSV, docs, continuity and process-death must be inspected on the new synchronized head before review-ready status.
+
+Keep PR #210 as the parent integration prerequisite. No Build380 signing changes, no owner-device acceptance claim, and no merge to main.
+
+---
+
 ## 2026-12-23 — parent/child integration checkpoint
 
 PR #210 remains the protected Build380 parent integration branch; its current-head Android, process-death, docs and continuity checks passed. The owner-tested Build380 APK signing certificate differs from current CI debug artifacts, so no replacement install is safe. PR #283 GUI and PR #280 Build395 changes remain in exact-head validation; PR #306 parser checks are green with 901 Full + 901 Lite tests and the 8,000-script performance guard; PR #301 cache work remains draft pending owner decision; PR #305 task-cache experiment is closed as inconclusive. See [active handoff](ACTIVE_HANDOFF.md).
