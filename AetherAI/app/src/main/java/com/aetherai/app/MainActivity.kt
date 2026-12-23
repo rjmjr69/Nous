@@ -11312,12 +11312,12 @@ private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,respo
         showTextSizeOptions = false
     }
     val responseModeLabel = com.aetherai.app.data.ChatScreenPolicy.routingModeLabel(routingMode)
-    val barShape = RoundedCornerShape(22.dp)
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .background(ui.bgColor)
     ) {
+        Row(modifier = Modifier.fillMaxWidth()) {
         // The identity mark stands on its own: no rotating halo, enclosing ring or particles.
         NousAetherSigil(size = 36.dp, accent = ui.accentColor, secondary = ui.primaryColor, animated = com.aetherai.app.data.BusyMarkMotionPolicy.shouldAnimateSigil(ValueAnimator.areAnimatorsEnabled()))
         Spacer(Modifier.width(11.dp))
@@ -11398,6 +11398,7 @@ private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,respo
             DropdownMenuItem(text = { Text("Settings & models") }, leadingIcon = { Icon(Icons.Default.Tune, null) }, onClick = { dismissMenu(); onSettings() })
             DropdownMenuItem(text = { Text("Grant temporary guest access") }, leadingIcon = { Icon(Icons.Default.PersonAdd, null) }, onClick = { dismissMenu(); onGrantGuest() })
             DropdownMenuItem(text = { Text("Lock NOUS") }, leadingIcon = { Icon(Icons.Default.Lock, null) }, onClick = { dismissMenu(); onLock() })
+        }
         }
         Box(
             Modifier
