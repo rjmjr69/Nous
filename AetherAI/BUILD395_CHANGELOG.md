@@ -29,3 +29,11 @@
 - No live FreeAI account has been connected in this development session; no live model response is claimed.
 - No physical-device acceptance is claimed. Build380 remains untouched.
 - No signing configuration, keystores, passwords, GitHub Actions secrets, or release credentials were changed.
+
+## Deleted-conversation integrity and explicit restore
+
+- Conversation IDs are writable only after being allocated by the active store or already present in the authenticated index. A stale queued save cannot implicitly recreate an arbitrary missing UUID.
+- Deleted IDs are tombstoned for the lifetime of the store; stale saves, reads, list/search and rename paths cannot make the deleted transcript visible again.
+- Explicit backup restore now reserves a valid imported UUID only when it is not already indexed, allocated, or tombstoned. If the imported UUID was deleted in this process, restore assigns a fresh local UUID instead of reviving the deleted identity.
+- Regression coverage includes stale save after deletion, fresh conversation creation, explicit backup restore of a tombstoned conversation, duplicate imports, malformed records and failed writes.
+- Exact-head Full/Lite tests, lint, R8/APK assembly, process-death/no-replay, docs hygiene, continuity and release-workflow validation remain required before this PR can pass acceptance. PR #280 remains gated behind PR #210; no standalone merge to main is authorized.
