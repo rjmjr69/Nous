@@ -38,3 +38,12 @@
 - The previous green PR #280 run targeted the older head `4315703fdd0dd0204d2d52104e506b71086b0861`; it does not validate these changes.
 - PR #210's current branch head and approval status must be rechecked before integration. Do not merge PR #280 directly to main as a standalone candidate. After PR #210's Build380/Jarvis branch completes exact-head validation and independent review, selectively rebase/port the Build395 fixes into the approved integration path and validate that combined head.
 - Preserve Build380. Do not install an unverified APK or rotate signing identity.
+
+
+## Validation correction — 2026-12-23
+
+- Main-targeted validation mirror PR #304 initially failed Android CI run `51204961810` at Kotlin compilation: two nullable `String?` status values were assigned to non-null `String` state in `MainActivity.kt` lines 10595 and 10636.
+- The process-death run `51204961734` booted the emulator successfully but failed at the same Kotlin compilation step; this is not an ADB/emulator infrastructure failure.
+- No unit tests or APK assembly ran on that attempt.
+- Fixed both assignments with `.orEmpty()` in commit `e08802b9e785252708f19e73b6f2b5b8392ca61a`.
+- Fresh exact-head Full/Lite, process-death, docs and continuity validation is required after this correction. Prior green run `50868008886` and failed run `51204961810` do not validate the corrected head.
