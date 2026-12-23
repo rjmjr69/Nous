@@ -64,7 +64,7 @@ internal object GeminiNanoRequestPolicy {
      */
     fun buildRuntimeContext(history: List<ChatMessage>): String =
         history.asSequence()
-            .takeWhile { !it.fromUser }
+            .filter { it.isRuntimeContext }
             .filter {
                 it.protocolRole.isBlank() &&
                     it.toolCallId.isBlank() &&
@@ -83,7 +83,8 @@ internal object GeminiNanoRequestPolicy {
     fun buildContents(history: List<ChatMessage>): List<Content> {
         val selected = history
             .filter {
-                it.protocolRole.isBlank() &&
+                !it.isRuntimeContext &&
+                    it.protocolRole.isBlank() &&
                     it.toolCallId.isBlank() &&
                     it.toolCalls.isEmpty() &&
                     it.text.isNotBlank()
