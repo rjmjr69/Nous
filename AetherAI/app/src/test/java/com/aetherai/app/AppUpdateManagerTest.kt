@@ -95,19 +95,19 @@ class AppUpdateManagerTest {
         assertThrows(IOException::class.java) { AppUpdateManager.requirePublishedHash(parsed.downloadUrl) }
     }
     @Test
-    fun githubReleaseSelectsApkForInstalledEditionAndUsesItsDigest() {
-        val fullUrl = "https://github.com/rjmjr69/Nous/releases/download/v1.10.325/NOUS-Full-v1.10.325-build379.apk"
-        val liteUrl = "https://github.com/rjmjr69/Nous/releases/download/v1.10.325/NOUS-Lite-v1.10.325-build379.apk"
+    fun githubReleaseSelectsOnlyTheInstalledTestEditionAndUsesItsDigest() {
+        val fullUrl = "https://github.com/rjmjr69/Nous/releases/download/v1.10.325/NOUS-Full-Test-v1.10.325-build379.apk"
+        val liteUrl = "https://github.com/rjmjr69/Nous/releases/download/v1.10.325/NOUS-Lite-Test-v1.10.325-build379.apk"
         val fullHash = "a1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0"
         val liteHash = "b1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0"
         val release = """{"tag_name":"nous-v1.10.325-build379-abcdef12","body":"Build 379","assets":[
-            {"name":"NOUS-Full-v1.10.325-build379.apk","browser_download_url":"$fullUrl","digest":"sha256:$fullHash"},
-            {"name":"NOUS-Lite-v1.10.325-build379.apk","browser_download_url":"$liteUrl","digest":"sha256:$liteHash"}
+            {"name":"NOUS-Full-Test-v1.10.325-build379.apk","browser_download_url":"$fullUrl","digest":"sha256:$fullHash"},
+            {"name":"NOUS-Lite-Test-v1.10.325-build379.apk","browser_download_url":"$liteUrl","digest":"sha256:$liteHash"}
         ]}"""
 
         val full = AppUpdateManager.parseManifestBody(
             release, "https://api.github.com/repos/rjmjr69/Nous/releases/latest",
-            "1.10.324", 378, "com.aetherai.app"
+            "1.10.324-test", 378, "com.aetherai.app.test"
         )
         assertTrue(full.isUpdateAvailable)
         assertEquals(fullUrl, full.downloadUrl)
@@ -115,7 +115,7 @@ class AppUpdateManagerTest {
 
         val lite = AppUpdateManager.parseManifestBody(
             release, "https://api.github.com/repos/rjmjr69/Nous/releases/latest",
-            "1.10.324-lite", 378, "com.aetherai.app.lite"
+            "1.10.324-lite-test", 378, "com.aetherai.app.lite.test"
         )
         assertTrue(lite.isUpdateAvailable)
         assertEquals(liteUrl, lite.downloadUrl)
@@ -123,16 +123,43 @@ class AppUpdateManagerTest {
         assertEquals("1.10.325", lite.remoteVersionName)
         assertEquals(379, lite.remoteVersionCode)
 
-        val liteTest = AppUpdateManager.parseManifestBody(
-            release, "https://api.github.com/repos/rjmjr69/Nous/releases/latest",
-            "1.10.324-lite-test", 378, "com.aetherai.app.lite.test"
-        )
-        assertTrue(liteTest.isUpdateAvailable)
-        assertEquals(liteUrl, liteTest.downloadUrl)
         assertTrue(AppUpdateManager.isLitePackageName("com.aetherai.app.lite"))
         assertTrue(AppUpdateManager.isLitePackageName("com.aetherai.app.lite.test"))
         assertFalse(AppUpdateManager.isLitePackageName("com.aetherai.app.test"))
         assertFalse(AppUpdateManager.isLitePackageName("com.aetherai.app"))
+        assertTrue(AppUpdateManager.isTestPackageName("com.aetherai.app.test"))
+        assertTrue(AppUpdateManager.isTestPackageName("com.aetherai.app.lite.test"))
+        assertFalse(AppUpdateManager.isTestPackageName("com.aetherai.app"))
+        assertFalse(AppUpdateManager.isTestPackageName("com.aetherai.app.lite"))
+    }
+
+    @Test
+    fun productionPackageCannotSelectSideBySideTestPreviewAsset() {
+        val hash = "a1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0"
+        val release = """{"tag_name":"v1.10.325","assets":[
+            {"name":"NOUS-Full-Test-v1.10.325-build379.apk","browser_download_url":"https://example.com/NOUS-Full-Test.apk","digest":"sha256:$hash"}
+        ]}"""
+        assertThrows(IllegalArgumentException::class.java) {
+            AppUpdateManager.parseManifestBody(
+                release, "https://api.github.com/repos/rjmjr69/Nous/releases/latest",
+                "1.10.324", 378, "com.aetherai.app"
+            )
+        }
+    }
+
+    @Test
+    fun downloadedApkMustMatchInstalledPackageIdentity() {
+        AppUpdateManager.requireMatchingPackageName("com.aetherai.app", "com.aetherai.app")
+        AppUpdateManager.requireMatchingPackageName("com.aetherai.app.lite.test", "com.aetherai.app.lite.test")
+        assertThrows(IOException::class.java) {
+            AppUpdateManager.requireMatchingPackageName("com.aetherai.app", "com.aetherai.app.test")
+        }
+        assertThrows(IOException::class.java) {
+            AppUpdateManager.requireMatchingPackageName("com.aetherai.app.lite", "com.aetherai.app.lite.test")
+        }
+        assertThrows(IOException::class.java) {
+            AppUpdateManager.requireMatchingPackageName("com.aetherai.app", null)
+        }
     }
 
     @Test
