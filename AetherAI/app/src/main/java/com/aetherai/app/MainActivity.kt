@@ -10580,15 +10580,19 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                         }.onSuccess { info ->
                             // Guest sessions may use chat but cannot activate persistent owner models.
                             if (guestMode || !ownerDataGate.canAccessOwnerData()) {
-                                // The downloader has already promoted a pending candidate and
-                                // retained the previous accepted model. Roll it back before exit.
+                                // Roll back only a newly promoted pending candidate. A reused
+                                // accepted model must remain accepted if this recheck loses owner access.
                                 kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
                                     val unloaded = runCatching { LocalEngineHolder.unloadAndWait(info.absolutePath) }.isSuccess
                                     if (unloaded && !info.reusedAcceptedModel) LocalDeviceProvider.rejectModelActivationAndRestorePrevious(java.io.File(info.absolutePath))
                                 }
                                 importedLocalModels = LocalDeviceProvider.listImportedModels(context)
-                                starterDownloadStatus = "Download completed, but owner access ended before activation. The model was not enabled."
-                                localEngineStatus = starterDownloadStatus.orEmpty()
+                                starterDownloadStatus = if (info.reusedAcceptedModel) {
+                                    "Existing accepted model retained; owner access ended before the runtime recheck."
+                                } else {
+                                    "Download completed, but owner access ended before activation. The model was not enabled."
+                                }
+                                localEngineStatus = starterDownloadStatus
                                 return@onSuccess
                             }
                             // Verify the actual Full LiteRT-LM runtime before making this model
@@ -10624,8 +10628,12 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         val unloaded = runCatching { LocalEngineHolder.unloadAndWait(info.absolutePath) }.isSuccess
                                         if (unloaded && !info.reusedAcceptedModel) LocalDeviceProvider.rejectModelActivationAndRestorePrevious(java.io.File(info.absolutePath))
                                     }
-                                    starterDownloadStatus = "Owner access ended before activation. The downloaded model was not enabled."
-                                    localEngineStatus = starterDownloadStatus.orEmpty()
+                                    starterDownloadStatus = if (info.reusedAcceptedModel) {
+                                        "Existing accepted model retained; owner access ended before activation recheck."
+                                    } else {
+                                        "Owner access ended before activation. The downloaded model was not enabled."
+                                    }
+                                    localEngineStatus = starterDownloadStatus
                                     return@onSuccess
                                 }
                                 check(LocalDeviceProvider.markModelActivationAccepted(java.io.File(info.absolutePath))) {
@@ -10659,8 +10667,17 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     if (unloaded && !info.reusedAcceptedModel) LocalDeviceProvider.rejectModelActivationAndRestorePrevious(java.io.File(info.absolutePath))
                                 }
                                 importedLocalModels = LocalDeviceProvider.listImportedModels(context)
-                                localEngineStatus = "Download verified, but this device could not initialize the model: ${activationFailure.message ?: "unsupported runtime"}. It was not activated."
-                                starterDownloadStatus = "File verified; inference runtime unavailable. No model activation was claimed."
+                                val failureReason = activationFailure.message ?: "unsupported runtime"
+                                localEngineStatus = if (info.reusedAcceptedModel) {
+                                    "Existing accepted model retained, but its runtime recheck failed: $failureReason."
+                                } else {
+                                    "Download verified, but this device could not initialize the model: $failureReason. It was not activated."
+                                }
+                                starterDownloadStatus = if (info.reusedAcceptedModel) {
+                                    "Existing model retained; runtime recheck failed."
+                                } else {
+                                    "File verified; inference runtime unavailable. No model activation was claimed."
+                                }
                                 error = localEngineStatus
                             }
                         }.onFailure { failure ->
