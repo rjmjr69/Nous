@@ -1,3 +1,16 @@
+
+## 2026-12-23 validation follow-up — test fixture allocation correction
+
+Fresh mirror run `51224248657` on product checkpoint `c1347cae51705e598acffba4b83f20bcb71afbcf` ran 995 Full tests and failed one assertion in `BackupRestoreReportTest.restoreOperationReportsImportsDuplicatesMalformedAndFailedSaves`: expected one imported conversation but observed two. The diagnostic XML shows the new tombstoned-restore regression passed. The actual issue was the older test fixture seeding its "existing duplicate" via `store.save(duplicateId, ...)` without first allocating that UUID. The new production guard correctly rejected that fixture write, so the subsequent backup restore was no longer a duplicate.
+
+Correction on PR #280:
+- The fixture now calls `store.newId(duplicateId)` and asserts the requested UUID was reserved before saving the existing conversation.
+- No production behavior was weakened or changed for this correction.
+- New deleted-ID explicit restore test passed in the same failed run.
+- Test-fixture correction commit: `094c6aafc198fdcc7a535a5265fc72620e17eba1`.
+
+Other gates on the same checkpoint: docs hygiene `51224248823` passed; continuity `51224248900` passed; release workflow identity `51224248916` passed. Process-death/no-replay `51224248776` remains in progress. Fresh exact-head Full/Lite, lint, R8/APK assembly, process-death and supporting gates are required after this test-only fix.
+
 ## 2026-12-23 follow-up — explicit backup restore reservation
 
 The first exact-head Android run after tombstone protection exposed one compatibility regression: `SecureKeyVault.restoreAllConversationsDetailed` imports valid UUIDs from user-selected backups, but the new store guard correctly rejected them because they had not been allocated in this store. The failing test was `BackupRestoreReportTest.restoreOperationReportsImportsDuplicatesMalformedAndFailedSaves` (Full unit test run `51222330011`; 994 tests, one failed). This was a real restore-path bug, not a reason to weaken tombstones.
