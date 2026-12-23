@@ -1,3 +1,9 @@
+## 2026-12-23 Build395 validation milestone
+
+PR #280 exact head `f83cee1aa13b1cd71317337ec2f036efa30bb9b3` passed Full/Lite Android CI (1,017 Full tests, 1,008 Lite tests, zero failures) and process-death/no-replay. Lint, R8, APK assembly/size, SBOM (316 components), and OSV scan step passed. Build artifacts: APK bundle `17710944650` (SHA-256 `5c3b9cecfd58fdfe761d433e574c3a7efe5add4a9403a8b249c7f99407994e7e`), diagnostics `17709984755`, supply chain `17710274201`. Both APKs are DEBUG_TEST_ONLY and Android Debug signed, not release-signed or device-accepted.
+
+Selective integration comparison shows parent #210 already contains most Build395 production fixes. Preserve the newer parent versions of updater, GeminiNanoProvider, provider routing and MainActivity. Port only missing diagnostic redaction hardening and relevant tests/docs after fresh independent review; do not merge the divergent Build395 branch wholesale.
+
 # Build395 exact-head validation complete — 2026-12-23
 
 **PR #280:** `fix/build395-review-findings`

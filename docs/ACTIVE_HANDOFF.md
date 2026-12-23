@@ -1,3 +1,31 @@
+# Live NOUS checkpoint — 2026-12-23 22:15 UTC
+
+## PR #280 Build395 — exact-head gates passed
+- Head `f83cee1aa13b1cd71317337ec2f036efa30bb9b3`, base main; 519 ahead / 0 behind.
+- Android Full/Lite run `51444663711`, job `158970634887`: **SUCCESS**. Full 1,017 tests, Lite 1,008 tests; zero failures.
+- Process-death/no-replay run `51444663701`, job `158970634270`: **SUCCESS**.
+- Android Lint, R8, Full/Lite APK assembly, size budgets, CycloneDX SBOM (316 components) and OSV scan step passed.
+- Build metadata: versionName `1.10.341`, versionCode `395`; debug package IDs `com.aetherai.app.test` and `com.aetherai.app.lite.test`.
+- Full APK 31,619,122 bytes, SHA-256 `baa467592175cfaeb2ac3390f2f0c7d10108c61bd945065a76a23cd34a8bcec5`.
+- Lite APK 11,020,934 bytes, SHA-256 `a63cc00de36f47704d06f24bc86c1e67a885652eb8dfe33f0bf0769da3cacf21`.
+- APK bundle artifact `17710944650`, archive SHA-256 `5c3b9cecfd58fdfe761d433e574c3a7efe5add4a9403a8b249c7f99407994e7e`; diagnostics `17709984755`; supply-chain artifact `17710274201` (316 SBOM components).
+- Both APKs are Android Debug signed (certificate SHA-256 `72c920efdbe52b4dc5a0f33046b6532399a78b9357acfef994be943b724a5e08`). Build evidence says `DEBUG_TEST_ONLY`, `releaseSigned=false`, and attestations deferred until release. Not owner-signed releases or Build380 replacements.
+- Docs hygiene `51444663681`, continuity `51444663639`, release validation `51444663679` passed. Fresh independent review remains pending.
+
+## Selective integration analysis against parent #210
+Parent head is `66d30a9026df3a403ed6bf80ff65070e03e81fbc` (655 ahead / 0 behind main). Build395 and parent diverge substantially; do not merge #280 wholesale.
+Verified already present in parent: Full/Lite LocalEngineHolder lifecycle seam, ConversationStore canonical UUID/delete-tombstone changes, FreeAI device-auth hardening, SecureKeyVault behavior, OpenRouter free quota manager, ConversationSwitchCoordinator, and most updater/GeminiNano/provider routing changes. Parent versions of AppUpdateManager, GeminiNanoProvider, AiProvider and OpenRouterChatToolLoopCoordinator are newer than #280 and must be preserved.
+Remaining Build395 improvement identified for selective port: iterative bounded scanning for long quoted credential/cookie values in `DiagnosticExportRedactor.kt`, with its regression test. The dynamic debug package-ID process-death harness has now been ported separately into #210 and #283. Port only relevant missing tests/docs after review.
+
+## Other lanes
+- **PR #210:** head `66d30a9026df3a403ed6bf80ff65070e03e81fbc`; Full/Lite `51449771225` and process-death `51449771243` are running after harness fix. Docs/continuity/release passed.
+- **PR #283:** head `72ab7567284d49b92abeca9f4668f6ac689d54dc`; previous process-death failure on `4ee5460` was caused by hard-coded release package ID. Dynamic debug ID harness is now present; fresh Android `51449924217` and process-death `51449924222` are pending.
+- **PR #306:** Full/Lite passed on code/test head `2eb875ff1dd2c64c54dc685b03ab7e4968aad6f9`; final docs head `269a8ebec61ec87aba8c5a65cd280515603eee74`. Independent review pending.
+- **PR #307:** validation-only mirror at `72ab7567284d49b92abeca9f4668f6ac689d54dc`; **DO NOT MERGE**.
+
+
+---
+
 # Build395 exact-head validation complete — 2026-12-23
 
 **PR #280:** `fix/build395-review-findings`
