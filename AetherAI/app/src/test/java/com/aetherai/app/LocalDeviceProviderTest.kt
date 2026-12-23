@@ -340,10 +340,57 @@ class LocalDeviceProviderTest {
         try {
             val target = File(directory, "starter.litertlm").apply { writeText("new-candidate") }
             val backup = File(directory, "starter.litertlm.previous").apply { writeText("previous-accepted-model") }
+            File(directory, "starter.litertlm.activation-rejected").writeText("activation rejected")
 
             assertTrue(LocalDeviceProvider.rejectModelActivationAndRestorePrevious(target))
             assertEquals("previous-accepted-model", target.readText())
             assertFalse(backup.exists())
+            assertFalse(File(directory, "starter.litertlm.activation-rejected").exists())
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun lateRollbackAfterStartupRecoveryDoesNotRejectRestoredPreviousModel() {
+        val directory = createTempDirectory("nous-model-late-rollback-").toFile()
+        try {
+            val target = File(directory, "starter.litertlm").apply { writeText("previous-accepted-model") }
+            val staged = File(directory, "starter.litertlm.download").apply { writeBytes(ByteArray(2048) { 7 }) }
+            assertTrue(promoteVerifiedModelFile(
+                staged, target,
+                retainPreviousUntilAcceptance = true,
+                markPendingUntilAcceptance = true
+            ))
+            assertFalse(LocalDeviceProvider.isModelActivationAccepted(target))
+
+            // Simulate startup recovery winning the race and consuming the marker/backup.
+            assertTrue(com.aetherai.app.data.recoverModelPromotionBackup(target))
+            assertEquals("previous-accepted-model", target.readText())
+            assertTrue(LocalDeviceProvider.isModelActivationAccepted(target))
+
+            // A delayed cancellation callback must not create a new rejection marker.
+            assertFalse(LocalDeviceProvider.rejectModelActivationAndRestorePrevious(target))
+            assertTrue(LocalDeviceProvider.isModelActivationAccepted(target))
+            assertFalse(File(directory, "starter.litertlm.activation-rejected").exists())
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun lateRollbackDoesNotRejectAcceptedCandidateWhenBackupCleanupWasInterrupted() {
+        val directory = createTempDirectory("nous-model-late-accepted-rollback-").toFile()
+        try {
+            val target = File(directory, "starter.litertlm").apply { writeText("accepted-candidate") }
+            val backup = File(directory, "starter.litertlm.previous").apply { writeText("old-predecessor") }
+            // Simulate acceptance marker removal having committed before backup deletion.
+            assertTrue(LocalDeviceProvider.isModelActivationAccepted(target))
+
+            assertFalse(LocalDeviceProvider.rejectModelActivationAndRestorePrevious(target))
+            assertEquals("accepted-candidate", target.readText())
+            assertEquals("old-predecessor", backup.readText())
+            assertTrue(LocalDeviceProvider.isModelActivationAccepted(target))
             assertFalse(File(directory, "starter.litertlm.activation-rejected").exists())
         } finally {
             directory.deleteRecursively()
