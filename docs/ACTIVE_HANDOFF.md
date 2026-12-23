@@ -1,3 +1,11 @@
+# Jarvis GUI validation-ledger repair — 2026-12-23
+
+PR #283 product source is `fdb2fa11c1cd004b5000f3c8820f384e31b1bf9d`; agent-state ledger repair is committed at `8e82bc0d46d22ac6063368a814127861503ee06b`. The busy mark and persistent response-scale refinements remain in place. Validation mirror PR #307's first attempt failed before Gradle because process_registry entries 86–92 lacked job IDs and timestamps. Docs hygiene and release workflow identity passed; the Android CI result is not a compile/test result. The ledger now records actual job IDs, statuses and UTC timestamps; stale cancelled records were removed. Re-run exact-head CI, process-death, docs, continuity and release gates on the synchronized mirror. See [GUI refinement report](JARVIS_GUI_BUSY_MARK_RESPONSE_SCALE_2026-12-23.md).
+
+Do not redesign the Aether Sigil, do not merge validation PR #307, preserve Build380/381, and keep PR #283 stacked on PR #210 pending exact-head acceptance and owner approval.
+
+---
+
 # Current Jarvis GUI refinement checkpoint — 2026-12-23
 
 **PR #283:** implemented the runtime-aware NOUS busy mark and persistent response-text sizing on `feature/jarvis-connected-agent-ui-20261221`. Code/test checkpoint before this report: `0bd00cd33e84f5b2a3ae43b088824e9d02a09c95`. Busy mark pulses only for an active request when Android animations are enabled; otherwise it is static and accessible. Chat menu response sizing persists independently of global UI scale and composes with existing per-message pinch zoom/double-tap reset. Details: [JARVIS_GUI_BUSY_MARK_RESPONSE_SCALE_2026-12-23.md](JARVIS_GUI_BUSY_MARK_RESPONSE_SCALE_2026-12-23.md).
