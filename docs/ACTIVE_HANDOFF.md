@@ -1,3 +1,17 @@
+# Current Jarvis GUI and update-manifest checkpoint — 2026-12-23
+
+**Product PR #283:** latest source/test correction `923a91a7d6194cb3652ea96a1253340876c54e17`. The latest prior validation PR #303 run `51206323650` completed 2,142 Full/Lite tests with zero failures, but lint failed because `AppUpdateManager.kt` used API-33 `InputStream.readNBytes` despite minSdk 26. Replaced it with a bounded API-26-compatible read loop that still reads at most 256 KiB + 1 and rejects oversized manifests. Added tests for limit-plus-one and short-input behavior. See [APP_UPDATE_MANIFEST_BOUNDED_READ_2026-12-23.md](APP_UPDATE_MANIFEST_BOUNDED_READ_2026-12-23.md).
+
+**Jarvis/GUI status:** the latest Compose test fixes wait for the asynchronous local-dismissal callback and assert the full draft disclosure sentence. The state-aware composer uses Voice when empty, Send with text/attachments, Stop while busy, and a single contextual menu for Voice/Photos/Files/Tools. The Aether Sigil remains the original concept-2 flow + concept-3 seed with no outer ring and finite entrance animation. Work Center responsive/accessibility implementation remains in place.
+
+**Validation:** PR #303's previous run `51206323650` has all 2,142 tests passing, but lint failed at the API-level check. Process-death run `51206323678` passed on the prior source head. Docs hygiene and continuity passed on that prior head. The corrected update-manifest code and tests require fresh exact-head Full/Lite, lint, responsive/accessibility, process-death, docs and continuity results. No APK is approved for install.
+
+**Parent PR #210:** current head `db800de067c2780aba269f62aed76cf743331ddf` has exact-head Full/Lite CI `50910356511`, process-death `50910356546`, docs `50910362618`, continuity `50910356638` all successful; OSV results empty. Build380 debug artifacts are `DEBUG_TEST_ONLY` and not replacements for the owner's installed Build380. Independent human approval remains outstanding.
+
+**Next action:** refresh validation PR #303 with current update-manifest implementation/tests and documentation; rerun exact-head validation. Do not merge the validation mirror. Reconcile PR #287 only after PR #283 passes.
+
+---
+
 # Current NOUS integration checkpoint — 2026-12-23
 
 **Jarvis product PR #283:** branch `feature/jarvis-connected-agent-ui-20261221`; latest product test commit `f47c2569e611c8877926a4e4118658ad936b15ae`; composer policy and documentation updates are in progress. The prior validation PR #303 ran against an older source head and failed two Compose tests. The exact XML causes are now documented: asynchronous local-dismissal callback was asserted too early; the draft disclosure selector used truncated text. The latest repair waits for the callback and asserts the exact full disclosure string. See [JARVIS_COMPOSE_CI_REPAIR_FOLLOWUP_2026-12-23.md](JARVIS_COMPOSE_CI_REPAIR_FOLLOWUP_2026-12-23.md).
