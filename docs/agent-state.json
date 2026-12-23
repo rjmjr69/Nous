@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T00:05:00.000Z",
+  "updated_at_utc": "2026-12-23T00:15:00.000Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -754,7 +754,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Run exact-head Full/Lite, process-death/no-replay, docs hygiene and continuity after the latest review-remediation commits. Obtain fresh independent review of the new head and inspect the full PR diff. Merge PR #210 only after all required gates pass, then verify main CI and artifact provenance. Preserve Build380 and keep PR #280 repairs separate.",
+  "next_action": "Refresh validation PR #303 with current #283 product source and ledger; run exact-head Full/Lite, docs, continuity, process-death, responsive and accessibility checks; then reconcile #287 after #283 passes.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -3189,14 +3189,14 @@
     "product_pr": 283,
     "product_branch": "feature/jarvis-connected-agent-ui-20261221",
     "previous_failed_head": "3a43a76c0ce19526247f87ac034fa8842748c19a",
-    "failed_full_lite_run": "51203063936",
-    "diagnostics_artifact": "17608743494",
-    "failure_summary": "1,065 Full tests; two failures. Generic toggleable selector clicked an off-screen checkbox and it remained Off; draft test found paired state but asserted profile visibility before scrolling the vertical page.",
-    "repair_commit": "033257fab26749044450378dc300ab87538a9c94",
-    "documentation_commit": "6fc9bb505c6ddb17253e0c91c565dc4b5ee92573",
+    "failed_full_lite_run": "51204634964",
+    "diagnostics_artifact": "17607869171",
+    "failure_summary": "1,065 tests; two failures. Local dismissal callback is asynchronous and test asserted dismissedId before completion; draft disclosure test matched truncated text instead of the full UI sentence.",
+    "repair_commit": "f47c2569e611c8877926a4e4118658ad936b15ae",
+    "documentation_commit": "e47a6e571d783986126bacf9bfd34a1f6ed68b8a",
     "changed_scope": "Accessible content description on unknown-outcome acknowledgement checkbox; test targets and scrolls exact control; draft test scrolls paired identity and draft content into view before display assertions.",
-    "validation_status": "PENDING — previous validation mirror #302 is stale for this source head; new exact-head main-targeted validation required.",
-    "process_death_status": "Historical run 51203064013 was still in progress on previous head 7fc93bf; new exact-head process-death required.",
+    "validation_status": "PENDING — refresh validation mirror #303 to latest product branch head; old run 51204634964 is stale.",
+    "process_death_status": "Old process-death run 51204634917 was still in progress on 07c524; new exact-head process-death required.",
     "apk_status": "No APK from failed run 51203063936; repaired-head artifact pending.",
     "parent_pr": 210,
     "parent_pr_head": "db800de067c2780aba269f62aed76cf743331ddf",
@@ -3204,11 +3204,28 @@
     "stale_followup_pr": 287,
     "stale_followup_base": "bee8fe3a27a59a0433e31d84e6456c9111067c29",
     "preserve_build380": true,
-    "next_action": "Wait for historical process-death run 51203064013 to finish, then create a DO NOT MERGE main-targeted validation mirror from the current product source and docs checkpoint; validate exact head; reconcile PR #287 only after #283 passes.",
+    "next_action": "Refresh validation PR #303 with current #283 product source and ledger; run exact-head Full/Lite, docs, continuity, process-death, responsive and accessibility checks; then reconcile #287 after #283 passes.",
     "previous_repair_commit": "f29f7e6f0b265b3e2412ed3d56caff0581368440",
-    "failed_head": "7fc93bfd87515b9c8a302aff9301eef8d3487b84",
-    "docs_hygiene_status": "Passed on previous head 7fc93bf only; pending on 033257f.",
-    "continuity_status": "Passed on previous head 7fc93bf only; pending on 033257f."
+    "failed_head": "07c5244897df22ac6a0481b0feaf20d83f668edb",
+    "docs_hygiene_status": "Passed on old validation head 07c524 only; pending on latest.",
+    "continuity_status": "Passed on old validation head 07c524 only; pending on latest.",
+    "parent_pr_current_validation": {
+      "android_ci_run": "50910356511",
+      "process_death_run": "50910356546",
+      "docs_hygiene_run": "50910362618",
+      "continuity_run": "50910356638",
+      "merge_commit": "343a209c82c46308497c70522daf8e31528c7a5a",
+      "osv_results": 0,
+      "build": "Build380 / 1.10.326 / versionCode 380",
+      "artifact_class": "DEBUG_TEST_ONLY",
+      "releaseSigned": false,
+      "full_debug_sha256": "632091b2a13aa525dd92c512de3a9f752b1311181938502691f55e602b2b4765",
+      "lite_debug_sha256": "88ea391270210ec953e3f5d74763d78a8ceadd1b5d76c96ea9a82abcabb4c935",
+      "apk_artifact": "17485508421",
+      "supply_chain_artifact": "17485633037",
+      "diagnostics_artifact": "17485248815",
+      "owner_approval": "Outstanding"
+    }
   },
   "n8n_jarvis_evaluation": {
     "research_doc": "docs/N8N_JARVIS_INTEGRATION_EVALUATION_2026-12-21.md",
@@ -3479,5 +3496,16 @@
       "remaining": "Verify confirmation UI wiring and permission request/use path for each capability; do not remove intended Jarvis permissions wholesale.",
       "status": "Branch-only; exact-head CI pending."
     }
+  },
+  "parent_pr_210_status": {
+    "head": "db800de067c2780aba269f62aed76cf743331ddf",
+    "exact_head_android_ci": "success 50910356511",
+    "exact_head_process_death": "success 50910356546",
+    "docs_hygiene": "success 50910362618",
+    "continuity": "success 50910356638",
+    "osv_results": 0,
+    "build380_debug_only": true,
+    "owner_approval": "outstanding",
+    "no_install_recommendation": true
   }
 }
