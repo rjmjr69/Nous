@@ -80,6 +80,30 @@ class LocalDeviceProviderTest {
     }
 
     @Test
+    fun localPromptKeepsCurrentQuestionFiltersToolProtocolAndReservesSystemBudget() {
+        val history = buildList {
+            repeat(12) { index ->
+                add(ChatMessage(text = "Earlier context $index " + "detail ".repeat(180), fromUser = index % 2 == 0))
+            }
+            add(
+                ChatMessage(
+                    text = "tool arguments must not become conversation text",
+                    fromUser = false,
+                    protocolRole = "tool",
+                    toolCallId = "call-private-1"
+                )
+            )
+            add(ChatMessage(text = "What did we decide about the model download?", fromUser = true))
+        }
+        val systemPrompt = "System rules. ".repeat(100)
+        val prompt = LocalDeviceProvider.buildConversationPrompt(history, systemPrompt)
+
+        assertTrue(prompt.contains("User: What did we decide about the model download?"))
+        assertFalse(prompt.contains("tool arguments must not become conversation text"))
+        assertTrue(prompt.length + systemPrompt.length <= 8_000)
+    }
+
+    @Test
     fun recognizesSupportedModelExtensionsAndSkipsQnnNpuOnNonQualcommSocs() {
         assertTrue(LocalDeviceProvider.isSupportedModelFileName("gemma-4-E2B-it.litertlm"))
         assertTrue(LocalDeviceProvider.isSupportedModelFileName("gemma-3-1b-it-int4.task"))
