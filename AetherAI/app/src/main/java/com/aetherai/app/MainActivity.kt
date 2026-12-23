@@ -167,6 +167,8 @@ import com.aetherai.app.data.PhoneCommandOutcome
 import com.aetherai.app.data.NousTriggerEngine
 import com.aetherai.app.data.PendingTriggerAction
 import com.aetherai.app.data.TextNotificationListenerService
+import com.aetherai.app.data.SmsActionRequest
+import com.aetherai.app.data.SmsActionDispatcher
 import com.aetherai.app.data.NousDeepControlGuard
 import com.aetherai.app.data.NousAssistantRoleController
 import com.aetherai.app.data.NousAssistantRoleStatus
@@ -4118,22 +4120,34 @@ private fun NousApp(
     val messages = remember { mutableStateListOf<ChatMessage>().apply { addAll(initialMessages) } }
     var conversationId by remember { mutableStateOf(initialConversationId) }
     var pendingSmsConfirmation by remember { mutableStateOf<PhoneCommandOutcome?>(null) }
+    var pendingSmsOwnerSessionId by remember { mutableStateOf("") }
     var editableSmsBody by remember { mutableStateOf("") }
+    var pendingSmsReadFilter by remember { mutableStateOf("") }
+    var pendingSmsReadOwnerSessionId by remember { mutableStateOf("") }
     val smsPermissionsLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { grantedMap ->
-        val anyGranted = grantedMap.values.any { it }
-        if (anyGranted) {
-            val msgs = DeviceCapabilities.readSmsInbox(context, limit = 6)
+        val readGranted = grantedMap[Manifest.permission.READ_SMS] == true
+        val assistantRoleHeld = NousAssistantRoleController.status(context) == NousAssistantRoleStatus.SELECTED
+        val ownerReadSessionValid =
+            com.aetherai.app.data.OwnerAccessController.isOwnerSessionActive(context) &&
+                com.aetherai.app.data.OwnerAccessController.currentOwnerSessionId(context) == pendingSmsReadOwnerSessionId
+        if (readGranted && assistantRoleHeld && ownerReadSessionValid) {
+            val filter = pendingSmsReadFilter
+            val msgs = DeviceCapabilities.readSmsInbox(context, limit = 6, filterQuery = filter)
             val summary = if (msgs.isNotEmpty()) {
-                "SMS access granted. Recent inbox messages:\n" + msgs.joinToString("\n") { "• ${'$'}{it.address}: ${'$'}{it.body}" }
+                "SMS inbox access granted. Recent messages:\n" + msgs.joinToString("\n") { "• ${it.address}: ${it.body}" }
             } else {
-                "SMS access granted. No inbox messages found."
+                "SMS inbox access granted. No inbox messages found."
             }
             messages.add(ChatMessage(text = summary, fromUser = false, modelId = "sms"))
+        } else if (!assistantRoleHeld || !ownerReadSessionValid) {
+            error = "NOUS owner or Assistant session changed. SMS inbox access was not used; recent messages can still be read through Notification Access."
         } else {
-            error = "SMS permission was not granted. On sideloaded builds, open App info → ⋮ → Allow restricted settings, then enable SMS permission."
+            error = "Android did not grant READ_SMS. Recent message notifications remain available through Notification Access."
         }
+        pendingSmsReadFilter = ""
+        pendingSmsReadOwnerSessionId = ""
     }
 
     val contactsPermissionLauncher = rememberLauncherForActivityResult(
@@ -5797,13 +5811,24 @@ private fun NousApp(
             outcome.updatedFlashlightState?.let { flashlightEnabled = it }
             if (outcome.requestContactsPermission) {
                 contactsPermissionLauncher.launch(PhoneCommandExecutor.contactsPermission)
+            }
             if (outcome.requestSmsPermissions) {
-                smsPermissionsLauncher.launch(DeviceCapabilities.smsReadSendPermissions)
+                if (NousAssistantRoleController.status(context) == NousAssistantRoleStatus.SELECTED) {
+                    pendingSmsReadFilter = outcome.smsReadFilter
+                    pendingSmsReadOwnerSessionId = com.aetherai.app.data.OwnerAccessController.currentOwnerSessionId(context)
+                    smsPermissionsLauncher.launch(DeviceCapabilities.smsReadPermissions)
+                } else {
+                    messages.add(ChatMessage(
+                        text = "Full SMS inbox access requires NOUS to be selected as your Android Assistant. No SMS permission was requested. You can still enable Notification Access for recent message notifications.",
+                        fromUser = false,
+                        modelId = "sms"
+                    ))
+                }
             }
             if (outcome.confirmSmsNumber != null || outcome.confirmSmsAlertId != null) {
                 editableSmsBody = outcome.confirmSmsBody
+                pendingSmsOwnerSessionId = com.aetherai.app.data.OwnerAccessController.currentOwnerSessionId(context)
                 pendingSmsConfirmation = outcome
-            }
             }
             if (outcome.requestLocationPermission) {
                 locationPermissionLauncher.launch(DeviceCapabilities.locationPermissions)
@@ -5881,6 +5906,97 @@ private fun NousApp(
         )
     }
 
+    pendingSmsConfirmation?.let { sms ->
+        AlertDialog(
+            onDismissRequest = {
+                pendingSmsConfirmation = null
+                pendingSmsOwnerSessionId = ""
+                editableSmsBody = ""
+            },
+            containerColor = Panel,
+            title = { Text("Review message before action", color = OnInk, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    val recipient = sms.confirmSmsLabel.ifBlank {
+                        sms.confirmSmsNumber ?: "Original notification"
+                    }
+                    Text("To: $recipient", color = Muted)
+                    Text("Review the exact text below. NOUS will not send a direct SMS through SmsManager.", color = Muted)
+                    OutlinedTextField(
+                        value = editableSmsBody,
+                        onValueChange = { editableSmsBody = it },
+                        label = { Text("Message") },
+                        modifier = Modifier.fillMaxWidth(),
+                        minLines = 3,
+                        maxLines = 5,
+                        singleLine = false
+                    )
+                    Text(
+                        "Maximum ${SmsActionDispatcher.MAX_MESSAGE_LENGTH} characters. Blank or oversized drafts cannot continue.",
+                        color = Muted,
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                    Text(
+                        if (sms.confirmSmsAlertId != null) {
+                            "Confirm tries the original app's notification reply action. If it is no longer available, Messages opens with a draft; you must tap Send there."
+                        } else {
+                            "Confirm opens Messages with this draft. It has not been sent; review it and tap Send in your messaging app."
+                        },
+                        color = Muted
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = editableSmsBody.isNotBlank() &&
+                        editableSmsBody.length <= SmsActionDispatcher.MAX_MESSAGE_LENGTH,
+                    onClick = {
+                        val result = SmsActionDispatcher.dispatch(
+                            request = SmsActionRequest(
+                                notificationAlertId = sms.confirmSmsAlertId,
+                                phoneNumber = sms.confirmSmsNumber,
+                                messageBody = editableSmsBody
+                            ),
+                            expectedOwnerSessionId = pendingSmsOwnerSessionId,
+                            isOwnerSessionActive = {
+                                com.aetherai.app.data.OwnerAccessController.isOwnerSessionActive(context)
+                            },
+                            currentOwnerSessionId = {
+                                com.aetherai.app.data.OwnerAccessController.currentOwnerSessionId(context)
+                            },
+                            sendNotificationReply = { alertId, body, ownerSessionId ->
+                                TextNotificationListenerService.sendNotificationReply(context, alertId, body, ownerSessionId)
+                            },
+                            openSmsComposer = { phoneNumber, body ->
+                                DeviceCapabilities.openSmsComposer(context, phoneNumber, body)
+                            }
+                        )
+                        messages.add(
+                            ChatMessage(
+                                text = result.message,
+                                fromUser = false,
+                                providerName = "NOUS Messaging",
+                                modelId = "sms"
+                            )
+                        )
+                        pendingSmsConfirmation = null
+                        pendingSmsOwnerSessionId = ""
+                        editableSmsBody = ""
+                    }
+                ) {
+                    Text(if (sms.confirmSmsAlertId != null) "Confirm reply" else "Open Messages", color = Cyan)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    pendingSmsConfirmation = null
+                    pendingSmsOwnerSessionId = ""
+                    editableSmsBody = ""
+                }) { Text("Cancel", color = Muted) }
+            }
+        )
+    }
+
     var showPhoneShortcuts by remember { mutableStateOf(false) }
     var showSystemShortcuts by remember { mutableStateOf(false) }
     LaunchedEffect(guestMode) {
@@ -5890,6 +6006,11 @@ private fun NousApp(
             showPhoneShortcuts = false
             showSystemShortcuts = false
             pendingCall = null
+            pendingSmsConfirmation = null
+            pendingSmsOwnerSessionId = ""
+            editableSmsBody = ""
+            pendingSmsReadFilter = ""
+            pendingSmsReadOwnerSessionId = ""
             exportTarget = null
         }
     }
@@ -5898,6 +6019,7 @@ private fun NousApp(
     BackHandler(enabled = !showExitConfirmDialog) {
         when {
             guestMode -> endGuestSession()
+            pendingSmsConfirmation != null -> { pendingSmsConfirmation = null; pendingSmsOwnerSessionId = ""; editableSmsBody = "" }
             pendingCall != null -> pendingCall = null
             exportTarget != null -> exportTarget = null
             showAppFactoryDialog -> if (!appFactoryBusy) showAppFactoryDialog = false
