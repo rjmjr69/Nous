@@ -1,3 +1,26 @@
+# Governance update — AI-Psychiatry execution corrections — 2026-12-23
+
+**Policy:** [AI-Psychiatry Execution Guardrails](AI_PSYCHIATRY_EXECUTION_GUARDRAILS.md)  
+**Change scope:** documentation/governance only; no application code, signing material, installed build or release state changed by this update.  
+**Branch:** `docs/live-checkpoint-20261223` (PR #308).  
+**Policy status:** committed to this documentation branch; not yet merged into main.
+
+## Owner-directed corrections now encoded
+
+- Progress requires a measurable requirement outcome and exact evidence; activity, reports, commits and delegation are not completion.
+- Delegated work retains immutable task ancestry, branch/SHA lineage, acceptance criteria, failures and semantic retry history.
+- Equivalent strategies remain one attempt history across tool, runner, branch, plan or agent renames.
+- Independent mandatory work continues while another lane is pending or blocked; conflicting edits are coordinated and dependency order is preserved.
+- Blockers require condition, evidence, bounded recovery, alternatives and exact missing approval/input.
+- IMPLEMENTED, VERIFIED, MERGED and DEVICE ACCEPTED remain distinct states.
+- GUI delivery requires actual source changes, exact-SHA Full/Lite artifact provenance, relevant tests and applicable device acceptance.
+- Scope cannot be silently reduced; genuine destructive, security, publication and owner-approval gates remain intact.
+- The project stops on proven completion or a validated hard gate after all independent mandatory work is complete.
+
+**Next action:** rerun Docs Hygiene and Agent Continuity on the updated PR #308 head, inspect the exact-head results, then keep this policy in the existing documentation PR for review. Do not claim mainline adoption until merge is verified.
+
+---
+
 # Live recovery checkpoint — 2026-12-23T22:35:09Z (UTC)
 
 > This is the newest owner-directed checkpoint. It corrects the earlier 22:31 snapshot where the validation-mirror failure was initially attributed too broadly to PR #283. Preserve historical sections below; exact live refs and owner handoffs govern current work.
