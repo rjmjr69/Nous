@@ -74,7 +74,16 @@ object NousSecurityHardening {
     fun resolveSafeConversationFile(conversationsDir: File, id: String): File? {
         if (!isValidConversationId(id)) return null
         val dirCanonical = runCatching { conversationsDir.canonicalPath }.getOrNull() ?: return null
-        val target = File(conversationsDir, "${id.trim()}.json")
+        val canonicalId = id.trim().lowercase()
+        val canonicalTarget = File(conversationsDir, "${canonicalId}.json")
+        // Read/delete legacy uppercase UUID filenames as the same logical identity.
+        // Prefer the canonical lowercase path if both variants exist.
+        val target = if (canonicalTarget.exists()) canonicalTarget else {
+            conversationsDir.listFiles()?.firstOrNull { candidate ->
+                candidate.isFile && candidate.extension.equals("json", ignoreCase = true) &&
+                    candidate.nameWithoutExtension.equals(canonicalId, ignoreCase = true)
+            } ?: canonicalTarget
+        }
         val targetCanonical = runCatching { target.canonicalPath }.getOrNull() ?: return null
         val prefix = if (dirCanonical.endsWith(File.separator)) dirCanonical else dirCanonical + File.separator
         return if (targetCanonical.startsWith(prefix)) target else null
