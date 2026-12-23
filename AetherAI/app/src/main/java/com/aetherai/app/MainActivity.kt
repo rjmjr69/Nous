@@ -5636,7 +5636,7 @@ private fun NousApp(
                     MessageBubble(
                         message = m,
                         expandedWidth = chatFocusMode,
-                        textScale = responseTextScale,
+                        textScale = com.aetherai.app.data.ChatScreenPolicy.sharedScaleForMessage(responseTextScale, m.fromUser),
                         onCopy = { copyText(m.text) },
                         onFeedback = { positive ->
                             if (!guestMode) {
