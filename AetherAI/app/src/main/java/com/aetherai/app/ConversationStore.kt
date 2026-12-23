@@ -47,9 +47,20 @@ class ConversationStore(
     private val deletedIds = mutableSetOf<String>()
 
     @Synchronized
-    fun newId(): String {
-        var id: String
-        do { id = UUID.randomUUID().toString() } while (id in allocatedIds || id in deletedIds)
+    fun newId(preferredId: String? = null): String {
+        val preferred = preferredId?.takeIf { candidate ->
+            com.aetherai.app.data.NousSecurityHardening.isValidConversationId(candidate) &&
+                candidate !in allocatedIds &&
+                candidate !in deletedIds &&
+                readIndexStrict().none { it.id == candidate }
+        }
+        val id = preferred ?: run {
+            var generated: String
+            do { generated = UUID.randomUUID().toString() } while (
+                generated in allocatedIds || generated in deletedIds
+            )
+            generated
+        }
         allocatedIds.add(id)
         return id
     }
