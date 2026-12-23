@@ -354,9 +354,9 @@ object LocalEngineHolder {
                 cause = lastError
                 )
             }
-            }
                 if (session === newlyPublished) afterPublicationForTest?.invoke()
                 session
+            }
         } catch (error: CancellationException) {
             val orphan = newlyPublished
             if (orphan != null) {
