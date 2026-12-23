@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T02:23:02.708Z",
+  "updated_at_utc": "2026-12-23T19:52:09Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac",
+    "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -31,7 +31,7 @@
       "conclusion": "success",
       "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "Main checkpoint before this ledger correction: 84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac. PR #231 A2A Agent Card parser merged as 4826a13fee72ac86221b42ac6c851c64f49a6ac3; DNS validation scope clarified in 238b3829ecd442484d4668d15eb1a720cda45abc and documented in 7cefca9e03a797d2144b97d18b7510fdf09941b3. Build378 remains last verified integrated APK pair. Build381 PR #230 is undergoing exact-head validation."
+    "note": "Main checkpoint before this ledger correction: 84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac. PR #231 A2A Agent Card parser merged as 4826a13fee72ac86221b42ac6c851c64f49a6ac3; DNS validation scope clarified in 238b3829ecd442484d4668d15eb1a720cda45abc and documented in 7cefca9e03a797d2144b97d18b7510fdf09941b3. Build378 remains last verified integrated APK pair. Build381 PR #230 is undergoing exact-head validation. Live main SHA rechecked on 2026-12-23: 40a2357c6f42c8086fbd89515502a6fa19c1250c; Build378 remains the last verified integrated APK baseline."
   },
   "active_integration_candidate": {
     "pr": 230,
@@ -370,6 +370,43 @@
       },
       "mergeable": true,
       "mergeable_state": "blocked"
+    },
+    {
+      "pr": 306,
+      "branch": "androidharness-evaluation",
+      "head": "d8d8e68325647388561d5e70d445f934a1cb7cfb",
+      "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+      "ahead_behind": {
+        "ahead": 27,
+        "behind": 0
+      },
+      "status": "fixes_committed_exact_head_validation_running",
+      "checks": [
+        {
+          "name": "Agent continuity",
+          "status": "success",
+          "head_sha": "d8d8e68325647388561d5e70d445f934a1cb7cfb",
+          "run_id": "51423604836"
+        },
+        {
+          "name": "Docs hygiene",
+          "status": "in_progress",
+          "head_sha": "d8d8e68325647388561d5e70d445f934a1cb7cfb",
+          "run_id": "51423604912"
+        },
+        {
+          "name": "Android Full/Lite",
+          "status": "in_progress",
+          "head_sha": "d8d8e68325647388561d5e70d445f934a1cb7cfb",
+          "run_id": "51423605007"
+        }
+      ],
+      "owner_gates": [
+        "Exact-head Full/Lite tests, lint, R8/APK size, SBOM/OSV, docs hygiene and continuity must pass.",
+        "Fresh independent read-only review must have no unresolved actionable blocker.",
+        "No merge until the integration sequence and mainline reconciliation are authorized; keep PR #199 unrelated scope out."
+      ],
+      "next": "Inspect exact-head CI run 51423605007 and docs/continuity runs; resolve demonstrated findings, then request independent review."
     }
   ],
   "dropbox": {
@@ -447,7 +484,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Verify docs hygiene, continuity and Android source verification on the new main SHA after importing timezone in ci/check_agent_state.py. Monitor PR204 Android 49699092316; its process-death test passed. Monitor PR205 process-death 49699616290; Android Full/Lite, Linux/Windows bootstrap, docs, continuity, SBOM and OSV passed. After all gates, reconcile #204/#205 with current main and obtain fresh independent review/approval. Dropbox Paper is synced to parent 4426258; refresh after main validator repair passes.",
+  "next_action": "Inspect exact-head Android CI 51423605007 and docs hygiene 51423604912 for PR #306; resolve any demonstrated failure, then request a fresh independent read-only review of code head d8d8e683. Keep the PR unmerged until all exact-head gates and review pass.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -505,15 +542,16 @@
     }
   },
   "last_completed": {
-    "action": "PR #306 parser exact-head Full/Lite validation passed, including 8,000-script-block performance guard.",
+    "action": "Implemented parser review remediation and HTML attachment truncation propagation on PR #306 source checkpoint d8d8e683.",
     "evidence": [
-      "PR #306 head fac6463ed6db5462937d03cbe2b9b2aa4ed54e22",
-      "Android CI 51219414662 / job 158205453483",
-      "Docs hygiene 51219414622",
-      "Continuity 51219414694",
-      "Full/Lite 901 tests each, zero failures; performance 0.042s/0.035s",
-      "Artifacts 17617455218, 17616807142, 17616378246, 17615524009"
-    ]
+      "9cda2ed7344e54b36f3531ea0bb3eb8926741733",
+      "4b36a08d4d94a80d3561fa75b9f769907bf81c1f",
+      "191f5fb13cdfabfe2ff97e2c092ce914fb03f232",
+      "60b5e0a61f0e64c095e13b9aa8a5da2c4d01de44",
+      "d8d8e68325647388561d5e70d445f934a1cb7cfb",
+      "51423604836"
+    ],
+    "completed_at_utc": "2026-12-23T19:52:09Z"
   },
   "mainline_validation": {
     "merge_sha": "cb82bdb343488f97c329a5cf49917a461e891f6c",
@@ -1612,6 +1650,52 @@
       "started_at": "2026-12-23T01:33:08Z",
       "last_checked_at": "2026-12-23T02:23:02.708Z",
       "next_action": "Exact-head continuity gate passed."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51423604836",
+      "branch": "androidharness-evaluation",
+      "pr": 306,
+      "head_sha": "d8d8e68325647388561d5e70d445f934a1cb7cfb",
+      "workflow": "NOUS Agent Continuity Gate",
+      "job_ids": [
+        "158898193945"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-23T19:51:17Z",
+      "last_checked_at": "2026-12-23T19:52:09Z",
+      "next_action": "No retry; exact-head continuity passed."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51423604912",
+      "branch": "androidharness-evaluation",
+      "pr": 306,
+      "head_sha": "d8d8e68325647388561d5e70d445f934a1cb7cfb",
+      "workflow": "Docs hygiene",
+      "job_ids": [
+        "158898217841"
+      ],
+      "status": "in_progress",
+      "started_at": "2026-12-23T19:51:20Z",
+      "last_checked_at": "2026-12-23T19:52:09Z",
+      "next_action": "Poll job 158898217841; inspect failure logs if it fails."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51423605007",
+      "branch": "androidharness-evaluation",
+      "pr": 306,
+      "head_sha": "d8d8e68325647388561d5e70d445f934a1cb7cfb",
+      "workflow": "NOUS Android CI — committed source",
+      "job_ids": [
+        "158898221373"
+      ],
+      "status": "in_progress",
+      "started_at": "2026-12-23T19:51:18Z",
+      "last_checked_at": "2026-12-23T19:52:09Z",
+      "next_action": "Poll job 158898221373; inspect Full/Lite test XML, lint, R8, APK size, SBOM and OSV evidence."
     }
   ],
   "deferred_workstreams": [
@@ -1891,26 +1975,40 @@
     "selective_tests_commit": "8e5ea74e2add5134bb6d6e9eeeafccfae6623f58",
     "documentation_commit": "8f7674c286a76cd47ea55273f6292ce096388a17",
     "pr_number": 306,
-    "status": "CORRECTION_PUSHED_VALIDATION_PENDING",
+    "status": "FIXES_COMMITTED_EXACT_HEAD_VALIDATION_RUNNING",
     "fix_commit": "0c553a18e3f4fdd55555f50ac7c95256901831e0",
     "intermediate_commit": "85eeed38dd6370ec4129f9bf91e3e888d533ec03",
     "fix_summary": "Segment CDATA before script/style/noscript removal; add regression tests for tokens inside CDATA, unclosed raw-text in CDATA, mixed input, literal entities, and malformed safe-prefix.",
     "changed_scope": [
       "AetherAI/app/src/main/java/com/aetherai/app/data/WebSearchHelper.kt",
-      "AetherAI/app/src/test/java/com/aetherai/app/WebSearchHelperTest.kt"
+      "AetherAI/app/src/main/java/com/aetherai/app/data/DocumentExtractor.kt",
+      "AetherAI/app/src/test/java/com/aetherai/app/WebSearchHelperTest.kt",
+      "AetherAI/app/src/test/java/com/aetherai/app/DocumentExtractorTest.kt"
     ],
     "max_input_chars": 1048576,
     "tests_added_total": 25,
-    "validation": "PENDING — exact-head Full/Lite tests, lint and CI required on 0c553a18e. Local Gradle unavailable (Linux aarch64 native-library load failure). Earlier 85eeed38d run failed 6 tests (per-segment regression) and was replaced.",
+    "validation": "PENDING — exact-head Full/Lite CI, lint, R8/APK, size, SBOM/OSV, docs hygiene and continuity must complete on current code head; docs commit will require fresh exact-head docs/continuity and Android CI.",
     "archive_extraction": "Deferred — PR199 DocumentExtractor archive bounds and ResearchWorkspace partial-preview UI need separate current-main reconciliation.",
-    "next_action": "Check exact-head CI run for 0c553a18e (rerun 51215681213) and the 8,000-script performance guard; merge only if all Full/Lite tests and compilation pass."
+    "next_action": "Inspect runs 51423605007, 51423604912 and 51423604836; fix only demonstrated failures, then request read-only review of d8d8e683.",
+    "product_head_sha": "d8d8e68325647388561d5e70d445f934a1cb7cfb",
+    "ahead_behind": {
+      "ahead": 27,
+      "behind": 0
+    },
+    "commits": [
+      "9cda2ed7344e54b36f3531ea0bb3eb8926741733",
+      "4b36a08d4d94a80d3561fa75b9f769907bf81c1f",
+      "191f5fb13cdfabfe2ff97e2c092ce914fb03f232",
+      "60b5e0a61f0e64c095e13b9aa8a5da2c4d01de44",
+      "d8d8e68325647388561d5e70d445f934a1cb7cfb"
+    ]
   },
   "parser_validation": {
     "pr": 306,
     "branch": "androidharness-evaluation",
-    "product_head_sha": "fac6463ed6db5462937d03cbe2b9b2aa4ed54e22",
+    "product_head_sha": "d8d8e68325647388561d5e70d445f934a1cb7cfb",
     "documentation_checkpoint": "6a1da75f160c5ce0e0921cffd2cf1a56fa3ca4ff",
-    "status": "EXACT_HEAD_VALIDATION_PASSED_INDEPENDENT_REVIEW_PENDING",
+    "status": "FIXES_COMMITTED_EXACT_HEAD_VALIDATION_RUNNING",
     "android_run": "51219414662",
     "android_job": "158205453483",
     "full_tests": {
@@ -1950,6 +2048,45 @@
       "lite_sha256": "23155ecd540137d8a36ec79a02660a09f5b9ca6d2bf87a8445e28e7cfae8fc46",
       "signing": "debug/test output; not owner-signed release"
     },
-    "next_action": "Independent read-only review of exact parser diff and test suite, then selective integration planning only. No merge or main changes without owner approval; do not port PR199 unrelated work."
+    "next_action": "Inspect exact-head Android Full/Lite test, lint, R8/APK, size and SBOM/OSV results for d8d8e683; then update docs/continuity runs and request fresh independent review. No merge until every gate is green.",
+    "previously_validated_source_head": "fac6463ed6db5462937d03cbe2b9b2aa4ed54e22",
+    "current_changes": [
+      "Negative cache for missing raw-text closing tokens during monotonic scan",
+      "Independent metadata name/property recognition",
+      "Self-closing active tag metadata scan parity",
+      "Removed dead duplicate sanitizer helpers",
+      "HTML attachment parser truncation propagation, including blank-prefix warning",
+      "Output ellipsis constrained within output cap"
+    ],
+    "commits": [
+      "9cda2ed7344e54b36f3531ea0bb3eb8926741733",
+      "4b36a08d4d94a80d3561fa75b9f769907bf81c1f",
+      "191f5fb13cdfabfe2ff97e2c092ce914fb03f232",
+      "60b5e0a61f0e64c095e13b9aa8a5da2c4d01de44",
+      "d8d8e68325647388561d5e70d445f934a1cb7cfb"
+    ],
+    "exact_head_checks": [
+      {
+        "name": "Agent continuity",
+        "status": "success",
+        "head_sha": "d8d8e68325647388561d5e70d445f934a1cb7cfb",
+        "run_id": "51423604836",
+        "job_id": "158898193945"
+      },
+      {
+        "name": "Docs hygiene",
+        "status": "in_progress",
+        "head_sha": "d8d8e68325647388561d5e70d445f934a1cb7cfb",
+        "run_id": "51423604912",
+        "job_id": "158898217841"
+      },
+      {
+        "name": "Android Full/Lite",
+        "status": "in_progress",
+        "head_sha": "d8d8e68325647388561d5e70d445f934a1cb7cfb",
+        "run_id": "51423605007",
+        "job_id": "158898221373"
+      }
+    ]
   }
 }
