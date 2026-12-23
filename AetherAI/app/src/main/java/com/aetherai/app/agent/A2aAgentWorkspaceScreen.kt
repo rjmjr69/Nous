@@ -32,6 +32,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.aetherai.app.data.A2aAgentCardPolicy
@@ -465,7 +467,10 @@ fun A2aAgentWorkspaceScreen(
                                         Checkbox(
                                             checked = reviewedUnknownOutcome,
                                             enabled = !busy,
-                                            onCheckedChange = { reviewedUnknownOutcome = it }
+                                            onCheckedChange = { reviewedUnknownOutcome = it },
+                                            modifier = Modifier.semantics {
+                                                contentDescription = "Acknowledge unknown remote outcome"
+                                            }
                                         )
                                         Text(
                                             "I reviewed this unknown outcome. Removing this local record will not cancel or verify remote work.",
