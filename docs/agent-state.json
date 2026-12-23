@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T19:52:53Z",
+  "updated_at_utc": "2026-12-23T19:55:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -754,7 +754,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Verify parent #210 workflow update triggers the process-death/no-replay workflow for stacked child PR #283; rerun the transient CycloneDX plugin-resolution failure on #283 and continue the exact-head GUI review.",
+  "next_action": "Resync PR #283 with this latest parent workflow policy, then verify its own exact-head Android Full/Lite, process-death, docs hygiene, continuity and release-validation runs. Continue PR #280 and #306 independently while those checks run.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -3075,6 +3075,15 @@
       "child_pr": 283,
       "child_head": "ad9407f8bbd5773ff59614cac15cfc732993f932",
       "status": "workflow_change_committed_validation_pending"
+    },
+    "stacked_pr_ci_policy": {
+      "parent_pr": 210,
+      "branch": "feature/unified-capability-catalog-20261216",
+      "change": "build.yml, agent-continuity.yml and release-validation.yml now accept pull_request target branches '**'; agent-process-death.yml was already broadened.",
+      "reason": "PR #283 and other child workstreams target feature branches rather than main and were missing required gates.",
+      "child_pr": 283,
+      "child_head_before_parent_sync": "3f457938fb60616065154b9676d80ccb6f70870a",
+      "status": "committed_resync_child_and_validate"
     }
   },
   "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
