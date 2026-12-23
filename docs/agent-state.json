@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T20:26:00Z",
+  "updated_at_utc": "2026-12-23T21:42:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -374,40 +374,47 @@
     {
       "pr": 306,
       "branch": "androidharness-evaluation",
-      "head": "94b326b733c6bdc06bcc9d412a0ae281e2659937",
+      "head": "e10a48bae4b1929e4b5f47aa4cfd9e6de11aa075",
       "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
       "ahead_behind": {
         "ahead": 31,
         "behind": 0
       },
-      "status": "android_full_lite_ci_in_progress_docs_and_continuity_passed",
+      "status": "android_full_lite_ci_in_progress_docs_passed_continuity_queued",
       "checks": [
         {
           "name": "Docs hygiene",
           "status": "success",
-          "head_sha": "94b326b733c6bdc06bcc9d412a0ae281e2659937",
-          "run_id": "51423827902"
+          "head_sha": "e10a48bae4b1929e4b5f47aa4cfd9e6de11aa075",
+          "run_id": "51443723199",
+          "job_id": "158967430052"
         },
         {
           "name": "Agent continuity",
-          "status": "success",
-          "head_sha": "94b326b733c6bdc06bcc9d412a0ae281e2659937",
-          "run_id": "51423827896"
+          "status": "in_progress",
+          "head_sha": "e10a48bae4b1929e4b5f47aa4cfd9e6de11aa075",
+          "run_id": "51443723182",
+          "job_id": "158967429639"
         },
         {
           "name": "Android Full/Lite tests, lint, R8, APK assembly, SBOM/OSV",
           "status": "in_progress",
-          "head_sha": "94b326b733c6bdc06bcc9d412a0ae281e2659937",
-          "run_id": "51423827785",
-          "job_id": "158899156953"
+          "head_sha": "e10a48bae4b1929e4b5f47aa4cfd9e6de11aa075",
+          "run_id": "51443723203",
+          "job_id": "158967429925"
+        },
+        {
+          "name": "Independent review",
+          "status": "pending",
+          "head_sha": "e10a48bae4b1929e4b5f47aa4cfd9e6de11aa075"
         }
       ],
       "owner_gates": [
-        "Finish exact-head Full/Lite tests, lint, R8, APK size, SBOM/OSV and artifact verification.",
-        "Obtain fresh independent read-only review of the exact parser and attachment changes; resolve actionable findings.",
-        "Integrate only after all gates and dependency/mainline review; do not merge PR #199 wholesale."
+        "Finish exact-head Full/Lite unit tests, lint, R8, APK assembly/size, SBOM/OSV and artifact verification.",
+        "Complete fresh independent read-only review on e10a48; resolve only verified actionable findings.",
+        "Keep PR #306 separate from deferred PR #199 archive work; do not merge wholesale or claim owner-device acceptance."
       ],
-      "next": "Poll Android run 51423827785; inspect test/lint/build diagnostics and artifacts. Then request and evaluate fresh independent review on code checkpoint d8d8e683, with docs head 94b326."
+      "next": "Poll Android run 51443723203 and continuity 51443723182. If tests fail, inspect exact failing test XML/logs before changes. Then update PR description and handoff with final exact-head evidence."
     }
   ],
   "dropbox": {
@@ -485,7 +492,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Finish PR #306 exact-head Android Full/Lite validation (run 51423827785) and fresh independent review; in parallel continue PR #280 Build395 and PR #283 Jarvis GUI CI remediation, and monitor parent PR #210. Do not wait idle on any one lane.",
+  "next_action": "PR #306 e10a48 adds a parser output-cap boundary regression test and corrected parser evaluation notes. Docs hygiene 51443723199 passed; continuity 51443723182 queued; Android Full/Lite 51443723203 running. Check exact-head outcomes, then review and prepare selective integration.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -543,17 +550,16 @@
     }
   },
   "last_completed": {
-    "action": "Implemented PR #306 parser/metadata performance fixes, HTML attachment truncation propagation, and regression tests; docs and continuity now pass on latest docs head.",
+    "action": "Added a regression test proving parser ellipsis remains within maxChars (including maxChars=1) and corrected parser evaluation notes to match the actual one-pass active-content/CDATA segmentation.",
     "evidence": [
-      "9cda2ed7344e54b36f3531ea0bb3eb8926741733",
-      "4b36a08d4d94a80d3561fa75b9f769907bf81c1f",
-      "191f5fb13cdfabfe2ff97e2c092ce914fb03f232",
-      "60b5e0a61f0e64c095e13b9aa8a5da2c4d01de44",
-      "d8d8e68325647388561d5e70d445f934a1cb7cfb",
-      "51423827902",
-      "51423827896"
+      "e10a48bae4b1929e4b5f47aa4cfd9e6de11aa075",
+      "51443723199",
+      "51443723182",
+      "51443723203",
+      "a97e91d79e9899980aed328516049e6d8b9ae8af",
+      "3cfd4ec2e8a62b402c0e1b7306e258056826d7fe"
     ],
-    "completed_at_utc": "2026-12-23T20:26:00Z"
+    "completed_at_utc": "2026-12-23T21:42:00Z"
   },
   "mainline_validation": {
     "merge_sha": "cb82bdb343488f97c329a5cf49917a461e891f6c",
@@ -650,7 +656,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "Continue independent branch work while CI runs. Do not merge dependent GUI branches before parent PR #210; keep Build380 protected and require exact-main validation after any merge.",
+  "next": "Finish PR #306 exact-head Full/Lite and continuity; obtain independent review. Keep PR #199 deferred archive work separate. Continue PR #210 source validation and #283 Jarvis GUI integration in parallel.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -1745,6 +1751,52 @@
       "started_at": "2026-12-23T19:52:24Z",
       "last_checked_at": "2026-12-23T20:26:00Z",
       "next_action": "Poll Full/Lite unit tests, lint, R8, APK assembly, SBOM and OSV."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51443723199",
+      "branch": "androidharness-evaluation",
+      "pr": 306,
+      "head_sha": "e10a48bae4b1929e4b5f47aa4cfd9e6de11aa075",
+      "workflow": "Docs hygiene",
+      "job_ids": [
+        "158967430052"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-23T21:36:00Z",
+      "last_checked_at": "2026-12-23T21:42:00Z",
+      "next_action": "Docs hygiene passed on exact parser test head.",
+      "conclusion": "success"
+    },
+    {
+      "kind": "github_actions",
+      "id": "51443723182",
+      "branch": "androidharness-evaluation",
+      "pr": 306,
+      "head_sha": "e10a48bae4b1929e4b5f47aa4cfd9e6de11aa075",
+      "workflow": "NOUS Agent Continuity Gate",
+      "job_ids": [
+        "158967429639"
+      ],
+      "status": "in_progress",
+      "started_at": "2026-12-23T21:36:00Z",
+      "last_checked_at": "2026-12-23T21:42:00Z",
+      "next_action": "Poll exact-head job; inspect logs before changes."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51443723203",
+      "branch": "androidharness-evaluation",
+      "pr": 306,
+      "head_sha": "e10a48bae4b1929e4b5f47aa4cfd9e6de11aa075",
+      "workflow": "NOUS Android CI — committed source",
+      "job_ids": [
+        "158967429925"
+      ],
+      "status": "in_progress",
+      "started_at": "2026-12-23T21:36:00Z",
+      "last_checked_at": "2026-12-23T21:42:00Z",
+      "next_action": "Poll exact-head job; inspect logs before changes."
     }
   ],
   "deferred_workstreams": [
