@@ -15,6 +15,20 @@ object ChatScreenPolicy {
   "free_only", "speed", "reasoning" -> mode
   else -> "auto"
  }
+ fun initialRoutingMode(storedMode:String?,freeOnlyMode:Boolean):String {
+  val selected=storedMode?.takeIf { it.isNotBlank() }?.let(::normalizeRoutingMode)
+   ?: if(freeOnlyMode) "free_only" else "auto"
+  return if(selected=="free_only" && !freeOnlyMode) "auto" else selected
+ }
+ fun effectiveRoutingMode(selectedMode:String,freeOnlyMode:Boolean,isGuest:Boolean=false):String {
+  if(isGuest) return "free_only"
+  return when(normalizeRoutingMode(selectedMode)) {
+   "free_only" -> if(freeOnlyMode) "free_only" else "auto"
+   "speed" -> "speed"
+   "reasoning" -> "reasoning"
+   else -> if(freeOnlyMode) "free_only" else "auto"
+  }
+ }
  fun routingModeLabel(mode:String):String = when(normalizeRoutingMode(mode)) {
   "free_only" -> "Free Only"
   "speed" -> "Fastest"
