@@ -60,3 +60,8 @@ The stacked process-death workflow trigger was widened on parent #210 to include
 ## Stacked CI policy sync — 2026-12-23
 
 The GUI branch was synced with parent #210 through merge commit `5b90f189f98d9e59164f248cf6eebc44d749bc38` (parent head `09c080aea67ea1e99583a69de0a1eb504e3c67a0`). Parent workflows now accept any PR target branch for Android Full/Lite, process-death/no-replay, agent continuity and release validation. The child `.github/workflows/build.yml` was also updated to `pull_request.branches: ['**']` while preserving its source-validation and release APK artifact upload steps. Fresh exact-head checks are required; parent-only runs do not validate the child.
+
+
+## GUI CI follow-up — 2026-12-23
+
+The exact-head Full/Lite CI run on `bef04722` found the new routing-mode policy test used `assertEquals` without importing it. Added `org.junit.Assert.assertEquals` in commit `aee64abf942190efe88fbe640f17c00bac7ef13d`. This is a test-source compile fix. On current code head `${head}`, docs hygiene `51425644941`, continuity `51425645028`, and release validation `51425644898` passed; Android `51425644848` and child process-death `51425644806` are running.
