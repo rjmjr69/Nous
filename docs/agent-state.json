@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T00:32:00.000Z",
+  "updated_at_utc": "2026-12-23T02:20:00.000Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -754,7 +754,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Refresh validation PR #303 with current AppUpdateManager implementation/tests and docs; require exact-head Full/Lite, lint, responsive/accessibility, process-death, docs and continuity; then reconcile PR #287 after PR #283 passes.",
+  "next_action": "Complete exact-source validation PR #307 for PR #283's Jarvis GUI refinements. In parallel, finish PR #280's exact-head Full/Lite and process-death checks; keep both product PRs unmerged pending parent integration and independent approval.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -890,7 +890,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Run exact-head Full/Lite, process-death/no-replay, docs hygiene and continuity after the latest review-remediation commits. Obtain fresh independent review of the new head and inspect the full PR diff. Merge PR #210 only after all required gates pass, then verify main CI and artifact provenance. Preserve Build380 and keep PR #280 repairs separate.",
+  "next": "Complete exact-source validation PR #307 for PR #283's Jarvis GUI refinements. In parallel, finish PR #280's exact-head Full/Lite and process-death checks; keep both product PRs unmerged pending parent integration and independent approval.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -2193,6 +2193,69 @@
       "started_at": "2026-12-21T21:31:59.611Z",
       "last_checked_at": "2026-12-21T21:31:59.611Z",
       "next_action": "Agent continuity passed on code head before final docs sync; rerun after documentation update."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51222954982",
+      "branch": "validation/jarvis-busy-mark-response-scale-20261223",
+      "head_sha": "d745834d9aa64ae3a23f204cc8f6e51a48c33303",
+      "workflow": "NOUS Android CI — committed source",
+      "status": "in_progress",
+      "next_action": "Exact-source Full/Lite, lint, R8/APK and supply-chain validation for PR #283."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51222954791",
+      "branch": "validation/jarvis-busy-mark-response-scale-20261223",
+      "head_sha": "d745834d9aa64ae3a23f204cc8f6e51a48c33303",
+      "workflow": "NOUS Android agent process-death recovery test",
+      "status": "in_progress",
+      "next_action": "Verify no replay after process death on exact product source."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51222954807",
+      "branch": "validation/jarvis-busy-mark-response-scale-20261223",
+      "head_sha": "d745834d9aa64ae3a23f204cc8f6e51a48c33303",
+      "workflow": "Docs hygiene",
+      "status": "in_progress",
+      "next_action": "Validate documentation checkpoint."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51222955004",
+      "branch": "validation/jarvis-busy-mark-response-scale-20261223",
+      "head_sha": "d745834d9aa64ae3a23f204cc8f6e51a48c33303",
+      "workflow": "NOUS Agent Continuity Gate",
+      "status": "in_progress",
+      "next_action": "Validate exact branch state and handoff."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51222954986",
+      "branch": "validation/jarvis-busy-mark-response-scale-20261223",
+      "head_sha": "d745834d9aa64ae3a23f204cc8f6e51a48c33303",
+      "workflow": "Validate NOUS release workflow",
+      "status": "in_progress",
+      "next_action": "Validate release workflow identity."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51222330011",
+      "branch": "fix/build395-review-findings",
+      "head_sha": "176751e9149fbb90dc6389c1ab9a16723b9017ae",
+      "workflow": "NOUS Android CI — committed source",
+      "status": "in_progress",
+      "next_action": "Exact-head Build395 validation including transcript deletion regression."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51222330082",
+      "branch": "fix/build395-review-findings",
+      "head_sha": "176751e9149fbb90dc6389c1ab9a16723b9017ae",
+      "workflow": "NOUS Android agent process-death recovery test",
+      "status": "in_progress",
+      "next_action": "Exact-head process-death/no-replay and model promotion recovery."
     }
   ],
   "deferred_workstreams": [
@@ -3091,9 +3154,9 @@
     "pr": 283,
     "url": "https://github.com/rjmjr69/Nous/pull/283",
     "branch": "feature/jarvis-connected-agent-ui-20261221",
-    "head_sha": "a0acb0c1a455189c549f61ef0bb04592bf8fa24e",
+    "head_sha": "0bd00cd33e84f5b2a3ae43b088824e9d02a09c95",
     "base": "feature/unified-capability-catalog-20261216",
-    "status": "EXACT_HEAD_TEST_REPAIR_COMMITTED_VALIDATION_PR_289_OPEN",
+    "status": "GUI_REFINEMENTS_COMMITTED_VALIDATION_MIRROR_PR307_RUNNING",
     "implemented": [
       "Encrypted owner-paired A2A 1.0 JSON-RPC SendMessage/GetTask/CancelTask transport with bounded HTTPS/DNS validation and no automatic retries.",
       "Encrypted bounded remote task journal stores remote identity/status metadata only; no raw task text, credentials, history, files or remote output.",
@@ -3106,7 +3169,11 @@
       "Encrypted pairing verification/write/revocation and journal reads run on Dispatchers.IO; coroutine CancellationException is propagated.",
       "Navigation and remote-task action policy tests cover owner/guest, pairing, fresh consent and busy-state gates.",
       "Earlier compile defects (missing onOpenAgents callback and Compose background/Brush imports) corrected on combined GUI branch.",
-      "Chat top-bar Connected agents shortcut opens the owner-facing workspace and pre-fills the current chat draft, bounded to 12,000 characters, for explicit review only; no data is sent until a separate send approval and button tap."
+      "Chat top-bar Connected agents shortcut opens the owner-facing workspace and pre-fills the current chat draft, bounded to 12,000 characters, for explicit review only; no data is sent until a separate send approval and button tap.",
+      "Active request row uses the original NOUS identity mark instead of a generic spinner; its 950 ms pulse is allowed only while busy and when Android system animations are enabled, with an accessible static fallback.",
+      "ChatTopBar provides persistent Smaller/Larger/Reset response sizing in a dedicated response_text_scale preference (0.8–2.4); it does not reuse global UI text scale.",
+      "Shared response sizing composes with existing per-message pinch zoom and double-tap reset; user-authored message text is not affected by the response-only preference.",
+      "BusyMarkMotionPolicy and ChatScreenPolicy tests cover reduced-motion behavior, invalid scale preferences and response-size bounds."
     ],
     "not_yet_implemented": [
       "Chat dispatch and existing task executor are not yet wired to A2aDelegationCoordinator; do not expose remote A2A as a generic model-callable capability.",
@@ -3122,7 +3189,7 @@
       "conclusion": "failure",
       "reason": "1,040 Full tests executed; three failures: outdated expected secondary navigation list omitted Agents, and two A2A discovery tests incorrectly called MockWebServer.enqueue after installing a custom Dispatcher. Both issues are corrected on source head 550e416e9da75ac9d4409eb1d16743924ebe4c00; fresh exact-head checks pending."
     },
-    "next": "Validate exact product head a0acb0c1 with Full/Lite, docs hygiene, continuity and process-death/no-replay. PR #289 is a validation-only mirror and must never be merged. Do not merge PR #283 or parent PR #210 without owner approval; preserve Build380.",
+    "next": "Track validation PR #307 exact-source Full/Lite, lint, R8/APK, process-death, docs, continuity and release identity. Repair only demonstrated failures. Once exact-head validation is complete, reconcile PR #283 against PR #210 and obtain independent review; do not merge either PR without owner approval.",
     "free_ai_directory_research": {
       "repository": "https://github.com/KhairallahA/awesome-free-ai",
       "license": "MIT",
@@ -3183,6 +3250,29 @@
         "one-shot 503 Retry-After test",
         "cancellation durable unknown outcome test"
       ]
+    },
+    "code_head_before_documentation": "0bd00cd33e84f5b2a3ae43b088824e9d02a09c95",
+    "documentation_checkpoint": "d745834d9aa64ae3a23f204cc8f6e51a48c33303",
+    "latest_gui_refinements": {
+      "source_checkpoint": "0bd00cd33e84f5b2a3ae43b088824e9d02a09c95",
+      "documentation_checkpoint": "d745834d9aa64ae3a23f204cc8f6e51a48c33303",
+      "report": "docs/JARVIS_GUI_BUSY_MARK_RESPONSE_SCALE_2026-12-23.md",
+      "changes": [
+        "Runtime-aware NOUS busy mark with static reduced-motion fallback.",
+        "Persistent response-only text-size controls with Smaller/Larger/Reset.",
+        "Existing per-message pinch zoom and double-tap reset retained and composed with shared preference.",
+        "No new dependencies."
+      ],
+      "validation_mirror_pr": 307,
+      "validation_status": "in_progress",
+      "validation_runs": {
+        "android": "51222954982",
+        "android_push": "51222782876",
+        "process_death": "51222954791",
+        "docs": "51222954807",
+        "continuity": "51222955004",
+        "release_identity": "51222954986"
+      }
     }
   },
   "latest_jarvis_ci_repair": {
@@ -3275,12 +3365,16 @@
     "test_blocker": "No Docker/Podman, no live n8n endpoint or test credentials, and npm registry request timed out."
   },
   "latest_jarvis_ui_regression": {
-    "test": "A2aAgentWorkspaceScreenTest.guestSessionCannotDiscoverOrReadOwnerJournal",
-    "coverage": [
-      "guestMode blocks agent discovery UI even when ownerUnlocked is true",
-      "owner journal callback is not invoked for guest session"
+    "tests": [
+      "BusyMarkMotionPolicyTest.idleNeverAnimates",
+      "BusyMarkMotionPolicyTest.activeOperationAnimatesOnlyWhenSystemAnimationsAreEnabled",
+      "ChatScreenPolicyTest.responseTextScaleIsBoundedAndRejectsInvalidZoom",
+      "ChatScreenPolicyTest.responseScalePreferenceNormalizesBoundsAndInvalidValues"
     ],
-    "validation": "Awaiting exact-head Full/Lite Android CI."
+    "implementation": "Actual active request row now renders NousBusyMark; shared response scale is persisted separately from global appearance scale and multiplies with per-message pinch scale.",
+    "source_checkpoint": "0bd00cd33e84f5b2a3ae43b088824e9d02a09c95",
+    "validation_pr": 307,
+    "validation": "in_progress"
   },
   "latest_jarvis_security_hardening": {
     "commit_scope": [
@@ -3431,14 +3525,21 @@
   "latest_work_checkpoint": {
     "product_pr": 283,
     "product_branch": "feature/jarvis-connected-agent-ui-20261221",
-    "product_head_sha": "6fc9bb505c6ddb17253e0c91c565dc4b5ee92573",
-    "latest_failed_full_lite_run": "51203063936",
-    "failure": "Two Compose UI tests failed because the acknowledgement checkbox was off-screen and the draft profile visibility assertion ran before scrolling; second repair commit 033257f.",
-    "repair_commit": "033257fab26749044450378dc300ab87538a9c94",
-    "validation_pr": "new mirror pending after historical process-death completes",
-    "validation_pr_policy": "DO NOT MERGE; main-targeted validation mirror only.",
-    "next_action": "Wait for historical process-death run 51203064013 to finish, then create a DO NOT MERGE main-targeted validation mirror from the current product source and docs checkpoint; validate exact head; reconcile PR #287 only after #283 passes.",
-    "artifact_status": "No APK from failed run 51203063936; repaired-head artifact pending."
+    "product_head_sha": "0bd00cd33e84f5b2a3ae43b088824e9d02a09c95",
+    "documentation_checkpoint": "d745834d9aa64ae3a23f204cc8f6e51a48c33303",
+    "validation_pr": 307,
+    "validation_branch": "validation/jarvis-busy-mark-response-scale-20261223",
+    "validation_source_sha": "d745834d9aa64ae3a23f204cc8f6e51a48c33303",
+    "validation_status": "in_progress",
+    "replaced_validation_pr": 303,
+    "replaced_validation_pr_status": "closed_unmerged",
+    "source_changes": [
+      "BusyMarkMotionPolicy + reduced-motion accessible NousBusyMark",
+      "Persistent response-only size controls",
+      "Pinch zoom and double-tap reset retained",
+      "ChatScreenPolicy scale normalization and tests"
+    ],
+    "next_action": "Complete PR #307 exact-head Full/Lite, lint, R8/APK, process-death/no-replay, docs hygiene, continuity and release identity. Keep #307 validation-only and preserve Build380/381."
   },
   "forensic_review": {
     "source": "Uploaded NOUS forensic code review PDF, reviewed 2026-12-22 against main 40a2357c6",
