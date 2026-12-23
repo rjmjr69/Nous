@@ -1,41 +1,39 @@
-# AndroidHarness parser evaluation — 2026-12-23
+# HTML/CDATA parser evaluation and selective PR199 port — 2026-12-23
 
-## Assignment and scope
+## Decision
 
-- Repository: `rjmjr69/Nous`.
-- Branch: `androidharness-evaluation`.
-- Base: `40a2357c6f42c8086fbd89515502a6fa19c1250c`.
-- Scope: bounded CDATA handling in `WebSearchHelper.htmlToReadableText`; no GUI, provider, model, vault, signing or release changes.
-- No new dependencies.
+The initial AndroidHarness parser change was useful as a prototype, but it was not sufficient for acceptance. Rather than continue ad-hoc changes, the final parser implementation now selectively ports the more comprehensive, reviewed parser work from PR #199.
 
-## Agent contribution and independent review
+## AndroidHarness evaluation history
 
-- AndroidHarness created commit `bab1a722d4b93b23c72db42497c130fc9b6ae3b0`, changing only `WebSearchHelper.kt`.
-- Review found the inserted helper had literal escaped newline/quote sequences in Kotlin source and no new malformed/oversized regression tests. That commit is not accepted as-is.
-- Corrected the helper formatting and implementation in `15731171bc08b96815a3822b218f5b1752c3258c`.
-- Added regression tests in `a5d5c1e055cbc4a4718b15313a9faab8e7163bf4`.
+- AndroidHarness created branch `androidharness-evaluation` from main `40a2357c6f42c8086fbd89515502a6fa19c1250c` and commit `bab1a722d4b93b23c72db42497c130fc9b6ae3b0`.
+- Independent review found that the first helper block contained literal escaped newlines/quotes in Kotlin source and had no new malformed/oversized regression tests. It was corrected in `15731171bc08b96815a3822b218f5b1752c3258c`; tests were added in `a5d5c1e055cbc4a4718b15313a9faab8e7163bf4`.
+- First CI run `51207842967` compiled and ran 881 Full unit tests; one existing performance guard failed: `ResearchSourceIntelligenceTest.htmlConversionHandlesManyPairedActiveContentBlocksInBoundedTime` (8,000 script blocks, 2-second budget).
+- A no-CDATA fast path was added in `78472c348c006524c8d159b0ad8bcad907709342`, but the same performance test failed again in run `51209070637`. The simple helper did not solve the existing parser's broader context-aware scanning cost.
 
-## Implementation
+## Selective PR199 port
 
-- Bound input to 200,000 characters before parsing.
-- Scan CDATA open/close markers from the previous scan position; no regex extraction.
-- Preserve CDATA content literally so entity-like strings are not decoded.
-- Unclosed CDATA stops parsing at the safe prefix and drops the unfinished suffix.
-- Use a per-call UUID-backed placeholder prefix so untrusted page content cannot collide with the temporary CDATA markers.
-- Restore CDATA only after HTML tag stripping and entity decoding.
+PR #199 is 136 commits behind current main and must not be merged wholesale. Its 17 review threads are all resolved, and its parser work includes a much broader scanner and 18 additional regression tests beyond current main.
 
-## Regression tests added
+This branch now ports only:
+- `AetherAI/app/src/main/java/com/aetherai/app/data/WebSearchHelper.kt`
+- `AetherAI/app/src/test/java/com/aetherai/app/WebSearchHelperTest.kt`
 
-- Multiple CDATA sections remain literal and ordered.
-- Unclosed CDATA keeps only the safe prefix.
-- CDATA inside an HTML comment does not leak commented text.
-- Placeholder-like input text does not collide with generated markers.
-- Oversized HTML is bounded before parsing.
-- Existing `cdataEntityReferencesRemainLiteral` test remains in place.
+The port preserves current-main behavior and adds:
+- Context-aware metadata parsing that ignores comments, raw-text elements and malformed boundaries.
+- Quoted-attribute-safe tag scanning without regex backtracking.
+- Linear raw-text closing-tag scanning that reuses candidate positions across CDATA sections.
+- Segment-based parsing that preserves literal CDATA, entity references and whitespace without temporary sentinel collisions.
+- Safe-prefix behavior for malformed/unclosed markup.
+- Bounded HTML input (1 MiB default), bounded output, and a bounded alternate-result-link scan.
+- `HtmlReadableTextResult` / `htmlToReadableTextWithStatus` flags for input truncation, malformed input and output truncation.
+- 18 new tests covering malformed attributes, comments, raw-text blocks, multiple and malformed CDATA sections, exact whitespace preservation, large attributes, performance and input bounds.
 
-## Validation status
+## Deliberately not ported
 
-- No exact-head Gradle test/build result is claimed yet.
-- Full/Lite unit tests, relevant lint and exact-head CI are pending.
-- No APK was built or released from this branch.
-- Do not merge until exact-head tests pass and the diff is reviewed.
+- PR #199's DocumentExtractor archive-expansion limits and ResearchWorkspace partial-preview UI are a separate follow-up. They need their own integration review against current-main ResearchWorkspace and DocumentExtractor changes.
+- PR #199's process-death workflow/script, unrelated lifecycle tests, and roadmap/state edits are not included.
+
+## Validation
+
+The two previous AndroidHarness-prototype CI runs failed the existing 8,000-script-block performance test. The selective PR199 parser port is now the candidate implementation. Exact-head Full/Lite tests, lint and CI are pending. No APK or release is approved from this branch.
