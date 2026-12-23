@@ -28,8 +28,10 @@ on:
       - 'scripts/test-agent-process-death.sh'
       - 'scripts/run-agent-process-death-ci.sh'
   pull_request:
+    # Validate stacked PRs as well as direct-to-main PRs. A feature branch may
+    # itself be the base of a dependent PR; agent no-replay guarantees still apply.
     branches:
-      - main
+      - '**'
     paths:
       - 'AetherAI/app/src/debug/**'
       - 'AetherAI/app/src/main/java/com/aetherai/app/agent/**'
