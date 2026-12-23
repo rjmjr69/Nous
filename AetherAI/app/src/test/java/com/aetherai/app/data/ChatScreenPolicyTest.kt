@@ -24,4 +24,10 @@ class ChatScreenPolicyTest {
   assertTrue(kotlin.math.abs(ChatScreenPolicy.normalizeResponseTextScale(shared*pinch)-1.68f)<0.001f)
  }
 
+ @Test fun sharedResponseScaleAppliesOnlyToAssistantMessages(){
+  assertTrue(ChatScreenPolicy.sharedScaleForMessage(1.8f,true)==1f)
+  assertTrue(ChatScreenPolicy.sharedScaleForMessage(1.8f,false)==1.8f)
+  assertTrue(ChatScreenPolicy.sharedScaleForMessage(Float.NaN,false)==1f)
+ }
+
 }
