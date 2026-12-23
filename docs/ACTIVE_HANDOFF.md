@@ -1,3 +1,9 @@
+# CI cache workstream — exact evidence and owner decision (2026-12-23)
+
+PR #301 dependency-cache wiring passed exact-head Android CI `51207271812`, docs `51207271715` and continuity `51207271600`. Two warm runs took 12m26s and 15m23s; both restored Gradle User Home cache and had zero dependency downloads, but zero FROM-CACHE task outcomes. This proves dependency restoration, not a controlled speedup. Keep PR #301 Draft pending owner decision. PR #305 task-output-cache experiment is closed as inconclusive after 9m43s and 16m06s samples; do not copy its task-cache setting. See [performance report](CI_PERFORMANCE_OPTIMIZATION_2026-12-22.md).
+
+---
+
 # Live checkpoint — 2026-12-22 CI acceleration workstream
 
 **Owner direction:** reduce NOUS development turnaround; identify an actually usable coding agent and accelerate CI without weakening acceptance gates.
