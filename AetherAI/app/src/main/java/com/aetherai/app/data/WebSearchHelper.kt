@@ -120,6 +120,7 @@ $sourceLines
 
     fun extractMetaDescription(html: String): String {
         var index = 0
+        val missingRawTextCloseAfter = mutableMapOf<String, Int>()
         while (index < html.length) {
             val tagStart = html.indexOf('<', index)
             if (tagStart < 0) return ""
@@ -165,12 +166,15 @@ $sourceLines
                     }
                 }
             }
-            if (!closingTag && !selfClosing && tagName in rawTextElementNames) {
-                val closing = findRawTextClosingTag(html, "</$tagName", tagEnd + 1)
-                if (closing < 0) return ""
-                val closingEnd = findMarkupTagEnd(html, closing + 1)
-                if (closingEnd < 0) return ""
-                index = closingEnd + 1
+            if (!closingTag && tagName in rawTextElementNames) {
+                val closing = findRawTextClosingTagCached(html, tagName, tagEnd + 1, missingRawTextCloseAfter)
+                if (closing < 0) {
+                    if (selfClosing) index = tagEnd + 1 else return ""
+                } else {
+                    val closingEnd = findMarkupTagEnd(html, closing + 1)
+                    if (closingEnd < 0) return ""
+                    index = closingEnd + 1
+                }
             } else {
                 index = tagEnd + 1
             }
@@ -250,56 +254,6 @@ $sourceLines
     private fun isXmlNameCharacter(char: Char): Boolean =
         char.isLetterOrDigit() || char in "-:_."
 
-    private fun findTagToken(html: String, token: String, fromIndex: Int, skipComments: Boolean = true): Int {
-        var index = fromIndex.coerceAtLeast(0)
-        val lastStart = html.length - token.length
-        val targetName = token.removePrefix("<").removePrefix("/").lowercase()
-        while (index <= lastStart) {
-            val tokenStart = html.indexOf('<', index)
-            if (tokenStart < 0 || tokenStart > lastStart) return -1
-            if (skipComments && html.startsWith("<!--", tokenStart)) {
-                val commentEnd = html.indexOf("-->", tokenStart + 4)
-                if (commentEnd < 0) return -(tokenStart + 2)
-                index = commentEnd + 3
-                continue
-            }
-            if (html.startsWith("<![CDATA[", tokenStart, ignoreCase = true)) {
-                val cdataEnd = html.indexOf("]]>", tokenStart + 9)
-                if (cdataEnd < 0) return -(tokenStart + 2)
-                index = cdataEnd + 3
-                continue
-            }
-            if (!isMarkupTagOpener(html, tokenStart)) {
-                index = tokenStart + 1
-                continue
-            }
-            if (html.regionMatches(tokenStart, token, 0, token.length, ignoreCase = true)) {
-                val boundary = html.getOrNull(tokenStart + token.length)
-                if (boundary == null || boundary == '>' || boundary == '/' || boundary.isWhitespace()) return tokenStart
-            }
-            val tagEnd = findMarkupTagEnd(html, tokenStart + 1)
-            if (tagEnd < 0) return -(tokenStart + 2)
-
-            var nameStart = tokenStart + 1
-            val closingTag = html.getOrNull(nameStart) == '/'
-            if (closingTag) nameStart++
-            var nameEnd = nameStart
-            while (nameEnd < tagEnd && isXmlNameCharacter(html[nameEnd])) nameEnd++
-            val tagName = html.substring(nameStart, nameEnd).lowercase()
-            val selfClosing = html.substring(tokenStart, tagEnd).trimEnd().endsWith("/")
-            if (!closingTag && !selfClosing && tagName in rawTextElementNames && tagName != targetName) {
-                val closing = findRawTextClosingTag(html, "</$tagName", tagEnd + 1)
-                if (closing < 0) return -(tokenStart + 2)
-                val closingEnd = findMarkupTagEnd(html, closing + 1)
-                if (closingEnd < 0) return -(tokenStart + 2)
-                index = closingEnd + 1
-            } else {
-                index = tagEnd + 1
-            }
-        }
-        return -1
-    }
-
     private fun findCdataOpenerBefore(html: String, fromIndex: Int, beforeIndex: Int): Int {
         val opener = "<![CDATA["
         var index = fromIndex.coerceAtLeast(0)
@@ -343,46 +297,23 @@ $sourceLines
         return -1
     }
 
-    private data class HtmlSanitizationResult(val text: String, val malformed: Boolean)
-
-    private fun stripElementContents(html: String, tagName: String): HtmlSanitizationResult {
-        val openingToken = "<$tagName"
-        val closingToken = "</$tagName"
-        val output = StringBuilder(html.length)
-        var cursor = 0
-        var malformed = false
-        while (cursor < html.length) {
-            val opening = findTagToken(html, openingToken, cursor)
-            if (opening <= -2) {
-                val malformedStart = -opening - 2
-                if (malformedStart > cursor) output.append(html, cursor, malformedStart)
-                malformed = true
-                break
-            }
-            if (opening < 0) {
-                output.append(html, cursor, html.length)
-                break
-            }
-            output.append(html, cursor, opening)
-            val openingEnd = findMarkupTagEnd(html, opening + 1)
-            if (openingEnd < 0) {
-                malformed = true
-                break
-            }
-            val closing = findRawTextClosingTag(html, closingToken, openingEnd + 1)
-            if (closing < 0) {
-                malformed = true
-                break
-            }
-            val closingEnd = findMarkupTagEnd(html, closing + 1)
-            if (closingEnd < 0) {
-                malformed = true
-                break
-            }
-            output.append(' ')
-            cursor = closingEnd + 1
-        }
-        return HtmlSanitizationResult(output.toString(), malformed)
+    /**
+     * Callers scan monotonically from left to right. Once a suffix contains no closing
+     * token for a tag, every later suffix is also empty; remember that fact to avoid
+     * rescanning the same tail for repeated self-closing active tags.
+     */
+    private fun findRawTextClosingTagCached(
+        html: String,
+        tagName: String,
+        fromIndex: Int,
+        missingCloseAfter: MutableMap<String, Int>
+    ): Int {
+        val start = fromIndex.coerceAtLeast(0)
+        val knownMissingFrom = missingCloseAfter[tagName]
+        if (knownMissingFrom != null && start >= knownMissingFrom) return -1
+        val closing = findRawTextClosingTag(html, "</$tagName", start)
+        if (closing < 0) missingCloseAfter[tagName] = start
+        return closing
     }
 
     private data class HtmlTextSegment(val text: String, val isCdata: Boolean = false)
@@ -399,6 +330,7 @@ $sourceLines
         }
 
         var malformed = false
+        val missingRawTextCloseAfter = mutableMapOf<String, Int>()
         fun appendRawTextBody(body: String) {
             var bodyIndex = 0
             while (bodyIndex < body.length) {
@@ -463,7 +395,7 @@ $sourceLines
                     // Remove the active element. For a self-closing opening tag, remove just
                     // the tag when no closing tag exists; when one exists, remove through it
                     // so legacy `<script/>body</script>` input is still cleaned.
-                    val closing = findRawTextClosingTag(html, "</$tagName", end + 1)
+                    val closing = findRawTextClosingTagCached(html, tagName, end + 1, missingRawTextCloseAfter)
                     if (closing < 0) {
                         if (selfClosing) {
                             normal.append(' ')
@@ -478,7 +410,7 @@ $sourceLines
                         index = closingEnd + 1
                     }
                 } else if (!closingTag && !selfClosing && tagName in setOf("textarea", "title")) {
-                    val closing = findRawTextClosingTag(html, "</$tagName", end + 1)
+                    val closing = findRawTextClosingTagCached(html, tagName, end + 1, missingRawTextCloseAfter)
                     if (closing < 0) {
                         normal.append(' ')
                         malformed = true
@@ -596,7 +528,7 @@ $sourceLines
             readableBody
         }
         val outputTruncated = combined.length > safeOutputLimit
-        val readable = if (outputTruncated) combined.take(safeOutputLimit) + "…" else combined
+        val readable = if (outputTruncated) combined.take((safeOutputLimit - 1).coerceAtLeast(0)) + "…" else combined
         return HtmlReadableTextResult(
             text = readable,
             inputTruncated = inputTruncated,
