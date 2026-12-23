@@ -15,12 +15,15 @@ Continue independent workstreams and GUI progress in parallel, but do not wait i
 ## Primary parent integration candidate — PR #210
 
 - Branch `feature/unified-capability-catalog-20261216`, exact head `b981df741be7a544c9dcabe3ad1aa1430961b79e`, main +663 / -0.
-- Android CI `51451341973`: Full/Lite unit-test tasks and lint tasks completed; R8/minification and Full/Lite APK assembly remain in progress. No artifacts are present yet.
+ - Android CI `51451341973` passed on the exact PR head. Full: 1,157 tests, 0 failures. Lite: 1,148 tests, 0 failures. Full/Lite lint, R8/minification, debug APK assembly, ephemeral-signed release assembly, APK size budgets and CycloneDX SBOM generation passed.
 - Process-death/no-replay `51451341979`, Docs `51451341967`, Continuity `51451341970`, and release workflow validation `51451341975` passed on this exact head.
-- All 23 inline review threads are resolved; no submitted approval is recorded.
+- Artifacts: APK archive `17712824132`; diagnostics `17714790319`; supply-chain evidence `17713677552`; source archive `17712953904`. Build merge-ref commit `b4a651e4cd62ed3ce0c5072ada4214d73ae61e3a` has parents main `40a2357...` and PR head `b981df7...`.
+- APKs are **DEBUG_TEST_ONLY**: Full `com.aetherai.app.test`, 31,487,750 bytes, SHA-256 `2faef2d9cc544dfcd67bb677342e049337264c107f3ebf709079f73621065539`; Lite `com.aetherai.app.lite.test`, 10,889,566 bytes, SHA-256 `43c0b95d7013dfc9a5a527b7f735dea3be0932a1af19138b056b05d9573e4d57`. `versionCode=395`, `versionName=1.10.341`, debug manifests add `-test` / `-lite-test`. Release variants were built/ephemerally signed but not exported as production-signed artifacts.
+- Release size evidence: Full 25,485,909 bytes / 32 MiB budget; Lite 4,953,273 bytes / 16 MiB budget. OSV scan empty; CycloneDX 1.6 SBOM contains 318 components; release attestation deferred until production signing. Lossless asset optimization saved 454,873 bytes with pixel-identical output.
+- All 23 inline review threads are resolved; no submitted approval is recorded. PR is open and mergeable but blocked pending review/owner gate.
 - Product source includes optional Full first-run Qwen3 0.6B INT4 starter download (347 MB), pinned SHA-256, Wi-Fi-first / explicit metered consent and a visible CLOSE control. These are source findings, not physical-device acceptance.
 
-**Next:** finish R8, APK assembly, SBOM/OSV and artifact verification. Preserve the owner-tested Build380 installation and signing state. After parent validation and review, synchronize #283, then selectively port #280 and #306 changes. Do not merge either divergent branch history wholesale.
+**Next:** obtain fresh independent review and owner approval; preserve Build380 and signing state. After parent acceptance, synchronize #283 to current #210 and run exact combined-tree Full/Lite, lint, R8, APK assembly, process-death, Docs and Continuity. Port #280 and #306 selectively; do not merge divergent branch histories wholesale.
 
 ## Parallel branches — validation and next action
 
