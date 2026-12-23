@@ -12,9 +12,3 @@ object SmsAccessPolicy {
         readSmsPermissionGranted: Boolean
     ): Boolean = defaultAssistantRoleHeld && !readSmsPermissionGranted
 }
-
-/** Android 12+ protects Bluetooth adapter state behind BLUETOOTH_CONNECT. */
-object BluetoothStatusAccessPolicy {
-    fun canReadAdapterState(apiLevel: Int, hasConnectPermission: Boolean): Boolean =
-        apiLevel < 31 || hasConnectPermission
-}
