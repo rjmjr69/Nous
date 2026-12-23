@@ -1,3 +1,11 @@
+# Process-death validation now covers stacked PRs — 2026-12-23
+
+Updated `.github/workflows/agent-process-death.yml` on the PR #210 parent branch so its `pull_request` trigger accepts any target branch (`'**'`), not only `main`. This is required because Jarvis/connected-agent PR #283 is intentionally stacked on #210; the previous branch filter silently prevented its A2A no-replay workflow from running. The push trigger remains main-only, and the existing source-path filters, read-only token permissions, emulator script and concurrency behavior are preserved.
+
+After the parent workflow commit, recheck whether GitHub schedules a process-death run for the already-open #283 child. If not, make a small in-scope #283 UI commit (or use an authorized workflow dispatch path) to produce an exact-head PR event. Do not substitute #210's parent process-death result for the child A2A state-recovery test.
+
+---
+
 # Parent integration checkpoint — 2026-12-23
 
 **PR #210:** `db800de067c2780aba269f62aed76cf743331ddf` → main `40a2357c6f42c8086fbd89515502a6fa19c1250c`. Its exact-head Android CI, process-death/no-replay, docs hygiene and continuity passed (runs `50910356511`, `50910356546`, `50910362618`, `50910356638`). The Build380 CI APKs are DEBUG_TEST_ONLY and their signing certificate differs from the owner-tested Build380 installation; do not install over or replace the known-working APK until a valid signing-continuity or side-by-side package path is established. Independent human review and required approval remain mandatory.
