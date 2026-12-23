@@ -344,3 +344,14 @@ The first exact-head CI attempt caught MockWebServer 5 API mismatches in the new
 - Current mainline was merged into the Build380 branch through `873fa24d9298e90ce2e67c56f973a6338efea98e`, adding the diagnostics-only Android capability probe, A2A Agent Card parser, and emulator ADB-readiness recovery tests/scripts.
 - Build380 remains the baseline; no Build395 code has been ported in this checkpoint. Full/Lite CI, process-death/no-replay, docs hygiene, continuity, independent review and physical-device acceptance remain release gates.
 - NOCA is not integrated. Its safety ideas are implemented only as NOUS-native design constraints; no external computer-use runtime or dependency is added.
+
+## Stacked GUI refinement candidate — PR #283 (not yet integrated into Build380)
+
+Build380 remains the protected integration baseline (version 1.10.326 / code 380). The stacked PR #283 candidate adds:
+- A runtime-aware NOUS busy identity mark in the active request row; animation only while busy and only when Android system animations are enabled, with an accessible static fallback.
+- Persistent response-only Smaller/Larger/Reset controls, stored independently from global UI text scale and bounded to 0.8–2.4.
+- Shared response scale composes with existing per-message pinch zoom and double-tap reset.
+- Unit coverage for reduced-motion policy and response-scale bounds.
+
+These refinements are not yet part of an approved/released Build380 APK. Exact-head Full/Lite, lint, R8/APK, process-death and continuity validation are still required. Do not install over or replace the known-working Build380 baseline.
+
