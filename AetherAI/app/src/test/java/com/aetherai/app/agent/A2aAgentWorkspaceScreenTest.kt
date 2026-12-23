@@ -101,7 +101,7 @@ class A2aAgentWorkspaceScreenTest {
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Privacy Test Agent").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Paired to this exact Agent Card fingerprint.").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("Your current chat draft has been copied here for review only.")
+        composeRule.onNodeWithText("Your current chat draft has been copied here for review only. Nothing is sent until you approve the task below.")
             .performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Private chat draft must remain hidden").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Exact task text to send").performScrollTo().assertIsDisplayed()
@@ -217,7 +217,8 @@ class A2aAgentWorkspaceScreenTest {
         composeRule.waitForIdle()
         acknowledgement.assertIsOn()
         composeRule.onNodeWithText("Remove reviewed local record").assertIsEnabled()
-        composeRule.onNodeWithText("Remove reviewed local record").performClick()
+        composeRule.onNodeWithText("Remove reviewed local record").performScrollTo().performClick()
+        composeRule.waitUntil(5_000) { dismissedId.get() != null }
         composeRule.runOnIdle { assertEquals("unknown-1", dismissedId.get()) }
         composeRule.onNodeWithText("No remote tasks have been recorded.").assertIsDisplayed()
     }
