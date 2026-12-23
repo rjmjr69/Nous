@@ -33,7 +33,7 @@
 
 ## Validation and merge gates
 
-- No exact-head CI result is claimed for the new source changes yet.
+- Follow-up source commit `01ac5bb1b42ceb40a98c5483d10cbd00b79653d4` additionally requires the existing starter to be accepted before it can be tagged as reused; `b9704e9ce3d037d85ceefc784020671fb1bc18a4` corrects UI status for retained accepted models. No exact-head CI result is claimed for these source changes yet.
 - Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV, process-death/model-promotion recovery, docs hygiene and continuity must pass on the final candidate head.
 - The previous green PR #280 run targeted the older head `4315703fdd0dd0204d2d52104e506b71086b0861`; it does not validate these changes.
 - PR #210's current branch head and approval status must be rechecked before integration. Do not merge PR #280 directly to main as a standalone candidate. After PR #210's Build380/Jarvis branch completes exact-head validation and independent review, selectively rebase/port the Build395 fixes into the approved integration path and validate that combined head.
