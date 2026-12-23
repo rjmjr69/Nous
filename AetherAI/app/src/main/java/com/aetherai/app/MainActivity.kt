@@ -4554,7 +4554,10 @@ private fun NousApp(
                     }
                 }
             } else {
-                scope.launch(kotlinx.coroutines.Dispatchers.IO) { sourceFile.delete() }
+                // A cancelled UI scope must not strand the cache file after the picker is dismissed.
+                scope.launch(kotlinx.coroutines.NonCancellable + kotlinx.coroutines.Dispatchers.IO) {
+                    sourceFile.delete()
+                }
             }
         }
     }
@@ -4572,7 +4575,11 @@ private fun NousApp(
                 }
                 throw cancelled
             } catch (failure: Exception) {
-                sourceFile.delete()
+                kotlinx.coroutines.withContext(
+                    kotlinx.coroutines.NonCancellable + kotlinx.coroutines.Dispatchers.IO
+                ) {
+                    sourceFile.delete()
+                }
                 error = failure.message ?: "Could not prepare the generated file for export."
                 return@launch
             }
@@ -4581,7 +4588,11 @@ private fun NousApp(
                 codeExportFileLauncher.launch("NOUS-${System.currentTimeMillis()}.$extension")
             }.onFailure { err ->
                 pendingCodeExportPath = null
-                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { sourceFile.delete() }
+                kotlinx.coroutines.withContext(
+                    kotlinx.coroutines.NonCancellable + kotlinx.coroutines.Dispatchers.IO
+                ) {
+                    sourceFile.delete()
+                }
                 error = err.message ?: "Could not open Android's file-save dialog."
             }
         }
