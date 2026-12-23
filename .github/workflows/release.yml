@@ -164,8 +164,8 @@ jobs:
             exit 1
           fi
           mkdir -p release-assets
-          full_apk="NOUS-Full-v${version_name}-build${version_code}.apk"
-          lite_apk="NOUS-Lite-v${version_name}-build${version_code}.apk"
+          full_apk="NOUS-Full-Test-v${version_name}-build${version_code}.apk"
+          lite_apk="NOUS-Lite-Test-v${version_name}-build${version_code}.apk"
           cp "$full_source" "release-assets/$full_apk"
           cp "$lite_source" "release-assets/$lite_apk"
           aapt="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n1)"
