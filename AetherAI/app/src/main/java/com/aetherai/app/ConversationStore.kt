@@ -41,7 +41,18 @@ class ConversationStore(
     @Volatile var lastReadError: String? = null
         private set
 
-    fun newId(): String = UUID.randomUUID().toString()
+    // IDs are writable only after allocation or while already indexed. A deleted ID
+    // remains tombstoned for this store's lifetime so queued stale saves cannot revive it.
+    private val allocatedIds = mutableSetOf<String>()
+    private val deletedIds = mutableSetOf<String>()
+
+    @Synchronized
+    fun newId(): String {
+        var id: String
+        do { id = UUID.randomUUID().toString() } while (id in allocatedIds || id in deletedIds)
+        allocatedIds.add(id)
+        return id
+    }
 
     private fun purposeFor(id: String): String {
         require(com.aetherai.app.data.NousSecurityHardening.isValidConversationId(id)) { "Invalid conversation identifier." }
@@ -138,7 +149,7 @@ class ConversationStore(
 
     private fun writeIndex(items: List<ConversationInfo>) = writeEncrypted(indexFile, encodeIndex(items), INDEX_PURPOSE, MAX_INDEX_BYTES)
 
-    fun list(): List<ConversationInfo> {
+    @Synchronized\n    fun list(): List<ConversationInfo> {
         if (!canAccessOwnerData()) return emptyList()
         lastReadError = null
         return try {
@@ -172,7 +183,7 @@ class ConversationStore(
         return if (canAccessOwnerData()) loadMessages(raw) else emptyList()
     }
 
-    fun load(id: String): List<ChatMessage> {
+    @Synchronized\n    fun load(id: String): List<ChatMessage> {
         if (!canAccessOwnerData()) return emptyList()
         lastReadError = null
         return try { loadStrict(id) } catch (e: Throwable) {
