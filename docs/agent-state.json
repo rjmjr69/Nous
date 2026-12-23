@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T22:15:00Z",
+  "updated_at_utc": "2026-12-23T22:26:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -42,47 +42,46 @@
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "code_repair_sha": "702b9feb2df4570cacf06535841ebd267fc9e2c6",
-    "documentation_checkpoint_before_ledger_commit": "f83cee1aa13b1cd71317337ec2f036efa30bb9b3",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_PASSED",
+    "documentation_checkpoint_before_ledger_commit": "181e7da51fc39c0b43c7f6b7a023646ecf681e49",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_BLOCKED_BY_LEDGER_DRIFT",
     "purpose": "Build395 reliability/security candidate; all exact-head CI gates passed, pending independent review and selective integration into PR #210.",
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV",
-        "status": "success",
-        "head_sha": "f83cee1aa13b1cd71317337ec2f036efa30bb9b3",
-        "run_id": "51444663711",
-        "job_id": "158970634887",
-        "artifact_id": "17710944650"
+        "status": "failure",
+        "head_sha": "181e7da51fc39c0b43c7f6b7a023646ecf681e49",
+        "run_id": "51450334729",
+        "job_id": "158989891095",
+        "note": "Stopped at committed-source verification; no Gradle unit tests ran because the ledger's other_workstreams entries were stale."
       },
       {
         "name": "Process-death/no-replay",
         "status": "success",
-        "head_sha": "f83cee1aa13b1cd71317337ec2f036efa30bb9b3",
-        "run_id": "51444663701",
-        "job_id": "158970634270"
+        "head_sha": "181e7da51fc39c0b43c7f6b7a023646ecf681e49",
+        "run_id": "51450334684",
+        "job_id": "158989890958"
       },
       {
         "name": "Docs hygiene",
         "status": "success",
-        "head_sha": "f83cee1aa13b1cd71317337ec2f036efa30bb9b3",
-        "run_id": "51444663681"
+        "head_sha": "181e7da51fc39c0b43c7f6b7a023646ecf681e49",
+        "run_id": "51450334819",
+        "job_id": "158989891084"
       },
       {
         "name": "Agent Continuity",
-        "status": "success",
-        "head_sha": "f83cee1aa13b1cd71317337ec2f036efa30bb9b3",
-        "run_id": "51444663639"
+        "status": "failure",
+        "head_sha": "181e7da51fc39c0b43c7f6b7a023646ecf681e49",
+        "run_id": "51450334772",
+        "job_id": "158989890422",
+        "note": "Stale other_workstreams[9] heads and missing other_workstreams[10].ahead_behind."
       },
       {
         "name": "Release workflow validation",
         "status": "success",
-        "head_sha": "f83cee1aa13b1cd71317337ec2f036efa30bb9b3",
-        "run_id": "51444663679"
-      },
-      {
-        "name": "Independent review",
-        "status": "pending",
-        "head_sha": "f83cee1aa13b1cd71317337ec2f036efa30bb9b3"
+        "head_sha": "181e7da51fc39c0b43c7f6b7a023646ecf681e49",
+        "run_id": "51450334736",
+        "job_id": "158989890169"
       }
     ],
     "owner_gates": [
@@ -92,11 +91,11 @@
       "Keep Free Only, owner authorization, metered-data consent, provider credentials and secrets unchanged.",
       "Do not merge #280 directly to main; selectively integrate missing improvements into #210 after review."
     ],
-    "next_action": "Fresh independent review of exact current head f83cee1. Selectively port missing improvements into parent #210: iterative long-quoted-value diagnostic redaction and targeted tests/docs; do not wholesale merge the divergent 519-commit branch.",
-    "code_head_before_ledger_commit": "f83cee1aa13b1cd71317337ec2f036efa30bb9b3",
-    "head_sha": "f83cee1aa13b1cd71317337ec2f036efa30bb9b3",
+    "next_action": "Repair stale other_workstreams entries to current live #210/#283/#306/#307 refs, then rerun exact-head Android Full/Lite and continuity; keep independent parser and Jarvis work moving.",
+    "code_head_before_ledger_commit": "181e7da51fc39c0b43c7f6b7a023646ecf681e49",
+    "head_sha": "181e7da51fc39c0b43c7f6b7a023646ecf681e49",
     "ahead_behind": {
-      "ahead": 519,
+      "ahead": 520,
       "behind": 0
     }
   },
@@ -427,46 +426,44 @@
     {
       "pr": 210,
       "branch": "feature/unified-capability-catalog-20261216",
-      "head": "66d30a9026df3a403ed6bf80ff65070e03e81fbc",
+      "head": "b981df741be7a544c9dcabe3ad1aa1430961b79e",
       "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
       "status": "parent_android_and_process_death_running",
       "checks": [
         {
           "name": "Android Full/Lite",
           "status": "in_progress",
-          "head_sha": "66d30a9026df3a403ed6bf80ff65070e03e81fbc",
-          "run_id": "51449771225",
-          "job_id": "158977765085"
+          "head_sha": "b981df741be7a544c9dcabe3ad1aa1430961b79e",
+          "run_id": "51451341973"
         },
         {
           "name": "Process-death/no-replay",
           "status": "in_progress",
-          "head_sha": "66d30a9026df3a403ed6bf80ff65070e03e81fbc",
-          "run_id": "51449771243",
-          "job_id": "158977824357"
+          "head_sha": "b981df741be7a544c9dcabe3ad1aa1430961b79e",
+          "run_id": "51451341979"
         },
         {
           "name": "Docs hygiene",
           "status": "success",
-          "head_sha": "66d30a9026df3a403ed6bf80ff65070e03e81fbc",
-          "run_id": "51449771545"
+          "head_sha": "b981df741be7a544c9dcabe3ad1aa1430961b79e",
+          "run_id": "51451341967"
         },
         {
           "name": "Agent Continuity",
           "status": "success",
-          "head_sha": "66d30a9026df3a403ed6bf80ff65070e03e81fbc",
-          "run_id": "51449771333"
+          "head_sha": "b981df741be7a544c9dcabe3ad1aa1430961b79e",
+          "run_id": "51451341970"
         },
         {
           "name": "Release validation",
           "status": "success",
-          "head_sha": "66d30a9026df3a403ed6bf80ff65070e03e81fbc",
-          "run_id": "51449771282"
+          "head_sha": "b981df741be7a544c9dcabe3ad1aa1430961b79e",
+          "run_id": "51451341975"
         }
       ],
       "next": "Finish exact-head Full/Lite and process-death on 66d30; then selectively integrate Build395 redactor and parser branch #306.",
       "ahead_behind": {
-        "ahead": 655,
+        "ahead": 663,
         "behind": 0
       },
       "owner_gates": []
@@ -476,7 +473,7 @@
       "branch": "feature/jarvis-connected-agent-ui-20261221",
       "head": "72ab7567284d49b92abeca9f4668f6ac689d54dc",
       "base_sha": "85417f0df93fc6988c9c8392bc7f5205c3eccd35",
-      "status": "jarvis_gui_ci_pending_after_process_death_harness_fix",
+      "status": "BLOCKED_PARENT_ADVANCED_REQUIRES_SYNC_AND_REVALIDATION",
       "checks": [
         {
           "name": "Android Full/Lite",
@@ -508,43 +505,39 @@
           "run_id": "51449924256"
         }
       ],
-      "next": "Verify process-death passes using dynamically derived Lite debug package ID; sync parent 66d30 after parent gates.",
+      "next": "After parent #210 b981df7 passes, sync this child to the current parent, resolve the 14-commit divergence, and rerun Full/Lite, process-death/no-replay, docs, continuity and review.",
       "ahead_behind": {
-        "ahead": 381,
-        "behind": 3
+        "ahead": 383,
+        "behind": 14
       },
       "owner_gates": []
     },
     {
       "pr": 306,
       "branch": "androidharness-evaluation",
-      "head": "269a8ebec61ec87aba8c5a65cd280515603eee74",
+      "head": "48e8a4bb7d8d8fff38a4b6464a14ed60b267c318",
       "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
-      "status": "parser_full_lite_ci_passed_artifacts_verified_review_pending",
+      "status": "PARSER_CANDIDATE_REPAIRED_CONTINUITY_LEDGER_REVALIDATION_PENDING",
       "checks": [
         {
           "name": "Android Full/Lite",
-          "status": "success",
-          "head_sha": "2eb875ff1dd2c64c54dc685b03ab7e4968aad6f9",
-          "run_id": "51444240614",
-          "job_id": "158969218789"
+          "status": "pending",
+          "head_sha": "48e8a4bb7d8d8fff38a4b6464a14ed60b267c318"
         },
         {
           "name": "Docs hygiene",
-          "status": "success",
-          "head_sha": "2eb875ff1dd2c64c54dc685b03ab7e4968aad6f9",
-          "run_id": "51444240601"
+          "status": "pending",
+          "head_sha": "48e8a4bb7d8d8fff38a4b6464a14ed60b267c318"
         },
         {
           "name": "Agent Continuity",
-          "status": "success",
-          "head_sha": "2eb875ff1dd2c64c54dc685b03ab7e4968aad6f9",
-          "run_id": "51444240706"
+          "status": "pending",
+          "head_sha": "48e8a4bb7d8d8fff38a4b6464a14ed60b267c318"
         }
       ],
-      "next": "Fresh independent parser review pending; selectively integrate after review.",
+      "next": "Validate the corrected ledger commit 48e8a4b; if checks pass, request fresh independent parser review and selectively port parser-only changes to #210.",
       "ahead_behind": {
-        "ahead": 39,
+        "ahead": 41,
         "behind": 0
       },
       "owner_gates": []
@@ -559,7 +552,8 @@
       "owner_gates": [
         "DO NOT MERGE; validation-only mirror."
       ],
-      "next": "Keep synchronized with #283 only."
+      "next": "Validation-only mirror. Keep synchronized with #283 if needed; never merge.",
+      "ahead_behind": null
     }
   ],
   "dropbox": {
