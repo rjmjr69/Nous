@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T02:34:00Z",
+  "updated_at_utc": "2026-12-23T19:54:24Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -670,6 +670,46 @@
         "Review this dependency/action update independently and run the appropriate workflow before merge."
       ],
       "next": "Review after Build380 stabilization; do not merge a dependency batch without exact-head validation."
+    },
+    {
+      "pr": 283,
+      "branch": "feature/jarvis-connected-agent-ui-20261221",
+      "head": "d0c21f5288168180c3715656b990bee6315d7bdd",
+      "base_sha": "c5d6e63aaba76b91daf3ea81fc659e5ed594666d",
+      "ahead_behind": {
+        "ahead": 339,
+        "behind": 0
+      },
+      "status": "parent_synced_exact_head_validation_pending",
+      "checks": [
+        {
+          "name": "Android Full/Lite",
+          "status": "unverified",
+          "head_sha": null
+        },
+        {
+          "name": "Process-death/no-replay",
+          "status": "unverified",
+          "head_sha": null
+        },
+        {
+          "name": "Docs hygiene",
+          "status": "unverified",
+          "head_sha": null
+        },
+        {
+          "name": "Agent continuity",
+          "status": "unverified",
+          "head_sha": null
+        }
+      ],
+      "owner_gates": [
+        "PR #210 remains the integration prerequisite; do not merge #283 directly to main.",
+        "Exact-head Full/Lite, lint, R8/APK size, SBOM/OSV, docs, continuity and child process-death must pass.",
+        "Fresh independent review of A2A runtime, journal, workspace UI and GUI follow-up must have no unresolved blocker.",
+        "Preserve Build380 signing and working installation; no owner-device acceptance claim."
+      ],
+      "next": "Trigger and inspect exact-head Android and stacked child process-death checks on the parent-synchronized branch; resolve CI/source findings, then request independent read-only review."
     }
   ],
   "dropbox": {
@@ -754,7 +794,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Complete exact-source validation PR #307 for PR #283's Jarvis GUI refinements. In parallel, finish PR #280's exact-head Full/Lite and process-death checks; keep both product PRs unmerged pending parent integration and independent approval.",
+  "next_action": "Trigger fresh exact-head Android Full/Lite, docs/continuity and child process-death validation on PR #283 after syncing parent #210; inspect all results and request independent read-only review. Do not merge #283 or #210 to main until their separate integration gates are satisfied.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -812,12 +852,13 @@
     }
   },
   "last_completed": {
-    "action": "Merged PR #221 Jarvis capability execution bridge into the Build380 PR #210 branch, then merged current mainline A2A/Android capability/emulator-readiness changes into the same branch.",
+    "action": "Restored compact Jarvis response-mode controls, reduced-motion-safe Aether Sigil, and synchronized PR #283 with updated parent #210 workflow policy.",
     "evidence": [
-      "PR #221 merge commit 6c9f0679afca93093d46551614cf66990bc5732d",
-      "Current mainline merge commit 873fa24d9298e90ce2e67c56f973a6338efea98e",
-      "PR #210 is mergeable against main; ahead 568, behind 0; fresh exact-head validation pending."
-    ]
+      "d40138d8fdf151b93ef44ff1efc9d3b62acbdc1d",
+      "356e1fa538916550256d1f4b79b4b4386da38014",
+      "d0c21f5288168180c3715656b990bee6315d7bdd"
+    ],
+    "completed_at_utc": "2026-12-23T19:54:24Z"
   },
   "mainline_validation": {
     "latest_main_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
@@ -2277,6 +2318,21 @@
       "started_at": "2026-12-23T01:56:10Z",
       "last_checked_at": "2026-12-23T02:23:02.708Z",
       "next_action": "CI stopped before Gradle because incomplete agent-state records failed validation; no Kotlin or unit-test result was produced."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51423225795",
+      "branch": "feature/jarvis-connected-agent-ui-20261221",
+      "pr": 283,
+      "head_sha": "ad9407f8bbd5773ff59614cac15cfc732993f932",
+      "workflow": "NOUS Android CI — committed source",
+      "job_ids": [
+        "158896904411"
+      ],
+      "status": "superseded_by_docs_sync",
+      "started_at": "2026-12-23T19:49:22Z",
+      "last_checked_at": "2026-12-23T19:54:24Z",
+      "next_action": "Do not reuse this result; it failed before Kotlin compilation on transient CycloneDX plugin marker resolution. Validate the parent-synchronized head."
     }
   ],
   "deferred_workstreams": [
@@ -3152,7 +3208,24 @@
     "date": "2026-12-23",
     "pr": 283,
     "branch_head": "0903215926c631d92e7e65f3940753d290fef701",
-    "summary": "Final UI audit corrected shared response-size preference to affect assistant replies only, not user-authored messages. Added policy helper/test, updated MainActivity and docs. Prior CI on 60949 is superseded; resync #307 and rerun exact-head validation."
+    "summary": "Final UI audit corrected shared response-size preference to affect assistant replies only, not user-authored messages. Added policy helper/test, updated MainActivity and docs. Prior CI on 60949 is superseded; resync #307 and rerun exact-head validation.",
+    "jarvis_gui_follow_up": {
+      "product_pr": 283,
+      "product_branch": "feature/jarvis-connected-agent-ui-20261221",
+      "code_head_before_ledger_sync": "d0c21f5288168180c3715656b990bee6315d7bdd",
+      "parent_pr": 210,
+      "parent_head": "c5d6e63aaba76b91daf3ea81fc659e5ed594666d",
+      "parent_sync_merge_commit": "d0c21f5288168180c3715656b990bee6315d7bdd",
+      "gui_changes": [
+        "Sigil respects system reduced-motion setting",
+        "Expandable response-mode selector restored in top-bar overflow",
+        "Duplicate composer-adjacent mode row removed",
+        "Selected mode exposed to accessibility services",
+        "Policy regression tests added"
+      ],
+      "ci_policy": "Parent #210 process-death workflow now accepts pull_request target branches '**'; verify child #283 receives its own process-death run after synchronize.",
+      "status": "parent_synced_exact_head_validation_pending"
+    }
   },
   "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
   "handset_compatibility_research": {
