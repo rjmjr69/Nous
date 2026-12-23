@@ -1,3 +1,16 @@
+# Build395 deletion and backup-restore repair — 2026-12-23
+
+**PR #280 branch:** `fix/build395-review-findings`  
+**Code/test checkpoint:** `5375af16859c99f9e963e2f8e85f7899911459db`  
+**Changelog checkpoint:** `fb6cc7c7c5820932606a1c841e8fe974549bacf5`  
+**Remediation ledger checkpoint:** `2cf7b952552210e0e86c9bb32f8aeacb0bd8d5e1`
+
+The deleted-transcript race repair now blocks stale queued saves and tombstones deleted IDs. The first test run surfaced a backup-restore compatibility issue because explicit restore passed an imported UUID directly to save without allocating it. This is now fixed by `newId(preferredId)`: valid backup IDs are explicitly reserved only when not indexed, allocated, or tombstoned; deleted UUIDs are remapped to a fresh ID. Regression tests cover both stale-save prevention and explicit restore after deletion.
+
+**Next:** refresh the PR head, sync this handoff/ledger, then run exact-head Full/Lite unit tests, lint, R8/APK assembly and size, process-death/no-replay, docs hygiene, continuity and release workflow identity. Do not claim success until all required checks pass. PR #280 remains blocked from standalone merge to main pending PR #210 integration and independent approval. Build380/381 remain untouched.
+
+---
+
 # Current Build395 deleted-conversation integrity checkpoint — 2026-12-23
 
 **PR #280:** `fix/build395-review-findings`, code/test checkpoint `855f0eb4f0259912e4a8bbcd56e0cc8a21c6143a`. A focused repair now makes deletion authoritative for the lifetime of the ConversationStore instance: IDs are writable when already indexed or issued by `newId()`; deleted IDs are tombstoned; save/load/list/search/rename are serialized or filtered; and regression tests cover stale-save resurrection plus fresh-ID creation. Full details: [BUILD395_REVIEW_REMEDIATION_2026-12-22.md](BUILD395_REVIEW_REMEDIATION_2026-12-22.md).
