@@ -1,3 +1,9 @@
+## 2026-12-23 — GUI validation ledger repaired
+
+PR #283 product source `fdb2fa11c1cd004b5000f3c8820f384e31b1bf9d` includes the reduced-motion-aware busy mark and persistent response-only text sizing. The first validation mirror attempt failed before Gradle because the process registry omitted required job identifiers and UTC timestamps; docs hygiene and release workflow identity passed. Ledger repair commit: `8e82bc0d46d22ac6063368a814127861503ee06b`. No Android compilation or unit-test result was produced by the failed run. Fresh exact-head validation is required after syncing PR #307. Keep the mirror validation-only and preserve the PR #210 integration gate.
+
+---
+
 ## 2026-12-23 — Jarvis GUI busy mark and response sizing
 
 PR #283 now uses the original NOUS identity mark in the actual active-request row, with a reduced-motion-aware pulse and static accessible fallback. The ChatTopBar adds persistent response-only Smaller/Larger/Reset controls using a separate preference from global UI scale. Existing per-message pinch zoom and double-tap reset remain in place and compose with the shared response scale. Policy tests cover reduced-motion behavior and response-scale bounds. No dependency was added. Exact-head Full/Lite, lint, R8/APK, responsive/accessibility, process-death and docs/continuity validation are pending. Preserve Build380 and keep #283 stacked on PR #210.
