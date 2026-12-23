@@ -1,3 +1,19 @@
+# Current NOUS integration checkpoint — 2026-12-23
+
+**Jarvis product PR #283:** branch `feature/jarvis-connected-agent-ui-20261221`; latest product test commit `f47c2569e611c8877926a4e4118658ad936b15ae`; composer policy and documentation updates are in progress. The prior validation PR #303 ran against an older source head and failed two Compose tests. The exact XML causes are now documented: asynchronous local-dismissal callback was asserted too early; the draft disclosure selector used truncated text. The latest repair waits for the callback and asserts the exact full disclosure string. See [JARVIS_COMPOSE_CI_REPAIR_FOLLOWUP_2026-12-23.md](JARVIS_COMPOSE_CI_REPAIR_FOLLOWUP_2026-12-23.md).
+
+**GUI work:** the original NOUS Aether Sigil is implemented and used in MainActivity (concept-2 flow + concept-3 seed, no outer ring, finite 1.35-second entrance animation, static at rest). Signal Loom Work Center is responsive/accessibility tested. The composer now uses a state-aware primary action: Voice when empty, Send when text/attachments exist, Stop while busy; Voice/Photos/Files/Tools share one contextual menu. Policy tests cover the states. Details: [NOUS_COMPOSER_ACTION_POLICY_2026-12-23.md](NOUS_COMPOSER_ACTION_POLICY_2026-12-23.md).
+
+**Parent PR #210 is now exact-head validated:** head `db800de067c2780aba269f62aed76cf743331ddf`, base `40a2357c6f42c8086fbd89515502a6fa19c1250c`. Android CI run `50910356511` passed on merge commit `343a209c82c46308497c70522daf8e31528c7a5a`; process-death `50910356546`, docs hygiene `50910362618`, continuity `50910356638` all passed. OSV diagnostics returned an empty results array. Build380 / versionName `1.10.326` / versionCode `380` debug APKs were produced, but build evidence marks them `DEBUG_TEST_ONLY` and `releaseSigned=false`; they are not production install candidates. Full debug SHA-256: `632091b2a13aa525dd92c512de3a9f752b1311181938502691f55e602b2b4765`; Lite debug SHA-256: `88ea391270210ec953e3f5d74763d78a8ceadd1b5d76c96ea9a82abcabb4c935`. Artifacts: APK `17485508421`, supply chain `17485633037`, diagnostics `17485248815`. The remaining PR #210 gate is independent human approval. Do not replace the owner's installed Build380 with these different debug APK hashes.
+
+**Validation:** PR #303 and its old run `51204634964` do not validate the latest Jarvis/composer source. Update its validation mirror with the current product files and ledger, then require fresh exact-head Full/Lite, docs hygiene, continuity, process-death/no-replay, responsive and accessibility results. Do not merge the validation mirror. PR #287 remains stale and mergeable=false; reconcile only after #283 passes.
+
+**Preservation:** retain Build380, existing signing identity and current user data. No unverified APK install or release promotion.
+
+**Next action:** refresh the PR #303 validation mirror to match the latest #283 product branch, run exact-head checks, repair any remaining failures, then reconcile #287 and complete the combined Jarvis/GUI integration through PR #210.
+
+---
+
 # Current Jarvis CI checkpoint — 2026-12-23 00:05 UTC
 
 **Product PR #283:** branch `feature/jarvis-connected-agent-ui-20261221`; latest product source commit `033257fab26749044450378dc300ab87538a9c94`. Second Compose test repair committed after inspecting diagnostics from run `51203063936`. The first repair did not pass; the precise causes and second repair are recorded in [JARVIS_COMPOSE_CI_REPAIR_FOLLOWUP_2026-12-23.md](JARVIS_COMPOSE_CI_REPAIR_FOLLOWUP_2026-12-23.md).
