@@ -17,4 +17,6 @@ This file applies to every human and AI agent, coding agent, reviewer and automa
 13. Never store credentials, tokens, private keys or sensitive personal information in repository docs, logs, commits or handoffs.
 14. **Never wait idle on in-flight work.** Launch long-running CI/review/artifact operations, switch to independent research, code review, tests, repairs or documentation, then revisit the operation after meaningful progress. Follow Section 11 of the continuity protocol; do not let a status report or one blocked lane end the work session.
 
+15. Apply [AI-Psychiatry Execution Guardrails](docs/AI_PSYCHIATRY_EXECUTION_GUARDRAILS.md) to every workstream. Preserve task ancestry and semantic retry history across agents/renames; distinguish implemented from verified; require evidence for progress, blockers, merges, APKs and device acceptance; continue independent work; stop only on proven completion or a validated hard gate after independent work is exhausted.
+
 **No false progress:** use VERIFIED / IN PROGRESS / BLOCKED / UNVERIFIED / FAILED / MERGED / DEVICE ACCEPTED precisely. If you cannot prove it, mark it UNVERIFIED.
