@@ -317,4 +317,79 @@ class WebSearchHelperTest {
         assertTrue(WebSearchHelper.htmlToReadableText(html).contains("visible after comment"))
     }
 
+    // CDATA must be protected before script/style/noscript removal: literal tokens inside
+    // CDATA are not active content and must survive.
+    @Test
+    fun scriptAndStyleTokensInsideCdataRemainLiteral() {
+        assertEquals(
+            "<script>secret()</script><style>.x{}</style>",
+            WebSearchHelper.htmlToReadableText(
+                "<root><![CDATA[<script>secret()</script><style>.x{}</style>]]></root>"
+            )
+        )
+    }
+
+    @Test
+    fun noscriptTokenInsideCdataRemainsLiteral() {
+        assertEquals(
+            "<noscript>fallback()</noscript>",
+            WebSearchHelper.htmlToReadableText(
+                "<root><![CDATA[<noscript>fallback()</noscript>]]></root>"
+            )
+        )
+    }
+
+    @Test
+    fun unclosedScriptTokenInsideCdataDoesNotDeleteFollowingContent() {
+        val result = WebSearchHelper.htmlToReadableTextWithStatus(
+            "<root><![CDATA[<script>foo]]><p>visible after</p></root>"
+        )
+
+        assertTrue(result.text.contains("<script>foo"))
+        assertTrue(result.text.contains("visible after"))
+        assertFalse(result.malformedInput)
+    }
+
+    @Test
+    fun mixedCommentsCdataAndActiveContentIsHandledInOrder() {
+        val html = "<root><!-- <script>comment-secret</script> -->" +
+            "<![CDATA[<style>.x{}</style>]]>" +
+            "<script>live-secret()</script><p>visible after</p></root>"
+        val result = WebSearchHelper.htmlToReadableTextWithStatus(html)
+
+        assertTrue(result.text.contains("<style>.x{}</style>"))
+        assertTrue(result.text.contains("visible after"))
+        assertFalse(result.text.contains("comment-secret"))
+        assertFalse(result.text.contains("live-secret()"))
+    }
+
+    @Test
+    fun entitiesInsideCdataRemainLiteral() {
+        assertEquals(
+            "&lt;x&gt; &amp; &#39;",
+            WebSearchHelper.htmlToReadableText(
+                "<root><![CDATA[&lt;x&gt; &amp; &#39;]]></root>"
+            )
+        )
+    }
+
+    @Test
+    fun unclosedCdataStillReportsMalformedAndKeepsSafePrefix() {
+        val result = WebSearchHelper.htmlToReadableTextWithStatus("safe-prefix<![CDATA[unclosed")
+
+        assertTrue(result.malformedInput)
+        assertEquals("safe-prefix", result.text)
+    }
+
+    @Test
+    fun cdataWithActiveContentInsideRawTextElementIsNotRemoved() {
+        // CDATA outside script/style/noscript is literal even if its payload looks like them.
+        val result = WebSearchHelper.htmlToReadableTextWithStatus(
+            "<root><![CDATA[<script>a</script>]]><script>b</script></root>"
+        )
+        assertTrue(result.text.contains("<script>a</script>"))
+        assertFalse(result.text.contains("<script>b</script>"))
+        assertFalse(result.text.contains("b"))
+    }
+
 }

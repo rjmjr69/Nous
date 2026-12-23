@@ -489,6 +489,15 @@ $sourceLines
         return HtmlSegmentScanResult(segments, malformed)
     }
 
+    private fun sanitizeOrdinarySegment(text: String): Pair<String, Boolean> {
+        var current = text
+        var malformed = false
+        stripElementContents(current, "script").let { r -> current = r.text; malformed = malformed || r.malformed }
+        stripElementContents(current, "style").let { r -> current = r.text; malformed = malformed || r.malformed }
+        stripElementContents(current, "noscript").let { r -> current = r.text; malformed = malformed || r.malformed }
+        return current to malformed
+    }
+
     private fun stripMarkupTagsToReadableText(html: String): String {
         val blockTags = setOf("br", "p", "div", "li", "tr", "h1", "h2", "h3", "h4", "h5", "h6", "section", "article")
         val output = StringBuilder(html.length)
@@ -544,14 +553,11 @@ $sourceLines
         val boundedHtml = if (inputTruncated) html.take(inputLimit) else html
         val metaDesc = extractMetaDescription(boundedHtml)
 
-        val scriptResult = stripElementContents(boundedHtml, "script")
-        val styleResult = stripElementContents(scriptResult.text, "style")
-        val noscriptResult = stripElementContents(styleResult.text, "noscript")
-        val withoutScripts = noscriptResult.text
-        val segmentResult = stripHtmlCommentsOutsideTags(withoutScripts)
+        // Segment CDATA first, then remove script/style/noscript only inside ordinary
+        // segments. This keeps literal CDATA (including active-content tokens) untouched.
+        val segmentResult = stripHtmlCommentsOutsideTags(boundedHtml)
         val segments = segmentResult.segments
-        val malformedInput = scriptResult.malformed || styleResult.malformed ||
-            noscriptResult.malformed || segmentResult.malformed
+        var malformedInput = segmentResult.malformed
 
         val readableBody = buildString {
             segments.forEachIndexed { segmentIndex, segment ->
@@ -559,8 +565,10 @@ $sourceLines
                     // Preserve CDATA whitespace and entity references byte-for-byte.
                     append(segment.text)
                 } else {
+                    val (sanitized, segmentMalformed) = sanitizeOrdinarySegment(segment.text)
+                    malformedInput = malformedInput || segmentMalformed
                     val ordinaryText = normalizeOrdinaryHtmlText(
-                        decodeHtmlEntities(stripMarkupTagsToReadableText(segment.text))
+                        decodeHtmlEntities(stripMarkupTagsToReadableText(sanitized))
                     )
                     // Trim only the outer ordinary-text boundaries. Never trim a CDATA
                     // segment, even when it is the first or last visible content.
