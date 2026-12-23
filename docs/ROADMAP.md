@@ -1,3 +1,9 @@
+## 2026-12-23 — CI cache experiment closed as inconclusive
+
+PR #305 task-output cache had two same-input runs: 9m43s and 16m06s, each with 21 FROM-CACHE hits; no repeatable end-to-end speedup was demonstrated under uncontrolled runner load. PR #305 is closed without merge. PR #301 dependency-cache restoration works and avoids dependency downloads, but no controlled speedup is established; it remains draft pending owner decision. Do not change Gradle parallelism or worker limits based on these samples.
+
+---
+
 # Live integration update — 2026-12-17 handset compatibility and APK tiers
 
 See [HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md](HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md) for the full device matrix, market context and packaging decision.
