@@ -43,5 +43,7 @@ data class ChatMessage(
     val toolName: String = "",
     val reasoningText: String? = null,
     val reasoningDetailsJson: String? = null,
-    val reasoningDetailsComplete: Boolean = true
+    val reasoningDetailsComplete: Boolean = true,
+    /** Ephemeral host-authored context; never inferred from retained assistant replies. */
+    val isRuntimeContext: Boolean = false
 )
