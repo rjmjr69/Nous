@@ -1,3 +1,9 @@
+## 2026-12-23 — Build395 duplicate-fixture allocation correction
+
+The first post-restore-fix CI run failed one Full test because the existing duplicate fixture attempted to save a random UUID without calling `newId()`. The new store guard correctly rejected the unallocated ID; the test's restore count was therefore wrong. The fixture now explicitly reserves the duplicate UUID before saving it (test-only commit `094c6aafc198fdcc7a535a5265fc72620e17eba1`). The new tombstoned backup-restore regression passed in that run. Docs hygiene, continuity and release identity passed; process-death remains in progress. Fresh exact-head validation is required.
+
+---
+
 ## 2026-12-23 — Build395 restore compatibility repaired
 
 The deletion tombstone change initially exposed an explicit backup-restore path that passed a valid imported UUID to `save()` without reserving it. The restore path now uses `ConversationStore.newId(preferredId)` to reserve valid imported IDs only when safe; duplicate IDs remain duplicates and IDs tombstoned by a deletion are remapped to a fresh UUID. Regression coverage now includes stale-save rejection and restoring a deleted transcript without reviving its original ID. Code/test checkpoint: `5375af16859c99f9e963e2f8e85f7899911459db`. Changelog/remediation/handoff have been updated. Exact-head validation is pending after final ledger sync. PR #280 remains behind PR #210's integration gate; do not merge standalone to main.
