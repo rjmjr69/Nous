@@ -1,3 +1,9 @@
+# Live correction — PR #308 handoff pointer and validation — 2026-12-23T23:41:00Z UTC
+
+The prior validation note below incorrectly described the current branch head as `a544d10ba9afbb391512fee68875e38ac43ba1bb`. Live GitHub shows PR #308 branch `docs/live-checkpoint-20261223` at `b8cab4ab18e6d8cec452d53b7c6539529353da52` (base main `40a2357c6f42c8086fbd89515502a6fa19c1250c`). Exact-head Docs hygiene `51463664652` and Agent Continuity `51463664605` both passed on `b8cab4a`; the branch remains draft and unmerged, with no independent approval. This correction changes the docs branch again, so those two runs do not validate the new correction commit; rerun both gates on the resulting branch head. No app source, signing state, release, or installed Build380/381 state changed.
+
+---
+
 # Documentation branch validation note — 2026-12-23T23:28:05Z
 
 PR #308 latest docs-only head is `a544d10ba9afbb391512fee68875e38ac43ba1bb` (branch `docs/live-checkpoint-20261223`, base main `40a2357c6f42c8086fbd89515502a6fa19c1250c`). GitHub reports mergeable=true. The earlier Docs hygiene `51457675104` and Continuity `51457675082` passed on the prior head `f5ac3b64dc56f197b5b6dafecb53ab6d6e4e62f8`; they do **not** validate the later AppFunctions research and handoff/ledger commits. No workflow runs or combined status checks were returned for the latest head at observation time. Therefore the current docs-only head remains UNVERIFIED until Docs hygiene and Continuity are run on this exact SHA. No app source, manifest, dependencies, signing state, or installed build changed.
