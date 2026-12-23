@@ -358,3 +358,7 @@ These refinements are not yet part of an approved/released Build380 APK. Exact-h
 ### PR #283 response-size interaction test follow-up
 
 Added policy tests for bounded per-message pinch zoom, invalid zoom factors and composition with the shared persisted response-size preference. This is a stacked candidate refinement, not a released Build380 artifact. Fresh exact-head validation is required before integration.
+
+### PR #283 response scale scope correction
+
+The persisted shared Response text preference is now applied only to assistant replies. User-authored messages retain their normal base size; per-message pinch zoom remains independent. Policy tests cover the distinction. This remains a stacked candidate refinement, not a released Build380 APK.
