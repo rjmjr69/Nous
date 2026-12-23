@@ -1,3 +1,7 @@
+## 2026-12-23 parser milestone
+
+PR #306 parser/attachment hardening passed exact-head Full/Lite Android CI on `2eb875ff1dd2c64c54dc685b03ab7e4968aad6f9`: 910 Full tests + 910 Lite tests, zero failures, Android Lint, R8 release minification, APK assembly, size budgets, CycloneDX SBOM (296 components), and OSV scan step all passed. The largest parser stress checks completed in 0.005–0.074 seconds per variant. CI debug APK bundle artifact `17712310204` was verified with archive SHA-256 `e6b601e5443b03d7eaa27a0f22c32fdb6877e7fba2d8a2c0a2922203d89dcb5d`. The APKs retain Build378 version metadata and are not owner-signed releases or device-accepted builds. Fresh independent review and selective integration into #210 remain.
+
 # Parser final regression checkpoint — 2026-12-23 21:40 UTC
 
 **PR #306:** `androidharness-evaluation`

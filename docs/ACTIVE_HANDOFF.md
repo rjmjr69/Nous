@@ -1,3 +1,26 @@
+# Live NOUS checkpoint — 2026-12-23 22:05 UTC
+
+**Main remains:** `40a2357c6f42c8086fbd89515502a6fa19c1250c` — Build378 / 1.10.324 / versionCode 378. No new build is merged, owner-signed, or device accepted.
+
+## PR #306 parser/attachment — exact-head Android validation passed
+- Code/test checkpoint `3a02d32ff05f2e99a20a00072511931cf114e2c6`; final docs/test head `2eb875ff1dd2c64c54dc685b03ab7e4968aad6f9`, 39 ahead / 0 behind main.
+- Android Full/Lite run `51444240614`, job `158969218789`: **SUCCESS**. Full: 910 tests, 0 failures. Lite: 910 tests, 0 failures. 129 test suites per variant.
+- Android Lint, R8 release minification, Full/Lite APK assembly, APK size budgets, CycloneDX SBOM generation and OSV scan step passed. SBOM contains 296 components.
+- Full debug APK: 50,005,126 bytes (budget 57,671,680), SHA-256 `15d95578a352bb1d662cad9a0ba0cddf85b778ccfc38e6ff80e73a15b4fd9f43`.
+- Lite debug APK: 28,952,716 bytes (budget 29,360,128), SHA-256 `a7cbf35ebf360867663bd619b096b50cf396c5afc7eb45f4aff73d44cbe2fe5e`.
+- APK bundle artifact `17712310204`, archive SHA-256 `e6b601e5443b03d7eaa27a0f22c32fdb6877e7fba2d8a2c0a2922203d89dcb5d`. Supply-chain artifact `17712310164`; diagnostics `17712075726`; source archive `17711816449`.
+- These are CI debug APKs built with Build378 version metadata; not production releases or owner-signed Build395/Build380 installers. No physical-device acceptance is claimed.
+- Docs hygiene `51444240601` and continuity `51444240706` passed. Fresh independent review is still pending. Next: review parser code and selectively integrate parser-only changes into parent #210.
+
+## Other live lanes
+- **PR #210:** current docs head `d65afab4fb1217a626a38370a3b8a096dc3d118e`; code repair head `d09f446104c3e653dafdc47b5e2ad158a8ba8477`. Full/Lite `51446761418` and process-death `51446761524` still in progress. Docs/continuity/release passed on d09f.
+- **PR #280:** `f83cee1aa13b1cd71317337ec2f036efa30bb9b3`; process-death `51444663701` passed; Android Full/Lite `51444663711` still running.
+- **PR #283:** `4ee54604e3826d61cffd930f0531a95eb39d503d`, now 381 ahead / 2 behind parent d65. Docs/continuity passed; Android `51447493693` and process-death `51447493613` still running. Sync parent d65 after current gates.
+- **PR #307:** validation-only mirror at `4ee54604e3826d61cffd930f0531a95eb39d503d`; **DO NOT MERGE**.
+
+
+---
+
 # Parser final regression checkpoint — 2026-12-23 21:40 UTC
 
 **PR #306:** `androidharness-evaluation`
