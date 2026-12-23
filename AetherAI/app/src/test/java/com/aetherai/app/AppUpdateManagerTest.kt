@@ -1,13 +1,35 @@
 package com.aetherai.app
 
+import java.io.ByteArrayInputStream
 import java.io.IOException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertArrayEquals
 import org.junit.Test
 
 class AppUpdateManagerTest {
+
+    @Test
+    fun boundedManifestReaderStopsAtLimitPlusOne() {
+        val source = ByteArray(300_000) { (it % 251).toByte() }
+        val limit = 256 * 1024 + 1
+
+        val result = AppUpdateManager.readBounded(ByteArrayInputStream(source), limit)
+
+        assertEquals(limit, result.size)
+        assertArrayEquals(source.copyOf(limit), result)
+    }
+
+    @Test
+    fun boundedManifestReaderReturnsShortInputCompletely() {
+        val source = "small signed manifest".toByteArray()
+
+        val result = AppUpdateManager.readBounded(ByteArrayInputStream(source), 1024)
+
+        assertArrayEquals(source, result)
+    }
 
     @Test
     fun generatesAndParsesSignedUpdateManifestCorrectly() {
