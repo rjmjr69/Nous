@@ -1,5 +1,18 @@
 # CI coverage for stacked NOUS branches — 2026-12-23
 
+## Live execution checkpoint — 2026-12-23 20:38 UTC
+
+**Integration parent PR #210:** `09c080aea67ea1e99583a69de0a1eb504e3c67a0` → main `40a2357c6f42c8086fbd89515502a6fa19c1250c` (601 ahead / 0 behind; 111 changed files). Exact-head process-death/no-replay `51424394696`, docs hygiene `51424394561`, continuity `51424394573` and release validation `51424394542` passed. Full/Lite Android CI `51424394563` is still running.
+
+**Active child lanes — all continue independently:**
+
+- **PR #280 Build395** — `97ae6e25091dfe22677c4f2846c5a32d3276b0dd` (512 ahead / 0 behind main; 87 changed files). Docs `51425935913`, continuity `51425935698`, release `51425935936` passed; process-death/no-replay `51425935966` passed (job `158906221655`); Android Full/Lite `51425936010` is running. Source-level blockers for ConversationStore deletion/UUID safety, FreeAI OAuth bounds and Full-only LocalEngineHolder lifecycle tests have been addressed. Fresh independent review remains required.
+- **PR #283 Jarvis GUI/A2A** — `04d790b7d29bb18d498df66af8f3342e10c07b0d`, stacked on #210 (363 ahead / 0 behind parent). Docs `51427788100`, continuity `51427788037` and release validation `51427788006` passed; Android `51427788124` and child process-death/no-replay `51427788002` are running. Current source persists response mode, includes it in settings backup export/restore, and aligns the ChatTopBar label with the effective Free-Tier Only state. Validation mirror PR #307 is fast-forwarded to this exact SHA and is **DO NOT MERGE**.
+- **PR #306 parser/attachments** — `3a02d32ff05f2e99a20a00072511931cf114e2c6` (35 ahead / 0 behind main; 8 changed files). Docs `51426440456` and continuity `51426440291` passed; Android Full/Lite `51426440516` is running. Parser metadata, self-closing raw-text handling, near-linear negative-cache behavior, HTML attachment truncation propagation and output cap fixes have regression coverage. Fresh independent review remains required.
+
+**Next:** keep all four lanes moving. Inspect each Android/process-death run's terminal result, logs, test reports and artifacts; resolve only demonstrated failures; refresh exact-head ledgers; then selectively integrate validated child changes into #210 in dependency order. Do not wholesale merge divergent #280 or #306 histories, do not merge mirror #307, and do not merge to main until independent review, required approval and all exact-head gates pass. Preserve Build380 signing and the owner-tested installation; no CI debug/ephemeral-signed APK may replace it.
+
+
 The parent #210 workflow policy now validates dependent feature PRs as well as direct-to-main PRs:
 
 - `.github/workflows/build.yml`: Full/Lite Android CI now runs for pull requests targeting any branch (`'**'`); push validation remains main-only.
