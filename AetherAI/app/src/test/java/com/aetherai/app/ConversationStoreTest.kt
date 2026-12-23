@@ -109,6 +109,17 @@ class ConversationStoreTest {
         assertEquals("Legacy message", store.load(id).single().text)
     }
 
+
+    @Test fun preferredConversationIdsAreCanonicalizedAndComparedCaseInsensitively() {
+        val store = store()
+        val preferred = java.util.UUID.randomUUID().toString()
+        val reserved = store.newId("  ${preferred.uppercase()}  ")
+        assertEquals(preferred, reserved)
+        store.save(reserved, listOf(ChatMessage(text = "Existing canonical ID", fromUser = true)))
+        val duplicate = store.newId(preferred.uppercase())
+        assertTrue(duplicate != preferred)
+    }
+
     @Test fun ciphertextCannotBeMovedBetweenConversationIds() {
         val store = store()
         val first = store.newId()
