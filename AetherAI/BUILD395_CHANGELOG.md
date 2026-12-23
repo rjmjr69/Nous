@@ -37,3 +37,7 @@
 - Explicit backup restore now reserves a valid imported UUID only when it is not already indexed, allocated, or tombstoned. If the imported UUID was deleted in this process, restore assigns a fresh local UUID instead of reviving the deleted identity.
 - Regression coverage includes stale save after deletion, fresh conversation creation, explicit backup restore of a tombstoned conversation, duplicate imports, malformed records and failed writes.
 - Exact-head Full/Lite tests, lint, R8/APK assembly, process-death/no-replay, docs hygiene, continuity and release-workflow validation remain required before this PR can pass acceptance. PR #280 remains gated behind PR #210; no standalone merge to main is authorized.
+
+### Validation follow-up — duplicate fixture now uses the allocation API
+
+The existing backup-restore test fixture now reserves its duplicate UUID through `ConversationStore.newId(preferredId)` before calling `save()`. The prior run correctly rejected an unallocated fixture ID; this is a test-only correction, not a weakening of deletion tombstones. Fresh exact-head validation is required.
