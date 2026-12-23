@@ -249,6 +249,23 @@ object LocalEngineHolder {
         sessionToAwait?.closeCompleted?.await()
     }
 
+    /** Test-only isolation for deterministic native lifecycle tests. */
+    internal suspend fun resetForTests() {
+        try {
+            unloadAndWait()
+        } catch (_: Throwable) {
+            // Failed native cleanup intentionally poisons production sessions. Tests clear
+            // the singleton only after asserting that failure and its retained handles.
+        }
+        withContext(NonCancellable + ownerDispatcher) {
+            cached = null
+            closingSession = null
+            unloadRequestedPath = null
+            nativeEngineFactory = defaultNativeEngineFactory
+            afterPublicationForTest = null
+        }
+    }
+
     suspend fun getOrInitialize(
         context: Context,
         modelPath: String,
