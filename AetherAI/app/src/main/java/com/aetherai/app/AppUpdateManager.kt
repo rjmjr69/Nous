@@ -11,10 +11,12 @@ import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
+import java.io.InputStream
 import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
@@ -75,6 +77,30 @@ object AppUpdateManager {
             throw IOException("The update source did not publish a valid SHA-256 digest. The APK will not be installed.")
         }
         return hash
+    }
+
+    internal fun readBounded(input: InputStream, maxBytes: Int): ByteArray {
+        require(maxBytes >= 0) { "Maximum byte count must not be negative." }
+        val output = ByteArrayOutputStream(minOf(maxBytes, 8 * 1024))
+        val buffer = ByteArray(8 * 1024)
+        var total = 0
+        while (total < maxBytes) {
+            val count = input.read(buffer, 0, minOf(buffer.size, maxBytes - total))
+            when {
+                count < 0 -> break
+                count == 0 -> {
+                    val single = input.read()
+                    if (single < 0) break
+                    output.write(single)
+                    total++
+                }
+                else -> {
+                    output.write(buffer, 0, count)
+                    total += count
+                }
+            }
+        }
+        return output.toByteArray()
     }
 
     private const val MAX_MANIFEST_BYTES = 256L * 1024L
@@ -361,7 +387,7 @@ object AppUpdateManager {
 
                 val responseBody = response.body ?: throw IOException("Upgrade service returned an empty manifest.")
                 if (responseBody.contentLength() > MAX_MANIFEST_BYTES) throw IOException("Upgrade manifest exceeds the 256 KiB safety limit.")
-                val bytes = responseBody.byteStream().use { it.readNBytes((MAX_MANIFEST_BYTES + 1).toInt()) }
+                val bytes = responseBody.byteStream().use { readBounded(it, (MAX_MANIFEST_BYTES + 1).toInt()) }
                 if (bytes.size.toLong() > MAX_MANIFEST_BYTES) throw IOException("Upgrade manifest exceeds the 256 KiB safety limit.")
                 parseManifestBody(bytes.toString(Charsets.UTF_8).trim(), trimmed, curName, curCode, context.packageName)
             }
