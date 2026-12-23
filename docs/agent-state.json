@@ -43,7 +43,7 @@
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "code_repair_sha": "702b9feb2df4570cacf06535841ebd267fc9e2c6",
     "documentation_checkpoint_before_ledger_commit": "181e7da51fc39c0b43c7f6b7a023646ecf681e49",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_BLOCKED_BY_LEDGER_DRIFT",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "purpose": "Build395 reliability/security candidate; all exact-head CI gates passed, pending independent review and selective integration into PR #210.",
     "checks": [
       {
@@ -631,7 +631,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Build395 PR #280 Full/Lite and process-death passed; obtain fresh independent review, then port only missing redactor hardening and targeted tests/docs into #210. Parent #210 Android/process-death runs are active on 66d30. GUI #283 has corrected process-death harness and fresh runs pending. Parser #306 Full/Lite passed; independent review pending. Do not merge #280 wholesale or #307.",
+  "next_action": "Poll the corrected Build395 branch's new exact-head Android and continuity runs, then inspect any test failures; continue independent #210 parent and #306 parser validation without waiting.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
