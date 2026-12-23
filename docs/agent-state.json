@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T16:49:09.862Z",
+  "updated_at_utc": "2026-12-23T16:49:40.326Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -42,34 +42,34 @@
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "code_repair_sha": "ab9c0d44f049a04ed6b4f201b4f599296c8b9487",
-    "documentation_checkpoint_before_ledger_commit": "d00bc0951cc6f98030bdf5b28710eb59ace5f4c4",
+    "documentation_checkpoint_before_ledger_commit": "42a60795b609af62dfd46200ac5a4b6c0e3aa3b0",
     "status": "BLOCKED_NATIVE_ENGINE_LIFECYCLE_TESTS_AND_EXACT_HEAD_VALIDATION",
     "purpose": "Consolidated Build395 candidate: retryable first-run model setup and accepted-model rollback plus security, OAuth, updater, cancellation, trace, FreeAI provenance, GUI and review remediations.",
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV",
         "status": "pending",
-        "head_sha": "d00bc0951cc6f98030bdf5b28710eb59ace5f4c4"
+        "head_sha": "ab9c0d44f049a04ed6b4f201b4f599296c8b9487"
       },
       {
         "name": "Process-death/no-replay and model-promotion recovery",
         "status": "pending",
-        "head_sha": "d00bc0951cc6f98030bdf5b28710eb59ace5f4c4"
+        "head_sha": "ab9c0d44f049a04ed6b4f201b4f599296c8b9487"
       },
       {
         "name": "Docs hygiene",
         "status": "pending",
-        "head_sha": "d00bc0951cc6f98030bdf5b28710eb59ace5f4c4"
+        "head_sha": "ab9c0d44f049a04ed6b4f201b4f599296c8b9487"
       },
       {
         "name": "Agent continuity",
         "status": "pending",
-        "head_sha": "d00bc0951cc6f98030bdf5b28710eb59ace5f4c4"
+        "head_sha": "ab9c0d44f049a04ed6b4f201b4f599296c8b9487"
       },
       {
         "name": "Release workflow identity validation",
         "status": "pending",
-        "head_sha": "d00bc0951cc6f98030bdf5b28710eb59ace5f4c4"
+        "head_sha": "ab9c0d44f049a04ed6b4f201b4f599296c8b9487"
       },
       {
         "name": "Full LocalEngineHolder deterministic lifecycle tests",
@@ -79,7 +79,7 @@
       {
         "name": "Independent review",
         "status": "pending",
-        "head_sha": "d00bc0951cc6f98030bdf5b28710eb59ace5f4c4"
+        "head_sha": "ab9c0d44f049a04ed6b4f201b4f599296c8b9487"
       }
     ],
     "owner_gates": [
@@ -91,9 +91,9 @@
       "Do not claim validation from checks run before the exact-candidate smoke-test correction.",
       "PR #280 must not merge directly to main as a standalone candidate; wait for PR #210 Build380/Jarvis exact-head validation and independent review, then port/rebase selectively into that approved integration path."
     ],
-    "next_action": "Finish deterministic fake-based Full LocalEngineHolder lifecycle tests on PR #280; then run exact-head Full/Lite tests, lint, R8/APK assembly/size, process-death/no-replay, docs hygiene, continuity, release identity and SBOM/OSV on the final documented head. Current FreeAI and ConversationStore hardening commits are unvalidated until those runs pass. Preserve Build380/381; do not merge.",
+    "next_action": "Finish deterministic fake-based Full LocalEngineHolder lifecycle tests on PR #280; then run exact-head Full/Lite tests, lint, R8/APK assembly/size, process-death/no-replay, docs hygiene, continuity, release identity and SBOM/OSV on the final documented branch head. FreeAI and ConversationStore hardening are committed but unvalidated. Preserve Build380/381; no merge.",
     "code_head_before_ledger_commit": "ab9c0d44f049a04ed6b4f201b4f599296c8b9487",
-    "head_sha": "d00bc0951cc6f98030bdf5b28710eb59ace5f4c4",
+    "head_sha": "ab9c0d44f049a04ed6b4f201b4f599296c8b9487",
     "ahead_behind": {
       "ahead": 476,
       "behind": 0
@@ -499,7 +499,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Finish deterministic fake-based Full LocalEngineHolder lifecycle tests on PR #280; then run exact-head Full/Lite tests, lint, R8/APK assembly/size, process-death/no-replay, docs hygiene, continuity, release identity and SBOM/OSV on the final documented head. Current FreeAI and ConversationStore hardening commits are unvalidated until those runs pass. Preserve Build380/381; do not merge.",
+  "next_action": "Finish deterministic fake-based Full LocalEngineHolder lifecycle tests on PR #280; then run exact-head Full/Lite tests, lint, R8/APK assembly/size, process-death/no-replay, docs hygiene, continuity, release identity and SBOM/OSV on the final documented branch head. FreeAI and ConversationStore hardening are committed but unvalidated. Preserve Build380/381; no merge.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -1910,7 +1910,7 @@
     "approvals_current_candidates": 0
   },
   "latest_owner_update": {
-    "observed_at_utc": "2026-12-23T16:49:09.862Z",
+    "observed_at_utc": "2026-12-23T16:49:40.326Z",
     "instruction": "Owner directs one-branch-at-a-time completion: finish and update the current branch before switching to another; no idle waiting; report verified milestones only."
   },
   "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
@@ -2287,7 +2287,7 @@
     "pr": 280,
     "branch": "fix/build395-review-findings",
     "source_head_before_ledger": "ab9c0d44f049a04ed6b4f201b4f599296c8b9487",
-    "documentation_checkpoint": "d00bc0951cc6f98030bdf5b28710eb59ace5f4c4",
+    "documentation_checkpoint": "42a60795b609af62dfd46200ac5a4b6c0e3aa3b0",
     "findings_addressed": [
       "Explicit host-authored runtime-context marker prevents retained assistant replies from being injected as trusted Gemini Nano runtime context.",
       "Activation markers are written through synced temporary files and atomic same-directory rename.",
@@ -2324,13 +2324,13 @@
       "AetherAI/app/src/main/java/com/aetherai/app/SecureKeyVault.kt",
       "AetherAI/app/src/test/java/com/aetherai/app/ConversationStoreTest.kt"
     ],
-    "validation": "The new FreeAI and ConversationStore source/test commits are committed but have not yet received exact-head CI. Prior green runs predate these commits and are stale. The Full LocalEngineHolder deterministic lifecycle test seam remains outstanding. Run the complete exact-head matrix after that work.",
+    "validation": "New FreeAI and ConversationStore source/test commits are committed on the branch but exact-head validation is pending. Previous green runs predate these changes and are stale. Full LocalEngineHolder deterministic lifecycle tests remain outstanding. Run the complete exact-head matrix after that work.",
     "review": "Fresh CodeRabbit review requested. Previous state: 16/24 inline threads resolved, 8 unresolved; no approval.",
     "parent_pr": 210,
     "parent_pr_head": "db800de067c2780aba269f62aed76cf743331ddf",
     "integration_policy": "Do not merge PR #280 directly to main; wait for PR #210 exact-head validation and independent review, then selectively port/rebase into that integration path.",
     "preserve_build380": true,
-    "next_action": "Finish deterministic fake-based Full LocalEngineHolder lifecycle tests on PR #280; then run exact-head Full/Lite tests, lint, R8/APK assembly/size, process-death/no-replay, docs hygiene, continuity, release identity and SBOM/OSV on the final documented head. Current FreeAI and ConversationStore hardening commits are unvalidated until those runs pass. Preserve Build380/381; do not merge.",
+    "next_action": "Finish deterministic fake-based Full LocalEngineHolder lifecycle tests on PR #280; then run exact-head Full/Lite tests, lint, R8/APK assembly/size, process-death/no-replay, docs hygiene, continuity, release identity and SBOM/OSV on the final documented branch head. FreeAI and ConversationStore hardening are committed but unvalidated. Preserve Build380/381; no merge.",
     "latest_code_fixes": [
       "Gemini Nano runtime context now uses explicit host-authored isRuntimeContext metadata; retained assistant replies cannot be treated as trusted context.",
       "Model activation markers use synced temp files and atomic same-directory rename.",
@@ -2345,7 +2345,7 @@
       "FreeAI OAuth error precedence, capped polling/deadline, 64 KiB response body limits, device field limits, and HTTPS port enforcement.",
       "ConversationStore canonical UUID normalization at all public boundaries, legacy index deduplication, uppercase filename fallback, and orphan-file non-resurrection."
     ],
-    "current_head": "d00bc0951cc6f98030bdf5b28710eb59ace5f4c4",
+    "current_head": "ab9c0d44f049a04ed6b4f201b4f599296c8b9487",
     "delete_fix_commits": [
       "3d1c65d823c1ef54057ee9729ed78acb700b5ada",
       "33f4f0c1882806b23df34a243289cf471357a359",
