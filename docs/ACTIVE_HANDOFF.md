@@ -1,3 +1,13 @@
+# Current HTML/CDATA parser checkpoint — 2026-12-23
+
+**Parser PR #306:** branch `androidharness-evaluation`; the AndroidHarness prototype was reviewed and rejected as final because it failed the existing 8,000-script-block performance guard twice (`51207842967`, `51209070637`). Rather than continue speculative tweaks, the branch now selectively ports the reviewed parser implementation from stale PR #199, limited to `WebSearchHelper.kt` and `WebSearchHelperTest.kt`. PR #199 has 17 resolved review threads but is 136 commits behind current main, so it is not merged wholesale. The selective port adds context-aware scanning, segment-based CDATA preservation, malformed safe-prefix handling, 1 MiB input bounds, and 18 additional tests. See [ANDROIDHARNESS_PARSER_EVALUATION_2026-12-23.md](ANDROIDHARNESS_PARSER_EVALUATION_2026-12-23.md).
+
+**Deliberately deferred:** PR #199's DocumentExtractor archive-expansion limits and ResearchWorkspace partial-preview UI are separate work and require reconciliation against current-main versions; no unrelated lifecycle/workflow changes are ported.
+
+**Validation:** exact-head Full/Lite, lint and CI are pending on the selective parser port. No APK/release is approved. Preserve Build380 and the current Jarvis integration branch.
+
+---
+
 # Current AndroidHarness parser checkpoint — 2026-12-23
 
 **AndroidHarness evaluation branch:** `androidharness-evaluation`, based on main `40a2357c6f42c8086fbd89515502a6fa19c1250c`. Agent commit `bab1a72` was reviewed and not accepted as-is because the inserted helper contained literal escaped line endings/quotes and no new regression tests. The helper was corrected in `1573117`; malformed, multiple, oversized, comment-contained and marker-collision tests were added in `a5d5c1e`. The full review is in [ANDROIDHARNESS_PARSER_EVALUATION_2026-12-23.md](ANDROIDHARNESS_PARSER_EVALUATION_2026-12-23.md).
