@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T20:20:00Z",
+  "updated_at_utc": "2026-12-23T21:22:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -41,45 +41,51 @@
     "branch": "fix/build395-review-findings",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
-    "code_repair_sha": "6fa9bbee2d3c4110a06a6c65bb073ca67c688049",
-    "documentation_checkpoint_before_ledger_commit": "6fa9bbee2d3c4110a06a6c65bb073ca67c688049",
-    "status": "BLOCKED",
+    "code_repair_sha": "702b9feb2df4570cacf06535841ebd267fc9e2c6",
+    "documentation_checkpoint_before_ledger_commit": "702b9feb2df4570cacf06535841ebd267fc9e2c6",
+    "status": "VALIDATED_BLOCKED_ON_PR210_INTEGRATION_AND_INDEPENDENT_REVIEW",
     "purpose": "Consolidated Build395 candidate: retryable first-run model setup and accepted-model rollback plus security, OAuth, updater, cancellation, trace, FreeAI provenance, GUI and review remediations.",
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV",
-        "status": "in_progress",
-        "head_sha": "6fa9bbee2d3c4110a06a6c65bb073ca67c688049",
-        "run_id": "51425324682"
+        "status": "success",
+        "head_sha": "d0bdf294a97889f8c098d245c48c663edfcd8f9f",
+        "run_id": "51434404956",
+        "job_id": "158935342411",
+        "artifact_id": "17707760296"
       },
       {
-        "name": "Process-death/no-replay and model-promotion recovery",
-        "status": "in_progress",
-        "head_sha": "6fa9bbee2d3c4110a06a6c65bb073ca67c688049",
-        "run_id": "51425324733"
+        "name": "Process-death/no-replay",
+        "status": "success",
+        "head_sha": "d0bdf294a97889f8c098d245c48c663edfcd8f9f",
+        "run_id": "51434404921",
+        "job_id": "158935341977"
       },
       {
         "name": "Docs hygiene",
         "status": "success",
-        "head_sha": "6fa9bbee2d3c4110a06a6c65bb073ca67c688049",
-        "run_id": "51425324685"
+        "head_sha": "d0bdf294a97889f8c098d245c48c663edfcd8f9f",
+        "run_id": "51434404952",
+        "job_id": "158935342345"
       },
       {
         "name": "Agent continuity",
         "status": "success",
-        "head_sha": "6fa9bbee2d3c4110a06a6c65bb073ca67c688049",
-        "run_id": "51425324705"
+        "head_sha": "d0bdf294a97889f8c098d245c48c663edfcd8f9f",
+        "run_id": "51434404940",
+        "job_id": "158935342005"
       },
       {
         "name": "Release workflow identity validation",
-        "status": "in_progress",
-        "head_sha": "6fa9bbee2d3c4110a06a6c65bb073ca67c688049",
-        "run_id": "51425324723"
+        "status": "success",
+        "head_sha": "d0bdf294a97889f8c098d245c48c663edfcd8f9f",
+        "run_id": "51434405033",
+        "job_id": "158935343647"
       },
       {
         "name": "Independent review",
         "status": "pending",
-        "head_sha": "6fa9bbee2d3c4110a06a6c65bb073ca67c688049"
+        "head_sha": "d0bdf294a97889f8c098d245c48c663edfcd8f9f"
       }
     ],
     "owner_gates": [
@@ -90,11 +96,11 @@
       "Do not integrate NVIDIA NOCA or grant external agents repository write access.",
       "PR #280 must not merge directly to main as a standalone candidate; wait for PR #210 Build380/Jarvis exact-head validation and independent review, then port/rebase selectively into that approved integration path."
     ],
-    "next_action": "Inspect exact-head runs 51425324682, 51425324733 and 51425324723 on 6fa9bbee; resolve only evidence-backed failures, request fresh independent review, and keep PR #280 separate until PR #210 integration gates and selective reconciliation are complete.",
-    "code_head_before_ledger_commit": "6fa9bbee2d3c4110a06a6c65bb073ca67c688049",
-    "head_sha": "6fa9bbee2d3c4110a06a6c65bb073ca67c688049",
+    "next_action": "Keep #280 as a validated candidate; obtain independent review on d0bdf, finish PR #210 parent gates/review, then selectively port/reconcile Build395 changes into the integration parent. Do not merge #280 directly to main.",
+    "code_head_before_ledger_commit": "702b9feb2df4570cacf06535841ebd267fc9e2c6",
+    "head_sha": "d0bdf294a97889f8c098d245c48c663edfcd8f9f",
     "ahead_behind": {
-      "ahead": 505,
+      "ahead": 514,
       "behind": 0
     }
   },
@@ -612,7 +618,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Finish deterministic fake-based Full LocalEngineHolder lifecycle tests on PR #280; then run exact-head Full/Lite tests, lint, R8/APK assembly/size, process-death/no-replay, docs hygiene, continuity, release identity and SBOM/OSV on the final documented branch head. FreeAI and ConversationStore hardening are committed but unvalidated. Preserve Build380/381; no merge.",
+  "next_action": "PR #280 exact-head Full/Lite, process-death, docs, continuity and release checks all passed on d0bdf294; APK artifact 17707760296 is available. Continue independent GUI #283 and parser #306 work while PR #210's exact-head CI finishes. Reconcile #283's 26-commit parent divergence before merge; do not merge dependent branches prematurely.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -670,16 +676,18 @@
     }
   },
   "last_completed": {
-    "action": "Fixed late model rollback race, prevented preview APKs from being offered as production upgrades, and updated exact CI acceptance assertions.",
+    "action": "Build395 exact-head Full/Lite Android CI, process-death/no-replay, docs hygiene, continuity and release workflow validation all passed; Full/Lite debug APK and diagnostics/SBOM artifacts uploaded.",
     "evidence": [
-      "102e09811f18677b2f8d9c0f3534190ed56f1345",
-      "0dc0a4e78d8b20c221c4da3f6a0447d0c8d02c7d",
-      "bdfbf26ea02b049ee7882e0cc7acf4b94f01327b",
-      "98100ac953e9dc8779cb9e574e227b71b88a2efc",
-      "0cb91f897a5f9cc785753e530175280d84b0cf3c",
-      "6fa9bbee2d3c4110a06a6c65bb073ca67c688049"
+      "d0bdf294a97889f8c098d245c48c663edfcd8f9f",
+      "702b9feb2df4570cacf06535841ebd267fc9e2c6",
+      "51434404956",
+      "51434404921",
+      "51434404952",
+      "51434404940",
+      "51434405033",
+      "17707760296"
     ],
-    "completed_at_utc": "2026-12-23T20:00:47Z"
+    "completed_at_utc": "2026-12-23T21:22:00Z"
   },
   "mainline_validation": {
     "merge_sha": "cb82bdb343488f97c329a5cf49917a461e891f6c",
@@ -776,7 +784,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "Inspect exact-head runs 51425324682 (Android), 51425324733 (process-death) and 51425324723 (release validation) on PR #280 code head 6fa9bbee. Resolve only demonstrated failures, then request fresh independent review. PR #280 remains blocked from standalone merge: PR #210 is the required integration parent; reconcile selectively after #210 exact-head validation/review.",
+  "next": "Keep validated #280 isolated until independent review and controlled integration into #210. Finish parent #210 CI and selective child integrations. Continue #283 Gradle/BuildConfig repair and resolve stacked-branch divergence; keep #306 review/integration separate. Protect Build380/381.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -1999,6 +2007,86 @@
       "next_action": "Poll emulator no-replay result; inspect host report if failed.",
       "started_at": "2026-12-23T20:00:47Z",
       "last_checked_at": "2026-12-23T20:00:47Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "51434404956",
+      "branch": "fix/build395-review-findings",
+      "pr": 280,
+      "head_sha": "d0bdf294a97889f8c098d245c48c663edfcd8f9f",
+      "workflow": "NOUS Android CI — committed source",
+      "job_ids": [
+        "158935342411"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-23T21:05:00Z",
+      "last_checked_at": "2026-12-23T21:22:00Z",
+      "next_action": "Full/Lite unit tests, lint, R8, APK size, SBOM/OSV and APK artifact 17707760296 passed."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51434404921",
+      "branch": "fix/build395-review-findings",
+      "pr": 280,
+      "head_sha": "d0bdf294a97889f8c098d245c48c663edfcd8f9f",
+      "workflow": "NOUS Android agent process-death recovery test",
+      "job_ids": [
+        "158935341977"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-23T21:05:00Z",
+      "last_checked_at": "2026-12-23T21:22:00Z",
+      "next_action": "Process-death/no-replay passed."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51434404952",
+      "branch": "fix/build395-review-findings",
+      "pr": 280,
+      "head_sha": "d0bdf294a97889f8c098d245c48c663edfcd8f9f",
+      "workflow": "Docs hygiene",
+      "job_ids": [
+        "158935342345"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-23T21:05:00Z",
+      "last_checked_at": "2026-12-23T21:22:00Z",
+      "next_action": "Docs hygiene passed."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51434404940",
+      "branch": "fix/build395-review-findings",
+      "pr": 280,
+      "head_sha": "d0bdf294a97889f8c098d245c48c663edfcd8f9f",
+      "workflow": "NOUS Agent Continuity Gate",
+      "job_ids": [
+        "158935342005"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-23T21:05:00Z",
+      "last_checked_at": "2026-12-23T21:22:00Z",
+      "next_action": "Agent continuity passed."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51434405033",
+      "branch": "fix/build395-review-findings",
+      "pr": 280,
+      "head_sha": "d0bdf294a97889f8c098d245c48c663edfcd8f9f",
+      "workflow": "Validate NOUS release workflow",
+      "job_ids": [
+        "158935343647"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-23T21:05:00Z",
+      "last_checked_at": "2026-12-23T21:22:00Z",
+      "next_action": "Release workflow validation passed."
     }
   ],
   "deferred_workstreams": [
