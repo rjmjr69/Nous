@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T02:35:00Z",
+  "updated_at_utc": "2026-12-23T02:45:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -890,7 +890,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Run fresh exact-head validation for PR #283 via mirror #307; continue independent UI source audit in parallel. In parallel, PR #280 explicit restore compatibility repair requires fresh validation after its final ledger sync. Keep all merges/main changes gated.",
+  "next": "Run exact-head validation on PR #283 via mirror #307 after syncing code and docs. Continue GUI review in parallel. PR #280 exact-head validation is also active. No merges/main changes without approval.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -3151,8 +3151,8 @@
   "latest_owner_update": {
     "date": "2026-12-23",
     "pr": 283,
-    "branch_head": "fdb2fa11c1cd004b5000f3c8820f384e31b1bf9d",
-    "summary": "Owner instructed independent work and updating agent next tasks. Busy mark and persistent response-scale implementation committed; validation ledger repaired after first mirror CI stopped pre-Gradle on missing process-registry job IDs/timestamps. Docs hygiene/release identity passed. Fresh exact-head validation required."
+    "branch_head": "89f1ccafad3ab8b3e604a47e8c3a0ddd4c0eadf6",
+    "summary": "Owner asked for independent work and updated next tasks for other agents. Added response-scale interaction tests for bounded pinch zoom, invalid factors and shared-scale composition; updated GUI report, handoff, roadmap, Build380 candidate changelog and state ledger. Exact-head CI on prior head is superseded; mirror #307 must be synchronized and revalidated."
   },
   "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
   "handset_compatibility_research": {
@@ -3174,9 +3174,9 @@
     "pr": 283,
     "url": "https://github.com/rjmjr69/Nous/pull/283",
     "branch": "feature/jarvis-connected-agent-ui-20261221",
-    "head_sha": "fdb2fa11c1cd004b5000f3c8820f384e31b1bf9d",
+    "head_sha": "89f1ccafad3ab8b3e604a47e8c3a0ddd4c0eadf6",
     "base": "feature/unified-capability-catalog-20261216",
-    "status": "GUI_REFINEMENTS_COMMITTED_VALIDATION_LEDGER_REPAIRED",
+    "status": "GUI_REFINEMENTS_COMMITTED_EXACT_HEAD_VALIDATION_REQUIRED",
     "implemented": [
       "Encrypted owner-paired A2A 1.0 JSON-RPC SendMessage/GetTask/CancelTask transport with bounded HTTPS/DNS validation and no automatic retries.",
       "Encrypted bounded remote task journal stores remote identity/status metadata only; no raw task text, credentials, history, files or remote output.",
@@ -3209,7 +3209,7 @@
       "conclusion": "failure",
       "reason": "1,040 Full tests executed; three failures: outdated expected secondary navigation list omitted Agents, and two A2A discovery tests incorrectly called MockWebServer.enqueue after installing a custom Dispatcher. Both issues are corrected on source head 550e416e9da75ac9d4409eb1d16743924ebe4c00; fresh exact-head checks pending."
     },
-    "next": "Sync validation mirror PR #307 to this exact product source and documentation checkpoint. Run fresh Full/Lite, lint, R8/APK, process-death/no-replay, docs hygiene, continuity and release identity. While CI runs, independently review response-size preference lifecycle and accessibility. No merge of #307; #283 remains stacked on #210.",
+    "next": "Sync validation mirror #307 to exact product source head 89f1ccafad3ab8b3e604a47e8c3a0ddd4c0eadf6 and documentation. Run Full/Lite, lint, R8/APK, process-death/no-replay, docs hygiene, continuity and release identity. Independently inspect Compose menu accessibility and system-animation fallback. Keep #307 validation-only.",
     "free_ai_directory_research": {
       "repository": "https://github.com/KhairallahA/awesome-free-ai",
       "license": "MIT",
@@ -3271,11 +3271,11 @@
         "cancellation durable unknown outcome test"
       ]
     },
-    "code_head_before_documentation": "fdb2fa11c1cd004b5000f3c8820f384e31b1bf9d",
-    "documentation_checkpoint": "16579695014dd3955ee93fbdf95135a051d5d8c3",
+    "code_head_before_documentation": "89f1ccafad3ab8b3e604a47e8c3a0ddd4c0eadf6",
+    "documentation_checkpoint": "bed47c9450d09a1ba762ced63762959d25723455",
     "latest_gui_refinements": {
-      "source_checkpoint": "fdb2fa11c1cd004b5000f3c8820f384e31b1bf9d",
-      "documentation_checkpoint": "16579695014dd3955ee93fbdf95135a051d5d8c3",
+      "source_checkpoint": "89f1ccafad3ab8b3e604a47e8c3a0ddd4c0eadf6",
+      "documentation_checkpoint": "bed47c9450d09a1ba762ced63762959d25723455",
       "report": "docs/JARVIS_GUI_BUSY_MARK_RESPONSE_SCALE_2026-12-23.md",
       "changes": [
         "Runtime-aware NOUS busy mark with static reduced-motion fallback.",
@@ -3284,7 +3284,7 @@
         "No new dependencies."
       ],
       "validation_mirror_pr": 307,
-      "validation_status": "rerun_required_after_ledger_repair",
+      "validation_status": "rerun_required_after_pinch_scale_test",
       "validation_runs": {
         "android": "51223058186",
         "process_death": "51223058192",
@@ -3544,12 +3544,12 @@
   "latest_work_checkpoint": {
     "product_pr": 283,
     "product_branch": "feature/jarvis-connected-agent-ui-20261221",
-    "product_head_sha": "fdb2fa11c1cd004b5000f3c8820f384e31b1bf9d",
-    "documentation_checkpoint": "16579695014dd3955ee93fbdf95135a051d5d8c3",
+    "product_head_sha": "89f1ccafad3ab8b3e604a47e8c3a0ddd4c0eadf6",
+    "documentation_checkpoint": "bed47c9450d09a1ba762ced63762959d25723455",
     "validation_pr": 307,
     "validation_branch": "validation/jarvis-busy-mark-response-scale-20261223",
-    "validation_source_sha": "fdb2fa11c1cd004b5000f3c8820f384e31b1bf9d",
-    "validation_status": "rerun_required_after_ledger_repair",
+    "validation_source_sha": "89f1ccafad3ab8b3e604a47e8c3a0ddd4c0eadf6",
+    "validation_status": "rerun_required_after_pinch_scale_test",
     "replaced_validation_pr": 303,
     "replaced_validation_pr_status": "closed_unmerged",
     "source_changes": [
@@ -3558,7 +3558,7 @@
       "Pinch zoom and double-tap reset retained",
       "ChatScreenPolicy scale normalization and tests"
     ],
-    "next_action": "Sync #307 and rerun exact-head checks. Inspect actual diagnostics before any code changes."
+    "next_action": "Sync #307 to this exact product head and rerun all required gates. Earlier 512242 runs on 535969 are superseded by the new policy test."
   },
   "forensic_review": {
     "source": "Uploaded NOUS forensic code review PDF, reviewed 2026-12-22 against main 40a2357c6",
