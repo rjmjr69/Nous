@@ -19,7 +19,7 @@ on:
       - '.github/workflows/**'
       - '.github/workflows/agent-continuity.yml'
   pull_request:
-    branches: [main]
+    branches: ['**']
     paths:
       - 'AGENTS.md'
       - 'README.md'
