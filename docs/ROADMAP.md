@@ -1,5 +1,14 @@
 # Jarvis GUI CI repair — 2026-12-23
 
+## Latest GUI correctness checkpoint — 4a208d8a
+
+The ChatTopBar response-mode selection is now persisted in `aether_settings/routing_mode`, exported in NOUS settings backups, and restored with legacy-safe defaults. `ChatScreenPolicy` resolves stale `free_only` selections against the current Free-Tier Only switch so turning that switch off cannot silently keep forcing Free Only. The ChatTopBar label uses the effective mode; Speed/Reasoning remain selectable while the Free-Tier Only constraint continues to apply independently. Added pure policy tests for restored Smart/Free Only/Fastest/Reasoning modes, legacy defaults, guest override and Free-Tier Only toggle behavior.
+
+- Code checkpoint: `4a208d8ae40d336988b0c8b831c9b62fcac58bb1` (359 commits ahead / 0 behind parent #210 `09c080aea67ea1e99583a69de0a1eb504e3c67a0`).
+- Previous exact-head run set on `2d42dfd9666a769ed738cdc76ef26907cc2cb06e` is superseded by this source change. Fresh Full/Lite, process-death/no-replay, docs hygiene, continuity and release validation are required on the new head.
+- Validation mirror PR #307 now points to the same commit `4a208d8ae40d336988b0c8b831c9b62fcac58bb1`; it remains validation-only and must never be merged.
+
+
 **PR #283** code checkpoint `aee64abf942190efe88fbe640f17c00bac7ef13d` · parent PR #210 head `09c080aea67ea1e99583a69de0a1eb504e3c67a0`.
 **Status:** missing test import corrected; exact-head Android and child process-death validation running.
 
