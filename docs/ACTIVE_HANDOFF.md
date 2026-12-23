@@ -12,9 +12,11 @@
 
 **AndroidHarness evaluation branch:** `androidharness-evaluation`, based on main `40a2357c6f42c8086fbd89515502a6fa19c1250c`. Agent commit `bab1a72` was reviewed and not accepted as-is because the inserted helper contained literal escaped line endings/quotes and no new regression tests. The helper was corrected in `1573117`; malformed, multiple, oversized, comment-contained and marker-collision tests were added in `a5d5c1e`. The full review is in [ANDROIDHARNESS_PARSER_EVALUATION_2026-12-23.md](ANDROIDHARNESS_PARSER_EVALUATION_2026-12-23.md).
 
-**Scope:** only `WebSearchHelper.kt` and its unit tests plus documentation. Input cap 200,000 characters; O(n) forward scan; literal CDATA; safe-prefix behavior for unclosed sections; UUID-backed placeholders prevent untrusted input collisions. No new dependencies or changes to Build380, Jarvis, model activation, security vault, GUI, signing or release.
+**Scope:** only `WebSearchHelper.kt` and its unit tests plus documentation. Input cap 1,048,576 characters (1 MiB); O(n) forward scan; literal CDATA; safe-prefix behavior for unclosed sections; no sentinel tokens are inserted into user text. No new dependencies or changes to Build380, Jarvis, model activation, security vault, GUI, signing or release.
 
-**Validation:** exact-head Full/Lite tests and lint are pending. No APK/release is claimed. A product PR will be opened only after the documentation checkpoint; no merge until CI and review pass.
+**Follow-up correction:** commit `85eeed38dd6370ec4129f9bf91e3e888d533ec03` segments CDATA before script/style/noscript removal, so literal active-content tokens inside CDATA are no longer stripped. Added regression tests for tokens in CDATA, unclosed raw-text in CDATA followed by legitimate content, mixed comments/CDATA/active content, literal entities, and malformed safe-prefix. The independent review's High finding is addressed in source.
+
+**Validation:** exact-head Full/Lite tests and lint are pending on `85eeed38d`; local Gradle cannot run (Linux AArch64 native-library load failure). No APK/release is claimed. No merge until CI and review pass.
 
 ---
 

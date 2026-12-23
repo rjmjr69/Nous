@@ -37,3 +37,15 @@ The port preserves current-main behavior and adds:
 ## Validation
 
 The two previous AndroidHarness-prototype CI runs failed the existing 8,000-script-block performance test. The selective PR199 parser port is now the candidate implementation. Exact-head Full/Lite tests, lint and CI are pending. No APK or release is approved from this branch.
+
+## Follow-up correction — 2026-12-23
+
+An independent review found a processing-order regression: `script`/`style`/`noscript` stripping ran on the whole HTML before CDATA was segmented, so literal active-content tokens inside CDATA (and unclosed raw-text tokens there) were misinterpreted, dropping or altering legitimate content.
+
+Correction in `85eeed38dd6370ec4129f9bf91e3e888d533ec03`:
+- `htmlToReadableTextWithStatus` now segments CDATA/comments first, then applies `sanitizeOrdinarySegment` (script/style/noscript removal) only to ordinary segments.
+- CDATA payloads remain literal; entity decoding still happens only on ordinary text.
+- Malformed/unclosed CDATA policy unchanged (space + `malformedInput`, safe prefix).
+- Added regression tests: script/style/noscript tokens in CDATA, unclosed script in CDATA followed by legitimate content, mixed comments/CDATA/active content, literal entities, unclosed-CDATA safe-prefix, and a real-vs-CDATA script isolation case.
+- Input limit unchanged at 1,048,576 chars (1 MiB), not 200,000.
+- Local Gradle still cannot run (Linux AArch64 native-library load failure), so Full/Lite tests and compilation remain unverified here; exact-head CI must confirm.

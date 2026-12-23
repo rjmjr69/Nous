@@ -1850,14 +1850,17 @@
     "selective_tests_commit": "8e5ea74e2add5134bb6d6e9eeeafccfae6623f58",
     "documentation_commit": "8f7674c286a76cd47ea55273f6292ce096388a17",
     "pr_number": 306,
-    "status": "ACTIVE_VALIDATION",
+    "status": "CORRECTION_PUSHED_VALIDATION_PENDING",
+    "fix_commit": "85eeed38dd6370ec4129f9bf91e3e888d533ec03",
+    "fix_summary": "Segment CDATA before script/style/noscript removal; add regression tests for tokens inside CDATA, unclosed raw-text in CDATA, mixed input, literal entities, and malformed safe-prefix.",
     "changed_scope": [
       "AetherAI/app/src/main/java/com/aetherai/app/data/WebSearchHelper.kt",
       "AetherAI/app/src/test/java/com/aetherai/app/WebSearchHelperTest.kt"
     ],
-    "tests_added": 18,
-    "validation": "PENDING — exact-head Full/Lite tests, lint and CI required on selective PR199 parser port.",
+    "max_input_chars": 1048576,
+    "tests_added_total": 25,
+    "validation": "PENDING — exact-head Full/Lite tests, lint and CI required on 85eeed38d. Local Gradle unavailable (Linux aarch64 native-library load failure).",
     "archive_extraction": "Deferred — PR199 DocumentExtractor archive bounds and ResearchWorkspace partial-preview UI need separate current-main reconciliation.",
-    "next_action": "Run exact-head Full/Lite tests, lint and CI for selective PR199 parser port; close the AndroidHarness prototype path only after this port passes."
+    "next_action": "Check exact-head CI run for 85eeed38d and the 8,000-script performance guard; merge only if all Full/Lite tests and compilation pass."
   }
 }
