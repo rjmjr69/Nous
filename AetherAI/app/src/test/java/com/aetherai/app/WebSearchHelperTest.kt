@@ -382,7 +382,7 @@ class WebSearchHelperTest {
     }
 
     @Test
-    fun cdataWithActiveContentInsideRawTextElementIsNotRemoved() {
+    fun scriptTokenInsideCdataIsPreservedWhileRealScriptIsRemoved() {
         // CDATA outside script/style/noscript is literal even if its payload looks like them.
         val result = WebSearchHelper.htmlToReadableTextWithStatus(
             "<root><![CDATA[<script>a</script>]]><script>b</script></root>"
