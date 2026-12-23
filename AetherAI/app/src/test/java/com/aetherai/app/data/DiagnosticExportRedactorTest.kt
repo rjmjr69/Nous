@@ -111,6 +111,22 @@ Set-Cookie: refresh=third-secret; HttpOnly
     }
 
     @Test
+    fun redactsVeryLongQuotedCookieAndPasswordValuesWithoutRegexRecursion() {
+        val cookie = "c".repeat(2_000)
+        val password = "p".repeat(2_000)
+        val safe = DiagnosticExportRedactor.redact(
+            """Cookie: "$cookie"; csrf=other-secret
+password="$password"
+{"Cookie":"$cookie","Set-Cookie":"$password"}"""
+        )
+        assertFalse(safe.contains(cookie))
+        assertFalse(safe.contains(password))
+        assertTrue(safe.contains("Cookie: \"[REDACTED]\""))
+        assertTrue(safe.contains("\"Cookie\":\"[REDACTED]\""))
+        assertTrue(safe.contains("\"Set-Cookie\":\"[REDACTED]\""))
+    }
+
+    @Test
     fun enforcesTotalExportLimitAndMarksTruncation() {
         val safe = DiagnosticExportRedactor.redact("x".repeat(200), maxChars = 80)
         assertEquals(80, safe.length)

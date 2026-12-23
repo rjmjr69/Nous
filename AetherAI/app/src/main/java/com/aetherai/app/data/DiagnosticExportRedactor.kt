@@ -15,16 +15,14 @@ object DiagnosticExportRedactor {
         RegexOption.IGNORE_CASE
     )
     private val bearerCredential = Regex("(?i)\\b(Bearer\\s+)[A-Za-z0-9._~+/=-]{8,}")
-    private val authorizationHeader = Regex(
-        """(?im)(["']?\bauthorization["']?\s*:\s*)("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^\r\n]+)"""
-    )
-    private val cookieHeader = Regex(
-        """(?im)(\b(?:cookie|set-cookie)["']?\s*:\s*)("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^\r\n]+)"""
+    // Match only the key and separator here. Values are scanned iteratively below so
+    // long escaped strings cannot trigger catastrophic regex backtracking or stack growth.
+    private val authorizationHeaderKey = Regex("""(?im)(["']?\bauthorization["']?\s*:\s*)""")
+    private val cookieHeaderKey = Regex("""(?im)(\b(?:cookie|set-cookie)["']?\s*:\s*)""")
+    private val credentialAssignmentKey = Regex(
+        """(?im)(["']?(?:api[_-]?key|x-api-key|access[_-]?token|refresh[_-]?token|client[_-]?secret|token|secret|private[_-]?key|session[_-]?id|password|passwd)["']?\s*[:=]\s*)"""
     )
     private val basicCredential = Regex("(?i)\\b(Basic\\s+)[A-Za-z0-9+/=]{8,}")
-    private val credentialAssignment = Regex(
-        "(?i)([\"']?(?:api[_-]?key|x-api-key|access[_-]?token|refresh[_-]?token|client[_-]?secret|token|secret|private[_-]?key|session[_-]?id|password|passwd)[\"']?\\s*[:=]\\s*)(?:\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\])*'|[^\\s,;<>]+)"
-    )
     private val queryCredential = Regex(
         "(?i)([?&](?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|token|password)=)[^&#\\s]+"
     )
@@ -41,32 +39,72 @@ object DiagnosticExportRedactor {
         "(?i)\\b(?:sk-[A-Za-z0-9_-]{16,}|AIza[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|xox[baprs]-[A-Za-z0-9-]{16,})\\b"
     )
 
+    private fun redactKeyedValues(
+        input: String,
+        keyPattern: Regex,
+        consumeUnquotedToLineEnd: Boolean
+    ): String {
+        val matches = keyPattern.findAll(input)
+        val output = StringBuilder(input.length)
+        var cursor = 0
+        for (match in matches) {
+            val keyStart = match.range.first
+            if (keyStart < cursor) continue
+            val keyEnd = match.range.last + 1
+            output.append(input, cursor, keyEnd)
+            var valueStart = keyEnd
+            while (valueStart < input.length && input[valueStart].isWhitespace() &&
+                input[valueStart] != '\r' && input[valueStart] != '\n'
+            ) {
+                valueStart++
+            }
+            output.append(input, keyEnd, valueStart)
+            var valueEnd = valueStart
+            val quote = input.getOrNull(valueStart)
+            if (quote == '"' || quote == '\'') {
+                valueEnd++
+                while (valueEnd < input.length) {
+                    when (input[valueEnd]) {
+                        '\\' -> valueEnd = (valueEnd + 2).coerceAtMost(input.length)
+                        quote -> {
+                            valueEnd++
+                            break
+                        }
+                        '\r', '\n' -> break
+                        else -> valueEnd++
+                    }
+                }
+                output.append(quote).append("[REDACTED]").append(quote)
+            } else {
+                if (consumeUnquotedToLineEnd) {
+                    while (valueEnd < input.length && input[valueEnd] != '\r' && input[valueEnd] != '\n') {
+                        valueEnd++
+                    }
+                } else {
+                    while (valueEnd < input.length && !input[valueEnd].isWhitespace() &&
+                        input[valueEnd] !in charArrayOf(',', ';', '<', '>')
+                    ) {
+                        valueEnd++
+                    }
+                }
+                output.append("[REDACTED]")
+            }
+            cursor = valueEnd
+        }
+        output.append(input, cursor, input.length)
+        return output.toString()
+    }
+
     fun redact(value: String, maxChars: Int = MAX_EXPORT_CHARS): String {
         if (value.isEmpty()) return value
         val safeLimit = maxChars.coerceAtLeast(TRUNCATION_MARKER.length)
         var safe = value
             .replace(pemPrivateKey, "[REDACTED PRIVATE KEY]")
-            .replace(cookieHeader) { match ->
-                val rawValue = match.groupValues[2]
-                val safeValue = when {
-                    rawValue.startsWith('"') && rawValue.endsWith('"') -> "\"[REDACTED]\""
-                    rawValue.startsWith('\'') && rawValue.endsWith('\'') -> "'[REDACTED]'"
-                    else -> "[REDACTED]"
-                }
-                match.groupValues[1] + safeValue
-            }
-            .replace(authorizationHeader) { match ->
-                val rawValue = match.groupValues[2]
-                val safeValue = when {
-                    rawValue.startsWith('"') && rawValue.endsWith('"') -> "\"[REDACTED]\""
-                    rawValue.startsWith('\'') && rawValue.endsWith('\'') -> "'[REDACTED]'"
-                    else -> "[REDACTED]"
-                }
-                match.groupValues[1] + safeValue
-            }
+            .let { redactKeyedValues(it, cookieHeaderKey, consumeUnquotedToLineEnd = true) }
+            .let { redactKeyedValues(it, authorizationHeaderKey, consumeUnquotedToLineEnd = true) }
+            .let { redactKeyedValues(it, credentialAssignmentKey, consumeUnquotedToLineEnd = false) }
             .replace(bearerCredential) { match -> match.groupValues[1] + "[REDACTED]" }
             .replace(basicCredential) { match -> match.groupValues[1] + "[REDACTED]" }
-            .replace(credentialAssignment) { match -> match.groupValues[1] + "[REDACTED]" }
             .replace(queryCredential) { match -> match.groupValues[1] + "[REDACTED]" }
             .replace(privateLocationLine) { match -> match.groupValues[1] + "[REDACTED LOCATION]" }
             .replace(labeledCoordinates, "[REDACTED COORDINATE]")
