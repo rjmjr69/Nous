@@ -480,6 +480,46 @@ class LocalDeviceProviderTest {
     }
 
     @Test
+    fun rejectedMarkerWriteFailureIsReportedAndDoesNotPromoteCandidate() {
+        val directory = createTempDirectory("nous-model-marker-write-failure-").toFile()
+        try {
+            val target = File(directory, "starter.litertlm").apply { writeText("previous-accepted-model") }
+            val staged = File(directory, "starter.litertlm.download").apply { writeBytes(ByteArray(2048) { 2 }) }
+            val marker = File(target.absolutePath + ".activation-rejected").apply {
+                mkdirs()
+                File(this, "blocker").writeText("keep marker path non-replaceable")
+            }
+
+            assertFalse(promoteVerifiedModelFile(staged, target, retainPreviousUntilAcceptance = true))
+            assertEquals("previous-accepted-model", target.readText())
+            assertFalse(File(directory, "starter.litertlm.previous").exists())
+            assertTrue(marker.isDirectory)
+            assertTrue(marker.resolve("blocker").exists())
+            assertTrue(LocalDeviceProvider.isModelActivationAccepted(target).not())
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun markRejectedModelReportsAtomicMarkerPublicationFailure() {
+        val directory = createTempDirectory("nous-model-rejected-marker-failure-").toFile()
+        try {
+            val target = File(directory, "starter.litertlm").apply { writeText("candidate") }
+            val marker = File(target.absolutePath + ".activation-rejected").apply {
+                mkdirs()
+                File(this, "blocker").writeText("block marker replacement")
+            }
+
+            assertFalse(LocalDeviceProvider.markModelActivationRejected(target))
+            assertTrue(marker.isDirectory)
+            assertTrue(marker.resolve("blocker").exists())
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
     fun localModelFileInfoDistinguishesReusedAcceptedStarterFromNewCandidate() {
         val fresh = com.aetherai.app.data.LocalModelFileInfo("fresh.litertlm", "/models/fresh.litertlm", 2048L)
         val reused = com.aetherai.app.data.LocalModelFileInfo(
