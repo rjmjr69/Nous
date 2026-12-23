@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-22T23:33:00Z",
+  "updated_at_utc": "2026-12-23T03:35:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -505,14 +505,12 @@
     }
   },
   "last_completed": {
-    "action": "Repaired continuity-validator import failure and completed PR205 Android Full/Lite artifact verification.",
+    "action": "Closed the Gradle task-output cache experiment as inconclusive after two same-input runs showed identical cache hits but highly variable end-to-end times.",
     "evidence": [
-      "PR205 Android CI 49699616243 passed Full/Lite tests, Lint, APK assembly, CycloneDX SBOM and OSV scan. Linux 49699616218 and Windows 49699616260 bootstrap tests passed; docs/continuity passed; process-death 49699616290 remains active.",
-      "PR205 merge-ref source commit e49138fcd9c923a18cf43f834628e50dfbb5f4f1 has parents main 4426258 and PR head 9fd3771. The artifacts are debug-only, versionName 1.10.324/versionCode378, not Build379.",
-      "Full APK 49,988,742 bytes SHA-256 f47a51a1c9aeb155fb9e1acb1108f95cfd7c2b14d8c09d8994b5c11f7f9c30f3; Lite APK 28,936,332 bytes SHA-256 ccfc0c2b45fd0a74bdcde6b8a6a8c9e50b3d2b9a7e24c3a6a6e1c8b2b9a1d7a5. Their ZIP entry payloads match the Build378 APKs; whole-file hashes differ because signing/ZIP metadata differs.",
-      "SBOM contains 296 components; OSV scan result is empty. Gradle diagnostics contain 557 warning lines, mainly AGP/plugin deprecations; these need a tracked toolchain follow-up.",
-      "PR204 process-death/no-replay 49699092336 passed; Android Full/Lite 49699092316 remains active.",
-      "Main docs hygiene 49701433442 and recovery snapshot 49701433434 passed; Android CI and continuity failed because timezone was not imported in the new timestamp validator. Import corrected in this commit."
+      "51207214678: 9m43s, 21 FROM-CACHE",
+      "51209220325: 16m06s, 21 FROM-CACHE",
+      "Both: 174 actionable tasks (153 executed, 21 from cache), 9 UP-TO-DATE, 8 NO-SOURCE",
+      "PR #305 closed without merge; org.gradle.parallel=false and worker count unchanged"
     ]
   },
   "mainline_validation": {
@@ -610,7 +608,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "Continue monitoring #204 Full/Lite 49672683674 and #205 Full/Lite 49680568060 plus process-death 49680568023; inspect reports/artifacts when complete. Reconcile docs-only main commits into candidates without overwriting code, then rerun exact-head gates. Resolve Gradle 9.9.4/Kotlin 2.4.21 compatibility. Reconcile PR199 bounded ZIP/parser changes and PR203 provider attribution/UI minimally against main; obtain exact-head CI. Keep legacy PRs Draft until replacements merge. Sync Dropbox after current GitHub state.",
+  "next": "PR #305 task-output cache experiment closed as inconclusive. PR #301 dependency cache restores without dependency downloads but has no controlled speedup proof; leave draft pending owner integration decision. Continue active product work on PRs #280/#283 and parser PR #306.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -1766,11 +1764,8 @@
     "approvals_current_candidates": 0
   },
   "latest_owner_update": {
-    "date": "2026-12-17",
-    "pr": 212,
-    "branch_head": "updated_by_followup_commit",
-    "summary": "## 2026-12-17 AppFunctions privilege probe correction  Commits `0ca66165f2e3d21c8a40882e0731cabe19990adb` and `e59cea9474ba76c61533a14e022b8702a765fca4` correct the diagnostic so a held assistant role plus `EXECUTE_APP_FUNCTIONS_SYSTEM` is not falsely reported as lacking cross-app invocation privilege. Runtime availability is based on `AppFunctionManager.getInstance(appContext)` rather than AndroidX class presence alone; system privilege still does not bypass NOUS host-adapter or owner-authorization gates. Exact-head Android and process-death checks are pending; Docs and continuity passed.",
-    "exact_head_validation": "pending"
+    "observed_at_utc": "2026-12-23T03:35:00Z",
+    "instruction": "Owner requested no idle open branches. Complete experiments with evidence, close inconclusive experiments without merging, and keep product work moving."
   },
   "latest_observed_main_sha": "7620309b892801d5dce76bdd8e264dc3afe0a248",
   "handset_compatibility_research": {
@@ -1840,5 +1835,60 @@
       "summary": "Adds pinned Gradle setup-gradle v4.4.2 cache action to Android CI; preserves all tasks and gates. Measure cold/warm cache timings before any job split.",
       "next_action": "Check exact-head PR 301 workflow runs and timings; validate Gradle cache hit/miss and all Full/Lite tests, lint, R8, APK, SBOM and OSV steps. Do not merge before independent review."
     }
-  ]
+  ],
+  "gradle_task_cache_experiment": {
+    "pr": 305,
+    "branch": "experiment/gradle-task-cache-20261223",
+    "source_head": "23e28f112249fdb346b09c6c87852614e274120f",
+    "documentation_checkpoint": "eca86d7747eff81881d7c90b3ae8aa607e6f777a",
+    "status": "CLOSED_INCONCLUSIVE_NO_MERGE",
+    "task_cache_enabled": true,
+    "parallelism": "org.gradle.parallel=false; --max-workers=2 unchanged",
+    "runs": [
+      {
+        "id": "51207214678",
+        "job_id": "158164618430",
+        "duration": "9m43s",
+        "cache_restored": true,
+        "restore_indicators": 12,
+        "actionable_tasks": 174,
+        "executed": 153,
+        "from_cache": 21,
+        "up_to_date": 9,
+        "no_source": 8,
+        "conclusion": "success"
+      },
+      {
+        "id": "51209220325",
+        "job_id": "158171347129",
+        "duration": "16m06s",
+        "cache_restored": true,
+        "restore_indicators": 12,
+        "actionable_tasks": 174,
+        "executed": 153,
+        "from_cache": 21,
+        "up_to_date": 9,
+        "no_source": 8,
+        "conclusion": "success"
+      }
+    ],
+    "prior_dependency_cache_only_runs": [
+      {
+        "id": "51198444824",
+        "duration": "12m26s",
+        "from_cache": 0,
+        "up_to_date": 9,
+        "cache_restored": true
+      },
+      {
+        "id": "51198412112",
+        "duration": "15m23s",
+        "from_cache": 0,
+        "up_to_date": 9,
+        "cache_restored": true
+      }
+    ],
+    "conclusion": "Two task-cache runs both had 21 FROM-CACHE hits, but elapsed time varied from 9m43s to 16m06s (second was 6m23s slower). Runner load is uncontrolled; this neither proves regression nor repeatable end-to-end speedup. Do not merge or carry org.gradle.caching=true into product builds on this evidence.",
+    "next_action": "Experiment concluded and PR #305 closed without merge. If revisited, require a controlled matched-run protocol with stable runner conditions; do not open another experimental branch until the protocol is ready."
+  }
 }
