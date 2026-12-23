@@ -23,6 +23,37 @@ import java.io.File
 import java.util.concurrent.Executors
 import kotlin.coroutines.EmptyCoroutineContext
 
+/** Narrow native boundary so the production lifecycle can be exercised with deterministic fakes. */
+internal interface LocalEngineNativeConversation {
+    fun sendMessageAsync(promptText: String): Flow<Any>
+    fun cancelProcess()
+    fun close()
+}
+
+internal interface LocalEngineNativeEngine {
+    fun initialize()
+    fun createConversation(config: ConversationConfig): LocalEngineNativeConversation
+    fun close()
+}
+
+internal fun interface LocalEngineNativeEngineFactory {
+    fun create(config: EngineConfig): LocalEngineNativeEngine
+}
+
+private class LiteRtLocalEngineNativeEngine(config: EngineConfig) : LocalEngineNativeEngine {
+    private val engine = Engine(config)
+    override fun initialize() = engine.initialize()
+    override fun createConversation(config: ConversationConfig): LocalEngineNativeConversation {
+        val conversation = engine.createConversation(config)
+        return object : LocalEngineNativeConversation {
+            override fun sendMessageAsync(promptText: String): Flow<Any> = conversation.sendMessageAsync(promptText)
+            override fun cancelProcess() = conversation.cancelProcess()
+            override fun close() = conversation.close()
+        }
+    }
+    override fun close() = engine.close()
+}
+
 /**
  * Owns the Full flavor's LiteRT-LM engine on one dedicated thread.
  *
@@ -38,14 +69,14 @@ object LocalEngineHolder {
         val modelPath: String,
         val requestedMode: LocalAcceleratorMode,
         override val activeBackendLabel: String,
-        val engine: Engine,
+        val engine: LocalEngineNativeEngine,
         val ownerDispatcher: kotlinx.coroutines.ExecutorCoroutineDispatcher
     ) : LocalInferenceSession {
         // Only one LiteRT-LM Conversation may use this Engine at a time. Without
         // serialization, concurrent collectors can overwrite activeConversation and
         // unload could close the Engine while the other native stream is still active.
         private val streamMutex = Mutex()
-        var activeConversation: Conversation? = null
+        var activeConversation: LocalEngineNativeConversation? = null
             private set
         var closing: Boolean = false
             private set
@@ -119,7 +150,7 @@ object LocalEngineHolder {
         }
 
         /** Must be called on ownerDispatcher; never silently treat native cancel failure as success. */
-        private fun cancelActiveConversation(conversation: Conversation): Throwable? {
+        private fun cancelActiveConversation(conversation: LocalEngineNativeConversation): Throwable? {
             if (cancellationAttempted) return cleanupFailure
             cancellationAttempted = true
             return try {
@@ -161,6 +192,9 @@ object LocalEngineHolder {
     }
     private val ownerDispatcher = executor.asCoroutineDispatcher()
     private val mutex = Mutex()
+    private val defaultNativeEngineFactory = LocalEngineNativeEngineFactory { config -> LiteRtLocalEngineNativeEngine(config) }
+    @Volatile internal var nativeEngineFactory: LocalEngineNativeEngineFactory = defaultNativeEngineFactory
+    @Volatile internal var afterPublicationForTest: (suspend () -> Unit)? = null
     @Volatile private var cached: ActiveSession? = null
     @Volatile private var closingSession: ActiveSession? = null
     @Volatile private var unloadRequestedPath: String? = null
@@ -226,7 +260,7 @@ object LocalEngineHolder {
         var newlyPublished: ActiveSession? = null
         try {
             return withContext(ownerDispatcher) {
-                mutex.withLock {
+                val session = mutex.withLock {
             // An unload clears cached immediately, but its active Conversation may still
             // be unwinding. Never initialize a replacement until that close has finished.
             closingSession?.let { closing ->
@@ -265,7 +299,7 @@ object LocalEngineHolder {
                 var engine: Engine? = null
                 var initialized = false
                 try {
-                    engine = Engine(
+                    engine = nativeEngineFactory.create(
                         EngineConfig(
                             // Respect each model artifact's declared KV-cache metadata; do not apply a global maxNumTokens override.
                             modelPath = modelPath,
@@ -291,6 +325,10 @@ object LocalEngineHolder {
                     // Re-check cancellation before trying another backend so cancellation is
                     // never converted into a provider failure or a second native init attempt.
                     currentCoroutineContext().ensureActive()
+                    // initialize() is blocking and may throw after its caller was cancelled.
+                    // Re-check cancellation before trying another backend so cancellation is
+                    // never converted into a provider failure or a second native init attempt.
+                    currentCoroutineContext().ensureActive()
                     // LiteRT-LM documents that an Engine whose initialize() threw must not
                     // be closed; retain the failure and move to the next backend candidate.
                     lastError = error
@@ -305,6 +343,8 @@ object LocalEngineHolder {
                 )
             }
             }
+                if (session === newlyPublished) afterPublicationForTest?.invoke()
+                session
         } catch (error: CancellationException) {
             val orphan = newlyPublished
             if (orphan != null) {
