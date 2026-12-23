@@ -7377,8 +7377,16 @@ private fun NousApp(
                         exportTarget = chat.title to loaded
                     },
                     onDelete = { id ->
-                        runCatching { store.delete(id) }.onFailure { error = it.message ?: "Conversation could not be deleted." }
-                        if (id == conversationId && store.lastReadError == null) { messages.clear(); pendingImages = emptyList(); conversationId = store.newId() }
+                        val deleteSucceeded = runCatching { store.delete(id) }
+                            .onFailure { error = it.message ?: "Conversation could not be deleted." }
+                            .getOrDefault(false)
+                        if (deleteSucceeded && id == conversationId) {
+                            messages.clear()
+                            pendingImages = emptyList()
+                            conversationId = store.newId()
+                        } else if (!deleteSucceeded && error.isNullOrBlank()) {
+                            error = "Conversation was not deleted; the active transcript was preserved."
+                        }
                         chats = store.list()
                         if (store.lastReadError != null) error = store.lastReadError
                     }
