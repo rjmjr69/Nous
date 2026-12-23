@@ -11,4 +11,14 @@ object ChatScreenPolicy {
  }
  fun sharedScaleForMessage(sharedScale:Float,isFromUser:Boolean):Float =
   if(isFromUser) 1f else normalizeResponseTextScale(sharedScale)
+ fun normalizeRoutingMode(mode:String):String = when(mode) {
+  "free_only", "speed", "reasoning" -> mode
+  else -> "auto"
+ }
+ fun routingModeLabel(mode:String):String = when(normalizeRoutingMode(mode)) {
+  "free_only" -> "Free Only"
+  "speed" -> "Fastest"
+  "reasoning" -> "Reasoning"
+  else -> "Smart"
+ }
 }
