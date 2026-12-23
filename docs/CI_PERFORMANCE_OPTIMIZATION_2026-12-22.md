@@ -36,3 +36,10 @@ Add the pinned Gradle-maintained `gradle/actions/setup-gradle@017a9effdb900e5b5b
 - GitHub dependency caching: https://docs.github.com/en/actions/concepts/workflows-and-actions/dependency-caching
 - Gradle setup-gradle documentation: https://github.com/gradle/actions/blob/main/docs/setup-gradle.md
 - GitHub's pinned Gradle action example: https://github.com/github/docs/blob/main/content/actions/tutorials/build-and-test-code/java-with-gradle.md
+
+## Gradle cache experiments — final disposition (2026-12-23)
+
+- PR #301 dependency/User Home cache: exact-head CI passed twice. Gradle durations 12m26s and 15m23s; both restored the cache, logged 12 cache-restore indicators, 201 tasks observed, 9 UP-TO-DATE, 0 FROM-CACHE and no dependency downloads. This proves dependency-cache restoration, not a controlled end-to-end speedup.
+- PR #305 task-output cache: two same-input runs passed all Android gates. First: 9m43s; second: 16m06s. Both restored the cache and produced 174 actionable tasks (153 executed, 21 FROM-CACHE), 9 UP-TO-DATE and 8 NO-SOURCE. The second run was 6m23s slower despite identical cache-hit counts.
+- **Conclusion:** no repeatable end-to-end speedup is proven. PR #305 is closed as inconclusive and not merged. Do not claim a percentage improvement or enable task-output cache in product configuration on these samples. PR #301 remains a draft pending owner decision on whether dependency-cache restoration alone is worth integrating for reduced network downloads/reproducibility.
+- Keep Gradle parallelism and worker limits unchanged until a controlled matched-run experiment justifies a change.
