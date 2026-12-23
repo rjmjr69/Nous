@@ -92,8 +92,7 @@ internal object FreeAiDeviceAuthorization {
         while (System.nanoTime() < deadline) {
             val remainingNanos = deadline - System.nanoTime()
             if (remainingNanos <= 0L) break
-            val waitMillis = minOf(TimeUnit.SECONDS.toMillis(interval), TimeUnit.NANOSECONDS.toMillis(remainingNanos).coerceAtLeast(1L))
-            delay(waitMillis)
+            delay(pollDelayMillis(interval, remainingNanos))
             if (System.nanoTime() >= deadline) break
             val payload = JSONObject().put("device_code", session.deviceCode)
             val request = Request.Builder()
@@ -107,7 +106,7 @@ internal object FreeAiDeviceAuthorization {
                 val error = json?.optString("error").orEmpty()
                 when (parsePollDecision(response.code, error, json?.optString("access_token").orEmpty())) {
                     PollDecision.PENDING -> Unit
-                    PollDecision.SLOW_DOWN -> interval = (interval + 5L).coerceAtMost(MAX_POLL_INTERVAL_SECONDS)
+                    PollDecision.SLOW_DOWN -> interval = nextPollIntervalSeconds(interval)
                     PollDecision.DENIED -> throw IOException("FreeAI authorization was denied.")
                     PollDecision.EXPIRED -> throw IOException("FreeAI authorization expired. Please try again.")
                     PollDecision.AUTHORIZED -> {
@@ -148,11 +147,25 @@ internal object FreeAiDeviceAuthorization {
         }
     }
 
-    private fun readBoundedBody(body: ResponseBody?): String {
+    internal fun boundedPollIntervalSeconds(serverIntervalSeconds: Long): Long =
+        serverIntervalSeconds.coerceIn(1L, MAX_POLL_INTERVAL_SECONDS)
+
+    internal fun nextPollIntervalSeconds(currentIntervalSeconds: Long): Long =
+        (boundedPollIntervalSeconds(currentIntervalSeconds) + 5L).coerceAtMost(MAX_POLL_INTERVAL_SECONDS)
+
+    internal fun pollDelayMillis(intervalSeconds: Long, remainingNanos: Long): Long {
+        if (remainingNanos <= 0L) return 0L
+        return minOf(
+            TimeUnit.SECONDS.toMillis(boundedPollIntervalSeconds(intervalSeconds)),
+            TimeUnit.NANOSECONDS.toMillis(remainingNanos).coerceAtLeast(1L)
+        )
+    }
+
+    internal fun readBoundedBody(body: ResponseBody?, maxBytes: Int = MAX_RESPONSE_BODY_BYTES): String {
         if (body == null) return ""
         body.source().use { source ->
-            source.request(MAX_RESPONSE_BODY_BYTES.toLong() + 1L)
-            if (source.buffer.size > MAX_RESPONSE_BODY_BYTES) {
+            source.request(maxBytes.toLong() + 1L)
+            if (source.buffer.size > maxBytes) {
                 throw IOException("FreeAI returned an oversized authorization response.")
             }
             return source.readUtf8()
