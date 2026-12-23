@@ -1,3 +1,9 @@
+## 2026-12-23 — imported conversation UUIDs canonicalized
+
+PR #280 now normalizes imported UUIDs (trim + Locale.ROOT lowercase), checks index/allocation/tombstone collisions case-insensitively, and respects the owner-data gate before index reads. A regression covers uppercase/whitespace input and duplicate canonical IDs. Source/test checkpoint: `a7b0f8c894b628b045e935e6482cdff1f28dd64c`. Prior CI on `1e464fade4223ec260fa0616d83a7ca1c3b3b59b` is superseded; fresh exact-head validation is required.
+
+---
+
 ## 2026-12-23 — Build395 duplicate-fixture allocation correction
 
 The first post-restore-fix CI run failed one Full test because the existing duplicate fixture attempted to save a random UUID without calling `newId()`. The new store guard correctly rejected the unallocated ID; the test's restore count was therefore wrong. The fixture now explicitly reserves the duplicate UUID before saving it (test-only commit `094c6aafc198fdcc7a535a5265fc72620e17eba1`). The new tombstoned backup-restore regression passed in that run. Docs hygiene, continuity and release identity passed; process-death remains in progress. Fresh exact-head validation is required.
