@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T22:18:00Z",
+  "updated_at_utc": "2026-12-23T22:20:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -664,7 +664,7 @@
     {
       "pr": 280,
       "branch": "fix/build395-review-findings",
-      "head": "181e7da51fc39c0b43c7f6b7a023646ecf681e49",
+      "head": "f83cee1aa13b1cd71317337ec2f036efa30bb9b3",
       "base_sha": "40a2357c6f42c8086c9c8392bc7f5205c3eccd35",
       "ahead_behind": {
         "ahead": 519,
@@ -676,37 +676,48 @@
           "name": "Android Full/Lite",
           "status": "success",
           "head_sha": "f83cee1aa13b1cd71317337ec2f036efa30bb9b3",
-          "run_id": "51444663711"
+          "run_id": "51444663711",
+          "job_id": "158970634887"
         },
         {
-          "name": "Process-death",
+          "name": "Process-death/no-replay",
           "status": "success",
           "head_sha": "f83cee1aa13b1cd71317337ec2f036efa30bb9b3",
-          "run_id": "51444663701"
+          "run_id": "51444663701",
+          "job_id": "158970634270"
         },
         {
           "name": "Docs hygiene",
           "status": "success",
+          "head_sha": "f83cee1aa13b1cd71317337ec2f036efa30bb9b3",
           "run_id": "51444663681"
         },
         {
-          "name": "Continuity",
+          "name": "Agent Continuity",
           "status": "success",
+          "head_sha": "f83cee1aa13b1cd71317337ec2f036efa30bb9b3",
           "run_id": "51444663639"
         },
         {
           "name": "Release validation",
           "status": "success",
+          "head_sha": "f83cee1aa13b1cd71317337ec2f036efa30bb9b3",
           "run_id": "51444663679"
+        },
+        {
+          "name": "Independent review",
+          "status": "pending",
+          "head_sha": "f83cee1aa13b1cd71317337ec2f036efa30bb9b3"
         }
       ],
       "owner_gates": [
-        "Do not merge #280 directly to main; selectively port unique validated changes into #210.",
-        "Fresh independent review of current source checkpoint required.",
-        "Protect Build380/381 and owner signing; no owner-device acceptance claim."
+        "Fresh independent review required.",
+        "DEBUG_TEST_ONLY APKs are not release signed.",
+        "Do not merge #280 wholesale; selectively port missing improvements into #210."
       ],
-      "next": "Android Full/Lite run 51444663711 remains in progress; process-death passed. Inspect Full/Lite results/artifacts and review findings before selective parent integration.",
-      "code_head": "f83cee1aa13b1cd71317337ec2f036efa30bb9b3"
+      "next": "Port diagnostic redactor hardening and relevant tests/docs after review.",
+      "code_head": "f83cee1aa13b1cd71317337ec2f036efa30bb9b3",
+      "documentation_head": "181e7da51fc39c0b43c7f6b7a023646ecf681e49"
     },
     {
       "pr": 283,
@@ -722,36 +733,45 @@
         {
           "name": "Android Full/Lite",
           "status": "in_progress",
+          "head_sha": "72ab7567284d49b92abeca9f4668f6ac689d54dc",
           "run_id": "51449924217"
         },
         {
-          "name": "Process-death",
+          "name": "Process-death/no-replay",
           "status": "in_progress",
+          "head_sha": "72ab7567284d49b92abeca9f4668f6ac689d54dc",
           "run_id": "51449924222"
         },
         {
-          "name": "Continuity",
+          "name": "Docs hygiene",
+          "status": "pending",
+          "head_sha": "72ab7567284d49b92abeca9f4668f6ac689d54dc"
+        },
+        {
+          "name": "Agent Continuity",
           "status": "queued",
+          "head_sha": "72ab7567284d49b92abeca9f4668f6ac689d54dc",
           "run_id": "51449924228"
         },
         {
           "name": "Release validation",
           "status": "pending",
+          "head_sha": "72ab7567284d49b92abeca9f4668f6ac689d54dc",
           "run_id": "51449924256"
         }
       ],
       "owner_gates": [
-        "PR #210 is the integration parent; merge/sync parent d09f into #283 after current exact-head checks, then rerun all gates on the reconciled child.",
-        "PR #307 is validation-only and DO NOT MERGE.",
-        "Preserve Build380 signing and owner-device acceptance boundaries."
+        "Parent #210 is integration parent; sync only after exact checks.",
+        "PR #307 validation mirror must not be merged.",
+        "Protect Build380/381."
       ],
-      "next": "Finish exact-head Android/process-death on 4ee5460. Then merge parent #210 d09f into the GUI branch and resolve any source conflicts, retaining the ChatTopBar fix and routing-mode persistence; request fresh review on reconciled head.",
-      "code_head": "4ee54604e3826d61cffd930f0531a95eb39d503d"
+      "next": "Verify current Android/process-death runs; sync parent 31c after parent gates.",
+      "code_head": "72ab7567284d49b92abeca9f4668f6ac689d54dc"
     },
     {
       "pr": 306,
       "branch": "androidharness-evaluation",
-      "head": "269a8ebec61ec87aba8c5a65cd280515603eee74",
+      "head": "2eb875ff1dd2c64c54dc685b03ab7e4968aad6f9",
       "base_sha": "40a2357c6f42c8086c9c8392bc7f5205c3eccd35",
       "ahead_behind": {
         "ahead": 39,
@@ -763,25 +783,35 @@
           "name": "Android Full/Lite",
           "status": "success",
           "head_sha": "2eb875ff1dd2c64c54dc685b03ab7e4968aad6f9",
-          "run_id": "51444240614"
+          "run_id": "51444240614",
+          "job_id": "158969218789"
         },
         {
           "name": "Docs hygiene",
           "status": "success",
+          "head_sha": "2eb875ff1dd2c64c54dc685b03ab7e4968aad6f9",
           "run_id": "51444240601"
         },
         {
-          "name": "Continuity",
+          "name": "Agent Continuity",
           "status": "success",
+          "head_sha": "2eb875ff1dd2c64c54dc685b03ab7e4968aad6f9",
           "run_id": "51444240706"
+        },
+        {
+          "name": "Independent review",
+          "status": "pending",
+          "head_sha": "2eb875ff1dd2c64c54dc685b03ab7e4968aad6f9"
         }
       ],
       "owner_gates": [
-        "Exact-head Full/Lite, lint, R8/APK size, SBOM/OSV and parser stress tests must pass.",
-        "Fresh independent parser/attachment review required.",
-        "Integrate parser-only source/test/docs changes into #210 after review."
+        "Fresh independent review required.",
+        "Integrate parser-only changes into #210 after review.",
+        "Debug APK artifacts retain Build378 metadata and are not owner-signed."
       ],
-      "next": "Poll parser Android run 51444240614; inspect test timing, diagnostics and artifacts. Do not integrate until review and CI pass."
+      "next": "Review parser/attachment changes then selectively integrate into #210.",
+      "documentation_head": "269a8ebec61ec87aba8c5a65cd280515603eee74",
+      "code_head": "2eb875ff1dd2c64c54dc685b03ab7e4968aad6f9"
     },
     {
       "pr": 307,
@@ -797,7 +827,7 @@
       "owner_gates": [
         "DO NOT MERGE; validation-only mirror."
       ],
-      "next": "Keep ref equal to PR #283 head; never merge."
+      "next": "Keep synchronized with PR #283 only."
     },
     {
       "pr": 210,
