@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T02:10:00.000Z",
+  "updated_at_utc": "2026-12-23T02:25:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -41,40 +41,40 @@
     "branch": "fix/build395-review-findings",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
-    "code_repair_sha": "855f0eb4f0259912e4a8bbcd56e0cc8a21c6143a",
-    "documentation_checkpoint_before_ledger_commit": "ec15e86ac13f79941c1ab57541855686a780e343",
+    "code_repair_sha": "5375af16859c99f9e963e2f8e85f7899911459db",
+    "documentation_checkpoint_before_ledger_commit": "e48f29fa1a8c30d2ff763b486ca2f87fecf16470",
     "status": "BLOCKED",
     "purpose": "Consolidated Build395 candidate: retryable first-run model setup and accepted-model rollback plus security, OAuth, updater, cancellation, trace, FreeAI provenance, GUI and review remediations.",
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV",
         "status": "unverified",
-        "head_sha": "855f0eb4f0259912e4a8bbcd56e0cc8a21c6143a"
+        "head_sha": "5375af16859c99f9e963e2f8e85f7899911459db"
       },
       {
         "name": "Process-death/no-replay and model-promotion recovery",
         "status": "unverified",
-        "head_sha": "855f0eb4f0259912e4a8bbcd56e0cc8a21c6143a"
+        "head_sha": "5375af16859c99f9e963e2f8e85f7899911459db"
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "head_sha": "855f0eb4f0259912e4a8bbcd56e0cc8a21c6143a"
+        "head_sha": "5375af16859c99f9e963e2f8e85f7899911459db"
       },
       {
         "name": "Agent continuity",
         "status": "unverified",
-        "head_sha": "855f0eb4f0259912e4a8bbcd56e0cc8a21c6143a"
+        "head_sha": "5375af16859c99f9e963e2f8e85f7899911459db"
       },
       {
         "name": "Release workflow identity validation",
         "status": "unverified",
-        "head_sha": "855f0eb4f0259912e4a8bbcd56e0cc8a21c6143a"
+        "head_sha": "5375af16859c99f9e963e2f8e85f7899911459db"
       },
       {
         "name": "Independent review",
         "status": "unverified",
-        "head_sha": "855f0eb4f0259912e4a8bbcd56e0cc8a21c6143a"
+        "head_sha": "5375af16859c99f9e963e2f8e85f7899911459db"
       }
     ],
     "owner_gates": [
@@ -86,9 +86,9 @@
       "Do not claim validation from checks run before the exact-candidate smoke-test correction.",
       "PR #280 must not merge directly to main as a standalone candidate; wait for PR #210 Build380/Jarvis exact-head validation and independent review, then port/rebase selectively into that approved integration path."
     ],
-    "next_action": "Run fresh exact-head validation after the deletion-tombstone code/test and documentation checkpoint: Full/Lite unit tests, lint, R8, APK assembly/size, process-death/no-replay, docs hygiene, continuity and release-workflow identity. Reconcile validation mirror #304 to this exact product head. Keep PR #280 blocked from standalone main merge; PR #210 integration and independent approval remain mandatory.",
-    "code_head_before_ledger_commit": "855f0eb4f0259912e4a8bbcd56e0cc8a21c6143a",
-    "head_sha": "855f0eb4f0259912e4a8bbcd56e0cc8a21c6143a",
+    "next_action": "Sync the validation mirror #304 to the final source and ledger checkpoint. Run fresh exact-head Full/Lite unit tests, lint, R8, APK assembly/size, process-death/no-replay, docs hygiene, continuity and release workflow identity. Review the BackupRestoreReportTest explicit restore regression and deleted-ID remapping. Preserve the PR #210 integration prerequisite; no standalone merge.",
+    "code_head_before_ledger_commit": "5375af16859c99f9e963e2f8e85f7899911459db",
+    "head_sha": "5375af16859c99f9e963e2f8e85f7899911459db",
     "ahead_behind": {
       "ahead": 360,
       "behind": 0
@@ -552,14 +552,11 @@
     }
   },
   "last_completed": {
-    "action": "Repaired continuity-validator import failure and completed PR205 Android Full/Lite artifact verification.",
+    "action": "Committed tombstone-safe explicit backup restore compatibility repair and regression coverage on PR #280.",
     "evidence": [
-      "PR205 Android CI 49699616243 passed Full/Lite tests, Lint, APK assembly, CycloneDX SBOM and OSV scan. Linux 49699616218 and Windows 49699616260 bootstrap tests passed; docs/continuity passed; process-death 49699616290 remains active.",
-      "PR205 merge-ref source commit e49138fcd9c923a18cf43f834628e50dfbb5f4f1 has parents main 4426258 and PR head 9fd3771. The artifacts are debug-only, versionName 1.10.324/versionCode378, not Build379.",
-      "Full APK 49,988,742 bytes SHA-256 f47a51a1c9aeb155fb9e1acb1108f95cfd7c2b14d8c09d8994b5c11f7f9c30f3; Lite APK 28,936,332 bytes SHA-256 ccfc0c2b45fd0a74bdcde6b8a6a8c9e50b3d2b9a7e24c3a6a6e1c8b2b9a1d7a5. Their ZIP entry payloads match the Build378 APKs; whole-file hashes differ because signing/ZIP metadata differs.",
-      "SBOM contains 296 components; OSV scan result is empty. Gradle diagnostics contain 557 warning lines, mainly AGP/plugin deprecations; these need a tracked toolchain follow-up.",
-      "PR204 process-death/no-replay 49699092336 passed; Android Full/Lite 49699092316 remains active.",
-      "Main docs hygiene 49701433442 and recovery snapshot 49701433434 passed; Android CI and continuity failed because timezone was not imported in the new timestamp validator. Import corrected in this commit."
+      "5375af16859c99f9e963e2f8e85f7899911459db",
+      "fb6cc7c7c5820932606a1c841e8fe974549bacf5",
+      "e48f29fa1a8c30d2ff763b486ca2f87fecf16470"
     ]
   },
   "mainline_validation": {
@@ -657,7 +654,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "Run fresh exact-head validation for PR #280 after deletion-tombstone repair and documentation. In parallel, continue targeted Jarvis GUI refinements on PR #283. Do not merge PR #280 directly to main; PR #210 integration prerequisite and independent approval remain.",
+  "next": "Sync the validation mirror #304 to the final source and ledger checkpoint. Run fresh exact-head Full/Lite unit tests, lint, R8, APK assembly/size, process-death/no-replay, docs hygiene, continuity and release workflow identity. Review the BackupRestoreReportTest explicit restore regression and deleted-ID remapping. Preserve the PR #210 integration prerequisite; no standalone merge. Continue targeted Jarvis GUI refinements on PR #283 in parallel.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -1852,8 +1849,8 @@
     "approvals_current_candidates": 0
   },
   "latest_owner_update": {
-    "observed_at_utc": "2026-12-23T02:10:00.000Z",
-    "instruction": "Owner directed: continue working independently; do not sit idle waiting for another agent's usage reset. Finish existing branches and report verified milestones.",
+    "observed_at_utc": "2026-12-23T02:25:00Z",
+    "instruction": "Owner: keep working independently; do not wait idle for another agent. Update other agents' next-task instructions and report material milestones.",
     "priority": "Finish consolidated Build395 candidate PR #280, validate exact final head, obtain independent approval, merge without bypassing protection, then reconcile remaining branches against updated main.",
     "protected_build": "Build380",
     "main_merge_policy": "No branch-protection bypass; require exact-head checks and review approval."
@@ -2231,8 +2228,8 @@
   "build395_review_remediation": {
     "pr": 280,
     "branch": "fix/build395-review-findings",
-    "source_head_before_ledger": "855f0eb4f0259912e4a8bbcd56e0cc8a21c6143a",
-    "documentation_checkpoint": "ec15e86ac13f79941c1ab57541855686a780e343",
+    "source_head_before_ledger": "5375af16859c99f9e963e2f8e85f7899911459db",
+    "documentation_checkpoint": "e48f29fa1a8c30d2ff763b486ca2f87fecf16470",
     "findings_addressed": [
       "Explicit host-authored runtime-context marker prevents retained assistant replies from being injected as trusted Gemini Nano runtime context.",
       "Activation markers are written through synced temporary files and atomic same-directory rename.",
@@ -2240,7 +2237,8 @@
       "Downloader distinguishes reused accepted starter model from new pending candidate; reused accepted model is not rejected by repeated smoke/owner-session failure.",
       "Code export cache write failures are handled, partial files cleaned and cancellation rethrown after non-cancellable cleanup.",
       "External GUI review brief prohibits screenshots under existing privacy policy.",
-      "Deleted-conversation resurrection: only indexed IDs or IDs issued by newId() may be saved; process-lifetime tombstones block stale saves, loads, list results, searches and renames after deletion."
+      "Deleted-conversation resurrection: only indexed IDs or IDs issued by newId() may be saved; process-lifetime tombstones block stale saves, loads, list results, searches and renames after deletion.",
+      "Explicit backup restore now reserves a valid imported UUID only if not indexed, allocated or tombstoned; deleted UUIDs are remapped to a new ID rather than resurrected."
     ],
     "changed_files": [
       "AetherAI/app/src/main/java/com/aetherai/app/data/ChatMessage.kt",
@@ -2251,15 +2249,18 @@
       "AetherAI/app/src/test/java/com/aetherai/app/LocalDeviceProviderTest.kt",
       "docs/FREEAI_NOUS_GUI_BUILDER_AGENT.md",
       "AetherAI/app/src/main/java/com/aetherai/app/ConversationStore.kt",
-      "AetherAI/app/src/test/java/com/aetherai/app/ConversationStoreTest.kt"
+      "AetherAI/app/src/test/java/com/aetherai/app/ConversationStoreTest.kt",
+      "AetherAI/app/src/main/java/com/aetherai/app/SecureKeyVault.kt",
+      "AetherAI/app/src/test/java/com/aetherai/app/BackupRestoreReportTest.kt",
+      "AetherAI/BUILD395_CHANGELOG.md"
     ],
-    "validation": "The deleted-conversation tombstone repair and regression tests are committed at code/test checkpoint 855f0eb4f0259912e4a8bbcd56e0cc8a21c6143a. Earlier Actions runs from intermediate repair commits are superseded. Fresh exact-head Full/Lite, lint, R8/APK assembly/size, process-death/no-replay, docs hygiene, continuity and release identity are pending.",
+    "validation": "Run 51222330011 on the earlier tombstone-only code checkpoint 176751e9149fbb90dc6389c1ab9a16723b9017ae: 994 Full tests, 1 failed in BackupRestoreReportTest.restoreOperationReportsImportsDuplicatesMalformedAndFailedSaves. Root cause: explicit backup restore passed an imported UUID without allocating it. Fixed by ConversationStore.newId(preferredId), safe UUID reservation, and SecureKeyVault restore path remapping tombstoned IDs to fresh UUIDs. Regression added in BackupRestoreReportTest. Fresh exact-head validation is pending after docs/ledger sync.",
     "review": "Fresh CodeRabbit review requested. Previous state: 16/24 inline threads resolved, 8 unresolved; no approval.",
     "parent_pr": 210,
     "parent_pr_head": "db800de067c2780aba269f62aed76cf743331ddf",
     "integration_policy": "Do not merge PR #280 directly to main; wait for PR #210 exact-head validation and independent review, then selectively port/rebase into that integration path.",
     "preserve_build380": true,
-    "next_action": "Run fresh exact-head validation after the deletion-tombstone code/test and documentation checkpoint: Full/Lite unit tests, lint, R8, APK assembly/size, process-death/no-replay, docs hygiene, continuity and release-workflow identity. Reconcile validation mirror #304 to this exact product head. Keep PR #280 blocked from standalone main merge; PR #210 integration and independent approval remain mandatory.",
+    "next_action": "Sync the validation mirror #304 to the final source and ledger checkpoint. Run fresh exact-head Full/Lite unit tests, lint, R8, APK assembly/size, process-death/no-replay, docs hygiene, continuity and release workflow identity. Review the BackupRestoreReportTest explicit restore regression and deleted-ID remapping. Preserve the PR #210 integration prerequisite; no standalone merge.",
     "latest_code_fixes": [
       "Gemini Nano runtime context now uses explicit host-authored isRuntimeContext metadata; retained assistant replies cannot be treated as trusted context.",
       "Model activation markers use synced temp files and atomic same-directory rename.",
@@ -2267,7 +2268,8 @@
       "Existing starter reuse requires isModelActivationAccepted; accepted starter is not rejected by repeated setup or owner access loss; UI status accurately reports retention.",
       "Code export cache writes handle exceptions, clean partial files and rethrow cancellation after non-cancellable cleanup.",
       "FreeAI GUI review brief prohibits screenshots.",
-      "ConversationStore registers IDs from newId(), refuses implicit recreation of missing UUIDs, tombstones deleted IDs for the store lifetime, and serializes load/list/search/save/delete to prevent stale transcript resurrection."
+      "ConversationStore registers IDs from newId(), refuses implicit recreation of missing UUIDs, tombstones deleted IDs for the store lifetime, and serializes load/list/search/save/delete to prevent stale transcript resurrection.",
+      "Explicit backup restore uses newId(preferredId) to register safe imported UUIDs; if a UUID is tombstoned after deletion, the backup is restored under a fresh UUID and the deleted identity remains unreadable."
     ]
   }
 }
