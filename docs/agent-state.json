@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T00:29:00.000Z",
+  "updated_at_utc": "2026-12-23T02:10:00.000Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -41,40 +41,40 @@
     "branch": "fix/build395-review-findings",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
-    "code_repair_sha": "bafc46c6217a403726c69eed8566ccedbecb86cd",
-    "documentation_checkpoint_before_ledger_commit": "f205f11df8599673edd5de0252e97d9273eb4fc2",
+    "code_repair_sha": "855f0eb4f0259912e4a8bbcd56e0cc8a21c6143a",
+    "documentation_checkpoint_before_ledger_commit": "ec15e86ac13f79941c1ab57541855686a780e343",
     "status": "BLOCKED",
     "purpose": "Consolidated Build395 candidate: retryable first-run model setup and accepted-model rollback plus security, OAuth, updater, cancellation, trace, FreeAI provenance, GUI and review remediations.",
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV",
         "status": "unverified",
-        "head_sha": "bafc46c6217a403726c69eed8566ccedbecb86cd"
+        "head_sha": "855f0eb4f0259912e4a8bbcd56e0cc8a21c6143a"
       },
       {
         "name": "Process-death/no-replay and model-promotion recovery",
         "status": "unverified",
-        "head_sha": "bafc46c6217a403726c69eed8566ccedbecb86cd"
+        "head_sha": "855f0eb4f0259912e4a8bbcd56e0cc8a21c6143a"
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "head_sha": "bafc46c6217a403726c69eed8566ccedbecb86cd"
+        "head_sha": "855f0eb4f0259912e4a8bbcd56e0cc8a21c6143a"
       },
       {
         "name": "Agent continuity",
         "status": "unverified",
-        "head_sha": "bafc46c6217a403726c69eed8566ccedbecb86cd"
+        "head_sha": "855f0eb4f0259912e4a8bbcd56e0cc8a21c6143a"
       },
       {
         "name": "Release workflow identity validation",
         "status": "unverified",
-        "head_sha": "bafc46c6217a403726c69eed8566ccedbecb86cd"
+        "head_sha": "855f0eb4f0259912e4a8bbcd56e0cc8a21c6143a"
       },
       {
         "name": "Independent review",
         "status": "unverified",
-        "head_sha": "bafc46c6217a403726c69eed8566ccedbecb86cd"
+        "head_sha": "855f0eb4f0259912e4a8bbcd56e0cc8a21c6143a"
       }
     ],
     "owner_gates": [
@@ -86,9 +86,9 @@
       "Do not claim validation from checks run before the exact-candidate smoke-test correction.",
       "PR #280 must not merge directly to main as a standalone candidate; wait for PR #210 Build380/Jarvis exact-head validation and independent review, then port/rebase selectively into that approved integration path."
     ],
-    "next_action": "Refresh validation PR #304 to the corrected atomic marker writer and tests; run exact-head Full/Lite, lint, R8, APK assembly/size, SBOM/OSV, process-death/model-promotion recovery, docs hygiene and continuity. Keep PR #280 blocked from standalone main merge; PR #210 owner approval remains outstanding.",
-    "code_head_before_ledger_commit": "bafc46c6217a403726c69eed8566ccedbecb86cd",
-    "head_sha": "bafc46c6217a403726c69eed8566ccedbecb86cd",
+    "next_action": "Run fresh exact-head validation after the deletion-tombstone code/test and documentation checkpoint: Full/Lite unit tests, lint, R8, APK assembly/size, process-death/no-replay, docs hygiene, continuity and release-workflow identity. Reconcile validation mirror #304 to this exact product head. Keep PR #280 blocked from standalone main merge; PR #210 integration and independent approval remain mandatory.",
+    "code_head_before_ledger_commit": "855f0eb4f0259912e4a8bbcd56e0cc8a21c6143a",
+    "head_sha": "855f0eb4f0259912e4a8bbcd56e0cc8a21c6143a",
     "ahead_behind": {
       "ahead": 360,
       "behind": 0
@@ -657,7 +657,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "Run all four exact-head workflows after the documentation checkpoint; verify Full/Lite tests, process-death, APK provenance and signing before owner-device testing.",
+  "next": "Run fresh exact-head validation for PR #280 after deletion-tombstone repair and documentation. In parallel, continue targeted Jarvis GUI refinements on PR #283. Do not merge PR #280 directly to main; PR #210 integration prerequisite and independent approval remain.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -1852,8 +1852,8 @@
     "approvals_current_candidates": 0
   },
   "latest_owner_update": {
-    "observed_at_utc": "2026-12-21T14:26:26.584Z",
-    "instruction": "Owner authorized repairs and wants branches finished and merged.",
+    "observed_at_utc": "2026-12-23T02:10:00.000Z",
+    "instruction": "Owner directed: continue working independently; do not sit idle waiting for another agent's usage reset. Finish existing branches and report verified milestones.",
     "priority": "Finish consolidated Build395 candidate PR #280, validate exact final head, obtain independent approval, merge without bypassing protection, then reconcile remaining branches against updated main.",
     "protected_build": "Build380",
     "main_merge_policy": "No branch-protection bypass; require exact-head checks and review approval."
@@ -2231,15 +2231,16 @@
   "build395_review_remediation": {
     "pr": 280,
     "branch": "fix/build395-review-findings",
-    "source_head_before_ledger": "bafc46c6217a403726c69eed8566ccedbecb86cd",
-    "documentation_checkpoint": "f205f11df8599673edd5de0252e97d9273eb4fc2",
+    "source_head_before_ledger": "855f0eb4f0259912e4a8bbcd56e0cc8a21c6143a",
+    "documentation_checkpoint": "ec15e86ac13f79941c1ab57541855686a780e343",
     "findings_addressed": [
       "Explicit host-authored runtime-context marker prevents retained assistant replies from being injected as trusted Gemini Nano runtime context.",
       "Activation markers are written through synced temporary files and atomic same-directory rename.",
       "First-install rollback reports failure when candidate deletion fails and preserves the pending marker.",
       "Downloader distinguishes reused accepted starter model from new pending candidate; reused accepted model is not rejected by repeated smoke/owner-session failure.",
       "Code export cache write failures are handled, partial files cleaned and cancellation rethrown after non-cancellable cleanup.",
-      "External GUI review brief prohibits screenshots under existing privacy policy."
+      "External GUI review brief prohibits screenshots under existing privacy policy.",
+      "Deleted-conversation resurrection: only indexed IDs or IDs issued by newId() may be saved; process-lifetime tombstones block stale saves, loads, list results, searches and renames after deletion."
     ],
     "changed_files": [
       "AetherAI/app/src/main/java/com/aetherai/app/data/ChatMessage.kt",
@@ -2248,22 +2249,25 @@
       "AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt",
       "AetherAI/app/src/main/java/com/aetherai/app/data/LocalDeviceProvider.kt",
       "AetherAI/app/src/test/java/com/aetherai/app/LocalDeviceProviderTest.kt",
-      "docs/FREEAI_NOUS_GUI_BUILDER_AGENT.md"
+      "docs/FREEAI_NOUS_GUI_BUILDER_AGENT.md",
+      "AetherAI/app/src/main/java/com/aetherai/app/ConversationStore.kt",
+      "AetherAI/app/src/test/java/com/aetherai/app/ConversationStoreTest.kt"
     ],
-    "validation": "Previous PR #304 run 51206683614 failed six LocalDeviceProviderTest cases because android.system.Os.rename did not replace marker under Robolectric and markModelActivationRejected ignored write failure. Corrected to synced Files.move(ATOMIC_MOVE, REPLACE_EXISTING) and propagated write result; added regression tests. New exact-head validation pending.",
+    "validation": "The deleted-conversation tombstone repair and regression tests are committed at code/test checkpoint 855f0eb4f0259912e4a8bbcd56e0cc8a21c6143a. Earlier Actions runs from intermediate repair commits are superseded. Fresh exact-head Full/Lite, lint, R8/APK assembly/size, process-death/no-replay, docs hygiene, continuity and release identity are pending.",
     "review": "Fresh CodeRabbit review requested. Previous state: 16/24 inline threads resolved, 8 unresolved; no approval.",
     "parent_pr": 210,
     "parent_pr_head": "db800de067c2780aba269f62aed76cf743331ddf",
     "integration_policy": "Do not merge PR #280 directly to main; wait for PR #210 exact-head validation and independent review, then selectively port/rebase into that integration path.",
     "preserve_build380": true,
-    "next_action": "Refresh validation PR #304 to the corrected atomic marker writer and tests; run exact-head Full/Lite, lint, R8, APK assembly/size, SBOM/OSV, process-death/model-promotion recovery, docs hygiene and continuity. Keep PR #280 blocked from standalone main merge; PR #210 owner approval remains outstanding.",
+    "next_action": "Run fresh exact-head validation after the deletion-tombstone code/test and documentation checkpoint: Full/Lite unit tests, lint, R8, APK assembly/size, process-death/no-replay, docs hygiene, continuity and release-workflow identity. Reconcile validation mirror #304 to this exact product head. Keep PR #280 blocked from standalone main merge; PR #210 integration and independent approval remain mandatory.",
     "latest_code_fixes": [
       "Gemini Nano runtime context now uses explicit host-authored isRuntimeContext metadata; retained assistant replies cannot be treated as trusted context.",
       "Model activation markers use synced temp files and atomic same-directory rename.",
       "First-install rollback only succeeds if the rejected candidate is removed; pending marker remains otherwise.",
       "Existing starter reuse requires isModelActivationAccepted; accepted starter is not rejected by repeated setup or owner access loss; UI status accurately reports retention.",
       "Code export cache writes handle exceptions, clean partial files and rethrow cancellation after non-cancellable cleanup.",
-      "FreeAI GUI review brief prohibits screenshots."
+      "FreeAI GUI review brief prohibits screenshots.",
+      "ConversationStore registers IDs from newId(), refuses implicit recreation of missing UUIDs, tombstones deleted IDs for the store lifetime, and serializes load/list/search/save/delete to prevent stale transcript resurrection."
     ]
   }
 }
