@@ -1,3 +1,30 @@
+# Build395 exact-head validation complete — 2026-12-23
+
+**PR #280:** `fix/build395-review-findings`
+**Latest PR head:** `d0bdf294a97889f8c098d245c48c663edfcd8f9f`
+**Latest code/test checkpoint:** `702b9feb2df4570cacf06535841ebd267fc9e2c6` (later commits through `d0bdf294` are documentation/state synchronization).
+**Base:** main `40a2357c6f42c8086fbd89515502a6fa19c1250c`; **514 ahead / 0 behind**.
+
+## Exact-head evidence
+
+- Android Full/Lite tests, lint, R8, APK size, SBOM/OSV: run `51434404956`, job `158935342411` — **passed**.
+- Process-death/no-replay: run `51434404921`, job `158935341977` — **passed**.
+- Docs hygiene: run `51434404952`, job `158935342345` — **passed**.
+- Agent continuity: run `51434404940`, job `158935342005` — **passed**.
+- Release workflow validation: run `51434405033`, job `158935343647` — **passed**.
+- Full/Lite debug APK artifact: `17707760296` (31 MB); diagnostics `17707545663`; source archive `17706652171`; supply-chain evidence `17705279171`.
+
+The APK artifact is CI debug/test output, not owner-signed production output and not physical-device acceptance. Build380/381 remain protected.
+
+## Remaining gates
+
+- Fresh independent review of exact head `d0bdf294`.
+- PR #210 remains the integration parent. Do not merge #280 directly to main. Once #210 passes its own exact-head gates and review, selectively reconcile #280 into the approved integration path; do not wholesale merge the divergent histories.
+
+**Next action:** continue #283 GUI and #306 parser work in parallel while PR #210 validation completes; then perform file-level selective Build395 integration into #210. Keep Build380 untouched.
+
+---
+
 # Build395 review follow-up — 2026-12-23
 
 **PR #280** · `fix/build395-review-findings` · code/test checkpoint `6fa9bbee2d3c4110a06a6c65bb073ca67c688049`
