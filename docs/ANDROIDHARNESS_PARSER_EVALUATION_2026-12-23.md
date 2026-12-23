@@ -63,3 +63,20 @@ Final parser candidate head: `fac6463ed6db5462937d03cbe2b9b2aa4ed54e22`.
 - APKs are debug Build378 / 1.10.324 outputs, not Build380 and not owner-signed release APKs. Full SHA-256 `6cec776ce51a06f8b44e7137992ea13862f31b6ad10b00e881b47d9c1781886e`; Lite SHA-256 `23155ecd540137d8a36ec79a02660a09f5b9ca6d2bf87a8445e28e7cfae8fc46`. Do not install over or replace Build380.
 
 **Result:** parser implementation and exact-head CI gates are green. PR #306 is ready for independent code review and integration planning, but it is not merged and does not change main. Keep the unrelated PR #199 changes out of this branch.
+
+
+## Parser follow-up review remediation — 2026-12-23
+
+Code checkpoint: `d8d8e68325647388561d5e70d445f934a1cb7cfb`. The review follow-up is now implemented on PR #306:
+
+- Added per-tag negative caching to monotonic raw-text closing-tag scans, bounding repeated unpaired self-closing active tags.
+- Metadata `name` and `property` identifiers are evaluated independently.
+- Metadata scanning consumes through a matching close after self-closing active openers, or skips only the opener when no close exists.
+- Removed the dead duplicate `findTagToken` / `stripElementContents` / `HtmlSanitizationResult` path.
+- `DocumentExtractor` uses `htmlToReadableTextWithStatus`, includes input/output truncation in `wasTruncated`, and emits a warning even when no readable prefix remains.
+- Parser output cap now includes the ellipsis within the requested character count.
+- Added attachment, metadata, active-tag and output-cap regression tests.
+
+Commits: `9cda2ed7344e54b36f3531ea0bb3eb8926741733`, `4b36a08d4d94a80d3561fa75b9f769907bf81c1f`, `191f5fb13cdfabfe2ff97e2c092ce914fb03f232`, `60b5e0a61f0e64c095e13b9aa8a5da2c4d01de44`, `d8d8e68325647388561d5e70d445f934a1cb7cfb`.
+
+Exact-head validation for `d8d8e68325647388561d5e70d445f934a1cb7cfb`: continuity `51423604836` passed; docs hygiene `51423604912` and Android Full/Lite `51423605007` were running at checkpoint time. Earlier green validation and artifacts for `fac6463` are historical only. This checkpoint is not merge-ready until new exact-head Full/Lite, lint, R8/APK, size, SBOM/OSV, docs and continuity results are inspected and fresh independent review is complete.
