@@ -40,3 +40,18 @@ Added explicit policy coverage for pinch zoom bounds, invalid zoom factors, and 
 A final UI audit found that the persisted shared "Response text" preference was being passed to every chat bubble, including user-authored messages. The preference now applies only to assistant replies through `ChatScreenPolicy.sharedScaleForMessage`; user messages retain their normal base size. Existing per-message pinch zoom remains independent. Added policy tests for assistant-only scaling and invalid stored values.
 
 Code checkpoints: policy helper and test additions precede the MainActivity wiring commit `0903215926c631d92e7e65f3940753d290fef701`. Exact-head CI on the previous source head is superseded; rerun Full/Lite and all supporting gates after docs sync.
+
+
+## Follow-up GUI acceptance fixes — 2026-12-23
+
+Code checkpoint before parent sync: `356e1fa538916550256d1f4b79b4b4386da38014`; parent sync merge commit: `d0c21f5288168180c3715656b990bee6315d7bdd`.
+
+- The top-bar Aether Sigil uses `BusyMarkMotionPolicy.shouldAnimateSigil(ValueAnimator.areAnimatorsEnabled())` and is static when Android animations are disabled.
+- The response-mode selector is now a compact expandable group inside the ChatTopBar overflow menu (Smart, Free Only, Fastest, Reasoning), replacing the separate row below the composer.
+- Response mode and response text controls collapse one another; dismissing the overflow menu resets both expanded groups.
+- The selected response mode announces its selected state through Compose semantics.
+- Added tests for response-mode labels/normalization and reduced-motion behavior.
+
+Commits: `d40138d8fdf151b93ef44ff1efc9d3b62acbdc1d`, `6746112ab7a14cce636e658d1a5d7fb420723819`, `c2244a24c8aafd17f4e2166762c8405e6f653583`, `a67f7103a672b2f7149d454245e7f530a7b9cea3`, `ad9407f8bbd5773ff59614cac15cfc732993f932`, `356e1fa538916550256d1f4b79b4b4386da38014`.
+
+The stacked process-death workflow trigger was widened on parent #210 to include feature-branch PR targets; a new child run is required after this parent-sync commit. The earlier CycloneDX plugin-resolution failure on `ad9407f` occurred before Kotlin compilation and is infrastructure evidence only; new exact-head validation is required.
