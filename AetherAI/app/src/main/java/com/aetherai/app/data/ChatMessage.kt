@@ -30,6 +30,12 @@ data class ChatMessage(
     val completionTokens: Long? = null,
     val totalTokens: Long? = null,
     val costCredits: String = "",
+    /** Bounded source/context block actually supplied to the model for this reply. */
+    val sourceContextSummary: String = "",
+    /** Bounded tool handler outcomes recorded by the app-owned execution loop. */
+    val toolExecutionTrace: String = "",
+    /** Tool names and call IDs proposed during this reply; arguments are intentionally excluded. */
+    val toolProposalTrace: String = "",
     /** Ephemeral OpenAI-compatible transcript role; blank preserves legacy behavior. */
     val protocolRole: String = "",
     val toolCalls: List<ProviderToolCall> = emptyList(),
@@ -37,5 +43,7 @@ data class ChatMessage(
     val toolName: String = "",
     val reasoningText: String? = null,
     val reasoningDetailsJson: String? = null,
-    val reasoningDetailsComplete: Boolean = true
+    val reasoningDetailsComplete: Boolean = true,
+    /** Ephemeral host-authored context; never inferred from retained assistant replies. */
+    val isRuntimeContext: Boolean = false
 )

@@ -224,12 +224,18 @@ object OpenRouterFreeQuotaManager {
         }
     }
 
+    /** True for named free variants and OpenRouter's alias that routes only to free variants. */
+    fun isFreeModelId(modelId: String): Boolean {
+        val normalized = modelId.trim().lowercase(Locale.ROOT)
+        return normalized.endsWith(":free") || normalized == "openrouter/free"
+    }
+
     fun acquire(
         modelId: String,
         apiKey: String,
         nowMillis: Long = System.currentTimeMillis()
     ): OpenRouterQuotaAcquireDecision {
-        if (!modelId.trim().lowercase(Locale.ROOT).endsWith(":free")) {
+        if (!isFreeModelId(modelId)) {
             return OpenRouterQuotaAcquireDecision(true)
         }
         if (apiKey.isBlank()) {
