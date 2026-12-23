@@ -1,3 +1,9 @@
+## 2026-12-23 — Build395 restore compatibility repaired
+
+The deletion tombstone change initially exposed an explicit backup-restore path that passed a valid imported UUID to `save()` without reserving it. The restore path now uses `ConversationStore.newId(preferredId)` to reserve valid imported IDs only when safe; duplicate IDs remain duplicates and IDs tombstoned by a deletion are remapped to a fresh UUID. Regression coverage now includes stale-save rejection and restoring a deleted transcript without reviving its original ID. Code/test checkpoint: `5375af16859c99f9e963e2f8e85f7899911459db`. Changelog/remediation/handoff have been updated. Exact-head validation is pending after final ledger sync. PR #280 remains behind PR #210's integration gate; do not merge standalone to main.
+
+---
+
 ## 2026-12-23 — deleted transcript resurrection blocked on PR #280
 
 On `fix/build395-review-findings`, code/test checkpoint `855f0eb4f0259912e4a8bbcd56e0cc8a21c6143a`, ConversationStore now treats deletion as authoritative for the store lifetime. `newId()` registers new IDs; `save()` cannot implicitly create an arbitrary missing ID; deleted IDs are tombstoned; synchronized load/list/search prevent a stale deleted transcript from resurfacing. Regression coverage exercises save → delete → stale save and confirms file/index/load/search remain absent, while a newly allocated ID still saves and loads. Exact-head validation is pending; prior runs on intermediate commits do not validate this checkpoint. PR #280 remains behind PR #210's integration/approval gate and must not merge directly to main.
