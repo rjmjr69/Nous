@@ -3514,7 +3514,7 @@ private fun NousApp(
     var routingMode by remember {
         mutableStateOf(
             com.aetherai.app.data.ChatScreenPolicy.initialRoutingMode(
-                prefs.getString("routing_mode", null),
+                ownerPrefs.getString("routing_mode", null),
                 initialFreeOnlyMode
             )
         )
