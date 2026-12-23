@@ -38,3 +38,14 @@ This isolated experiment enables Gradle's local build cache while leaving parall
 - Full/Lite tests, lint, APK assembly, R8, SBOM/OSV and other workflow gates completed successfully.
 
 This is promising: compared with the two dependency-cache-only warm runs (12m26s and 15m23s), this run was faster and demonstrated 21 task-output cache hits. It is still only one task-cache-enabled sample and runner load is uncontrolled. A second same-input run is required before claiming repeatable improvement. The second run is triggered by an inert marker outside the Gradle project; no build inputs or product code change.
+
+## Second same-input task-cache run and decision — 2026-12-23
+
+- Second exact-head run: `51209220325`, job `158171347129`, success.
+- Gradle duration: **16m06s**, compared with first task-cache run `51207214678` at **9m43s**.
+- Both runs restored the Gradle User Home cache (12 restore indicators each) and completed the same Gradle task summary: **174 actionable tasks (153 executed, 21 FROM-CACHE), 9 UP-TO-DATE, 8 NO-SOURCE**. No dependency downloads were observed.
+- Both full Android workflows passed Full/Lite tests, lint, R8, APK assembly, SBOM/OSV and release gates.
+
+**Decision: inconclusive; close PR #305 without merging.** The second run was 6m23s slower than the first despite the same 21 task-output cache hits. It was also slower than the dependency-cache-only warm samples (12m26s and 15m23s). Runner load was uncontrolled, so this does not prove the cache regresses performance, but it does not establish repeatable end-to-end speedup either. Do not carry `org.gradle.caching=true` into product builds on this evidence. Keep `org.gradle.parallel=false` and the two-worker limit unchanged.
+
+If task-output caching is revisited, use a controlled matched-run experiment with stable runner conditions and record actual actionable task summaries and elapsed time. Do not create another open experimental PR until a controlled measurement plan is available.
