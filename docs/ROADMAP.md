@@ -1,3 +1,9 @@
+## 2026-12-23 — shared response scale limited to assistant replies
+
+Final GUI audit found the shared "Response text" preference was also scaling user-authored bubbles. It now applies only to assistant messages; user messages retain normal base scale, while per-message pinch zoom remains independent. Added policy tests. MainActivity wiring commit: `0903215926c631d92e7e65f3940753d290fef701`. Exact-head validation must be rerun after docs sync.
+
+---
+
 ## 2026-12-23 — response pinch-scale composition test added
 
 PR #283 now explicitly tests bounded per-message pinch zoom, rejects invalid zoom factors, and verifies composition with the persisted shared response-size preference. Test commit: `89f1ccafad3ab8b3e604a47e8c3a0ddd4c0eadf6`. Prior CI on the previous head is superseded; fresh exact-head Full/Lite and supporting gates are required.
