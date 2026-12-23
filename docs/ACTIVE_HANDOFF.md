@@ -1,3 +1,9 @@
+# Architecture research checkpoint — Android AppFunctions — 2026-12-23
+
+Added `docs/ANDROID_APPFUNCTIONS_INTEGRATION_RESEARCH_2026-12-23.md` on this branch (research-only; no app source, manifest, permissions, dependencies, or Build380/381 installation changed). Official Android/AndroidX sources plus Firecrawl, Parallel and Context7 were checked. Decision: AppFunctions is a potentially useful, narrow optional adapter, not a replacement for NOUS's MCP/A2A architecture or trusted executor. AndroidX 1.0.0 is stable, but the platform cross-app ecosystem remains preview/authorization gated; do not assume ordinary third-party callers can invoke other apps' functions. Keep caller-side access off by default; any provider-side experiment should expose only bounded, non-sensitive typed functions that reuse existing NOUS authorization. This is a docs-only research decision proposal, not implementation or device validation.
+
+---
+
 # Live continuation checkpoint — 2026-12-23T23:20:03Z (UTC)
 
 **Owner direction:** Expand the use of connected tools and keep progressing across independent NOUS workstreams; report only verified milestones. GitHub remains canonical for code, PRs, checks and artifacts. Preserve Build380/381 and owner signing state. Do not merge or install branch artifacts without the applicable review and owner approval.
