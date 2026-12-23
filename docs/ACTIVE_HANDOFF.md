@@ -1,3 +1,13 @@
+# Stacked PR CI gates fully enabled — 2026-12-23
+
+Parent #210 has broadened its Android CI, process-death/no-replay, agent continuity and release-validation workflows to accept all PR target branches. PR #283 is now synchronized with parent head `09c080aea67ea1e99583a69de0a1eb504e3c67a0` in merge commit `5b90f189f98d9e59164f248cf6eebc44d749bc38`.
+
+The child PR's own `.github/workflows/build.yml` has also been reconciled to use `pull_request.branches: ['**']`, preserving its existing Full/Lite test/build jobs and release APK artifact-upload step. This avoids losing the parent's broad filter when the child workflow file overlays the parent during stacked-branch integration.
+
+Exact-head validation must now be triggered on the synchronized branch. Do not treat parent #210's workflow runs as child #283 evidence. No merge or release is claimed.
+
+---
+
 # Jarvis GUI follow-up and stacked-branch sync — 2026-12-23
 
 **PR #283** product branch `feature/jarvis-connected-agent-ui-20261221`
