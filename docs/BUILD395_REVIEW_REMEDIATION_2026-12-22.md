@@ -122,3 +122,36 @@ The code and test changes are committed on this branch. GitHub Actions runs trig
 - Added regression tests for an unreadable marker blocking promotion without touching the target and for a failed marker publication being reported.
 - Source commits: `f0a4ccb917f542eec292211b58295f21b0cbf922`; tests: `f2c4ea75d8a399c597a8592e09915f46c7d4d1a5`, `bafc46c6217a403726c69eed8566ccedbecb86cd`.
 - The six failing tests and process-death run `51206683653` were on the prior head; fresh exact-head validation is required. No Build395 APK is validated yet.
+
+
+## 2026-12-23 follow-up — FreeAI device-flow hardening and UUID identity boundaries
+
+PR #280 received a focused remediation batch on the product branch `fix/build395-review-findings`.
+
+### FreeAI device authorization
+
+- OAuth polling now accepts a 2xx access token only when the OAuth `error` field is blank; an unknown non-empty error fails closed even if a token is present.
+- Server-provided polling intervals are clamped to 1–30 seconds. Repeated `slow_down` signals cannot grow without bound, and each delay is capped by the remaining authorization deadline. Session expiry is bounded to 30–900 seconds.
+- Device, token-poll and token-test response bodies are read with a 64 KiB ceiling; oversized bodies fail with an explicit error instead of being fully buffered.
+- Device code, user code and verification URL lengths are bounded before values are retained or used. Verification URLs accept only HTTPS on `freeai.com` / `www.freeai.com`, with the default port or explicit port 443.
+- Regression coverage now includes unknown OAuth error plus token, alternate HTTPS port rejection, interval overflow/repeated-increment boundaries, remaining-deadline delay, oversized body rejection, and device-field length limits.
+
+### Conversation UUID identity
+
+- All public ConversationStore load/save/rename/delete paths normalize valid UUIDs to lowercase using `Locale.ROOT`; encryption purposes and tombstones use the same canonical identity.
+- Legacy index records are normalized and case-variant duplicates collapse to the newest record.
+- Safe file resolution prefers the canonical lowercase filename and can locate an existing legacy uppercase filename without relaxing canonical-path containment.
+- Loading now requires an indexed or newly allocated identity, and preferred-ID allocation refuses to reuse an orphaned legacy file. This prevents an unindexed leftover file from resurfacing after deletion.
+- Added a regression that converts a stored transcript and index record to uppercase, reads/renames it through the alternate spelling, deletes it through lowercase, and verifies alternate-case stale operations cannot restore it.
+- Backup restore already canonicalizes imported IDs and reserves them through `newId(preferredId)`; the new store-boundary normalization closes the remaining mismatch.
+
+### Source commits
+
+- FreeAI bounds and fail-closed logic: `611dbb0bc84d93e9e50e24cbe28d11d22cdee727`, `c79cae0e8a651dd2f1255b0f43c715d7ef0fda12`, `bc2cb8acdc68d4ab24e6260f29736506d8b6c26d`, `536a18ce9a0ddd4b818e5883add60f61285cf6bf`, `ab9c0d44f049a04ed6b4f201b4f599296c8b9487`.
+- Conversation identity normalization and regression: `d9433813abe9512ee67cec8d37fc758f0d6cc6f8`, `96cd68253ea53457225cb7568418769c5a79d0b6`, `25afe4b4bcab09f6fdbadba6a9fde381f7f8b9e1`, `1161d350b162663b69650130a5033d4a2a7904b0`, `ed292e4a9c07761ec34efa174ef8b2721f11153f`.
+
+### Still open
+
+- Deterministic fake-based tests for the Full `LocalEngineHolder` lifecycle are still required: active-stream cancellation exactly once, Conversation-before-Engine close, replacement waiting for close, failed cancel/close poisoning, and post-publication caller cancellation/handoff.
+- The above source changes have not yet been validated by fresh exact-head Android Full/Lite CI. All prior run IDs are stale for this changed source. Run Full/Lite tests, lint, R8, APK/size, SBOM/OSV, process-death/no-replay, docs hygiene, continuity and release identity on the final documented head.
+- No merge, owner signing, Build380/381 modification, or device acceptance is claimed.
