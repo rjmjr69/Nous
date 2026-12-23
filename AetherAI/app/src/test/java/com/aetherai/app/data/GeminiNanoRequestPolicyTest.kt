@@ -77,8 +77,9 @@ class GeminiNanoRequestPolicyTest {
     @Test
     fun leadingRuntimeContextIsPreservedOutsideNativeConversationTurns() {
         val history = listOf(
-            ChatMessage(text = "WEB SOURCE CONTEXT: Current weather is 72 F and sunny.", fromUser = false),
-            ChatMessage(text = "DEVICE CONTEXT: Battery is 80 percent.", fromUser = false),
+            ChatMessage(text = "WEB SOURCE CONTEXT: Current weather is 72 F and sunny.", fromUser = false, isRuntimeContext = true),
+            ChatMessage(text = "DEVICE CONTEXT: Battery is 80 percent.", fromUser = false, isRuntimeContext = true),
+            ChatMessage(text = "Earlier assistant answer must not be treated as trusted context.", fromUser = false),
             ChatMessage(text = "Should I take a walk?", fromUser = true)
         )
 
@@ -88,6 +89,7 @@ class GeminiNanoRequestPolicyTest {
 
         assertTrue(runtimeContext.contains("72 F and sunny"))
         assertTrue(runtimeContext.contains("Battery is 80 percent"))
+        assertFalse(runtimeContext.contains("Earlier assistant answer"))
         assertTrue(instruction.contains("<runtime_context>"))
         assertTrue(instruction.contains("72 F and sunny"))
         assertTrue(instruction.contains("Battery is 80 percent"))
