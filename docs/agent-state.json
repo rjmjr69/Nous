@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T02:35:00Z",
+  "updated_at_utc": "2026-12-23T16:49:09.862Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -41,40 +41,45 @@
     "branch": "fix/build395-review-findings",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
-    "code_repair_sha": "a7b0f8c894b628b045e935e6482cdff1f28dd64c",
-    "documentation_checkpoint_before_ledger_commit": "0e98f7591a6932d03702023776b81988a5a27f2b",
-    "status": "BLOCKED",
+    "code_repair_sha": "ab9c0d44f049a04ed6b4f201b4f599296c8b9487",
+    "documentation_checkpoint_before_ledger_commit": "d00bc0951cc6f98030bdf5b28710eb59ace5f4c4",
+    "status": "BLOCKED_NATIVE_ENGINE_LIFECYCLE_TESTS_AND_EXACT_HEAD_VALIDATION",
     "purpose": "Consolidated Build395 candidate: retryable first-run model setup and accepted-model rollback plus security, OAuth, updater, cancellation, trace, FreeAI provenance, GUI and review remediations.",
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV",
-        "status": "unverified",
-        "head_sha": "a7b0f8c894b628b045e935e6482cdff1f28dd64c"
+        "status": "pending",
+        "head_sha": "d00bc0951cc6f98030bdf5b28710eb59ace5f4c4"
       },
       {
         "name": "Process-death/no-replay and model-promotion recovery",
-        "status": "unverified",
-        "head_sha": "a7b0f8c894b628b045e935e6482cdff1f28dd64c"
+        "status": "pending",
+        "head_sha": "d00bc0951cc6f98030bdf5b28710eb59ace5f4c4"
       },
       {
         "name": "Docs hygiene",
-        "status": "unverified",
-        "head_sha": "a7b0f8c894b628b045e935e6482cdff1f28dd64c"
+        "status": "pending",
+        "head_sha": "d00bc0951cc6f98030bdf5b28710eb59ace5f4c4"
       },
       {
         "name": "Agent continuity",
-        "status": "unverified",
-        "head_sha": "a7b0f8c894b628b045e935e6482cdff1f28dd64c"
+        "status": "pending",
+        "head_sha": "d00bc0951cc6f98030bdf5b28710eb59ace5f4c4"
       },
       {
         "name": "Release workflow identity validation",
-        "status": "unverified",
-        "head_sha": "a7b0f8c894b628b045e935e6482cdff1f28dd64c"
+        "status": "pending",
+        "head_sha": "d00bc0951cc6f98030bdf5b28710eb59ace5f4c4"
+      },
+      {
+        "name": "Full LocalEngineHolder deterministic lifecycle tests",
+        "status": "not_implemented",
+        "head_sha": "ab9c0d44f049a04ed6b4f201b4f599296c8b9487"
       },
       {
         "name": "Independent review",
-        "status": "unverified",
-        "head_sha": "a7b0f8c894b628b045e935e6482cdff1f28dd64c"
+        "status": "pending",
+        "head_sha": "d00bc0951cc6f98030bdf5b28710eb59ace5f4c4"
       }
     ],
     "owner_gates": [
@@ -86,11 +91,11 @@
       "Do not claim validation from checks run before the exact-candidate smoke-test correction.",
       "PR #280 must not merge directly to main as a standalone candidate; wait for PR #210 Build380/Jarvis exact-head validation and independent review, then port/rebase selectively into that approved integration path."
     ],
-    "next_action": "Run fresh exact-head Full/Lite tests, lint, R8/APK assembly/size, process-death/no-replay, docs hygiene, continuity and release workflow identity after imported UUID canonicalization. Verify tombstone restore, duplicate fixture, uppercase/whitespace normalization and case-insensitive collision tests. PR #280 remains behind PR #210 integration prerequisite.",
-    "code_head_before_ledger_commit": "a7b0f8c894b628b045e935e6482cdff1f28dd64c",
-    "head_sha": "a7b0f8c894b628b045e935e6482cdff1f28dd64c",
+    "next_action": "Finish deterministic fake-based Full LocalEngineHolder lifecycle tests on PR #280; then run exact-head Full/Lite tests, lint, R8/APK assembly/size, process-death/no-replay, docs hygiene, continuity, release identity and SBOM/OSV on the final documented head. Current FreeAI and ConversationStore hardening commits are unvalidated until those runs pass. Preserve Build380/381; do not merge.",
+    "code_head_before_ledger_commit": "ab9c0d44f049a04ed6b4f201b4f599296c8b9487",
+    "head_sha": "d00bc0951cc6f98030bdf5b28710eb59ace5f4c4",
     "ahead_behind": {
-      "ahead": 360,
+      "ahead": 476,
       "behind": 0
     }
   },
@@ -494,7 +499,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Run exact-head Full/Lite tests, lint, R8/APK/size, process-death/no-replay, docs, continuity and release on a7b20b494289bd322a70f28fff9bafbf85e7c66f. Inspect results. Add deterministic fake-based tests for Full LocalEngineHolder lifecycle: unload during active stream cancels once; Conversation closes before Engine; replacement initialization waits for close; pre-collection cancellation prevents stale session; cancel/close failures poison session and never report successful unload; post-publication caller cancellation does not orphan a session handed to another caller. Preserve Build380; no merge.",
+  "next_action": "Finish deterministic fake-based Full LocalEngineHolder lifecycle tests on PR #280; then run exact-head Full/Lite tests, lint, R8/APK assembly/size, process-death/no-replay, docs hygiene, continuity, release identity and SBOM/OSV on the final documented head. Current FreeAI and ConversationStore hardening commits are unvalidated until those runs pass. Preserve Build380/381; do not merge.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -1905,8 +1910,8 @@
     "approvals_current_candidates": 0
   },
   "latest_owner_update": {
-    "observed_at_utc": "2026-12-23T02:23:02.708Z",
-    "instruction": "Owner directs independent progress, fixing demonstrated issues, updating all other agents' next-task instructions, and reporting material milestones. Do not wait idle."
+    "observed_at_utc": "2026-12-23T16:49:09.862Z",
+    "instruction": "Owner directs one-branch-at-a-time completion: finish and update the current branch before switching to another; no idle waiting; report verified milestones only."
   },
   "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
   "handset_compatibility_research": {
@@ -2281,8 +2286,8 @@
   "build395_review_remediation": {
     "pr": 280,
     "branch": "fix/build395-review-findings",
-    "source_head_before_ledger": "a7b0f8c894b628b045e935e6482cdff1f28dd64c",
-    "documentation_checkpoint": "0e98f7591a6932d03702023776b81988a5a27f2b",
+    "source_head_before_ledger": "ab9c0d44f049a04ed6b4f201b4f599296c8b9487",
+    "documentation_checkpoint": "d00bc0951cc6f98030bdf5b28710eb59ace5f4c4",
     "findings_addressed": [
       "Explicit host-authored runtime-context marker prevents retained assistant replies from being injected as trusted Gemini Nano runtime context.",
       "Activation markers are written through synced temporary files and atomic same-directory rename.",
@@ -2293,7 +2298,13 @@
       "Deleted-conversation resurrection: only indexed IDs or IDs issued by newId() may be saved; process-lifetime tombstones block stale saves, loads, list results, searches and renames after deletion.",
       "Explicit backup restore now reserves a valid imported UUID only if not indexed, allocated or tombstoned; deleted UUIDs are remapped to a new ID rather than resurrected.",
       "BackupRestoreReportTest existing duplicate fixture now explicitly reserves its test UUID through newId(preferredId) before save; production guard remains unchanged.",
-      "Preferred backup UUIDs are canonicalized (trim/lowercase Locale.ROOT), case-insensitive collisions are checked against index/allocation/tombstones, and the owner-data gate is checked before encrypted index reads."
+      "Preferred backup UUIDs are canonicalized (trim/lowercase Locale.ROOT), case-insensitive collisions are checked against index/allocation/tombstones, and the owner-data gate is checked before encrypted index reads.",
+      "FreeAI device authorization accepts a 2xx access token only when OAuth error is blank; unknown non-empty errors fail closed.",
+      "FreeAI polling interval is clamped to 1–30 seconds, slow_down increments are capped, and wait duration is bounded by remaining expiry.",
+      "FreeAI device, poll and token-test response bodies are capped at 64 KiB; device_code, user_code and verification URL lengths are bounded.",
+      "FreeAI verification URL validation rejects alternate HTTPS ports and accepts only default port/443 on the official host.",
+      "ConversationStore canonicalizes UUIDs across load/save/rename/delete and encryption purposes; index parsing deduplicates case variants and safe file resolution recognizes legacy uppercase filenames.",
+      "ConversationStore load requires an indexed or allocated identity and preferred ID allocation avoids reusing orphaned legacy files."
     ],
     "changed_files": [
       "AetherAI/app/src/main/java/com/aetherai/app/data/ChatMessage.kt",
@@ -2313,13 +2324,13 @@
       "AetherAI/app/src/main/java/com/aetherai/app/SecureKeyVault.kt",
       "AetherAI/app/src/test/java/com/aetherai/app/ConversationStoreTest.kt"
     ],
-    "validation": "Earlier run 51224248657 on c1347 failed one Full test because the legacy duplicate fixture saved an unallocated UUID; the tombstoned-restore regression passed. Fixture corrected at 094c6aafc198fdcc7a535a5265fc72620e17eba1. Final review then found UUID canonicalization mismatch; fixed by trimming/lowercasing preferred IDs with Locale.ROOT, case-insensitive collision checks, owner-gate check before index read, and canonicalized restore lookup. Regression added at a7b0f8c894b628b045e935e6482cdff1f28dd64c. All previous runs on 1e464fade4223ec260fa0616d83a7ca1c3b3b59b are superseded. Fresh exact-head validation required.",
+    "validation": "The new FreeAI and ConversationStore source/test commits are committed but have not yet received exact-head CI. Prior green runs predate these commits and are stale. The Full LocalEngineHolder deterministic lifecycle test seam remains outstanding. Run the complete exact-head matrix after that work.",
     "review": "Fresh CodeRabbit review requested. Previous state: 16/24 inline threads resolved, 8 unresolved; no approval.",
     "parent_pr": 210,
     "parent_pr_head": "db800de067c2780aba269f62aed76cf743331ddf",
     "integration_policy": "Do not merge PR #280 directly to main; wait for PR #210 exact-head validation and independent review, then selectively port/rebase into that integration path.",
     "preserve_build380": true,
-    "next_action": "Run fresh exact-head Full/Lite tests, lint, R8/APK assembly/size, process-death/no-replay, docs hygiene, continuity and release workflow identity after imported UUID canonicalization. Verify tombstone restore, duplicate fixture, uppercase/whitespace normalization and case-insensitive collision tests. PR #280 remains behind PR #210 integration prerequisite.",
+    "next_action": "Finish deterministic fake-based Full LocalEngineHolder lifecycle tests on PR #280; then run exact-head Full/Lite tests, lint, R8/APK assembly/size, process-death/no-replay, docs hygiene, continuity, release identity and SBOM/OSV on the final documented head. Current FreeAI and ConversationStore hardening commits are unvalidated until those runs pass. Preserve Build380/381; do not merge.",
     "latest_code_fixes": [
       "Gemini Nano runtime context now uses explicit host-authored isRuntimeContext metadata; retained assistant replies cannot be treated as trusted context.",
       "Model activation markers use synced temp files and atomic same-directory rename.",
@@ -2330,9 +2341,11 @@
       "ConversationStore registers IDs from newId(), refuses implicit recreation of missing UUIDs, tombstones deleted IDs for the store lifetime, and serializes load/list/search/save/delete to prevent stale transcript resurrection.",
       "Explicit backup restore uses newId(preferredId) to register safe imported UUIDs; if a UUID is tombstoned after deletion, the backup is restored under a fresh UUID and the deleted identity remains unreadable.",
       "Corrected legacy backup-restore test fixture to reserve duplicateId with store.newId(duplicateId) before save; this resolves the fixture's invalid direct-save assumption without weakening the production ID allocation guard.",
-      "Canonicalized preferred backup UUIDs and duplicate checks case-insensitively; gated preferred-ID index reads on owner data access; added uppercase/whitespace/collision regression."
+      "Canonicalized preferred backup UUIDs and duplicate checks case-insensitively; gated preferred-ID index reads on owner data access; added uppercase/whitespace/collision regression.",
+      "FreeAI OAuth error precedence, capped polling/deadline, 64 KiB response body limits, device field limits, and HTTPS port enforcement.",
+      "ConversationStore canonical UUID normalization at all public boundaries, legacy index deduplication, uppercase filename fallback, and orphan-file non-resurrection."
     ],
-    "current_head": "a7b20b494289bd322a70f28fff9bafbf85e7c66f",
+    "current_head": "d00bc0951cc6f98030bdf5b28710eb59ace5f4c4",
     "delete_fix_commits": [
       "3d1c65d823c1ef54057ee9729ed78acb700b5ada",
       "33f4f0c1882806b23df34a243289cf471357a359",
@@ -2350,6 +2363,11 @@
       "continuity": 51230047118,
       "release": 51230047141
     },
-    "status": "DELETE_FAILURE_REMEDIATION_COMMITTED_EXACT_HEAD_CI_QUEUED_NATIVE_ENGINE_TESTS_STILL_REQUIRED"
+    "status": "FREEAI_AND_UUID_HARDENING_COMMITTED_NATIVE_ENGINE_LIFECYCLE_TESTS_AND_EXACT_HEAD_VALIDATION_PENDING",
+    "regression_tests_added": [
+      "Unknown OAuth error plus access_token is rejected; interval Long overflow/repeated slow_down and remaining-deadline wait bounds.",
+      "Oversized FreeAI response body and device authorization field lengths are rejected; alternate HTTPS port is rejected.",
+      "Legacy uppercase UUID index and transcript file load/rename/delete via canonical lowercase; stale alternate-case operations cannot recreate deleted history."
+    ]
   }
 }
