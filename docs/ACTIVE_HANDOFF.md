@@ -1,3 +1,13 @@
+# Current Build395 deleted-conversation integrity checkpoint — 2026-12-23
+
+**PR #280:** `fix/build395-review-findings`, code/test checkpoint `855f0eb4f0259912e4a8bbcd56e0cc8a21c6143a`. A focused repair now makes deletion authoritative for the lifetime of the ConversationStore instance: IDs are writable when already indexed or issued by `newId()`; deleted IDs are tombstoned; save/load/list/search/rename are serialized or filtered; and regression tests cover stale-save resurrection plus fresh-ID creation. Full details: [BUILD395_REVIEW_REMEDIATION_2026-12-22.md](BUILD395_REVIEW_REMEDIATION_2026-12-22.md).
+
+**Validation:** earlier Actions attempts from intermediate repair commits are superseded. Fresh exact-head Full/Lite, lint, R8/APK assembly/size, process-death/no-replay, docs hygiene, continuity and release-workflow identity are required after this documentation checkpoint. Do not claim the fix validated until those runs finish successfully.
+
+**Integration gate:** PR #280 remains blocked from standalone merge to main. Preserve PR #210's Build380/Jarvis integration prerequisite and independent review. Build380/381 are untouched; debug CI APKs are not install recommendations.
+
+---
+
 # Current Build395 activation-marker checkpoint — 2026-12-23
 
 **PR #280:** latest source/test fixes are committed on `fix/build395-review-findings`. The previous validation mirror #304 run `51206683614` reached Full unit tests and reported six failures in `LocalDeviceProviderTest`. Root cause: `android.system.Os.rename` did not replace an existing marker in the Robolectric test environment as expected, leaving the pending marker unchanged. Additionally, `markModelActivationRejected` ignored the writer's Boolean result and could report success without a rejection marker. The correction uses synced temp files plus Java NIO `Files.move(ATOMIC_MOVE, REPLACE_EXISTING)` and propagates marker-write failure. Added regression tests cover unreadable markers and failed publication. Details: [BUILD395_REVIEW_REMEDIATION_2026-12-22.md](BUILD395_REVIEW_REMEDIATION_2026-12-22.md).
