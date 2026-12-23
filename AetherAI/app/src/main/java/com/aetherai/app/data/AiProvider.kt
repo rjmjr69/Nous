@@ -97,6 +97,8 @@ enum class ProviderFailureKind {
     MODEL_OR_SERVICE_UNAVAILABLE,
     MISSING_OR_INVALID_KEY,
     UNSUPPORTED_CAPABILITY,
+    /** Android AICore has a system-managed model download/in-progress state; do not offer a separate Qwen setup. */
+    ON_DEVICE_MODEL_SETUP_REQUIRED,
     NETWORK_OR_OTHER
 }
 

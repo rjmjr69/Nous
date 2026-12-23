@@ -1257,17 +1257,40 @@ class LocalDeviceProvider(
         }
 
         fun buildConversationPrompt(history: List<ChatMessage>, systemPrompt: String): String {
-            val recent = history.takeLast(12).filter { it.text.isNotBlank() }
-            if (recent.size <= 1) {
-                return recent.lastOrNull()?.text.orEmpty()
+            // Tool protocol rows are execution metadata, not conversation text. Never feed
+            // tool arguments/results back into the local model as if they were user intent.
+            val recent = history.filter { message ->
+                message.text.isNotBlank() &&
+                    message.protocolRole.isBlank() &&
+                    message.toolCallId.isBlank() &&
+                    message.toolCalls.isEmpty()
             }
-            return buildString {
-                for (msg in recent.dropLast(1)) {
-                    val role = if (msg.fromUser) "User" else "Assistant"
-                    append(role).append(": ").append(msg.text.trim()).append("\n\n")
-                }
-                append("User: ").append(recent.last().text.trim())
+            val lastUserIndex = recent.indexOfLast { it.fromUser }
+            if (lastUserIndex < 0) return ""
+
+            // The system prompt is passed separately to LiteRT-LM. Reserve its budget here
+            // so the combined request stays bounded while always retaining the current question.
+            var remaining = (8_000 - systemPrompt.length.coerceAtMost(7_999)).coerceAtLeast(1)
+            val currentPrefix = "User: "
+            val currentText = recent[lastUserIndex].text.trim()
+            val currentLine = currentPrefix + currentText.take((remaining - currentPrefix.length).coerceAtLeast(0))
+            val selected = ArrayDeque<String>()
+            selected.addFirst(currentLine)
+            remaining -= currentLine.length
+
+            recent.take(lastUserIndex).takeLast(11).asReversed().forEach { message ->
+                if (remaining <= 2) return@forEach
+                val prefix = if (message.fromUser) "User: " else "Assistant: "
+                val available = (remaining - prefix.length - 2).coerceAtLeast(0)
+                if (available <= 0) return@forEach
+                val text = message.text.trim()
+                val clipped = if (text.length > available) text.takeLast(available) else text
+                if (clipped.isBlank()) return@forEach
+                val line = prefix + clipped
+                selected.addFirst(line)
+                remaining -= line.length + 2
             }
+            return selected.joinToString("\n\n")
         }
     }
 }
