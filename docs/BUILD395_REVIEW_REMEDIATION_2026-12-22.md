@@ -47,3 +47,14 @@
 - No unit tests or APK assembly ran on that attempt.
 - Fixed both assignments with `.orEmpty()` in commit `e08802b9e785252708f19e73b6f2b5b8392ca61a`.
 - Fresh exact-head Full/Lite, process-death, docs and continuity validation is required after this correction. Prior green run `50868008886` and failed run `51204961810` do not validate the corrected head.
+
+
+## Activation-marker test correction — 2026-12-23
+
+- Validation mirror PR #304 run `51206683614` reached Full unit tests and reported six failures in `LocalDeviceProviderTest`.
+- Root cause: the prior `android.system.Os.rename` wrapper did not replace an existing marker under Robolectric as expected; the marker content remained at the pending state. In addition, `markModelActivationRejected` ignored the Boolean returned by the atomic writer and always reported success. This could make a rejected candidate appear accepted and cause recovery to discard the previous backup.
+- Replaced the marker publication primitive with Java NIO `Files.move(temp, marker, ATOMIC_MOVE, REPLACE_EXISTING)`. The temporary file is still fully written and `fd.sync()` is called before the same-directory atomic move. The API is available at the project's minSdk 26.
+- `markModelActivationRejected` now returns success only when the atomic write succeeds and the published marker contains the expected rejection value. `rejectModelActivationAndRestorePrevious` stops if it cannot publish the rejection marker.
+- Added regression tests for an unreadable marker blocking promotion without touching the target and for a failed marker publication being reported.
+- Source commits: `f0a4ccb917f542eec292211b58295f21b0cbf922`; tests: `f2c4ea75d8a399c597a8592e09915f46c7d4d1a5`, `bafc46c6217a403726c69eed8566ccedbecb86cd`.
+- The six failing tests and process-death run `51206683653` were on the prior head; fresh exact-head validation is required. No Build395 APK is validated yet.
