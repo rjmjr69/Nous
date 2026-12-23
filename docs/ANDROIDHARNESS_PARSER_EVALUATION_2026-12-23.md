@@ -49,3 +49,17 @@ Correction in `0c553a18e3f4fdd55555f50ac7c95256901831e0` (intermediate `85eeed38
 - Added regression tests: script/style/noscript tokens in CDATA, unclosed script in CDATA followed by legitimate content, mixed comments/CDATA/active content, literal entities, unclosed-CDATA safe-prefix, and a real-vs-CDATA script isolation case.
 - Input limit unchanged at 1,048,576 chars (1 MiB), not 200,000.
 - Local Gradle still cannot run (Linux AArch64 native-library load failure), so Full/Lite tests and compilation remain unverified here; exact-head CI must confirm.
+
+## Exact-head validation — 2026-12-23
+
+Final parser candidate head: `fac6463ed6db5462937d03cbe2b9b2aa4ed54e22`.
+
+- Android CI run `51219414662`, job `158205453483`: **passed**. Full and Lite each ran 901 tests with 0 failures, 0 errors and 0 skipped.
+- The pre-existing 8,000-script-block performance guard `ResearchSourceIntelligenceTest.htmlConversionHandlesManyPairedActiveContentBlocksInBoundedTime` ran in both flavors: Full **0.042 s**, Lite **0.035 s**, below its 2-second budget.
+- Parser-specific `WebSearchHelperTest`: 39 tests, 0 failures in Full; included in the same exact-head suite.
+- Android Lint, release R8 minification, Full/Lite APK assembly, APK size budgets, CycloneDX SBOM generation and OSV scan all passed. OSV returned an empty findings list.
+- Docs hygiene `51219414622`, job `158205453465`: passed. Agent continuity `51219414694`, job `158205453792`: passed.
+- Artifacts (not install recommendations): Full/Lite APK archive `17617455218` (SHA-256 `02e0cff48422ef57e171c8bacd9e898dc4d10aaa09ba586184f2018753672dc3`); diagnostics `17616807142` (SHA-256 `daa0fd17eac52b94248aea421dfa61eaf5ef373638f0fb4ff91ab27182111045`); source archive `17616378246`; supply-chain evidence `17615524009`.
+- APKs are debug Build378 / 1.10.324 outputs, not Build380 and not owner-signed release APKs. Full SHA-256 `6cec776ce51a06f8b44e7137992ea13862f31b6ad10b00e881b47d9c1781886e`; Lite SHA-256 `23155ecd540137d8a36ec79a02660a09f5b9ca6d2bf87a8445e28e7cfae8fc46`. Do not install over or replace Build380.
+
+**Result:** parser implementation and exact-head CI gates are green. PR #306 is ready for independent code review and integration planning, but it is not merged and does not change main. Keep the unrelated PR #199 changes out of this branch.
