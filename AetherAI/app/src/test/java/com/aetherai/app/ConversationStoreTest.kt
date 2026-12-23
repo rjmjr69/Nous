@@ -50,6 +50,7 @@ class ConversationStoreTest {
         assertFalse("deleted transcript must stay absent", transcriptFile.exists())
         assertTrue("deleted ID must stay absent from the index", store.list().none { it.id == id })
         assertTrue("deleted ID must not be loadable", store.load(id).isEmpty())
+        assertTrue("deleted ID must not appear in search", store.search("private transcript").isEmpty())
         assertTrue("index file remains present and readable", indexFile.exists())
     }
 
