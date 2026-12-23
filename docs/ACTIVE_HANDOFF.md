@@ -1,3 +1,26 @@
+# Live NOUS parallel-development checkpoint — 2026-12-23 21:48 UTC
+
+**Live main:** `40a2357c6f42c8086fbd89515502a6fa19c1250c` — integrated application baseline remains Build378 / 1.10.324 / versionCode 378. No new Build380/395 release is merged to main.
+
+## Parent integration — PR #210
+- Branch `feature/unified-capability-catalog-20261216`, head `85417f0df93fc6988c9c8392bc7f5205c3eccd35`, base main; 649 ahead / 0 behind.
+- Android Full/Lite `51444778867` (job `158971037015`) and process-death/no-replay `51444778882` (job `158971075172`) are **IN PROGRESS**.
+- Docs hygiene `51444778868`, continuity `51444778929`, and release validation `51444778878` are **SUCCESS** on this exact head.
+- Keep #210 as the parent for Jarvis/A2A. No merge until exact-head Android/process-death, fresh review, authorized approval and artifact checks pass.
+
+## Independent product lanes
+- **PR #280 Build395:** `f83cee1aa13b1cd71317337ec2f036efa30bb9b3`, base main; 519 ahead / 0 behind. Android `51444663711` (job `158970634887`) and process-death `51444663701` (job `158970634270`) are **IN PROGRESS**. Docs `51444663681`, continuity `51444663639`, release validation `51444663679` passed. Independent review remains pending. Do not merge directly to main; selectively port validated unique changes into #210.
+- **PR #283 Jarvis GUI/A2A:** `eb6dfe7a86ae416a9205fcb5f97fe92f31c82f4f`, stacked on #210 head `85417f0df93fc6988c9c8392bc7f5205c3eccd35`; 376 ahead / 0 behind parent. The ChatTopBar response-mode menu source defect has been corrected in `eb6dfe7`. Android `51445570803` (job `158973711314`) and child process-death/no-replay `51445570801` (job `158973752611`) are **IN PROGRESS**; docs `51445570783`, continuity `51445570785`, and release validation `51445589418` passed on this code head. Validation mirror #307 is synchronized to this SHA and is **DO NOT MERGE**.
+- **PR #306 parser/attachments:** `2eb875ff1dd2c64c54dc685b03ab7e4968aad6f9`, base main; 39 ahead / 0 behind. Android `51444240614` (job `158969218789`) is **IN PROGRESS**; docs `51444240601` and continuity `51444240706` passed. Fresh independent review remains pending.
+
+## Verified GUI source correction
+Current #283 ChatTopBar had an orphaned `Column(`, obsolete routing state and an undeclared response-mode expansion state. Commit `eb6dfe7a86ae416a9205fcb5f97fe92f31c82f4f` removes the malformed/unused state and declares/clears `showResponseModeOptions` correctly. Exact-head Android validation is running; do not claim compile/test success until it completes.
+
+## Immediate execution
+Continue polling and inspecting all four independent CI lanes. Diagnose logs and test reports before making changes; fix only evidenced defects. Keep PR #307 out of integration, preserve Build380/381 and owner signing, and never call a branch or CI debug APK a released/device-accepted build.
+
+---
+
 # Parent integration repair checkpoint — 2026-12-23 21:25 UTC
 
 **PR #210 latest code head:** `4233461658a662672b6fa2bcbc04ba640910faed`
