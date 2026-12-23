@@ -5232,12 +5232,12 @@ private fun NousApp(
                     null
                 }
                 val contextMessages = listOfNotNull(
-                    liveInternetCapabilityNote?.let { ChatMessage(text = it, fromUser = false) },
-                    deviceContextText?.let { ChatMessage(text = it, fromUser = false) },
-                    documentContextText?.let { ChatMessage(text = it, fromUser = false) },
-                    webContextText?.let { ChatMessage(text = it, fromUser = false) },
-                    skillPackContextText?.let { ChatMessage(text = it, fromUser = false) },
-                    resumeInstruction?.let { ChatMessage(text = it, fromUser = false) }
+                    liveInternetCapabilityNote?.let { ChatMessage(text = it, fromUser = false, isRuntimeContext = true) },
+                    deviceContextText?.let { ChatMessage(text = it, fromUser = false, isRuntimeContext = true) },
+                    documentContextText?.let { ChatMessage(text = it, fromUser = false, isRuntimeContext = true) },
+                    webContextText?.let { ChatMessage(text = it, fromUser = false, isRuntimeContext = true) },
+                    skillPackContextText?.let { ChatMessage(text = it, fromUser = false, isRuntimeContext = true) },
+                    resumeInstruction?.let { ChatMessage(text = it, fromUser = false, isRuntimeContext = true) }
                 )
                 // Copy Chat records which context classes were actually supplied to the model.
                 // Private device/document contents are deliberately represented by safe labels only.
