@@ -1,3 +1,9 @@
+# Build395 restore fixture follow-up — 2026-12-23
+
+PR #280's first post-restore-fix CI run `51224248657` reached 995 Full tests and failed one assertion because the existing duplicate fixture called `store.save(randomId, ...)` without first reserving that UUID. The production guard correctly rejected it. The new explicit-restore-after-delete regression passed. The fixture now calls `store.newId(duplicateId)` before save (test-only correction commit `094c6aafc198fdcc7a535a5265fc72620e17eba1`). Docs hygiene `51224248823`, continuity `51224248900` and release identity `51224248916` passed; process-death `51224248776` is still in progress. Rerun exact-head Full/Lite and all gates after syncing this fix. See [Build395 remediation](BUILD395_REVIEW_REMEDIATION_2026-12-22.md).
+
+---
+
 # Build395 deletion and backup-restore repair — 2026-12-23
 
 **PR #280 branch:** `fix/build395-review-findings`  
