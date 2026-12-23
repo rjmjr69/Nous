@@ -7057,19 +7057,12 @@ private fun NousApp(
             if (guestMode) {
                 GuestSessionTopBar(remainingSeconds = guestRemainingSeconds, onEnd = { endGuestSession() })
             } else if (selectedTab == "Chat") {
-                ChatTopBar(title=currentChatTitle, hasMessages=messages.isNotEmpty(), isExpanded=chatFocusMode,
-                    routingMode=routingMode,
-                    onSelectRoutingMode={ modeKey ->
-                        routingMode = modeKey
-                        when (modeKey) {
-                            "free_only" -> freeOnlyMode = true
-                            "auto" -> freeOnlyMode = false
-                        }
-                    },
-                    responseTextScale=responseTextScale,
-                    onSetResponseTextScale={ updateResponseTextScale(it) },
-                    onNewChat={ openChat(null) }, onHistory={ navigateToTab("History") }, onNavigateTab={ navigateToTab(it) }, onSettings={ showSettings=true },
-                    onCopyChat={ copyText(buildConversationClipboard(messages)) },
+                ChatTopBar(
+                    title = currentChatTitle,
+                    hasMessages = messages.isNotEmpty(),
+                    isExpanded = chatFocusMode,
+                    responseTextScale = responseTextScale,
+                    onSetResponseTextScale = { updateResponseTextScale(it) },
                     routingMode = com.aetherai.app.data.ChatScreenPolicy.effectiveRoutingMode(
                         selectedMode = routingMode,
                         freeOnlyMode = freeOnlyMode
@@ -7085,12 +7078,28 @@ private fun NousApp(
                             .putBoolean("free_only_mode", freeOnlyMode)
                             .apply()
                     },
-                    onNewChat={ if(busy) interruptThinking(); openChat(null) }, onHistory={ navigateToTab("History") }, onNavigateTab={ navigateToTab(it) }, onSettings={ showSettings=true },
-                    onCopyChat={ copyText(messages.joinToString("\n\n") { (if(it.fromUser) "You: " else "NOUS: ")+it.text }) },
-                    onExport={ exportTarget=currentChatTitle to messages.toList() },
-                    onGrantGuest={ showGuestGrantDialog = true },
-                    onLock={ com.aetherai.app.data.OwnerAccessController.clearSession(context); guestSessionManager.revokeSession(); ownerDataGate.ownerUnlocked=false; ownerDataGate.guestMode=false; ownerUnlocked=false },
-                    onToggleExpand={ chatFocusMode=!chatFocusMode; if(chatFocusMode){showPhoneShortcuts=false;showSystemShortcuts=false} })
+                    onNewChat = { if (busy) interruptThinking(); openChat(null) },
+                    onHistory = { navigateToTab("History") },
+                    onNavigateTab = { navigateToTab(it) },
+                    onSettings = { showSettings = true },
+                    onCopyChat = { copyText(buildConversationClipboard(messages)) },
+                    onExport = { exportTarget = currentChatTitle to messages.toList() },
+                    onGrantGuest = { showGuestGrantDialog = true },
+                    onLock = {
+                        com.aetherai.app.data.OwnerAccessController.clearSession(context)
+                        guestSessionManager.revokeSession()
+                        ownerDataGate.ownerUnlocked = false
+                        ownerDataGate.guestMode = false
+                        ownerUnlocked = false
+                    },
+                    onToggleExpand = {
+                        chatFocusMode = !chatFocusMode
+                        if (chatFocusMode) {
+                            showPhoneShortcuts = false
+                            showSystemShortcuts = false
+                        }
+                    }
+                )
             } else {
                 Header(title = selectedTab, onSettings={showSettings=true}, canExport=messages.isNotEmpty(),
                     onExport={exportTarget=currentChatTitle to messages.toList()},
@@ -12115,9 +12124,6 @@ private fun Composer(
         }
     }
 }
-
-internal fun shouldShowComposerSendAction(hasText: Boolean, hasAttachments: Boolean): Boolean =
-    hasText || hasAttachments
 
 internal fun shouldShowComposerSendAction(hasText: Boolean, hasAttachments: Boolean): Boolean =
     hasText || hasAttachments
