@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-21T18:50:00Z",
+  "updated_at_utc": "2026-12-23T00:01:47.000Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -41,40 +41,40 @@
     "branch": "fix/build395-review-findings",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
-    "code_repair_sha": "fb9d76ac6c1b133e5a784766988839705d80a895",
-    "documentation_checkpoint_before_ledger_commit": "9134331e9b5c90a0d65563c5d6ba458529f8cd76",
-    "status": "BLOCKED",
+    "code_repair_sha": "f8a3f9389e68ab95dcf7b1527ea889de2c1b4298",
+    "documentation_checkpoint_before_ledger_commit": "cadd375a62052bda67d0ed32308517a6247b3cc0",
+    "status": "REVIEW_REMEDIATION_COMMITTED_VALIDATION_PENDING",
     "purpose": "Consolidated Build395 candidate: retryable first-run model setup and accepted-model rollback plus security, OAuth, updater, cancellation, trace, FreeAI provenance, GUI and review remediations.",
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV",
-        "status": "unverified",
-        "head_sha": "331b7f65b7bbd834e941f38779242fd716517403"
+        "status": "pending_exact_head_validation",
+        "head_sha": "cadd375a62052bda67d0ed32308517a6247b3cc0"
       },
       {
         "name": "Process-death/no-replay and model-promotion recovery",
-        "status": "unverified",
-        "head_sha": "331b7f65b7bbd834e941f38779242fd716517403"
+        "status": "pending_exact_head_validation",
+        "head_sha": "cadd375a62052bda67d0ed32308517a6247b3cc0"
       },
       {
         "name": "Docs hygiene",
-        "status": "unverified",
-        "head_sha": "331b7f65b7bbd834e941f38779242fd716517403"
+        "status": "pending_exact_head_validation",
+        "head_sha": "cadd375a62052bda67d0ed32308517a6247b3cc0"
       },
       {
         "name": "Agent continuity",
-        "status": "unverified",
-        "head_sha": "331b7f65b7bbd834e941f38779242fd716517403"
+        "status": "pending_exact_head_validation",
+        "head_sha": "cadd375a62052bda67d0ed32308517a6247b3cc0"
       },
       {
         "name": "Release workflow identity validation",
-        "status": "unverified",
-        "head_sha": "331b7f65b7bbd834e941f38779242fd716517403"
+        "status": "pending_exact_head_validation",
+        "head_sha": "cadd375a62052bda67d0ed32308517a6247b3cc0"
       },
       {
         "name": "Independent review",
-        "status": "unverified",
-        "head_sha": "331b7f65b7bbd834e941f38779242fd716517403"
+        "status": "pending_exact_head_validation",
+        "head_sha": "cadd375a62052bda67d0ed32308517a6247b3cc0"
       }
     ],
     "owner_gates": [
@@ -83,11 +83,12 @@
       "No Galaxy S23 acceptance is claimed until the owner tests the exact APK SHA.",
       "Keep Free Only, owner authorization, metered-data consent, provider credentials, signing and secrets unchanged.",
       "Do not integrate NVIDIA NOCA or grant external agents repository write access.",
-      "Do not claim validation from checks run before the exact-candidate smoke-test correction."
+      "Do not claim validation from checks run before the exact-candidate smoke-test correction.",
+      "PR #280 must not merge directly to main as a standalone candidate; wait for PR #210's Build380/Jarvis exact-head validation and independent review, then port/rebase selectively into the approved integration path."
     ],
-    "next_action": "Run exact-head Full/Lite Android CI, process-death recovery, docs hygiene, continuity, release-workflow and supply-chain checks on the final ledger head. Resolve remaining independent review findings, inspect artifacts and signing metadata, then merge PR #280 only if all gates pass. Preserve Build380 and keep Galaxy S23 acceptance separate.",
-    "code_head_before_ledger_commit": "de377a56a65ec33f7933ebdab66440040acf0e4d",
-    "head_sha": "331b7f65b7bbd834e941f38779242fd716517403",
+    "next_action": "Trigger exact-head Full/Lite CI, lint, R8, APK assembly/size, SBOM/OSV, process-death/model-promotion recovery, docs hygiene and continuity on the final ledger head. Obtain fresh independent review; keep PR #280 separate and do not merge directly to main. After PR #210 completes exact-head validation and independent approval, selectively integrate the Build395 fixes into that approved path. Preserve Build380 and Galaxy S23 acceptance separately.",
+    "code_head_before_ledger_commit": "f8a3f9389e68ab95dcf7b1527ea889de2c1b4298",
+    "head_sha": "cadd375a62052bda67d0ed32308517a6247b3cc0",
     "ahead_behind": {
       "ahead": 360,
       "behind": 0
@@ -493,7 +494,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Run exact-head Full/Lite Android CI, process-death recovery, docs hygiene, continuity, release-workflow and supply-chain checks on the final ledger head. Resolve remaining independent review findings, inspect artifacts and signing metadata, then merge PR #280 only if all gates pass. Preserve Build380 and keep Galaxy S23 acceptance separate.",
+  "next_action": "Trigger exact-head Full/Lite CI, lint, R8, APK assembly/size, SBOM/OSV, process-death/model-promotion recovery, docs hygiene and continuity on the final ledger head. Obtain fresh independent review; keep PR #280 separate and do not merge directly to main. After PR #210 completes exact-head validation and independent approval, selectively integrate the Build395 fixes into that approved path. Preserve Build380 and Galaxy S23 acceptance separately.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -1809,6 +1810,10 @@
       "205": {
         "resolved": 3,
         "unresolved": 0
+      },
+      "280": {
+        "resolved": 16,
+        "unresolved": 8
       }
     },
     "latest_review_state_by_pr": {
@@ -1818,7 +1823,8 @@
       "201": "COMMENTED",
       "203": "COMMENTED_ALL_CURRENT_THREADS_RESOLVED",
       "204": "PENDING_FRESH_REVIEW",
-      "205": "COMMENTED_ALL_CURRENT_THREADS_RESOLVED"
+      "205": "COMMENTED_ALL_CURRENT_THREADS_RESOLVED",
+      "280": "COMMENTED_REMEDIATION_COMMITTED_AWAITING_FRESH_REVIEW"
     },
     "approvals_by_pr": {
       "195": 0,
@@ -1827,7 +1833,8 @@
       "201": 0,
       "203": 0,
       "204": 0,
-      "205": 0
+      "205": 0,
+      "280": 0
     },
     "changes_requested_by_pr": {
       "195": 0,
@@ -1836,7 +1843,8 @@
       "201": 0,
       "203": 0,
       "204": 0,
-      "205": 0
+      "205": 0,
+      "280": 0
     },
     "branch_protection_read": "403 resource not accessible by integration; verify approval requirement in GitHub settings",
     "interpretation": "PR199 has 17/17 and PR203 9/9 inline threads resolved; PR205 has 3/3 resolved; PR204 has no current review evidence. Resolved comments are not approvals. Both active candidates require fresh independent review and an authorized approval. Branch-protection API read returned 403.",
@@ -2219,5 +2227,35 @@
       "status": "duplicate_candidate",
       "reason": "Header repair appears in the consolidated Build395 ancestry; verify ancestry before closing."
     }
-  ]
+  ],
+  "build395_review_remediation": {
+    "pr": 280,
+    "branch": "fix/build395-review-findings",
+    "source_head_before_ledger": "f8a3f9389e68ab95dcf7b1527ea889de2c1b4298",
+    "documentation_checkpoint": "cadd375a62052bda67d0ed32308517a6247b3cc0",
+    "findings_addressed": [
+      "Explicit host-authored runtime-context marker prevents retained assistant replies from being injected as trusted Gemini Nano runtime context.",
+      "Activation markers are written through synced temporary files and atomic same-directory rename.",
+      "First-install rollback reports failure when candidate deletion fails and preserves the pending marker.",
+      "Downloader distinguishes reused accepted starter model from new pending candidate; reused accepted model is not rejected by repeated smoke/owner-session failure.",
+      "Code export cache write failures are handled, partial files cleaned and cancellation rethrown after non-cancellable cleanup.",
+      "External GUI review brief prohibits screenshots under existing privacy policy."
+    ],
+    "changed_files": [
+      "AetherAI/app/src/main/java/com/aetherai/app/data/ChatMessage.kt",
+      "AetherAI/app/src/main/java/com/aetherai/app/data/GeminiNanoRequestPolicy.kt",
+      "AetherAI/app/src/test/java/com/aetherai/app/data/GeminiNanoRequestPolicyTest.kt",
+      "AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt",
+      "AetherAI/app/src/main/java/com/aetherai/app/data/LocalDeviceProvider.kt",
+      "AetherAI/app/src/test/java/com/aetherai/app/LocalDeviceProviderTest.kt",
+      "docs/FREEAI_NOUS_GUI_BUILDER_AGENT.md"
+    ],
+    "validation": "PENDING exact-head validation; previous green run 50868008886 targeted older SHA 4315703.",
+    "review": "16 of 24 inline threads were previously resolved; 8 remain unresolved pending fresh review. No approval.",
+    "parent_pr": 210,
+    "parent_pr_head": "db800de067c2780aba269f62aed76cf743331ddf",
+    "integration_policy": "Do not merge PR #280 directly to main; wait for PR #210 exact-head validation and independent review, then port/rebase selectively into that integration path.",
+    "preserve_build380": true,
+    "next_action": "Trigger exact-head Full/Lite CI, lint, R8, APK assembly/size, SBOM/OSV, process-death/model-promotion recovery, docs hygiene and continuity on the final ledger head. Obtain fresh independent review; keep PR #280 separate and do not merge directly to main. After PR #210 completes exact-head validation and independent approval, selectively integrate the Build395 fixes into that approved path. Preserve Build380 and Galaxy S23 acceptance separately."
+  }
 }
