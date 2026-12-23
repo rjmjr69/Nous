@@ -149,11 +149,12 @@ class ConversationStore(
 
     private fun writeIndex(items: List<ConversationInfo>) = writeEncrypted(indexFile, encodeIndex(items), INDEX_PURPOSE, MAX_INDEX_BYTES)
 
-    @Synchronized\n    fun list(): List<ConversationInfo> {
+    @Synchronized\n    @Synchronized
+    fun list(): List<ConversationInfo> {
         if (!canAccessOwnerData()) return emptyList()
         lastReadError = null
         return try {
-            val result = readIndexStrict()
+            val result = readIndexStrict().filterNot { it.id in deletedIds }
             if (canAccessOwnerData()) result else emptyList()
         } catch (e: Throwable) {
             lastReadError = e.message ?: "Conversation history is unavailable."
@@ -176,14 +177,15 @@ class ConversationStore(
     }
 
     private fun loadStrict(id: String): List<ChatMessage> {
-        if (!canAccessOwnerData()) return emptyList()
+        if (!canAccessOwnerData() || id in deletedIds) return emptyList()
         val file = com.aetherai.app.data.NousSecurityHardening.resolveSafeConversationFile(dir, id) ?: return emptyList()
         if (!file.exists()) return emptyList()
         val raw = readValidated(file, purposeFor(id)) { JSONArray(it) }
         return if (canAccessOwnerData()) loadMessages(raw) else emptyList()
     }
 
-    @Synchronized\n    fun load(id: String): List<ChatMessage> {
+    @Synchronized\n    @Synchronized
+    fun load(id: String): List<ChatMessage> {
         if (!canAccessOwnerData()) return emptyList()
         lastReadError = null
         return try { loadStrict(id) } catch (e: Throwable) {
@@ -196,8 +198,12 @@ class ConversationStore(
     fun save(id: String, messages: List<ChatMessage>) {
         if (!canAccessOwnerData() || messages.isEmpty()) return
         lastReadError = null
+        if (id in deletedIds) return
         val items = readIndexStrict().toMutableList()
         if (!canAccessOwnerData()) return
+        val at = items.indexOfFirst { it.id == id }
+        // A missing ID is new only if this store issued it through newId().
+        if (at < 0 && id !in allocatedIds) return
         val file = com.aetherai.app.data.NousSecurityHardening.resolveSafeConversationFile(dir, id) ?: return
         val fullJson = serializeMessages(messages)
         val json = if (fullJson.toByteArray(Charsets.UTF_8).size > MAX_CONVERSATION_BYTES) {
@@ -223,15 +229,17 @@ class ConversationStore(
         }
         if (!canAccessOwnerData()) return
         writeEncrypted(file, json, purposeFor(id), MAX_CONVERSATION_BYTES)
-        val at = items.indexOfFirst { it.id == id }
         val info = ConversationInfo(id, if (at >= 0) items[at].title else titleFrom(messages), System.currentTimeMillis())
         if (at >= 0) items[at] = info else items.add(info)
-        if (canAccessOwnerData()) writeIndex(items)
+        if (canAccessOwnerData()) {
+            writeIndex(items)
+            allocatedIds.remove(id)
+        }
     }
 
     @Synchronized
     fun rename(id: String, title: String) {
-        if (!canAccessOwnerData() || !com.aetherai.app.data.NousSecurityHardening.isValidConversationId(id)) return
+        if (!canAccessOwnerData() || id in deletedIds || !com.aetherai.app.data.NousSecurityHardening.isValidConversationId(id)) return
         val clean = title.trim().ifBlank { return }.take(60)
         val updated = readIndexStrict().map { if (it.id == id) it.copy(title = clean) else it }
         if (canAccessOwnerData()) writeIndex(updated)
@@ -241,6 +249,9 @@ class ConversationStore(
     fun delete(id: String) {
         if (!canAccessOwnerData() || !com.aetherai.app.data.NousSecurityHardening.isValidConversationId(id)) return
         val file = com.aetherai.app.data.NousSecurityHardening.resolveSafeConversationFile(dir, id) ?: return
+        // Tombstone before disk changes so any later stale save/load is rejected.
+        deletedIds.add(id)
+        allocatedIds.remove(id)
         val updated = readIndexStrict().filterNot { it.id == id }
         if (!canAccessOwnerData()) return
         writeIndex(updated)
