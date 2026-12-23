@@ -1,3 +1,9 @@
+# GUI response scale scope correction — 2026-12-23
+
+The shared persisted "Response text" setting now affects assistant replies only; user-authored messages keep their normal base scale. This fixes the mismatch found in the final UI audit. Existing per-message pinch zoom remains separate. Policy coverage was added, with MainActivity wiring committed at `0903215926c631d92e7e65f3940753d290fef701`. Earlier CI on the prior source head is superseded; fresh exact-head Full/Lite and all gates are required. See [GUI refinement report](JARVIS_GUI_BUSY_MARK_RESPONSE_SCALE_2026-12-23.md).
+
+---
+
 # GUI scale interaction test follow-up — 2026-12-23
 
 PR #283 now has an additional policy test commit `89f1ccafad3ab8b3e604a47e8c3a0ddd4c0eadf6`, covering pinch zoom clamping, invalid zoom factors and composition with the shared response-size preference. This is a test-only refinement to the existing busy-mark and persistent response-size work. The previous validation run on `535969e5ddf03b6b6b0ef95e92b716831aeaf431` does not validate the new test; rerun all exact-head gates after final docs sync. See [GUI refinement report](JARVIS_GUI_BUSY_MARK_RESPONSE_SCALE_2026-12-23.md).
