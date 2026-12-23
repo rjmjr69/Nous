@@ -184,7 +184,7 @@ class ConversationStore(
         return if (canAccessOwnerData()) loadMessages(raw) else emptyList()
     }
 
-    @Synchronized\n    @Synchronized
+    @Synchronized
     fun load(id: String): List<ChatMessage> {
         if (!canAccessOwnerData()) return emptyList()
         lastReadError = null
@@ -249,11 +249,12 @@ class ConversationStore(
     fun delete(id: String) {
         if (!canAccessOwnerData() || !com.aetherai.app.data.NousSecurityHardening.isValidConversationId(id)) return
         val file = com.aetherai.app.data.NousSecurityHardening.resolveSafeConversationFile(dir, id) ?: return
-        // Tombstone before disk changes so any later stale save/load is rejected.
-        deletedIds.add(id)
-        allocatedIds.remove(id)
         val updated = readIndexStrict().filterNot { it.id == id }
         if (!canAccessOwnerData()) return
+        // The store monitor excludes concurrent saves; tombstone before disk changes
+        // so every later stale save/load is rejected even if a write fails.
+        deletedIds.add(id)
+        allocatedIds.remove(id)
         writeIndex(updated)
         file.delete()
     }
