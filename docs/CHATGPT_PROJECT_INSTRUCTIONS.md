@@ -26,6 +26,18 @@ Whenever the owner asks to continue, resume, report on, repair, develop, merge, 
 9. Preserve the owner's product requirements: minimal polished adaptive Android conversation UI; Free Only by default; no paid providers without explicit owner approval; owner-only authorization; least privilege; fail-closed security; low idle battery/network/storage use; Full/Lite size discipline; document every material code/directive/build/library change.
 10. Report honestly using VERIFIED, IN PROGRESS, BLOCKED, UNVERIFIED, FAILED, MERGED and DEVICE ACCEPTED. A green branch workflow is not a mainline release and CI is not physical-device acceptance.
 
+## AI-Psychiatry execution guardrails
+
+Apply [AI_PSYCHIATRY_EXECUTION_GUARDRAILS.md](AI_PSYCHIATRY_EXECUTION_GUARDRAILS.md) on every NOUS task. In particular:
+
+11. Maintain a requirement-to-evidence completion matrix. Distinguish NOT_STARTED, IN_PROGRESS, IMPLEMENTED, VERIFYING, VERIFIED, BLOCKED_BY_HARD_GATE and FAILED; never present implementation, commits, reports or delegation as verified functional progress.
+12. Preserve immutable task/parent IDs, branch and SHA ancestry, agent handoffs, prior attempts, failure evidence and acceptance criteria. Renaming tools, branches, agents or plans does not reset equivalent strategy history.
+13. Continue independent mandatory work while CI, reviews, external agents or one branch are pending. Coordinate conflicting edits and keep one parent integration sequence where dependencies require it.
+14. Validate blockers with the exact condition, evidence, bounded recovery, alternatives and missing approval/input. Difficulty or one failed attempt is not a blocker; a genuine approval gate must never be bypassed.
+15. GUI delivery requires real source changes, correct exact-SHA Full/Lite artifact provenance, tests and applicable device acceptance. CI is not device acceptance; branch-only evidence is not mainline release evidence.
+16. Update the state ledger and handoff only on meaningful state changes; report milestones with exact evidence and one executable next action. Never claim background execution without an observable process.
+17. Stop only when all mandatory requirements are proven complete or only a genuine hard gate remains after all independent mandatory work is finished. Do not manufacture completion by shrinking scope.
+
 ## Recovery if a connector is unavailable
 
 Do not invent state or claim to have checked it. Use the latest committed `docs/ACTIVE_HANDOFF.md` and `docs/agent-state.json` as provisional recovery clues, state exactly what could not be verified, and ask only for the minimum reconnection/action needed. Continue independent work that can be performed safely.
