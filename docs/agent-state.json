@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T03:00:00Z",
+  "updated_at_utc": "2026-12-23T03:20:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -41,40 +41,40 @@
     "branch": "fix/build395-review-findings",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
-    "code_repair_sha": "094c6aafc198fdcc7a535a5265fc72620e17eba1",
-    "documentation_checkpoint_before_ledger_commit": "91e91c2cab58b8a32452bd62105d04f64ded6431",
+    "code_repair_sha": "a7b0f8c894b628b045e935e6482cdff1f28dd64c",
+    "documentation_checkpoint_before_ledger_commit": "0e98f7591a6932d03702023776b81988a5a27f2b",
     "status": "BLOCKED",
     "purpose": "Consolidated Build395 candidate: retryable first-run model setup and accepted-model rollback plus security, OAuth, updater, cancellation, trace, FreeAI provenance, GUI and review remediations.",
     "checks": [
       {
         "name": "Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV",
         "status": "unverified",
-        "head_sha": "094c6aafc198fdcc7a535a5265fc72620e17eba1"
+        "head_sha": "a7b0f8c894b628b045e935e6482cdff1f28dd64c"
       },
       {
         "name": "Process-death/no-replay and model-promotion recovery",
         "status": "unverified",
-        "head_sha": "094c6aafc198fdcc7a535a5265fc72620e17eba1"
+        "head_sha": "a7b0f8c894b628b045e935e6482cdff1f28dd64c"
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "head_sha": "094c6aafc198fdcc7a535a5265fc72620e17eba1"
+        "head_sha": "a7b0f8c894b628b045e935e6482cdff1f28dd64c"
       },
       {
         "name": "Agent continuity",
         "status": "unverified",
-        "head_sha": "094c6aafc198fdcc7a535a5265fc72620e17eba1"
+        "head_sha": "a7b0f8c894b628b045e935e6482cdff1f28dd64c"
       },
       {
         "name": "Release workflow identity validation",
         "status": "unverified",
-        "head_sha": "094c6aafc198fdcc7a535a5265fc72620e17eba1"
+        "head_sha": "a7b0f8c894b628b045e935e6482cdff1f28dd64c"
       },
       {
         "name": "Independent review",
         "status": "unverified",
-        "head_sha": "094c6aafc198fdcc7a535a5265fc72620e17eba1"
+        "head_sha": "a7b0f8c894b628b045e935e6482cdff1f28dd64c"
       }
     ],
     "owner_gates": [
@@ -86,9 +86,9 @@
       "Do not claim validation from checks run before the exact-candidate smoke-test correction.",
       "PR #280 must not merge directly to main as a standalone candidate; wait for PR #210 Build380/Jarvis exact-head validation and independent review, then port/rebase selectively into that approved integration path."
     ],
-    "next_action": "Run fresh exact-head Full/Lite tests, lint, R8/APK assembly/size, process-death/no-replay, docs hygiene, continuity and release workflow identity after test-fixture allocation correction. Check process-death run 51224248776 on c1347. PR #280 remains behind PR #210 integration prerequisite.",
-    "code_head_before_ledger_commit": "094c6aafc198fdcc7a535a5265fc72620e17eba1",
-    "head_sha": "094c6aafc198fdcc7a535a5265fc72620e17eba1",
+    "next_action": "Run fresh exact-head Full/Lite tests, lint, R8/APK assembly/size, process-death/no-replay, docs hygiene, continuity and release workflow identity after imported UUID canonicalization. Verify tombstone restore, duplicate fixture, uppercase/whitespace normalization and case-insensitive collision tests. PR #280 remains behind PR #210 integration prerequisite.",
+    "code_head_before_ledger_commit": "a7b0f8c894b628b045e935e6482cdff1f28dd64c",
+    "head_sha": "a7b0f8c894b628b045e935e6482cdff1f28dd64c",
     "ahead_behind": {
       "ahead": 360,
       "behind": 0
@@ -552,13 +552,11 @@
     }
   },
   "last_completed": {
-    "action": "Corrected Build395 backup-restore test fixture to use the new ID reservation API after exact CI exposed the outdated direct-save assumption.",
+    "action": "Canonicalized imported backup UUIDs and added case-insensitive collision/owner-gate regression coverage after source review.",
     "evidence": [
-      "094c6aafc198fdcc7a535a5265fc72620e17eba1",
-      "51224248657",
-      "BackupRestoreReportTest.xml: explicitRestoreOfDeletedConversationUsesFreshIdWithoutResurrectingTombstone passed; fixture assertion failed at line 45",
-      "36c78611ae0068baf932ff434d88a3a7973a4fe9",
-      "91e91c2cab58b8a32452bd62105d04f64ded6431"
+      "a7b0f8c894b628b045e935e6482cdff1f28dd64c",
+      "9c68759eb10bf55937089cae0934e039147cbda1",
+      "0e98f7591a6932d03702023776b81988a5a27f2b"
     ]
   },
   "mainline_validation": {
@@ -656,7 +654,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "Run fresh exact-head Full/Lite tests, lint, R8/APK assembly/size, process-death/no-replay, docs hygiene, continuity and release workflow identity after test-fixture allocation correction. Check process-death run 51224248776 on c1347. PR #280 remains behind PR #210 integration prerequisite. In parallel, continue PR #283 GUI validation and PR #279 semantic reconciliation.",
+  "next": "Run fresh exact-head Full/Lite tests, lint, R8/APK assembly/size, process-death/no-replay, docs hygiene, continuity and release workflow identity after imported UUID canonicalization. Verify tombstone restore, duplicate fixture, uppercase/whitespace normalization and case-insensitive collision tests. PR #280 remains behind PR #210 integration prerequisite. In parallel, continue PR #283 exact-head validation and PR #279 semantic comparison.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -1907,8 +1905,8 @@
     "approvals_current_candidates": 0
   },
   "latest_owner_update": {
-    "observed_at_utc": "2026-12-23T03:00:00Z",
-    "instruction": "Owner directed: continue independently, fix actual failures, update agent next tasks, report verified milestones. No idle waiting."
+    "observed_at_utc": "2026-12-23T03:20:00Z",
+    "instruction": "Owner directs independent progress, fixing demonstrated issues, updating all other agents' next-task instructions, and reporting material milestones. Do not wait idle."
   },
   "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
   "handset_compatibility_research": {
@@ -2283,8 +2281,8 @@
   "build395_review_remediation": {
     "pr": 280,
     "branch": "fix/build395-review-findings",
-    "source_head_before_ledger": "094c6aafc198fdcc7a535a5265fc72620e17eba1",
-    "documentation_checkpoint": "91e91c2cab58b8a32452bd62105d04f64ded6431",
+    "source_head_before_ledger": "a7b0f8c894b628b045e935e6482cdff1f28dd64c",
+    "documentation_checkpoint": "0e98f7591a6932d03702023776b81988a5a27f2b",
     "findings_addressed": [
       "Explicit host-authored runtime-context marker prevents retained assistant replies from being injected as trusted Gemini Nano runtime context.",
       "Activation markers are written through synced temporary files and atomic same-directory rename.",
@@ -2294,7 +2292,8 @@
       "External GUI review brief prohibits screenshots under existing privacy policy.",
       "Deleted-conversation resurrection: only indexed IDs or IDs issued by newId() may be saved; process-lifetime tombstones block stale saves, loads, list results, searches and renames after deletion.",
       "Explicit backup restore now reserves a valid imported UUID only if not indexed, allocated or tombstoned; deleted UUIDs are remapped to a new ID rather than resurrected.",
-      "BackupRestoreReportTest existing duplicate fixture now explicitly reserves its test UUID through newId(preferredId) before save; production guard remains unchanged."
+      "BackupRestoreReportTest existing duplicate fixture now explicitly reserves its test UUID through newId(preferredId) before save; production guard remains unchanged.",
+      "Preferred backup UUIDs are canonicalized (trim/lowercase Locale.ROOT), case-insensitive collisions are checked against index/allocation/tombstones, and the owner-data gate is checked before encrypted index reads."
     ],
     "changed_files": [
       "AetherAI/app/src/main/java/com/aetherai/app/data/ChatMessage.kt",
@@ -2309,15 +2308,18 @@
       "AetherAI/app/src/main/java/com/aetherai/app/SecureKeyVault.kt",
       "AetherAI/app/src/test/java/com/aetherai/app/BackupRestoreReportTest.kt",
       "AetherAI/BUILD395_CHANGELOG.md",
-      "AetherAI/app/src/test/java/com/aetherai/app/BackupRestoreReportTest.kt"
+      "AetherAI/app/src/test/java/com/aetherai/app/BackupRestoreReportTest.kt",
+      "AetherAI/app/src/main/java/com/aetherai/app/ConversationStore.kt",
+      "AetherAI/app/src/main/java/com/aetherai/app/SecureKeyVault.kt",
+      "AetherAI/app/src/test/java/com/aetherai/app/ConversationStoreTest.kt"
     ],
-    "validation": "Run 51224248657 on c1347: 995 Full tests, one failure in BackupRestoreReportTest at assertion line 45 (expected imported=1, got 2). XML shows the new tombstoned-restore regression passed. Cause: existing duplicate fixture called store.save(random UUID) without reserving it; the new guard correctly rejected it. Test fixture now calls store.newId(duplicateId) before save at 094c6aafc198fdcc7a535a5265fc72620e17eba1. Docs hygiene 51224248823, continuity 51224248900 and release identity 51224248916 passed; process-death 51224248776 remains in progress. Fresh exact-head Full/Lite and all supporting gates required.",
+    "validation": "Earlier run 51224248657 on c1347 failed one Full test because the legacy duplicate fixture saved an unallocated UUID; the tombstoned-restore regression passed. Fixture corrected at 094c6aafc198fdcc7a535a5265fc72620e17eba1. Final review then found UUID canonicalization mismatch; fixed by trimming/lowercasing preferred IDs with Locale.ROOT, case-insensitive collision checks, owner-gate check before index read, and canonicalized restore lookup. Regression added at a7b0f8c894b628b045e935e6482cdff1f28dd64c. All previous runs on 1e464fade4223ec260fa0616d83a7ca1c3b3b59b are superseded. Fresh exact-head validation required.",
     "review": "Fresh CodeRabbit review requested. Previous state: 16/24 inline threads resolved, 8 unresolved; no approval.",
     "parent_pr": 210,
     "parent_pr_head": "db800de067c2780aba269f62aed76cf743331ddf",
     "integration_policy": "Do not merge PR #280 directly to main; wait for PR #210 exact-head validation and independent review, then selectively port/rebase into that integration path.",
     "preserve_build380": true,
-    "next_action": "Run fresh exact-head Full/Lite tests, lint, R8/APK assembly/size, process-death/no-replay, docs hygiene, continuity and release workflow identity after test-fixture allocation correction. Check process-death run 51224248776 on c1347. PR #280 remains behind PR #210 integration prerequisite.",
+    "next_action": "Run fresh exact-head Full/Lite tests, lint, R8/APK assembly/size, process-death/no-replay, docs hygiene, continuity and release workflow identity after imported UUID canonicalization. Verify tombstone restore, duplicate fixture, uppercase/whitespace normalization and case-insensitive collision tests. PR #280 remains behind PR #210 integration prerequisite.",
     "latest_code_fixes": [
       "Gemini Nano runtime context now uses explicit host-authored isRuntimeContext metadata; retained assistant replies cannot be treated as trusted context.",
       "Model activation markers use synced temp files and atomic same-directory rename.",
@@ -2327,7 +2329,8 @@
       "FreeAI GUI review brief prohibits screenshots.",
       "ConversationStore registers IDs from newId(), refuses implicit recreation of missing UUIDs, tombstones deleted IDs for the store lifetime, and serializes load/list/search/save/delete to prevent stale transcript resurrection.",
       "Explicit backup restore uses newId(preferredId) to register safe imported UUIDs; if a UUID is tombstoned after deletion, the backup is restored under a fresh UUID and the deleted identity remains unreadable.",
-      "Corrected legacy backup-restore test fixture to reserve duplicateId with store.newId(duplicateId) before save; this resolves the fixture's invalid direct-save assumption without weakening the production ID allocation guard."
+      "Corrected legacy backup-restore test fixture to reserve duplicateId with store.newId(duplicateId) before save; this resolves the fixture's invalid direct-save assumption without weakening the production ID allocation guard.",
+      "Canonicalized preferred backup UUIDs and duplicate checks case-insensitively; gated preferred-ID index reads on owner data access; added uppercase/whitespace/collision regression."
     ]
   }
 }
