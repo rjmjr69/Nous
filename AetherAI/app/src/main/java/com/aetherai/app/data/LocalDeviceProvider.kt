@@ -1069,7 +1069,17 @@ class LocalDeviceProvider(
 
         fun resolveModelFilePath(context: Context, configuredPath: String, requestedModelId: String): String? {
             val direct = configuredPath.trim()
-            if (direct.isNotBlank() && isModelActivationAccepted(File(direct))) return direct
+            if (direct.isNotBlank()) {
+                val candidate = File(direct)
+                // A persisted path is still untrusted input. Only accept a regular model
+                // directly inside NOUS's canonical private model vault; otherwise fail
+                // closed instead of loading an arbitrary external file or silently
+                // switching to a different imported model.
+                return direct.takeIf {
+                    isManagedModelPath(modelsDirectory(context), candidate) &&
+                        isModelActivationAccepted(candidate)
+                }
+            }
             val imported = listImportedModels(context)
             if (imported.isEmpty()) return null
             val cleanModel = requestedModelId.trim().lowercase()

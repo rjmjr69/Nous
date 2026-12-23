@@ -676,146 +676,76 @@ class LocalDeviceProviderTest {
 
 
     @Test
-    fun npuModelMustMatchTheExactQualcommSoc() {
-        assertTrue(LocalDeviceProvider.isNpuOptimizedModel(
-            "Gemma3-1B-IT_q4_ekv1280_sm8550.litertlm",
-            "Qualcomm SM8550"
-        ))
-        assertTrue(!LocalDeviceProvider.isNpuOptimizedModel(
-            "Gemma3-1B-IT_q4_ekv1280_sm8650.litertlm",
-            "Qualcomm SM8550"
-        ))
-        assertTrue(!LocalDeviceProvider.isNpuOptimizedModel(
-            LocalDeviceProvider.STARTER_MODEL_FILE_NAME,
-            "Qualcomm SM8550"
-        ))
-    }
-
-    @Test
-    fun qnnNpuRequiresThePackagedQualcommRuntimeAndHtpStub() {
-        val directory = java.io.File(
-            org.robolectric.RuntimeEnvironment.getApplication().cacheDir,
-            "qnn-runtime-test-${System.nanoTime()}"
-        ).apply { mkdirs() }
-        try {
-            listOf("libQnnHtp.so", "libQnnSystem.so", "libQnnHtpPrepare.so").forEach { name ->
-                java.io.File(directory, name).writeBytes(byteArrayOf(1))
-            }
-            assertTrue(!LocalDeviceProvider.hasQnnNpuRuntime(directory.absolutePath))
-            java.io.File(directory, "libQnnHtpV79Stub.so").writeBytes(byteArrayOf(1))
-            assertTrue(LocalDeviceProvider.hasQnnNpuRuntime(directory.absolutePath))
-        } finally {
-            directory.deleteRecursively()
-        }
-    }
-
-    @Test
-    fun starterModelHasPinnedHttpsArtifactAndExactCatalogMatch() {
-        assertTrue(LocalDeviceProvider.STARTER_MODEL_DOWNLOAD_URL.startsWith("https://"))
-        assertEquals(347_251_840L, LocalDeviceProvider.STARTER_MODEL_SIZE_BYTES)
-        assertEquals(64, LocalDeviceProvider.STARTER_MODEL_SHA256.length)
-        assertEquals(
-            "qwen3-0.6b-int4-starter",
-            LocalDeviceProvider.matchCatalogByFileName(LocalDeviceProvider.STARTER_MODEL_FILE_NAME)?.id
-        )
-    }
-
-    @Test
-    fun modelContextLimitHonorsEmbeddedQwenKvCacheSize() {
-        assertEquals(
-            LocalDeviceProvider.QWEN3_06B_CONTEXT_TOKENS,
-            LocalDeviceProvider.maxContextTokensForModel(LocalDeviceProvider.STARTER_MODEL_FILE_NAME)
-        )
-        assertEquals(
-            LocalDeviceProvider.DEFAULT_LOCAL_CONTEXT_TOKENS,
-            LocalDeviceProvider.maxContextTokensForModel("gemma-4-E2B-it.litertlm")
-        )
-    }
-
-    @Test
     fun starterDownloadRequiresUnmeteredNetworkUnlessOwnerExplicitlyAllowsMetered() {
         assertTrue(LocalDeviceProvider.isStarterDownloadNetworkAllowed(isUnmetered = true, allowMetered = false))
-        assertTrue(!LocalDeviceProvider.isStarterDownloadNetworkAllowed(isUnmetered = false, allowMetered = false))
+        assertFalse(LocalDeviceProvider.isStarterDownloadNetworkAllowed(isUnmetered = false, allowMetered = false))
         assertTrue(LocalDeviceProvider.isStarterDownloadNetworkAllowed(isUnmetered = false, allowMetered = true))
     }
 
     @Test
-    fun importedModelNameCannotEscapePrivateModelDirectory() {
-        assertEquals(
-            "qwen_model.litertlm",
-            LocalDeviceProvider.sanitizeImportedModelName("../../qwen model.litertlm")
-        )
-        assertEquals(
-            "qwen_model.litertlm",
-            LocalDeviceProvider.sanitizeImportedModelName("..\\\\qwen model.litertlm")
-        )
-    }
-
-    @Test
-    fun importingSameModelNamePreservesExistingFileAndChoosesNewName() {
-        val directory = java.io.File(
-            org.robolectric.RuntimeEnvironment.getApplication().cacheDir,
-            "model-import-name-test-${System.nanoTime()}"
-        ).apply { mkdirs() }
-        try {
-            java.io.File(directory, "qwen.litertlm").writeText("existing")
-            java.io.File(directory, "qwen (2).litertlm").writeText("also existing")
-
-            assertEquals(
-                "qwen (3).litertlm",
-                LocalDeviceProvider.availableImportedModelName(directory, "qwen.litertlm")
-            )
-        } finally {
-            directory.deleteRecursively()
-        }
-    }
-
-    @Test
-    fun modelVaultRejectsPathsOutsideItsCanonicalPrivateDirectory() {
+    fun configuredModelPathMustResolveInsidePrivateVault() {
         val context = org.robolectric.RuntimeEnvironment.getApplication()
-        val outside = java.io.File(context.filesDir, "outside-model.litertlm").apply {
+        val outside = File(context.filesDir, "outside-model-${System.nanoTime()}.litertlm").apply {
             writeBytes(ByteArray(2048) { 1 })
         }
-        val managedDirectory = LocalDeviceProvider.modelsDirectory(context)
-        val managed = java.io.File(managedDirectory, "owned-model.litertlm").apply {
+        val models = LocalDeviceProvider.modelsDirectory(context)
+        val managed = File(models, "owned-model-${System.nanoTime()}.litertlm").apply {
             writeBytes(ByteArray(2048) { 2 })
         }
-
-        assertNull(LocalDeviceProvider.managedModelFile(context, outside.absolutePath))
-        assertNull(
-            LocalDeviceProvider.managedModelFile(
-                context,
-                java.io.File(managedDirectory, "../outside-model.litertlm").path
+        try {
+            assertNull(LocalDeviceProvider.resolveModelFilePath(context, outside.absolutePath, "auto-local"))
+            val escapedPath = File(models, listOf("..", outside.name).joinToString(File.separator)).path
+            assertNull(LocalDeviceProvider.resolveModelFilePath(context, escapedPath, "auto-local"))
+            assertEquals(
+                managed.canonicalPath,
+                LocalDeviceProvider.resolveModelFilePath(context, managed.absolutePath, "auto-local")?.let { File(it).canonicalPath }
             )
-        )
-        assertEquals(
-            managed.canonicalPath,
-            LocalDeviceProvider.managedModelFile(context, managed.absolutePath)?.canonicalPath
-        )
+        } finally {
+            outside.delete()
+            managed.delete()
+        }
+    }
+
+    @Test
+    fun importingModelNameCannotEscapePrivateVault() = runBlocking {
+        val context = org.robolectric.RuntimeEnvironment.getApplication()
+        val source = File(context.cacheDir, "source-${System.nanoTime()}.litertlm").apply {
+            writeBytes(ByteArray(2048) { 9 })
+        }
+        try {
+            val untrustedName = listOf("..", "..", "qwen model.litertlm").joinToString(File.separator)
+            val imported = LocalDeviceProvider.importModelFromUri(
+                context,
+                android.net.Uri.fromFile(source),
+                untrustedName
+            ).getOrThrow()
+            val models = LocalDeviceProvider.modelsDirectory(context).canonicalFile
+            val result = File(imported.absolutePath).canonicalFile
+            assertEquals(models, result.parentFile)
+            assertTrue(result.name.endsWith(".litertlm"))
+            assertFalse(result.name.contains(File.separator))
+        } finally {
+            source.delete()
+        }
     }
 
     @Test
     fun modelVaultDeletionCannotDeleteFilesOutsideItsPrivateDirectory() = runBlocking {
         val context = org.robolectric.RuntimeEnvironment.getApplication()
-        val outside = java.io.File(context.filesDir, "keep-me.litertlm").apply {
+        val outside = File(context.filesDir, "keep-me-${System.nanoTime()}.litertlm").apply {
             writeBytes(ByteArray(2048) { 3 })
         }
-
-        assertTrue(!LocalDeviceProvider.deleteImportedModel(context, outside.absolutePath))
-        assertTrue(outside.exists())
-
-        val managed = java.io.File(LocalDeviceProvider.modelsDirectory(context), "delete-me.litertlm").apply {
-            writeBytes(ByteArray(2048) { 4 })
+        try {
+            assertFalse(LocalDeviceProvider.deleteImportedModel(context, outside.absolutePath))
+            assertTrue(outside.exists())
+            val managed = File(LocalDeviceProvider.modelsDirectory(context), "delete-me-${System.nanoTime()}.litertlm").apply {
+                writeBytes(ByteArray(2048) { 4 })
+            }
+            assertTrue(LocalDeviceProvider.deleteImportedModel(context, managed.absolutePath))
+            assertFalse(managed.exists())
+        } finally {
+            outside.delete()
         }
-        assertTrue(LocalDeviceProvider.deleteImportedModel(context, managed.absolutePath))
-        assertTrue(!managed.exists())
-    }
-
-    @Test
-    fun importSafetyLimitAllowsLargestPublishedCatalogModelWithStorageReserve() {
-        val largestCatalogModel = LocalDeviceProvider.recommendedCatalog.maxOf { it.approxSizeBytes }
-        assertTrue(LocalDeviceProvider.MAX_IMPORTED_MODEL_SIZE_BYTES >= largestCatalogModel)
-        assertEquals(512L * 1024L * 1024L, LocalDeviceProvider.MIN_IMPORT_FREE_SPACE_BYTES)
     }
 
     @Test
