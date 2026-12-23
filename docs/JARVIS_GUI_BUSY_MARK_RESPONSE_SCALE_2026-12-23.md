@@ -5,8 +5,8 @@
 - Product PR: #283
 - Branch: `feature/jarvis-connected-agent-ui-20261221`
 - Parent integration PR: #210 (must remain the integration prerequisite)
-- Source checkpoint before this report: `0bd00cd33e84f5b2a3ae43b088824e9d02a09c95`
-- Status: implementation committed; exact-head validation pending.
+- Product source checkpoint: `fdb2fa11c1cd004b5000f3c8820f384e31b1bf9d`; ledger repair checkpoint: `8e82bc0d46d22ac6063368a814127861503ee06b`
+- Status: implementation committed; first validation attempt stopped before Gradle because the process registry was incomplete; ledger repair committed, fresh exact-head validation required.
 
 ## Busy-state identity mark
 
@@ -23,7 +23,8 @@ The shared scale is applied to assistant response text. Existing per-message pin
 ## Validation and constraints
 
 - Source changes are on the existing PR #283 branch; no wholesale cherry-pick from donor PR #270.
-- Fresh exact-head Full/Lite tests, lint, R8, APK assembly/size, responsive/accessibility checks, process-death/no-replay, docs hygiene and continuity are required after this report and final state-ledger update.
+- First mirror run: docs hygiene and release-workflow identity passed; continuity failed because process_registry[86..92] lacked job IDs/timestamps. Android CI failed at the same pre-Gradle continuity check, so no Kotlin/unit-test result was produced. See run 51223058186 and continuity run 51223058129.
+- The process registry was corrected in ledger commit `8e82bc0d46d22ac6063368a814127861503ee06b`; fresh exact-head Full/Lite tests, lint, R8, APK assembly/size, responsive/accessibility checks, process-death/no-replay, docs hygiene, continuity and release identity are required.
 - Existing successful ancestor CI and artifacts do not validate this new source head.
 - Preserve the existing Aether Sigil, gradient identity, compact conversation-first layout, agent workflow and Build380 baseline.
 - No merge, main modification, release or device-install recommendation is authorized by this checkpoint.
