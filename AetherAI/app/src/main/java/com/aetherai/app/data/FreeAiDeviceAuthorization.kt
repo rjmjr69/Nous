@@ -8,6 +8,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.ResponseBody
 import org.json.JSONObject
 import java.io.IOException
 import java.net.Proxy
@@ -24,6 +25,11 @@ internal object FreeAiDeviceAuthorization {
     private const val TOKEN_URL = "https://www.freeai.com/api/cli/token"
     private const val CHAT_URL = "https://www.freeai.com/api/v1/chat/completions"
     private val jsonType = "application/json; charset=utf-8".toMediaType()
+    private const val MAX_RESPONSE_BODY_BYTES = 64 * 1024
+    private const val MAX_DEVICE_CODE_CHARS = 2_048
+    private const val MAX_USER_CODE_CHARS = 64
+    private const val MAX_VERIFICATION_URL_CHARS = 2_048
+    private const val MAX_POLL_INTERVAL_SECONDS = 30L
 
     data class DeviceSession(
         val deviceCode: String,
@@ -54,14 +60,17 @@ internal object FreeAiDeviceAuthorization {
             .header("Accept", "application/json")
             .build()
         client.newCall(request).execute().use { response ->
-            val body = response.body?.string().orEmpty()
+            val body = readBoundedBody(response.body)
             if (!response.isSuccessful) throw IOException("FreeAI authorization could not start (HTTP ${response.code}).")
             val json = JSONObject(body)
             val deviceCode = json.optString("device_code")
             val verificationUrl = json.optString("verification_uri_complete")
             val userCode = json.optString("user_code")
-            if (deviceCode.isBlank() || verificationUrl.isBlank() || userCode.isBlank()) {
-                throw IOException("FreeAI returned an incomplete device authorization response.")
+            if (deviceCode.isBlank() || deviceCode.length > MAX_DEVICE_CODE_CHARS ||
+                verificationUrl.isBlank() || verificationUrl.length > MAX_VERIFICATION_URL_CHARS ||
+                userCode.isBlank() || userCode.length > MAX_USER_CODE_CHARS
+            ) {
+                throw IOException("FreeAI returned invalid or oversized device authorization fields.")
             }
             if (!isTrustedVerificationUrl(verificationUrl)) {
                 throw IOException("FreeAI returned an untrusted verification URL; authorization was stopped.")
@@ -70,17 +79,22 @@ internal object FreeAiDeviceAuthorization {
                 deviceCode = deviceCode,
                 verificationUrl = verificationUrl,
                 userCode = userCode,
-                intervalSeconds = json.optLong("interval", 5L).coerceAtLeast(1L),
+                intervalSeconds = json.optLong("interval", 5L).coerceIn(1L, MAX_POLL_INTERVAL_SECONDS),
                 expiresInSeconds = json.optLong("expires_in", 600L).coerceIn(30L, 900L)
             )
         }
     }
 
     suspend fun awaitApproval(session: DeviceSession): String = withContext(Dispatchers.IO) {
-        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(session.expiresInSeconds)
-        var interval = session.intervalSeconds
+        val boundedExpiry = session.expiresInSeconds.coerceIn(30L, 900L)
+        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(boundedExpiry)
+        var interval = session.intervalSeconds.coerceIn(1L, MAX_POLL_INTERVAL_SECONDS)
         while (System.nanoTime() < deadline) {
-            delay(TimeUnit.SECONDS.toMillis(interval))
+            val remainingNanos = deadline - System.nanoTime()
+            if (remainingNanos <= 0L) break
+            val waitMillis = minOf(TimeUnit.SECONDS.toMillis(interval), TimeUnit.NANOSECONDS.toMillis(remainingNanos).coerceAtLeast(1L))
+            delay(waitMillis)
+            if (System.nanoTime() >= deadline) break
             val payload = JSONObject().put("device_code", session.deviceCode)
             val request = Request.Builder()
                 .url(TOKEN_URL)
@@ -88,12 +102,12 @@ internal object FreeAiDeviceAuthorization {
                 .header("Accept", "application/json")
                 .build()
             client.newCall(request).execute().use { response ->
-                val body = response.body?.string().orEmpty()
+                val body = readBoundedBody(response.body)
                 val json = runCatching { JSONObject(body) }.getOrNull()
                 val error = json?.optString("error").orEmpty()
                 when (parsePollDecision(response.code, error, json?.optString("access_token").orEmpty())) {
                     PollDecision.PENDING -> Unit
-                    PollDecision.SLOW_DOWN -> interval += 5L
+                    PollDecision.SLOW_DOWN -> interval = (interval + 5L).coerceAtMost(MAX_POLL_INTERVAL_SECONDS)
                     PollDecision.DENIED -> throw IOException("FreeAI authorization was denied.")
                     PollDecision.EXPIRED -> throw IOException("FreeAI authorization expired. Please try again.")
                     PollDecision.AUTHORIZED -> {
@@ -123,7 +137,7 @@ internal object FreeAiDeviceAuthorization {
             .post(payload.toString().toRequestBody(jsonType))
             .build()
         client.newCall(request).execute().use { response ->
-            val body = response.body?.string().orEmpty()
+            val body = readBoundedBody(response.body)
             val answer = runCatching {
                 JSONObject(body).getJSONArray("choices").getJSONObject(0)
                     .getJSONObject("message").optString("content")
@@ -134,11 +148,24 @@ internal object FreeAiDeviceAuthorization {
         }
     }
 
+    private fun readBoundedBody(body: ResponseBody?): String {
+        if (body == null) return ""
+        body.source().use { source ->
+            source.request(MAX_RESPONSE_BODY_BYTES.toLong() + 1L)
+            if (source.buffer.size > MAX_RESPONSE_BODY_BYTES) {
+                throw IOException("FreeAI returned an oversized authorization response.")
+            }
+            return source.readUtf8()
+        }
+    }
+
     internal fun isTrustedVerificationUrl(rawUrl: String): Boolean {
+        if (rawUrl.length > MAX_VERIFICATION_URL_CHARS) return false
         val uri = runCatching { java.net.URI(rawUrl.trim()) }.getOrNull() ?: return false
         val host = uri.host?.lowercase() ?: return false
         return uri.scheme.equals("https", ignoreCase = true) &&
             host in setOf("freeai.com", "www.freeai.com") &&
+            (uri.port == -1 || uri.port == 443) &&
             uri.userInfo.isNullOrBlank()
     }
 
@@ -149,7 +176,7 @@ internal object FreeAiDeviceAuthorization {
             "access_denied", "authorization_declined" -> PollDecision.DENIED
             "expired_token", "expired" -> PollDecision.EXPIRED
             else -> when {
-                httpCode in 200..299 && accessToken.isNotBlank() -> PollDecision.AUTHORIZED
+                httpCode in 200..299 && error.isBlank() && accessToken.isNotBlank() -> PollDecision.AUTHORIZED
                 else -> PollDecision.FAILED
             }
         }
