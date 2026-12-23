@@ -1699,3 +1699,15 @@ Source commits added on `fix/build395-review-findings`:
 The change is now the exact PR #280 head. Fresh exact-head workflows: Android Full/Lite `51230047289`, process-death/no-replay `51230047120`, docs hygiene `51230047334`, continuity `51230047118`, release validation `51230047141` — all queued/pending at checkpoint. Previous run `51227516120` and process-death `51227516105` are superseded by this source head.
 
 Still required before PR #280 acceptance: deterministic Full native-engine lifecycle tests for unload/cancel/close ordering and failure poisoning; verify all new deletion tests in Full/Lite; review rollback failure behavior and exact-head CI. No merge.
+
+
+# Build395 follow-up — FreeAI and ConversationStore identity hardening (2026-12-23)
+
+PR #280 (`fix/build395-review-findings`) now includes focused source/test commits for two previously reported review blockers.
+
+- FreeAI device authorization now fails closed on unknown OAuth errors even when a token is present; polling intervals and deadlines are bounded; device/poll/token-test response bodies are capped at 64 KiB; device/user codes and verification URLs are length-limited; trusted verification URLs reject alternate HTTPS ports.
+- ConversationStore canonicalizes UUID identity at load/save/rename/delete boundaries; index parsing normalizes and deduplicates case variants; safe resolution supports legacy uppercase filenames; load requires an indexed or newly allocated ID; preferred ID allocation avoids orphaned legacy files.
+- Tests added for unknown OAuth error plus token, polling bounds/deadline, oversized response bodies, device field limits, alternate ports, and uppercase legacy index/file read/rename/delete plus stale alternate-case operations.
+- Source commits are recorded in [Build395 remediation](BUILD395_REVIEW_REMEDIATION_2026-12-22.md).
+
+**Remaining blocker:** deterministic fake-based Full `LocalEngineHolder` lifecycle tests have not yet been added. Exact-head Android Full/Lite and supporting validation are pending after these changes; do not reuse earlier CI. PR #280 remains branch-only and must not merge directly to main. Preserve Build380/381 and owner signing identity.
