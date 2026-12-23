@@ -12,4 +12,16 @@ class ChatScreenPolicyTest {
   assertTrue(ChatScreenPolicy.normalizeResponseTextScale(3f)==2.4f)
   assertTrue(ChatScreenPolicy.normalizeResponseTextScale(1.25f)==1.25f)
  }
+ @Test fun responsePinchZoomIsBoundedAndComposesWithSharedPreference(){
+  assertTrue(ChatScreenPolicy.scaleResponseText(1f,1.12f)>1f)
+  assertTrue(ChatScreenPolicy.scaleResponseText(1f,1f/1.12f)<1f)
+  assertTrue(ChatScreenPolicy.scaleResponseText(2.39f,1.12f)<=2.4f)
+  assertTrue(ChatScreenPolicy.scaleResponseText(0.81f,0.5f)>=0.8f)
+  assertTrue(ChatScreenPolicy.scaleResponseText(1.4f,Float.NaN)==1.4f)
+  assertTrue(ChatScreenPolicy.scaleResponseText(1.4f,0f)==1.4f)
+  val shared=ChatScreenPolicy.normalizeResponseTextScale(1.4f)
+  val pinch=ChatScreenPolicy.scaleResponseText(1f,1.2f)
+  assertTrue(kotlin.math.abs(ChatScreenPolicy.normalizeResponseTextScale(shared*pinch)-1.68f)<0.001f)
+ }
+
 }
