@@ -122,4 +122,20 @@ class DocumentExtractorTest {
         assertFalse(extracted.extractedText.contains("late content"))
     }
 
+
+    @Test
+    fun htmlAttachmentReportsParserOutputTruncation() {
+        val html = "<p>" + "visible text ".repeat(1_000) + "</p>"
+        val extracted = DocumentExtractor.extractFromBytes(
+            fileName = "long.html",
+            mimeType = "text/html",
+            bytes = html.toByteArray(StandardCharsets.UTF_8),
+            maxChars = 4_000
+        )
+
+        assertTrue(extracted.wasTruncated)
+        assertTrue(extracted.extractedText.contains("HTML extraction output limit reached"))
+        assertTrue(extracted.extractedText.length > 4_000)
+    }
+
 }
