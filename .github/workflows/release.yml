@@ -160,8 +160,8 @@ jobs:
             exit 1
           fi
           mkdir -p release-assets
-          full_apk="NOUS-Full-v${version_name}-build${version_code}.apk"
-          lite_apk="NOUS-Lite-v${version_name}-build${version_code}.apk"
+          full_apk="NOUS-Full-Test-v${version_name}-build${version_code}.apk"
+          lite_apk="NOUS-Lite-Test-v${version_name}-build${version_code}.apk"
           cp "$full_source" "release-assets/$full_apk"
           cp "$lite_source" "release-assets/$lite_apk"
           aapt="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n1)"
@@ -169,12 +169,12 @@ jobs:
           test -x "$aapt" && test -x "$apksigner"
           full_badging="$("$aapt" dump badging "release-assets/$full_apk")"
           lite_badging="$("$aapt" dump badging "release-assets/$lite_apk")"
-          grep -q "name='com.aetherai.app'" <<< "$full_badging"
-          grep -q "name='com.aetherai.app.lite'" <<< "$lite_badging"
+          grep -q "name='com.aetherai.app.test'" <<< "$full_badging"
+          grep -q "name='com.aetherai.app.lite.test'" <<< "$lite_badging"
           grep -q "versionCode='$version_code'" <<< "$full_badging"
           grep -q "versionCode='$version_code'" <<< "$lite_badging"
-          grep -q "versionName='$version_name'" <<< "$full_badging"
-          grep -q "versionName='$version_name-lite'" <<< "$lite_badging"
+          grep -q "versionName='$version_name-test'" <<< "$full_badging"
+          grep -q "versionName='$version_name-lite-test'" <<< "$lite_badging"
           if grep -q "application-debuggable" <<< "$full_badging" || grep -q "application-debuggable" <<< "$lite_badging"; then
             echo "Refusing to publish a debuggable APK." >&2
             exit 1
