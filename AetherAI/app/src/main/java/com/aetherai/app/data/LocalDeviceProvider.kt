@@ -1,6 +1,8 @@
 package com.aetherai.app.data
 
 import java.util.Locale
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 
 import android.app.ActivityManager
 import android.content.Context
@@ -139,7 +141,7 @@ internal fun writeTextAtomically(target: File, value: String): Boolean {
             output.fd.sync()
         }
         // Same-directory rename is atomic on Android/Linux and replaces an existing marker.
-        android.system.Os.rename(temporary.absolutePath, target.absolutePath)
+        Files.move(temporary.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
         true
     } catch (_: Exception) {
         false
@@ -1001,14 +1003,15 @@ class LocalDeviceProvider(
          */
         fun markModelActivationRejected(modelFile: File): Boolean = runCatching {
             require(isSupportedModelFileName(modelFile.name))
-            writeTextAtomically(File(modelFile.absolutePath + MODEL_ACTIVATION_REJECTED_SUFFIX), MODEL_ACTIVATION_REJECTED)
-            true
+            val marker = File(modelFile.absolutePath + MODEL_ACTIVATION_REJECTED_SUFFIX)
+            writeTextAtomically(marker, MODEL_ACTIVATION_REJECTED) &&
+                marker.isFile && marker.readTextOrNull() == MODEL_ACTIVATION_REJECTED
         }.getOrDefault(false)
 
         fun rejectModelActivationAndRestorePrevious(modelFile: File): Boolean = runCatching {
             require(isSupportedModelFileName(modelFile.name))
             val marker = File(modelFile.absolutePath + MODEL_ACTIVATION_REJECTED_SUFFIX)
-            if (!marker.exists()) markModelActivationRejected(modelFile)
+            if (!marker.exists() && !markModelActivationRejected(modelFile)) return@runCatching false
             recoverModelPromotionBackup(modelFile)
         }.getOrDefault(false)
 
