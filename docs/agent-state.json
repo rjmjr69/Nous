@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T16:49:40.326Z",
+  "updated_at_utc": "2026-12-23T16:50:24.406Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -43,7 +43,7 @@
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "code_repair_sha": "ab9c0d44f049a04ed6b4f201b4f599296c8b9487",
     "documentation_checkpoint_before_ledger_commit": "42a60795b609af62dfd46200ac5a4b6c0e3aa3b0",
-    "status": "BLOCKED_NATIVE_ENGINE_LIFECYCLE_TESTS_AND_EXACT_HEAD_VALIDATION",
+    "status": "BLOCKED",
     "purpose": "Consolidated Build395 candidate: retryable first-run model setup and accepted-model rollback plus security, OAuth, updater, cancellation, trace, FreeAI provenance, GUI and review remediations.",
     "checks": [
       {
@@ -73,7 +73,7 @@
       },
       {
         "name": "Full LocalEngineHolder deterministic lifecycle tests",
-        "status": "not_implemented",
+        "status": "unverified",
         "head_sha": "ab9c0d44f049a04ed6b4f201b4f599296c8b9487"
       },
       {
