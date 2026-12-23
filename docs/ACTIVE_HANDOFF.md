@@ -1,3 +1,16 @@
+# CI coverage for stacked NOUS branches — 2026-12-23
+
+The parent #210 workflow policy now validates dependent feature PRs as well as direct-to-main PRs:
+
+- `.github/workflows/build.yml`: Full/Lite Android CI now runs for pull requests targeting any branch (`'**'`); push validation remains main-only.
+- `.github/workflows/agent-continuity.yml`: durable state and required-document checks now run for pull requests targeting any branch.
+- `.github/workflows/release-validation.yml`: release workflow syntax/action-pin checks now run for pull requests targeting any branch.
+- `.github/workflows/agent-process-death.yml`: already widened to all PR target branches in parent commit `1c1ae39ea1ccbadaaacf8a4eda81736c286fc2b1`.
+
+Reason: PR #283 is intentionally stacked on #210, not directly on main. Main-only PR filters silently withheld important gates from child branches. The new filters keep main-only push/release behavior unchanged while making branch-stack validation consistent. After this parent update, resync #283 to the new parent head and verify its own exact-head Android, continuity, release validation, docs and process-death runs. Do not substitute parent PR evidence for child evidence.
+
+---
+
 # Process-death validation now covers stacked PRs — 2026-12-23
 
 Updated `.github/workflows/agent-process-death.yml` on the PR #210 parent branch so its `pull_request` trigger accepts any target branch (`'**'`), not only `main`. This is required because Jarvis/connected-agent PR #283 is intentionally stacked on #210; the previous branch filter silently prevented its A2A no-replay workflow from running. The push trigger remains main-only, and the existing source-path filters, read-only token permissions, emulator script and concurrency behavior are preserved.
