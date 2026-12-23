@@ -1,3 +1,29 @@
+# Parent integration repair checkpoint — 2026-12-23 21:25 UTC
+
+**PR #210 latest code head:** `4233461658a662672b6fa2bcbc04ba640910faed`
+**Base:** main `40a2357c6f42c8086fbd89515502a6fa19c1250c`; **642 ahead / 0 behind**, 145 changed files.
+**Source repair:** restored PromptTemplateLibrary, QuantumCircuitSimulator, GitHubAppBuilder and their existing tests; restored CredentialDraftMergePolicy.includePendingFactoryTokenDraft; added BusyMarkMotionPolicy; replaced the obsolete social-login/WebView dialog with native share-sheet/app handoff matching the current cookie-free SocialHubHelper.
+**Prior failed evidence:** Android run `51439940314` on `ea2b6c3a` failed Kotlin compilation because MainActivity referenced deleted source types and obsolete SocialHubHelper APIs. The new code head contains the reconciliation; do not count the prior run as current validation.
+
+## Exact-head checks queued on code head `4233461658a662672b6fa2bcbc04ba640910faed`
+
+- Android Full/Lite CI `51441065673`: pending.
+- Process-death/no-replay `51441065703`: pending.
+- Docs hygiene `51441065692`: queued.
+- Agent continuity `51441065647`: queued.
+- Release workflow validation `51441065861`: queued.
+
+## Parallel workstreams
+
+- **PR #280 Build395:** latest head `d0bdf294a97889f8c098d245c48c663edfcd8f9f`; Android `51434404956`, process-death `51434404921`, docs `51434404952`, continuity `51434404940`, release `51434405033` all passed. Full/Lite CI artifact `17707760296` is available. Independent review and selective integration into #210 remain.
+- **PR #283 Jarvis GUI/A2A:** latest branch head `ff1149f98aed6f1862c6c984fe228a816d14dab3`. The GUI now includes response-mode quick control/persistence, response-only text scaling, reduced-motion sigil gating, and the branch-specific BuildConfig/release test-variant repairs. It is still divergent from the moving #210 parent; refresh the parent base and reconcile the overlapping source files before merge. Do not use stale #283 CI as evidence for this head.
+- **PR #306 parser/attachments:** code/test head `3a02d32ff05f2e99a20a00072511931cf114e2c6`; Android Full/Lite `51426440516`, docs `51426440456`, continuity `51426440291` passed. Three CodeRabbit threads for truncation propagation, handoff checkpoint and workstream registration have been resolved after verifying source/docs. Fresh independent review and integration remain.
+- **PR #307:** validation-only mirror; never merge.
+
+**Next action:** finish #210 exact-head CI and process-death, reconcile #283 against the refreshed parent without losing either branch's source changes, and continue independent #306 review/integration planning. Keep #280 validated but separate until selective integration. Do not merge to main until all exact-head gates, independent review and authorized approval pass. Preserve Build380/381 and owner signing.
+
+---
+
 # NOUS Build380 — 1.10.326
 
 **Status:** Integration candidate on PR #210; not merged or released.  
