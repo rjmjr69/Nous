@@ -1,3 +1,11 @@
+# Parser exact-head validation passed — 2026-12-23
+
+PR #306 parser head `fac6463ed6db5462937d03cbe2b9b2aa4ed54e22` passed exact-head Android CI `51219414662`: Full and Lite each 901 tests, zero failures/errors/skips; the 8,000-script-block performance guard passed in 0.042 s (Full) and 0.035 s (Lite), below its 2-second budget. Android Lint, R8, APK assembly/size, CycloneDX SBOM and OSV scan passed. Docs hygiene `51219414622` and continuity `51219414694` passed. Diagnostics and artifact hashes are recorded in [the parser evaluation report](ANDROIDHARNESS_PARSER_EVALUATION_2026-12-23.md).
+
+The produced APKs are debug Build378/1.10.324 outputs, not Build380 and not owner-signed release APKs. No installation recommendation is made. PR #306 is ready for independent review and integration planning only; no merge or main change is authorized. Do not merge PR #199 wholesale.
+
+---
+
 # Current HTML/CDATA parser checkpoint — 2026-12-23
 
 **Parser PR #306:** branch `androidharness-evaluation`; the AndroidHarness prototype was reviewed and rejected as final because it failed the existing 8,000-script-block performance guard twice (`51207842967`, `51209070637`). Rather than continue speculative tweaks, the branch now selectively ports the reviewed parser implementation from stale PR #199, limited to `WebSearchHelper.kt` and `WebSearchHelperTest.kt`. PR #199 has 17 resolved review threads but is 136 commits behind current main, so it is not merged wholesale. The selective port adds context-aware scanning, segment-based CDATA preservation, malformed safe-prefix handling, 1 MiB input bounds, and 18 additional tests. See [ANDROIDHARNESS_PARSER_EVALUATION_2026-12-23.md](ANDROIDHARNESS_PARSER_EVALUATION_2026-12-23.md).
