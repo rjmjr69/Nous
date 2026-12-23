@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T21:22:00Z",
+  "updated_at_utc": "2026-12-23T21:44:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -43,7 +43,7 @@
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "code_repair_sha": "702b9feb2df4570cacf06535841ebd267fc9e2c6",
     "documentation_checkpoint_before_ledger_commit": "702b9feb2df4570cacf06535841ebd267fc9e2c6",
-    "status": "VALIDATED_BLOCKED_ON_PR210_INTEGRATION_AND_INDEPENDENT_REVIEW",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_PASSED",
     "purpose": "Consolidated Build395 candidate: retryable first-run model setup and accepted-model rollback plus security, OAuth, updater, cancellation, trace, FreeAI provenance, GUI and review remediations.",
     "checks": [
       {
@@ -96,7 +96,7 @@
       "Do not integrate NVIDIA NOCA or grant external agents repository write access.",
       "PR #280 must not merge directly to main as a standalone candidate; wait for PR #210 Build380/Jarvis exact-head validation and independent review, then port/rebase selectively into that approved integration path."
     ],
-    "next_action": "Keep #280 as a validated candidate; obtain independent review on d0bdf, finish PR #210 parent gates/review, then selectively port/reconcile Build395 changes into the integration parent. Do not merge #280 directly to main.",
+    "next_action": "Obtain fresh independent review on code checkpoint 702b9feb, then selectively integrate Build395 changes into PR #210 after its exact-head gates and approval. Do not merge #280 directly to main.",
     "code_head_before_ledger_commit": "702b9feb2df4570cacf06535841ebd267fc9e2c6",
     "head_sha": "d0bdf294a97889f8c098d245c48c663edfcd8f9f",
     "ahead_behind": {
@@ -618,7 +618,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "PR #280 exact-head Full/Lite, process-death, docs, continuity and release checks all passed on d0bdf294; APK artifact 17707760296 is available. Continue independent GUI #283 and parser #306 work while PR #210's exact-head CI finishes. Reconcile #283's 26-commit parent divergence before merge; do not merge dependent branches prematurely.",
+  "next_action": "Build395 source checkpoint d0bdf294 passed Full/Lite, process-death, docs, continuity and release gates. The later docs-only head e790c999 failed continuity and Android source verification solely because the candidate status enum was invalid; set it to the allowed INTEGRATION_CANDIDATE_CHECKS_PASSED state and rerun docs/continuity/source verification. Independent review and selective integration through #210 remain.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -676,18 +676,17 @@
     }
   },
   "last_completed": {
-    "action": "Build395 exact-head Full/Lite Android CI, process-death/no-replay, docs hygiene, continuity and release workflow validation all passed; Full/Lite debug APK and diagnostics/SBOM artifacts uploaded.",
+    "action": "Corrected Build395 agent-state candidate status to the validator's allowed evidence enum; recorded the docs-only e790c999 validation interruption accurately. The source/test checkpoint d0bdf remains fully green.",
     "evidence": [
       "d0bdf294a97889f8c098d245c48c663edfcd8f9f",
-      "702b9feb2df4570cacf06535841ebd267fc9e2c6",
-      "51434404956",
-      "51434404921",
-      "51434404952",
-      "51434404940",
-      "51434405033",
-      "17707760296"
+      "e790c999ac78f11594f35b15a0a883b84549d901",
+      "51440396112",
+      "51440396061",
+      "51440396114",
+      "51440396229",
+      "51440396141"
     ],
-    "completed_at_utc": "2026-12-23T21:22:00Z"
+    "completed_at_utc": "2026-12-23T21:44:00Z"
   },
   "mainline_validation": {
     "merge_sha": "cb82bdb343488f97c329a5cf49917a461e891f6c",
@@ -784,7 +783,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "Keep validated #280 isolated until independent review and controlled integration into #210. Finish parent #210 CI and selective child integrations. Continue #283 Gradle/BuildConfig repair and resolve stacked-branch divergence; keep #306 review/integration separate. Protect Build380/381.",
+  "next": "Continue #210 validation, #283 GUI exact-head CI and #306 parser exact-head CI in parallel. Keep #280 isolated as a validated candidate until independent review and controlled integration.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -2087,6 +2086,86 @@
       "started_at": "2026-12-23T21:05:00Z",
       "last_checked_at": "2026-12-23T21:22:00Z",
       "next_action": "Release workflow validation passed."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51440396112",
+      "branch": "fix/build395-review-findings",
+      "pr": 280,
+      "head_sha": "e790c999ac78f11594f35b15a0a883b84549d901",
+      "workflow": "Docs hygiene",
+      "job_ids": [
+        "158955930910"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-23T21:18:23Z",
+      "last_checked_at": "2026-12-23T21:44:00Z",
+      "next_action": "Docs hygiene passed on docs-only head e790c999."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51440396061",
+      "branch": "fix/build395-review-findings",
+      "pr": 280,
+      "head_sha": "e790c999ac78f11594f35b15a0a883b84549d901",
+      "workflow": "NOUS Agent Continuity Gate",
+      "job_ids": [
+        "158956027518"
+      ],
+      "status": "failure",
+      "conclusion": "failure",
+      "started_at": "2026-12-23T21:18:23Z",
+      "last_checked_at": "2026-12-23T21:44:00Z",
+      "next_action": "Failed only because active_integration_candidate.status used an unsupported enum; corrected in next ledger commit."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51440396114",
+      "branch": "fix/build395-review-findings",
+      "pr": 280,
+      "head_sha": "e790c999ac78f11594f35b15a0a883b84549d901",
+      "workflow": "Validate NOUS release workflow",
+      "job_ids": [
+        "158955937584"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-23T21:18:23Z",
+      "last_checked_at": "2026-12-23T21:44:00Z",
+      "next_action": "Release workflow validation passed on docs-only head e790c999."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51440396229",
+      "branch": "fix/build395-review-findings",
+      "pr": 280,
+      "head_sha": "e790c999ac78f11594f35b15a0a883b84549d901",
+      "workflow": "NOUS Android CI — committed source",
+      "job_ids": [
+        "158955974298"
+      ],
+      "status": "failure",
+      "conclusion": "failure",
+      "started_at": "2026-12-23T21:18:23Z",
+      "last_checked_at": "2026-12-23T21:44:00Z",
+      "next_action": "Stopped at committed-source verification because the same candidate status enum was invalid; no Kotlin compile ran."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51440396141",
+      "branch": "fix/build395-review-findings",
+      "pr": 280,
+      "head_sha": "e790c999ac78f11594f35b15a0a883b84549d901",
+      "workflow": "NOUS Android agent process-death recovery test",
+      "job_ids": [
+        "158955965451"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-23T21:18:23Z",
+      "last_checked_at": "2026-12-23T21:44:00Z",
+      "next_action": "Process-death/no-replay passed on docs-only head e790c999."
     }
   ],
   "deferred_workstreams": [
