@@ -41,3 +41,7 @@
 ### Validation follow-up — duplicate fixture now uses the allocation API
 
 The existing backup-restore test fixture now reserves its duplicate UUID through `ConversationStore.newId(preferredId)` before calling `save()`. The prior run correctly rejected an unallocated fixture ID; this is a test-only correction, not a weakening of deletion tombstones. Fresh exact-head validation is required.
+
+### UUID canonicalization hardening
+
+Backup-imported conversation UUIDs are now trimmed and lowercased with Locale.ROOT before duplicate lookup and reservation. Collision checks include indexed, allocated and tombstoned IDs case-insensitively, and the preferred-ID path checks owner-data access before reading the index. Regression coverage added for uppercase/whitespace input and collision avoidance. Exact-head validation pending.
