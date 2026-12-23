@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T02:34:00Z",
+  "updated_at_utc": "2026-12-23T19:52:53Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -754,7 +754,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Run exact-head Full/Lite, process-death/no-replay, docs hygiene and continuity after the latest review-remediation commits. Obtain fresh independent review of the new head and inspect the full PR diff. Merge PR #210 only after all required gates pass, then verify main CI and artifact provenance. Preserve Build380 and keep PR #280 repairs separate.",
+  "next_action": "Verify parent #210 workflow update triggers the process-death/no-replay workflow for stacked child PR #283; rerun the transient CycloneDX plugin-resolution failure on #283 and continue the exact-head GUI review.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -3066,7 +3066,16 @@
   },
   "latest_owner_update": {
     "observed_at_utc": "2026-12-23T02:23:02.708Z",
-    "instruction": "Owner asked continue Project NOUS, finish branches, update all other agents' next-task instructions, report milestones; do not wait idle."
+    "instruction": "Owner asked continue Project NOUS, finish branches, update all other agents' next-task instructions, report milestones; do not wait idle.",
+    "process_death_stacked_pr_trigger": {
+      "branch": "feature/unified-capability-catalog-20261216",
+      "source_file": ".github/workflows/agent-process-death.yml",
+      "change": "pull_request.branches changed from main-only to '**' so stacked feature PRs receive process-death/no-replay validation.",
+      "parent_pr": 210,
+      "child_pr": 283,
+      "child_head": "ad9407f8bbd5773ff59614cac15cfc732993f932",
+      "status": "workflow_change_committed_validation_pending"
+    }
   },
   "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
   "handset_compatibility_research": {
