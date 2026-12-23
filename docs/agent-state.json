@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T22:05:00Z",
+  "updated_at_utc": "2026-12-23T22:23:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,59 +37,59 @@
     "pr": 210,
     "url": "https://github.com/rjmjr69/Nous/pull/210",
     "branch": "feature/unified-capability-catalog-20261216",
-    "head_sha": "d65afab4fb1217a626a38370a3b8a096dc3d118e",
-    "code_head_before_ledger_commit": "d09f446104c3e653dafdc47b5e2ad158a8ba8477",
+    "head_sha": "b981df741be7a544c9dcabe3ad1aa1430961b79e",
+    "code_head_before_ledger_commit": "b981df741be7a544c9dcabe3ad1aa1430961b79e",
     "base": "main",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "main_is_ancestor": true,
     "purpose": "Current parent integration candidate for NOUS reliability, Jarvis/A2A and interoperability branches.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "ahead_behind": {
-      "ahead": 650,
+      "ahead": 663,
       "behind": 0
     },
     "checks": [
       {
         "name": "Android Full/Lite",
         "status": "in_progress",
-        "head_sha": "d09f446104c3e653dafdc47b5e2ad158a8ba8477",
-        "run_id": "51446761418",
-        "job_id": "158977765085"
+        "head_sha": "b981df741be7a544c9dcabe3ad1aa1430961b79e",
+        "run_id": "51451341973",
+        "job_id": "158993286418"
       },
       {
         "name": "Process-death/no-replay",
         "status": "in_progress",
-        "head_sha": "d09f446104c3e653dafdc47b5e2ad158a8ba8477",
-        "run_id": "51446761524",
-        "job_id": "158977824357"
+        "head_sha": "b981df741be7a544c9dcabe3ad1aa1430961b79e",
+        "run_id": "51451341979",
+        "job_id": "158993318029"
       },
       {
         "name": "Docs hygiene",
         "status": "success",
-        "head_sha": "d09f446104c3e653dafdc47b5e2ad158a8ba8477",
-        "run_id": "51446761470"
+        "head_sha": "b981df741be7a544c9dcabe3ad1aa1430961b79e",
+        "run_id": "51451341967"
       },
       {
         "name": "Agent Continuity",
         "status": "success",
-        "head_sha": "d09f446104c3e653dafdc47b5e2ad158a8ba8477",
-        "run_id": "51446761437"
+        "head_sha": "b981df741be7a544c9dcabe3ad1aa1430961b79e",
+        "run_id": "51451341970"
       },
       {
         "name": "Release validation",
         "status": "success",
-        "head_sha": "d09f446104c3e653dafdc47b5e2ad158a8ba8477",
-        "run_id": "51446761518"
+        "head_sha": "b981df741be7a544c9dcabe3ad1aa1430961b79e",
+        "run_id": "51451341975"
       }
     ],
     "owner_gates": [
-      "Exact-head Full/Lite and process-death must pass.",
+      "Exact-head Full/Lite and process-death/no-replay must pass.",
       "Fresh independent review and authorized approval are mandatory.",
       "Selectively reconcile child branches; no wholesale divergent merge.",
       "Preserve Build380 signing and owner-tested installation."
     ],
     "changed_files": 147,
-    "next": "Poll parent #210 Android Full/Lite run 51446761418 and process-death run 51446761524. Then reconcile #283, #280 and #306 selectively after each branch's own gates and review."
+    "next": "Poll exact-head Android Full/Lite job 158993286418 and process-death job 158993318029; after both complete, inspect fresh review state and selectively reconcile #283, #280 and #306."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
