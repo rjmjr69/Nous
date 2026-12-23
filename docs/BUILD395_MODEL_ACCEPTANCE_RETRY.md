@@ -92,3 +92,15 @@ No exact-head CI or artifact is claimed in this record. PR #279 must pass Full/L
 ## Rollback
 
 Revert the repair commit(s) on the isolated branch. The existing downloader's verified-byte and backup-recovery behavior remains in the parent commit; no schema migration or credential change is introduced.
+
+
+## 2026-12-23 — late rollback and preview-updater isolation
+
+Code/test checkpoint: `6fa9bbee2d3c4110a06a6c65bb073ca67c688049`.
+
+- Late starter-model cancellation rollback now requires the pending/rejected marker to remain present. It cannot synthesize a new rejection marker after startup recovery or successful acceptance consumed the marker. Tests cover both late rollback after recovery and late rollback after acceptance.
+- Release previews are explicitly named `NOUS-Full-Test-...` and `NOUS-Lite-Test-...`; the updater only offers test assets to test package IDs and refuses production-to-preview upgrades.
+- The downloaded APK archive package ID is verified against `context.packageName` before Android's installer is launched. Missing or mismatched identity deletes the downloaded file and fails closed.
+- The Python source-acceptance contract was updated after its old test-method-name assertion failed on the prior head.
+
+Exact-head checks: docs hygiene `51425324685` and continuity `51425324705` passed; release validation `51425324723`, Android Full/Lite `51425324682`, and process-death/no-replay `51425324733` were running. Prior run `51425081604` failed only because the acceptance script expected the pre-rename test function; this was corrected in `6fa9bbee`. No old run is carried forward as proof for a later head.
