@@ -2,6 +2,7 @@ package com.aetherai.app.data
 
 import android.content.Context
 import com.google.ai.edge.litertlm.Backend
+import com.google.ai.edge.litertlm.Contents
 import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
@@ -22,6 +23,24 @@ import java.io.File
 import java.util.concurrent.Executors
 import kotlin.coroutines.EmptyCoroutineContext
 
+/** SDK-free configuration types keep Robolectric tests from loading LiteRT-LM bytecode. */
+internal enum class LocalEngineBackendKind { NPU, GPU, CPU }
+
+internal data class LocalEngineNativeConfig(
+    val modelPath: String,
+    val backend: LocalEngineBackendKind,
+    val nativeLibraryDir: String?,
+    val threadCount: Int?,
+    val cacheDir: String
+)
+
+internal data class LocalEngineConversationConfig(
+    val systemInstruction: String?,
+    val topK: Int,
+    val topP: Double,
+    val temperature: Double
+)
+
 /** Narrow native boundary so the production lifecycle can be exercised with deterministic fakes. */
 internal interface LocalEngineNativeConversation {
     fun sendMessageAsync(promptText: String): Flow<Any>
@@ -31,25 +50,46 @@ internal interface LocalEngineNativeConversation {
 
 internal interface LocalEngineNativeEngine {
     fun initialize()
-    fun createConversation(config: ConversationConfig): LocalEngineNativeConversation
+    fun createConversation(config: LocalEngineConversationConfig): LocalEngineNativeConversation
     fun close()
 }
 
 internal fun interface LocalEngineNativeEngineFactory {
-    fun create(config: EngineConfig): LocalEngineNativeEngine
+    fun create(config: LocalEngineNativeConfig): LocalEngineNativeEngine
 }
 
-private class LiteRtLocalEngineNativeEngine(config: EngineConfig) : LocalEngineNativeEngine {
-    private val engine = Engine(config)
+private class LiteRtLocalEngineNativeEngine(config: LocalEngineNativeConfig) : LocalEngineNativeEngine {
+    private val engine = Engine(
+        EngineConfig(
+            modelPath = config.modelPath,
+            backend = when (config.backend) {
+                LocalEngineBackendKind.NPU -> Backend.NPU(nativeLibraryDir = config.nativeLibraryDir.orEmpty())
+                LocalEngineBackendKind.GPU -> Backend.GPU()
+                LocalEngineBackendKind.CPU -> Backend.CPU(threadCount = config.threadCount ?: 4)
+            },
+            cacheDir = config.cacheDir
+        )
+    )
+
     override fun initialize() = engine.initialize()
-    override fun createConversation(config: ConversationConfig): LocalEngineNativeConversation {
-        val conversation = engine.createConversation(config)
+
+    override fun createConversation(config: LocalEngineConversationConfig): LocalEngineNativeConversation {
+        val nativeConfig = ConversationConfig(
+            systemInstruction = config.systemInstruction?.let(Contents::of),
+            samplerConfig = SamplerConfig(
+                topK = config.topK,
+                topP = config.topP,
+                temperature = config.temperature
+            )
+        )
+        val conversation = engine.createConversation(nativeConfig)
         return object : LocalEngineNativeConversation {
             override fun sendMessageAsync(promptText: String): Flow<Any> = conversation.sendMessageAsync(promptText)
             override fun cancelProcess() = conversation.cancelProcess()
             override fun close() = conversation.close()
         }
     }
+
     override fun close() = engine.close()
 }
 
@@ -96,11 +136,11 @@ object LocalEngineHolder {
             if (cached !== this@ActiveSession || closing) {
                 throw CancellationException("Local model session was unloaded before generation started.")
             }
-            val config = ConversationConfig(
-                systemInstruction = systemPrompt.trim().takeIf { it.isNotBlank() }?.let {
-                    com.google.ai.edge.litertlm.Contents.of(it)
-                },
-                samplerConfig = SamplerConfig(topK = 24, topP = 0.92, temperature = 0.7)
+            val config = LocalEngineConversationConfig(
+                systemInstruction = systemPrompt.trim().takeIf { it.isNotBlank() },
+                topK = 24,
+                topP = 0.92,
+                temperature = 0.7
             )
             val conversation = engine.createConversation(config)
             activeConversation = conversation
@@ -304,25 +344,26 @@ object LocalEngineHolder {
             val supportsNpu = !File(modelPath).name.equals(LocalDeviceProvider.STARTER_MODEL_FILE_NAME, ignoreCase = true)
             val candidates = LocalDeviceProvider.buildBackendCandidates(mode, socHint, supportsNpu).map { candidate ->
                 when (candidate) {
-                    LocalAcceleratorMode.NPU -> "NPU" to Backend.NPU(nativeLibraryDir = nativeLibraryDir)
-                    LocalAcceleratorMode.GPU -> "GPU" to Backend.GPU()
-                    LocalAcceleratorMode.CPU -> ("CPU (" + cpuCores + " cores)") to Backend.CPU(threadCount = cpuCores)
-                    LocalAcceleratorMode.AUTO -> "GPU" to Backend.GPU()
+                    LocalAcceleratorMode.NPU -> "NPU" to LocalEngineNativeConfig(
+                        modelPath, LocalEngineBackendKind.NPU, nativeLibraryDir, null, context.cacheDir.absolutePath
+                    )
+                    LocalAcceleratorMode.GPU -> "GPU" to LocalEngineNativeConfig(
+                        modelPath, LocalEngineBackendKind.GPU, null, null, context.cacheDir.absolutePath
+                    )
+                    LocalAcceleratorMode.CPU -> ("CPU (" + cpuCores + " cores)") to LocalEngineNativeConfig(
+                        modelPath, LocalEngineBackendKind.CPU, null, cpuCores, context.cacheDir.absolutePath
+                    )
+                    LocalAcceleratorMode.AUTO -> "GPU" to LocalEngineNativeConfig(
+                        modelPath, LocalEngineBackendKind.GPU, null, null, context.cacheDir.absolutePath
+                    )
                 }
             }
             var lastError: Throwable? = null
-            for ((label, backend) in candidates) {
+            for ((label, engineConfig) in candidates) {
                 var engine: LocalEngineNativeEngine? = null
                 var initialized = false
                 try {
-                    engine = nativeEngineFactory.create(
-                        EngineConfig(
-                            // Respect each model artifact's declared KV-cache metadata; do not apply a global maxNumTokens override.
-                            modelPath = modelPath,
-                            backend = backend,
-                            cacheDir = context.cacheDir.absolutePath
-                        )
-                    )
+                    engine = nativeEngineFactory.create(engineConfig)
                     engine.initialize()
                     initialized = true
                     // initialize() is blocking. If its caller was cancelled while it ran,
