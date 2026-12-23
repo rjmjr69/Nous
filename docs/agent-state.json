@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T02:20:00.000Z",
+  "updated_at_utc": "2026-12-23T02:30:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -2196,57 +2196,17 @@
     },
     {
       "kind": "github_actions",
-      "id": "51222954982",
-      "branch": "validation/jarvis-busy-mark-response-scale-20261223",
-      "head_sha": "d745834d9aa64ae3a23f204cc8f6e51a48c33303",
-      "workflow": "NOUS Android CI — committed source",
-      "status": "in_progress",
-      "next_action": "Exact-source Full/Lite, lint, R8/APK and supply-chain validation for PR #283."
-    },
-    {
-      "kind": "github_actions",
-      "id": "51222954791",
-      "branch": "validation/jarvis-busy-mark-response-scale-20261223",
-      "head_sha": "d745834d9aa64ae3a23f204cc8f6e51a48c33303",
-      "workflow": "NOUS Android agent process-death recovery test",
-      "status": "in_progress",
-      "next_action": "Verify no replay after process death on exact product source."
-    },
-    {
-      "kind": "github_actions",
-      "id": "51222954807",
-      "branch": "validation/jarvis-busy-mark-response-scale-20261223",
-      "head_sha": "d745834d9aa64ae3a23f204cc8f6e51a48c33303",
-      "workflow": "Docs hygiene",
-      "status": "in_progress",
-      "next_action": "Validate documentation checkpoint."
-    },
-    {
-      "kind": "github_actions",
-      "id": "51222955004",
-      "branch": "validation/jarvis-busy-mark-response-scale-20261223",
-      "head_sha": "d745834d9aa64ae3a23f204cc8f6e51a48c33303",
-      "workflow": "NOUS Agent Continuity Gate",
-      "status": "in_progress",
-      "next_action": "Validate exact branch state and handoff."
-    },
-    {
-      "kind": "github_actions",
-      "id": "51222954986",
-      "branch": "validation/jarvis-busy-mark-response-scale-20261223",
-      "head_sha": "d745834d9aa64ae3a23f204cc8f6e51a48c33303",
-      "workflow": "Validate NOUS release workflow",
-      "status": "in_progress",
-      "next_action": "Validate release workflow identity."
-    },
-    {
-      "kind": "github_actions",
       "id": "51222330011",
       "branch": "fix/build395-review-findings",
       "head_sha": "176751e9149fbb90dc6389c1ab9a16723b9017ae",
       "workflow": "NOUS Android CI — committed source",
-      "status": "in_progress",
-      "next_action": "Exact-head Build395 validation including transcript deletion regression."
+      "status": "failure",
+      "next_action": "First tombstone-only validation failed one restore compatibility test (BackupRestoreReportTest); repair committed at 5375af1, fresh exact-head validation required.",
+      "job_ids": [
+        "158215184534"
+      ],
+      "started_at": "2026-12-23T01:51:19Z",
+      "last_checked_at": "2026-12-23T02:30:00Z"
     },
     {
       "kind": "github_actions",
@@ -2255,7 +2215,68 @@
       "head_sha": "176751e9149fbb90dc6389c1ab9a16723b9017ae",
       "workflow": "NOUS Android agent process-death recovery test",
       "status": "in_progress",
-      "next_action": "Exact-head process-death/no-replay and model promotion recovery."
+      "next_action": "Exact-head process-death/no-replay test for earlier tombstone-only checkpoint; superseded by restore-compatibility repair, fresh run required.",
+      "job_ids": [
+        "158215162893"
+      ],
+      "started_at": "2026-12-23T01:51:16Z",
+      "last_checked_at": "2026-12-23T02:30:00Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "51223058134",
+      "branch": "validation/jarvis-busy-mark-response-scale-20261223",
+      "head_sha": "fdb2fa11c1cd004b5000f3c8820f384e31b1bf9d",
+      "workflow": "Docs hygiene",
+      "status": "success",
+      "job_ids": [
+        "158217570499"
+      ],
+      "started_at": "2026-12-23T01:55:50Z",
+      "last_checked_at": "2026-12-23T02:30:00Z",
+      "next_action": "Docs hygiene passed; re-run after ledger repair."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51223058187",
+      "branch": "validation/jarvis-busy-mark-response-scale-20261223",
+      "head_sha": "fdb2fa11c1cd004b5000f3c8820f384e31b1bf9d",
+      "workflow": "Validate release workflow",
+      "status": "success",
+      "job_ids": [
+        "158217570435"
+      ],
+      "started_at": "2026-12-23T01:55:52Z",
+      "last_checked_at": "2026-12-23T02:30:00Z",
+      "next_action": "Release workflow identity passed; re-run after ledger repair."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51223058129",
+      "branch": "validation/jarvis-busy-mark-response-scale-20261223",
+      "head_sha": "fdb2fa11c1cd004b5000f3c8820f384e31b1bf9d",
+      "workflow": "NOUS Agent Continuity Gate",
+      "status": "failure",
+      "job_ids": [
+        "158217572026"
+      ],
+      "started_at": "2026-12-23T01:55:50Z",
+      "last_checked_at": "2026-12-23T02:30:00Z",
+      "next_action": "Continuity gate failed because process_registry[86..92] lacked job IDs and timestamps; repair ledger and rerun."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51223058186",
+      "branch": "validation/jarvis-busy-mark-response-scale-20261223",
+      "head_sha": "fdb2fa11c1cd004b5000f3c8820f384e31b1bf9d",
+      "workflow": "NOUS Android CI — committed source",
+      "status": "failure",
+      "job_ids": [
+        "158217728777"
+      ],
+      "started_at": "2026-12-23T01:56:10Z",
+      "last_checked_at": "2026-12-23T02:30:00Z",
+      "next_action": "CI stopped before Gradle because incomplete agent-state records failed validation; no Kotlin or unit-test result was produced."
     }
   ],
   "deferred_workstreams": [
@@ -3128,11 +3149,10 @@
     ]
   },
   "latest_owner_update": {
-    "date": "2026-12-21",
-    "pr": 281,
-    "branch_head": "f73c6072324aca16744601728a6b6b3843123f3a",
-    "summary": "Full/Lite first-run setup repair plus A2A interoperability foundation. Gemini Nano readiness check return type fixed to ML Kit Int status; A2ICore init exceptions route to Full setup/Lite guidance. Added encrypted A2aAgentPairingStore with explicit owner confirmation, exact card fingerprint/origin, owner-only verification/revocation, exact readback verification and corrupt-state fail-closed behavior. Added bounded A2A 1.0 JSON-RPC SendMessage/GetTask/CancelTask transport requiring owner unlock, persisted pairing and fresh per-call data-egress approval; sends only explicit text and does not replay unknown outcomes. Added pairing and transport tests. A2A not yet integrated into chat/bridge, durable remote task journal, streaming/artifacts/progress, or independent output verification.",
-    "exact_head_validation": "Earlier Full/Lite CI on 8198cf559c47ccb13454dcc11baac75e58d8ab59 failed with three FeatureStatus type mismatches, fixed by returning Int. All later CI runs were canceled by superseding commits. Exact final-head Full/Lite CI, docs hygiene and process-death/no-replay must run after final source/docs updates. Preserve Build380 signing and installation."
+    "date": "2026-12-23",
+    "pr": 283,
+    "branch_head": "fdb2fa11c1cd004b5000f3c8820f384e31b1bf9d",
+    "summary": "Owner directed independent progress without idle waiting and explicit updates to other agents' next-task instructions. GUI busy-mark and persistent response-scale refinements are committed. Latest validation mirror failed before Gradle because process_registry entries lacked job IDs and timestamps; docs hygiene and release workflow passed. Repair ledger, rerun all exact-head gates, and continue GUI source audit in parallel."
   },
   "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
   "handset_compatibility_research": {
@@ -3154,9 +3174,9 @@
     "pr": 283,
     "url": "https://github.com/rjmjr69/Nous/pull/283",
     "branch": "feature/jarvis-connected-agent-ui-20261221",
-    "head_sha": "0bd00cd33e84f5b2a3ae43b088824e9d02a09c95",
+    "head_sha": "fdb2fa11c1cd004b5000f3c8820f384e31b1bf9d",
     "base": "feature/unified-capability-catalog-20261216",
-    "status": "GUI_REFINEMENTS_COMMITTED_VALIDATION_MIRROR_PR307_RUNNING",
+    "status": "VALIDATION_LEDGER_REPAIR_REQUIRED",
     "implemented": [
       "Encrypted owner-paired A2A 1.0 JSON-RPC SendMessage/GetTask/CancelTask transport with bounded HTTPS/DNS validation and no automatic retries.",
       "Encrypted bounded remote task journal stores remote identity/status metadata only; no raw task text, credentials, history, files or remote output.",
@@ -3189,7 +3209,7 @@
       "conclusion": "failure",
       "reason": "1,040 Full tests executed; three failures: outdated expected secondary navigation list omitted Agents, and two A2A discovery tests incorrectly called MockWebServer.enqueue after installing a custom Dispatcher. Both issues are corrected on source head 550e416e9da75ac9d4409eb1d16743924ebe4c00; fresh exact-head checks pending."
     },
-    "next": "Track validation PR #307 exact-source Full/Lite, lint, R8/APK, process-death, docs, continuity and release identity. Repair only demonstrated failures. Once exact-head validation is complete, reconcile PR #283 against PR #210 and obtain independent review; do not merge either PR without owner approval.",
+    "next": "Repair incomplete process_registry entries with actual job IDs and ISO-8601 UTC timestamps; rerun validation mirror PR #307 on the exact #283 source head. While checks run, independently inspect response-size scaling and busy-mark reduced-motion behavior. Keep #307 validation-only; no merge.",
     "free_ai_directory_research": {
       "repository": "https://github.com/KhairallahA/awesome-free-ai",
       "license": "MIT",
@@ -3254,8 +3274,8 @@
     "code_head_before_documentation": "0bd00cd33e84f5b2a3ae43b088824e9d02a09c95",
     "documentation_checkpoint": "d745834d9aa64ae3a23f204cc8f6e51a48c33303",
     "latest_gui_refinements": {
-      "source_checkpoint": "0bd00cd33e84f5b2a3ae43b088824e9d02a09c95",
-      "documentation_checkpoint": "d745834d9aa64ae3a23f204cc8f6e51a48c33303",
+      "source_checkpoint": "fdb2fa11c1cd004b5000f3c8820f384e31b1bf9d",
+      "documentation_checkpoint": "fdb2fa11c1cd004b5000f3c8820f384e31b1bf9d",
       "report": "docs/JARVIS_GUI_BUSY_MARK_RESPONSE_SCALE_2026-12-23.md",
       "changes": [
         "Runtime-aware NOUS busy mark with static reduced-motion fallback.",
@@ -3264,14 +3284,13 @@
         "No new dependencies."
       ],
       "validation_mirror_pr": 307,
-      "validation_status": "in_progress",
+      "validation_status": "blocked_by_incomplete_process_registry_records",
       "validation_runs": {
-        "android": "51222954982",
-        "android_push": "51222782876",
-        "process_death": "51222954791",
-        "docs": "51222954807",
-        "continuity": "51222955004",
-        "release_identity": "51222954986"
+        "android": "51223058186",
+        "process_death": "51223058192",
+        "docs": "51223058134",
+        "continuity": "51223058129",
+        "release_identity": "51223058187"
       }
     }
   },
@@ -3525,12 +3544,12 @@
   "latest_work_checkpoint": {
     "product_pr": 283,
     "product_branch": "feature/jarvis-connected-agent-ui-20261221",
-    "product_head_sha": "0bd00cd33e84f5b2a3ae43b088824e9d02a09c95",
-    "documentation_checkpoint": "d745834d9aa64ae3a23f204cc8f6e51a48c33303",
+    "product_head_sha": "fdb2fa11c1cd004b5000f3c8820f384e31b1bf9d",
+    "documentation_checkpoint": "fdb2fa11c1cd004b5000f3c8820f384e31b1bf9d",
     "validation_pr": 307,
     "validation_branch": "validation/jarvis-busy-mark-response-scale-20261223",
-    "validation_source_sha": "d745834d9aa64ae3a23f204cc8f6e51a48c33303",
-    "validation_status": "in_progress",
+    "validation_source_sha": "fdb2fa11c1cd004b5000f3c8820f384e31b1bf9d",
+    "validation_status": "ledger_repair_required",
     "replaced_validation_pr": 303,
     "replaced_validation_pr_status": "closed_unmerged",
     "source_changes": [
@@ -3539,7 +3558,7 @@
       "Pinch zoom and double-tap reset retained",
       "ChatScreenPolicy scale normalization and tests"
     ],
-    "next_action": "Complete PR #307 exact-head Full/Lite, lint, R8/APK, process-death/no-replay, docs hygiene, continuity and release identity. Keep #307 validation-only and preserve Build380/381."
+    "next_action": "Rerun #307 exact-head validation after process_registry repair. Continue independent source review and only fix demonstrated problems."
   },
   "forensic_review": {
     "source": "Uploaded NOUS forensic code review PDF, reviewed 2026-12-22 against main 40a2357c6",
