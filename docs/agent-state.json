@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T22:38:01Z",
+  "updated_at_utc": "2026-12-23T22:40:43Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -244,11 +244,11 @@
         "ahead": 41,
         "behind": 0
       },
-      "status": "DIVERGENT_PARSER_SELECTIVE_PORT_AFTER_PARENT",
+      "status": "CI_PASSED_SELECTIVE_PARSER_PORT_AFTER_PARENT",
       "checks": [
         {
           "name": "Android Full/Lite",
-          "status": "in_progress",
+          "status": "success",
           "head_sha": "48e8a4bb7d8d8fff38a4b6464a14ed60b267c318",
           "run_id": "51452634191"
         },
@@ -270,7 +270,64 @@
         "After parent integration, port only parser-only source/tests; production blobs already match #210 and one WebSearchHelper output-limit test is unique.",
         "Finish exact-head CI/review and obtain approval."
       ],
-      "next": "Finish parser exact-head CI and review; after #210 integration, port the unique output-limit test and any still-missing parser-only docs."
+      "next": "Finish parser exact-head CI and review; after #210 integration, port the unique output-limit test and any still-missing parser-only docs.",
+      "artifacts": {
+        "artifact_class": "DEBUG_TEST_ONLY",
+        "source_commit": "98f2abe548f08d00954bcbd75a0fc8e4d5c106ce",
+        "artifacts": [
+          {
+            "id": "17713797724",
+            "name": "nous-source-build-full-lite-apks-run-5365",
+            "purpose": "Full/Lite debug APK archive"
+          },
+          {
+            "id": "17714790772",
+            "name": "nous-source-build-diagnostics-run-5365",
+            "purpose": "test reports, APK metadata, R8 mappings and SBOM"
+          },
+          {
+            "id": "17713108860",
+            "name": "nous-supply-chain-evidence-run-5365",
+            "purpose": "SHA256SUMS and CycloneDX evidence"
+          },
+          {
+            "id": "17713958771",
+            "name": "nous-source-archive-run-5365",
+            "purpose": "exact source archive"
+          }
+        ],
+        "tests": {
+          "full": {
+            "passed": 910,
+            "failed": 0
+          },
+          "lite": {
+            "passed": 910,
+            "failed": 0
+          }
+        },
+        "apks": [
+          {
+            "variant": "Full debug",
+            "size_bytes": 50005126,
+            "sha256": "dab0ce591d2cfa70aa3e2b0762331722702b1c4688ffeb10548bd5d7d2833639"
+          },
+          {
+            "variant": "Lite debug",
+            "size_bytes": 28952716,
+            "sha256": "fdfb286f91fa2444bd5d18b38d5b42b739211c933eb1ef850117385c75c1383a"
+          }
+        ],
+        "version_code": 378,
+        "version_name": "1.10.324",
+        "sbom": {
+          "format": "CycloneDX",
+          "version": "1.6",
+          "components": 296
+        },
+        "osv_findings": 0,
+        "production_release_signed": false
+      }
     },
     {
       "pr": 280,
@@ -291,7 +348,7 @@
         },
         {
           "name": "Process-death/no-replay",
-          "status": "in_progress",
+          "status": "success",
           "head_sha": "27ba37f497d421c52cd449508c1f90abc75b8c4f",
           "run_id": "51452842544"
         },
@@ -318,7 +375,8 @@
         "Do not merge 522-commit history wholesale into #210.",
         "Preserve code checkpoint 181e7da51fc39c0b43c7f6b7a023646ecf681e49.",
         "After parent integration, selectively port model lifecycle, starter-download verification and transactional ConversationStore changes.",
-        "Finish exact-head CI and independent review; no approval is recorded."
+        "Finish exact-head CI and independent review; no approval is recorded.",
+        "Source-level review found a possible FreeAI stale-attempt race in MainActivity: shared freeAiJob activity check and unconditional finally cleanup are not attempt-identity-safe. Require generation token and deterministic A-cancel/B-start/A-late-completion test."
       ],
       "next": "Inspect exact-head Full/Lite and process-death results; then port only verified Build395 fixes into the integrated parent."
     },
@@ -623,7 +681,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Obtain fresh independent review and owner approval for PR #210; its exact-head Build395 CI and debug/test artifacts are verified. Then synchronize Jarvis PR #283 to current parent b981df7 and run combined exact-head validation. Continue #280 and #306 CI/reviews in parallel; after parent integration, selectively port their verified changes without merging divergent histories wholesale.",
+  "next_action": "Obtain fresh independent review and owner approval for #210; exact-head Build395 Full/Lite CI and artifacts are verified. In parallel finish #280 Android CI and remediate the FreeAI attempt-generation race after review; finish #306 review/wording correction. Then sync #283 to #210 and validate the combined GUI/A2A tree. Selectively port #280/#306 verified deltas after parent integration.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -681,14 +739,14 @@
     }
   },
   "last_completed": {
-    "action": "PR #210 exact-head Build395 Android CI passed; Full/Lite test reports, APKs, diagnostics and supply-chain evidence downloaded and inspected.",
+    "action": "Confirmed PR #306 exact-head Android CI success and verified its diagnostics; PR #280 process-death/no-replay also passed. Audited Jarvis GUI and A2A source behaviors and identified a concrete FreeAI attempt-identity race in #280.",
     "evidence": [
-      "Run 51451341973 completed success on PR head b981df741be7a544c9dcabe3ad1aa1430961b79e; merge ref b4a651e4cd62ed3ce0c5072ada4214d73ae61e3a.",
-      "Full tests 1,157 passed/0 failed; Lite tests 1,148 passed/0 failed; Full/Lite lint, R8, debug APK assembly, ephemeral-signed release assembly, size budgets and SBOM generation passed.",
-      "Full debug package com.aetherai.app.test 31,487,750 bytes SHA-256 2faef2d9cc544dfcd67bb677342e049337264c107f3ebf709079f73621065539; Lite debug package com.aetherai.app.lite.test 10,889,566 bytes SHA-256 43c0b95d7013dfc9a5a527b7f735dea3be0932a1af19138b056b05d9573e4d57.",
-      "Build versionCode 395, versionName 1.10.341; Full release size 25,485,909/33,554,432 bytes; Lite release size 4,953,273/16,777,216 bytes. Release APKs are not exported or production-signed.",
-      "CycloneDX 1.6 SBOM has 318 components; OSV findings 0; release attestations deferred until production signing. Asset optimization saved 454,873 bytes losslessly.",
-      "Process-death run 51451341979 passed; Docs 51451341967, Continuity 51451341970 and release validation 51451341975 passed. PR remains open/blocked with no submitted approval."
+      "PR #306 head 48e8a4bb7d8d8fff38a4b6464a14ed60b267c318: Android run 51452634191 passed; 910 Full and 910 Lite tests, zero failures; lint, R8, APK assembly, size and SBOM passed. Debug-only artifact IDs 17713797724/17714790772/17713108860/17713958771.",
+      "PR #306 Build versionCode 378/versionName 1.10.324; Full debug SHA-256 dab0ce591d2cfa70aa3e2b0762331722702b1c4688ffeb10548bd5d7d2833639; Lite debug SHA-256 fdfb286f91fa2444bd5d18b38d5b42b739211c933eb1ef850117385c75c1383a; SBOM 296 components; OSV zero; no production signing.",
+      "PR #280 process-death run 51452842544 passed; Android Full/Lite run 51452842517 still in progress.",
+      "PR #280 MainActivity FreeAI auth coroutine lines 1826-1849 checks shared freeAiJob.isActive after awaitApproval and unconditionally clears freeAiConnecting/userCode in finally; this is not bound to the attempt that received the token. A precise source finding and deterministic test requirement were posted to PR #280.",
+      "PR #283 GUI audit: ChatScreenPolicy.sharedScaleForMessage applies scale only to assistant responses; MessageBubble has two-pointer pinch and double-tap reset; ChatTopBar nests response controls; no-ring Aether Seed respects system animation settings; Signal Loom has accessibility semantics.",
+      "PR #283 A2A audit: requested task ID is checked on replies, redirects are disabled, DNS/IP checks are applied, explicit owner approval is required for every remote request, and unknown outcomes are journaled without automatic replay."
     ]
   },
   "mainline_validation": {
@@ -1756,10 +1814,17 @@
       "job_ids": [
         "158997655825"
       ],
-      "status": "in_progress",
+      "status": "success",
       "started_at": "2026-12-23T22:24:15Z",
-      "last_checked_at": "2026-12-23T22:31:27Z",
-      "next_action": "Wait for exact-head Full/Lite tests, lint, R8, size, APK and supply-chain gates; inspect artifacts if successful."
+      "last_checked_at": "2026-12-23T22:40:43Z",
+      "next_action": "CI passed; finish wording correction and independent review, then port only the unique strict-output-limit test after #210 integration.",
+      "completed_at": "2026-12-23T22:39:28Z",
+      "artifact_ids": [
+        "17714790772",
+        "17713958771",
+        "17713797724",
+        "17713108860"
+      ]
     },
     {
       "kind": "github_actions",
@@ -1784,10 +1849,11 @@
       "job_ids": [
         "158998401765"
       ],
-      "status": "in_progress",
+      "status": "success",
       "started_at": "2026-12-23T22:25:23Z",
-      "last_checked_at": "2026-12-23T22:31:27Z",
-      "next_action": "Wait for process-death/no-replay result on exact Build395 head."
+      "last_checked_at": "2026-12-23T22:40:43Z",
+      "next_action": "Process-death/no-replay passed; Android Full/Lite CI remains in progress.",
+      "completed_at": "2026-12-23T22:35:54Z"
     },
     {
       "kind": "github_actions",
