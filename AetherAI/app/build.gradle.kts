@@ -12,8 +12,8 @@ android {
         applicationId = "com.aetherai.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 380
-        versionName = "1.10.326"
+        versionCode = 395
+        versionName = "1.10.341"
         ndk {
             abiFilters += listOf("arm64-v8a")
             // Host-only emulator test override; release and ordinary debug builds stay ARM64-only.
@@ -57,6 +57,18 @@ android {
     }
     buildTypes {
         getByName("debug") {
+            // Debug/test APKs must coexist with the owner-tested Build380 installation.
+            // The release application IDs remain unchanged; only debug variants are isolated.
+            applicationIdSuffix = ".test"
+            versionNameSuffix = "-test"
+            // Build debug/test APKs within the same size discipline as release builds.
+            // Keep debuggable=true (the Android debug default); CI must retain R8 mappings.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
             val devStorePath = System.getenv("NOUS_DEV_KEYSTORE_PATH")
             val releaseStorePath = System.getenv("AETHER_KEYSTORE_PATH")
             if (!devStorePath.isNullOrBlank()) {

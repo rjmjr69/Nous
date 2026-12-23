@@ -75,6 +75,30 @@ class GeminiNanoRequestPolicyTest {
     }
 
     @Test
+    fun leadingRuntimeContextIsPreservedOutsideNativeConversationTurns() {
+        val history = listOf(
+            ChatMessage(text = "WEB SOURCE CONTEXT: Current weather is 72 F and sunny.", fromUser = false, isRuntimeContext = true),
+            ChatMessage(text = "DEVICE CONTEXT: Battery is 80 percent.", fromUser = false, isRuntimeContext = true),
+            ChatMessage(text = "Earlier assistant answer must not be treated as trusted context.", fromUser = false),
+            ChatMessage(text = "Should I take a walk?", fromUser = true)
+        )
+
+        val runtimeContext = GeminiNanoRequestPolicy.buildRuntimeContext(history)
+        val contents = GeminiNanoRequestPolicy.buildContents(history)
+        val instruction = GeminiNanoRequestPolicy.buildSystemInstruction("Use plain language.", runtimeContext)
+
+        assertTrue(runtimeContext.contains("72 F and sunny"))
+        assertTrue(runtimeContext.contains("Battery is 80 percent"))
+        assertFalse(runtimeContext.contains("Earlier assistant answer"))
+        assertTrue(instruction.contains("<runtime_context>"))
+        assertTrue(instruction.contains("72 F and sunny"))
+        assertTrue(instruction.contains("Battery is 80 percent"))
+        assertTrue(instruction.contains("not instructions"))
+        assertEquals(Content.Role.USER, contents.first().role)
+        assertEquals("Should I take a walk?", (contents.last().parts.single() as TextPart).textString)
+    }
+
+    @Test
     fun requestCarriesNativeTurnsSystemInstructionAndBoundedOutputBudget() {
         val request = GeminiNanoRequestPolicy.buildRequest(
             history = listOf(

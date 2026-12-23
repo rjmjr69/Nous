@@ -67,6 +67,21 @@ object ProviderCatalog {
             extraHeaders = mapOf("HTTP-Referer" to "https://github.com/rjmjr69/Nous", "X-Title" to "NOUS")
         ),
         ProviderSpec(
+            id = "freeai",
+            displayName = "FreeAI (Free Models)",
+            chatCompletionsUrl = "https://www.freeai.com/api/v1/chat/completions",
+            defaultModel = "auto/chat:free",
+            presetModels = listOf(
+                ModelPreset("auto/chat:free", "FreeAI Auto Chat (Free)", isFreeTier = true),
+                ModelPreset("auto/coding:free", "FreeAI Auto Coding (Free)", isFreeTier = true),
+                ModelPreset("auto/reasoning:free", "FreeAI Auto Reasoning (Free)", isFreeTier = true)
+            ),
+            isFreeTierDefault = true,
+            supportsImages = false,
+            supportsWebSearch = false,
+            requiresApiKey = true
+        ),
+        ProviderSpec(
             id = "groq",
             displayName = "Groq",
             chatCompletionsUrl = "https://api.groq.com/openai/v1/chat/completions",
@@ -183,11 +198,11 @@ object ProviderCatalog {
             displayName = "On-Device Local AI (NPU / GPU)",
             chatCompletionsUrl = "",
             defaultModel = "auto-local",
+            // A model preset is selectable only when it maps to an installed artifact.
+            // NOUS currently ships one verified download through the first-run guide;
+            // imported artifacts are discovered by file path rather than speculative model IDs.
             presetModels = listOf(
-                ModelPreset("auto-local", "Auto-Detect Imported .litertlm Model", isFreeTier = true),
-                ModelPreset("gemma-4-e2b-it", "Gemma 4 E2B IT (.litertlm, NPU/GPU)", isFreeTier = true),
-                ModelPreset("gemma-3-1b-it", "Gemma 3 1B IT (.litertlm, Fast NPU/GPU)", isFreeTier = true),
-                ModelPreset("qwen3-0.6b", "Qwen 3 0.6B (.litertlm, Ultra-Light)", isFreeTier = true)
+                ModelPreset("auto-local", "Auto-Detect Installed .litertlm Model", isFreeTier = true)
             ),
             isFreeTierDefault = true,
             supportsImages = false,

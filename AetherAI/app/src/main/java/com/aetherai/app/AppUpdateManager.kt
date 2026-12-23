@@ -159,12 +159,37 @@ object AppUpdateManager {
         }.getOrDefault("Unavailable")
     }
 
+    internal fun normalizeInstalledVersionName(versionName: String): String =
+        versionName.trim().removeSuffix("-test").removeSuffix("-lite").removeSuffix("-test")
+
+    internal fun isLitePackageName(packageName: String?): Boolean =
+        packageName?.split('.')?.any { it.equals("lite", ignoreCase = true) } == true
+
+    internal fun isTestPackageName(packageName: String?): Boolean =
+        packageName?.split('.')?.any { it.equals("test", ignoreCase = true) } == true
+
+    internal fun isTestAssetName(assetName: String): Boolean =
+        Regex("""(?:^|[-_.])test(?:[-_.]|$)""", RegexOption.IGNORE_CASE).containsMatchIn(assetName)
+
+    internal fun requireMatchingPackageName(installedPackageName: String, candidatePackageName: String?) {
+        if (installedPackageName.isBlank() || candidatePackageName.isNullOrBlank()) {
+            throw IOException("The downloaded APK package identity could not be verified. The APK will not be installed.")
+        }
+        if (candidatePackageName != installedPackageName) {
+            throw IOException(
+                "The downloaded APK belongs to $candidatePackageName, not the installed $installedPackageName app. " +
+                    "Preview/test builds must be installed side by side, not through Install Upgrade."
+            )
+        }
+    }
+
     fun generateReleaseManifestJson(
         versionName: String,
         versionCode: Int,
         apkUrl: String,
         sha256Hex: String,
-        releaseNotes: String
+        releaseNotes: String,
+        packageName: String? = null
     ): String {
         val obj = JSONObject()
         obj.put("versionName", versionName.trim())
@@ -174,6 +199,7 @@ object AppUpdateManager {
             obj.put("sha256", sha256Hex.removePrefix("sha256:").trim().lowercase())
         }
         obj.put("notes", releaseNotes.trim())
+        packageName?.trim()?.takeIf { it.isNotBlank() }?.let { obj.put("packageName", it) }
         return obj.toString(2)
     }
 
@@ -194,9 +220,11 @@ object AppUpdateManager {
                 .find(tagName)?.groupValues?.get(1)?.toIntOrNull()
             val notes = jsonObj.optString("body", "GitHub Release $releaseVersionName").trim()
             val assets = jsonObj.optJSONArray("assets")
-            val expectedEdition = if (installedPackageName?.endsWith(".lite", ignoreCase = true) == true) "lite" else "full"
+            val expectedEdition = if (isLitePackageName(installedPackageName)) "lite" else "full"
+            val expectedTestVariant = isTestPackageName(installedPackageName)
             val eligibleAssets = mutableListOf<Triple<String, String, String>>()
             val matchingAssets = mutableListOf<Pair<String, String>>()
+            val variantMismatchAssets = mutableListOf<Pair<String, String>>()
             if (assets != null) {
                 for (i in 0 until assets.length()) {
                     val asset = assets.optJSONObject(i) ?: continue
@@ -206,6 +234,10 @@ object AppUpdateManager {
                         !assetName.contains(expectedEdition, ignoreCase = true) ||
                         browserUrl.isBlank()
                     ) continue
+                    if (isTestAssetName(assetName) != expectedTestVariant) {
+                        variantMismatchAssets += assetName to browserUrl
+                        continue
+                    }
                     matchingAssets += assetName to browserUrl
                     val digest = asset.optString("digest", "")
                         .removePrefix("sha256:")
@@ -215,6 +247,21 @@ object AppUpdateManager {
                         eligibleAssets += Triple(assetName, browserUrl, digest)
                     }
                 }
+            }
+            if (eligibleAssets.isEmpty() && matchingAssets.isEmpty() && variantMismatchAssets.isNotEmpty()) {
+                variantMismatchAssets.forEach { (_, url) -> rememberHash(url, "") }
+                val previewKind = if (expectedTestVariant) "production" else "preview/test"
+                return UpdateCheckResult(
+                    currentVersionName = curName,
+                    currentVersionCode = curCode,
+                    remoteVersionName = releaseVersionName.ifBlank { "GitHub Release" },
+                    remoteVersionCode = releaseBuildCode,
+                    downloadUrl = sourceUrl,
+                    releaseNotes = notes,
+                    isUpdateAvailable = false,
+                    summaryMessage = "This release contains only $previewKind APK assets for a different package identity. It is not an in-place upgrade; install it side by side if that is what you intend.",
+                    publishedSha256 = null
+                )
             }
             if (eligibleAssets.isEmpty() && matchingAssets.isNotEmpty()) {
                 // A digest-less release is a normal, non-installable update state, not a parser crash.
@@ -242,7 +289,7 @@ object AppUpdateManager {
             val (selectedAssetName, apkDownloadUrl, selectedDigest) = eligibleAssets.single()
             rememberHash(apkDownloadUrl, selectedDigest)
             val hasUsableDigest = true
-            val installedComparableName = curName.removeSuffix("-lite")
+            val installedComparableName = normalizeInstalledVersionName(curName)
             val newerVersion = when {
                 releaseBuildCode != null -> releaseBuildCode > curCode
                 releaseVersionName.isNotBlank() -> isStrictlyNewerVersion(releaseVersionName, installedComparableName)
@@ -272,10 +319,27 @@ object AppUpdateManager {
             val apkUrl = jsonObj.optString("apkUrl", jsonObj.optString("url", sourceUrl)).ifBlank { sourceUrl }.trim()
             val notes = jsonObj.optString("notes", jsonObj.optString("changelog", "Upgrade package from configured service.")).trim()
             val manifestDigest = normalizedHash(jsonObj.optString("sha256", ""))
+            val manifestPackageName = jsonObj.optString("packageName", "").trim()
+            if (installedPackageName != null && manifestPackageName.isNotBlank() &&
+                manifestPackageName != installedPackageName
+            ) {
+                rememberHash(apkUrl, "")
+                return UpdateCheckResult(
+                    currentVersionName = curName,
+                    currentVersionCode = curCode,
+                    remoteVersionName = remoteName,
+                    remoteVersionCode = remoteCode,
+                    downloadUrl = sourceUrl,
+                    releaseNotes = notes,
+                    isUpdateAvailable = false,
+                    summaryMessage = "The update manifest targets $manifestPackageName, not installed package $installedPackageName. It cannot replace this installation.",
+                    publishedSha256 = null
+                )
+            }
             rememberHash(apkUrl, manifestDigest.orEmpty())
             val available = when {
                 remoteCode != null && remoteCode > 0 -> remoteCode > curCode
-                remoteName != null -> isStrictlyNewerVersion(remoteName, curName.removeSuffix("-lite"))
+                remoteName != null -> isStrictlyNewerVersion(remoteName, normalizeInstalledVersionName(curName))
                 else -> false
             }
             val msg = if (available) {
@@ -469,9 +533,11 @@ object AppUpdateManager {
         }
         val archiveInfo = context.packageManager.getPackageArchiveInfo(apkFile.absolutePath, archiveFlags)
             ?: run { apkFile.delete(); throw IOException("Downloaded file is not a readable Android package.") }
-        if (archiveInfo.packageName != context.packageName) {
+        try {
+            requireMatchingPackageName(context.packageName, archiveInfo.packageName)
+        } catch (failure: IOException) {
             apkFile.delete()
-            throw IOException("Update package identity mismatch. Expected ${context.packageName}, received ${archiveInfo.packageName}.")
+            throw failure
         }
         val currentVersion = getCurrentVersionInfo(context).second
         val candidateVersion = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) archiveInfo.longVersionCode.toInt() else {

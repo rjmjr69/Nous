@@ -51,4 +51,17 @@ class ChatScreenPolicyTest {
   assertEquals("speed",ChatScreenPolicy.effectiveRoutingMode("speed",true))
   assertEquals("free_only",ChatScreenPolicy.effectiveRoutingMode("reasoning",true,true))
  }
+
+ @Test fun responseTextZoomClampsToReadableBounds(){
+  assertTrue(ChatScreenPolicy.scaleResponseText(1f,0.5f)==0.8f)
+  assertTrue(ChatScreenPolicy.scaleResponseText(2f,2f)==2.4f)
+  assertTrue(ChatScreenPolicy.scaleResponseText(1f,1.25f)==1.25f)
+ }
+
+ @Test fun responseTextZoomIgnoresInvalidFactors(){
+  assertTrue(ChatScreenPolicy.scaleResponseText(1.2f,Float.NaN)==1.2f)
+  assertTrue(ChatScreenPolicy.scaleResponseText(1.2f,0f)==1.2f)
+  assertTrue(ChatScreenPolicy.scaleResponseText(3f,Float.POSITIVE_INFINITY)==2.4f)
+ }
+
 }

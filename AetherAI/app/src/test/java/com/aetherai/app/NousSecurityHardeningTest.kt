@@ -31,10 +31,12 @@ class NousSecurityHardeningTest {
             assertFalse(NousSecurityHardening.isAllowedInFreeOnlyMode(provider, "default-model"))
         }
         assertEquals(ModelBillingTier.FREE, NousSecurityHardening.classifyModelBillingTier("local_device", "auto-local"))
+        assertEquals(ModelBillingTier.FREE, NousSecurityHardening.classifyModelBillingTier("local_device", "gemma-3-1b-it"))
+        assertEquals(ModelBillingTier.FREE, NousSecurityHardening.classifyModelBillingTier("local_device", "legacy-imported-model-id"))
+        assertEquals(ModelBillingTier.FREE, NousSecurityHardening.classifyModelBillingTier("openrouter", "openrouter/free"))
         assertEquals(ModelBillingTier.PAID, NousSecurityHardening.classifyModelBillingTier("deepseek", "deepseek-flash"))
         assertEquals(ModelBillingTier.UNKNOWN, NousSecurityHardening.classifyModelBillingTier("custom", "unverified-endpoint-model"))
         assertFalse(NousSecurityHardening.isAllowedInFreeOnlyMode("custom", "unverified-endpoint-model"))
-        assertEquals(ModelBillingTier.FREE, NousSecurityHardening.classifyModelBillingTier("openrouter", "openrouter/free"))
         OpenRouterModelCatalog.replace(listOf(OpenRouterModelInfo("provider/model:free","Free",ModelBillingTier.FREE,"0","0",false)))
         assertEquals(ModelBillingTier.FREE,NousSecurityHardening.classifyModelBillingTier("openrouter","provider/model:free"))
         assertEquals(ModelBillingTier.UNKNOWN,NousSecurityHardening.classifyModelBillingTier("openrouter","unlisted/model:free"))

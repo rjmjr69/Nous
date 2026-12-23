@@ -133,7 +133,7 @@ class OpenAiCompatibleProvider(
             .put("temperature", 0.7)
             .put("stream", stream)
         if (id == "openrouter") {
-            if (model.endsWith(":free", ignoreCase = true)) {
+            if (OpenRouterFreeQuotaManager.isFreeModelId(model)) {
                 val quotaDecision = OpenRouterFreeQuotaManager.acquire(model, apiKey)
                 if (!quotaDecision.allowed) {
                     throw ProviderException(
@@ -235,7 +235,7 @@ class OpenAiCompatibleProvider(
                 if ("application/json" in contentType) {
                     val body = response.body?.string().orEmpty()
                     val obj = JSONObject(body)
-                    if (id == "openrouter") metadata = parseOpenRouterResponseMetadata(obj, model)
+                    if (supportsProviderResponseMetadata(id)) metadata = parseOpenRouterResponseMetadata(obj, model)
                     val message = obj.optJSONArray("choices")?.optJSONObject(0)?.optJSONObject("message") ?: JSONObject()
                     val full = if (message.isNull("content")) "" else message.optString("content", "")
                     val toolCalls = if (id == "openrouter") OpenRouterToolCalling.parseMessageToolCalls(message) else emptyList()
@@ -244,7 +244,7 @@ class OpenAiCompatibleProvider(
                     val reasoningComplete = OpenRouterToolCalling.isReasoningDetailsComplete(reasoningDetails)
                     if (full.isBlank() && toolCalls.isEmpty()) throw ProviderException(providerId=id, model=model, kind=ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE, message="The provider returned an empty response.")
                     emit(ProviderStreamChunk(
-                        full, metadata.takeIf { id == "openrouter" }, toolCalls,
+                        full, metadata.takeIf { supportsProviderResponseMetadata(id) }, toolCalls,
                         reasoningText, reasoningDetails, reasoningComplete
                     ))
                     return@use
@@ -280,6 +280,8 @@ class OpenAiCompatibleProvider(
                                 message = errorMessage, statusCode = errorCode, quotaScope = quotaScope
                             )
                         }
+                    }
+                    if (supportsProviderResponseMetadata(id)) {
                         metadata = mergeOpenRouterMetadata(metadata, parseOpenRouterResponseMetadata(obj, model))
                     }
                     val choice = obj.optJSONArray("choices")?.optJSONObject(0) ?: continue
@@ -297,7 +299,12 @@ class OpenAiCompatibleProvider(
                     val delta = if (deltaObject.isNull("content")) "" else deltaObject.optString("content", "")
                     if (delta.isNotEmpty()) {
                         accumulated.append(delta)
-                        emit(ProviderStreamChunk(accumulated.toString()))
+                        // Carry metadata already observed on every text chunk. If the stream later
+                        // fails, the router still retains served-model/request provenance.
+                        emit(ProviderStreamChunk(
+                            accumulated.toString(),
+                            metadata.takeIf { supportsProviderResponseMetadata(id) }
+                        ))
                     }
                 }
                 val toolCalls = if (id == "openrouter") toolCallAccumulator.build() else emptyList()
@@ -305,7 +312,7 @@ class OpenAiCompatibleProvider(
                 val reasoningText = reasoningTextAccumulator.toString().takeIf { it.isNotBlank() }
                 if (accumulated.isBlank() && toolCalls.isEmpty()) throw ProviderException(providerId=id, model=model, kind=ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE, message="The provider returned an empty response.")
                 emit(ProviderStreamChunk(
-                    accumulated.toString(), metadata.takeIf { id == "openrouter" }, toolCalls,
+                    accumulated.toString(), metadata.takeIf { supportsProviderResponseMetadata(id) }, toolCalls,
                     reasoningText, reasoningSnapshot.json, reasoningSnapshot.complete
                 ))
             }
@@ -436,6 +443,9 @@ internal fun applyOpenRouterResponseMetadataHeader(builder: Request.Builder, pro
         builder.header("X-OpenRouter-Metadata", "enabled")
     }
 }
+
+internal fun supportsProviderResponseMetadata(providerId: String): Boolean =
+    providerId.equals("openrouter", ignoreCase = true) || providerId.equals("freeai", ignoreCase = true)
 
 internal fun parseOpenRouterResponseMetadata(obj: JSONObject, requestedModel: String): ProviderResponseMetadata {
     val usage = obj.optJSONObject("usage") ?: JSONObject()
@@ -589,7 +599,10 @@ class QuotaAwareRouter(
                     kind = ProviderFailureKind.UNSUPPORTED_CAPABILITY,
                     message = "${provider.displayName} does not support these attachments."
                 )
-                if (!options.automaticFallback || index == eligibleRoutes.lastIndex) break
+                if (!options.automaticFallback ||
+                    shouldStopAfterUnsupportedOnDeviceCapability(provider.id) ||
+                    index == eligibleRoutes.lastIndex
+                ) break
                 continue
             }
 
@@ -695,7 +708,10 @@ class QuotaAwareRouter(
                     kind = ProviderFailureKind.UNSUPPORTED_CAPABILITY,
                     message = "${provider.displayName} does not support these attachments."
                 )
-                if (!options.automaticFallback || index == eligibleRoutes.lastIndex) break
+                if (!options.automaticFallback ||
+                    shouldStopAfterUnsupportedOnDeviceCapability(provider.id) ||
+                    index == eligibleRoutes.lastIndex
+                ) break
                 continue
             }
 

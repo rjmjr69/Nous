@@ -1,3 +1,29 @@
+# Parent integration repair checkpoint — 2026-12-23 21:25 UTC
+
+**PR #210 latest code head:** `4233461658a662672b6fa2bcbc04ba640910faed`
+**Base:** main `40a2357c6f42c8086fbd89515502a6fa19c1250c`; **642 ahead / 0 behind**, 145 changed files.
+**Source repair:** restored PromptTemplateLibrary, QuantumCircuitSimulator, GitHubAppBuilder and their existing tests; restored CredentialDraftMergePolicy.includePendingFactoryTokenDraft; added BusyMarkMotionPolicy; replaced the obsolete social-login/WebView dialog with native share-sheet/app handoff matching the current cookie-free SocialHubHelper.
+**Prior failed evidence:** Android run `51439940314` on `ea2b6c3a` failed Kotlin compilation because MainActivity referenced deleted source types and obsolete SocialHubHelper APIs. The new code head contains the reconciliation; do not count the prior run as current validation.
+
+## Exact-head checks queued on code head `4233461658a662672b6fa2bcbc04ba640910faed`
+
+- Android Full/Lite CI `51441065673`: pending.
+- Process-death/no-replay `51441065703`: pending.
+- Docs hygiene `51441065692`: queued.
+- Agent continuity `51441065647`: queued.
+- Release workflow validation `51441065861`: queued.
+
+## Parallel workstreams
+
+- **PR #280 Build395:** latest head `d0bdf294a97889f8c098d245c48c663edfcd8f9f`; Android `51434404956`, process-death `51434404921`, docs `51434404952`, continuity `51434404940`, release `51434405033` all passed. Full/Lite CI artifact `17707760296` is available. Independent review and selective integration into #210 remain.
+- **PR #283 Jarvis GUI/A2A:** latest branch head `ff1149f98aed6f1862c6c984fe228a816d14dab3`. The GUI now includes response-mode quick control/persistence, response-only text scaling, reduced-motion sigil gating, and the branch-specific BuildConfig/release test-variant repairs. It is still divergent from the moving #210 parent; refresh the parent base and reconcile the overlapping source files before merge. Do not use stale #283 CI as evidence for this head.
+- **PR #306 parser/attachments:** code/test head `3a02d32ff05f2e99a20a00072511931cf114e2c6`; Android Full/Lite `51426440516`, docs `51426440456`, continuity `51426440291` passed. Three CodeRabbit threads for truncation propagation, handoff checkpoint and workstream registration have been resolved after verifying source/docs. Fresh independent review and integration remain.
+- **PR #307:** validation-only mirror; never merge.
+
+**Next action:** finish #210 exact-head CI and process-death, reconcile #283 against the refreshed parent without losing either branch's source changes, and continue independent #306 review/integration planning. Keep #280 validated but separate until selective integration. Do not merge to main until all exact-head gates, independent review and authorized approval pass. Preserve Build380/381 and owner signing.
+
+---
+
 # NOUS Build380 — 1.10.326
 
 **Status:** Integration candidate on PR #210; not merged or released.  
@@ -344,21 +370,3 @@ The first exact-head CI attempt caught MockWebServer 5 API mismatches in the new
 - Current mainline was merged into the Build380 branch through `873fa24d9298e90ce2e67c56f973a6338efea98e`, adding the diagnostics-only Android capability probe, A2A Agent Card parser, and emulator ADB-readiness recovery tests/scripts.
 - Build380 remains the baseline; no Build395 code has been ported in this checkpoint. Full/Lite CI, process-death/no-replay, docs hygiene, continuity, independent review and physical-device acceptance remain release gates.
 - NOCA is not integrated. Its safety ideas are implemented only as NOUS-native design constraints; no external computer-use runtime or dependency is added.
-
-## Stacked GUI refinement candidate — PR #283 (not yet integrated into Build380)
-
-Build380 remains the protected integration baseline (version 1.10.326 / code 380). The stacked PR #283 candidate adds:
-- A runtime-aware NOUS busy identity mark in the active request row; animation only while busy and only when Android system animations are enabled, with an accessible static fallback.
-- Persistent response-only Smaller/Larger/Reset controls, stored independently from global UI text scale and bounded to 0.8–2.4.
-- Shared response scale composes with existing per-message pinch zoom and double-tap reset.
-- Unit coverage for reduced-motion policy and response-scale bounds.
-
-These refinements are not yet part of an approved/released Build380 APK. Exact-head Full/Lite, lint, R8/APK, process-death and continuity validation are still required. Do not install over or replace the known-working Build380 baseline.
-
-### PR #283 response-size interaction test follow-up
-
-Added policy tests for bounded per-message pinch zoom, invalid zoom factors and composition with the shared persisted response-size preference. This is a stacked candidate refinement, not a released Build380 artifact. Fresh exact-head validation is required before integration.
-
-### PR #283 response scale scope correction
-
-The persisted shared Response text preference is now applied only to assistant replies. User-authored messages retain their normal base size; per-message pinch zoom remains independent. Policy tests cover the distinction. This remains a stacked candidate refinement, not a released Build380 APK.
