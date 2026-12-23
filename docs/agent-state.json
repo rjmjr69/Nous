@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T02:45:00Z",
+  "updated_at_utc": "2026-12-23T03:10:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -890,7 +890,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Run exact-head validation on PR #283 via mirror #307 after syncing code and docs. Continue GUI review in parallel. PR #280 exact-head validation is also active. No merges/main changes without approval.",
+  "next": "Resync PR #307 to latest #283 head and rerun all required gates. Continue PR #280 validation and PR #279 reconciliation. Do not merge or change main without approval.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -3151,8 +3151,8 @@
   "latest_owner_update": {
     "date": "2026-12-23",
     "pr": 283,
-    "branch_head": "89f1ccafad3ab8b3e604a47e8c3a0ddd4c0eadf6",
-    "summary": "Owner asked for independent work and updated next tasks for other agents. Added response-scale interaction tests for bounded pinch zoom, invalid factors and shared-scale composition; updated GUI report, handoff, roadmap, Build380 candidate changelog and state ledger. Exact-head CI on prior head is superseded; mirror #307 must be synchronized and revalidated."
+    "branch_head": "0903215926c631d92e7e65f3940753d290fef701",
+    "summary": "Final UI audit corrected shared response-size preference to affect assistant replies only, not user-authored messages. Added policy helper/test, updated MainActivity and docs. Prior CI on 60949 is superseded; resync #307 and rerun exact-head validation."
   },
   "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
   "handset_compatibility_research": {
@@ -3174,7 +3174,7 @@
     "pr": 283,
     "url": "https://github.com/rjmjr69/Nous/pull/283",
     "branch": "feature/jarvis-connected-agent-ui-20261221",
-    "head_sha": "89f1ccafad3ab8b3e604a47e8c3a0ddd4c0eadf6",
+    "head_sha": "0903215926c631d92e7e65f3940753d290fef701",
     "base": "feature/unified-capability-catalog-20261216",
     "status": "GUI_REFINEMENTS_COMMITTED_EXACT_HEAD_VALIDATION_REQUIRED",
     "implemented": [
@@ -3209,7 +3209,7 @@
       "conclusion": "failure",
       "reason": "1,040 Full tests executed; three failures: outdated expected secondary navigation list omitted Agents, and two A2A discovery tests incorrectly called MockWebServer.enqueue after installing a custom Dispatcher. Both issues are corrected on source head 550e416e9da75ac9d4409eb1d16743924ebe4c00; fresh exact-head checks pending."
     },
-    "next": "Sync validation mirror #307 to exact product source head 89f1ccafad3ab8b3e604a47e8c3a0ddd4c0eadf6 and documentation. Run Full/Lite, lint, R8/APK, process-death/no-replay, docs hygiene, continuity and release identity. Independently inspect Compose menu accessibility and system-animation fallback. Keep #307 validation-only.",
+    "next": "Sync validation mirror #307 to latest #283 head and docs; run Full/Lite, lint, R8/APK, process-death/no-replay, docs hygiene, continuity and release identity. Check assistant-only response scale and tests.",
     "free_ai_directory_research": {
       "repository": "https://github.com/KhairallahA/awesome-free-ai",
       "license": "MIT",
@@ -3271,11 +3271,11 @@
         "cancellation durable unknown outcome test"
       ]
     },
-    "code_head_before_documentation": "89f1ccafad3ab8b3e604a47e8c3a0ddd4c0eadf6",
-    "documentation_checkpoint": "bed47c9450d09a1ba762ced63762959d25723455",
+    "code_head_before_documentation": "0903215926c631d92e7e65f3940753d290fef701",
+    "documentation_checkpoint": "f73628d68c5cd27c1a303c722cd9abc8b0e99447",
     "latest_gui_refinements": {
-      "source_checkpoint": "89f1ccafad3ab8b3e604a47e8c3a0ddd4c0eadf6",
-      "documentation_checkpoint": "bed47c9450d09a1ba762ced63762959d25723455",
+      "source_checkpoint": "0903215926c631d92e7e65f3940753d290fef701",
+      "documentation_checkpoint": "f73628d68c5cd27c1a303c722cd9abc8b0e99447",
       "report": "docs/JARVIS_GUI_BUSY_MARK_RESPONSE_SCALE_2026-12-23.md",
       "changes": [
         "Runtime-aware NOUS busy mark with static reduced-motion fallback.",
@@ -3284,14 +3284,15 @@
         "No new dependencies."
       ],
       "validation_mirror_pr": 307,
-      "validation_status": "rerun_required_after_pinch_scale_test",
+      "validation_status": "rerun_required_after_assistant_only_scale_correction",
       "validation_runs": {
         "android": "51223058186",
         "process_death": "51223058192",
         "docs": "51223058134",
         "continuity": "51223058129",
         "release_identity": "51223058187"
-      }
+      },
+      "scope_correction": "Shared response scale now applies only to assistant messages; user messages keep normal base scale. Pinch zoom remains per-message."
     }
   },
   "latest_jarvis_ci_repair": {
@@ -3544,12 +3545,12 @@
   "latest_work_checkpoint": {
     "product_pr": 283,
     "product_branch": "feature/jarvis-connected-agent-ui-20261221",
-    "product_head_sha": "89f1ccafad3ab8b3e604a47e8c3a0ddd4c0eadf6",
-    "documentation_checkpoint": "bed47c9450d09a1ba762ced63762959d25723455",
+    "product_head_sha": "0903215926c631d92e7e65f3940753d290fef701",
+    "documentation_checkpoint": "f73628d68c5cd27c1a303c722cd9abc8b0e99447",
     "validation_pr": 307,
     "validation_branch": "validation/jarvis-busy-mark-response-scale-20261223",
-    "validation_source_sha": "89f1ccafad3ab8b3e604a47e8c3a0ddd4c0eadf6",
-    "validation_status": "rerun_required_after_pinch_scale_test",
+    "validation_source_sha": "0903215926c631d92e7e65f3940753d290fef701",
+    "validation_status": "rerun_required_after_assistant_only_scale_correction",
     "replaced_validation_pr": 303,
     "replaced_validation_pr_status": "closed_unmerged",
     "source_changes": [
@@ -3558,7 +3559,7 @@
       "Pinch zoom and double-tap reset retained",
       "ChatScreenPolicy scale normalization and tests"
     ],
-    "next_action": "Sync #307 to this exact product head and rerun all required gates. Earlier 512242 runs on 535969 are superseded by the new policy test."
+    "next_action": "Sync #307 and rerun exact-head gates; previous runs on 60949 are superseded."
   },
   "forensic_review": {
     "source": "Uploaded NOUS forensic code review PDF, reviewed 2026-12-22 against main 40a2357c6",
