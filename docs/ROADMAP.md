@@ -1,3 +1,9 @@
+## 2026-12-23 — response pinch-scale composition test added
+
+PR #283 now explicitly tests bounded per-message pinch zoom, rejects invalid zoom factors, and verifies composition with the persisted shared response-size preference. Test commit: `89f1ccafad3ab8b3e604a47e8c3a0ddd4c0eadf6`. Prior CI on the previous head is superseded; fresh exact-head Full/Lite and supporting gates are required.
+
+---
+
 ## 2026-12-23 — GUI validation ledger repaired
 
 PR #283 product source `fdb2fa11c1cd004b5000f3c8820f384e31b1bf9d` includes the reduced-motion-aware busy mark and persistent response-only text sizing. The first validation mirror attempt failed before Gradle because the process registry omitted required job identifiers and UTC timestamps; docs hygiene and release workflow identity passed. Ledger repair commit: `8e82bc0d46d22ac6063368a814127861503ee06b`. No Android compilation or unit-test result was produced by the failed run. Fresh exact-head validation is required after syncing PR #307. Keep the mirror validation-only and preserve the PR #210 integration gate.
