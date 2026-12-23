@@ -1,16 +1,16 @@
-# Live integration checkpoint — 2026-12-23T22:31:27Z (UTC)
+# Live integration checkpoint — 2026-12-23T22:35:09Z (UTC)
 
-This checkpoint supersedes older status summaries below. Verify exact GitHub refs and runs before acting.
+Latest owner handoffs supersede the previous provisional branch order: #210 is the parent integration candidate; #280 and #306 are divergent histories to port selectively after #210; #283 must sync to current #210 before intended-base validation.
 
-- Main: `40a2357c6f42c8086fbd89515502a6fa19c1250c`. Build378 (source `b3f969c62f8faea92257b52856cb43a7dbda673f`, run `49412900410`) remains the latest verified integrated APK pair, but current main has 178 later commits including Android app source changes and has no Android CI run on its current SHA.
-- PR #306 parser: head `48e8a4bb7d8d8fff38a4b6464a14ed60b267c318`, 41 ahead/0 behind; Android `51452634191` in progress; Docs `51452634264` and Continuity `51452634164` passed.
-- PR #280 Build395: head `27ba37f497d421c52cd449508c1f90abc75b8c4f`, 522 ahead/0 behind; Android `51452842517` and process-death `51452842544` in progress; Docs/Continuity/release validation passed.
-- PR #210 foundation: head `b981df741be7a544c9dcabe3ad1aa1430961b79e`, 663 ahead/0 behind; Android `51451341973` in progress; process-death, Docs, Continuity and release validation passed.
-- PR #283 Jarvis: head `72ab7567284d49b92abeca9f4668f6ac689d54dc`, 383 ahead/14 behind its current parent; Android `51449924217` failed (9 of 1,210 Full tests); process-death/Docs/Continuity/release validation passed. Do not weaken privacy or cloud-consent semantics to clear tests.
-- PR #301 cache experiment remains draft; cache restoration is verified, end-to-end speedup is not. PR #230 remains a selective GUI source branch, not a wholesale merge candidate.
-- PRs #199/#203/#204/#205 are divergent and require unique-scope audits; stacked GUI PRs #269/#271–273 must be reconciled against Jarvis before closure. PR #307 is a validation mirror; do not merge.
+- Main: `40a2357c6f42c8086fbd89515502a6fa19c1250c`. Build378 (source `b3f969c62f8faea92257b52856cb43a7dbda673f`, run `49412900410`) is the latest previously verified integrated APK pair, not a build of current main. Current main has later app source changes and no Android CI on its exact SHA.
+- **#210 parent:** head `b981df741be7a544c9dcabe3ad1aa1430961b79e`; Full/Lite unit tests and lint completed; R8 and APK assembly still running in `51451341973`. Process-death, Docs, Continuity and release validation passed. No artifacts yet.
+- **#306 parser:** head `48e8a4bb7d8d8fff38a4b6464a14ed60b267c318`; 41 ahead of main, 663 behind #210. Android `51452634191` in progress. Parser production blobs already match #210; one extra output-limit test remains to port after parent integration.
+- **#280 Build395:** head `27ba37f497d421c52cd449508c1f90abc75b8c4f`; 522 ahead of main, 663 behind #210. Android `51452842517` and process-death `51452842544` in progress. Selectively port verified model lifecycle/download/ConversationStore changes after parent integration.
+- **#283 Jarvis:** head `72ab7567284d49b92abeca9f4668f6ac689d54dc`; 383 ahead and 14 behind #210. Its nine-test failure was on validation-only #307 against main, not the intended parent. Do not rewrite GUI to satisfy stale tests; sync to #210 and rerun combined exact-head gates.
+- #301 cache remains draft pending owner decision; #230 remains a selective GUI source branch. #199/#203/#204/#205 and #269/#271–273 need unique-scope audits. #307 must never merge.
 
-**Execution rule:** continue #306, #280 and #210 in parallel; then repair/sync #283. No merge until exact-head checks, independent review and required owner/device gates are satisfied. Current main branch protection reports an empty required-check list, so the repository still has a merge-enforcement gap.
+**Next:** finish #210 artifact validation and independent review; then sync #283 and selectively port #280/#306. Preserve Build380/381, explicit owner consent, privacy and no-replay guarantees. Main branch protection currently has no required status checks configured.
+
 
 ---
 
