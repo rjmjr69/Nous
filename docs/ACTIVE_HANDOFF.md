@@ -1,3 +1,9 @@
+# CI cache experiment disposition — 2026-12-23
+
+PR #305 task-output cache experiment is complete and closed as inconclusive (no merge). Same-input runs: 9m43s and 16m06s, both with 21 FROM-CACHE hits; runner load was uncontrolled and the second run was slower, so no repeatable speedup is established. Do not enable task-output cache in product builds or claim a percentage improvement. PR #301 dependency-cache wiring passed two exact-head runs and restores dependencies without downloads, but the measured 12m26s/15m23s timings are not a controlled speedup baseline; it remains draft pending owner decision. See [cache experiment report](GRADLE_BUILD_CACHE_EXPERIMENT_2026-12-23.md).
+
+---
+
 # Live checkpoint — 2026-12-22 CI acceleration workstream
 
 **Owner direction:** reduce NOUS development turnaround; identify an actually usable coding agent and accelerate CI without weakening acceptance gates.
