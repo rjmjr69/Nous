@@ -1,3 +1,13 @@
+# Current AndroidHarness parser checkpoint — 2026-12-23
+
+**AndroidHarness evaluation branch:** `androidharness-evaluation`, based on main `40a2357c6f42c8086fbd89515502a6fa19c1250c`. Agent commit `bab1a72` was reviewed and not accepted as-is because the inserted helper contained literal escaped line endings/quotes and no new regression tests. The helper was corrected in `1573117`; malformed, multiple, oversized, comment-contained and marker-collision tests were added in `a5d5c1e`. The full review is in [ANDROIDHARNESS_PARSER_EVALUATION_2026-12-23.md](ANDROIDHARNESS_PARSER_EVALUATION_2026-12-23.md).
+
+**Scope:** only `WebSearchHelper.kt` and its unit tests plus documentation. Input cap 200,000 characters; O(n) forward scan; literal CDATA; safe-prefix behavior for unclosed sections; UUID-backed placeholders prevent untrusted input collisions. No new dependencies or changes to Build380, Jarvis, model activation, security vault, GUI, signing or release.
+
+**Validation:** exact-head Full/Lite tests and lint are pending. No APK/release is claimed. A product PR will be opened only after the documentation checkpoint; no merge until CI and review pass.
+
+---
+
 # Live checkpoint — 2026-12-17 handset research and APK direction
 
 **Main at research start:** `69684f4ec729465f2bf2d26651dd1b39f794cf97`.
