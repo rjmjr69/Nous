@@ -35,7 +35,8 @@ internal object ConversationSwitchPolicy {
 class ConversationStore(
     root: File,
     private val canAccessOwnerData: () -> Boolean,
-    private val cipher: ConversationCipher
+    private val cipher: ConversationCipher,
+    private val deleteFile: (File) -> Boolean = { file -> file.delete() }
 ) {
     private val dir = File(root, "conversations").apply { mkdirs() }
     private val indexFile = File(dir, "index.json")
@@ -260,17 +261,46 @@ class ConversationStore(
     }
 
     @Synchronized
-    fun delete(id: String) {
-        if (!canAccessOwnerData() || !com.aetherai.app.data.NousSecurityHardening.isValidConversationId(id)) return
-        val file = com.aetherai.app.data.NousSecurityHardening.resolveSafeConversationFile(dir, id) ?: return
-        val updated = readIndexStrict().filterNot { it.id == id }
-        if (!canAccessOwnerData()) return
-        // The store monitor excludes concurrent saves; tombstone before disk changes
-        // so every later stale save/load is rejected even if a write fails.
+    fun delete(id: String): Boolean {
+        if (!canAccessOwnerData() || !com.aetherai.app.data.NousSecurityHardening.isValidConversationId(id)) return false
+        val file = com.aetherai.app.data.NousSecurityHardening.resolveSafeConversationFile(dir, id) ?: return false
+        val existing = readIndexStrict()
+        val updated = existing.filterNot { it.id == id }
+        if (!canAccessOwnerData()) return false
+        if (existing.none { it.id == id } && !file.exists()) return false
+
+        // Serialize against save(), then tombstone before changing durable state so a
+        // queued stale snapshot cannot recreate this ID after a successful deletion.
         deletedIds.add(id)
         allocatedIds.remove(id)
-        writeIndex(updated)
-        file.delete()
+        try {
+            writeIndex(updated)
+        } catch (error: Exception) {
+            // The durable index was not changed. Restore normal access because deletion
+            // did not commit; the caller must keep the active transcript visible.
+            deletedIds.remove(id)
+            throw error
+        }
+
+        if (file.exists()) {
+            val deleteFailure = runCatching { deleteFile(file) }.exceptionOrNull()
+            val deleted = deleteFailure == null && !file.exists()
+            if (!deleted) {
+                // Roll back the index when the transcript still exists. If rollback itself
+                // fails, keep the in-memory tombstone so this process cannot expose/save it.
+                val rollbackSucceeded = runCatching { writeIndex(existing) }.isSuccess
+                if (rollbackSucceeded) deletedIds.remove(id)
+                throw IllegalStateException(
+                    if (rollbackSucceeded) {
+                        "Conversation transcript could not be deleted; the original conversation was restored."
+                    } else {
+                        "Conversation transcript could not be deleted and its index rollback failed; it remains hidden in this session."
+                    },
+                    deleteFailure
+                )
+            }
+        }
+        return true
     }
 
     @Synchronized
