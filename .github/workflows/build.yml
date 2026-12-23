@@ -11,10 +11,9 @@ on:
       - 'ci/**'
       - '.github/workflows/build.yml'
   pull_request:
+    # Run Full/Lite validation for direct and stacked feature PRs.
     branches:
-      - main
-      # Stacked follow-up PRs must run the same Full/Lite validation against this integration line.
-      - feature/unified-capability-catalog-20261216
+      - '**'
     paths:
       - 'AetherAI/**'
       - 'ci/**'
