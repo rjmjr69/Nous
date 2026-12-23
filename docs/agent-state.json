@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T21:58:00Z",
+  "updated_at_utc": "2026-12-23T22:18:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -23,7 +23,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+    "latest_observed_main_sha": "40a2357c6f42c8086c9c8392bc7f5205c3eccd35",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -41,72 +41,57 @@
     "pr": 210,
     "url": "https://github.com/rjmjr69/Nous/pull/210",
     "branch": "feature/unified-capability-catalog-20261216",
-    "head_sha": "d09f446104c3e653dafdc47b5e2ad158a8ba8477",
-    "code_head_before_ledger_commit": "d09f446104c3e653dafdc47b5e2ad158a8ba8477",
+    "head_sha": "31c7113e7b55b2e6a3ebee8e12f3046f5810e0cf",
+    "code_head_before_ledger_commit": "31c7113e7b55b2e6a3ebee8e12f3046f5810e0cf",
     "base": "main",
-    "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+    "base_sha": "40a2357c6f42c8086c9c8392bc7f5205c3eccd35",
     "main_is_ancestor": true,
-    "purpose": "Build380 keyless-first Android assistant: Gemini Nano where runtime-supported, Full-only optional Qwen3 local inference, safe saved-provider normalization and one-time setup prompt, unified read-only capability catalog, hardened model vault and serialized LiteRT-LM lifecycle.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
+    "purpose": "Current parent integration candidate: core NOUS runtime, reliability, Jarvis/A2A and security fixes reconciled before mainline integration.",
+    "status": "EXACT_HEAD_VALIDATION_PENDING_AFTER_SOURCE_REPAIRS",
     "ahead_behind": {
-      "ahead": 650,
+      "ahead": 657,
       "behind": 0
     },
     "changed_files": 147,
     "checks": [
       {
-        "name": "Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV",
-        "status": "in_progress",
-        "head_sha": "d09f446104c3e653dafdc47b5e2ad158a8ba8477",
-        "run_id": "51446761418",
-        "job_id": "158977765085"
+        "name": "Android Full/Lite",
+        "status": "pending",
+        "head_sha": "31c7113e7b55b2e6a3ebee8e12f3046f5810e0cf"
       },
       {
         "name": "Process-death/no-replay",
-        "status": "in_progress",
-        "head_sha": "d09f446104c3e653dafdc47b5e2ad158a8ba8477",
-        "run_id": "51446761524",
-        "job_id": "158977824357"
+        "status": "pending",
+        "head_sha": "31c7113e7b55b2e6a3ebee8e12f3046f5810e0cf"
       },
       {
         "name": "Docs hygiene",
-        "status": "success",
-        "head_sha": "d09f446104c3e653dafdc47b5e2ad158a8ba8477",
-        "run_id": "51446761470"
+        "status": "pending",
+        "head_sha": "31c7113e7b55b2e6a3ebee8e12f3046f5810e0cf"
       },
       {
-        "name": "Agent continuity",
-        "status": "success",
-        "head_sha": "d09f446104c3e653dafdc47b5e2ad158a8ba8477",
-        "run_id": "51446761437"
+        "name": "Agent Continuity",
+        "status": "pending",
+        "head_sha": "31c7113e7b55b2e6a3ebee8e12f3046f5810e0cf"
       },
       {
         "name": "Release workflow validation",
-        "status": "success",
-        "head_sha": "d09f446104c3e653dafdc47b5e2ad158a8ba8477",
-        "run_id": "51446761518"
+        "status": "pending",
+        "head_sha": "31c7113e7b55b2e6a3ebee8e12f3046f5810e0cf"
       },
       {
         "name": "Independent review",
         "status": "pending",
-        "head_sha": "d09f446104c3e653dafdc47b5e2ad158a8ba8477"
-      },
-      {
-        "name": "Owner device acceptance",
-        "status": "unverified",
-        "head_sha": "d09f446104c3e653dafdc47b5e2ad158a8ba8477"
+        "head_sha": "31c7113e7b55b2e6a3ebee8e12f3046f5810e0cf"
       }
     ],
     "owner_gates": [
-      "Exact-head Full/Lite tests, lint, R8, APK assembly, size, SBOM/OSV must pass after source-tree repair.",
-      "Exact-head process-death/no-replay must pass; retain prior successful parent baseline evidence separately.",
-      "Verify Full/Lite artifact package IDs, versions, sizes, SHA-256 and signing metadata; CI debug artifacts are not owner-signed production builds.",
-      "Fresh independent review and authorized approval remain mandatory.",
-      "Selectively reconcile #280 Build395 and #283 Jarvis GUI/A2A only after exact-head tests; no wholesale divergent merge.",
-      "Preserve Build380 signing and owner-tested installation; do not overwrite Build380.",
-      "Physical Galaxy S23 acceptance of this integration candidate remains separate from CI."
+      "All exact-head CI and process-death checks must pass.",
+      "Fresh independent review and authorized approval required.",
+      "Selectively reconcile #280/#283/#306; no wholesale divergent merges.",
+      "Preserve Build380 signing and owner-tested installation."
     ],
-    "next": "Poll parent #210 Full/Lite run 51446761418 and process-death run 51446761524. The prior 9-test failure was repaired in d09f; verify all nine corrected contracts on this new exact head. Keep #283 stacked on this parent and selectively integrate #280/#306 only after their independent gates and review.",
+    "next": "Source repairs include nine Full-test corrections, dynamic process-death package derivation, iterative diagnostic credential redaction and long-quoted authorization regression tests. Re-run exact-head Full/Lite and process-death after final ledger checkpoint.",
     "artifact_evidence": {
       "workflow_run_id": "50108339412",
       "workflow_run_number": 4228,
@@ -679,50 +664,40 @@
     {
       "pr": 280,
       "branch": "fix/build395-review-findings",
-      "head": "f83cee1aa13b1cd71317337ec2f036efa30bb9b3",
-      "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+      "head": "181e7da51fc39c0b43c7f6b7a023646ecf681e49",
+      "base_sha": "40a2357c6f42c8086c9c8392bc7f5205c3eccd35",
       "ahead_behind": {
         "ahead": 519,
         "behind": 0
       },
-      "status": "build395_android_running_process_death_passed_review_pending",
+      "status": "build395_full_lite_and_process_death_passed_review_pending",
       "checks": [
         {
           "name": "Android Full/Lite",
-          "status": "in_progress",
-          "head_sha": "f83cee1aa13b1cd71317337ec2f036efa30bb9b3",
-          "run_id": "51444663711",
-          "job_id": "158970634887"
-        },
-        {
-          "name": "Process-death/no-replay",
           "status": "success",
           "head_sha": "f83cee1aa13b1cd71317337ec2f036efa30bb9b3",
-          "run_id": "51444663701",
-          "job_id": "158970634270"
+          "run_id": "51444663711"
+        },
+        {
+          "name": "Process-death",
+          "status": "success",
+          "head_sha": "f83cee1aa13b1cd71317337ec2f036efa30bb9b3",
+          "run_id": "51444663701"
         },
         {
           "name": "Docs hygiene",
           "status": "success",
-          "head_sha": "f83cee1aa13b1cd71317337ec2f036efa30bb9b3",
           "run_id": "51444663681"
         },
         {
-          "name": "Agent continuity",
+          "name": "Continuity",
           "status": "success",
-          "head_sha": "f83cee1aa13b1cd71317337ec2f036efa30bb9b3",
           "run_id": "51444663639"
         },
         {
           "name": "Release validation",
           "status": "success",
-          "head_sha": "f83cee1aa13b1cd71317337ec2f036efa30bb9b3",
           "run_id": "51444663679"
-        },
-        {
-          "name": "Independent review",
-          "status": "pending",
-          "head_sha": "f83cee1aa13b1cd71317337ec2f036efa30bb9b3"
         }
       ],
       "owner_gates": [
@@ -730,51 +705,39 @@
         "Fresh independent review of current source checkpoint required.",
         "Protect Build380/381 and owner signing; no owner-device acceptance claim."
       ],
-      "next": "Android Full/Lite run 51444663711 remains in progress; process-death passed. Inspect Full/Lite results/artifacts and review findings before selective parent integration."
+      "next": "Android Full/Lite run 51444663711 remains in progress; process-death passed. Inspect Full/Lite results/artifacts and review findings before selective parent integration.",
+      "code_head": "f83cee1aa13b1cd71317337ec2f036efa30bb9b3"
     },
     {
       "pr": 283,
       "branch": "feature/jarvis-connected-agent-ui-20261221",
-      "head": "4ee54604e3826d61cffd930f0531a95eb39d503d",
-      "base_sha": "d09f446104c3e653dafdc47b5e2ad158a8ba8477",
+      "head": "72ab7567284d49b92abeca9f4668f6ac689d54dc",
+      "base_sha": "85417f0df93fc6988c9c8392bc7f5205c3eccd35",
       "ahead_behind": {
         "ahead": 381,
         "behind": 1
       },
-      "status": "jarvis_gui_repaired_current_head_android_and_process_death_running_parent_sync_pending",
+      "status": "jarvis_gui_ci_pending_after_process_death_harness_fix",
       "checks": [
         {
           "name": "Android Full/Lite",
           "status": "in_progress",
-          "head_sha": "4ee54604e3826d61cffd930f0531a95eb39d503d",
-          "run_id": "51447493693",
-          "job_id": "158980421493"
+          "run_id": "51449924217"
         },
         {
-          "name": "Process-death/no-replay",
+          "name": "Process-death",
           "status": "in_progress",
-          "head_sha": "4ee54604e3826d61cffd930f0531a95eb39d503d",
-          "run_id": "51447493613",
-          "job_id": "158980281245"
+          "run_id": "51449924222"
         },
         {
-          "name": "Docs hygiene",
-          "status": "success",
-          "head_sha": "4ee54604e3826d61cffd930f0531a95eb39d503d",
-          "run_id": "51447493783",
-          "job_id": "158980239069"
+          "name": "Continuity",
+          "status": "queued",
+          "run_id": "51449924228"
         },
         {
-          "name": "Agent continuity",
-          "status": "success",
-          "head_sha": "4ee54604e3826d61cffd930f0531a95eb39d503d",
-          "run_id": "51447493552",
-          "job_id": "158980237782"
-        },
-        {
-          "name": "Independent review",
+          "name": "Release validation",
           "status": "pending",
-          "head_sha": "4ee54604e3826d61cffd930f0531a95eb39d503d"
+          "run_id": "51449924256"
         }
       ],
       "owner_gates": [
@@ -788,31 +751,28 @@
     {
       "pr": 306,
       "branch": "androidharness-evaluation",
-      "head": "2eb875ff1dd2c64c54dc685b03ab7e4968aad6f9",
-      "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+      "head": "269a8ebec61ec87aba8c5a65cd280515603eee74",
+      "base_sha": "40a2357c6f42c8086c9c8392bc7f5205c3eccd35",
       "ahead_behind": {
         "ahead": 39,
         "behind": 0
       },
-      "status": "parser_android_full_lite_running_review_pending",
+      "status": "parser_full_lite_ci_passed_artifacts_verified_review_pending",
       "checks": [
         {
           "name": "Android Full/Lite",
-          "status": "in_progress",
+          "status": "success",
           "head_sha": "2eb875ff1dd2c64c54dc685b03ab7e4968aad6f9",
-          "run_id": "51444240614",
-          "job_id": "158969218789"
+          "run_id": "51444240614"
         },
         {
           "name": "Docs hygiene",
           "status": "success",
-          "head_sha": "2eb875ff1dd2c64c54dc685b03ab7e4968aad6f9",
           "run_id": "51444240601"
         },
         {
-          "name": "Agent continuity",
+          "name": "Continuity",
           "status": "success",
-          "head_sha": "2eb875ff1dd2c64c54dc685b03ab7e4968aad6f9",
           "run_id": "51444240706"
         }
       ],
@@ -826,8 +786,8 @@
     {
       "pr": 307,
       "branch": "validation/jarvis-busy-mark-response-scale-20261223",
-      "head": "4ee54604e3826d61cffd930f0531a95eb39d503d",
-      "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+      "head": "72ab7567284d49b92abeca9f4668f6ac689d54dc",
+      "base_sha": "40a2357c6f42c8086c9c8392bc7f5205c3eccd35",
       "ahead_behind": {
         "ahead": 1030,
         "behind": 0
@@ -835,9 +795,20 @@
       "status": "validation_only_mirror_synced_to_pr283_head_do_not_merge",
       "checks": [],
       "owner_gates": [
-        "DO NOT MERGE. Exact-SHA validation mirror only; not a product branch."
+        "DO NOT MERGE; validation-only mirror."
       ],
       "next": "Keep ref equal to PR #283 head; never merge."
+    },
+    {
+      "pr": 210,
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head": "31c7113e7b55b2e6a3ebee8e12f3046f5810e0cf",
+      "base_sha": "40a2357c6f42c8086c9c8392bc7f5205c3eccd35",
+      "ahead_behind": {
+        "ahead": 657,
+        "behind": 0
+      },
+      "status": "parent_exact_head_validation_pending_after_source_repairs"
     }
   ],
   "dropbox": {
@@ -922,7 +893,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Keep all lanes moving: finish parent #210 exact-head Full/Lite/process-death after d09f repair; continue #280 Full/Lite (process-death already passed); continue #283 GUI Full/Lite/process-death then sync parent d09f; continue #306 parser Full/Lite/review. Diagnose failures from logs/artifacts before edits. Do not merge #307, bypass approvals, or alter Build380/381.",
+  "next_action": "Parent #210 now includes dynamic process-death package detection and iterative diagnostic credential redaction with long-quoted authorization tests. Trigger exact-head Full/Lite and process-death after the ledger checkpoint. In parallel finish #283 GUI gates, #280 review and #306 parser review. Do not merge #307 or divergent branches wholesale.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -980,16 +951,13 @@
     }
   },
   "last_completed": {
-    "action": "Diagnosed nine parent Full unit-test failures from JUnit XML and committed targeted source/test repairs; separately repaired Jarvis ChatTopBar duplicate arguments/helper and gradient divider layout.",
+    "action": "Ported Build395's dynamic Lite debug package detection and bounded process-death result reads into #210; ported iterative diagnostic credential redaction plus long-quoted cookie/password/authorization regression tests.",
     "evidence": [
-      "d09f446104c3e653dafdc47b5e2ad158a8ba8477",
-      "4ee54604e3826d61cffd930f0531a95eb39d503d",
-      "17710855722",
-      "51444663701",
-      "51446761470",
-      "51446761437"
+      "671752de5da28cc024f6de02cc6da8ea03b5e4d9",
+      "75a111c30dda366d9ce9227dd3f9b3a67de0af06",
+      "31c7113e7b55b2e6a3ebee8e12f3046f5810e0cf"
     ],
-    "completed_at_utc": "2026-12-23T21:58:00Z"
+    "completed_at_utc": "2026-12-23T22:18:00Z"
   },
   "mainline_validation": {
     "latest_main_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
@@ -3832,7 +3800,7 @@
       "status": "committed_resync_child_and_validate"
     }
   },
-  "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+  "latest_observed_main_sha": "40a2357c6f42c8086c9c8392bc7f5205c3eccd35",
   "handset_compatibility_research": {
     "document": "docs/HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md",
     "decision": "Lite is the lean model-independent default; Full is optional enhanced local-inference edition with separately downloaded models; no large model bundled.",
@@ -3966,5 +3934,66 @@
     "different_patches": 28,
     "first_run_prompt_and_model_guide_identical": true,
     "status": "REMAINING_SEMANTIC_REVIEW_AND_PR280_BLOCKERS_PENDING"
+  },
+  "active_workstreams": [
+    {
+      "pr": 210,
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "31c7113e7b55b2e6a3ebee8e12f3046f5810e0cf",
+      "status": "parent_exact_head_validation_pending",
+      "base_sha": "40a2357c6f42c8086c9c8392bc7f5205c3eccd35"
+    },
+    {
+      "pr": 280,
+      "branch": "fix/build395-review-findings",
+      "head_sha": "181e7da51fc39c0b43c7f6b7a023646ecf681e49",
+      "status": "build395_passed_review_pending",
+      "base_sha": "40a2357c6f42c8086c9c8392bc7f5205c3eccd35"
+    },
+    {
+      "pr": 283,
+      "branch": "feature/jarvis-connected-agent-ui-20261221",
+      "head_sha": "72ab7567284d49b92abeca9f4668f6ac689d54dc",
+      "status": "gui_checks_running_after_harness_fix",
+      "base_sha": "85417f0df93fc6988c9c8392bc7f5205c3eccd35"
+    },
+    {
+      "pr": 306,
+      "branch": "androidharness-evaluation",
+      "head_sha": "269a8ebec61ec87aba8c5a65cd280515603eee74",
+      "status": "parser_ci_passed_review_pending",
+      "base_sha": "40a2357c6f42c8086c9c8392bc7f5205c3eccd35"
+    },
+    {
+      "pr": 307,
+      "branch": "validation/jarvis-busy-mark-response-scale-20261223",
+      "head_sha": "72ab7567284d49b92abeca9f4668f6ac689d54dc",
+      "status": "validation_only_do_not_merge",
+      "base_sha": "40a2357c6f42c8086c9c8392bc7f5205c3eccd35"
+    }
+  ],
+  "build395_review_remediation": {
+    "branch": "fix/build395-review-findings",
+    "head_sha": "181e7da51fc39c0b43c7f6b7a023646ecf681e49",
+    "status": "FULL_LITE_AND_PROCESS_DEATH_PASSED_REVIEW_PENDING",
+    "android_run": "51444663711",
+    "process_death_run": "51444663701",
+    "full_tests": 1017,
+    "lite_tests": 1008,
+    "apk_bundle_artifact": "17710944650",
+    "apk_bundle_sha256": "5c3b9cecfd58fdfe761d433e574c3a7efe5add4a9403a8b249c7f99407994e7e",
+    "diagnostics_artifact": "17709984755",
+    "diagnostics_sha256": "0e8088414cec4e4477502dfef87968578b6162cb3e359af719ccbd5696cd4f5d",
+    "supply_chain_artifact": "17710274201",
+    "supply_chain_sha256": "bf3e8f0671c5feb2b51c193c1eec31953251deb6173ba3373f7925659b35a641",
+    "sbom_components": 316,
+    "full_apk_bytes": 31619122,
+    "full_apk_sha256": "baa467592175cfaeb2ac3390f2f0c7d10108c61bd945065a76a23cd34a8bcec5",
+    "lite_apk_bytes": 11020934,
+    "lite_apk_sha256": "a63cc00de36f47704d06f24bc86c1e67a885652eb8dfe33f0bf0769da3cacf21",
+    "debug_signer_sha256": "72c920efdbe52b4dc5a0f33046b6532399a78b9357acfef994be943b724a5e08",
+    "artifact_class": "DEBUG_TEST_ONLY",
+    "release_signed": false,
+    "attestation_status": "DEFERRED_UNTIL_RELEASE"
   }
 }

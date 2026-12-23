@@ -1,3 +1,9 @@
+## 2026-12-23 parent reliability/security integration
+
+Parent PR #210 now contains the Build395 iterative diagnostic credential redactor and long-quoted credential regression tests, plus the dynamic Lite debug package-ID process-death harness and bounded result-file reads. These are source changes on `31c7113e7b55b2e6a3ebee8e12f3046f5810e0cf`; fresh exact-head Full/Lite and process-death validation is required.
+
+Build395 PR #280 passed exact-head Full/Lite (1,017/1,008 tests) and process-death; its debug APKs are DEBUG_TEST_ONLY and not release-signed. Most Build395 production changes were already present in #210; do not merge the divergent branch wholesale.
+
 ## 2026-12-23 parallel completion push
 
 The current execution is intentionally parallel: PR #210 parent reliability repair, PR #280 Build395 lifecycle/security work, PR #283 Jarvis GUI/A2A, and PR #306 parser/attachment hardening. The latest verified checkpoints and exact run IDs are in `docs/ACTIVE_HANDOFF.md` and `docs/agent-state.json`.

@@ -1,3 +1,23 @@
+# Live NOUS checkpoint — 2026-12-23 22:18 UTC
+
+## Parent PR #210 — final source repair checkpoint
+- Current source/test head `31c7113e7b55b2e6a3ebee8e12f3046f5810e0cf`, base main; 657 ahead / 0 behind.
+- Added targeted Build395 security improvement: iterative bounded scanning for long quoted authorization/cookie/credential values in `DiagnosticExportRedactor.kt`, plus regression tests for 2,000-character cookie/password values and 4,096-character authorization values.
+- Ported the Build395 process-death harness fix: derive Lite debug package ID from AGP output metadata, assert debug/release isolation, pass the resolved ID through the test, and use bounded result-file read retries.
+- Previous exact-head CI runs on earlier heads were cancelled by later commits; do not count them as passes. Fresh exact-head Android Full/Lite and process-death checks must run on `31c7113e7b55b2e6a3ebee8e12f3046f5810e0cf` after the ledger checkpoint.
+
+## Parallel branches
+- **PR #280 Build395:** code head `f83cee1aa13b1cd71317337ec2f036efa30bb9b3`, docs head `181e7da51fc39c0b43c7f6b7a023646ecf681e49`. Android Full/Lite `51444663711` and process-death `51444663701` **PASSED**. Full 1,017 / Lite 1,008 tests, zero failures; Lint, R8, size, SBOM (316 components), OSV workflow step passed. APKs are DEBUG_TEST_ONLY, Android Debug signed, releaseSigned=false; not production signed.
+- **PR #283 Jarvis GUI/A2A:** head `72ab7567284d49b92abeca9f4668f6ac689d54dc`. Previous process-death failure was a hard-coded release package ID mismatch; dynamic package detection is now committed. Fresh Android `51449924217` and process-death `51449924222` are in progress. Sync parent after exact checks.
+- **PR #306 parser/attachments:** Full/Lite passed on code/test head `2eb875ff1dd2c64c54dc685b03ab7e4968aad6f9`: 910 tests each, zero failures; Lint/R8/size/SBOM/OSV passed. Artifacts verified; fresh independent review pending.
+- **PR #307:** validation-only mirror at `72ab7567284d49b92abeca9f4668f6ac689d54dc`; **DO NOT MERGE**.
+
+## Selective integration
+Build395's LocalEngineHolder lifecycle, ConversationStore, FreeAI device auth, SecureKeyVault, OpenRouter quota and several routing fixes are already present in parent #210. Preserve newer parent versions of updater, GeminiNanoProvider, AiProvider, OpenRouterChatToolLoopCoordinator and MainActivity. The remaining diagnostic redactor and process-death harness improvements are now ported. Do not merge #280 wholesale.
+
+
+---
+
 # Live NOUS checkpoint — 2026-12-23 21:58 UTC
 
 **Main:** `40a2357c6f42c8086fbd89515502a6fa19c1250c` — still Build378 / 1.10.324 / versionCode 378. No new release is merged or owner-device accepted.
