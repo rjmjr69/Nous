@@ -1,3 +1,17 @@
+# Current Build395 validation checkpoint — 2026-12-23
+
+**PR #280:** `fix/build395-review-findings`; latest source repair commit `e08802b9e785252708f19e73b6f2b5b8392ca61a`. The previous exact-head validation mirror #304 failed before tests: Android CI `51204961810` reported two Kotlin nullable-to-non-null assignment errors in `MainActivity.kt` lines 10595 and 10636. Process-death `51204961734` booted the emulator but hit the same compile error; it is not an emulator/ADB failure. The two assignments now use `.orEmpty()`. Full details are in [BUILD395_REVIEW_REMEDIATION_2026-12-22.md](BUILD395_REVIEW_REMEDIATION_2026-12-22.md).
+
+**Validation:** No unit tests or APK assembly ran on the failed #304 attempt. The previous green PR #280 run `50868008886` targeted old source head `4315703fdd0dd0204d2d52104e506b71086b0861`. The corrected source must receive fresh exact-head Full/Lite, lint, R8, APK assembly/size, SBOM/OSV, process-death/model-promotion recovery, docs hygiene and continuity results. Fresh CodeRabbit review remains requested; previous state was 16/24 inline threads resolved, 8 unresolved, no approval.
+
+**Integration prerequisite:** PR #210 current head `db800de067c2780aba269f62aed76cf743331ddf` has exact-head Android CI `50910356511`, process-death `50910356546`, docs `50910362618`, continuity `50910356638` all successful, and OSV results empty. Build380 artifacts are `DEBUG_TEST_ONLY` and `releaseSigned=false`. Independent human approval remains outstanding. PR #280 must not merge directly to main; after PR #210's owner approval and integration, selectively port/rebase and validate Build395 on that path.
+
+**Preservation:** keep the owner's working Build380 installation and signing identity intact. Do not install any unverified APK.
+
+**Next action:** refresh validation PR #304 to the corrected product source and ledger, rerun exact-head gates, then resolve review findings only after fresh review.
+
+---
+
 # Current Build395 remediation checkpoint — 2026-12-23
 
 **PR #280:** branch `fix/build395-review-findings`; source repairs through `b9704e9ce3d037d85ceefc784020671fb1bc18a4`; documentation checkpoint `574a5a9122ab526d26e49266212954982e0e9e26`. No merge or install approval.
