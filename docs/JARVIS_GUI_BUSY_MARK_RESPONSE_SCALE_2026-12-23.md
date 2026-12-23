@@ -28,3 +28,9 @@ The shared scale is applied to assistant response text. Existing per-message pin
 - Existing successful ancestor CI and artifacts do not validate this new source head.
 - Preserve the existing Aether Sigil, gradient identity, compact conversation-first layout, agent workflow and Build380 baseline.
 - No merge, main modification, release or device-install recommendation is authorized by this checkpoint.
+
+## Follow-up source audit — 2026-12-23
+
+A second read-only pass verified that the shared preference is loaded from `aether_settings/response_text_scale`, normalized on startup, persisted on every change, and kept separate from the app-wide appearance scale. The assistant response renderer multiplies the shared scale by the existing per-message pinch scale; user-authored messages use the unmodified font scale. Pinch updates use the same bounded policy and double-tap resets only the per-message factor.
+
+Added explicit policy coverage for pinch zoom bounds, invalid zoom factors, and multiplication with the shared preference. Code/test checkpoint: `89f1ccafad3ab8b3e604a47e8c3a0ddd4c0eadf6`. Any earlier CI run on `535969e5ddf03b6b6b0ef95e92b716831aeaf431` is now superseded for this test addition; exact-head validation must be repeated.
