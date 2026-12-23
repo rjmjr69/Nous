@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T20:38:00Z",
+  "updated_at_utc": "2026-12-23T20:40:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -47,7 +47,7 @@
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "main_is_ancestor": true,
     "purpose": "Build380 keyless-first Android assistant: Gemini Nano where runtime-supported, Full-only optional Qwen3 local inference, safe saved-provider normalization and one-time setup prompt, unified read-only capability catalog, hardened model vault and serialized LiteRT-LM lifecycle.",
-    "status": "INTEGRATION_CANDIDATE_AUTOMATED_GATES_PARTIALLY_PASSED_ANDROID_RUNNING",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "ahead_behind": {
       "ahead": 601,
       "behind": 0
@@ -918,7 +918,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Continue independent work across #280 Build395, #283 Jarvis GUI/A2A and #306 parser while #210 parent Full/Lite runs. Poll exact-head CI, inspect logs/artifacts, resolve only demonstrated failures, refresh agent instructions and selectively integrate validated child changes into #210.",
+  "next_action": "Verify the corrected continuity ledger on the new parent head, resync stacked PR #283 and its validation mirror to the updated parent, then continue exact-head Android/process-death validation across #210, #280, #283 and #306.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -976,16 +976,12 @@
     }
   },
   "last_completed": {
-    "action": "Reconciled #210 live branch ledger with exact PR heads, comparison counts and CI statuses; registered current #280/#283/#306 workstreams and #307 validation mirror; recorded Build395 process-death success.",
+    "action": "Corrected the integration candidate status to the validator's allowed evidence vocabulary after exact-head continuity caught the invalid status value.",
     "evidence": [
-      "09c080aea67ea1e99583a69de0a1eb504e3c67a0",
-      "97ae6e25091dfe22677c4f2846c5a32d3276b0dd",
-      "04d790b7d29bb18d498df66af8f3342e10c07b0d",
-      "3a02d32ff05f2e99a20a00072511931cf114e2c6",
-      "51425935966",
-      "51424394696"
+      "51428547779",
+      "158915110471"
     ],
-    "completed_at_utc": "2026-12-23T20:38:00Z"
+    "completed_at_utc": "2026-12-23T20:40:00Z"
   },
   "mainline_validation": {
     "latest_main_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
@@ -2649,6 +2645,22 @@
       "started_at": "2026-12-23T20:05:40Z",
       "last_checked_at": "2026-12-23T20:38:00Z",
       "next_action": "Poll exact-head workflow; inspect terminal logs and artifacts before updating branch status."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51428547779",
+      "branch": "feature/jarvis-connected-agent-ui-20261221",
+      "head_sha": "f811cd12e3927201ba13172126f21360ecfa63f8",
+      "pr": 283,
+      "workflow": "NOUS Agent Continuity Gate",
+      "job_ids": [
+        "158915110471"
+      ],
+      "status": "failure",
+      "conclusion": "failure",
+      "started_at": "2026-12-23T20:16:17Z",
+      "last_checked_at": "2026-12-23T20:40:00Z",
+      "next_action": "Failure diagnosed: active_integration_candidate.status was set to a value outside the validator allowlist. Corrected on parent; resync child and rerun exact-head continuity."
     }
   ],
   "deferred_workstreams": [
