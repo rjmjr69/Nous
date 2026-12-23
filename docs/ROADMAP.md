@@ -680,3 +680,11 @@ The full interoperability research matrix is recorded in [docs/AGENT_INTEROPERAB
 PR #221 has added a pure A2A 1.0 Agent Card parser and adversarial unit tests in commit 5f80c6ba83ba671ff332ee014230746f64be1b11. It accepts only bounded metadata, a supported JSONRPC 1.0 interface, HTTPS and same-origin endpoint URLs; it reports authentication and signature presence but does not verify signatures, prove cost is free, obtain credentials, register tools or execute agents. Exact-head Android Full/Lite and process-death checks are running; docs hygiene and continuity have passed. No network retrieval is included yet.
 
 The Build380 Full/Lite debug APK pair from source head f24cf28 remains available for device testing; it predates the A2A parser. A fresh APK from the A2A parser head must be retrieved after its exact-head CI succeeds.
+
+
+## 2026-12-23 — GUI and Build395 review update
+
+- Jarvis GUI automated Full/Lite build passed on source `4fa7eb11cad48c2a8a830579dd63c1664323dc26` (PR #283 `51225782197`; mirror #307 `51225790117`); mirror process-death/docs/continuity/release gates passed. Device acceptance/signing continuity remain pending.
+- Build395 #280 remains in validation; new delete-failure semantics and native engine lifecycle tests are required before acceptance.
+- Parent #210 process-death passed; Full/Lite remains running. Parser #306 source acceptance remains green; docs-only head validation is running.
+- Preserve Build380; no merge, main change or replacement install without explicit owner approval.
