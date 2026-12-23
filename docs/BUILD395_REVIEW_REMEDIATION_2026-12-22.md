@@ -1,3 +1,26 @@
+## 2026-12-23 — deleted-conversation resurrection repair
+
+**PR #280 branch:** `fix/build395-review-findings`  
+**Code/test checkpoint:** `855f0eb4f0259912e4a8bbcd56e0cc8a21c6143a`  
+**Base:** `40a2357c6f42c8086fbd89515502a6fa19c1250c`  
+**Status:** implemented on the existing candidate; exact-head CI and independent review pending. This does not remove PR #210's integration prerequisite and does not authorize a standalone merge to main.
+
+### Finding and repair
+
+A synchronized stale `save(id, snapshot)` could previously recreate both a deleted transcript file and its index entry because any missing UUID was treated as a new conversation. Synchronization alone did not prevent the ordering where a queued save acquired the monitor after delete.
+
+The repair:
+- Tracks IDs issued by `newId()` and permits a missing index entry to be created only for an ID allocated by this store instance.
+- Records deleted IDs in a process-lifetime tombstone set before disk mutation; stale saves, loads, list results, renames and searches cannot revive or surface them.
+- Serializes allocation, save, delete, load, list and search through the store monitor. Existing indexed conversations remain writable; newly allocated IDs remain saveable.
+- Adds deterministic tests for save → delete → stale save, absence from the transcript file/index/load/search, and successful save/load of a newly allocated ID.
+
+### Validation
+
+The code and test changes are committed on this branch. GitHub Actions runs triggered during the repair sequence were superseded by subsequent exact-head corrections; no passing test result is claimed from those earlier heads. Run fresh Full/Lite unit tests, lint, R8/APK assembly/size, process-death/no-replay, docs hygiene, continuity and release-workflow identity against the final documented head. Preserve Build380 and keep PR #280 blocked from standalone main merge.
+
+---
+
 # Build395 review remediation — 2026-12-22
 
 ## Candidate
