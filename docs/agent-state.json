@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T02:23:02.708Z",
+  "updated_at_utc": "2026-12-23T02:34:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -890,7 +890,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Resync PR #307 to latest #283 head and rerun all required gates. Continue PR #280 validation and PR #279 reconciliation. Do not merge or change main without approval.",
+  "next": "Finish PR #280 exact-head deletion fix validation and add deterministic Full native-engine lifecycle tests. Sync this GUI branch with latest PR #210 parent docs; resolve stack mergeability. Monitor parent #210 CI and process-death. PR #306 parser current docs-only head passed; complete independent human review. PR #301 dependency-cache passed but no controlled speedup; keep Draft. Preserve Build380; no merge/main changes without explicit approval.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -3636,5 +3636,90 @@
     "build380_debug_only": true,
     "owner_approval": "outstanding",
     "no_install_recommendation": true
+  },
+  "latest_parent_owner_update": {
+    "observed_at_utc": "2026-12-23T02:23:02.708Z",
+    "instruction": "Owner asked continue Project NOUS, finish branches, update all other agents' next-task instructions, report milestones; do not wait idle."
+  },
+  "latest_owner_instruction": "Continue Project NOUS autonomously; complete branches, update agent next-task instructions, report material milestones; do not idle while remote CI runs.",
+  "parent_integration_checkpoint": {
+    "pr": 210,
+    "head": "57a54cbe10cb5273c2bc396c0a23e068ac04f3db",
+    "base": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+    "android_run": 51229820736,
+    "process_death_run": 51229820837,
+    "status": "ANDROID_AND_PROCESS_DEATH_IN_PROGRESS_DOCS_CONTINUITY_PASSED"
+  },
+  "jarvis_gui_milestone": {
+    "product_pr": 283,
+    "product_head": "3bb820cda07c5bb3d3257e502303df76356100f8",
+    "tested_source": "4fa7eb11cad48c2a8a830579dd63c1664323dc26",
+    "android_run": 51225782197,
+    "mirror_pr": 307,
+    "mirror_head": "4fa7eb11cad48c2a8a830579dd63c1664323dc26",
+    "mirror_android_run": 51225790117,
+    "process_death_run": 51225790062,
+    "docs_run": 51225790085,
+    "continuity_run": 51225790050,
+    "release_identity_run": 51225790052,
+    "status": "FULL_LITE_CI_AND_AUTOMATED_GATES_PASSED_DEVICE_ACCEPTANCE_PENDING",
+    "artifact_ids": {
+      "product_diagnostics": 17618837471,
+      "product_release_apks": 17618787474,
+      "product_supply_chain": 17618363399,
+      "product_debug_apks": 17618128789,
+      "product_source": 17617969105,
+      "mirror_diagnostics": 17619531040,
+      "mirror_release_apks": 17618587965,
+      "mirror_supply_chain": 17619456106,
+      "mirror_debug_apks": 17618757593,
+      "mirror_source": 17620120040
+    },
+    "install_warning": "CI artifacts are debug/ephemeral-signed and do not match owner-tested Build380 signing; do not install over owner-tested app."
+  },
+  "build395_review_blockers": {
+    "pr": 280,
+    "current_docs_head": "cf6a015668e88b91a518f347d881d929784136a3",
+    "source_fix_head": "a7b20b494289bd322a70f28fff9bafbf85e7c66f",
+    "fix_commits": [
+      "3d1c65d823c1ef54057ee9729ed78acb700b5ada",
+      "33f4f0c1882806b23df34a243289cf471357a359",
+      "a7b20b494289bd322a70f28fff9bafbf85e7c66f"
+    ],
+    "android_retry_job": 158242255199,
+    "process_death_run": 51230165077,
+    "status": "AGP_PLUGIN_RESOLUTION_RETRY_AND_PROCESS_DEATH_RUNNING",
+    "remaining": [
+      "Add deterministic fake-based Full LocalEngineHolder cancellation/unload/close lifecycle tests."
+    ]
+  },
+  "parser": {
+    "pr": 306,
+    "tested_source": "fac6463ed6db5462937d03cbe2b9b2aa4ed54e22",
+    "current_docs_head": "bd37706ac068e04b0e8d13e79a8e42ed4ea08355",
+    "android_run": 51227543869,
+    "status": "DOCS_ONLY_HEAD_ANDROID_CI_PASSED"
+  },
+  "dependency_cache_experiment": {
+    "pr": 301,
+    "head": "35a314b0d92d5b399b1ec452d4b255ab7dabfdea",
+    "android_run": 51227527258,
+    "gradle_duration": "12m05s",
+    "cache_restore_indicators": 12,
+    "dependency_download_lines": 0,
+    "up_to_date_tasks": 9,
+    "from_cache_tasks": 0,
+    "status": "CACHE_RESTORE_PROVEN_SPEEDUP_NOT_PROVEN_KEEP_DRAFT"
+  },
+  "branch_reconciliation": {
+    "pr279_head": "559fc71d2a85ffe79b052fbe7bc86063b290c69b",
+    "pr280_head": "cf6a015668e88b91a518f347d881d929784136a3",
+    "ahead": 169,
+    "behind": 8,
+    "shared_paths": 69,
+    "identical_patches": 41,
+    "different_patches": 28,
+    "first_run_prompt_and_model_guide_identical": true,
+    "status": "SEMANTIC_REVIEW_AND_BUILD395_GATES_PENDING"
   }
 }
