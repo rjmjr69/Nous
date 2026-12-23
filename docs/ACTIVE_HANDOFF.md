@@ -1,3 +1,9 @@
+# Build395 UUID canonicalization follow-up — 2026-12-23
+
+The final privacy review found imported UUIDs were validated after trimming but could retain uppercase or surrounding whitespace when reserved, while index/file checks were case-sensitive. The restore path now canonicalizes imported UUIDs using Locale.ROOT, checks collisions against indexed/allocated/tombstoned IDs case-insensitively, and consults the owner-data gate before reading the index. Added a regression for uppercase/whitespace input and case-insensitive collision. Source/test checkpoint `a7b0f8c894b628b045e935e6482cdff1f28dd64c`. All earlier runs on `1e464fade4223ec260fa0616d83a7ca1c3b3b59b` are superseded; rerun exact-head gates. See [Build395 remediation](BUILD395_REVIEW_REMEDIATION_2026-12-22.md).
+
+---
+
 # Build395 restore fixture follow-up — 2026-12-23
 
 PR #280's first post-restore-fix CI run `51224248657` reached 995 Full tests and failed one assertion because the existing duplicate fixture called `store.save(randomId, ...)` without first reserving that UUID. The production guard correctly rejected it. The new explicit-restore-after-delete regression passed. The fixture now calls `store.newId(duplicateId)` before save (test-only correction commit `094c6aafc198fdcc7a535a5265fc72620e17eba1`). Docs hygiene `51224248823`, continuity `51224248900` and release identity `51224248916` passed; process-death `51224248776` is still in progress. Rerun exact-head Full/Lite and all gates after syncing this fix. See [Build395 remediation](BUILD395_REVIEW_REMEDIATION_2026-12-22.md).
