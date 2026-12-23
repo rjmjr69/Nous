@@ -31,6 +31,36 @@ class ConversationStoreTest {
         assertTrue(store.list().isEmpty())
     }
 
+    @Test fun deletedConversationCannotBeResurrectedByAStaleSave() {
+        val store = store()
+        val id = store.newId()
+        val original = listOf(ChatMessage(text = "Private transcript", fromUser = true))
+        store.save(id, original)
+
+        val dir = java.io.File(tmp.root, "conversations")
+        val transcriptFile = java.io.File(dir, "$id.json")
+        val indexFile = java.io.File(dir, "index.json")
+        assertTrue(transcriptFile.exists())
+        assertEquals(1, store.list().size)
+
+        // Models an IO-dispatched snapshot that was queued before the owner tapped Delete.
+        store.delete(id)
+        store.save(id, listOf(ChatMessage(text = "Stale queued snapshot", fromUser = true)))
+
+        assertFalse("deleted transcript must stay absent", transcriptFile.exists())
+        assertTrue("deleted ID must stay absent from the index", store.list().none { it.id == id })
+        assertTrue("deleted ID must not be loadable", store.load(id).isEmpty())
+        assertTrue("index file remains present and readable", indexFile.exists())
+    }
+
+    @Test fun newlyAllocatedConversationIdCanStillBeSaved() {
+        val store = store()
+        val id = store.newId()
+        store.save(id, listOf(ChatMessage(text = "Fresh conversation", fromUser = true)))
+        assertEquals("Fresh conversation", store.load(id).single().text)
+        assertEquals(id, store.list().single().id)
+    }
+
     @Test fun oversizedOptionalDiagnosticsAreDroppedBeforeTranscript() {
         val store = store()
         val id = store.newId()
