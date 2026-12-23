@@ -16,10 +16,6 @@ import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -27,6 +23,10 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import com.aetherai.app.data.ChatOptions
 import android.content.Intent
+import android.webkit.CookieManager
+import android.webkit.WebChromeClient
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.compose.ui.viewinterop.AndroidView
 import android.net.Uri
 import android.graphics.Bitmap
@@ -63,7 +63,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.layout.*
@@ -107,12 +106,15 @@ import com.aetherai.app.data.OpenRouterChatToolLoopCoordinator
 import com.aetherai.app.data.ImageAttachment
 import com.aetherai.app.data.ApiKeyClipboard
 import com.aetherai.app.data.PollinationsDeviceAuth
-import com.aetherai.app.data.GeminiNanoProvider
 import com.aetherai.app.data.GeminiProvider
+import com.aetherai.app.data.GeminiNanoProvider
+import com.aetherai.app.data.KeylessSetupPromptPolicy
+import com.aetherai.app.data.OwnerFallbackPolicy
 import com.aetherai.app.data.LocalAcceleratorMode
 import com.aetherai.app.data.LocalDeviceProvider
 import com.aetherai.app.data.LocalModelPreflightReport
 import com.aetherai.app.data.LocalEngineHolder
+import com.aetherai.app.data.ConversationSwitchCoordinator
 import com.aetherai.app.data.AnthropicProvider
 import com.aetherai.app.data.OpenAiCompatibleProvider
 import com.aetherai.app.data.ModelPreset
@@ -135,12 +137,15 @@ import com.aetherai.app.data.PenpotMcpClipboard
 import com.aetherai.app.data.PenpotBridgeManifestChecker
 import com.aetherai.app.data.SocialHubHelper
 import com.aetherai.app.data.ProviderAuthSupportMode
+import com.aetherai.app.data.GitHubAppBuilder
 import android.speech.tts.UtteranceProgressListener
 import com.aetherai.app.data.ImageAspectPreset
 import com.aetherai.app.data.ImageGeneratorService
 import com.aetherai.app.data.LocalCodeSandbox
+import com.aetherai.app.data.PromptTemplateLibrary
 import com.aetherai.app.data.ImageStylePreset
 import com.aetherai.app.data.ProviderCatalog
+import com.aetherai.app.data.QuantumCircuitSimulator
 import com.aetherai.app.data.ProviderRouteOptimizer
 import com.aetherai.app.data.RouteTelemetry
 import com.aetherai.app.data.RouteSelectionMode
@@ -174,7 +179,10 @@ import org.json.JSONObject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 private val Ink: Color
     @Composable get() = LocalNousUi.current.bgColor
@@ -307,7 +315,7 @@ class MainActivity : ComponentActivity() {
         setIntent(intent)
         intent.data?.takeIf {
             (it.scheme == "aetherai" && it.host == "oauth" && it.path == "/callback") ||
-                (it.scheme == "com.aetherai.app" && it.host == "oauth" && it.path == "/callback")
+                PenpotOAuthClientMetadata.isCallbackUri(it.scheme, it.host, it.path, BuildConfig.APPLICATION_ID)
         }?.let { uri ->
             incomingOAuthUriState.value = uri
         }
@@ -322,7 +330,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         intent?.data?.takeIf {
             (it.scheme == "aetherai" && it.host == "oauth" && it.path == "/callback") ||
-                (it.scheme == "com.aetherai.app" && it.host == "oauth" && it.path == "/callback")
+                PenpotOAuthClientMetadata.isCallbackUri(it.scheme, it.host, it.path, BuildConfig.APPLICATION_ID)
         }?.let { uri ->
             incomingOAuthUriState.value = uri
         }
@@ -478,7 +486,7 @@ class MainActivity : ComponentActivity() {
             ) {
                 NousApp(
                     initialProvider = ProviderCatalog.resolveStartupProvider(
-                        savedProviderId = prefs.getString("provider", "gemini_nano"),
+                        savedProviderId = prefs.getString("provider", ""),
                         configuredKeys = savedKeys,
                         localRuntimeAvailable = LocalEngineHolder.isAvailable
                     ),
@@ -750,6 +758,9 @@ internal fun serializeMessages(messages: List<ChatMessage>): String {
                 .put("completionTokens", message.completionTokens)
                 .put("totalTokens", message.totalTokens)
                 .put("costCredits", message.costCredits)
+                .put("sourceContextSummary", message.sourceContextSummary)
+                .put("toolExecutionTrace", message.toolExecutionTrace)
+                .put("toolProposalTrace", message.toolProposalTrace)
         )
     }
     return array.toString()
@@ -784,7 +795,10 @@ internal fun loadMessages(raw: String): List<ChatMessage> = runCatching {
             promptTokens = if(item.has("promptTokens")&&!item.isNull("promptTokens")) item.optLong("promptTokens") else null,
             completionTokens = if(item.has("completionTokens")&&!item.isNull("completionTokens")) item.optLong("completionTokens") else null,
             totalTokens = if(item.has("totalTokens")&&!item.isNull("totalTokens")) item.optLong("totalTokens") else null,
-            costCredits = item.optString("costCredits", "")
+            costCredits = item.optString("costCredits", ""),
+            sourceContextSummary = com.aetherai.app.data.DiagnosticExportRedactor.redact(item.optString("sourceContextSummary", ""), maxChars = 12_000),
+            toolExecutionTrace = com.aetherai.app.data.DiagnosticExportRedactor.redact(item.optString("toolExecutionTrace", ""), maxChars = 4_000),
+            toolProposalTrace = com.aetherai.app.data.DiagnosticExportRedactor.redact(item.optString("toolProposalTrace", ""), maxChars = 2_000)
         ).takeIf { it.text.isNotBlank() || it.images.isNotEmpty() }
     }
 }.getOrDefault(emptyList())
@@ -1022,6 +1036,7 @@ private data class ProviderSettingsBindings(
     val localAcceleratorId: MutableState<String>,
     val importedLocalModels: MutableState<List<com.aetherai.app.data.LocalModelFileInfo>>,
     val localEngineStatus: MutableState<String>,
+    val localFallbackEnabled: MutableState<Boolean>,
     val showLocalAiAdvantagesDialog: MutableState<Boolean>,
     val showLocalModelGuideDialog: MutableState<Boolean>,
     val showVaultBackupDialog: MutableState<Boolean>,
@@ -1052,6 +1067,7 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
     var localAcceleratorId by bindings.localAcceleratorId
     var importedLocalModels by bindings.importedLocalModels
     var localEngineStatus by bindings.localEngineStatus
+    var localFallbackEnabled by bindings.localFallbackEnabled
     var showLocalAiAdvantagesDialog by bindings.showLocalAiAdvantagesDialog
     var showLocalModelGuideDialog by bindings.showLocalModelGuideDialog
     var showVaultBackupDialog by bindings.showVaultBackupDialog
@@ -1142,7 +1158,7 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
             Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            ProviderCatalog.builtIn.filter { it.id != "local_device" || LocalEngineHolder.isAvailable }.forEach { spec ->
+            ProviderCatalog.builtIn.forEach { spec ->
                 val hasKey = !providerKeys[spec.id].isNullOrBlank()
                 FilterChip(
                     selected = selectedProvider == spec.id,
@@ -1416,10 +1432,8 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                             onClick = {
                                 localAcceleratorId = mode.id
                                 prefs.edit().putString("local_accelerator_mode", mode.id).apply()
-                                scope.launch {
-                                    LocalEngineHolder.unload()
-                                    localEngineStatus = LocalEngineHolder.currentStatusLabel()
-                                }
+                                LocalEngineHolder.unload()
+                                localEngineStatus = LocalEngineHolder.currentStatusLabel()
                             },
                             label = { Text(mode.label, fontSize = 11.sp) }
                         )
@@ -1437,11 +1451,9 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                     }
                     OutlinedButton(
                         onClick = {
-                            scope.launch {
-                                LocalEngineHolder.unload()
-                                localEngineStatus = LocalEngineHolder.currentStatusLabel()
-                                android.widget.Toast.makeText(context, "Local model unloaded from RAM", android.widget.Toast.LENGTH_SHORT).show()
-                            }
+                            LocalEngineHolder.unload()
+                            localEngineStatus = LocalEngineHolder.currentStatusLabel()
+                            android.widget.Toast.makeText(context, "Local model unloaded from RAM", android.widget.Toast.LENGTH_SHORT).show()
                         }
                     ) {
                         Text("Unload RAM", fontSize = 12.sp, color = Cyan)
@@ -1537,17 +1549,20 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                                 TextButton(
                                     onClick = {
                                         scope.launch {
-                                            val wasSelected = localModelPath == fileInfo.absolutePath
-                                            if (wasSelected) {
-                                                // Stop new requests from selecting this file while its engine is being unloaded.
-                                                localModelPath = ""
-                                                prefs.edit().remove("local_model_path").apply()
-                                            }
                                             val deleted = LocalDeviceProvider.deleteImportedModel(context, fileInfo.absolutePath)
-                                            importedLocalModels = LocalDeviceProvider.listImportedModels(context)
-                                            localEngineStatus = LocalEngineHolder.currentStatusLabel()
-                                            if (!deleted) {
-                                                localEngineStatus = "Could not delete that model from NOUS private storage."
+                                            if (deleted) {
+                                                if (localModelPath == fileInfo.absolutePath) {
+                                                    localModelPath = ""
+                                                    localFallbackEnabled = false
+                                                    prefs.edit()
+                                                        .remove("local_model_path")
+                                                        .putBoolean("local_ai_fallback_enabled", false)
+                                                        .apply()
+                                                }
+                                                importedLocalModels = LocalDeviceProvider.listImportedModels(context)
+                                                localEngineStatus = LocalEngineHolder.currentStatusLabel()
+                                            } else {
+                                                localEngineStatus = "Model could not be safely deleted; its files and current selection were preserved."
                                             }
                                         }
                                     }
@@ -1721,7 +1736,7 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Optional Provider Connections", color = OnInk, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text("API Key & Sign-In", color = OnInk, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             if (authMeta.apiKeysPortalUrl.isNotBlank() || authMeta.keySetupSteps.isNotEmpty()) {
                 TextButton(
                     onClick = { showSetupGuide = !showSetupGuide },
@@ -1732,6 +1747,7 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
             }
         }
 
+        if (currentSpec.id != "freeai") {
         OutlinedTextField(
             value = currentKey,
             onValueChange = { newKey -> providerKeys = providerKeys + (currentSpec.id to newKey) },
@@ -1745,6 +1761,7 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                 )
             }
         )
+        }
 
         if (currentSpec.id == "gemini") {
             var geminiTestRunning by remember { mutableStateOf(false) }
@@ -1780,6 +1797,76 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
             }
             Text("This test contacts Google directly, lists models available to this key, clears NOUS's stored Gemini cooldowns, and sends one tiny test prompt to a listed model. It does not use OpenRouter or Pollinations.",
                 color = Muted, fontSize = 10.sp, lineHeight = 14.sp)
+        }
+
+        if (currentSpec.id == "freeai") {
+            var freeAiConnecting by remember(currentSpec.id) { mutableStateOf(false) }
+            var freeAiJob by remember(currentSpec.id) { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+            var freeAiUserCode by remember(currentSpec.id) { mutableStateOf<String?>(null) }
+            // The authorization attempt belongs to this provider-settings surface. Leaving it
+            // cancels polling so a late approval cannot write a credential after the UI is gone.
+            androidx.compose.runtime.DisposableEffect(currentSpec.id) {
+                onDispose {
+                    freeAiJob?.cancel()
+                    freeAiJob = null
+                    freeAiConnecting = false
+                    freeAiUserCode = null
+                }
+            }
+            OutlinedButton(
+                onClick = {
+                    if (freeAiConnecting) {
+                        freeAiJob?.cancel()
+                        freeAiConnecting = false
+                        freeAiUserCode = null
+                        oauthStatusBanner = "FreeAI connection cancelled. No credential was saved."
+                    } else {
+                        freeAiConnecting = true
+                        oauthStatusBanner = "Starting FreeAI secure device authorization…"
+                        freeAiJob = scope.launch {
+                            try {
+                                val deviceSession = com.aetherai.app.data.FreeAiDeviceAuthorization.begin()
+                                freeAiUserCode = deviceSession.userCode
+                                oauthStatusBanner = "Approve NOUS in the FreeAI browser page. Compare the code shown below before approving."
+                                androidx.browser.customtabs.CustomTabsIntent.Builder().build()
+                                    .launchUrl(context, android.net.Uri.parse(deviceSession.verificationUrl))
+                                val issuedToken = com.aetherai.app.data.FreeAiDeviceAuthorization.awaitApproval(deviceSession)
+                                kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                                if (freeAiJob?.isActive != true) {
+                                    throw kotlinx.coroutines.CancellationException("FreeAI settings authorization attempt is no longer active.")
+                                }
+                                val updatedKeys = providerKeys + ("freeai" to issuedToken)
+                                SecureKeyVault.saveProviderKeys(context, prefs, updatedKeys)
+                                providerKeys = updatedKeys
+                                oauthStatusBanner = "FreeAI connected and test reply verified. Credential saved in NOUS secure storage."
+                                android.widget.Toast.makeText(context, "FreeAI connected", android.widget.Toast.LENGTH_SHORT).show()
+                            } catch (e: kotlinx.coroutines.CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
+                                oauthStatusBanner = "FreeAI connection failed: ${e.message}"
+                            } finally {
+                                freeAiConnecting = false
+                                freeAiUserCode = null
+                            }
+                        }
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(10.dp)
+            ) {
+                Text(if (freeAiConnecting) "Waiting for FreeAI approval… (tap to cancel)" else if (currentKey.isNotBlank()) "Reconnect FreeAI" else "Connect FreeAI (Free Models)", color = Cyan, fontSize = 13.sp)
+            }
+            freeAiUserCode?.let { code ->
+                Text("Approval code: $code. Approve only if the code on the FreeAI page matches exactly.", color = Muted, fontSize = 12.sp)
+            }
+            Text(
+                "NOUS uses FreeAI's device authorization, tests the connection, and stores the credential in Android Keystore-backed encrypted storage. Only FreeAI's documented :free models are eligible; paid model IDs are rejected by Free Only routing.",
+                color = Muted, fontSize = 11.sp, lineHeight = 15.sp
+            )
+            Text(
+                "Privacy warning: FreeAI routes prompts to third-party model providers. Those providers may receive your prompts and outputs, and some may retain or use inputs for training. Do not send passwords, private keys, sensitive personal information, or confidential material unless you have verified the selected provider's data terms.",
+                color = Color(0xFFFBBF24), fontSize = 11.sp, lineHeight = 15.sp
+            )
         }
 
         if (currentSpec.id == "pollinations") {
@@ -1983,7 +2070,8 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
             }
         }
 
-        if (authMeta.supportMode != ProviderAuthSupportMode.API_KEY_ONLY) {
+        if (authMeta.supportMode != ProviderAuthSupportMode.API_KEY_ONLY &&
+            currentSpec.id != "freeai") {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedButton(
                     onClick = {
@@ -2824,15 +2912,18 @@ private fun BehaviorSettingsSection(bindings: BehaviorSettingsBindings) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f)) {
                 Text("Automatic Fallback", color = OnInk, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-                Text("Switch to backup providers on rate limits", color = Muted, fontSize = 13.sp)
+                Text("May send this conversation to backup providers after rate limits or provider errors.", color = Muted, fontSize = 13.sp)
             }
             Switch(checked = automaticFallback, onCheckedChange = { automaticFallback = it })
         }
+        Text(
+            "Backup providers receive the messages and context needed to answer. Unsupported on-device AI does not trigger cloud fallback automatically.",
+            color = Muted, fontSize = 11.sp, lineHeight = 15.sp
+        )
 
         if (automaticFallback) {
             val availableBackups = ProviderCatalog.builtIn.filter { spec ->
                 spec.id != selectedProvider &&
-                    (spec.id != "local_device" || LocalEngineHolder.isAvailable) &&
                     (!spec.isCustomEndpoint || customEndpointUrl.isNotBlank()) &&
                     (!spec.requiresApiKey || !providerKeys[spec.id].isNullOrBlank() || linkedAccounts.containsKey(spec.id))
             }
@@ -2963,141 +3054,125 @@ private fun BehaviorSettingsSection(bindings: BehaviorSettingsBindings) {
                 .padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            if (LocalEngineHolder.isAvailable) {
-                Column(
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Text("On-Device Local AI (Optional · 0 MB Default)", color = OnInk, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                Text(
+                    if (importedLocalModels.isNotEmpty()) "Installed: ${importedLocalModels.first().name} (${importedLocalModels.first().sizeFormatted})"
+                    else "Not required to run phone or app · Chipset hardware acceleration stays active for built-in tools",
+                    color = Muted,
+                    fontSize = 12.sp
+                )
+                Row(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text("On-Device Local AI (Optional · 0 MB Default)", color = OnInk, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                    Text(
-                        if (importedLocalModels.isNotEmpty()) "Installed: ${importedLocalModels.first().name} (${importedLocalModels.first().sizeFormatted})"
-                        else "Not required to run phone or app · Chipset hardware acceleration stays active for built-in tools",
-                        color = Muted,
-                        fontSize = 12.sp
-                    )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        OutlinedButton(
-                            onClick = { showLocalModelGuideDialog = true },
-                            modifier = Modifier.weight(1f),
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                            border = BorderStroke(1.dp, Cyan.copy(alpha = 0.45f))
-                        ) {
-                            Text("Sizes & Guide", color = Cyan, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
-                        }
-                        OutlinedButton(
-                            onClick = { showLocalAiAdvantagesDialog = true },
-                            modifier = Modifier.weight(1f),
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                            border = BorderStroke(1.dp, NousPalette.SoftLavender.copy(alpha = 0.45f))
-                        ) {
-                            Text("Benefits", color = NousPalette.SoftLavender, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
-                        }
-                    }
-                }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Enable Offline LLM Mode (Opt-In)", color = OnInk, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-                        Text("Never installs models without double-permission", color = Muted, fontSize = 12.sp)
-                    }
-                    Switch(
-                        checked = localFallbackEnabled && importedLocalModels.isNotEmpty(),
-                        onCheckedChange = { wantEnable ->
-                            if (wantEnable) {
-                                if (importedLocalModels.isNotEmpty()) {
-                                    val already = importedLocalModels.first()
-                                    localModelPath = already.absolutePath
-                                    localFallbackEnabled = true
-                                    localEngineStatus = "Ready: ${already.name} (${already.sizeFormatted})"
-                                    prefs.edit()
-                                        .putString("local_model_path", already.absolutePath)
-                                        .putBoolean("local_ai_fallback_enabled", true)
-                                        .apply()
-                                } else {
-                                    // Permission Step 1: Ask user before opening picker or copying any model
-                                    showLocalAiSetupPromptDialog = true
-                                }
-                            } else {
-                                localFallbackEnabled = false
-                                prefs.edit().putBoolean("local_ai_fallback_enabled", false).apply()
-                                scope.launch {
-                                    LocalEngineHolder.unload()
-                                    localEngineStatus = LocalEngineHolder.currentStatusLabel()
-                                }
-                            }
-                        }
-                    )
-                }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Check Downloads for Model Suggestions", color = OnInk, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-                        Text("Suggests existing .litertlm files without copying unless double-confirmed", color = Muted, fontSize = 12.sp)
-                    }
-                    Switch(
-                        checked = localAutoSetupEnabled,
-                        onCheckedChange = { enabled ->
-                            localAutoSetupEnabled = enabled
-                            prefs.edit().putBoolean("local_ai_auto_setup", enabled).apply()
-                            if (enabled && importedLocalModels.isEmpty()) {
-                                scope.launch {
-                                    val scan = LocalDeviceProvider.autoDetectAndConfigureLocalModel(
-                                        context = context,
-                                        existingConfiguredPath = localModelPath,
-                                        allowExternalDiscoveryScan = true
-                                    )
-                                    val foundUri = scan.pendingExternalUri
-                                    if (foundUri != null) {
-                                        pendingLocalImportUri = foundUri
-                                        pendingLocalPreflight = LocalDeviceProvider.inspectUriBeforeImport(
-                                            context,
-                                            foundUri,
-                                            scan.pendingExternalName
-                                        )
-                                    } else {
-                                        android.widget.Toast.makeText(
-                                            context,
-                                            "No external .litertlm file found in Downloads.",
-                                            android.widget.Toast.LENGTH_SHORT
-                                        ).show()
-                                    }
-                                }
-                            }
-                        }
-                    )
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(
-                        onClick = { bindings.importLocalModel() },
-                        modifier = Modifier.weight(1f)
+                        onClick = { showLocalModelGuideDialog = true },
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                        border = BorderStroke(1.dp, Cyan.copy(alpha = 0.45f))
                     ) {
-                        Text("Choose Model File", color = Cyan, fontSize = 12.sp)
+                        Text("Sizes & Guide", color = Cyan, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                     }
                     OutlinedButton(
-                        onClick = {
-                            selectedProvider = "local_device"
-                            settingsSection = 0
-                        },
-                        modifier = Modifier.weight(1f)
+                        onClick = { showLocalAiAdvantagesDialog = true },
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                        border = BorderStroke(1.dp, NousPalette.SoftLavender.copy(alpha = 0.45f))
                     ) {
-                        Text("Chipset & NPU / GPU", color = OnInk, fontSize = 12.sp)
+                        Text("Benefits", color = NousPalette.SoftLavender, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                     }
-                }
-            } else {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Text("On-Device Local AI (Full APK only)", color = OnInk, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                    Text(
-                        "NOUS Lite intentionally excludes the LiteRT-LM runtime. Install NOUS Full to use the verified local model download. Android Gemini Nano may still work on supported devices.",
-                        color = Muted,
-                        fontSize = 12.sp,
-                        lineHeight = 17.sp
-                    )
                 }
             }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Text("Enable Offline LLM Mode (Opt-In)", color = OnInk, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                    Text("Never installs models without double-permission", color = Muted, fontSize = 12.sp)
+                }
+                Switch(
+                    checked = localFallbackEnabled && importedLocalModels.isNotEmpty(),
+                    onCheckedChange = { wantEnable ->
+                        if (wantEnable) {
+                            if (importedLocalModels.isNotEmpty()) {
+                                val already = importedLocalModels.first()
+                                localModelPath = already.absolutePath
+                                localFallbackEnabled = true
+                                localEngineStatus = "Ready: ${already.name} (${already.sizeFormatted})"
+                                prefs.edit()
+                                    .putString("local_model_path", already.absolutePath)
+                                    .putBoolean("local_ai_fallback_enabled", true)
+                                    .apply()
+                            } else {
+                                // Permission Step 1: Ask user before opening picker or copying any model
+                                showLocalAiSetupPromptDialog = true
+                            }
+                        } else {
+                            localFallbackEnabled = false
+                            prefs.edit().putBoolean("local_ai_fallback_enabled", false).apply()
+                            LocalEngineHolder.unload()
+                            localEngineStatus = LocalEngineHolder.currentStatusLabel()
+                        }
+                    }
+                )
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Text("Check Downloads for Model Suggestions", color = OnInk, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                    Text("Suggests existing .litertlm files without copying unless double-confirmed", color = Muted, fontSize = 12.sp)
+                }
+                Switch(
+                    checked = localAutoSetupEnabled,
+                    onCheckedChange = { enabled ->
+                        localAutoSetupEnabled = enabled
+                        prefs.edit().putBoolean("local_ai_auto_setup", enabled).apply()
+                        if (enabled && importedLocalModels.isEmpty()) {
+                            scope.launch {
+                                val scan = LocalDeviceProvider.autoDetectAndConfigureLocalModel(
+                                    context = context,
+                                    existingConfiguredPath = localModelPath,
+                                    allowExternalDiscoveryScan = true
+                                )
+                                val foundUri = scan.pendingExternalUri
+                                if (foundUri != null) {
+                                    pendingLocalImportUri = foundUri
+                                    pendingLocalPreflight = LocalDeviceProvider.inspectUriBeforeImport(
+                                        context,
+                                        foundUri,
+                                        scan.pendingExternalName
+                                    )
+                                } else {
+                                    android.widget.Toast.makeText(
+                                        context,
+                                        "No external .litertlm file found in Downloads.",
+                                        android.widget.Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            }
+                        }
+                    }
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(
+                    onClick = { bindings.importLocalModel() },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Choose Model File", color = Cyan, fontSize = 12.sp)
+                }
+                OutlinedButton(
+                    onClick = {
+                        selectedProvider = "local_device"
+                        settingsSection = 0
+                    },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Chipset & NPU / GPU", color = OnInk, fontSize = 12.sp)
+                }
+            }
+        }
 
         HorizontalDivider(color = Color(0xFF202B43))
 
@@ -3365,7 +3440,6 @@ private fun BehaviorSettingsSection(bindings: BehaviorSettingsBindings) {
             }
         }
 }
-}
 
 @Composable
 private fun NousApp(
@@ -3513,7 +3587,6 @@ private fun NousApp(
     var routingMode by remember {
         mutableStateOf(if (initialFreeOnlyMode) "free_only" else "auto")
     }
-    var showRoutingModeMenu by remember { mutableStateOf(false) }
     val fallbackOrderState = remember { mutableStateOf(initialFallbackOrder) }
     var fallbackOrder by fallbackOrderState
     val themeModeState = remember { mutableStateOf(initialThemeMode) }
@@ -3522,11 +3595,25 @@ private fun NousApp(
     var textScale by textScaleState
     val accentColorState = remember { mutableStateOf(initialAccentColor) }
     var accentColor by accentColorState
+    var appFactoryMode by remember { mutableStateOf(false) }
+    var showAppFactoryDialog by remember { mutableStateOf(false) }
     var showSocialHubDialog by remember { mutableStateOf(false) }
 
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val prefs = remember { context.getSharedPreferences("aether_settings", Context.MODE_PRIVATE) }
+    var responseTextScale by rememberSaveable {
+        mutableStateOf(
+            prefs.getFloat("response_text_scale", 1f)
+                .takeIf { it.isFinite() }
+                ?.coerceIn(0.8f, 2.4f) ?: 1f
+        )
+    }
+    fun updateResponseTextScale(nextScale: Float, persist: Boolean = true) {
+        val normalized = if (nextScale.isFinite()) nextScale.coerceIn(0.8f, 2.4f) else 1f
+        responseTextScale = normalized
+        if (persist) prefs.edit().putFloat("response_text_scale", normalized).apply()
+    }
     val ownerLifecycle = context as? androidx.lifecycle.LifecycleOwner
     // Activity ON_STOP also fires when Android opens the document picker, permission UI,
     // or another app. Those transitions must never be treated as a phone lock.
@@ -3721,17 +3808,61 @@ private fun NousApp(
     var importedLocalModels by importedLocalModelsState
     val localEngineStatusState = remember { mutableStateOf(LocalEngineHolder.currentStatusLabel()) }
     var localEngineStatus by localEngineStatusState
+
+    LaunchedEffect(Unit) {
+        val recovered = LocalDeviceProvider.recoverModelFiles(context)
+        importedLocalModels = LocalDeviceProvider.listImportedModels(context)
+        // Validate the selected path only after promotion-backup recovery has completed.
+        // Otherwise this effect can erase a path while its previous accepted model is restorable.
+        if (localModelPath.isNotBlank() && !java.io.File(localModelPath).exists()) {
+            localModelPath = ""
+            localFallbackEnabled = false
+            prefs.edit()
+                .remove("local_model_path")
+                .putBoolean("local_ai_fallback_enabled", false)
+                .apply()
+        }
+        if (!recovered) {
+            localEngineStatus = "Model recovery needs attention; existing model files were preserved."
+        }
+    }
     val showLocalAiAdvantagesDialogState = remember { mutableStateOf(false) }
     var showLocalAiAdvantagesDialog by showLocalAiAdvantagesDialogState
     val showLocalAiSetupPromptDialogState = remember { mutableStateOf(false) }
     var showLocalAiSetupPromptDialog by showLocalAiSetupPromptDialogState
     val showLocalModelGuideDialogState = remember { mutableStateOf(false) }
     var showLocalModelGuideDialog by showLocalModelGuideDialogState
+    // Keep starter-download ownership and progress at the screen scope so closing the guide
+    // never loses the active Job reference or the ability to cancel/reopen progress.
+    var starterDownloadBusy by remember { mutableStateOf(false) }
+    var starterDownloadJob by remember { mutableStateOf<Job?>(null) }
+    var starterDownloadStatus by remember { mutableStateOf<String?>(null) }
+    var starterDownloadProgressBytes by remember { mutableLongStateOf(0L) }
+    var showStarterDownloadConfirm by remember { mutableStateOf(false) }
+
+    // Offer the local setup path on first Full launch, not only after a failed request.
+    // The versioned seen flag is written only after the owner dismisses or chooses an action.
+    LaunchedEffect(LocalEngineHolder.isAvailable, importedLocalModels.isEmpty(), ownerDataGate.canAccessOwnerData(), guestMode, starterDownloadBusy) {
+        if (guestMode || starterDownloadBusy || !ownerDataGate.canAccessOwnerData()) return@LaunchedEffect
+        val alreadyPrompted = prefs.getBoolean(KeylessSetupPromptPolicy.FULL_SETUP_PROMPT_SEEN_KEY, false)
+        if (!showLocalAiSetupPromptDialog && KeylessSetupPromptPolicy.shouldOfferFirstRunLocalModelSetup(
+                localRuntimeAvailable = LocalEngineHolder.isAvailable,
+                localModelAvailable = importedLocalModels.isNotEmpty(),
+                alreadyPrompted = alreadyPrompted
+            )
+        ) {
+            showLocalAiSetupPromptDialog = true
+        }
+    }
     val pendingLocalImportUriState = remember { mutableStateOf<Uri?>(null) }
     var pendingLocalImportUri by pendingLocalImportUriState
     val pendingLocalPreflightState = remember { mutableStateOf<LocalModelPreflightReport?>(null) }
     var pendingLocalPreflight by pendingLocalPreflightState
     var importingLocalModelBusy by remember { mutableStateOf(false) }
+    var ghFactoryRepo by remember { mutableStateOf(prefs.getString("gh_factory_repo", "").orEmpty()) }
+    var ghFactoryBranch by remember { mutableStateOf(prefs.getString("gh_factory_branch", "main").orEmpty().ifBlank { "main" }) }
+    var ghFactoryWorkflow by remember { mutableStateOf(prefs.getString("gh_factory_workflow", "build-app.yml").orEmpty().ifBlank { "build-app.yml" }) }
+    var ghFactoryToken by remember { mutableStateOf(providerKeys["github_factory"].orEmpty()) }
     val publishCommittedProviderKeys: (Map<String, String>) -> Unit = { committed ->
         val previousVerified = verifiedProviderKeysSnapshot.value
         val currentDrafts = providerKeys
@@ -3742,7 +3873,12 @@ private fun NousApp(
                 if (draftValue == null) mergedDrafts.remove(key) else mergedDrafts[key] = draftValue
             }
         }
+        val factoryDraft = ghFactoryToken
+        val previousFactory = previousVerified["github_factory"].orEmpty()
         providerKeys = mergedDrafts
+        if (factoryDraft == previousFactory) {
+            ghFactoryToken = committed["github_factory"].orEmpty()
+        }
         verifiedProviderKeysSnapshot.value = committed.toMap()
     }
     val publishCommittedLinkedAccounts: (Map<String, LinkedProviderAccount>) -> Unit = { committed ->
@@ -3758,6 +3894,8 @@ private fun NousApp(
         linkedAccounts = mergedDrafts
         verifiedLinkedAccountsSnapshot.value = committed.toMap()
     }
+    var appFactoryStatus by remember { mutableStateOf<String?>(null) }
+    var appFactoryBusy by remember { mutableStateOf(false) }
     var draft by rememberSaveable { mutableStateOf("") }
     val composerFocusRequester = remember { FocusRequester() }
     var error by remember { mutableStateOf<String?>(null) }
@@ -3769,12 +3907,6 @@ private fun NousApp(
         if (guestMode) PendingAttachmentStore.clear(context) else PendingAttachmentStore.save(context, pendingImages)
     }
     val scope = rememberCoroutineScope()
-    // Keep the optional model transfer state above the dismissible guide so closing/reopening
-    // the guide never loses progress or the active Job/cancel handle.
-    var starterDownloadBusy by remember { mutableStateOf(false) }
-    var starterDownloadJob by remember { mutableStateOf<Job?>(null) }
-    var starterDownloadProgressBytes by remember { mutableStateOf(0L) }
-    var starterDownloadStatus by remember { mutableStateOf<String?>(null) }
     var showSettings by remember { mutableStateOf(false) }
     var showPenpotKeyCopyDialog by remember { mutableStateOf(false) }
     var penpotBridgeCheckLoading by remember { mutableStateOf(false) }
@@ -3789,8 +3921,9 @@ private fun NousApp(
 
     LaunchedEffect(oauthCallbackUri, ownerDataGate.canAccessOwnerData()) {
         val uri = oauthCallbackUri ?: return@LaunchedEffect
-        val isPenpotCallback = uri.scheme == "com.aetherai.app" &&
-            uri.host == "oauth" && uri.path == "/callback"
+        val isPenpotCallback = PenpotOAuthClientMetadata.isCallbackUri(
+            uri.scheme, uri.host, uri.path, BuildConfig.APPLICATION_ID
+        )
         if (isPenpotCallback && !ownerDataGate.canAccessOwnerData()) {
             oauthStatusBanner = "Unlock NOUS owner mode to complete Penpot sign-in."
             return@LaunchedEffect
@@ -4197,15 +4330,6 @@ private fun NousApp(
             localAcceleratorId = hw.recommendedBackend.id
             prefs.edit().putString("local_accelerator_mode", hw.recommendedBackend.id).apply()
         }
-        // Only link an existing model if the user previously installed one into NOUS's vault
-        if (localModelPath.isNotBlank() && !java.io.File(localModelPath).exists()) {
-            localModelPath = ""
-            localFallbackEnabled = false
-            prefs.edit()
-                .remove("local_model_path")
-                .putBoolean("local_ai_fallback_enabled", false)
-                .apply()
-        }
         if (localModelPath.isBlank()) {
             localEngineStatus = "Chipset Ready (${hw.recommendedBackend.label}) · No local model installed (0 MB)"
         }
@@ -4345,10 +4469,12 @@ private fun NousApp(
     }
 
     val importLocalModelLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
-        if (uri != null) {
+        if (uri != null && !guestMode && ownerDataGate.canAccessOwnerData()) {
             val preflight = LocalDeviceProvider.inspectUriBeforeImport(context, uri, null)
             pendingLocalImportUri = uri
             pendingLocalPreflight = preflight
+        } else if (uri != null) {
+            error = "Unlock owner mode before importing a persistent local model."
         }
     }
 
@@ -4383,12 +4509,91 @@ private fun NousApp(
     val exportFileLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { uri: Uri? ->
         if (uri != null && pendingExportContent.isNotEmpty()) {
             runCatching {
-                context.contentResolver.openOutputStream(uri)?.use { out ->
-                    out.write(pendingExportContent.toByteArray(Charsets.UTF_8))
-                }
+                val output = context.contentResolver.openOutputStream(uri)
+                    ?: error("Android could not open the selected destination.")
+                output.use { out -> out.write(pendingExportContent.toByteArray(Charsets.UTF_8)) }
                 android.widget.Toast.makeText(context, "Conversation exported", android.widget.Toast.LENGTH_SHORT).show()
             }.onFailure {
                 error = it.message ?: "Could not save exported conversation."
+            }
+        }
+    }
+    // Persist only a small cache-file path across Activity recreation; never put large code
+    // payloads in rememberSaveable/Bundle state.
+    var pendingCodeExportPath by rememberSaveable { mutableStateOf<String?>(null) }
+    val codeExportFileLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { uri: Uri? ->
+        val sourcePath = pendingCodeExportPath
+        pendingCodeExportPath = null
+        if (!sourcePath.isNullOrBlank()) {
+            val sourceFile = java.io.File(sourcePath)
+            if (uri != null) {
+                scope.launch {
+                    try {
+                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            val cacheRoot = context.cacheDir.canonicalFile
+                            require(sourceFile.canonicalFile.parentFile == cacheRoot && sourceFile.isFile) {
+                                "The pending generated file is no longer available."
+                            }
+                            val output = context.contentResolver.openOutputStream(uri)
+                                ?: error("Android could not open the selected destination.")
+                            sourceFile.inputStream().use { input -> output.use { input.copyTo(it) } }
+                        }
+                        android.widget.Toast.makeText(context, "File saved successfully", android.widget.Toast.LENGTH_SHORT).show()
+                    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                        throw cancelled
+                    } catch (failure: Exception) {
+                        error = failure.message ?: "Could not save generated file."
+                    } finally {
+                        // Activity/scope cancellation must not strand the temporary export after
+                        // pendingCodeExportPath has been cleared above.
+                        kotlinx.coroutines.withContext(
+                            kotlinx.coroutines.NonCancellable + kotlinx.coroutines.Dispatchers.IO
+                        ) {
+                            sourceFile.delete()
+                        }
+                    }
+                }
+            } else {
+                // A cancelled UI scope must not strand the cache file after the picker is dismissed.
+                scope.launch(kotlinx.coroutines.NonCancellable + kotlinx.coroutines.Dispatchers.IO) {
+                    sourceFile.delete()
+                }
+            }
+        }
+    }
+    val saveCodeFile: (String, String) -> Unit = { language, code ->
+        val extension = com.aetherai.app.data.CodeCanvasExporter.fileExtensionForLanguage(language, code)
+        scope.launch {
+            val sourceFile = java.io.File(context.cacheDir, "nous-code-export-${java.util.UUID.randomUUID()}.$extension")
+            try {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    sourceFile.writeText(code, Charsets.UTF_8)
+                }
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable + kotlinx.coroutines.Dispatchers.IO) {
+                    sourceFile.delete()
+                }
+                throw cancelled
+            } catch (failure: Exception) {
+                kotlinx.coroutines.withContext(
+                    kotlinx.coroutines.NonCancellable + kotlinx.coroutines.Dispatchers.IO
+                ) {
+                    sourceFile.delete()
+                }
+                error = failure.message ?: "Could not prepare the generated file for export."
+                return@launch
+            }
+            pendingCodeExportPath = sourceFile.absolutePath
+            runCatching {
+                codeExportFileLauncher.launch("NOUS-${System.currentTimeMillis()}.$extension")
+            }.onFailure { err ->
+                pendingCodeExportPath = null
+                kotlinx.coroutines.withContext(
+                    kotlinx.coroutines.NonCancellable + kotlinx.coroutines.Dispatchers.IO
+                ) {
+                    sourceFile.delete()
+                }
+                error = err.message ?: "Could not open Android's file-save dialog."
             }
         }
     }
@@ -4499,86 +4704,146 @@ private fun NousApp(
             if (saved.isFailure || store.lastReadError != null) error = saved.exceptionOrNull()?.message ?: store.lastReadError
         }
     }
-    fun openChat(id: String?) {
-        if (guestMode) return
-        val saved = runCatching { store.save(conversationId, messages.toList()) }
-        if (saved.isFailure) error = saved.exceptionOrNull()?.message ?: "Conversation could not be saved."
-        val loaded = if (id == null) emptyList() else store.load(id)
-        if (store.lastReadError != null) error = store.lastReadError
-        conversationId = id ?: store.newId()
-        messages.clear(); messages.addAll(loaded)
-        pendingImages = emptyList(); draft = ""; error = null
-        if (selectedTab != "Chat") {
-            if (tabHistory.lastOrNull() != selectedTab) tabHistory.add(selectedTab)
-            selectedTab = "Chat"
-        }
-        chats = store.list()
-    }
-
     var activeReplyJob by remember { mutableStateOf<Job?>(null) }
+    var replyAttemptSequence by remember { mutableStateOf(0L) }
+    var activeReplyAttemptId by remember { mutableStateOf<Long?>(null) }
     var pausedThoughtDraft by remember { mutableStateOf<String?>(null) }
     var pausedThoughtMsgId by remember { mutableStateOf<Long?>(null) }
 
+    val conversationSwitchMutex = remember { Mutex() }
+    var isSwitchingConversation by remember { mutableStateOf(false) }
+
+    fun openChat(id: String?) {
+        if (guestMode || isSwitchingConversation || (id != null && id == conversationId)) return
+        isSwitchingConversation = true
+        busy = true
+        scope.launch {
+            try {
+                conversationSwitchMutex.withLock {
+                    val replyToStop = activeReplyJob
+                    val replyAttemptToStop = activeReplyAttemptId
+                    val previousConversationId = conversationId
+                    // cancelReplyAndSave joins the reply's finally block before taking the
+                    // transcript snapshot; the save itself runs off the main thread.
+                    val saved = ConversationSwitchCoordinator.cancelReplyAndSave(replyToStop) {
+                        val snapshot = messages.toList()
+                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            runCatching { store.save(previousConversationId, snapshot) }
+                        }
+                    }
+                    if (activeReplyJob === replyToStop) activeReplyJob = null
+                    if (activeReplyAttemptId == replyAttemptToStop) activeReplyAttemptId = null
+                    val saveError = saved.exceptionOrNull()?.message ?: store.lastReadError
+                    if (ConversationSwitchPolicy.shouldAbortAfterSave(saved.isSuccess, saveError)) {
+                        error = saveError ?: "This conversation could not be saved. Your current chat remains open."
+                        return@withLock
+                    }
+
+                    pausedThoughtDraft = null
+                    pausedThoughtMsgId = null
+                    val (loaded, loadError) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        val nextMessages = if (id == null) emptyList() else store.load(id)
+                        nextMessages to store.lastReadError
+                    }
+                    conversationId = id ?: store.newId()
+                    messages.clear()
+                    messages.addAll(loaded)
+                    pendingImages = emptyList()
+                    draft = ""
+                    error = loadError ?: saveError
+                    if (selectedTab != "Chat") {
+                        if (tabHistory.lastOrNull() != selectedTab) tabHistory.add(selectedTab)
+                        selectedTab = "Chat"
+                    }
+                    chats = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { store.list() }
+                }
+            } finally {
+                isSwitchingConversation = false
+                busy = false
+            }
+        }
+    }
+
     fun interruptThinking() {
+        if (isSwitchingConversation) return
         focusManager.clearFocus(force = true)
         hoverTipVisible = false
         if (tipsEnabled && chatEfficiencyTips.size > 1) { composerTipIdx = (composerTipIdx + (1 until chatEfficiencyTips.size).random()) % chatEfficiencyTips.size }
         keyboardController?.hide()
         error = null
-        val job = activeReplyJob
-        if (job != null) {
-            job.cancel()
-            activeReplyJob = null
-        }
-        busy = false
-        val targetId = pausedThoughtMsgId
-        if (targetId != null) {
-            val idx = messages.indexOfLast { it.id == targetId }
-            if (idx >= 0) {
-                val existing = messages[idx]
-                val cleanDraft = existing.text
-                    .replace("\n\n— *[Thought paused — tap Continue Thought to finish]*", "")
-                    .replace("\n\n— *[Paused — tap Continue Thought to resume]*", "")
-                    .replace("[Thinking paused — tap Continue Thought when you want me to finish.]", "")
-                    .replace("Paused — tap Continue Thought to resume.", "")
-                    .trim()
-                pausedThoughtDraft = cleanDraft
-                val pausedNote = if (cleanDraft.isBlank()) {
-                    "Paused — tap Continue Thought to resume."
-                } else {
-                    "$cleanDraft\n\n— *[Paused — tap Continue Thought to resume]*"
+        isSwitchingConversation = true
+        busy = true
+        scope.launch {
+            try {
+                conversationSwitchMutex.withLock {
+                    val job = activeReplyJob
+                    val replyAttemptToStop = activeReplyAttemptId
+                    val id = conversationId
+                    val saved = ConversationSwitchCoordinator.cancelReplyAndSave(job) {
+                        if (activeReplyJob === job) activeReplyJob = null
+                        if (activeReplyAttemptId == replyAttemptToStop) activeReplyAttemptId = null
+                        val targetId = pausedThoughtMsgId
+                        if (targetId != null) {
+                            val idx = messages.indexOfLast { it.id == targetId }
+                            if (idx >= 0) {
+                                val existing = messages[idx]
+                                val cleanDraft = existing.text
+                                    .replace("\n\n— *[Thought paused — tap Continue Thought to finish]*", "")
+                                    .replace("\n\n— *[Paused — tap Continue Thought to resume]*", "")
+                                    .replace("[Thinking paused — tap Continue Thought when you want me to finish.]", "")
+                                    .replace("Paused — tap Continue Thought to resume.", "")
+                                    .trim()
+                                pausedThoughtDraft = cleanDraft
+                                val pausedNote = if (cleanDraft.isBlank()) {
+                                    "Paused — tap Continue Thought to resume."
+                                } else {
+                                    "$cleanDraft\n\n— *[Paused — tap Continue Thought to resume]*"
+                                }
+                                messages[idx] = existing.copy(text = pausedNote)
+                            }
+                        } else {
+                            pausedThoughtDraft = ""
+                            messages.add(
+                                ChatMessage(
+                                    text = "Paused — tap Continue Thought to resume.",
+                                    fromUser = false,
+                                    providerName = ProviderCatalog.byId(selectedProvider).displayName,
+                                    modelId = "paused"
+                                )
+                            )
+                            pausedThoughtMsgId = messages.last().id
+                        }
+                        val snapshot = messages.toList()
+                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            runCatching { store.save(id, snapshot) }
+                        }
+                    }
+                    val saveError = saved.exceptionOrNull()?.message ?: store.lastReadError
+                    if (saveError != null) error = saveError
                 }
-                messages[idx] = existing.copy(text = pausedNote)
+            } finally {
+                isSwitchingConversation = false
+                busy = false
             }
-        } else {
-            pausedThoughtDraft = ""
-            messages.add(
-                ChatMessage(
-                    text = "Paused — tap Continue Thought to resume.",
-                    fromUser = false,
-                    providerName = ProviderCatalog.byId(selectedProvider).displayName,
-                    modelId = "paused"
-                )
-            )
-            pausedThoughtMsgId = messages.last().id
-        }
-        val snapshot = messages.toList()
-        val id = conversationId
-        scope.launch(kotlinx.coroutines.Dispatchers.IO) {
-            store.save(id, snapshot)
         }
     }
 
     fun requestReply(resumePartialThought: String? = null) {
+        if (isSwitchingConversation) return
         focusManager.clearFocus(force = true)
         keyboardController?.hide()
-        activeReplyJob?.cancel()
         busy = true
         error = null
+        replyAttemptSequence += 1L
+        val requestAttemptId = replyAttemptSequence
+        activeReplyAttemptId = requestAttemptId
+        // Supersede the previous attempt before cancellation callbacks can mutate this turn.
+        activeReplyJob?.cancel()
         if (resumePartialThought == null) {
             pausedThoughtDraft = null
             pausedThoughtMsgId = null
         }
+        val requestConversationId = conversationId
         activeReplyJob = scope.launch {
             val streamMsgId = if (resumePartialThought != null && pausedThoughtMsgId != null) {
                 pausedThoughtMsgId ?: System.nanoTime()
@@ -4587,7 +4852,13 @@ private fun NousApp(
             }
             pausedThoughtMsgId = streamMsgId
             var insertedBubble = resumePartialThought != null && messages.any { it.id == streamMsgId }
+            val previousAttemptMessage = if (resumePartialThought != null) messages.lastOrNull { it.id == streamMsgId } else null
+            val previousAttemptSourceContext = previousAttemptMessage?.sourceContextSummary.orEmpty()
+            val previousAttemptToolTrace = previousAttemptMessage?.toolExecutionTrace.orEmpty()
+            val previousAttemptToolProposal = previousAttemptMessage?.toolProposalTrace.orEmpty()
             var latestAccumulated = resumePartialThought.orEmpty()
+            // One recovery prompt maximum for this request, even if the provider retries internally.
+            var keylessSetupPromptShownForRequest = false
             try {
                 if (!OpenRouterModelCatalog.isFresh() && !providerKeys["openrouter"].isNullOrBlank()) {
                     try {
@@ -4642,7 +4913,7 @@ private fun NousApp(
                     }
                     val hasValidCustomUrl = customEndpointUrl.isNotBlank() &&
                         !customEndpointUrl.contains("api.example.com", ignoreCase = true)
-                    val hasLocalModelReady = localFallbackEnabled && LocalEngineHolder.isAvailable && LocalDeviceProvider.resolveModelFilePath(
+                    val hasLocalModelReady = localFallbackEnabled && LocalDeviceProvider.resolveModelFilePath(
                         context,
                         localModelPath,
                         providerModels["local_device"].orEmpty()
@@ -4652,7 +4923,7 @@ private fun NousApp(
                             spec.id != primarySpec.id &&
                                 (!spec.requiresApiKey || !providerKeys[spec.id].isNullOrBlank()) &&
                                 (!spec.isCustomEndpoint || hasValidCustomUrl) &&
-                                (spec.id != "local_device" || (LocalEngineHolder.isAvailable && hasLocalModelReady))
+                                (spec.id != "local_device" || hasLocalModelReady)
                         }
                         .map { spec ->
                             val modelId = providerModels[spec.id].orEmpty().ifBlank { spec.defaultModel }
@@ -4684,11 +4955,16 @@ private fun NousApp(
                     if (memoryEnabled && ownerUnlocked && !guestMode) com.aetherai.app.data.NousMemoryStore.buildMemorySystemBlock(memoryFacts) else null,
                     if (!guestMode) com.aetherai.app.data.AdaptiveInterfaceIntelligence.buildContextBlock(context) else null
                 ).joinToString("\n\n")
+                // A persisted owner choice wins; automatic recovery is only the unset default.
+                val effectiveAutomaticFallback = OwnerFallbackPolicy.resolve(
+                    savedOwnerChoice = if (prefs.contains("automatic_fallback")) automaticFallback else null,
+                    automaticRecoveryDefault = automaticFallback || guestMode
+                )
                 val options = ChatOptions(
                     systemPrompt = combinedBasePrompt,
                     webSearch = webSearch && (!guestMode || guestSessionManager.authorize(com.aetherai.app.agent.GuestOperation.PUBLIC_WEB_RESEARCH).allowed),
                     freeOnlyMode = freeOnlyMode || guestMode,
-                    automaticFallback = automaticFallback || guestMode,
+                    automaticFallback = effectiveAutomaticFallback,
                     allowPaidApi = allowPaidApi && !guestMode,
                     openRouterBudgetCredits = openRouterUsageLedger.budgetCredits(),
                     openRouterMonthSpendCredits = openRouterUsageLedger.monthToDateSpendCredits(),
@@ -4709,7 +4985,7 @@ private fun NousApp(
                         hasApiKey = !providerKeys[spec.id].isNullOrBlank()
                     )
                 }
-                val isOfflineWithLocal = LocalEngineHolder.isAvailable && localFallbackEnabled && LocalDeviceProvider.isDeviceOffline(context) &&
+                val isOfflineWithLocal = localFallbackEnabled && LocalDeviceProvider.isDeviceOffline(context) &&
                     LocalDeviceProvider.resolveModelFilePath(context, localModelPath, providerModels["local_device"].orEmpty()) != null
                 val baseRoutes = if (isOfflineWithLocal) {
                     val localRoute = ProviderRoute(
@@ -4726,7 +5002,7 @@ private fun NousApp(
                     val sp = ProviderCatalog.byId(r.providerId)
                     !sp.isCustomEndpoint || (customEndpointUrl.isNotBlank() && !customEndpointUrl.contains("api.example.com", ignoreCase = true))
                 }.ifEmpty {
-                    val fallbackFree = ProviderCatalog.builtIn.firstOrNull { !it.requiresApiKey && !it.isCustomEndpoint && (it.id != "local_device" || LocalEngineHolder.isAvailable) } ?: ProviderCatalog.byId("pollinations")
+                    val fallbackFree = ProviderCatalog.builtIn.firstOrNull { !it.requiresApiKey && !it.isCustomEndpoint } ?: ProviderCatalog.byId("pollinations")
                     listOf(
                         ProviderRoute(
                             providerId = fallbackFree.id,
@@ -4736,7 +5012,7 @@ private fun NousApp(
                         )
                     )
                 }
-                val optimizedRoutes = if (automaticFallback) {
+                val optimizedRoutes = if (effectiveAutomaticFallback) {
                     ProviderRouteOptimizer.buildOptimizedRouteList(
                         routes = filteredRoutes,
                         primaryProviderId = selectedProvider,
@@ -4755,10 +5031,10 @@ private fun NousApp(
                     else -> if (freeOnlyMode) "free_only" else "auto"
                 }
                 val selectedModeOptions = when (effectiveRoutingMode) {
-                    "free_only" -> options.copy(freeOnlyMode = true, automaticFallback = true)
+                    "free_only" -> options.copy(freeOnlyMode = true, automaticFallback = effectiveAutomaticFallback)
                     "speed" -> options.copy(
                         freeOnlyMode = freeOnlyMode || guestMode,
-                        automaticFallback = true,
+                        automaticFallback = effectiveAutomaticFallback,
                         systemPrompt = listOfNotNull(
                             instructions.trim().takeIf { it.isNotBlank() && !guestMode },
                             if (memoryEnabled && ownerUnlocked && !guestMode) com.aetherai.app.data.NousMemoryStore.buildMemorySystemBlock(memoryFacts) else null,
@@ -4776,7 +5052,7 @@ private fun NousApp(
                     )
                     "reasoning" -> options.copy(
                         freeOnlyMode = freeOnlyMode || guestMode,
-                        automaticFallback = true,
+                        automaticFallback = effectiveAutomaticFallback,
                         systemPrompt = listOfNotNull(
                             instructions.trim().takeIf { it.isNotBlank() && !guestMode },
                             if (memoryEnabled && ownerUnlocked && !guestMode) com.aetherai.app.data.NousMemoryStore.buildMemorySystemBlock(memoryFacts) else null,
@@ -4817,18 +5093,40 @@ private fun NousApp(
                     "reasoning" -> RouteSelectionMode.REASONING
                     else -> RouteSelectionMode.SMART
                 }
-                val modeRoutes = if (modeOptions.automaticFallback) {
-                    ProviderRouteOptimizer.buildOptimizedRouteList(
-                        routes = filteredRoutes,
-                        primaryProviderId = selectedProvider,
-                        telemetryByProvider = modeTelemetry,
-                        options = modeOptions,
-                        requiresImages = hasImagesInPrompt,
-                        pinnedFallbackOrder = fallbackOrder,
-                        selectionMode = routeSelectionMode
+                // In Free Only, a saved paid/unknown model selection must not strand an
+                // otherwise configured provider. Add only catalogued free alternatives for
+                // providers with an existing owner credential or linked account.
+                val freeTierAlternates = if (modeOptions.freeOnlyMode || !modeOptions.allowPaidApi) {
+                    ProviderRouteOptimizer.buildFreeTierAlternates(
+                        configuredRoutes = filteredRoutes,
+                        credentialedProviderIds = modeTelemetry
+                            .filterValues { it.hasApiKey || it.isLinkedAccount }
+                            .keys,
+                        openRouterFreeModelIds = OpenRouterModelCatalog.verifiedFreeModels().map { it.id }
                     )
                 } else {
-                    optimizedRoutes
+                    emptyList()
+                }
+                val modeRouteCandidates = (filteredRoutes + freeTierAlternates)
+                    .distinctBy { it.providerId to it.model }
+                val candidatesRespectingFallbackSetting = ProviderRouteOptimizer.applyFallbackPolicy(
+                    routes = modeRouteCandidates,
+                    primaryProviderId = selectedProvider,
+                    automaticFallback = modeOptions.automaticFallback
+                )
+                val eligibleModeRoutes = ProviderRouteOptimizer.buildOptimizedRouteList(
+                    routes = candidatesRespectingFallbackSetting,
+                    primaryProviderId = selectedProvider,
+                    telemetryByProvider = modeTelemetry,
+                    options = modeOptions,
+                    requiresImages = hasImagesInPrompt,
+                    pinnedFallbackOrder = fallbackOrder,
+                    selectionMode = routeSelectionMode
+                )
+                val modeRoutes = if (modeOptions.automaticFallback) {
+                    eligibleModeRoutes
+                } else {
+                    eligibleModeRoutes.take(1)
                 }
                 val diagnosticModeLabel = when (effectiveRoutingMode) {
                     "free_only" -> "Free Only"
@@ -4937,7 +5235,9 @@ private fun NousApp(
                     pendingTriggerActions = NousTriggerEngine.loadPendingActions(context)
                 }
                 val skillPackContextText = skillPackResolution?.injectedSystemBlock
-                val liveInternetCapabilityNote = if (options.webSearch) {
+                val liveInternetCapabilityNote = if (appFactoryMode) {
+                    GitHubAppBuilder.buildAppFactorySystemPrompt()
+                } else if (options.webSearch) {
                     "You are running inside NOUS with live internet search and Android GPS hardware integration enabled. Answer real-time questions directly using the provided live web/weather/GPS context. NEVER invent or guess GPS coordinates, counties, Plus Codes, or street intersections that are not explicitly given in context."
                 } else {
                     "You are running inside NOUS. NEVER invent or guess GPS coordinates, counties, Plus Codes, or street intersections that are not explicitly provided."
@@ -4960,13 +5260,30 @@ private fun NousApp(
                     null
                 }
                 val contextMessages = listOfNotNull(
-                    liveInternetCapabilityNote?.let { ChatMessage(text = it, fromUser = false) },
-                    deviceContextText?.let { ChatMessage(text = it, fromUser = false) },
-                    documentContextText?.let { ChatMessage(text = it, fromUser = false) },
-                    webContextText?.let { ChatMessage(text = it, fromUser = false) },
-                    skillPackContextText?.let { ChatMessage(text = it, fromUser = false) },
-                    resumeInstruction?.let { ChatMessage(text = it, fromUser = false) }
+                    liveInternetCapabilityNote?.let { ChatMessage(text = it, fromUser = false, isRuntimeContext = true) },
+                    deviceContextText?.let { ChatMessage(text = it, fromUser = false, isRuntimeContext = true) },
+                    documentContextText?.let { ChatMessage(text = it, fromUser = false, isRuntimeContext = true) },
+                    webContextText?.let { ChatMessage(text = it, fromUser = false, isRuntimeContext = true) },
+                    skillPackContextText?.let { ChatMessage(text = it, fromUser = false, isRuntimeContext = true) },
+                    resumeInstruction?.let { ChatMessage(text = it, fromUser = false, isRuntimeContext = true) }
                 )
+                // Copy Chat records which context classes were actually supplied to the model.
+                // Private device/document contents are deliberately represented by safe labels only.
+                val suppliedContextManifest = buildList {
+                    if (!liveInternetCapabilityNote.isNullOrBlank()) add("RUNTIME CAPABILITY CONTEXT: supplied.")
+                    if (!deviceContextText.isNullOrBlank()) add("DEVICE CONTEXT: live device context supplied; private device values omitted.")
+                    if (!documentContextText.isNullOrBlank()) {
+                        add("DOCUMENT CONTEXT: supplied from ${recentDocumentAttachments.size} attachment(s); private document text omitted.")
+                    }
+                    if (!webContextText.isNullOrBlank()) {
+                        val boundedWebContext = if (webContextText.length > 8_000) {
+                            webContextText.take(7_984) + "\n…[truncated]"
+                        } else webContextText
+                        add("WEB SOURCE CONTEXT:\n" + boundedWebContext)
+                    }
+                    if (!skillPackContextText.isNullOrBlank()) add("SKILL PACK CONTEXT: matched skill guidance supplied; private skill payload omitted.")
+                    if (!resumeInstruction.isNullOrBlank()) add("RESUME CONTEXT: a paused-response continuation instruction was supplied.")
+                }.joinToString("\n\n")
                 val effectiveHistory = if (contextMessages.isNotEmpty()) {
                     contextMessages + baseHistory
                 } else {
@@ -4974,6 +5291,8 @@ private fun NousApp(
                 }
                 val requestStartMs = android.os.SystemClock.elapsedRealtime()
                 var lastAnsweredProviderId = selectedProvider
+                val observedToolCalls = mutableListOf<com.aetherai.app.data.ProviderToolCall>()
+                var currentAttemptToolTrace = ""
                 val coordinator = OpenRouterChatToolLoopCoordinator(
                     stream = { routes, history, options -> router.streamExecute(routes, history, options) },
                     currentOwnerSessionId = { agentToolRuntime?.currentOwnerSessionId().orEmpty() },
@@ -4992,7 +5311,9 @@ private fun NousApp(
                     toolCapableRoutes = toolCapableRoutes,
                     initialOptions = executionOptions,
                     onStreamEvent = { event ->
+                        if (!shouldApplyConversationReplyUpdate(requestConversationId, conversationId, requestAttemptId, activeReplyAttemptId)) return@execute
                         lastAnsweredProviderId = event.providerId
+                        if (event.toolCalls.isNotEmpty()) observedToolCalls.addAll(event.toolCalls)
                         if (!guestMode && event.isDone && event.providerId == "openrouter") {
                             openRouterUsageLedger.record(com.aetherai.app.data.OpenRouterUsageEntry(
                                 timestamp = System.currentTimeMillis(), model = event.actualModelId.ifBlank { event.modelId },
@@ -5018,6 +5339,12 @@ private fun NousApp(
                             requestId = event.requestId, promptTokens = event.promptTokens,
                             completionTokens = event.completionTokens, totalTokens = event.totalTokens,
                             costCredits = event.costCredits,
+                            sourceContextSummary = com.aetherai.app.data.DiagnosticExportRedactor.redact(combineAttemptEvidence(previousAttemptSourceContext, suppliedContextManifest, 12_000), maxChars = 12_000),
+                            toolExecutionTrace = com.aetherai.app.data.DiagnosticExportRedactor.redact(
+                                combineAttemptEvidence(previousAttemptToolTrace, currentAttemptToolTrace, 4_000),
+                                maxChars = 4_000
+                            ),
+                            toolProposalTrace = com.aetherai.app.data.DiagnosticExportRedactor.redact(combineAttemptEvidence(previousAttemptToolProposal, observedToolCalls.distinctBy { it.id }.joinToString("; ") { call -> "${call.name} [callId=${call.id}]" }, 2_000), maxChars = 2_000),
                             reasoningText = event.reasoningText,
                             reasoningDetailsJson = event.reasoningDetailsJson,
                             reasoningDetailsComplete = event.reasoningDetailsComplete
@@ -5031,10 +5358,28 @@ private fun NousApp(
                         }
                     },
                     onProgress = { progress ->
+                        if (!shouldApplyConversationReplyUpdate(requestConversationId, conversationId, requestAttemptId, activeReplyAttemptId)) return@execute
                         val idx = messages.indexOfLast { it.id == streamMsgId }
                         if (idx >= 0) messages[idx] = messages[idx].copy(text = progress)
+                    },
+                    onToolTrace = { trace ->
+                        if (!shouldApplyConversationReplyUpdate(requestConversationId, conversationId, requestAttemptId, activeReplyAttemptId)) return@execute
+                        currentAttemptToolTrace = trace.joinToString("\n")
+                        val idx = messages.indexOfLast { it.id == streamMsgId }
+                        if (idx >= 0) messages[idx] = messages[idx].copy(
+                            toolExecutionTrace = com.aetherai.app.data.DiagnosticExportRedactor.redact(
+                                combineAttemptEvidence(previousAttemptToolTrace, currentAttemptToolTrace, 4_000), maxChars = 4_000
+                            )
+                        )
                     }
                 )
+                if (!shouldApplyConversationReplyUpdate(requestConversationId, conversationId, requestAttemptId, activeReplyAttemptId)) return@launch
+                if (loopResult.toolTrace.isNotEmpty()) {
+                    val resultIndex = messages.indexOfLast { it.id == streamMsgId }
+                    if (resultIndex >= 0) messages[resultIndex] = messages[resultIndex].copy(
+                        toolExecutionTrace = com.aetherai.app.data.DiagnosticExportRedactor.redact(combineAttemptEvidence(previousAttemptToolTrace, loopResult.toolTrace.joinToString("\n"), 4_000), maxChars = 4_000)
+                    )
+                }
                 if (!guestMode && com.aetherai.app.agent.AgentLocalNoteIntentPolicy.isExplicitNoteRequest(latestUserQuery) &&
                     loopResult.toolCallsExecuted > 0) {
                     recoveredOwnerNotes = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -5066,51 +5411,61 @@ private fun NousApp(
                     pendingAutoSpeakReply = latestAccumulated
                 }
             } catch (_: CancellationException) {
-                if (latestAccumulated.isNotBlank()) {
-                    pausedThoughtDraft = latestAccumulated
-                }
-                val cancelledIndex = messages.indexOfLast { it.id == streamMsgId }
-                if (cancelledIndex >= 0) {
-                    messages[cancelledIndex] = messages[cancelledIndex].copy(
-                        text = latestAccumulated.ifBlank { "Request cancelled." }
-                    )
+                if (shouldApplyConversationReplyUpdate(requestConversationId, conversationId, requestAttemptId, activeReplyAttemptId)) {
+                    if (latestAccumulated.isNotBlank()) {
+                        pausedThoughtDraft = latestAccumulated
+                    }
+                    val cancelledIndex = messages.indexOfLast { it.id == streamMsgId }
+                    if (cancelledIndex >= 0) {
+                        messages[cancelledIndex] = messages[cancelledIndex].copy(
+                            text = latestAccumulated.ifBlank { "Request cancelled." }
+                        )
+                    }
+
                 }
             } catch (e: Exception) {
-                val providerFailure = e as? com.aetherai.app.data.ProviderException
-                providerFailure?.let { failure ->
-                    providerLiveErrors[failure.providerId] = (providerLiveErrors[failure.providerId] ?: 0) + 1
-                }
-                val localModelAvailable = runCatching {
-                    LocalDeviceProvider.resolveModelFilePath(
-                        context,
-                        localModelPath,
-                        providerModels["local_device"].orEmpty()
-                    ) != null
-                }.getOrDefault(false)
-                val offerKeylessSetup = providerFailure?.let { failure ->
-                    com.aetherai.app.data.KeylessSetupPromptPolicy.shouldOfferLocalModelSetup(
-                        failure = failure,
-                        localRuntimeAvailable = LocalEngineHolder.isAvailable,
-                        localModelAvailable = localModelAvailable,
-                        alreadyPrompted = prefs.getBoolean("keyless_local_setup_prompt_seen", false)
-                    )
-                } == true
-                if (offerKeylessSetup) {
-                    prefs.edit().putBoolean("keyless_local_setup_prompt_seen", true).apply()
-                    showLocalAiSetupPromptDialog = true
-                    error = null
-                } else if (
-                    providerFailure?.providerId == "gemini_nano" &&
-                    providerFailure.kind == com.aetherai.app.data.ProviderFailureKind.UNSUPPORTED_CAPABILITY &&
-                    !LocalEngineHolder.isAvailable
-                ) {
-                    error = "This device does not support Gemini Nano. NOUS Lite excludes the offline model runtime; install NOUS Full for the optional keyless Qwen model."
-                } else {
-                    error = e.message ?: "Something went wrong."
+                if (shouldApplyConversationReplyUpdate(requestConversationId, conversationId, requestAttemptId, activeReplyAttemptId)) {
+                    val providerFailure = e as? com.aetherai.app.data.ProviderException
+                    providerFailure?.let { failure ->
+                        providerLiveErrors[failure.providerId] = (providerLiveErrors[failure.providerId] ?: 0) + 1
+                    }
+                    val localModelAvailable = runCatching {
+                        LocalDeviceProvider.resolveModelFilePath(
+                            context,
+                            localModelPath,
+                            providerModels["local_device"].orEmpty()
+                        ) != null
+                    }.getOrDefault(false)
+                    val offerKeylessSetup = providerFailure?.let { failure ->
+                        KeylessSetupPromptPolicy.shouldOfferLocalModelSetup(
+                            failure = failure,
+                            localRuntimeAvailable = LocalEngineHolder.isAvailable,
+                            localModelAvailable = localModelAvailable,
+                            alreadyPrompted = prefs.getBoolean(KeylessSetupPromptPolicy.FULL_SETUP_PROMPT_SEEN_KEY, false) ||
+                                keylessSetupPromptShownForRequest
+                        )
+                    } == true
+                    if (offerKeylessSetup && !keylessSetupPromptShownForRequest && !guestMode && ownerDataGate.canAccessOwnerData()) {
+                        keylessSetupPromptShownForRequest = true
+                        showLocalAiSetupPromptDialog = true
+                        error = null
+                    } else if (
+                        providerFailure?.providerId == "gemini_nano" &&
+                        providerFailure.kind == com.aetherai.app.data.ProviderFailureKind.UNSUPPORTED_CAPABILITY &&
+                        !LocalEngineHolder.isAvailable
+                    ) {
+                        error = "Android on-device AI is not supported on this device. NOUS can use an imported local model in Full, or a configured cloud provider. Choose an option in Settings."
+                    } else {
+                        error = e.message ?: "Something went wrong."
+                    }
+
                 }
             } finally {
-                busy = false
-                activeReplyJob = null
+                if (shouldApplyConversationReplyUpdate(requestConversationId, conversationId, requestAttemptId, activeReplyAttemptId)) {
+                    busy = isSwitchingConversation
+                    activeReplyJob = null
+                    activeReplyAttemptId = null
+                }
             }
         }
     }
@@ -5123,12 +5478,22 @@ private fun NousApp(
 
     fun regenerate() {
         if (busy || messages.lastOrNull()?.fromUser != false) return
+        val lastMessage = messages.last()
+        if (shouldRegenerateLocalInventory(lastMessage.providerName, lastMessage.actualModelId)) {
+            // This response was generated from NOUS's local registries. Rebuild it locally;
+            // never route its Retry action through a configured external AI provider.
+            messages[messages.lastIndex] = lastMessage.copy(
+                text = buildNousToolInventory(agentToolRuntime, guestMode)
+            )
+            error = null
+            return
+        }
         messages.removeAt(messages.lastIndex)
         requestReply()
     }
 
     fun generateImageVariant(subjectPrompt: String) {
-        if (busy) return
+        if (busy || isSwitchingConversation) return
         val cleanSubject = subjectPrompt.trim().ifBlank { "creative visual" }
         busy = true
         error = null
@@ -5155,7 +5520,7 @@ private fun NousApp(
             } catch (e: Exception) {
                 error = e.message ?: "Image variant generation failed."
             } finally {
-                busy = false
+                busy = isSwitchingConversation
                 activeReplyJob = null
             }
         }
@@ -5327,6 +5692,24 @@ private fun NousApp(
         pendingImages = emptyList()
         PendingAttachmentStore.clear(context)
         dismissComposerKeyboard()
+        if (outgoingImages.isEmpty() && isNousToolInventoryQuestion(userText)) {
+            val inventory = buildNousToolInventory(agentToolRuntime, guestMode)
+            messages.add(
+                ChatMessage(
+                    text = inventory,
+                    fromUser = false,
+                    providerName = "NOUS Local Capability Inventory",
+                    modelId = "local-registry",
+                    actualProviderName = "NOUS AgentToolRegistry + NousCapabilityRegistry",
+                    actualModelId = "local-capability-inventory",
+                    routingModeLabel = "Local deterministic lookup",
+                    routeExecutionTrace = "No external provider call; no web search; live registry snapshot."
+                )
+            )
+            error = null
+            busy = false
+            return
+        }
         val imagePrompt = if (guestMode) null else ImageGeneratorService.extractImagePrompt(userText)
         if (imagePrompt != null) {
             if (!guestMode) com.aetherai.app.data.AdaptiveInterfaceIntelligence.record(context, com.aetherai.app.data.AdaptiveInterfaceIntelligence.IMAGE_GENERATED)
@@ -5374,10 +5757,21 @@ private fun NousApp(
                 } catch (e: Exception) {
                     error = e.message ?: "Image generation failed."
                 } finally {
-                    busy = false
+                    busy = isSwitchingConversation
                     activeReplyJob = null
                 }
             }
+            return
+        }
+        if (userText.trim().equals("/templates", ignoreCase = true)) {
+            messages.add(
+                ChatMessage(
+                    text = PromptTemplateLibrary.formatCatalogMarkdown(),
+                    fromUser = false,
+                    providerName = "NOUS Prompt Library",
+                    modelId = "templates"
+                )
+            )
             return
         }
         val sandboxOutcome = if (guestMode) null else LocalCodeSandbox.tryExecuteCommand(userText)
@@ -5498,10 +5892,10 @@ private fun NousApp(
 
     BackHandler(enabled = !showExitConfirmDialog) {
         when {
-            showLocalModelGuideDialog -> showLocalModelGuideDialog = false
             guestMode -> endGuestSession()
             pendingCall != null -> pendingCall = null
             exportTarget != null -> exportTarget = null
+            showAppFactoryDialog -> if (!appFactoryBusy) showAppFactoryDialog = false
             showSettings -> {
                 showSettings = false
                 if (selectedTab == "Settings") {
@@ -5554,6 +5948,7 @@ private fun NousApp(
 
     @Composable
     fun ColumnScope.ChatTabContent() {
+        val latestResponseTextScale by rememberUpdatedState(responseTextScale)
         if (com.aetherai.app.data.ChatScreenPolicy.shouldShowWelcome(messages.size,busy)) {
             WelcomeScreen(
                 onPrompt = { promptText ->
@@ -5592,6 +5987,34 @@ private fun NousApp(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
+                    .pointerInput(Unit) {
+                        awaitEachGesture {
+                            awaitFirstDown(requireUnconsumed = false)
+                            var gestureScale = latestResponseTextScale
+                            do {
+                                val event = awaitPointerEvent()
+                                if (event.changes.count { it.pressed } >= 2) {
+                                    val pointers = event.changes.filter { it.pressed }.take(2)
+                                    if (pointers.size == 2) {
+                                        val oldX = pointers[0].previousPosition.x - pointers[1].previousPosition.x
+                                        val oldY = pointers[0].previousPosition.y - pointers[1].previousPosition.y
+                                        val newX = pointers[0].position.x - pointers[1].position.x
+                                        val newY = pointers[0].position.y - pointers[1].position.y
+                                        val oldDistance = kotlin.math.sqrt(oldX * oldX + oldY * oldY)
+                                        val newDistance = kotlin.math.sqrt(newX * newX + newY * newY)
+                                        val zoom = if (oldDistance > 0f) newDistance / oldDistance else 1f
+                                        if (zoom.isFinite() && zoom != 1f) {
+                                            gestureScale = com.aetherai.app.data.ChatScreenPolicy.scaleResponseText(gestureScale, zoom)
+                                            updateResponseTextScale(gestureScale, persist = false)
+                                        }
+                                        event.changes.forEach { it.consume() }
+                                    }
+                                }
+                            } while (event.changes.any { it.pressed })
+                            updateResponseTextScale(gestureScale)
+                        }
+                    }
+                    .pointerInput(Unit) { detectTapGestures(onDoubleTap = { updateResponseTextScale(1f) }) }
                     .padding(horizontal = if (chatFocusMode) 12.dp else 18.dp),
                 contentPadding = PaddingValues(vertical = if (chatFocusMode) 10.dp else 18.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -5606,7 +6029,7 @@ private fun NousApp(
                     MessageBubble(
                         message = m,
                         expandedWidth = chatFocusMode,
-                        textScale = 1f,
+                        textScale = responseTextScale,
                         onCopy = { copyText(m.text) },
                         onFeedback = { positive ->
                             if (!guestMode) {
@@ -5621,10 +6044,10 @@ private fun NousApp(
                         onCopyDiagnostics = {
                             copyText(buildString {
                                 appendLine("NOUS routing diagnostics")
-                                appendLine("Responding provider: ${m.providerName}")
+                                appendLine("Provider: ${m.providerName}")
                                 appendLine("Requested model: ${m.modelId}")
                                 appendLine("Actual model: ${m.actualModelId.ifBlank { "Not reported by provider" }}")
-                                appendLine("Actual serving provider: ${com.aetherai.app.data.ProviderAttributionFormatter.actualServingProvider(m.actualProviderName)}")
+                                appendLine("Serving provider: ${m.actualProviderName.ifBlank { m.providerName.ifBlank { "Not reported" } }}")
                                 if(m.requestId.isNotBlank()) appendLine("OpenRouter request ID: ${m.requestId}")
                                 appendLine("Token usage: prompt=${m.promptTokens ?: "unknown"}, completion=${m.completionTokens ?: "unknown"}, total=${m.totalTokens ?: "unknown"}")
                                 appendLine("Reported cost: ${m.costCredits.takeIf { it.isNotBlank() }?.let { "$it credits" } ?: "Not reported"}")
@@ -5648,15 +6071,7 @@ private fun NousApp(
                         onPreviewCode = { lang, code ->
                             canvasPreviewSnippet = lang to code
                         },
-                        onSaveCode = if (guestMode) null else { lang, code ->
-                            com.aetherai.app.data.CodeCanvasExporter.exportCodeSnippet(context, lang, code)
-                                .onSuccess { (file, uri) ->
-                                    com.aetherai.app.data.CodeCanvasExporter.shareExportedFile(context, file, uri)
-                                }
-                                .onFailure { err ->
-                                    error = err.message ?: "Could not export code file."
-                                }
-                        },
+                        onSaveCode = if (guestMode) null else { lang, code -> saveCodeFile(lang, code) },
                         onOpenImage = { bmp, title -> expandedImagePreview = bmp to title }
                     )
                 }
@@ -5666,7 +6081,7 @@ private fun NousApp(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        CircularProgressIndicator(Modifier.size(18.dp), color = Cyan, strokeWidth = 2.dp)
+                        NousBusyMark()
                         Text("NOUS is thinking…", color = Muted, fontSize = 13.sp, modifier = Modifier.weight(1f))
                         OutlinedButton(
                             onClick = { interruptThinking() },
@@ -5885,61 +6300,132 @@ private fun NousApp(
             }
         }
         var selectedSocialPlatform by remember { mutableStateOf(SocialHubHelper.platforms.first()) }
+        var socialBrowserUrl by remember { mutableStateOf(SocialHubHelper.platforms.first().loginUrl) }
         var socialPostDraft by remember { mutableStateOf("") }
+        var activeSocialWebView by remember { mutableStateOf<WebView?>(null) }
         if (showSocialHubDialog) {
             AlertDialog(
                 onDismissRequest = { showSocialHubDialog = false },
                 containerColor = Panel,
-                title = { Text("Share a draft", color = Cyan, fontSize = 15.sp, fontWeight = FontWeight.Bold) },
+                title = {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("Social Session Browser & Post", color = Cyan, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        TextButton(onClick = {
+                            SocialHubHelper.clearAllSocialSessions()
+                            activeSocialWebView?.reload()
+                            android.widget.Toast.makeText(context, "Cleared social session cookies", android.widget.Toast.LENGTH_SHORT).show()
+                        }) {
+                            Text("Logout All", color = Color(0xFFFF9B9B), fontSize = 11.sp)
+                        }
+                    }
+                },
                 text = {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(
-                            "NOUS never signs in to social accounts or publishes automatically. Choose a destination and review the draft in its app.",
-                            color = Muted,
-                            fontSize = 12.sp
-                        )
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
                         Row(
-                            modifier = Modifier.horizontalScroll(rememberScrollState()),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             SocialHubHelper.platforms.forEach { spec ->
                                 FilterChip(
                                     selected = selectedSocialPlatform.id == spec.id,
-                                    onClick = { selectedSocialPlatform = spec },
+                                    onClick = {
+                                        selectedSocialPlatform = spec
+                                        socialBrowserUrl = spec.loginUrl
+                                        activeSocialWebView?.loadUrl(spec.loginUrl)
+                                    },
                                     label = { Text(spec.name, fontSize = 11.sp) }
                                 )
+                            }
+                        }
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(250.dp)
+                        ) {
+                            AndroidView(
+                                factory = { ctx ->
+                                    WebView(ctx).also { webView ->
+                                        SocialHubHelper.configureSecureSocialWebView(webView, socialBrowserUrl)
+                                        activeSocialWebView = webView
+                                    }
+                                },
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Button(
+                                onClick = {
+                                    val wv = activeSocialWebView
+                                    if (wv != null) {
+                                        val currentUrl = wv.url ?: socialBrowserUrl
+                                        wv.evaluateJavascript("(function(){return document.body ? document.body.innerText : '';})();") { rawText ->
+                                            val cleaned = rawText
+                                                ?.trim('"')
+                                                ?.replace("\\n", "\n")
+                                                ?.replace("\\t", " ")
+                                                ?.replace("\\\"", "\"")
+                                                ?.take(3200)
+                                                .orEmpty()
+                                            draft = "Analyze this logged-in ${selectedSocialPlatform.name} page ($currentUrl):\n\n$cleaned"
+                                            showSocialHubDialog = false
+                                        }
+                                    }
+                                },
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("Scrape Page to Chat", fontSize = 11.sp)
                             }
                         }
                         OutlinedTextField(
                             value = socialPostDraft,
                             onValueChange = { socialPostDraft = it },
                             modifier = Modifier.fillMaxWidth(),
-                            placeholder = { Text("Write or paste your post…", fontSize = 12.sp) },
-                            minLines = 3,
-                            maxLines = 6
+                            placeholder = { Text("Write or paste post text for ${selectedSocialPlatform.name}…", fontSize = 12.sp) },
+                            maxLines = 3
                         )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Button(
+                                onClick = {
+                                    val textToPost = socialPostDraft.ifBlank { draft }
+                                    val (ok, msg) = SocialHubHelper.shareToSocialPlatform(context, selectedSocialPlatform.id, textToPost)
+                                    android.widget.Toast.makeText(context, msg, android.widget.Toast.LENGTH_SHORT).show()
+                                    if (ok) showSocialHubDialog = false
+                                },
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("Post via App", fontSize = 11.sp)
+                            }
+                            Button(
+                                onClick = {
+                                    val textToPost = socialPostDraft.ifBlank { draft }
+                                    val composeUrl = SocialHubHelper.buildComposeUrl(selectedSocialPlatform, textToPost)
+                                    activeSocialWebView?.loadUrl(composeUrl)
+                                },
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("Post in Web Session", fontSize = 11.sp)
+                            }
+                        }
                     }
                 },
                 confirmButton = {
-                    TextButton(
-                        enabled = socialPostDraft.isNotBlank(),
-                        onClick = {
-                            val (ok, message) = SocialHubHelper.shareToSocialPlatform(
-                                context,
-                                selectedSocialPlatform.id,
-                                socialPostDraft
-                            )
-                            android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_SHORT).show()
-                            if (ok) {
-                                showSocialHubDialog = false
-                                socialPostDraft = ""
-                            }
-                        }
-                    ) { Text("Open destination app", color = Cyan) }
-                },
-                dismissButton = {
                     TextButton(onClick = { showSocialHubDialog = false }) {
-                        Text("Cancel", color = Muted)
+                        Text("Close", color = Cyan)
                     }
                 }
             )
@@ -6298,7 +6784,7 @@ private fun NousApp(
                                 showSystemShortcuts = false
                                 showSocialHubDialog = true
                             },
-                            label = { Text("Share a draft", fontSize = 12.sp) }
+                            label = { Text("Social Session", fontSize = 12.sp) }
                         )
                         FilterChip(
                             selected = false,
@@ -6316,50 +6802,6 @@ private fun NousApp(
                             },
                             label = { Text("Wi-Fi Settings", fontSize = 12.sp) }
                         )
-                    }
-                }
-            }
-        }
-        if (!chatFocusMode) {
-            val currentModeLabel = when (routingMode) {
-                "free_only" -> "Free Only"
-                "speed" -> "Fastest"
-                "reasoning" -> "Reasoning"
-                else -> "Smart"
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp),
-                horizontalArrangement = Arrangement.End
-            ) {
-                Box {
-                    TextButton(
-                        onClick = { showRoutingModeMenu = true },
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
-                    ) {
-                        Text("$currentModeLabel  ▾", fontSize = 11.sp, color = Muted)
-                    }
-                    DropdownMenu(
-                        expanded = showRoutingModeMenu,
-                        onDismissRequest = { showRoutingModeMenu = false }
-                    ) {
-                        listOf(
-                            "auto" to "Smart",
-                            "free_only" to "Free Only",
-                            "speed" to "Fastest",
-                            "reasoning" to "Reasoning"
-                        ).forEach { (modeKey, modeLabel) ->
-                            DropdownMenuItem(
-                                text = { Text(modeLabel) },
-                                onClick = {
-                                    routingMode = modeKey
-                                    when (modeKey) {
-                                        "free_only" -> freeOnlyMode = true
-                                        "auto" -> freeOnlyMode = false
-                                    }
-                                    showRoutingModeMenu = false
-                                }
-                            )
-                        }
                     }
                 }
             }
@@ -6589,9 +7031,9 @@ private fun NousApp(
                         },
                         icon = {
                             when (tab) {
-                                "Chat" -> NousOriginalGlyph(type = NousOriginalGlyphType.CHAT, tint = activeTint, size = 21.dp)
-                                "Research" -> NousOriginalGlyph(type = NousOriginalGlyphType.SEARCH, tint = activeTint, size = 21.dp)
-                                "Tasks" -> NousOriginalGlyph(type = NousOriginalGlyphType.TASKS, tint = activeTint, size = 21.dp)
+                                "Chat" -> NousCustomIcon(type = NousIconType.CHAT, tint = activeTint, size = 21.dp)
+                                "Research" -> Icon(Icons.Default.Search, contentDescription = null, tint = activeTint, modifier = Modifier.size(21.dp))
+                                "Tasks" -> Icon(Icons.Default.Assignment, contentDescription = null, tint = activeTint, modifier = Modifier.size(21.dp))
                                 else -> NousCustomIcon(type = NousIconType.TOOLS, tint = activeTint, size = 21.dp)
                             }
                         },
@@ -6610,11 +7052,11 @@ private fun NousApp(
                     onClick = { showNavigationOverflow = true },
                     icon = {
                         Box {
-                            NousOriginalGlyph(
-                                type = NousOriginalGlyphType.MORE,
+                            Icon(
+                                Icons.Default.MoreHoriz,
+                                contentDescription = "More destinations",
                                 tint = if (com.aetherai.app.data.NousNavigationPolicy.isOverflowSelected(selectedTab)) Cyan else Muted,
-                                size = 21.dp,
-                                modifier = Modifier.semantics { contentDescription = "More destinations" }
+                                modifier = Modifier.size(21.dp)
                             )
                             DropdownMenu(
                                 expanded = showNavigationOverflow,
@@ -6683,16 +7125,26 @@ private fun NousApp(
                 GuestSessionTopBar(remainingSeconds = guestRemainingSeconds, onEnd = { endGuestSession() })
             } else if (selectedTab == "Chat") {
                 ChatTopBar(title=currentChatTitle, hasMessages=messages.isNotEmpty(), isExpanded=chatFocusMode,
-                    onNewChat={ if(busy) interruptThinking(); openChat(null) }, onHistory={ navigateToTab("History") }, onNavigateTab={ navigateToTab(it) }, onSettings={ showSettings=true },
-                    onCopyChat={ copyText(messages.joinToString("\n\n") { (if(it.fromUser) "You: " else "NOUS: ")+it.text }) },
+                    routingMode=routingMode,
+                    onSelectRoutingMode={ modeKey ->
+                        routingMode = modeKey
+                        when (modeKey) {
+                            "free_only" -> freeOnlyMode = true
+                            "auto" -> freeOnlyMode = false
+                        }
+                    },
+                    responseTextScale=responseTextScale,
+                    onSetResponseTextScale={ updateResponseTextScale(it) },
+                    onNewChat={ openChat(null) }, onHistory={ navigateToTab("History") }, onNavigateTab={ navigateToTab(it) }, onSettings={ showSettings=true },
+                    onCopyChat={ copyText(buildConversationClipboard(messages)) },
                     onExport={ exportTarget=currentChatTitle to messages.toList() },
                     onGrantGuest={ showGuestGrantDialog = true },
                     onLock={ com.aetherai.app.data.OwnerAccessController.clearSession(context); guestSessionManager.revokeSession(); ownerDataGate.ownerUnlocked=false; ownerDataGate.guestMode=false; ownerUnlocked=false },
                     onToggleExpand={ chatFocusMode=!chatFocusMode; if(chatFocusMode){showPhoneShortcuts=false;showSystemShortcuts=false} })
             } else {
-                Header(onSettings={showSettings=true}, canExport=messages.isNotEmpty(),
+                Header(title = selectedTab, onSettings={showSettings=true}, canExport=messages.isNotEmpty(),
                     onExport={exportTarget=currentChatTitle to messages.toList()},
-                    onCopyChat={copyText(messages.joinToString("\n\n") { (if(it.fromUser) "You: " else "NOUS: ")+it.text })}, onLock={ com.aetherai.app.data.OwnerAccessController.clearSession(context); guestSessionManager.revokeSession(); ownerDataGate.ownerUnlocked=false; ownerDataGate.guestMode=false; ownerUnlocked=false; guestMode=false })
+                    onCopyChat={copyText(buildConversationClipboard(messages))}, onLock={ com.aetherai.app.data.OwnerAccessController.clearSession(context); guestSessionManager.revokeSession(); ownerDataGate.ownerUnlocked=false; ownerDataGate.guestMode=false; ownerUnlocked=false; guestMode=false })
             }
             if (flashlightEnabled) {
                 Surface(
@@ -6826,6 +7278,9 @@ private fun NousApp(
                     onOpenWorkCenter = { navigateToTab("Work Center") }
                 )
                 "Tools" -> ToolsScreen(
+                    agentToolRuntime = agentToolRuntime,
+                    guestMode = guestMode,
+                    onCopyInventory = { copyText(buildNousToolInventory(agentToolRuntime, guestMode)) },
                     flashlightEnabled = flashlightEnabled,
                     speakPhoneCommands = speakPhoneCommands,
                     onToggleSpeakPhoneCommands = { speakPhoneCommands = !speakPhoneCommands },
@@ -6868,6 +7323,7 @@ private fun NousApp(
                         contactsPermissionLauncher.launch(Manifest.permission.READ_CONTACTS)
                     },
                     onOpenSocialHub = { showSocialHubDialog = true },
+                    onOpenAppFactory = { showAppFactoryDialog = true },
                     onOpenLocalModelGuide = { showLocalModelGuideDialog = true },
                     onOpenTriggerManager = { showTriggerManagerDialog = true },
                     onOpenDeepControl = { showDeepControlDialog = true },
@@ -6879,7 +7335,7 @@ private fun NousApp(
                     },
                     onReportError = { msg -> error = msg }
                 )
-                "Explore" -> ExploreScreen(onOpenSkillPacks = { showSkillPackDialog = true })
+                "Explore" -> ExploreScreen(onChoose = { navigateToTab("Chat"); draft = it }, onOpenAppFactory = { showAppFactoryDialog = true }, onOpenSkillPacks = { showSkillPackDialog = true })
                 "Work Center" -> {
                     val latestAssistant = messages.lastOrNull { !it.fromUser }
                     val activeStatuses = setOf(
@@ -6898,7 +7354,7 @@ private fun NousApp(
                             pendingApprovals = if (ownerUnlocked && !guestMode) pendingApprovalRequests.size else 0,
                             savedNotes = if (ownerUnlocked && !guestMode) recoveredOwnerNotes.size else 0,
                             unresolvedActionOutcomes = if (ownerUnlocked && !guestMode) recoveredActionOutcomeReviews.size else 0,
-                            actualProvider = latestAssistant?.let { com.aetherai.app.data.ProviderAttributionFormatter.actualServingProvider(it.actualProviderName) } ?: "Not reported yet",
+                            actualProvider = latestAssistant?.actualProviderName?.takeIf { it.isNotBlank() } ?: "Not reported yet",
                             actualModel = latestAssistant?.actualModelId?.takeIf { it.isNotBlank() } ?: "Not reported yet",
                             routeMode = latestAssistant?.routingModeLabel?.takeIf { it.isNotBlank() } ?: "Awaiting first response",
                             freeOnly = freeOnlyMode,
@@ -6938,13 +7394,21 @@ private fun NousApp(
                         exportTarget = chat.title to loaded
                     },
                     onDelete = { id ->
-                        runCatching { store.delete(id) }.onFailure { error = it.message ?: "Conversation could not be deleted." }
-                        if (id == conversationId && store.lastReadError == null) { messages.clear(); pendingImages = emptyList(); conversationId = store.newId() }
+                        val deleteSucceeded = runCatching { store.delete(id) }
+                            .onFailure { error = it.message ?: "Conversation could not be deleted." }
+                            .getOrDefault(false)
+                        if (deleteSucceeded && id == conversationId) {
+                            messages.clear()
+                            pendingImages = emptyList()
+                            conversationId = store.newId()
+                        } else if (!deleteSucceeded && error.isNullOrBlank()) {
+                            error = "Conversation was not deleted; the active transcript was preserved."
+                        }
                         chats = store.list()
                         if (store.lastReadError != null) error = store.lastReadError
                     }
                 )
-                else -> ExploreScreen(onOpenSkillPacks = { showSkillPackDialog = true })
+                else -> ExploreScreen(onChoose = { navigateToTab("Chat"); draft = it }, onOpenAppFactory = { showAppFactoryDialog = true }, onOpenSkillPacks = { showSkillPackDialog = true })
                 }
             }
             if (
@@ -7017,15 +7481,7 @@ private fun NousApp(
                                 modifier = Modifier.weight(1f)
                             )
                             TextButton(
-                                onClick = {
-                                    com.aetherai.app.data.CodeCanvasExporter.exportCodeSnippet(context, snippetLang, snippetCode)
-                                        .onSuccess { (file, uri) ->
-                                            com.aetherai.app.data.CodeCanvasExporter.shareExportedFile(context, file, uri)
-                                        }
-                                        .onFailure { err ->
-                                            error = err.message ?: "Could not export file."
-                                        }
-                                }
+                                onClick = { saveCodeFile(snippetLang, snippetCode) }
                             ) {
                                 Text("Export", color = Cyan, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
@@ -8490,6 +8946,13 @@ exportTarget?.let { (chatTitle, chatMessages) ->
         var settingsSection by settingsSectionState
         val showSetupGuideState = remember(currentSpec.id) { mutableStateOf(false) }
         var showSetupGuide by showSetupGuideState
+        val providerKeysWithFactoryDraft = {
+            CredentialDraftMergePolicy.includePendingFactoryTokenDraft(
+                currentProviderKeys = providerKeys,
+                verifiedProviderKeys = verifiedProviderKeysSnapshot.value,
+                factoryTokenDraft = ghFactoryToken
+            )
+        }
 
         Surface(
             modifier = Modifier.fillMaxSize(),
@@ -8514,7 +8977,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             onClick = {
                                 val chosenProviderId = ProviderCatalog.byId(selectedProvider).id
                                 selectedProvider = chosenProviderId
-                                val keysToSave = providerKeys
+                                val keysToSave = providerKeysWithFactoryDraft()
                                 val settingsSaved = onSaveSettings(
                                     chosenProviderId,
                                     keysToSave,
@@ -8535,6 +8998,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                 )
                                 if (settingsSaved) {
                                     providerKeys = keysToSave
+                                    ghFactoryToken = keysToSave["github_factory"].orEmpty()
                                     verifiedProviderKeysSnapshot.value = keysToSave.toMap()
                                     verifiedLinkedAccountsSnapshot.value = linkedAccounts.toMap()
                                     showSettings = false
@@ -8559,7 +9023,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             keyboardController?.hide()
                             val chosenProviderId = ProviderCatalog.byId(selectedProvider).id
                             selectedProvider = chosenProviderId
-                            val keysToSave = providerKeys
+                            val keysToSave = providerKeysWithFactoryDraft()
                             val settingsSaved = onSaveSettings(
                                 chosenProviderId,
                                 keysToSave,
@@ -8580,6 +9044,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             )
                             if (settingsSaved) {
                                 providerKeys = keysToSave
+                                ghFactoryToken = keysToSave["github_factory"].orEmpty()
                                 verifiedProviderKeysSnapshot.value = keysToSave.toMap()
                                 verifiedLinkedAccountsSnapshot.value = linkedAccounts.toMap()
                                 android.widget.Toast.makeText(
@@ -8612,6 +9077,11 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             onClick = {
                                 try {
                                     val reloaded = onReloadCredentialVault()
+                                    // Keep the separate App Factory field draft when it differs from
+                                    // the last authenticated provider snapshot. A failed save can leave
+                                    // that explicit edit outside providerKeys.
+                                    val factoryTokenDraftWasEdited =
+                                        ghFactoryToken != verifiedProviderKeysSnapshot.value["github_factory"].orEmpty()
                                     // Publish each independently authenticated domain even if the other
                                     // domain remains unreadable. A global health gate here would discard
                                     // the successful map after its per-domain write barrier is cleared.
@@ -8625,6 +9095,9 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         )
                                         verifiedProviderKeysSnapshot.value = reloaded.first.toMap()
                                         providerKeys = mergedProviderDraft
+                                        if (!factoryTokenDraftWasEdited) {
+                                            ghFactoryToken = providerKeys["github_factory"].orEmpty()
+                                        }
                                     }
                                     if (linkedReadable) {
                                         val mergedLinkedDraft = com.aetherai.app.data.CredentialDraftMergePolicy.merge(
@@ -8716,6 +9189,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     localAcceleratorId = localAcceleratorIdState,
                                     importedLocalModels = importedLocalModelsState,
                                     localEngineStatus = localEngineStatusState,
+                                    localFallbackEnabled = localFallbackEnabledState,
                                     showLocalAiAdvantagesDialog = showLocalAiAdvantagesDialogState,
                                     showLocalModelGuideDialog = showLocalModelGuideDialogState,
                                     showVaultBackupDialog = showVaultBackupDialogState,
@@ -8904,13 +9378,13 @@ exportTarget?.let { (chatTitle, chatMessages) ->
             title = {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     NousLogoMark(size = 24.dp)
-                    Text("Start NOUS Without API Keys", color = OnInk, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                    Text("Set Up or Restore API Keys", color = OnInk, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                 }
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
-                        "NOUS is designed to start without user-entered AI keys. It checks whether Android-managed on-device AI is available; if not, you can optionally install a local model or configure a provider later. Paid providers remain disabled unless you explicitly approve them. Restore an existing NOUS backup if you already have one.",
+                        "No API keys are loaded in this install yet. Restore an existing NOUS System Backup file in one tap, or open Settings to add your Pollinations / Gemini / OpenAI keys.",
                         color = Muted,
                         fontSize = 13.sp,
                         lineHeight = 18.sp
@@ -8937,7 +9411,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(10.dp)
                     ) {
-                        Text("Configure Optional Providers", color = Cyan, fontSize = 13.sp)
+                        Text("Enter New API Key in Settings", color = Cyan, fontSize = 13.sp)
                     }
                 }
             },
@@ -8945,7 +9419,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                 TextButton(onClick = {
                     SecureKeyVault.setFirstLaunchRestorePromptDismissed(prefs, true)
                     showFirstLaunchKeyPrompt = false
-                }) { Text("Start without API keys", color = Muted) }
+                }) { Text("Use Keyless Free Mode", color = Muted) }
             }
         )
     }
@@ -9255,6 +9729,12 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         verifiedProviderKeysSnapshot.value = mergedKeys.toMap()
                                         verifiedLinkedAccountsSnapshot.value = mergedLinked.toMap()
                                     }
+                                    // The App Factory has a separate in-memory token draft. Publish the
+                                    // imported value only after the durable restore commit, so a later
+                                    // rollback can never leave an uncommitted token active in this session.
+                                    if (restoreCredentialsSelected) {
+                                        ghFactoryToken = mergedKeys["github_factory"].orEmpty()
+                                    }
                                     vaultPendingRestoreJson = null
                                     vaultPassphrase = ""
                                     markRestorePromptHandled()
@@ -9356,6 +9836,196 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                     showVaultBackupDialog = false
                     vaultPendingRestoreJson = null
                 }) { Text("Done", color = Cyan) }
+            }
+        )
+    }
+
+    if (showAppFactoryDialog) {
+        val latestAssistantMsg = remember { derivedStateOf { messages.lastOrNull { !it.fromUser }?.text.orEmpty() } }.value
+        val parsedBundle = remember(latestAssistantMsg) {
+            GitHubAppBuilder.parseAppBundle(latestAssistantMsg)
+        }
+        AlertDialog(
+            onDismissRequest = { if (!appFactoryBusy) showAppFactoryDialog = false },
+            containerColor = NousPalette.MidnightPearlDark,
+            title = {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    NousLogoMark(size = 26.dp)
+                    Text("GitHub App Factory", color = OnInk, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                }
+            },
+            text = {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        "Build separate standalone Android APKs in your own GitHub repo (`apps/<app-name>/`) via GitHub Actions without modifying NOUS.",
+                        color = Muted,
+                        fontSize = 12.sp
+                    )
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Column(Modifier.weight(1f)) {
+                            Text("App Factory Prompt Mode", color = OnInk, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                            Text("Format replies as full multi-file Android projects", color = Muted, fontSize = 11.sp)
+                        }
+                        Switch(checked = appFactoryMode, onCheckedChange = { appFactoryMode = it })
+                    }
+                    OutlinedTextField(
+                        value = ghFactoryRepo,
+                        onValueChange = { ghFactoryRepo = it },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("GitHub Repo (owner/repo)") }
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(
+                            value = ghFactoryBranch,
+                            onValueChange = { ghFactoryBranch = it },
+                            singleLine = true,
+                            modifier = Modifier.weight(1f),
+                            label = { Text("Branch") }
+                        )
+                        OutlinedTextField(
+                            value = ghFactoryWorkflow,
+                            onValueChange = { ghFactoryWorkflow = it },
+                            singleLine = true,
+                            modifier = Modifier.weight(1.4f),
+                            label = { Text("Workflow file") }
+                        )
+                    }
+                    OutlinedTextField(
+                        value = ghFactoryToken,
+                        onValueChange = { ghFactoryToken = it },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("Fine-grained GitHub Token") }
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(
+                            onClick = {
+                                prefs.edit()
+                                    .putString("gh_factory_repo", ghFactoryRepo.trim())
+                                    .putString("gh_factory_branch", ghFactoryBranch.trim().ifBlank { "main" })
+                                    .putString("gh_factory_workflow", ghFactoryWorkflow.trim().ifBlank { "build-app.yml" })
+                                    .apply()
+                                val updatedKeys = if (ghFactoryToken.isBlank()) {
+                                    providerKeys - "github_factory"
+                                } else {
+                                    providerKeys + ("github_factory" to ghFactoryToken.trim())
+                                }
+                                runCatching {
+                                    SecureKeyVault.saveProviderKeys(
+                                        context, prefs, updatedKeys,
+                                        startupReadFailureActive = !isProviderKeysVaultReadable()
+                                    )
+                                    providerKeys = updatedKeys
+                                    verifiedProviderKeysSnapshot.value = updatedKeys.toMap()
+                                    appFactoryStatus = "Saved GitHub App Factory settings."
+                                }.onFailure { err ->
+                                    appFactoryStatus = err.message ?: "Encryption unavailable; token not saved."
+                                }
+                            },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text("Save Config", fontSize = 12.sp)
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                copyText(GitHubAppBuilder.starterFactoryWorkflowYaml())
+                                appFactoryStatus = "Copied .github/workflows/build-app.yml to clipboard."
+                            },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text("Copy Workflow YAML", fontSize = 12.sp)
+                        }
+                    }
+
+                    if (parsedBundle != null) {
+                        Text(
+                            "Detected generated project: ${parsedBundle.appSlug} (${parsedBundle.files.size} files)",
+                            color = Cyan,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Button(
+                            enabled = !appFactoryBusy,
+                            onClick = {
+                                appFactoryBusy = true
+                                appFactoryStatus = "Pushing ${parsedBundle.files.size} files to GitHub and triggering APK build…"
+                                scope.launch {
+                                    runCatching {
+                                        GitHubAppBuilder.pushBundleAndTriggerBuild(
+                                            ownerRepo = ghFactoryRepo,
+                                            branch = ghFactoryBranch,
+                                            githubToken = ghFactoryToken,
+                                            bundle = parsedBundle,
+                                            workflowFileName = ghFactoryWorkflow
+                                        )
+                                    }.onSuccess { res ->
+                                        appFactoryStatus = res.summary
+                                    }.onFailure { err ->
+                                        appFactoryStatus = err.message ?: "Failed to push project to GitHub."
+                                    }
+                                    appFactoryBusy = false
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(if (appFactoryBusy) "Building on GitHub…" else "Push & Build APK on GitHub")
+                        }
+                    } else {
+                        Text(
+                            "Turn on App Factory Prompt Mode, then ask in Chat (e.g. \"Build me a weather lookup Android app\") to generate a pushable project bundle.",
+                            color = Muted,
+                            fontSize = 11.sp
+                        )
+                    }
+
+                    OutlinedButton(
+                        enabled = !appFactoryBusy && ghFactoryRepo.isNotBlank() && ghFactoryToken.isNotBlank(),
+                        onClick = {
+                            appFactoryBusy = true
+                            scope.launch {
+                                runCatching {
+                                    GitHubAppBuilder.fetchLatestRunStatus(ghFactoryRepo, ghFactoryToken)
+                                }.onSuccess { status ->
+                                    appFactoryStatus = status
+                                }.onFailure { err ->
+                                    appFactoryStatus = err.message ?: "Could not check GitHub Actions runs."
+                                }
+                                appFactoryBusy = false
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Check Latest GitHub APK Runs", fontSize = 12.sp)
+                    }
+
+                    appFactoryStatus?.let { st ->
+                        Text(st, color = Cyan, fontSize = 12.sp)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !appFactoryBusy,
+                    onClick = {
+                        appFactoryMode = true
+                        showAppFactoryDialog = false
+                        navigateToTab("Chat")
+                        if (draft.isBlank()) {
+                            draft = "Build me a standalone Android app that looks up live weather by city or GPS."
+                        }
+                    }
+                ) {
+                    Text("Start Building in Chat", color = Cyan)
+                }
+            },
+            dismissButton = {
+                TextButton(enabled = !appFactoryBusy, onClick = { showAppFactoryDialog = false }) {
+                    Text("Close", color = Muted)
+                }
             }
         )
     }
@@ -9718,11 +10388,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
     }
 
     if (showLocalModelGuideDialog) {
-        var showStarterDownloadConfirm by remember { mutableStateOf(false) }
         val hwReport = remember { LocalDeviceProvider.inspectHardware(context) }
-        val recommendedSpec = remember(hwReport.totalRamMb) {
-            LocalDeviceProvider.recommendedTierForDevice(hwReport.totalRamMb)
-        }
         val freeStorageBytes = remember {
             runCatching { android.os.StatFs(context.filesDir.absolutePath).availableBytes }.getOrDefault(0L)
         }
@@ -9767,7 +10433,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                         Text("Chipset: ${hwReport.socSummary}", color = OnInk, fontSize = 12.sp)
                         Text("RAM: ${hwReport.availableRamMb} MB free / ${hwReport.totalRamMb} MB total", color = OnInk, fontSize = 12.sp)
                         Text("Free App Storage: ${LocalDeviceProvider.formatByteSize(freeStorageBytes)}", color = OnInk, fontSize = 12.sp)
-                        Text("Best Fit Tier: ${recommendedSpec.name} (${recommendedSpec.approxSizeLabel})", color = Cyan, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Verified Starter: Qwen3 0.6B INT4 · 347 MB", color = Cyan, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
 
                     Text(
@@ -9816,43 +10482,47 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                         )
                     }
 
-                    Text("Supported Model Sizes & RAM Requirements", color = OnInk, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-
-                    LocalDeviceProvider.recommendedCatalog.forEach { tier ->
-                        val isRecommended = tier.id == recommendedSpec.id
+                    Text("Available Model Downloads", color = OnInk, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    LocalDeviceProvider.recommendedCatalog.filter { it.downloadUrl != null }.forEach { tier ->
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(
-                                    if (isRecommended) LocalNousUi.current.highlightColor else Ink,
-                                    RoundedCornerShape(10.dp)
-                                )
+                                .background(Ink, RoundedCornerShape(10.dp))
                                 .padding(10.dp),
-                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            Row(
+                            Text(
+                                if (tier.id == "qwen2.5-1.5b") "${tier.name} · Recommended larger option" else tier.name,
+                                color = if (tier.id == "qwen2.5-1.5b") Cyan else OnInk,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                "${tier.approxSizeLabel} · Minimum RAM: ${tier.minTotalRamGb} GB+",
+                                color = OnInk,
+                                fontSize = 11.sp
+                            )
+                            Text(tier.capabilities, color = Muted, fontSize = 11.sp)
+                            OutlinedButton(
+                                onClick = {
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(tier.downloadUrl)))
+                                },
                                 modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 5.dp)
                             ) {
-                                Text(
-                                    text = if (isRecommended) "${tier.name} ★ Recommended" else tier.name,
-                                    color = if (isRecommended) Cyan else OnInk,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                Text(
-                                    text = tier.approxSizeLabel,
-                                    color = Cyan,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
+                                Text("Download ${tier.name}", color = Cyan, fontSize = 11.sp)
                             }
-                            Text("Min RAM: ${tier.minTotalRamGb} GB+ · ${tier.capabilities}", color = OnInk, fontSize = 11.sp)
-                            Text("Ideal for: ${tier.bestFor}", color = Muted, fontSize = 11.sp)
+                            tier.downloadNote?.let { note ->
+                                Text(note, color = Muted, fontSize = 10.sp, lineHeight = 14.sp)
+                            }
                         }
                     }
+                    Text(
+                        "Downloads open the model host in your browser. After the .litertlm file finishes downloading, return to NOUS and tap Import an existing model. Import checks available storage and model-file constraints; a successful download alone does not guarantee that a model will initialize on this phone.",
+                        color = Muted,
+                        fontSize = 11.sp,
+                        lineHeight = 15.sp
+                    )
 
                     Text(
                         "2 Important Rules Before Installing:\n• Temporary 2× Disk Space: Importing copies your download into NOUS's private vault—delete the copy in Downloads afterward to free space.\n• 30% RAM Rule: Keep model size under ~30% of total phone RAM so Android keeps the app responsive.",
@@ -9906,8 +10576,13 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                 }
             }
         )
-        if (showStarterDownloadConfirm) {
+        if (showStarterDownloadConfirm && !guestMode && ownerDataGate.canAccessOwnerData()) {
             fun startStarterDownload(allowMetered: Boolean) {
+                if (guestMode || !ownerDataGate.canAccessOwnerData()) {
+                    starterDownloadStatus = "Unlock owner mode before setting up a persistent local model."
+                    showStarterDownloadConfirm = false
+                    return
+                }
                 if (!allowMetered && !LocalDeviceProvider.hasUnmeteredNetwork(context)) {
                     starterDownloadStatus = "No Wi-Fi/unmetered connection detected. Connect to Wi-Fi or explicitly choose Use mobile data (347 MB)."
                     return
@@ -9928,17 +10603,108 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             localEngineStatus =
                                 "Downloading local model: ${LocalDeviceProvider.formatByteSize(downloaded)} of ${LocalDeviceProvider.formatByteSize(total)}"
                         }.onSuccess { info ->
-                            localModelPath = info.absolutePath
-                            localFallbackEnabled = true
-                            selectedProvider = "local_device"
-                            prefs.edit()
-                                .putString("local_model_path", info.absolutePath)
-                                .putBoolean("local_ai_fallback_enabled", true)
-                                .putString("provider", "local_device")
-                                .apply()
-                            importedLocalModels = LocalDeviceProvider.listImportedModels(context)
-                            localEngineStatus = "Ready: ${info.name} (${info.sizeFormatted}) · SHA-256 verified"
-                            starterDownloadStatus = "Ready: ${info.name} installed and verified."
+                            // Guest sessions may use chat but cannot activate persistent owner models.
+                            if (guestMode || !ownerDataGate.canAccessOwnerData()) {
+                                // Roll back only a newly promoted pending candidate. A reused
+                                // accepted model must remain accepted if this recheck loses owner access.
+                                kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                                    val unloaded = runCatching { LocalEngineHolder.unloadAndWait(info.absolutePath) }.isSuccess
+                                    if (unloaded && !info.reusedAcceptedModel) LocalDeviceProvider.rejectModelActivationAndRestorePrevious(java.io.File(info.absolutePath))
+                                }
+                                importedLocalModels = LocalDeviceProvider.listImportedModels(context)
+                                starterDownloadStatus = if (info.reusedAcceptedModel) {
+                                    "Existing accepted model retained; owner access ended before the runtime recheck."
+                                } else {
+                                    "Download completed, but owner access ended before activation. The model was not enabled."
+                                }
+                                localEngineStatus = starterDownloadStatus.orEmpty()
+                                return@onSuccess
+                            }
+                            // Verify the actual Full LiteRT-LM runtime before making this model
+                            // eligible for routing. A verified file alone is not an inference-ready model.
+                            try {
+                                localEngineStatus = "Download verified — initializing and testing local inference…"
+                                val acceleratorMode = LocalAcceleratorMode.fromId(localAcceleratorId)
+                                val session = com.aetherai.app.data.LocalModelPathCoordinator.withModelUse("single-native-engine") {
+                                    LocalEngineHolder.getOrInitialize(
+                                        context,
+                                        info.absolutePath,
+                                        acceleratorMode
+                                    )
+                                }
+                                // Engine.initialize() alone does not prove that a Conversation
+                                // can answer. Run one short, local-only smoke prompt before enabling
+                                // this artifact as a route for the owner's real questions.
+                                val smokeProvider = LocalDeviceProvider(
+                                    context,
+                                    modelPathProvider = { info.absolutePath },
+                                    acceleratorModeProvider = { acceleratorMode },
+                                    allowPendingCandidateActivation = !info.reusedAcceptedModel
+                                )
+                                val smokeReply = smokeProvider.generateReply(
+                                    history = listOf(ChatMessage(text = "Reply with exactly OK.", fromUser = true)),
+                                    apiKey = "",
+                                    model = "auto-local",
+                                    options = ChatOptions()
+                                )
+                                check(smokeReply.isNotBlank()) { "Local model returned an empty smoke-test response." }
+                                if (guestMode || !ownerDataGate.canAccessOwnerData()) {
+                                    kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                                        val unloaded = runCatching { LocalEngineHolder.unloadAndWait(info.absolutePath) }.isSuccess
+                                        if (unloaded && !info.reusedAcceptedModel) LocalDeviceProvider.rejectModelActivationAndRestorePrevious(java.io.File(info.absolutePath))
+                                    }
+                                    starterDownloadStatus = if (info.reusedAcceptedModel) {
+                                        "Existing accepted model retained; owner access ended before activation recheck."
+                                    } else {
+                                        "Owner access ended before activation. The downloaded model was not enabled."
+                                    }
+                                    localEngineStatus = starterDownloadStatus.orEmpty()
+                                    return@onSuccess
+                                }
+                                check(LocalDeviceProvider.markModelActivationAccepted(java.io.File(info.absolutePath))) {
+                                    "The activated model could not be recorded as accepted."
+                                }
+                                localModelPath = info.absolutePath
+                                localFallbackEnabled = true
+                                prefs.edit()
+                                    .putString("local_model_path", info.absolutePath)
+                                    .putBoolean("local_ai_fallback_enabled", true)
+                                    .putBoolean(KeylessSetupPromptPolicy.FULL_SETUP_PROMPT_SEEN_KEY, true)
+                                    .apply()
+                                showLocalAiSetupPromptDialog = false
+                                importedLocalModels = LocalDeviceProvider.listImportedModels(context)
+                                localEngineStatus = "Runtime ready: ${info.name} · ${session.activeBackendLabel} · automatically enabled as local fallback."
+                                starterDownloadStatus = "Ready: ${info.name} verified and runtime-initialized. NOUS can route to it automatically."
+                            } catch (activationFailure: CancellationException) {
+                                // A downloaded candidate that never passed smoke inference must
+                                // not be rediscovered as an accepted model after restart.
+                                kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                                    val unloaded = runCatching { LocalEngineHolder.unloadAndWait(info.absolutePath) }.isSuccess
+                                    if (unloaded && !info.reusedAcceptedModel) LocalDeviceProvider.rejectModelActivationAndRestorePrevious(java.io.File(info.absolutePath))
+                                }
+                                importedLocalModels = LocalDeviceProvider.listImportedModels(context)
+                                throw activationFailure
+                            } catch (activationFailure: Exception) {
+                                // A failed smoke inference must remain outside model inventory
+                                // and all automatic path resolution, not merely unload from RAM.
+                                kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                                    val unloaded = runCatching { LocalEngineHolder.unloadAndWait(info.absolutePath) }.isSuccess
+                                    if (unloaded && !info.reusedAcceptedModel) LocalDeviceProvider.rejectModelActivationAndRestorePrevious(java.io.File(info.absolutePath))
+                                }
+                                importedLocalModels = LocalDeviceProvider.listImportedModels(context)
+                                val failureReason = activationFailure.message ?: "unsupported runtime"
+                                localEngineStatus = if (info.reusedAcceptedModel) {
+                                    "Existing accepted model retained, but its runtime recheck failed: $failureReason."
+                                } else {
+                                    "Download verified, but this device could not initialize the model: $failureReason. It was not activated."
+                                }
+                                starterDownloadStatus = if (info.reusedAcceptedModel) {
+                                    "Existing model retained; runtime recheck failed."
+                                } else {
+                                    "File verified; inference runtime unavailable. No model activation was claimed."
+                                }
+                                error = localEngineStatus
+                            }
                         }.onFailure { failure ->
                             starterDownloadStatus = failure.message ?: "Starter model download failed."
                             localEngineStatus = "Model download failed: ${starterDownloadStatus}"
@@ -9988,10 +10754,56 @@ exportTarget?.let { (chatTitle, chatMessages) ->
         }
     }
 
-    if (showLocalAiSetupPromptDialog) {
+    // Keep a visible cancel/progress surface after the model guide is closed.
+    // The download job remains owned by the Activity composition until it finishes or is cancelled.
+    if (starterDownloadBusy && !showLocalModelGuideDialog) {
+        AlertDialog(
+            onDismissRequest = {},
+            containerColor = Panel,
+            title = { Text("Starter model download in progress", color = Cyan, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "${LocalDeviceProvider.formatByteSize(starterDownloadProgressBytes)} of 347 MB",
+                        color = OnInk,
+                        fontSize = 12.sp
+                    )
+                    LinearProgressIndicator(
+                        progress = { (starterDownloadProgressBytes.toFloat() / LocalDeviceProvider.STARTER_MODEL_SIZE_BYTES.toFloat()).coerceIn(0f, 1f) },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Text(
+                        "The verified download continues while NOUS remains open. You can reopen the Local Model Guide to see details.",
+                        color = Muted,
+                        fontSize = 11.sp
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { starterDownloadJob?.cancel() }) {
+                    Text("Cancel download", color = Color(0xFFFBBF24))
+                }
+            }
+        )
+    }
+
+    if (showLocalAiSetupPromptDialog && !guestMode && ownerDataGate.canAccessOwnerData()) {
+        fun markLocalSetupPromptHandled(): Boolean {
+            if (guestMode || !ownerDataGate.canAccessOwnerData()) {
+                showLocalAiSetupPromptDialog = false
+                error = "Unlock owner mode before changing local model setup."
+                return false
+            }
+            prefs.edit().putBoolean(KeylessSetupPromptPolicy.FULL_SETUP_PROMPT_SEEN_KEY, true).apply()
+            showLocalAiSetupPromptDialog = false
+            return true
+        }
         val hwReport = remember { LocalDeviceProvider.inspectHardware(context) }
         AlertDialog(
-            onDismissRequest = { showLocalAiSetupPromptDialog = false },
+            onDismissRequest = {
+                if (markLocalSetupPromptHandled()) showSettings = true
+                else showLocalAiSetupPromptDialog = false
+            },
             containerColor = Panel,
             title = {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -10005,7 +10817,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
-                        "Android's built-in Gemini Nano isn't available on every device. If this phone can't use it and no local model is installed, the verified Qwen3 starter can provide keyless on-device chat. The optional download is 347 MB, Wi-Fi-first, and needs no API key or model-hosting account.",
+                        "NOUS checked your storage and didn't find a local .litertlm model file yet, so On-Device NPU/GPU mode couldn't be turned on automatically.",
                         color = Muted,
                         fontSize = 13.sp,
                         lineHeight = 18.sp
@@ -10016,57 +10828,53 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                         fontSize = 12.sp
                     )
                     Text(
-                        "You can import a quantized .litertlm model file (such as Gemma 3 1B, Gemma 4 E2B, or Qwen 3 0.6B) to run AI directly on your phone's NPU/GPU, or read why it's useful first.",
+                        "Start with the free 347 MB Qwen3 starter model (no API key or account), or import a model you already have. After download, NOUS verifies the file and initializes the local runtime before enabling it as an automatic route. If initialization fails, NOUS leaves it inactive and explains why.",
                         color = OnInk,
                         fontSize = 12.sp,
                         lineHeight = 17.sp
                     )
                     Button(
+                        enabled = LocalEngineHolder.isAvailable,
                         onClick = {
+                            // Choosing download is not successful setup or dismissal. Keep the
+                            // first-run prompt eligible until activation succeeds or the owner
+                            // explicitly chooses another path.
+                            showLocalAiSetupPromptDialog = false
+                            showLocalModelGuideDialog = true
+                            showStarterDownloadConfirm = true
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("Download Starter Model · 347 MB", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            // A picker launch/cancel is not proof that a usable model was added.
                             showLocalAiSetupPromptDialog = false
                             importLocalModelLauncher.launch(arrayOf("*/*"))
                         },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(10.dp)
                     ) {
-                        Text("Import .litertlm Model File Now", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Import an Existing .litertlm Model", color = Cyan, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     }
-                    OutlinedButton(
+                    TextButton(
                         onClick = {
                             showLocalAiSetupPromptDialog = false
                             showLocalModelGuideDialog = true
                         },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(10.dp)
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Download Keyless Starter · 347 MB", color = Cyan, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                    }
-                    OutlinedButton(
-                        onClick = {
-                            showLocalAiSetupPromptDialog = false
-                            showLocalAiAdvantagesDialog = true
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Text("See Advantages of On-Device NPU / GPU AI", color = OnInk, fontSize = 13.sp)
-                    }
-                    OutlinedButton(
-                        onClick = {
-                            showLocalAiSetupPromptDialog = false
-                            selectedProvider = "local_device"
-                            showSettings = true
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Text("Adjust Local AI Settings", color = OnInk, fontSize = 13.sp)
+                        Text("Model sizes and device requirements", color = Muted, fontSize = 12.sp)
                     }
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showLocalAiSetupPromptDialog = false }) {
-                    Text("Not Now", color = Muted)
+                TextButton(onClick = {
+                    if (markLocalSetupPromptHandled()) showSettings = true
+                }) {
+                    Text("Choose Provider", color = Muted)
                 }
             }
         )
@@ -10378,7 +11186,7 @@ private fun GuestSessionTopBar(remainingSeconds: Long, onEnd: () -> Unit) {
         Modifier.fillMaxWidth().background(LocalNousUi.current.bgColor).padding(horizontal = 14.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        NousAetherSigil(size = 32.dp, accent = LocalNousUi.current.accentColor, secondary = LocalNousUi.current.primaryColor, animated = false)
+        NousLogoMark(size = 32.dp)
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text("Temporary Guest Session", color = OnInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
@@ -10390,63 +11198,189 @@ private fun GuestSessionTopBar(remainingSeconds: Long, onEnd: () -> Unit) {
 }
 
 @Composable
-private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,onNewChat:()->Unit,onHistory:()->Unit,onNavigateTab:(String)->Unit,onSettings:()->Unit,onCopyChat:()->Unit,onExport:()->Unit,onLock:()->Unit={},onGrantGuest:()->Unit={},onToggleExpand:()->Unit) {
-    val ui = LocalNousUi.current
-    var menu by remember { mutableStateOf(false) }
-    val barShape = RoundedCornerShape(22.dp)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(
-                Brush.verticalGradient(
-                    listOf(ui.panelColor.copy(alpha = 0.98f), ui.bgColor, ui.bgColor)
-                ),
-                barShape
-            )
-            .border(
-                1.dp,
-                Brush.horizontalGradient(
-                    listOf(ui.accentColor.copy(alpha = 0.12f), ui.primaryColor.copy(alpha = 0.34f), ui.accentColor.copy(alpha = 0.12f))
-                ),
-                barShape
-            )
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        // The identity mark stands on its own: no rotating halo, enclosing ring or particles.
-        NousAetherSigil(size = 36.dp, accent = ui.accentColor, secondary = ui.primaryColor, animated = false)
-        Spacer(Modifier.width(11.dp))
-        Column(Modifier.weight(1f)) {
-            Text("NOUS", color = ui.textPrimary, fontWeight = FontWeight.Bold, fontSize = 17.sp, letterSpacing = 1.0.sp)
-            Text("Your assistant", color = ui.textMuted, fontSize = 11.sp, maxLines = 1)
-        }
-        IconButton(
-            onClick = { menu = true },
-            modifier = Modifier.size(48.dp).semantics { contentDescription = "More options" }
+private fun NousBusyMark() {
+    val shouldAnimate = com.aetherai.app.data.BusyMarkMotionPolicy.shouldAnimate(
+        isActive = true,
+        systemAnimationsEnabled = ValueAnimator.areAnimatorsEnabled()
+    )
+    if (shouldAnimate) {
+        val transition = rememberInfiniteTransition(label = "nous-busy-mark")
+        val alpha by transition.animateFloat(
+            initialValue = 0.62f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 950),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "nous-busy-mark-alpha"
+        )
+        Box(
+            modifier = Modifier
+                .size(22.dp)
+                .graphicsLayer { this.alpha = alpha }
+                .semantics { contentDescription = "NOUS is working" },
+            contentAlignment = Alignment.Center
         ) {
-            NousOriginalGlyph(type = NousOriginalGlyphType.MORE, tint = ui.textPrimary, size = 22.dp)
+            NousLogoMark(size = 18.dp)
         }
-        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-            DropdownMenuItem(text = { Text("New chat") }, leadingIcon = { Icon(Icons.Default.Add, null) }, onClick = { menu = false; onNewChat() })
-            DropdownMenuItem(text = { Text("Conversation history") }, leadingIcon = { Icon(Icons.Default.History, null) }, onClick = { menu = false; onHistory() })
-            DropdownMenuItem(text = { Text("Explore") }, leadingIcon = { Icon(Icons.Default.Explore, null) }, onClick = { menu = false; onNavigateTab("Explore") })
-            DropdownMenuItem(text = { Text("Phone tools") }, leadingIcon = { Icon(Icons.Default.Build, null) }, onClick = { menu = false; onNavigateTab("Tools") })
-            DropdownMenuItem(text = { Text(if (isExpanded) "Exit full screen" else "Full-screen chat") }, leadingIcon = { Icon(Icons.Default.Fullscreen, null) }, onClick = { menu = false; onToggleExpand() })
-            if (hasMessages) {
-                DropdownMenuItem(text = { Text("Copy conversation") }, leadingIcon = { Icon(Icons.Default.ContentCopy, null) }, onClick = { menu = false; onCopyChat() })
-                DropdownMenuItem(text = { Text("Export conversation") }, leadingIcon = { Icon(Icons.Default.FileDownload, null) }, onClick = { menu = false; onExport() })
-            }
-            HorizontalDivider()
-            DropdownMenuItem(text = { Text("Settings & models") }, leadingIcon = { Icon(Icons.Default.Tune, null) }, onClick = { menu = false; onSettings() })
-            DropdownMenuItem(text = { Text("Grant temporary guest access") }, leadingIcon = { Icon(Icons.Default.PersonAdd, null) }, onClick = { menu = false; onGrantGuest() })
-            DropdownMenuItem(text = { Text("Lock NOUS") }, leadingIcon = { Icon(Icons.Default.Lock, null) }, onClick = { menu = false; onLock() })
+    } else {
+        Box(
+            modifier = Modifier
+                .size(22.dp)
+                .semantics { contentDescription = "NOUS is working" },
+            contentAlignment = Alignment.Center
+        ) {
+            NousLogoMark(size = 18.dp)
         }
     }
-    HorizontalDivider(color = ui.borderColor.copy(alpha = 0.65f))
+}
+
+@Composable
+private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,routingMode:String="auto",onSelectRoutingMode:(String)->Unit={},responseTextScale:Float=1f,onSetResponseTextScale:(Float)->Unit={},onNewChat:()->Unit,onHistory:()->Unit,onNavigateTab:(String)->Unit,onSettings:()->Unit,onCopyChat:()->Unit,onExport:()->Unit,onLock:()->Unit={},onGrantGuest:()->Unit={},onToggleExpand:()->Unit) {
+    val ui = LocalNousUi.current
+    var menu by remember { mutableStateOf(false) }
+    var showRoutingOptions by remember { mutableStateOf(false) }
+    var showTextSizeOptions by remember { mutableStateOf(false) }
+    fun closeMenu() {
+        menu = false
+        showRoutingOptions = false
+        showTextSizeOptions = false
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(ui.bgColor)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 22.dp, end = 12.dp, top = 14.dp, bottom = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    "NOUS",
+                    color = ui.accentColor,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 10.sp,
+                    letterSpacing = 2.6.sp
+                )
+                Text(
+                    title.ifBlank { "New conversation" },
+                    color = ui.textPrimary,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 17.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            IconButton(
+                onClick = { menu = true },
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .background(ui.panelColor.copy(alpha = 0.72f))
+                    .border(1.dp, ui.borderColor.copy(alpha = 0.72f), CircleShape)
+            ) {
+                Icon(Icons.Default.MoreHoriz, contentDescription = "More conversation options", tint = ui.textPrimary)
+            }
+            DropdownMenu(
+                expanded = menu,
+                onDismissRequest = { closeMenu() }
+            ) {
+                DropdownMenuItem(text = { Text("New chat") }, leadingIcon = { Icon(Icons.Default.Add, null) }, onClick = { closeMenu(); onNewChat() })
+                DropdownMenuItem(text = { Text("Conversation history") }, leadingIcon = { Icon(Icons.Default.History, null) }, onClick = { closeMenu(); onHistory() })
+                DropdownMenuItem(text = { Text("Explore") }, leadingIcon = { Icon(Icons.Default.Explore, null) }, onClick = { closeMenu(); onNavigateTab("Explore") })
+                DropdownMenuItem(text = { Text("Phone tools") }, leadingIcon = { Icon(Icons.Default.Build, null) }, onClick = { closeMenu(); onNavigateTab("Tools") })
+                DropdownMenuItem(text = { Text(if (isExpanded) "Exit full screen" else "Full-screen chat") }, leadingIcon = { Icon(Icons.Default.Fullscreen, null) }, onClick = { closeMenu(); onToggleExpand() })
+                val currentModeLabel = when (routingMode) {
+                    "free_only" -> "Free Only"
+                    "speed" -> "Fastest"
+                    "reasoning" -> "Reasoning"
+                    else -> "Smart"
+                }
+                DropdownMenuItem(
+                    text = { Text("Response mode · $currentModeLabel") },
+                    trailingIcon = { Icon(if (showRoutingOptions) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = if (showRoutingOptions) "Collapse response modes" else "Show response modes") },
+                    onClick = {
+                        showRoutingOptions = !showRoutingOptions
+                        showTextSizeOptions = false
+                    }
+                )
+                if (showRoutingOptions) {
+                    listOf(
+                        "auto" to "Smart",
+                        "free_only" to "Free Only",
+                        "speed" to "Fastest",
+                        "reasoning" to "Reasoning"
+                    ).forEach { (modeKey, modeLabel) ->
+                        DropdownMenuItem(
+                            text = { Text("    $modeLabel") },
+                            trailingIcon = {
+                                if (routingMode == modeKey) Icon(Icons.Default.Check, contentDescription = "Selected")
+                            },
+                            onClick = {
+                                menu = false
+                                showRoutingOptions = false
+                                onSelectRoutingMode(modeKey)
+                            }
+                        )
+                    }
+                }
+                DropdownMenuItem(
+                    text = { Text("Response text · ${(responseTextScale * 100).toInt()}%") },
+                    trailingIcon = { Icon(if (showTextSizeOptions) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = if (showTextSizeOptions) "Collapse text size controls" else "Show text size controls") },
+                    onClick = {
+                        showTextSizeOptions = !showTextSizeOptions
+                        showRoutingOptions = false
+                    }
+                )
+                if (showTextSizeOptions) {
+                    DropdownMenuItem(
+                        text = { Text("    Smaller text") },
+                        onClick = { closeMenu(); onSetResponseTextScale(responseTextScale / 1.12f) }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("    Larger text") },
+                        onClick = { closeMenu(); onSetResponseTextScale(responseTextScale * 1.12f) }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("    Reset to 100%") },
+                        enabled = responseTextScale != 1f,
+                        onClick = { closeMenu(); onSetResponseTextScale(1f) }
+                    )
+                }
+                if (hasMessages) {
+                    DropdownMenuItem(text = { Text("Copy conversation + source trace") }, leadingIcon = { Icon(Icons.Default.ContentCopy, null) }, onClick = { closeMenu(); onCopyChat() })
+                    DropdownMenuItem(text = { Text("Export conversation") }, leadingIcon = { Icon(Icons.Default.FileDownload, null) }, onClick = { closeMenu(); onExport() })
+                }
+                HorizontalDivider()
+                DropdownMenuItem(text = { Text("Settings & models") }, leadingIcon = { Icon(Icons.Default.Tune, null) }, onClick = { closeMenu(); onSettings() })
+                DropdownMenuItem(text = { Text("Grant temporary guest access") }, leadingIcon = { Icon(Icons.Default.PersonAdd, null) }, onClick = { closeMenu(); onGrantGuest() })
+                DropdownMenuItem(text = { Text("Lock NOUS") }, leadingIcon = { Icon(Icons.Default.Lock, null) }, onClick = { closeMenu(); onLock() })
+            }
+        }
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(
+                    Brush.horizontalGradient(
+                        listOf(
+                            Color.Transparent,
+                            ui.accentColor.copy(alpha = 0.32f),
+                            ui.primaryColor.copy(alpha = 0.24f),
+                            Color.Transparent
+                        )
+                    )
+                )
+        )
+    }
 }
 
 @Composable
 private fun Header(
+    title: String,
     onSettings: () -> Unit,
     canExport: Boolean = false,
     onExport: () -> Unit = {},
@@ -10457,47 +11391,87 @@ private fun Header(
     onToggleExpand: () -> Unit = {}
 ) {
     val ui = LocalNousUi.current
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .background(ui.bgColor)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
+    var menuExpanded by remember { mutableStateOf(false) }
+    Column(
+        modifier = Modifier.fillMaxWidth().background(ui.bgColor)
     ) {
-        NousAetherSigil(size = 38.dp, accent = ui.accentColor, secondary = ui.primaryColor, animated = false)
-        Spacer(Modifier.width(12.dp))
-        Text(
-            "NOUS",
-            color = OnInk,
-            fontWeight = FontWeight.ExtraBold,
-            fontSize = 18.sp,
-            letterSpacing = 1.2.sp,
-            modifier = Modifier.weight(1f)
-        )
-        if (showExpandToggle) {
-            IconButton(onClick = onToggleExpand) {
-                Icon(
-                    imageVector = if (isExpanded) Icons.Default.FullscreenExit else Icons.Default.Fullscreen,
-                    contentDescription = if (isExpanded) "Exit full-screen chat" else "Expand chat to full screen",
-                    tint = Cyan,
-                    modifier = Modifier.size(22.dp)
+        Row(
+            modifier = Modifier.fillMaxWidth()
+                .padding(start = 22.dp, end = 12.dp, top = 14.dp, bottom = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    "NOUS / WORKSPACE",
+                    color = ui.accentColor,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 9.sp,
+                    letterSpacing = 2.1.sp
+                )
+                Text(
+                    title.ifBlank { "Workspace" },
+                    color = ui.textPrimary,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 17.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            IconButton(
+                onClick = { menuExpanded = true },
+                modifier = Modifier.size(48.dp)
+                    .clip(CircleShape)
+                    .background(ui.panelColor.copy(alpha = 0.72f))
+                    .border(1.dp, ui.borderColor.copy(alpha = 0.72f), CircleShape)
+            ) {
+                Icon(Icons.Default.MoreHoriz, contentDescription = "More workspace options", tint = ui.textPrimary)
+            }
+            DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                if (showExpandToggle) {
+                    DropdownMenuItem(
+                        text = { Text(if (isExpanded) "Exit full screen" else "Full-screen view") },
+                        leadingIcon = { Icon(Icons.Default.Fullscreen, null) },
+                        onClick = { menuExpanded = false; onToggleExpand() }
+                    )
+                }
+                if (canExport) {
+                    DropdownMenuItem(
+                        text = { Text("Copy conversation + source trace") },
+                        leadingIcon = { Icon(Icons.Default.ContentCopy, null) },
+                        onClick = { menuExpanded = false; onCopyChat() }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Export conversation") },
+                        leadingIcon = { Icon(Icons.Default.FileDownload, null) },
+                        onClick = { menuExpanded = false; onExport() }
+                    )
+                    HorizontalDivider()
+                }
+                DropdownMenuItem(
+                    text = { Text("Settings & models") },
+                    leadingIcon = { Icon(Icons.Default.Tune, null) },
+                    onClick = { menuExpanded = false; onSettings() }
+                )
+                DropdownMenuItem(
+                    text = { Text("Lock NOUS") },
+                    leadingIcon = { Icon(Icons.Default.Lock, null) },
+                    onClick = { menuExpanded = false; onLock() }
                 )
             }
         }
-        if (canExport) {
-            IconButton(onClick = onCopyChat) {
-                NousCustomIcon(type = NousIconType.COPY, tint = Muted, size = 21.dp)
-            }
-            IconButton(onClick = onExport) {
-                NousCustomIcon(type = NousIconType.EXPORT, tint = Muted, size = 21.dp)
-            }
-        }
-        IconButton(onClick = onLock) { Icon(Icons.Default.Lock, contentDescription = "Lock NOUS", tint = Muted, modifier = Modifier.size(20.dp)) }
-        IconButton(onClick = onSettings) {
-            NousCustomIcon(type = NousIconType.TUNE, tint = Muted, size = 21.dp)
-        }
+        Box(
+            Modifier.fillMaxWidth().height(1.dp).background(
+                Brush.horizontalGradient(
+                    listOf(
+                        Color.Transparent,
+                        ui.accentColor.copy(alpha = 0.32f),
+                        ui.primaryColor.copy(alpha = 0.24f),
+                        Color.Transparent
+                    )
+                )
+            )
+        )
     }
-    HorizontalDivider(color = Color(0xFF202B43))
 }
 
 @Suppress("UNUSED_PARAMETER")
@@ -10513,33 +11487,73 @@ private fun WelcomeScreen(
 ) {
     val ui = LocalNousUi.current
     Column(
-        modifier = modifier.fillMaxWidth().fillMaxHeight()
+        modifier = modifier
+            .fillMaxWidth()
+            .fillMaxHeight()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp, vertical = 20.dp),
+            .padding(horizontal = 28.dp, vertical = 30.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        NousAetherSigil(
-            modifier = Modifier.semantics { contentDescription = "NOUS identity signal" },
-            size = 88.dp,
-            accent = ui.accentColor,
-            secondary = ui.primaryColor
-        )
-        Spacer(Modifier.height(18.dp))
+        Box(
+            modifier = Modifier.size(136.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(132.dp)
+                    .background(
+                        Brush.radialGradient(
+                            listOf(
+                                ui.accentColor.copy(alpha = 0.22f),
+                                ui.primaryColor.copy(alpha = 0.10f),
+                                Color.Transparent
+                            )
+                        ),
+                        CircleShape
+                    )
+            )
+            Box(
+                modifier = Modifier
+                    .size(96.dp)
+                    .clip(RoundedCornerShape(34.dp))
+                    .background(
+                        Brush.linearGradient(
+                            listOf(
+                                ui.panelColor.copy(alpha = 0.94f),
+                                ui.bgColor.copy(alpha = 0.86f)
+                            )
+                        )
+                    )
+                    .border(
+                        1.dp,
+                        Brush.linearGradient(
+                            listOf(ui.accentColor.copy(alpha = 0.42f), ui.primaryColor.copy(alpha = 0.28f))
+                        ),
+                        RoundedCornerShape(34.dp)
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                NousLogoMark(size = 68.dp)
+            }
+        }
+        Spacer(Modifier.height(24.dp))
         Text(
             "How can I help?",
             modifier = Modifier.semantics { heading() },
             color = ui.textPrimary,
-            fontSize = 29.sp,
+            fontSize = 30.sp,
             lineHeight = 36.sp,
             fontWeight = FontWeight.SemiBold,
+            letterSpacing = (-0.7).sp,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
         Spacer(Modifier.height(9.dp))
         Text(
-            "A little less noise. A lot more possibility.",
+            "Ask, create, plan, or get something done.",
             color = ui.textMuted,
             fontSize = 14.sp,
+            lineHeight = 20.sp,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
     }
@@ -10565,7 +11579,7 @@ private fun MessageBubble(
     onSaveCode: ((String, String) -> Unit)? = null,
     onOpenImage: ((androidx.compose.ui.graphics.ImageBitmap, String) -> Unit)? = null
 ) {
-    var showRouteDetails by rememberSaveable(message.id) { mutableStateOf(false) }
+    var routeDetailsExpanded by remember(message.id) { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (message.fromUser) Arrangement.End else Arrangement.Start) {
         val bubbleMod = Modifier.fillMaxWidth(if (message.fromUser) 0.90f else 1f).widthIn(max = 780.dp)
         val bubbleShape = RoundedCornerShape(if (message.fromUser) 22.dp else 18.dp)
@@ -10618,134 +11632,64 @@ private fun MessageBubble(
                             Text(
                                 text = badgeLabel,
                                 color = if (message.didFailOver) NousPalette.PearlSilver else NousPalette.SoftLavender,
-                                fontSize = 11.sp,
+                                fontSize = 10.sp,
                                 maxLines = 1
                             )
                         }
                     }
                 }
-                if (!message.fromUser && (
-                        message.routingModeLabel.isNotBlank() ||
-                            message.modelId.isNotBlank() ||
-                            message.providerName.isNotBlank() ||
-                            message.fallbackReason.isNotBlank() ||
-                            message.costCredits.isNotBlank() ||
-                            message.actualModelId.isNotBlank() ||
-                            message.actualProviderName.isNotBlank() ||
-                            message.promptTokens != null ||
-                            message.completionTokens != null ||
-                            message.totalTokens != null ||
-                            message.plannedRouteOrder.isNotBlank() ||
-                            message.routeExecutionTrace.isNotBlank()
-                    )) {
-                    if (message.routingModeLabel.isNotBlank()) {
+                if (!message.fromUser && message.routingModeLabel.isNotBlank()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable { routeDetailsExpanded = !routeDetailsExpanded }
+                            .padding(vertical = 5.dp, horizontal = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         Text(
-                            text = "Route: ${message.routingModeLabel}" +
-                                if (message.didFailOver) " · fallback used" else "",
-                            color = if (message.didFailOver) Color(0xFFFFC078) else Muted,
-                            fontSize = 11.sp
-                        )
-                    }
-                    // Keep provider/model provenance, usage and cost visible. Only verbose
-                    // route planning and attempt traces are progressively disclosed.
-                    val hasProviderExecutionMetadata =
-                        message.modelId.isNotBlank() ||
-                            message.providerName.isNotBlank() ||
-                            message.actualModelId.isNotBlank() ||
-                            message.actualProviderName.isNotBlank() ||
-                            message.promptTokens != null ||
-                            message.completionTokens != null ||
-                            message.totalTokens != null
-                    if (hasProviderExecutionMetadata) {
-                        Text(
-                            "Requested: ${message.modelId.ifBlank { "not reported" }} · Actual: ${message.actualModelId.ifBlank { "not reported" }} · Served by: ${com.aetherai.app.data.ProviderAttributionFormatter.actualServingProvider(message.actualProviderName)}",
-                            color = Cyan,
-                            fontSize = 11.sp,
-                            lineHeight = 15.sp
-                        )
-                        if (message.providerName.isNotBlank()) {
-                            Text(
-                                "Responding provider: ${message.providerName}",
-                                color = Muted,
-                                fontSize = 11.sp,
-                                lineHeight = 15.sp
-                            )
-                        }
-                    }
-                    val usage = listOfNotNull(
-                        message.promptTokens?.let { "in $it" },
-                        message.completionTokens?.let { "out $it" },
-                        message.totalTokens?.let { "total $it" }
-                    ).joinToString(" · ")
-                    if (usage.isNotBlank() || message.costCredits.isNotBlank()) {
-                        Text(
-                            "Usage: ${usage.ifBlank { "tokens not reported" }}${if (message.costCredits.isNotBlank()) " · Cost ${message.costCredits} credits" else ""}",
+                            if (routeDetailsExpanded) "Hide route details" else "Route details",
                             color = Muted,
-                            fontSize = 11.sp
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Medium
                         )
+                        Spacer(Modifier.width(7.dp))
+                        Text(
+                            if (message.didFailOver) "Fallback used" else "Route selected",
+                            color = if (message.didFailOver) Color(0xFFFFC078) else Muted.copy(alpha = 0.8f),
+                            fontSize = 10.sp
+                        )
+                        Spacer(Modifier.weight(1f))
+                        Icon(
+                            if (routeDetailsExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                            contentDescription = if (routeDetailsExpanded) "Hide route details" else "Show route details",
+                            tint = Muted,
+                            modifier = Modifier.size(17.dp)
+                        )
+                    }
+                    AnimatedVisibility(visible = routeDetailsExpanded) {
+                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(
+                        text = "Route: ${message.routingModeLabel} · ${message.eligibleRouteCount} routes eligible · ${if (message.didFailOver) "fallback used" else "first route succeeded"}",
+                        color = Muted,
+                        fontSize = 10.sp
+                    )
+                    if (message.plannedRouteOrder.isNotBlank()) {
+                        Text("Planned order: ${message.plannedRouteOrder}", color = Muted.copy(alpha = 0.82f), fontSize = 10.sp, maxLines = 2)
+                    }
+                    if (message.modelId.isNotBlank() && message.providerName.contains("OpenRouter", true)) {
+                        Text("Requested: ${message.modelId} · Actual: ${message.actualModelId.ifBlank { "not reported" }} · Served by: ${message.actualProviderName.ifBlank { "not reported" }}", color = Cyan, fontSize = 10.sp, lineHeight = 14.sp)
+                        val usage = listOfNotNull(message.promptTokens?.let { "in $it" }, message.completionTokens?.let { "out $it" }, message.totalTokens?.let { "total $it" }).joinToString(" · ")
+                        if (usage.isNotBlank() || message.costCredits.isNotBlank()) Text("Usage: ${usage.ifBlank { "tokens unavailable" }}${if(message.costCredits.isNotBlank()) " · Cost ${message.costCredits} credits" else " · cost not reported"}", color = Muted, fontSize = 10.sp)
+                    }
+                    if (message.routeExecutionTrace.isNotBlank()) {
+                        Text("Actual attempts:\n${message.routeExecutionTrace}", color = if (message.didFailOver) Color(0xFFFFC078) else Muted, fontSize = 10.sp, lineHeight = 14.sp, maxLines = 7)
+                        Text("Copy diagnostics",color=Cyan,fontSize=11.sp,fontWeight=FontWeight.SemiBold,
+                            modifier=Modifier.clickable{onCopyDiagnostics()}.padding(top=3.dp))
                     }
                     if (message.fallbackReason.isNotBlank()) {
-                        Text(
-                            "Fallback reason: ${message.fallbackReason}",
-                            color = Color(0xFFFFC078),
-                            fontSize = 11.sp,
-                            lineHeight = 15.sp,
-                            maxLines = 3
-                        )
+                        Text("Fallback reason: ${message.fallbackReason}", color = Color(0xFFFFC078), fontSize = 10.sp, lineHeight = 14.sp, maxLines = 3)
                     }
-                    val hasExpandableRouteDetails =
-                        message.plannedRouteOrder.isNotBlank() || message.routeExecutionTrace.isNotBlank()
-                    if (hasExpandableRouteDetails) {
-                        TextButton(
-                            onClick = { showRouteDetails = !showRouteDetails },
-                            modifier = Modifier.heightIn(min = 48.dp).semantics {
-                                stateDescription = if (showRouteDetails) "Expanded" else "Collapsed"
-                            },
-                            contentPadding = PaddingValues(horizontal = 2.dp, vertical = 0.dp)
-                        ) {
-                            Text(
-                                if (showRouteDetails) "Hide route details" else "Show route details",
-                                color = Cyan,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                        AnimatedVisibility(
-                            visible = showRouteDetails,
-                            enter = fadeIn(animationSpec = tween(180)) + expandVertically(animationSpec = tween(180)),
-                            exit = fadeOut(animationSpec = tween(120)) + shrinkVertically(animationSpec = tween(140))
-                        ) {
-                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                if (message.plannedRouteOrder.isNotBlank()) {
-                                    Text(
-                                        "Planned order: ${message.plannedRouteOrder}",
-                                        color = Muted.copy(alpha = 0.82f),
-                                        fontSize = 11.sp,
-                                        maxLines = 2
-                                    )
-                                }
-                                if (message.routeExecutionTrace.isNotBlank()) {
-                                    Text(
-                                        "Actual attempts:\n${message.routeExecutionTrace}",
-                                        color = if (message.didFailOver) Color(0xFFFFC078) else Muted,
-                                        fontSize = 11.sp,
-                                        lineHeight = 15.sp,
-                                        maxLines = 7
-                                    )
-                                    TextButton(
-                                        onClick = onCopyDiagnostics,
-                                        modifier = Modifier.heightIn(min = 48.dp),
-                                        contentPadding = PaddingValues(horizontal = 2.dp, vertical = 0.dp)
-                                    ) {
-                                        Text(
-                                            "Copy diagnostics",
-                                            color = Cyan,
-                                            fontSize = 11.sp,
-                                            fontWeight = FontWeight.SemiBold
-                                        )
-                                    }
-                                }
-                            }
                         }
                     }
                 }
@@ -10819,41 +11763,12 @@ private fun MessageBubble(
                 if (message.text.isNotBlank()) {
                     SelectionContainer {
                         if (message.fromUser) {
-                            val fs = LocalNousUi.current.fontScale * textScale; Text(message.text, color = LocalNousUi.current.textBody, fontSize = (15f * fs).sp, lineHeight = (22f * fs).sp)
+                            val fs = LocalNousUi.current.fontScale; Text(message.text, color = LocalNousUi.current.textBody, fontSize = (15f * fs).sp, lineHeight = (22f * fs).sp)
                         } else {
-                            var responseTextScale by rememberSaveable(message.id) { mutableStateOf(1f) }
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .pointerInput(message.id) {
-                                        awaitEachGesture {
-                                            awaitFirstDown(requireUnconsumed = false)
-                                            do {
-                                                val event = awaitPointerEvent()
-                                                val pointers = event.changes.filter { it.pressed }.take(2)
-                                                if (pointers.size == 2) {
-                                                    val oldX = pointers[0].previousPosition.x - pointers[1].previousPosition.x
-                                                    val oldY = pointers[0].previousPosition.y - pointers[1].previousPosition.y
-                                                    val newX = pointers[0].position.x - pointers[1].position.x
-                                                    val newY = pointers[0].position.y - pointers[1].position.y
-                                                    val oldDistance = kotlin.math.sqrt(oldX * oldX + oldY * oldY)
-                                                    val newDistance = kotlin.math.sqrt(newX * newX + newY * newY)
-                                                    val zoom = if (oldDistance > 0f) newDistance / oldDistance else 1f
-                                                    if (zoom.isFinite() && zoom > 0f && zoom != 1f) {
-                                                        responseTextScale = com.aetherai.app.data.ChatScreenPolicy.scaleResponseText(responseTextScale, zoom)
-                                                    }
-                                                    event.changes.forEach { it.consume() }
-                                                }
-                                            } while (event.changes.any { it.pressed })
-                                        }
-                                    }
-                                    .pointerInput(message.id) {
-                                        detectTapGestures(onDoubleTap = { responseTextScale = 1f })
-                                    }
-                            ) {
+                            Box(Modifier.fillMaxWidth()) {
                                 RichMessageText(
                                     text = message.text,
-                                    textScale = textScale * responseTextScale,
+                                    textScale = textScale,
                                     onCopyCode = onCopyCode,
                                     onUseCode = onUseCode,
                                     onPreviewCode = onPreviewCode,
@@ -10911,35 +11826,40 @@ private fun Composer(
     allowAttachments: Boolean = true,
     allowTools: Boolean = true
 ) {
-    var attachMenuExpanded by remember { mutableStateOf(false) }
-    val composerShape = RoundedCornerShape(if (compactMode) 22.dp else 26.dp)
+    var actionMenuExpanded by remember { mutableStateOf(false) }
+    val ui = LocalNousUi.current
     Surface(
-        color = Panel.copy(alpha = 0.98f),
-        shape = composerShape,
-        shadowElevation = 4.dp,
+        color = ui.panelColor.copy(alpha = 0.97f),
+        shape = RoundedCornerShape(28.dp),
+        shadowElevation = 8.dp,
         border = BorderStroke(
             1.dp,
             Brush.linearGradient(
                 listOf(
-                    Cyan.copy(alpha = 0.54f),
-                    Color(0xFF34425D).copy(alpha = 0.82f),
-                    Violet.copy(alpha = 0.42f)
+                    ui.accentColor.copy(alpha = 0.50f),
+                    ui.borderColor.copy(alpha = 0.76f),
+                    ui.primaryColor.copy(alpha = 0.38f)
                 )
             )
         ),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = if (compactMode) 10.dp else 16.dp, vertical = if (compactMode) 6.dp else 9.dp)
+            .padding(horizontal = if (compactMode) 12.dp else 20.dp, vertical = if (compactMode) 7.dp else 10.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 10.dp, vertical = 8.dp)
+                .padding(horizontal = 10.dp, vertical = 9.dp)
         ) {
             if (pendingImages.isNotEmpty()) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("${pendingImages.size}/$MAX_IMAGES_PER_PROMPT attachments", color = Cyan, fontSize = 12.sp, modifier = Modifier.weight(1f))
-                    Text("Tap × to remove", color = Muted, fontSize = 11.sp)
+                    Text(
+                        "${pendingImages.size}/$MAX_IMAGES_PER_PROMPT attachments",
+                        color = ui.accentColor,
+                        fontSize = 11.sp,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Text("Tap × to remove", color = ui.textMuted, fontSize = 10.sp)
                 }
                 Row(
                     Modifier
@@ -10952,39 +11872,83 @@ private fun Composer(
                         Box {
                             val bytes = remember(image.previewBase64) { Base64.decode(image.previewBase64, Base64.DEFAULT) }
                             val bitmap = remember(image.previewBase64) { BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap() }
-                            if (!image.mimeType.startsWith("image/")) DocChip(image.label, image.mimeType)
-                            else if (bitmap != null) Image(bitmap, contentDescription = "Selected image ${index + 1}", modifier = Modifier.size(72.dp).background(Color(0xFF243653), RoundedCornerShape(10.dp)))
-                            IconButton(onClick = { onRemoveImage(index) }, modifier = Modifier.align(Alignment.TopEnd).size(24.dp).background(Color(0xDD0B1020), CircleShape)) {
+                            if (!image.mimeType.startsWith("image/")) {
+                                DocChip(image.label, image.mimeType)
+                            } else if (bitmap != null) {
+                                Image(
+                                    bitmap,
+                                    contentDescription = "Selected image ${index + 1}",
+                                    modifier = Modifier
+                                        .size(68.dp)
+                                        .clip(RoundedCornerShape(13.dp))
+                                        .background(ui.bgColor)
+                                )
+                            }
+                            IconButton(
+                                onClick = { onRemoveImage(index) },
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .size(25.dp)
+                                    .background(Color(0xDD0B1020), CircleShape)
+                            ) {
                                 NousVectorIcon(icon = NousExtraIcon.CLEAR, tint = Color.White, size = 13.dp)
                             }
                         }
                     }
                 }
+                Spacer(Modifier.height(3.dp))
             }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (allowAttachments) Box {
-                    IconButton(onClick = { attachMenuExpanded = true }, enabled = enabled, modifier = Modifier.size(38.dp)) {
-                        Icon(Icons.Default.AttachFile, contentDescription = "Attach photos or files", tint = OnInk, modifier = Modifier.size(20.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                if (shouldShowComposerActionMenu(allowAttachments, allowTools, enabled)) {
+                    Box {
+                        IconButton(
+                            onClick = { actionMenuExpanded = true },
+                            enabled = enabled,
+                            modifier = Modifier
+                                .size(48.dp)
+                                .semantics { contentDescription = "Attachments and tools" }
+                                .clip(CircleShape)
+                                .background(ui.bgColor.copy(alpha = 0.62f))
+                        ) {
+                            NousVectorIcon(
+                                icon = if (toolsExpanded) NousExtraIcon.CLEAR else NousExtraIcon.ADD,
+                                tint = if (toolsExpanded) ui.accentColor else ui.textPrimary,
+                                size = 21.dp
+                            )
+                        }
+                        DropdownMenu(
+                            expanded = actionMenuExpanded,
+                            onDismissRequest = { actionMenuExpanded = false }
+                        ) {
+                            if (allowAttachments) {
+                                DropdownMenuItem(
+                                    text = { Text("Photos and images") },
+                                    leadingIcon = { Icon(Icons.Default.Image, null) },
+                                    onClick = { actionMenuExpanded = false; onPickImages() }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("Files and documents") },
+                                    leadingIcon = { Icon(Icons.Default.Description, null) },
+                                    onClick = { actionMenuExpanded = false; onPickFiles() }
+                                )
+                            }
+                            DropdownMenuItem(
+                                text = { Text("Voice input") },
+                                leadingIcon = { Icon(Icons.Default.Mic, null) },
+                                onClick = { actionMenuExpanded = false; onVoice() }
+                            )
+                            if (allowTools) {
+                                DropdownMenuItem(
+                                    text = { Text("Tools and shortcuts") },
+                                    leadingIcon = { Icon(Icons.Default.Build, null) },
+                                    onClick = { actionMenuExpanded = false; onOpenTools() }
+                                )
+                            }
+                        }
                     }
-                    DropdownMenu(expanded = attachMenuExpanded, onDismissRequest = { attachMenuExpanded = false }) {
-                        DropdownMenuItem(
-                            text = { Text("Photos and images") },
-                            leadingIcon = { Icon(Icons.Default.Image, null) },
-                            onClick = { attachMenuExpanded = false; onPickImages() }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Files and documents") },
-                            leadingIcon = { Icon(Icons.Default.Description, null) },
-                            onClick = { attachMenuExpanded = false; onPickFiles() }
-                        )
-                    }
-                }
-                if (allowTools) IconButton(onClick = onOpenTools, enabled = enabled, modifier = Modifier.size(38.dp)) {
-                    NousVectorIcon(
-                        icon = if (toolsExpanded) NousExtraIcon.CLEAR else NousExtraIcon.ADD,
-                        tint = if (toolsExpanded) Cyan else OnInk,
-                        size = 20.dp
-                    )
                 }
                 BasicTextField(
                     value = value,
@@ -10992,40 +11956,64 @@ private fun Composer(
                     modifier = Modifier
                         .weight(1f)
                         .focusRequester(focusRequester)
-                        .padding(horizontal = 4.dp, vertical = 12.dp),
-                    textStyle = androidx.compose.ui.text.TextStyle(color = OnInk, fontSize = (16f * LocalNousUi.current.fontScale).sp),
-                    cursorBrush = Brush.linearGradient(listOf(Cyan, Violet)),
+                        .padding(horizontal = 5.dp, vertical = 12.dp),
+                    textStyle = androidx.compose.ui.text.TextStyle(
+                        color = ui.textPrimary,
+                        fontSize = (16f * ui.fontScale).sp
+                    ),
+                    cursorBrush = Brush.linearGradient(listOf(ui.accentColor, ui.primaryColor)),
                     maxLines = 5,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                     keyboardActions = KeyboardActions(onSend = { onSend() }),
                     decorationBox = { inner ->
                         if (value.isEmpty()) {
-                            Text("Message NOUS…", color = Muted, fontSize = (16f * LocalNousUi.current.fontScale).sp)
+                            Text("Message NOUS", color = ui.textMuted, fontSize = (16f * ui.fontScale).sp)
                         }
                         inner()
                     }
                 )
                 if (value.isNotEmpty()) {
-                    IconButton(onClick = { onValueChange("") }, enabled = enabled, modifier = Modifier.size(34.dp)) {
-                        NousVectorIcon(icon = NousExtraIcon.CLEAR, tint = Muted, size = 16.dp)
+                    IconButton(
+                        onClick = { onValueChange("") },
+                        enabled = enabled,
+                        modifier = Modifier.size(48.dp)
+                    ) {
+                        NousVectorIcon(icon = NousExtraIcon.CLEAR, tint = ui.textMuted, size = 16.dp)
                     }
                 }
-                IconButton(onClick = onVoice, enabled = enabled, modifier = Modifier.size(38.dp)) {
-                    NousCustomIcon(type = NousIconType.MIC, tint = OnInk, size = 20.dp)
-                }
                 if (isBusy) {
-                    IconButton(onClick = onStop, modifier = Modifier.size(44.dp).background(Color(0xFFB71C1C), CircleShape)) {
+                    IconButton(
+                        onClick = onStop,
+                        modifier = Modifier
+                            .size(48.dp)
+                            .semantics { contentDescription = "Stop response" }
+                            .background(Color(0xFFB32632), CircleShape)
+                    ) {
                         NousVectorIcon(icon = NousExtraIcon.STOP, tint = Color.White, size = 18.dp)
+                    }
+                } else if (shouldShowComposerSendAction(value.isNotBlank(), pendingImages.isNotEmpty())) {
+                    IconButton(
+                        onClick = onSend,
+                        enabled = enabled,
+                        modifier = Modifier
+                            .size(48.dp)
+                            .semantics { contentDescription = "Send message" }
+                            .background(
+                                Brush.linearGradient(listOf(ui.accentColor, ui.primaryColor)),
+                                CircleShape
+                            )
+                    ) {
+                        NousCustomIcon(type = NousIconType.SEND, tint = Color.White, size = 19.dp)
                     }
                 } else {
                     IconButton(
-                        onClick = onSend,
-                        enabled = enabled && (value.isNotBlank() || pendingImages.isNotEmpty()),
+                        onClick = onVoice,
+                        enabled = enabled,
                         modifier = Modifier
-                            .size(44.dp)
-                            .background(Brush.linearGradient(listOf(Cyan, Violet)), CircleShape)
+                            .size(48.dp)
+                            .semantics { contentDescription = "Voice input" }
                     ) {
-                        NousCustomIcon(type = NousIconType.SEND, tint = Color.White, size = 19.dp)
+                        NousCustomIcon(type = NousIconType.MIC, tint = ui.textPrimary, size = 20.dp)
                     }
                 }
             }
@@ -11033,6 +12021,15 @@ private fun Composer(
     }
 }
 
+
+internal fun shouldShowComposerSendAction(hasText: Boolean, hasAttachments: Boolean): Boolean =
+    hasText || hasAttachments
+
+internal fun shouldShowComposerActionMenu(
+    allowAttachments: Boolean,
+    allowTools: Boolean,
+    enabled: Boolean
+): Boolean = allowAttachments || allowTools || enabled
 
 private data class ToolShortcutItem(
     val title: String,
@@ -11045,6 +12042,9 @@ private data class ToolShortcutItem(
 
 @Composable
 private fun ToolsScreen(
+    agentToolRuntime: com.aetherai.app.agent.NousAgentToolRuntime?,
+    guestMode: Boolean,
+    onCopyInventory: () -> Unit,
     flashlightEnabled: Boolean,
     speakPhoneCommands: Boolean,
     onToggleSpeakPhoneCommands: () -> Unit,
@@ -11054,6 +12054,7 @@ private fun ToolsScreen(
     onRequestLocationPermission: () -> Unit,
     onRequestContactsPermission: () -> Unit,
     onOpenSocialHub: () -> Unit,
+    onOpenAppFactory: () -> Unit,
     onOpenLocalModelGuide: () -> Unit = {},
     onOpenTriggerManager: () -> Unit = {},
     onOpenDeepControl: () -> Unit = {},
@@ -11240,6 +12241,15 @@ private fun ToolsScreen(
             icon = Icons.Default.Memory,
             onClick = onOpenLocalModelGuide
         ),
+        ToolShortcutItem(
+            title = "GitHub App Factory",
+            subtitle = "Generate and push Android/Kotlin project files directly to your GitHub repository",
+            category = "Research, Writing & Office",
+            badge = "Builder",
+            icon = Icons.Default.Build,
+            onClick = onOpenAppFactory
+        ),
+
         // Hardware, Sensors & Phone Utilities
         ToolShortcutItem(
             title = "Voice Command",
@@ -11359,8 +12369,8 @@ private fun ToolsScreen(
             onClick = { DeviceCapabilities.openEmailApp(context) }
         ),
         ToolShortcutItem(
-            title = "Share a social draft",
-            subtitle = "Hand a draft to an installed social app or Android Sharesheet; review before publishing",
+            title = "Social Hub Session",
+            subtitle = "Open persistent browser sessions for social workflows and account tools",
             category = "Communications & System",
             icon = Icons.Default.Public,
             onClick = onOpenSocialHub
@@ -11399,6 +12409,7 @@ private fun ToolsScreen(
     )
     val categories = preferredOrder.filter { cat -> allTools.any { it.category == cat } } +
         allTools.map { it.category }.distinct().filterNot { it in preferredOrder }
+    var expandedToolCategory by remember { mutableStateOf(categories.firstOrNull().orEmpty()) }
 
     Column(
         modifier = Modifier
@@ -11434,91 +12445,192 @@ private fun ToolsScreen(
             )
         }
 
-        categories.forEach { category ->
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    category,
-                    color = Cyan,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                allTools.filter { it.category == category }.forEach { tool ->
-                    Surface(
-                        onClick = tool.onClick,
-                        color = Panel,
-                        shape = RoundedCornerShape(14.dp),
-                        border = BorderStroke(1.dp, LocalNousUi.current.borderColor.copy(alpha = 0.55f)),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
+        val registeredAgentTools = agentToolRuntime?.registry?.listTools().orEmpty().sortedBy { it.name }
+        val activeOwnerSession = if (guestMode) "" else agentToolRuntime?.currentOwnerSessionId().orEmpty()
+        Surface(
+            color = Panel,
+            shape = RoundedCornerShape(16.dp),
+            border = BorderStroke(1.dp, LocalNousUi.current.borderColor.copy(alpha = 0.7f)),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                Modifier.fillMaxWidth().padding(15.dp),
+                verticalArrangement = Arrangement.spacedBy(9.dp)
+            ) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("NOUS agent runtime", color = OnInk, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            "${registeredAgentTools.size} registered handlers · ${com.aetherai.app.data.NousCapabilityRegistry.all.size} declared Android access surfaces · ${allTools.size} local shortcuts",
+                            color = Muted, fontSize = 11.sp
+                        )
+                    }
+                    Surface(color = LocalNousUi.current.highlightColor, shape = RoundedCornerShape(999.dp)) {
+                        Text(
+                            if (guestMode) "GUEST LIMITED" else if (activeOwnerSession.isNotBlank()) "OWNER SESSION" else "LOCKED",
+                            color = Cyan, fontSize = 9.sp, fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp)
+                        )
+                    }
+                }
+                if (registeredAgentTools.isEmpty()) {
+                    Text("The agent tool runtime is not initialized; no registered handler list is available.", color = Muted, fontSize = 12.sp)
+                } else {
+                    registeredAgentTools.forEach { spec ->
+                        val executable = activeOwnerSession.isNotBlank() &&
+                            agentToolRuntime?.registry?.isExecutableForOwner(spec.name, activeOwnerSession) == true
                         Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            Modifier.fillMaxWidth().heightIn(min = 48.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            horizontalArrangement = Arrangement.spacedBy(9.dp)
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(40.dp)
-                                    .background(LocalNousUi.current.highlightColor, RoundedCornerShape(10.dp)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = tool.icon,
-                                    contentDescription = tool.title,
-                                    tint = Cyan,
-                                    modifier = Modifier.size(22.dp)
-                                )
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(spec.name, color = OnInk, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                Text("${spec.description} · ${spec.risk}" + if (spec.requiresApproval) " · owner approval required" else "", color = Muted, fontSize = 10.sp, lineHeight = 14.sp)
                             }
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(2.dp)
-                            ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            Text(
+                                when {
+                                    guestMode -> "Guest blocked"
+                                    executable && spec.requiresApproval -> "Approval per action"
+                                    executable -> "Ready"
+                                    activeOwnerSession.isBlank() -> "Locked"
+                                    spec.availability == com.aetherai.app.agent.AgentToolAvailability.NEEDS_CONNECTION -> "Connect"
+                                    spec.availability == com.aetherai.app.agent.AgentToolAvailability.NEEDS_PERMISSION -> "Permission"
+                                    spec.availability == com.aetherai.app.agent.AgentToolAvailability.BLOCKED -> "Blocked"
+                                    else -> "Unavailable"
+                                },
+                                color = if (executable) Cyan else Muted,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
+                }
+                Text(
+                    "Declared Android access surfaces are not proof of granted permissions or complete tool implementations. NOUS checks owner access, capability grants and action approval separately.",
+                    color = Muted, fontSize = 10.sp, lineHeight = 14.sp
+                )
+                OutlinedButton(
+                    onClick = onCopyInventory,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(7.dp))
+                    Text("Copy full capability inventory", fontSize = 12.sp)
+                }
+            }
+        }
+
+        categories.forEach { category ->
+            val categoryTools = allTools.filter { it.category == category }
+            val expanded = expandedToolCategory == category
+            Surface(
+                color = Panel,
+                shape = RoundedCornerShape(13.dp),
+                border = BorderStroke(1.dp, LocalNousUi.current.borderColor.copy(alpha = 0.48f)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column {
+                    Row(
+                        modifier = Modifier.fillMaxWidth()
+                            .heightIn(min = 50.dp)
+                            .clickable {
+                                expandedToolCategory = if (expanded) "" else category
+                            }
+                            .padding(horizontal = 13.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                category,
+                                color = if (expanded) Cyan else OnInk,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text("${categoryTools.size} available shortcuts", color = Muted, fontSize = 10.sp)
+                        }
+                        Icon(
+                            if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                            contentDescription = if (expanded) "Collapse $category" else "Expand $category",
+                            tint = if (expanded) Cyan else Muted
+                        )
+                    }
+                    androidx.compose.animation.AnimatedVisibility(visible = expanded) {
+                        Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)) {
+                            categoryTools.forEachIndexed { index, tool ->
+                                Surface(
+                                    onClick = tool.onClick,
+                                    color = Color.Transparent,
+                                    shape = RoundedCornerShape(10.dp),
+                                    modifier = Modifier.fillMaxWidth()
                                 ) {
-                                    Text(
-                                        tool.title,
-                                        color = OnInk,
-                                        fontSize = 15.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        maxLines = 1,
-                                        softWrap = false,
-                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                                        modifier = Modifier.weight(1f, fill = false)
-                                    )
-                                    tool.badge?.let { badgeText ->
-                                        Surface(
-                                            color = Violet.copy(alpha = 0.22f),
-                                            shape = RoundedCornerShape(6.dp)
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth()
+                                            .heightIn(min = 52.dp)
+                                            .padding(horizontal = 8.dp, vertical = 7.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        Box(
+                                            modifier = Modifier.size(34.dp)
+                                                .background(LocalNousUi.current.highlightColor, RoundedCornerShape(10.dp)),
+                                            contentAlignment = Alignment.Center
                                         ) {
+                                            Icon(tool.icon, contentDescription = null, tint = Cyan, modifier = Modifier.size(18.dp))
+                                        }
+                                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                            Row(
+                                                Modifier.fillMaxWidth(),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(7.dp)
+                                            ) {
+                                                Text(
+                                                    tool.title,
+                                                    color = OnInk,
+                                                    fontSize = 13.sp,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    maxLines = 1,
+                                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                                    modifier = Modifier.weight(1f, fill = false)
+                                                )
+                                                tool.badge?.let { badgeText ->
+                                                    Text(
+                                                        badgeText,
+                                                        color = Cyan,
+                                                        fontSize = 9.sp,
+                                                        fontWeight = FontWeight.Bold,
+                                                        maxLines = 1,
+                                                        modifier = Modifier.background(
+                                                            LocalNousUi.current.highlightColor,
+                                                            RoundedCornerShape(5.dp)
+                                                        ).padding(horizontal = 6.dp, vertical = 2.dp)
+                                                    )
+                                                }
+                                            }
                                             Text(
-                                                badgeText,
-                                                color = Cyan,
-                                                fontSize = 10.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                maxLines = 1,
-                                                softWrap = false,
-                                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                                                tool.subtitle,
+                                                color = Muted,
+                                                fontSize = 11.sp,
+                                                lineHeight = 14.sp,
+                                                maxLines = 2,
+                                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                             )
                                         }
+                                        Icon(Icons.Default.ChevronRight, contentDescription = null, tint = Muted, modifier = Modifier.size(18.dp))
                                     }
                                 }
-                                Text(
-                                    tool.subtitle,
-                                    color = Muted,
-                                    fontSize = 12.sp,
-                                    lineHeight = 16.sp
-                                )
+                                if (index != categoryTools.lastIndex) {
+                                    HorizontalDivider(
+                                        color = LocalNousUi.current.borderColor.copy(alpha = 0.28f),
+                                        modifier = Modifier.padding(start = 50.dp, end = 8.dp)
+                                    )
+                                }
                             }
-                            Icon(
-                                imageVector = Icons.Default.ChevronRight,
-                                contentDescription = null,
-                                tint = Muted,
-                                modifier = Modifier.size(20.dp)
-                            )
                         }
                     }
                 }
@@ -11568,26 +12680,63 @@ private fun ToolsScreen(
 }
 
 @Composable
-private fun ExploreScreen(onOpenSkillPacks: () -> Unit = {}) {
+private fun ExploreScreen(onChoose: (String) -> Unit, onOpenAppFactory: () -> Unit = {}, onOpenSkillPacks: () -> Unit = {}) {
+    var selectedPreset by remember { mutableStateOf("Bell (2q)") }
+    val simResult = remember(selectedPreset) {
+        when (selectedPreset) {
+            "GHZ (3q)" -> QuantumCircuitSimulator.simulate(3, QuantumCircuitSimulator.ghzStateCircuit(3))
+            "Superposition (1q)" -> QuantumCircuitSimulator.simulate(1, listOf(com.aetherai.app.data.QuantumGate.H(0)))
+            else -> QuantumCircuitSimulator.simulate(2, QuantumCircuitSimulator.bellStateCircuit())
+        }
+    }
     Column(
         Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(20.dp)
     ) {
-        Text("Capabilities", color = OnInk, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-        Text(
-            "Ask NOUS to do something. It will find the right capability and request access only when needed.",
-            color = Muted,
-            fontSize = 13.sp,
-            lineHeight = 18.sp,
-            modifier = Modifier.padding(top = 5.dp, bottom = 14.dp)
-        )
+        Text("Explore tools", color = OnInk, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        Text("Your AI workspace, ready to expand.", color = Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 5.dp, bottom = 14.dp))
+
+        // On-device quantum circuit simulator card
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Panel, RoundedCornerShape(16.dp))
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text("Quantum Circuit Simulator (On-Device)", color = Cyan, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            Text("A classical simulation of 1 to 6 qubits on your phone. No quantum hardware is involved.", color = Muted, fontSize = 11.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("Superposition (1q)", "Bell (2q)", "GHZ (3q)").forEach { label ->
+                    val active = selectedPreset == label
+                    FilterChip(
+                        selected = active,
+                        onClick = { selectedPreset = label },
+                        label = { Text(label, fontSize = 11.sp) }
+                    )
+                }
+            }
+            Text(simResult.summaryText, color = OnInk, fontSize = 12.sp)
+            TextButton(
+                onClick = {
+                    onChoose(
+                        "Analyze this on-device quantum statevector simulation (${simResult.summaryText}) and show how to implement it in Qiskit with measurement shots."
+                    )
+                }
+            ) {
+                Text("Ask NOUS about this circuit →", color = Cyan, fontSize = 12.sp)
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+
+        // Skill Packs, Remote MCP Connectors & UI Playbooks card
         Surface(
             onClick = onOpenSkillPacks,
             color = Panel,
             shape = RoundedCornerShape(16.dp),
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)
         ) {
             Row(Modifier.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(
@@ -11598,19 +12747,63 @@ private fun ExploreScreen(onOpenSkillPacks: () -> Unit = {}) {
                 }
                 Spacer(Modifier.width(13.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Skills and connected capabilities", color = OnInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                    Text("Review optional workflows, MCP connections and playbooks.", color = Muted, fontSize = 11.sp)
+                    Text("Skill Packs, MCP Connectors & Playbooks", color = OnInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text("Toggle slash-command workflow packs, remote MCP endpoints, and bounded UI playbooks", color = Muted, fontSize = 11.sp)
                 }
                 Text("›", color = Cyan, fontSize = 24.sp)
             }
         }
-        Text(
-            "Research, writing, coding, images, documents and voice are available directly from chat. NOUS discovers the appropriate route for each request.",
-            color = Muted,
-            fontSize = 11.sp,
-            lineHeight = 16.sp,
-            modifier = Modifier.padding(top = 14.dp)
+
+        // GitHub App Factory card (standalone new APK builder)
+        Surface(
+            onClick = onOpenAppFactory,
+            color = Panel,
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)
+        ) {
+            Row(Modifier.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier.size(42.dp).background(Color(0xFF2B1E4A), RoundedCornerShape(13.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.Default.Code, null, tint = Violet)
+                }
+                Spacer(Modifier.width(13.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("GitHub App Factory (Build Standalone APKs)", color = OnInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text("Generate new Android apps and trigger GitHub Actions APK builds without touching NOUS", color = Muted, fontSize = 11.sp)
+                }
+                Text("›", color = Cyan, fontSize = 24.sp)
+            }
+        }
+
+        val tools = listOf(
+            Triple("Deep research", "Turn a question into a research brief", Icons.Default.Search),
+            Triple("Writing studio", "Draft, rewrite, and polish content", Icons.Default.EditNote),
+            Triple("Code assistant", "Build, debug, and understand code", Icons.Default.Code),
+            Triple("Image understanding", "Ask questions about an image", Icons.Default.Image),
+            Triple("Document analyst", "Summarize and explore documents", Icons.Default.Description),
+            Triple("Voice assistant", "Hands-free conversations", Icons.Default.Mic)
         )
+        tools.forEach { (name, description, icon) ->
+            Surface(onClick = { onChoose("Help me with $name. $description") }, color = Panel, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
+                Row(Modifier.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(42.dp).background(Color(0xFF243653), RoundedCornerShape(13.dp)), contentAlignment = Alignment.Center) { Icon(icon, null, tint = Cyan) }
+                    Spacer(Modifier.width(13.dp)); Column(Modifier.weight(1f)) { Text(name, color = OnInk, fontWeight = FontWeight.SemiBold, fontSize = 14.sp); Text(description, color = Muted, fontSize = 11.sp) }
+                    Text("›", color = Muted, fontSize = 24.sp)
+                }
+            }
+        }
+        QuantumCircuitSimulator.quantumPrompts().forEach { (qTitle, qPrompt) ->
+            Surface(onClick = { onChoose(qPrompt) }, color = Panel, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
+                Row(Modifier.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(42.dp).background(Color(0xFF243653), RoundedCornerShape(13.dp)), contentAlignment = Alignment.Center) { Icon(Icons.Default.Code, null, tint = Violet) }
+                    Spacer(Modifier.width(13.dp)); Column(Modifier.weight(1f)) { Text(qTitle, color = OnInk, fontWeight = FontWeight.SemiBold, fontSize = 14.sp); Text("Quantum circuit & AI workflow prompt", color = Muted, fontSize = 11.sp) }
+                    Text("›", color = Muted, fontSize = 24.sp)
+                }
+            }
+        }
+        Text("Image understanding and voice dictation are available from the chat composer. Research, document, and quantum cards run locally or launch guided prompts.", color = Muted, fontSize = 10.sp, modifier = Modifier.padding(top = 5.dp))
     }
 }
 
@@ -11878,7 +13071,7 @@ private fun NousAdaptiveContextInspector(
     onOpenTasks: () -> Unit
 ) {
     val ui = LocalNousUi.current
-    val actualProvider = message?.let { com.aetherai.app.data.ProviderAttributionFormatter.actualServingProvider(it.actualProviderName) } ?: "Not reported yet"
+    val actualProvider = message?.actualProviderName?.takeIf { it.isNotBlank() } ?: "Not reported yet"
     val actualModel = message?.actualModelId?.takeIf { it.isNotBlank() } ?: "Not reported yet"
     val routeMode = message?.routingModeLabel?.takeIf { it.isNotBlank() } ?: when (routingMode) {
         "quota" -> "Quota-aware"
@@ -11944,6 +13137,138 @@ private fun NousAdaptiveContextInspector(
     }
 }
 
+internal fun isNousToolInventoryQuestion(prompt: String): Boolean {
+    val q = prompt.trim().lowercase().replace(Regex("\\s+"), " ")
+    return q.length <= 180 && (
+        Regex("^what (?:tools|capabilities) (?:does|do) nous (?:have|possess|include|support)[?.!]*$").matches(q) ||
+        Regex("^what (?:tools|capabilities) nous (?:has|have|possess|include|support)[?.!]*$").matches(q) ||
+        Regex("^what tools (?:do you|can you) (?:have|use|possess)(?: (?:in nous|for nous|available in nous|available here))?[?.!]*$").matches(q) ||
+        Regex("^\\s*(?:list|show|describe) (?:the )?(?:available )?(?:nous )?(?:tools|capabilities)(?: (?:available|in nous|for nous))?\\s*[?.!]*$").matches(q) ||
+        Regex("^what can nous do[?.!]*$").matches(q) ||
+        Regex("^what are your tools(?: (?:in nous|available in nous|available here))?[?.!]*$").matches(q)
+    )
+}
+
+/**
+ * Reports the live app-owned registry separately from Android permission surfaces.
+ * A declared platform capability is not evidence that permission is granted or that
+ * a complete task handler is installed.
+ */
+private fun buildNousToolInventory(
+    runtime: com.aetherai.app.agent.NousAgentToolRuntime?,
+    guestMode: Boolean
+): String = buildString {
+    appendLine("NOUS TOOL & CAPABILITY INVENTORY")
+    appendLine("Generated locally from NOUS registries. No web search or external AI provider was used for this inventory.")
+    appendLine()
+    val registry = runtime?.registry
+    if (registry == null) {
+        appendLine("Registered agent tools: unavailable (agent runtime is not initialized).")
+    } else {
+        val tools = registry.listTools().sortedBy { it.name }
+        val ownerSession = if (guestMode) "" else runtime.currentOwnerSessionId()
+        appendLine("REGISTERED AGENT TOOL HANDLERS (${tools.size})")
+        if (tools.isEmpty()) appendLine("- No handlers are currently registered.")
+        tools.forEach { spec ->
+            val executable = ownerSession.isNotBlank() && registry.isExecutableForOwner(spec.name, ownerSession)
+            val state = when {
+                guestMode -> "not executable in guest mode"
+                executable -> "registered and executable in the current owner session"
+                spec.availability == com.aetherai.app.agent.AgentToolAvailability.NEEDS_CONNECTION -> "needs a connected account"
+                spec.availability == com.aetherai.app.agent.AgentToolAvailability.NEEDS_PERMISSION -> "needs Android/owner permission"
+                spec.availability == com.aetherai.app.agent.AgentToolAvailability.BLOCKED -> "blocked by policy"
+                spec.availability == com.aetherai.app.agent.AgentToolAvailability.NEEDS_IMPLEMENTATION -> "not implemented/available"
+                ownerSession.isBlank() -> "owner session required"
+                else -> "registered but not currently executable"
+            }
+            appendLine("- ${spec.name}: ${spec.description}")
+            appendLine("  State: $state; risk: ${spec.risk}; cost: ${spec.cost}; approval required: ${spec.requiresApproval}.")
+            if (spec.requiredConnections.isNotEmpty()) appendLine("  Connections: ${spec.requiredConnections.sorted().joinToString()}")
+            if (spec.requiredPermissions.isNotEmpty()) appendLine("  Permissions: ${spec.requiredPermissions.sorted().joinToString()}")
+        }
+    }
+    appendLine()
+    val surfaces = com.aetherai.app.data.NousCapabilityRegistry.all
+    appendLine("DECLARED ANDROID CAPABILITY SURFACES (${surfaces.size})")
+    appendLine("These are permission/access categories described by the app, not a claim that every feature is implemented, enabled, or granted:")
+    surfaces.forEach { capability ->
+        appendLine("- ${capability.title} [${capability.id}]: access=${capability.accessClass}; sensitivity=${capability.sensitivity}; per-action owner approval=${capability.requiresPerActionApproval}; minimum Android API=${capability.minimumApi}.")
+    }
+    appendLine()
+    appendLine("IMPORTANT LIMITS")
+    appendLine("- A listed Android capability is not the same thing as an executable agent tool.")
+    appendLine("- Android permission, owner grant, account connection, tool registration and per-action approval are separate gates.")
+    appendLine("- The model cannot create new tools or grant itself permissions. Tool calls are proposals validated by NOUS's app-owned registry.")
+    appendLine("- The Tools & Utilities screen separately exposes local app/device shortcuts; installed-app availability and Android permissions are device-specific.")
+    appendLine("- This inventory covers the current registered agent handlers and declared Android access surfaces; it is not a claim that NOUS can operate every app or use every Android API.")
+    appendLine("- Background scheduling is not a continuously running autonomous agent; queued work is surfaced for owner review.")
+    appendLine("- Provider/model routes are inference backends, not independent autonomous agents. The current client-side tool loop advertises registered tools only on eligible OpenRouter tool-capable routes.")
+    appendLine("- No remote A2A agent is currently connected to the default runtime. Agent Card parsing/discovery is a separate integration step and does not itself authorize remote execution.")
+    appendLine("- The optional local FunctionGemma tool-selection router is still a separate Full-only proof of concept and is not wired into the default chat path.")
+}
+ 
+/**
+ * Clipboard export keeps the human-readable conversation together with only the
+ * routing/tool provenance actually retained by ChatMessage. Missing fields are
+ * called out as unrecorded rather than guessed.
+ */
+private fun buildConversationClipboard(messages: List<ChatMessage>): String = buildString {
+    appendLine("NOUS conversation + execution trace")
+    appendLine("The trace below contains metadata retained by this conversation; it does not invent missing agent or source records.")
+    appendLine()
+    messages.forEachIndexed { index, message ->
+        val role = when {
+            message.fromUser -> "YOU"
+            message.protocolRole.equals("tool", ignoreCase = true) -> "TOOL RESULT" + message.toolName.takeIf { it.isNotBlank() }?.let { " ($it)" }.orEmpty()
+            else -> "NOUS"
+        }
+        appendLine("[$index] $role")
+        appendLine(com.aetherai.app.data.DiagnosticExportRedactor.redact(message.text, maxChars = Int.MAX_VALUE))
+        if (!message.fromUser) {
+            val trace = mutableListOf<String>()
+            if (message.providerName.isNotBlank()) trace += "Requested/selected provider: ${message.providerName}"
+            if (message.modelId.isNotBlank()) trace += "Requested model: ${message.modelId}"
+            if (message.actualProviderName.isNotBlank()) trace += "Serving provider: ${message.actualProviderName}"
+            if (message.actualModelId.isNotBlank()) trace += "Serving model: ${message.actualModelId}"
+            if (message.requestId.isNotBlank()) trace += "Request ID: ${message.requestId}"
+            if (message.routingModeLabel.isNotBlank()) trace += "Routing mode: ${message.routingModeLabel}"
+            if (message.eligibleRouteCount > 0) trace += "Eligible routes: ${message.eligibleRouteCount}"
+            if (message.plannedRouteOrder.isNotBlank()) trace += "Planned route order: ${message.plannedRouteOrder}"
+            if (message.routeExecutionTrace.isNotBlank()) trace += "Actual route attempts: ${message.routeExecutionTrace}"
+            trace += "Fallback used: ${message.didFailOver}"
+            if (message.fallbackReason.isNotBlank()) trace += "Fallback reason: ${message.fallbackReason}"
+            val usage = listOfNotNull(
+                message.promptTokens?.let { "input=$it" },
+                message.completionTokens?.let { "output=$it" },
+                message.totalTokens?.let { "total=$it" }
+            ).joinToString(", ")
+            if (usage.isNotBlank()) trace += "Token usage: $usage"
+            if (message.costCredits.isNotBlank()) trace += "Reported cost: ${message.costCredits}"
+            if (message.protocolRole.isNotBlank()) trace += "Protocol role: ${message.protocolRole}"
+            if (message.toolName.isNotBlank()) trace += "Tool handler/result name: ${message.toolName}"
+            if (message.toolCallId.isNotBlank()) trace += "Tool call ID: ${message.toolCallId}"
+            if (message.toolExecutionTrace.isNotBlank()) trace += "Tool execution outcomes: ${message.toolExecutionTrace}"
+            if (message.toolProposalTrace.isNotBlank()) trace += "Model-proposed tool calls (proposal is not proof of execution): ${message.toolProposalTrace}"
+            if (trace.isEmpty()) trace += "Provider, agent, tool and routing provenance: not recorded for this message."
+            appendLine()
+            appendLine("EXECUTION PROVENANCE")
+            appendLine(
+                com.aetherai.app.data.DiagnosticExportRedactor.redact(
+                    trace.joinToString("\n") { "- $it" },
+                    maxChars = 12_000
+                )
+            )
+            if (message.sourceContextSummary.isNotBlank()) {
+                appendLine("SOURCE CONTEXT SENT TO THE MODEL")
+                appendLine(message.sourceContextSummary)
+            } else {
+                appendLine("Source context: no separate source/context block was recorded for this message; any citations in the answer text above are preserved.")
+            }
+        }
+        appendLine()
+    }
+} 
+ 
 private fun buildNousRouteDiagnostics(
     message: ChatMessage?,
     primaryProvider: String,
@@ -11956,7 +13281,7 @@ private fun buildNousRouteDiagnostics(
     appendLine("NOUS route diagnostics")
     appendLine("Requested provider: " + primaryProvider)
     appendLine("Requested model: " + primaryModelId)
-    appendLine("Actual provider: " + (message?.let { com.aetherai.app.data.ProviderAttributionFormatter.actualServingProvider(it.actualProviderName) } ?: "No response yet"))
+    appendLine("Actual provider: " + (message?.actualProviderName?.ifBlank { "Not reported" } ?: "No response yet"))
     appendLine("Actual model: " + (message?.actualModelId?.ifBlank { "Not reported" } ?: "No response yet"))
     appendLine("Routing mode: " + (message?.routingModeLabel?.ifBlank { routingMode } ?: routingMode))
     appendLine("Eligible routes: " + (message?.eligibleRouteCount ?: 0))
