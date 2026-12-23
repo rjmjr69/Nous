@@ -604,3 +604,8 @@ Enforced by: (test path, CI check, or setting)
 4. `source-limits` — file size and banned patterns.
 5. `docs-hygiene` — banned filename families, single-role documents, link check.
 6. `release` — tag-triggered, produces signed artifacts with checksums and attestation.
+
+
+## 2026-12-23 — Build395 delete failure-path repair
+
+PR #280 now returns explicit delete success/failure, checks actual transcript-file removal, restores the index on a file-delete failure, and only clears the active UI after confirmed deletion. Fault-injection tests cover index-write and file-delete failures. Current head `a7b20b494289bd322a70f28fff9bafbf85e7c66f` has fresh Full/Lite, process-death, docs, continuity and release gates queued. Native Full engine lifecycle tests remain a required acceptance item.
