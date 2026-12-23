@@ -440,4 +440,19 @@ class WebSearchHelperTest {
         assertTrue(result.text.endsWith("…"))
     }
 
+
+    @Test
+    fun truncatedHtmlOutputKeepsEllipsisInsideConfiguredLimit() {
+        val html = "<p>" + "x".repeat(500) + "</p>"
+        val result = WebSearchHelper.htmlToReadableTextWithStatus(html, maxChars = 40)
+        assertTrue(result.outputTruncated)
+        assertEquals(40, result.text.length)
+        assertTrue(result.text.endsWith("…"))
+
+        val oneCharacter = WebSearchHelper.htmlToReadableTextWithStatus(html, maxChars = 1)
+        assertTrue(oneCharacter.outputTruncated)
+        assertEquals(1, oneCharacter.text.length)
+        assertEquals("…", oneCharacter.text)
+    }
+
 }
