@@ -1,3 +1,17 @@
+## 2026-12-23 parallel completion push
+
+The current execution is intentionally parallel: PR #210 parent reliability repair, PR #280 Build395 lifecycle/security work, PR #283 Jarvis GUI/A2A, and PR #306 parser/attachment hardening. The latest verified checkpoints and exact run IDs are in `docs/ACTIVE_HANDOFF.md` and `docs/agent-state.json`.
+
+- PR #210: nine Full unit-test failures were diagnosed from artifact `17710855722` and repaired in `d09f446104c3e653dafdc47b5e2ad158a8ba8477`; exact-head Android and process-death runs are still in progress.
+- PR #280: process-death/no-replay passed (`51444663701`); Android Full/Lite remains in progress.
+- PR #283: ChatTopBar source/layout defects were repaired in `4ee54604e3826d61cffd930f0531a95eb39d503d`; exact-head Android and process-death remain in progress. Sync the new parent #210 head before final integration.
+- PR #306: parser/attachment source fixes are committed; exact-head Android Full/Lite remains in progress.
+- PR #307 is a validation-only mirror and must never be merged.
+
+No product branch is complete until it is integrated through #210, exact resulting main passes CI, artifacts/provenance are verified, and owner device acceptance is recorded separately.
+
+---
+
 # Parent integration repair checkpoint — 2026-12-23 21:25 UTC
 
 **PR #210 latest code head:** `4233461658a662672b6fa2bcbc04ba640910faed`

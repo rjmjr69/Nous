@@ -1,3 +1,24 @@
+# Live NOUS checkpoint — 2026-12-23 21:58 UTC
+
+**Main:** `40a2357c6f42c8086fbd89515502a6fa19c1250c` — still Build378 / 1.10.324 / versionCode 378. No new release is merged or owner-device accepted.
+
+## Parent integration — PR #210
+- Head `d09f446104c3e653dafdc47b5e2ad158a8ba8477`, base main; 650 ahead / 0 behind.
+- Previous exact-head Android run `51444778867` failed 9/1,152 Full unit tests. Diagnostics artifact `17710855722` was downloaded and inspected.
+- Repair commit `d09f446104c3e653dafdc47b5e2ad158a8ba8477` fixes the prompt builder's tool-context filtering/bounds, distinguishes AICore system-model setup from Qwen setup, preserves fail-closed behavior for unsupported on-device capability, and corrects four stale fixtures/contracts (backup ID allocation, preview release handling, FreeAI auth metadata, local model catalog, route diagnostics).
+- Current Android Full/Lite `51446761418` (job `158977765085`) and process-death `51446761524` (job `158977824357`) are **IN PROGRESS**. Docs `51446761470`, continuity `51446761437`, release validation `51446761518` passed on this exact head.
+
+## Parallel product branches
+- **PR #280 Build395:** `f83cee1aa13b1cd71317337ec2f036efa30bb9b3`, base main; 519 ahead / 0 behind. Process-death `51444663701` **PASSED**; Android Full/Lite `51444663711` is **IN PROGRESS**. Docs/continuity/release passed. Independent review remains pending. Do not merge directly to main; selectively integrate into #210 after all gates.
+- **PR #283 Jarvis GUI/A2A:** `4ee54604e3826d61cffd930f0531a95eb39d503d`, parent #210 `d09f446104c3e653dafdc47b5e2ad158a8ba8477`; 381 ahead / 1 behind. Latest source fixes consolidate the ChatTopBar call, remove duplicate helper declarations, declare response-menu state, and move the gradient divider below the horizontal row. Docs `51447493783` and continuity `51447493552` passed; Android `51447493693` and process-death `51447493613` are **IN PROGRESS**. After these gates, merge/sync parent #210 into #283 and rerun.
+- **PR #306 parser/attachments:** `2eb875ff1dd2c64c54dc685b03ab7e4968aad6f9`, base main; 39 ahead / 0 behind. Android `51444240614` remains **IN PROGRESS**; docs/continuity passed. Fresh independent review remains pending.
+- **PR #307:** validation-only mirror at `4ee54604e3826d61cffd930f0531a95eb39d503d`; **DO NOT MERGE**.
+
+## Execution rule
+Continue all independent lanes; inspect failed tests/logs/artifacts and repair only demonstrated issues. No merge, release, owner signing, Build380/381 change or physical-device acceptance is claimed.
+
+---
+
 # Parent integration repair checkpoint — 2026-12-23 21:25 UTC
 
 **PR #210 latest code head:** `4233461658a662672b6fa2bcbc04ba640910faed`
