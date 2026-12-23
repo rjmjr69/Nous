@@ -136,16 +136,18 @@ object ProviderAccountLinker {
             oauthAuthorizeUrl = "https://openrouter.ai/auth",
             oauthTokenUrl = "https://openrouter.ai/api/v1/auth/keys"
         ),
-        "gemini_nano" to ProviderAuthMetadata(
-            providerId = "gemini_nano",
-            supportMode = ProviderAuthSupportMode.KEYLESS_FREE,
-            consoleLoginUrl = "",
+        "freeai" to ProviderAuthMetadata(
+            providerId = "freeai",
+            supportMode = ProviderAuthSupportMode.DEVICE_CODE,
+            consoleLoginUrl = "https://www.freeai.com/connect",
             apiKeysPortalUrl = "",
-            ssoSummary = "Uses Gemini Nano through Android AICore when the device supports it. No API key, provider account or imported model is required.",
+            ssoSummary = "Connect NOUS through FreeAI's device authorization flow. You approve the matching code in your browser; NOUS stores the resulting credential in the Android Keystore-backed encrypted provider vault.",
             keySetupSteps = listOf(
-                "No API key is required. NOUS checks Android AICore availability automatically.",
-                "Android may need to finish its system-managed model setup before the first response.",
-                "If the device does not support Gemini Nano, NOUS reports that clearly and checks other eligible capabilities."
+                "1. Tap Connect FreeAI in NOUS.",
+                "2. Open the displayed FreeAI approval link and compare the short code.",
+                "3. Approve only when the code matches. NOUS completes a short test request and saves the credential securely.",
+                "FreeAI free-model availability can change. NOUS uses only the documented :free Auto model IDs and never opts into paid model IDs.",
+                "FreeAI sends prompts to the selected model provider; some providers may train on submitted inputs. Do not send secrets, private files, or sensitive personal data."
             )
         ),
         "local_device" to ProviderAuthMetadata(
@@ -156,6 +158,16 @@ object ProviderAccountLinker {
             ssoSummary = "Runs supported local models directly on this device. No API key or external provider account is required.",
             keySetupSteps = listOf(
                 "No API key is required. Import a supported LiteRT-LM model in NOUS Local AI settings."
+            )
+        ),
+        "gemini_nano" to ProviderAuthMetadata(
+            providerId = "gemini_nano",
+            supportMode = ProviderAuthSupportMode.KEYLESS_FREE,
+            consoleLoginUrl = "",
+            apiKeysPortalUrl = "",
+            ssoSummary = "Android-managed Gemini Nano runs on this device through the supported Android AI runtime. No API key or external provider account is required.",
+            keySetupSteps = listOf(
+                "No API key is required. Gemini Nano availability is managed by Android on supported devices."
             )
         ),
         "gemini" to ProviderAuthMetadata(
