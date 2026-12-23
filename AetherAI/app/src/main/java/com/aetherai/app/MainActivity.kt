@@ -10592,7 +10592,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                 } else {
                                     "Download completed, but owner access ended before activation. The model was not enabled."
                                 }
-                                localEngineStatus = starterDownloadStatus
+                                localEngineStatus = starterDownloadStatus.orEmpty()
                                 return@onSuccess
                             }
                             // Verify the actual Full LiteRT-LM runtime before making this model
@@ -10633,7 +10633,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     } else {
                                         "Owner access ended before activation. The downloaded model was not enabled."
                                     }
-                                    localEngineStatus = starterDownloadStatus
+                                    localEngineStatus = starterDownloadStatus.orEmpty()
                                     return@onSuccess
                                 }
                                 check(LocalDeviceProvider.markModelActivationAccepted(java.io.File(info.absolutePath))) {
