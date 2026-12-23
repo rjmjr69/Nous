@@ -609,3 +609,21 @@ Enforced by: (test path, CI check, or setting)
 ## 2026-12-23 — Build395 delete failure-path repair
 
 PR #280 now returns explicit delete success/failure, checks actual transcript-file removal, restores the index on a file-delete failure, and only clears the active UI after confirmed deletion. Fault-injection tests cover index-write and file-delete failures. Current head `a7b20b494289bd322a70f28fff9bafbf85e7c66f` has fresh Full/Lite, process-death, docs, continuity and release gates queued. Native Full engine lifecycle tests remain a required acceptance item.
+
+
+## 2026-12-23 — Build395 branch completion checkpoint (PR #280)
+
+Current candidate: `fix/build395-review-findings`; source/test checkpoint `ab9c0d44f049a04ed6b4f201b4f599296c8b9487`; continuity checkpoint `8a01728848fe0f589e6e8a472843b47552aa436a`. PR head after docs/state synchronization: `8a01728848fe0f589e6e8a472843b47552aa436a`.
+
+Completed in this pass:
+- FreeAI device authorization now fails closed on unknown OAuth errors, caps polling interval/deadline and response sizes, validates device-field lengths, and rejects alternate HTTPS ports.
+- ConversationStore normalizes UUIDs at public boundaries, deduplicates case-variant legacy index records, resolves legacy uppercase transcript files safely, and prevents unindexed orphan files from being reopened or reused.
+- Regression tests cover the new OAuth and legacy UUID cases.
+- Build395 remediation ledger, active handoff, changelog and agent-state were updated.
+
+Still open on this branch:
+- Deterministic fake-based Full `LocalEngineHolder` lifecycle tests (active cancellation, close ordering, replacement wait, failure poisoning, and post-publication cancellation handoff).
+- Fresh exact-head Full/Lite Android CI, process-death/no-replay, docs hygiene, continuity, release identity and SBOM/OSV. Earlier green runs predate these changes and are not evidence for this head.
+- Independent review and PR #210 integration approval remain separate gates. No merge, release signing, Build380/381 change, or device acceptance is claimed.
+
+Do not move to another branch until this PR's remaining lifecycle-test task and exact-head validation are completed or explicitly reported blocked with evidence.
