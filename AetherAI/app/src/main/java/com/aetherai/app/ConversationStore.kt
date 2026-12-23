@@ -8,6 +8,7 @@ import java.io.File
 import java.io.FileOutputStream
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import java.util.Locale
 import java.util.UUID
 
 interface ConversationCipher {
@@ -48,11 +49,13 @@ class ConversationStore(
 
     @Synchronized
     fun newId(preferredId: String? = null): String {
-        val preferred = preferredId?.takeIf { candidate ->
-            com.aetherai.app.data.NousSecurityHardening.isValidConversationId(candidate) &&
-                candidate !in allocatedIds &&
-                candidate !in deletedIds &&
-                readIndexStrict().none { it.id == candidate }
+        val normalizedPreferred = preferredId?.trim()?.lowercase(Locale.ROOT)
+        val preferred = normalizedPreferred?.takeIf { candidate ->
+            canAccessOwnerData() &&
+                com.aetherai.app.data.NousSecurityHardening.isValidConversationId(candidate) &&
+                allocatedIds.none { it.equals(candidate, ignoreCase = true) } &&
+                deletedIds.none { it.equals(candidate, ignoreCase = true) } &&
+                readIndexStrict().none { it.id.trim().equals(candidate, ignoreCase = true) }
         }
         val id = preferred ?: run {
             var generated: String
