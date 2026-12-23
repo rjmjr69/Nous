@@ -45,3 +45,13 @@ The existing backup-restore test fixture now reserves its duplicate UUID through
 ### UUID canonicalization hardening
 
 Backup-imported conversation UUIDs are now trimmed and lowercased with Locale.ROOT before duplicate lookup and reservation. Collision checks include indexed, allocated and tombstoned IDs case-insensitively, and the preferred-ID path checks owner-data access before reading the index. Regression coverage added for uppercase/whitespace input and collision avoidance. Exact-head validation pending.
+
+
+## 2026-12-23 — FreeAI authorization and conversation identity hardening
+
+- FreeAI device authorization now rejects unknown OAuth errors even if a response also contains an access token.
+- Polling interval growth is capped; waits respect the remaining authorization deadline; device-flow and token-test response bodies are limited to 64 KiB.
+- Device code, user code and verification URL sizes are bounded; trusted verification URLs require HTTPS on the official host and default port/443.
+- Conversation IDs are normalized consistently across store operations and encryption purposes. Legacy uppercase index/file records are resolved as the same UUID, case-variant index duplicates collapse to the newest record, and orphaned files cannot be reopened after their index entry is removed.
+- Added regression coverage for OAuth error precedence, polling limits, response/field size limits, HTTPS port validation, and legacy uppercase UUID operations.
+- Full native-engine lifecycle tests and exact-head Full/Lite validation remain pending. This is a PR #280 branch candidate, not a release or Build380 update.
