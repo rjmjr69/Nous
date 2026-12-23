@@ -444,7 +444,7 @@ class LocalDeviceProvider(
                         check(recoverModelPromotionBackup(target)) {
                             "An interrupted model replacement could not be recovered safely."
                         }
-                        if (target.isFile && target.length() == STARTER_MODEL_SIZE_BYTES &&
+                        if (target.isFile && isModelActivationAccepted(target) && target.length() == STARTER_MODEL_SIZE_BYTES &&
                             sha256Hex(target).equals(STARTER_MODEL_SHA256, ignoreCase = true)
                         ) {
                             LocalModelFileInfo(target.name, target.absolutePath, target.length(), reusedAcceptedModel = true)
