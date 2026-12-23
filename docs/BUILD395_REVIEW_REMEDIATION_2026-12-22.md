@@ -1,3 +1,18 @@
+## 2026-12-23 follow-up — explicit backup restore reservation
+
+The first exact-head Android run after tombstone protection exposed one compatibility regression: `SecureKeyVault.restoreAllConversationsDetailed` imports valid UUIDs from user-selected backups, but the new store guard correctly rejected them because they had not been allocated in this store. The failing test was `BackupRestoreReportTest.restoreOperationReportsImportsDuplicatesMalformedAndFailedSaves` (Full unit test run `51222330011`; 994 tests, one failed). This was a real restore-path bug, not a reason to weaken tombstones.
+
+Repair on PR #280:
+- `ConversationStore.newId(preferredId)` explicitly reserves a preferred valid UUID only when it is not already indexed, allocated, or tombstoned; otherwise it generates a fresh UUID.
+- Explicit restore checks duplicates against the existing index, reserves the imported ID through that API, and only then writes the transcript.
+- A deleted UUID in the current store instance is never reused by backup restore; an explicit restore gets a fresh ID. The old UUID remains unreadable.
+- Added regression coverage for explicit restore after deletion, including remapped ID and restored message verification.
+- Updated Build395 changelog.
+
+Code/test checkpoint: `5375af16859c99f9e963e2f8e85f7899911459db`. Changelog checkpoint: `fb6cc7c7c5820932606a1c841e8fe974549bacf5`. Fresh exact-head Full/Lite, lint, R8/APK, process-death/no-replay, docs hygiene, continuity and release workflow checks must be run after the final docs/ledger sync. The prior failed run does not validate this repair.
+
+---
+
 ## 2026-12-23 — deleted-conversation resurrection repair
 
 **PR #280 branch:** `fix/build395-review-findings`  
