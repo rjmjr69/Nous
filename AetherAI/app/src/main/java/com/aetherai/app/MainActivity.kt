@@ -3528,6 +3528,18 @@ private fun NousApp(
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val prefs = remember { context.getSharedPreferences("aether_settings", Context.MODE_PRIVATE) }
+    var responseTextScale by rememberSaveable {
+        mutableStateOf(
+            prefs.getFloat("response_text_scale", 1f)
+                .takeIf { it.isFinite() }
+                ?.coerceIn(0.8f, 2.4f) ?: 1f
+        )
+    }
+    fun updateResponseTextScale(nextScale: Float) {
+        val normalized = if (nextScale.isFinite()) nextScale.coerceIn(0.8f, 2.4f) else 1f
+        responseTextScale = normalized
+        prefs.edit().putFloat("response_text_scale", normalized).apply()
+    }
     val ownerLifecycle = context as? androidx.lifecycle.LifecycleOwner
     // Activity ON_STOP also fires when Android opens the document picker, permission UI,
     // or another app. Those transitions must never be treated as a phone lock.
@@ -5624,7 +5636,7 @@ private fun NousApp(
                     MessageBubble(
                         message = m,
                         expandedWidth = chatFocusMode,
-                        textScale = 1f,
+                        textScale = responseTextScale,
                         onCopy = { copyText(m.text) },
                         onFeedback = { positive ->
                             if (!guestMode) {
@@ -5684,7 +5696,7 @@ private fun NousApp(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        CircularProgressIndicator(Modifier.size(18.dp), color = Cyan, strokeWidth = 2.dp)
+                        NousBusyMark(isActive = busy)
                         Text("NOUS is thinking…", color = Muted, fontSize = 13.sp, modifier = Modifier.weight(1f))
                         OutlinedButton(
                             onClick = { interruptThinking() },
@@ -6702,6 +6714,8 @@ private fun NousApp(
                 GuestSessionTopBar(remainingSeconds = guestRemainingSeconds, onEnd = { endGuestSession() })
             } else if (selectedTab == "Chat") {
                 ChatTopBar(title=currentChatTitle, hasMessages=messages.isNotEmpty(), isExpanded=chatFocusMode,
+                    responseTextScale = responseTextScale,
+                    onSetResponseTextScale = { updateResponseTextScale(it) },
                     onNewChat={ if(busy) interruptThinking(); openChat(null) }, onHistory={ navigateToTab("History") }, onNavigateTab={ navigateToTab(it) }, onSettings={ showSettings=true },
                     onCopyChat={ copyText(messages.joinToString("\n\n") { (if(it.fromUser) "You: " else "NOUS: ")+it.text }) },
                     onExport={ exportTarget=currentChatTitle to messages.toList() },
@@ -10526,9 +10540,48 @@ private fun GuestSessionTopBar(remainingSeconds: Long, onEnd: () -> Unit) {
 }
 
 @Composable
-private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,onNewChat:()->Unit,onHistory:()->Unit,onNavigateTab:(String)->Unit,onSettings:()->Unit,onCopyChat:()->Unit,onExport:()->Unit,onLock:()->Unit={},onGrantGuest:()->Unit={},onToggleExpand:()->Unit) {
+private fun NousBusyMark(isActive: Boolean) {
+    val shouldAnimate = com.aetherai.app.data.BusyMarkMotionPolicy.shouldAnimate(
+        isActive = isActive,
+        systemAnimationsEnabled = ValueAnimator.areAnimatorsEnabled()
+    )
+    if (shouldAnimate) {
+        val transition = rememberInfiniteTransition(label = "nous-busy-mark")
+        val alpha by transition.animateFloat(
+            initialValue = 0.62f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 950),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "nous-busy-mark-alpha"
+        )
+        Box(
+            modifier = Modifier
+                .size(22.dp)
+                .graphicsLayer { this.alpha = alpha }
+                .semantics { contentDescription = "NOUS is working" },
+            contentAlignment = Alignment.Center
+        ) {
+            NousLogoMark(size = 18.dp)
+        }
+    } else {
+        Box(
+            modifier = Modifier
+                .size(22.dp)
+                .semantics { contentDescription = "NOUS is working" },
+            contentAlignment = Alignment.Center
+        ) {
+            NousLogoMark(size = 18.dp)
+        }
+    }
+}
+
+@Composable
+private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,responseTextScale:Float=1f,onSetResponseTextScale:(Float)->Unit={},onNewChat:()->Unit,onHistory:()->Unit,onNavigateTab:(String)->Unit,onSettings:()->Unit,onCopyChat:()->Unit,onExport:()->Unit,onLock:()->Unit={},onGrantGuest:()->Unit={},onToggleExpand:()->Unit) {
     val ui = LocalNousUi.current
     var menu by remember { mutableStateOf(false) }
+    var showTextSizeOptions by remember { mutableStateOf(false) }
     val barShape = RoundedCornerShape(22.dp)
     Row(
         modifier = Modifier
@@ -10568,6 +10621,28 @@ private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,onNew
             DropdownMenuItem(text = { Text("Explore") }, leadingIcon = { Icon(Icons.Default.Explore, null) }, onClick = { menu = false; onNavigateTab("Explore") })
             DropdownMenuItem(text = { Text("Phone tools") }, leadingIcon = { Icon(Icons.Default.Build, null) }, onClick = { menu = false; onNavigateTab("Tools") })
             DropdownMenuItem(text = { Text("Connected agents") }, onClick = { menu = false; onNavigateTab("Agents") })
+            DropdownMenuItem(
+                text = { Text("Response text · ${(responseTextScale * 100).toInt()}%") },
+                trailingIcon = { Icon(if (showTextSizeOptions) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = if (showTextSizeOptions) "Collapse response text controls" else "Show response text controls") },
+                onClick = { showTextSizeOptions = !showTextSizeOptions }
+            )
+            if (showTextSizeOptions) {
+                DropdownMenuItem(
+                    text = { Text("    Smaller text") },
+                    enabled = responseTextScale > 0.8f,
+                    onClick = { menu = false; showTextSizeOptions = false; onSetResponseTextScale(com.aetherai.app.data.ChatScreenPolicy.scaleResponseText(responseTextScale, 1f / 1.12f)) }
+                )
+                DropdownMenuItem(
+                    text = { Text("    Larger text") },
+                    enabled = responseTextScale < 2.4f,
+                    onClick = { menu = false; showTextSizeOptions = false; onSetResponseTextScale(com.aetherai.app.data.ChatScreenPolicy.scaleResponseText(responseTextScale, 1.12f)) }
+                )
+                DropdownMenuItem(
+                    text = { Text("    Reset to 100%") },
+                    enabled = responseTextScale != 1f,
+                    onClick = { menu = false; showTextSizeOptions = false; onSetResponseTextScale(1f) }
+                )
+            }
             DropdownMenuItem(text = { Text(if (isExpanded) "Exit full screen" else "Full-screen chat") }, leadingIcon = { Icon(Icons.Default.Fullscreen, null) }, onClick = { menu = false; onToggleExpand() })
             if (hasMessages) {
                 DropdownMenuItem(text = { Text("Copy conversation") }, leadingIcon = { Icon(Icons.Default.ContentCopy, null) }, onClick = { menu = false; onCopyChat() })
@@ -10956,9 +11031,9 @@ private fun MessageBubble(
                 if (message.text.isNotBlank()) {
                     SelectionContainer {
                         if (message.fromUser) {
-                            val fs = LocalNousUi.current.fontScale * textScale; Text(message.text, color = LocalNousUi.current.textBody, fontSize = (15f * fs).sp, lineHeight = (22f * fs).sp)
+                            val fs = LocalNousUi.current.fontScale; Text(message.text, color = LocalNousUi.current.textBody, fontSize = (15f * fs).sp, lineHeight = (22f * fs).sp)
                         } else {
-                            var responseTextScale by rememberSaveable(message.id) { mutableStateOf(1f) }
+                            var messagePinchScale by rememberSaveable(message.id) { mutableStateOf(1f) }
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -10977,7 +11052,7 @@ private fun MessageBubble(
                                                     val newDistance = kotlin.math.sqrt(newX * newX + newY * newY)
                                                     val zoom = if (oldDistance > 0f) newDistance / oldDistance else 1f
                                                     if (zoom.isFinite() && zoom > 0f && zoom != 1f) {
-                                                        responseTextScale = com.aetherai.app.data.ChatScreenPolicy.scaleResponseText(responseTextScale, zoom)
+                                                        messagePinchScale = com.aetherai.app.data.ChatScreenPolicy.scaleResponseText(messagePinchScale, zoom)
                                                     }
                                                     event.changes.forEach { it.consume() }
                                                 }
@@ -10985,12 +11060,12 @@ private fun MessageBubble(
                                         }
                                     }
                                     .pointerInput(message.id) {
-                                        detectTapGestures(onDoubleTap = { responseTextScale = 1f })
+                                        detectTapGestures(onDoubleTap = { messagePinchScale = 1f })
                                     }
                             ) {
                                 RichMessageText(
                                     text = message.text,
-                                    textScale = textScale * responseTextScale,
+                                    textScale = textScale * messagePinchScale,
                                     onCopyCode = onCopyCode,
                                     onUseCode = onUseCode,
                                     onPreviewCode = onPreviewCode,
