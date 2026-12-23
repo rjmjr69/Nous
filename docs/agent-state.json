@@ -2385,6 +2385,24 @@
     "observed_at_utc": "2026-12-23T23:20:03Z",
     "current_owner_direction": "Expand the use of connected tools and keep progressing across independent NOUS workstreams; report verified milestones. Preserve Build380/381, exact-SHA evidence, owner-only authorization and approval boundaries. Avoid duplicate implementations and do not idle while independent work remains.",
     "prior_next_action_queued": "Finish child PR #310 on its current exact head: inspect Android Full/Lite run 51456798343 and process-death run 51456798333; then fix the notification-display-name fallback edge case, add static SMS permission/direct-send acceptance, bump Build396/versionCode 396/versionName 1.10.342 and update the required docs. Revalidate the final exact head before returning to #210 review/approval.",
-    "reason": "Live GitHub refresh completed; PR #310 exact-head gates finished successfully and artifacts were independently inspected. Two focused SMS findings and one FreeAI concurrency finding were posted to the responsible PRs. Linear/Notion searches found no NOUS project records; GitHub remains canonical."
-  }
+    "reason": "Live GitHub refresh completed; PR #310 exact-head gates finished successfully and artifacts were independently inspected. Two focused SMS findings and one FreeAI concurrency finding were posted to the responsible PRs. Linear/Notion searches found no NOUS project records; GitHub remains canonical. Additional official-source AppFunctions research was committed as docs-only assessment; no app dependency or permission change."
+  },
+  "research_updates": [
+    {
+      "date": "2026-12-23",
+      "topic": "Android AppFunctions / Android MCP",
+      "document": "docs/ANDROID_APPFUNCTIONS_INTEGRATION_RESEARCH_2026-12-23.md",
+      "commit": "6002493e5ae06da2dce60ad5a347b8f1cde873c5",
+      "status": "DOCUMENTED_RESEARCH_ONLY",
+      "decision": "Evaluate a narrow optional provider adapter; do not assume cross-app caller privileges; keep existing MCP/A2A/owner authorization as sole authorities.",
+      "sources": [
+        "Android Developers AppFunctions overview",
+        "AndroidX AppFunctions 1.0.0 release notes",
+        "Android platform AppFunctions API reference",
+        "Context7 AndroidX API snippets",
+        "Firecrawl developer index",
+        "Parallel official-source research"
+      ]
+    }
+  ]
 }
