@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T22:20:00Z",
+  "updated_at_utc": "2026-12-23T22:21:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -717,7 +717,8 @@
       ],
       "next": "Port diagnostic redactor hardening and relevant tests/docs after review.",
       "code_head": "f83cee1aa13b1cd71317337ec2f036efa30bb9b3",
-      "documentation_head": "181e7da51fc39c0b43c7f6b7a023646ecf681e49"
+      "documentation_head": "181e7da51fc39c0b43c7f6b7a023646ecf681e49",
+      "head_sha": "f83cee1aa13b1cd71317337ec2f036efa30bb9b3"
     },
     {
       "pr": 283,
@@ -766,7 +767,8 @@
         "Protect Build380/381."
       ],
       "next": "Verify current Android/process-death runs; sync parent 31c after parent gates.",
-      "code_head": "72ab7567284d49b92abeca9f4668f6ac689d54dc"
+      "code_head": "72ab7567284d49b92abeca9f4668f6ac689d54dc",
+      "head_sha": "72ab7567284d49b92abeca9f4668f6ac689d54dc"
     },
     {
       "pr": 306,
@@ -811,7 +813,8 @@
       ],
       "next": "Review parser/attachment changes then selectively integrate into #210.",
       "documentation_head": "269a8ebec61ec87aba8c5a65cd280515603eee74",
-      "code_head": "2eb875ff1dd2c64c54dc685b03ab7e4968aad6f9"
+      "code_head": "2eb875ff1dd2c64c54dc685b03ab7e4968aad6f9",
+      "head_sha": "2eb875ff1dd2c64c54dc685b03ab7e4968aad6f9"
     },
     {
       "pr": 307,
@@ -827,7 +830,8 @@
       "owner_gates": [
         "DO NOT MERGE; validation-only mirror."
       ],
-      "next": "Keep synchronized with PR #283 only."
+      "next": "Keep synchronized with PR #283 only.",
+      "head_sha": "72ab7567284d49b92abeca9f4668f6ac689d54dc"
     },
     {
       "pr": 210,
@@ -838,7 +842,15 @@
         "ahead": 657,
         "behind": 0
       },
-      "status": "parent_exact_head_validation_pending_after_source_repairs"
+      "status": "parent_exact_head_validation_pending_after_source_repairs",
+      "head_sha": "31c7113e7b55b2e6a3ebee8e12f3046f5810e0cf",
+      "next": "Run exact-head Full/Lite and process-death on code checkpoint 31c7113; source includes diagnostic redactor and dynamic debug package harness.",
+      "checks": [],
+      "owner_gates": [
+        "Exact-head Full/Lite and process-death must pass.",
+        "Fresh independent review and authorized approval required.",
+        "Preserve Build380 and selectively integrate child branches only after validation."
+      ]
     }
   ],
   "dropbox": {
