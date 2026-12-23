@@ -1,8 +1,8 @@
 # Parser follow-up fixes committed — 2026-12-23
 
 **PR #306** — [androidharness-evaluation](https://github.com/rjmjr69/Nous/pull/306)
-**Code checkpoint:** `d8d8e68325647388561d5e70d445f934a1cb7cfb` (27 commits ahead / 0 behind main `40a2357c6f42c8086fbd89515502a6fa19c1250c`).
-**Status:** fixes committed; exact-head validation running. Do not use earlier green parser run `51219414662` as evidence for these new changes.
+**Latest PR head:** `94b326b733c6bdc06bcc9d412a0ae281e2659937` (31 commits ahead / 0 behind main `40a2357c6f42c8086fbd89515502a6fa19c1250c`). **Code checkpoint:** `d8d8e68325647388561d5e70d445f934a1cb7cfb`; later commits are documentation-only.
+**Status:** parser/attachment fixes committed. On latest docs head, Docs hygiene `51423827902` and Agent Continuity `51423827896` passed; Android Full/Lite CI `51423827785` (job `158899156953`) is still running. Earlier green parser runs do not validate the new code checkpoint.
 
 ## Verified source changes on this checkpoint
 
@@ -24,12 +24,13 @@
 
 ## Exact-head validation
 
-- Agent continuity run `51423604836`, job `158898193945`: **passed** on `d8d8e68325647388561d5e70d445f934a1cb7cfb`.
-- Docs hygiene run `51423604912`, job `158898217841`: in progress when checkpoint written.
-- Android Full/Lite run `51423605007`, job `158898221373`: in progress when checkpoint written.
+- Docs hygiene run `51423827902`: **passed** on `94b326b733c6bdc06bcc9d412a0ae281e2659937`.
+- Agent continuity run `51423827896`: **passed** on `94b326b733c6bdc06bcc9d412a0ae281e2659937`.
+- Android Full/Lite run `51423827785`, job `158899156953`: **in progress** on `94b326b733c6bdc06bcc9d412a0ae281e2659937`; current job is running Full/Lite unit tests, lint and APK assembly.
+- The code-bearing checkpoint remains `d8d8e68325647388561d5e70d445f934a1cb7cfb`; the final `94b326b` commit is docs-only.
 - The earlier successful 901-test / 8,000-block timings and Build378 debug artifact hashes belong to source `fac6463ed6db5462937d03cbe2b9b2aa4ed54e22` only; they do not validate this new code.
 
-No merge, release, or owner-device acceptance is claimed. PR #199's unrelated archive-expansion and ResearchWorkspace work remains deferred.
+No merge, release, or owner-device acceptance is claimed. Keep parser integration separate from PR #199's stale broad branch. Continue independent PR #280, #283 and #210 validation while Android CI runs. PR #199's unrelated archive-expansion and ResearchWorkspace work remains deferred.
 
 ---
 
