@@ -10615,6 +10615,9 @@ private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,respo
                     "reasoning" to "Reasoning"
                 ).forEach { (modeKey, modeLabel) ->
                     DropdownMenuItem(
+                        modifier = Modifier.semantics {
+                            stateDescription = if (responseModeLabel == modeLabel) "Selected" else "Not selected"
+                        },
                         text = { Text("${modeLabel}${if (responseModeLabel == modeLabel) " · selected" else ""}") },
                         onClick = {
                             dismissMenu()
