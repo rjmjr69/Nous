@@ -40,5 +40,15 @@ class ChatScreenPolicyTest {
         assertEquals("Reasoning", ChatScreenPolicy.routingModeLabel("reasoning"))
         assertEquals("Smart", ChatScreenPolicy.routingModeLabel("unknown"))
         assertEquals("auto", ChatScreenPolicy.normalizeRoutingMode("unknown"))
-    }
+    } 
+ @Test fun routingModeRestoresPersistedSelectionAndHonorsFreeOnlyToggle(){
+  assertEquals("reasoning",ChatScreenPolicy.initialRoutingMode("reasoning",false))
+  assertEquals("speed",ChatScreenPolicy.initialRoutingMode("speed",true))
+  assertEquals("free_only",ChatScreenPolicy.initialRoutingMode(null,true))
+  assertEquals("auto",ChatScreenPolicy.initialRoutingMode("free_only",false))
+  assertEquals("auto",ChatScreenPolicy.effectiveRoutingMode("free_only",false))
+  assertEquals("free_only",ChatScreenPolicy.effectiveRoutingMode("auto",true))
+  assertEquals("speed",ChatScreenPolicy.effectiveRoutingMode("speed",true))
+  assertEquals("free_only",ChatScreenPolicy.effectiveRoutingMode("reasoning",true,true))
+ }
 }
