@@ -1,3 +1,42 @@
+## Follow-up live inventory — 2026-12-20 07:40 UTC
+
+A fresh paginated GitHub API read was performed after new workstreams were opened.
+
+| Measure | Latest observed |
+|---|---:|
+| Branch refs | 358 |
+| Pull requests inspected | 249 |
+| Open PRs | 38 |
+| Closed PRs | 211 |
+| Distinct branch-tip SHAs | 357 |
+| Exact duplicate-tip groups | 1 |
+| Branch refs without a matching PR head (excluding archive-prefixed refs) | 120 |
+
+The exact duplicate-tip group remains the two integration branches recorded above. The count of unlinked branch refs increased by one since the previous audit. These are **unlinked**, not automatically stale or safe to delete. No refs were deleted or force-moved; the connected GitHub action set still does not expose delete-reference.
+
+### Current active candidate heads
+- #245 Build391 recovery: `9b00e0a33ca08223f02e8bc3e3b74ce0ead88a98` — exact-head Docs/continuity passed; Android and process-death gates in progress. Prior code head `d3eb90e` passed all four gates and produced verified Full/Lite APKs.
+- #246 external-agent session identity: `3189a3b1c6a24ccf1911a9a7fa20d29debd76947` — Docs/continuity/process-death passed; Android CI rerun in progress after earlier dependency-resolution failure.
+- #247 ADK Kotlin spike: `de4155a5fc19ab61da9eb28298200eeca1ca0ba6` — exact-head Android CI passed; Draft research only.
+- #248 Koog spike: `901cb605bffffd3ac8ec8bb3c2085f51ee04600a` — Docs/continuity passed; Android CI in progress after serializer-plugin fix.
+- #254 this forensic cleanup record: `0faf419c5332ca3b930ac0d285558f516df3e71b` — Docs/continuity passed.
+- #260 OpenRouter free-router quota fix: `0fb5bece7ac59ec89c879bbd6eebe05c4a449846` — Docs/continuity passed; Android CI in progress.
+- #230 GUI branch remains `d6f4447277fe909b122c049ecd0437afb94d9c1e`; its prior exact-head CI baseline remains green but no selective integration into #245 is claimed.
+
+No branch deletion, merge, force update or cleanup action is authorized by this inventory. Reconcile commit trees and archive unique work before any owner-side deletion.
+
+# Live checkpoint — 2026-12-20 GitHub forensic inventory and safe cleanup
+
+**Observed main:** `40a2357c6f42c8086fbd89515502a6fa19c1250c`.  
+**Repository inventory:** 351 branch refs; 36 open PRs; 207 closed PRs; 119 branch names have no matching PR in the 243-PR history inspected; 350 distinct branch-tip SHAs; one exact duplicate-tip pair.  
+**Audit:** [GITHUB_FORENSIC_CLEANUP_2026-12-20.md](GITHUB_FORENSIC_CLEANUP_2026-12-20.md).  
+**Safety:** no refs deleted, force-moved or rewritten. The connected GitHub toolset does not expose delete-reference; tags and branch-protection settings were not verifiable. No branch is marked dead by age/name alone.  
+**Current active exact heads:** #245 `ca96115eec3a42b7dbb3636796f0eae8f6cb5e69` (Android + process-death in progress); #238 `bd3a0a7124626d408f6da274b3960fb39170c12b` (Android/process-death/docs/continuity pass); #230 `d6f4447277fe909b122c049ecd0437afb94d9c1e` (same four gates pass); #246 `da36d20ab62211c2590f675a839aff577137f881` (same four gates pass); #248 `b3cc1341b9dc730e093572ec233e782a40b97b30` (Android in progress); #247 Android cancelled; #244 all four gates pass; #237 has no runs on exact head.  
+**Recovery protection:** Build380 remains protected. #238/#245/#244/#237 have diverged commit graphs; preserve unique trees and reconcile selectively.  
+**Next exact action:** secure delete-ref-capable access or owner-side GitHub UI permission; audit zero-ahead merged refs and duplicate-tip refs first, archive exact SHAs before any deletion, then process the 119 no-PR refs by ancestry and tree comparison. Continue #245 model lifecycle and first-run download fixes while CI runs.
+
+---
+
 # Live checkpoint — 2026-12-17 handset research and APK direction
 
 **Main at research start:** `69684f4ec729465f2bf2d26651dd1b39f794cf97`.
