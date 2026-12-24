@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T20:55:00Z",
+  "updated_at_utc": "2026-12-24T21:00:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -998,7 +998,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Validate A2A journal transaction serialization, clock rollback and cancellation-safe receipt persistence on exact head; then resolve consent binding, journal-load error UI and restore routingMode rollback. Preserve parent #316/#318/#332 changes, correct release F1/F2/F3 as unresolved, and protect Build380.",
+  "next_action": "Run exact-head Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity after all A2A journal, coordinator, workspace and restore rollback changes. Review all resulting findings. Preserve parent #316/#318/#332 and Build380; do not merge to main until independent review, owner device acceptance and artifact/signing/rollback gates are satisfied.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -4165,10 +4165,11 @@
     "coordinator_commit": "e393cf5430aed505031ee04b8d784208f45a51c8",
     "validation": "Pending exact-head Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity.",
     "remaining": [
-      "task-action consent identity binding",
-      "journal-load failure UI",
-      "restore routingMode rollback",
-      "fresh independent review"
-    ]
+      "independent review",
+      "exact-head validation"
+    ],
+    "workspace_commit": "9399f58d48322dc31d9697025807aa3e1ef9e680",
+    "restore_snapshot_commit": "fdd5f0ec940d800c3a49c323e80d5aad6b445efb",
+    "restore_ui_commit": "c46aa2f8bfdf7349d6d49e2efd2ac97b8f998567"
   }
 }
