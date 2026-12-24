@@ -54,7 +54,7 @@ jobs:
         run: python3 ci/test_nous_autonomous_engineering_workflow.py
 
       - name: Exclude temporary agent workspace files from Git status
-        run: printf '\\n/.gemini/\\n/recovery-snapshot/\\n' >> .git/info/exclude
+        run: printf '\n/.gemini/\n/recovery-snapshot/\n' >> .git/info/exclude
 
       - name: Verify the configured model credential without exposing it
         shell: bash
