@@ -10,13 +10,13 @@
 ## Task A — canonical record update on dedicated branch
 - Branch `docs/governance-records-773a4fd-20261224` created from exact PR #326 head `773a4fd09814613e75431d682b28c022689c583e` to record verified run evidence, PR status, task ownership and next actions in `docs/ACTIVE_HANDOFF.md`, `docs/ROADMAP.md`, `docs/agent-state.json` and `docs/engineering-work-queue.json` without overwriting the owner's governance branch. Draft stacked PR #330 targets `docs/nous-governance-law-20261224`.
 - Record-only commit `5fb37b0047f1e349b0e3c7cbcc3934ab6e0057a7` passed exact-head Docs Hygiene `51629004015` (job `159583366492`, completed `2026-12-24T16:54:18Z`) and Agent Continuity `51629003611` (job `159583362015`, completed `2026-12-24T16:54:01Z`).
-- This follow-up record update changes content, so Docs Hygiene and Agent Continuity must pass again on its resulting exact SHA before any integration. No merge, branch-protection or repository-settings change is authorized by this checkpoint.
+- This follow-up record update records the PR #313 Android CI conclusion and changes content, so Docs Hygiene and Agent Continuity must pass again on its resulting exact SHA before any integration. No merge, branch-protection or repository-settings change is authorized by this checkpoint.
 
 ## Task B — PR #313 security review and regression coverage
 - PR #313 `OPEN`, draft, `MERGEABLE`, `mergeStateStatus CLEAN`, 0 submitted reviews, base `automation/gemini-background-worker-20261223` @ `bd4b8753257fb914644617264e3f02c78c9b3d4b`. Fast-forward commit `defafa47c18d6aaf6de22df85cbeef13e9b6c428` (`test(ci): execute publisher symlink and non-regular-file guards`) pushed to `security/gemini-publisher-filetype-guard-20261224` from `ba23a08bffae040046cc3cce0e09d32d1b673934`.
 - Security review confirmed the workflow's control-file checks, pre-apply `120000` patch-mode rejection, porcelain inventory rejection of non-regular/deleted paths, package-step untracked-file guard, exact base-SHA check and separate read-only/write job permissions. Added executable Bash fixture tests for those shipped guards (regular files, symlinks, dangling symlinks, FIFO/directory control files, staged symlinks and staged deletions) plus documentation of Git's untracked FIFO/socket enumeration boundary.
 - Local validation on `defafa47`: `python3 -m unittest ci/test_nous_autonomous_engineering_workflow.py -v` — 17 tests OK; `py_compile` OK; Ruby `YAML.load_file` syntax OK; `ci/check_docs_hygiene.py` OK; `ci/check_agent_state.py` PASSED; `ci/test_check_agent_state.py` — 18 tests OK.
-- Hosted exact-head runs on `defafa47`: Docs Hygiene `51628493202` SUCCESS (job `159581652206`, `16:50:34Z`–`16:50:49Z`) and `51628506770` SUCCESS (job `159581704390`, `16:50:39Z`–`16:50:52Z`); NOUS Agent Continuity Gate `51628506761` SUCCESS (job `159581702933`, `16:50:39Z`–`16:50:53Z`); NOUS Android CI — committed source `51628507159` IN_PROGRESS (job `159581705096`, started `16:50:39Z`). Independent security review remains outstanding; do not enable or merge the worker.
+- Hosted exact-head runs on `defafa47`: Docs Hygiene `51628493202` SUCCESS (job `159581652206`, `16:50:34Z`–`16:50:49Z`) and `51628506770` SUCCESS (job `159581704390`, `16:50:39Z`–`16:50:52Z`); NOUS Agent Continuity Gate `51628506761` SUCCESS (job `159581702933`, `16:50:39Z`–`16:50:53Z`); NOUS Android CI — committed source `51628507159` SUCCESS (job `159581705096`, `16:50:39Z`–`17:09:47Z`, completed `17:09:46Z`; Full/Lite tests, lint, APK assembly, SBOM and OSV scan steps all succeeded), https://github.com/rjmjr69/Nous/actions/runs/51628507159. Independent security review remains outstanding; do not enable or merge the worker.
 
 ## Dropbox synchronization — unchanged from last verified re-read
 - No Dropbox Paper mutation or re-read was performed at 16:52 UTC. Last verified re-read revisions remain master handoff 260, control center 313, roadmap 240, build and integration history 230 (2026-12-24 16:14 UTC). Do not claim a later Dropbox revision.
@@ -29,7 +29,7 @@
 
 ## Next
 1. Validate this record-only Task A branch SHA with Docs Hygiene and Agent Continuity; obtain independent review and owner authorization for #326 and #210 before any merge.
-2. Finish observing PR #313 Android CI `51628507159` and obtain independent security review of `defafa47` before considering publisher enablement; do not change repository settings or secrets.
+2. Obtain independent security review of PR #313 `defafa47` (exact-head Docs, Continuity and Android CI now passed) before considering publisher enablement; do not change repository settings or secrets.
 3. Finish #328 process-death/review and #329 review; synchronize #310/#316/#318 with #210; obtain #317 process-death evidence; reconcile #283 and repair its nine Full failures; complete route-aware SMS privacy only after router/MainActivity ownership is resolved.
 
 ---

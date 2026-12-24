@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T16:55:00Z",
+  "updated_at_utc": "2026-12-24T17:10:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -223,7 +223,7 @@
     "Route-aware SMS privacy is not VERIFIED until on-device attempts retain local SMS history and remote attempts/fallback exclude it, with production-path tests.",
     "Owner/admin must verify branch protection and release/signing settings; integration cannot read/change them (403)."
   ],
-  "next_action": "Validate the final Task A record SHA on draft PR #330 with Docs Hygiene and Agent Continuity; obtain independent review and owner authorization for #326 and #210; observe PR #313 Android CI 51628507159 and obtain independent security review of defafa47 before publisher enablement; keep Build380 protected and do not merge, change repository settings or enable autonomous workers.",
+  "next_action": "Validate the final Task A record SHA on draft PR #330 with Docs Hygiene and Agent Continuity; obtain independent review and owner authorization for #326 and #210; obtain independent security review of PR #313 defafa47 (exact-head Docs, Continuity and Android CI passed) before publisher enablement; keep Build380 protected and do not merge, change repository settings or enable autonomous workers.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -287,7 +287,8 @@
       "Task A canonical record updates staged on dedicated branch docs/governance-records-773a4fd-20261224 from 773a4fd; exact resulting SHA requires fresh Docs/Continuity validation.",
       "PR #313 fast-forward push ba23a08bffae040046cc3cce0e09d32d1b673934 -> defafa47c18d6aaf6de22df85cbeef13e9b6c428; 17 local workflow-contract tests OK, 18 continuity unit tests OK, local YAML/hygiene/continuity checks OK.",
       "PR #313 exact-head hosted runs on defafa47: Docs 51628493202/51628506770 SUCCESS, Continuity 51628506761 SUCCESS, Android CI 51628507159 IN_PROGRESS.",
-      "Task A record commit 5fb37b0047f1e349b0e3c7cbcc3934ab6e0057a7 (draft stacked PR #330) passed exact-head Docs Hygiene 51629004015 (job 159583366492) and Agent Continuity 51629003611 (job 159583362015)."
+      "Task A record commit 5fb37b0047f1e349b0e3c7cbcc3934ab6e0057a7 (draft stacked PR #330) passed exact-head Docs Hygiene 51629004015 (job 159583366492) and Agent Continuity 51629003611 (job 159583362015).",
+      "PR #313 exact-head Android CI 51628507159 (job 159581705096) completed SUCCESS at 2026-12-24T17:09:47Z after 16:50:39Z start on defafa47c18d6aaf6de22df85cbeef13e9b6c428."
     ]
   },
   "mainline_validation": {
@@ -378,7 +379,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "Validate the final Task A record SHA on draft PR #330 with Docs Hygiene and Agent Continuity; obtain independent review and owner authorization for #326 and #210; observe PR #313 Android CI 51628507159 and obtain independent security review of defafa47 before publisher enablement; keep Build380 protected and do not merge, change repository settings or enable autonomous workers.",
+  "next": "Validate the final Task A record SHA on draft PR #330 with Docs Hygiene and Agent Continuity; obtain independent review and owner authorization for #326 and #210; obtain independent security review of PR #313 defafa47 (exact-head Docs, Continuity and Android CI passed) before publisher enablement; keep Build380 protected and do not merge, change repository settings or enable autonomous workers.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -1420,14 +1421,14 @@
       "branch": "security/gemini-publisher-filetype-guard-20261224",
       "head_sha": "defafa47c18d6aaf6de22df85cbeef13e9b6c428",
       "workflow": "NOUS Android CI — committed source",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "success",
+      "conclusion": "success",
       "job_ids": [
         "159581705096"
       ],
       "started_at": "2026-12-24T16:50:39Z",
-      "last_checked_at": "2026-12-24T16:52:00Z",
-      "next_action": "Observe exact-head Android CI 51628507159 to completion before claiming full PR #313 validation."
+      "last_checked_at": "2026-12-24T17:10:00Z",
+      "next_action": "PR #313 exact-head Android CI passed; independent security review still required before publisher enablement."
     },
     {
       "kind": "github_actions",
@@ -1515,7 +1516,7 @@
     "note": "Current exact-main docs, continuity and recovery snapshot are green. Snapshot is read-only; no Android CI or process-death result was found on this main SHA."
   },
   "live_observation": {
-    "observed_at_utc": "2026-12-24T16:52:00Z",
+    "observed_at_utc": "2026-12-24T17:10:00Z",
     "main_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
     "open_pr_count": 63,
     "governance_branch": "docs/nous-governance-law-20261224",
@@ -1605,7 +1606,7 @@
       {
         "pr": 313,
         "head": "defafa47c18d6aaf6de22df85cbeef13e9b6c428",
-        "status": "HOSTED_DOCS_CONTINUITY_PASSED_ANDROID_CI_IN_PROGRESS_DRAFT_SECURITY_CHILD_REVIEW_PENDING",
+        "status": "HOSTED_DOCS_CONTINUITY_ANDROID_CI_PASSED_DRAFT_SECURITY_CHILD_INDEPENDENT_REVIEW_PENDING",
         "runs": {
           "docs": "51628493202",
           "docs_manual": "51628506770",
@@ -1770,8 +1771,12 @@
         "android": {
           "id": "51628507159",
           "job": "159581705096",
-          "status": "in_progress",
-          "started_at_utc": "2026-12-24T16:50:39Z"
+          "status": "success",
+          "started_at_utc": "2026-12-24T16:50:39Z",
+          "completed_at_utc": "2026-12-24T17:09:46Z",
+          "updated_at_utc": "2026-12-24T17:09:47Z",
+          "steps": "Full/Lite tests, Android Lint, APK assembly, metadata, source archive, CycloneDX SBOM, OSV scan and debug APK uploads all succeeded",
+          "url": "https://github.com/rjmjr69/Nous/actions/runs/51628507159"
         }
       },
       "security_review": "Guards verified in workflow source and executed against temporary fixtures; independent security review still pending."
@@ -1985,14 +1990,14 @@
       "pr": 313,
       "branch": "security/gemini-publisher-filetype-guard-20261224",
       "head_sha": "defafa47c18d6aaf6de22df85cbeef13e9b6c428",
-      "status": "HOSTED_DOCS_CONTINUITY_PASSED_ANDROID_CI_IN_PROGRESS_DRAFT_SECURITY_CHILD_REVIEW_PENDING",
+      "status": "HOSTED_DOCS_CONTINUITY_ANDROID_CI_PASSED_DRAFT_SECURITY_CHILD_INDEPENDENT_REVIEW_PENDING",
       "runs": {
         "docs": "51628493202",
         "docs_manual": "51628506770",
         "continuity": "51628506761",
         "android": "51628507159"
       },
-      "next_action": "Observe Android CI 51628507159 to completion and obtain independent security review of defafa47; keep worker disabled and do not merge or change settings.",
+      "next_action": "Obtain independent security review of defafa47 before considering publisher enablement; all exact-head Docs, Continuity and Android CI checks passed; do not merge or change settings.",
       "base_sha": "bd4b8753257fb914644617264e3f02c78c9b3d4b"
     },
     {
@@ -2456,7 +2461,7 @@
   },
   "other_workstreams_note": "Older #195/#199/#200/#201/#203/#205 workstream snapshots were preserved under historical_snapshot_2026_12_16. Refresh those PRs from the live 63-PR inventory before reassigning or closing; do not treat Dec 16 status text as current.",
   "latest_exact_head_validation": {
-    "observed_at_utc": "2026-12-24T16:52:00Z",
+    "observed_at_utc": "2026-12-24T17:10:00Z",
     "pr326_head": "773a4fd09814613e75431d682b28c022689c583e",
     "pr326_state": "OPEN_MERGEABLE_BLOCKED_REVIEW_REQUIRED_NO_APPROVALS",
     "pr326_runs": {
@@ -2505,8 +2510,12 @@
       "android": {
         "id": "51628507159",
         "job": "159581705096",
-        "status": "in_progress",
-        "started_at_utc": "2026-12-24T16:50:39Z"
+        "status": "success",
+        "started_at_utc": "2026-12-24T16:50:39Z",
+        "completed_at_utc": "2026-12-24T17:09:46Z",
+        "updated_at_utc": "2026-12-24T17:09:47Z",
+        "steps": "Full/Lite tests, Android Lint, APK assembly, metadata, source archive, CycloneDX SBOM, OSV scan and debug APK uploads all succeeded",
+        "url": "https://github.com/rjmjr69/Nous/actions/runs/51628507159"
       }
     }
   },

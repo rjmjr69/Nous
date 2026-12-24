@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T16:55:00Z",
+  "updated_at_utc": "2026-12-24T17:10:00Z",
   "repository": "rjmjr69/Nous",
   "purpose": "Canonical coordination ledger for external coding agents developing the NOUS Android project. GPT-6 and Gemini are co-developers; this is not an in-app NOUS feature.",
   "policy": "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
@@ -143,26 +143,27 @@
       "agent": "GPT-6",
       "pr": 313,
       "branch": "security/gemini-publisher-filetype-guard-20261224",
-      "status": "HOSTED_DOCS_CONTINUITY_PASSED_ANDROID_CI_IN_PROGRESS_DRAFT_SECURITY_CHILD_INDEPENDENT_REVIEW_PENDING",
+      "status": "HOSTED_DOCS_CONTINUITY_ANDROID_CI_PASSED_DRAFT_SECURITY_CHILD_INDEPENDENT_REVIEW_PENDING",
       "scope": [
         ".github/workflows/nous-autonomous-engineering.yml",
         "ci/test_nous_autonomous_engineering_workflow.py",
         "docs/AUTONOMOUS_ENGINEERING_WORKER.md"
       ],
-      "next_action": "Observe exact-head Android CI 51628507159 to completion and obtain independent security review of defafa47; do not enable worker or change settings/secrets.",
+      "next_action": "Obtain independent security review of defafa47 before considering publisher enablement; exact-head Docs, Continuity and Android CI passed; do not merge or change settings/secrets.",
       "evidence": [
         "Child of #312 (base bd4b8753257fb914644617264e3f02c78c9b3d4b); safe fast-forward ba23a08 -> defafa47 adding executable Bash fixture tests for shipped symlink/non-regular publisher guards.",
         "Local: ci/test_nous_autonomous_engineering_workflow.py 17 tests OK; py_compile OK; Ruby YAML syntax OK; ci/check_docs_hygiene.py OK; ci/check_agent_state.py PASSED; ci/test_check_agent_state.py 18 tests OK.",
         "Hosted exact-head defafa47: Docs 51628493202 SUCCESS (job 159581652206), Docs 51628506770 SUCCESS (job 159581704390), Continuity 51628506761 SUCCESS (job 159581702933), Android CI 51628507159 IN_PROGRESS (job 159581705096).",
-        "PR #313 OPEN, draft, MERGEABLE, CLEAN, 0 submitted reviews; no independent security review."
+        "PR #313 OPEN, draft, MERGEABLE, CLEAN, 0 submitted reviews; no independent security review.",
+        "PR #313 exact-head Android CI 51628507159 (job 159581705096) SUCCESS at 2026-12-24T17:09:47Z: Full/Lite tests, lint, APK assembly, SBOM and OSV scan passed."
       ],
-      "last_observed_at_utc": "2026-12-24T16:52:00Z",
+      "last_observed_at_utc": "2026-12-24T17:10:00Z",
       "head_sha": "defafa47c18d6aaf6de22df85cbeef13e9b6c428",
       "last_validation": {
         "head_sha": "defafa47c18d6aaf6de22df85cbeef13e9b6c428",
         "docs": "51628493202 SUCCESS; 51628506770 SUCCESS",
         "continuity": "51628506761 SUCCESS",
-        "android": "51628507159 IN_PROGRESS",
+        "android": "51628507159 SUCCESS",
         "local_workflow_tests": "17 OK",
         "local_continuity_tests": "18 OK"
       }
@@ -597,8 +598,8 @@
   "coordination": {
     "default_branch": "main",
     "last_verified_main_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
-    "verified_open_prs_as_of_utc": "2026-12-24T16:52:00Z",
-    "note": "Live checkpoint 2026-12-24 16:52 UTC. Main 8e5f8c990de392563c1bb99f6de516f4b7915c40 unchanged. PR #326 head 773a4fd09814613e75431d682b28c022689c583e passed Docs Hygiene 51626372752 and Agent Continuity 51626379734; OPEN/MERGEABLE/BLOCKED/REVIEW_REQUIRED with 0 submitted reviews. PR #313 head defafa47c18d6aaf6de22df85cbeef13e9b6c428 passed Docs 51628493202/51628506770 and Continuity 51628506761; Android CI 51628507159 IN_PROGRESS. Dropbox revisions last re-read at 260/313/240/230; no Dropbox mutation at 16:52Z. Older nested snapshots remain historical only.",
+    "verified_open_prs_as_of_utc": "2026-12-24T17:10:00Z",
+    "note": "Live checkpoint 2026-12-24 16:52 UTC. Main 8e5f8c990de392563c1bb99f6de516f4b7915c40 unchanged. PR #326 head 773a4fd09814613e75431d682b28c022689c583e passed Docs Hygiene 51626372752 and Agent Continuity 51626379734; OPEN/MERGEABLE/BLOCKED/REVIEW_REQUIRED with 0 submitted reviews. PR #313 head defafa47c18d6aaf6de22df85cbeef13e9b6c428 passed Docs 51628493202/51628506770 and Continuity 51628506761; Android CI 51628507159 SUCCESS at 17:09:47Z. Dropbox revisions last re-read at 260/313/240/230; no Dropbox mutation at 16:52Z. Older nested snapshots remain historical only.",
     "incidental_main_workflows": {
       "note": "Triggered only by accidental add/delete of two support files; both paths absent from current main tree.",
       "runs": [
@@ -1027,7 +1028,7 @@
     "rule": "Focused operational subset, not a complete PR inventory. Refresh all heads and checks before future assignments; historical queue snapshots remain historical."
   },
   "live_checkpoint": {
-    "observed_at_utc": "2026-12-24T16:52:00Z",
+    "observed_at_utc": "2026-12-24T17:10:00Z",
     "main_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
     "governance_branch": "docs/nous-governance-law-20261224",
     "governance_head_before_record_update": "773a4fd09814613e75431d682b28c022689c583e",
@@ -1110,9 +1111,9 @@
       "prior_head": "ba23a08bffae040046cc3cce0e09d32d1b673934",
       "docs": "51628493202 SUCCESS; 51628506770 SUCCESS",
       "continuity": "51628506761 SUCCESS",
-      "android": "51628507159 IN_PROGRESS",
+      "android": "51628507159 SUCCESS (job 159581705096, 16:50:39Z-17:09:47Z)",
       "local_validation": "17 workflow-contract tests OK; 18 continuity unit tests OK; YAML/py_compile/docs-hygiene/continuity OK",
-      "status": "DRAFT_SECURITY_CHILD_INDEPENDENT_SECURITY_REVIEW_PENDING",
+      "status": "DRAFT_SECURITY_CHILD_INDEPENDENT_SECURITY_REVIEW_PENDING_HOSTED_CHECKS_PASSED",
       "dropbox": "NO_MUTATION_AT_16_52Z"
     }
   }
