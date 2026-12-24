@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T16:14:00Z",
+  "updated_at_utc": "2026-12-24T17:10:00Z",
   "repository": "rjmjr69/Nous",
   "purpose": "Canonical coordination ledger for external coding agents developing the NOUS Android project. GPT-6 and Gemini are co-developers; this is not an in-app NOUS feature.",
   "policy": "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
@@ -143,17 +143,30 @@
       "agent": "GPT-6",
       "pr": 313,
       "branch": "security/gemini-publisher-filetype-guard-20261224",
-      "status": "DOCS_PASSED_HOSTED_WORKFLOW_TESTS_AND_CONTINUITY_MISSING_DRAFT_SECURITY_CHILD",
+      "status": "HOSTED_DOCS_CONTINUITY_ANDROID_CI_PASSED_DRAFT_SECURITY_CHILD_INDEPENDENT_REVIEW_PENDING",
       "scope": [
         ".github/workflows/nous-autonomous-engineering.yml",
         "ci/test_nous_autonomous_engineering_workflow.py",
         "docs/AUTONOMOUS_ENGINEERING_WORKER.md"
       ],
-      "next_action": "Run hosted workflow contract/YAML and Continuity checks on exact head; obtain independent security review before publisher enablement.",
+      "next_action": "Obtain independent security review of defafa47 before considering publisher enablement; exact-head Docs, Continuity and Android CI passed; do not merge or change settings/secrets.",
       "evidence": [
-        "Child of #312; symlink/non-regular changed path guard; docs hygiene passed earlier; exact-head Android validation not established"
+        "Child of #312 (base bd4b8753257fb914644617264e3f02c78c9b3d4b); safe fast-forward ba23a08 -> defafa47 adding executable Bash fixture tests for shipped symlink/non-regular publisher guards.",
+        "Local: ci/test_nous_autonomous_engineering_workflow.py 17 tests OK; py_compile OK; Ruby YAML syntax OK; ci/check_docs_hygiene.py OK; ci/check_agent_state.py PASSED; ci/test_check_agent_state.py 18 tests OK.",
+        "Hosted exact-head defafa47: Docs 51628493202 SUCCESS (job 159581652206), Docs 51628506770 SUCCESS (job 159581704390), Continuity 51628506761 SUCCESS (job 159581702933), Android CI 51628507159 IN_PROGRESS (job 159581705096).",
+        "PR #313 OPEN, draft, MERGEABLE, CLEAN, 0 submitted reviews; no independent security review.",
+        "PR #313 exact-head Android CI 51628507159 (job 159581705096) SUCCESS at 2026-12-24T17:09:47Z: Full/Lite tests, lint, APK assembly, SBOM and OSV scan passed."
       ],
-      "last_observed_at_utc": "2026-12-24T15:51:25.001Z"
+      "last_observed_at_utc": "2026-12-24T17:10:00Z",
+      "head_sha": "defafa47c18d6aaf6de22df85cbeef13e9b6c428",
+      "last_validation": {
+        "head_sha": "defafa47c18d6aaf6de22df85cbeef13e9b6c428",
+        "docs": "51628493202 SUCCESS; 51628506770 SUCCESS",
+        "continuity": "51628506761 SUCCESS",
+        "android": "51628507159 SUCCESS",
+        "local_workflow_tests": "17 OK",
+        "local_continuity_tests": "18 OK"
+      }
     },
     {
       "id": "app-freeai-generation-001",
@@ -401,17 +414,21 @@
         "No Android source/build/install/signing/secret settings are changed"
       ],
       "evidence": [
-        "Clean branch created from main rather than stacking on PR #210",
-        "Master directive, shared policy, external agent research and queue copied/adopted; ChatGPT, AGENTS, continuity and recovery instructions updated"
+        "Clean branch from main 8e5f8c990de392563c1bb99f6de516f4b7915c40; PR #326 head 773a4fd09814613e75431d682b28c022689c583e.",
+        "Exact-head Docs Hygiene 51626372752 SUCCESS (job 159574535110, 16:37:22Z-16:37:39Z); Agent Continuity 51626379734 SUCCESS (job 159574561480, 16:37:25Z-16:37:40Z); earlier same-head 51622516832/51622516868 SUCCESS at 16:14Z.",
+        "PR #326 OPEN, MERGEABLE, BLOCKED, REVIEW_REQUIRED, 0 submitted reviews; CodeRabbit SKIPPED.",
+        "Task A canonical record updates staged on dedicated branch docs/governance-records-773a4fd-20261224 from 773a4fd; fresh exact-head Docs/Continuity validation required.",
+        "Task A record commit 5fb37b0047f1e349b0e3c7cbcc3934ab6e0057a7 on draft stacked PR #330 passed exact-head Docs Hygiene 51629004015 (job 159583366492) and Agent Continuity 51629003611 (job 159583362015); follow-up record update requires a fresh exact-head run."
       ],
-      "next_action": "Obtain independent human approval and owner authorization; no merge until both are satisfied.",
+      "next_action": "Validate the final Task A record SHA on PR #330 with Docs Hygiene and Agent Continuity; obtain independent human approval and owner authorization for #326 before any merge.",
       "pr": 326,
-      "head_sha": "fe465826e42264588015f8cf7683ef05f7922ce6",
-      "last_observed_at_utc": "2026-12-24T15:51:25.001Z",
+      "head_sha": "773a4fd09814613e75431d682b28c022689c583e",
+      "last_observed_at_utc": "2026-12-24T16:52:00Z",
       "last_validation": {
-        "head_sha": "fe465826e42264588015f8cf7683ef05f7922ce6",
-        "docs_hygiene": "SUCCESS",
-        "continuity": "SUCCESS"
+        "head_sha": "773a4fd09814613e75431d682b28c022689c583e",
+        "docs_hygiene": "51626372752 SUCCESS",
+        "agent_continuity": "51626379734 SUCCESS",
+        "observed_at_utc": "2026-12-24T16:52:00Z"
       }
     },
     {
@@ -581,8 +598,8 @@
   "coordination": {
     "default_branch": "main",
     "last_verified_main_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
-    "verified_open_prs_as_of_utc": "2026-12-24T16:14:00Z",
-    "note": "Live checkpoint 2026-12-24 16:14 UTC. PR #326 exact head d88539bb5f6633ac687db0f7f222b48e464dd673 passed Docs Hygiene 51622274033 and Agent Continuity 51622274151. Dropbox revisions verified: 260/313/240/230. Older nested snapshots remain historical only.",
+    "verified_open_prs_as_of_utc": "2026-12-24T17:10:00Z",
+    "note": "Live checkpoint 2026-12-24 16:52 UTC. Main 8e5f8c990de392563c1bb99f6de516f4b7915c40 unchanged. PR #326 head 773a4fd09814613e75431d682b28c022689c583e passed Docs Hygiene 51626372752 and Agent Continuity 51626379734; OPEN/MERGEABLE/BLOCKED/REVIEW_REQUIRED with 0 submitted reviews. PR #313 head defafa47c18d6aaf6de22df85cbeef13e9b6c428 passed Docs 51628493202/51628506770 and Continuity 51628506761; Android CI 51628507159 SUCCESS at 17:09:47Z. Dropbox revisions last re-read at 260/313/240/230; no Dropbox mutation at 16:52Z. Older nested snapshots remain historical only.",
     "incidental_main_workflows": {
       "note": "Triggered only by accidental add/delete of two support files; both paths absent from current main tree.",
       "runs": [
@@ -1011,14 +1028,14 @@
     "rule": "Focused operational subset, not a complete PR inventory. Refresh all heads and checks before future assignments; historical queue snapshots remain historical."
   },
   "live_checkpoint": {
-    "observed_at_utc": "2026-12-24T16:14:00Z",
+    "observed_at_utc": "2026-12-24T17:10:00Z",
     "main_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
     "governance_branch": "docs/nous-governance-law-20261224",
-    "governance_head_before_record_update": "75a43949c258fe423641f21e70266ecf14bbc5fb",
+    "governance_head_before_record_update": "773a4fd09814613e75431d682b28c022689c583e",
     "governance_pr": 326,
     "governance_checks_before_record_update": {
-      "docs": "51619242448 SUCCESS",
-      "continuity": "51619242766 SUCCESS"
+      "docs": "51622516832 SUCCESS",
+      "continuity": "51622516868 SUCCESS"
     },
     "build_protection": {
       "last_integrated_mainline": "Build378 / 1.10.324 / versionCode 378",
@@ -1060,12 +1077,44 @@
           "revision": "230"
         }
       ],
-      "verification": "All four documents re-read after insertion; returned revisions confirmed."
+      "verification": "All four documents re-read after insertion at 16:14Z; no Dropbox mutation or re-read at 16:52Z."
     },
-    "governance_head": "d88539bb5f6633ac687db0f7f222b48e464dd673",
+    "governance_head": "773a4fd09814613e75431d682b28c022689c583e",
     "governance_checks": {
-      "docs": "51622274033 SUCCESS",
-      "continuity": "51622274151 SUCCESS"
+      "docs": "51626372752 SUCCESS (job 159574535110, 16:37:22Z-16:37:39Z)",
+      "continuity": "51626379734 SUCCESS (job 159574561480, 16:37:25Z-16:37:40Z)"
+    },
+    "governance_pr_state": {
+      "state": "OPEN",
+      "is_draft": false,
+      "mergeable": "MERGEABLE",
+      "mergeStateStatus": "BLOCKED",
+      "reviewDecision": "REVIEW_REQUIRED",
+      "submitted_reviews": 0,
+      "coderabbit": "SKIPPED",
+      "created_at_utc": "2026-12-24T08:42:24Z",
+      "updated_at_utc": "2026-12-24T16:43:47Z"
+    },
+    "task_a_record_branch": {
+      "branch": "docs/governance-records-773a4fd-20261224",
+      "parent_sha": "773a4fd09814613e75431d682b28c022689c583e",
+      "status": "PR330_DRAFT_5FB37B_EXACT_HEAD_PASSED_FOLLOWUP_UPDATE_PENDING_VALIDATION",
+      "validated_commit": "5fb37b0047f1e349b0e3c7cbcc3934ab6e0057a7",
+      "validated_runs": {
+        "docs": "51629004015 SUCCESS",
+        "continuity": "51629003611 SUCCESS"
+      },
+      "pr": 330
+    },
+    "pr313": {
+      "head": "defafa47c18d6aaf6de22df85cbeef13e9b6c428",
+      "prior_head": "ba23a08bffae040046cc3cce0e09d32d1b673934",
+      "docs": "51628493202 SUCCESS; 51628506770 SUCCESS",
+      "continuity": "51628506761 SUCCESS",
+      "android": "51628507159 SUCCESS (job 159581705096, 16:50:39Z-17:09:47Z)",
+      "local_validation": "17 workflow-contract tests OK; 18 continuity unit tests OK; YAML/py_compile/docs-hygiene/continuity OK",
+      "status": "DRAFT_SECURITY_CHILD_INDEPENDENT_SECURITY_REVIEW_PENDING_HOSTED_CHECKS_PASSED",
+      "dropbox": "NO_MUTATION_AT_16_52Z"
     }
   }
 }

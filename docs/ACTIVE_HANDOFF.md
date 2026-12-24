@@ -1,3 +1,39 @@
+# Live verification checkpoint — 2026-12-24 16:52 UTC
+
+**Observed at:** `2026-12-24T16:52:00Z`. **Main:** `8e5f8c990de392563c1bb99f6de516f4b7915c40` (unchanged). **Governance PR #326:** `OPEN`, non-draft, `MERGEABLE`, `mergeStateStatus BLOCKED`, `reviewDecision REVIEW_REQUIRED`; 0 submitted reviews; CodeRabbit `SKIPPED`; no independent approval. Head `docs/nous-governance-law-20261224` @ `773a4fd09814613e75431d682b28c022689c583e`, base `main` @ `8e5f8c990de392563c1bb99f6de516f4b7915c40`; created `2026-12-24T08:42:24Z`, updated `2026-12-24T16:43:47Z`. The Master Directive and shared governance records remain branch-only until approved integration.
+
+## Exact-head validation — PR #326 (`773a4fd09814613e75431d682b28c022689c583e`)
+- Docs Hygiene run `51626372752` — SUCCESS (`2026-12-24T16:37:22Z`–`16:37:39Z`), job `159574535110`, https://github.com/rjmjr69/Nous/actions/runs/51626372752.
+- NOUS Agent Continuity Gate run `51626379734` — SUCCESS (`2026-12-24T16:37:25Z`–`16:37:40Z`), job `159574561480`, https://github.com/rjmjr69/Nous/actions/runs/51626379734.
+- Earlier same-head runs `51622516832` (Docs Hygiene, job `159561606182`) and `51622516868` (Continuity, job `159561606817`) also succeeded at `2026-12-24T16:14:13Z`–`16:14:25Z`. PR #326's status rollup still lists those earlier run IDs; the 16:37 runs above are the latest exact-head evidence.
+
+## Task A — canonical record update on dedicated branch
+- Branch `docs/governance-records-773a4fd-20261224` created from exact PR #326 head `773a4fd09814613e75431d682b28c022689c583e` to record verified run evidence, PR status, task ownership and next actions in `docs/ACTIVE_HANDOFF.md`, `docs/ROADMAP.md`, `docs/agent-state.json` and `docs/engineering-work-queue.json` without overwriting the owner's governance branch. Draft stacked PR #330 targets `docs/nous-governance-law-20261224`.
+- Record-only commit `5fb37b0047f1e349b0e3c7cbcc3934ab6e0057a7` passed exact-head Docs Hygiene `51629004015` (job `159583366492`, completed `2026-12-24T16:54:18Z`) and Agent Continuity `51629003611` (job `159583362015`, completed `2026-12-24T16:54:01Z`).
+- This follow-up record update records the PR #313 Android CI conclusion and changes content, so Docs Hygiene and Agent Continuity must pass again on its resulting exact SHA before any integration. No merge, branch-protection or repository-settings change is authorized by this checkpoint.
+
+## Task B — PR #313 security review and regression coverage
+- PR #313 `OPEN`, draft, `MERGEABLE`, `mergeStateStatus CLEAN`, 0 submitted reviews, base `automation/gemini-background-worker-20261223` @ `bd4b8753257fb914644617264e3f02c78c9b3d4b`. Fast-forward commit `defafa47c18d6aaf6de22df85cbeef13e9b6c428` (`test(ci): execute publisher symlink and non-regular-file guards`) pushed to `security/gemini-publisher-filetype-guard-20261224` from `ba23a08bffae040046cc3cce0e09d32d1b673934`.
+- Security review confirmed the workflow's control-file checks, pre-apply `120000` patch-mode rejection, porcelain inventory rejection of non-regular/deleted paths, package-step untracked-file guard, exact base-SHA check and separate read-only/write job permissions. Added executable Bash fixture tests for those shipped guards (regular files, symlinks, dangling symlinks, FIFO/directory control files, staged symlinks and staged deletions) plus documentation of Git's untracked FIFO/socket enumeration boundary.
+- Local validation on `defafa47`: `python3 -m unittest ci/test_nous_autonomous_engineering_workflow.py -v` — 17 tests OK; `py_compile` OK; Ruby `YAML.load_file` syntax OK; `ci/check_docs_hygiene.py` OK; `ci/check_agent_state.py` PASSED; `ci/test_check_agent_state.py` — 18 tests OK.
+- Hosted exact-head runs on `defafa47`: Docs Hygiene `51628493202` SUCCESS (job `159581652206`, `16:50:34Z`–`16:50:49Z`) and `51628506770` SUCCESS (job `159581704390`, `16:50:39Z`–`16:50:52Z`); NOUS Agent Continuity Gate `51628506761` SUCCESS (job `159581702933`, `16:50:39Z`–`16:50:53Z`); NOUS Android CI — committed source `51628507159` SUCCESS (job `159581705096`, `16:50:39Z`–`17:09:47Z`, completed `17:09:46Z`; Full/Lite tests, lint, APK assembly, SBOM and OSV scan steps all succeeded), https://github.com/rjmjr69/Nous/actions/runs/51628507159. Independent security review remains outstanding; do not enable or merge the worker.
+
+## Dropbox synchronization — unchanged from last verified re-read
+- No Dropbox Paper mutation or re-read was performed at 16:52 UTC. Last verified re-read revisions remain master handoff 260, control center 313, roadmap 240, build and integration history 230 (2026-12-24 16:14 UTC). Do not claim a later Dropbox revision.
+
+## Active blockers and protected build
+- PR #326 requires independent review/approval and owner authorization; PR #210 has no APPROVED review; PR #283 has nine failing Full tests and is stale against #210.
+- PR #313 is a draft security child of #312; hosted Android CI is still in progress and independent security review is pending.
+- Build378 / 1.10.324 / versionCode 378 is the last verified integrated mainline APK pair. Build380 Full / 1.10.326 / versionCode 380 is the protected owner-installed baseline. Never uninstall, overwrite or replace it.
+- Main is protected, but its current required-status-check list is empty.
+
+## Next
+1. Validate this record-only Task A branch SHA with Docs Hygiene and Agent Continuity; obtain independent review and owner authorization for #326 and #210 before any merge.
+2. Obtain independent security review of PR #313 `defafa47` (exact-head Docs, Continuity and Android CI now passed) before considering publisher enablement; do not change repository settings or secrets.
+3. Finish #328 process-death/review and #329 review; synchronize #310/#316/#318 with #210; obtain #317 process-death evidence; reconcile #283 and repair its nine Full failures; complete route-aware SMS privacy only after router/MainActivity ownership is resolved.
+
+---
+
 # Live verification checkpoint — 2026-12-24 16:14 UTC
 
 **Main:** `8e5f8c990de392563c1bb99f6de516f4b7915c40`. **Governance branch:** `docs/nous-governance-law-20261224`, exact head `d88539bb5f6633ac687db0f7f222b48e464dd673`. **PR #326:** open, mergeable, non-draft; no independent review/approval. The Master Directive remains branch-only until approved integration.
