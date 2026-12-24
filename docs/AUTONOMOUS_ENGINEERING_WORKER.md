@@ -15,10 +15,10 @@ A cloud-hosted delegated engineering process keeps NOUS work moving while the ow
 
 - Provider: Google Gemini CLI GitHub Action pinned to release commit f77273f4c914e4bf38440cf36a0369cb64a37489 (v0.1.22).
 - Credential: repository Actions secret GEMINI_API_KEY. The workflow checks presence without displaying its value.
-- The Gemini step receives the model key but no GitHub write token. Its toolset is restricted to workspace file operations; shell, git, gh, and network tools are not granted.
-- Checkout uses persist-credentials=false. The open-PR inventory and base SHA are prepared in separate trusted steps before the model runs.
-- GitHub write credentials are available only to trusted preflight/publisher steps, not to the model. The publisher validates the exact base SHA and path allowlist, rejects deletes/renames, disables Git hooks, then creates the branch/commit/draft PR and dispatches validation workflows.
-- Job token permissions are limited to Actions write (needed for workflow_dispatch), contents write, and pull requests write. No secrets administration, settings, deployments, or release permissions are granted.
+- The workflow defaults to read-only GitHub permissions. The `engineering-agent` job has only actions:read, contents:read and pull-requests:read; the Gemini step receives the model key but cannot receive a write-capable GitHub token. Its toolset is restricted to workspace file operations; shell, git, gh, and network tools are not granted.
+- Checkout uses persist-credentials=false. The open-PR inventory and base SHA are prepared in the read-only agent job.
+- The agent job packages its proposed workspace diff and result as an artifact. A separate `publish-agent-changes` job downloads that proposal and alone receives actions:write, contents:write and pull-requests:write. It validates the exact base SHA and path allowlist, rejects deletes/renames, disables Git hooks, then creates the branch/commit/draft PR and dispatches validation workflows.
+- No job receives secrets administration, settings, deployments, or release permissions. The model cannot access the publisher job's token because the publisher runs in a separate job with a separate token scope.
 - Gemini API free-tier quota depends on Google's account, model and rate limits. The workflow does not configure a paid fallback or billing. If the Google project has billing enabled, API usage may be billable; keep the key on a project/account with billing disabled to preserve the free-only requirement.
 
 ## Work policy and task arbitration
@@ -39,7 +39,7 @@ Each cycle builds a candidate list from verified project needs and applies this 
 
 ### What the model can and cannot do
 
-The model has workspace file tools: it can read, create, and edit allowed source files, tests, changelogs, README content, and continuity records. It does **not** receive a GitHub write token, shell, Git, GitHub CLI, or network tools. It therefore cannot run Gradle or publish directly. The trusted workflow validates the proposed file set, creates the branch/commit/draft PR, and launches exact-ref CI. This is an intentional separation between writing code and exercising repository privileges.
+The model has workspace file tools: it can read, create, and edit allowed source files, tests, changelogs, README content, and continuity records. It runs in a separate read-only GitHub job and has no shell, Git, GitHub CLI, network tools, or write-capable repository token. It therefore cannot run Gradle or publish directly. A separate trusted publisher job validates the proposed patch and exact base SHA, creates the branch/commit/draft PR, and launches exact-ref CI. This is an intentional separation between writing code and exercising repository privileges.
 
 The model may edit only app source/tests, app version metadata/changelog, README, and the narrow continuity files: ACTIVE_HANDOFF, agent-state, ROADMAP, or a new docs/agent-cycles report. It cannot modify workflows, CI scripts, repository directives, security policy, signing, secrets, or the worker itself. If no safe task exists, it writes a report only and leaves repository files untouched. It writes a machine-readable cycle result and a report; test results must be marked NOT RUN unless actually produced by a trusted workflow. The static worker-safety contract test runs before model invocation and in Android CI.
 
