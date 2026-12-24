@@ -1,3 +1,21 @@
+# Coordination and execution correction — 2026-12-24T01:46:34.315Z
+
+**Shared development:** GPT-6 and Gemini are external co-developers of the NOUS Android app. See [shared policy](SHARED_EXTERNAL_AGENT_ENGINEERING.md) and [assignment ledger](engineering-work-queue.json). This is not an in-app product feature.
+
+**GPT-6 PR #316 — FreeAI attempt isolation:** head `798f9fb1d34950831a7cdf9d4e1c02c37df24a80`, child of #210. Docs hygiene `51484740268` and Continuity `51484740208` passed; Android Full/Lite `51484740193` and process-death `51484740197` remain in progress.
+
+**GPT-6 PR #317 — SMS recipient fallback:** head `9e9f6ba798a89083ea1cd881903f08b56f9192bb`, child of #310. Fixes the display-name masking a valid inbox number; exact-head CI pending.
+
+**GPT-6 PR #318 — Pollinations vault durability:** head `9dd154e5a87b3d3dea8d36a6b955b8f1f4521fd6`, child of #210. Saves the Quest-only credential through SecureKeyVault and requires encrypted read-back before reporting success. Exact-head CI pending. Its MainActivity change is in the Pollinations block, separate from #316's FreeAI block.
+
+**Gemini assignment — PR #306 parser fix:** branch `androidharness-evaluation`, observed head `6be344973010ea078d5271c906612eaff288ccfb`. Fix the stale `MAX_HTML_INPUT_CHARS` reference, add bounded link-extraction regression coverage, update docs and run exact-head checks. Assignment comment and ledger entry published; Gemini execution/claim is not yet observed.
+
+**Repository correction:** two support-file creation calls for #318 omitted the branch argument and briefly created a test file and work note on main. Both were immediately deleted in commits `9c26a8e27e31f621a2ae874b7de64479bc3075b3` and `8e5f8c990de392563c1bb99f6de516f4b7915c40`, then recreated on the intended feature branch. Verified: both paths are absent from current main; no Android runtime source change landed on main. Main's current head is `8e5f8c990de392563c1bb99f6de516f4b7915c40`. Incidental push runs `51485249871`, `51485249864`, `51485307476`, `51485316311` were triggered by the add/delete commits and must not be treated as release evidence. They cannot be cancelled with the connected GitHub actions available here; monitor them to completion.
+
+**Superseded PR #315:** closed without deleting its branch; #316 is the correct child on #210 and has Android Full/Lite workflow enabled.
+
+---
+
 # Engineering execution checkpoint — 2026-12-24T01:44:09.217Z
 
 **GPT-6 PR #316:** FreeAI authorization attempt generation guard, head `798f9fb1d34950831a7cdf9d4e1c02c37df24a80`, child of #210. Docs hygiene `51484740268` and Agent Continuity `51484740208` passed; Android Full/Lite `51484740193` and process-death `51484740197` are in progress. No build or device acceptance is claimed.
