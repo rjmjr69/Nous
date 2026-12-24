@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T15:35:11.746Z",
+  "updated_at_utc": "2026-12-24T15:38:03.737Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -160,52 +160,39 @@
   },
   "other_workstreams": [],
   "dropbox": {
-    "latest_archived_apk_set": "Build378 exact-main APK archive from workflow 49412900410; four canonical Dropbox archive files confirmed by metadata and content_hash.",
-    "build377_gui_run_2810_archived": false,
-    "combined_pr166_artifacts_archived": false,
-    "status": "Four canonical Paper records located (master handoff, control center, roadmap, build history). Their latest observed revisions are being refreshed to the same 2026-12-24 checkpoint after GitHub record finalization.",
-    "document_sync": {
-      "checked_at_utc": "2026-12-16T02:21:06.913Z",
-      "handoff": {
-        "title": "NOUS CONTINUATION HANDOFF — December 15, 2026",
-        "revision": "117",
-        "file_id": "id:neeG4a7ngUAAAAAAAAAAXQ"
-      },
-      "control_center": {
-        "title": "NOUS Project Control Center — Must-Do, Must-Read & Progress Log",
-        "revision": "289",
-        "file_id": "id:neeG4a7ngUAAAAAAAAAAUw"
-      },
-      "roadmap": {
-        "title": "NOUS CURRENT UNIVERSAL ASSISTANT ROADMAP — December 15, 2026",
-        "revision": "216",
-        "file_id": "id:neeG4a7ngUAAAAAAAAAAWQ"
-      },
-      "build_history": {
-        "title": "NOUS CURRENT BUILD AND INTEGRATION HISTORY — December 15, 2026",
-        "revision": "213",
-        "file_id": "id:neeG4a7ngUAAAAAAAAAAWw"
-      },
-      "main_sha": "4426258fd7fae34c0ec6582d7c872f554bf93f74"
-    },
-    "build378_artifacts": [
+    "status": "SYNCHRONIZED_2026_12_24_CHECKPOINT",
+    "observed_at_utc": "2026-12-24T15:38:03.737Z",
+    "documents": [
       {
-        "path": "/NOUS/Builds/APK/NOUS-Build378-Installers-and-Verification.zip",
-        "size_bytes": 66198688
+        "name": "NOUS CURRENT MASTER HANDOFF — December 24 2026",
+        "doc_id": "id:neeG4a7ngUAAAAAAAAAAVw",
+        "revision": "249",
+        "title_updated": true,
+        "content_updated": true
       },
       {
-        "path": "/NOUS/Builds/Source-Archives/NOUS-Build378-source-archive-run3554.zip",
-        "size_bytes": 2809612
+        "name": "NOUS Project Control Center — Must-Do, Must-Read & Progress Log",
+        "doc_id": "id:neeG4a7ngUAAAAAAAAAAUw",
+        "revision": "302",
+        "title_updated": false,
+        "content_updated": true
       },
       {
-        "path": "/NOUS/Builds/Diagnostics/NOUS-Build378-diagnostics-run3554.zip",
-        "size_bytes": 86297085
+        "name": "NOUS CURRENT UNIVERSAL ASSISTANT ROADMAP — December 24, 2026",
+        "doc_id": "id:neeG4a7ngUAAAAAAAAAAWQ",
+        "revision": "229",
+        "title_updated": true,
+        "content_updated": true
       },
       {
-        "path": "/NOUS/Builds/Diagnostics/NOUS-Build378-supply-chain-evidence-run3554.zip",
-        "size_bytes": 67012076
+        "name": "NOUS CURRENT BUILD AND INTEGRATION HISTORY — December 24, 2026",
+        "doc_id": "id:neeG4a7ngUAAAAAAAAAAWw",
+        "revision": "219",
+        "title_updated": true,
+        "content_updated": true
       }
-    ]
+    ],
+    "filename_note": "Dropbox document titles and contents are current; original file path names still contain Dec 6/15 and have not been renamed pending explicit confirmation."
   },
   "known_diagnoses_do_not_repeat": [
     "Build376 changed idle welcome/navigation but not active-chat header; owner correctly reported installed GUI looked unchanged.",
@@ -1408,7 +1395,7 @@
     "note": "Current exact-main docs, continuity and recovery snapshot are green. Snapshot is read-only; no Android CI or process-death result was found on this main SHA."
   },
   "live_observation": {
-    "observed_at_utc": "2026-12-24T15:35:11.746Z",
+    "observed_at_utc": "2026-12-24T15:38:03.737Z",
     "main_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
     "open_pr_count": 63,
     "governance_branch": "docs/nous-governance-law-20261224",
@@ -1585,12 +1572,12 @@
       "No merge, release, signing, branch-protection change, secret change, or Build380 replacement was performed."
     ],
     "governance_checkpoint_validation": {
-      "source_head": "760e5acc7c70f2859c5f21793509a171cc7cdc44",
-      "docs_hygiene_run": "51615090868",
+      "source_head": "0d8289bdaa5dd87248397d4a3735d4d8ace4af40",
+      "docs_hygiene_run": "51616081495",
       "docs_hygiene_conclusion": "success",
-      "continuity_run": "51615091069",
+      "continuity_run": "51616081428",
       "continuity_conclusion": "success",
-      "observed_at_utc": "2026-12-24T15:30:44.055Z"
+      "observed_at_utc": "2026-12-24T15:38:03.737Z"
     },
     "pr328": {
       "head": "ee1ca05f49fb51336af21a3505d07efbb6a73cf2",
@@ -1641,8 +1628,8 @@
   "latest_owner_update": {
     "date": "2026-12-24",
     "source": "Owner instruction in this continuation",
-    "summary": "Continue NOUS work and ensure project records/dates agree across GitHub and Dropbox locations. Preserve Build380. Report material milestones and keep independent work moving.",
-    "exact_head_validation": "PR326 Docs/Continuity pass; PR328 and updated PR317 Android runs in progress."
+    "summary": "Continue NOUS work; ensure repository and Dropbox records/dates agree. Preserve Build380. Report material milestones; do not stall.",
+    "exact_head_validation": "Pre-follow-up governance head 0d8289bdaa5dd87248397d4a3735d4d8ace4af40 passed Docs 51616081495 and Continuity 51616081428; new record commit will be validated independently."
   },
   "latest_observed_main_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
   "handset_compatibility_research": {
@@ -1845,15 +1832,15 @@
       20
     ],
     "scope": "Project NOUS only",
-    "status": "DOCS_AND_CONTINUITY_PASSED_INDEPENDENT_REVIEW_APPROVAL_PENDING",
+    "status": "PRIOR_CHECKPOINT_DOCS_CONTINUITY_PASSED_NEW_RECORD_COMMIT_REVALIDATION_PENDING_REVIEW_PENDING",
     "branch": "docs/nous-governance-law-20261224",
     "base_branch": "main",
     "base_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
     "audit": "docs/agent-cycles/2026-12-24-agent-instruction-audit.md",
     "fleet_research": "docs/FREE_EXTERNAL_AGENT_FLEET_OPTIONS_2026-12-24.md",
-    "validation": "PR #326 head 14a3064afb1d551cb2f682325ec1cd6b8ee6e1a0: Docs Hygiene 51615345549 SUCCESS; Agent Continuity 51615345538 SUCCESS. Independent review/approval pending.",
+    "validation": "Pre-follow-up checkpoint 0d8289bdaa5dd87248397d4a3735d4d8ace4af40: Docs Hygiene 51616081495 SUCCESS; Agent Continuity 51616081428 SUCCESS. New record-only commit requires its own exact-head revalidation. CodeRabbit review queued; independent approval pending.",
     "pr": 326,
-    "next_action": "Obtain independent review and owner-authorized approval; merge only under normal gates, then verify resulting main SHA and all references.",
+    "next_action": "Verify new record-only commit exact-head Docs/Continuity, obtain independent review and owner-authorized approval, then merge only under normal gates.",
     "integration_safety": "Clean branch from main; no PR #210 application commits included. Original PR #325/#320 stack remains unmerged and is not a prerequisite for this clean adoption PR."
   },
   "historical_snapshot_2026_12_16": {
