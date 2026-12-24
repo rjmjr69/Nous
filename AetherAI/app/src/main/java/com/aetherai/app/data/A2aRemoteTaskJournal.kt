@@ -166,10 +166,10 @@ class A2aRemoteTaskJournal(
     ): A2aRemoteTaskJournalEntry {
         require(state !in setOf(A2aRemoteJournalState.SUBMITTING, A2aRemoteJournalState.UNKNOWN_OUTCOME,
             A2aRemoteJournalState.INTERRUPTED_NEEDS_REVIEW))
-        val now = clock()
         val current = readStored()
         val previous = current.firstOrNull { it.localId == localId }
             ?: throw IllegalArgumentException("Remote task journal entry was not found.")
+        val now = maxOf(clock(), previous.updatedAtMillis)
         require(previous.state == A2aRemoteJournalState.SUBMITTING ||
             previous.state == A2aRemoteJournalState.SUBMITTED ||
             previous.state == A2aRemoteJournalState.WORKING ||
