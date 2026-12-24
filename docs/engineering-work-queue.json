@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T15:38:03.737Z",
+  "updated_at_utc": "2026-12-24T15:43:33.082Z",
   "repository": "rjmjr69/Nous",
   "purpose": "Canonical coordination ledger for external coding agents developing the NOUS Android project. GPT-6 and Gemini are co-developers; this is not an in-app NOUS feature.",
   "policy": "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
@@ -82,18 +82,24 @@
       "agent": "Existing PR owner - verify live",
       "pr": 283,
       "branch": "feature/jarvis-connected-agent-ui-20261221",
-      "status": "FAILED_EXACT_HEAD_ANDROID_CI_STALE_PARENT_12_UNRESOLVED_THREADS",
+      "status": "FAILED_EXACT_HEAD_ANDROID_CI_STALE_PARENT_12_TOTAL_0_UNRESOLVED_8_OUTDATED",
       "scope": [
         "Existing PR #283 changed files only until reconciled"
       ],
-      "next_action": "Reconcile with #210 head 21bc876, inspect Full/Lite failures and resolve 12 review threads.",
+      "next_action": "Reconcile with #210 head 21bc876 and inspect the 9 Full unit-test failures. Review threads: 12 total, 0 unresolved, 8 outdated; no thread-resolution work is currently open.",
       "evidence": [
         "Open PR #283 owns A2A/connected-agent UI and overlaps MainActivity/GeminiNanoProvider/agent workspace files",
         "Base was recorded at older #210 head; reconcile after current child PRs integrate",
         "Do not assign Gemini/GPT-6 to overlapping files without coordinating with its owner"
       ],
       "head_sha": "72ab7567284d49b92abeca9f4668f6ac689d54dc",
-      "last_observed_at_utc": "2026-12-24T15:35:11.746Z"
+      "last_observed_at_utc": "2026-12-24T15:43:33.082Z",
+      "review_threads": {
+        "total": 12,
+        "resolved": 12,
+        "unresolved": 0,
+        "outdated": 8
+      }
     },
     {
       "id": "app-active-310",
@@ -909,7 +915,7 @@
     "last_observed_main_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40"
   },
   "current_pr_inventory": {
-    "observed_at_utc": "2026-12-24T15:38:03.737Z",
+    "observed_at_utc": "2026-12-24T15:43:33.082Z",
     "default_branch": "main",
     "main_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
     "open_pr_count": 63,
