@@ -10,7 +10,7 @@ class RemoteHistoryPrivacyPolicyTest {
     fun localSmsResultsRemainVisibleLocallyButAreExcludedFromRemoteHistory() {
         val userRequest = ChatMessage(text = "Read my recent messages", fromUser = true)
         val localSmsResult = ChatMessage(
-            text = "SMS Inbox:\\n• +15551234567: private message body",
+            text = "SMS Inbox:\n• +15551234567: private message body",
             fromUser = false,
             modelId = "sms"
         )
