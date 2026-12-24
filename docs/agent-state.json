@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T21:05:00Z",
+  "updated_at_utc": "2026-12-24T21:10:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -998,7 +998,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Run exact-head Full/Lite and process-death/no-replay on the final synchronized A2A branch. Review any failures, then obtain fresh independent review. Keep release F1/F2/F3 unresolved, preserve parent #316/#318/#332, and protect Build380.",
+  "next_action": "Reconcile #283 with current #210 head a787dcda3f553d82d45d89d251662c17b59766af, then validate exact-head Full/Lite and process-death/no-replay. A2A journal transaction/clock/cancellation fixes, recovery tests, consent identity, journal-load errors and restore routingMode are implemented on the child. SMS owner-safe dispatch #310 is integrated in parent; preserve its local-context and #332 per-provider privacy. Fresh independent review, Galaxy S23 acceptance, release signing and F1/F2/F3 remain open; protect Build380.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -4146,15 +4146,16 @@
   "latest_connected_agent_parent_sync": {
     "date": "2026-12-24",
     "parent_pr": 210,
-    "parent_head": "cbb20173f8920db4d3103808d3611cc1e2ebfa6b",
+    "parent_head": "a787dcda3f553d82d45d89d251662c17b59766af",
     "freeai_merge_commit": "49f0b9e3d8559c0b9299653b095c96a2ca2cea97",
     "pollinations_merge_commit": "cbb20173f8920db4d3103808d3611cc1e2ebfa6b",
     "branch": "feature/jarvis-connected-agent-ui-20261221",
     "code_commit": "50fa1dc9f07dbf15dda4c54eaac743cadec95016",
     "camera_hardening_commit": "09c4c6369ae0332f8a89e321988366639ed6afb6",
-    "validation": "Pending on final synchronized head.",
+    "validation": "Pending after final exact-head sync.",
     "last_gui_followup_commit": "750a2ab90427f5083a516e9217e421c493c17dee",
-    "forensic_doc_correction_commit": "df8c7d6bc31e436bf51d4a5f371246c2554843d4"
+    "forensic_doc_correction_commit": "df8c7d6bc31e436bf51d4a5f371246c2554843d4",
+    "sms_owner_safe_dispatch_merge_commit": "a787dcda3f553d82d45d89d251662c17b59766af"
   },
   "latest_a2a_journal_reliability_repair": {
     "date": "2026-12-24",
@@ -4172,5 +4173,17 @@
     "restore_snapshot_commit": "fdd5f0ec940d800c3a49c323e80d5aad6b445efb",
     "restore_ui_commit": "c46aa2f8bfdf7349d6d49e2efd2ac97b8f998567",
     "recovery_guard_tests_commit": "e48cf15dc37978cb4a5c3cec63f63fdc1d47d150"
+  },
+  "latest_sms_privacy_repair": {
+    "date": "2026-12-24",
+    "branch": "fix/sms-owner-safe-dispatch-20261223",
+    "code_commit": "6765d95ac0540e4a65e03c06070dae7e2c8a3390",
+    "parent_pr": 310,
+    "recipient_fallback_child_merged_pr": 317,
+    "recipient_fallback_merge_commit": "356cf1655097ad97c65eca56fc23054db2147e8f",
+    "change": "Removed automatic SMS/notification message-body collection from generic device context; retained #332 per-provider-attempt history privacy; deliberately excluded #327 shared-history filter.",
+    "validation": "Pending exact-head Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity after branch synchronization.",
+    "main_changed": false,
+    "build380_changed": false
   }
 }
