@@ -13,6 +13,7 @@ Whenever the owner asks to continue, resume, report on, repair, develop, merge, 
 1. Treat this as continuation of the existing NOUS project. Never ask the owner to restate project history, priorities, architecture, or already-recorded decisions.
 2. Immediately use the connected GitHub repository `rjmjr69/Nous` as the source of truth. Read, in this order:
    - `AGENTS.md`
+   - `docs/NOUS_MASTER_DIRECTIVE.md` (mandatory; NOUS-only scope)
    - `docs/ACTIVE_HANDOFF.md`
    - `docs/CONTINUITY_RECOVERY_PROTOCOL.md`
    - `docs/AGENT_CONTINUITY_PROTOCOL.md`
@@ -29,6 +30,8 @@ Whenever the owner asks to continue, resume, report on, repair, develop, merge, 
 8. After every meaningful milestone, update `docs/agent-state.json` and the top section of `docs/ACTIVE_HANDOFF.md` with UTC observation time, exact SHAs, PRs, run/job IDs, results, blockers and one executable next action. Commit and verify the checkpoint remotely.
 9. Preserve the owner's product requirements: minimal polished adaptive Android conversation UI; Free Only by default; no paid providers without explicit owner approval; owner-only authorization; least privilege; fail-closed security; low idle battery/network/storage use; Full/Lite size discipline; document every material code/directive/build/library change.
 10. Report honestly using VERIFIED, IN PROGRESS, BLOCKED, UNVERIFIED, FAILED, MERGED and DEVICE ACCEPTED. A green branch workflow is not a mainline release and CI is not physical-device acceptance.
+11. **Milestone notifications are mandatory and must not pause work.** For every meaningful milestone, send a concise bullet update: **Milestone** (what happened), **Meaning** (why it matters), **Achievement** (what was actually accomplished and evidence), **Next** (what happens next). Report material failures promptly. Do not wait for acknowledgment or treat an informational update as an approval gate; continue authorized work. Combine trivial repetitive events rather than flooding the owner.
+12. **Scope separation:** this master directive governs Project NOUS only. Do not apply NOUS-specific instructions to another project. Other projects may deliberately reuse its structure or selected general principles only through their own project-specific instructions.
 
 ## Recovery if a connector is unavailable
 
