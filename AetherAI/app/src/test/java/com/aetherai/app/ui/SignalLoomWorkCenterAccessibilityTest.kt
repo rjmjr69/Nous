@@ -37,7 +37,8 @@ class SignalLoomWorkCenterAccessibilityTest {
                     onOpenResearch = {},
                     onOpenModels = {},
                     onOpenApprovals = {},
-                    onOpenNotes = {}
+                    onOpenNotes = {},
+                    onOpenAgents = {}
                 )
             }
         }
@@ -61,7 +62,8 @@ class SignalLoomWorkCenterAccessibilityTest {
                     onOpenResearch = { opened += "research" },
                     onOpenModels = { opened += "models" },
                     onOpenApprovals = {},
-                    onOpenNotes = {}
+                    onOpenNotes = {},
+                    onOpenAgents = {}
                 )
             }
         }
@@ -95,7 +97,8 @@ class SignalLoomWorkCenterAccessibilityTest {
                     onOpenResearch = {},
                     onOpenModels = {},
                     onOpenApprovals = {},
-                    onOpenNotes = {}
+                    onOpenNotes = {},
+                    onOpenAgents = {}
                 )
             }
         }
@@ -117,7 +120,8 @@ class SignalLoomWorkCenterAccessibilityTest {
                     onOpenResearch = {},
                     onOpenModels = {},
                     onOpenApprovals = {},
-                    onOpenNotes = {}
+                    onOpenNotes = {},
+                    onOpenAgents = {}
                 )
             }
         }
