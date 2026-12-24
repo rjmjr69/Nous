@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T02:10:21Z",
+  "updated_at_utc": "2026-12-24T02:13:32Z",
   "repository": "rjmjr69/Nous",
   "purpose": "Canonical coordination ledger for external coding agents developing the NOUS Android project. GPT-6 and Gemini are co-developers; this is not an in-app NOUS feature.",
   "policy": "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
@@ -481,7 +481,8 @@
       "observed_utc": "2026-12-24T02:04:22Z",
       "conclusion": "Gemini CLI via Google OAuth/Cloud Shell is the best additional free coder; existing restricted Actions worker should be enabled after review; Copilot CLI is optional if free credits permit; mini-SWE-agent is a specialist; OpenHands later if compute exists.",
       "github_project_v2": "OWNER_UI_CREATION_PENDING",
-      "note": "Connected GitHub tools do not expose Project V2 create-project mutation. Owner creates board from Projects UI; then record URL/number here."
+      "note": "Connected GitHub tools do not expose Project V2 create-project mutation. Owner creates board from Projects UI; then record URL/number here.",
+      "gh_aw_queue": "Recommended pilot; not deployed. Research details in EXTERNAL_CODING_AGENT_FLEET_RESEARCH_2026-12-23.md."
     },
     "superseded_policy_prs": [
       314,
@@ -563,6 +564,26 @@
         "state": "CLOSED",
         "reason": "Production changes already present in #210; missing tests ported to #321"
       }
-    ]
+    ],
+    "future_queue_backend": {
+      "name": "GitHub Agentic Workflows gh-aw work-queue",
+      "status": "RESEARCH_VALIDATED_PILOT_NOT_DEPLOYED",
+      "mode": "project",
+      "pool": "triage",
+      "initial_worker_profile": "gemini-code",
+      "initial_concurrency": 1,
+      "post_validation_concurrency": 2,
+      "retry_max_attempts": 2,
+      "deadline": "3 days",
+      "worker_policy": {
+        "require_assignment": true,
+        "worker": true,
+        "allow_submit": false
+      },
+      "project_auto_add_filter": "is:issue label:work:triage",
+      "authoritative_branch": "work-queue",
+      "safety": "Read-only agent queue snapshot; trusted queue-control writes; safe-output Draft PR; no merge/release/secrets/settings.",
+      "migration_rule": "Do not replace the current JSON ledger until compile, security review, one real Gemini PR, exact-head Full/Lite CI, interrupted-claim recovery and duplicate-prevention are verified."
+    }
   }
 }

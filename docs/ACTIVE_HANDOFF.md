@@ -1,3 +1,11 @@
+# GitHub Agentic Workflows queue research checkpoint — 2026-12-23 21:13:32 -05:00 (2026-12-24T02:13:32Z)
+
+The research now identifies `gh aw work-queue` as the strongest candidate for multi-agent dispatch and GitHub Project V2 projection. It is experimental, so it is **not deployed**. The checked-in JSON work queue remains the sole authority until a one-pool Gemini pilot passes compile, security review, real PR, exact-head Full/Lite CI and interrupted-claim recovery. Recommended initial pool: `triage`; worker profile `gemini-code`; concurrency 1 initially, then 2; max attempts 2; 3-day deadline; worker must require assignment, receive read-only queue snapshots and be unable to submit work. Project mode mirrors task Issues into the Project V2 board; queue branch `work-queue` is authoritative and must be protected.
+
+Official links and Cloud Shell commands are in `docs/EXTERNAL_CODING_AGENT_FLEET_RESEARCH_2026-12-23.md`. Gemini engine is deprecated but supported and retains command-level shell allowlisting; do not migrate to experimental Agy because it cannot disable native shell/edit/web tools. Bundled threat detection can use the same Gemini engine, avoiding Copilot credentials solely for detection.
+
+---
+
 # Live NOUS checkpoint — 2026-12-23 21:10:21 -05:00 (2026-12-24T02:10:21Z)
 
 ## Parent #210 and active application work

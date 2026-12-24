@@ -92,3 +92,19 @@ Before introducing a library, runtime, provider, protocol, workflow, agent frame
 Official vendor documentation is authoritative for product eligibility, security guarantees, supported versions and quotas. GitHub issues, discussions and forums are valuable for practical failure reports but are not proof of correctness. Never copy an unverified forum workaround into production. Do not recreate a capability already present in NOUS or a maintained upstream library without documenting why reuse is unsuitable.
 
 Research must support implementation, not replace it. Once sufficient evidence exists, make the bounded code change, add regression tests, run exact-head CI, and record results. If waiting on CI or an external agent, select another independent implementation task.
+
+
+## 10. Preferred autonomous dispatch pilot: GitHub Agentic Workflows work queue
+
+The experimental `gh aw work-queue` is the preferred candidate for dispatching multiple autonomous workers without building a custom scheduler. It provides a Git-backed queue, priority/FIFO ordering, dependencies, claim-scoped work, retries and Project V2 projection. It is **not deployed yet**. The checked-in `engineering-work-queue.json` remains the temporary cross-agent ledger until a one-pool pilot is compiled, reviewed, run and proven. Do not run two authoritative queues in parallel.
+
+Pilot design:
+- one pool named `triage`, one Gemini worker profile initially;
+- global/pool concurrency 1 for the first live test, then 2 after quota and collision behavior are measured;
+- maximum two attempts, a bounded task deadline and a small pending limit;
+- worker must require an assigned claim, receive read-only queue snapshots, and be unable to submit new work;
+- use Gemini engine with per-command shell allowlisting; do not switch to experimental Agy because it does not provide the same tool-disable controls;
+- use safe outputs for branch/PR creation and same-engine threat detection; no direct model-held GitHub write token;
+- protect the `work-queue` branch because it is the authoritative event log.
+
+Project mode makes the GitHub Project a view of task Issues, not the queue database. Use the Project V2 status synchronization and auto-add filter documented in the research report. After the pilot is proven, migrate all active tasks once, archive the JSON ledger as a migration snapshot, and use the queue as the sole automated-worker authority.

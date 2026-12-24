@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T02:10:21Z",
+  "updated_at_utc": "2026-12-24T02:13:32Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -4186,6 +4186,24 @@
     "superseded_pr319": {
       "state": "CLOSED",
       "reason": "Superseded by cleanly stacked #320 to preserve newer #210 handoff/agent-state."
+    },
+    "gh_aw_queue": {
+      "status": "RESEARCH_VALIDATED_PILOT_NOT_DEPLOYED",
+      "pool": "triage",
+      "worker_profile": "gemini-code",
+      "initial_concurrency": 1,
+      "post_validation_concurrency": 2,
+      "retry_max_attempts": 2,
+      "deadline": "3 days",
+      "worker_policy": {
+        "require_assignment": true,
+        "worker": true,
+        "allow_submit": false
+      },
+      "project_mode": true,
+      "project_auto_add_filter": "is:issue label:work:triage",
+      "authoritative_branch": "work-queue",
+      "migration_rule": "Keep engineering-work-queue.json as sole current ledger until pilot is compiled, security-reviewed, runs one real Gemini task to Draft PR and exact-head Full/Lite CI, and demonstrates interrupted-claim recovery without duplicate work."
     }
   }
 }

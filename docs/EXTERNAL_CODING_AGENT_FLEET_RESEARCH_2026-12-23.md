@@ -132,7 +132,7 @@ Setup references:
 7. CI builds Full/Lite; agent-produced test results are not accepted unless run IDs match the exact head SHA.
 8. The owner retains merge/release/signing/secrets/billing/device-install decisions.
 
-The GitHub Agentic Workflows project offers an experimental Git-backed priority/FIFO dependency work queue (`gh aw work-queue`). Evaluate it later as an optional queue backend; do not run it alongside the current JSON ledger as a second source of truth until a migration plan is tested.
+The GitHub Agentic Workflows project offers an experimental Git-backed priority/FIFO dependency work queue with claim-scoped work, retries, dependency graphs and Project V2 projection. This is the strongest candidate for autonomous multi-agent dispatch, but it must be piloted before replacing the current JSON ledger. Keep the JSON ledger as the only active source of truth until the one-pool pilot passes; then migrate once and archive the JSON snapshot. Do not run two authoritative queues.
 
 ## Current NOUS agent reality check — verified live
 
@@ -185,3 +185,78 @@ Observation time: 2026-12-24T01:57:06Z. Repository main: `8e5f8c990de392563c1bb9
 - Issue #263 source audit found that the current parent already includes the service-unavailable recovery trigger, explicit owner fallback precedence, rejected-model activation markers and local smoke inference before enabling Qwen. The missing direct tests for owner fallback precedence are now in PR #321; no Galaxy S23 acceptance is claimed.
 - PR #266 was closed as superseded by the production implementation in #210 and test port in #321.
 - PR #320's exact head `43fd94df97717dde83f85cace17cda2e6aae53b7` passed Docs hygiene `51488573798` and Agent Continuity `51488573854`. PR #321 has Android CI `51488897416` in progress and Docs/Continuity passed.
+
+
+## Recommended multi-agent dispatch: GitHub Agentic Workflows work queue
+
+**Research update:** 2026-12-23 21:13:32 -05:00 (2026-12-24T02:13:32Z). The current `gh-aw` work-queue reference documents a purpose-built agent task queue rather than requiring us to invent our own dispatcher. It is experimental, so the recommendation is a bounded pilot—not immediate replacement of the current ledger.
+
+### What it gives NOUS
+
+- Git-backed append-only task/event queue on a dedicated `work-queue` branch.
+- Priority/FIFO dispatch, task dependencies and task graphs, claim-scoped work, retries and recovery from interrupted runs.
+- Separate producer, dispatcher and worker roles. The agent receives a read-only queue snapshot; a trusted queue-control step owns the queue write token.
+- Worker profiles so the same pool can route tasks to different agent workflows.
+- Project mode that mirrors queue tasks as GitHub Issues into a Project V2 board; the board is a view, while the queue branch remains authoritative.
+- Safe-output PR creation and bundled threat detection before publishing agent changes.
+
+Official references:
+- Work queue reference: https://github.github.com/gh-aw/reference/work-queue/
+- Gemini engine: https://github.github.com/gh-aw/reference/engines/gemini/
+- Safe outputs: https://github.github.com/gh-aw/reference/safe-outputs/
+- Threat detection: https://github.github.com/gh-aw/reference/threat-detection/
+- Security architecture: https://github.github.com/gh-aw/introduction/how-they-work/
+- Quick start: https://github.github.com/gh-aw/setup/quick-start/
+- Source repository: https://github.com/github/gh-aw
+
+### NOUS pilot configuration
+
+Start conservatively:
+- one pool: `triage`;
+- one worker profile: `gemini-code`;
+- Gemini engine, with a supported free-tier Flash model explicitly checked at setup time;
+- concurrency 1 for the first end-to-end test, then 2 after the API quota and CI throughput are measured;
+- `retry.max_attempts: 2`, a bounded deadline (for example 3 days), and a small pending limit;
+- worker policy: `require-assignment: true`, `worker: true`, `allow-submit: false`;
+- safe output: at most one Draft PR per claim, branch/path allowlists, no merge, no release, no secrets or repository-settings writes;
+- use same-engine Gemini threat detection; the current GH AW docs state bundled detection defaults to the main engine. Do not grant Copilot authentication solely for detection.
+- restrict Gemini CLI shell commands to the exact Gradle/test commands required; do not grant arbitrary `git push` or `gh` write commands.
+
+The built-in Gemini engine is **deprecated but still supported with no published removal date**. It remains the better fit than experimental Agy for NOUS because it supports per-command bash allowlisting and Google Workload Identity Federation. Agy is experimental and its native shell/edit/web tools cannot be disabled. Gemini lacks native `tools.web-search`; either attach a read-only MCP search integration after evaluating its provider and quota, or have the coordinator supply source links and research notes with each task.
+
+### Project V2 project-mode setup
+
+Create the Project V2 under the same owner as `rjmjr69/Nous`, choose Board layout, and configure:
+1. A `Status` field that includes `Not planned`.
+2. Enable **Sync with issue status**.
+3. Add an Auto-add workflow for `rjmjr69/Nous` using filter `is:issue label:work:triage`.
+4. Add existing task issues once; new queue tasks in the `triage` pool are then projected automatically.
+
+This is better than a generic `agent-ready` label once the queue is live. The queue's `work:triage` label is the pool marker. GitHub Free currently allows one auto-add workflow, which is sufficient for the single-pool pilot.
+
+### Cloud Shell setup commands
+
+From https://shell.cloud.google.com/ after signing into the Google account and GitHub account:
+
+```bash
+npm install -g @google/gemini-cli
+gh extension install github/gh-aw
+gh aw --help
+gh aw work-queue --help
+```
+
+Then use the official quick start to initialize the repository, author the producer/dispatcher/worker workflow sources, and compile them with `gh aw compile`. Commit the Markdown workflow sources and generated lock files together on a branch; open a PR and inspect the compiled permissions, network allowlists, shell restrictions, safe outputs and threat-detection configuration before enabling any schedule. Do not enable a schedule or merge a worker workflow until the exact compiled workflow has been reviewed.
+
+The queue's `work-queue` branch is authoritative; deletion resets queue state. Protect it with an owner-approved branch rule and retain queue snapshots. The worker must not receive queue write credentials.
+
+### Migration rule
+
+The current `docs/engineering-work-queue.json` remains the sole coordination ledger until the gh-aw pilot:
+- compiles;
+- passes static security review;
+- dispatches one real Gemini task;
+- creates one Draft PR on an isolated branch;
+- builds Full/Lite on exact head;
+- records the result and recovers a deliberately interrupted claim without duplicate work.
+
+Only after all seven checks pass should we migrate active tasks to the native queue and mark the JSON ledger as archived. Do not operate both as authorities.
