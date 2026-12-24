@@ -27,3 +27,8 @@ Apply Section 20 of `docs/NOUS_MASTER_DIRECTIVE.md`. For every substantive task,
 ## Live state, not frozen snapshots
 
 Persistent policy files must not embed dated branch/run snapshots as if they were current. Recover live state from `docs/ACTIVE_HANDOFF.md`, `docs/agent-state.json`, `docs/engineering-work-queue.json` and GitHub. Dated records remain historical evidence only. Every agent must read the canonical master directive and shared external-agent policy before execution.
+
+
+## Subagent and specialist profile inheritance
+
+Every specialist profile, reusable subagent, external coding agent, background worker, CI automation and agent orchestration process operating on this repository is subordinate to this file and `docs/NOUS_MASTER_DIRECTIVE.md`. Before acting, it must load and follow both documents, including Section 18 milestone reporting and Section 20 behavioral reliability / anti-gaming. A profile may narrow its own scope or permissions, but it may never weaken, override or bypass repository-wide requirements. If a specialist profile conflicts with the master directive, the master directive and root repository rules prevail. The primary coordinator remains accountable for task assignment, scope, acceptance criteria and integration; subagents never self-authorize privileged actions.
