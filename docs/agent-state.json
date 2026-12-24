@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T01:02:47Z",
+  "updated_at_utc": "2026-12-24T01:05:27Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -2435,7 +2435,7 @@
     "note": "Latest checkpoint includes worker PR #312, manager PR #311, task arbitration, permission boundaries, current integration blockers and owner-reported secret addition. No secrets or secret values are stored."
   },
   "latest_live_checkpoint": {
-    "observed_at_utc": "2026-12-24T01:02:47Z",
+    "observed_at_utc": "2026-12-24T01:05:27Z",
     "main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "latest_integrated_app_build": {
       "build": "Build378",
@@ -2448,29 +2448,30 @@
     "autonomous_worker": {
       "pr": 312,
       "branch": "automation/gemini-background-worker-20261223",
-      "head_sha": "2cc5eb66dce686605bc03ca0d4454e3259184646",
+      "head_sha": "4dbcbbf5624509e761d01ad0803803995e90f47b",
       "status": "DRAFT_UNMERGED",
       "docs_hygiene": {
-        "run_id": "51478536155",
-        "conclusion": "success",
-        "head_sha": "2cc5eb66dce686605bc03ca0d4454e3259184646"
+        "run_id": "51479028106",
+        "status": "pending",
+        "head_sha": "4dbcbbf5624509e761d01ad0803803995e90f47b"
       },
       "continuity": {
-        "run_id": "51478536163",
-        "conclusion": "success",
-        "head_sha": "2cc5eb66dce686605bc03ca0d4454e3259184646"
+        "run_id": "51479028019",
+        "status": "pending",
+        "head_sha": "4dbcbbf5624509e761d01ad0803803995e90f47b"
       },
       "android": {
-        "run_id": "51478536158",
-        "status": "in_progress",
-        "source_verification": "not_yet_observed"
+        "run_id": "51479028072",
+        "status": "pending",
+        "head_sha": "4dbcbbf5624509e761d01ad0803803995e90f47b"
       },
       "owner_secret_report": "GEMINI_API_KEY added by owner; secret value not accessed; runtime presence check pending first worker run",
       "cadence": "NOUS Recovery Checkpoint 1 cron every 30 minutes; AI worker filters for successful workflow_dispatch snapshot from main",
       "first_worker_run": "NOT YET VERIFIED",
       "task_policy": "Explicit ranked task arbitration and parallel-progress rule added on PR #312; not yet merged",
       "permission_boundary": "separate engineering-agent job has actions/contents/pull-requests read only; separate publisher job alone has actions/contents/pull-requests write; model has workspace file tools only and cannot access publisher token",
-      "known_limit": "model cannot run Gradle; recovery snapshot has run/job metadata but not full CI logs"
+      "known_limit": "model cannot run Gradle; recovery snapshot has run/job metadata but not full CI logs",
+      "pr_backpressure": "At three or more open agents/gemini-cycle-* PRs, do not open another source PR; publish a ranked status report instead."
     },
     "development_manager": {
       "pr": 311,
