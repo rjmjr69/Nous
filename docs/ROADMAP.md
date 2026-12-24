@@ -1,3 +1,9 @@
+## 2026-12-23 — dependency-cache evidence recorded; owner decision pending
+
+PR #301 exact-head Android/docs/continuity checks passed. Two warm dependency-cache samples (12m26s, 15m23s) restored dependencies without network downloads, but no FROM-CACHE task outcomes or controlled end-to-end speedup were proven. Keep #301 Draft pending owner decision on reproducibility/download benefits. PR #305 task-output-cache experiment closed as inconclusive; no task-cache setting should be merged.
+
+---
+
 # Live integration update — 2026-12-17 handset compatibility and APK tiers
 
 See [HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md](HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md) for the full device matrix, market context and packaging decision.

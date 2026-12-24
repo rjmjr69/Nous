@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T22:20:00Z",
+  "updated_at_utc": "2026-12-23T02:23:02.708Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -447,7 +447,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Verify docs hygiene, continuity and Android source verification on the new main SHA after importing timezone in ci/check_agent_state.py. Monitor PR204 Android 49699092316; its process-death test passed. Monitor PR205 process-death 49699616290; Android Full/Lite, Linux/Windows bootstrap, docs, continuity, SBOM and OSV passed. After all gates, reconcile #204/#205 with current main and obtain fresh independent review/approval. Dropbox Paper is synced to parent 4426258; refresh after main validator repair passes.",
+  "next_action": "Monitor PR #301 exact-head Android CI and compare cold/warm Gradle cache timing; use GitHub Copilot in the cloud on GitHub Mobile/web if the account UI confirms Free-plan access; keep Jarvis/Build391 and GUI streams independent.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -505,14 +505,11 @@
     }
   },
   "last_completed": {
-    "action": "Repaired continuity-validator import failure and completed PR205 Android Full/Lite artifact verification.",
+    "action": "Updated PR #301 with exact cache evidence and final decision context; recorded PR #305 closed inconclusive.",
     "evidence": [
-      "PR205 Android CI 49699616243 passed Full/Lite tests, Lint, APK assembly, CycloneDX SBOM and OSV scan. Linux 49699616218 and Windows 49699616260 bootstrap tests passed; docs/continuity passed; process-death 49699616290 remains active.",
-      "PR205 merge-ref source commit e49138fcd9c923a18cf43f834628e50dfbb5f4f1 has parents main 4426258 and PR head 9fd3771. The artifacts are debug-only, versionName 1.10.324/versionCode378, not Build379.",
-      "Full APK 49,988,742 bytes SHA-256 f47a51a1c9aeb155fb9e1acb1108f95cfd7c2b14d8c09d8994b5c11f7f9c30f3; Lite APK 28,936,332 bytes SHA-256 ccfc0c2b45fd0a74bdcde6b8a6a8c9e50b3d2b9a7e24c3a6a6e1c8b2b9a1d7a5. Their ZIP entry payloads match the Build378 APKs; whole-file hashes differ because signing/ZIP metadata differs.",
-      "SBOM contains 296 components; OSV scan result is empty. Gradle diagnostics contain 557 warning lines, mainly AGP/plugin deprecations; these need a tracked toolchain follow-up.",
-      "PR204 process-death/no-replay 49699092336 passed; Android Full/Lite 49699092316 remains active.",
-      "Main docs hygiene 49701433442 and recovery snapshot 49701433434 passed; Android CI and continuity failed because timezone was not imported in the new timestamp validator. Import corrected in this commit."
+      "PR301 Android 51207271812, docs 51207271715, continuity 51207271600 passed",
+      "Dependency cache warm samples 12m26s and 15m23s; 0 FROM-CACHE and zero dependency downloads",
+      "PR305 closed without merge after task-cache samples 9m43s and 16m06s"
     ]
   },
   "mainline_validation": {
@@ -610,7 +607,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "Continue monitoring #204 Full/Lite 49672683674 and #205 Full/Lite 49680568060 plus process-death 49680568023; inspect reports/artifacts when complete. Reconcile docs-only main commits into candidates without overwriting code, then rerun exact-head gates. Resolve Gradle 9.9.4/Kotlin 2.4.21 compatibility. Reconcile PR199 bounded ZIP/parser changes and PR203 provider attribution/UI minimally against main; obtain exact-head CI. Keep legacy PRs Draft until replacements merge. Sync Dropbox after current GitHub state.",
+  "next": "PR #301 is draft pending owner decision; dependency-cache restoration is proven but speedup is not. PR #305 task-output cache experiment closed inconclusive. Continue active PR #280/#283 validation, PR #306 review, and PR #279 reconciliation.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -1570,6 +1567,76 @@
       "started_at": "2026-12-16T02:13:42Z",
       "last_checked_at": "2026-12-16T02:29:06.471Z",
       "next_action": "PR205 exact-head Linux bootstrap passed."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51198444824",
+      "branch": "ci/gradle-cache-speedup-20261222",
+      "head_sha": "eb9d039942d5693635822a6d62af35f2ddf8b10c",
+      "workflow": "NOUS Android CI — committed source",
+      "status": "success",
+      "job_ids": [
+        "158135098708"
+      ],
+      "started_at": "2026-12-22T23:31:53Z",
+      "last_checked_at": "2026-12-23T02:23:02.708Z",
+      "next_action": "Warm dependency-cache sample: 12m26s; cache restored, 0 FROM-CACHE, 9 UP-TO-DATE, no dependency downloads."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51198412112",
+      "branch": "ci/gradle-cache-speedup-20261222",
+      "head_sha": "eb9d039942d5693635822a6d62af35f2ddf8b10c",
+      "workflow": "NOUS Android CI — committed source",
+      "status": "success",
+      "job_ids": [
+        "158154076301"
+      ],
+      "started_at": "2026-12-23T00:03:50Z",
+      "last_checked_at": "2026-12-23T02:23:02.708Z",
+      "next_action": "Same-head rerun: 15m23s; cache restored, 0 FROM-CACHE, 9 UP-TO-DATE, no dependency downloads."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51207271812",
+      "branch": "ci/gradle-cache-speedup-20261222",
+      "head_sha": "eb9d039942d5693635822a6d62af35f2ddf8b10c",
+      "workflow": "NOUS Android CI — committed source",
+      "status": "success",
+      "job_ids": [
+        "158164813048"
+      ],
+      "started_at": "2026-12-23T00:21:43Z",
+      "last_checked_at": "2026-12-23T02:23:02.708Z",
+      "next_action": "Exact-head Android CI passed with dependency cache; no end-to-end speedup claim."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51207271715",
+      "branch": "ci/gradle-cache-speedup-20261222",
+      "head_sha": "eb9d039942d5693635822a6d62af35f2ddf8b10c",
+      "workflow": "Docs hygiene",
+      "status": "success",
+      "job_ids": [
+        "158164811886"
+      ],
+      "started_at": "2026-12-23T00:21:43Z",
+      "last_checked_at": "2026-12-23T02:23:02.708Z",
+      "next_action": "Exact-head docs hygiene passed."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51207271600",
+      "branch": "ci/gradle-cache-speedup-20261222",
+      "head_sha": "eb9d039942d5693635822a6d62af35f2ddf8b10c",
+      "workflow": "NOUS Agent Continuity Gate",
+      "status": "success",
+      "job_ids": [
+        "158164811105"
+      ],
+      "started_at": "2026-12-23T00:21:43Z",
+      "last_checked_at": "2026-12-23T02:23:02.708Z",
+      "next_action": "Exact-head continuity passed."
     }
   ],
   "deferred_workstreams": [
@@ -1766,11 +1833,8 @@
     "approvals_current_candidates": 0
   },
   "latest_owner_update": {
-    "date": "2026-12-17",
-    "pr": 212,
-    "branch_head": "updated_by_followup_commit",
-    "summary": "## 2026-12-17 AppFunctions privilege probe correction  Commits `0ca66165f2e3d21c8a40882e0731cabe19990adb` and `e59cea9474ba76c61533a14e022b8702a765fca4` correct the diagnostic so a held assistant role plus `EXECUTE_APP_FUNCTIONS_SYSTEM` is not falsely reported as lacking cross-app invocation privilege. Runtime availability is based on `AppFunctionManager.getInstance(appContext)` rather than AndroidX class presence alone; system privilege still does not bypass NOUS host-adapter or owner-authorization gates. Exact-head Android and process-death checks are pending; Docs and continuity passed.",
-    "exact_head_validation": "pending"
+    "observed_at_utc": "2026-12-23T02:23:02.708Z",
+    "instruction": "Owner asked for no idle branches and for other agents' next tasks to be updated. Cache experiment PR #305 closed as inconclusive; PR #301 remains draft with explicit owner decision pending."
   },
   "latest_observed_main_sha": "7620309b892801d5dce76bdd8e264dc3afe0a248",
   "handset_compatibility_research": {
@@ -1830,6 +1894,70 @@
       "pr": 222,
       "status": "closed_superseded_by_pr_233",
       "branch_preserved": true
+    },
+    {
+      "pr": 301,
+      "branch": "ci/gradle-cache-speedup-20261222",
+      "head_sha": "pending_after_handoff_commit",
+      "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+      "status": "draft_pr_exact_head_validation_pending",
+      "summary": "Adds pinned Gradle setup-gradle v4.4.2 cache action to Android CI; preserves all tasks and gates. Measure cold/warm cache timings before any job split.",
+      "next_action": "Check exact-head PR 301 workflow runs and timings; validate Gradle cache hit/miss and all Full/Lite tests, lint, R8, APK, SBOM and OSV steps. Do not merge before independent review."
     }
-  ]
+  ],
+  "gradle_dependency_cache": {
+    "pr": 301,
+    "branch": "ci/gradle-cache-speedup-20261222",
+    "head": "eb9d039942d5693635822a6d62af35f2ddf8b10c",
+    "documentation_checkpoint": "e1e26b0fdce3a6f311f7b701a93c185c8e44467d",
+    "status": "EXACT_HEAD_CHECKS_PASSED_DRAFT_OWNER_DECISION_PENDING",
+    "action": "gradle/actions/setup-gradle@017a9effdb900e5b5b2fddfb590a105619dca3c3",
+    "runs": {
+      "android": "51207271812",
+      "docs": "51207271715",
+      "continuity": "51207271600"
+    },
+    "warm_samples": [
+      {
+        "run": "51198444824",
+        "duration": "12m26s",
+        "cache_restored": true,
+        "restore_indicators": 12,
+        "observed_tasks": 201,
+        "up_to_date": 9,
+        "from_cache": 0,
+        "dependency_downloads": 0
+      },
+      {
+        "run": "51198412112",
+        "duration": "15m23s",
+        "cache_restored": true,
+        "restore_indicators": 12,
+        "observed_tasks": 201,
+        "up_to_date": 9,
+        "from_cache": 0,
+        "dependency_downloads": 0
+      }
+    ],
+    "conclusion": "Cache restoration and zero dependency downloads are proven. Controlled end-to-end speedup is not. PR #301 remains draft for owner decision whether these reproducibility/download benefits justify maintenance.",
+    "next_action": "Owner to decide integrate dependency cache for reduced network downloads/reproducibility or close as not worth maintenance. Do not merge without approval. Do not add task-output caching or increase parallel workers."
+  },
+  "closed_experiments": {
+    "pr305": {
+      "status": "closed_inconclusive_no_merge",
+      "runs": [
+        "51207214678",
+        "51209220325"
+      ],
+      "durations": [
+        "9m43s",
+        "16m06s"
+      ],
+      "from_cache": [
+        21,
+        21
+      ],
+      "conclusion": "Runner load uncontrolled; no repeatable speedup. Do not enable org.gradle.caching=true in product config."
+    }
+  }
 }
