@@ -17,7 +17,7 @@
 4. Synchronize #310, #316 and #318 to the current #210 head; rerun all affected exact-head checks.
 5. Obtain #317 process-death evidence; reconcile #283 and repair its nine failing tests.
 6. Complete route-aware SMS privacy only after router/MainActivity ownership is reconciled.
-7. Synchronize Dropbox records after the GitHub checkpoint is validated; never claim a Dropbox update without a returned revision.
+7. Dropbox records are synchronized and re-read: master handoff revision 259, control center 312, roadmap 239, build history 229. Keep those revisions in the state ledger; do not claim a later Dropbox update without a returned revision.
 
 ---
 
