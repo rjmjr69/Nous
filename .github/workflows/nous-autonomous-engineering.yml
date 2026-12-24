@@ -278,6 +278,138 @@ jobs:
           fi
 
           if [[ -s "$PATCH" ]]; then
+            # Reject symlink creation/type changes before applying any patch. A
+            # post-apply check alone would be too late if a later patch hunk
+            # attempted to write through a symlink created earlier in the patch.
+            if grep -Eq '^(new file mode|new mode) 120000
+
+          # Inspect the complete porcelain inventory, including untracked files.
+          # Checking only git diff --name-only misses newly added paths (including
+          # symlinks) because untracked files are absent from the ordinary diff.
+          mapfile -d '' -t entries < <(git status --porcelain=v1 --untracked-files=all -z)
+          publishable_paths=()
+          for entry in "${entries[@]}"; do
+            status="${entry:0:2}"
+            path="${entry:3}"
+            case "$path" in agent-output/*|recovery-snapshot/*) continue ;; esac
+            if [[ "$status" == *D* || "$status" == *R* || "$status" == *C* ]]; then
+              echo "::error::Autonomous worker may not delete or rename files: $path"
+              exit 1
+            fi
+            if [[ -L "$path" || ! -f "$path" ]]; then
+              echo "::error::Autonomous proposal contains a non-regular file: $path"
+              exit 1
+            fi
+            case "$path" in
+              AetherAI/app/src/*|AetherAI/app/build.gradle.kts|AetherAI/BUILD*_CHANGELOG.md|AetherAI/README.md|docs/ACTIVE_HANDOFF.md|docs/agent-state.json|docs/ROADMAP.md|docs/agent-cycles/*|README.md)
+                publishable_paths+=("$path")
+                ;;
+              *)
+                echo "::error::Autonomous worker changed a path outside the publication allowlist: $path"
+                exit 1
+                ;;
+            esac
+          done
+
+          if [[ ! -s "$REPORT" ]]; then
+            printf '# NOUS autonomous engineering cycle %s\n\n%s\n' "$CYCLE_NUMBER" "$(jq -r '.summary // "See machine-readable cycle result."' "$RESULT")" > "$REPORT"
+          fi
+          open_agent_pr_count="$(gh pr list --repo "$GH_REPO" --state open --limit 100 --json headRefName | jq '[.[] | select(.headRefName | startswith("agents/gemini-cycle-"))] | length')"
+          if [[ "$open_agent_pr_count" -ge 3 && ${#publishable_paths[@]} -gt 0 ]]; then
+            echo "Backpressure limit reached ($open_agent_pr_count open autonomous PRs); no new source PR was created. Proposal retained in the cycle artifact for owner/GPT-6 review." >> "$REPORT"
+            jq --argjson count "$open_agent_pr_count" '. + {publication: "backpressure_report_only", open_agent_pr_count: $count}' "$RESULT" > "$RESULT.tmp"
+            mv "$RESULT.tmp" "$RESULT"
+          elif [[ ${#publishable_paths[@]} -eq 0 ]]; then
+            echo "No repository changes were proposed; this is a report-only cycle."
+            jq --argjson count "$open_agent_pr_count" '. + {publication: "no_changes", open_agent_pr_count: $count}' "$RESULT" > "$RESULT.tmp"
+            mv "$RESULT.tmp" "$RESULT"
+          elif [[ "$(jq -r '.status' "$RESULT")" != "implemented" ]]; then
+            echo "::error::Agent reported a blocked cycle but also modified repository files."
+            exit 1
+          else
+            git diff --check
+            branch="agents/gemini-cycle-${CYCLE_NUMBER}"
+            git switch -c "$branch"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A -- "${publishable_paths[@]}"
+            git diff --cached --check
+            git -c core.hooksPath=/dev/null commit -m "agent: NOUS engineering cycle ${CYCLE_NUMBER}"
+            auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+            git -c core.hooksPath=/dev/null -c http.extraheader="AUTHORIZATION: basic $auth" push origin "$branch"
+            unset auth
+
+            head_sha="$(git rev-parse HEAD)"
+            actual_base_sha="$(git rev-parse HEAD^)"
+            git diff-tree --no-commit-id --name-only -r HEAD > recovery-snapshot/changed-files.txt
+            {
+              echo "## Verified publication metadata"
+              echo
+              echo "- Base SHA: $actual_base_sha"
+              echo "- Head SHA: $head_sha"
+              echo "- Changed files:"
+              sed 's/^/- /' recovery-snapshot/changed-files.txt
+            } >> "$REPORT"
+
+            title="$(jq -r '.title // empty' "$RESULT")"
+            if [[ -z "$title" ]]; then title="NOUS autonomous engineering cycle $CYCLE_NUMBER"; fi
+            pr_url="$(gh pr create --repo "$GH_REPO" --base main --head "$branch" --draft --title "$title" --body-file "$REPORT")"
+
+            app_changed=false
+            docs_changed=false
+            while IFS= read -r path; do
+              case "$path" in AetherAI/app/src/*|AetherAI/app/build.gradle.kts) app_changed=true ;; esac
+              case "$path" in docs/*|README.md|AetherAI/README.md|AetherAI/BUILD*_CHANGELOG.md) docs_changed=true ;; esac
+            done < recovery-snapshot/changed-files.txt
+
+            if [[ "$app_changed" == "true" ]]; then
+              gh workflow run build.yml --repo "$GH_REPO" --ref "$branch"
+              gh workflow run agent-process-death.yml --repo "$GH_REPO" --ref "$branch"
+            fi
+            if [[ "$docs_changed" == "true" ]]; then
+              gh workflow run docs-hygiene.yml --repo "$GH_REPO" --ref "$branch"
+              gh workflow run agent-continuity.yml --repo "$GH_REPO" --ref "$branch"
+            fi
+
+            gh run list --repo "$GH_REPO" --branch "$branch" --limit 20 --json databaseId,workflowName,event,headSha,status,conclusion,url > recovery-snapshot/validation-runs.json
+            {
+              echo
+              echo "## Automated validation dispatch"
+              echo
+              echo "The trusted publisher dispatched exact-ref checks; runs may still be queued or in progress:"
+              echo
+              jq -r '.[] | "- (.workflowName): run (.databaseId), event (.event), SHA (.headSha), status (.status), (.url)"' recovery-snapshot/validation-runs.json
+            } >> "$REPORT"
+            gh pr edit "$pr_url" --repo "$GH_REPO" --body-file "$REPORT"
+            files_json="$(jq -R -s 'split("\n") | map(select(length > 0))' recovery-snapshot/changed-files.txt)"
+            jq --arg branch "$branch" --arg pr "$pr_url" --arg base "$actual_base_sha" --arg head "$head_sha" --argjson files "$files_json" --slurpfile runs recovery-snapshot/validation-runs.json '. + {publication: "draft_pr_created", branch: $branch, pr_url: $pr, base_sha: $base, head_sha: $head, actual_changed_files: $files, validation_runs: $runs[0]}' "$RESULT" > "$RESULT.tmp"
+            mv "$RESULT.tmp" "$RESULT"
+          fi
+
+          cp "$RESULT" recovery-snapshot/gemini-cycle-result.json
+          [[ ! -f "$REPORT" ]] || cp "$REPORT" recovery-snapshot/gemini-cycle-report.md
+          cp "$PATCH" recovery-snapshot/agent.patch
+          {
+            echo "## NOUS Autonomous Engineering Cycle"
+            echo
+            echo "- Triggering recovery run: ${{ github.event.workflow_run.html_url }}"
+            echo "- Proposal base SHA: $base_sha"
+            echo "- Publication: $(jq -r '.publication // "report_only"' "$RESULT")"
+            echo "- Result: $(jq -r '.summary // "See cycle report artifact."' "$RESULT")"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload durable cycle report and provenance
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: nous-autonomous-engineering-${{ github.run_number }}
+          path: recovery-snapshot/
+          if-no-files-found: warn
+          retention-days: 30
+ "$PATCH"; then
+              echo "::error::Autonomous proposal may not create or convert a path into a symlink."
+              exit 1
+            fi
             git apply --check "$PATCH"
             git apply "$PATCH"
           fi
