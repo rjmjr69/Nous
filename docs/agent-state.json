@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T08:41:49.353Z",
+  "updated_at_utc": "2026-12-24T08:44:13.135Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1844,12 +1844,15 @@
       20
     ],
     "scope": "Project NOUS only",
-    "status": "implemented_on_clean_mainline_branch_pending_PR_and_merge",
+    "status": "open_pr_326_exact_head_validation_and_independent_review_pending",
     "branch": "docs/nous-governance-law-20261224",
     "base_branch": "main",
     "base_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
     "audit": "docs/agent-cycles/2026-12-24-agent-instruction-audit.md",
     "fleet_research": "docs/FREE_EXTERNAL_AGENT_FLEET_OPTIONS_2026-12-24.md",
-    "validation": "Pending exact-head Docs Hygiene and Agent Continuity on clean mainline branch."
+    "validation": "Pending exact-head Docs Hygiene and Agent Continuity on clean mainline branch.",
+    "pr": 326,
+    "next_action": "Verify exact-head Docs Hygiene and Agent Continuity, obtain independent review, merge only after gates, then verify canonical references on main.",
+    "integration_safety": "Clean branch from main; no PR #210 application commits included. Original PR #325/#320 stack remains unmerged and is not a prerequisite for this clean adoption PR."
   }
 }
