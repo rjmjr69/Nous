@@ -1,3 +1,13 @@
+# Governance validation follow-up — 2026-12-24 15:38 UTC
+
+**Observed at:** 2026-12-24T15:38:03.737Z.
+- Latest pre-follow-up governance head `0d8289bdaa5dd87248397d4a3735d4d8ace4af40` passed Docs Hygiene run `51616081495` and Agent Continuity run `51616081428`.
+- The new record-only commit below preserves those results and will trigger the same two checks again on its own exact head.
+- Dropbox Paper master handoff, control center, roadmap and build history have been synchronized to the same December 24 checkpoint; titles and contents now show December 24. Dropbox path/file names still retain their earlier date strings; no file rename was performed.
+- CodeRabbit review was queued on PR #326; independent human approval remains absent.
+
+---
+
 # Live checkpoint — 2026-12-24 15:35 UTC (post-repair inventory)
 
 **Observed at:** 2026-12-24T15:35:11.746Z. **Main:** `8e5f8c990de392563c1bb99f6de516f4b7915c40`. **Open PRs:** 63. **Governance branch:** `docs/nous-governance-law-20261224`.
