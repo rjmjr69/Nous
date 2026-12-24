@@ -1,23 +1,47 @@
-# Live NOUS checkpoint — 2026-12-23 22:05 UTC
+# Live NOUS checkpoint — 2026-12-24 00:56 UTC
 
-**Main remains:** `40a2357c6f42c8086fbd89515502a6fa19c1250c` — Build378 / 1.10.324 / versionCode 378. No new build is merged, owner-signed, or device accepted.
+**Main remains:** 40a2357c6f42c8086fbd89515502a6fa19c1250c — Build378 / 1.10.324 / versionCode 378. Build380 remains the owner's working installation and must not be uninstalled or overwritten. No newer production-signed or owner-device-accepted build is claimed.
 
-## PR #306 parser/attachment — exact-head Android validation passed
-- Code/test checkpoint `3a02d32ff05f2e99a20a00072511931cf114e2c6`; final docs/test head `2eb875ff1dd2c64c54dc685b03ab7e4968aad6f9`, 39 ahead / 0 behind main.
-- Android Full/Lite run `51444240614`, job `158969218789`: **SUCCESS**. Full: 910 tests, 0 failures. Lite: 910 tests, 0 failures. 129 test suites per variant.
-- Android Lint, R8 release minification, Full/Lite APK assembly, APK size budgets, CycloneDX SBOM generation and OSV scan step passed. SBOM contains 296 components.
-- Full debug APK: 50,005,126 bytes (budget 57,671,680), SHA-256 `15d95578a352bb1d662cad9a0ba0cddf85b778ccfc38e6ff80e73a15b4fd9f43`.
-- Lite debug APK: 28,952,716 bytes (budget 29,360,128), SHA-256 `a7cbf35ebf360867663bd619b096b50cf396c5afc7eb45f4aff73d44cbe2fe5e`.
-- APK bundle artifact `17712310204`, archive SHA-256 `e6b601e5443b03d7eaa27a0f22c32fdb6877e7fba2d8a2c0a2922203d89dcb5d`. Supply-chain artifact `17712310164`; diagnostics `17712075726`; source archive `17711816449`.
-- These are CI debug APKs built with Build378 version metadata; not production releases or owner-signed Build395/Build380 installers. No physical-device acceptance is claimed.
-- Docs hygiene `51444240601` and continuity `51444240706` passed. Fresh independent review is still pending. Next: review parser code and selectively integrate parser-only changes into parent #210.
+## PR #210 — current integration parent
+- Head b981df741be7a544c9dcabe3ad1aa1430961b79e; 663 ahead / 0 behind main; versionCode 395 / versionName 1.10.341.
+- Exact-head Android Full/Lite 51451341973, process-death/no-replay 51451341979, Docs 51451341967, Continuity 51451341970, and release validation 51451341975 all passed.
+- 23 review threads: 0 unresolved, 22 outdated. Three submitted reviews are COMMENTED, not APPROVED. No independent approval or owner-device acceptance.
+- Owner-reported S23 blockers remain: Android AICore initialization failure; FreeAI/other provider authorization returns to NOUS without reliable durable connected state. Source-level acceptance findings are recorded in PR #210 comments and the updated PR body.
 
-## Other live lanes
-- **PR #210:** current docs head `d65afab4fb1217a626a38370a3b8a096dc3d118e`; code repair head `d09f446104c3e653dafdc47b5e2ad158a8ba8477`. Full/Lite `51446761418` and process-death `51446761524` still in progress. Docs/continuity/release passed on d09f.
-- **PR #280:** `f83cee1aa13b1cd71317337ec2f036efa30bb9b3`; process-death `51444663701` passed; Android Full/Lite `51444663711` still running.
-- **PR #283:** `4ee54604e3826d61cffd930f0531a95eb39d503d`, now 381 ahead / 2 behind parent d65. Docs/continuity passed; Android `51447493693` and process-death `51447493613` still running. Sync parent d65 after current gates.
-- **PR #307:** validation-only mirror at `4ee54604e3826d61cffd930f0531a95eb39d503d`; **DO NOT MERGE**.
+## PR #310 — selected SMS child of #210
+- Head 822d63012384ce1ed88b5c4440c3013b564b37a1, base #210 head b981df741be7a544c9dcabe3ad1aa1430961b79e.
+- Android CI 51456798343 passed (Full 1,173 / 0 failures; Lite 1,164 / 0 failures); process-death/no-replay 51456798333 and Docs hygiene 51456798303 passed. No exact-head Continuity run.
+- Artifacts are Build395 / 1.10.341 DEBUG_TEST_ONLY, releaseSigned=false. Build396 / 1.10.342 is still required.
+- Recipient fallback bug remains: display name "Mom" can mask a valid inbox number. Fix by choosing the first candidate that passes normalizePhoneNumber and add the stated regression test. Static manifest/direct-send acceptance tests also remain.
 
+## PR #280 — reliability/security selective-port candidate
+- Head 27ba37f497d421c52cd449508c1f90abc75b8c4f; all five exact-head checks passed (Android 51452842517, process-death 51452842544, Docs 51452842502, Continuity 51452842816, release validation 51452842488).
+- 24 review threads: 0 unresolved, 15 outdated; 12 reviews are COMMENTED, none APPROVED.
+- FreeAI verification-before-persistence, attempt identity race, and Pollinations in-memory-only persistence remain blockers; do not port wholesale.
+
+## PR #283 — Jarvis GUI/A2A preserved, not ready to sync
+- Head 72ab7567284d49b92abeca9f4668f6ac689d54dc; intended parent now b981df741be7a544c9dcabe3ad1aa1430961b79e, but PR base is stale at 85417f0df93fc6988c9c8392bc7f5205c3eccd35: 383 ahead / 14 behind, mergeable=false.
+- Android Full/Lite 51449924217 failed with 9 Full tests out of 1,210; process-death 51449924222, Docs 51449924196, Continuity 51449924228 and release validation 51449924256 passed.
+- 12 review threads: 0 unresolved, 8 outdated; 17 reviews are COMMENTED, none APPROVED. Preserve GUI/A2A work; synchronize only after #210 and #310 are settled.
+
+## PR #306 — parser/attachment branch
+- Branch androidharness-evaluation; current head 76f9bd287828179cac0aafb741e73e32d01cfa2c; 44 ahead / 0 behind main.
+- This update renames the HTML input bound to make its semantics explicit: 1,048,576 Kotlin UTF-16 code units, not 1 MiB of bytes. A regression test uses supplementary Unicode characters to verify that each counts as two UTF-16 code units.
+- Previous head 48e8a4bb7d8d8fff38a4b6464a14ed60b267c318 passed Android 51452634191, Docs 51452634264, and Continuity 51452634164. The new code/test/doc head requires fresh exact-head validation. Six review threads: 0 unresolved, 3 outdated; one review is COMMENTED, not APPROVED.
+- Build metadata remains unchanged; no APK/release is produced by this parser clarification.
+
+## Automation setup
+- PR #311 read-only development manager is ready for review at cef183a95215b6cf4b1c87e26b23a12e010eab77. Previous exact-head Android 51472565685, Docs 51472565772 and Continuity 51472565667 passed. New PR-triggered snapshot run #165 (51476577758) is queued to execute manager tests and produce a report artifact.
+- PR #312 Gemini background worker is still DRAFT at 40e4d84b7da1e270625df42d322d26e0aab179d0. Latest exact-head Continuity 51476295796 and Docs 51476295838 passed; Android CI 51476295709 is running. It has not been merged or invoked. First real worker cycle and artifact remain unverified. CodeRabbit review is still processing an older head; independent review and owner approval remain gates.
+- Existing cron-job.org entry NOUS Recovery Checkpoint 1 is enabled and test-passed; run #164 completed successfully. The worker is gated to successful workflow_dispatch snapshots from main, so scheduled and PR snapshots do not recursively wake it.
+
+## Next actions
+1. Finish current exact-head validation and independent review of #312; do not merge until checks/review pass and owner authorization is clear. After merge, verify the first cron-triggered worker run, secret-presence check, report artifact, and a useful draft PR/report.
+2. Complete #310 recipient fallback + Build396 and exact-head Continuity.
+3. Resolve #210's AICore and provider-authorization acceptance blockers; preserve free-only/owner-consent behavior.
+4. Selectively integrate #280/#306 only after parent and selected child are stable.
+5. Rebase/synchronize #283 only after #210/#310 are settled; resolve its nine failing tests.
+6. Preserve Build380/381 and signing identity. No branch-only work is integrated until merged and verified on main.
 
 ---
 
