@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T18:37:00Z",
+  "updated_at_utc": "2026-12-24T18:45:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -855,17 +855,17 @@
     {
       "pr": null,
       "branch": "fix/sms-per-attempt-history-20261224",
-      "head": "7a71a022eca25a18f45d816d35dd07834ed2c83c",
+      "head": "9cba1098d6096b5c2f9ac55b8e73db424b4a6ae1",
       "base_sha": "21bc8767218881974f54a7e0cded1f83f88cdfd3",
       "ahead_behind": {
         "ahead": 4,
         "behind": 0
       },
-      "status": "android_full_lite_docs_continuity_passed_independent_privacy_review_pending",
+      "status": "final_documentation_head_validation_repair_in_progress",
       "scope": "Preserve local SMS command history for local_device/gemini_nano attempts; strip SMS-tagged assistant messages at every remote provider attempt, including automatic fallback; cover streaming and non-streaming router paths.",
       "checks": [
         {
-          "name": "Android Full/Lite exact-head CI",
+          "name": "Android Full/Lite code validation (pre-doc commits)",
           "status": "success",
           "head_sha": "7a71a022eca25a18f45d816d35dd07834ed2c83c",
           "run_id": "51642536973",
@@ -873,26 +873,30 @@
         },
         {
           "name": "Process-death/no-replay",
-          "status": "not_run_scope_not_applicable",
-          "head_sha": "7a71a022eca25a18f45d816d35dd07834ed2c83c",
+          "status": "not_required",
+          "head_sha": "9cba1098d6096b5c2f9ac55b8e73db424b4a6ae1",
           "note": "No lifecycle, persistence, or replay state changed; not counted as a pass."
         },
         {
-          "name": "Docs Hygiene",
+          "name": "Docs Hygiene final head",
           "status": "success",
-          "head_sha": "7a71a022eca25a18f45d816d35dd07834ed2c83c",
-          "run_id": "51642537104"
+          "head_sha": "9cba1098d6096b5c2f9ac55b8e73db424b4a6ae1",
+          "run_id": "51645420792"
         },
         {
-          "name": "Agent Continuity",
-          "status": "success",
-          "head_sha": "7a71a022eca25a18f45d816d35dd07834ed2c83c",
-          "run_id": "51642536897"
+          "name": "Agent Continuity final head",
+          "status": "pending",
+          "head_sha": "9cba1098d6096b5c2f9ac55b8e73db424b4a6ae1"
+        },
+        {
+          "name": "Android CI final head",
+          "status": "pending",
+          "head_sha": "9cba1098d6096b5c2f9ac55b8e73db424b4a6ae1"
         },
         {
           "name": "Independent privacy review",
           "status": "pending",
-          "head_sha": "7a71a022eca25a18f45d816d35dd07834ed2c83c"
+          "head_sha": "9cba1098d6096b5c2f9ac55b8e73db424b4a6ae1"
         }
       ],
       "owner_gates": [
@@ -3004,11 +3008,11 @@
       "kind": "agent_task",
       "id": "nous-sms-per-attempt-history-20261224",
       "branch": "fix/sms-per-attempt-history-20261224",
-      "head_sha": "7a71a022eca25a18f45d816d35dd07834ed2c83c",
-      "status": "validation_passed_review_pending",
+      "head_sha": "9cba1098d6096b5c2f9ac55b8e73db424b4a6ae1",
+      "status": "in_progress",
       "started_at": "2026-12-24T17:48:00Z",
-      "last_checked_at": "2026-12-24T18:37:00Z",
-      "next_action": "Obtain independent privacy review and reconcile parent stack; do not merge without owner approval."
+      "last_checked_at": "2026-12-24T18:45:00Z",
+      "next_action": "Repair the continuity ledger schema, rerun exact-head continuity and Android CI, then obtain independent privacy review."
     }
   ],
   "deferred_workstreams": [
