@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T01:13:07Z",
+  "updated_at_utc": "2026-12-24T01:13:38Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -2435,7 +2435,7 @@
     "note": "Latest checkpoint includes worker PR #312, manager PR #311, task arbitration, permission boundaries, current integration blockers and owner-reported secret addition. No secrets or secret values are stored."
   },
   "latest_live_checkpoint": {
-    "observed_at_utc": "2026-12-24T01:13:07Z",
+    "observed_at_utc": "2026-12-24T01:13:38Z",
     "main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "latest_integrated_app_build": {
       "build": "Build378",
@@ -2484,7 +2484,7 @@
       },
       "docs": {
         "run_id": "51478864145",
-        "status": "pending"
+        "conclusion": "success"
       },
       "android": {
         "run_id": "51478864171",
