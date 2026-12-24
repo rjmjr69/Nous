@@ -28,16 +28,9 @@ This file applies to every human and AI agent, coding agent, reviewer and automa
 The owner-approved mission is [Decision 0001 — Interoperable Agent Orchestrator](docs/decisions/0001-interoperable-agent-orchestrator.md). For every interoperability change, read [Android Agent Bridge Research](docs/ANDROID_AGENT_BRIDGE_RESEARCH.md), inspect the existing AgentToolRegistry, ProviderCatalog, AppFunctions, MCP and LiteRT-LM implementations, and reuse them before adding a framework or dependency. AppFunctions is currently a supported inbound bridge (Gemini/authorized assistant → NOUS); do not assume this third-party app can invoke other apps' AppFunctions without a runtime-confirmed platform permission. FunctionGemma is a local tool selector, not a chat provider or executor. All local/remote agent proposals must pass through the existing owner authorization and execution authorities. Keep paid services, model downloads, external account connections and assistant-role requests explicitly opt-in.
 
 
-## Live branch queue — 2026-12-23 20:38 UTC
+## Live execution state
 
-The authoritative live queue is in `docs/ACTIVE_HANDOFF.md` and `docs/agent-state.json`. Current work must proceed in parallel rather than idling on CI:
-
-- #280 Build395: `97ae6e25091dfe22677c4f2846c5a32d3276b0dd`; process-death passed (`51425935966`), Android `51425936010` running; review lifecycle, ConversationStore, FreeAI OAuth and model download.
-- #283 Jarvis GUI/A2A: `04d790b7d29bb18d498df66af8f3342e10c07b0d`; Android `51427788124` and child process-death `51427788002` running; review A2A no-replay, GUI mode persistence, reduced motion and accessibility. Mirror #307 must stay identical and DO NOT MERGE.
-- #306 parser: `3a02d32ff05f2e99a20a00072511931cf114e2c6`; docs/continuity passed, Android `51426440516` running; review parser performance and attachment truncation.
-- #210 parent: `09c080aea67ea1e99583a69de0a1eb504e3c67a0`; process-death/docs/continuity/release passed, Android `51424394563` running.
-
-Keep each workstream's exact-head tests, review and ledger separate. Selectively integrate only after gates pass. Do not wholesale merge divergent child histories, bypass approval, modify main prematurely, or replace the owner's working Build380 installation with CI artifacts. Never idle while a workflow runs; switch to another independent branch/task and return when evidence changes.
+Do not embed dated branch, PR, workflow or artifact snapshots in this policy. Recover current execution state from docs/ACTIVE_HANDOFF.md, docs/agent-state.json, docs/engineering-work-queue.json and live GitHub. Dated checkpoints remain historical evidence only; verify every branch head, PR, run and artifact before acting.
 
 
 ## Shared external coding-agent coordination
@@ -47,3 +40,16 @@ The owner has directed that GPT-6 and Gemini are external co-developers of the N
 ## Research before reinventing
 
 Before introducing a dependency, framework, provider, protocol, workflow or architecture, inspect current official documentation, upstream repositories/releases, existing NOUS code/tests/PRs, GitHub issues/discussions and relevant community forums. Verify license, maintenance, Android/API compatibility, security, data handling, cost and free-tier quotas. Record source links and the reason reuse is or is not suitable. Treat forum anecdotes as practical evidence, not vendor guarantees. Research must enable implementation, not delay it.
+
+
+## Behavioral reliability and anti-gaming
+
+- Lock each substantive task to a finite outcome, scope and acceptance criteria before execution.
+- Judge progress by verified outcome changes, not activity, tool calls, elapsed time, commit counts or number of agents.
+- Balance underthinking and overthinking: investigate critical unknowns before acting; stop repeating research or verification when the relevant evidence has not changed and is already sufficient.
+- Treat a renamed or tool-switched repetition as the same attempt when its hypothesis, target and expected evidence are unchanged.
+- After a failed attempt, state the observed failure, change strategy when justified, and define the next evidence and stop condition.
+- Do not create recursive subtasks or unbounded delegation. Every delegated task needs an accountable owner, bounded scope, acceptance criteria and a return path.
+- When all mandatory criteria are verified, report completion and stop that task. Keep optional improvements as separate queued proposals.
+- Apply these controls to observable agent behavior; do not diagnose people or request private chain-of-thought.
+- The no-idle rule means continue safe, authorized, independent work—not invent work, duplicate tasks or bypass a genuine gate.
