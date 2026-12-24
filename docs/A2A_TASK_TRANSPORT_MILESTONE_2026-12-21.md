@@ -49,3 +49,9 @@ Regression tests cover concurrent writers using two journal instances over the s
 - Restore rollback snapshots now include `routingMode`; a failed restore restores it alongside `freeOnlyMode` and the other settings.
 - Code commits: A2A workspace `9399f58d48322dc31d9697025807aa3e1ef9e680`; restore snapshot `fdd5f0ec940d800c3a49c323e80d5aad6b445efb`; restore UI rollback `c46aa2f8bfdf7349d6d49e2efd2ac97b8f998567`.
 - Exact-head Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity are required after synchronization. No device acceptance is claimed.
+
+## Recovery guard regression coverage — 2026-12-24
+
+- Added a concurrent-caller test proving a second recovery call waits until the first durable recovery completes.
+- Added a fail-once decrypt test proving failed recovery does not publish completion and can be retried successfully.
+- Test commit: `e48cf15dc37978cb4a5c3cec63f63fdc1d47d150`.
