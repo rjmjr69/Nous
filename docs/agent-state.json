@@ -4064,7 +4064,7 @@
     "policy": "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
     "queue": "docs/engineering-work-queue.json",
     "coordination_branch": "docs/external-agent-fleet-20261223",
-    "coordination_pr": "PENDING",
+    "coordination_pr": 320,
     "owner_direction": "GPT-6 and Gemini are balanced external co-developers of the NOUS Android application; both implement code, tests, repairs and docs. This is not an in-app agent-orchestration feature.",
     "gemini_live_status": {
       "parser_pr": 306,
@@ -4155,6 +4155,19 @@
         "docs": "51487789245 SUCCESS",
         "continuity": "51487789215 SUCCESS"
       }
+    },
+    "coordination_head_sha": "94b885f948ec11c960876b635980720f37bf593b",
+    "coordination_checks": {
+      "docs": "51488330979 QUEUED",
+      "continuity": "51488330896 QUEUED"
+    },
+    "review_thread_count_correction": {
+      "pr": 210,
+      "total": 23,
+      "resolved": 23,
+      "unresolved": 0,
+      "approved_reviews": 0,
+      "note": "Corrected is_resolved field parsing; previous 23 unresolved count was wrong."
     }
   }
 }
