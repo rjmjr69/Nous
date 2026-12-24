@@ -25,7 +25,7 @@ The port preserves current-main behavior and adds:
 - Linear raw-text closing-tag scanning that reuses candidate positions across CDATA sections.
 - Segment-based parsing that preserves literal CDATA, entity references and whitespace without temporary sentinel collisions.
 - Safe-prefix behavior for malformed/unclosed markup.
-- Bounded HTML input (1 MiB default), bounded output, and a bounded alternate-result-link scan.
+- Bounded HTML input (1,048,576 Kotlin UTF-16 code units by default; not a byte/MiB limit), bounded output, and a bounded alternate-result-link scan.
 - `HtmlReadableTextResult` / `htmlToReadableTextWithStatus` flags for input truncation, malformed input and output truncation.
 - 18 new tests covering malformed attributes, comments, raw-text blocks, multiple and malformed CDATA sections, exact whitespace preservation, large attributes, performance and input bounds.
 
@@ -47,7 +47,7 @@ Correction in `0c553a18e3f4fdd55555f50ac7c95256901831e0` (intermediate `85eeed38
 - CDATA payloads remain literal; entity decoding still happens only on ordinary text.
 - Malformed/unclosed CDATA policy unchanged (space + `malformedInput`, safe prefix).
 - Added regression tests: script/style/noscript tokens in CDATA, unclosed script in CDATA followed by legitimate content, mixed comments/CDATA/active content, literal entities, unclosed-CDATA safe-prefix, and a real-vs-CDATA script isolation case.
-- Input limit unchanged at 1,048,576 chars (1 MiB), not 200,000.
+- Input limit unchanged at 1,048,576 Kotlin UTF-16 code units (Kotlin String.length), not a byte/MiB limit or 200,000.
 - Local Gradle still cannot run (Linux AArch64 native-library load failure), so Full/Lite tests and compilation remain unverified here; exact-head CI must confirm.
 
 ## Exact-head validation — 2026-12-23
