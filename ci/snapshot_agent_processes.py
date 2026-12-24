@@ -99,7 +99,7 @@ def exclude_current_run(runs: list[dict[str, Any]], current_run_id: str | None) 
     return [run for run in runs if str(run.get("id")) != str(current_run_id)]
 
 
-def summarize_pull_request(pull: dict[str, Any], runs: list[dict[str, Any]], changed_paths: list[str], changed_paths_capped: bool) -> dict[str, Any]:
+def summarize_pull_request(pull: dict[str, Any], runs: list[dict[str, Any]], changed_paths: list[str] | None = None, changed_paths_capped: bool = False) -> dict[str, Any]:
     head = pull.get("head") or {}
     base = pull.get("base") or {}
     return {
@@ -114,7 +114,7 @@ def summarize_pull_request(pull: dict[str, Any], runs: list[dict[str, Any]], cha
         "mergeable": pull.get("mergeable"),
         "mergeable_state": pull.get("mergeable_state"),
         "changed_files": pull.get("changed_files"),
-        "changed_paths": changed_paths,
+        "changed_paths": changed_paths or [],
         "changed_paths_capped": changed_paths_capped,
         "updated_at": pull.get("updated_at"),
         "url": pull.get("html_url"),
