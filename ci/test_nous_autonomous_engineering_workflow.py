@@ -39,7 +39,7 @@ class AutonomousEngineeringWorkflowTests(unittest.TestCase):
     def test_worker_is_bounded_and_never_auto_merges(self):
         self.assertIn("timeout-minutes: 23", SOURCE)
         self.assertIn("cancel-in-progress: false", SOURCE)
-        for phrase in ("Never merge", "force-push", "DRAFT PR", "one PR per cycle"):
+        for phrase in ("Never merge", "Do not modify .github/", "Do not create more than one work item", "--draft"):
             self.assertIn(phrase, SOURCE)
 
     def test_model_step_has_no_shell_or_repository_write_token(self):
@@ -62,8 +62,9 @@ class AutonomousEngineeringWorkflowTests(unittest.TestCase):
 
     def test_worker_dispatches_exact_ref_validation_after_push(self):
         self.assertIn("workflow_dispatch", SOURCE)
-        self.assertIn("Use --ref with the new branch", SOURCE)
-        self.assertIn("record every returned run ID", SOURCE)
+        self.assertIn('gh workflow run build.yml --repo "$GH_REPO" --ref "$branch"', SOURCE)
+        self.assertIn("gh run list --repo", SOURCE)
+        self.assertIn("validation-runs.json", SOURCE)
 
 
 if __name__ == "__main__":
