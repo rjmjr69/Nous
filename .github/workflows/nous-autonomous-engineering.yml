@@ -5,26 +5,31 @@ on:
     workflows: ["NOUS Agent Recovery Snapshot"]
     types: [completed]
 
+# Default to read-only. Only the trusted publisher job receives write permissions.
 permissions:
-  actions: write
-  contents: write
-  pull-requests: write
+  actions: read
+  contents: read
+  pull-requests: read
 
 concurrency:
   group: nous-autonomous-engineering
   cancel-in-progress: false
 
 jobs:
-  engineering-cycle:
-    name: Run one bounded NOUS engineering cycle
+  engineering-agent:
+    name: Run one bounded NOUS engineering cycle (read-only credentials)
     if: >-
       github.event.workflow_run.event == 'workflow_dispatch' &&
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.head_branch == 'main'
     runs-on: ubuntu-latest
     timeout-minutes: 23
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
     steps:
-      - name: Check out canonical main without exposing a write credential to the model
+      - name: Check out canonical main
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
@@ -54,7 +59,7 @@ jobs:
         run: python3 ci/test_nous_autonomous_engineering_workflow.py
 
       - name: Exclude temporary agent workspace files from Git status
-        run: printf '\n/.gemini/\n/recovery-snapshot/\n' >> .git/info/exclude
+        run: printf '\n/.gemini/\n/recovery-snapshot/\n/agent-output/\n' >> .git/info/exclude
 
       - name: Verify the configured model credential without exposing it
         shell: bash
@@ -67,7 +72,7 @@ jobs:
           fi
           echo "Gemini credential is present (value intentionally not displayed)."
 
-      - name: Run the bounded Gemini engineering agent (workspace tools only)
+      - name: Run the bounded Gemini engineering agent (read-only GitHub token)
         id: gemini
         uses: google-github-actions/run-gemini-cli@f77273f4c914e4bf38440cf36a0369cb64a37489 # v0.1.22
         env:
@@ -155,8 +160,77 @@ jobs:
               }
             }
 
-      - name: Validate and publish the agent's proposed changes
-        if: steps.gemini.outcome == 'success'
+      - name: Package the proposed workspace patch
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p agent-output
+          [[ ! -f recovery-snapshot/gemini-cycle-result.json ]] || cp recovery-snapshot/gemini-cycle-result.json agent-output/
+          [[ ! -f recovery-snapshot/gemini-cycle-report.md ]] || cp recovery-snapshot/gemini-cycle-report.md agent-output/
+          git rev-parse HEAD > agent-output/base-sha.txt
+          mapfile -d '' -t untracked < <(git ls-files --others --exclude-standard -z)
+          for path in "${untracked[@]}"; do
+            case "$path" in .gemini/*|recovery-snapshot/*|agent-output/*) continue ;; esac
+            if [[ -L "$path" || ! -f "$path" ]]; then
+              echo "::error::Agent output contains a non-regular file: $path"
+              exit 1
+            fi
+            git add -N -- "$path"
+          done
+          git diff --binary --no-ext-diff HEAD -- . ':(exclude).gemini/**' ':(exclude)recovery-snapshot/**' ':(exclude)agent-output/**' > agent-output/agent.patch
+          echo "Packaged proposed patch; repository write credentials are not present in this job."
+
+      - name: Upload isolated agent proposal
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: nous-agent-proposal-${{ github.run_number }}
+          path: agent-output/
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Publish agent analysis summary
+        if: always()
+        shell: bash
+        env:
+          GEMINI_SUMMARY: ${{ steps.gemini.outputs.summary }}
+          GEMINI_ERROR: ${{ steps.gemini.outputs.error }}
+        run: |
+          {
+            echo "## NOUS Autonomous Engineering Agent"
+            echo
+            echo "- Triggering recovery run: ${{ github.event.workflow_run.html_url }}"
+            echo "- Gemini step outcome: ${{ steps.gemini.outcome }}"
+            if [[ -n "${GEMINI_SUMMARY}" ]]; then echo; echo "${GEMINI_SUMMARY}"; fi
+            if [[ -n "${GEMINI_ERROR}" ]]; then echo; echo "### Agent error"; echo "${GEMINI_ERROR}"; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  publish-agent-changes:
+    name: Validate and publish proposal (trusted write credentials)
+    needs: engineering-agent
+    if: needs.engineering-agent.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Check out canonical main with no persisted credential
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Download isolated agent proposal
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.1.8
+        with:
+          name: nous-agent-proposal-${{ github.run_number }}
+          path: agent-output
+
+      - name: Validate proposal and publish a draft PR
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -164,18 +238,26 @@ jobs:
           CYCLE_NUMBER: ${{ github.event.workflow_run.run_number }}
         run: |
           set -euo pipefail
-          RESULT="recovery-snapshot/gemini-cycle-result.json"
-          REPORT="recovery-snapshot/gemini-cycle-report.md"
-          if [[ ! -s "$RESULT" ]]; then
-            echo "::error::Agent did not produce its required machine-readable cycle result."
+          mkdir -p recovery-snapshot
+          RESULT="agent-output/gemini-cycle-result.json"
+          REPORT="agent-output/gemini-cycle-report.md"
+          PATCH="agent-output/agent.patch"
+          if [[ ! -s "$RESULT" || ! -s "agent-output/base-sha.txt" || ! -f "$PATCH" ]]; then
+            echo "::error::Agent proposal is missing required result, base SHA or patch."
             exit 1
           fi
           jq -e '.status == "implemented" or .status == "blocked"' "$RESULT" >/dev/null
           base_sha="$(jq -r '.base_sha // empty' "$RESULT")"
+          packaged_base="$(cat agent-output/base-sha.txt)"
           current_base="$(git rev-parse HEAD)"
-          if [[ -z "$base_sha" || "$base_sha" != "$current_base" ]]; then
+          if [[ -z "$base_sha" || "$base_sha" != "$packaged_base" || "$base_sha" != "$current_base" ]]; then
             echo "::error::Agent base SHA does not match the checked-out main commit."
             exit 1
+          fi
+
+          if [[ -s "$PATCH" ]]; then
+            git apply --check "$PATCH"
+            git apply "$PATCH"
           fi
 
           mapfile -d '' -t entries < <(git status --porcelain=v1 --untracked-files=all -z)
@@ -183,7 +265,7 @@ jobs:
           for entry in "${entries[@]}"; do
             status="${entry:0:2}"
             path="${entry:3}"
-            case "$path" in recovery-snapshot/*) continue ;; esac
+            case "$path" in agent-output/*|recovery-snapshot/*) continue ;; esac
             if [[ "$status" == *D* || "$status" == *R* || "$status" == *C* ]]; then
               echo "::error::Autonomous worker may not delete or rename files: $path"
               exit 1
@@ -200,101 +282,85 @@ jobs:
           done
 
           if [[ ${#publishable_paths[@]} -eq 0 ]]; then
-            echo "No repository changes were proposed; report will be retained as an artifact."
+            echo "No repository changes were proposed; this is a report-only cycle."
             jq '. + {publication: "no_changes"}' "$RESULT" > "$RESULT.tmp"
             mv "$RESULT.tmp" "$RESULT"
-            exit 0
-          fi
-          if [[ "$(jq -r '.status' "$RESULT")" != "implemented" ]]; then
+          elif [[ "$(jq -r '.status' "$RESULT")" != "implemented" ]]; then
             echo "::error::Agent reported a blocked cycle but also modified repository files."
             exit 1
+          else
+            git diff --check
+            branch="agents/gemini-cycle-${CYCLE_NUMBER}"
+            git switch -c "$branch"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A -- "${publishable_paths[@]}"
+            git diff --cached --check
+            git -c core.hooksPath=/dev/null commit -m "agent: NOUS engineering cycle ${CYCLE_NUMBER}"
+            auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+            git -c core.hooksPath=/dev/null -c http.extraheader="AUTHORIZATION: basic $auth" push origin "$branch"
+            unset auth
+
+            head_sha="$(git rev-parse HEAD)"
+            actual_base_sha="$(git rev-parse HEAD^)"
+            git diff-tree --no-commit-id --name-only -r HEAD > recovery-snapshot/changed-files.txt
+            {
+              echo "## Verified publication metadata"
+              echo
+              echo "- Base SHA: $actual_base_sha"
+              echo "- Head SHA: $head_sha"
+              echo "- Changed files:"
+              sed 's/^/- /' recovery-snapshot/changed-files.txt
+            } >> "$REPORT"
+
+            title="$(jq -r '.title // empty' "$RESULT")"
+            if [[ -z "$title" ]]; then title="NOUS autonomous engineering cycle $CYCLE_NUMBER"; fi
+            pr_url="$(gh pr create --repo "$GH_REPO" --base main --head "$branch" --draft --title "$title" --body-file "$REPORT")"
+
+            app_changed=false
+            docs_changed=false
+            while IFS= read -r path; do
+              case "$path" in AetherAI/app/src/*|AetherAI/app/build.gradle.kts) app_changed=true ;; esac
+              case "$path" in docs/*|README.md|AetherAI/README.md|AetherAI/BUILD*_CHANGELOG.md) docs_changed=true ;; esac
+            done < recovery-snapshot/changed-files.txt
+
+            if [[ "$app_changed" == "true" ]]; then
+              gh workflow run build.yml --repo "$GH_REPO" --ref "$branch"
+              gh workflow run agent-process-death.yml --repo "$GH_REPO" --ref "$branch"
+            fi
+            if [[ "$docs_changed" == "true" ]]; then
+              gh workflow run docs-hygiene.yml --repo "$GH_REPO" --ref "$branch"
+              gh workflow run agent-continuity.yml --repo "$GH_REPO" --ref "$branch"
+            fi
+
+            gh run list --repo "$GH_REPO" --branch "$branch" --limit 20 --json databaseId,workflowName,event,headSha,status,conclusion,url > recovery-snapshot/validation-runs.json
+            {
+              echo
+              echo "## Automated validation dispatch"
+              echo
+              echo "The trusted publisher dispatched exact-ref checks; runs may still be queued or in progress:"
+              echo
+              jq -r '.[] | "- (.workflowName): run (.databaseId), event (.event), SHA (.headSha), status (.status), (.url)"' recovery-snapshot/validation-runs.json
+            } >> "$REPORT"
+            gh pr edit "$pr_url" --repo "$GH_REPO" --body-file "$REPORT"
+            files_json="$(jq -R -s 'split("\n") | map(select(length > 0))' recovery-snapshot/changed-files.txt)"
+            jq --arg branch "$branch" --arg pr "$pr_url" --arg base "$actual_base_sha" --arg head "$head_sha" --argjson files "$files_json" --slurpfile runs recovery-snapshot/validation-runs.json '. + {publication: "draft_pr_created", branch: $branch, pr_url: $pr, base_sha: $base, head_sha: $head, actual_changed_files: $files, validation_runs: $runs[0]}' "$RESULT" > "$RESULT.tmp"
+            mv "$RESULT.tmp" "$RESULT"
           fi
-          git diff --check
-          branch="agents/gemini-cycle-${CYCLE_NUMBER}"
-          git switch -c "$branch"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- "${publishable_paths[@]}"
-          git diff --cached --check
-          git -c core.hooksPath=/dev/null commit -m "agent: NOUS engineering cycle ${CYCLE_NUMBER}"
-          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
-          git -c core.hooksPath=/dev/null -c http.extraheader="AUTHORIZATION: basic $auth" push origin "$branch"
-          unset auth
 
-          if [[ ! -s "$REPORT" ]]; then
-            printf '# NOUS autonomous engineering cycle %s\n\n%s\n' "$CYCLE_NUMBER" "$(jq -r '.summary // "See machine-readable cycle result."' "$RESULT")" > "$REPORT"
-          fi
-          head_sha="$(git rev-parse HEAD)"
-          actual_base_sha="$(git rev-parse HEAD^)"
-          git diff-tree --no-commit-id --name-only -r HEAD > recovery-snapshot/changed-files.txt
-          {
-            echo
-            echo "## Verified publication metadata"
-            echo
-            echo "- Base SHA: $actual_base_sha"
-            echo "- Head SHA: $head_sha"
-            echo "- Changed files:"
-            sed 's/^/- /' recovery-snapshot/changed-files.txt
-          } >> "$REPORT"
-
-          title="$(jq -r '.title // empty' "$RESULT")"
-          if [[ -z "$title" ]]; then title="NOUS autonomous engineering cycle $CYCLE_NUMBER"; fi
-          pr_url="$(gh pr create --repo "$GH_REPO" --base main --head "$branch" --draft --title "$title" --body-file "$REPORT")"
-
-          app_changed=false
-          docs_changed=false
-          while IFS= read -r path; do
-            case "$path" in AetherAI/app/src/*|AetherAI/app/build.gradle.kts) app_changed=true ;; esac
-            case "$path" in docs/*|README.md|AetherAI/README.md|AetherAI/BUILD*_CHANGELOG.md) docs_changed=true ;; esac
-          done < recovery-snapshot/changed-files.txt
-
-          if [[ "$app_changed" == "true" ]]; then
-            gh workflow run build.yml --repo "$GH_REPO" --ref "$branch"
-            gh workflow run agent-process-death.yml --repo "$GH_REPO" --ref "$branch"
-          fi
-          if [[ "$docs_changed" == "true" ]]; then
-            gh workflow run docs-hygiene.yml --repo "$GH_REPO" --ref "$branch"
-            gh workflow run agent-continuity.yml --repo "$GH_REPO" --ref "$branch"
-          fi
-
-          gh run list --repo "$GH_REPO" --branch "$branch" --limit 20 --json databaseId,workflowName,event,headSha,status,conclusion,url > recovery-snapshot/validation-runs.json
-          {
-            echo
-            echo "## Automated validation dispatch"
-            echo
-            echo 'The worker dispatched exact-ref checks with the GitHub workflow token. Runs may still be queued or in progress:'
-            echo
-            jq -r '.[] | "- \(.workflowName): run \(.databaseId), event \(.event), SHA \(.headSha), status \(.status), \(.url)"' recovery-snapshot/validation-runs.json
-          } >> "$REPORT"
-          gh pr edit "$pr_url" --repo "$GH_REPO" --body-file "$REPORT"
-          files_json="$(jq -R -s 'split("\n") | map(select(length > 0))' recovery-snapshot/changed-files.txt)"
-          jq --arg branch "$branch" --arg pr "$pr_url" --arg base "$actual_base_sha" --arg head "$head_sha" --argjson files "$files_json" --slurpfile runs recovery-snapshot/validation-runs.json '. + {publication: "draft_pr_created", branch: $branch, pr_url: $pr, base_sha: $base, head_sha: $head, actual_changed_files: $files, validation_runs: $runs[0]}' "$RESULT" > "$RESULT.tmp"
-          mv "$RESULT.tmp" "$RESULT"
-
-      - name: Publish cycle summary
-        if: always()
-        shell: bash
-        env:
-          GEMINI_SUMMARY: ${{ steps.gemini.outputs.summary }}
-          GEMINI_ERROR: ${{ steps.gemini.outputs.error }}
-        run: |
+          cp "$RESULT" recovery-snapshot/gemini-cycle-result.json
+          [[ ! -f "$REPORT" ]] || cp "$REPORT" recovery-snapshot/gemini-cycle-report.md
+          cp "$PATCH" recovery-snapshot/agent.patch
           {
             echo "## NOUS Autonomous Engineering Cycle"
             echo
             echo "- Triggering recovery run: ${{ github.event.workflow_run.html_url }}"
-            echo "- Gemini step outcome: ${{ steps.gemini.outcome }}"
-            if [[ -n "${GEMINI_SUMMARY}" ]]; then
-              echo
-              echo "${GEMINI_SUMMARY}"
-            fi
-            if [[ -n "${GEMINI_ERROR}" ]]; then
-              echo
-              echo "### Agent error"
-              echo "${GEMINI_ERROR}"
-            fi
+            echo "- Proposal base SHA: $base_sha"
+            echo "- Publication: $(jq -r '.publication // "report_only"' "$RESULT")"
+            echo "- Result: $(jq -r '.summary // "See cycle report artifact."' "$RESULT")"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload cycle report
+      - name: Upload durable cycle report and provenance
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
