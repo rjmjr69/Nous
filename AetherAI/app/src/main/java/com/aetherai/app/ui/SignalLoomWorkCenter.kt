@@ -155,7 +155,8 @@ fun SignalLoomWorkCenter(
     onOpenApprovals: () -> Unit,
     onOpenNotes: () -> Unit,
     modifier: Modifier = Modifier,
-    remoteJournalUnavailable: Boolean = false
+    remoteJournalUnavailable: Boolean = false,
+    onRetryRemoteJournal: () -> Unit = {}
 ) {
     val colors = MaterialTheme.colorScheme
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
@@ -209,12 +210,20 @@ fun SignalLoomWorkCenter(
                     color = colors.errorContainer,
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Text(
-                        "Remote task history is unavailable. Existing agent work may still be active or need review. NOUS has not treated this storage/recovery failure as an empty journal. Open Manage agents and retry after resolving the issue.",
+                    Column(
                         modifier = Modifier.fillMaxWidth().padding(14.dp),
-                        color = colors.onErrorContainer,
-                        style = MaterialTheme.typography.bodySmall
-                    )
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            "Remote task history is unavailable. Existing agent work may still be active or need review. NOUS has not treated this storage/recovery failure as an empty journal.",
+                            color = colors.onErrorContainer,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(onClick = onRetryRemoteJournal) { Text("Retry history") }
+                            OutlinedButton(onClick = onOpenAgents) { Text("Manage agents") }
+                        }
+                    }
                 }
             }
 
