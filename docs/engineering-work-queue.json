@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T02:04:22Z",
+  "updated_at_utc": "2026-12-24T02:07:11Z",
   "repository": "rjmjr69/Nous",
   "purpose": "Canonical coordination ledger for external coding agents developing the NOUS Android project. GPT-6 and Gemini are co-developers; this is not an in-app NOUS feature.",
   "policy": "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
@@ -39,13 +39,20 @@
         "This ledger checkpoint will create a new documentation head; validate that new head before treating the PR as fully validated.",
         "Added docs/EXTERNAL_CODING_AGENT_FLEET_RESEARCH_2026-12-23.md; this checkpoint follows parent c344c59701a5e7d49daf56f1d2ed7bea5a76670c and requires fresh Docs hygiene/Agent Continuity on its resulting head.",
         "Policy/research/queue now ported onto current PR #210 branch so the updated AGENTS, handoff and agent-state do not overwrite newer integration records on main.",
-        "PR #320 created as child of #210; exact head 94b885f948ec11c960876b635980720f37bf593b; Docs run 51488330979 QUEUED; Agent Continuity 51488330896 QUEUED."
+        "PR #320 created as child of #210; exact head 94b885f948ec11c960876b635980720f37bf593b; Docs run 51488330979 QUEUED; Agent Continuity 51488330896 QUEUED.",
+        "Exact-head validation on 58d11fd2abd7a801117fd1c68b5be20ef16a4db5: Docs hygiene 51488451278 SUCCESS; Agent Continuity 51488451250 SUCCESS."
       ],
       "pr": 320,
       "base_pr": 210,
       "base_sha": "bf58ac5eff380c2da5412e2352d3ba150400f8b5",
       "head_sha": "94b885f948ec11c960876b635980720f37bf593b",
-      "last_observed_head_sha": "94b885f948ec11c960876b635980720f37bf593b"
+      "last_observed_head_sha": "94b885f948ec11c960876b635980720f37bf593b",
+      "last_validated_head_sha": "58d11fd2abd7a801117fd1c68b5be20ef16a4db5",
+      "validation": {
+        "docs_hygiene": "51488451278 SUCCESS",
+        "agent_continuity": "51488451250 SUCCESS",
+        "observed_at_utc": "2026-12-24T02:07:11Z"
+      }
     },
     {
       "id": "app-active-210",
@@ -449,10 +456,11 @@
       314,
       319
     ],
-    "policy_head_sha": "94b885f948ec11c960876b635980720f37bf593b",
+    "policy_head_sha": "58d11fd2abd7a801117fd1c68b5be20ef16a4db5",
     "policy_checks": {
-      "docs": "51488330979 QUEUED",
-      "continuity": "51488330896 QUEUED"
-    }
+      "docs": "51488451278 SUCCESS",
+      "continuity": "51488451250 SUCCESS"
+    },
+    "policy_last_validated_at_utc": "2026-12-24T02:07:11Z"
   }
 }

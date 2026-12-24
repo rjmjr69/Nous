@@ -1,3 +1,14 @@
+# PR #320 validation milestone — 2026-12-23 21:07:11 -05:00 (2026-12-24T02:07:11Z)
+
+- PR #320 head `58d11fd2abd7a801117fd1c68b5be20ef16a4db5`, base PR #210 head `bf58ac5eff380c2da5412e2352d3ba150400f8b5`.
+- Exact-head Docs hygiene `51488451278` SUCCESS.
+- Exact-head Agent Continuity `51488451250` SUCCESS.
+- PR #320 is documentation-only and remains unmerged; independent review and owner-approved integration remain pending.
+- Parent #210 has 23/23 review threads resolved, 0 unresolved; no APPROVED review. Parent Android `51487721644` and process-death `51487721660` are still in progress at last observation; Docs `51487721657`, Continuity `51487721714`, and release validation `51487721641` passed.
+- This checkpoint updates only the work queue, agent-state and handoff. The resulting commit requires fresh exact-head Docs/Continuity validation before its status is carried forward.
+
+---
+
 # PR #320 exact-head validation checkpoint — 2026-12-23 21:07 -05:00
 
 - Branch head observed before this checkpoint: `1566ddcddaf7d70a1dd5fbbb55f7d20a1c970a24`.
