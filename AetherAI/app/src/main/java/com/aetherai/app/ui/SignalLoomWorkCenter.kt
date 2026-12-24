@@ -154,7 +154,8 @@ fun SignalLoomWorkCenter(
     onOpenModels: () -> Unit,
     onOpenApprovals: () -> Unit,
     onOpenNotes: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    remoteJournalUnavailable: Boolean = false
 ) {
     val colors = MaterialTheme.colorScheme
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
@@ -201,6 +202,20 @@ fun SignalLoomWorkCenter(
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.onSurfaceVariant
                 )
+            }
+
+            if (remoteJournalUnavailable) {
+                Surface(
+                    color = colors.errorContainer,
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text(
+                        "Remote task history is unavailable. Existing agent work may still be active or need review. NOUS has not treated this storage/recovery failure as an empty journal. Open Manage agents and retry after resolving the issue.",
+                        modifier = Modifier.fillMaxWidth().padding(14.dp),
+                        color = colors.onErrorContainer,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
             }
 
             if (hasOwnerContent && prioritizeOwnerControl) {
