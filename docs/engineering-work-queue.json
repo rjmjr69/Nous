@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T01:47:49.472Z",
+  "updated_at_utc": "2026-12-24T01:48:39.991Z",
   "repository": "rjmjr69/Nous",
   "purpose": "Canonical coordination ledger for external coding agents developing the NOUS Android project. GPT-6 and Gemini are co-developers; this is not an in-app NOUS feature.",
   "policy": "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
@@ -18,7 +18,7 @@
       "objective": "Establish shared external-agent engineering policy and canonical work queue",
       "agent": "GPT-6",
       "branch": "docs/shared-external-agent-engineering-20261224",
-      "status": "IN_PROGRESS_PR_OPEN",
+      "status": "POLICY_VALIDATED_PR_OPEN",
       "scope": [
         "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
         "docs/engineering-work-queue.json",
@@ -33,7 +33,12 @@
         "Both agent instruction entrypoints link to policy and ledger",
         "Handoff and state ledger record correction and live checkpoint"
       ],
-      "next_action": "Finish documentation updates, validate JSON and exact branch head, open a reviewable PR."
+      "next_action": "Await independent review and owner-approved integration; policy/queue are already committed on the PR branch.",
+      "evidence": [
+        "PR #314 head 6531777546190b8b63649105e907c2ae96f9f7d6",
+        "Docs hygiene 51485478876 SUCCESS",
+        "Agent Continuity 51485478776 SUCCESS"
+      ]
     },
     {
       "id": "app-active-210",
@@ -261,6 +266,14 @@
           "status": "CANCELLED"
         }
       ]
+    },
+    "integration_parent_pr210": {
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "b981df741be7a544c9dcabe3ad1aa1430961b79e",
+      "recorded_base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+      "current_main_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
+      "behind_main_commits": 4,
+      "note": "The four commits are the temporary add/delete support-file correction described in the handoff. Reconcile these before mainline integration and rerun exact-head checks; do not merge based on the old parent evidence."
     }
   }
 }
