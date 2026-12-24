@@ -1,3 +1,21 @@
+# Live checkpoint — 2026-12-24 SMS remote-context privacy repair
+
+**Parent PR #310:** `4a803cf1bdcb2651cacb5bb100fa7385678e6d35` (Full/Lite and process-death passed; draft/open).  
+**Sibling child PR #317:** `65ee39f4c9bb3e16374e7ca44bfecd7ff3aa4d54` (Full/Lite, Docs and Continuity passed; open).  
+**Privacy child branch:** `fix/sms-local-only-context-20261224`, based on PR #310, currently implemented; exact-head validation pending.
+
+## Security milestone
+
+A fresh source inspection found that PR #310 still copied notification bodies and SMS inbox bodies into generic remote provider context when the user's prompt mentioned messages. It also left explicit local SMS read results in the conversation history, which could be sent to a remote provider on a later turn.
+
+The privacy child removes automatic SMS context and filters local assistant messages tagged `modelId=sms` from outbound remote history. The owner's local transcript/store retains the message result. Regression tests cover local visibility and remote exclusion.
+
+**Next:** run focused tests, Full/Lite CI, process-death, Docs Hygiene and Continuity on the exact child head; obtain independent privacy review. Keep PR #317 as a sibling dispatcher fallback child. Do not merge the #210 parent until the SMS content egress issue and all other recorded parent blockers are resolved.
+
+**Audit record:** `docs/agent-cycles/2026-12-24-sms-remote-context-privacy.md`.
+
+---
+
 # Live NOUS checkpoint — 2026-12-23 22:18 UTC
 
 ## Parent PR #210 — final source repair checkpoint
