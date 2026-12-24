@@ -140,13 +140,19 @@ class A2aDelegationCoordinator(
     ): A2aRemoteTaskJournalEntry {
         A2aTaskProtocolPolicy.requireValidTaskId(remoteTaskId)
         val origin = endpointOrigin(profile.selectedInterface.url)
-        return journal.list().firstOrNull {
+        val matches = journal.list().filter {
             it.remoteTaskId == remoteTaskId &&
                 it.cardFingerprint == profile.cardSha256 &&
                 it.endpointOrigin == origin
-        } ?: throw IllegalArgumentException(
-            "This remote task is not present in the owner-approved journal for this paired agent."
-        )
+        }
+        require(matches.size == 1) {
+            if (matches.isEmpty()) {
+                "This remote task is not present in the owner-approved journal for this paired agent."
+            } else {
+                "This agent reused a remote task ID. NOUS disabled remote controls; reconcile the task with the provider."
+            }
+        }
+        return matches.single()
     }
 
     private fun endpointOrigin(url: String): String {
