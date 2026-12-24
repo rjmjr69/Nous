@@ -3889,7 +3889,8 @@ private fun NousApp(
     // The versioned seen flag is written only after the owner dismisses or chooses an action.
     LaunchedEffect(LocalEngineHolder.isAvailable, importedLocalModels.isEmpty(), ownerDataGate.canAccessOwnerData(), guestMode, starterDownloadBusy) {
         if (guestMode || starterDownloadBusy || !ownerDataGate.canAccessOwnerData()) return@LaunchedEffect
-        val alreadyPrompted = prefs.getBoolean(KeylessSetupPromptPolicy.FULL_SETUP_PROMPT_SEEN_KEY, false)
+        val alreadyPrompted = prefs.getBoolean(KeylessSetupPromptPolicy.FULL_SETUP_PROMPT_SEEN_KEY, false) ||
+            prefs.getBoolean("keyless_local_setup_prompt_seen", false)
         if (!showLocalAiSetupPromptDialog && KeylessSetupPromptPolicy.shouldOfferFirstRunLocalModelSetup(
                 localRuntimeAvailable = LocalEngineHolder.isAvailable,
                 localModelAvailable = importedLocalModels.isNotEmpty(),
