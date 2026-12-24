@@ -42,6 +42,24 @@ class AutonomousEngineeringWorkflowTests(unittest.TestCase):
         for phrase in ("Never merge", "force-push", "DRAFT PR", "one PR per cycle"):
             self.assertIn(phrase, SOURCE)
 
+    def test_model_step_has_no_shell_or_repository_write_token(self):
+        model_step = SOURCE.split("- name: Run the bounded Gemini engineering agent", 1)[1].split(
+            "- name: Validate and publish the agent's proposed changes", 1
+        )[0]
+        self.assertIn("persist-credentials: false", SOURCE)
+        self.assertNotIn("GH_TOKEN", model_step)
+        self.assertNotIn("GITHUB_TOKEN", model_step)
+        self.assertNotIn("run_shell_command", model_step)
+        self.assertIn('"write_file"', model_step)
+
+    def test_trusted_publisher_limits_paths_and_disables_git_hooks(self):
+        self.assertIn("recovery-snapshot/*) continue", SOURCE)
+        self.assertIn("AetherAI/app/src/*", SOURCE)
+        self.assertIn("docs/agent-state.json", SOURCE)
+        self.assertIn("docs/ACTIVE_HANDOFF.md", SOURCE)
+        self.assertIn("core.hooksPath=/dev/null", SOURCE)
+        self.assertIn("actions: write", SOURCE)
+
     def test_worker_dispatches_exact_ref_validation_after_push(self):
         self.assertIn("workflow_dispatch", SOURCE)
         self.assertIn("Use --ref with the new branch", SOURCE)
