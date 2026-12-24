@@ -21,7 +21,7 @@ def graphql_review_state(number: int, expected_head_sha: str) -> dict:
       repository(owner:$owner, name:$name) {
         pullRequest(number:$number) {
           reviewThreads(first:100) { nodes { isResolved } }
-          reviews(first:100) { nodes { state commit { oid } } }
+          reviews(first:100) { nodes { state submittedAt author { login } commit { oid } } }
         }
       }
     }"""
@@ -41,13 +41,33 @@ def graphql_review_state(number: int, expected_head_sha: str) -> dict:
     pr = payload["data"]["repository"]["pullRequest"]
     threads = pr["reviewThreads"]["nodes"]
     reviews = pr["reviews"]["nodes"]
+    decisions = latest_head_review_decisions(reviews, expected_head_sha)
     return {
         "unresolved_threads": sum(1 for thread in threads if not thread["isResolved"]),
         "resolved_threads": sum(1 for thread in threads if thread["isResolved"]),
-        "approval_count": sum(1 for review in reviews if review["state"] == "APPROVED" and (review.get("commit") or {}).get("oid") == expected_head_sha),
-        "changes_requested_count": sum(1 for review in reviews if review["state"] == "CHANGES_REQUESTED" and (review.get("commit") or {}).get("oid") == expected_head_sha),
+        "approval_count": decisions["approval_count"],
+        "changes_requested_count": decisions["changes_requested_count"],
         "review_count": len(reviews),
         "thread_count_capped": len(threads) == 100,
+        "review_page_capped": len(reviews) == 100,
+    }
+
+
+def latest_head_review_decisions(reviews: list[dict], expected_head_sha: str) -> dict:
+    """Count each reviewer's latest non-stale review decision on the current PR head."""
+    latest: dict[str, tuple[datetime, str]] = {}
+    for index, review in enumerate(reviews):
+        if (review.get("commit") or {}).get("oid") != expected_head_sha:
+            continue
+        author = (review.get("author") or {}).get("login") or f"unknown-reviewer-{index}"
+        submitted = parse_time(review.get("submittedAt")) or datetime.min.replace(tzinfo=timezone.utc)
+        previous = latest.get(author)
+        if previous is None or submitted >= previous[0]:
+            latest[author] = (submitted, review.get("state", "PENDING"))
+    return {
+        "approval_count": sum(1 for _, state in latest.values() if state == "APPROVED"),
+        "changes_requested_count": sum(1 for _, state in latest.values() if state == "CHANGES_REQUESTED"),
+        "reviewer_count": len(latest),
     }
 
 def build_report(snapshot: dict, reviews: dict[int, dict], now: datetime | None = None) -> dict:
@@ -88,6 +108,8 @@ def build_report(snapshot: dict, reviews: dict[int, dict], now: datetime | None 
                 actions.append("Request an independent review before treating this PR as integration-ready.")
             if review["thread_count_capped"]:
                 reasons.append("Review thread query reached the 100-thread page limit; count may be incomplete")
+            if review.get("review_page_capped"):
+                reasons.append("Review submission query reached the 100-review page limit; current decision counts may be incomplete")
         if not pr.get("workflow_runs"):
             reasons.append("No workflow runs recorded for this exact PR head")
             if severity == "info": severity = "medium"
