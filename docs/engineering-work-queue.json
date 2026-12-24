@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T08:44:07.993Z",
+  "updated_at_utc": "2026-12-24T15:29:30.115Z",
   "repository": "rjmjr69/Nous",
   "purpose": "Canonical coordination ledger for external coding agents developing the NOUS Android project. GPT-6 and Gemini are co-developers; this is not an in-app NOUS feature.",
   "policy": "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
@@ -59,11 +59,11 @@
       "agent": "Gemini/other existing PR owner - verify live",
       "pr": 210,
       "branch": "feature/unified-capability-catalog-20261216",
-      "status": "PARENT_CI_RUNNING_AFTER_TEST_MERGE",
+      "status": "EXACT_HEAD_ALL_CHECKS_PASSED_INDEPENDENT_APPROVAL_PENDING",
       "scope": [
         "Existing PR #210 changed files only"
       ],
-      "next_action": "Inspect latest head, exact checks and review state before assigning overlapping source work.",
+      "next_action": "Preserve this exact-head green evidence, obtain independent review/approval, and synchronize dependent branches only through reviewed integration.",
       "head_sha": "21bc8767218881974f54a7e0cded1f83f88cdfd3",
       "evidence": [
         "PR #321 merged at 21bc8767218881974f54a7e0cded1f83f88cdfd3",
@@ -73,7 +73,8 @@
         "Continuity 51492432050 SUCCESS",
         "Release validation 51492431892 SUCCESS",
         "All 23 review threads resolved; no APPROVED review; do not merge to main without owner approval"
-      ]
+      ],
+      "last_observed_at_utc": "2026-12-24T15:29:30.115Z"
     },
     {
       "id": "app-active-283",
@@ -81,16 +82,18 @@
       "agent": "Existing PR owner - verify live",
       "pr": 283,
       "branch": "feature/jarvis-connected-agent-ui-20261221",
-      "status": "ACTIVE_OTHER_AGENT_SCOPE_DO_NOT_DUPLICATE",
+      "status": "FAILED_EXACT_HEAD_ANDROID_CI_PARENT_SYNC_AND_12_REVIEW_THREADS_OPEN",
       "scope": [
         "Existing PR #283 changed files only until reconciled"
       ],
-      "next_action": "Reconcile with #210 parent, diagnose recorded exact-head test failures and avoid duplicating its changes.",
+      "next_action": "Do not broad-repair. Reconcile with current #210 head 21bc876; inspect nine Full test failures and resolve 12 inline threads before rerunning exact-head gates.",
       "evidence": [
         "Open PR #283 owns A2A/connected-agent UI and overlaps MainActivity/GeminiNanoProvider/agent workspace files",
         "Base was recorded at older #210 head; reconcile after current child PRs integrate",
         "Do not assign Gemini/GPT-6 to overlapping files without coordinating with its owner"
-      ]
+      ],
+      "head_sha": "72ab7567284d49b92abeca9f4668f6ac689d54dc",
+      "last_observed_at_utc": "2026-12-24T15:29:30.115Z"
     },
     {
       "id": "app-active-310",
@@ -98,17 +101,18 @@
       "agent": "Existing PR owner - verify live",
       "pr": 310,
       "branch": "fix/sms-owner-safe-dispatch-20261223",
-      "status": "BUILD395_CI_SUCCESS_BUILD396_CHILD_PENDING",
+      "status": "EXACT_HEAD_ANDROID_PROCESS_DEATH_DOCS_PASSED_PARENT_SYNC_AND_REVIEW_PENDING",
       "scope": [
         "Existing PR #310 changed files only"
       ],
-      "next_action": "Verify parent synchronization and exact-head checks; do not duplicate SMS work.",
+      "next_action": "Synchronize base with current #210 head 21bc876, preserve owner-confirmed SMS dispatch safety, then rerun exact-head Full/Lite, process-death, Docs and Continuity and obtain independent review.",
       "head_sha": "4a803cf1bdcb2651cacb5bb100fa7385678e6d35",
       "evidence": [
         "Build395 Full/Lite run 51487764147 SUCCESS; process-death 51487764193 SUCCESS; Docs 51487764230 SUCCESS",
         "Artifact 17728389570 is DEBUG_TEST_ONLY, releaseSigned=false; superseded by Build396 child PR #317",
         "Build396 must pass exact-head before merging #317 into #310, then rerun #310 before integration to #210"
-      ]
+      ],
+      "last_observed_at_utc": "2026-12-24T15:29:30.115Z"
     },
     {
       "id": "automation-312",
@@ -158,7 +162,7 @@
         "AetherAI/app/src/test/java/com/aetherai/app/data/AuthorizationAttemptGenerationTest.kt",
         "docs/agent-cycles/2026-12-24-freeai-attempt-generation.md"
       ],
-      "status": "IN_PROGRESS_EXACT_HEAD_VALIDATION",
+      "status": "EXACT_HEAD_ANDROID_PROCESS_DEATH_DOCS_CONTINUITY_PASSED_REVIEW_PENDING",
       "acceptance": [
         "Generation IDs invalidate prior attempts on replacement, cancellation and surface disposal",
         "Stale attempts cannot publish credentials or mutate UI/job state",
@@ -172,7 +176,8 @@
         "Continuity 51492192457 SUCCESS",
         "Date/path corrected to local date 2026-12-23"
       ],
-      "next_action": "Inspect Android Full/Lite and process-death results; repair failures and obtain independent review."
+      "next_action": "Review exact-head source and obtain independent review; do not infer approval from green CI.",
+      "last_observed_at_utc": "2026-12-24T15:29:30.115Z"
     },
     {
       "id": "parser-gemini-001",
@@ -186,7 +191,7 @@
         "AetherAI/app/src/test/java/com/aetherai/app/WebSearchHelperTest.kt",
         "Parser workstream documentation"
       ],
-      "status": "ASSIGNED_NOT_STARTED_VERIFIED",
+      "status": "ASSIGNED_NOT_STARTED_NO_AGENT_COMMIT_OBSERVED_DOCS_ONLY_ON_FOLLOWUP",
       "evidence": [
         "No Gemini-authored commit observed",
         "PR #306 assignment comment is present; current task remains parser constant and regression tests"
@@ -202,7 +207,8 @@
         "Docs hygiene and Agent Continuity pass",
         "Parser docs and ledger updated with exact SHA/run IDs"
       ],
-      "next_action": "Run Gemini CLI interactively in Cloud Shell against the already-assigned parser repair; require a Gemini-authored commit and exact-head CI before marking active."
+      "next_action": "Do not call Gemini active until an agent-authored commit appears. PR #322 docs check passed, but no exact-head Android Full/Lite run is recorded.",
+      "last_observed_at_utc": "2026-12-24T15:29:30.115Z"
     },
     {
       "id": "app-sms-fallback-002",
@@ -218,7 +224,7 @@
         "AetherAI/app/src/test/java/com/aetherai/app/data/SmsActionDispatcherTest.kt",
         "docs/agent-cycles/2026-12-24-sms-recipient-fallback.md"
       ],
-      "status": "BUILD396_EXACT_HEAD_ANDROID_VALIDATION_RUNNING",
+      "status": "EXACT_HEAD_ANDROID_DOCS_CONTINUITY_PASSED_PROCESS_DEATH_NOT_FOUND_REVIEW_PENDING",
       "acceptance": [
         "First valid normalized candidate wins in order notification sender, inbox address, explicit target",
         "Display-name sender such as Mom does not mask valid inbox number",
@@ -231,7 +237,8 @@
         "CI acceptance contract updated from Build395 to Build396 after run 51492077044 failed on stale hard-coded version assertion",
         "Android CI 51492375430 IN_PROGRESS; Docs 51492375318 SUCCESS; Continuity 51492375289 SUCCESS"
       ],
-      "next_action": "Inspect exact-head workflows; resolve any failures and obtain independent review."
+      "next_action": "Keep stacked on #310; obtain exact-head process-death validation and independent review after parent synchronization.",
+      "last_observed_at_utc": "2026-12-24T15:29:30.115Z"
     },
     {
       "id": "app-pollinations-vault-003",
@@ -247,7 +254,7 @@
         "AetherAI/app/src/test/java/com/aetherai/app/SecureKeyVaultProviderKeyMapsMatchTest.kt",
         "docs/agent-cycles/2026-12-24-pollinations-vault-readback.md"
       ],
-      "status": "IN_PROGRESS_EXACT_HEAD_VALIDATION",
+      "status": "EXACT_HEAD_ANDROID_PROCESS_DEATH_DOCS_CONTINUITY_PASSED_REVIEW_PENDING",
       "acceptance": [
         "Issued Quest-only key is saved through SecureKeyVault",
         "Encrypted read-back matches expected provider key before UI reports connected",
@@ -262,7 +269,8 @@
         "Continuity 51492247363 SUCCESS",
         "Date/path corrected to local date 2026-12-23"
       ],
-      "next_action": "Wait for latest exact-head Full/Lite, process-death, Docs and Continuity results; repair failures."
+      "next_action": "Review exact-head vault readback behavior and obtain independent review; do not infer approval from green CI.",
+      "last_observed_at_utc": "2026-12-24T15:29:30.115Z"
     },
     {
       "id": "agent-fleet-research-001",
@@ -353,7 +361,7 @@
       "branch": "docs/nous-governance-law-20261224",
       "base_branch": "main",
       "base_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
-      "status": "OPEN_PR_EXACT_HEAD_VALIDATION_AND_REVIEW_PENDING",
+      "status": "CHECKPOINT_RECORDS_UPDATED_EXACT_HEAD_DOCS_CONTINUITY_RERUN_PENDING_REVIEW_PENDING",
       "scope": [
         "AGENTS.md",
         "docs/NOUS_MASTER_DIRECTIVE.md",
@@ -378,8 +386,10 @@
         "Clean branch created from main rather than stacking on PR #210",
         "Master directive, shared policy, external agent research and queue copied/adopted; ChatGPT, AGENTS, continuity and recovery instructions updated"
       ],
-      "next_action": "Verify Docs Hygiene and Agent Continuity on the live final PR #326 head, obtain independent review, then integrate into main and verify all references.",
-      "pr": 326
+      "next_action": "Verify final branch SHA after checkpoint commits, rerun Docs Hygiene and Agent Continuity on that exact SHA, obtain independent approval, then merge under normal gates.",
+      "pr": 326,
+      "head_sha": "8bcf22ec59ddd43320817580280e9a11fb1e7199",
+      "last_observed_at_utc": "2026-12-24T15:29:30.115Z"
     },
     {
       "id": "agent-fleet-free-options-20261224",
@@ -407,6 +417,68 @@
         "Existing PR #311 read-only development manager, #312 Gemini background worker, #313 publisher security child and #324 five specialist profiles were checked live; none is currently verified as an active autonomous worker run."
       ],
       "next_action": "Review and safely integrate #311/#313/#312/#324 in dependency order as appropriate; owner adds the free-tier Gemini key only after #312/#313 security gates and billing-disabled status are verified. Pilot Kilo Auto Free as a separate interactive agent."
+    },
+    {
+      "id": "app-sms-privacy-003",
+      "objective": "Repair and validate local-only SMS conversation-history projection for remote provider routing",
+      "agent": "OpenHands (offered; not accepted or observed active)",
+      "pr": 327,
+      "parent_pr": 310,
+      "branch": "openhands/remote-history-privacy-routing-20261224",
+      "base_sha": "da42a16a33d955c3f74db49c6ff10e5547e24f27",
+      "status": "ASSIGNED_NOT_STARTED_NO_BRANCH_OR_COMMIT_OBSERVED",
+      "assignment_comments": [
+        "8037657969",
+        "8037667047"
+      ],
+      "scope": [
+        "AetherAI/app/src/main/java/com/aetherai/app/data/RemoteHistoryPrivacyPolicy.kt",
+        "AetherAI/app/src/test/java/com/aetherai/app/data/RemoteHistoryPrivacyPolicyTest.kt"
+      ],
+      "forbidden_scope": [
+        "AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt",
+        "SMS dispatch",
+        "provider/auth/routing outside the helper",
+        "Gradle/workflows",
+        "shared continuity docs"
+      ],
+      "acceptance": [
+        "Fix the exact Long/String test compilation mismatch",
+        "Add policy tests for local context retention and remote projection filtering",
+        "Do not claim production route privacy is fixed until MainActivity call-site reconciliation is separately approved and tested",
+        "Create isolated child branch from exact assigned base and draft child PR targeting #327"
+      ],
+      "next_action": "Wait for branch/commit evidence; meanwhile preserve #327 as FAILED because current exact-head Android run 51572327084 still fails."
+    },
+    {
+      "id": "app-freeai-workcenter-a11y-20261224",
+      "objective": "Audit Signal Loom Work Center accessibility/responsive behavior and implement one isolated evidence-backed UI fix",
+      "agent": "FreeAI (offered; not accepted or observed active)",
+      "pr": 283,
+      "branch": "freeai/workcenter-accessibility-fix-20261224",
+      "base_sha": "72ab7567284d49b92abeca9f4668f6ac689d54dc",
+      "status": "ASSIGNED_NOT_STARTED_NO_BRANCH_OR_COMMIT_OBSERVED",
+      "assignment_comment": "8037657168",
+      "scope": [
+        "AetherAI/app/src/main/java/com/aetherai/app/ui/SignalLoomWorkCenter.kt",
+        "AetherAI/app/src/test/java/com/aetherai/app/ui/SignalLoomWorkCenterAccessibilityTest.kt"
+      ],
+      "forbidden_scope": [
+        "MainActivity.kt",
+        "runtime/provider/auth/routing",
+        "SMS",
+        "Gradle/workflows",
+        "shared handoff/state/roadmap",
+        "secrets",
+        "Build380"
+      ],
+      "acceptance": [
+        "Audit compact/expanded layouts, short-height overflow, TalkBack, keyboard navigation, 48dp targets, font scaling and reduced motion",
+        "Select one concrete defect and implement only that fix",
+        "Add focused Compose/accessibility regression test",
+        "Create isolated child draft PR targeting #283 and run Full/Lite plus lint on exact head"
+      ],
+      "next_action": "Wait for branch/commit evidence; do not report FreeAI active based on the assignment comment alone."
     }
   ],
   "coordination": {
@@ -801,5 +873,27 @@
     "behavioral_controls": "Section 20",
     "milestone_reporting": "Section 18",
     "last_observed_main_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40"
+  },
+  "current_pr_inventory": {
+    "observed_at_utc": "2026-12-24T15:29:30.115Z",
+    "default_branch": "main",
+    "main_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
+    "open_pr_count": 62,
+    "focus_prs": [
+      210,
+      283,
+      310,
+      317,
+      327,
+      322,
+      326,
+      311,
+      312,
+      313,
+      316,
+      318,
+      324
+    ],
+    "rule": "This is a focused operational subset, not a replacement for querying all 62 open PRs. Every status is tied to the exact head recorded in this checkpoint."
   }
 }
