@@ -1,3 +1,14 @@
+# Parent synchronization checkpoint — 2026-12-24
+
+The current integration parent PR #210 is now at `cbb20173f8920db4d3103808d3611cc1e2ebfa6b`, incorporating:
+- PR #316 FreeAI authorization-attempt generation guard — merge commit `49f0b9e3d8559c0b9299653b095c96a2ca2cea97`.
+- PR #318 Pollinations encrypted-vault save/read-back verification — merge commit `cbb20173f8920db4d3103808d3611cc1e2ebfa6b`.
+- PR #332 SMS per-provider-attempt history privacy remains in the parent.
+
+This connected-agent branch preserves those parent changes in MainActivity and continuity records while retaining the A2A/UI changes and camera FileProvider hardening. Exact-head validation and review findings remain open; this checkpoint does not claim merge readiness or device acceptance.
+
+---
+
 # Live NOUS checkpoint — 2026-12-24 SMS per-provider-attempt privacy repair
 
 - Child branch `fix/sms-per-attempt-history-20261224` starts from PR #210 head `21bc8767218881974f54a7e0cded1f83f88cdfd3`.
