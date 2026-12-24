@@ -242,28 +242,56 @@ PR #324's five specialist profiles can help organize tasks once they are availab
 
 ## Recommended NOUS deployment sequence
 
-### Phase 1 — no new VPS account required
-1. Enable a dedicated Kilo Auto Free CLI worker on a host that already exists (or use a trusted GitHub Actions public runner for a short pilot).
-2. Authenticate using device code; select `kilo-auto/free`; verify no paid balance/auto-recharge is enabled.
-3. Give it one isolated task from `docs/engineering-work-queue.json`, with a separate branch/worktree and strict acceptance criteria.
-4. Require an agent-authored commit/PR and exact-head Full/Lite CI. No merge rights.
+### Phase 1 — start an additional hosted agent with minimal owner effort
 
-### Phase 2 — persistent free host
-1. Owner creates Oracle Cloud Free Tier account and provisions an Always Free A1 VM.
-2. Install Git, Node, Kilo CLI and/or Antigravity CLI; authenticate through device flow.
-3. Use a restricted GitHub credential. Prefer a GitHub App or fine-grained PAT scoped only to this repository with Contents read/write, Pull Requests read/write, Issues read and Actions read. Do not grant Administration, Secrets, Workflows or branch-protection permissions.
-4. Run one agent at a time initially. Increase concurrency only after isolation, no-collision and exact-head validation are proven.
-5. Monitor Oracle idle policy and preserve independent backups.
+**Recommended phone-first route: OpenHands Cloud + a free Gemini API key.**
 
-### Phase 3 — multi-agent control plane
-1. Add OpenHands Agent Canvas only if browser-based management and automation materially improve the workflow.
-2. Add separate agent profiles for Kilo, OpenCode and Antigravity CLI; assign each one bounded workstreams.
-3. Keep the work queue canonical in GitHub; agent sessions are disposable workers, not the source of truth.
-4. Use GitHub Actions for repeatable tests and validation, not as an unbounded autonomous loop.
+1. Open https://app.all-hands.dev/ and sign in with GitHub.
+2. Authorize only the NOUS repository if repository selection is offered.
+3. Create a Gemini API key in Google AI Studio. Confirm the key uses the unpaid/free tier (currently up to 250 requests/user/day for Flash only) and do not attach billing or enable paid usage.
+4. In OpenHands Cloud, open Settings → Language Model (LLM), select the Gemini provider, and add the key.
+5. Start one bounded task using the repository's AGENTS.md, docs/NOUS_MASTER_DIRECTIVE.md, and the work queue. Require a separate branch and PR; do not grant merge permission.
 
-## Minimal owner actions
+This gives a browser-hosted agent and sandbox without creating a VPS or installing a desktop IDE. OpenHands Cloud has daily and parallel conversation limits, and Gemini API free-tier limits still apply.
 
-The lowest-effort useful start is Kilo CLI sign-in via device code, followed by one bounded PR assignment. A persistent 24/7 host requires the owner to create the Oracle account and VM once; this cannot safely be done on the owner's behalf because account verification, billing safeguards and SSH identity belong to the owner. No API keys or passwords should be pasted into ChatGPT.
+### Phase 1B — no API key route
+
+If the owner prefers not to create a model API key, use Kilo Auto Free from Google Cloud Shell:
+
+1. Open https://shell.cloud.google.com/ and activate Cloud Shell.
+2. Run npm install -g @kilocode/cli.
+3. Run kilo account login --device; complete the device-code sign-in on the phone.
+4. Clone https://github.com/rjmjr69/Nous.git, enter the repo, run kilo, and use /models → search free → select kilo-auto/free.
+5. Set the small/background model to a free model as well. Keep Auto Free's privacy warning in mind: do not submit secrets, signing material, private owner information or confidential logs.
+
+Cloud Shell gives 50 hours/week and 5 GB persistent home storage, but terminates after 40 minutes idle and caps sessions at 12 hours. It is a low-friction interactive host, not a 24/7 agent.
+
+### Phase 2 — activate the existing GitHub background-worker pipeline
+
+The repo already has PR #311 (read-only manager), PR #312 (Gemini background worker) and PR #313 (publisher symlink guard). After independent review:
+1. Integrate #313's publisher hardening into #312 first.
+2. Verify #312's exact-head CI and security review.
+3. Owner creates the unpaid Gemini API key and adds it as the GEMINI_API_KEY repository secret through GitHub Settings. Never paste it into chat or commit it.
+4. Keep Google Cloud billing disabled and confirm the API key remains on the free Flash tier (250 requests/user/day). Do not add a billing account or enable paid quota.
+5. Enable one manually dispatched worker cycle first. Verify the agent's read-only job, patch validation, exact base SHA, path allowlist, branch push and draft PR. Only then consider scheduled runs.
+6. Keep the worker unable to merge, release, change repository settings or access signing secrets.
+
+Public-repository GitHub Actions standard runners are free and unlimited for compute, but model requests remain subject to the API free-tier quota. The runner is ephemeral and not a persistent daemon.
+
+### Phase 3 — persistent free host (optional)
+
+1. If a long-lived worker is genuinely useful, the owner creates an Oracle Cloud Free Tier account and provisions an Always Free A1 VM (2 OCPUs / 12 GB RAM).
+2. Select an Always Free-eligible Ubuntu ARM64 image in the home region. Do not upgrade to Pay As You Go.
+3. Install Git, Node and Kilo CLI / OpenCode / Antigravity CLI; authenticate through device code.
+4. Use a GitHub App or fine-grained credential limited to this repository, contents read/write and PR read/write. Do not grant administration, secrets, workflow or branch-protection permissions.
+5. Keep SSH locked down, disable password login, use a non-root agent user, preserve encrypted off-host backups, and monitor Oracle's idle-instance policy.
+6. Run only useful scheduled or interactive work; never create artificial load to evade idle reclamation.
+
+Oracle signup requires identity verification using a phone number and credit/debit card. A temporary authorization hold may appear; Oracle says the card is not charged unless the owner elects to upgrade. Always Free capacity may be unavailable in the selected home region.
+
+### Phase 4 — optional orchestration UI
+
+Add OpenHands Agent Canvas only after one worker is stable and a browser-based control plane would materially help. It is free/open source but requires a host and model/ACP backend. Do not expose its command/file execution server publicly without authentication, network restrictions and hardening.
 
 ## Decision
 
