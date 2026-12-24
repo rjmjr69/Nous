@@ -1,3 +1,22 @@
+# Live checkpoint — 2026-12-24 SMS generic-context minimization
+
+**Branch:** `fix/sms-owner-safe-dispatch-20261223`  
+**Code commit:** `6765d95ac0540e4a65e03c06070dae7e2c8a3390`  
+**Parent:** PR #310, child #317 already merged at `356cf1655097ad97c65eca56fc23054db2147e8f`.
+
+## Privacy correction
+- Removed automatic collection of recent SMS inbox bodies and notification message bodies from the generic device-context builder in MainActivity.
+- Generic device context still includes the existing safe device snapshot and verified reverse-geocoded address when requested.
+- This change does not alter explicit local SMS read behavior, notification RemoteInput, system composer dispatch, role/permission checks, or owner consent.
+- The shared-history filter from PR #327 was deliberately not ported. PR #332's per-provider-attempt filter remains the remote-provider history boundary, preserving local SMS context for local routes.
+
+## Validation
+- Code change committed to the #310 branch; exact-head Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity still required on the final reconciled head.
+- No device acceptance, production signing, release or main merge claimed.
+- Build380 remains untouched.
+
+---
+
 # Live NOUS checkpoint — 2026-12-23 22:18 UTC
 
 ## Parent PR #210 — final source repair checkpoint
