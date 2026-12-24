@@ -1,3 +1,13 @@
+# Parallel coding assignment checkpoint — 2026-12-24T01:42:53.356Z
+
+**GPT-6 active implementation:** PR #316, FreeAI authorization attempt-generation guard, exact head `798f9fb1d34950831a7cdf9d4e1c02c37df24a80`, stacked on #210. Full/Lite Android CI, process-death, Docs and Continuity workflows are queued/running; no results are claimed yet.
+
+**Gemini assigned independent implementation:** PR #306 parser branch `androidharness-evaluation`, exact head `6be344973010ea078d5271c906612eaff288ccfb`. Fix the stale `MAX_HTML_INPUT_CHARS` reference in `WebSearchHelper.kt`, add bounded result-link regression coverage, and run exact-head Full/Lite, Docs and Continuity checks. Assignment is recorded in [the work queue](engineering-work-queue.json) and as PR #306 comment. Gemini execution/claim is not yet observed.
+
+**Collision boundary:** GPT-6 owns FreeAI provider authorization files in #316; Gemini owns parser module files in #306. Do not cross-edit these scopes. Both agents continue checking the ledger and taking independent tasks after completion/blockers.
+
+---
+
 # Engineering progress checkpoint — 2026-12-24T01:40:35.623Z
 
 **Shared-agent policy:** GPT-6 and Gemini are external co-developers of the NOUS Android application, not proposed runtime features. See [shared policy](SHARED_EXTERNAL_AGENT_ENGINEERING.md) and [assignment ledger](engineering-work-queue.json). PR #314 records the corrected collaboration model and is open for review.
