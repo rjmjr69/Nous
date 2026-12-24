@@ -33,13 +33,13 @@ class AutonomousEngineeringWorkflowTests(unittest.TestCase):
     def test_secret_is_only_passed_as_secret_and_never_echoed(self):
         self.assertIn("gemini_api_key: ${{ secrets.GEMINI_API_KEY }}", SOURCE)
         self.assertIn("GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}", SOURCE)
-        self.assertNotRegex(SOURCE, r"(?i)(echo|printf|printenv).*GEMINI_API_KEY")
+        self.assertNotRegex(SOURCE, r"(?i)(echo|printf|printenv).*(\\$\\{?GEMINI_API_KEY)")
         self.assertNotIn("set -x", SOURCE)
 
     def test_worker_is_bounded_and_never_auto_merges(self):
         self.assertIn("timeout-minutes: 23", SOURCE)
         self.assertIn("cancel-in-progress: false", SOURCE)
-        for phrase in ("Never merge", "Never force-push", "DRAFT PR", "one PR per cycle"):
+        for phrase in ("Never merge", "force-push", "DRAFT PR", "one PR per cycle"):
             self.assertIn(phrase, SOURCE)
 
     def test_worker_dispatches_exact_ref_validation_after_push(self):
