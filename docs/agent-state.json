@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T22:20:00Z",
+  "updated_at_utc": "2026-12-24T01:50:19.835Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac",
+    "latest_observed_main_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -1831,5 +1831,114 @@
       "status": "closed_superseded_by_pr_233",
       "branch_preserved": true
     }
-  ]
+  ],
+  "shared_external_agent_engineering": {
+    "policy": "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
+    "queue": "docs/engineering-work-queue.json",
+    "product_boundary": "GPT-6 and Gemini are external co-developers of the NOUS Android app; no in-app GPT/Gemini coordination feature is requested.",
+    "both_agents_expected_to": "Implement source, tests, fixes, GUI, integrations, security and docs; commit changes; cross-review without review-only assignment.",
+    "correction": "Prior conversational misunderstanding reviewed; no Android app source implementing that mistaken interpretation was found. PR #313 is independent CI publisher hardening; PR #312 is external development automation.",
+    "coordination_branch": "docs/shared-external-agent-engineering-final-20261224",
+    "coordination_base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+    "status": "POLICY_AND_QUEUE_PR_OPEN",
+    "next_action": "Validate docs/queue and live PR ownership; then allocate separate substantive application implementation scopes to GPT-6 and Gemini.",
+    "active_gpt6_application_task": {
+      "pr": 316,
+      "branch": "fix/freeai-auth-attempt-generation-build395-20261224",
+      "head_sha": "798f9fb1d34950831a7cdf9d4e1c02c37df24a80",
+      "base_pr": 210,
+      "status": "IN_PROGRESS_CI_RUNNING",
+      "scope": "FreeAI authorization attempt generation guard and regression tests",
+      "next_action": "Inspect Full/Lite and process-death checks; repair if needed."
+    },
+    "active_gemini_application_task": {
+      "pr": 306,
+      "branch": "androidharness-evaluation",
+      "head_sha": "6be344973010ea078d5271c906612eaff288ccfb",
+      "status": "ASSIGNED_NOT_STARTED",
+      "scope": "Fix stale parser input-limit constant reference and add bounded result-link regression test",
+      "next_action": "Implement and validate exact head; avoid MainActivity/provider and SMS fallback files assigned to GPT-6."
+    },
+    "additional_gpt6_application_task": {
+      "pr": 318,
+      "branch": "fix/pollinations-vault-readback-20261224",
+      "head_sha": "9dd154e5a87b3d3dea8d36a6b955b8f1f4521fd6",
+      "base_pr": 210,
+      "status": "IMPLEMENTED_CI_PENDING",
+      "scope": "Persist Pollinations credential through encrypted vault and require read-back before success.",
+      "next_action": "Inspect exact-head CI and independent review."
+    },
+    "repository_correction": {
+      "observed_main_head": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
+      "accidental_add_commits": [
+        "aaca2c8859b25380b8e6b15293f8b9b7dcdb3b52",
+        "6c452abb9567a2912f50ffb6045e6a9bc96e378d"
+      ],
+      "cleanup_delete_commits": [
+        "9c26a8e27e31f621a2ae874b7de64479bc3075b3",
+        "8e5f8c990de392563c1bb99f6de516f4b7915c40"
+      ],
+      "current_tree_check": "Both accidentally-created support paths are absent from main; no Android runtime source file was changed on main.",
+      "incidental_workflow_runs": [
+        "51485249871",
+        "51485249864",
+        "51485307476",
+        "51485316311"
+      ],
+      "note": "The two create_file calls for PR #318 support files omitted the branch argument; files were deleted from main immediately and recreated on fix/pollinations-vault-readback-20261224. The resulting add/delete commits remain in main history; associated CI/snapshot runs are not release evidence."
+    },
+    "validation_checkpoint": {
+      "observed_at_utc": "2026-12-24T01:47:49.472Z",
+      "pr316": {
+        "android_ci": "51484740193 IN_PROGRESS",
+        "process_death": "51484740197 IN_PROGRESS",
+        "docs": "51484740268 SUCCESS",
+        "continuity": "51484740208 SUCCESS"
+      },
+      "pr317": {
+        "android_ci": "51485047985 IN_PROGRESS",
+        "docs": "51485047969 SUCCESS",
+        "continuity": "51485047938 SUCCESS",
+        "process_death": "NOT_SELECTED_BY_PATH_FILTER"
+      },
+      "pr318": {
+        "android_ci": "51485333139 IN_PROGRESS",
+        "process_death": "51485333135 IN_PROGRESS",
+        "docs": "51485333134 SUCCESS",
+        "continuity": "51485333233 SUCCESS"
+      },
+      "accidental_main_runs": {
+        "android_ci_add": "51485249871 IN_PROGRESS",
+        "android_ci_cleanup": "51485307476 PENDING",
+        "snapshot_add": "51485249864 SUCCESS",
+        "snapshot_cleanup": "51485316311 IN_PROGRESS"
+      }
+    },
+    "policy_pr314": {
+      "head_sha": "8030896bbf747d3a98ea010d025bea7909a0bce4",
+      "prior_head_sha": "6531777546190b8b63649105e907c2ae96f9f7d6",
+      "prior_head_docs_hygiene": "51485478876 SUCCESS",
+      "prior_head_agent_continuity": "51485478776 SUCCESS",
+      "current_head_docs_hygiene": "NOT OBSERVED",
+      "current_head_agent_continuity": "NOT OBSERVED",
+      "state": "POLICY_PR_OPEN_CURRENT_HEAD_VALIDATION_PENDING"
+    },
+    "integration_parent_sync": {
+      "pr": 210,
+      "head_sha": "b981df741be7a544c9dcabe3ad1aa1430961b79e",
+      "recorded_base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+      "current_main_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
+      "behind_by": 4,
+      "required": "Reconcile four add/delete cleanup commits before mainline integration; rerun exact-head gates."
+    },
+    "policy_pr314_superseded": {
+      "branch": "docs/shared-external-agent-engineering-20261224",
+      "reason": "Accumulated 28 commits ahead and 4 behind main after multiple checkpoints; clean replacement branch created from current main.",
+      "status": "TO_BE_CLOSED"
+    },
+    "policy_pr_current": {
+      "branch": "docs/shared-external-agent-engineering-final-20261224",
+      "status": "PR_PENDING"
+    }
+  }
 }
