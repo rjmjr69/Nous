@@ -74,3 +74,4 @@ This section supersedes earlier statements where the review identified gaps.
 - Source changes and regression tests are committed on `feature/jarvis-connected-agent-ui-20261221`.
 - Android Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity must pass on the final documented head before merge.
 - No device acceptance, owner signing, or release readiness is implied by CI success.
+- Work Center also treats a missing/uninitialized agent runtime as unavailable history rather than a successful empty snapshot; Retry history re-runs the load when runtime state changes.
