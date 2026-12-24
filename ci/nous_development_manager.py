@@ -70,6 +70,48 @@ def latest_head_review_decisions(reviews: list[dict], expected_head_sha: str) ->
         "reviewer_count": len(latest),
     }
 
+
+REQUIRED_CHECKS = {
+    "docs": ("Docs hygiene", "NOUS Agent Continuity Gate"),
+    "android": ("NOUS Android CI — committed source", "NOUS Android agent process-death recovery test"),
+}
+
+
+def required_checks_for_paths(paths: list[str]) -> tuple[list[str], str]:
+    """Select required exact-head gates from the changed-file scope."""
+    normalized = [path.lower() for path in paths]
+    android_scope = any(
+        path.startswith(("aetherai/app/", "aetherai/build.gradle", "aetherai/settings.gradle", "gradle/"))
+        or path in {"build.gradle.kts", "settings.gradle.kts", "gradle.properties"}
+        for path in normalized
+    )
+    checks = list(REQUIRED_CHECKS["docs"])
+    if android_scope:
+        checks.extend(REQUIRED_CHECKS["android"])
+    return list(dict.fromkeys(checks)), ("android" if android_scope else "docs")
+
+
+def exact_head_check_statuses(pr: dict, required_checks: list[str]) -> dict[str, str]:
+    """A gate passes only when a completed successful run exists on this exact PR head."""
+    head_sha = pr.get("head_sha")
+    runs = [run for run in pr.get("workflow_runs", []) if run.get("head_sha") == head_sha]
+    statuses: dict[str, str] = {}
+    for name in required_checks:
+        matching = [run for run in runs if run.get("name") == name]
+        if not matching:
+            statuses[name] = "missing"
+            continue
+        matching.sort(key=lambda run: (run.get("created_at") or "", run.get("run_attempt") or 0), reverse=True)
+        latest = matching[0]
+        if latest.get("status") in {"queued", "in_progress", "waiting"}:
+            statuses[name] = "pending"
+        elif latest.get("status") == "completed" and latest.get("conclusion") == "success":
+            statuses[name] = "passed"
+        else:
+            statuses[name] = "failed"
+    return statuses
+
+
 def build_report(snapshot: dict, reviews: dict[int, dict], now: datetime | None = None) -> dict:
     now = now or datetime.now(timezone.utc)
     findings = []
@@ -83,6 +125,13 @@ def build_report(snapshot: dict, reviews: dict[int, dict], now: datetime | None 
         review = reviews.get(number)
         failed = [run for run in pr.get("workflow_runs", []) if run.get("status") == "completed" and run.get("conclusion") in {"failure", "timed_out", "action_required"}]
         active = [run for run in pr.get("workflow_runs", []) if run.get("status") in {"queued", "in_progress", "waiting"}]
+        changed_paths = pr.get("changed_paths")
+        check_statuses: dict[str, str] = {}
+        required_checks: list[str] = []
+        scope = "unknown"
+        if isinstance(changed_paths, list):
+            required_checks, scope = required_checks_for_paths(changed_paths)
+            check_statuses = exact_head_check_statuses(pr, required_checks)
         severity, reasons, actions = "info", [], []
         if age is not None and age >= 7:
             severity = "high"; reasons.append(f"PR has had no metadata update for {age} days"); actions.append("Review owner/agent progress; split, unblock, or close only after preserving unique work.")
@@ -110,6 +159,26 @@ def build_report(snapshot: dict, reviews: dict[int, dict], now: datetime | None 
                 reasons.append("Review thread query reached the 100-thread page limit; count may be incomplete")
             if review.get("review_page_capped"):
                 reasons.append("Review submission query reached the 100-review page limit; current decision counts may be incomplete")
+        if scope != "unknown":
+            missing = [name for name, status in check_statuses.items() if status == "missing"]
+            pending = [name for name, status in check_statuses.items() if status == "pending"]
+            failed_required = [name for name, status in check_statuses.items() if status == "failed"]
+            if missing:
+                if severity == "info": severity = "medium"
+                reasons.append("Missing required exact-head gate(s): " + ", ".join(missing))
+                actions.append("Run each missing scope-required workflow on the current PR head; absence is not a pass.")
+            if pending:
+                if severity == "info": severity = "medium"
+                reasons.append("Required exact-head gate(s) still pending: " + ", ".join(pending))
+                actions.append("Wait for all required exact-head workflows to complete before integration.")
+            if failed_required:
+                severity = "high"
+                reasons.append("Required exact-head gate(s) failed: " + ", ".join(failed_required))
+                actions.append("Inspect and fix each failed required workflow on the current PR head.")
+            if pr.get("changed_paths_capped"):
+                if severity == "info": severity = "medium"
+                reasons.append("Changed-file list reached the pagination safety cap; scope classification may be incomplete")
+                actions.append("Inspect the complete changed-file list before relying on this scope assessment.")
         if not pr.get("workflow_runs"):
             reasons.append("No workflow runs recorded for this exact PR head")
             if severity == "info": severity = "medium"
@@ -123,7 +192,7 @@ def build_report(snapshot: dict, reviews: dict[int, dict], now: datetime | None 
                 "branch": pr.get("head_branch"), "head_sha": pr.get("head_sha"),
                 "updated_at": pr.get("updated_at"), "inactive_days": age,
                 "url": pr.get("url"), "reasons": reasons, "recommended_actions": list(dict.fromkeys(actions)),
-                "review": review, "failed_runs": [{"name":r.get("name"),"url":r.get("html_url"),"conclusion":r.get("conclusion")} for r in failed],
+                "review": review, "changed_paths": changed_paths, "required_checks": check_statuses, "failed_runs": [{"name":r.get("name"),"url":r.get("html_url"),"conclusion":r.get("conclusion")} for r in failed],
                 "active_runs": [{"name":r.get("name"),"url":r.get("html_url"),"status":r.get("status")} for r in active],
             })
     for run in snapshot.get("main_workflow_runs", []):
@@ -139,7 +208,7 @@ def build_report(snapshot: dict, reviews: dict[int, dict], now: datetime | None 
         "main_sha":snapshot.get("main_sha"),"open_pr_count":len(prs),
         "finding_counts":counts,"findings":findings,
         "policy":{"read_only":True,"stale_medium_days":3,"stale_high_days":7,
-          "note":"PR updated_at is used as an inactivity proxy; this is not proof that no commits exist on a branch. Review threads are queried live; a missing query result is reported as unavailable, never as zero."}
+          "note":"PR updated_at is an inactivity proxy. Required gates are classified from changed paths and must have a completed successful run on the exact current PR head; missing, pending, skipped, cancelled and failed gates are not passes. Review query absence is never treated as zero."}
     }
 
 def markdown(report: dict) -> str:
