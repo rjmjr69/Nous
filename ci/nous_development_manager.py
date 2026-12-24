@@ -79,9 +79,10 @@ REQUIRED_CHECKS = {
     "recovery_snapshot": ("NOUS Agent Recovery Snapshot",),
 }
 
-# Mirror the actual GitHub Actions pull_request branch/path filters. Keep these
-# lists aligned with the named workflow files; a gate that cannot trigger for a
-# PR's base branch must be deferred to its eventual main-targeting parent.
+# These path sets mirror the pull_request.paths filters on main. Non-main
+# stacked PRs defer main-targeted gates to the eventual integration parent;
+# any exact-head runs on a stacked child are useful extra evidence, not a
+# substitute for the parent's main-targeted validation.
 CONTINUITY_PATHS = (
     "AGENTS.md", "README.md", "SECURITY.md", "CONTRIBUTING.md", "docs/**",
     "ci/check_agent_state.py", "ci/test_check_agent_state.py",
@@ -89,9 +90,7 @@ CONTINUITY_PATHS = (
     ".github/ISSUE_TEMPLATE/**", ".github/dependabot.yml", ".coderabbit.yaml",
     ".github/workflows/**", ".github/workflows/agent-continuity.yml",
 )
-ANDROID_CI_PATHS = (
-    "AetherAI/**", "ci/**", ".github/workflows/build.yml",
-)
+ANDROID_CI_PATHS = ("AetherAI/**", "ci/**", ".github/workflows/build.yml")
 RECOVERY_SNAPSHOT_PATHS = (
     ".github/workflows/agent-recovery-snapshot.yml",
     "ci/snapshot_agent_processes.py",
@@ -130,22 +129,20 @@ def matches_any_path(paths: list[str], patterns: tuple[str, ...]) -> bool:
 
 
 def required_checks_for_paths(paths: list[str], base_branch: str = "main") -> tuple[list[str], str]:
-    """Mirror workflow triggers; defer main-only gates for stacked child PRs."""
+    """Select hard-required gates without demanding main-only workflows on stacked PRs."""
     targets_main = base_branch == "main"
     checks = list(REQUIRED_CHECKS["docs"])
+    android_scope = matches_any_path(paths, ANDROID_CI_PATHS)
 
     if targets_main and matches_any_path(paths, CONTINUITY_PATHS):
         checks.extend(REQUIRED_CHECKS["continuity"])
-
-    android_scope = matches_any_path(paths, ANDROID_CI_PATHS)
     if targets_main and android_scope:
         checks.extend(REQUIRED_CHECKS["android"])
-
     if targets_main and matches_any_path(paths, PROCESS_DEATH_PATHS):
         checks.extend(REQUIRED_CHECKS["process_death"])
 
-    # Recovery Snapshot is explicitly configured for these changed files on
-    # every PR base branch, and runs the manager's own regression tests.
+    # Recovery Snapshot explicitly supports pull_request on any base branch
+    # for these manager/snapshot files and runs the manager's regression tests.
     if matches_any_path(paths, RECOVERY_SNAPSHOT_PATHS):
         checks.extend(REQUIRED_CHECKS["recovery_snapshot"])
 
@@ -269,9 +266,7 @@ def build_report(snapshot: dict, reviews: dict[int, dict], now: datetime | None 
         "main_sha":snapshot.get("main_sha"),"open_pr_count":len(prs),
         "finding_counts":counts,"findings":findings,
         "policy":{"read_only":True,"stale_medium_days":3,"stale_high_days":7,
-          "continuity_scope":"Required only for PRs targeting main whose paths match .github/workflows/agent-continuity.yml.",
-          "android_scope":"Required only for PRs targeting main whose paths match .github/workflows/build.yml.",
-          "process_death_scope":"Required only for PRs targeting main whose paths match .github/workflows/agent-process-death.yml.",
+          "main_targeted_gates":"Continuity, Android CI and process-death are hard-required only on PRs targeting main; stacked PRs defer these gates to the eventual main-targeting parent. Exact-head child runs remain useful extra evidence.",
           "recovery_snapshot_scope":"Required for any PR base branch when paths match .github/workflows/agent-recovery-snapshot.yml pull_request.paths.",
           "note":"PR updated_at is an inactivity proxy. Required gates are classified from changed paths and base branch and must have a completed successful run on the exact current PR head; missing, pending, skipped, cancelled and failed gates are not passes. Review query absence is never treated as zero."}
     }
