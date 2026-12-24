@@ -4382,11 +4382,15 @@ private fun NousApp(
             selectedProvider == "gemini_nano" &&
             localModelPath.isBlank() &&
             LocalDeviceProvider.listImportedModels(context).isEmpty() &&
-            !prefs.getBoolean("keyless_local_setup_prompt_seen", false)
+            !(prefs.getBoolean(KeylessSetupPromptPolicy.FULL_SETUP_PROMPT_SEEN_KEY, false) ||
+                prefs.getBoolean("keyless_local_setup_prompt_seen", false))
         ) {
             val nanoStatus = runCatching { GeminiNanoProvider().checkAvailability() }.getOrNull()
             if (nanoStatus == com.google.mlkit.genai.common.FeatureStatus.UNAVAILABLE) {
-                prefs.edit().putBoolean("keyless_local_setup_prompt_seen", true).apply()
+                prefs.edit()
+                    .putBoolean(KeylessSetupPromptPolicy.FULL_SETUP_PROMPT_SEEN_KEY, true)
+                    .putBoolean("keyless_local_setup_prompt_seen", true)
+                    .apply()
                 showLocalAiSetupPromptDialog = true
             }
         }
@@ -7109,7 +7113,7 @@ private fun NousApp(
                             .putBoolean("free_only_mode", freeOnlyMode)
                             .apply()
                     },
-                    onNewChat = { if (busy) interruptThinking(); openChat(null) },
+                    onNewChat = { openChat(null) },
                     onHistory = { navigateToTab("History") },
                     onNavigateTab = { navigateToTab(it) },
                     onSettings = { showSettings = true },
