@@ -92,13 +92,13 @@ class GeminiNanoProvider : AiProvider {
                 FeatureStatus.DOWNLOADABLE -> throw ProviderException(
                     providerId = id,
                     model = model,
-                    kind = ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE,
+                    kind = ProviderFailureKind.ON_DEVICE_MODEL_SETUP_REQUIRED,
                     message = "Android on-device AI is supported but its system-managed model is not ready yet. Connect to Wi-Fi and finish the Android AICore model setup, then try again."
                 )
                 FeatureStatus.DOWNLOADING -> throw ProviderException(
                     providerId = id,
                     model = model,
-                    kind = ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE,
+                    kind = ProviderFailureKind.ON_DEVICE_MODEL_SETUP_REQUIRED,
                     message = "Android is still preparing its on-device AI model. Try again when setup finishes."
                 )
                 FeatureStatus.UNAVAILABLE -> throw ProviderException(

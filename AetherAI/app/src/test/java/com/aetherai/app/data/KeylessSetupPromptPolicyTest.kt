@@ -112,7 +112,7 @@ class KeylessSetupPromptPolicyTest {
     fun downloadableGeminiNanoDoesNotOfferQwenSetup() {
         assertFalse(
             KeylessSetupPromptPolicy.shouldOfferLocalModelSetup(
-                failure("gemini_nano", ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE),
+                failure("gemini_nano", ProviderFailureKind.ON_DEVICE_MODEL_SETUP_REQUIRED),
                 localRuntimeAvailable = true,
                 localModelAvailable = false,
                 alreadyPrompted = false

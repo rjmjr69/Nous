@@ -29,7 +29,7 @@ class BackupRestoreReportTest {
             override fun decrypt(ciphertext: String, purpose: String): String =
                 delegate.decrypt(ciphertext, purpose)
         })
-        store.save(duplicateId, listOf(ChatMessage(text = "Existing conversation", fromUser = true)))
+        store.save(store.newId(duplicateId), listOf(ChatMessage(text = "Existing conversation", fromUser = true)))
 
         val messages = JSONArray().put(
             JSONObject().put("id", 1).put("text", "Restored message")

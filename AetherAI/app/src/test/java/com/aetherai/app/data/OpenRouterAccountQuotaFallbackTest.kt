@@ -4,6 +4,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.flow.toList
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -106,13 +107,13 @@ class OpenRouterAccountQuotaFallbackTest {
         assertEquals("second-openrouter-model", result.text)
         assertEquals(listOf("test/model-a:free", "test/model-b:free"), attempts)
     }
-    @Test fun unsupportedOnDeviceModelFallsBackToFreeCloudProvider() = runBlocking {
+    @Test fun unavailableOnDeviceModelFallsBackToFreeCloudProvider() = runBlocking {
         val nano = FakeProvider("gemini_nano") {
             throw ProviderException(
                 providerId = "gemini_nano",
                 model = it,
-                kind = ProviderFailureKind.UNSUPPORTED_CAPABILITY,
-                message = "This device does not expose Gemini Nano."
+                kind = ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE,
+                message = "Android AICore is temporarily unavailable."
             )
         }
         val pollinations = FakeProvider("pollinations") { "pollinations-answer" }
@@ -125,14 +126,15 @@ class OpenRouterAccountQuotaFallbackTest {
             ProviderRoute("pollinations", "openai", isFreeTier = true)
         )
 
-        val result = router.executeWithMetadata(routes, emptyList(), ChatOptions())
+        val result = router.executeWithMetadata(routes, emptyList(), ChatOptions(automaticFallback = true))
 
         assertEquals("pollinations", result.providerId)
         assertEquals("pollinations-answer", result.text)
         assertTrue(result.didFailOver)
     }
 
-    @Test fun streamingUnsupportedOnDeviceModelFallsBackBeforeFirstChunk() = runBlocking {
+    @Test fun streamingUnsupportedOnDeviceModelDoesNotSilentlyFallBackBeforeFirstChunk() = runBlocking {
+        var cloudInvoked = false
         val nano = FakeProvider("gemini_nano") {
             throw ProviderException(
                 providerId = "gemini_nano",
@@ -141,7 +143,7 @@ class OpenRouterAccountQuotaFallbackTest {
                 message = "This device does not expose Gemini Nano."
             )
         }
-        val pollinations = FakeProvider("pollinations") { "streamed-fallback-answer" }
+        val pollinations = FakeProvider("pollinations") { cloudInvoked = true; "must-not-run" }
         val router = QuotaAwareRouter(
             providers = mapOf("gemini_nano" to nano, "pollinations" to pollinations),
             apiKeys = mapOf("pollinations" to "test-key")
@@ -151,12 +153,40 @@ class OpenRouterAccountQuotaFallbackTest {
             ProviderRoute("pollinations", "openai", isFreeTier = true)
         )
 
-        val events = router.streamExecute(routes, emptyList(), ChatOptions()).toList()
+        val failure = runCatching {
+            router.streamExecute(routes, emptyList(), ChatOptions(automaticFallback = true)).toList()
+        }.exceptionOrNull()
 
-        assertTrue(events.isNotEmpty())
-        assertEquals("pollinations", events.last().providerId)
-        assertTrue(events.last().didFailOver)
-        assertTrue(events.last().fallbackReason.contains("Gemini Nano", ignoreCase = true))
+        assertTrue(failure is ProviderException)
+        assertFalse(cloudInvoked)
+    }
+
+    @Test fun unsupportedOnDeviceModelDoesNotSilentlyFallBackToFreeCloudProvider() = runBlocking {
+        var cloudInvoked = false
+        val nano = FakeProvider("gemini_nano") {
+            throw ProviderException(
+                providerId = "gemini_nano",
+                model = it,
+                kind = ProviderFailureKind.UNSUPPORTED_CAPABILITY,
+                message = "This device does not expose Gemini Nano."
+            )
+        }
+        val pollinations = FakeProvider("pollinations") { cloudInvoked = true; "must-not-run" }
+        val router = QuotaAwareRouter(
+            providers = mapOf("gemini_nano" to nano, "pollinations" to pollinations),
+            apiKeys = mapOf("pollinations" to "test-key")
+        )
+        val routes = listOf(
+            ProviderRoute("gemini_nano", "gemini-nano-system", isFreeTier = true),
+            ProviderRoute("pollinations", "openai", isFreeTier = true)
+        )
+
+        val failure = runCatching {
+            router.executeWithMetadata(routes, emptyList(), ChatOptions(automaticFallback = true))
+        }.exceptionOrNull()
+
+        assertTrue(failure is ProviderException)
+        assertFalse(cloudInvoked)
     }
 
 }
