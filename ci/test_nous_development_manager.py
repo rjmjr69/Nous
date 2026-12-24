@@ -123,6 +123,25 @@ class ManagerTests(unittest.TestCase):
         self.assertEqual(non_success["Docs hygiene"],"skipped")
         self.assertEqual(non_success["NOUS Android agent process-death recovery test"],"cancelled")
 
+    def test_workflow_runs_without_a_head_sha_are_not_exact_head_evidence(self):
+        pr={
+            "number":25,
+            "head_sha":"sha-current",
+            "workflow_runs":[
+                {"name":"Docs hygiene","status":"completed","conclusion":"success"},
+            ],
+        }
+        result=manager.evaluate_required_checks(pr,["docs/ROADMAP.md"])
+        self.assertEqual(result["passed"],[])
+        self.assertIn("Docs hygiene",result["missing"])
+
+    def test_capped_changed_file_scope_conservatively_requires_every_gate(self):
+        pr={"number":26,"head_sha":"sha-current","workflow_runs":[]}
+        result=manager.evaluate_required_checks(pr,["docs/ROADMAP.md"],scope_capped=True)
+        self.assertEqual(result["required"],[name for name,_ in manager.REQUIRED_CHECK_POLICY])
+        self.assertEqual(result["not_applicable"],[])
+        self.assertEqual(result["scope_capped"],True)
+
     def test_unavailable_changed_files_scope_is_reported_not_assumed_clean(self):
         now=datetime(2026,12,23,tzinfo=timezone.utc)
         snapshot={"pull_requests":[{
