@@ -1,3 +1,48 @@
+# Live checkpoint — 2026-12-24 governance law and free-agent fleet
+
+**Default branch at checkpoint start:** `main` @ `8e5f8c990de392563c1bb99f6de516f4b7915c40`.  
+**Clean adoption branch:** `docs/nous-governance-law-20261224` (created directly from `main`; no PR #210 application commits in its ancestry).  
+**Current scope:** repository governance, agent operating rules and external-agent research only. No Android source, APK, Build380 installation, signing material, secrets, repository settings or release state changed.
+
+## Owner direction
+
+Make the improved NOUS Master Directive and behavioral audit corrections mandatory, integrate them into `main`, research at least three legitimate free external coding-agent options, and continue NOUS development without waiting idle.
+
+## Governance adoption
+
+- Canonical directive: `docs/NOUS_MASTER_DIRECTIVE.md`.
+- Mandatory milestone reporting: Section 18.
+- Mandatory behavioral reliability / anti-gaming: Section 20.
+- Startup and recovery references updated in `AGENTS.md`, ChatGPT project instructions, continuity protocol and recovery protocol.
+- Shared external-agent policy and canonical work queue added.
+- Full instruction audit: `docs/agent-cycles/2026-12-24-agent-instruction-audit.md`.
+- Fleet options and setup guide: `docs/FREE_EXTERNAL_AGENT_FLEET_OPTIONS_2026-12-24.md`.
+
+## Integration safety
+
+The earlier PR #325 is stacked on PR #320, which is stacked on PR #210. PR #210 includes a substantial Android feature integration and owner-reported SMS/privacy integration concerns. Do not merge #210 simply to integrate documentation. The clean adoption branch isolates the governance docs from the application feature stack. PRs #320 and #325 should be closed or marked superseded only after this clean PR is merged and its contents are verified on `main`.
+
+## Free-agent research outcome
+
+The strongest legitimate no-subscription combination found:
+1. Kilo CLI Auto Free — free model-routing tier; official docs currently state 200 requests/hour/IP, subject to upstream limits and provider privacy terms.
+2. Gemini CLI with Google-account Gemini Code Assist Individual — official docs currently list up to 1,000 requests/user/day, subject to per-minute limits and availability.
+3. OpenCode CLI — open-source agent with a rotating free model catalog; not guaranteed unlimited/permanent.
+4. GitHub Actions standard runners — public repositories receive free/unlimited standard runner use; ephemeral workers, not persistent VPS.
+5. Oracle Cloud Always Free A1 — up to 2 OCPUs / 12 GB RAM, persistent but no GPU; account verification, capacity and idle reclamation caveats.
+6. OpenHands Agent Canvas — optional self-hosted open-source orchestration UI; requires host and model backend, with security hardening.
+
+No genuinely unlimited free model inference provider was verified. The recommended deployment sequence and exact setup instructions are in the fleet research guide.
+
+## Current status and next action
+
+- Governance docs copied/reconstructed on a clean branch from main.
+- Exact-head Docs Hygiene and Agent Continuity checks are pending on the final clean-branch SHA.
+- Open a PR targeting `main`, obtain independent review, then merge only after exact-head gates pass.
+- After merge, verify the canonical directive and all enforcement references directly on `main`.
+- Begin a bounded Kilo Auto Free pilot using device-code authentication on an approved host. If no suitable host exists, the owner must provision Oracle Always Free; no cloud account can be created on the owner's behalf.
+- Resume application development from live PR inventory; do not duplicate active source work or merge unsafe stacks merely to clear documentation dependencies.
+
 # Live checkpoint — 2026-12-17 handset research and APK direction
 
 **Main at research start:** `69684f4ec729465f2bf2d26651dd1b39f794cf97`.
