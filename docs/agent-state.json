@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T22:22:00Z",
+  "updated_at_utc": "2026-12-24T08:46:49.115Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -935,7 +935,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Parent #210 now includes dynamic process-death package detection and iterative diagnostic credential redaction with long-quoted authorization tests. Trigger exact-head Full/Lite and process-death after the ledger checkpoint. In parallel finish #283 GUI gates, #280 review and #306 parser review. Do not merge #307 or divergent branches wholesale.",
+  "next_action": "Validate child branch fix/sms-local-only-context-20261224 on its exact head; run focused tests, Full/Lite CI, process-death and docs/continuity gates. Coordinate as a non-overlapping child of PR #310; preserve sibling PR #317 and do not merge the #210 parent until all SMS privacy/safety and provider blockers are resolved.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -4012,6 +4012,23 @@
       "head_sha": "72ab7567284d49b92abeca9f4668f6ac689d54dc",
       "status": "validation_only_do_not_merge",
       "base_sha": "40a2357c6f42c8086c9c8392bc7f5205c3eccd35"
+    },
+    {
+      "pr": null,
+      "branch": "fix/sms-local-only-context-20261224",
+      "head_sha": "a4a92784d69aeab61cd9fa6c5f28e3399ed356e4",
+      "base_sha": "4a803cf1bdcb2651cacb5bb100fa7385678e6d35",
+      "status": "privacy_fix_implemented_validation_pending",
+      "scope": "Remove automatic SMS bodies from remote device context and exclude local SMS command results from subsequent remote model history",
+      "acceptance": [
+        "No automatic SMS/notification body is added to remote provider context",
+        "Local SMS results remain visible in the owner's conversation",
+        "Local SMS result messages are excluded from all subsequent remote model history",
+        "Focused privacy regression tests pass",
+        "Exact-head Full/Lite and process-death CI pass",
+        "Docs Hygiene and Agent Continuity pass",
+        "Independent security review passes"
+      ]
     }
   ],
   "build395_review_remediation": {
