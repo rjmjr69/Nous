@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T21:47:00Z",
+  "updated_at_utc": "2026-12-24T17:45:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -852,6 +852,50 @@
         "Use PR #283's exact-head validation as product evidence; keep mirror synchronized."
       ],
       "next": "Verify mirror ref remains equal to PR #283 after future changes; never merge or treat mirror as a product branch."
+    },
+    {
+      "branch": "agent/jarvis-gui-setup-repair-20261224",
+      "pr": 331,
+      "head": "40dbc8145fb0ba9e6745dbc30b7267e4996044f4",
+      "base_sha": "72ab7567284d49b92abeca9f4668f6ac689d54dc",
+      "ahead_behind": {
+        "ahead": 6,
+        "behind": 0
+      },
+      "status": "pr331_final_docs_head_requires_fresh_exact_head_ci_and_review",
+      "checks": [
+        {
+          "name": "Android Full/Lite tests, lint, R8, APK assembly, SBOM/OSV",
+          "status": "pending",
+          "head_sha": "40dbc8145fb0ba9e6745dbc30b7267e4996044f4",
+          "note": "Prior run 51636154335 was on superseded SHA b4d10779 and was still in progress at last observation; no current-head run is visible."
+        },
+        {
+          "name": "Docs hygiene",
+          "status": "pending",
+          "head_sha": "40dbc8145fb0ba9e6745dbc30b7267e4996044f4",
+          "note": "Prior run 51636153377 passed on superseded SHA b4d10779; rerun required."
+        },
+        {
+          "name": "Agent continuity",
+          "status": "pending",
+          "head_sha": "40dbc8145fb0ba9e6745dbc30b7267e4996044f4",
+          "note": "Prior run 51636153374 passed on superseded SHA b4d10779; rerun required."
+        },
+        {
+          "name": "Independent review",
+          "status": "pending",
+          "head_sha": "40dbc8145fb0ba9e6745dbc30b7267e4996044f4"
+        }
+      ],
+      "owner_gates": [
+        "PR #331 is draft and unmerged; independent review and owner approval remain mandatory.",
+        "PR #283 remains the parent GUI/A2A workstream; reconcile with parent #210 before integration.",
+        "Full's model-weight downloader is present; a separate in-app agent-file downloader is not implemented.",
+        "CI APKs are ephemeral-signed validation outputs, not owner-signed or device-accepted builds.",
+        "Preserve Build380/381 and do not change main or bypass owner authorization."
+      ],
+      "next": "Dispatch fresh exact-head Android Full/Lite, Docs Hygiene and Agent Continuity workflows on the final docs head; inspect artifacts/logs, then obtain independent review and reconcile PR #283 with parent #210."
     }
   ],
   "dropbox": {
@@ -2942,6 +2986,70 @@
       "started_at": "2026-12-23T21:47:00Z",
       "last_checked_at": "2026-12-23T21:47:00Z",
       "next_action": "Poll parser Full/Lite tests, lint, R8, APK size and supply-chain evidence."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51629762330",
+      "branch": "agent/jarvis-gui-setup-repair-20261224",
+      "head_sha": "25898573e375b89d46c7b994feac9fc8e3e27914",
+      "pr": null,
+      "workflow": "NOUS Android CI — committed source",
+      "job_ids": [
+        "159585914324"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-24T16:58:41Z",
+      "last_checked_at": "2026-12-24T17:16:23Z",
+      "next_action": "Use exact-head success evidence for narrow repair 25898573e; revalidate after any reconciliation with PR #283 or parent #210."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51636154335",
+      "branch": "agent/jarvis-gui-setup-repair-20261224",
+      "head_sha": "b4d10779a8c3f56e2cdda832678c884e7e0378ec",
+      "pr": 331,
+      "workflow": "NOUS Android CI — committed source",
+      "job_ids": [
+        "159607239766"
+      ],
+      "status": "in_progress",
+      "conclusion": null,
+      "started_at": "2026-12-24T17:38:00Z",
+      "last_checked_at": "2026-12-24T17:40:00Z",
+      "next_action": "Poll exact-head Full/Lite tests, lint, R8, APK assembly, size and supply-chain evidence."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51636153377",
+      "branch": "agent/jarvis-gui-setup-repair-20261224",
+      "head_sha": "b4d10779a8c3f56e2cdda832678c884e7e0378ec",
+      "pr": 331,
+      "workflow": "Docs hygiene",
+      "job_ids": [
+        "159607234618"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-24T17:38:00Z",
+      "last_checked_at": "2026-12-24T17:40:00Z",
+      "next_action": "Exact-head Docs Hygiene passed."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51636153374",
+      "branch": "agent/jarvis-gui-setup-repair-20261224",
+      "head_sha": "b4d10779a8c3f56e2cdda832678c884e7e0378ec",
+      "pr": 331,
+      "workflow": "NOUS Agent Continuity Gate",
+      "job_ids": [
+        "159607234660"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-24T17:38:00Z",
+      "last_checked_at": "2026-12-24T17:40:00Z",
+      "next_action": "Exact-head Agent Continuity passed."
     }
   ],
   "deferred_workstreams": [

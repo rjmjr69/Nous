@@ -94,7 +94,7 @@ class OpenRouterChatToolLoopCoordinator(
                     pinnedToolRoute != null || hasToolTranscript ->
                         "The provider route for the active tool transcript is no longer eligible. NOUS stopped without replaying tools; retry with an eligible provider."
                     modeRoutes.isEmpty() ->
-                        "NOUS cannot answer because no AI provider route is currently eligible. Check that a provider account or API key is connected, that the selected model is allowed by Free Only, and that the provider supports this request. You can also import a supported local model in Settings."
+                        "No provider route is eligible: NOUS cannot answer because no AI provider route is currently available. Check that a provider account or API key is connected, that the selected model is allowed by Free Only, and that the provider supports this request. You can also import a supported local model in Settings."
                     activeOptions.toolDefinitions.isNotEmpty() ->
                         "No tool-capable provider route is eligible. NOUS can still answer ordinary questions when a regular provider route is available; connect an eligible OpenRouter tool model to use agent tools."
                     else ->

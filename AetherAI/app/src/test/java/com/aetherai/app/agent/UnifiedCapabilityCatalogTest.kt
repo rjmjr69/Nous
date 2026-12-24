@@ -625,13 +625,13 @@ class UnifiedCapabilityCatalogTest {
     @Test
     fun providerCatalogReadiesOnlyConfiguredLocalModelIds() {
         val providers = ProviderCatalogCapabilitySource(
-            configuredModelIds = mapOf("local_device" to setOf("gemma-3-1b-it", "custom-litert-model-7"))
+            configuredModelIds = mapOf("local_device" to setOf("auto-local", "custom-litert-model-7"))
         ).snapshot().filter { it.publisherId == "local_device" }
 
-        assertEquals(CapabilityState.READY, providers.single { it.title.contains("Gemma 3 1B") }.state)
+        assertEquals(2, providers.size)
+        assertEquals(CapabilityState.READY, providers.single { it.title.contains("Auto-Detect Installed") }.state)
         assertEquals(CapabilityState.READY, providers.single { it.title.contains("custom-litert-model-7") }.state)
-        assertEquals(CapabilityState.NEEDS_MODULE, providers.single { it.title.contains("Gemma 4 E2B") }.state)
-        assertEquals(CapabilityState.NEEDS_MODULE, providers.single { it.title.contains("Qwen 3 0.6B") }.state)
+        assertTrue(providers.none { it.title.contains("Gemma") || it.title.contains("Qwen") })
     }
 
 }

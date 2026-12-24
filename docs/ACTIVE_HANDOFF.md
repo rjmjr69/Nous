@@ -1,3 +1,35 @@
+# Latest NOUS status — 2026-12-24
+
+- PR #331 remains draft/open/unmerged. The documentation synchronization commits advanced its branch beyond the original CI-tested head. Current head before this checkpoint: `d8e67c31d92c08702843aa96ca1327fe55948f11`; base remains PR #283 head `72ab7567284d49b92abeca9f4668f6ac689d54dc`; compare is 5 commits ahead / 0 behind.
+- Exact-head workflows `51636154335`, `51636153377`, and `51636153374` were run on the superseded `b4d10779...` SHA. At that SHA, Docs Hygiene and Agent Continuity passed; Android CI was still in progress at last observation. **None of those runs validates the current documentation-updated head.** No push-triggered workflow is visible on `d8e67c31...`.
+- Current exact-head CI and review are pending. Do not describe PR #331 as fully validated or merge-ready. PR #283 remains open and GitHub reports its mergeable state as false.
+- Scope truth: Full first-run downloads verified Qwen3 0.6B INT4 model weights and supports Import; Lite has no local model installer; separate in-app agent-file downloading is not implemented.
+- Next: dispatch fresh Android Full/Lite, Docs Hygiene, and Agent Continuity on the final branch head; inspect all outputs; obtain independent review; reconcile PR #283 with parent #210. Keep main untouched and preserve Build380.
+
+---
+
+
+
+## Live NOUS handoff — PR #331 validation checkpoint — 2026-12-24
+
+- This repair branch is now published as draft PR [#331](https://github.com/rjmjr69/Nous/pull/331), targeting PR #283 branch `feature/jarvis-connected-agent-ui-20261221` at base SHA `72ab7567284d49b92abeca9f4668f6ac689d54dc`. Current PR head at this checkpoint: `b4d10779a8c3f56e2cdda832678c884e7e0378ec` (two commits; no merge).
+- Fresh exact-head PR validation on `b4d10779...`: Android Full/Lite run `51636154335` is **IN PROGRESS**; Docs Hygiene `51636153377` is **SUCCESS** (job `159607234618`); Agent Continuity `51636153374` is **SUCCESS** (job `159607234660`). The earlier Android success `51629762330` applies only to repair commit `25898573...`, not this current PR head.
+- Review status: draft, no independent review recorded yet. Keep unmerged. PR #283 remains open and GitHub currently reports its mergeable state as false; no integration is authorized.
+- Scope limitation remains: Full's verified first-run download is a 347 MB Qwen3 0.6B INT4 `.litertlm` model, plus Import. Lite intentionally has no local model installer. A separate in-app downloadable agent-file flow is **not implemented** and must not be represented as complete.
+- Next: finish exact-head Android CI; inspect failures/logs/artifacts if any; obtain independent review; reconcile PR #283 with its parent before any integration. Preserve Build380 and do not change main or merge.
+
+---
+
+# Jarvis GUI first-run setup & Full CI repair checkpoint — 2026-12-24 17:20 UTC
+
+- Dedicated repair branch `agent/jarvis-gui-setup-repair-20261224`, starting at PR #283 exact head `72ab7567284d49b92abeca9f4668f6ac689d54dc`. Live `main` observed `8e5f8c990de392563c1bb99f6de516f4b7915c40`; PR #283 head unchanged and `CONFLICTING` against base `85417f0df93fc6988c9c8392bc7f5205c3eccd35`.
+- Exact-head #283 Android Full/Lite run `51449924217` / job `158988566849` failed at `:app:testFullDebugUnitTest` (1210 tests, 9 failed). Root cause: #283 forked at `85417f0df` before parent #210 repair `d09f446104c3e653dafdc47b5e2ad158a8ba8477`, which fixed those exact nine contracts. Process-death `51449924222`, Docs `51449924196`, Continuity `51449924228` and release validation `51449924256` passed on that head.
+- First-run audit (code verified): Full proactively offers the verified Qwen3 0.6B INT4 347 MB starter download (pinned SHA-256, owner Wi-Fi/mobile-data consent, runtime smoke check) plus `.litertlm` import; Lite intentionally directs to Full and has no local installer; no in-app agent-file downloader exists.
+- Repair commit `25898573e375b89d46c7b994feac9fc8e3e27914` cherry-picks `d09f44610` cleanly onto `72ab756` while preserving GUI/A2A work and `GeminiNanoProvider.checkAvailability()`. Exact-head CI dispatch `51629762330` / job `159585914324` **SUCCESS**: Full 1211 tests / 0 failures, Lite 1202 tests / 0 failures, lint, R8, APK size budgets, SBOM and OSV (0 findings); diagnostics artifact `17785913675`. CI APKs are ephemeral-signed, not owner-signed or device accepted.
+- **Next executable action:** selectively port `25898573e` into a PR #283 reconciliation with current parent #210 after independent review, then re-run exact-head Full/Lite and process-death checks on the reconciled head before any integration. Do not merge #307, change main, or replace Build380/381. Details: `docs/JARVIS_GUI_SETUP_REPAIR_2026-12-24.md` and `REPORT.md`.
+
+---
+
 # Live NOUS parallel-development checkpoint — 2026-12-23 21:48 UTC
 
 **Live main:** `40a2357c6f42c8086fbd89515502a6fa19c1250c` — integrated application baseline remains Build378 / 1.10.324 / versionCode 378. No new Build380/395 release is merged to main.

@@ -321,12 +321,13 @@ class AppUpdateManagerTest {
         val release = """{"tag_name":"v1.10.325","assets":[
             {"name":"NOUS-Full-Test-v1.10.325-build379.apk","browser_download_url":"https://example.com/NOUS-Full-Test.apk","digest":"sha256:$hash"}
         ]}"""
-        assertThrows(IllegalArgumentException::class.java) {
-            AppUpdateManager.parseManifestBody(
-                release, "https://api.github.com/repos/rjmjr69/Nous/releases/latest",
-                "1.10.324", 378, "com.aetherai.app"
-            )
-        }
+        val result = AppUpdateManager.parseManifestBody(
+            release, "https://api.github.com/repos/rjmjr69/Nous/releases/latest",
+            "1.10.324", 378, "com.aetherai.app"
+        )
+        assertFalse(result.isUpdateAvailable)
+        assertTrue(result.summaryMessage.contains("preview/test"))
+        assertEquals(null, result.publishedSha256)
     }
 
     @Test
