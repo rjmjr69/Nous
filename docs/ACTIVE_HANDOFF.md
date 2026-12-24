@@ -34,6 +34,16 @@ The strongest legitimate no-subscription combination found:
 
 No genuinely unlimited free model inference provider was verified. The recommended deployment sequence and exact setup instructions are in the fleet research guide.
 
+## Existing agent infrastructure found in the live repository
+
+- PR #311: read-only development manager; exact-head Android CI, Docs Hygiene, Agent Continuity and Recovery Snapshot passed. Open and not merged.
+- PR #312: bounded Gemini background worker; exact-head Android CI, Docs Hygiene and Agent Continuity passed. Open draft, not enabled on main, requires a `GEMINI_API_KEY` secret whose existence is unverified.
+- PR #313: security child of #312 adding symlink/non-regular path protections; open draft, Docs Hygiene passed. It must be reviewed and integrated before the Gemini publisher is enabled.
+- PR #324: five specialist role profiles (Android, AI runtime, research, security, QA); open draft, Docs Hygiene passed. These are prompts/profiles, not running agents or compute.
+- PR #326: clean governance law adoption; open, targets main. CodeRabbit review was requested and observed in progress at the time of this checkpoint.
+
+Do not claim any of these agents are currently executing work unless a live run or agent-authored commit is observed. The full state and safe activation sequence are documented in `docs/FREE_EXTERNAL_AGENT_FLEET_OPTIONS_2026-12-24.md`.
+
 ## Current status and next action
 
 - Governance docs copied/reconstructed on a clean branch from main.
