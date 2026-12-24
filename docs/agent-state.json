@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T02:31:10Z",
+  "updated_at_utc": "2026-12-24T08:13:22Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -4033,6 +4033,15 @@
       "head_sha": "72ab7567284d49b92abeca9f4668f6ac689d54dc",
       "status": "validation_only_do_not_merge",
       "base_sha": "40a2357c6f42c8086c9c8392bc7f5205c3eccd35"
+    },
+    {
+      "pr": 325,
+      "branch": "docs/nous-master-directive-20261224",
+      "head_sha": "77b9afb6915851c1ea3e95b4c35a658dc65281bb",
+      "base_branch": "docs/external-agent-fleet-20261223",
+      "base_sha": "440e13316baa42146e0cca31d5ac331a59513506",
+      "status": "draft_documentation_governance_pr_validation_pending",
+      "workstream": "NOUS master directive and mandatory enforcement references"
     }
   ],
   "build395_review_remediation": {
@@ -4332,5 +4341,24 @@
       "pr": 321,
       "merge_commit": "21bc8767218881974f54a7e0cded1f83f88cdfd3"
     }
+  },
+  "master_directive_governance": {
+    "status": "implemented_on_draft_pr",
+    "scope": "Project NOUS only; no automatic transfer to other projects",
+    "canonical_file": "docs/NOUS_MASTER_DIRECTIVE.md",
+    "branch": "docs/nous-master-directive-20261224",
+    "head_sha": "77b9afb6915851c1ea3e95b4c35a658dc65281bb",
+    "pr": 325,
+    "parent_pr": 320,
+    "changed_files": [
+      "docs/NOUS_MASTER_DIRECTIVE.md",
+      "AGENTS.md",
+      "docs/CHATGPT_PROJECT_INSTRUCTIONS.md",
+      "docs/AGENT_CONTINUITY_PROTOCOL.md",
+      "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
+      "docs/agent-cycles/2026-12-24-nous-master-directive.md"
+    ],
+    "validation": "pending_exact_head_docs_and_continuity_checks",
+    "next_action": "Review PR #325 diff, resolve parent-branch mergeability, run exact-head docs hygiene and continuity checks, then integrate only in parent order after required review."
   }
 }
