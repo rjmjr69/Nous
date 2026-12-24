@@ -25,6 +25,28 @@ class ConversationStoreTest {
         assertTrue(store.list().isEmpty())
     }
 
+    @Test fun oversizedOptionalDiagnosticsAreDroppedBeforeTranscript() {
+        val store = store()
+        val id = store.newId()
+        val transcript = "A".repeat(1_490_000)
+        val message = ChatMessage(
+            text = transcript,
+            fromUser = false,
+            sourceContextSummary = "public source ".repeat(1_000),
+            toolExecutionTrace = "tool result ".repeat(1_000),
+            toolProposalTrace = "proposal ".repeat(1_000)
+        )
+
+        store.save(id, listOf(message))
+
+        val restored = store.load(id).single()
+        assertEquals(transcript, restored.text)
+        assertTrue(restored.sourceContextSummary.isEmpty())
+        assertTrue(restored.toolExecutionTrace.isEmpty())
+        assertTrue(restored.toolProposalTrace.isEmpty())
+        assertNull(store.lastReadError)
+    }
+
     @Test fun conversationAndIndexAreEncryptedAtRest() {
         val store = store()
         val id = store.newId()

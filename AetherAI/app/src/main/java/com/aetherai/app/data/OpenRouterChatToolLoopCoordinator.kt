@@ -2,6 +2,7 @@ package com.aetherai.app.data
 
 import com.aetherai.app.agent.AgentToolResult
 import com.aetherai.app.agent.AgentToolResultStatus
+import com.aetherai.app.agent.AgentDataSensitivity
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collect
@@ -13,12 +14,19 @@ typealias OpenRouterToolLoopStream =
 typealias OpenRouterToolLoopExecutor =
     suspend (ProviderToolCall, String, String) -> AgentToolResult
 
+private fun boundedDiagnosticText(value: String, maxChars: Int): String {
+    val marker = "…[truncated]"
+    if (value.length <= maxChars) return value
+    return value.take((maxChars - marker.length).coerceAtLeast(0)) + marker
+}
+
 data class OpenRouterToolLoopResult(
     val lastProviderId: String,
     val lastEvent: StreamRouteEvent?,
     val toolRounds: Int,
     val toolCallsExecuted: Int,
-    val stopReason: String? = null
+    val stopReason: String? = null,
+    val toolTrace: List<String> = emptyList()
 )
 
 /**
@@ -65,6 +73,7 @@ class OpenRouterChatToolLoopCoordinator(
         var callsExecuted = 0
         var localNoteActionExecuted = false
         var aggregateOutputChars = 0
+        val toolTrace = mutableListOf<String>()
         var lastProviderId = ""
         var lastEvent: StreamRouteEvent? = null
         val usedCallIds = mutableSetOf<String>()
@@ -80,7 +89,7 @@ class OpenRouterChatToolLoopCoordinator(
             if (routes.isEmpty()) {
                 return OpenRouterToolLoopResult(
                     lastProviderId, lastEvent, rounds, callsExecuted,
-                    "No eligible provider route remained for the tool transcript."
+                    "No eligible provider route remained for the tool transcript.", toolTrace = toolTrace.toList()
                 )
             }
 
@@ -96,35 +105,35 @@ class OpenRouterChatToolLoopCoordinator(
 
             val finalEvent = completed ?: return OpenRouterToolLoopResult(
                 lastProviderId, lastEvent, rounds, callsExecuted,
-                "The provider stream ended before a final response was received."
+                "The provider stream ended before a final response was received.", toolTrace = toolTrace.toList()
             )
             if (pinnedToolRoute != null) {
                 val pinned = pinnedToolRoute ?: return OpenRouterToolLoopResult(
                     lastProviderId, lastEvent, rounds, callsExecuted,
-                    "The exact tool transcript route was lost. Execution was stopped."
+                    "The exact tool transcript route was lost. Execution was stopped.", toolTrace = toolTrace.toList()
                 )
                 val actualModel = finalEvent.actualModelId.takeIf { it.isNotBlank() } ?: finalEvent.modelId
                 if (finalEvent.providerId != pinned.providerId || actualModel != pinned.model) {
                     return OpenRouterToolLoopResult(
                         lastProviderId, lastEvent, rounds, callsExecuted,
-                        "The provider/model changed during a tool transcript. NOUS stopped to protect reasoning integrity."
+                        "The provider/model changed during a tool transcript. NOUS stopped to protect reasoning integrity.", toolTrace = toolTrace.toList()
                     )
                 }
             }
             val calls = finalEvent.toolCalls
             if (calls.isEmpty()) {
-                return OpenRouterToolLoopResult(lastProviderId, lastEvent, rounds, callsExecuted)
+                return OpenRouterToolLoopResult(lastProviderId, lastEvent, rounds, callsExecuted, toolTrace = toolTrace.toList())
             }
             if (activeOptions.toolDefinitions.isEmpty()) {
                 return OpenRouterToolLoopResult(
                     lastProviderId, lastEvent, rounds, callsExecuted,
-                    "The provider returned tool calls even though NOUS did not offer tools. The request was stopped safely."
+                    "The provider returned tool calls even though NOUS did not offer tools. The request was stopped safely.", toolTrace = toolTrace.toList()
                 )
             }
             if (activeOptions.toolChoice == "none") {
                 return OpenRouterToolLoopResult(
                     lastProviderId, lastEvent, rounds, callsExecuted,
-                    "The provider returned a tool call after NOUS disabled tool execution for the final response."
+                    "The provider returned a tool call after NOUS disabled tool execution for the final response.", toolTrace = toolTrace.toList()
                 )
             }
             if (pinnedToolRoute == null) {
@@ -133,14 +142,14 @@ class OpenRouterChatToolLoopCoordinator(
                     it.providerId == finalEvent.providerId && it.model == responseModel
                 } ?: return OpenRouterToolLoopResult(
                     lastProviderId, lastEvent, rounds, callsExecuted,
-                    "NOUS could not pin the exact OpenRouter model that issued the tool call. Execution was stopped."
+                    "NOUS could not pin the exact OpenRouter model that issued the tool call. Execution was stopped.", toolTrace = toolTrace.toList()
                 )
             }
             if (!finalEvent.reasoningDetailsComplete ||
                 finalEvent.reasoningDetailsJson?.contains("[REDACTED]") == true) {
                 return OpenRouterToolLoopResult(
                     lastProviderId, lastEvent, rounds, callsExecuted,
-                    "The model's signed/encrypted reasoning details were incomplete. NOUS stopped before executing tools."
+                    "The model's signed/encrypted reasoning details were incomplete. NOUS stopped before executing tools.", toolTrace = toolTrace.toList()
                 )
             }
             if (calls.size > OpenRouterToolTranscript.MAX_CALLS_PER_TURN ||
@@ -150,20 +159,20 @@ class OpenRouterChatToolLoopCoordinator(
                     !runCatching { JSONObject(it.argumentsJson) }.isSuccess }) {
                 return OpenRouterToolLoopResult(
                     lastProviderId, lastEvent, rounds, callsExecuted,
-                    "The provider returned a malformed or over-limit tool call. The request was stopped safely."
+                    "The provider returned a malformed or over-limit tool call. The request was stopped safely.", toolTrace = toolTrace.toList()
                 )
             }
             val advertisedToolNames = activeOptions.toolDefinitions.map { it.name }.toSet()
             if (calls.any { it.name !in advertisedToolNames }) {
                 return OpenRouterToolLoopResult(
                     lastProviderId, lastEvent, rounds, callsExecuted,
-                    "The provider requested a tool that was not advertised for this request. The call was blocked."
+                    "The provider requested a tool that was not advertised for this request. The call was blocked.", toolTrace = toolTrace.toList()
                 )
             }
             if (calls.map { it.id }.toSet().size != calls.size || calls.any { it.id in usedCallIds }) {
                 return OpenRouterToolLoopResult(
                     lastProviderId, lastEvent, rounds, callsExecuted,
-                    "The provider reused a tool-call ID. The request was stopped to protect transcript integrity."
+                    "The provider reused a tool-call ID. The request was stopped to protect transcript integrity.", toolTrace = toolTrace.toList()
                 )
             }
 
@@ -219,10 +228,39 @@ class OpenRouterChatToolLoopCoordinator(
                 }
 
                 if (call.name == "nous.notes.create" && result.status != AgentToolResultStatus.SUCCEEDED) {
+                    toolTrace += "nous.notes.create: ${result.status} — private note was not created; note content and arguments omitted."
                     stopAfterResults = "The owner did not approve this private note. NOUS will not retry or recreate it in this turn."
                     break
                 }
 
+                val publicSourceDetails = when (call.name) {
+                    "nous.web_search" -> {
+                        val citations = (result.output["citations"] as? List<*>)?.mapNotNull { item ->
+                            val citation = item as? Map<*, *> ?: return@mapNotNull null
+                            val title = boundedDiagnosticText(citation["title"]?.toString().orEmpty(), 180)
+                            val url = boundedDiagnosticText(citation["url"]?.toString().orEmpty(), 1_000)
+                            if (url.isBlank()) null else "- ${title.ifBlank { "Public source" }}: $url"
+                        }?.take(8).orEmpty()
+                        boundedDiagnosticText(citations.joinToString("\n"), 2_400)
+                    }
+                    "nous.fetch_source_preview" -> {
+                        listOf("title", "finalUrl", "excerpt").mapNotNull { key ->
+                            val provenance = result.outputProvenance[key]
+                            val value = result.output[key]?.toString()?.let { boundedDiagnosticText(it, if (key == "excerpt") 700 else 1_000) }
+                            if (provenance?.sensitivity == AgentDataSensitivity.PUBLIC && !value.isNullOrBlank()) {
+                                "$key: $value"
+                            } else null
+                        }.joinToString("\n").let { boundedDiagnosticText(it, 2_400) }
+                    }
+                    else -> ""
+                }
+                toolTrace += buildString {
+                    append("${call.name}: ${result.status} — result payload omitted unless explicitly classified public.")
+                    if (publicSourceDetails.isNotBlank()) {
+                        append("\nPublic source trace:\n")
+                        append(publicSourceDetails)
+                    }
+                }.let { boundedDiagnosticText(it, 2_800) }
                 val payload = runCatching {
                     JSONObject()
                         .put("status", result.status.name)
@@ -271,7 +309,7 @@ class OpenRouterChatToolLoopCoordinator(
 
             if (stopAfterResults != null) {
                 return OpenRouterToolLoopResult(
-                    lastProviderId, lastEvent, rounds, callsExecuted, stopAfterResults
+                    lastProviderId, lastEvent, rounds, callsExecuted, stopAfterResults, toolTrace.toList()
                 )
             }
             if (!OpenRouterToolTranscript.canContinue(rounds, callsExecuted)) {
