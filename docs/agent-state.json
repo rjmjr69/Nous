@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T15:51:25.001Z",
+  "updated_at_utc": "2026-12-24T15:54:16.509Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -161,38 +161,38 @@
   "other_workstreams": [],
   "dropbox": {
     "status": "SYNCHRONIZED_2026_12_24_CHECKPOINT",
-    "observed_at_utc": "2026-12-24T15:52:00Z",
+    "observed_at_utc": "2026-12-24T15:54:16.509Z",
     "documents": [
       {
         "name": "NOUS CURRENT MASTER HANDOFF — December 24 2026",
         "doc_id": "id:neeG4a7ngUAAAAAAAAAAVw",
-        "revision": "256",
+        "revision": "257",
         "title_updated": true,
         "content_updated": true
       },
       {
         "name": "NOUS Project Control Center — Must-Do, Must-Read & Progress Log",
         "doc_id": "id:neeG4a7ngUAAAAAAAAAAUw",
-        "revision": "309",
+        "revision": "310",
         "title_updated": false,
         "content_updated": true
       },
       {
         "name": "NOUS CURRENT UNIVERSAL ASSISTANT ROADMAP — December 24, 2026",
         "doc_id": "id:neeG4a7ngUAAAAAAAAAAWQ",
-        "revision": "236",
+        "revision": "237",
         "title_updated": true,
         "content_updated": true
       },
       {
         "name": "NOUS CURRENT BUILD AND INTEGRATION HISTORY — December 24, 2026",
         "doc_id": "id:neeG4a7ngUAAAAAAAAAAWw",
-        "revision": "226",
+        "revision": "227",
         "title_updated": true,
         "content_updated": true
       }
     ],
-    "filename_note": "Four Dropbox Paper titles/content synchronized; old file path names still carry earlier dates and require explicit confirmation before rename."
+    "filename_note": "Four Dropbox Paper titles and contents synchronized, including latest PR317/328 Android CI and artifact evidence. Original file path names retain earlier date strings; rename not performed pending explicit confirmation."
   },
   "known_diagnoses_do_not_repeat": [
     "Build376 changed idle welcome/navigation but not active-chat header; owner correctly reported installed GUI looked unchanged.",
@@ -223,7 +223,7 @@
     "Route-aware SMS privacy is not VERIFIED until on-device attempts retain local SMS history and remote attempts/fallback exclude it, with production-path tests.",
     "Owner/admin must verify branch protection and release/signing settings; integration cannot read/change them (403)."
   ],
-  "next_action": "Finish PR328 and PR317 Android Full/Lite CI; obtain missing process-death evidence for #317; synchronize #310/#316/#318 to current #210; reconcile #283 and fix nine tests; complete per-provider SMS privacy after router/MainActivity ownership is resolved; obtain independent approval for #210/#326; preserve Build380.",
+  "next_action": "Obtain process-death/no-replay evidence and independent review for #317; review #328's test-only compile repair; synchronize #310/#316/#318 to current #210; reconcile #283 and fix nine tests; complete per-provider SMS privacy after router/MainActivity ownership is resolved; obtain independent approval for #210/#326; preserve Build380.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -281,13 +281,12 @@
     }
   },
   "last_completed": {
-    "action": "Reconciled canonical NOUS records on governance branch, verified exact-head docs/continuity, corrected PR317 validation documentation, and created isolated PR328 test compile repair.",
+    "action": "Android Full/Lite CI completed successfully on PR #317 documentation-refresh head and PR #328 isolated privacy-test child; downloaded and hash-verified APK and CycloneDX evidence artifacts.",
     "evidence": [
-      "PR #326 head 14a3064afb1d551cb2f682325ec1cd6b8ee6e1a0: Docs 51615345549 and Continuity 51615345538 passed.",
-      "PR #317 docs update head 5da973f5fe0d612db3afc6bc5e37a71fde07c123: Docs 51615680599 and Continuity 51615680505 passed; Android 51615680499 in progress.",
-      "PR #328 head ee1ca05f49fb51336af21a3505d07efbb6a73cf2: Docs 51615600127 and Continuity 51615600149 passed; Android 51615600134 in progress.",
-      "PR #328 fixes only ChatMessage.id Long/String test assertion and replaces corrupted/stale privacy workstream documentation; full route-aware privacy remains unverified.",
-      "Four Dropbox Paper canonical records identified; sync pending after current GitHub checkpoint."
+      "PR #317 Android 51615680499, Docs 51615680599 and Continuity 51615680505 passed. APK artifact 17781024725 and supply-chain evidence 17780933289 inspected; releaseSigned=false.",
+      "PR #328 Android 51615600134, Docs 51615600127 and Continuity 51615600149 passed. APK artifact 17781296600 and supply-chain evidence 17781376453 inspected; releaseSigned=false.",
+      "PR #317 still lacks exact-head process-death/no-replay run and independent review.",
+      "PR #328 is test-only; production route-aware SMS privacy remains unverified."
     ]
   },
   "mainline_validation": {
@@ -378,7 +377,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "Finish PR328 and PR317 Android Full/Lite CI; obtain missing process-death evidence for #317; synchronize #310/#316/#318 to current #210; reconcile #283 and fix nine tests; complete per-provider SMS privacy after router/MainActivity ownership is resolved; obtain independent approval for #210/#326; preserve Build380.",
+  "next": "Obtain process-death/no-replay evidence and independent review for #317; review #328's test-only compile repair; synchronize #310/#316/#318 to current #210; reconcile #283 and fix nine tests; complete per-provider SMS privacy after router/MainActivity ownership is resolved; obtain independent approval for #210/#326; preserve Build380.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -1395,7 +1394,7 @@
     "note": "Current exact-main docs, continuity and recovery snapshot are green. Snapshot is read-only; no Android CI or process-death result was found on this main SHA."
   },
   "live_observation": {
-    "observed_at_utc": "2026-12-24T15:51:25.001Z",
+    "observed_at_utc": "2026-12-24T15:54:16.509Z",
     "main_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
     "open_pr_count": 63,
     "governance_branch": "docs/nous-governance-law-20261224",
@@ -1445,7 +1444,7 @@
       {
         "pr": 317,
         "head": "5da973f5fe0d612db3afc6bc5e37a71fde07c123",
-        "status": "ANDROID_CI_IN_PROGRESS_DOCS_CONTINUITY_PASSED_PROCESS_DEATH_MISSING_REVIEW_PENDING",
+        "status": "ANDROID_FULL_LITE_DOCS_CONTINUITY_PASSED_PROCESS_DEATH_MISSING_REVIEW_PENDING",
         "runs": {
           "android": "51615680499",
           "docs": "51615680599",
@@ -1466,7 +1465,7 @@
       {
         "pr": 328,
         "head": "ee1ca05f49fb51336af21a3505d07efbb6a73cf2",
-        "status": "ANDROID_CI_IN_PROGRESS_DOCS_CONTINUITY_PASSED_DRAFT_CHILD",
+        "status": "ANDROID_FULL_LITE_DOCS_CONTINUITY_PASSED_DRAFT_TEST_ONLY_CHILD_REVIEW_PENDING",
         "runs": {
           "android": "51615600134",
           "docs": "51615600127",
@@ -1581,20 +1580,28 @@
     },
     "pr328": {
       "head": "ee1ca05f49fb51336af21a3505d07efbb6a73cf2",
-      "status": "ANDROID_CI_IN_PROGRESS_DOCS_CONTINUITY_PASSED",
+      "status": "ANDROID_FULL_LITE_DOCS_CONTINUITY_PASSED_DRAFT_TEST_ONLY_CHILD",
       "runs": {
         "android": "51615600134",
         "docs": "51615600127",
         "continuity": "51615600149"
+      },
+      "artifacts": {
+        "apk": "17781296600",
+        "supply_chain": "17781376453"
       }
     },
     "pr317_updated_head": {
       "head": "5da973f5fe0d612db3afc6bc5e37a71fde07c123",
-      "status": "ANDROID_CI_IN_PROGRESS_DOCS_CONTINUITY_PASSED",
+      "status": "ANDROID_FULL_LITE_DOCS_CONTINUITY_PASSED_PROCESS_DEATH_MISSING_REVIEW_PENDING",
       "runs": {
         "android": "51615680499",
         "docs": "51615680599",
         "continuity": "51615680505"
+      },
+      "artifacts": {
+        "apk": "17781024725",
+        "supply_chain": "17780933289"
       }
     },
     "pr283_review_threads": {
@@ -1711,13 +1718,20 @@
       "branch": "fix/sms-recipient-valid-fallback-20261224",
       "head_sha": "5da973f5fe0d612db3afc6bc5e37a71fde07c123",
       "base_sha": "4a803cf1bdcb2651cacb5bb100fa7385678e6d35",
-      "status": "ANDROID_CI_IN_PROGRESS_DOCS_CONTINUITY_PASSED_PROCESS_DEATH_MISSING_REVIEW_PENDING",
+      "status": "ANDROID_FULL_LITE_DOCS_CONTINUITY_PASSED_PROCESS_DEATH_MISSING_REVIEW_PENDING",
       "runs": {
         "android": "51615680499",
         "docs": "51615680599",
         "continuity": "51615680505"
       },
-      "next_action": "Finish Android CI, obtain process-death evidence and independent review."
+      "next_action": "Obtain exact-head process-death/no-replay evidence and independent review; then synchronize parent #310 to current #210.",
+      "artifacts": {
+        "apk": "17781024725",
+        "supply_chain": "17780933289",
+        "full_sha256": "fefb36c297b64436612e15483ef1fa97e4a2c2a1242b73294792c8e3e003741f",
+        "lite_sha256": "4f207d07944dfe57a80f906cecd9810e4558235783711e1fcef888a26e6aa40e",
+        "release_signed": false
+      }
     },
     {
       "pr": 327,
@@ -1738,13 +1752,20 @@
       "branch": "fix/sms-privacy-test-compile-20261224",
       "head_sha": "ee1ca05f49fb51336af21a3505d07efbb6a73cf2",
       "base_sha": "da42a16a33d955c3f74db49c6ff10e5547e24f27",
-      "status": "ANDROID_CI_IN_PROGRESS_DOCS_CONTINUITY_PASSED_DRAFT_CHILD",
+      "status": "ANDROID_FULL_LITE_DOCS_CONTINUITY_PASSED_DRAFT_TEST_ONLY_CHILD_REVIEW_PENDING",
       "runs": {
         "android": "51615600134",
         "docs": "51615600127",
         "continuity": "51615600149"
       },
-      "next_action": "Finish Full/Lite CI and review; this child fixes the compile assertion only."
+      "next_action": "Obtain independent review; keep this child test-only and do not claim production route-aware privacy complete.",
+      "artifacts": {
+        "apk": "17781296600",
+        "supply_chain": "17781376453",
+        "full_sha256": "090d722ec6e455b56d379f8e404180c9c965eb4732eb864d15316f7373472451",
+        "lite_sha256": "6192ff9746afc985102167248002a893ea74c4a6965f0bc8e9e531eff8054240",
+        "release_signed": false
+      }
     },
     {
       "pr": 322,
