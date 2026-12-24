@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T20:50:00Z",
+  "updated_at_utc": "2026-12-24T20:55:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -998,7 +998,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Resolve A2A journal transaction races, clock rollback, cancellation-safe receipts and recovery guard ordering; finish consent scoping and journal-load UI error handling. Correct release/forensic documentation is recorded; release F1/F2/F3 remain unresolved. Then rerun Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity on exact head. Preserve #316/#318/#332 parent changes and Build380.",
+  "next_action": "Validate A2A journal transaction serialization, clock rollback and cancellation-safe receipt persistence on exact head; then resolve consent binding, journal-load error UI and restore routingMode rollback. Preserve parent #316/#318/#332 changes, correct release F1/F2/F3 as unresolved, and protect Build380.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -4155,5 +4155,20 @@
     "validation": "Pending on final synchronized head.",
     "last_gui_followup_commit": "750a2ab90427f5083a516e9217e421c493c17dee",
     "forensic_doc_correction_commit": "df8c7d6bc31e436bf51d4a5f371246c2554843d4"
+  },
+  "latest_a2a_journal_reliability_repair": {
+    "date": "2026-12-24",
+    "branch": "feature/jarvis-connected-agent-ui-20261221",
+    "journal_commit": "1fed022085b6d5c22a43215e740b891e0f53aee4",
+    "journal_lock_commit": "7348d7a244b6963d0e502dea892c92cce6c56b0d",
+    "tests_commit": "caff1c4468b2b1c3f97ae0b6c5336ef72f540ba3",
+    "coordinator_commit": "e393cf5430aed505031ee04b8d784208f45a51c8",
+    "validation": "Pending exact-head Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity.",
+    "remaining": [
+      "task-action consent identity binding",
+      "journal-load failure UI",
+      "restore routingMode rollback",
+      "fresh independent review"
+    ]
   }
 }
