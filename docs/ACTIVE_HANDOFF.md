@@ -21,7 +21,7 @@
 2. Obtain an independent review of #326; do not self-approve or bypass review.
 3. Keep #329 and #328 draft until their remaining review/acceptance gates are met.
 4. Resume the application queue in dependency order: #210 parent review, #310/#316/#318 synchronization, #317 process-death evidence, #283 reconciliation, then production SMS per-provider privacy.
-5. Keep Dropbox handoff/control-center/roadmap/build-history synchronization explicitly tracked; last verified Dropbox revisions are recorded in `docs/agent-state.json` at 15:54 UTC, and no later Dropbox write is claimed here.
+5. Dropbox handoff/control-center/roadmap/build-history were updated and re-read successfully: revisions 259, 312, 239 and 229 respectively. These are verified Dropbox revisions; document path names retain their existing historical date strings.
 
 ---
 
