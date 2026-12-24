@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T17:20:00Z",
+  "updated_at_utc": "2026-12-24T17:40:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -855,35 +855,50 @@
     },
     {
       "branch": "agent/jarvis-gui-setup-repair-20261224",
-      "pr": null,
-      "head": "25898573e375b89d46c7b994feac9fc8e3e27914",
+      "pr": 331,
+      "head": "b4d10779a8c3f56e2cdda832678c884e7e0378ec",
       "base_sha": "72ab7567284d49b92abeca9f4668f6ac689d54dc",
       "ahead_behind": {
-        "ahead": 1,
+        "ahead": 2,
         "behind": 0
       },
-      "status": "exact_head_full_lite_ci_success_narrow_parent_contract_repair",
+      "status": "pr331_exact_head_android_ci_in_progress_docs_continuity_success_review_pending",
       "checks": [
         {
           "name": "Android Full/Lite tests, lint, R8, APK assembly, SBOM/OSV",
-          "status": "success",
-          "head_sha": "25898573e375b89d46c7b994feac9fc8e3e27914",
-          "run_id": "51629762330",
-          "job_id": "159585914324"
+          "status": "in_progress",
+          "head_sha": "b4d10779a8c3f56e2cdda832678c884e7e0378ec",
+          "run_id": "51636154335",
+          "job_id": "159607239766"
         },
         {
-          "name": "Local continuity and docs hygiene validators",
+          "name": "Docs hygiene",
           "status": "success",
-          "head_sha": "25898573e375b89d46c7b994feac9fc8e3e27914"
+          "head_sha": "b4d10779a8c3f56e2cdda832678c884e7e0378ec",
+          "run_id": "51636153377",
+          "job_id": "159607234618"
+        },
+        {
+          "name": "Agent continuity",
+          "status": "success",
+          "head_sha": "b4d10779a8c3f56e2cdda832678c884e7e0378ec",
+          "run_id": "51636153374",
+          "job_id": "159607234660"
+        },
+        {
+          "name": "Independent review",
+          "status": "pending",
+          "head_sha": "b4d10779a8c3f56e2cdda832678c884e7e0378ec"
         }
       ],
       "owner_gates": [
-        "Narrow repair branch only: do not merge to main or PR #283 without review and owner approval.",
-        "PR #283 still requires reconciliation with current parent #210 and fresh exact-head validation/review on the reconciled head.",
+        "PR #331 is draft and unmerged; independent review and owner approval remain mandatory.",
+        "PR #283 remains the parent GUI/A2A workstream; reconcile with its parent #210 before integration.",
+        "Full's model-weight downloader is present; a separate in-app agent-file downloader is not implemented.",
         "CI APKs are ephemeral-signed validation outputs, not owner-signed or device-accepted builds.",
-        "Preserve Build380/381 and owner authorization boundaries."
+        "Preserve Build380/381 and do not change main or bypass owner authorization."
       ],
-      "next": "Selectively port repair commit 25898573e (parent d09f44610 contract integration) into a PR #283 reconciliation branch after independent review; re-run exact-head Full/Lite and process-death checks on the reconciled head before any integration."
+      "next": "Poll exact-head Android run 51636154335; inspect final tests, lint, R8, APK/size/SBOM/OSV artifacts, then obtain independent review and reconcile PR #283 against parent #210."
     }
   ],
   "dropbox": {
@@ -2990,6 +3005,54 @@
       "started_at": "2026-12-24T16:58:41Z",
       "last_checked_at": "2026-12-24T17:16:23Z",
       "next_action": "Use exact-head success evidence for narrow repair 25898573e; revalidate after any reconciliation with PR #283 or parent #210."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51636154335",
+      "branch": "agent/jarvis-gui-setup-repair-20261224",
+      "head_sha": "b4d10779a8c3f56e2cdda832678c884e7e0378ec",
+      "pr": 331,
+      "workflow": "NOUS Android CI — committed source",
+      "job_ids": [
+        "159607239766"
+      ],
+      "status": "in_progress",
+      "conclusion": null,
+      "started_at": "2026-12-24T17:38:00Z",
+      "last_checked_at": "2026-12-24T17:40:00Z",
+      "next_action": "Poll exact-head Full/Lite tests, lint, R8, APK assembly, size and supply-chain evidence."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51636153377",
+      "branch": "agent/jarvis-gui-setup-repair-20261224",
+      "head_sha": "b4d10779a8c3f56e2cdda832678c884e7e0378ec",
+      "pr": 331,
+      "workflow": "Docs hygiene",
+      "job_ids": [
+        "159607234618"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-24T17:38:00Z",
+      "last_checked_at": "2026-12-24T17:40:00Z",
+      "next_action": "Exact-head Docs Hygiene passed."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51636153374",
+      "branch": "agent/jarvis-gui-setup-repair-20261224",
+      "head_sha": "b4d10779a8c3f56e2cdda832678c884e7e0378ec",
+      "pr": 331,
+      "workflow": "NOUS Agent Continuity Gate",
+      "job_ids": [
+        "159607234660"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-24T17:38:00Z",
+      "last_checked_at": "2026-12-24T17:40:00Z",
+      "next_action": "Exact-head Agent Continuity passed."
     }
   ],
   "deferred_workstreams": [
