@@ -1906,7 +1906,8 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                                     throw IllegalStateException("The key is Quest-only, but it does not allow a currently healthy free image model. No key was saved.")
                                 }
                                 policy.freeOnlyBlockReason(eligibleModels)?.let { throw IllegalStateException(it) }
-                                val updatedKeys = providerKeys + ("pollinations" to issuedKey)
+                                val existingVaultKeys = SecureKeyVault.loadProviderKeys(context, prefs)
+                                val updatedKeys = existingVaultKeys + ("pollinations" to issuedKey)
                                 SecureKeyVault.saveProviderKeys(context, prefs, updatedKeys)
                                 val persistedKeys = SecureKeyVault.loadProviderKeys(context, prefs)
                                 if (!SecureKeyVault.providerKeyMapsMatch(updatedKeys, persistedKeys)) {
