@@ -1,3 +1,13 @@
+# Engineering progress checkpoint — 2026-12-24T01:40:35.623Z
+
+**Shared-agent policy:** GPT-6 and Gemini are external co-developers of the NOUS Android application, not proposed runtime features. See [shared policy](SHARED_EXTERNAL_AGENT_ENGINEERING.md) and [assignment ledger](engineering-work-queue.json). PR #314 records the corrected collaboration model and is open for review.
+
+**GPT-6 application implementation:** PR #315 adds a generation guard to FreeAI provider authorization so a cancelled/older attempt cannot overwrite or clear a newer attempt's UI/job state. Branch `fix/freeai-auth-attempt-generation-20261224`, head `62d6ecf33a7ea7799dcfc805b4b1c2d4f20995fe`, stacked on PR #280 at `27ba37f497d421c52cd449508c1f90abc75b8c4f`. Three deterministic generation tests and an implementation note were added. Exact-head CI has not yet been observed; no test pass or APK is claimed.
+
+**Next:** inspect exact-head CI for #315; continue a separate non-overlapping app task while CI runs. Preserve #210 as integration parent, #310 as selected SMS child, #280 as selective reliability candidate, and #283 until it can be synchronized after its parent/child sequence.
+
+---
+
 # Current coordination correction — 2026-12-24T01:38:04.317Z
 
 **Owner clarification:** GPT-6 and Gemini are external coding agents jointly developing the NOUS Android application. The owner is not asking for a GPT/Gemini coordination feature inside the Android app. Both agents must contribute implementation, tests, fixes, commits, and documentation; neither is review-only. Use [SHARED_EXTERNAL_AGENT_ENGINEERING.md](SHARED_EXTERNAL_AGENT_ENGINEERING.md) and [engineering-work-queue.json](engineering-work-queue.json) as the operating policy and assignment ledger.
