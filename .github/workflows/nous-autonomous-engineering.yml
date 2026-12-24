@@ -123,6 +123,12 @@ jobs:
             Each cycle produces at most one code change set and one draft PR; investigation-only cycles produce a
             report artifact and no empty PR.
 
+            AUTONOMOUS PR BACKPRESSURE RULE: count open PRs whose head branch begins with "agents/gemini-cycle-".
+            If three or more are already open, do not create another source PR. Use the cycle to produce a ranked
+            status report identifying which existing agent PRs need CI repair, review, owner input, or integration.
+            Never merge or close those PRs to clear the limit. Resume new code submissions only after the open
+            autonomous-PR count falls below three.
+
             Preserve the working Build380 installation; never change installed-device state. Choose exactly one
             small, independently testable task with no unresolved owner decision. Record why higher-priority
             candidates were skipped (active owner, dependency, or owner decision) in the cycle report.
