@@ -66,6 +66,10 @@ class AutonomousEngineeringWorkflowTests(unittest.TestCase):
         self.assertIn('"$base_sha" != "$current_base"', SOURCE)
         self.assertIn("git diff --cached --check", SOURCE)
 
+    def test_agent_consumes_optional_development_manager_report(self):
+        self.assertIn("recovery-snapshot/nous-development-manager.json", SOURCE)
+        self.assertIn("recovery-snapshot/nous-development-manager.md", SOURCE)
+
     def test_worker_dispatches_exact_ref_validation_after_push(self):
         self.assertIn("workflow_dispatch", SOURCE)
         self.assertIn('gh workflow run build.yml --repo "$GH_REPO" --ref "$branch"', SOURCE)
