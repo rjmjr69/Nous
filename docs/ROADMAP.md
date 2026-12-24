@@ -1,3 +1,15 @@
+# Live verification checkpoint — 2026-12-24 16:14 UTC
+
+Main `8e5f8c990de392563c1bb99f6de516f4b7915c40`; governance PR #326 branch head `d88539bb5f6633ac687db0f7f222b48e464dd673`. Exact-head Docs Hygiene `51622274033` and Agent Continuity `51622274151` passed. PR #326 remains open and lacks independent approval; Master Directive is not yet on main.
+
+Dropbox Paper is synchronized and re-read: handoff revision 260, control center 313, roadmap 240, build history 230.
+
+Build378 / 1.10.324 / versionCode 378 remains the last verified integrated mainline APK pair. Build380 Full / 1.10.326 / versionCode 380 remains protected on the owner's device.
+
+Priority order: independent review/authorization for #326 and #210; finish #328 process-death/review and #329 review; synchronize dependent app branches; get #317 process-death evidence; fix #283's nine Full failures; complete route-aware SMS privacy only after router/MainActivity reconciliation. No merge, release or device acceptance is claimed.
+
+---
+
 # Current roadmap checkpoint — 2026-12-24 16:09 UTC
 
 **Main:** `8e5f8c990de392563c1bb99f6de516f4b7915c40`. **Governance PR #326 head before this checkpoint:** `75a43949c258fe423641f21e70266ecf14bbc5fb`. Master Directive is committed on the governance branch but remains absent from main until approved integration.
