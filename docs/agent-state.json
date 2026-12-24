@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T20:48:00Z",
+  "updated_at_utc": "2026-12-24T20:50:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -998,7 +998,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Finish A2A journal transaction serialization, clock rollback and cancellation-safe receipt/recovery fixes; resolve consent scoping and documentation accuracy. Then rerun Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity on exact head. Preserve #316/#318/#332 parent changes and Build380.",
+  "next_action": "Resolve A2A journal transaction races, clock rollback, cancellation-safe receipts and recovery guard ordering; finish consent scoping and journal-load UI error handling. Correct release/forensic documentation is recorded; release F1/F2/F3 remain unresolved. Then rerun Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity on exact head. Preserve #316/#318/#332 parent changes and Build380.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -4153,6 +4153,7 @@
     "code_commit": "50fa1dc9f07dbf15dda4c54eaac743cadec95016",
     "camera_hardening_commit": "09c4c6369ae0332f8a89e321988366639ed6afb6",
     "validation": "Pending on final synchronized head.",
-    "last_gui_followup_commit": "750a2ab90427f5083a516e9217e421c493c17dee"
+    "last_gui_followup_commit": "750a2ab90427f5083a516e9217e421c493c17dee",
+    "forensic_doc_correction_commit": "df8c7d6bc31e436bf51d4a5f371246c2554843d4"
   }
 }
