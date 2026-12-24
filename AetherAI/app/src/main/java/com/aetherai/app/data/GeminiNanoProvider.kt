@@ -1,0 +1,120 @@
+package com.aetherai.app.data
+
+import com.google.mlkit.genai.common.FeatureStatus
+import com.google.mlkit.genai.prompt.Generation
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.flow
+
+/**
+ * Keyless, system-managed Gemini Nano provider.
+ *
+ * Inference is delegated to Android AICore. NOUS never downloads or stores model weights,
+ * never asks the owner for an API key, and never sends prompts to a cloud endpoint through
+ * this provider. AICore availability is checked at request time because support and model
+ * readiness vary by device, OS build, account enrollment and system-service state.
+ */
+class GeminiNanoProvider : AiProvider {
+    override val id: String = "gemini_nano"
+    override val displayName: String = "Android On-Device AI (Gemini Nano)"
+    override val supportsImages: Boolean = false
+
+    override suspend fun generateReply(
+        history: List<ChatMessage>,
+        apiKey: String,
+        model: String,
+        options: ChatOptions
+    ): String {
+        var latest = ""
+        streamReply(history, apiKey, model, options).collect { latest = it }
+        return latest.ifBlank {
+            throw ProviderException(
+                providerId = id,
+                model = model,
+                kind = ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE,
+                message = "Android on-device AI returned an empty response."
+            )
+        }
+    }
+
+    override fun streamReply(
+        history: List<ChatMessage>,
+        apiKey: String,
+        model: String,
+        options: ChatOptions
+    ): Flow<String> = flow {
+        // The key parameter is intentionally ignored. This provider has no credential path.
+        val generativeModel = try {
+            Generation.getClient()
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            throw unavailable("Android AICore could not be initialized on this device.", error)
+        }
+
+        try {
+            val status = try {
+                generativeModel.checkStatus()
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                throw unavailable("Android AICore availability could not be checked.", error)
+            }
+
+            when (status) {
+                FeatureStatus.AVAILABLE -> Unit
+                FeatureStatus.DOWNLOADABLE -> throw ProviderException(
+                    providerId = id,
+                    model = model,
+                    kind = ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE,
+                    message = "Android on-device AI is supported but its system-managed model is not ready yet. Connect to Wi-Fi and finish the Android AICore model setup, then try again."
+                )
+                FeatureStatus.DOWNLOADING -> throw ProviderException(
+                    providerId = id,
+                    model = model,
+                    kind = ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE,
+                    message = "Android is still preparing its on-device AI model. Try again when setup finishes."
+                )
+                FeatureStatus.UNAVAILABLE -> throw ProviderException(
+                    providerId = id,
+                    model = model,
+                    kind = ProviderFailureKind.UNSUPPORTED_CAPABILITY,
+                    message = "This device does not currently expose a supported Gemini Nano model to Android apps."
+                )
+                else -> throw unavailable("Android AICore returned an unknown availability status.", IllegalStateException("Unknown FeatureStatus: $status"))
+            }
+
+            val request = GeminiNanoRequestPolicy.buildRequest(history, options.systemPrompt)
+            var accumulated = ""
+            try {
+                generativeModel.generateContentStream(request).collect { chunk ->
+                    val piece = chunk.candidates.firstOrNull()?.text.orEmpty()
+                    if (piece.isNotEmpty()) {
+                        accumulated += piece
+                        emit(accumulated)
+                    }
+                }
+            } catch (error: ProviderException) {
+                throw error
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                throw unavailable("Android on-device AI could not complete this request.", error)
+            }
+        } finally {
+            // ML Kit recommends closing the client when its request scope is finished.
+            generativeModel.close()
+        }
+    }
+
+    private fun unavailable(message: String, cause: Throwable): ProviderException =
+        ProviderException(
+            providerId = id,
+            model = "gemini-nano-system",
+            kind = ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE,
+            message = message,
+            cause = cause
+        )
+
+}

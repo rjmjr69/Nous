@@ -277,4 +277,56 @@ class ProviderRouteOptimizerTest {
         assertEquals("cerebras", ordered.first().providerId)
     }
 
+
+    @Test
+    fun freeOnlyDoesNotAssumeGroqPresetsAreFreeWithoutVerifiedAccountTier() {
+        val selected = ProviderRoute("groq", "unlisted-paid-model", isFreeTier = false)
+        val alternates = ProviderRouteOptimizer.buildFreeTierAlternates(
+            configuredRoutes = listOf(selected),
+            credentialedProviderIds = setOf("groq")
+        )
+
+        // A configured key proves authentication is possible, not that the account/model
+        // has a free billing entitlement. Groq is intentionally fail-closed until that
+        // entitlement can be verified from account-level metadata.
+        assertTrue(alternates.isEmpty())
+        val ordered = ProviderRouteOptimizer.buildOptimizedRouteList(
+            routes = listOf(selected) + alternates,
+            primaryProviderId = "groq",
+            telemetryByProvider = mapOf("groq" to RouteTelemetry(hasApiKey = true)),
+            options = ChatOptions(freeOnlyMode = true, allowPaidApi = false),
+            selectionMode = RouteSelectionMode.FREE_ONLY
+        )
+        assertTrue(ordered.isEmpty())
+    }
+
+    @Test
+    fun freeOnlyNeverBuildsFreeModelAlternatesWithoutOwnerConfiguredCredentials() {
+        val alternates = ProviderRouteOptimizer.buildFreeTierAlternates(
+            configuredRoutes = listOf(ProviderRoute("groq", "unlisted-paid-model", isFreeTier = false)),
+            credentialedProviderIds = emptySet()
+        )
+        assertTrue(alternates.isEmpty())
+    }
+
+
+    @Test
+    fun disabledAutomaticFallbackKeepsOnlySelectedProviderCandidates() {
+        val routes = listOf(
+            ProviderRoute("gemini", "gemini-3.5-flash", isFreeTier = true),
+            ProviderRoute("groq", "llama-3.3-70b-versatile", isFreeTier = true)
+        )
+        val selectedOnly = ProviderRouteOptimizer.applyFallbackPolicy(
+            routes = routes,
+            primaryProviderId = "gemini",
+            automaticFallback = false
+        )
+        assertEquals(listOf("gemini"), selectedOnly.map { it.providerId })
+        assertEquals(routes, ProviderRouteOptimizer.applyFallbackPolicy(
+            routes = routes,
+            primaryProviderId = "gemini",
+            automaticFallback = true
+        ))
+    }
+
 }
