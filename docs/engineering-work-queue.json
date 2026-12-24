@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T02:22:06Z",
+  "updated_at_utc": "2026-12-24T02:25:51Z",
   "repository": "rjmjr69/Nous",
   "purpose": "Canonical coordination ledger for external coding agents developing the NOUS Android project. GPT-6 and Gemini are co-developers; this is not an in-app NOUS feature.",
   "policy": "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
@@ -644,6 +644,45 @@
       ],
       "privacy": "Prompt/code context sent to Free.ai and model provider; prefer self-hosted free models; no secrets/private user data. Remote Control sends code/transcript to Free.ai relay.",
       "activation_criteria": "Read-only pilot, then one isolated test task, human-approved diff, local tests, separate trusted push, exact-head GitHub CI."
+    },
+    "freeai_mcp_pilot": {
+      "status": "RESEARCH_VALIDATED_OWNER_SETUP_PENDING",
+      "package": "freeai-mcp@0.1.0",
+      "repo": "cheaper-inference/freeai-mcp",
+      "license": "MIT",
+      "maturity": "1 star, 4 commits, no releases at audit",
+      "tools": [
+        "freeai_list_models",
+        "freeai_ask",
+        "freeai_review_code",
+        "freeai_write_tests",
+        "freeai_delegate_task",
+        "freeai_task_status",
+        "freeai_get_diff",
+        "freeai_cancel_task"
+      ],
+      "capabilities": "Delegated isolated public-repo sandbox edits; no local file reads, arbitrary shell, tests, preview, connectors or push.",
+      "limits": {
+        "concurrent_tasks_per_account": 2,
+        "max_model_steps": 12,
+        "worker_time_minutes": 8,
+        "max_file_bytes": 65536,
+        "max_diff_bytes": 96000,
+        "result_retention_hours": 24
+      },
+      "gemini_cli_config": "~/.gemini/settings.json; npx -y freeai-mcp@0.1.0; FREEAI_API_KEY env; trust:false; includeTools allowlist.",
+      "privacy": "FreeAI/model provider receives approved source/prompt; some free providers may train. No secrets or private user data.",
+      "activation_criteria": "Owner creates token privately; Gemini CLI connects; one bounded task returns diff with expected base SHA; human reviews; GitHub Actions Full/Lite validates."
+    },
+    "freeai_provider_audit": {
+      "app_base_url": "https://www.freeai.com/api/v1/chat/completions",
+      "base_url_matches_official_docs": true,
+      "device_auth_endpoints": [
+        "/api/cli/device",
+        "/api/cli/token"
+      ],
+      "public_documentation": "Not found in current public API quickstart/integration docs; official docs say CLI handles browser login but do not publish these endpoint details.",
+      "conclusion": "Do not assume base URL is wrong; gather sanitized HTTP status/error diagnostics. Never log device_code/access_token."
     }
   }
 }

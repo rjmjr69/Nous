@@ -348,3 +348,56 @@ Sources:
 - https://free.ai/code/cli/
 - https://github.com/muddyholdings/free-code
 - https://free.ai/privacy/
+
+
+## Recommended safe helper agent: official FreeAI MCP delegate
+
+Research update: 2026-12-23 21:25:51 -05:00 (2026-12-24T02:25:51Z).
+
+A more tightly bounded helper than a general terminal agent is the official FreeAI MCP server:
+- Source: https://github.com/cheaper-inference/freeai-mcp (MIT, package 0.1.0, about 1 star / 4 commits / no published releases at this audit).
+- Docs: https://www.freeai.com/mcp
+- FreeAI token: https://www.freeai.com/settings/api
+- Gemini CLI MCP configuration: https://google-gemini.github.io/gemini-cli/docs/tools/mcp-server.html
+
+It exposes eight tools: `freeai_list_models`, `freeai_ask`, `freeai_review_code`, `freeai_write_tests`, `freeai_delegate_task`, `freeai_task_status`, `freeai_get_diff`, `freeai_cancel_task`. The server does not read local files; the calling agent must explicitly submit the source. Its cloud delegate works on a public GitHub repo in an isolated sandbox. It can edit ordinary UTF-8 files but cannot run arbitrary shell commands, execute tests, preview, use other connectors, or push. Per account: two concurrent tasks, up to 12 model steps/eight minutes, 64 KiB per file, 96 KB maximum diff, results available 24 hours. The API token is used only by the MCP process; no token belongs in the repo or chat.
+
+### Gemini CLI setup
+
+1. Create a FreeAI token in FreeAI.com **Settings → API**. It is separate from the NOUS app's provider authorization. Never paste it into ChatGPT.
+2. In Cloud Shell, confirm Node.js 22.14 or newer and install/launch Gemini CLI as documented.
+3. Enter the token without echoing it:
+   ```bash
+   read -rs FREEAI_API_KEY
+   export FREEAI_API_KEY
+   ```
+4. Add the following user-scope MCP server entry to `~/.gemini/settings.json` (merge it with existing settings; do not overwrite them):
+   ```json
+   {
+     "mcpServers": {
+       "freeai": {
+         "command": "npx",
+         "args": ["-y", "freeai-mcp@0.1.0"],
+         "env": {"FREEAI_API_KEY": "$FREEAI_API_KEY"},
+         "trust": false,
+         "includeTools": [
+           "freeai_list_models", "freeai_ask", "freeai_review_code",
+           "freeai_write_tests", "freeai_delegate_task", "freeai_task_status",
+           "freeai_get_diff", "freeai_cancel_task"
+         ]
+       }
+     }
+   }
+   ```
+5. Restart Gemini CLI, run `gemini mcp list`, call `freeai_list_models`, then `freeai_ask` with a harmless "Reply only OK" test. Keep tool confirmation prompts enabled.
+6. Delegate at most two non-overlapping, bounded tasks to a new branch. Supply a fresh UUID as `request_id`; reuse the same UUID and exact arguments after a timeout to prevent duplicate submissions.
+7. Poll status until completed, fetch the diff, verify its `base_sha` equals the expected branch base, inspect every changed file, and apply only after review. The MCP worker cannot run Gradle; GitHub Actions must run Full/Lite tests and build the APK.
+
+Security / privacy:
+- The MCP server has no arbitrary shell, local file read, test runner, preview, GitHub push or connector capability. It only sends approved tool arguments to FreeAI.
+- FreeAI says the provider answering sees the prompt; some free providers may train on prompts. Do not submit secrets, signing material, user data or private account content.
+- The MCP package is new and low-adoption. Treat it as experimental, keep `trust:false`, and do not allow it to auto-apply patches.
+
+### Important distinction for the existing NOUS FreeAI connection
+
+The current NOUS `ProviderCatalog` endpoint `https://www.freeai.com/api/v1/chat/completions` matches FreeAI's current official API quickstart. The app's device-authorization paths `/api/cli/device` and `/api/cli/token` are not described in the public API quickstart/integration docs I found; the site says its CLI handles browser sign-in but does not publish those endpoint details. Therefore the app's browser-authorization failure is **not yet proven to be an incorrect API base URL**. Keep PR #316's attempt-generation fix, gather sanitized HTTP status/error diagnostics on the next test build, and do not log or expose device codes/access tokens. The official manual API-token path is a diagnostic fallback only if the owner chooses it; it does not replace the requested keyless setup goal.

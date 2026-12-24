@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T02:22:06Z",
+  "updated_at_utc": "2026-12-24T02:25:51Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -4244,6 +4244,30 @@
       ],
       "security": "Shell runs with host OS permissions; approval gate is not a sandbox. Prefer self-hosted free model; no secrets or private data.",
       "activation_criteria": "One isolated task with approved diff and exact-head CI."
+    },
+    "freeai_mcp_pilot": {
+      "status": "RESEARCH_VALIDATED_OWNER_SETUP_PENDING",
+      "package": "freeai-mcp@0.1.0",
+      "repo": "cheaper-inference/freeai-mcp",
+      "license": "MIT",
+      "maturity": "1 star, 4 commits, no releases at audit",
+      "concurrency": 2,
+      "max_steps": 12,
+      "worker_time_minutes": 8,
+      "max_file_bytes": 65536,
+      "max_diff_bytes": 96000,
+      "result_retention_hours": 24,
+      "no_shell": true,
+      "no_local_file_read": true,
+      "no_test_execution": true,
+      "no_push": true,
+      "gemini_cli_config": "user settings ~/.gemini/settings.json, npx -y freeai-mcp@0.1.0, trust=false, allowlist documented tools",
+      "activation": "Owner token/setup and one bounded pilot with base SHA validation and exact-head CI."
+    },
+    "freeai_provider_audit": {
+      "app_base_url_matches_official": true,
+      "device_auth_endpoints_publicly_documented": false,
+      "next_action": "Capture sanitized HTTP status/error from device flow on a test build; never log codes/tokens."
     }
   }
 }

@@ -1,3 +1,11 @@
+# FreeAI MCP parallel coding helper research — 2026-12-23 21:25:51 -05:00 (2026-12-24T02:25:51Z)
+
+The official FreeAI MCP server is a promising, safer second helper for Gemini CLI: it can run up to two isolated public-repository code tasks in parallel and return diffs, but it cannot read local files, run shell/tests, push, or publish. It is MIT licensed but new (package 0.1.0, 1 GitHub star, 4 commits, no releases), so pilot only. Connect via Gemini CLI MCP with `trust:false`, a documented tool allowlist and a FreeAI API token stored only in the shell environment. Verify returned base SHA, inspect diff and let GitHub Actions run tests. Full setup is in the research report.
+
+The NOUS app's FreeAI API base URL matches current official docs. The device-auth endpoints are not published in the public quickstart; do not assume the base URL is wrong. Capture sanitized HTTP status/error diagnostics on the next test build; never log device codes or access tokens.
+
+---
+
 # Free.ai free-code additional-agent research — 2026-12-23 21:22:06 -05:00 (2026-12-24T02:22:06Z)
 
 A third free coding agent was researched: Free.ai's `free-code` CLI (MIT), distinct from the `freeai.com` API provider inside NOUS. It advertises 6,000 free tokens/day anonymously or 30,000/day with a confirmed free account. It supports file editing with diffs, tests, web search with citations and phone Remote Control. However, the repo is very new (alpha 0.3.5, about 3 stars/30 commits, no releases), and its shell tool runs with host OS permissions; safe mode prompts are not a sandbox.

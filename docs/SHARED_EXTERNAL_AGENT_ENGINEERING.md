@@ -144,3 +144,12 @@ Official links:
 - Source (MIT): https://github.com/muddyholdings/free-code
 - Privacy: https://free.ai/privacy/
 - Free model list: https://free.ai/models/
+
+
+## 13. Safer second coding worker: official FreeAI MCP delegate
+
+The official `cheaper-inference/freeai-mcp` package is a promising, safer helper than a general local shell agent. It is MIT licensed and exposes eight tools for free model discovery, ask, code review, test generation, isolated cloud task delegation, status, diff retrieval and cancellation. It never reads local files; the calling agent chooses and submits source text. Its delegated sandbox can edit ordinary UTF-8 files in a public GitHub repo, but has no arbitrary shell, test execution, preview, connector or push access. It can run two tasks concurrently per account, up to 12 model steps / eight minutes, with 64 KiB per file, 96 KB diff and 24-hour result retention.
+
+Use this only as an experimental helper (package 0.1.0, repository 1 star / 4 commits / no releases). Connect it to Gemini CLI over MCP with tool confirmations enabled (`trust:false`) and an allowlist of the eight documented tools. Use a FreeAI API token from Settings → API, kept in the user's shell environment and never committed. The API provider may process prompts and source; some model providers may train. Send only public NOUS code, no secrets or private user data. Always compare the returned base SHA, inspect the diff, and run tests separately in GitHub Actions.
+
+This is distinct from the `free.ai` `free-code` CLI and distinct from the NOUS app's FreeAI device-auth flow. It is not yet active; owner token/setup and a bounded pilot are pending.
