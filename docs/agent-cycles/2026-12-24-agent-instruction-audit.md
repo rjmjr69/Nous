@@ -5,7 +5,7 @@
 **Implementation branch:** `docs/nous-master-directive-20261224`, stacked PR #325 → PR #320 → PR #210.
 **Initial reviewed head:** `c9a1720ac5d5831db2227d7e9fedf66f9809be4c`.
 **Current implementation head at time of this record:** `e155e9398191338d490cf82bccc4db055a8960cf`.
-**Status:** Findings implemented in documentation; exact-head automated validation and independent review pending.
+**Status:** Findings implemented in documentation; Docs Hygiene and Agent Continuity passed on exact head `3642e94bdd25b7f11e6146d8f613bf83d3cd9479`; independent review remains pending.
 
 ## Executive result
 
@@ -63,7 +63,8 @@ No private chain-of-thought is requested or stored. Agents report concise decisi
 - All edits are documentation/governance only.
 - No Android source, APK, Build380 installation, signing material, secrets, repository settings, branch protection or production release was changed.
 - Source-level changes are committed to the PR #325 branch.
-- Exact-head Docs Hygiene and Agent Continuity workflow results must be inspected after the final commit. A successful workflow on an earlier SHA does not validate this head.
+- Docs Hygiene run `51547193092` and Agent Continuity run `51547193081` both completed SUCCESS on exact SHA `3642e94bdd25b7f11e6146d8f613bf83d3cd9479`.
+- Any subsequent commit changes the required validation SHA; query the live PR head and require fresh exact-head checks before integration.
 - PR #325 remains a draft and unmerged. It is stacked on PR #320, which targets PR #210. The dependency chain must be reconciled in order.
 - Repository rules do not automatically rewrite every external agent's private persistent prompt or platform settings. Each participating agent must load these GitHub instructions in its own setup/workflow; verify actual adoption rather than assuming it.
 
