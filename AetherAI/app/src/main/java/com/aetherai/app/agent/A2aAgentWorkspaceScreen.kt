@@ -82,6 +82,7 @@ fun A2aAgentWorkspaceScreen(
     var error by remember { mutableStateOf<String?>(null) }
     var entries by remember { mutableStateOf(emptyList<A2aRemoteTaskJournalEntry>()) }
     var journalLoadFailed by remember { mutableStateOf(false) }
+    var journalLoadError by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(ownerUnlocked, guestMode) {
         if (ownerUnlocked && !guestMode) {
@@ -92,17 +93,19 @@ fun A2aAgentWorkspaceScreen(
             entries = try {
                 withContext(Dispatchers.IO) { onListTasks() }.also {
                     journalLoadFailed = false
+                    journalLoadError = null
                 }
             } catch (failure: CancellationException) {
                 throw failure
             } catch (failure: Exception) {
                 journalLoadFailed = true
-                error = failure.message ?: "Remote task history could not be loaded. Existing records have not been assumed empty."
+                journalLoadError = failure.message ?: "Remote task history could not be loaded. Existing records have not been assumed empty."
                 emptyList()
             }
         } else {
             entries = emptyList()
             journalLoadFailed = false
+            journalLoadError = null
             profile = null
             paired = false
             taskText = ""
@@ -385,7 +388,7 @@ fun A2aAgentWorkspaceScreen(
                     )
                     if (journalLoadFailed) {
                         Text(
-                            "Remote task history could not be loaded. Existing records may still be present; NOUS is not treating this storage failure as an empty journal.",
+                            journalLoadError ?: "Remote task history could not be loaded. Existing records may still be present; NOUS is not treating this storage failure as an empty journal.",
                             color = colors.error,
                             style = MaterialTheme.typography.bodySmall
                         )
@@ -402,8 +405,15 @@ fun A2aAgentWorkspaceScreen(
                                 val matchingAgent = profile?.let {
                                     entry.cardFingerprint == it.cardSha256 && entry.endpointOrigin == originOf(it.selectedInterface.url)
                                 } == true
+                                if (entry.state == A2aRemoteJournalState.IDENTITY_AMBIGUOUS) {
+                                    Text(
+                                        "This agent reused a task ID. NOUS disabled status and cancellation controls because it cannot safely tell which remote task this record represents. Reconcile with the agent provider.",
+                                        color = colors.error,
+                                        style = MaterialTheme.typography.bodySmall
+                                    )
+                                }
                                 if (matchingAgent && paired && !remoteId.isNullOrBlank() &&
-                                    entry.state !in setOf(A2aRemoteJournalState.COMPLETED, A2aRemoteJournalState.CANCELED, A2aRemoteJournalState.FAILED)
+                                    entry.state !in setOf(A2aRemoteJournalState.COMPLETED, A2aRemoteJournalState.CANCELED, A2aRemoteJournalState.FAILED, A2aRemoteJournalState.IDENTITY_AMBIGUOUS)
                                 ) {
                                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -419,6 +429,7 @@ fun A2aAgentWorkspaceScreen(
                                             val agent = profile ?: return@TextButton
                                             taskActionConsent = false
                                             scope.launch {
+                                                error = null
                                                 busy = true
                                                 try {
                                                     onRefresh(agent, remoteId.orEmpty(), true)
@@ -441,6 +452,7 @@ fun A2aAgentWorkspaceScreen(
                                             val agent = profile ?: return@TextButton
                                             taskActionConsent = false
                                             scope.launch {
+                                                error = null
                                                 busy = true
                                                 try {
                                                     onCancel(agent, remoteId.orEmpty(), true)
