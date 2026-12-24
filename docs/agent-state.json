@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T22:22:00Z",
+  "updated_at_utc": "2026-12-24T20:40:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -935,7 +935,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Parent #210 now includes dynamic process-death package detection and iterative diagnostic credential redaction with long-quoted authorization tests. Trigger exact-head Full/Lite and process-death after the ledger checkpoint. In parallel finish #283 GUI gates, #280 review and #306 parser review. Do not merge #307 or divergent branches wholesale.",
+  "next_action": "Reconcile PR #310 with current #210 parent; preserve #316, #318 and #332. SMS generic-context automatic body collection was removed in commit 6765d95ac0540e4a65e03c06070dae7e2c8a3390; retain per-provider-attempt privacy from #332 and do not port PR #327 shared-history filtering. Then run exact-head Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity; independent privacy review and Galaxy S23 acceptance remain pending.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -4037,5 +4037,17 @@
     "artifact_class": "DEBUG_TEST_ONLY",
     "release_signed": false,
     "attestation_status": "DEFERRED_UNTIL_RELEASE"
+  },
+  "latest_sms_privacy_repair": {
+    "date": "2026-12-24",
+    "branch": "fix/sms-owner-safe-dispatch-20261223",
+    "code_commit": "6765d95ac0540e4a65e03c06070dae7e2c8a3390",
+    "parent_pr": 310,
+    "recipient_fallback_child_merged_pr": 317,
+    "recipient_fallback_merge_commit": "356cf1655097ad97c65eca56fc23054db2147e8f",
+    "change": "Removed automatic SMS/notification message-body collection from generic device context; retained #332 per-provider-attempt history privacy; deliberately excluded #327 shared-history filter.",
+    "validation": "Pending exact-head Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity after branch synchronization.",
+    "main_changed": false,
+    "build380_changed": false
   }
 }
