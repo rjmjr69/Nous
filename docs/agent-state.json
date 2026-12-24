@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T22:22:00Z",
+  "updated_at_utc": "2026-12-24T02:04:22Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -935,7 +935,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Parent #210 now includes dynamic process-death package detection and iterative diagnostic credential redaction with long-quoted authorization tests. Trigger exact-head Full/Lite and process-death after the ledger checkpoint. In parallel finish #283 GUI gates, #280 review and #306 parser review. Do not merge #307 or divergent branches wholesale.",
+  "next_action": "Parent #210 is synchronized to current main. Complete exact-head Android Full/Lite and process-death checks; continue GPT-6 child fixes #316/#317/#318; use Cloud Shell to get a real Gemini commit on #306; set up Project V2 via owner UI.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -1072,7 +1072,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Keep #210 as integration parent. Finish exact-head CI/process-death after ledger repair. Reconcile #283's 36-commit divergence carefully; do not wholesale merge. #280 is green but requires independent review and selective integration. Preserve Build380/381.",
+  "next": "Parent #210 is synchronized to current main. Complete exact-head Android Full/Lite and process-death checks; continue GPT-6 child fixes #316/#317/#318; use Cloud Shell to get a real Gemini commit on #306; set up Project V2 via owner UI.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -3109,6 +3109,11 @@
       "205": {
         "resolved": 3,
         "unresolved": 0
+      },
+      "210": {
+        "total": 23,
+        "resolved": 23,
+        "unresolved": 0
       }
     },
     "latest_review_state_by_pr": {
@@ -3118,7 +3123,8 @@
       "201": "COMMENTED",
       "203": "COMMENTED_ALL_CURRENT_THREADS_RESOLVED",
       "204": "PENDING_FRESH_REVIEW",
-      "205": "COMMENTED_ALL_CURRENT_THREADS_RESOLVED"
+      "205": "COMMENTED_ALL_CURRENT_THREADS_RESOLVED",
+      "210": "COMMENTED_ALL_23_THREADS_RESOLVED"
     },
     "approvals_by_pr": {
       "195": 0,
@@ -3127,7 +3133,8 @@
       "201": 0,
       "203": 0,
       "204": 0,
-      "205": 0
+      "205": 0,
+      "210": 0
     },
     "changes_requested_by_pr": {
       "195": 0,
@@ -3136,10 +3143,11 @@
       "201": 0,
       "203": 0,
       "204": 0,
-      "205": 0
+      "205": 0,
+      "210": 0
     },
     "branch_protection_read": "403 resource not accessible by integration; verify approval requirement in GitHub settings",
-    "interpretation": "PR199 has 17/17 and PR203 9/9 inline threads resolved; PR205 has 3/3 resolved; PR204 has no current review evidence. Resolved comments are not approvals. Both active candidates require fresh independent review and an authorized approval. Branch-protection API read returned 403.",
+    "interpretation": "PR199 has 17/17 and PR203 9/9 inline threads resolved; PR205 has 3/3 resolved; PR204 has no current review evidence. Resolved comments are not approvals. Both active candidates require fresh independent review and an authorized approval. Branch-protection API read returned 403. PR #210: 23 total review threads, all 23 resolved, 0 unresolved; three submitted reviews are COMMENTED by CodeRabbit, no APPROVED review. PR #210 has 23 total review threads, all 23 resolved (0 unresolved); three submitted reviews are COMMENTED and no APPROVED review exists.",
     "latest_review_state": "COMMENTED/REVIEW_IN_PROGRESS",
     "approvals_current_candidates": 0
   },
@@ -3472,21 +3480,23 @@
     "adoption": "Research/adapt patterns only; no third-party agent runtime dependency approved."
   },
   "latest_pr210_validation": {
-    "head_sha": "09c080aea67ea1e99583a69de0a1eb504e3c67a0",
-    "android_ci_run": "51424394563",
-    "process_death_run": "51424394696",
-    "docs_hygiene_run": "51424394561",
-    "continuity_run": "51424394573",
-    "release_validation_run": "51424394542",
+    "head_sha": "bf58ac5eff380c2da5412e2352d3ba150400f8b5",
+    "android_ci_run": "51487721644",
+    "process_death_run": "51487721660",
+    "docs_hygiene_run": "51487721657",
+    "continuity_run": "51487721714",
+    "release_validation_run": "51487721641",
     "android_status": "in_progress",
-    "process_death_status": "success",
+    "process_death_status": "in_progress",
     "docs_hygiene_status": "success",
     "continuity_status": "success",
     "release_validation_status": "success",
     "current_head_apk_artifact": null,
     "diagnostics_artifact": null,
-    "review_comment_id": "7977208797",
-    "review_findings": "Prior review was on older heads; fresh read-only review of current 09c080 required after current exact-head gates."
+    "review_threads_total": 23,
+    "review_threads_resolved": 23,
+    "review_threads_unresolved": 0,
+    "approved_reviews": 0
   },
   "next_actions": [
     "Add missing Compose animateFloat extension import in CustomBrandGraphics.kt; rerun exact-head Full/Lite and process-death/no-replay.",
@@ -3842,7 +3852,7 @@
       "status": "committed_resync_child_and_validate"
     }
   },
-  "latest_observed_main_sha": "40a2357c6f42c8086c9c8392bc7f5205c3eccd35",
+  "latest_observed_main_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
   "handset_compatibility_research": {
     "document": "docs/HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md",
     "decision": "Lite is the lean model-independent default; Full is optional enhanced local-inference edition with separately downloaded models; no large model bundled.",
@@ -3860,15 +3870,21 @@
   },
   "parent_integration_checkpoint": {
     "pr": 210,
-    "head": "db800de067c2780aba269f62aed76cf743331ddf",
-    "base": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
-    "status": "CI_GREEN_INDEPENDENT_REVIEW_AND_SIGNING_CONTINUITY_PENDING",
-    "android_run": "50910356511",
-    "process_death_run": "50910356546",
-    "docs_run": "50910362618",
-    "continuity_run": "50910356638",
-    "owner_tested_build380_signing_mismatch": true,
-    "next_action": "Continue selective child integration mapping and conflict review while PR280/283 validation runs. Obtain independent human review and approval. Resolve signing continuity without overwriting owner-tested Build380. No merge or main changes."
+    "head": "bf58ac5eff380c2da5412e2352d3ba150400f8b5",
+    "base": "8e5f8c990de392563c1bb89515502a6fa19c1250c",
+    "status": "PARENT_SYNCHRONIZED_FRESH_CI_RUNNING",
+    "android_run": "51487721644",
+    "process_death_run": "51487721660",
+    "docs_run": "51487721657",
+    "continuity_run": "51487721714",
+    "release_run": "51487721641",
+    "tree_sha": "2a872445210b7c43726e43a0be0137ac00f9b769",
+    "behind": 0,
+    "review_threads_total": 23,
+    "review_threads_resolved": 23,
+    "review_threads_unresolved": 0,
+    "approved_reviews": 0,
+    "next_action": "Complete exact-head CI and obtain fresh independent review; no merge to main without owner authorization."
   },
   "child_branch_status": {
     "pr280": {
@@ -3938,17 +3954,22 @@
   },
   "parent_integration": {
     "pr": 210,
-    "head": "09c080aea67ea1e99583a69de0a1eb504e3c67a0",
-    "base": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
-    "ahead": 601,
+    "head": "bf58ac5eff380c2da5412e2352d3ba150400f8b5",
+    "base": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
+    "ahead": 664,
     "behind": 0,
-    "status": "process_death_docs_continuity_release_passed_android_running",
-    "android_run": "51424394563",
-    "process_death_run": "51424394696",
-    "docs_run": "51424394561",
-    "continuity_run": "51424394573",
-    "release_run": "51424394542",
-    "next": "Finish Android CI and fresh independent review; selectively integrate validated #280/#283/#306 changes."
+    "status": "SYNCED_VALIDATION_RUNNING",
+    "android_run": "51487721644",
+    "process_death_run": "51487721660",
+    "docs_run": "51487721657",
+    "continuity_run": "51487721714",
+    "release_run": "51487721641",
+    "review_threads_total": 23,
+    "resolved": 23,
+    "unresolved": 0,
+    "approvals": 0,
+    "mergeable": true,
+    "next": "Complete exact-head Android Full/Lite and process-death checks; obtain fresh independent review/approval before any main merge."
   },
   "parser": {
     "pr": 306,
@@ -4037,5 +4058,103 @@
     "artifact_class": "DEBUG_TEST_ONLY",
     "release_signed": false,
     "attestation_status": "DEFERRED_UNTIL_RELEASE"
+  },
+  "shared_external_agent_engineering": {
+    "research_report": "docs/EXTERNAL_CODING_AGENT_FLEET_RESEARCH_2026-12-23.md",
+    "policy": "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
+    "queue": "docs/engineering-work-queue.json",
+    "coordination_branch": "docs/external-agent-fleet-20261223",
+    "coordination_pr": "PENDING",
+    "owner_direction": "GPT-6 and Gemini are balanced external co-developers of the NOUS Android application; both implement code, tests, repairs and docs. This is not an in-app agent-orchestration feature.",
+    "gemini_live_status": {
+      "parser_pr": 306,
+      "branch": "androidharness-evaluation",
+      "head_sha": "6be344973010ea078d5271c906612eaff288ccfb",
+      "status": "ASSIGNED_NOT_STARTED_NO_GEMINI_COMMIT_OBSERVED",
+      "evidence": {
+        "latest_12_commit_authors": "rjmjr69",
+        "android_ci": "51476987569 FAILED",
+        "compile_error": "WebSearchHelper.kt:555 unresolved reference MAX_HTML_INPUT_CHARS",
+        "docs": "51476987628 SUCCESS",
+        "continuity": "51476987566 SUCCESS"
+      }
+    },
+    "worker_pr312": {
+      "head_sha": "bd4b8753257fb914644617264e3f02c78c9b3d4b",
+      "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+      "ahead": 60,
+      "behind": 4,
+      "status": "CI_PASSED_NOT_ENABLED_ON_MAIN_NO_GEMINI_CYCLE_OBSERVED",
+      "checks": {
+        "android": "51480869492 SUCCESS",
+        "docs": "51480869471 SUCCESS",
+        "continuity": "51480869484 SUCCESS"
+      },
+      "workflow_on_main": false,
+      "api_key_presence": "UNVERIFIED",
+      "billing_state": "UNVERIFIED"
+    },
+    "publisher_pr313": {
+      "head_sha": "9bc01556cd2586dabf539f3c4e333399f1efe1c5",
+      "status": "DRAFT_DOCS_ONLY_VALIDATION",
+      "docs": "51482934737 SUCCESS",
+      "android_ci": "NOT_OBSERVED",
+      "independent_review": "NOT_OBSERVED"
+    },
+    "project_v2": {
+      "name": "NOUS Engineering Agent Fleet",
+      "status": "OWNER_UI_CREATION_PENDING",
+      "setup_report": "docs/EXTERNAL_CODING_AGENT_FLEET_RESEARCH_2026-12-23.md"
+    },
+    "parent_pr210": {
+      "head_sha": "bf58ac5eff380c2da5412e2352d3ba150400f8b5",
+      "base_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
+      "ahead": 664,
+      "behind": 0,
+      "mergeable": true,
+      "review_threads_total": 23,
+      "review_threads_resolved": 23,
+      "review_threads_unresolved": 0,
+      "approved_reviews": 0,
+      "checks": {
+        "android": "51487721644 IN_PROGRESS",
+        "process_death": "51487721660 IN_PROGRESS",
+        "docs": "51487721657 SUCCESS",
+        "continuity": "51487721714 SUCCESS",
+        "release": "51487721641 SUCCESS"
+      }
+    },
+    "child_prs": {
+      "310": {
+        "head": "4a803cf1bdcb2651cacb5bb100fa7385678e6d35",
+        "base": "bf58ac5eff380c2da5412e2352d3ba150400f8b5",
+        "android": "51487764147 IN_PROGRESS",
+        "process_death": "51487764193 IN_PROGRESS",
+        "docs": "51487764230 SUCCESS"
+      },
+      "316": {
+        "head": "3c19c34fe63a68447ed08d3a04cac05502b3e5ed",
+        "base": "bf58ac5eff380c2da5412e2352d3ba150400f8b5",
+        "android": "51487774437 IN_PROGRESS",
+        "process_death": "51487774373 IN_PROGRESS",
+        "docs": "51487774356 SUCCESS",
+        "continuity": "51487774381 SUCCESS"
+      },
+      "317": {
+        "head": "91b622fbe60cc2c988aa2fb42245d0de3192550b",
+        "base": "4a803cf1bdcb2651cacb5bb100fa7385678e6d35",
+        "android": "NOT_OBSERVED_ON_MERGE_ONLY_HEAD",
+        "docs": "51487814701 SUCCESS",
+        "continuity": "51487814814 IN_PROGRESS"
+      },
+      "318": {
+        "head": "0a94eae3815689e72ef7ab473fec9d315cd09336",
+        "base": "bf58ac5eff380c2da5412e2352d3ba150400f8b5",
+        "android": "51487789314 QUEUED",
+        "process_death": "51487789288 IN_PROGRESS",
+        "docs": "51487789245 SUCCESS",
+        "continuity": "51487789215 SUCCESS"
+      }
+    }
   }
 }

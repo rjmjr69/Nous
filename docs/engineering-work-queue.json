@@ -1,0 +1,451 @@
+{
+  "schema_version": 1,
+  "updated_at_utc": "2026-12-24T02:04:22Z",
+  "repository": "rjmjr69/Nous",
+  "purpose": "Canonical coordination ledger for external coding agents developing the NOUS Android project. GPT-6 and Gemini are co-developers; this is not an in-app NOUS feature.",
+  "policy": "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
+  "rules": [
+    "Both GPT-6 and Gemini implement, test, commit, document, and review; neither is review-only.",
+    "Verify live GitHub state before claiming work. Do not trust stale ledger data.",
+    "One accountable owner per bounded scope; coordinate shared/tightly coupled changes explicitly.",
+    "When blocked or waiting on CI, take another independent eligible task.",
+    "Never overwrite or discard another agent's work.",
+    "Owner authorization remains required for privileged/destructive/release actions."
+  ],
+  "assignments": [
+    {
+      "id": "coord-001",
+      "objective": "Establish shared external-agent engineering policy and canonical work queue",
+      "agent": "GPT-6",
+      "branch": "docs/external-agent-fleet-20261223",
+      "status": "RESEARCH_COMPLETE_PR320_PENDING_VALIDATION",
+      "scope": [
+        "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
+        "docs/engineering-work-queue.json",
+        "AGENTS.md",
+        "docs/CHATGPT_PROJECT_INSTRUCTIONS.md",
+        "docs/ACTIVE_HANDOFF.md",
+        "docs/agent-state.json"
+      ],
+      "acceptance": [
+        "Policy explicitly states GPT-6 and Gemini are co-developers of the Android app",
+        "Clarifies this is not an in-app feature",
+        "Both agent instruction entrypoints link to policy and ledger",
+        "Handoff and state ledger record correction and live checkpoint"
+      ],
+      "next_action": "Validate exact PR #320 head and wait for parent #210 exact-head checks before integration.",
+      "evidence": [
+        "PR #319 exact head a5f4b4640ccc274c01ef75f6421871d794c03066: Docs hygiene 51486368935 SUCCESS; Agent Continuity 51486368931 SUCCESS.",
+        "This ledger checkpoint will create a new documentation head; validate that new head before treating the PR as fully validated.",
+        "Added docs/EXTERNAL_CODING_AGENT_FLEET_RESEARCH_2026-12-23.md; this checkpoint follows parent c344c59701a5e7d49daf56f1d2ed7bea5a76670c and requires fresh Docs hygiene/Agent Continuity on its resulting head.",
+        "Policy/research/queue now ported onto current PR #210 branch so the updated AGENTS, handoff and agent-state do not overwrite newer integration records on main."
+      ],
+      "pr": 320,
+      "base_pr": 210,
+      "base_sha": "bf58ac5eff380c2da5412e2352d3ba150400f8b5",
+      "head_sha": "PENDING_COMMIT"
+    },
+    {
+      "id": "app-active-210",
+      "objective": "Build380/keyless-first core assistant and Adaptive Flow GUI integration",
+      "agent": "Gemini/other existing PR owner - verify live",
+      "pr": 210,
+      "branch": "feature/unified-capability-catalog-20261216",
+      "status": "EXISTING_ACTIVE_PR",
+      "scope": [
+        "Existing PR #210 changed files only"
+      ],
+      "next_action": "Inspect latest head, exact checks and review state before assigning overlapping source work."
+    },
+    {
+      "id": "app-active-283",
+      "objective": "Connected agents UI and Full/Lite first-run setup integration",
+      "agent": "Existing PR owner - verify live",
+      "pr": 283,
+      "branch": "feature/jarvis-connected-agent-ui-20261221",
+      "status": "EXISTING_ACTIVE_PR_WITH_RECORDED_TEST_FAILURES",
+      "scope": [
+        "Existing PR #283 changed files only until reconciled"
+      ],
+      "next_action": "Reconcile with #210 parent, diagnose recorded exact-head test failures and avoid duplicating its changes."
+    },
+    {
+      "id": "app-active-310",
+      "objective": "Permission-safe SMS owner-confirmed dispatch",
+      "agent": "Existing PR owner - verify live",
+      "pr": 310,
+      "branch": "fix/sms-owner-safe-dispatch-20261223",
+      "status": "EXISTING_ACTIVE_PR",
+      "scope": [
+        "Existing PR #310 changed files only"
+      ],
+      "next_action": "Verify parent synchronization and exact-head checks; do not duplicate SMS work."
+    },
+    {
+      "id": "automation-312",
+      "objective": "Bounded external Gemini engineering worker",
+      "agent": "Gemini implementation; GPT-6 contributes independent app code and hardening",
+      "pr": 312,
+      "branch": "automation/gemini-background-worker-20261223",
+      "status": "CI_PASSED_NOT_ENABLED_ON_MAIN_NO_GEMINI_CYCLE_OBSERVED",
+      "scope": [
+        "CI workflow and worker documentation"
+      ],
+      "next_action": "Reconcile worker with current main, obtain independent security review, confirm key and billing state, then owner-approved enablement.",
+      "evidence": [
+        "PR #312 head bd4b8753257fb914644617264e3f02c78c9b3d4b: Android CI 51480869492 SUCCESS; Docs 51480869471 SUCCESS; Agent Continuity 51480869484 SUCCESS.",
+        "These are PR validation runs, not an autonomous Gemini worker execution. The worker workflow path is absent from main.",
+        "Branch is 60 commits ahead and 4 behind main; PR remains Draft.",
+        "GEMINI_API_KEY presence and Google billing state are UNVERIFIED; no secret values were accessed."
+      ]
+    },
+    {
+      "id": "automation-313",
+      "objective": "Reject symlinks and non-regular files in trusted publisher",
+      "agent": "GPT-6",
+      "pr": 313,
+      "branch": "security/gemini-publisher-filetype-guard-20261224",
+      "status": "DRAFT_PUBLISHER_GUARD_DOCS_ONLY_CI",
+      "scope": [
+        ".github/workflows/nous-autonomous-engineering.yml",
+        "ci/test_nous_autonomous_engineering_workflow.py",
+        "docs/AUTONOMOUS_ENGINEERING_WORKER.md"
+      ],
+      "next_action": "Security-review publisher file-type guard and validate stacked branch before integrating with #312.",
+      "evidence": [
+        "PR #313 head 9bc01556cd2586dabf539f3c4e333399f1efe1c5: Docs hygiene 51482934737 SUCCESS; no exact-head Android CI or independent review observed."
+      ]
+    },
+    {
+      "id": "app-freeai-generation-001",
+      "objective": "Prevent stale/cancelled FreeAI device-authorization attempt from mutating newer attempt state",
+      "agent": "GPT-6",
+      "pr": 316,
+      "branch": "fix/freeai-auth-attempt-generation-build395-20261224",
+      "base_pr": 210,
+      "base_sha": "bf58ac5eff380c2da5412e2352d3ba150400f8b5",
+      "head_sha": "3c19c34fe63a68447ed08d3a04cac05502b3e5ed",
+      "scope": [
+        "AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt",
+        "AetherAI/app/src/main/java/com/aetherai/app/data/AuthorizationAttemptGeneration.kt",
+        "AetherAI/app/src/test/java/com/aetherai/app/data/AuthorizationAttemptGenerationTest.kt",
+        "docs/agent-cycles/2026-12-24-freeai-attempt-generation.md"
+      ],
+      "status": "IN_PROGRESS_EXACT_HEAD_VALIDATION",
+      "acceptance": [
+        "Generation IDs invalidate prior attempts on replacement, cancellation and surface disposal",
+        "Stale attempts cannot publish credentials or mutate UI/job state",
+        "Regression tests cover replacement, cancellation and stale IDs",
+        "Exact-head Full/Lite CI and independent review pass"
+      ],
+      "evidence": [
+        "PR https://github.com/rjmjr69/Nous/pull/316",
+        "Exact source/test/doc head 798f9fb1d34950831a7cdf9d4e1c02c37df24a80",
+        "Docs hygiene 51484740268 passed; Agent Continuity 51484740208 passed; Android CI 51484740193 and process-death 51484740197 in progress.",
+        "Superseded stacked PR #315 was closed without deleting its branch; #316 is the correct integration-parent child.",
+        "Current exact-head workflow status: Android CI 51484740193 IN_PROGRESS; process-death 51484740197 IN_PROGRESS; Docs 51484740268 SUCCESS; Continuity 51484740208 SUCCESS.",
+        "Process-death run 51484740197 SUCCESS; Docs 51484740268 SUCCESS; Continuity 51484740208 SUCCESS; Android CI 51484740193 still IN_PROGRESS.",
+        "Latest check: Android CI 51484740193 IN_PROGRESS; process-death 51484740197 SUCCESS; Docs 51484740268 SUCCESS; Continuity 51484740208 SUCCESS.",
+        "Parent synchronized. New head 3c19c34fe63a68447ed08d3a04cac05502b3e5ed; Android CI 51487774437 IN_PROGRESS; process-death 51487774373 IN_PROGRESS; Docs 51487774356 SUCCESS; Continuity 51487774381 SUCCESS."
+      ],
+      "next_action": "Inspect Android Full/Lite and process-death results; repair failures and obtain independent review."
+    },
+    {
+      "id": "parser-gemini-001",
+      "objective": "Fix parser-branch unresolved constant compile regression and add bounded extraction regression coverage",
+      "agent": "Gemini",
+      "pr": 306,
+      "branch": "androidharness-evaluation",
+      "head_sha": "6be344973010ea078d5271c906612eaff288ccfb",
+      "scope": [
+        "AetherAI/app/src/main/java/com/aetherai/app/data/WebSearchHelper.kt",
+        "AetherAI/app/src/test/java/com/aetherai/app/WebSearchHelperTest.kt",
+        "Parser workstream documentation"
+      ],
+      "status": "ASSIGNED_NOT_STARTED_VERIFIED",
+      "evidence": [
+        "PR #306 branch androidharness-evaluation head 6be344973010ea078d5271c906612eaff288ccfb; latest 12 commits by rjmjr69; no Gemini claim/commit observed.",
+        "Exact-head Android CI 51476987569 FAILED: unresolved MAX_HTML_INPUT_CHARS in WebSearchHelper.kt:555; Docs 51476987628 and Continuity 51476987566 SUCCESS."
+      ],
+      "collision_boundary": [
+        "Do not edit MainActivity.kt or provider authorization work in PR #316.",
+        "Do not merge/rebase the divergent parser branch wholesale; retain selective-port sequence into #210."
+      ],
+      "acceptance": [
+        "No unresolved MAX_HTML_INPUT_CHARS reference remains",
+        "Focused regression test verifies bounded result-link extraction",
+        "Full/Lite exact-head Android CI passes",
+        "Docs hygiene and Agent Continuity pass",
+        "Parser docs and ledger updated with exact SHA/run IDs"
+      ],
+      "next_action": "Run Gemini CLI interactively in Cloud Shell against the already-assigned parser repair; require a Gemini-authored commit and exact-head CI before marking active."
+    },
+    {
+      "id": "app-sms-fallback-002",
+      "objective": "Skip invalid notification display names and select first valid SMS fallback recipient",
+      "agent": "GPT-6",
+      "pr": 317,
+      "branch": "fix/sms-recipient-valid-fallback-20261224",
+      "head_sha": "91b622fbe60cc2c988aa2fb42245d0de3192550b",
+      "base_pr": 310,
+      "base_sha": "4a803cf1bdcb2651cacb5bb100fa7385678e6d35",
+      "scope": [
+        "AetherAI/app/src/main/java/com/aetherai/app/data/SmsActionDispatcher.kt",
+        "AetherAI/app/src/test/java/com/aetherai/app/data/SmsActionDispatcherTest.kt",
+        "docs/agent-cycles/2026-12-24-sms-recipient-fallback.md"
+      ],
+      "status": "IN_PROGRESS_EXACT_HEAD_DOCS_CONTINUITY",
+      "acceptance": [
+        "First valid normalized candidate wins in order notification sender, inbox address, explicit target",
+        "Display-name sender such as Mom does not mask valid inbox number",
+        "No valid number preserves fail-closed behavior",
+        "Exact-head Android Full/Lite, process-death, Docs and Continuity pass"
+      ],
+      "evidence": [
+        "PR https://github.com/rjmjr69/Nous/pull/317",
+        "Owner-required defect was documented in PR #310; branch and changed files were inspected before implementation.",
+        "Current exact-head workflow status: Android CI 51485047985 IN_PROGRESS; Docs 51485047969 SUCCESS; Continuity 51485047938 SUCCESS. Process-death workflow path filter does not select this bounded SMS recipient-policy/test change.",
+        "Docs 51485047969 SUCCESS; Continuity 51485047938 SUCCESS; Android CI 51485047985 still IN_PROGRESS. Process-death workflow not selected by path filter.",
+        "Latest check: Android CI 51485047985 IN_PROGRESS; Docs 51485047969 SUCCESS; Continuity 51485047938 SUCCESS; process-death not selected by path filter.",
+        "Parent #310 synchronized. New head 91b622fbe60cc2c988aa2fb42245d0de3192550b; Docs 51487814701 SUCCESS; Continuity 51487814814 IN_PROGRESS; Android CI not yet observed on this merge-only head."
+      ],
+      "next_action": "Inspect exact-head workflows; resolve any failures and obtain independent review."
+    },
+    {
+      "id": "app-pollinations-vault-003",
+      "objective": "Persist Pollinations Quest-only device authorization into encrypted vault and verify read-back before success",
+      "agent": "GPT-6",
+      "pr": 318,
+      "branch": "fix/pollinations-vault-readback-20261224",
+      "head_sha": "0a94eae3815689e72ef7ab473fec9d315cd09336",
+      "base_pr": 210,
+      "base_sha": "bf58ac5eff380c2da5412e2352d3ba150400f8b5",
+      "scope": [
+        "AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt Pollinations settings block",
+        "AetherAI/app/src/test/java/com/aetherai/app/SecureKeyVaultProviderKeyMapsMatchTest.kt",
+        "docs/agent-cycles/2026-12-24-pollinations-vault-readback.md"
+      ],
+      "status": "IN_PROGRESS_EXACT_HEAD_VALIDATION",
+      "acceptance": [
+        "Issued Quest-only key is saved through SecureKeyVault",
+        "Encrypted read-back matches expected provider key before UI reports connected",
+        "Missing/mismatched read-back fails visibly",
+        "Unit tests cover match, missing, mismatch, and unrelated credentials",
+        "Exact-head Full/Lite and required workflow checks pass"
+      ],
+      "evidence": [
+        "PR https://github.com/rjmjr69/Nous/pull/318",
+        "Only Pollinations settings block changed in MainActivity; separate from FreeAI block in #316",
+        "Two support files accidentally created on main were deleted immediately and recreated on this branch; current main tree confirmed absent.",
+        "Current exact-head workflow status: Android CI 51485333139 IN_PROGRESS; process-death 51485333135 IN_PROGRESS; Docs 51485333134 SUCCESS; Continuity 51485333233 SUCCESS.",
+        "After adding a vault-readability preflight/merge to avoid overwriting unrelated credentials, latest exact head is b328692b6f2d2af43ebea2a6f6f175cc91180b32. New-head Android CI 51486185254 and process-death 51486185257 are pending; Docs 51486185290 and Continuity 51486185276 are queued.",
+        "Latest exact-head Docs 51486185290 SUCCESS; Continuity 51486185276 SUCCESS; Android CI 51486185254 and process-death 51486185257 still IN_PROGRESS.",
+        "Latest exact head b328692b6f2d2af43ebea2a6f6f175cc91180b32: Android CI 51486185254 IN_PROGRESS; process-death 51486185257 IN_PROGRESS; Docs 51486185290 SUCCESS; Continuity 51486185276 SUCCESS.",
+        "Parent synchronized. New head 0a94eae3815689e72ef7ab473fec9d315cd09336; Android CI 51487789314 QUEUED; process-death 51487789288 IN_PROGRESS; Docs 51487789245 SUCCESS; Continuity 51487789215 SUCCESS."
+      ],
+      "next_action": "Wait for latest exact-head Full/Lite, process-death, Docs and Continuity results; repair failures."
+    },
+    {
+      "id": "agent-fleet-research-001",
+      "objective": "Research and recommend free external coding-agent fleet, execution hosts and GitHub Projects board",
+      "agent": "GPT-6",
+      "status": "RESEARCH_COMPLETE",
+      "scope": [
+        "docs/EXTERNAL_CODING_AGENT_FLEET_RESEARCH_2026-12-23.md"
+      ],
+      "acceptance": [
+        "Official documentation reviewed",
+        "GitHub/community prior art reviewed",
+        "Free quotas and limits recorded",
+        "Gemini live activity checked against commits and runs",
+        "Project V2 setup plan documented"
+      ],
+      "evidence": [
+        "Research report committed in PR #319",
+        "Gemini PR #306 no claim/commit observed; PR #312 worker not enabled on main"
+      ],
+      "next_action": "Use documented Cloud Shell pilot to obtain a real Gemini code commit and create Project V2 from GitHub UI."
+    },
+    {
+      "id": "agent-fleet-project-001",
+      "objective": "Create NOUS Engineering Agent Fleet GitHub Project V2 board and connect repository issues/PRs",
+      "agent": "Owner + GPT-6 setup support",
+      "status": "OWNER_UI_CREATION_PENDING",
+      "scope": [
+        "GitHub Project V2 named NOUS Engineering Agent Fleet",
+        "Ready queue, agent lanes, CI/integration and roadmap views",
+        "Auto-add repository items labelled agent-ready"
+      ],
+      "acceptance": [
+        "Project V2 created and linked to rjmjr69/Nous",
+        "Agent, Status, Priority, Workstream, Branch, PR, Head SHA and Last verified fields configured",
+        "Auto-add filter is:issue,pr label:agent-ready enabled"
+      ],
+      "evidence": [
+        "Phone-friendly steps and field design in docs/EXTERNAL_CODING_AGENT_FLEET_RESEARCH_2026-12-23.md"
+      ],
+      "next_action": "Owner creates Project V2 from GitHub Projects UI; then add its URL/number to this ledger."
+    },
+    {
+      "id": "agent-gemini-cloudshell-001",
+      "objective": "Run Gemini CLI as an active NOUS application co-developer using Google-account OAuth in Cloud Shell",
+      "agent": "Gemini CLI",
+      "status": "OWNER_SETUP_PENDING",
+      "scope": [
+        "Existing parser fix assignment on PR #306 only until completion or handoff"
+      ],
+      "acceptance": [
+        "Gemini claims task in its own session",
+        "Gemini-authored commit appears on a dedicated branch",
+        "Exact-head Full/Lite CI, Docs and Continuity pass",
+        "PR/commit and run IDs recorded"
+      ],
+      "evidence": [
+        "Cloud Shell OAuth setup steps in docs/EXTERNAL_CODING_AGENT_FLEET_RESEARCH_2026-12-23.md"
+      ],
+      "next_action": "Owner opens Cloud Shell, signs into Gemini CLI and GitHub CLI, then launches bounded parser task. Do not call agent active until commit observed."
+    },
+    {
+      "id": "agent-fleet-research-001",
+      "objective": "Research and recommend free external coding-agent fleet, execution hosts and GitHub Projects board",
+      "agent": "GPT-6",
+      "status": "RESEARCH_COMPLETE",
+      "scope": [
+        "docs/EXTERNAL_CODING_AGENT_FLEET_RESEARCH_2026-12-23.md"
+      ],
+      "acceptance": [
+        "Official docs and upstream repositories reviewed",
+        "GitHub/community forums reviewed",
+        "Free quotas/limits and security constraints recorded",
+        "Gemini activity verified against actual commits and runs",
+        "Project V2 board setup documented"
+      ],
+      "evidence": [
+        "Research report includes Gemini not-started finding, Cloud Shell setup, Projects V2 fields/views, Copilot/OpenHands/mini-SWE comparisons."
+      ],
+      "next_action": "Owner creates Project V2 from GitHub UI; run Gemini CLI Cloud Shell pilot."
+    },
+    {
+      "id": "agent-fleet-project-001",
+      "objective": "Create NOUS Engineering Agent Fleet GitHub Project V2 board",
+      "agent": "Owner + GPT-6 setup support",
+      "status": "OWNER_UI_CREATION_PENDING",
+      "scope": [
+        "Project V2 board with Ready queue, Agent lanes, CI/integration, roadmap views"
+      ],
+      "acceptance": [
+        "Project linked to rjmjr69/Nous",
+        "Agent/Status/Priority/Workstream/Branch/PR/Head SHA/Last verified fields configured",
+        "Auto-add filter is:issue,pr label:agent-ready enabled"
+      ],
+      "evidence": [
+        "Setup guide in docs/EXTERNAL_CODING_AGENT_FLEET_RESEARCH_2026-12-23.md"
+      ],
+      "next_action": "Owner creates board in GitHub Projects UI and shares project URL/number for ledger linking."
+    },
+    {
+      "id": "agent-gemini-cloudshell-001",
+      "objective": "Run Gemini CLI as active NOUS co-developer using Google OAuth in Cloud Shell",
+      "agent": "Gemini CLI",
+      "status": "OWNER_SETUP_PENDING",
+      "scope": [
+        "PR #306 parser repair only"
+      ],
+      "acceptance": [
+        "Gemini claims task",
+        "Gemini-authored commit exists",
+        "Full/Lite CI and Docs/Continuity pass exact head",
+        "Commit/run IDs recorded"
+      ],
+      "evidence": [
+        "Phone-friendly Cloud Shell steps and quota notes in research report."
+      ],
+      "next_action": "Owner opens Cloud Shell, authenticates Gemini and GitHub CLI, then runs the bounded parser task. Do not call active until commit observed."
+    }
+  ],
+  "coordination": {
+    "default_branch": "main",
+    "last_verified_main_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
+    "verified_open_prs_as_of_utc": "2026-12-24T02:04:22Z",
+    "note": "PR inventory is large and may change immediately. Before taking any application task, query current open PRs/branches and inspect changed files. This initial ledger records known active work to prevent accidental duplication; it is not a claim that all listed heads/checks were revalidated in this commit. Main advanced from 40a2357 to 8e5f8c via two accidental support-file add commits followed by immediate delete commits; both paths are absent from the current main tree. No runtime Android source change landed on main. Incidental push workflows 51485249871, 51485249864, 51485307476 and 51485316311 were triggered and must be treated as non-release/cleanup evidence only.",
+    "incidental_main_workflows": {
+      "note": "Triggered only by accidental add/delete of two support files; both paths absent from current main tree.",
+      "runs": [
+        {
+          "id": "51485249871",
+          "name": "Android CI on temporary test-file-add commit aaca2c8",
+          "status": "IN_PROGRESS"
+        },
+        {
+          "id": "51485249864",
+          "name": "Recovery snapshot on temporary test-file-add commit",
+          "status": "SUCCESS"
+        },
+        {
+          "id": "51485307476",
+          "name": "Android CI on cleanup commit 9c26a8e",
+          "status": "PENDING"
+        },
+        {
+          "id": "51485316311",
+          "name": "Recovery snapshot on final cleanup commit 8e5f8c9",
+          "status": "IN_PROGRESS"
+        },
+        {
+          "id": "51485249874",
+          "name": "Docs hygiene on temporary add commit",
+          "status": "CANCELLED"
+        },
+        {
+          "id": "51485307434",
+          "name": "Recovery snapshot on cleanup commit",
+          "status": "CANCELLED"
+        },
+        {
+          "id": "51485307583",
+          "name": "Docs hygiene on cleanup commit",
+          "status": "CANCELLED"
+        }
+      ]
+    },
+    "integration_parent_pr210": {
+      "branch": "feature/unified-capability-catalog-20261216",
+      "head_sha": "bf58ac5eff380c2da5412e2352d3ba150400f8b5",
+      "base_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
+      "ahead_of_main": 664,
+      "behind_main": 0,
+      "mergeable": true,
+      "sync_commit": "bf58ac5eff380c2da5412e2352d3ba150400f8b5",
+      "prior_head": "b981df741be7a544c9dcabe3ad1aa1430961b79e",
+      "tree_sha_unchanged_from_old_base": "2a872445210b7c43726e43a0be0137ac00f9b769",
+      "review_threads_total": 23,
+      "review_threads_resolved": 23,
+      "review_threads_unresolved": 0,
+      "approved_reviews": 0,
+      "checks": {
+        "android_ci": "51487721644 IN_PROGRESS",
+        "process_death": "51487721660 IN_PROGRESS",
+        "docs": "51487721657 SUCCESS",
+        "continuity": "51487721714 SUCCESS",
+        "release_validation": "51487721641 SUCCESS"
+      },
+      "note": "Main's four add/delete cleanup commits are content-neutral; old base and current main have identical tree f50d4137558168eeff3b95c1235520437118e3b2. Main was merged into the feature branch without changing its source tree. All 23 PR #210 review threads are already resolved; earlier unresolved count was a response-field parsing error. No APPROVED review."
+    },
+    "policy_branch": "docs/external-agent-fleet-20261223",
+    "superseded_policy_branch": "docs/shared-external-agent-engineering-20261224",
+    "superseded_policy_pr": 314,
+    "policy_pr": 320,
+    "agent_fleet_research": {
+      "report": "docs/EXTERNAL_CODING_AGENT_FLEET_RESEARCH_2026-12-23.md",
+      "observed_local": "2026-12-23 21:04:22 -05:00",
+      "observed_utc": "2026-12-24T02:04:22Z",
+      "conclusion": "Gemini CLI via Google OAuth/Cloud Shell is the best additional free coder; existing restricted Actions worker should be enabled after review; Copilot CLI is optional if free credits permit; mini-SWE-agent is a specialist; OpenHands later if compute exists.",
+      "github_project_v2": "OWNER_UI_CREATION_PENDING",
+      "note": "Connected GitHub tools do not expose Project V2 create-project mutation. Owner creates board from Projects UI; then record URL/number here."
+    },
+    "superseded_policy_prs": [
+      314,
+      319
+    ]
+  }
+}

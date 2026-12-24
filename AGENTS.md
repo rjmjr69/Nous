@@ -36,3 +36,12 @@ The authoritative live queue is in `docs/ACTIVE_HANDOFF.md` and `docs/agent-stat
 - #210 parent: `09c080aea67ea1e99583a69de0a1eb504e3c67a0`; process-death/docs/continuity/release passed, Android `51424394563` running.
 
 Keep each workstream's exact-head tests, review and ledger separate. Selectively integrate only after gates pass. Do not wholesale merge divergent child histories, bypass approval, modify main prematurely, or replace the owner's working Build380 installation with CI artifacts. Never idle while a workflow runs; switch to another independent branch/task and return when evidence changes.
+
+
+## Shared external coding-agent coordination
+
+The owner has directed that GPT-6 and Gemini are external co-developers of the NOUS Android application. Both are expected to implement code, tests, fixes, GUI, integrations, security and documentation—not merely review each other's work. Read `docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md` and claim tasks through `docs/engineering-work-queue.json` before editing. Check live branches, PRs and changed-file scopes to avoid collisions. Use one bounded task per branch/PR, and move to another independent task while CI or another agent is blocked.
+
+## Research before reinventing
+
+Before introducing a dependency, framework, provider, protocol, workflow or architecture, inspect current official documentation, upstream repositories/releases, existing NOUS code/tests/PRs, GitHub issues/discussions and relevant community forums. Verify license, maintenance, Android/API compatibility, security, data handling, cost and free-tier quotas. Record source links and the reason reuse is or is not suitable. Treat forum anecdotes as practical evidence, not vendor guarantees. Research must enable implementation, not delay it.

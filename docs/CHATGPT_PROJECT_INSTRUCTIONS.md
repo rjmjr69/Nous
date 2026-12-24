@@ -51,3 +51,10 @@ The current parent and child branch heads/checks are recorded at the top of `doc
 4. **PR #210 integration parent:** branch `feature/unified-capability-catalog-20261216`, head `09c080aea67ea1e99583a69de0a1eb504e3c67a0`. Process-death `51424394696`, docs `51424394561`, continuity `51424394573`, release `51424394542` passed; Android `51424394563` remains active. Review and selectively integrate children only after each child's own gates pass.
 
 **No-idle directive:** never wait for one CI run, reviewer or agent before continuing independent source review, test work, branch reconciliation, documentation and integration planning. Do not duplicate active tasks or restart running workflows. Every reviewer request is read-only and must name the exact SHA. Do not merge, sign, change secrets or touch Build380/381 owner signing/installation boundaries without explicit authority.
+
+
+## Shared external coding agents and research-first work
+
+GPT-6 and Gemini are both active external co-developers of the NOUS Android application. Both must contribute implementation commits, tests and repairs; neither is review-only. Before claiming work, read `docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md` and `docs/engineering-work-queue.json`, verify the live branch/PR state, and choose a non-overlapping bounded task. Keep one owner per task and use separate branches/PRs. If blocked, continue another independent task.
+
+For every substantive task, research prior art before designing: current official docs, upstream GitHub repositories/issues/discussions, release notes, relevant forums, existing NOUS code/tests/PRs and earlier research. Verify license, supported Android/API levels, maintenance, security boundaries, data handling, cost and free-tier limits. Record source URLs and the research date. Do not recreate an existing maintained capability without explaining why reuse is unsuitable. Do not treat forum posts as authoritative guarantees.

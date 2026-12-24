@@ -1,3 +1,39 @@
+# Live NOUS checkpoint — 2026-12-23 21:04:22 -05:00 (2026-12-24T02:04:22Z)
+
+## Current parent and parallel implementation branches
+
+- **PR #210** parent head `bf58ac5eff380c2da5412e2352d3ba150400f8b5`, base main `8e5f8c990de392563c1bb99f6de516f4b7915c40`; 664 ahead / 0 behind; mergeable=true. Source tree unchanged by the mainline sync. Review threads: 23 total, 23 resolved, 0 unresolved; no APPROVED review.
+  - Android Full/Lite `51487721644` IN_PROGRESS
+  - Process-death `51487721660` IN_PROGRESS
+  - Docs `51487721657` SUCCESS
+  - Continuity `51487721714` SUCCESS
+  - Release workflow validation `51487721641` SUCCESS
+- **PR #310** SMS integration parent head `4a803cf1bdcb2651cacb5bb100fa7385678e6d35`, base #210 `bf58ac5eff380c2da5412e2352d3ba150400f8b5`; Android `51487764147` and process-death `51487764193` IN_PROGRESS; Docs `51487764230` SUCCESS.
+- **PR #316** FreeAI attempt isolation head `3c19c34fe63a68447ed08d3a04cac05502b3e5ed`, base #210; Android `51487774437` and process-death `51487774373` IN_PROGRESS; Docs `51487774356` and Continuity `51487774381` SUCCESS.
+- **PR #317** SMS recipient fallback head `91b622fbe60cc2c988aa2fb42245d0de3192550b`, base #310; Docs `51487814701` SUCCESS; Continuity `51487814814` IN_PROGRESS; Android CI not yet observed on this merge-only head.
+- **PR #318** Pollinations encrypted-vault persistence head `0a94eae3815689e72ef7ab473fec9d315cd09336`, base #210; Android `51487789314` QUEUED; process-death `51487789288` IN_PROGRESS; Docs `51487789245` and Continuity `51487789215` SUCCESS.
+
+## External coding agents
+
+- Gemini parser task on PR #306 remains ASSIGNED / NOT STARTED: branch head `6be344973010ea078d5271c906612eaff288ccfb`, no Gemini-authored commit observed; Android CI `51476987569` failed at `WebSearchHelper.kt:555` on unresolved `MAX_HTML_INPUT_CHARS`. Docs `51476987628` and Continuity `51476987566` passed.
+- Gemini worker PR #312 validation passed (Android `51480869492`, Docs `51480869471`, Continuity `51480869484`), but the worker workflow is not on main and no actual Gemini worker cycle has been observed. PR #312 remains Draft, 60 ahead / 4 behind main. PR #313 publisher guard has Docs `51482934737` SUCCESS only; Android/independent review not observed.
+- Project V2 board plan and Gemini Cloud Shell OAuth setup are in `docs/EXTERNAL_CODING_AGENT_FLEET_RESEARCH_2026-12-23.md`. Project creation remains owner UI action.
+
+## Corrections and integration boundaries
+
+- Four mainline cleanup commits added then removed two support files; current main tree is identical to the old base tree. The #210 branch now includes main as a second parent. No Android runtime source was changed on main.
+- The earlier 23-unresolved-thread count was incorrect; all 23 are resolved. No APPROVED review is present.
+- No merge to main, release signing/publication, secret change, or device install action occurred. Preserve Build380.
+
+## Next actions
+
+1. Complete exact-head #210/#310/#316/#317/#318 CI; repair any actual failures.
+2. Use Gemini CLI in Cloud Shell to make the assigned parser repair and produce a real Gemini-authored commit.
+3. Reconcile/review the Gemini worker PR #312/#313 before owner-approved enablement.
+4. Create the NOUS Engineering Agent Fleet Project V2 board from GitHub UI and connect it to the repository.
+
+---
+
 # Live NOUS checkpoint — 2026-12-23 22:18 UTC
 
 ## Parent PR #210 — final source repair checkpoint
