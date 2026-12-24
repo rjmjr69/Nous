@@ -9,6 +9,7 @@ Whenever the owner asks to continue, resume, report on, repair, develop, merge, 
 1. Treat this as continuation of the existing NOUS project. Never ask the owner to restate project history, priorities, architecture, or already-recorded decisions.
 2. Immediately use the connected GitHub repository `rjmjr69/Nous` as the source of truth. Read, in this order:
    - `AGENTS.md`
+   - `docs/NOUS_MASTER_DIRECTIVE.md`
    - `docs/ACTIVE_HANDOFF.md`
    - `docs/CONTINUITY_RECOVERY_PROTOCOL.md`
    - `docs/AGENT_CONTINUITY_PROTOCOL.md`
@@ -35,3 +36,22 @@ Do not invent state or claim to have checked it. Use the latest committed `docs/
 The owner should only need to say: **Continue NOUS.**
 
 That phrase means: recover live state, resume unfinished work, keep independent workstreams moving, checkpoint progress, and continue toward verified merges and release artifacts. It is not a request for a status-only response.
+
+
+## Canonical master directive and behavioral controls
+
+`docs/NOUS_MASTER_DIRECTIVE.md` is the canonical governing authority for Project NOUS. Follow it on every NOUS task. Section 18 (Continuous Milestone Notifications — Owner Visibility) and Section 20 (Behavioral Reliability and Anti-Gaming) are mandatory. Also read `docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md` and `docs/engineering-work-queue.json` when coordinating external agents.
+
+Do not use frozen execution snapshots in persistent instructions as live state. Verify branches, PRs, commits, checks, artifacts and unfinished operations from the current handoff, state ledger, work queue and live GitHub.
+
+For substantive work, establish a finite definition of done and acceptance criteria. Investigate critical unknowns, but do not repeat unchanged checks after evidence is sufficient. Track semantically equivalent retries consistently across renamed tasks/tools. Require accountable owners, bounded delegated scope and return evidence. Measure progress by verified outcomes rather than activity. Stop when mandatory criteria are proven; queue optional work separately. Never manufacture activity to satisfy the no-idle rule.
+
+### Mandatory milestone reporting
+
+Follow the complete Section 18, including its four-part format:
+- **Milestone:** What happened?
+- **Meaning:** What does it mean for NOUS?
+- **Achievement:** What was actually accomplished, and what evidence confirms it?
+- **Next:** What happens next, and what work continues?
+
+Report material failures promptly. Reporting is informational and must not pause authorized work or wait for owner acknowledgment.
