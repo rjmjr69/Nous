@@ -1,3 +1,35 @@
+# NOUS master directive governance checkpoint — 2026-12-24 08:13 UTC
+
+**PR #325:** [docs(governance): establish NOUS master directive and enforcement](https://github.com/rjmjr69/Nous/pull/325)  
+**Branch:** `docs/nous-master-directive-20261224`  
+**Exact head:** `77b9afb6915851c1ea3e95b4c35a658dc65281bb`  
+**Stacked parent:** PR #320, branch `docs/external-agent-fleet-20261223`, base PR #210. #325 targets the #320 branch and is not yet on main.
+
+## Milestone
+The canonical `docs/NOUS_MASTER_DIRECTIVE.md` has been created. Repository agents, ChatGPT project instructions, agent continuity and cross-chat recovery now explicitly require it. The directive is scoped exclusively to Project NOUS; other projects may reuse its structure or selected principles only deliberately.
+
+## Owner communication requirement
+Meaningful milestones must be reported as concise **Milestone / Meaning / Achievement / Next** bullets. Reporting does not pause authorized work or wait for acknowledgment. Material failures are reported promptly.
+
+## Files changed
+- `docs/NOUS_MASTER_DIRECTIVE.md`
+- `AGENTS.md`
+- `docs/CHATGPT_PROJECT_INSTRUCTIONS.md`
+- `docs/AGENT_CONTINUITY_PROTOCOL.md`
+- `docs/CONTINUITY_RECOVERY_PROTOCOL.md`
+- `docs/agent-cycles/2026-12-24-nous-master-directive.md`
+
+## Validation and next action
+**Status:** Implemented on branch; review and exact-head CI remain pending. No merge or mainline activation is claimed.  
+1. Inspect the complete PR diff and resolve any mergeability issue against its parent branch.
+2. Run docs hygiene and continuity checks on the exact final head.
+3. Obtain required review and integrate in parent order only after PR #320's ancestry and status are reconciled.
+4. After integration, verify the directive and all enforcement references on the default branch.
+
+**Safety:** Documentation/governance only. Android source, Build380, signing, secrets, repository settings and release state are untouched.
+
+---
+
 # Current engineering checkpoint — 2026-12-23 21:31:10 -05:00 (2026-12-24T02:31:10Z)
 
 ## Integration parent
