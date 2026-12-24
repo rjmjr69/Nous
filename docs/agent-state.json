@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T01:12:17Z",
+  "updated_at_utc": "2026-12-24T01:13:07Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -2435,7 +2435,7 @@
     "note": "Latest checkpoint includes worker PR #312, manager PR #311, task arbitration, permission boundaries, current integration blockers and owner-reported secret addition. No secrets or secret values are stored."
   },
   "latest_live_checkpoint": {
-    "observed_at_utc": "2026-12-24T01:12:17Z",
+    "observed_at_utc": "2026-12-24T01:13:07Z",
     "main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "latest_integrated_app_build": {
       "build": "Build378",
@@ -2544,6 +2544,25 @@
       "error": "Unresolved reference MAX_HTML_INPUT_CHARS in WebSearchHelper.kt; renamed constant is MAX_HTML_INPUT_UTF16_CODE_UNITS",
       "correction_comment": "8015645194",
       "next_action": "Replace remaining reference and rerun exact-head Android Full/Lite, Docs and Continuity"
+    },
+    "gui_a2a_blocker": {
+      "pr": 283,
+      "head_sha": "72ab7567284d49b92abeca9f4668f6ac689d54dc",
+      "diagnostics_artifact": "17712217270",
+      "failed_full_tests": 9,
+      "total_full_tests": 1210,
+      "root_causes": [
+        "AppUpdateManager expected IllegalArgumentException was not thrown",
+        "BackupRestoreReport expected 1 but got 2",
+        "ProviderAccountLinker expected WEB_SSO_CONSOLE but got DEVICE_CODE",
+        "UnifiedCapabilityCatalog missing expected local model entry",
+        "KeylessSetupPromptPolicy still offered Qwen for downloadable Gemini Nano",
+        "LocalDeviceProvider prompt assertion failed",
+        "Two Gemini Nano unsupported-device cases failed to fall back to free cloud",
+        "OpenRouterChatToolLoopCoordinator error classification assertion failed"
+      ],
+      "repair_comment": "8015679957",
+      "next_action": "Synchronize with accepted PR #210 parent before repairing; do not patch stale base"
     }
   }
 }
