@@ -51,4 +51,44 @@ class ManagerTests(unittest.TestCase):
         self.assertEqual(report["finding_counts"]["info"],0)
         self.assertEqual(report["findings"][0]["priority"],"medium")
 
+
+    def test_docs_only_pr_with_docs_hygiene_but_missing_continuity_is_flagged(self):
+        now=datetime(2026,12,24,tzinfo=timezone.utc)
+        snapshot={"pull_requests":[{"number":21,"title":"Docs only","head_sha":"head","changed_paths":["docs/README.md"],
+            "updated_at":"2026-12-24T00:00:00Z","workflow_runs":[
+                {"name":"Docs hygiene","head_sha":"head","status":"completed","conclusion":"success"}]}],"main_workflow_runs":[]}
+        report=manager.build_report(snapshot,{21:{"unresolved_threads":0,"resolved_threads":0,
+            "approval_count":1,"changes_requested_count":0,"thread_count_capped":False}},now)
+        item=report["findings"][0]
+        self.assertIn("NOUS Agent Continuity Gate",item["required_checks"])
+        self.assertEqual(item["required_checks"]["Docs hygiene"],"passed")
+        self.assertEqual(item["required_checks"]["NOUS Agent Continuity Gate"],"missing")
+        self.assertTrue(any("Missing required exact-head" in reason for reason in item["reasons"]))
+
+    def test_android_pr_missing_android_ci_is_flagged_even_when_docs_checks_pass(self):
+        now=datetime(2026,12,24,tzinfo=timezone.utc)
+        snapshot={"pull_requests":[{"number":22,"title":"App change","head_sha":"head","changed_paths":["AetherAI/app/src/main/MainActivity.kt"],
+            "updated_at":"2026-12-24T00:00:00Z","workflow_runs":[
+                {"name":"Docs hygiene","head_sha":"head","status":"completed","conclusion":"success"},
+                {"name":"NOUS Agent Continuity Gate","head_sha":"head","status":"completed","conclusion":"success"}]}],"main_workflow_runs":[]}
+        report=manager.build_report(snapshot,{22:{"unresolved_threads":0,"resolved_threads":0,
+            "approval_count":1,"changes_requested_count":0,"thread_count_capped":False}},now)
+        item=report["findings"][0]
+        self.assertEqual(item["required_checks"]["NOUS Android CI — committed source"],"missing")
+        self.assertEqual(item["required_checks"]["NOUS Android agent process-death recovery test"],"missing")
+
+    def test_android_ci_passed_but_missing_process_death_is_not_a_pass(self):
+        now=datetime(2026,12,24,tzinfo=timezone.utc)
+        snapshot={"pull_requests":[{"number":23,"title":"App change","head_sha":"head","changed_paths":["AetherAI/app/src/main/MainActivity.kt"],
+            "updated_at":"2026-12-24T00:00:00Z","workflow_runs":[
+                {"name":"Docs hygiene","head_sha":"head","status":"completed","conclusion":"success"},
+                {"name":"NOUS Agent Continuity Gate","head_sha":"head","status":"completed","conclusion":"success"},
+                {"name":"NOUS Android CI — committed source","head_sha":"head","status":"completed","conclusion":"success"}]}],"main_workflow_runs":[]}
+        report=manager.build_report(snapshot,{23:{"unresolved_threads":0,"resolved_threads":0,
+            "approval_count":1,"changes_requested_count":0,"thread_count_capped":False}},now)
+        item=report["findings"][0]
+        self.assertEqual(item["required_checks"]["NOUS Android CI — committed source"],"passed")
+        self.assertEqual(item["required_checks"]["NOUS Android agent process-death recovery test"],"missing")
+        self.assertTrue(any("process-death recovery test" in reason for reason in item["reasons"]))
+
 if __name__=="__main__": unittest.main()
