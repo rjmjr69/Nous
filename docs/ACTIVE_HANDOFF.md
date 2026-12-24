@@ -1,3 +1,42 @@
+# Live checkpoint — 2026-12-24 15:51 UTC (review and dependency reconciliation)
+
+**Observed at:** 2026-12-24T15:51:25.001Z. **Main:** `8e5f8c990de392563c1bb99f6de516f4b7915c40`. **Open PRs:** 63. **Governance branch:** `docs/nous-governance-law-20261224`.
+
+## Exact-head governance validation
+- Prior governance record head `954f36fef6d71bbf61277f2c24ce66048e9090db`: Docs Hygiene `51618284769` and Agent Continuity `51618284794` both passed.
+- This record update is docs-only and requires a fresh exact-head Docs/Continuity run.
+- Dropbox Paper master handoff, control center, roadmap and build history are synchronized to the Dec 24 checkpoint (revisions 256, 309, 236, 226). Document titles/content updated; old Dropbox path names remain and have not been renamed.
+- PR #326 still has no independent APPROVED review. CodeRabbit's automated check is skipped and its formal reviewer request was rejected because it is not a repository collaborator.
+
+## Corrected current review facts
+- PR #210: 23 review threads total, 0 unresolved, 22 outdated; three COMMENTED reviews; zero APPROVED.
+- PR #283: 12 review threads total, 0 unresolved, 8 outdated; 17 COMMENTED reviews; zero APPROVED. Earlier "12 unresolved" assignment wording was wrong and is corrected by PR comment `8038273148`.
+- PR #283 Android Full run still fails nine tests; it is 383 commits ahead / 22 behind current #210 head and dirty/non-mergeable.
+
+## Dependency and exact-head status
+- #210 head `21bc8767218881974f54a7e0cded1f83f88cdfd3`: Android, process-death, Docs, Continuity and release validation passed (`51492432039`, `51492432020`, `51492432062`, `51492432050`, `51492431892`); independent approval absent.
+- #310 head `4a803cf1bdcb2651cacb5bb100fa7385678e6d35`: Android/process-death/Docs passed (`51487764147`, `51487764193`, `51487764230`); 11 ahead / 3 behind current #210; draft, no review.
+- #317 docs-refresh head `5da973f5fe0d612db3afc6bc5e37a71fde07c123`: Docs `51615680599` and Continuity `51615680505` passed; Android `51615680499` still in progress; no process-death run found.
+- #327 head `da42a16a33d955c3f74db49c6ff10e5547e24f27`: Android `51572327084` failed Long/String compilation; process-death/Docs/Continuity passed. Child #328 fixes only the test assertion.
+- #328 head `ee1ca05f49fb51336af21a3505d07efbb6a73cf2`: Docs `51615600127` and Continuity `51615600149` passed; Android `51615600134` still in progress.
+- #283 head `72ab7567284d49b92abeca9f4668f6ac689d54dc`: Android `51449924217` failed nine Full tests; process-death/Docs/Continuity/release validation passed; 0 unresolved review threads; 22 commits behind current #210.
+- #322 Docs `51507147742` passed; no exact-head Android Full/Lite or process-death run found.
+- #311 exact-head Android/Docs/Continuity/Recovery passed; branch 15 ahead / 4 behind current main.
+- #312 exact-head Android/Docs/Continuity passed; draft branch 60 ahead / 4 behind current main; not enabled, secret/billing unverified.
+- #313 Docs `51554509257` passed; hosted workflow contract test and Continuity exact-head runs missing.
+- #316 exact-head Android/process-death/Docs/Continuity passed; branch 6 ahead / 3 behind current #210.
+- #318 exact-head Android/process-death/Docs/Continuity passed; branch 7 ahead / 3 behind current #210.
+- #324 Docs `51509680331` passed; 1 ahead / 0 behind main; specialist files are definitions only, not running agents.
+
+## Remaining work
+1. Finish #328 Android Full/Lite and #317 Android Full/Lite runs; obtain process-death evidence for #317.
+2. Synchronize #310, #316 and #318 with current #210; rerun exact-head checks after synchronization.
+3. Reconcile #283 with current #210 and fix its nine test failures.
+4. Complete per-provider SMS history projection only after router/MainActivity overlaps are reconciled; do not claim privacy complete from shared-history prefiltering.
+5. Obtain independent review/approval for #210 and #326. Preserve Build380; no merge/release/signing or branch-protection changes without authorization.
+
+---
+
 # Governance validation follow-up — 2026-12-24 15:38 UTC
 
 **Observed at:** 2026-12-24T15:38:03.737Z.
