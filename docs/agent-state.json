@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T02:07:11Z",
+  "updated_at_utc": "2026-12-24T02:10:21Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -4107,7 +4107,7 @@
       "setup_report": "docs/EXTERNAL_CODING_AGENT_FLEET_RESEARCH_2026-12-23.md"
     },
     "parent_pr210": {
-      "head_sha": "bf58ac5eff380c2da5412e2352d3ba150400f8b5",
+      "head": "bf58ac5eff380c2da5412e2352d3ba150400f8b5",
       "base_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
       "ahead": 664,
       "behind": 0,
@@ -4143,24 +4143,32 @@
       "317": {
         "head": "91b622fbe60cc2c988aa2fb42245d0de3192550b",
         "base": "4a803cf1bdcb2651cacb5bb100fa7385678e6d35",
-        "android": "NOT_OBSERVED_ON_MERGE_ONLY_HEAD",
+        "android": "51487814836 IN_PROGRESS",
         "docs": "51487814701 SUCCESS",
-        "continuity": "51487814814 IN_PROGRESS"
+        "continuity": "51487814814 SUCCESS"
       },
       "318": {
         "head": "0a94eae3815689e72ef7ab473fec9d315cd09336",
         "base": "bf58ac5eff380c2da5412e2352d3ba150400f8b5",
-        "android": "51487789314 QUEUED",
+        "android": "51487789314 IN_PROGRESS",
         "process_death": "51487789288 IN_PROGRESS",
         "docs": "51487789245 SUCCESS",
         "continuity": "51487789215 SUCCESS"
+      },
+      "321": {
+        "head": "19d826358b18339e81d24fb84f33f80660545cc7",
+        "base": "bf58ac5eff380c2da5412e2352d3ba150400f8b5",
+        "android": "51488897416 IN_PROGRESS",
+        "docs": "51488897394 SUCCESS",
+        "continuity": "51488897421 SUCCESS",
+        "scope": "OwnerFallbackPolicy regression tests only."
       }
     },
-    "coordination_head_sha": "58d11fd2abd7a801117fd1c68b5be20ef16a4db5",
+    "coordination_head_sha": "43fd94df97717dde83f85cace17cda2e6aae53b7",
     "coordination_checks": {
-      "docs": "51488451278 SUCCESS",
-      "continuity": "51488451250 SUCCESS",
-      "observed_at_utc": "2026-12-24T02:07:11Z"
+      "docs": "51488573798 SUCCESS",
+      "continuity": "51488573854 SUCCESS",
+      "observed_at_utc": "2026-12-24T02:10:21Z"
     },
     "review_thread_count_correction": {
       "pr": 210,
@@ -4170,6 +4178,14 @@
       "approved_reviews": 0,
       "note": "Corrected is_resolved field parsing; previous 23 unresolved count was wrong."
     },
-    "coordination_last_validated_head_sha": "58d11fd2abd7a801117fd1c68b5be20ef16a4db5"
+    "coordination_last_validated_head_sha": "43fd94df97717dde83f85cace17cda2e6aae53b7",
+    "superseded_pr266": {
+      "state": "CLOSED",
+      "reason": "Production behavior already integrated into #210; test-only gap ported to #321."
+    },
+    "superseded_pr319": {
+      "state": "CLOSED",
+      "reason": "Superseded by cleanly stacked #320 to preserve newer #210 handoff/agent-state."
+    }
   }
 }

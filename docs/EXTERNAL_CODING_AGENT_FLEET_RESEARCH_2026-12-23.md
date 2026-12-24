@@ -176,3 +176,12 @@ Observation time: 2026-12-24T01:57:06Z. Repository main: `8e5f8c990de392563c1bb9
 - Parent exact-head checks: Android `51487721644` IN_PROGRESS; process-death `51487721660` IN_PROGRESS; Docs `51487721657` SUCCESS; Continuity `51487721714` SUCCESS; release validation `51487721641` SUCCESS.
 - Child branches were synchronized without changing their source trees: #310 `4a803cf1bdcb2651cacb5bb100fa7385678e6d35`; #316 `3c19c34fe63a68447ed08d3a04cac05502b3e5ed`; #317 `91b622fbe60cc2c988aa2fb42245d0de3192550b`; #318 `0a94eae3815689e72ef7ab473fec9d315cd09336`. Exact-head checks are listed in `docs/engineering-work-queue.json`.
 - No branch was merged into main. Build380 and installed device state remain untouched.
+
+
+## Live checkpoint — 2026-12-23 21:10:21 -05:00 (2026-12-24T02:10:21Z)
+
+- PR #210 is synchronized to current main and has 23/23 review threads resolved (0 unresolved), with no APPROVED review. Exact-head Android Full/Lite `51487721644` and process-death `51487721660` remain IN_PROGRESS; Docs, Continuity and release validation passed.
+- GPT-6 continues implementation in #316, #317 and #318; exact heads and run IDs are in the canonical engineering queue.
+- Issue #263 source audit found that the current parent already includes the service-unavailable recovery trigger, explicit owner fallback precedence, rejected-model activation markers and local smoke inference before enabling Qwen. The missing direct tests for owner fallback precedence are now in PR #321; no Galaxy S23 acceptance is claimed.
+- PR #266 was closed as superseded by the production implementation in #210 and test port in #321.
+- PR #320's exact head `43fd94df97717dde83f85cace17cda2e6aae53b7` passed Docs hygiene `51488573798` and Agent Continuity `51488573854`. PR #321 has Android CI `51488897416` in progress and Docs/Continuity passed.

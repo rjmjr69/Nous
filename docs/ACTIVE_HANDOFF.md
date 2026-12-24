@@ -1,3 +1,32 @@
+# Live NOUS checkpoint — 2026-12-23 21:10:21 -05:00 (2026-12-24T02:10:21Z)
+
+## Parent #210 and active application work
+
+- **PR #210** head `bf58ac5eff380c2da5412e2352d3ba150400f8b5`, base main `8e5f8c990de392563c1bb99f6de516f4b7915c40`, 664 ahead / 0 behind, mergeable=true. Review threads: 23 total / 23 resolved / 0 unresolved; no APPROVED review.
+  - Android Full/Lite `51487721644` IN_PROGRESS; process-death `51487721660` IN_PROGRESS.
+  - Docs `51487721657`, Continuity `51487721714`, release validation `51487721641` SUCCESS.
+- **PR #310** head `4a803cf1bdcb2651cacb5bb100fa7385678e6d35`: Android `51487764147` and process-death `51487764193` IN_PROGRESS; Docs `51487764230` SUCCESS.
+- **PR #316** FreeAI authorization attempt isolation head `3c19c34fe63a68447ed08d3a04cac05502b3e5ed`: Android `51487774437` and process-death `51487774373` IN_PROGRESS; Docs `51487774356`, Continuity `51487774381` SUCCESS.
+- **PR #317** SMS valid-recipient fallback head `91b622fbe60cc2c988aa2fb42245d0de3192550b`: Android `51487814836` IN_PROGRESS; Docs `51487814701`, Continuity `51487814814` SUCCESS.
+- **PR #318** Pollinations vault persistence head `0a94eae3815689e72ef7ab473fec9d315cd09336`: Android `51487789314`, process-death `51487789288` IN_PROGRESS; Docs `51487789245`, Continuity `51487789215` SUCCESS.
+- **PR #321** owner fallback preference tests head `19d826358b18339e81d24fb84f33f80660545cc7`: Android `51488897416` IN_PROGRESS; Docs `51488897394`, Continuity `51488897421` SUCCESS.
+
+## Agent fleet / research
+
+- Gemini parser assignment #306 remains NOT STARTED: no Gemini-authored commit observed; Android CI `51476987569` failed on unresolved `MAX_HTML_INPUT_CHARS`. Cloud Shell OAuth pilot is documented but awaits owner sign-in.
+- Gemini worker #312 validation passed but the workflow is not on main; no actual worker cycle observed. #313 publisher guard still needs exact Android validation and independent review.
+- PR #320 agent-fleet policy/research branch: head `43fd94df97717dde83f85cace17cda2e6aae53b7`; Docs `51488573798`, Continuity `51488573854` SUCCESS.
+- GitHub Project V2 creation remains owner UI action; detailed board design is in the research report.
+
+## Cleanup and safety
+
+- PR #266 is closed as superseded: its production recovery behavior is already in #210; its missing owner-fallback tests are now in #321.
+- PR #319 is closed as superseded by clean child PR #320. PR #314 also remains closed.
+- The previous 23-unresolved review count was incorrect; all 23 #210 threads are resolved.
+- No merge to main, signing/release, secrets/billing changes or device installation occurred. Preserve Build380.
+
+---
+
 # PR #320 validation milestone — 2026-12-23 21:07:11 -05:00 (2026-12-24T02:07:11Z)
 
 - PR #320 head `58d11fd2abd7a801117fd1c68b5be20ef16a4db5`, base PR #210 head `bf58ac5eff380c2da5412e2352d3ba150400f8b5`.

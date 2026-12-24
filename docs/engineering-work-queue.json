@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T02:07:11Z",
+  "updated_at_utc": "2026-12-24T02:10:21Z",
   "repository": "rjmjr69/Nous",
   "purpose": "Canonical coordination ledger for external coding agents developing the NOUS Android project. GPT-6 and Gemini are co-developers; this is not an in-app NOUS feature.",
   "policy": "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
@@ -18,7 +18,7 @@
       "objective": "Establish shared external-agent engineering policy and canonical work queue",
       "agent": "GPT-6",
       "branch": "docs/external-agent-fleet-20261223",
-      "status": "VALIDATION_PENDING",
+      "status": "EXACT_HEAD_DOCS_CONTINUITY_PASSED",
       "scope": [
         "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
         "docs/engineering-work-queue.json",
@@ -33,25 +33,26 @@
         "Both agent instruction entrypoints link to policy and ledger",
         "Handoff and state ledger record correction and live checkpoint"
       ],
-      "next_action": "Wait for exact-head Docs hygiene and Agent Continuity; request independent review after passes.",
+      "next_action": "Wait for parent #210 exact-head Android/process-death and independent review; Project V2 creation remains owner UI action.",
       "evidence": [
         "PR #319 exact head a5f4b4640ccc274c01ef75f6421871d794c03066: Docs hygiene 51486368935 SUCCESS; Agent Continuity 51486368931 SUCCESS.",
         "This ledger checkpoint will create a new documentation head; validate that new head before treating the PR as fully validated.",
         "Added docs/EXTERNAL_CODING_AGENT_FLEET_RESEARCH_2026-12-23.md; this checkpoint follows parent c344c59701a5e7d49daf56f1d2ed7bea5a76670c and requires fresh Docs hygiene/Agent Continuity on its resulting head.",
         "Policy/research/queue now ported onto current PR #210 branch so the updated AGENTS, handoff and agent-state do not overwrite newer integration records on main.",
         "PR #320 created as child of #210; exact head 94b885f948ec11c960876b635980720f37bf593b; Docs run 51488330979 QUEUED; Agent Continuity 51488330896 QUEUED.",
-        "Exact-head validation on 58d11fd2abd7a801117fd1c68b5be20ef16a4db5: Docs hygiene 51488451278 SUCCESS; Agent Continuity 51488451250 SUCCESS."
+        "Exact-head validation on 58d11fd2abd7a801117fd1c68b5be20ef16a4db5: Docs hygiene 51488451278 SUCCESS; Agent Continuity 51488451250 SUCCESS.",
+        "PR #320 exact head 43fd94df97717dde83f85cace17cda2e6aae53b7: Docs hygiene 51488573798 SUCCESS; Agent Continuity 51488573854 SUCCESS."
       ],
       "pr": 320,
       "base_pr": 210,
       "base_sha": "bf58ac5eff380c2da5412e2352d3ba150400f8b5",
-      "head_sha": "94b885f948ec11c960876b635980720f37bf593b",
+      "head_sha": "43fd94df97717dde83f85cace17cda2e6aae53b7",
       "last_observed_head_sha": "94b885f948ec11c960876b635980720f37bf593b",
-      "last_validated_head_sha": "58d11fd2abd7a801117fd1c68b5be20ef16a4db5",
+      "last_validated_head_sha": "43fd94df97717dde83f85cace17cda2e6aae53b7",
       "validation": {
-        "docs_hygiene": "51488451278 SUCCESS",
-        "agent_continuity": "51488451250 SUCCESS",
-        "observed_at_utc": "2026-12-24T02:07:11Z"
+        "docs_hygiene": "51488573798 SUCCESS",
+        "agent_continuity": "51488573854 SUCCESS",
+        "observed_at_utc": "2026-12-24T02:10:21Z"
       }
     },
     {
@@ -140,7 +141,7 @@
         "AetherAI/app/src/test/java/com/aetherai/app/data/AuthorizationAttemptGenerationTest.kt",
         "docs/agent-cycles/2026-12-24-freeai-attempt-generation.md"
       ],
-      "status": "IN_PROGRESS_EXACT_HEAD_VALIDATION",
+      "status": "IN_PROGRESS_ANDROID_AND_PROCESS_DEATH",
       "acceptance": [
         "Generation IDs invalidate prior attempts on replacement, cancellation and surface disposal",
         "Stale attempts cannot publish credentials or mutate UI/job state",
@@ -155,7 +156,8 @@
         "Current exact-head workflow status: Android CI 51484740193 IN_PROGRESS; process-death 51484740197 IN_PROGRESS; Docs 51484740268 SUCCESS; Continuity 51484740208 SUCCESS.",
         "Process-death run 51484740197 SUCCESS; Docs 51484740268 SUCCESS; Continuity 51484740208 SUCCESS; Android CI 51484740193 still IN_PROGRESS.",
         "Latest check: Android CI 51484740193 IN_PROGRESS; process-death 51484740197 SUCCESS; Docs 51484740268 SUCCESS; Continuity 51484740208 SUCCESS.",
-        "Parent synchronized. New head 3c19c34fe63a68447ed08d3a04cac05502b3e5ed; Android CI 51487774437 IN_PROGRESS; process-death 51487774373 IN_PROGRESS; Docs 51487774356 SUCCESS; Continuity 51487774381 SUCCESS."
+        "Parent synchronized. New head 3c19c34fe63a68447ed08d3a04cac05502b3e5ed; Android CI 51487774437 IN_PROGRESS; process-death 51487774373 IN_PROGRESS; Docs 51487774356 SUCCESS; Continuity 51487774381 SUCCESS.",
+        "Current exact head checks: Android 51487774437 IN_PROGRESS; process-death 51487774373 IN_PROGRESS; Docs 51487774356 SUCCESS; Continuity 51487774381 SUCCESS."
       ],
       "next_action": "Inspect Android Full/Lite and process-death results; repair failures and obtain independent review."
     },
@@ -203,7 +205,7 @@
         "AetherAI/app/src/test/java/com/aetherai/app/data/SmsActionDispatcherTest.kt",
         "docs/agent-cycles/2026-12-24-sms-recipient-fallback.md"
       ],
-      "status": "IN_PROGRESS_EXACT_HEAD_DOCS_CONTINUITY",
+      "status": "IN_PROGRESS_ANDROID_CI",
       "acceptance": [
         "First valid normalized candidate wins in order notification sender, inbox address, explicit target",
         "Display-name sender such as Mom does not mask valid inbox number",
@@ -216,7 +218,8 @@
         "Current exact-head workflow status: Android CI 51485047985 IN_PROGRESS; Docs 51485047969 SUCCESS; Continuity 51485047938 SUCCESS. Process-death workflow path filter does not select this bounded SMS recipient-policy/test change.",
         "Docs 51485047969 SUCCESS; Continuity 51485047938 SUCCESS; Android CI 51485047985 still IN_PROGRESS. Process-death workflow not selected by path filter.",
         "Latest check: Android CI 51485047985 IN_PROGRESS; Docs 51485047969 SUCCESS; Continuity 51485047938 SUCCESS; process-death not selected by path filter.",
-        "Parent #310 synchronized. New head 91b622fbe60cc2c988aa2fb42245d0de3192550b; Docs 51487814701 SUCCESS; Continuity 51487814814 IN_PROGRESS; Android CI not yet observed on this merge-only head."
+        "Parent #310 synchronized. New head 91b622fbe60cc2c988aa2fb42245d0de3192550b; Docs 51487814701 SUCCESS; Continuity 51487814814 IN_PROGRESS; Android CI not yet observed on this merge-only head.",
+        "Current exact head checks: Android 51487814836 IN_PROGRESS; Docs 51487814701 SUCCESS; Continuity 51487814814 SUCCESS."
       ],
       "next_action": "Inspect exact-head workflows; resolve any failures and obtain independent review."
     },
@@ -234,7 +237,7 @@
         "AetherAI/app/src/test/java/com/aetherai/app/SecureKeyVaultProviderKeyMapsMatchTest.kt",
         "docs/agent-cycles/2026-12-24-pollinations-vault-readback.md"
       ],
-      "status": "IN_PROGRESS_EXACT_HEAD_VALIDATION",
+      "status": "IN_PROGRESS_ANDROID_AND_PROCESS_DEATH",
       "acceptance": [
         "Issued Quest-only key is saved through SecureKeyVault",
         "Encrypted read-back matches expected provider key before UI reports connected",
@@ -250,7 +253,8 @@
         "After adding a vault-readability preflight/merge to avoid overwriting unrelated credentials, latest exact head is b328692b6f2d2af43ebea2a6f6f175cc91180b32. New-head Android CI 51486185254 and process-death 51486185257 are pending; Docs 51486185290 and Continuity 51486185276 are queued.",
         "Latest exact-head Docs 51486185290 SUCCESS; Continuity 51486185276 SUCCESS; Android CI 51486185254 and process-death 51486185257 still IN_PROGRESS.",
         "Latest exact head b328692b6f2d2af43ebea2a6f6f175cc91180b32: Android CI 51486185254 IN_PROGRESS; process-death 51486185257 IN_PROGRESS; Docs 51486185290 SUCCESS; Continuity 51486185276 SUCCESS.",
-        "Parent synchronized. New head 0a94eae3815689e72ef7ab473fec9d315cd09336; Android CI 51487789314 QUEUED; process-death 51487789288 IN_PROGRESS; Docs 51487789245 SUCCESS; Continuity 51487789215 SUCCESS."
+        "Parent synchronized. New head 0a94eae3815689e72ef7ab473fec9d315cd09336; Android CI 51487789314 QUEUED; process-death 51487789288 IN_PROGRESS; Docs 51487789245 SUCCESS; Continuity 51487789215 SUCCESS.",
+        "Current exact head checks: Android 51487789314 IN_PROGRESS; process-death 51487789288 IN_PROGRESS; Docs 51487789245 SUCCESS; Continuity 51487789215 SUCCESS."
       ],
       "next_action": "Wait for latest exact-head Full/Lite, process-death, Docs and Continuity results; repair failures."
     },
@@ -370,6 +374,33 @@
         "Phone-friendly Cloud Shell steps and quota notes in research report."
       ],
       "next_action": "Owner opens Cloud Shell, authenticates Gemini and GitHub CLI, then runs the bounded parser task. Do not call active until commit observed."
+    },
+    {
+      "id": "app-owner-fallback-tests-001",
+      "objective": "Add regression tests proving an explicit owner automatic-fallback preference cannot be overridden by recovery defaults",
+      "agent": "GPT-6",
+      "pr": 321,
+      "branch": "fix/test-owner-fallback-policy-20261223",
+      "head_sha": "19d826358b18339e81d24fb84f33f80660545cc7",
+      "base_pr": 210,
+      "base_sha": "bf58ac5eff380c2da5412e2352d3ba150400f8b5",
+      "scope": [
+        "AetherAI/app/src/test/java/com/aetherai/app/data/ProviderStartupSelectionPolicyTest.kt",
+        "docs/agent-cycles/2026-12-23-owner-fallback-policy-test.md"
+      ],
+      "status": "IN_PROGRESS_ANDROID_CI",
+      "acceptance": [
+        "Explicit owner opt-out remains false when recovery default is true",
+        "Explicit owner opt-in remains true when default is false",
+        "Unset owner choice follows automatic recovery default",
+        "Exact-head Full/Lite CI and Docs/Continuity pass"
+      ],
+      "evidence": [
+        "PR #321 https://github.com/rjmjr69/Nous/pull/321",
+        "Android CI 51488897416 IN_PROGRESS; Docs 51488897394 SUCCESS; Continuity 51488897421 SUCCESS",
+        "Production OwnerFallbackPolicy implementation already present in parent #210; PR adds missing tests only."
+      ],
+      "next_action": "Inspect Android CI result and request independent review if green."
     }
   ],
   "coordination": {
@@ -461,6 +492,77 @@
       "docs": "51488451278 SUCCESS",
       "continuity": "51488451250 SUCCESS"
     },
-    "policy_last_validated_at_utc": "2026-12-24T02:07:11Z"
+    "policy_last_validated_at_utc": "2026-12-24T02:07:11Z",
+    "latest_pr_status": {
+      "observed_at_utc": "2026-12-24T02:10:21Z",
+      "parent210": {
+        "head": "bf58ac5eff380c2da5412e2352d3ba150400f8b5",
+        "android": "51487721644 IN_PROGRESS",
+        "process_death": "51487721660 IN_PROGRESS",
+        "docs": "51487721657 SUCCESS",
+        "continuity": "51487721714 SUCCESS",
+        "release": "51487721641 SUCCESS",
+        "review_threads": {
+          "total": 23,
+          "resolved": 23,
+          "unresolved": 0
+        },
+        "approved_reviews": 0
+      },
+      "pr310": {
+        "head": "4a803cf1bdcb2651cacb5bb100fa7385678e6d35",
+        "android": "51487764147 IN_PROGRESS",
+        "process_death": "51487764193 IN_PROGRESS",
+        "docs": "51487764230 SUCCESS"
+      },
+      "pr316": {
+        "head": "3c19c34fe63a68447ed08d3a04cac05502b3e5ed",
+        "android": "51487774437 IN_PROGRESS",
+        "process_death": "51487774373 IN_PROGRESS",
+        "docs": "51487774356 SUCCESS",
+        "continuity": "51487774381 SUCCESS"
+      },
+      "pr317": {
+        "head": "91b622fbe60cc2c988aa2fb42245d0de3192550b",
+        "android": "51487814836 IN_PROGRESS",
+        "docs": "51487814701 SUCCESS",
+        "continuity": "51487814814 SUCCESS"
+      },
+      "pr318": {
+        "head": "0a94eae3815689e72ef7ab473fec9d315cd09336",
+        "android": "51487789314 IN_PROGRESS",
+        "process_death": "51487789288 IN_PROGRESS",
+        "docs": "51487789245 SUCCESS",
+        "continuity": "51487789215 SUCCESS"
+      },
+      "pr320": {
+        "head": "43fd94df97717dde83f85cace17cda2e6aae53b7",
+        "docs": "51488573798 SUCCESS",
+        "continuity": "51488573854 SUCCESS"
+      },
+      "pr321": {
+        "head": "19d826358b18339e81d24fb84f33f80660545cc7",
+        "android": "51488897416 IN_PROGRESS",
+        "docs": "51488897394 SUCCESS",
+        "continuity": "51488897421 SUCCESS"
+      }
+    },
+    "superseded_prs": [
+      {
+        "pr": 314,
+        "state": "CLOSED",
+        "reason": "Superseded by PR #319 then #320"
+      },
+      {
+        "pr": 319,
+        "state": "CLOSED",
+        "reason": "Rebased as clean child of PR #210 in #320"
+      },
+      {
+        "pr": 266,
+        "state": "CLOSED",
+        "reason": "Production changes already present in #210; missing tests ported to #321"
+      }
+    ]
   }
 }
