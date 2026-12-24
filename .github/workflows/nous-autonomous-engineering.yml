@@ -109,7 +109,7 @@ jobs:
             concise summary, base SHA, changed-file list, focused test plan, and blockers. For code changes,
             write recovery-snapshot/gemini-cycle-report.md with the rationale, exact source evidence, tests that
             must run, risks, and rollback. If no code change is justified, write the report only.
-            Do not create more than one work item. Finish with a concise summary.
+            Do not create more than one work item. Never merge, approve, close, release, sign, force-push, or change repository settings. Finish with a concise summary.
             The trusted workflow steps—not you—will validate allowed paths, create a branch/commit/draft PR,
             and dispatch exact-ref CI. No idle waiting; use the full cycle for useful investigation or edits.
           settings: |-
