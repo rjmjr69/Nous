@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T19:55:00Z",
+  "updated_at_utc": "2026-12-24T20:45:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -998,7 +998,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Validate the reconciled #283 head against all five exact-head gates and independent review; then complete #210 mainline review/approval and merge when authorized. Preserve Build380.",
+  "next_action": "Resolve the A2A journal, cancellation, recovery, consent, FileProvider and documentation findings on this branch; then run exact-head Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity. Parent #210 now includes #316 and #318; preserve both and #332. Do not merge to main until review, Galaxy S23 acceptance and artifact/signing/rollback gates pass.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -4142,5 +4142,16 @@
     "artifact_class": "DEBUG_TEST_ONLY",
     "release_signed": false,
     "attestation_status": "DEFERRED_UNTIL_RELEASE"
+  },
+  "latest_connected_agent_parent_sync": {
+    "date": "2026-12-24",
+    "parent_pr": 210,
+    "parent_head": "cbb20173f8920db4d3103808d3611cc1e2ebfa6b",
+    "freeai_merge_commit": "49f0b9e3d8559c0b9299653b095c96a2ca2cea97",
+    "pollinations_merge_commit": "cbb20173f8920db4d3103808d3611cc1e2ebfa6b",
+    "branch": "feature/jarvis-connected-agent-ui-20261221",
+    "code_commit": "50fa1dc9f07dbf15dda4c54eaac743cadec95016",
+    "camera_hardening_commit": "09c4c6369ae0332f8a89e321988366639ed6afb6",
+    "validation": "Pending on synchronized branch."
   }
 }
