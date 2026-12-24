@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T01:42:53.356Z",
+  "updated_at_utc": "2026-12-24T01:44:09.217Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1849,7 +1849,7 @@
       "base_pr": 210,
       "status": "IN_PROGRESS_CI_RUNNING",
       "scope": "FreeAI authorization attempt generation guard and regression tests",
-      "next_action": "Inspect Full/Lite CI and process-death/Docs/Continuity results; repair if needed."
+      "next_action": "Inspect Full/Lite and process-death checks; repair if needed."
     },
     "active_gemini_application_task": {
       "pr": 306,
@@ -1857,7 +1857,16 @@
       "head_sha": "6be344973010ea078d5271c906612eaff288ccfb",
       "status": "ASSIGNED_NOT_STARTED",
       "scope": "Fix stale parser input-limit constant reference and add bounded result-link regression test",
-      "next_action": "Implement and validate exact head; avoid MainActivity/provider authorization files in GPT-6 PR #316."
+      "next_action": "Implement and validate exact head; avoid MainActivity/provider and SMS fallback files assigned to GPT-6."
+    },
+    "additional_gpt6_application_task": {
+      "pr": 317,
+      "branch": "fix/sms-recipient-valid-fallback-20261224",
+      "head_sha": "9e9f6ba798a89083ea1cd881903f08b56f9192bb",
+      "base_pr": 310,
+      "status": "IMPLEMENTED_CI_PENDING",
+      "scope": "Select first valid SMS fallback recipient; display names must not mask numeric inbox address.",
+      "next_action": "Inspect exact-head checks and independent review."
     }
   }
 }
