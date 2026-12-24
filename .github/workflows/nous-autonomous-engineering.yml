@@ -270,6 +270,16 @@ jobs:
             git apply "$PATCH"
           fi
 
+          # The model may propose regular source files only. Reject symlinks,
+          # deleted paths, directories, devices, sockets, and other non-regular
+          # filesystem entries before the trusted publisher stages anything.
+          while IFS= read -r -d '' path; do
+            if [[ -L "$path" || ! -f "$path" ]]; then
+              echo "::error::Autonomous proposal contains a non-regular file: $path"
+              exit 1
+            fi
+          done < <(git diff --name-only -z)
+
           mapfile -d '' -t entries < <(git status --porcelain=v1 --untracked-files=all -z)
           publishable_paths=()
           for entry in "${entries[@]}"; do
