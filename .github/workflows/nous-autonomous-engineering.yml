@@ -94,8 +94,9 @@ jobs:
             repository secrets, security policy, project instructions, or this worker workflow. Do not change signing.
             Make the smallest coherent source/test/doc change and update docs/agent-state.json and the top of
             docs/ACTIVE_HANDOFF.md with UTC time, exact base SHA, changed files, test plan (clearly marked NOT RUN),
-            blockers and one next action. Do not claim tests passed. Keep changes within AetherAI/app/src/**,
-            AetherAI/app/build.gradle.kts, AetherAI/BUILD*_CHANGELOG.md, AetherAI/README.md, docs/** or README.md.
+            blockers and one next action. Do not claim tests passed. Keep changes within AetherAI/app/src/**, AetherAI/app/build.gradle.kts,
+            AetherAI/BUILD*_CHANGELOG.md, AetherAI/README.md, docs/ACTIVE_HANDOFF.md,
+            docs/agent-state.json, docs/ROADMAP.md, docs/agent-cycles/**, or README.md.
             Do not change AGENTS.md or any directive/policy document.
 
             Write recovery-snapshot/gemini-cycle-result.json with status (implemented or blocked), title,
@@ -136,42 +137,43 @@ jobs:
           fi
           jq -e '.status == "implemented" or .status == "blocked"' "$RESULT" >/dev/null
 
-          mapfile -d '' -t entries < <(git status --porcelain=v1 -z)
-          if [[ ${#entries[@]} -eq 0 ]]; then
-            echo "No repository changes were proposed; report will be retained as an artifact."
-            jq '. + {publication: "no_changes"}' "$RESULT" > "$RESULT.tmp"
-            mv "$RESULT.tmp" "$RESULT"
-            exit 0
-          fi
-
+          mapfile -d '' -t entries < <(git status --porcelain=v1 --untracked-files=all -z)
+          publishable_paths=()
           for entry in "${entries[@]}"; do
             status="${entry:0:2}"
             path="${entry:3}"
+            case "$path" in recovery-snapshot/*) continue ;; esac
             if [[ "$status" == *D* ]]; then
               echo "::error::Autonomous worker may not delete files: $path"
               exit 1
             fi
             case "$path" in
-              AetherAI/app/src/*|AetherAI/app/build.gradle.kts|AetherAI/BUILD*_CHANGELOG.md|AetherAI/README.md|docs/*|README.md) ;;
+              AetherAI/app/src/*|AetherAI/app/build.gradle.kts|AetherAI/BUILD*_CHANGELOG.md|AetherAI/README.md|docs/ACTIVE_HANDOFF.md|docs/agent-state.json|docs/ROADMAP.md|docs/agent-cycles/*|README.md)
+                publishable_paths+=("$path")
+                ;;
               *)
                 echo "::error::Autonomous worker changed a path outside the publication allowlist: $path"
                 exit 1
                 ;;
             esac
-            case "$path" in
-              AGENTS.md|docs/CHATGPT_PROJECT_INSTRUCTIONS.md|docs/CONTINUITY_RECOVERY_PROTOCOL.md|docs/AGENT_CONTINUITY_PROTOCOL.md|docs/INTEGRATION_ACCEPTANCE_POLICY.md|docs/SECURITY*|docs/AI_PSYCHIATRY_EXECUTION_GUARDRAILS.md)
-                echo "::error::Autonomous worker changed a protected directive/policy path: $path"
-                exit 1
-                ;;
-            esac
           done
 
+          if [[ ${#publishable_paths[@]} -eq 0 ]]; then
+            echo "No repository changes were proposed; report will be retained as an artifact."
+            jq '. + {publication: "no_changes"}' "$RESULT" > "$RESULT.tmp"
+            mv "$RESULT.tmp" "$RESULT"
+            exit 0
+          fi
+          if [[ "$(jq -r '.status' "$RESULT")" != "implemented" ]]; then
+            echo "::error::Agent reported a blocked cycle but also modified repository files."
+            exit 1
+          fi
           git diff --check
           branch="agents/gemini-cycle-${CYCLE_NUMBER}"
           git switch -c "$branch"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- AetherAI/app/src AetherAI/app/build.gradle.kts AetherAI/BUILD*_CHANGELOG.md AetherAI/README.md docs README.md
+          git add -A -- "${publishable_paths[@]}"
           git -c core.hooksPath=/dev/null commit -m "agent: NOUS engineering cycle ${CYCLE_NUMBER}"
           auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
           git -c core.hooksPath=/dev/null -c http.extraheader="AUTHORIZATION: basic $auth" push origin "$branch"
