@@ -1,3 +1,13 @@
+# Validation follow-up — 2026-12-24 15:30 UTC
+
+**Checkpoint source head:** `760e5acc7c70f2859c5f21793509a171cc7cdc44`. **Observed at:** 2026-12-24T15:30:44.055Z.
+- Docs Hygiene run `51615090868` completed SUCCESS on exact head `760e5acc7c70f2859c5f21793509a171cc7cdc44`.
+- NOUS Agent Continuity Gate run `51615091069` completed SUCCESS on exact head `760e5acc7c70f2859c5f21793509a171cc7cdc44`.
+- The four-file checkpoint was structurally accepted by both required repository gates. Independent review and approval remain outstanding.
+- No Android source, Build380 installation, signing material, secrets, repository settings, branch protection, merge or release was changed.
+
+---
+
 # Live checkpoint — 2026-12-24 15:29 UTC (repository-wide reconciliation)
 
 **Observed at:** 2026-12-24T15:29:30.115Z. **Default branch:** `main` @ `8e5f8c990de392563c1bb99f6de516f4b7915c40`. **Open PR inventory:** 62. **Governance branch:** `docs/nous-governance-law-20261224`, observed head before this checkpoint update `8bcf22ec59ddd43320817580280e9a11fb1e7199`.
