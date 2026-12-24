@@ -4,7 +4,8 @@
 The Pollinations device-authorization flow validated the issued key's Quest-only policy and then updated only the in-memory providerKeys state. It did not persist the credential through SecureKeyVault or read it back before showing a connected success state. The connection could therefore appear successful and disappear after restart.
 
 ## Change
-- Save the updated provider-key map through SecureKeyVault.saveProviderKeys.
+- Load the latest encrypted provider-key map first; this fails closed if the existing vault cannot be read and avoids overwriting credentials saved by another provider flow while Pollinations authorization was pending.
+- Merge the issued Pollinations key into that latest map and save through SecureKeyVault.saveProviderKeys.
 - Reload it through SecureKeyVault.loadProviderKeys.
 - Require SecureKeyVault.providerKeyMapsMatch to confirm the issued Pollinations key is present and unchanged before updating UI state or reporting success.
 - A save/read-back failure remains a visible connection failure; it does not silently claim durable connection.
