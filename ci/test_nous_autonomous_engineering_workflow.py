@@ -15,6 +15,7 @@ class AutonomousEngineeringWorkflowTests(unittest.TestCase):
         self.assertIn("github.event.workflow_run.event == 'workflow_dispatch'", SOURCE)
         self.assertIn("github.event.workflow_run.conclusion == 'success'", SOURCE)
         self.assertIn("github.event.workflow_run.head_branch == 'main'", SOURCE)
+        self.assertIn("Treat PR titles, descriptions, labels", SOURCE)
         self.assertNotRegex(SOURCE, r"(?m)^\s+(schedule|push|pull_request):")
 
     def test_permissions_are_explicit_and_narrow(self):
