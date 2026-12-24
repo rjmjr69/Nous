@@ -76,18 +76,23 @@ F4 repair is in:
 Both are on `feature/jarvis-connected-agent-ui-20261221`, stacked on PR #283. They are not merged and do not yet constitute a verified build.
 
 
-## Repair update — 2026-12-22
+## Repair update — 2026-12-24
 
-Additional implemented repairs on the Jarvis branch:
+The previous 2026-12-22 repair paragraph overstated release-workflow completion. A fresh review of the current `.github/workflows/release.yml` confirms that **F1/F2 remain unresolved**:
+- When signing secrets are absent, the workflow still succeeds with debug-signed preview APKs.
+- APK selection still targets debug Full/Lite variants rather than dedicated minified release APKs.
+- The workflow prints signer certificates but does not compare them with a required owner-approved expected fingerprint.
+- The workflow publishes GitHub releases with `--prerelease`; therefore **F3 publication-channel alignment also remains unresolved** while the updater maps general GitHub release URLs to `/releases/latest`.
 
-- **F1/F2:** release workflow now consumes dedicated minified release APKs; requires persistent owner keystore secrets and `NOUS_EXPECTED_CERT_SHA256`; refuses missing signing identity; verifies non-debuggable APKs, edition package IDs, version metadata and exact expected signer fingerprint. No debug fallback remains. Build workflow uploads release APK artifact separately. Owner secret configuration and Build380 signer continuity remain to be verified before release.
-- **F3:** new releases are stable rather than prereleases, matching GitHub `releases/latest`; explicit tag URLs remain available for old previews. GitHub version-name fallback now rejects equal/older numeric versions.
-- **F5:** 256 KiB manifest and 128 MiB APK size caps; package name, increasing versionCode and installed signing certificate are checked before installer launch. SHA-256 remains checked.
-- **F11:** FileProvider roots narrowed to `cache/exports/` and `cache/updates/` after repository search found only those two consumers.
-- **F10:** inactive nested workflow removed; root workflow is canonical. License-file existence still pending verification.
+Do not describe stable publication, persistent owner signing enforcement, expected-certificate verification or the absence of debug fallback as implemented. The earlier F1/F2/F3 statements above are superseded by this correction. Keep the release gate closed until workflow source, exact artifacts, signing identity and channel behavior are actually repaired and verified.
 
-Exact repair commits are listed in `docs/ACTIVE_HANDOFF.md`. Changes remain branch-only pending exact-head CI and independent review. The independent report's F7/F8 counts and social WebView subframe behavior remain open for targeted audit; F6 requires a permission-by-permission owner-approval audit, not blanket permission removal.
+Other branch-only findings:
+- **F4:** updater version-comparison repair and regression tests remain on this branch; exact-head validation is pending.
+- **F5:** the updater integrity improvements remain subject to exact source review and tests; do not treat a manifest-supplied digest as an independent trust anchor.
+- **F11:** FileProvider now has purpose-specific cache paths for exports, updates and camera captures. Camera output is created under `cacheDir/camera/`; the matching provider path was added in the 2026-12-24 GUI follow-up.
+- **F10:** inactive nested workflow removal remains branch-only and requires exact-head validation; license/rights decision remains open.
 
+The connected-agent branch is synchronized with PR #210 at `cbb20173f8920db4d3103808d3611cc1e2ebfa6b` by two-parent merge commit `2101628666e330b9038c82ad892cd82671c3e779`. Fresh A2A review findings (journal transaction races, wall-clock rollback, cancellation-safe receipt persistence, recovery guard ordering and related UI/consent issues) remain open. No merge, stable release, owner signing verification or Galaxy S23 acceptance is claimed.
 
 ### F6 permission/approval audit — 2026-12-22
 
