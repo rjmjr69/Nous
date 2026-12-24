@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T21:40:00Z",
+  "updated_at_utc": "2026-12-24T21:45:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -728,95 +728,92 @@
     {
       "pr": 283,
       "branch": "feature/jarvis-connected-agent-ui-20261221",
-      "head": "72ab7567284d49b92abeca9f4668f6ac689d54dc",
-      "base_sha": "85417f0df93fc6988c9c8392bc7f5205c3eccd35",
+      "head": "08e4829c20c6cadb3fc5b46da81dc70e35ca9ba7",
+      "base_sha": "a787dcda3f553d82d45d89d251662c17b59766af",
       "ahead_behind": {
-        "ahead": 381,
-        "behind": 1
+        "ahead": 448,
+        "behind": 0
       },
-      "status": "jarvis_gui_ci_pending_after_process_death_harness_fix",
+      "status": "exact_head_ci_running_review_findings_resolved_independent_review_pending",
       "checks": [
         {
           "name": "Android Full/Lite",
           "status": "in_progress",
-          "head_sha": "72ab7567284d49b92abeca9f4668f6ac689d54dc",
-          "run_id": "51449924217"
+          "head_sha": "08e4829c20c6cadb3fc5b46da81dc70e35ca9ba7",
+          "run_id": "51669424651"
         },
         {
           "name": "Process-death/no-replay",
-          "status": "in_progress",
-          "head_sha": "72ab7567284d49b92abeca9f4668f6ac689d54dc",
-          "run_id": "51449924222"
+          "status": "pending",
+          "head_sha": "08e4829c20c6cadb3fc5b46da81dc70e35ca9ba7",
+          "run_id": "51669424611"
         },
         {
-          "name": "Docs hygiene",
+          "name": "Docs Hygiene",
           "status": "pending",
-          "head_sha": "72ab7567284d49b92abeca9f4668f6ac689d54dc"
+          "head_sha": "08e4829c20c6cadb3fc5b46da81dc70e35ca9ba7",
+          "run_id": "51669424665"
         },
         {
           "name": "Agent Continuity",
-          "status": "queued",
-          "head_sha": "72ab7567284d49b92abeca9f4668f6ac689d54dc",
-          "run_id": "51449924228"
+          "status": "success",
+          "head_sha": "08e4829c20c6cadb3fc5b46da81dc70e35ca9ba7",
+          "run_id": "51669424724"
         },
         {
-          "name": "Release validation",
-          "status": "pending",
-          "head_sha": "72ab7567284d49b92abeca9f4668f6ac689d54dc",
-          "run_id": "51449924256"
+          "name": "Independent review",
+          "status": "unverified",
+          "head_sha": "08e4829c20c6cadb3fc5b46da81dc70e35ca9ba7"
         }
       ],
       "owner_gates": [
-        "Parent #210 is integration parent; sync only after exact checks.",
-        "PR #307 validation mirror must not be merged.",
-        "Protect Build380/381."
+        "Fresh independent approved review.",
+        "All four exact-head CI gates must pass."
       ],
-      "next": "Verify current Android/process-death runs; sync parent 31c after parent gates.",
+      "next": "Wait for final exact-head checks; review comments have been dispositioned and all 31 inline threads are resolved. Merge into #210 only after fresh independent review.",
       "code_head": "72ab7567284d49b92abeca9f4668f6ac689d54dc",
       "head_sha": "72ab7567284d49b92abeca9f4668f6ac689d54dc"
     },
     {
       "pr": 306,
       "branch": "androidharness-evaluation",
-      "head": "2eb875ff1dd2c64c54dc685b03ab7e4968aad6f9",
-      "base_sha": "40a2357c6f42c8086c9c8392bc7f5205c3eccd35",
+      "head": "fbf974b47d8634a999103459d5afa4add9ab28d7",
+      "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
       "ahead_behind": {
-        "ahead": 39,
+        "ahead": 47,
         "behind": 0
       },
-      "status": "parser_full_lite_ci_passed_artifacts_verified_review_pending",
+      "status": "parser_full_lite_docs_continuity_passed_independent_review_pending",
       "checks": [
         {
           "name": "Android Full/Lite",
           "status": "success",
-          "head_sha": "2eb875ff1dd2c64c54dc685b03ab7e4968aad6f9",
-          "run_id": "51444240614",
-          "job_id": "158969218789"
+          "head_sha": "fbf974b47d8634a999103459d5afa4add9ab28d7",
+          "run_id": "51665159849"
         },
         {
-          "name": "Docs hygiene",
+          "name": "Docs Hygiene",
           "status": "success",
-          "head_sha": "2eb875ff1dd2c64c54dc685b03ab7e4968aad6f9",
-          "run_id": "51444240601"
+          "head_sha": "fbf974b47d8634a999103459d5afa4add9ab28d7",
+          "run_id": "51665159789"
         },
         {
           "name": "Agent Continuity",
           "status": "success",
-          "head_sha": "2eb875ff1dd2c64c54dc685b03ab7e4968aad6f9",
-          "run_id": "51444240706"
+          "head_sha": "fbf974b47d8634a999103459d5afa4add9ab28d7",
+          "run_id": "51665159903"
         },
         {
           "name": "Independent review",
-          "status": "pending",
-          "head_sha": "2eb875ff1dd2c64c54dc685b03ab7e4968aad6f9"
+          "status": "unverified",
+          "head_sha": "fbf974b47d8634a999103459d5afa4add9ab28d7"
         }
       ],
       "owner_gates": [
-        "Fresh independent review required.",
-        "Integrate parser-only changes into #210 after review.",
-        "Debug APK artifacts retain Build378 metadata and are not owner-signed."
+        "Fresh independent parser review.",
+        "Do not merge unrelated PR #199 archive work."
       ],
-      "next": "Review parser/attachment changes then selectively integrate into #210.",
+      "next": "Obtain independent parser review, then selectively integrate parser changes into #210 or main after dependency ordering is verified.",
       "documentation_head": "269a8ebec61ec87aba8c5a65cd280515603eee74",
       "code_head": "2eb875ff1dd2c64c54dc685b03ab7e4968aad6f9",
       "head_sha": "2eb875ff1dd2c64c54dc685b03ab7e4968aad6f9"
@@ -841,20 +838,55 @@
     {
       "pr": 210,
       "branch": "feature/unified-capability-catalog-20261216",
-      "head": "46afabaed0ec565bbb8db906cb33570f81ee0f8d",
-      "base_sha": "40a2357c6f42c8086c9c8392bc7f5205c3eccd35",
+      "head": "a787dcda3f553d82d45d89d251662c17b59766af",
+      "base_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
       "ahead_behind": {
-        "ahead": 657,
+        "ahead": 671,
         "behind": 0
       },
-      "status": "parent_exact_head_validation_pending_after_source_repairs",
+      "status": "parent_integration_candidate_checks_passed_independent_review_pending",
       "head_sha": "46afabaed0ec565bbb8db906cb33570f81ee0f8d",
-      "next": "Run exact-head Full/Lite and process-death on the final source/test head 46afaba; source includes dynamic debug package harness and diagnostic redactor hardening.",
-      "checks": [],
+      "next": "Integrate the validated Connected Agents child after exact-head checks and fresh review.",
+      "checks": [
+        {
+          "name": "Android Full/Lite",
+          "status": "success",
+          "head_sha": "a787dcda3f553d82d45d89d251662c17b59766af",
+          "run_id": "51665528458"
+        },
+        {
+          "name": "Process-death/no-replay",
+          "status": "success",
+          "head_sha": "a787dcda3f553d82d45d89d251662c17b59766af",
+          "run_id": "51665528428"
+        },
+        {
+          "name": "Docs Hygiene",
+          "status": "success",
+          "head_sha": "a787dcda3f553d82d45d89d251662c17b59766af",
+          "run_id": "51665528370"
+        },
+        {
+          "name": "Agent Continuity",
+          "status": "success",
+          "head_sha": "a787dcda3f553d82d45d89d251662c17b59766af",
+          "run_id": "51665528368"
+        },
+        {
+          "name": "Release validation",
+          "status": "success",
+          "head_sha": "a787dcda3f553d82d45d89d251662c17b59766af",
+          "run_id": "51665528426"
+        },
+        {
+          "name": "Independent review",
+          "status": "unverified",
+          "head_sha": "a787dcda3f553d82d45d89d251662c17b59766af"
+        }
+      ],
       "owner_gates": [
-        "Exact-head Full/Lite and process-death must pass.",
-        "Fresh independent review and authorized approval required.",
-        "Preserve Build380 and selectively integrate child branches only after validation."
+        "Fresh independent approved review.",
+        "Owner device acceptance and signing continuity before release."
       ]
     },
     {
@@ -3965,7 +3997,7 @@
       "next": "Poll Android Full/Lite and reconcile fresh review."
     },
     "pr283": {
-      "head": "3439e611809e5a665f81a872b25665a86823fac3",
+      "head": "08e4829c20c6cadb3fc5b46da81dc70e35ca9ba7",
       "parent_head": "a787dcda3f553d82d45d89d251662c17b59766af",
       "previous_child_head": "8b19e4e811626c30ebac8cc0edbed78b3b92aa9c",
       "status": "exact_head_ci_running_after_review_remediation_independent_review_pending",
@@ -4101,9 +4133,9 @@
     {
       "pr": 210,
       "branch": "feature/unified-capability-catalog-20261216",
-      "head_sha": "46afabaed0ec565bbb8db906cb33570f81ee0f8d",
-      "status": "parent_exact_head_validation_pending",
-      "base_sha": "40a2357c6f42c8086c9c8392bc7f5205c3eccd35"
+      "head_sha": "a787dcda3f553d82d45d89d251662c17b59766af",
+      "status": "parent_checks_passed_review_pending",
+      "base_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40"
     },
     {
       "pr": 280,
@@ -4115,16 +4147,16 @@
     {
       "pr": 283,
       "branch": "feature/jarvis-connected-agent-ui-20261221",
-      "head_sha": "72ab7567284d49b92abeca9f4668f6ac689d54dc",
-      "status": "gui_checks_running_after_harness_fix",
-      "base_sha": "85417f0df93fc6988c9c8392bc7f5205c3eccd35"
+      "head_sha": "08e4829c20c6cadb3fc5b46da81dc70e35ca9ba7",
+      "status": "final_exact_head_checks_running_review_findings_resolved",
+      "base_sha": "a787dcda3f553d82d45d89d251662c17b59766af"
     },
     {
       "pr": 306,
       "branch": "androidharness-evaluation",
-      "head_sha": "269a8ebec61ec87aba8c5a65cd280515603eee74",
-      "status": "parser_ci_passed_review_pending",
-      "base_sha": "40a2357c6f42c8086c9c8392bc7f5205c3eccd35"
+      "head_sha": "fbf974b47d8634a999103459d5afa4add9ab28d7",
+      "status": "parser_full_lite_docs_continuity_passed_review_pending",
+      "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c"
     },
     {
       "pr": 307,
@@ -4163,7 +4195,7 @@
     "parent_pr": 210,
     "parent_head": "a787dcda3f553d82d45d89d251662c17b59766af",
     "branch": "feature/jarvis-connected-agent-ui-20261221",
-    "head": "3439e611809e5a665f81a872b25665a86823fac3",
+    "head": "08e4829c20c6cadb3fc5b46da81dc70e35ca9ba7",
     "sms_owner_safe_dispatch_merge_commit": "a787dcda3f553d82d45d89d251662c17b59766af",
     "included_parent_merges": {
       "freeai": "49f0b9e3d8559c0b9299653b095c96a2ca2cea97",
@@ -4193,7 +4225,7 @@
   "latest_a2a_journal_reliability_repair": {
     "date": "2026-12-24",
     "branch": "feature/jarvis-connected-agent-ui-20261221",
-    "head_sha": "3439e611809e5a665f81a872b25665a86823fac3",
+    "head_sha": "08e4829c20c6cadb3fc5b46da81dc70e35ca9ba7",
     "status": "review_remediations_committed_exact_head_validation_running",
     "fixes": [
       "Preserve validated remote task ID when optional contextId exceeds 256 characters by omitting the optional context.",
