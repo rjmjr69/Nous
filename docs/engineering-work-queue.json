@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T01:42:53.356Z",
+  "updated_at_utc": "2026-12-24T01:44:09.217Z",
   "repository": "rjmjr69/Nous",
   "purpose": "Canonical coordination ledger for external coding agents developing the NOUS Android project. GPT-6 and Gemini are co-developers; this is not an in-app NOUS feature.",
   "policy": "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
@@ -101,18 +101,18 @@
       "id": "app-freeai-generation-001",
       "objective": "Prevent stale/cancelled FreeAI device-authorization attempt from mutating newer attempt state",
       "agent": "GPT-6",
-      "pr": 315,
-      "branch": "fix/freeai-auth-attempt-generation-20261224",
-      "base_pr": 280,
+      "pr": 316,
+      "branch": "fix/freeai-auth-attempt-generation-build395-20261224",
+      "base_pr": 210,
       "base_sha": "27ba37f497d421c52cd449508c1f90abc75b8c4f",
-      "head_sha": "62d6ecf33a7ea7799dcfc805b4b1c2d4f20995fe",
+      "head_sha": "798f9fb1d34950831a7cdf9d4e1c02c37df24a80",
       "scope": [
         "AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt",
         "AetherAI/app/src/main/java/com/aetherai/app/data/AuthorizationAttemptGeneration.kt",
         "AetherAI/app/src/test/java/com/aetherai/app/data/AuthorizationAttemptGenerationTest.kt",
         "docs/agent-cycles/2026-12-24-freeai-attempt-generation.md"
       ],
-      "status": "IMPLEMENTED_CI_PENDING",
+      "status": "IMPLEMENTED_CI_RUNNING",
       "acceptance": [
         "Generation IDs invalidate prior attempts on replacement, cancellation and surface disposal",
         "Stale attempts cannot publish credentials or mutate UI/job state",
@@ -120,11 +120,12 @@
         "Exact-head Full/Lite CI and independent review pass"
       ],
       "evidence": [
-        "PR https://github.com/rjmjr69/Nous/pull/315",
-        "Source/test/documentation head 62d6ecf33a7ea7799dcfc805b4b1c2d4f20995fe",
-        "Stacked on PR #280; no merge or device acceptance claimed"
+        "PR https://github.com/rjmjr69/Nous/pull/316",
+        "Exact source/test/doc head 798f9fb1d34950831a7cdf9d4e1c02c37df24a80",
+        "Docs hygiene 51484740268 passed; Agent Continuity 51484740208 passed; Android CI 51484740193 and process-death 51484740197 in progress.",
+        "Superseded stacked PR #315 was closed without deleting its branch; #316 is the correct integration-parent child."
       ],
-      "next_action": "Inspect exact-head CI when available; fix any failures and request independent review."
+      "next_action": "Inspect Android Full/Lite and process-death results; repair failures and obtain independent review."
     },
     {
       "id": "parser-gemini-001",
@@ -155,6 +156,33 @@
         "Parser docs and ledger updated with exact SHA/run IDs"
       ],
       "next_action": "Gemini implements on androidharness-evaluation, commits, and reports exact-head validation."
+    },
+    {
+      "id": "app-sms-fallback-002",
+      "objective": "Skip invalid notification display names and select first valid SMS fallback recipient",
+      "agent": "GPT-6",
+      "pr": 317,
+      "branch": "fix/sms-recipient-valid-fallback-20261224",
+      "head_sha": "9e9f6ba798a89083ea1cd881903f08b56f9192bb",
+      "base_pr": 310,
+      "base_sha": "822d63012384ce1ed88b5c4440c3013b564b37a1",
+      "scope": [
+        "AetherAI/app/src/main/java/com/aetherai/app/data/SmsActionDispatcher.kt",
+        "AetherAI/app/src/test/java/com/aetherai/app/data/SmsActionDispatcherTest.kt",
+        "docs/agent-cycles/2026-12-24-sms-recipient-fallback.md"
+      ],
+      "status": "IMPLEMENTED_CI_PENDING",
+      "acceptance": [
+        "First valid normalized candidate wins in order notification sender, inbox address, explicit target",
+        "Display-name sender such as Mom does not mask valid inbox number",
+        "No valid number preserves fail-closed behavior",
+        "Exact-head Android Full/Lite, process-death, Docs and Continuity pass"
+      ],
+      "evidence": [
+        "PR https://github.com/rjmjr69/Nous/pull/317",
+        "Owner-required defect was documented in PR #310; branch and changed files were inspected before implementation."
+      ],
+      "next_action": "Inspect exact-head workflows; resolve any failures and obtain independent review."
     }
   ],
   "coordination": {
