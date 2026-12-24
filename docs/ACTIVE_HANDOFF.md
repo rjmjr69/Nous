@@ -25,7 +25,7 @@
 - PR #327 parent head `da42a16a33d955c3f74db49c6ff10e5547e24f27`: Android `51572327084` FAILED at `RemoteHistoryPrivacyPolicyTest.kt:63` (Long/String); process-death `51572326772`, Docs `51572326974`, Continuity `51572326863` passed. Child #328 contains the isolated compile repair.
 - PR #310 head `4a803cf1bdcb2651cacb5bb100fa7385678e6d35`: Android `51487764147`, process-death `51487764193`, Docs `51487764230` passed. Draft, no review. Its base SHA `bf58ac5eff380c2da5412e2352d3ba150400f8b5` is behind current #210 head `21bc8767218881974f54a7e0cded1f83f88cdfd3`.
 - PR #210 current head `21bc8767218881974f54a7e0cded1f83f88cdfd3`: Android, process-death, Docs, Continuity and release validation runs `51492432039`, `51492432020`, `51492432062`, `51492432050`, `51492431892` passed. No independent approval.
-- PR #283 head `72ab7567284d49b92abeca9f4668f6ac689d54dc`: Android `51449924217` failed; process-death, Docs, Continuity and release validation passed. 12 unresolved review threads; base is stale versus #210.
+- PR #283 head `72ab7567284d49b92abeca9f4668f6ac689d54dc`: Android `51449924217` failed; process-death, Docs, Continuity and release validation passed. 12 total review threads; 0 unresolved; 8 outdated; base is stale versus #210.
 - PR #322 has Docs-only pass `51507147742`; no exact-head Android Full/Lite run found.
 - PR #311, #312, #316, #318 and #324 retain the exact-head results detailed in the preceding checkpoint; none is merged by this update.
 
@@ -46,7 +46,7 @@
 2. Finish #317 exact-head Android CI, obtain process-death evidence, then review.
 3. Synchronize #310 with current #210 before integrating the SMS stack; rerun exact-head checks after synchronization.
 4. Fix the complete route-aware privacy behavior only after the #210/#283 MainActivity/router overlaps are resolved.
-5. Reconcile #283 with current #210 and address its Full/Lite failure plus 12 unresolved threads.
+5. Reconcile #283 with current #210 and address its Full/Lite failure plus 0 unresolved review threads; 8 outdated (12 total).
 6. Obtain independent review/approval for #326 and #210. No merge, release, signing, branch-protection changes, or Build380 replacement without required authorization.
 
 ---
@@ -77,7 +77,7 @@
 - PR #310 `4a803cf1bdcb2651cacb5bb100fa7385678e6d35`: Android `51487764147`, process-death `51487764193`, Docs `51487764230` — passed. Draft, no submitted review; base branch has not yet been reconciled to current #210 head.
 - PR #317 `65ee39f4c9bb3e16374e7ca44bfecd7ff3aa4d54`: Android `51492375430`, Docs `51492375318`, Continuity `51492375289` — passed. No exact-head process-death run or submitted review found.
 - PR #327 `da42a16a33d955c3f74db49c6ff10e5547e24f27`: Android `51572327084` FAILED; process-death `51572326772`, Docs `51572326974`, Continuity `51572326863` passed. Android Full and Lite both fail compilation at `RemoteHistoryPrivacyPolicyTest.kt:63`: `Long` compared with `String`. PR body language claiming a correction is stale relative to the actual current source/run. No fix is verified.
-- PR #283 `72ab7567284d49b92abeca9f4668f6ac689d54dc`: Android `51449924217` FAILED in Full/Lite unit tests; process-death `51449924222`, Docs `51449924196`, Continuity `51449924228`, release validation `51449924256` passed. GitHub reports dirty/non-mergeable; 12 unresolved review threads; base SHA `85417f0df93fc6988c9c8392bc7f5205c3eccd35` is behind current #210 head.
+- PR #283 `72ab7567284d49b92abeca9f4668f6ac689d54dc`: Android `51449924217` FAILED in Full/Lite unit tests; process-death `51449924222`, Docs `51449924196`, Continuity `51449924228`, release validation `51449924256` passed. GitHub reports dirty/non-mergeable; 12 total review threads; 0 unresolved; 8 outdated; base SHA `85417f0df93fc6988c9c8392bc7f5205c3eccd35` is behind current #210 head.
 - PR #322 `c965779393d35fb1af3fe4fe85ea704ce5a427b0`: Docs Hygiene `51507147742` passed; no exact-head Android Full/Lite run found.
 - PR #326 `8bcf22ec59ddd43320817580280e9a11fb1e7199`: Docs Hygiene `51549276901` and Continuity `51549276849` passed before this checkpoint's documentation edits. No independent review/approval recorded; rerun both gates on the final checkpoint head.
 - PR #311 `959d956eb5c9583b714f3f2b1a3b4a93fe62894e`: Android `51572586331`, Docs `51572586441`, Continuity `51572586328`, Recovery Snapshot `51572586358` passed; open, not merged.
@@ -101,7 +101,7 @@
 1. Finish the record updates on this branch, then verify the exact final branch SHA and rerun Docs Hygiene + Agent Continuity.
 2. Reconcile #310 with current #210 before integration; preserve #310/#317/#327 stack ancestry and keep #317 behind #310.
 3. Resolve #327's actual Long/String compile error and review the route-aware privacy behavior; keep MainActivity untouched until the #283 overlap is resolved.
-4. Reconcile #283 with current #210, then address its exact-head Full/Lite failures and 12 unresolved review threads.
+4. Reconcile #283 with current #210, then address its exact-head Full/Lite failures and 12 total review threads; 0 unresolved; 8 outdated.
 5. Obtain independent reviews/approvals for #210 and #326. Do not merge, release, sign, alter repository protections, or replace Build380 without the required authorization and evidence.
 
 ---
