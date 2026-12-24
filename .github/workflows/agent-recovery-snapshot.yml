@@ -6,6 +6,13 @@ on:
   schedule:
     - cron: '*/15 * * * *'
   workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/agent-recovery-snapshot.yml"
+      - "ci/snapshot_agent_processes.py"
+      - "ci/test_snapshot_agent_processes.py"
+      - "ci/nous_development_manager.py"
+      - "ci/test_nous_development_manager.py"
 
 permissions:
   actions: read
