@@ -2,8 +2,8 @@
 
 This file applies to every human and AI agent, coding agent, reviewer and automation operating in this repository. It is mandatory and must be read before any work.
 
-1. Start from the default branch and read [the Active Agent Handoff](docs/ACTIVE_HANDOFF.md) first. It is the remotely published pointer to the current owner direction, active branch, exact commit and next action.
-2. In the ChatGPT NOUS Project, apply [the persistent ChatGPT Project Instructions](docs/CHATGPT_PROJECT_INSTRUCTIONS.md) on every turn; the owner’s short trigger is “Continue NOUS.” Follow [the NOUS Agent Continuity and Delivery Protocol](docs/AGENT_CONTINUITY_PROTOCOL.md), [the Cross-Chat Recovery Protocol](docs/CONTINUITY_RECOVERY_PROTOCOL.md), and [the Integration and Acceptance Policy](docs/INTEGRATION_ACCEPTANCE_POLICY.md).
+1. Start from the default branch and read [the NOUS Master Directive](docs/NOUS_MASTER_DIRECTIVE.md) first; it is the canonical NOUS-only product and governance authority. Then read [the Active Agent Handoff](docs/ACTIVE_HANDOFF.md), the remotely published pointer to the current owner direction, active branch, exact commit and next action.
+2. In the ChatGPT NOUS Project, apply [the persistent ChatGPT Project Instructions](docs/CHATGPT_PROJECT_INSTRUCTIONS.md) on every turn; the owner’s short trigger is “Continue NOUS.” Follow [the NOUS Agent Continuity and Delivery Protocol](docs/AGENT_CONTINUITY_PROTOCOL.md), [the Cross-Chat Recovery Protocol](docs/CONTINUITY_RECOVERY_PROTOCOL.md), [the Integration and Acceptance Policy](docs/INTEGRATION_ACCEPTANCE_POLICY.md), and [the Shared External Agent Engineering Policy](docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md).
 3. Verify the handoff branch and exact SHA against live GitHub before checking out or editing. Then read the branch-local [agent state ledger](docs/agent-state.json), canonical roadmap, project map and security policy.
 4. Before GUI work, read [GUI Research and Product Direction](docs/GUI_RESEARCH_AND_DIRECTION.md). Preserve the minimal conversation-first, adaptive, progressive-disclosure direction.
 5. Repository source and live GitHub evidence outrank stale prose. Do not discard a discrepancy: record it, resolve it, and update the state ledger.
@@ -18,3 +18,12 @@ This file applies to every human and AI agent, coding agent, reviewer and automa
 14. **Never wait idle on in-flight work.** Launch long-running CI/review/artifact operations, switch to independent research, code review, tests, repairs or documentation, then revisit the operation after meaningful progress. Follow Section 11 of the continuity protocol; do not let a status report or one blocked lane end the work session.
 
 **No false progress:** use VERIFIED / IN PROGRESS / BLOCKED / UNVERIFIED / FAILED / MERGED / DEVICE ACCEPTED precisely. If you cannot prove it, mark it UNVERIFIED.
+
+
+## Behavioral reliability and anti-gaming — mandatory
+
+Apply Section 20 of `docs/NOUS_MASTER_DIRECTIVE.md`. For every substantive task, define a bounded outcome and finite acceptance criteria. Measure progress by verified outcomes, not tool calls, elapsed time, commit count, number of agents or status changes. Investigate critical unknowns, then stop repeating research or checks when evidence is sufficient and unchanged. Count semantically equivalent retries as the same attempt even when wording, task name or tool changes. After failure, preserve evidence, change strategy when justified, and define a stop condition. Delegation requires an accountable owner, parent task, bounded scope, acceptance criteria and return evidence. Stop a task when all mandatory criteria are verified; queue optional improvements separately. The no-idle rule never authorizes manufactured work, duplication, gate bypass or unbounded scope. Apply controls to observable work; never diagnose people or request private chain-of-thought.
+
+## Live state, not frozen snapshots
+
+Persistent policy files must not embed dated branch/run snapshots as if they were current. Recover live state from `docs/ACTIVE_HANDOFF.md`, `docs/agent-state.json`, `docs/engineering-work-queue.json` and GitHub. Dated records remain historical evidence only. Every agent must read the canonical master directive and shared external-agent policy before execution.
