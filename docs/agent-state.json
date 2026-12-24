@@ -4016,7 +4016,7 @@
     {
       "pr": null,
       "branch": "fix/sms-local-only-context-20261224",
-      "head_sha": "a4a92784d69aeab61cd9fa6c5f28e3399ed356e4",
+      "head_sha": "a6449ca7c00e9fd5ce092466b7ef750c322ee83a",
       "base_sha": "4a803cf1bdcb2651cacb5bb100fa7385678e6d35",
       "status": "privacy_fix_implemented_validation_pending",
       "scope": "Remove automatic SMS bodies from remote device context and exclude local SMS command results from subsequent remote model history",
