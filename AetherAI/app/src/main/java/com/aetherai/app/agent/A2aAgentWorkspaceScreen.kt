@@ -81,6 +81,7 @@ fun A2aAgentWorkspaceScreen(
     var status by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     var entries by remember { mutableStateOf(emptyList<A2aRemoteTaskJournalEntry>()) }
+    var journalLoadFailed by remember { mutableStateOf(false) }
 
     LaunchedEffect(ownerUnlocked, guestMode) {
         if (ownerUnlocked && !guestMode) {
@@ -89,14 +90,19 @@ fun A2aAgentWorkspaceScreen(
                 didApplyInitialTaskDraft = true
             }
             entries = try {
-                withContext(Dispatchers.IO) { onListTasks() }
+                withContext(Dispatchers.IO) { onListTasks() }.also {
+                    journalLoadFailed = false
+                }
             } catch (failure: CancellationException) {
                 throw failure
-            } catch (_: Exception) {
+            } catch (failure: Exception) {
+                journalLoadFailed = true
+                error = failure.message ?: "Remote task history could not be loaded. Existing records have not been assumed empty."
                 emptyList()
             }
         } else {
             entries = emptyList()
+            journalLoadFailed = false
             profile = null
             paired = false
             taskText = ""
@@ -377,7 +383,13 @@ fun A2aAgentWorkspaceScreen(
                         color = colors.onSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall
                     )
-                    if (entries.isEmpty()) {
+                    if (journalLoadFailed) {
+                        Text(
+                            "Remote task history could not be loaded. Existing records may still be present; NOUS is not treating this storage failure as an empty journal.",
+                            color = colors.error,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    } else if (entries.isEmpty()) {
                         Text("No remote tasks have been recorded.", color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                     } else {
                         entries.forEach { entry ->
@@ -386,7 +398,7 @@ fun A2aAgentWorkspaceScreen(
                                 Text(entry.remoteTaskId ?: "Submission outcome unknown", color = colors.onSurface, fontWeight = FontWeight.Medium)
                                 Text(entry.safeSummary, color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                                 Text(entry.state.name.replace('_', ' '), color = if (entry.state in setOf(A2aRemoteJournalState.UNKNOWN_OUTCOME, A2aRemoteJournalState.INTERRUPTED_NEEDS_REVIEW)) colors.error else colors.primary, style = MaterialTheme.typography.labelSmall)
-                                var taskActionConsent by remember(remoteId) { mutableStateOf(false) }
+                                var taskActionConsent by remember(entry.localId, profile?.cardSha256, profile?.selectedInterface?.url) { mutableStateOf(false) }
                                 val matchingAgent = profile?.let {
                                     entry.cardFingerprint == it.cardSha256 && entry.endpointOrigin == originOf(it.selectedInterface.url)
                                 } == true
