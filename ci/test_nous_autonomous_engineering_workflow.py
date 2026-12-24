@@ -75,6 +75,21 @@ class AutonomousEngineeringWorkflowTests(unittest.TestCase):
         self.assertIn("recovery-snapshot/nous-development-manager.json", SOURCE)
         self.assertIn("recovery-snapshot/nous-development-manager.md", SOURCE)
 
+    def test_worker_has_explicit_priority_queue_and_parallel_progress_rules(self):
+        for phrase in (
+            "TASK ARBITRATION",
+            "Verified security, privacy, data-loss",
+            "Verified core-assistant failure",
+            "First-run model acquisition and activation",
+            "Verified CI/test regression",
+            "User-requested task execution and interoperability",
+            "GUI quality",
+            "PARALLEL-PROGRESS RULE",
+            "immediately select the next highest-priority eligible task",
+            "Record why higher-priority candidates were skipped",
+        ):
+            self.assertIn(phrase, SOURCE)
+
     def test_worker_dispatches_exact_ref_validation_after_push(self):
         self.assertIn("workflow_dispatch", SOURCE)
         self.assertIn('gh workflow run build.yml --repo "$GH_REPO" --ref "$branch"', SOURCE)
