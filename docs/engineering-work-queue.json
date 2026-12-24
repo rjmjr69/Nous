@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T01:40:35.623Z",
+  "updated_at_utc": "2026-12-24T01:42:53.356Z",
   "repository": "rjmjr69/Nous",
   "purpose": "Canonical coordination ledger for external coding agents developing the NOUS Android project. GPT-6 and Gemini are co-developers; this is not an in-app NOUS feature.",
   "policy": "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
@@ -125,6 +125,36 @@
         "Stacked on PR #280; no merge or device acceptance claimed"
       ],
       "next_action": "Inspect exact-head CI when available; fix any failures and request independent review."
+    },
+    {
+      "id": "parser-gemini-001",
+      "objective": "Fix parser-branch unresolved constant compile regression and add bounded extraction regression coverage",
+      "agent": "Gemini",
+      "pr": 306,
+      "branch": "androidharness-evaluation",
+      "head_sha": "6be344973010ea078d5271c906612eaff288ccfb",
+      "scope": [
+        "AetherAI/app/src/main/java/com/aetherai/app/data/WebSearchHelper.kt",
+        "AetherAI/app/src/test/java/com/aetherai/app/WebSearchHelperTest.kt",
+        "Parser workstream documentation"
+      ],
+      "status": "ASSIGNED_NOT_STARTED",
+      "evidence": [
+        "Live source inspected: MAX_HTML_INPUT_UTF16_CODE_UNITS is defined but extractDuckDuckGoResultLinks still references removed MAX_HTML_INPUT_CHARS.",
+        "Assignment comment https://github.com/rjmjr69/Nous/pull/306#issuecomment-8016448767"
+      ],
+      "collision_boundary": [
+        "Do not edit MainActivity.kt or provider authorization work in PR #316.",
+        "Do not merge/rebase the divergent parser branch wholesale; retain selective-port sequence into #210."
+      ],
+      "acceptance": [
+        "No unresolved MAX_HTML_INPUT_CHARS reference remains",
+        "Focused regression test verifies bounded result-link extraction",
+        "Full/Lite exact-head Android CI passes",
+        "Docs hygiene and Agent Continuity pass",
+        "Parser docs and ledger updated with exact SHA/run IDs"
+      ],
+      "next_action": "Gemini implements on androidharness-evaluation, commits, and reports exact-head validation."
     }
   ],
   "coordination": {
