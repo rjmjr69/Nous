@@ -24,7 +24,7 @@ Every agent resumes the same engineering effort from the last verified state. No
 11. **Remote GitHub handoff checkpoint:** Before a session is handoff-ready, commit and push all source/docs changes to the named remote work branch, verify the exact full SHA is reachable, and update `docs/ACTIVE_HANDOFF.md` with that branch/SHA/PR/next action. Merge the pointer update to `main` before handing off whenever possible. A local-only commit is never a handoff checkpoint.
 12. **Dropbox outage fallback:** If Dropbox is unavailable, the GitHub handoff is still ready for a successor once the remote branch/SHA is verified and `docs/ACTIVE_HANDOFF.md` is merged to `main`; mark `Dropbox mirror: PENDING` explicitly. Do not create a competing `docs/CONTINUITY.md` or a new dated handoff. When Dropbox returns, mirror the verified GitHub checkpoint into the existing Paper handoff and verify the Paper revision. Dropbox is a backup, not the only continuity mechanism.
 
-All agents must keep the directive's milestone reporting rule: concise Milestone / Meaning / Achievement / Next updates at meaningful events, with no wait for acknowledgment and no pause in authorized work. This reporting requirement is not an execution gate.
+All agents must follow the complete A–F milestone notification requirements in `docs/NOUS_MASTER_DIRECTIVE.md`, Section 18. Reporting is informational, not an execution gate; never wait for acknowledgment or pause authorized work.
 
 Do not ask the owner to repeat information already present in these sources. Ask only for an action that genuinely requires owner-held access, device interaction, a product decision, or explicit authorization.
 
