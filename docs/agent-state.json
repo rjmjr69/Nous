@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T01:07:45Z",
+  "updated_at_utc": "2026-12-24T01:09:40Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -2435,7 +2435,7 @@
     "note": "Latest checkpoint includes worker PR #312, manager PR #311, task arbitration, permission boundaries, current integration blockers and owner-reported secret addition. No secrets or secret values are stored."
   },
   "latest_live_checkpoint": {
-    "observed_at_utc": "2026-12-24T01:07:45Z",
+    "observed_at_utc": "2026-12-24T01:09:40Z",
     "main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "latest_integrated_app_build": {
       "build": "Build378",
@@ -2469,7 +2469,7 @@
       "first_worker_run": "NOT YET VERIFIED",
       "task_policy": "Explicit ranked task arbitration and parallel-progress rule added on PR #312; not yet merged",
       "permission_boundary": "separate engineering-agent job has actions/contents/pull-requests read only; separate publisher job alone has actions/contents/pull-requests write; model has workspace file tools only and cannot access publisher token",
-      "known_limit": "model cannot run Gradle; recovery snapshot has run/job metadata but not full CI logs",
+      "known_limit": "Model cannot run Gradle or inspect full CI logs; each cycle starts from main and opens a new branch, not amending an existing agent PR. GPT-6/owner currently repairs failed worker PRs; future sanitized diagnostics plus guarded same-branch repair could close this loop.",
       "pr_backpressure": "At three or more open agents/gemini-cycle-* PRs, do not open another source PR; publish a ranked status report instead."
     },
     "development_manager": {
