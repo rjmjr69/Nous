@@ -6,6 +6,7 @@ import com.aetherai.app.agent.AgentTaskCheckpointCipher
 import java.util.Base64
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -22,6 +23,30 @@ class A2aRemoteTaskJournalTest {
             Base64.getEncoder().encodeToString(plaintext.toByteArray(Charsets.UTF_8))
         override fun decrypt(ciphertext: String): String =
             Base64.getDecoder().decode(ciphertext).toString(Charsets.UTF_8)
+    }
+
+
+    private class BlockingCipher(
+        private val entered: CountDownLatch,
+        private val release: CountDownLatch
+    ) : AgentTaskCheckpointCipher {
+        override fun encrypt(plaintext: String): String =
+            Base64.getEncoder().encodeToString(plaintext.toByteArray(Charsets.UTF_8))
+        override fun decrypt(ciphertext: String): String {
+            entered.countDown()
+            check(release.await(5, TimeUnit.SECONDS)) { "Timed out waiting for recovery test release." }
+            return Base64.getDecoder().decode(ciphertext).toString(Charsets.UTF_8)
+        }
+    }
+
+    private class FailOnceCipher : AgentTaskCheckpointCipher {
+        private val failNextRead = AtomicBoolean(true)
+        override fun encrypt(plaintext: String): String =
+            Base64.getEncoder().encodeToString(plaintext.toByteArray(Charsets.UTF_8))
+        override fun decrypt(ciphertext: String): String {
+            if (failNextRead.compareAndSet(true, false)) error("Simulated journal read failure.")
+            return Base64.getDecoder().decode(ciphertext).toString(Charsets.UTF_8)
+        }
     }
 
     private fun journal(
@@ -311,5 +336,52 @@ class A2aRemoteTaskJournalTest {
         assertEquals(A2aRemoteJournalState.INTERRUPTED_NEEDS_REVIEW, recovered.state)
         assertTrue(recovered.updatedAtMillis >= created.updatedAtMillis)
         assertEquals(created.localId, store.list().single().localId)
+    }
+
+    @Test
+    fun concurrentRecoveryCallersWaitUntilFirstRecoveryFinishes() {
+        val app = RuntimeEnvironment.getApplication()
+        val prefs = app.getSharedPreferences("a2a_recovery_guard_concurrency", Context.MODE_PRIVATE)
+        prefs.edit().clear().commit()
+        val owner = gate()
+        val seed = A2aRemoteTaskJournal(prefs, TestCipher(), owner)
+        seed.createSubmission("b".repeat(64), "https://agent.example.com", "Recovery guard test")
+        val entered = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val journal = A2aRemoteTaskJournal(prefs, BlockingCipher(entered, release), owner)
+        val guard = A2aRemoteTaskRecoveryGuard()
+        val firstDone = CountDownLatch(1)
+        val secondDone = CountDownLatch(1)
+        val first = Thread {
+            runCatching { guard.recoverOnce(journal) }
+            firstDone.countDown()
+        }.apply { start() }
+        assertTrue("First recovery did not enter journal read", entered.await(3, TimeUnit.SECONDS))
+        val second = Thread {
+            runCatching { guard.recoverOnce(journal) }
+            secondDone.countDown()
+        }.apply { start() }
+        assertFalse("Second caller returned before recovery completed", secondDone.await(200, TimeUnit.MILLISECONDS))
+        release.countDown()
+        assertTrue(firstDone.await(5, TimeUnit.SECONDS))
+        assertTrue(secondDone.await(5, TimeUnit.SECONDS))
+        first.join(1_000)
+        second.join(1_000)
+    }
+
+    @Test
+    fun failedRecoveryCanBeRetriedAndDoesNotPublishCompletionEarly() {
+        val app = RuntimeEnvironment.getApplication()
+        val prefs = app.getSharedPreferences("a2a_recovery_guard_retry", Context.MODE_PRIVATE)
+        prefs.edit().clear().commit()
+        val owner = gate()
+        val seed = A2aRemoteTaskJournal(prefs, TestCipher(), owner)
+        seed.createSubmission("c".repeat(64), "https://agent.example.com", "Recovery retry test")
+        val journal = A2aRemoteTaskJournal(prefs, FailOnceCipher(), owner)
+        val guard = A2aRemoteTaskRecoveryGuard()
+        assertTrue(runCatching { guard.recoverOnce(journal) }.isFailure)
+        val recovered = guard.recoverOnce(journal)
+        assertEquals(1, recovered.size)
+        assertEquals(A2aRemoteJournalState.INTERRUPTED_NEEDS_REVIEW, recovered.single().state)
     }
 }
