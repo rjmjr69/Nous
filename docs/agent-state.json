@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T01:01:09Z",
+  "updated_at_utc": "2026-12-24T01:02:47Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -2422,20 +2422,20 @@
   "docs_branch_checkpoint": {
     "pr": 308,
     "branch": "docs/live-checkpoint-20261223",
-    "head_sha": "9f6915962d1533ca4b31c63b809327445570c2d4",
+    "head_sha": "7a7d43a606b96e39402801de5f4720dd516f7ea0",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
-    "ahead": 39,
+    "ahead": 42,
     "behind": 0,
     "mergeable": true,
-    "docs_hygiene": "RERUN_REQUIRED_AFTER_JOB_ISOLATION_UPDATE",
-    "continuity": "RERUN_REQUIRED_AFTER_JOB_ISOLATION_UPDATE",
+    "docs_hygiene": "PASS_51478427308",
+    "continuity": "PASS_51478427313",
     "previous_head": "281c84893e6e3996bd6ab76d77e34d6bd0d66e2f",
     "previous_docs_run": "51465993467",
     "previous_continuity_run": "51465993407",
     "note": "Latest checkpoint includes worker PR #312, manager PR #311, task arbitration, permission boundaries, current integration blockers and owner-reported secret addition. No secrets or secret values are stored."
   },
   "latest_live_checkpoint": {
-    "observed_at_utc": "2026-12-24T01:01:09Z",
+    "observed_at_utc": "2026-12-24T01:02:47Z",
     "main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "latest_integrated_app_build": {
       "build": "Build378",
@@ -2448,20 +2448,20 @@
     "autonomous_worker": {
       "pr": 312,
       "branch": "automation/gemini-background-worker-20261223",
-      "head_sha": "808667773faaabe16cc655508e6b83f10453a9eb",
+      "head_sha": "2cc5eb66dce686605bc03ca0d4454e3259184646",
       "status": "DRAFT_UNMERGED",
       "docs_hygiene": {
-        "run_id": "51478298891",
+        "run_id": "51478536155",
         "conclusion": "success",
-        "head_sha": "808667773faaabe16cc655508e6b83f10453a9eb"
+        "head_sha": "2cc5eb66dce686605bc03ca0d4454e3259184646"
       },
       "continuity": {
-        "run_id": "51478298784",
-        "status": "pending",
-        "head_sha": "808667773faaabe16cc655508e6b83f10453a9eb"
+        "run_id": "51478536163",
+        "conclusion": "success",
+        "head_sha": "2cc5eb66dce686605bc03ca0d4454e3259184646"
       },
       "android": {
-        "run_id": "51478298791",
+        "run_id": "51478536158",
         "status": "in_progress",
         "source_verification": "not_yet_observed"
       },
@@ -2507,15 +2507,17 @@
     "handoff_branch": {
       "pr": 308,
       "branch": "docs/live-checkpoint-20261223",
-      "head_sha": "9f6915962d1533ca4b31c63b809327445570c2d4",
+      "head_sha": "7a7d43a606b96e39402801de5f4720dd516f7ea0",
       "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
-      "ahead": 39,
+      "ahead": 42,
       "behind": 0,
       "docs_hygiene": {
-        "status": "rerun_required_after_job_isolation_update"
+        "run_id": "51478427308",
+        "conclusion": "success"
       },
       "continuity": {
-        "status": "rerun_required_after_job_isolation_update"
+        "run_id": "51478427313",
+        "conclusion": "success"
       }
     }
   }
