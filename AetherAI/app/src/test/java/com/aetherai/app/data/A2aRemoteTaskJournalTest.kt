@@ -150,6 +150,48 @@ class A2aRemoteTaskJournalTest {
     }
 
     @Test
+    fun oversizedOptionalContextDoesNotDiscardValidatedRemoteTaskIdentity() {
+        val store = journal("a2a_journal_oversized_context", gate())
+        val pending = store.createSubmission("d".repeat(64), "https://agent.example.com", "Safe task")
+        val updated = store.recordRemoteTask(
+            pending.localId,
+            "remote-task-valid",
+            "x".repeat(257),
+            A2aRemoteJournalState.WORKING,
+            "Remote agent is processing the task."
+        )
+        assertEquals("remote-task-valid", updated.remoteTaskId)
+        assertNull(updated.contextId)
+        assertEquals(pending.localId, store.list().single().localId)
+    }
+
+    @Test
+    fun duplicateRemoteTaskIdsAreQuarantinedAndCannotBeSilentlySelected() {
+        val store = journal("a2a_journal_duplicate_remote_id", gate())
+        val first = store.createSubmission("e".repeat(64), "https://agent.example.com", "First task")
+        store.recordRemoteTask(
+            first.localId,
+            "reused-remote-id",
+            null,
+            A2aRemoteJournalState.WORKING,
+            "Remote agent is processing the task."
+        )
+        val second = store.createSubmission("e".repeat(64), "https://agent.example.com", "Second task")
+        store.recordRemoteTask(
+            second.localId,
+            "reused-remote-id",
+            null,
+            A2aRemoteJournalState.WORKING,
+            "Remote agent is processing the task."
+        )
+        val rows = store.list()
+        assertEquals(2, rows.size)
+        assertTrue(rows.all { it.state == A2aRemoteJournalState.IDENTITY_AMBIGUOUS })
+        assertTrue(rows.all { it.remoteTaskId == "reused-remote-id" })
+        assertTrue(rows.all { it.safeSummary.contains("reused a task ID") })
+    }
+
+    @Test
     fun expiredEntriesArePrunedBeforeJournalCapacityCheck() {
         var now = 1_800_000_000_000L
         val store = journal("a2a_journal_expiry_capacity", gate()) { now }
