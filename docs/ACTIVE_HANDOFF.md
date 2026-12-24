@@ -804,3 +804,8 @@ The prior parent validation runs `51446761418` (Android Full/Lite) and `51446761
 ## Final validation queue — 2026-12-23 22:19 UTC
 
 Source/test checkpoint `31c7113e7b55b2e6a3ebee8e12f3046f5810e0cf` is frozen for validation. It includes the dynamic Lite debug package-ID harness and iterative long-quoted credential redactor with regression coverage. This handoff-only commit is intended to trigger the final exact-head CI and process-death runs; no source changes should be made while those runs are active. Record the new run IDs and outcomes when available.
+
+
+## Final-ledger correction — 2026-12-24
+
+The first documentation-ledger update used two status values not accepted by `ci/check_agent_state.py`. Exact-head checks on documentation head `9cba1098d6096b5c2f9ac55b8e73db424b4a6ae1` therefore failed the Agent Continuity gate; Android CI stopped during source/continuity verification before Gradle tests and APK assembly. Docs Hygiene passed. This was a ledger-schema error, not an observed application test failure. Corrected `docs/agent-state.json` in commit `3a54973fe0aae74701fce151ddbe17c498c11294`; final-head Agent Continuity and Android CI must be rerun. The earlier Android Full/Lite pass on code head `7a71a022eca25a18f45d816d35dd07834ed2c83c` remains valid for that code snapshot only. Do not claim final documentation-head validation until reruns pass.
