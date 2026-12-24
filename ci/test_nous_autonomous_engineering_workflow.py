@@ -55,7 +55,7 @@ class AutonomousEngineeringWorkflowTests(unittest.TestCase):
 
     def test_model_step_has_no_shell_or_repository_write_token(self):
         model_step = SOURCE.split("- name: Run the bounded Gemini engineering agent", 1)[1].split(
-            "- name: Validate and publish the agent's proposed changes", 1
+            "- name: Package the proposed workspace patch", 1
         )[0]
         self.assertIn("persist-credentials: false", SOURCE)
         self.assertNotIn("GH_TOKEN", model_step)
