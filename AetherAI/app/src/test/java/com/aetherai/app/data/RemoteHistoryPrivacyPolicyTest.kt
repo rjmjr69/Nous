@@ -50,10 +50,10 @@ class RemoteHistoryPrivacyPolicyTest {
     @Test
     fun requestProjectionExcludesStreamMessageAndKeepsOnlyLastSixteenBeforePrivacyFilter() {
         val messages = (1..18).map { ChatMessage(text = "message-$it", fromUser = true) } +
-            ChatMessage(text = "streaming", fromUser = false, id = "stream")
+            ChatMessage(text = "streaming", fromUser = false, id = 999L)
         val history = RemoteHistoryPrivacyPolicy.buildRequestHistory(
             messages = messages,
-            streamMessageId = "stream",
+            streamMessageId = 999L,
             hasRemoteRoute = false
         )
 
