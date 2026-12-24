@@ -122,3 +122,25 @@ GitHub Copilot CLI is available on all Copilot plans, including Copilot Free, wh
 - If no free entitlement or credits are available, do not subscribe or enable paid usage; leave the worker inactive.
 
 This is an optional pilot, not an assumption that the account has credits. Record the first successful Copilot-authored commit/PR and its usage before counting Copilot as active.
+
+
+## 12. Experimental third-party option: Free.ai free-code CLI
+
+Free.ai's `free-code` CLI is a separate product from the `freeai.com` API provider used inside NOUS. It is MIT-licensed and advertises 6,000 free tokens/day anonymously or 30,000/day with a confirmed free account. It supports local coding, web search with citations, diff approvals, test execution and optional phone remote control.
+
+The source repository is very new (alpha 0.3.5, about 3 GitHub stars and 30 commits, no published GitHub releases/tags at the audit). Treat it as an experimental pilot, not a trusted production worker.
+
+Pilot safety:
+- Pin the audited version `0.3.5`; disable the dynamic remote tool manifest (`free-code config set manifest false`) and telemetry (`free-code config set feedback false`); keep `safe_mode=true`; turn off sponsor lines if desired (`free-code config set ads false`).
+- Use `free-code models --free` and select only a clearly self-hosted free model; do not add token balance or choose premium/external models.
+- First run read-only. Then use a separate clone/worktree and one non-overlapping test task.
+- Shell commands execute with the host OS user's permissions. Safe mode asks for approval, but the shell tool is not a container sandbox. Never use `--yes`; deny any command that reads credentials, environment variables, `~/.config/gh`, `~/.ssh`, or other private directories.
+- Do not put GitHub tokens in the same environment. Have the agent produce a patch/commit locally; review it, then push from a separate trusted shell. Do not connect the Free.ai cloud GitHub integration until its requested repository scopes are reviewed.
+- Free.ai's privacy policy says inputs/outputs are processed by the service and some external models/providers receive prompts; self-hosted models run on Free.ai infrastructure. Remote Control relays session text and code the model read to the user's own devices, keeping a rolling 300-event buffer for up to one hour. Do not send secrets or private user data.
+- Only after a successful small pilot should this agent receive a larger NOUS task. Do not count it as active until a Free.ai-authored commit and exact-head CI are observed.
+
+Official links:
+- CLI install/setup: https://free.ai/code/cli/
+- Source (MIT): https://github.com/muddyholdings/free-code
+- Privacy: https://free.ai/privacy/
+- Free model list: https://free.ai/models/

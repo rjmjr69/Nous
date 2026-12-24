@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T02:18:08Z",
+  "updated_at_utc": "2026-12-24T02:22:06Z",
   "repository": "rjmjr69/Nous",
   "purpose": "Canonical coordination ledger for external coding agents developing the NOUS Android project. GPT-6 and Gemini are co-developers; this is not an in-app NOUS feature.",
   "policy": "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
@@ -483,7 +483,8 @@
       "github_project_v2": "OWNER_UI_CREATION_PENDING",
       "note": "Connected GitHub tools do not expose Project V2 create-project mutation. Owner creates board from Projects UI; then record URL/number here.",
       "gh_aw_queue": "Recommended pilot; not deployed. Research details in EXTERNAL_CODING_AGENT_FLEET_RESEARCH_2026-12-23.md.",
-      "copilot_cli": "Copilot CLI is available on all Copilot plans; Free has a limited monthly AI-credit allowance. Optional second interactive coder, pending owner sign-in and $0 overage guard."
+      "copilot_cli": "Copilot CLI is available on all Copilot plans; Free has a limited monthly AI-credit allowance. Optional second interactive coder, pending owner sign-in and $0 overage guard.",
+      "free_code": "Promising experimental third coder, not active; pinned 0.3.5; static security review completed; owner sign-in and safe pilot pending."
     },
     "superseded_policy_prs": [
       314,
@@ -621,6 +622,28 @@
       "billing_guard": "$0 AI credits budget + Stop usage when budget limit reached",
       "safety": "Separate clone/worktree, separate branch and task; normal permission prompts; no /allow-all or /yolo.",
       "activation_criteria": "One real Gemini/Copilot-authored NOUS commit and exact-head CI; if no free credits, do not upgrade or enable paid usage."
+    },
+    "free_code_pilot": {
+      "status": "RESEARCHED_OWNER_SETUP_PENDING",
+      "product": "Free.ai free-code CLI (free.ai, not freeai.com)",
+      "version": "0.3.5",
+      "license": "MIT",
+      "claimed_free_allowance": "6000 tokens/day anonymous; 30000/day confirmed free account",
+      "repository_maturity": "Alpha; ~3 stars, 30 commits, no GitHub releases/tags",
+      "install": "curl -fsSL https://free.ai/install.sh | FREE_CODE_VERSION=0.3.5 sh",
+      "hardening": [
+        "safe_mode=true",
+        "manifest=false",
+        "feedback=false",
+        "ads=false",
+        "free-code models --free",
+        "never --yes",
+        "separate clone/worktree",
+        "no GitHub credentials in same shell",
+        "deny shell commands reading secrets"
+      ],
+      "privacy": "Prompt/code context sent to Free.ai and model provider; prefer self-hosted free models; no secrets/private user data. Remote Control sends code/transcript to Free.ai relay.",
+      "activation_criteria": "Read-only pilot, then one isolated test task, human-approved diff, local tests, separate trusted push, exact-head GitHub CI."
     }
   }
 }

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T02:18:08Z",
+  "updated_at_utc": "2026-12-24T02:22:06Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -4225,6 +4225,25 @@
       "usage": "/usage",
       "billing_guard": "$0 AI credits budget + Stop usage when budget limit reached",
       "activation_criteria": "One real NOUS commit/PR and exact-head CI; do not enable paid usage."
+    },
+    "free_code_pilot": {
+      "status": "RESEARCHED_OWNER_SETUP_PENDING",
+      "version": "0.3.5",
+      "license": "MIT",
+      "claimed_free_allowance": "6000 anonymous / 30000 confirmed account tokens daily",
+      "repo_maturity": "Alpha; ~3 stars, 30 commits, no releases/tags",
+      "hardening": [
+        "safe_mode=true",
+        "manifest=false",
+        "feedback=false",
+        "ads=false",
+        "models --free",
+        "no --yes",
+        "separate clone/worktree",
+        "no GitHub auth in agent shell"
+      ],
+      "security": "Shell runs with host OS permissions; approval gate is not a sandbox. Prefer self-hosted free model; no secrets or private data.",
+      "activation_criteria": "One isolated task with approved diff and exact-head CI."
     }
   }
 }

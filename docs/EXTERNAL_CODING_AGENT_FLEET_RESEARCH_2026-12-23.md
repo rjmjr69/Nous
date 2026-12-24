@@ -300,3 +300,51 @@ This provides a second independent model provider without needing another Google
 ## Build395 artifact milestone — 2026-12-23 21:18:08 -05:00 (2026-12-24T02:18:08Z)
 
 PR #310 completed Android Full/Lite tests, lint, APK assembly, release R8/size checks, SBOM generation and process-death validation. Build 395 / version 1.10.341. Debug APKs are `DEBUG_TEST_ONLY`, releaseSigned=false, and are not production releases. Artifact `17728389570` contains Full/Lite debug APKs; supply-chain artifact `17729321380` contains a 318-component CycloneDX SBOM and OSV scan with zero findings. The build source is merge commit `445cd23c0dbb615c08fd2a3a998acae60fe1e222`, with exact parents #210 `bf58ac5...` and #310 `4a803cf...`. SHA-256 values are recorded in the canonical engineering queue. No device acceptance is claimed.
+
+
+## Experimental free third-party coding agent: Free.ai `free-code`
+
+Research update: 2026-12-23 21:22:06 -05:00 (2026-12-24T02:22:06Z).
+
+This is a distinct product from the `freeai.com` provider used inside NOUS. Free.ai's `free-code` is an MIT-licensed local terminal agent. Its official install page advertises 6,000 free tokens/day without an account and 30,000/day with a confirmed free account. It can read/edit project files, show diffs, run tests, search the web with citations, connect MCP servers and optionally relay a session to the user's phone. The CLI is new: the GitHub repository has approximately 3 stars, 30 commits, alpha package version 0.3.5, and no published GitHub release/tag. This makes it a promising low-cost experiment, not a proven production worker.
+
+### Static security review
+
+Positive:
+- File read/write/patch operations resolve symlinks and enforce a project-root boundary.
+- Safe mode defaults to true and asks before writes, shell commands, tests, uploads and MCP tools.
+- Telemetry is opt-in; first-run default is no.
+- The config directory is created mode 0700 and config file mode 0600.
+- The install script uses HTTPS/TLS 1.2 and supports version pinning.
+- MIT license and source repository are public.
+
+Cautions:
+- `shell_command` uses `subprocess.run(..., shell=True)` with the host user's permissions. It is not sandboxed; the dangerous-command blocklist is not a security boundary. Safe mode is an approval gate, not isolation.
+- The server tool manifest is refreshed in the background and can add/disable declarative platform tools. It cannot replace local shell/file tools, but the first pilot should disable it.
+- Free.ai processes prompts and outputs. Its privacy policy says external model providers may receive prompts when external models are selected or when its own servers are overloaded; some free external providers may log/train. Prefer explicitly self-hosted free models, and send no secrets or private user data.
+- Remote Control sends the session transcript/tool summaries and code read to Free.ai servers, retains up to 300 recent events, and deletes them an hour after the session ends.
+- The cloud GitHub integration is convenient but requires repository authorization; do not connect until the requested OAuth scopes are reviewed.
+
+### Phone-friendly Cloud Shell pilot
+
+```bash
+# Pin the audited alpha release (do not pipe an unreviewed latest version into production)
+curl -fsSL https://free.ai/install.sh | FREE_CODE_VERSION=0.3.5 sh
+
+free-code --version
+free-code config set safe_mode true
+free-code config set manifest false
+free-code config set feedback false
+free-code config set ads false
+free-code models --free
+free-code ask "Read AGENTS.md and docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md. Explain the current task boundaries; do not edit files or run commands."
+```
+
+Use a separate clone/worktree from Gemini and Copilot. For the first coding task, do not authenticate GitHub in that shell and do not expose `~/.config/gh`, `~/.ssh`, environment variables or Free.ai config. Let free-code produce a local patch/commit; review it and push from a separate trusted shell. Never use `--yes` during the pilot.
+
+Free.ai documents `free-code rc` / Remote Control for monitoring and approving a session from the Free.ai app or a phone browser. This is optional and sends the transcript/code read to Free.ai's relay, so keep it off until explicitly wanted.
+
+Sources:
+- https://free.ai/code/cli/
+- https://github.com/muddyholdings/free-code
+- https://free.ai/privacy/

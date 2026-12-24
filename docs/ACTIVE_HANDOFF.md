@@ -1,3 +1,11 @@
+# Free.ai free-code additional-agent research — 2026-12-23 21:22:06 -05:00 (2026-12-24T02:22:06Z)
+
+A third free coding agent was researched: Free.ai's `free-code` CLI (MIT), distinct from the `freeai.com` API provider inside NOUS. It advertises 6,000 free tokens/day anonymously or 30,000/day with a confirmed free account. It supports file editing with diffs, tests, web search with citations and phone Remote Control. However, the repo is very new (alpha 0.3.5, about 3 stars/30 commits, no releases), and its shell tool runs with host OS permissions; safe mode prompts are not a sandbox.
+
+Recommended only as an isolated pilot: pin 0.3.5, set safe_mode=true, manifest=false, feedback=false, ads=false; use `free-code models --free`; never `--yes`; no GitHub credentials or secrets in the agent shell; separate clone/worktree; review every command. Privacy and security findings are in the research report. Do not count it as active until a real commit and CI are observed.
+
+---
+
 # Build395 Full/Lite validation milestone — 2026-12-23 21:18:08 -05:00 (2026-12-24T02:18:08Z)
 
 **PR #310 is the first current application branch to complete its validation cycle.**
