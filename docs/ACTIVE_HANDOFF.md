@@ -852,3 +852,13 @@ Source/test checkpoint `31c7113e7b55b2e6a3ebee8e12f3046f5810e0cf` is frozen for 
 ## Final-ledger correction — 2026-12-24
 
 The first documentation-ledger update used two status values not accepted by `ci/check_agent_state.py`. Exact-head checks on documentation head `9cba1098d6096b5c2f9ac55b8e73db424b4a6ae1` therefore failed the Agent Continuity gate; Android CI stopped during source/continuity verification before Gradle tests and APK assembly. Docs Hygiene passed. This was a ledger-schema error, not an observed application test failure. Corrected `docs/agent-state.json` in commit `3a54973fe0aae74701fce151ddbe17c498c11294`; final-head Agent Continuity and Android CI must be rerun. The earlier Android Full/Lite pass on code head `7a71a022eca25a18f45d816d35dd07834ed2c83c` remains valid for that code snapshot only. Do not claim final documentation-head validation until reruns pass.
+
+## Connected-agent integration remediation — 2026-12-24 16:xx EST
+
+- Parent integration PR #210 includes merged #310/#317 SMS owner-safe dispatch, #316 FreeAI authorization-generation safety and #318 Pollinations vault read-back; #332 per-provider-attempt SMS history privacy remains preserved.
+- Connected-agent PR #283 was reconciled with that parent. Exact pre-remediation head `4677978421c0bc830884d2ede0bbe584d1c2b675` passed Android Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity (runs `51665751699`, `51665751664`, `51665751685`, `51665751680`).
+- Follow-up review remediation on #283: preserve task IDs when optional context metadata is oversized; quarantine duplicate remote task IDs as `IDENTITY_AMBIGUOUS`; refuse ambiguous coordinator lookup; expose Work Center journal load failures distinctly from an empty journal; clear stale journal/action errors on successful reload/start; document Agent Card replacement fail-closed behavior.
+- Added regression coverage for oversized context and duplicate remote task IDs. See `docs/A2A_TASK_TRANSPORT_MILESTONE_2026-12-21.md`.
+- **Current post-remediation exact-head checks are pending.** Do not merge #283 until Android Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity pass on the same final head and the remaining review comments are dispositioned.
+- #306 parser branch remains separate: parser follow-up #322 is merged into #306. Its exact head `fbf974b47d8634a999103459d5afa4add9ab28d7` passed Docs Hygiene and Agent Continuity; Android Full/Lite run `51665159849` was still running at the last confirmed observation. Do not merge #306 into main until final exact-head checks, synchronization and independent review.
+- Main remains unchanged. Build380 remains the protected working baseline. CI-generated APKs are not owner-signed or device-accepted.
