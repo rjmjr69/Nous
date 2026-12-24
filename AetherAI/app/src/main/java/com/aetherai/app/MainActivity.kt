@@ -1925,7 +1925,16 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                                     throw IllegalStateException("The key is Quest-only, but it does not allow a currently healthy free image model. No key was saved.")
                                 }
                                 policy.freeOnlyBlockReason(eligibleModels)?.let { throw IllegalStateException(it) }
-                                providerKeys = providerKeys + ("pollinations" to issuedKey)
+                                val existingVaultKeys = SecureKeyVault.loadProviderKeys(context, prefs)
+                                val updatedKeys = existingVaultKeys + ("pollinations" to issuedKey)
+                                SecureKeyVault.saveProviderKeys(context, prefs, updatedKeys)
+                                val persistedKeys = SecureKeyVault.loadProviderKeys(context, prefs)
+                                if (!SecureKeyVault.providerKeyMapsMatch(updatedKeys, persistedKeys)) {
+                                    throw IllegalStateException(
+                                        "Pollinations credential could not be verified in encrypted storage. Sign-in was not confirmed."
+                                    )
+                                }
+                                providerKeys = persistedKeys
                                 val leastPrivilegeNote = policy.leastPrivilegeNotice()?.let { " $it" }.orEmpty()
                                 oauthStatusBanner = "Pollinations connected. Quest-only verified; paid balance is disabled.$leastPrivilegeNote"
                                 android.widget.Toast.makeText(context, "Pollinations Quest-only access verified", android.widget.Toast.LENGTH_SHORT).show()
