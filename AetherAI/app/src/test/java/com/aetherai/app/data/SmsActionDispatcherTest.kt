@@ -48,6 +48,42 @@ class SmsActionDispatcherTest {
     }
 
     @Test
+    fun notificationDisplayNameDoesNotMaskValidInboxPhoneNumber() {
+        assertEquals(
+            "+1 352 555 0101",
+            SmsActionDispatcher.fallbackRecipient(
+                liveNotificationSender = "Mom",
+                inboxAddress = "+1 352 555 0101",
+                target = "latest text"
+            )
+        )
+    }
+
+    @Test
+    fun invalidNotificationAndInboxValuesAllowValidExplicitTarget() {
+        assertEquals(
+            "352-555-0101",
+            SmsActionDispatcher.fallbackRecipient(
+                liveNotificationSender = "Jane Doe",
+                inboxAddress = "not a number",
+                target = "352-555-0101"
+            )
+        )
+    }
+
+    @Test
+    fun fallbackRecipientIsBlankWhenNoCandidateIsAValidPhoneNumber() {
+        assertEquals(
+            "",
+            SmsActionDispatcher.fallbackRecipient(
+                liveNotificationSender = "Mom",
+                inboxAddress = "latest text",
+                target = "unknown contact"
+            )
+        )
+    }
+
+    @Test
     fun validNotificationReplyUsesOriginalAppAndReportsSent() {
         var composerCalls = 0
         val result = dispatch(
