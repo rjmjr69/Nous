@@ -12,12 +12,12 @@ Every pull request requires:
 - **Docs hygiene** (runs on every PR).
 
 Additional gates follow the exact branch and path filters in their workflow files:
-- **NOUS Agent Continuity Gate** only for PRs targeting `main` with paths matching `.github/workflows/agent-continuity.yml` (docs, continuity state, selected repository governance and workflow files).
+- **NOUS Agent Continuity Gate** only for PRs targeting `main` with paths matching `.github/workflows/agent-continuity.yml`.
 - **NOUS Android CI — committed source** only for PRs targeting `main` with paths matching `.github/workflows/build.yml` (`AetherAI/**`, `ci/**`, and the build workflow).
-- **NOUS Android agent process-death recovery test** only for PRs targeting `main` with paths matching `.github/workflows/agent-process-death.yml` (agent/lifecycle/permission persistence, MainActivity/manifest, SecureKeyVault, debug harness, Gradle wrapper and process-death scripts).
+- **NOUS Android agent process-death recovery test** only for PRs targeting `main` with paths matching `.github/workflows/agent-process-death.yml`.
 - **NOUS Agent Recovery Snapshot** for any PR base branch when changed paths match its explicit filter (`ci/nous_development_manager.py`, its tests, snapshot scripts/tests or its workflow).
 
-Stacked PRs targeting another PR branch cannot trigger workflows whose `pull_request.branches` filter is `main`. Do not mark those child PRs as missing a main-only gate. Defer the gate to the eventual main-targeting parent after the child is integrated. Exact-head workflow runs that happen to exist on a stacked child are useful evidence, but do not change the configured required-check policy.
+Stacked PRs targeting another PR branch defer main-targeted hard gates to their eventual main-targeting parent. Some parent branches may opt into broader stacked-PR workflows, so exact-head child runs are useful additional evidence; however, the manager uses the conservative main-targeting gate set for hard-required status. The parent must still pass its own main-targeted gates after child integration.
 
 
 A required gate is counted as passed only when a workflow run with the expected exact workflow name is completed with conclusion `success` and its `head_sha` equals the current PR head. Missing, queued, in-progress, waiting, skipped, cancelled, timed-out, action-required, and failed checks are not passes. The report distinguishes missing, pending, failed, and passed gates.
@@ -43,11 +43,11 @@ The PR `updated_at` value is only an inactivity proxy. It does not prove that no
 ## Verification coverage
 
 The manager's unit tests cover:
-- Every PR where Docs Hygiene passes but a main-only Continuity gate is ineligible because the base branch is not main.
+- Every PR where Docs Hygiene passes but main-targeted Continuity/Android/process-death gates are deferred because the base branch is not main.
 - Main-targeting docs/governance paths where Continuity is required.
 - Main-targeting Android paths where Android CI is required.
 - Main-targeting lifecycle-critical paths where process-death validation is required.
-- Stacked Android child PRs where main-only gates are deferred to the parent.
+- Stacked Android child PRs with additional exact-head runs but no hard requirement for main-only gates.
 - Manager/snapshot files where Recovery Snapshot is required on any PR base.
 - Current-head review decisions, failed runs, stale PR signals, and review pagination limits.
 
