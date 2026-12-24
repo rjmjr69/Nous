@@ -1,11 +1,53 @@
 #!/usr/bin/env python3
-"""Static safety contract for the NOUS delegated engineering workflow."""
+"""Static and executed safety contract for the NOUS delegated engineering workflow."""
+from contextlib import contextmanager
+import os
 from pathlib import Path
 import re
+import subprocess
+import tempfile
 import unittest
 
 WORKFLOW = Path(__file__).resolve().parents[1] / ".github/workflows/nous-autonomous-engineering.yml"
 SOURCE = WORKFLOW.read_text(encoding="utf-8")
+
+
+def _section(start: str, end: str) -> str:
+    """Return the exact shell guard block shipped in the workflow."""
+    begin = SOURCE.index(start)
+    finish = SOURCE.index(end, begin)
+    return SOURCE[begin:finish]
+
+
+def _run_bash(script: str, cwd: Path) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        ["bash", "-c", f"set -euo pipefail\n{script}"],
+        cwd=cwd,
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+
+
+def _output(result: subprocess.CompletedProcess[str]) -> str:
+    return result.stdout + result.stderr
+
+
+@contextmanager
+def _temp_repo():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+        subprocess.run(
+            [
+                "git", "-c", "user.name=contract-test", "-c", "user.email=contract-test@example.invalid",
+                "commit", "-q", "--allow-empty", "-m", "base",
+            ],
+            cwd=root,
+            check=True,
+        )
+        yield root
 
 
 class AutonomousEngineeringWorkflowTests(unittest.TestCase):
@@ -138,6 +180,184 @@ class AutonomousEngineeringWorkflowTests(unittest.TestCase):
         self.assertIn('gh workflow run build.yml --repo "$GH_REPO" --ref "$branch"', SOURCE)
         self.assertIn("gh run list --repo", SOURCE)
         self.assertIn("validation-runs.json", SOURCE)
+
+    def test_publisher_control_guard_rejects_symlink_and_non_regular_files(self):
+        guard = _section(
+            '          if [[ -L agent-output || ! -d agent-output ]]; then',
+            '          if [[ ! -s "$RESULT"',
+        )
+        preamble = (
+            'RESULT="agent-output/gemini-cycle-result.json"\n'
+            'REPORT="agent-output/gemini-cycle-report.md"\n'
+            'PATCH="agent-output/agent.patch"\n'
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            proposal = root / "agent-output"
+            proposal.mkdir()
+            for name in ("gemini-cycle-result.json", "base-sha.txt", "agent.patch", "gemini-cycle-report.md"):
+                (proposal / name).write_text("regular\n", encoding="utf-8")
+
+            def run_guard() -> subprocess.CompletedProcess[str]:
+                return _run_bash(preamble + guard, root)
+
+            clean = run_guard()
+            self.assertEqual(clean.returncode, 0, clean.stderr)
+
+            target = root / "outside.txt"
+            target.write_text("regular\n", encoding="utf-8")
+            control = proposal / "gemini-cycle-result.json"
+            control.unlink()
+            control.symlink_to(target)
+            result = run_guard()
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("non-regular control file", _output(result))
+
+            control.unlink()
+            control.symlink_to(root / "missing-target.txt")
+            result = run_guard()
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("non-regular control file", _output(result))
+
+            control.unlink()
+            control.write_text("regular\n", encoding="utf-8")
+            report = proposal / "gemini-cycle-report.md"
+            report.unlink()
+            report.mkdir()
+            result = run_guard()
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("non-regular control file", _output(result))
+
+            report.rmdir()
+            report.write_text("regular\n", encoding="utf-8")
+            patch = proposal / "agent.patch"
+            patch.unlink()
+            os.mkfifo(patch)
+            result = run_guard()
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("non-regular control file", _output(result))
+
+            patch.unlink()
+            patch.write_text("regular\n", encoding="utf-8")
+            real_proposal = root / "real-agent-output"
+            proposal.rename(real_proposal)
+            proposal.symlink_to(real_proposal)
+            result = run_guard()
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("not a regular directory", _output(result))
+
+    def test_publisher_patch_mode_guard_blocks_symlinks_before_apply(self):
+        guard = _section(
+            "            if grep -Eq '^(new file mode|new mode) 120000' \"$PATCH\"; then",
+            '            git apply --check "$PATCH"',
+        )
+        script = 'PATCH="agent-output/agent.patch"\n' + guard + '\necho APPLY_REACHED\n'
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "agent-output").mkdir()
+            patch = root / "agent-output" / "agent.patch"
+            safe = (
+                "diff --git a/README.md b/README.md\n"
+                "new file mode 100644\n"
+                "--- /dev/null\n"
+                "+++ b/README.md\n"
+                "@@ -0,0 +1 @@\n"
+                "+safe\n"
+            )
+            patch.write_text(safe, encoding="utf-8")
+            clean = _run_bash(script, root)
+            self.assertEqual(clean.returncode, 0, clean.stderr)
+            self.assertIn("APPLY_REACHED", clean.stdout)
+
+            for header in ("new file mode 120000", "new mode 120000"):
+                patch.write_text(f"diff --git a/link b/link\n{header}\n", encoding="utf-8")
+                result = _run_bash(script, root)
+                self.assertNotEqual(result.returncode, 0, header)
+                self.assertIn("may not create or convert a path into a symlink", _output(result))
+                self.assertNotIn("APPLY_REACHED", result.stdout)
+
+    def test_publisher_inventory_guard_rejects_untracked_and_deleted_non_regular_paths(self):
+        guard = _section(
+            "          mapfile -d '' -t entries < <(git status --porcelain=v1 --untracked-files=all -z)",
+            '          if [[ ! -s "$REPORT" ]]',
+        )
+        script = guard + '\nprintf "%s\\n" "${publishable_paths[@]}"\n'
+
+        with _temp_repo() as root:
+            allowed = root / "AetherAI" / "app" / "src"
+            allowed.mkdir(parents=True)
+            (allowed / "Sample.kt").write_text("class Sample\n", encoding="utf-8")
+            (root / "agent-output").mkdir()
+            (root / "recovery-snapshot").mkdir()
+            clean = _run_bash(script, root)
+            self.assertEqual(clean.returncode, 0, clean.stderr)
+            self.assertEqual(clean.stdout.strip(), "AetherAI/app/src/Sample.kt")
+
+        with _temp_repo() as root:
+            allowed = root / "AetherAI" / "app" / "src"
+            allowed.mkdir(parents=True)
+            (allowed / "link.kt").symlink_to(root / "outside.txt")
+            result = _run_bash(script, root)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("non-regular file", _output(result))
+            self.assertIn("AetherAI/app/src/link.kt", _output(result))
+
+        with _temp_repo() as root:
+            (root / "evil-link").symlink_to(root / "outside.txt")
+            result = _run_bash(script, root)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("non-regular file", _output(result))
+            self.assertNotIn("outside the publication allowlist", _output(result))
+
+        with _temp_repo() as root:
+            allowed = root / "AetherAI" / "app" / "src"
+            allowed.mkdir(parents=True)
+            (allowed / "staged-link.kt").symlink_to(root / "outside.txt")
+            subprocess.run(["git", "add", "AetherAI/app/src/staged-link.kt"], cwd=root, check=True)
+            result = _run_bash(script, root)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("non-regular file", _output(result))
+            self.assertIn("AetherAI/app/src/staged-link.kt", _output(result))
+
+        with _temp_repo() as root:
+            (root / "README.md").write_text("base\n", encoding="utf-8")
+            subprocess.run(["git", "add", "README.md"], cwd=root, check=True)
+            subprocess.run(
+                ["git", "-c", "user.name=contract-test", "-c", "user.email=contract-test@example.invalid",
+                 "commit", "-q", "-m", "add readme"],
+                cwd=root,
+                check=True,
+            )
+            (root / "README.md").unlink()
+            result = _run_bash(script, root)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("may not delete or rename files", _output(result))
+
+    def test_package_step_rejects_untracked_non_regular_files(self):
+        guard = _section(
+            "          mapfile -d '' -t untracked < <(git ls-files --others --exclude-standard -z)",
+            "          git diff --binary --no-ext-diff HEAD",
+        )
+        script = guard + '\necho PACKAGED\n'
+
+        with _temp_repo() as root:
+            allowed = root / "AetherAI" / "app" / "src"
+            allowed.mkdir(parents=True)
+            (allowed / "Sample.kt").write_text("class Sample\n", encoding="utf-8")
+            (root / ".gemini").mkdir()
+            (root / ".gemini" / "skip.txt").write_text("ignored\n", encoding="utf-8")
+            clean = _run_bash(script, root)
+            self.assertEqual(clean.returncode, 0, clean.stderr)
+            self.assertIn("PACKAGED", clean.stdout)
+
+        with _temp_repo() as root:
+            allowed = root / "AetherAI" / "app" / "src"
+            allowed.mkdir(parents=True)
+            (allowed / "link.kt").symlink_to(root / "outside.txt")
+            result = _run_bash(script, root)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Agent output contains a non-regular file", _output(result))
+            self.assertNotIn("PACKAGED", result.stdout)
 
 
 if __name__ == "__main__":
