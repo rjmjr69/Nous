@@ -1,4 +1,4 @@
-# NOUS master directive governance checkpoint — 2026-12-24 08:13 UTC
+# NOUS master directive governance checkpoint — 2026-12-24 (Section 18 exact wording added)
 
 **PR #325:** [docs(governance): establish NOUS master directive and enforcement](https://github.com/rjmjr69/Nous/pull/325)  
 **Branch:** `docs/nous-master-directive-20261224`  
@@ -9,7 +9,7 @@
 The canonical `docs/NOUS_MASTER_DIRECTIVE.md` has been created. Repository agents, ChatGPT project instructions, agent continuity and cross-chat recovery now explicitly require it. The directive is scoped exclusively to Project NOUS; other projects may reuse its structure or selected principles only deliberately.
 
 ## Owner communication requirement
-Meaningful milestones must be reported as concise **Milestone / Meaning / Achievement / Next** bullets. Reporting does not pause authorized work or wait for acknowledgment. Material failures are reported promptly.
+Mandatory milestone reporting is governed by `docs/NOUS_MASTER_DIRECTIVE.md`, Section 18 (complete A–F requirements). Reporting never pauses authorized work or waits for owner acknowledgment; material failures are reported promptly.
 
 ## Files changed
 - `docs/NOUS_MASTER_DIRECTIVE.md`
