@@ -1,3 +1,13 @@
+# Exact-head validation checkpoint — 2026-12-24T01:47:49.472Z
+
+- **PR #316:** Android CI `51484740193` IN PROGRESS; process-death `51484740197` IN PROGRESS; Docs `51484740268` SUCCESS; Continuity `51484740208` SUCCESS.
+- **PR #317:** Android CI `51485047985` IN PROGRESS; Docs `51485047969` SUCCESS; Continuity `51485047938` SUCCESS. Process-death is not selected by the workflow's path filter for this pure SMS recipient-policy change.
+- **PR #318:** Android CI `51485333139` IN PROGRESS; process-death `51485333135` IN PROGRESS; Docs `51485333134` SUCCESS; Continuity `51485333233` SUCCESS.
+- **PR #314 shared-agent policy:** Docs `51485478876` SUCCESS; Continuity `51485478776` SUCCESS on latest branch head `6531777546190b8b63649105e907c2ae96f9f7d6`.
+- **Incidental main cleanup runs:** Android CI `51485249871` IN PROGRESS for the temporary test-file-add commit; Android CI `51485307476` PENDING for the cleanup commit; recovery snapshot `51485249864` SUCCESS and `51485316311` IN PROGRESS. These are not release evidence. Both temporary support-file paths are absent from current main.
+
+---
+
 # Coordination and execution correction — 2026-12-24T01:46:34.315Z
 
 **Shared development:** GPT-6 and Gemini are external co-developers of the NOUS Android app. See [shared policy](SHARED_EXTERNAL_AGENT_ENGINEERING.md) and [assignment ledger](engineering-work-queue.json). This is not an in-app product feature.
