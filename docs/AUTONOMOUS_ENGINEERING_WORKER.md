@@ -21,6 +21,8 @@ The repository uses a cloud-hosted delegated coding agent so engineering can con
 
 ## Work policy
 
+The worker runs ci/test_nous_autonomous_engineering_workflow.py before invoking Gemini. This static contract checks trigger isolation, explicit permissions, immutable action pins, credential handling, cycle bounds, and exact-ref validation dispatch.
+
 Each cycle reads the canonical directives, handoff, state ledger, roadmap, and latest recovery snapshot; inspects active PR heads; and selects one bounded, non-overlapping engineering task. It should prioritize core functionality, safe free/keyless provider and authorization paths, first-run model acquisition, SMS safety, then GUI/A2A. It must not duplicate a task already owned by an open PR.
 
 When code work is safe, the agent creates one new branch and one draft PR against main, updates the handoff and state ledger, runs focused tests, and records exact evidence. Because GitHub does not start pull_request workflows for PRs created with the standard GITHUB_TOKEN, the worker explicitly dispatches the repository's existing validation workflows against the new branch and records their run IDs; long-running checks continue after the worker job ends. If no safe task is available, it writes a forensic report and a machine-readable cycle result. It never merges, closes, approves, signs, releases, changes secrets/settings/branch protection, force-pushes, or bypasses CI.
