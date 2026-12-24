@@ -82,7 +82,7 @@ def parse_time(value: str | None) -> datetime | None:
 
 def matches_pattern(path: str, pattern: str) -> bool:
     """Match a POSIX repo-relative path against a GitHub Actions path glob."""
-    normalized = path.lstrip("./")
+    normalized = path.removeprefix("./")
     if pattern.endswith("/**"):
         prefix = pattern[:-3].rstrip("/")
         return normalized.startswith(prefix + "/")
