@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T22:20:00Z",
+  "updated_at_utc": "2026-12-24T01:38:04.317Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1831,5 +1831,16 @@
       "status": "closed_superseded_by_pr_233",
       "branch_preserved": true
     }
-  ]
+  ],
+  "shared_external_agent_engineering": {
+    "policy": "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
+    "queue": "docs/engineering-work-queue.json",
+    "product_boundary": "GPT-6 and Gemini are external co-developers of the NOUS Android app; no in-app GPT/Gemini coordination feature is requested.",
+    "both_agents_expected_to": "Implement source, tests, fixes, GUI, integrations, security and docs; commit changes; cross-review without review-only assignment.",
+    "correction": "Prior conversational misunderstanding reviewed; no Android app source implementing that mistaken interpretation was found. PR #313 is independent CI publisher hardening; PR #312 is external development automation.",
+    "coordination_branch": "docs/shared-external-agent-engineering-20261224",
+    "coordination_base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+    "status": "DOCUMENTATION_UPDATE_IN_PROGRESS",
+    "next_action": "Validate docs/queue and live PR ownership; then allocate separate substantive application implementation scopes to GPT-6 and Gemini."
+  }
 }
