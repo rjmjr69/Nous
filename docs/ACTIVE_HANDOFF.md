@@ -1,3 +1,48 @@
+# Live checkpoint — 2026-12-24 15:29 UTC (repository-wide reconciliation)
+
+**Observed at:** 2026-12-24T15:29:30.115Z. **Default branch:** `main` @ `8e5f8c990de392563c1bb99f6de516f4b7915c40`. **Open PR inventory:** 62. **Governance branch:** `docs/nous-governance-law-20261224`, observed head before this checkpoint update `8bcf22ec59ddd43320817580280e9a11fb1e7199`.
+
+## Release and device baseline
+- Latest verified integrated mainline APK pair remains Build378 / 1.10.324 / versionCode 378, app source `b3f969c62f8faea92257b52856cb43a7dbda673f`. No newer integrated mainline APK is verified.
+- Owner-protected installed Build380 / 1.10.326 / versionCode 380; do not uninstall, overwrite, or replace.
+- PR #317 Build396 debug artifacts are test-only and use the debug `.test` application identity; they are not proven update-compatible with Build380 and must not be installed over it.
+- No new owner physical-device acceptance is recorded in this checkpoint.
+
+## Exact-head validation snapshot
+- Current main `8e5f8c990de392563c1bb99f6de516f4b7915c40`: Docs Hygiene `51485316269`, Agent Continuity `51485316317`, Recovery Snapshot `51485316311` — all passed.
+- PR #210 `21bc8767218881974f54a7e0cded1f83f88cdfd3`: Android `51492432039`, process-death `51492432020`, Docs `51492432062`, Continuity `51492432050`, release validation `51492431892` — all passed. No independent APPROVED review is recorded.
+- PR #310 `4a803cf1bdcb2651cacb5bb100fa7385678e6d35`: Android `51487764147`, process-death `51487764193`, Docs `51487764230` — passed. Draft, no submitted review; base branch has not yet been reconciled to current #210 head.
+- PR #317 `65ee39f4c9bb3e16374e7ca44bfecd7ff3aa4d54`: Android `51492375430`, Docs `51492375318`, Continuity `51492375289` — passed. No exact-head process-death run or submitted review found.
+- PR #327 `da42a16a33d955c3f74db49c6ff10e5547e24f27`: Android `51572327084` FAILED; process-death `51572326772`, Docs `51572326974`, Continuity `51572326863` passed. Android Full and Lite both fail compilation at `RemoteHistoryPrivacyPolicyTest.kt:63`: `Long` compared with `String`. PR body language claiming a correction is stale relative to the actual current source/run. No fix is verified.
+- PR #283 `72ab7567284d49b92abeca9f4668f6ac689d54dc`: Android `51449924217` FAILED in Full/Lite unit tests; process-death `51449924222`, Docs `51449924196`, Continuity `51449924228`, release validation `51449924256` passed. GitHub reports dirty/non-mergeable; 12 unresolved review threads; base SHA `85417f0df93fc6988c9c8392bc7f5205c3eccd35` is behind current #210 head.
+- PR #322 `c965779393d35fb1af3fe4fe85ea704ce5a427b0`: Docs Hygiene `51507147742` passed; no exact-head Android Full/Lite run found.
+- PR #326 `8bcf22ec59ddd43320817580280e9a11fb1e7199`: Docs Hygiene `51549276901` and Continuity `51549276849` passed before this checkpoint's documentation edits. No independent review/approval recorded; rerun both gates on the final checkpoint head.
+- PR #311 `959d956eb5c9583b714f3f2b1a3b4a93fe62894e`: Android `51572586331`, Docs `51572586441`, Continuity `51572586328`, Recovery Snapshot `51572586358` passed; open, not merged.
+- PR #312 `bd4b8753257fb914644617264e3f02c78c9b3d4b`: Android `51480869492`, Docs `51480869471`, Continuity `51480869484` passed; draft and not enabled on main. Required secret existence/billing state remains unverified.
+- PR #313 `ba23a08bffae040046cc3cce0e09d32d1b673934`: Docs `51554509257` passed; draft security child of #312, no full Android validation.
+- PR #316 `248ae6b92b61c06977d8526e1d54b5d292765715`: Android `51492192301`, process-death `51492192481`, Docs `51492192220`, Continuity `51492192457` passed.
+- PR #318 `6b9d564cf403e9e123ae4c6c2c48023fc29ee15d`: Android `51492247136`, process-death `51492247084`, Docs `51492247222`, Continuity `51492247363` passed.
+- PR #324 `5470550db7c9d39f2915b817b1a4aabed766be89`: Docs `51509680331` passed; draft specialist profiles are not running agents.
+
+## External-agent execution evidence
+- FreeAI assignment on #283: comment `8037657168`; expected branch `freeai/workcenter-accessibility-fix-20261224`. No matching branch/commit/child PR observed. Status remains ASSIGNED / NOT STARTED.
+- OpenHands assignment on #327: comments `8037657969` and scope clarification `8037667047`; expected branch `openhands/remote-history-privacy-routing-20261224`. No matching branch/commit/child PR observed. Scope is now restricted to `RemoteHistoryPrivacyPolicy.kt` and `RemoteHistoryPrivacyPolicyTest.kt`; do not edit MainActivity until #283/#327 call-site overlap is reconciled.
+- An assignment or prompt is not evidence of acceptance, execution, or delivery.
+
+## Governance and record locations
+- This checkpoint updates the handoff, state ledger, work queue and roadmap on the clean governance branch. It does not directly rewrite `main`; main remains unchanged until PR #326 is independently reviewed and approved, merged under normal gates, and revalidated.
+- Dropbox master handoff is a separate durable record and must receive the same timestamped checkpoint after this branch's final docs/continuity validation.
+- Historical checkpoint sections remain historical; do not rewrite their original observation dates.
+
+## Next executable actions
+1. Finish the record updates on this branch, then verify the exact final branch SHA and rerun Docs Hygiene + Agent Continuity.
+2. Reconcile #310 with current #210 before integration; preserve #310/#317/#327 stack ancestry and keep #317 behind #310.
+3. Resolve #327's actual Long/String compile error and review the route-aware privacy behavior; keep MainActivity untouched until the #283 overlap is resolved.
+4. Reconcile #283 with current #210, then address its exact-head Full/Lite failures and 12 unresolved review threads.
+5. Obtain independent reviews/approvals for #210 and #326. Do not merge, release, sign, alter repository protections, or replace Build380 without the required authorization and evidence.
+
+---
+
 # Live checkpoint — 2026-12-24 governance law and free-agent fleet
 
 **Default branch at checkpoint start:** `main` @ `8e5f8c990de392563c1bb99f6de516f4b7915c40`.  
