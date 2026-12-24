@@ -252,6 +252,18 @@ jobs:
           RESULT="agent-output/gemini-cycle-result.json"
           REPORT="agent-output/gemini-cycle-report.md"
           PATCH="agent-output/agent.patch"
+          # The downloaded proposal is untrusted. Reject symlinked/non-regular
+          # control files before jq, cat, patch application, or report writes.
+          if [[ -L agent-output || ! -d agent-output ]]; then
+            echo "::error::Agent proposal directory is not a regular directory."
+            exit 1
+          fi
+          for proposal_file in "$RESULT" "agent-output/base-sha.txt" "$PATCH" "$REPORT"; do
+            if [[ -L "$proposal_file" || ( -e "$proposal_file" && ! -f "$proposal_file" ) ]]; then
+              echo "::error::Agent proposal contains a non-regular control file: $proposal_file"
+              exit 1
+            fi
+          done
           if [[ ! -s "$RESULT" || ! -s "agent-output/base-sha.txt" || ! -f "$PATCH" ]]; then
             echo "::error::Agent proposal is missing required result, base SHA or patch."
             exit 1
@@ -270,16 +282,9 @@ jobs:
             git apply "$PATCH"
           fi
 
-          # The model may propose regular source files only. Reject symlinks,
-          # deleted paths, directories, devices, sockets, and other non-regular
-          # filesystem entries before the trusted publisher stages anything.
-          while IFS= read -r -d '' path; do
-            if [[ -L "$path" || ! -f "$path" ]]; then
-              echo "::error::Autonomous proposal contains a non-regular file: $path"
-              exit 1
-            fi
-          done < <(git diff --name-only -z)
-
+          # Inspect the complete porcelain inventory, including untracked files.
+          # Checking only git diff --name-only misses newly added paths (including
+          # symlinks) because untracked files are absent from the ordinary diff.
           mapfile -d '' -t entries < <(git status --porcelain=v1 --untracked-files=all -z)
           publishable_paths=()
           for entry in "${entries[@]}"; do
@@ -288,6 +293,10 @@ jobs:
             case "$path" in agent-output/*|recovery-snapshot/*) continue ;; esac
             if [[ "$status" == *D* || "$status" == *R* || "$status" == *C* ]]; then
               echo "::error::Autonomous worker may not delete or rename files: $path"
+              exit 1
+            fi
+            if [[ -L "$path" || ! -f "$path" ]]; then
+              echo "::error::Autonomous proposal contains a non-regular file: $path"
               exit 1
             fi
             case "$path" in
