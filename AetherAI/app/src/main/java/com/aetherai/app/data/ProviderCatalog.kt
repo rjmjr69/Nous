@@ -168,15 +168,26 @@ object ProviderCatalog {
             isFreeTierDefault = false
         ),
         ProviderSpec(
+            id = "gemini_nano",
+            displayName = "Android On-Device AI (Gemini Nano)",
+            chatCompletionsUrl = "",
+            defaultModel = "gemini-nano-system",
+            presetModels = listOf(ModelPreset("gemini-nano-system", "Android-managed Gemini Nano", isFreeTier = true)),
+            isFreeTierDefault = true,
+            supportsImages = false,
+            supportsWebSearch = false,
+            requiresApiKey = false
+        ),
+        ProviderSpec(
             id = "local_device",
             displayName = "On-Device Local AI (NPU / GPU)",
             chatCompletionsUrl = "",
             defaultModel = "auto-local",
+            // A model preset is selectable only when it maps to an installed artifact.
+            // NOUS currently ships one verified download through the first-run guide;
+            // imported artifacts are discovered by file path rather than speculative model IDs.
             presetModels = listOf(
-                ModelPreset("auto-local", "Auto-Detect Imported .litertlm Model", isFreeTier = true),
-                ModelPreset("gemma-4-e2b-it", "Gemma 4 E2B IT (.litertlm, NPU/GPU)", isFreeTier = true),
-                ModelPreset("gemma-3-1b-it", "Gemma 3 1B IT (.litertlm, Fast NPU/GPU)", isFreeTier = true),
-                ModelPreset("qwen3-0.6b", "Qwen 3 0.6B (.litertlm, Ultra-Light)", isFreeTier = true)
+                ModelPreset("auto-local", "Auto-Detect Installed .litertlm Model", isFreeTier = true)
             ),
             isFreeTierDefault = true,
             supportsImages = false,
@@ -224,6 +235,36 @@ object ProviderCatalog {
             // Custom endpoints must explicitly opt into image support at the route boundary.
             "custom" -> false
             else -> false
+        }
+    }
+
+    /**
+     * Preserve the keyless-first startup path. A missing cloud credential must never silently
+     * select an unconfigured cloud provider; Android-managed Gemini Nano is the safe first route.
+     */
+    fun resolveStartupProvider(
+        savedProviderId: String?,
+        configuredKeys: Map<String, String>,
+        localRuntimeAvailable: Boolean = false
+    ): String {
+        val savedId = savedProviderId?.trim().orEmpty()
+        val requestedId = savedId.takeIf { candidate ->
+            candidate.isNotEmpty() && builtIn.any { it.id == candidate }
+        }
+        // A genuinely unset/unknown preference may use an already configured provider.
+        // An explicit saved provider that lacks its own key still fails closed to Nano;
+        // never silently switch away from an owner's deliberate provider selection.
+        if (requestedId == null) {
+            return builtIn.firstOrNull { spec ->
+                spec.requiresApiKey && !configuredKeys[spec.id].isNullOrBlank()
+            }?.id ?: "gemini_nano"
+        }
+        val requested = builtIn.firstOrNull { it.id == requestedId } ?: return "gemini_nano"
+        if (requestedId == "local_device" && !localRuntimeAvailable) return "gemini_nano"
+        return if (requested.requiresApiKey && configuredKeys[requestedId].isNullOrBlank()) {
+            "gemini_nano"
+        } else {
+            requestedId
         }
     }
 

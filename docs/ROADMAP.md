@@ -1,3 +1,110 @@
+## Latest exact-head validation and independent review — 2026-12-20
+
+**PR #245:** https://github.com/rjmjr69/Nous/pull/245  
+**Branch:** `fix/build391-model-download-safety`  
+**Exact head:** `44c2adfc12e6483dceb665c9ee8c9a65878d472a`  
+**Base:** `main` at `40a2357c6f42c8086fbd89515502a6fa19c1250c`  
+**State:** Draft / unmerged. Build380 remains protected.
+
+### Exact-head CI on `44c2adfc12e6483dceb665c9ee8c9a65878d472a`
+- Android Full/Lite build, unit tests, lint, R8, APK assembly/size, SBOM and OSV: [run 50667761173](https://github.com/rjmjr69/Nous/actions/runs/50667761173) — SUCCESS.
+- Process-death/no-replay: [run 50667761300](https://github.com/rjmjr69/Nous/actions/runs/50667761300) — SUCCESS.
+- Docs hygiene: [run 50667761159](https://github.com/rjmjr69/Nous/actions/runs/50667761159) — SUCCESS.
+- Agent continuity: [run 50667761206](https://github.com/rjmjr69/Nous/actions/runs/50667761206) — SUCCESS.
+- Artifacts: APK archive [17382933368](https://github.com/rjmjr69/Nous/actions/runs/50667761173/artifacts/17382933368), diagnostics [17383193168](https://github.com/rjmjr69/Nous/actions/runs/50667761173/artifacts/17383193168), source [17382609174](https://github.com/rjmjr69/Nous/actions/runs/50667761173/artifacts/17382609174), supply-chain [17382569229](https://github.com/rjmjr69/Nous/actions/runs/50667761173/artifacts/17382569229). Artifact listing shows all available and not expired.
+- Android job log reports BUILD SUCCESSFUL, Full/Lite debug APKs assembled, CycloneDX SBOM created and OSV scan executed. Current run artifacts have not yet had their APK hashes/signing metadata independently inspected; do not reuse prior artifact hashes as if they belonged to this run.
+
+### CodeRabbit full review on exact head `44c2adfc12e6483dceb665c9ee8c9a65878d472a`
+- CodeRabbit completed a fresh review; overall merge risk **Moderate (3/5)** and security architecture risk **High**, with partial architecture coverage.
+- Four major findings to resolve before merge:
+  1. MainActivity's `free_only`, `speed` and `reasoning` routing modes set `automaticFallback=true`, potentially overriding the owner's saved fallback-off choice and sending chat/context to an eligible cloud successor after Nano fails. Free Only is a cost policy, not data-egress consent.
+  2. Penpot's fixed `com.aetherai.app://oauth/callback` does not match the `.test` debug and `.lite` package callback filters. Align client metadata, request URI, validator and manifest, or disable the affected OAuth flow.
+  3. Gemini Nano's request policy drops leading MODEL-role context; MainActivity prepends document/web/device/skill/resume context as non-user messages. Preserve bounded context in the actual request while retaining a valid leading USER turn and tool-transcript exclusions.
+  4. Deleting the active local model can clear its path but leave local fallback enabled, allowing an unaccepted retained starter artifact to be treated as ready. Clear fallback when no accepted model remains and track artifact acceptance separately.
+- Additional correctness/reliability findings: blocking downloader cancellation may wait for the 45-second timeout; model-file recovery races missing-path cleanup; New Chat can interrupt then fail to switch; tool execution traces can be lost on cancellation/early exits; transcript-size fallback retains empty provenance keys; a cancellation test does not prove persistence completed; unload status can be stale; OpenRouter OAuth callback delivery may not reach the initiating side-by-side package; verified starter bytes enter the ordinary model vault before runtime acceptance; Copy Chat may claim context was sent when Nano dropped it.
+- Conditional CI security finding: if a persistent development signing key is configured, the ordinary PR build workflow must not expose that key to PR-controlled Gradle execution. Current artifacts use ephemeral debug signing; no persistent key exposure is claimed for this run.
+- These are advisory review findings. Verify each fix against exact source, add regression tests, and rerun exact-head CI. Do not merge based only on green tests.
+
+### Outstanding acceptance
+- Issue #263 remains open for hands-free AICore-unavailable recovery and existing-model upgrade recovery.
+- Galaxy S23 acceptance of the exact candidate remains required for first-run download, local smoke inference, ordinary Q&A, multi-turn response, and AICore failure recovery.
+- Do not install over Build380, uninstall Build380, merge PR #245, or claim release readiness.
+
+---
+
+## Live verified checkpoint — 2026-12-20 (Build391 / PR #245)
+
+**Branch:** `fix/build391-model-download-safety`  
+**Source head validated:** `302e27e1f31669f29a208098f4f8ed4fa05a8757`  
+**Base:** `main` at `40a2357c6f42c8086fbd89515502a6fa19c1250c`  
+**Status:** Draft, unmerged. Build380 remains protected.
+
+### Exact-head validation
+- Android Full/Lite CI [50664890572](https://github.com/rjmjr69/Nous/actions/runs/50664890572): SUCCESS. Full: 953 tests; Lite: 953 tests; zero failures, errors or skips in either flavor. Android lint, R8 release minification, APK assembly, APK-size gates and CycloneDX SBOM generation passed.
+- Process-death/no-replay [50664890533](https://github.com/rjmjr69/Nous/actions/runs/50664890533): SUCCESS.
+- Docs hygiene [50664890615](https://github.com/rjmjr69/Nous/actions/runs/50664890615): SUCCESS.
+- Agent continuity [50664890543](https://github.com/rjmjr69/Nous/actions/runs/50664890543): SUCCESS.
+- SBOM: 316 components. OSV scan: `results: []`.
+
+### Artifact inspection
+- APK archive [artifact 17381982979](https://github.com/rjmjr69/Nous/actions/runs/50664890572/artifacts/17381982979); diagnostics [artifact 17382241909](https://github.com/rjmjr69/Nous/actions/runs/50664890572/artifacts/17382241909); supply-chain evidence [artifact 17382840087](https://github.com/rjmjr69/Nous/actions/runs/50664890572/artifacts/17382840087).
+- Full debug APK: 31,586,346 bytes; SHA-256 `e768bcdfa5b0756ac4ac7cf7c59257d9bfa670ff8ca72f4ce6a69f47bfa873cc`.
+- Lite debug APK: 11,004,546 bytes; SHA-256 `1beb273b7f582d14551f7a9f679a2854fb13ba4dff89215bf5115b0674852faf`.
+- Both artifacts are `DEBUG_TEST_ONLY`, not release-signed. Actual signer certificate SHA-256: `85b4fa8ae1a72ae4cece039415d9bd70ffe88e8b982a9e6d30a4272dc372d239`. This differs from the protected Build380 signer recorded as `9e394e5918c9445a42e797c55dd066ae3923b278b709fc255a17660e7c634f33`.
+- Gradle debug configuration applies the `.test` suffix and Lite additionally applies `.lite`; this is intended to isolate test installations. The APK manifest package IDs have not been independently decoded in this artifact inspection. The ephemeral debug signer is not guaranteed repeatable across CI runners.
+- Do not install over Build380, uninstall Build380, or treat this artifact as a release.
+
+### Verified Build391 behavior in source
+- The first-run Full setup prompt exposes a direct **Download Starter Model · 347 MB** action, with the existing explicit Wi-Fi/mobile-data confirmation.
+- Qwen3 0.6B INT4 is the pinned in-app starter. After exact byte-count/SHA verification, Full initializes LiteRT-LM and runs a local-only smoke inference. Only a non-empty result enables the existing local fallback; failed initialization leaves the file inactive.
+- Other model choices are browser-download/import paths, not NOUS-managed verified downloads. The current Hugging Face Qwen2.5 1.5B Q8 file page confirms a 1.6 GB LiteRT-LM artifact and SHA-256 `c4a9b7289365ab80fe599b844b77ad253eb3c53fb0e5d963d699146a6f01255e` (Apache-2.0). The Gemma 3 1B INT4 `.litertlm` page lists approximately 700 MB and requires Gemma license acceptance. These are not claimed as Galaxy S23 runtime-tested.
+- Existing `QuotaAwareRouter` and `ProviderRouteOptimizer` are reused. No new provider/router framework or development-time agent has been added to the Android app.
+
+### Remaining gates
+- Owner Galaxy S23 acceptance of this new exact-head candidate: first-run flow, Qwen3 download/cancel, local smoke inference, ordinary Q&A, multi-turn response and recovery when AICore is unavailable. The previously tested Build391 candidate produced the reported AICore initialization error; this newer candidate has not yet been accepted on-device.
+- Independent review remains pending. CodeRabbit's current PR comment says Draft PRs are skipped by default; this branch's config now enables draft auto-review, but no new CodeRabbit review result is claimed until it appears.
+- GitHub Copilot was not successfully assigned to issue #263; no Copilot execution or returned work is claimed.
+- Keep PR #245 Draft/unmerged until independent review and owner device acceptance are complete. Preserve Build380.
+
+### Next executable action
+Poll the new exact-head CI triggered by this documentation synchronization, confirm the CodeRabbit review result if one arrives, then prepare the isolated Galaxy S23 acceptance evidence. Do not merge or release.
+
+---
+
+# Build391 hands-free local-model repair — 2026-12-20
+
+PR #245 remains the active Draft recovery candidate, based on main `40a2357c6f42c8086fbd89515502a6fa19c1250c`. The owner-reported Build391 failure on Galaxy S23 is being repaired on `fix/build391-model-download-safety`; implementation checkpoint `bbc0505588b9d3c164409f34159d8e261dd0a3ac`; a later test-only correction `2330a0c3118ad8b1d8f8d28ff20ee1e34fff7e29` updates stale expectations for removed model IDs. The visible guide now lists only the verified Qwen3 starter and generic import path. Fresh validation is pending.
+
+- The existing router already supports eligible provider fallback and no-replay after streaming begins; reuse it.
+- Qwen3 0.6B INT4 is the only verified in-app model download. After exact size/SHA verification, Full initializes the LiteRT-LM engine and runs a short local-only smoke inference. Only a non-empty response enables the existing local fallback route.
+- The smoke prompt is in-memory only, not persisted in chat history, and not sent to cloud. Failed/cancelled activation awaits engine unload and leaves the file inactive.
+- Removed unsupported local model IDs from the selectable provider model picker and removed non-downloadable model rows from the visible guide. The guide presents only the verified Qwen3 direct download and a generic import path for compatible files already owned by the user.
+- Free Only, owner authorization, saved provider preferences, existing route policy and streaming no-replay remain in force.
+- Full/Lite CI, APK assembly/artifact inspection and process-death/no-replay are pending at this checkpoint; docs hygiene and continuity have passed on the exact PR head. No new APK or device acceptance is claimed.
+- Preserve Build380 and prior Build391 artifacts. No merge, production release or signing-key change is authorized.
+
+---
+
+# Official product direction — Android-first JARVIS
+
+## Build391 integration candidate — 2026-12-20
+
+PR #245 (`fix/build391-model-download-safety`) is the active recovery candidate, code head `f376e4396afd1cbd7c12a0b88b87f2a352b431a1`, based on main `40a2357c6f42c8086fbd89515502a6fa19c1250c`. Exact-head Full/Lite, lint, R8, APK assembly, size, SBOM/OSV, process-death, docs hygiene and continuity gates passed. Full/Lite each report 927 tests with zero failures/errors/skips. Build391 debug packages use `com.aetherai.app.test` and `com.aetherai.app.lite.test`, allowing side-by-side testing without replacing Build380. Artifacts are DEBUG_TEST_ONLY, not release signed or production attested.
+
+**Not ready to merge:** a same-conversation request-attempt race remains; model-path/session operations still need one shared exclusive lease, safe engine/session closure, bounded redirect allowlist, crash recovery and cache invalidation. First-run prompt needs a direct download action and persistent progress/cancel state. Independent review and Galaxy S23 acceptance are pending.
+
+PR #246 is a separate external-agent session experiment with 886 Full + 886 Lite tests and process-death/no-replay passing; keep Draft until it reuses existing NOUS credential and task stores. ADK #247 and Koog #248 remain isolated experiments after packaging/size-gate failures. Build380 remains the protected owner-tested baseline. No merge, release or framework migration is authorized until the listed gates pass.
+
+
+
+The governing mission is [NOUS Android JARVIS Mission Directive](NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md). It supersedes earlier broad JARVIS wording and defines NOUS as a practical Android-native personal intelligence and task-execution system that is free-first, local/resource-aware, owner-controlled and honest about platform limits.
+
+Use Android and deterministic local capabilities first, optional local models and open-source components next, then eligible free AI resources. Paid services require explicit owner approval. Minimize battery, RAM, thermals, storage, bandwidth and APK size; respect Android permission/background restrictions; preserve reliable Q&A and verify consequential actions. Free development-time model review is advisory only and governed by [FREE_AI_DEVELOPMENT_ASSISTANCE.md](FREE_AI_DEVELOPMENT_ASSISTANCE.md).
+
+The cinematic JARVIS concept is inspiration, not a requirement for cloud-heavy or fictional capabilities. Android-first implementation governs scope.
+
+---
+
 # Live integration update — 2026-12-17 handset compatibility and APK tiers
 
 See [HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md](HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md) for the full device matrix, market context and packaging decision.

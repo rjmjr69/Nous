@@ -146,6 +146,16 @@ object ProviderAccountLinker {
                 "No API key is required. Import a supported LiteRT-LM model in NOUS Local AI settings."
             )
         ),
+        "gemini_nano" to ProviderAuthMetadata(
+            providerId = "gemini_nano",
+            supportMode = ProviderAuthSupportMode.KEYLESS_FREE,
+            consoleLoginUrl = "",
+            apiKeysPortalUrl = "",
+            ssoSummary = "Android-managed Gemini Nano runs on this device through the supported Android AI runtime. No API key or external provider account is required.",
+            keySetupSteps = listOf(
+                "No API key is required. Gemini Nano availability is managed by Android on supported devices."
+            )
+        ),
         "gemini" to ProviderAuthMetadata(
             providerId = "gemini",
             supportMode = ProviderAuthSupportMode.WEB_SSO_CONSOLE,

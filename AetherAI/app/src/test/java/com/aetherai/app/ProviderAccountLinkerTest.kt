@@ -40,6 +40,11 @@ class ProviderAccountLinkerTest {
                     assertEquals(ProviderAuthSupportMode.KEYLESS_FREE, meta.supportMode)
                     assertTrue(meta.apiKeysPortalUrl.isBlank())
                 }
+                "gemini_nano" -> {
+                    assertEquals(ProviderAuthSupportMode.KEYLESS_FREE, meta.supportMode)
+                    assertTrue(meta.apiKeysPortalUrl.isBlank())
+                    assertTrue(meta.consoleLoginUrl.isBlank())
+                }
                 "custom" -> {
                     assertEquals(ProviderAuthSupportMode.API_KEY_ONLY, meta.supportMode)
                 }
@@ -54,6 +59,11 @@ class ProviderAccountLinkerTest {
                 }
             }
         }
+    }
+
+    @Test
+    fun debugTestBuildUsesAnIsolatedPackageIdentity() {
+        assertTrue(BuildConfig.APPLICATION_ID.endsWith(".test"))
     }
 
     @Test

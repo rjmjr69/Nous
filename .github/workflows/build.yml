@@ -86,6 +86,40 @@ jobs:
             find AetherAI/app/src/main -type f | wc -l
           } | tee source-verification.txt
 
+      - name: Prepare optional owner-controlled development signing key
+        env:
+          NOUS_DEV_KEYSTORE_BASE64: ${{ secrets.NOUS_DEV_KEYSTORE_BASE64 }}
+          NOUS_DEV_SIGNING_STORE_PASSWORD: ${{ secrets.NOUS_DEV_SIGNING_STORE_PASSWORD }}
+          NOUS_DEV_SIGNING_KEY_ALIAS: ${{ secrets.NOUS_DEV_SIGNING_KEY_ALIAS }}
+          NOUS_DEV_SIGNING_KEY_PASSWORD: ${{ secrets.NOUS_DEV_SIGNING_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${NOUS_DEV_KEYSTORE_BASE64:-}" ]]; then
+            echo "No owner-controlled test key configured; debug APKs will use ephemeral Android debug signing."
+            echo "Signing mode: EPHEMERAL_ANDROID_DEBUG (not repeatable across CI runners)." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          for name in NOUS_DEV_SIGNING_STORE_PASSWORD NOUS_DEV_SIGNING_KEY_ALIAS NOUS_DEV_SIGNING_KEY_PASSWORD; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "::error::${name} is required when NOUS_DEV_KEYSTORE_BASE64 is configured."
+              exit 1
+            fi
+          done
+          umask 077
+          keystore_path="$RUNNER_TEMP/nous-dev-test.p12"
+          printf '%s' "$NOUS_DEV_KEYSTORE_BASE64" | base64 --decode > "$keystore_path"
+          test -s "$keystore_path"
+          keytool -list -keystore "$keystore_path" -storetype PKCS12 \
+            -storepass "$NOUS_DEV_SIGNING_STORE_PASSWORD" \
+            -alias "$NOUS_DEV_SIGNING_KEY_ALIAS" >/dev/null
+          {
+            echo "NOUS_DEV_KEYSTORE_PATH=$keystore_path"
+            echo "NOUS_DEV_SIGNING_STORE_PASSWORD=$NOUS_DEV_SIGNING_STORE_PASSWORD"
+            echo "NOUS_DEV_SIGNING_KEY_ALIAS=$NOUS_DEV_SIGNING_KEY_ALIAS"
+            echo "NOUS_DEV_SIGNING_KEY_PASSWORD=$NOUS_DEV_SIGNING_KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+          echo "Signing mode: OWNER_CONTROLLED_TEST_KEY (separate from production signing)." >> "$GITHUB_STEP_SUMMARY"
+
       - name: Run Full and Lite unit tests, Android Lint and APK assembly
         id: build
         run: |
@@ -126,6 +160,17 @@ jobs:
             -exec sha256sum {} \; -exec ls -lh {} \; \
             | tee diagnostics/apk-metadata.txt
           test "$(find "$apk_dir" -type f -name '*.apk' | wc -l)" -ge 2
+          sdk_root="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          test -n "$sdk_root"
+          apksigner="$(find "$sdk_root/build-tools" -type f -name apksigner -print | sort -V | tail -n 1)"
+          test -n "$apksigner"
+          while IFS= read -r apk; do
+            {
+              echo
+              echo "## APK signer: $apk"
+              "$apksigner" verify --print-certs "$apk"
+            } >> diagnostics/apk-metadata.txt
+          done < <(find "$apk_dir" -type f -name '*.apk' -print | sort)
           lite_apk="$(find "$apk_dir/lite/debug" -maxdepth 1 -type f -name '*.apk' -print -quit)"
           full_apk="$(find "$apk_dir/full/debug" -maxdepth 1 -type f -name '*.apk' -print -quit)"
           test -n "$lite_apk" && test -n "$full_apk"

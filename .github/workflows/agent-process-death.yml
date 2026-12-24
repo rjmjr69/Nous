@@ -108,7 +108,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: NOUS-Build378-process-death-host-test
+          name: NOUS-Build391-process-death-host-test
           path: |
             AetherAI/app/build/reports/agent-process-death-host.log
           if-no-files-found: warn

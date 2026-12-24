@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T22:20:00Z",
+  "updated_at_utc": "2026-12-20T20:00:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -14,13 +14,15 @@
       "README.md",
       "Dropbox living engineering handoff",
       "docs/NOUS_HANDOFF_2026-12-12_BUILD378_COMBINED.md",
-      "docs/ACTIVE_HANDOFF.md"
+      "docs/ACTIVE_HANDOFF.md",
+      "docs/NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md",
+      "docs/FREE_AI_DEVELOPMENT_ASSISTANCE.md"
     ],
-    "rule": "Read AGENTS.md, docs/AGENT_CONTINUITY_PROTOCOL.md, docs/INTEGRATION_ACCEPTANCE_POLICY.md, docs/GUI_RESEARCH_AND_DIRECTION.md, docs/agent-state.json, docs/ROADMAP.md and docs/ACTIVE_HANDOFF.md; then verify live refs and exact-head checks. Resume next_action. Do not recreate completed investigations, invent status, or call branch-only work integrated.",
+    "rule": "Read AGENTS.md, docs/ACTIVE_HANDOFF.md, docs/NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md, docs/FREE_AI_DEVELOPMENT_ASSISTANCE.md, docs/AGENT_CONTINUITY_PROTOCOL.md, docs/INTEGRATION_ACCEPTANCE_POLICY.md, docs/GUI_RESEARCH_AND_DIRECTION.md, docs/agent-state.json and docs/ROADMAP.md; then verify live refs and exact-head checks. The Android-first, free-first JARVIS mission governs. External AI is optional, free-only, sanitized and advisory. Resume next_action.",
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac",
+    "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -34,51 +36,157 @@
     "note": "Main checkpoint before this ledger correction: 84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac. PR #231 A2A Agent Card parser merged as 4826a13fee72ac86221b42ac6c851c64f49a6ac3; DNS validation scope clarified in 238b3829ecd442484d4668d15eb1a720cda45abc and documented in 7cefca9e03a797d2144b97d18b7510fdf09941b3. Build378 remains last verified integrated APK pair. Build381 PR #230 is undergoing exact-head validation."
   },
   "active_integration_candidate": {
-    "pr": 230,
-    "url": "https://github.com/rjmjr69/Nous/pull/230",
-    "branch": "feature/gui-redesign-20261217",
-    "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
-    "code_head_before_ledger_commit": "88de50aead49e562c18f8421b2c5cea3853b7911",
+    "pr": 245,
+    "url": "https://github.com/rjmjr69/Nous/pull/245",
+    "branch": "fix/build391-model-download-safety",
+    "head_sha": "44c2adfc12e6483dceb665c9ee8c9a65878d472a",
     "base": "main",
-    "base_sha": "84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac",
-    "main_is_ancestor": true,
-    "purpose": "Build381 Adaptive Flow GUI and owner-initiated Copy Chat source/tool provenance with bounded credential redaction.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "ahead_behind": {
-      "ahead": 59,
-      "behind": 0
-    },
+    "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+    "purpose": "Build391 hands-free local model recovery, verified starter download and truthful optional model guidance.",
+    "status": "BLOCKED",
     "checks": [
       {
-        "name": "Android Full/Lite tests, lint and APK assembly",
-        "status": "in_progress",
-        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
-        "run_id": "50169318390"
+        "name": "Android Full/Lite tests, lint, R8, APK assembly/size, SBOM/OSV",
+        "status": "success",
+        "head_sha": "44c2adfc12e6483dceb665c9ee8c9a65878d472a",
+        "run_id": 50664890572,
+        "note": "Full 953 tests and Lite 953 tests; zero failures/errors/skips. Lint, R8, APK assembly, size gates, 316-component SBOM and empty OSV results passed."
       },
       {
         "name": "Process-death/no-replay",
-        "status": "in_progress",
-        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
-        "run_id": "50169318494"
+        "status": "success",
+        "head_sha": "44c2adfc12e6483dceb665c9ee8c9a65878d472a",
+        "run_id": 50664890533,
+        "note": "Exact-head process-death/no-replay workflow passed."
       },
       {
         "name": "Docs hygiene",
         "status": "success",
-        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
-        "run_id": "50169318473"
+        "head_sha": "44c2adfc12e6483dceb665c9ee8c9a65878d472a",
+        "run_id": 50664890615,
+        "note": "Exact-head documentation hygiene passed."
       },
       {
         "name": "Agent continuity",
-        "status": "in_progress",
-        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911"
+        "status": "success",
+        "head_sha": "44c2adfc12e6483dceb665c9ee8c9a65878d472a",
+        "run_id": 50664890543,
+        "note": "Exact-head continuity gate passed."
       }
     ],
+    "last_failed_head": {
+      "sha": "4211efbef4b85b3e330995e3a82b6b21dff7987a",
+      "android_run_id": "50579446833",
+      "failure": "Full unit tests: 943 completed, 2 failed in ConversationSwitchCoordinatorTest due to test coroutine start timing; production coordinator unchanged.",
+      "process_death_run_id": "50579446808",
+      "process_death_conclusion": "success",
+      "docs_run_id": "50579446774",
+      "docs_conclusion": "success",
+      "continuity_run_id": "50579446771",
+      "continuity_conclusion": "success"
+    },
+    "artifacts": {
+      "status": "AVAILABLE_EXACT_HEAD",
+      "run_id": 50664890572,
+      "artifact_id": 17381982979,
+      "artifact_url": "https://github.com/rjmjr69/Nous/actions/runs/50664890572/artifacts/17381982979",
+      "archive_bytes": 30927156,
+      "version_code": 391,
+      "version_name": "1.10.337",
+      "full": {
+        "file": "NOUS-v1.10.337-full-debug.apk",
+        "package_id": "Gradle debug suffix .test (manifest not independently decoded)",
+        "bytes": 31586346,
+        "sha256": "e768bcdfa5b0756ac4ac7cf7c59257d9bfa670ff8ca72f4ce6a69f47bfa873cc"
+      },
+      "lite": {
+        "file": "NOUS-v1.10.337-lite-debug.apk",
+        "package_id": "Gradle debug suffix .lite.test (manifest not independently decoded)",
+        "bytes": 11004546,
+        "sha256": "1beb273b7f582d14551f7a9f679a2854fb13ba4dff89215bf5115b0674852faf"
+      },
+      "signer": {
+        "mode": "EPHEMERAL_ANDROID_DEBUG",
+        "certificate_sha256": "85b4fa8ae1a72ae4cece039415d9bd70ffe88e8b982a9e6d30a4272dc372d239",
+        "repeatable_across_ci_runners": false,
+        "comparison_with_build380": "different from recorded Build380 signer; do not overwrite Build380"
+      },
+      "sbom_packages": 316,
+      "osv_scanner_exit_code": 0,
+      "note": "DEBUG_TEST_ONLY artifacts. Exact APK bytes and V2 signer inspected from diagnostics artifact. Manifest package IDs not independently decoded; Gradle debug suffix configuration was inspected."
+    },
     "owner_gates": [
-      "Finish exact-head Full/Lite tests, lint, APK assembly and process-death/no-replay.",
-      "Retrieve Full/Lite APKs and verify package identity, version metadata, sizes, SHA-256 and artifact provenance.",
-      "Merge only after checks pass; verify exact resulting main SHA CI and APKs.",
-      "Physical Galaxy S23 acceptance remains separate from CI."
-    ]
+      "Preserve Build380; do not uninstall or overwrite it.",
+      "Do not install candidate over Build380; test artifacts use separate Gradle debug suffixes and an ephemeral signer.",
+      "Require independent review and Galaxy S23 owner acceptance before merge/release.",
+      "Confirm actual package IDs from APK manifest before any owner installation."
+    ],
+    "next_action": "Keep PR #245 Draft and unmerged. Obtain independent review and complete Galaxy S23 acceptance of first-run download, local smoke inference, ordinary Q&A, multi-turn inference and AICore failure recovery.",
+    "code_head_before_ledger_commit": "8c8300fc358ba6ea3732e935adc4d3ba515249b1",
+    "ahead_behind": {
+      "ahead": 189,
+      "behind": 0
+    },
+    "latest_exact_head_checks": [
+      {
+        "name": "Android Full/Lite CI",
+        "run_id": 50667761173,
+        "status": "success",
+        "head_sha": "44c2adfc12e6483dceb665c9ee8c9a65878d472a"
+      },
+      {
+        "name": "Process-death/no-replay",
+        "run_id": 50667761300,
+        "status": "success",
+        "head_sha": "44c2adfc12e6483dceb665c9ee8c9a65878d472a"
+      },
+      {
+        "name": "Docs hygiene",
+        "run_id": 50667761159,
+        "status": "success",
+        "head_sha": "44c2adfc12e6483dceb665c9ee8c9a65878d472a"
+      },
+      {
+        "name": "Agent continuity",
+        "run_id": 50667761206,
+        "status": "success",
+        "head_sha": "44c2adfc12e6483dceb665c9ee8c9a65878d472a"
+      }
+    ],
+    "latest_artifacts": {
+      "apk_archive": 17382933368,
+      "diagnostics": 17383193168,
+      "source": 17382609174,
+      "supply_chain": 17382569229,
+      "downloaded_and_hash_verified": false
+    },
+    "independent_review": {
+      "provider": "CodeRabbit",
+      "exact_head": "44c2adfc12e6483dceb665c9ee8c9a65878d472a",
+      "overall_merge_risk": "MODERATE_3_OF_5",
+      "security_architecture_risk": "HIGH_PARTIAL_COVERAGE",
+      "status": "COMPLETED_FINDINGS_RECORDED",
+      "major_findings": [
+        "Routing mode can override explicit automatic-fallback-off preference, risking unintended cloud data egress.",
+        "Penpot OAuth redirect URI does not match debug and Lite package callback filters.",
+        "Gemini Nano request policy drops leading app-prepared runtime context.",
+        "Deleting active model can leave fallback enabled without an accepted model."
+      ],
+      "additional_findings": [
+        "Downloader cancellation may not interrupt blocking I/O until timeout.",
+        "Model recovery races missing-path cleanup.",
+        "New Chat cancellation path may reject openChat after setting switch guard.",
+        "Tool execution trace can be lost on streamed replacement/cancellation.",
+        "Tool-loop early exits can omit accumulated traces.",
+        "Transcript size fallback retains empty provenance keys.",
+        "Cancellation test does not prove persistence completion.",
+        "Unload UI status may be stale.",
+        "OpenRouter OAuth callback may not route to initiating side-by-side package.",
+        "Verified model is published to ordinary vault before runtime acceptance.",
+        "Copy Chat may overstate context sent to Nano.",
+        "Persistent development signing key must not be exposed to PR-controlled Gradle builds."
+      ]
+    }
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -447,7 +555,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Verify docs hygiene, continuity and Android source verification on the new main SHA after importing timezone in ci/check_agent_state.py. Monitor PR204 Android 49699092316; its process-death test passed. Monitor PR205 process-death 49699616290; Android Full/Lite, Linux/Windows bootstrap, docs, continuity, SBOM and OSV passed. After all gates, reconcile #204/#205 with current main and obtain fresh independent review/approval. Dropbox Paper is synced to parent 4426258; refresh after main validator repair passes.",
+  "next_action": "Keep PR #245 Draft and unmerged. Repair the continuity ledger evidence, resolve CodeRabbit's four major security and correctness findings plus AICore recovery issue #263, isolate persistent signing from PR-controlled builds, rerun all exact-head gates, then complete Galaxy S23 acceptance.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -610,7 +718,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "Continue monitoring #204 Full/Lite 49672683674 and #205 Full/Lite 49680568060 plus process-death 49680568023; inspect reports/artifacts when complete. Reconcile docs-only main commits into candidates without overwriting code, then rerun exact-head gates. Resolve Gradle 9.9.4/Kotlin 2.4.21 compatibility. Reconcile PR199 bounded ZIP/parser changes and PR203 provider attribution/UI minimally against main; obtain exact-head CI. Keep legacy PRs Draft until replacements merge. Sync Dropbox after current GitHub state.",
+  "next": "Run all four exact-head workflows after the documentation checkpoint; verify Full/Lite tests, process-death, APK provenance and signing before owner-device testing.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -1570,6 +1678,72 @@
       "started_at": "2026-12-16T02:13:42Z",
       "last_checked_at": "2026-12-16T02:29:06.471Z",
       "next_action": "PR205 exact-head Linux bootstrap passed."
+    },
+    {
+      "kind": "github_actions",
+      "id": "50402592669",
+      "branch": "build381/recovery-candidate-20261218",
+      "head_sha": "7f7777daac9d3a2ec97877dfda1f9cfcfba7559b",
+      "workflow": "NOUS Android CI — committed source",
+      "job_ids": [
+        "155508641308"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "last_checked_at": "2026-12-18T23:08:00Z",
+      "artifact_ids": [
+        "17273739654",
+        "17274411891",
+        "17273719845",
+        "17274856110"
+      ],
+      "next_action": "Full/Lite tests, lint, R8, APK assembly and size gates passed. Artifact and APK hashes verified. Signing certificate does not match Build380.",
+      "started_at": "2026-12-18T22:34:16Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "50402592666",
+      "branch": "build381/recovery-candidate-20261218",
+      "head_sha": "7f7777daac9d3a2ec97877dfda1f9cfcfba7559b",
+      "workflow": "NOUS Android agent process-death recovery test",
+      "job_ids": [
+        "155508617427"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "last_checked_at": "2026-12-18T23:08:00Z",
+      "next_action": "Exact-head process-death/no-replay passed.",
+      "started_at": "2026-12-18T22:33:58Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "50402592748",
+      "branch": "build381/recovery-candidate-20261218",
+      "head_sha": "7f7777daac9d3a2ec97877dfda1f9cfcfba7559b",
+      "workflow": "Docs hygiene",
+      "job_ids": [
+        "155508590509"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "last_checked_at": "2026-12-18T23:08:00Z",
+      "next_action": "Exact-head docs hygiene passed before signing evidence documentation update.",
+      "started_at": "2026-12-18T22:34:07Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "50402592677",
+      "branch": "build381/recovery-candidate-20261218",
+      "head_sha": "7f7777daac9d3a2ec97877dfda1f9cfcfba7559b",
+      "workflow": "NOUS Agent Continuity Gate",
+      "job_ids": [
+        "155508590093"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "last_checked_at": "2026-12-18T23:08:00Z",
+      "next_action": "Exact-head continuity passed before signing evidence documentation update.",
+      "started_at": "2026-12-18T22:33:54Z"
     }
   ],
   "deferred_workstreams": [
@@ -1631,73 +1805,39 @@
     "note": "Snapshot workflow reads live open PR refs and Actions runs/jobs and uploads a 30-day artifact; it does not mutate main. Continuity ledger validator now checks process registry identity, status, exact SHA shape, job identifiers and next actions."
   },
   "live_observation": {
-    "observed_at_utc": "2026-12-16T02:21:06.913Z",
-    "main_sha_before_documentation_commit": "4426258fd7fae34c0ec6582d7c872f554bf93f74",
+    "observed_at_utc": "2026-12-18T22:35:00Z",
+    "main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "open_prs": [
       {
-        "pr": 204,
-        "branch": "integration/pr195-combined-mainline-20261215",
-        "head_sha": "440d28c0885295b76febd6d562bcd5cfdceb038f",
-        "ahead": 54,
-        "behind": 24,
-        "status": "android_and_process_death_running_docs_and_continuity_passed",
+        "pr": 235,
+        "head_sha": "3ed61f5254db1be15b8c3769ba8883a9a4b8900e",
+        "status": "docs_and_continuity_passed_no_reviews; PR body historical-validation wording corrected"
+      },
+      {
+        "pr": 236,
+        "head_sha": "61f0d0c732449f34569201a8db21e315bdbc04bf",
+        "status": "android_and_docs_passed; Build378 debug artifact only; process_death_continuity_review_owner_acceptance_pending"
+      },
+      {
+        "pr": 237,
+        "head_sha": "67894710a4bcae5f51ca5c62f41e5b4ce47900c6",
+        "status": "stacked_on_PR230; docs_only_current_head; exact_head_android_validation_missing"
+      },
+      {
+        "pr": 238,
+        "head_sha": "2b438a52a2dd5e356349f6fb2c55d770be114d9b",
         "runs": {
-          "android": "49699092316",
-          "process_death": "49699092336"
-        }
-      },
-      {
-        "pr": 205,
-        "branch": "integration/pr201-gradle-bootstrap-mainline-20261215",
-        "head_sha": "9fd37711a034d828fb7f42f7761f1ac2c8579e41",
-        "ahead": 55,
-        "behind": 20,
-        "status": "android_and_process_death_running_linux_pending_windows_docs_continuity_passed",
-        "runs": {
-          "android": "49699616243",
-          "process_death": "49699616290",
-          "linux": "49699616218",
-          "windows": "49699616260",
-          "docs": "49699616382",
-          "continuity": "49699616310"
-        }
-      },
-      {
-        "pr": 199,
-        "branch": "security/html-cdata-linear-parser-20261214",
-        "head_sha": "6a01e1395d7212dcb689efd45cfadd7b53f606e3",
-        "ahead": 121,
-        "behind": 102,
-        "status": "dirty_no_exact_head_ci_all_17_review_threads_resolved"
-      },
-      {
-        "pr": 203,
-        "branch": "ui/message-metadata-progressive-disclosure-20261215",
-        "head_sha": "66cbd34c8d130046fe346b9f03823615fd488fc4",
-        "ahead": 72,
-        "behind": 102,
-        "status": "dirty_no_exact_head_ci_all_9_review_threads_resolved_latest_provider_sink_fix"
-      },
-      {
-        "pr": 195,
-        "branch": "feature/background-scheduler-reconciliation-current-mainline",
-        "head_sha": "c46f55e85e415367597187ac4a76dcedd5a6f5df",
-        "status": "draft_superseded_by_204"
-      },
-      {
-        "pr": 200,
-        "branch": "security/credential-commit-durability-20261214",
-        "head_sha": "5c42af63696be24648852a03895c764683cd58c3",
-        "status": "draft_superseded_by_204"
-      },
-      {
-        "pr": 201,
-        "branch": "deps/gradle-9-9-4-security-only",
-        "head_sha": "7f99e3686626e800427afc4924feca4878f18e9f",
-        "status": "draft_superseded_by_205"
+          "android": "50366229980",
+          "process_death": "50366230053",
+          "docs": "50366229999",
+          "continuity": "50366230058"
+        },
+        "status": "debug_r8_shrink_experiment_added_exact_head_validation_pending",
+        "android": "pending",
+        "size_gate": "pending"
       }
     ],
-    "integration_status": "Seven PRs open. #204 is the active security/restore candidate with exact-head Android and process-death running; docs and continuity pass. #205 is mergeable at GitHub's conflict check but blocked pending exact-head Android, process-death and Linux bootstrap; Windows/docs/continuity pass. #199/#203 are dirty and 102 commits behind; their review threads are resolved but exact-head validation is missing. No merge or Build379."
+    "integration_status": "No merge or release. Build380 remains the working owner-tested installation. Build381 debug Lite is 1,843,067 bytes over budget; process-death, docs and continuity passed. No Build381 APK artifact was published."
   },
   "review_summary": {
     "inline_threads_total": 161,
@@ -1766,13 +1906,18 @@
     "approvals_current_candidates": 0
   },
   "latest_owner_update": {
-    "date": "2026-12-17",
-    "pr": 212,
-    "branch_head": "updated_by_followup_commit",
-    "summary": "## 2026-12-17 AppFunctions privilege probe correction  Commits `0ca66165f2e3d21c8a40882e0731cabe19990adb` and `e59cea9474ba76c61533a14e022b8702a765fca4` correct the diagnostic so a held assistant role plus `EXECUTE_APP_FUNCTIONS_SYSTEM` is not falsely reported as lacking cross-app invocation privilege. Runtime availability is based on `AppFunctionManager.getInstance(appContext)` rather than AndroidX class presence alone; system privilege still does not bypass NOUS host-adapter or owner-authorization gates. Exact-head Android and process-death checks are pending; Docs and continuity passed.",
-    "exact_head_validation": "pending"
+    "date": "2026-12-20",
+    "pr": 245,
+    "head_sha": "44c2adfc12e6483dceb665c9ee8c9a65878d472a",
+    "summary": "Exact-head Full/Lite CI, process-death/no-replay, docs hygiene and continuity passed. CodeRabbit full review completed and identified four major pre-merge blockers plus additional reliability issues. Freebuff Cloud researched; no-install cloud access requires owner sign-in and GitHub app authorization. Firecrawl has 42/1000 credits remaining.",
+    "run_ids": {
+      "android": 50667761173,
+      "process_death": 50667761300,
+      "docs": 50667761159,
+      "continuity": 50667761206
+    }
   },
-  "latest_observed_main_sha": "7620309b892801d5dce76bdd8e264dc3afe0a248",
+  "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
   "handset_compatibility_research": {
     "document": "docs/HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md",
     "decision": "Lite is the lean model-independent default; Full is optional enhanced local-inference edition with separately downloaded models; no large model bundled.",
@@ -1830,6 +1975,290 @@
       "pr": 222,
       "status": "closed_superseded_by_pr_233",
       "branch_preserved": true
+    },
+    {
+      "pr": 235,
+      "branch": "governance/production-flow-control-20261218",
+      "head_sha": "3ed61f5254db1be15b8c3769ba8883a9a4b8900e",
+      "status": "docs_and_continuity_passed_pending_independent_review_and_owner_protection_confirmation",
+      "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c"
+    },
+    {
+      "pr": 236,
+      "branch": "fix/build380-unsupported-capability-fallback-20261218",
+      "head_sha": "61f0d0c732449f34569201a8db21e315bdbc04bf",
+      "status": "android_and_docs_passed_artifact_available_process_death_continuity_review_and_owner_acceptance_pending",
+      "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c"
+    },
+    {
+      "pr": 237,
+      "branch": "fix/build387-first-run-model-setup-20261218",
+      "head_sha": "67894710a4bcae5f51ca5c62f41e5b4ce47900c6",
+      "status": "stacked_267_commits_ahead_of_main_docs_only_current_head",
+      "base_branch": "feature/gui-redesign-20261217"
+    },
+    {
+      "pr": 238,
+      "branch": "build381/recovery-candidate-20261218",
+      "head_sha": "2b438a52a2dd5e356349f6fb2c55d770be114d9b",
+      "status": "debug_r8_shrink_experiment_added_exact_head_validation_pending",
+      "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+      "android_run": "50366229980",
+      "android_code_head": "e6e103d57269208c096a69fbe68724b54523fc70",
+      "process_death_run": "50390750705",
+      "docs_run": "50390750710",
+      "continuity_run": "50390750566",
+      "diagnostics_artifact_id": "17258429053",
+      "lite_apk_bytes": 31203195,
+      "lite_size_budget_bytes": 29360128,
+      "signing_verification": "pending"
+    },
+    {
+      "pr": 239,
+      "branch": "build381/lite-apk-size-recovery-20261218",
+      "head_sha": "98d4c40eae3e2e7b7e17923b87a8d0e4b589698a",
+      "status": "isolated_experiment_ported_to_pr238_android_validation_pending",
+      "base_branch": "build381/recovery-candidate-20261218"
+    },
+    {
+      "pr": 245,
+      "branch": "fix/build391-model-download-safety",
+      "head_sha": "302e27e1f31669f29a208098f4f8ed4fa05a8757",
+      "status": "exact_head_ci_passed_pending_independent_review_and_owner_device_acceptance",
+      "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c"
     }
-  ]
+  ],
+  "build391_integration": {
+    "pr": 244,
+    "branch": "integration/build391-starter-download-20261219",
+    "base_pr": 238,
+    "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+    "version_name": "1.10.337",
+    "version_code": 391,
+    "source_sha_before_ledger_update": "b342b10a83e24b8746dafd2ea32dacddf900a55a",
+    "status": "COMBINED_BUILD381_BUILD391_CANDIDATE_VALIDATION_PENDING",
+    "source_scope": [
+      "LocalDeviceProvider starter model download",
+      "Build381 model guide Download Starter UI",
+      "LocalDeviceProvider download consent and serialization tests",
+      "Build391 changelog and version metadata"
+    ],
+    "validation": {
+      "android_full_lite": "pending",
+      "lint": "pending",
+      "apk_assembly": "pending",
+      "process_death_no_replay": "pending",
+      "docs_hygiene": "pending",
+      "continuity": "pending",
+      "security_review": "in_progress",
+      "apk_metadata_signature_sha256": "pending",
+      "owner_device_acceptance": "pending"
+    },
+    "release_rule": "Do not promote or replace Build380 until exact-head gates, independent security review, artifact verification and owner device acceptance all pass.",
+    "base_branch": "main",
+    "notes": [
+      "PR #244 includes PR #238 Build381 recovery source plus focused downloader port; #238 is preserved as fallback and should not merge separately if #244 is promoted.",
+      "Base retarget to main required a new synchronize commit to trigger main-targeted Android CI and process-death workflows."
+    ]
+  },
+  "specialist_agent_execution": {
+    "active_tasks": [
+      {
+        "id": "firecrawl-nous-human-factors-motion-20261218",
+        "provider": "Firecrawl",
+        "status": "COMPLETE",
+        "job_id": "01a28b9f-fe4f-77ab-9cd4-03a87966793d",
+        "deliverable": "docs/GUI_IDENTITY_RESEARCH_2026-12-19.md"
+      },
+      {
+        "id": "magicpath-nous-quiet-core-20261218",
+        "provider": "MagicPath",
+        "status": "PROTOTYPE_BUILT_REVIEW_REQUIRED",
+        "project_id": "479465882926596096",
+        "component_id": "479468880574693376",
+        "revision_id": "484827252207529984",
+        "deliverable": "Four geometric concepts and chat-first web prototype; not Android production."
+      },
+      {
+        "id": "firecrawl-nous-model-downloader-kilo-security-20261219",
+        "provider": "Firecrawl",
+        "status": "FAILED_INCOMPLETE_SOURCE_RETRIEVAL",
+        "job_id": "01a28baa-7de1-7099-951d-dc8575bfeefb",
+        "deliverable": "Independent severity-ranked security and integration review of PR #237, PR #243 and safe port to Build381."
+      },
+      {
+        "id": "firecrawl-nous-build391-pr245-review-20261219",
+        "provider": "Firecrawl",
+        "status": "FAILED_INCOMPLETE_SOURCE_RETRIEVAL",
+        "job_id": "01a2901d-c299-759f-9f54-7a637874eda2",
+        "deliverable": "Independent source-grounded security/reliability review of PR #245 exact head 35c5980c8c344203ecf5a8f7e8dbce77fac3a797; no code write or merge authority."
+      },
+      {
+        "id": "coderabbit-nous-build391-pr245-review-20261219",
+        "provider": "CodeRabbit",
+        "status": "IN_PROGRESS",
+        "review_run_id": "2da9cf6a-2da9-4d75-9171-e5676b1be49e",
+        "request_comment_id": "7874688262",
+        "pr": 245,
+        "reviewed_head": "9615fd23a7bdc4a31f649dec40254d38e6bbba35",
+        "scope": "Independent full PR review; no autofix or push authorized."
+      },
+      {
+        "id": "coderabbit-nous-build380-fallback-pr236-review-20261219",
+        "provider": "CodeRabbit",
+        "status": "RATE_LIMITED_FREE_OSS_REVIEW_CAPACITY",
+        "request_comment_id": "7874694928",
+        "pr": 236,
+        "reviewed_head": "61f0d0c732449f34569201a8db21e315bdbc04bf",
+        "scope": "Fallback eligibility, Free Only/no-paid routing and regression review; no autofix or push authorized."
+      }
+    ]
+  },
+  "build391_downloader_repair": {
+    "branch": "fix/build391-model-download-safety",
+    "base_sha": "e7ec884ca8463d950c4010b65c27d4e0ef31abdd",
+    "head_sha": "d3df4a1f7d846724b57e464b58f39b779651d9c9",
+    "status": "SUPERSEDED_BY_PR245_EXACT_HEAD_VALIDATION",
+    "commits": [
+      "994ac1e050230527d1adbaf0c0a0e1d429f5ffbe",
+      "948b2e1a587ecaf26a327b61f96a0b02d1be0fc6",
+      "461e5e909c486190fe1708fa6c72ca4c0326edb6",
+      "9743c0a97298de00a3fd4794c415a8e1dce9b5d6",
+      "fd0b383af74dc79fe2ca88815b483abb401a542a",
+      "dddb28e7bdcd03a2670448df826dcc81868c86ee",
+      "18b47cffd45dc93b8c093be69a730a655144e2ca",
+      "309876b41aae79581537a2396aeaa9d0d586eb5f",
+      "ab997f7c580036b0196b0e79529b6017d1d84c62",
+      "11061000c6daaf2d68c30c92eaf91a4f5dbb2e58",
+      "54f7b1151eb7a2682e51ed729dc308c27fdd1f47",
+      "6164ec69611cb202eac43fc50295ff11912c85ae",
+      "481eb0df03a0c8df9eae13bfc4a18cceff17e090",
+      "6d148b45d6b203f619bd881b11ca97b88e41aafe",
+      "bd241747f1524ea0eafd4384757ea6f7f0f717c2",
+      "d3df4a1f7d846724b57e464b58f39b779651d9c9"
+    ],
+    "changes": [
+      "Preserve prior model until replacement byte count and SHA-256 verify",
+      "Restore prior model if verified replacement promotion fails",
+      "Recheck active network identity, internet capability and metered consent before promotion",
+      "Always clean partial download in finally",
+      "Downloading a model no longer auto-selects local_device or enables local fallback; owner must use the existing explicit Use action",
+      "HTTP transfer now opens through the exact approved Android Network, preventing default-network changes from moving the socket to a different network",
+      "Failed promotion checks backup restoration success and reports the retained recovery path if rollback fails",
+      "New rollback and cleanup tests use kotlin.io.path.createTempDirectory to satisfy Kotlin compiler deprecation-as-error policy",
+      "Production stale-partial, cancellation, failure and finally cleanup paths now call cleanupPartialModelDownload; stale partial deletion fails closed and cancellation semantics are preserved."
+    ],
+    "remaining_gates": [
+      "Complete independent external review of PR #245 source and exact-head implementation",
+      "Complete owner/device test of model download, cancellation, explicit activation and local runtime initialization",
+      "Compare Build391 signing certificate with protected Build380 before any in-place update consideration",
+      "Add/complete end-to-end cancellation cleanup coverage and owner-device cancellation test",
+      "Run all four exact-head workflows after cleanup-helper production wiring",
+      "Complete independent source review and Galaxy S23 download/cancellation/activation/runtime acceptance",
+      "Verify latest artifact inner APK hashes and compare signing identity against protected Build380"
+    ],
+    "next_action": "Follow the integrated PR #245 candidate at exact head 8c8300fc358ba6ea3732e935adc4d3ba515249b1; do not treat this earlier standalone repair ledger as the current validation record.",
+    "validation": {
+      "last_failed_sha": "4211efbef4b85b3e330995e3a82b6b21dff7987a",
+      "last_android_run_id": 50579446833,
+      "last_android_result": "FAILED_2_OF_943_FULL_UNIT_TESTS",
+      "failures": [
+        "ConversationSwitchCoordinatorTest.replyFinallyCompletesBeforeConversationSaveStarts",
+        "ConversationSwitchCoordinatorTest.failedSaveIsReturnedAfterReplyHasBeenJoined"
+      ],
+      "repair_commit": "839dd0c292f5380ffdc69206d9ea0a02e51896ee",
+      "repair": "Tests now launch the cancellation-only reply with CoroutineStart.UNDISPATCHED; production coordinator unchanged.",
+      "current_head_validation": "PENDING_FINAL_DOCUMENTED_HEAD",
+      "runs": {
+        "android": 50582748277,
+        "process_death": 50582748292,
+        "docs": 50582748275,
+        "continuity": 50582748276
+      },
+      "independent_review": "INCOMPLETE_FIRECRAWL_CREDIT_LIMIT; manual review ongoing",
+      "owner_device_acceptance": "pending",
+      "build380_signing_compatibility": "unverified",
+      "continuity_failure": "Prior checkpoint used stale candidate head SHA and invalid docs status value; this checkpoint aligns all check SHA fields to f17a809 and uses allowed status tokens.",
+      "current_code_head": "2c04b2223437bbe372884f4e05a79118bf61d1ca"
+    },
+    "code_head": "2c04b2223437bbe372884f4e05a79118bf61d1ca"
+  },
+  "owner_repair_candidate": {
+    "branch": "fix/build391-model-download-safety",
+    "stacked_on_pr": 245,
+    "issue": 263,
+    "code_head": "302e27e1f31669f29a208098f4f8ed4fa05a8757",
+    "status": "EXACT_HEAD_CI_PASSED_PENDING_INDEPENDENT_REVIEW_AND_GALAXY_S23_ACCEPTANCE",
+    "purpose": "Keep Qwen3 0.6B INT4 as default; offer optional Qwen2.5 1.5B Q8 and Gemma 3 1B INT4 LiteRT-LM downloads with accurate sizes.",
+    "changes": [
+      "After exact size/SHA verification, initialize the Full LiteRT-LM engine and run one local-only smoke prompt through LocalDeviceProvider; only a non-empty response persists the model path and enables existing local fallback.",
+      "If runtime initialization fails, leave the model inactive and report the failure.",
+      "Remove unsupported Gemma/Qwen model IDs from selectable local model presets; keep Auto-Detect Installed Model.",
+      "Explicitly label remaining guide catalog entries import-only and correct the Qwen3 starter identity, filename and 347 MB size.",
+      "Add regression coverage for the local model picker.",
+      "If local runtime initialization or smoke inference fails, await LocalEngineHolder.unloadAndWait in a NonCancellable cleanup section before leaving the model inactive.",
+      "Corrected first CI compile failures: removed an out-of-scope localFallbackEnabled reference from the imported-model row and closed the download Result.onSuccess/catch scopes.",
+      "Remove non-downloadable model rows from the visible guide; show only the verified Qwen3 starter and generic Import path. Update stale tests to accept auto-local and reject removed Gemma model IDs.",
+      "Add external browser download links for official Gemma 3 1B INT4 and Apache-2.0 Qwen2.5 1.5B Q8 .litertlm artifacts; return to NOUS and import after browser download.",
+      "Recommend Qwen2.5 1.5B for 8 GB RAM devices; raise Gemma 4 E2B guidance to 12 GB+ rather than recommending it for an 8 GB phone.",
+      "Add UI guidance that external download does not guarantee runtime compatibility; preserve import preflight and require device acceptance.",
+      "Owner confirmation: preserve Qwen3 0.6B INT4 (347 MB) as default recommendation for 5.5 GB+ devices, including Galaxy S23; larger catalog choices remain opt-in.",
+      "Correct Gemma 3 label to INT4; optional Qwen2.5 1.5B Q8 and Gemma 3 1B INT4 browser downloads remain visible.",
+      "Regression tests assert the compact default on 8 GB and 12 GB devices.",
+      "Corrected Gemma 3 1B INT4 .litertlm file estimate to ~700 MB; 584 MB was the separate .task file, not the linked .litertlm file.",
+      "Confirmed Full app dependency LiteRT-LM 0.20.1, above Qwen2.5 1.5B model card minimum 0.18.0; runtime device acceptance remains pending."
+    ],
+    "invariants": [
+      "Reuse existing QuotaAwareRouter and ProviderRouteOptimizer; no new provider framework.",
+      "Preserve Free Only, owner authorization, saved provider preference and streaming no-replay.",
+      "Do not claim a verified download is inference-ready until native runtime initialization succeeds.",
+      "Build380 and prior Build391 artifacts remain untouched."
+    ],
+    "validation": {
+      "full_lite": "passed_run_50664890572_953_tests_each",
+      "lint_r8_apk": "passed_run_50664890572",
+      "process_death_no_replay": "passed_run_50664890533",
+      "docs_hygiene": "passed_run_50664890615",
+      "continuity": "passed_run_50664890543",
+      "artifact": "available_artifact_17381982979_exact_head",
+      "diagnostics_artifact": 17382241909,
+      "supply_chain_artifact": 17382840087,
+      "full_sha256": "e768bcdfa5b0756ac4ac7cf7c59257d9bfa670ff8ca72f4ce6a69f47bfa873cc",
+      "lite_sha256": "1beb273b7f582d14551f7a9f679a2854fb13ba4dff89215bf5115b0674852faf",
+      "signer_sha256": "85b4fa8ae1a72ae4cece039415d9bd70ffe88e8b982a9e6d30a4272dc372d239",
+      "galaxy_s23": "pending_owner_acceptance",
+      "signer_comparison": "different_from_build380; do_not_overwrite",
+      "independent_review": "pending"
+    },
+    "next_action": "Obtain independent source/security review and owner Galaxy S23 acceptance; keep PR Draft and Build380 untouched.",
+    "pr": 245,
+    "pr_head": "302e27e1f31669f29a208098f4f8ed4fa05a8757",
+    "run_ids": {
+      "android": 50664890572,
+      "process_death": 50664890533,
+      "docs": 50664890615,
+      "continuity": 50664890543
+    }
+  },
+  "external_development_resources": {
+    "freebuff": {
+      "status": "RESEARCHED_NOT_CONNECTED",
+      "mode": "browser_cloud_no_local_install",
+      "url": "https://freebuff.com/app",
+      "github_connection_requires_owner_auth": true,
+      "required_permissions": "repository read/write to push and pull per official Freebuff docs",
+      "direct_connector_available_in_this_workspace": false,
+      "agent_execution_claimed": false,
+      "privacy_notes": "Ad-funded; prompt/agent activity may be used for advertising; some models/features may use data for AI training. Privacy policy published with effective date 2026-12-26; do not send secrets or signing material.",
+      "next_action": "Owner may sign in through the isolated Freebuff browser session and authorize the GitHub app for the NOUS repository; then run isolated branch-only tasks and require independent CI."
+    },
+    "firecrawl": {
+      "status": "CONNECTED_RESEARCH_RESOURCE",
+      "remaining_credits": 42,
+      "plan_credits": 1000,
+      "billing_period_start": "2026-12-04T02:59:34.755Z",
+      "billing_period_end": "2027-01-04T02:59:34.755Z",
+      "last_checked_at": "2026-12-20T19:33:17.853Z"
+    }
+  }
 }

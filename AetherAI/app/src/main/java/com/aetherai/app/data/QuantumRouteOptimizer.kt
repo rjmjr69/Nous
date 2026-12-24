@@ -58,6 +58,68 @@ object ProviderRouteOptimizer {
     }
 
     /**
+     * Adds known-free model alternatives only for providers that already have an owner-configured
+     * credential or linked account. This lets Free Only recover from a saved paid/unknown model
+     * selection without inventing credentials, bypassing quotas, or enabling paid billing.
+     */
+    fun buildFreeTierAlternates(
+        configuredRoutes: List<ProviderRoute>,
+        credentialedProviderIds: Set<String>,
+        openRouterFreeModelIds: List<String> = emptyList()
+    ): List<ProviderRoute> {
+        val existing = configuredRoutes.map { it.providerId to it.model }.toSet()
+        val candidates = ProviderCatalog.builtIn.flatMap { spec ->
+            when {
+                spec.id == "openrouter" && spec.id in credentialedProviderIds ->
+                    openRouterFreeModelIds.mapNotNull { modelId ->
+                        val tags = OpenRouterEndpointCatalog.freeProviderTagsFor(modelId)
+                        if (tags.isEmpty() || !ProviderCatalog.isModelFreeTier("openrouter", modelId)) {
+                            null
+                        } else {
+                            ProviderRoute(
+                                providerId = "openrouter",
+                                model = modelId,
+                                isFreeTier = true,
+                                supportsWebSearch = true,
+                                supportsTools = OpenRouterModelCatalog.supportsTools(modelId),
+                                openRouterAllowedProviders = tags,
+                                openRouterToolProviders = OpenRouterEndpointCatalog.freeProviderTagsFor(modelId, requireTools = true),
+                                supportsImages = OpenRouterModelCatalog.supportsImages(modelId)
+                            )
+                        }
+                    }
+                spec.requiresApiKey && spec.id in credentialedProviderIds ->
+                    spec.presetModels
+                        .filter { ProviderCatalog.isModelFreeTier(spec.id, it.id) }
+                        .map { preset ->
+                            ProviderRoute(
+                                providerId = spec.id,
+                                model = preset.id,
+                                isFreeTier = true,
+                                supportsWebSearch = spec.supportsWebSearch,
+                                supportsImages = ProviderCatalog.supportsImagesForModel(spec.id, preset.id)
+                            )
+                        }
+                else -> emptyList()
+            }
+        }
+        return candidates
+            .filterNot { (it.providerId to it.model) in existing }
+            .distinctBy { it.providerId to it.model }
+    }
+
+    /** Keeps a disabled automatic-fallback setting scoped to the selected provider. */
+    fun applyFallbackPolicy(
+        routes: List<ProviderRoute>,
+        primaryProviderId: String,
+        automaticFallback: Boolean
+    ): List<ProviderRoute> = if (automaticFallback) {
+        routes
+    } else {
+        routes.filter { it.providerId == primaryProviderId }
+    }
+
+    /**
      * Eligibility is applied before any mode-specific ranking. Missing credentials and unsupported
      * image requests are never promoted by FASTEST, REASONING, or SMART scoring.
      */

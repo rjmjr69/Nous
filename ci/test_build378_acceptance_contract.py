@@ -56,10 +56,54 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         self.assertIn("zip -qr ../release-assets/supply-chain-evidence.zip supply-chain", workflow)
         self.assertIn("release-assets/supply-chain-evidence.zip", workflow)
 
-    def test_candidate_build_identity_remains_build378(self):
+    def test_full_local_engine_respects_model_declared_kv_cache_limit(self):
+        holder = source("AetherAI/app/src/full/java/com/aetherai/app/data/LocalEngineHolder.kt")
+        self.assertIn("EngineConfig(", holder)
+        self.assertIn("modelPath = modelPath,", holder)
+        self.assertIn("backend = backend,", holder)
+        self.assertIn("Respect each model artifact's declared KV-cache metadata", holder)
+        self.assertNotIn("maxNumTokens = 2048", holder)
+    def test_debug_app_name_uses_source_resource_not_res_value(self):
         gradle = source("AetherAI/app/build.gradle.kts")
-        self.assertIn("versionCode = 378", gradle)
-        self.assertIn('versionName = "1.10.324"', gradle)
+        self.assertNotIn('resValue("string", "app_name", "NOUS Test")', gradle)
+        debug_name = ROOT / "AetherAI/app/src/debug/res/values/strings.xml"
+        self.assertTrue(debug_name.exists(), "debug app name must be declared in a source resource")
+        if debug_name.exists():
+            self.assertIn('<string name="app_name">NOUS Test</string>', debug_name.read_text(encoding="utf-8"))
+    def test_local_model_use_and_file_mutations_share_one_lifecycle_gate(self):
+        provider = source("AetherAI/app/src/main/java/com/aetherai/app/data/LocalDeviceProvider.kt")
+        coordinator = source("AetherAI/app/src/main/java/com/aetherai/app/data/LocalModelPathCoordinator.kt")
+        main_activity = source("AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt")
+        self.assertIn("LocalModelPathCoordinator.withModelUse", provider)
+        self.assertIn("LocalModelPathCoordinator.withModelMutation", provider)
+        self.assertIn("LocalEngineHolder.unloadAndWait", provider)
+        self.assertIn("promoteVerifiedModelFile", provider)
+        self.assertIn("stagedFile", provider)
+        self.assertIn("isManagedModelPath", provider)
+        self.assertIn("suspend fun deleteImportedModel", provider)
+        self.assertIn("modelFileOperationGate.withExclusiveOperation", provider)
+        self.assertIn("recoverAllModelPromotionBackups", provider)
+        self.assertIn("recoverModelFiles", provider)
+        self.assertIn("LocalDeviceProvider.recoverModelFiles(context)", main_activity)
+        self.assertIn("LocalDeviceProvider.deleteImportedModel(context, fileInfo.absolutePath)", main_activity)
+        self.assertIn("private val lease = Mutex()", coordinator)
+        self.assertIn("instanceFollowRedirects = false", provider)
+        self.assertIn("for (redirectCount in 0..5)", provider)
+        self.assertIn("resolveStarterModelRedirect", provider)
+        self.assertIn("requestUrl = resolveStarterModelRedirect(requestUrl, location)", provider)
+        self.assertNotIn("instanceFollowRedirects = true", provider)
+        self.assertGreaterEqual(main_activity.count("ConversationSwitchCoordinator.cancelReplyAndSave"), 2)
+        self.assertGreaterEqual(main_activity.count("busy = isSwitchingConversation"), 3)
+        self.assertIn("conversationSwitchMutex.withLock", main_activity)
+        self.assertIn("if (isSwitchingConversation) return", main_activity)
+    def test_candidate_build_identity_is_build391_and_preserves_build381_recovery_base(self):
+        gradle = source("AetherAI/app/build.gradle.kts")
+        changelog = source("AetherAI/BUILD391_CHANGELOG.md")
+        self.assertIn("versionCode = 391", gradle)
+        self.assertIn('versionName = "1.10.337"', gradle)
+        self.assertIn("Build381 recovery candidate", changelog)
+        self.assertIn("347,251,840", changelog)
+        self.assertIn("2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139", changelog)
 
 
 if __name__ == "__main__":
