@@ -207,6 +207,18 @@ class WebSearchHelperTest {
         assertTrue(WebSearchHelper.extractDuckDuckGoResultLinks(html).isEmpty())
     }
 
+    @Test
+    fun resultLinksIncludeEarlyMatchAndIgnoreLinksPastUtf16CodeUnitLimit() {
+        val early = "<a class=\"result-link\" href=\"https://example.org/early\">early</a>"
+        val padding = "x".repeat(1_048_576 - early.length)
+        val late = "<a class=\"result-link\" href=\"https://example.org/late\">late</a>"
+
+        assertEquals(
+            listOf("https://example.org/early"),
+            WebSearchHelper.extractDuckDuckGoResultLinks(early + padding + late)
+        )
+    }
+
 
     @Test
     fun xmlElementNamesWithUnderscoresAndPeriodsAreNotMisclassifiedAsRawText() {
