@@ -18,9 +18,11 @@ The earlier PR #327 privacy helper filtered SMS-tagged assistant messages once i
 
 ## Validation status
 
-- Code and regression tests committed; exact-head Android Full/Lite CI, Docs Hygiene, Agent Continuity and process-death validation are pending.
-- Independent review and parent-stack reconciliation are pending.
-- No APK, physical-device acceptance, release, merge, or production privacy acceptance is claimed.
+- Exact-head Android Full/Lite CI run 51642536973 PASSED on 7a71a022eca25a18f45d816d35dd07834ed2c83c, including unit tests, lint, APK assembly, metadata, SBOM and OSV scan.
+- Docs Hygiene run 51642537104 PASSED; Agent Continuity run 51642536897 PASSED.
+- Full/Lite debug APK artifact 17790669189; diagnostics/test reports 17792535619; supply-chain evidence 17790838975.
+- Process-death/no-replay was not run: the change is a stateless per-provider history projection and does not alter lifecycle, persistence or replay behavior. This is a scope-based non-run, not a passing check.
+- Independent privacy review and parent-stack reconciliation remain pending. No owner device acceptance, production privacy acceptance, release or merge is claimed.
 
 ## Integration and rollback
 
