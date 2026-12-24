@@ -31,7 +31,7 @@ Failing tests:
 - Consent and verification: owner-unlocked gate, explicit Wi-Fi vs mobile-data choice (`MainActivity.kt:10614-10789`), unmetered/network capability check, storage headroom, pinned redirect hosts, exact size and SHA-256 verification, Full-only LiteRT-LM initialization and local-only smoke inference before enabling as a route (`MainActivity.kt:10658-10712`). Failures/cancellations reject unactivated candidates.
 - **Lite intentionally has no local installer**: `MainActivity.kt:10899-10926` explains Full is required and links to Full APK builds; online providers continue working. Guide's starter button is disabled without Full runtime (`MainActivity.kt:10581`).
 - **No in-app agent-file downloader exists**; the first-run/import/download surfaces cover `.litertlm` model weights only. Any claim of downloading separate agent files is UNVERIFIED / not implemented.
-- Setup prompt seen flag: `KeylessSetupPromptPolicy.FULL_SETUP_PROMPT_SEEN_KEY = "keyless_local_setup_prompt_seen_v3"` is written by the dialog's dismiss/confirm and successful download; the proactive AICore check uses legacy `"keyless_local_setup_prompt_seen"` (`MainActivity.kt:4357-4361`), which only gates that initial check and does not cause a repeat dialog because dismiss writes the v3 key.
+- Setup prompt dismissal: Full first-run and AICore preflight checks honor both the versioned `keyless_local_setup_prompt_seen_v3` preference and the legacy `keyless_local_setup_prompt_seen` preference. The AICore preflight does not persist either flag when it merely opens the dialog; the versioned flag is written only when the owner explicitly dismisses or chooses an action (or after a successful model download).
 
 ## Repair applied (narrow, evidenced)
 
