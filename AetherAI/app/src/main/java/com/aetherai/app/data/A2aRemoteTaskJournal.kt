@@ -25,6 +25,7 @@ enum class A2aRemoteJournalState {
     WORKING,
     INPUT_REQUIRED,
     INTERRUPTED_NEEDS_REVIEW,
+    IDENTITY_AMBIGUOUS,
     COMPLETED,
     CANCELED,
     FAILED
@@ -130,9 +131,35 @@ class A2aRemoteTaskJournal(
             previous.state == A2aRemoteJournalState.INTERRUPTED_NEEDS_REVIEW) {
             "This remote task can no longer accept a state update."
         }
+        val safeContextId = contextId?.takeIf { it.length in 1..256 }
+        val duplicateIds = current.filter {
+            it.localId != localId &&
+                it.remoteTaskId == remoteTaskId &&
+                it.cardFingerprint == previous.cardFingerprint &&
+                it.endpointOrigin == previous.endpointOrigin
+        }.map { it.localId }.toSet()
+        if (duplicateIds.isNotEmpty()) {
+            // A provider must not cause two local rows to share one remote control identity.
+            // Keep both visible, but disable status/cancel until the owner reconciles out of band.
+            val ambiguousSummary = "The paired agent reused a task ID. NOUS disabled remote controls because the local task identity is ambiguous; review with the agent provider."
+            val ambiguous = current.map { entry ->
+                if (entry.localId == localId || entry.localId in duplicateIds) entry.copy(
+                    remoteTaskId = remoteTaskId,
+                    contextId = safeContextId,
+                    state = A2aRemoteJournalState.IDENTITY_AMBIGUOUS,
+                    safeSummary = ambiguousSummary,
+                    updatedAtMillis = now,
+                    expiresAtMillis = now + MAX_TTL_MILLIS
+                ) else entry
+            }
+            check(write(ambiguous)) { "Could not persist the ambiguous remote task identity." }
+            return ambiguous.first { it.localId == localId }
+        }
         val updated = previous.copy(
             remoteTaskId = remoteTaskId,
-            contextId = contextId,
+            // Context is optional metadata; discard an oversized value without losing the
+            // validated task ID needed for owner status/cancellation.
+            contextId = safeContextId,
             state = state,
             safeSummary = safeSummary,
             updatedAtMillis = now,
@@ -392,5 +419,6 @@ private fun A2aRemoteJournalState.requiresOwnerReviewOrControl(): Boolean = this
     A2aRemoteJournalState.SUBMITTED,
     A2aRemoteJournalState.WORKING,
     A2aRemoteJournalState.INPUT_REQUIRED,
-    A2aRemoteJournalState.INTERRUPTED_NEEDS_REVIEW
+    A2aRemoteJournalState.INTERRUPTED_NEEDS_REVIEW,
+    A2aRemoteJournalState.IDENTITY_AMBIGUOUS
 )
