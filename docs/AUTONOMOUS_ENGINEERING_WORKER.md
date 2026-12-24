@@ -25,9 +25,9 @@ A cloud-hosted delegated engineering process keeps NOUS work moving while the ow
 
 Before model invocation, the worker reads the canonical directives, handoff, state ledger, roadmap, current recovery snapshot, and a read-only open-PR inventory. It selects one bounded task that does not duplicate an active PR. Priorities are core NOUS functionality, safe free/keyless provider routing and authorization, first-run model acquisition, SMS safety, then GUI/A2A.
 
-The model may edit only app source/tests, app version metadata/changelog, README, and the narrow continuity files: ACTIVE_HANDOFF, agent-state, ROADMAP, or a new docs/agent-cycles report. It cannot modify workflows, CI scripts, repository directives, security policy, signing, secrets, or the worker itself. It writes a machine-readable cycle result and a report; test results must be marked NOT RUN unless actually produced by a trusted workflow.
+The model may edit only app source/tests, app version metadata/changelog, README, and the narrow continuity files: ACTIVE_HANDOFF, agent-state, ROADMAP, or a new docs/agent-cycles report. It cannot modify workflows, CI scripts, repository directives, security policy, signing, secrets, or the worker itself. If no safe task exists, it writes a report only and leaves repository files untouched. It writes a machine-readable cycle result and a report; test results must be marked NOT RUN unless actually produced by a trusted workflow. The static worker-safety contract test runs before model invocation and in Android CI.
 
-The trusted publisher accepts only the path allowlist, verifies the agent's base SHA equals the checked-out main SHA, runs whitespace checks, commits one branch, opens at most one draft PR, and dispatches exact-ref validation:
+The trusted publisher accepts only the path allowlist, verifies the agent's base SHA equals the checked-out main SHA, rejects deletes and renames, stages only allowlisted paths, disables Git hooks, runs whitespace checks, commits one branch, opens at most one draft PR, and dispatches exact-ref validation:
 - App source/build changes: Android Full/Lite CI and process-death/no-replay.
 - Documentation/state changes: docs hygiene and agent continuity.
 - Resulting run IDs, exact SHAs, and statuses are recorded in the PR report and cycle artifact. Long-running CI continues after the 23-minute worker job ends.
