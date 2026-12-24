@@ -83,6 +83,20 @@ fun A2aAgentWorkspaceScreen(
     var entries by remember { mutableStateOf(emptyList<A2aRemoteTaskJournalEntry>()) }
     var journalLoadFailed by remember { mutableStateOf(false) }
     var journalLoadError by remember { mutableStateOf<String?>(null) }
+    val reloadJournalEntries: suspend () -> List<A2aRemoteTaskJournalEntry> = {
+        try {
+            withContext(Dispatchers.IO) { onListTasks() }.also {
+                journalLoadFailed = false
+                journalLoadError = null
+            }
+        } catch (failure: CancellationException) {
+            throw failure
+        } catch (failure: Exception) {
+            journalLoadFailed = true
+            journalLoadError = failure.message ?: "Remote task history could not be loaded. Existing records have not been assumed empty."
+            throw failure
+        }
+    }
 
     LaunchedEffect(ownerUnlocked, guestMode) {
         if (ownerUnlocked && !guestMode) {
@@ -91,15 +105,10 @@ fun A2aAgentWorkspaceScreen(
                 didApplyInitialTaskDraft = true
             }
             entries = try {
-                withContext(Dispatchers.IO) { onListTasks() }.also {
-                    journalLoadFailed = false
-                    journalLoadError = null
-                }
+                reloadJournalEntries()
             } catch (failure: CancellationException) {
                 throw failure
-            } catch (failure: Exception) {
-                journalLoadFailed = true
-                journalLoadError = failure.message ?: "Remote task history could not be loaded. Existing records have not been assumed empty."
+            } catch (_: Exception) {
                 emptyList()
             }
         } else {
@@ -300,17 +309,13 @@ fun A2aAgentWorkspaceScreen(
                                         try {
                                             val receipt = onSubmit(agent, taskText.trim(), true)
                                             status = "Remote task ${receipt.remoteTask.taskId} · ${receipt.remoteTask.state}. Remote completion is not independently verified."
-                                            entries = withContext(Dispatchers.IO) { onListTasks() }.also { journalLoadFailed = false; journalLoadError = null }
+                                            entries = reloadJournalEntries()
                                         } catch (failure: CancellationException) {
-                                            entries = withContext(NonCancellable + Dispatchers.IO) {
-                                                runCatching { onListTasks() }.getOrDefault(entries)
-                                            }
+                                            entries = withContext(NonCancellable) { runCatching { reloadJournalEntries() }.getOrDefault(entries) }
                                             throw failure
                                         } catch (failure: Exception) {
                                             error = failure.message ?: "Remote task submission failed."
-                                            entries = withContext(Dispatchers.IO) {
-                                                runCatching { onListTasks() }.getOrDefault(entries)
-                                            }
+                                            runCatching { reloadJournalEntries() }.onSuccess { entries = it }
                                         } finally {
                                             sendConsent = false
                                             busy = false
@@ -437,15 +442,11 @@ fun A2aAgentWorkspaceScreen(
                                                     entries = withContext(Dispatchers.IO) { onListTasks() }.also { journalLoadFailed = false; journalLoadError = null }
                                                     status = "Remote task status refreshed."
                                                 } catch (failure: CancellationException) {
-                                                    entries = withContext(NonCancellable + Dispatchers.IO) {
-                                                        runCatching { onListTasks() }.getOrDefault(entries)
-                                                    }
+                                                    entries = withContext(NonCancellable) { runCatching { reloadJournalEntries() }.getOrDefault(entries) }
                                                     throw failure
                                                 } catch (failure: Exception) {
                                                     error = failure.message ?: "Remote status check failed."
-                                                    entries = withContext(Dispatchers.IO) {
-                                                        runCatching { onListTasks() }.getOrDefault(entries)
-                                                    }
+                                                    runCatching { reloadJournalEntries() }.onSuccess { entries = it }
                                                 } finally { busy = false }
                                             }
                                         }) { Text("Check status") }
@@ -460,15 +461,11 @@ fun A2aAgentWorkspaceScreen(
                                                     entries = withContext(Dispatchers.IO) { onListTasks() }.also { journalLoadFailed = false; journalLoadError = null }
                                                     status = "Remote cancellation request sent."
                                                 } catch (failure: CancellationException) {
-                                                    entries = withContext(NonCancellable + Dispatchers.IO) {
-                                                        runCatching { onListTasks() }.getOrDefault(entries)
-                                                    }
+                                                    entries = withContext(NonCancellable) { runCatching { reloadJournalEntries() }.getOrDefault(entries) }
                                                     throw failure
                                                 } catch (failure: Exception) {
                                                     error = failure.message ?: "Remote cancellation failed."
-                                                    entries = withContext(Dispatchers.IO) {
-                                                        runCatching { onListTasks() }.getOrDefault(entries)
-                                                    }
+                                                    runCatching { reloadJournalEntries() }.onSuccess { entries = it }
                                                 } finally { busy = false }
                                             }
                                         }) { Text("Cancel task") }
