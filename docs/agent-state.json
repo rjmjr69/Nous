@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T22:20:00Z",
+  "updated_at_utc": "2026-12-24T08:41:49.353Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -14,9 +14,14 @@
       "README.md",
       "Dropbox living engineering handoff",
       "docs/NOUS_HANDOFF_2026-12-12_BUILD378_COMBINED.md",
-      "docs/ACTIVE_HANDOFF.md"
+      "docs/ACTIVE_HANDOFF.md",
+      "docs/NOUS_MASTER_DIRECTIVE.md",
+      "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
+      "docs/engineering-work-queue.json",
+      "docs/EXTERNAL_CODING_AGENT_FLEET_RESEARCH_2026-12-23.md",
+      "docs/FREE_EXTERNAL_AGENT_FLEET_OPTIONS_2026-12-24.md"
     ],
-    "rule": "Read AGENTS.md, docs/AGENT_CONTINUITY_PROTOCOL.md, docs/INTEGRATION_ACCEPTANCE_POLICY.md, docs/GUI_RESEARCH_AND_DIRECTION.md, docs/agent-state.json, docs/ROADMAP.md and docs/ACTIVE_HANDOFF.md; then verify live refs and exact-head checks. Resume next_action. Do not recreate completed investigations, invent status, or call branch-only work integrated.",
+    "rule": "Read AGENTS.md and docs/NOUS_MASTER_DIRECTIVE.md (including Sections 18 and 20), docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md, docs/AGENT_CONTINUITY_PROTOCOL.md, docs/CONTINUITY_RECOVERY_PROTOCOL.md, docs/INTEGRATION_ACCEPTANCE_POLICY.md, docs/GUI_RESEARCH_AND_DIRECTION.md, docs/agent-state.json, docs/ROADMAP.md, docs/ACTIVE_HANDOFF.md and docs/engineering-work-queue.json; consult relevant research and workstream docs. Verify live refs and exact-head checks. Resume next_action. Do not recreate completed investigations, invent status, treat activity or commit count as progress, or call branch-only work integrated. Apply finite definitions of done, semantic retry accounting, bounded delegation and stop-when-complete controls.",
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
@@ -1831,5 +1836,20 @@
       "status": "closed_superseded_by_pr_233",
       "branch_preserved": true
     }
-  ]
+  ],
+  "governance_adoption": {
+    "canonical_directive": "docs/NOUS_MASTER_DIRECTIVE.md",
+    "required_sections": [
+      18,
+      20
+    ],
+    "scope": "Project NOUS only",
+    "status": "implemented_on_clean_mainline_branch_pending_PR_and_merge",
+    "branch": "docs/nous-governance-law-20261224",
+    "base_branch": "main",
+    "base_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
+    "audit": "docs/agent-cycles/2026-12-24-agent-instruction-audit.md",
+    "fleet_research": "docs/FREE_EXTERNAL_AGENT_FLEET_OPTIONS_2026-12-24.md",
+    "validation": "Pending exact-head Docs Hygiene and Agent Continuity on clean mainline branch."
+  }
 }
