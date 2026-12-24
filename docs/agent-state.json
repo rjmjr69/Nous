@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T15:48:34.754Z",
+  "updated_at_utc": "2026-12-24T15:51:25.001Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -161,38 +161,38 @@
   "other_workstreams": [],
   "dropbox": {
     "status": "SYNCHRONIZED_2026_12_24_CHECKPOINT",
-    "observed_at_utc": "2026-12-24T15:49:00Z",
+    "observed_at_utc": "2026-12-24T15:52:00Z",
     "documents": [
       {
         "name": "NOUS CURRENT MASTER HANDOFF — December 24 2026",
         "doc_id": "id:neeG4a7ngUAAAAAAAAAAVw",
-        "revision": "255",
+        "revision": "256",
         "title_updated": true,
         "content_updated": true
       },
       {
         "name": "NOUS Project Control Center — Must-Do, Must-Read & Progress Log",
         "doc_id": "id:neeG4a7ngUAAAAAAAAAAUw",
-        "revision": "308",
+        "revision": "309",
         "title_updated": false,
         "content_updated": true
       },
       {
         "name": "NOUS CURRENT UNIVERSAL ASSISTANT ROADMAP — December 24, 2026",
         "doc_id": "id:neeG4a7ngUAAAAAAAAAAWQ",
-        "revision": "235",
+        "revision": "236",
         "title_updated": true,
         "content_updated": true
       },
       {
         "name": "NOUS CURRENT BUILD AND INTEGRATION HISTORY — December 24, 2026",
         "doc_id": "id:neeG4a7ngUAAAAAAAAAAWw",
-        "revision": "225",
+        "revision": "226",
         "title_updated": true,
         "content_updated": true
       }
     ],
-    "filename_note": "All four Paper document titles and contents are synchronized to the Dec 24 checkpoint and corrected PR283 review count. Original Dropbox path names still contain earlier date strings; rename not performed pending explicit confirmation."
+    "filename_note": "Four Dropbox Paper titles/content synchronized; old file path names still carry earlier dates and require explicit confirmation before rename."
   },
   "known_diagnoses_do_not_repeat": [
     "Build376 changed idle welcome/navigation but not active-chat header; owner correctly reported installed GUI looked unchanged.",
@@ -223,7 +223,7 @@
     "Route-aware SMS privacy is not VERIFIED until on-device attempts retain local SMS history and remote attempts/fallback exclude it, with production-path tests.",
     "Owner/admin must verify branch protection and release/signing settings; integration cannot read/change them (403)."
   ],
-  "next_action": "Finish PR328 Android CI and independent review; finish PR317 Android CI and obtain process-death evidence; synchronize #310 with current #210; resolve route-aware SMS privacy after router/MainActivity overlap reconciliation; repair/reconcile #283; obtain independent review/approval for #326 and #210; synchronize all four Dropbox Paper records. Preserve Build380 and do not merge/release without authorization.",
+  "next_action": "Finish PR328 and PR317 Android Full/Lite CI; obtain missing process-death evidence for #317; synchronize #310/#316/#318 to current #210; reconcile #283 and fix nine tests; complete per-provider SMS privacy after router/MainActivity ownership is resolved; obtain independent approval for #210/#326; preserve Build380.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -378,7 +378,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "Finish PR328 Android CI and independent review; finish PR317 Android CI and obtain process-death evidence; synchronize #310 with current #210; resolve route-aware SMS privacy after router/MainActivity overlap reconciliation; repair/reconcile #283; obtain independent review/approval for #326 and #210; synchronize all four Dropbox Paper records. Preserve Build380 and do not merge/release without authorization.",
+  "next": "Finish PR328 and PR317 Android Full/Lite CI; obtain missing process-death evidence for #317; synchronize #310/#316/#318 to current #210; reconcile #283 and fix nine tests; complete per-provider SMS privacy after router/MainActivity ownership is resolved; obtain independent approval for #210/#326; preserve Build380.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -1395,7 +1395,7 @@
     "note": "Current exact-main docs, continuity and recovery snapshot are green. Snapshot is read-only; no Android CI or process-death result was found on this main SHA."
   },
   "live_observation": {
-    "observed_at_utc": "2026-12-24T15:48:34.754Z",
+    "observed_at_utc": "2026-12-24T15:51:25.001Z",
     "main_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
     "open_pr_count": 63,
     "governance_branch": "docs/nous-governance-law-20261224",
@@ -1493,7 +1493,7 @@
       {
         "pr": 311,
         "head": "959d956eb5c9583b714f3f2b1a3b4a93fe62894e",
-        "status": "ANDROID_DOCS_CONTINUITY_RECOVERY_PASSED_OPEN_NOT_MERGED",
+        "status": "ANDROID_DOCS_CONTINUITY_RECOVERY_PASSED_STALE_MAIN_4_BEHIND_REVIEW_PENDING",
         "runs": {
           "android": "51572586331",
           "docs": "51572586441",
@@ -1504,7 +1504,7 @@
       {
         "pr": 312,
         "head": "bd4b8753257fb914644617264e3f02c78c9b3d4b",
-        "status": "ANDROID_DOCS_CONTINUITY_PASSED_DRAFT_NOT_ENABLED_SECRET_UNVERIFIED",
+        "status": "ANDROID_DOCS_CONTINUITY_PASSED_STALE_MAIN_4_BEHIND_DRAFT_NOT_ENABLED_SECRET_UNVERIFIED",
         "runs": {
           "android": "51480869492",
           "docs": "51480869471",
@@ -1514,7 +1514,7 @@
       {
         "pr": 313,
         "head": "ba23a08bffae040046cc3cce0e09d32d1b673934",
-        "status": "DOCS_ONLY_DRAFT_SECURITY_CHILD",
+        "status": "DOCS_PASSED_HOSTED_WORKFLOW_CONTRACT_TEST_AND_CONTINUITY_MISSING",
         "runs": {
           "docs": "51554509257"
         }
@@ -1522,7 +1522,7 @@
       {
         "pr": 316,
         "head": "248ae6b92b61c06977d8526e1d54b5d292765715",
-        "status": "ANDROID_PROCESS_DEATH_DOCS_CONTINUITY_PASSED_REVIEW_PENDING",
+        "status": "ANDROID_PROCESS_DEATH_DOCS_CONTINUITY_PASSED_STALE_PARENT_3_BEHIND_REVIEW_PENDING",
         "runs": {
           "android": "51492192301",
           "process_death": "51492192481",
@@ -1533,7 +1533,7 @@
       {
         "pr": 318,
         "head": "6b9d564cf403e9e123ae4c6c2c48023fc29ee15d",
-        "status": "ANDROID_PROCESS_DEATH_DOCS_CONTINUITY_PASSED_REVIEW_PENDING",
+        "status": "ANDROID_PROCESS_DEATH_DOCS_CONTINUITY_PASSED_STALE_PARENT_3_BEHIND_REVIEW_PENDING",
         "runs": {
           "android": "51492247136",
           "process_death": "51492247084",
@@ -1544,7 +1544,7 @@
       {
         "pr": 324,
         "head": "5470550db7c9d39f2915b817b1a4aabed766be89",
-        "status": "DOCS_ONLY_DRAFT_PROFILES_NOT_RUNNING_AGENTS",
+        "status": "DOCS_PASSED_DRAFT_PROFILES_ONLY_NOT_RUNNING_AGENTS",
         "runs": {
           "docs": "51509680331"
         }
@@ -1572,12 +1572,12 @@
       "No merge, release, signing, branch-protection change, secret change, or Build380 replacement was performed."
     ],
     "governance_checkpoint_validation": {
-      "source_head": "0d8289bdaa5dd87248397d4a3735d4d8ace4af40",
-      "docs_hygiene_run": "51616081495",
+      "source_head": "954f36fef6d71bbf61277f2c24ce66048e9090db",
+      "docs_hygiene_run": "51618284769",
       "docs_hygiene_conclusion": "success",
-      "continuity_run": "51616081428",
+      "continuity_run": "51618284794",
       "continuity_conclusion": "success",
-      "observed_at_utc": "2026-12-24T15:38:03.737Z"
+      "observed_at_utc": "2026-12-24T15:51:25.001Z"
     },
     "pr328": {
       "head": "ee1ca05f49fb51336af21a3505d07efbb6a73cf2",
@@ -1602,12 +1602,11 @@
       "resolved": 12,
       "unresolved": 0,
       "outdated": 8,
-      "observed_at_utc": "2026-12-24T15:43:33.082Z",
-      "source": "GitHub review_threads API and current PR body"
+      "observed_at_utc": "2026-12-24T15:51:25.001Z"
     }
   },
   "review_summary": {
-    "observed_at_utc": "2026-12-24T15:43:33.082Z",
+    "observed_at_utc": "2026-12-24T15:51:25.001Z",
     "scope": "Current focus PRs only; not a full 63-PR thread inventory.",
     "approvals_by_pr": {
       "210": 0,
@@ -1619,8 +1618,8 @@
       "328": 0
     },
     "review_state_by_pr": {
-      "210": "COMMENTED_ONLY",
-      "283": "17_SUBMITTED_REVIEWS_ALL_COMMENTED_NO_APPROVAL; 12_THREADS_0_UNRESOLVED_8_OUTDATED",
+      "210": "3_COMMENTED_REVIEWS_NO_APPROVAL; 23_TOTAL_0_UNRESOLVED_22_OUTDATED",
+      "283": "17_COMMENTED_REVIEWS_NO_APPROVAL; 12_TOTAL_0_UNRESOLVED_8_OUTDATED",
       "310": "NO_SUBMITTED_REVIEWS",
       "317": "NO_SUBMITTED_REVIEWS",
       "326": "NO_SUBMITTED_REVIEWS",
@@ -1644,8 +1643,8 @@
   "latest_owner_update": {
     "date": "2026-12-24",
     "source": "Owner instruction in this continuation",
-    "summary": "Continue NOUS work; ensure repository and Dropbox records/dates agree. Preserve Build380. Report material milestones; do not stall.",
-    "exact_head_validation": "Pre-follow-up governance head 0d8289bdaa5dd87248397d4a3735d4d8ace4af40 passed Docs 51616081495 and Continuity 51616081428; new record commit will be validated independently."
+    "summary": "Continue NOUS work and keep every GitHub/Dropbox record current. Preserve Build380. Report material milestones; no false CI/agent/merge/device claims.",
+    "exact_head_validation": "Prior governance head 954f36fef6d71bbf61277f2c24ce66048e9090db passed Docs 51618284769 and Continuity 51618284794; latest record reconciliation requires its own exact-head rerun."
   },
   "latest_observed_main_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
   "handset_compatibility_research": {
@@ -1773,72 +1772,72 @@
       "pr": 311,
       "branch": "automation/development-manager-20261223",
       "head_sha": "959d956eb5c9583b714f3f2b1a3b4a93fe62894e",
-      "status": "ANDROID_DOCS_CONTINUITY_RECOVERY_PASSED_OPEN_NOT_MERGED",
+      "status": "ANDROID_DOCS_CONTINUITY_RECOVERY_PASSED_STALE_MAIN_4_BEHIND_REVIEW_PENDING",
       "runs": {
         "android": "51572586331",
         "docs": "51572586441",
         "continuity": "51572586328",
         "recovery": "51572586358"
       },
-      "next_action": "Independent review and safe enablement sequence remain required."
+      "next_action": "Synchronize the 4-commit main delta, rerun exact-head validation and obtain independent review."
     },
     {
       "pr": 312,
       "branch": "automation/gemini-background-worker-20261223",
       "head_sha": "bd4b8753257fb914644617264e3f02c78c9b3d4b",
-      "status": "ANDROID_DOCS_CONTINUITY_PASSED_DRAFT_NOT_ENABLED_SECRET_UNVERIFIED",
+      "status": "ANDROID_DOCS_CONTINUITY_PASSED_STALE_MAIN_4_BEHIND_DRAFT_NOT_ENABLED_SECRET_UNVERIFIED",
       "runs": {
         "android": "51480869492",
         "docs": "51480869471",
         "continuity": "51480869484"
       },
-      "next_action": "Do not enable until #313 security review and owner confirms secret/billing state."
+      "next_action": "Synchronize the 4-commit main delta; keep disabled until security child #313, owner review and billing/secret verification pass."
     },
     {
       "pr": 313,
       "branch": "security/gemini-publisher-filetype-guard-20261224",
       "head_sha": "ba23a08bffae040046cc3cce0e09d32d1b673934",
-      "status": "DOCS_ONLY_DRAFT_SECURITY_CHILD",
+      "status": "DOCS_PASSED_HOSTED_WORKFLOW_CONTRACT_TEST_AND_CONTINUITY_MISSING",
       "runs": {
         "docs": "51554509257"
       },
-      "next_action": "Complete security review and exact-head validation."
+      "next_action": "Run hosted workflow contract/YAML validation and Continuity on exact head; obtain independent security review."
     },
     {
       "pr": 316,
       "branch": "fix/freeai-auth-attempt-generation-build395-20261224",
       "head_sha": "248ae6b92b61c06977d8526e1d54b5d292765715",
-      "status": "ANDROID_PROCESS_DEATH_DOCS_CONTINUITY_PASSED_REVIEW_PENDING",
+      "status": "ANDROID_PROCESS_DEATH_DOCS_CONTINUITY_PASSED_STALE_PARENT_3_BEHIND_REVIEW_PENDING",
       "runs": {
         "android": "51492192301",
         "process_death": "51492192481",
         "docs": "51492192220",
         "continuity": "51492192457"
       },
-      "next_action": "Review exact-head source and obtain independent approval."
+      "next_action": "Synchronize with current #210 head 21bc876 and rerun exact-head gates; retain device acceptance pending."
     },
     {
       "pr": 318,
       "branch": "fix/pollinations-vault-readback-20261224",
       "head_sha": "6b9d564cf403e9e123ae4c6c2c48023fc29ee15d",
-      "status": "ANDROID_PROCESS_DEATH_DOCS_CONTINUITY_PASSED_REVIEW_PENDING",
+      "status": "ANDROID_PROCESS_DEATH_DOCS_CONTINUITY_PASSED_STALE_PARENT_3_BEHIND_REVIEW_PENDING",
       "runs": {
         "android": "51492247136",
         "process_death": "51492247084",
         "docs": "51492247222",
         "continuity": "51492247363"
       },
-      "next_action": "Review exact-head vault readback behavior and obtain independent approval."
+      "next_action": "Synchronize with current #210 head 21bc876 and rerun exact-head gates; retain device acceptance pending."
     },
     {
       "pr": 324,
       "branch": "agents/specialist-role-profiles-20261224",
       "head_sha": "5470550db7c9d39f2915b817b1a4aabed766be89",
-      "status": "DOCS_ONLY_DRAFT_PROFILES_NOT_RUNNING_AGENTS",
+      "status": "DOCS_PASSED_DRAFT_PROFILES_ONLY_NOT_RUNNING_AGENTS",
       "runs": {
         "docs": "51509680331"
       },
-      "next_action": "Do not count specialist profiles as running agents; validate before activation."
+      "next_action": "Keep profiles inactive until an actual supported-workspace invocation and owner approval are observed."
     }
   ],
   "governance_adoption": {
@@ -1848,15 +1847,15 @@
       20
     ],
     "scope": "Project NOUS only",
-    "status": "PRIOR_CHECKPOINT_DOCS_CONTINUITY_PASSED_NEW_RECORD_COMMIT_REVALIDATION_PENDING_REVIEW_PENDING",
+    "status": "PRIOR_CHECKPOINT_PASSED_LATEST_RECORD_UPDATE_REVALIDATION_PENDING_INDEPENDENT_APPROVAL_PENDING",
     "branch": "docs/nous-governance-law-20261224",
     "base_branch": "main",
     "base_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
     "audit": "docs/agent-cycles/2026-12-24-agent-instruction-audit.md",
     "fleet_research": "docs/FREE_EXTERNAL_AGENT_FLEET_OPTIONS_2026-12-24.md",
-    "validation": "Pre-follow-up checkpoint 0d8289bdaa5dd87248397d4a3735d4d8ace4af40: Docs Hygiene 51616081495 SUCCESS; Agent Continuity 51616081428 SUCCESS. New record-only commit requires its own exact-head revalidation. CodeRabbit review queued; independent approval pending.",
+    "validation": "Prior governance head 954f36fef6d71bbf61277f2c24ce66048e9090db: Docs Hygiene 51618284769 SUCCESS; Agent Continuity 51618284794 SUCCESS. This latest reconciliation commit requires exact-head revalidation. Independent approval pending.",
     "pr": 326,
-    "next_action": "Verify new record-only commit exact-head Docs/Continuity, obtain independent review and owner-authorized approval, then merge only under normal gates.",
+    "next_action": "Verify latest record commit exact-head Docs/Continuity, obtain an independent human APPROVED review and owner authorization, then merge only under normal gates.",
     "integration_safety": "Clean branch from main; no PR #210 application commits included. Original PR #325/#320 stack remains unmerged and is not a prerequisite for this clean adoption PR."
   },
   "historical_snapshot_2026_12_16": {
