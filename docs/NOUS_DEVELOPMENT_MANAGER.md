@@ -14,7 +14,12 @@ Every pull request requires:
 
 Pull requests that change Android application source or Android/Gradle build configuration additionally require:
 - **NOUS Android CI — committed source** (Full/Lite tests, lint, APK assembly and committed-source checks)
-- **NOUS Android agent process-death recovery test**
+
+The process-death workflow is a narrower, path-scoped gate. Require **NOUS Android agent process-death recovery test** only when both conditions hold:
+- The PR targets `main` (the workflow's pull_request base-branch filter).
+- At least one changed path matches the `pull_request.paths` filter in `.github/workflows/agent-process-death.yml` (agent/lifecycle/permission persistence, MainActivity/manifest, SecureKeyVault, debug harness, Gradle wrapper or process-death scripts).
+
+Stacked PRs targeting another PR branch do not run this main-targeted workflow. Defer process-death validation to the eventual main-targeting parent after the child is integrated. Do not mark the child missing a workflow that cannot trigger for its base branch. The path list in the manager code must remain aligned with the workflow filter.
 
 A required gate is counted as passed only when a workflow run with the expected exact workflow name is completed with conclusion `success` and its `head_sha` equals the current PR head. Missing, queued, in-progress, waiting, skipped, cancelled, timed-out, action-required, and failed checks are not passes. The report distinguishes missing, pending, failed, and passed gates.
 
@@ -41,7 +46,9 @@ The PR `updated_at` value is only an inactivity proxy. It does not prove that no
 The manager's unit tests cover:
 - Documentation-only changes where Docs Hygiene passes but Agent Continuity is missing.
 - Android changes where Android CI is missing despite other checks passing.
-- Android CI passing while process-death validation is absent.
+- Main-targeting lifecycle-critical Android changes where process-death validation is absent.
+- Stacked Android child PRs where the process-death workflow is not eligible because the base branch is not main.
+- Android source changes outside the process-death workflow's path filter.
 - Current-head review decisions, failed runs, stale PR signals, and review pagination limits.
 
 ## Safety boundary
