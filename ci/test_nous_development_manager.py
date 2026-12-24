@@ -91,4 +91,33 @@ class ManagerTests(unittest.TestCase):
         self.assertEqual(item["required_checks"]["NOUS Android agent process-death recovery test"],"missing")
         self.assertTrue(any("process-death recovery test" in reason for reason in item["reasons"]))
 
+
+    def test_sms_dispatcher_android_change_does_not_require_process_death(self):
+        checks, scope = manager.required_checks_for_paths(
+            ["AetherAI/app/src/main/java/com/aetherai/app/data/SmsActionDispatcher.kt"],
+            "main")
+        self.assertEqual(scope, "android")
+        self.assertIn("NOUS Android CI — committed source", checks)
+        self.assertNotIn("NOUS Android agent process-death recovery test", checks)
+
+    def test_stacked_child_defers_main_only_process_death_gate(self):
+        now=datetime(2026,12,24,tzinfo=timezone.utc)
+        snapshot={"pull_requests":[{"number":24,"title":"Stacked Android child","base_branch":"fix/sms-owner-safe-dispatch-20261223",
+            "head_sha":"head","changed_paths":["AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt"],
+            "updated_at":"2026-12-24T00:00:00Z","workflow_runs":[
+                {"name":"Docs hygiene","head_sha":"head","status":"completed","conclusion":"success"},
+                {"name":"NOUS Agent Continuity Gate","head_sha":"head","status":"completed","conclusion":"success"},
+                {"name":"NOUS Android CI — committed source","head_sha":"head","status":"completed","conclusion":"success"}]}],
+            "main_workflow_runs":[]}
+        report=manager.build_report(snapshot,{24:{"unresolved_threads":0,"resolved_threads":0,
+            "approval_count":1,"changes_requested_count":0,"thread_count_capped":False}},now)
+        self.assertEqual(report["findings"], [])
+
+    def test_main_targeting_lifecycle_path_requires_process_death(self):
+        checks, scope = manager.required_checks_for_paths(
+            ["AetherAI/app/src/main/java/com/aetherai/app/data/NousBackgroundLifecycleCoordinator.kt"],
+            "main")
+        self.assertEqual(scope, "android")
+        self.assertIn("NOUS Android agent process-death recovery test", checks)
+
 if __name__=="__main__": unittest.main()
