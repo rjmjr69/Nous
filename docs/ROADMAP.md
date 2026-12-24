@@ -11,7 +11,7 @@
 - #311/#312 are 4 commits behind current main; #313 has Docs pass only and no hosted workflow contract/Continuity validation; #324 definitions are not running agents.
 - Last verified integrated APK remains Build378. Build380 remains the owner's protected installed baseline.
 - Full route-aware SMS privacy remains unverified until each provider attempt receives a separately projected history list.
-- Dropbox Paper master handoff, control center, roadmap and build history are synchronized to Dec24 (revisions 256, 309, 236, 226). Path names still retain earlier dates; rename not performed.
+- Dropbox Paper master handoff, control center, roadmap and build history are synchronized to Dec24 (revisions 257, 310, 237, 227). Path names still retain earlier dates; rename not performed.
 
 Historical roadmap entries below remain dated history, not current status.
 
