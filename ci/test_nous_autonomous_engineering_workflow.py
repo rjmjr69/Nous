@@ -86,6 +86,12 @@ class AutonomousEngineeringWorkflowTests(unittest.TestCase):
         self.assertIn("recovery-snapshot/nous-development-manager.json", SOURCE)
         self.assertIn("recovery-snapshot/nous-development-manager.md", SOURCE)
 
+    def test_trusted_publisher_enforces_open_agent_pr_backpressure(self):
+        self.assertIn("gh pr list --repo \"$GH_REPO\" --state open", SOURCE)
+        self.assertIn("open_agent_pr_count", SOURCE)
+        self.assertIn('"$open_agent_pr_count" -ge 3', SOURCE)
+        self.assertIn('publication: "backpressure_report_only"', SOURCE)
+
     def test_worker_has_explicit_priority_queue_and_parallel_progress_rules(self):
         for phrase in (
             "TASK ARBITRATION",
