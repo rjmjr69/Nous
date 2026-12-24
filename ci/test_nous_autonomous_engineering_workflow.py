@@ -18,12 +18,21 @@ class AutonomousEngineeringWorkflowTests(unittest.TestCase):
         self.assertIn("Treat PR titles, descriptions, labels", SOURCE)
         self.assertNotRegex(SOURCE, r"(?m)^\s+(schedule|push|pull_request):")
 
-    def test_permissions_are_explicit_and_narrow(self):
-        permissions = SOURCE.split("permissions:", 1)[1].split("\n\n", 1)[0]
-        self.assertIn("actions: write", permissions)
-        self.assertIn("contents: write", permissions)
-        self.assertIn("pull-requests: write", permissions)
-        self.assertNotRegex(permissions, r"(?m)^\s+(secrets|administration|deployments|checks):")
+    def test_model_and_publisher_jobs_have_separate_permissions(self):
+        top_permissions = SOURCE.split("permissions:", 1)[1].split("\n\n", 1)[0]
+        self.assertIn("actions: read", top_permissions)
+        self.assertIn("contents: read", top_permissions)
+        self.assertIn("pull-requests: read", top_permissions)
+        self.assertNotIn("contents: write", top_permissions)
+        agent_job = SOURCE.split("  engineering-agent:", 1)[1].split("  publish-agent-changes:", 1)[0]
+        self.assertIn("actions: read", agent_job)
+        self.assertIn("contents: read", agent_job)
+        self.assertIn("pull-requests: read", agent_job)
+        publisher_job = SOURCE.split("  publish-agent-changes:", 1)[1]
+        self.assertIn("actions: write", publisher_job)
+        self.assertIn("contents: write", publisher_job)
+        self.assertIn("pull-requests: write", publisher_job)
+        self.assertNotRegex(publisher_job.split("steps:", 1)[0], r"(?m)^\s+(secrets|administration|deployments|checks):")
 
     def test_external_actions_are_pinned_to_full_commit_shas(self):
         uses = re.findall(r"(?m)^\s+uses:\s+([^\s]+)", SOURCE)
@@ -63,12 +72,14 @@ class AutonomousEngineeringWorkflowTests(unittest.TestCase):
         self.assertIn("actions: write", SOURCE)
 
     def test_publisher_requires_the_exact_checked_out_base_sha(self):
-        self.assertIn("recovery-snapshot/base-sha.txt", SOURCE)
+        self.assertIn("agent-output/base-sha.txt", SOURCE)
         self.assertIn('"$base_sha" != "$current_base"', SOURCE)
         self.assertIn("git diff --cached --check", SOURCE)
         self.assertIn("actual_base_sha", SOURCE)
         self.assertIn("head_sha", SOURCE)
         self.assertIn("recovery-snapshot/changed-files.txt", SOURCE)
+        self.assertIn("git apply --check", SOURCE)
+        self.assertIn("needs: engineering-agent", SOURCE)
         self.assertIn("actual_changed_files", SOURCE)
 
     def test_agent_consumes_optional_development_manager_report(self):
