@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T00:58:10Z",
+  "updated_at_utc": "2026-12-24T00:58:30Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -2422,20 +2422,20 @@
   "docs_branch_checkpoint": {
     "pr": 308,
     "branch": "docs/live-checkpoint-20261223",
-    "head_sha": "907445b05794c3155b53b6b990a271c314e7667c",
+    "head_sha": "a765e23a0e2ccaae117ae19727da2c98c38a2f9e",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
-    "ahead": 36,
+    "ahead": 38,
     "behind": 0,
     "mergeable": true,
-    "docs_hygiene": "queued_run_51477907311",
-    "continuity": "pending_run_51477907314",
+    "docs_hygiene": "RERUN_REQUIRED_ON_LATEST_CHECKPOINT",
+    "continuity": "RERUN_REQUIRED_ON_LATEST_CHECKPOINT",
     "previous_head": "281c84893e6e3996bd6ab76d77e34d6bd0d66e2f",
     "previous_docs_run": "51465993467",
     "previous_continuity_run": "51465993407",
     "note": "Latest checkpoint includes worker PR #312, manager PR #311, task arbitration, permission boundaries, current integration blockers and owner-reported secret addition. No secrets or secret values are stored."
   },
   "latest_live_checkpoint": {
-    "observed_at_utc": "2026-12-24T00:58:10Z",
+    "observed_at_utc": "2026-12-24T00:58:30Z",
     "main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "latest_integrated_app_build": {
       "build": "Build378",
@@ -2507,17 +2507,15 @@
     "handoff_branch": {
       "pr": 308,
       "branch": "docs/live-checkpoint-20261223",
-      "head_sha": "907445b05794c3155b53b6b990a271c314e7667c",
+      "head_sha": "a765e23a0e2ccaae117ae19727da2c98c38a2f9e",
       "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
-      "ahead": 36,
+      "ahead": 38,
       "behind": 0,
       "docs_hygiene": {
-        "run_id": "51477907311",
-        "status": "queued"
+        "status": "rerun_required_on_latest_checkpoint"
       },
       "continuity": {
-        "run_id": "51477907314",
-        "status": "pending"
+        "status": "rerun_required_on_latest_checkpoint"
       }
     }
   }
