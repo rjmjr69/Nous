@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T00:00:00Z",
+  "updated_at_utc": "2026-12-24T01:40:35.623Z",
   "repository": "rjmjr69/Nous",
   "purpose": "Canonical coordination ledger for external coding agents developing the NOUS Android project. GPT-6 and Gemini are co-developers; this is not an in-app NOUS feature.",
   "policy": "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
@@ -18,7 +18,7 @@
       "objective": "Establish shared external-agent engineering policy and canonical work queue",
       "agent": "GPT-6",
       "branch": "docs/shared-external-agent-engineering-20261224",
-      "status": "IN_PROGRESS",
+      "status": "IN_PROGRESS_PR_OPEN",
       "scope": [
         "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
         "docs/engineering-work-queue.json",
@@ -96,6 +96,35 @@
         "docs/AUTONOMOUS_ENGINEERING_WORKER.md"
       ],
       "next_action": "Run exact-head tests and obtain independent review; preserve as separate CI security work."
+    },
+    {
+      "id": "app-freeai-generation-001",
+      "objective": "Prevent stale/cancelled FreeAI device-authorization attempt from mutating newer attempt state",
+      "agent": "GPT-6",
+      "pr": 315,
+      "branch": "fix/freeai-auth-attempt-generation-20261224",
+      "base_pr": 280,
+      "base_sha": "27ba37f497d421c52cd449508c1f90abc75b8c4f",
+      "head_sha": "62d6ecf33a7ea7799dcfc805b4b1c2d4f20995fe",
+      "scope": [
+        "AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt",
+        "AetherAI/app/src/main/java/com/aetherai/app/data/AuthorizationAttemptGeneration.kt",
+        "AetherAI/app/src/test/java/com/aetherai/app/data/AuthorizationAttemptGenerationTest.kt",
+        "docs/agent-cycles/2026-12-24-freeai-attempt-generation.md"
+      ],
+      "status": "IMPLEMENTED_CI_PENDING",
+      "acceptance": [
+        "Generation IDs invalidate prior attempts on replacement, cancellation and surface disposal",
+        "Stale attempts cannot publish credentials or mutate UI/job state",
+        "Regression tests cover replacement, cancellation and stale IDs",
+        "Exact-head Full/Lite CI and independent review pass"
+      ],
+      "evidence": [
+        "PR https://github.com/rjmjr69/Nous/pull/315",
+        "Source/test/documentation head 62d6ecf33a7ea7799dcfc805b4b1c2d4f20995fe",
+        "Stacked on PR #280; no merge or device acceptance claimed"
+      ],
+      "next_action": "Inspect exact-head CI when available; fix any failures and request independent review."
     }
   ],
   "coordination": {
