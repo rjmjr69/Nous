@@ -23,6 +23,25 @@ class ManagerTests(unittest.TestCase):
         self.assertTrue(any("failed/timed-out" in reason for reason in item["reasons"]))
         self.assertEqual(report["finding_counts"]["high"],1)
 
+    def test_only_each_reviewers_latest_current_head_decision_counts(self):
+        reviews=[
+            {"author":{"login":"alice"},"submittedAt":"2026-12-24T00:00:00Z","state":"CHANGES_REQUESTED","commit":{"oid":"head"}},
+            {"author":{"login":"alice"},"submittedAt":"2026-12-24T00:05:00Z","state":"APPROVED","commit":{"oid":"head"}},
+            {"author":{"login":"bob"},"submittedAt":"2026-12-24T00:06:00Z","state":"APPROVED","commit":{"oid":"old-head"}},
+            {"author":{"login":"carol"},"submittedAt":"2026-12-24T00:07:00Z","state":"CHANGES_REQUESTED","commit":{"oid":"head"}},
+        ]
+        decisions=manager.latest_head_review_decisions(reviews,"head")
+        self.assertEqual(decisions["reviewer_count"],2)
+        self.assertEqual(decisions["approval_count"],1)
+        self.assertEqual(decisions["changes_requested_count"],1)
+
+    def test_review_submission_page_cap_is_reported(self):
+        now=datetime(2026,12,23,tzinfo=timezone.utc)
+        snapshot={"pull_requests":[{"number":9,"title":"Review cap","updated_at":"2026-12-23T00:00:00Z","workflow_runs":[{"status":"completed","conclusion":"success","name":"Docs"}]}],"main_workflow_runs":[]}
+        review={"unresolved_threads":0,"resolved_threads":0,"approval_count":1,"changes_requested_count":0,"review_count":100,"thread_count_capped":False,"review_page_capped":True}
+        report=manager.build_report(snapshot,{9:review},now)
+        self.assertTrue(any("100-review page limit" in reason for reason in report["findings"][0]["reasons"]))
+
     def test_missing_review_data_is_not_reported_as_zero(self):
         now=datetime(2026,12,23,tzinfo=timezone.utc)
         snapshot={"pull_requests":[{"number":3,"title":"Review","updated_at":"2026-12-23T00:00:00Z","workflow_runs":[{"status":"completed","conclusion":"success","name":"Docs"}]}],"main_workflow_runs":[]}
