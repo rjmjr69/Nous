@@ -1,3 +1,15 @@
+# Engineering execution checkpoint — 2026-12-24T01:44:09.217Z
+
+**GPT-6 PR #316:** FreeAI authorization attempt generation guard, head `798f9fb1d34950831a7cdf9d4e1c02c37df24a80`, child of #210. Docs hygiene `51484740268` and Agent Continuity `51484740208` passed; Android Full/Lite `51484740193` and process-death `51484740197` are in progress. No build or device acceptance is claimed.
+
+**GPT-6 PR #317:** SMS recipient fallback correction, head `9e9f6ba798a89083ea1cd881903f08b56f9192bb`, child of #310. It selects the first valid normalized candidate so a display name cannot mask a valid inbox number. Exact-head CI pending.
+
+**Gemini assignment on PR #306:** parser compile fix at branch `androidharness-evaluation`, exact observed head `6be344973010ea078d5271c906612eaff288ccfb`. Fix stale `MAX_HTML_INPUT_CHARS`, add bounded result-link test and validate. Assignment comment and ledger entry are published; Gemini has not yet reported a claim/commit.
+
+**Superseded:** PR #315 was closed without deleting its branch because its child base did not run the Android Full/Lite workflow. The identical GPT-6 FreeAI fix was recreated as PR #316 directly on #210's intended integration parent, where all required checks were triggered.
+
+---
+
 # Parallel coding assignment checkpoint — 2026-12-24T01:42:53.356Z
 
 **GPT-6 active implementation:** PR #316, FreeAI authorization attempt-generation guard, exact head `798f9fb1d34950831a7cdf9d4e1c02c37df24a80`, stacked on #210. Full/Lite Android CI, process-death, Docs and Continuity workflows are queued/running; no results are claimed yet.
