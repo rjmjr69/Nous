@@ -45,9 +45,9 @@ Use separate branches and non-overlapping files/modules where possible. If work 
 
 If the next task is owned, blocked, or waiting on CI, select the next eligible independent task immediately. Do not duplicate work and do not wait idle. When a task finishes, check the queue and rebalance. Either agent may fix or extend the other's work after checking the latest head and recording the handoff.
 
-## 4. Balanced contribution
+## 4. Balanced contribution without quotas
 
-The objective is balanced useful engineering output, not identical commit counts. GPT-6 and Gemini should both make code commits regularly when implementation tasks are available. Neither should be assigned a standing review-only role. Work allocation follows priority, dependencies, capability, and collision risk; rebalance when one agent is overloaded or idle.
+The objective is balanced useful outcomes, not equal activity, commit counts, lines changed or time spent. GPT-6 and Gemini should both receive meaningful implementation opportunities when suitable tasks are available; neither should be permanently restricted to review-only work. Assign work according to priority, dependencies, capability, evidence, and collision risk. Rebalance when an agent is idle while eligible work exists, but never create low-value tasks or commits merely to make contribution appear balanced.
 
 ## 5. Definition of done
 
@@ -160,3 +160,19 @@ The official `cheaper-inference/freeai-mcp` package is a promising, safer helper
 Use this only as an experimental helper (package 0.1.0, repository 1 star / 4 commits / no releases). Connect it to Gemini CLI over MCP with tool confirmations enabled (`trust:false`) and an allowlist of the eight documented tools. Use a FreeAI API token from Settings → API, kept in the user's shell environment and never committed. The API provider may process prompts and source; some model providers may train. Send only public NOUS code, no secrets or private user data. Always compare the returned base SHA, inspect the diff, and run tests separately in GitHub Actions.
 
 This is distinct from the `free.ai` `free-code` CLI and distinct from the NOUS app's FreeAI device-auth flow. It is not yet active; owner token/setup and a bounded pilot are pending.
+
+
+## 14. Behavioral reliability, evidence and completion control
+
+Apply the behavioral safeguards in AGENTS.md and Section 20 of docs/NOUS_MASTER_DIRECTIVE.md. In practice:
+
+- Start each assignment with one accountable owner, a bounded outcome, explicit acceptance criteria and a finite definition of done.
+- Track progress through changed, verified outcomes. Tool calls, research volume, agent count, commits and status-label changes are not progress by themselves.
+- Investigate critical unknowns before implementation or completion claims. Once evidence is decision-sufficient, move to implementation or the next useful action instead of extending research without a new question.
+- Count semantically equivalent retries as the same strategy even if the command, agent, wording or tool changes. Do not reset retry history by renaming or splitting work.
+- After a failure, preserve the evidence, identify the cause where possible, change the approach when warranted and define an observable stop condition.
+- Delegated tasks must retain parent/task identifiers, a named owner, bounded file scope, acceptance criteria and a concrete return artifact. Do not permit uncontrolled recursive delegation or duplicate queue claims.
+- When the task's mandatory criteria are verified, close the task and report proof. Put optional improvements in a separate queue item rather than extending the definition of done.
+- Apply behavioral controls to observable work only. Do not diagnose human or AI psychology, and do not request private chain-of-thought.
+
+The no-idle requirement is not an instruction to manufacture activity: continue only useful, safe, authorized and non-conflicting work. A genuine approval, security or access gate remains a gate.
