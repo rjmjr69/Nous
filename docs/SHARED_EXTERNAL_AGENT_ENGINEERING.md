@@ -4,7 +4,7 @@
 
 Before claiming or performing any NOUS work, every external coding agent MUST read `AGENTS.md` and `docs/NOUS_MASTER_DIRECTIVE.md`, then follow this shared engineering policy, the live handoff and task ledger. The master directive applies only to Project NOUS; it is not a general instruction set for the agent's other projects. Reuse its structure or selected principles elsewhere only when the owner deliberately establishes a separate project directive.
 
-Report meaningful milestones to the owner in concise **Milestone / Meaning / Achievement (with evidence) / Next** bullets. Report material failures promptly. These updates are informational, never approval gates: continue authorized work without waiting for acknowledgment. Combine trivial repetitive events rather than flooding the owner.
+Follow the complete A–F milestone notification requirements in `docs/NOUS_MASTER_DIRECTIVE.md`, Section 18. Report meaningful milestones and material failures promptly. Updates are informational, never approval gates: continue authorized work without waiting for acknowledgment.
 
 
 **Effective:** 2026-12-24  
