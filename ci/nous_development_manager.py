@@ -151,7 +151,8 @@ def _latest_exact_head_runs_by_name(pr: dict) -> dict[str, dict]:
     latest: dict[str, tuple[datetime, int, dict]] = {}
     for index, run in enumerate(pr.get("workflow_runs") or []):
         run_sha = run.get("head_sha")
-        if expected_sha and run_sha is not None and run_sha != expected_sha:
+        # A run without a head SHA cannot prove that it validates this PR revision.
+        if not expected_sha or run_sha != expected_sha:
             continue
         name = run.get("name")
         if not name:
@@ -177,7 +178,13 @@ def evaluate_required_checks(pr: dict, changed_files: list[str] | None, scope_ca
             "active": [],
             "non_success": [],
         }
-    required, not_applicable = required_checks_for_files(changed_files)
+    if scope_capped:
+        # The unseen files may activate any workflow gate; never infer not-applicable
+        # from a truncated changed-file listing.
+        required = [name for name, _ in REQUIRED_CHECK_POLICY]
+        not_applicable: list[str] = []
+    else:
+        required, not_applicable = required_checks_for_files(changed_files)
     passed: list[str] = []
     missing: list[str] = []
     active: list[dict] = []
