@@ -291,17 +291,22 @@ jobs:
             esac
           done
 
-          if [[ ${#publishable_paths[@]} -eq 0 ]]; then
+          if [[ ! -s "$REPORT" ]]; then
+            printf '# NOUS autonomous engineering cycle %s\n\n%s\n' "$CYCLE_NUMBER" "$(jq -r '.summary // "See machine-readable cycle result."' "$RESULT")" > "$REPORT"
+          fi
+          open_agent_pr_count="$(gh pr list --repo "$GH_REPO" --state open --limit 100 --json headRefName | jq '[.[] | select(.headRefName | startswith("agents/gemini-cycle-"))] | length')"
+          if [[ "$open_agent_pr_count" -ge 3 && ${#publishable_paths[@]} -gt 0 ]]; then
+            echo "Backpressure limit reached ($open_agent_pr_count open autonomous PRs); no new source PR was created. Proposal retained in the cycle artifact for owner/GPT-6 review." >> "$REPORT"
+            jq --argjson count "$open_agent_pr_count" '. + {publication: "backpressure_report_only", open_agent_pr_count: $count}' "$RESULT" > "$RESULT.tmp"
+            mv "$RESULT.tmp" "$RESULT"
+          elif [[ ${#publishable_paths[@]} -eq 0 ]]; then
             echo "No repository changes were proposed; this is a report-only cycle."
-            jq '. + {publication: "no_changes"}' "$RESULT" > "$RESULT.tmp"
+            jq --argjson count "$open_agent_pr_count" '. + {publication: "no_changes", open_agent_pr_count: $count}' "$RESULT" > "$RESULT.tmp"
             mv "$RESULT.tmp" "$RESULT"
           elif [[ "$(jq -r '.status' "$RESULT")" != "implemented" ]]; then
             echo "::error::Agent reported a blocked cycle but also modified repository files."
             exit 1
           else
-            if [[ ! -s "$REPORT" ]]; then
-              printf '# NOUS autonomous engineering cycle %s\n\n%s\n' "$CYCLE_NUMBER" "$(jq -r '.summary // "See machine-readable cycle result."' "$RESULT")" > "$REPORT"
-            fi
             git diff --check
             branch="agents/gemini-cycle-${CYCLE_NUMBER}"
             git switch -c "$branch"
