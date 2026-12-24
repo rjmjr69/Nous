@@ -1,3 +1,102 @@
+# Canonical shared external-agent engineering checkpoint — 2026-12-24T01:50:19.835Z
+
+**Owner's clarified direction:** GPT-6 and Gemini are external co-developers building the NOUS Android application. Both contribute source implementation, tests, bug fixes, GUI, integrations, security, documentation, and commits. Neither is review-only. This is not a request to add GPT/Gemini orchestration or agent management features inside NOUS.
+
+**Canonical policy branch:** `docs/shared-external-agent-engineering-final-20261224`, created directly from current main `8e5f8c990de392563c1bb99f6de516f4b7915c40`. It contains the final shared policy, assignment ledger, AGENTS/ChatGPT instruction updates, handoff correction, and agent-state correction.
+
+**Superseded documentation branch:** `docs/shared-external-agent-engineering-20261224` / PR #314 accumulated 28 commits ahead and 4 behind main through incremental checkpoint updates. It is being replaced with this clean branch; close #314 after the new PR is opened. Do not merge both branches.
+
+**Current engineering assignments:** GPT-6 owns PR #316 (FreeAI authorization attempt isolation), PR #317 (SMS valid-recipient fallback), and PR #318 (Pollinations encrypted-vault persistence/read-back). Gemini has an explicit non-overlapping assignment on PR #306 (parser constant compile fix and bounded result-link test); claim/commit not yet observed. Exact refs, run IDs and collision boundaries are in `docs/engineering-work-queue.json`.
+
+**Repository correction:** two support files were briefly created on main due omitted branch arguments, then deleted immediately. Both paths are absent from current main; no Android runtime source changed on main. Main head is `8e5f8c990de392563c1bb99f6de516f4b7915c40`. Four add/delete commits remain in history; #210 is four commits behind current main and must be synchronized/revalidated before integration. See the repository_correction record in agent-state.
+
+---
+
+# Documentation validation correction — 2026-12-24T01:49:41.698Z
+
+PR #314 latest branch head is `8030896bbf747d3a98ea010d025bea7909a0bce4`. Docs hygiene `51485478876` and Agent Continuity `51485478776` passed on the prior head `6531777546190b8b63649105e907c2ae96f9f7d6`, not the latest head. No exact-head workflows were observed for `8030896`; do not carry the earlier passes forward. The policy/queue JSON were parsed and inspected in this session, but exact-head CI remains pending.
+
+---
+
+# Policy and integration checkpoint — 2026-12-24T01:48:48.930Z
+
+- PR #314 shared-agent policy branch head `6531777546190b8b63649105e907c2ae96f9f7d6`: Docs hygiene `51485478876` SUCCESS; Agent Continuity `51485478776` SUCCESS. PR remains open; no merge is claimed.
+- PR #210 integration parent `b981df741be7a544c9dcabe3ad1aa1430961b79e` is now four commits behind current main `8e5f8c990de392563c1bb99f6de516f4b7915c40` because of the documented add/delete support-file correction. Reconcile before integration and rerun exact-head checks.
+
+---
+
+# Exact-head validation checkpoint — 2026-12-24T01:47:49.472Z
+
+- **PR #316:** Android CI `51484740193` IN PROGRESS; process-death `51484740197` IN PROGRESS; Docs `51484740268` SUCCESS; Continuity `51484740208` SUCCESS.
+- **PR #317:** Android CI `51485047985` IN PROGRESS; Docs `51485047969` SUCCESS; Continuity `51485047938` SUCCESS. Process-death is not selected by the workflow's path filter for this pure SMS recipient-policy change.
+- **PR #318:** Android CI `51485333139` IN PROGRESS; process-death `51485333135` IN PROGRESS; Docs `51485333134` SUCCESS; Continuity `51485333233` SUCCESS.
+- **PR #314 shared-agent policy:** Docs `51485478876` SUCCESS; Continuity `51485478776` SUCCESS on latest branch head `6531777546190b8b63649105e907c2ae96f9f7d6`.
+- **Incidental main cleanup runs:** Android CI `51485249871` IN PROGRESS for the temporary test-file-add commit; Android CI `51485307476` PENDING for the cleanup commit; recovery snapshot `51485249864` SUCCESS and `51485316311` IN PROGRESS. These are not release evidence. Both temporary support-file paths are absent from current main.
+
+---
+
+# Coordination and execution correction — 2026-12-24T01:46:34.315Z
+
+**Shared development:** GPT-6 and Gemini are external co-developers of the NOUS Android app. See [shared policy](SHARED_EXTERNAL_AGENT_ENGINEERING.md) and [assignment ledger](engineering-work-queue.json). This is not an in-app product feature.
+
+**GPT-6 PR #316 — FreeAI attempt isolation:** head `798f9fb1d34950831a7cdf9d4e1c02c37df24a80`, child of #210. Docs hygiene `51484740268` and Continuity `51484740208` passed; Android Full/Lite `51484740193` and process-death `51484740197` remain in progress.
+
+**GPT-6 PR #317 — SMS recipient fallback:** head `9e9f6ba798a89083ea1cd881903f08b56f9192bb`, child of #310. Fixes the display-name masking a valid inbox number; exact-head CI pending.
+
+**GPT-6 PR #318 — Pollinations vault durability:** head `9dd154e5a87b3d3dea8d36a6b955b8f1f4521fd6`, child of #210. Saves the Quest-only credential through SecureKeyVault and requires encrypted read-back before reporting success. Exact-head CI pending. Its MainActivity change is in the Pollinations block, separate from #316's FreeAI block.
+
+**Gemini assignment — PR #306 parser fix:** branch `androidharness-evaluation`, observed head `6be344973010ea078d5271c906612eaff288ccfb`. Fix the stale `MAX_HTML_INPUT_CHARS` reference, add bounded link-extraction regression coverage, update docs and run exact-head checks. Assignment comment and ledger entry published; Gemini execution/claim is not yet observed.
+
+**Repository correction:** two support-file creation calls for #318 omitted the branch argument and briefly created a test file and work note on main. Both were immediately deleted in commits `9c26a8e27e31f621a2ae874b7de64479bc3075b3` and `8e5f8c990de392563c1bb99f6de516f4b7915c40`, then recreated on the intended feature branch. Verified: both paths are absent from current main; no Android runtime source change landed on main. Main's current head is `8e5f8c990de392563c1bb99f6de516f4b7915c40`. Incidental push runs `51485249871`, `51485249864`, `51485307476`, `51485316311` were triggered by the add/delete commits and must not be treated as release evidence. They cannot be cancelled with the connected GitHub actions available here; monitor them to completion.
+
+**Superseded PR #315:** closed without deleting its branch; #316 is the correct child on #210 and has Android Full/Lite workflow enabled.
+
+---
+
+# Engineering execution checkpoint — 2026-12-24T01:44:09.217Z
+
+**GPT-6 PR #316:** FreeAI authorization attempt generation guard, head `798f9fb1d34950831a7cdf9d4e1c02c37df24a80`, child of #210. Docs hygiene `51484740268` and Agent Continuity `51484740208` passed; Android Full/Lite `51484740193` and process-death `51484740197` are in progress. No build or device acceptance is claimed.
+
+**GPT-6 PR #317:** SMS recipient fallback correction, head `9e9f6ba798a89083ea1cd881903f08b56f9192bb`, child of #310. It selects the first valid normalized candidate so a display name cannot mask a valid inbox number. Exact-head CI pending.
+
+**Gemini assignment on PR #306:** parser compile fix at branch `androidharness-evaluation`, exact observed head `6be344973010ea078d5271c906612eaff288ccfb`. Fix stale `MAX_HTML_INPUT_CHARS`, add bounded result-link test and validate. Assignment comment and ledger entry are published; Gemini has not yet reported a claim/commit.
+
+**Superseded:** PR #315 was closed without deleting its branch because its child base did not run the Android Full/Lite workflow. The identical GPT-6 FreeAI fix was recreated as PR #316 directly on #210's intended integration parent, where all required checks were triggered.
+
+---
+
+# Parallel coding assignment checkpoint — 2026-12-24T01:42:53.356Z
+
+**GPT-6 active implementation:** PR #316, FreeAI authorization attempt-generation guard, exact head `798f9fb1d34950831a7cdf9d4e1c02c37df24a80`, stacked on #210. Full/Lite Android CI, process-death, Docs and Continuity workflows are queued/running; no results are claimed yet.
+
+**Gemini assigned independent implementation:** PR #306 parser branch `androidharness-evaluation`, exact head `6be344973010ea078d5271c906612eaff288ccfb`. Fix the stale `MAX_HTML_INPUT_CHARS` reference in `WebSearchHelper.kt`, add bounded result-link regression coverage, and run exact-head Full/Lite, Docs and Continuity checks. Assignment is recorded in [the work queue](engineering-work-queue.json) and as PR #306 comment. Gemini execution/claim is not yet observed.
+
+**Collision boundary:** GPT-6 owns FreeAI provider authorization files in #316; Gemini owns parser module files in #306. Do not cross-edit these scopes. Both agents continue checking the ledger and taking independent tasks after completion/blockers.
+
+---
+
+# Engineering progress checkpoint — 2026-12-24T01:40:35.623Z
+
+**Shared-agent policy:** GPT-6 and Gemini are external co-developers of the NOUS Android application, not proposed runtime features. See [shared policy](SHARED_EXTERNAL_AGENT_ENGINEERING.md) and [assignment ledger](engineering-work-queue.json). PR #314 records the corrected collaboration model and is open for review.
+
+**GPT-6 application implementation:** PR #315 adds a generation guard to FreeAI provider authorization so a cancelled/older attempt cannot overwrite or clear a newer attempt's UI/job state. Branch `fix/freeai-auth-attempt-generation-20261224`, head `62d6ecf33a7ea7799dcfc805b4b1c2d4f20995fe`, stacked on PR #280 at `27ba37f497d421c52cd449508c1f90abc75b8c4f`. Three deterministic generation tests and an implementation note were added. Exact-head CI has not yet been observed; no test pass or APK is claimed.
+
+**Next:** inspect exact-head CI for #315; continue a separate non-overlapping app task while CI runs. Preserve #210 as integration parent, #310 as selected SMS child, #280 as selective reliability candidate, and #283 until it can be synchronized after its parent/child sequence.
+
+---
+
+# Current coordination correction — 2026-12-24T01:38:04.317Z
+
+**Owner clarification:** GPT-6 and Gemini are external coding agents jointly developing the NOUS Android application. The owner is not asking for a GPT/Gemini coordination feature inside the Android app. Both agents must contribute implementation, tests, fixes, commits, and documentation; neither is review-only. Use [SHARED_EXTERNAL_AGENT_ENGINEERING.md](SHARED_EXTERNAL_AGENT_ENGINEERING.md) and [engineering-work-queue.json](engineering-work-queue.json) as the operating policy and assignment ledger.
+
+**Correction audit:** The prior assistant misunderstood this distinction in conversation. A review of its repository changes found no Android app source change implementing the mistaken interpretation. PR #313 is a separate trusted-publisher CI security hardening change and remains unrelated to in-app functionality. PR #312 is external development automation, not an Android feature. No Build380 installation or signing/release state was changed.
+
+**Current coordination branch:** `docs/shared-external-agent-engineering-final-20261224`. Initial base main SHA: `40a2357c6f42c8086fbd89515502a6fa19c1250c`. This branch adds the shared external-agent policy, canonical queue, and instruction/handoff corrections. It is documentation-only and is not merged.
+
+**Next action:** validate the documentation and JSON, inspect current PR/branch ownership, then assign GPT-6 and Gemini separate substantive NOUS application implementation scopes and keep both moving in parallel.
+
+---
+
 # Live checkpoint — 2026-12-17 handset research and APK direction
 
 **Main at research start:** `69684f4ec729465f2bf2d26651dd1b39f794cf97`.
