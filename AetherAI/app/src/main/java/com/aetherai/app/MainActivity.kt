@@ -1808,10 +1808,14 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
             var freeAiConnecting by remember(currentSpec.id) { mutableStateOf(false) }
             var freeAiJob by remember(currentSpec.id) { mutableStateOf<kotlinx.coroutines.Job?>(null) }
             var freeAiUserCode by remember(currentSpec.id) { mutableStateOf<String?>(null) }
-            // The authorization attempt belongs to this provider-settings surface. Leaving it
-            // cancels polling so a late approval cannot write a credential after the UI is gone.
+            val freeAiAttemptGeneration = remember(currentSpec.id) {
+                com.aetherai.app.data.AuthorizationAttemptGeneration()
+            }
+            // A cancelled/older coroutine must never mutate the state of a newer attempt.
+            // Invalidate before cancellation and when this provider-settings surface is disposed.
             androidx.compose.runtime.DisposableEffect(currentSpec.id) {
                 onDispose {
+                    freeAiAttemptGeneration.invalidate()
                     freeAiJob?.cancel()
                     freeAiJob = null
                     freeAiConnecting = false
@@ -1821,37 +1825,52 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
             OutlinedButton(
                 onClick = {
                     if (freeAiConnecting) {
+                        freeAiAttemptGeneration.invalidate()
                         freeAiJob?.cancel()
+                        freeAiJob = null
                         freeAiConnecting = false
                         freeAiUserCode = null
                         oauthStatusBanner = "FreeAI connection cancelled. No credential was saved."
                     } else {
+                        val attemptId = freeAiAttemptGeneration.begin()
                         freeAiConnecting = true
                         oauthStatusBanner = "Starting FreeAI secure device authorization…"
                         freeAiJob = scope.launch {
                             try {
                                 val deviceSession = com.aetherai.app.data.FreeAiDeviceAuthorization.begin()
+                                kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                                if (!freeAiAttemptGeneration.isCurrent(attemptId)) {
+                                    throw kotlinx.coroutines.CancellationException("FreeAI authorization attempt was superseded.")
+                                }
                                 freeAiUserCode = deviceSession.userCode
                                 oauthStatusBanner = "Approve NOUS in the FreeAI browser page. Compare the code shown below before approving."
                                 androidx.browser.customtabs.CustomTabsIntent.Builder().build()
                                     .launchUrl(context, android.net.Uri.parse(deviceSession.verificationUrl))
                                 val issuedToken = com.aetherai.app.data.FreeAiDeviceAuthorization.awaitApproval(deviceSession)
                                 kotlinx.coroutines.currentCoroutineContext().ensureActive()
-                                if (freeAiJob?.isActive != true) {
-                                    throw kotlinx.coroutines.CancellationException("FreeAI settings authorization attempt is no longer active.")
+                                if (!freeAiAttemptGeneration.isCurrent(attemptId)) {
+                                    throw kotlinx.coroutines.CancellationException("FreeAI authorization attempt was superseded.")
                                 }
                                 val updatedKeys = providerKeys + ("freeai" to issuedToken)
                                 SecureKeyVault.saveProviderKeys(context, prefs, updatedKeys)
+                                if (!freeAiAttemptGeneration.isCurrent(attemptId)) {
+                                    throw kotlinx.coroutines.CancellationException("FreeAI authorization attempt was superseded.")
+                                }
                                 providerKeys = updatedKeys
                                 oauthStatusBanner = "FreeAI connected and test reply verified. Credential saved in NOUS secure storage."
                                 android.widget.Toast.makeText(context, "FreeAI connected", android.widget.Toast.LENGTH_SHORT).show()
                             } catch (e: kotlinx.coroutines.CancellationException) {
                                 throw e
                             } catch (e: Exception) {
-                                oauthStatusBanner = "FreeAI connection failed: ${e.message}"
+                                if (freeAiAttemptGeneration.isCurrent(attemptId)) {
+                                    oauthStatusBanner = "FreeAI connection failed: ${e.message}"
+                                }
                             } finally {
-                                freeAiConnecting = false
-                                freeAiUserCode = null
+                                if (freeAiAttemptGeneration.isCurrent(attemptId)) {
+                                    freeAiConnecting = false
+                                    freeAiUserCode = null
+                                    freeAiJob = null
+                                }
                             }
                         }
                     }
