@@ -67,3 +67,7 @@ Resulting repair commit: `25898573e375b89d46c7b994feac9fc8e3e27914`.
 - The proactive Gemini Nano first-run setup prompt now checks and writes the versioned `KeylessSetupPromptPolicy.FULL_SETUP_PROMPT_SEEN_KEY`, while also honoring the legacy dismissal key so existing owners are not prompted again after upgrade.
 - New Chat now calls `openChat(null)` directly. That path already serializes the switch, cancels and joins the active reply, saves the transcript, and then opens the new conversation. The previous callback called `interruptThinking()` first, which set the switching guard and caused the immediate `openChat(null)` call to return.
 - Exact-head Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity must be rerun after these changes. No device acceptance is claimed.
+
+## Legacy setup dismissal compatibility — 2026-12-24
+
+The Full first-run setup prompt now honors both the current versioned `FULL_SETUP_PROMPT_SEEN_KEY` and the legacy `keyless_local_setup_prompt_seen` preference. This prevents an owner who dismissed the older prompt from seeing it again solely because the v3 key is absent. Exact-head Android CI is required before this compatibility repair is treated as validated.
