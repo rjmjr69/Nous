@@ -1,3 +1,12 @@
+# CI milestone checkpoint — 2026-12-24T01:53:47.532Z
+
+- **PR #316:** Process-death `51484740197` SUCCESS; Docs `51484740268` SUCCESS; Continuity `51484740208` SUCCESS; Android Full/Lite `51484740193` still IN PROGRESS.
+- **PR #317:** Docs `51485047969` SUCCESS; Continuity `51485047938` SUCCESS; Android Full/Lite `51485047985` still IN PROGRESS. Process-death not selected by the path filter.
+- **PR #318 latest head `b328692b6f2d2af43ebea2a6f6f175cc91180b32`:** Docs `51486185290` SUCCESS; Continuity `51486185276` SUCCESS; Android Full/Lite `51486185254` and process-death `51486185257` still IN PROGRESS.
+- **PR #319 prior head `a5f4b4640ccc274c01ef75f6421871d794c03066`:** Docs `51486368935` SUCCESS; Continuity `51486368931` SUCCESS. This checkpoint changes the docs branch again; verify its new exact head before claiming validation.
+
+---
+
 # Final policy-ledger checkpoint — 2026-12-24T01:52:39.450Z
 
 PR #319 is the canonical shared-agent policy PR, based on current main `8e5f8c990de392563c1bb99f6de516f4b7915c40`. Its Docs hygiene `51486043415` and Agent Continuity `51486043391` passed on prior head `4d8e1e1233c43092ab9b05a498ff324905d4eb61`. The queue/state/handoff received a later checkpoint update after those runs; exact-head validation for the latest branch tip is pending. Do not reuse the prior passes as exact-head evidence.
