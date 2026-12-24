@@ -220,7 +220,7 @@ jobs:
             echo
             echo 'The worker dispatched exact-ref checks with the GitHub workflow token. Runs may still be queued or in progress:'
             echo
-            jq -r '.[] | "- \\(.workflowName): run \\(.databaseId), event \\(.event), SHA \\(.headSha), status \\(.status), \\(.url)"' recovery-snapshot/validation-runs.json
+            jq -r '.[] | "- \(.workflowName): run \(.databaseId), event \(.event), SHA \(.headSha), status \(.status), \(.url)"' recovery-snapshot/validation-runs.json
           } >> "$REPORT"
           gh pr edit "$pr_url" --repo "$GH_REPO" --body-file "$REPORT"
           jq --arg branch "$branch" --arg pr "$pr_url" --slurpfile runs recovery-snapshot/validation-runs.json '. + {publication: "draft_pr_created", branch: $branch, pr_url: $pr, validation_runs: $runs[0]}' "$RESULT" > "$RESULT.tmp"
