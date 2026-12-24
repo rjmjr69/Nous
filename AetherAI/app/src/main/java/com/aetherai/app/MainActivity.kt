@@ -5273,9 +5273,16 @@ private fun NousApp(
                 } else {
                     null
                 }
-                // Exclude persisted local SMS command results from every later remote provider turn.
-                val baseHistory = RemoteHistoryPrivacyPolicy.filterForRemoteModel(
-                    messages.filterNot { it.id == streamMsgId }.takeLast(16)
+                // Keep local-only command results available to on-device routes. If any
+                // cloud route is eligible (including fallback), remove them before the
+                // shared router history can reach a remote provider.
+                val hasRemoteRoute = modeRoutes.any {
+                    it.providerId !in setOf("local_device", "gemini_nano")
+                }
+                val baseHistory = RemoteHistoryPrivacyPolicy.buildRequestHistory(
+                    messages = messages,
+                    streamMessageId = streamMsgId,
+                    hasRemoteRoute = hasRemoteRoute
                 )
                 val recentDocumentAttachments = baseHistory
                     .filter { it.fromUser }
