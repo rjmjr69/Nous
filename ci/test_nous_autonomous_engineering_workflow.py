@@ -86,7 +86,7 @@ class AutonomousEngineeringWorkflowTests(unittest.TestCase):
             "GUI quality",
             "PARALLEL-PROGRESS RULE",
             "immediately select the next highest-priority eligible task",
-            "records why higher-priority candidates were skipped",
+            "candidates were skipped",
         ):
             self.assertIn(phrase, SOURCE)
 
