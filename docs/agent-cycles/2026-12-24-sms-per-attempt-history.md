@@ -29,3 +29,8 @@ The earlier PR #327 privacy helper filtered SMS-tagged assistant messages once i
 - Keep this branch as a child of the current PR #210 head; do not merge to main.
 - Reconcile PR #327 only after the per-attempt behavior is independently reviewed and the current parent stack is synchronized.
 - Rollback by reverting this branch's code and test commits. No data migration is required; local transcript storage is unchanged.
+
+
+## Final-ledger correction — 2026-12-24
+
+The first documentation-ledger update used two status values not accepted by `ci/check_agent_state.py`. Exact-head checks on documentation head `9cba1098d6096b5c2f9ac55b8e73db424b4a6ae1` therefore failed the Agent Continuity gate; Android CI stopped during source/continuity verification before Gradle tests and APK assembly. Docs Hygiene passed. This was a ledger-schema error, not an observed application test failure. Corrected `docs/agent-state.json` in commit `3a54973fe0aae74701fce151ddbe17c498c11294`; final-head Agent Continuity and Android CI must be rerun. The earlier Android Full/Lite pass on code head `7a71a022eca25a18f45d816d35dd07834ed2c83c` remains valid for that code snapshot only. Do not claim final documentation-head validation until reruns pass.
