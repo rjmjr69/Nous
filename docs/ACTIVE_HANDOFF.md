@@ -818,3 +818,11 @@ The first documentation-ledger update used two status values not accepted by `ci
 - Reconciliation preserves the #283 GUI/A2A files while bringing forward the parent privacy/provider/process-death/documentation repairs. The overlap audit found 15 shared paths; unchanged/identical paths were retained, the parent SMS privacy test version was selected, and the child Gemini Nano `checkAvailability()` preflight was retained alongside the parent's request-time AICore error handling.
 - A2A task identity was rechecked: `GetTask` and `CancelTask` reject responses whose returned task ID differs from the requested ID. The earlier review finding is not present in the current client implementation; request a fresh independent review on the reconciled head.
 - This is branch integration only. Exact-head Full/Lite, process-death/no-replay, Docs Hygiene, Agent Continuity and release validation must pass on the resulting merge commit. Independent approval and owner device acceptance remain separate gates. Preserve Build380 and do not treat CI artifacts as owner-signed or device-accepted.
+
+
+## Selective parent reconciliation completed — 2026-12-24
+
+- Reconciled #283 GUI/A2A branch with #210 parent using a two-parent merge commit: `cadbdfe348e4567e8d77f14a8f75c37c3a0ad432` (first parent #210 `a668d5ee803b1708ec8dc29dad8286e06b8b8c4c`; second parent prior #283 `8b19e4e811626c30ebac8cc0edbed78b3b92aa9c`). The branch now contains both histories; no feature files were discarded.
+- Brought forward the parent SMS privacy router implementation/tests, diagnostic redaction and tests, provider-startup selection tests, process-death harness updates, roadmap, and current continuity documents. Preserved the #283 connected-agent/A2A UI and Full setup changes.
+- Resolved shared paths: parent provider contracts/tests were retained where identical; the child Gemini Nano `checkAvailability()` preflight was kept on top of the parent's request-time error handling; parent `OpenRouterAccountQuotaFallbackTest.kt` was selected to retain SMS privacy fallback coverage; handoff and agent-state records were refreshed.
+- Current exact-head validation on this reconciled code merge is pending. Run Android Full/Lite, process-death/no-replay, Docs Hygiene, Agent Continuity and release validation on the final pushed head. No mainline merge or device acceptance is claimed.

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T19:52:00Z",
+  "updated_at_utc": "2026-12-24T19:55:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -998,7 +998,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Complete selective parent #210 → child #283 reconciliation; run all exact-head gates on the merged tree, obtain fresh independent review, then merge the parent integration to main only when all repository and owner gates are satisfied. Preserve Build380.",
+  "next_action": "Validate the reconciled #283 head against all five exact-head gates and independent review; then complete #210 mainline review/approval and merge when authorized. Preserve Build380.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -3950,11 +3950,11 @@
       "next": "Poll Android Full/Lite and reconcile fresh review."
     },
     "pr283": {
-      "head": "PENDING_MERGE_COMMIT_SHA",
+      "head": "cadbdfe348e4567e8d77f14a8f75c37c3a0ad432",
       "parent_head": "a668d5ee803b1708ec8dc29dad8286e06b8b8c4c",
-      "status": "reconciled_parent_changes_pending_exact_head_validation",
-      "changed_scope": "Preserves connected-agent/A2A GUI and Full first-run setup while integrating current #210 provider, SMS privacy, process-death, test, roadmap and continuity changes.",
-      "next": "Record resulting merge commit SHA; run exact-head Android Full/Lite, process-death/no-replay, Docs Hygiene, Agent Continuity and release validation; inspect independent review."
+      "previous_child_head": "8b19e4e811626c30ebac8cc0edbed78b3b92aa9c",
+      "status": "selectively_reconciled_with_parent_exact_head_validation_pending",
+      "next": "Run exact-head Android Full/Lite, process-death/no-replay, Docs Hygiene, Agent Continuity and release validation; obtain independent review; then merge only after all gates."
     },
     "pr306": {
       "head": "3a02d32ff05f2e99a20a00072511931cf114e2c6",
@@ -4015,7 +4015,7 @@
     "base": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "ahead": 601,
     "behind": 0,
-    "status": "exact_head_all_five_workflows_passed_child_pr283_reconciliation_in_progress",
+    "status": "five_exact_head_workflows_passed; child_283_selectively_reconciled_validation_pending",
     "android_run": "51424394563",
     "process_death_run": "51424394696",
     "docs_run": "51424394561",
