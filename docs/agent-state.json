@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T01:06:18Z",
+  "updated_at_utc": "2026-12-24T01:07:29Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -2435,7 +2435,7 @@
     "note": "Latest checkpoint includes worker PR #312, manager PR #311, task arbitration, permission boundaries, current integration blockers and owner-reported secret addition. No secrets or secret values are stored."
   },
   "latest_live_checkpoint": {
-    "observed_at_utc": "2026-12-24T01:06:18Z",
+    "observed_at_utc": "2026-12-24T01:07:29Z",
     "main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "latest_integrated_app_build": {
       "build": "Build378",
@@ -2489,7 +2489,18 @@
       },
       "snapshot_and_manager_tests": {
         "run_id": "51478864154",
-        "status": "in_progress"
+        "conclusion": "success",
+        "artifact_id": "17723324555",
+        "artifact_name": "nous-agent-recovery-snapshot-171",
+        "artifact_sha256": "5abba969db8c02bbeead82d9194539c28ce22c5be532ff8e4f31b3754965f9b2",
+        "artifact_size_bytes": 27161,
+        "open_prs_inspected": 52,
+        "findings": {
+          "high": 6,
+          "medium": 37,
+          "info": 2
+        },
+        "inspection": "JSON/Markdown manager report and recovery snapshot extracted and verified"
       },
       "review_logic": "counts each reviewer's latest current-head review decision; reports 100-review and 100-thread page caps"
     },
