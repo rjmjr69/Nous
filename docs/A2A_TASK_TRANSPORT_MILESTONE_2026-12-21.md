@@ -66,6 +66,9 @@ This section supersedes earlier statements where the review identified gaps.
 - **Action error handling:** status, cancel and revoke actions clear stale UI errors before starting; successful journal reloads clear the stale journal-load warning without masking a remote-operation failure.
 - **Review disposition:** an Agent Card replacement does not silently rebind existing task IDs to a new card fingerprint. The original approved card identity is required for status/cancel. If unavailable, the owner must use the provider's authenticated out-of-band console or restore the original paired card.
 
+
+- Follow-up also centralizes every Connected Agents journal reload, clearing only the journal-load error on successful reads while preserving remote-operation errors. Work Center provides a real Retry history action and a separate Manage agents action when its journal snapshot is unavailable.
+
 ### Exact-head verification
 
 - Source changes and regression tests are committed on `feature/jarvis-connected-agent-ui-20261221`.
