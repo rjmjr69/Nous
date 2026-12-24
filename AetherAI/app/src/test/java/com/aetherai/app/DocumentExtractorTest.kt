@@ -105,7 +105,7 @@ class DocumentExtractorTest {
         val attachment = ImageAttachment(dataBase64 = b64, mimeType = "text/html", previewBase64 = "", label = "large.html")
         val context = DocumentExtractor.buildDocumentContextBlock(listOf(attachment), maxTotalChars = 4_000)
         assertNotNull(context)
-        assertTrue(context!!.contains("HTML input truncated at 1 MiB"))
+        assertTrue(context!!.contains("HTML input truncated at 1,048,576 UTF-16 code units"))
         assertFalse(context.contains("late content"))
     }
 
@@ -118,7 +118,7 @@ class DocumentExtractorTest {
         )
         assertTrue(extracted.wasTruncated)
         assertTrue(extracted.extractedText.contains("safe prefix"))
-        assertTrue(extracted.extractedText.contains("HTML input truncated at 1 MiB"))
+        assertTrue(extracted.extractedText.contains("HTML input truncated at 1,048,576 UTF-16 code units"))
         assertFalse(extracted.extractedText.contains("late content"))
     }
 

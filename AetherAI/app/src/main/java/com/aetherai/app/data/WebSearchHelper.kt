@@ -552,7 +552,7 @@ $sourceLines
     }
 
     fun extractDuckDuckGoResultLinks(html: String, maxLinks: Int = 3): List<String> {
-        val boundedHtml = html.take(MAX_HTML_INPUT_CHARS)
+        val boundedHtml = html.take(MAX_HTML_INPUT_UTF16_CODE_UNITS)
         val linkRegex = Regex("<a[^>]+class=['\"][^'\"]*result-link[^'\"]*['\"][^>]+href=['\"](.*?)['\"]", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
         val altLinkRegex = Regex("<a[^>]+href=['\"](.*?)['\"][^>]+class=['\"][^'\"]*result-link[^'\"]*['\"]", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
         return (linkRegex.findAll(boundedHtml).map { it.groupValues[1] } +

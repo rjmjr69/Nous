@@ -119,7 +119,7 @@ object DocumentExtractor {
         val finalContent = buildString {
             append(normalized.take(maxChars.coerceAtLeast(0)))
             if (contextTruncated) append("\n...[truncated for context budget]")
-            if (htmlInputTruncated) append("\n...[HTML input truncated at 1 MiB; extracted content may be incomplete]")
+            if (htmlInputTruncated) append("\n...[HTML input truncated at 1,048,576 UTF-16 code units; extracted content may be incomplete]")
             if (htmlOutputTruncated) append("\n...[HTML extraction output limit reached]")
         }
         return ExtractedDocument(
