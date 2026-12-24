@@ -1,4 +1,4 @@
-# SMS recipient fallback validation — 2026-12-24
+# SMS recipient fallback validation — 2026-12-23
 
 ## Problem
 The SMS reply preparation flow prefers the live notification sender over the inbox address. Notification sender fields are often display names (for example, "Mom") rather than phone numbers. The previous fallback selected the first nonblank string, then normalized it; an invalid display name became an empty number and masked a valid numeric inbox address.
