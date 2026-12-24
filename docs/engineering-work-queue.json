@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T01:52:17.796Z",
+  "updated_at_utc": "2026-12-24T01:52:39.450Z",
   "repository": "rjmjr69/Nous",
   "purpose": "Canonical coordination ledger for external coding agents developing the NOUS Android project. GPT-6 and Gemini are co-developers; this is not an in-app NOUS feature.",
   "policy": "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
@@ -18,7 +18,7 @@
       "objective": "Establish shared external-agent engineering policy and canonical work queue",
       "agent": "GPT-6",
       "branch": "docs/shared-external-agent-engineering-final-20261224",
-      "status": "POLICY_PR_OPEN_VALIDATED",
+      "status": "POLICY_PR_OPEN_CURRENT_HEAD_VALIDATION_PENDING",
       "scope": [
         "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
         "docs/engineering-work-queue.json",
@@ -33,11 +33,11 @@
         "Both agent instruction entrypoints link to policy and ledger",
         "Handoff and state ledger record correction and live checkpoint"
       ],
-      "next_action": "Await independent review and owner-approved integration; do not merge superseded PR #314.",
+      "next_action": "Obtain Docs hygiene and Agent Continuity for the final ledger checkpoint; independent review and owner-approved integration remain pending.",
       "evidence": [
-        "PR #319 created from current main 8e5f8c990de392563c1bb99f6de516f4b7915c40; exact head 4d8e1e1233c43092ab9b05a498ff324905d4eb61.",
-        "Docs hygiene 51486043415 SUCCESS and Agent Continuity 51486043391 SUCCESS on the current PR #319 head.",
-        "Superseded PR #314 closed without merge; its branch retained for traceability."
+        "PR #319 is open from a clean branch based on main head 8e5f8c990de392563c1bb99f6de516f4b7915c40.",
+        "Docs hygiene 51486043415 and Agent Continuity 51486043391 passed on earlier PR head 4d8e1e1233c43092ab9b05a498ff324905d4eb61.",
+        "Later ledger/handoff checkpoints changed the branch after those checks; do not treat earlier results as exact-head validation."
       ],
       "pr": 319
     },
