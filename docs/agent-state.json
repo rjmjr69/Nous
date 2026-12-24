@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T16:14:00Z",
+  "updated_at_utc": "2026-12-24T16:52:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -192,7 +192,7 @@
         "content_updated": true
       }
     ],
-    "filename_note": "All four Paper documents were updated and re-read at the 2026-12-24 16:14 UTC checkpoint. Original file path names retain earlier date strings; titles/content are current. No rename performed."
+    "filename_note": "All four Paper documents were updated and re-read at the 2026-12-24 16:14 UTC checkpoint. Original file path names retain earlier date strings; titles/content are current. No rename performed. No Dropbox mutation or re-read was performed at the 2026-12-24T16:52:00Z checkpoint; revisions 260/313/240/230 remain the last verified re-read values."
   },
   "known_diagnoses_do_not_repeat": [
     "Build376 changed idle welcome/navigation but not active-chat header; owner correctly reported installed GUI looked unchanged.",
@@ -223,7 +223,7 @@
     "Route-aware SMS privacy is not VERIFIED until on-device attempts retain local SMS history and remote attempts/fallback exclude it, with production-path tests.",
     "Owner/admin must verify branch protection and release/signing settings; integration cannot read/change them (403)."
   ],
-  "next_action": "Obtain independent approval for #326 and #210; finish #328 process-death/review and #329 review; synchronize dependent app branches; get #317 process-death evidence; fix #283 failures; complete route-aware SMS privacy after router/MainActivity ownership is resolved. Preserve Build380.",
+  "next_action": "Commit and push Task A record updates on docs/governance-records-773a4fd-20261224 and rerun Docs Hygiene and Agent Continuity on the exact resulting SHA; obtain independent review and owner authorization for #326 and #210; observe PR #313 Android CI 51628507159 and obtain independent security review of defafa47 before publisher enablement; keep Build380 protected and do not merge, change repository settings or enable autonomous workers.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -281,12 +281,12 @@
     }
   },
   "last_completed": {
-    "action": "Android Full/Lite CI completed successfully on PR #317 documentation-refresh head and PR #328 isolated privacy-test child; downloaded and hash-verified APK and CycloneDX evidence artifacts.",
+    "action": "Completed Task A exact-SHA governance checkpoint records for PR #326 and Task B PR #313 publisher guard security review with executable regression tests.",
     "evidence": [
-      "PR #317 Android 51615680499, Docs 51615680599 and Continuity 51615680505 passed. APK artifact 17781024725 and supply-chain evidence 17780933289 inspected; releaseSigned=false.",
-      "PR #328 Android 51615600134, Docs 51615600127 and Continuity 51615600149 passed. APK artifact 17781296600 and supply-chain evidence 17781376453 inspected; releaseSigned=false.",
-      "PR #317 still lacks exact-head process-death/no-replay run and independent review.",
-      "PR #328 is test-only; production route-aware SMS privacy remains unverified."
+      "PR #326 head 773a4fd09814613e75431d682b28c022689c583e: Docs Hygiene 51626372752 SUCCESS (job 159574535110) and Agent Continuity 51626379734 SUCCESS (job 159574561480); earlier same-head 51622516832/51622516868 SUCCESS.",
+      "Task A canonical record updates staged on dedicated branch docs/governance-records-773a4fd-20261224 from 773a4fd; exact resulting SHA requires fresh Docs/Continuity validation.",
+      "PR #313 fast-forward push ba23a08bffae040046cc3cce0e09d32d1b673934 -> defafa47c18d6aaf6de22df85cbeef13e9b6c428; 17 local workflow-contract tests OK, 18 continuity unit tests OK, local YAML/hygiene/continuity checks OK.",
+      "PR #313 exact-head hosted runs on defafa47: Docs 51628493202/51628506770 SUCCESS, Continuity 51628506761 SUCCESS, Android CI 51628507159 IN_PROGRESS."
     ]
   },
   "mainline_validation": {
@@ -377,7 +377,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "Obtain independent approval for #326 and #210; finish #328 process-death/review and #329 review; synchronize dependent app branches; get #317 process-death evidence; fix #283 failures; complete route-aware SMS privacy after router/MainActivity ownership is resolved. Preserve Build380.",
+  "next": "Commit and push Task A record updates on docs/governance-records-773a4fd-20261224 and rerun Docs Hygiene and Agent Continuity on the exact resulting SHA; obtain independent review and owner authorization for #326 and #210; observe PR #313 Android CI 51628507159 and obtain independent security review of defafa47 before publisher enablement; keep Build380 protected and do not merge, change repository settings or enable autonomous workers.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -1337,6 +1337,96 @@
       "started_at": "2026-12-16T02:13:42Z",
       "last_checked_at": "2026-12-16T02:29:06.471Z",
       "next_action": "PR205 exact-head Linux bootstrap passed."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51626372752",
+      "branch": "docs/nous-governance-law-20261224",
+      "head_sha": "773a4fd09814613e75431d682b28c022689c583e",
+      "workflow": "Docs hygiene",
+      "status": "success",
+      "conclusion": "success",
+      "job_ids": [
+        "159574535110"
+      ],
+      "started_at": "2026-12-24T16:37:22Z",
+      "last_checked_at": "2026-12-24T16:52:00Z",
+      "next_action": "PR #326 exact-head Docs hygiene passed; independent review and owner authorization still required."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51626379734",
+      "branch": "docs/nous-governance-law-20261224",
+      "head_sha": "773a4fd09814613e75431d682b28c022689c583e",
+      "workflow": "NOUS Agent Continuity Gate",
+      "status": "success",
+      "conclusion": "success",
+      "job_ids": [
+        "159574561480"
+      ],
+      "started_at": "2026-12-24T16:37:25Z",
+      "last_checked_at": "2026-12-24T16:52:00Z",
+      "next_action": "PR #326 exact-head continuity passed; revalidate the Task A record-only SHA after commit."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51628493202",
+      "branch": "security/gemini-publisher-filetype-guard-20261224",
+      "head_sha": "defafa47c18d6aaf6de22df85cbeef13e9b6c428",
+      "workflow": "Docs hygiene",
+      "status": "success",
+      "conclusion": "success",
+      "job_ids": [
+        "159581652206"
+      ],
+      "started_at": "2026-12-24T16:50:34Z",
+      "last_checked_at": "2026-12-24T16:52:00Z",
+      "next_action": "PR #313 PR-rollup Docs hygiene passed on defafa47."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51628506770",
+      "branch": "security/gemini-publisher-filetype-guard-20261224",
+      "head_sha": "defafa47c18d6aaf6de22df85cbeef13e9b6c428",
+      "workflow": "Docs hygiene",
+      "status": "success",
+      "conclusion": "success",
+      "job_ids": [
+        "159581704390"
+      ],
+      "started_at": "2026-12-24T16:50:39Z",
+      "last_checked_at": "2026-12-24T16:52:00Z",
+      "next_action": "PR #313 explicit exact-head Docs hygiene passed on defafa47."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51628506761",
+      "branch": "security/gemini-publisher-filetype-guard-20261224",
+      "head_sha": "defafa47c18d6aaf6de22df85cbeef13e9b6c428",
+      "workflow": "NOUS Agent Continuity Gate",
+      "status": "success",
+      "conclusion": "success",
+      "job_ids": [
+        "159581702933"
+      ],
+      "started_at": "2026-12-24T16:50:39Z",
+      "last_checked_at": "2026-12-24T16:52:00Z",
+      "next_action": "PR #313 exact-head continuity passed on defafa47; independent security review pending."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51628507159",
+      "branch": "security/gemini-publisher-filetype-guard-20261224",
+      "head_sha": "defafa47c18d6aaf6de22df85cbeef13e9b6c428",
+      "workflow": "NOUS Android CI — committed source",
+      "status": "in_progress",
+      "conclusion": null,
+      "job_ids": [
+        "159581705096"
+      ],
+      "started_at": "2026-12-24T16:50:39Z",
+      "last_checked_at": "2026-12-24T16:52:00Z",
+      "next_action": "Observe exact-head Android CI 51628507159 to completion before claiming full PR #313 validation."
     }
   ],
   "deferred_workstreams": [
@@ -1394,11 +1484,11 @@
     "note": "Current exact-main docs, continuity and recovery snapshot are green. Snapshot is read-only; no Android CI or process-death result was found on this main SHA."
   },
   "live_observation": {
-    "observed_at_utc": "2026-12-24T16:14:00Z",
+    "observed_at_utc": "2026-12-24T16:52:00Z",
     "main_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
     "open_pr_count": 63,
     "governance_branch": "docs/nous-governance-law-20261224",
-    "governance_branch_head_before_checkpoint_update": "d88539bb5f6633ac687db0f7f222b48e464dd673",
+    "governance_branch_head_before_checkpoint_update": "773a4fd09814613e75431d682b28c022689c583e",
     "main_runs": {
       "docs": "51485316269 SUCCESS",
       "continuity": "51485316317 SUCCESS",
@@ -1433,11 +1523,22 @@
       },
       {
         "pr": 326,
-        "head": "d88539bb5f6633ac687db0f7f222b48e464dd673",
+        "head": "773a4fd09814613e75431d682b28c022689c583e",
         "status": "EXACT_HEAD_DOCS_CONTINUITY_PASSED_INDEPENDENT_APPROVAL_PENDING",
         "runs": {
-          "docs": "51622274033",
-          "continuity": "51622274151"
+          "docs": "51626372752",
+          "continuity": "51626379734"
+        },
+        "live_pr_state": {
+          "state": "OPEN",
+          "is_draft": false,
+          "mergeable": "MERGEABLE",
+          "mergeStateStatus": "BLOCKED",
+          "reviewDecision": "REVIEW_REQUIRED",
+          "submitted_reviews": 0,
+          "coderabbit": "SKIPPED",
+          "created_at_utc": "2026-12-24T08:42:24Z",
+          "updated_at_utc": "2026-12-24T16:43:47Z"
         }
       },
       {
@@ -1469,6 +1570,28 @@
           "docs": "51620366653",
           "recovery_snapshot": "51620366663"
         }
+      },
+      {
+        "pr": 313,
+        "head": "defafa47c18d6aaf6de22df85cbeef13e9b6c428",
+        "status": "HOSTED_DOCS_CONTINUITY_PASSED_ANDROID_CI_IN_PROGRESS_DRAFT_SECURITY_CHILD_REVIEW_PENDING",
+        "runs": {
+          "docs": "51628493202",
+          "docs_manual": "51628506770",
+          "continuity": "51628506761",
+          "android": "51628507159"
+        },
+        "live_pr_state": {
+          "state": "OPEN",
+          "is_draft": true,
+          "mergeable": "MERGEABLE",
+          "mergeStateStatus": "CLEAN",
+          "reviewDecision": "",
+          "submitted_reviews": 0,
+          "base_ref": "automation/gemini-background-worker-20261223",
+          "base_sha": "bd4b8753257fb914644617264e3f02c78c9b3d4b",
+          "updated_at_utc": "2026-12-24T16:50:30Z"
+        }
       }
     ],
     "external_agents": {
@@ -1493,12 +1616,24 @@
       "No merge, release, signing, branch-protection change, secret change, or Build380 replacement was performed."
     ],
     "governance_checkpoint_validation": {
-      "source_head": "954f36fef6d71bbf61277f2c24ce66048e9090db",
-      "docs_hygiene_run": "51618284769",
+      "source_head": "773a4fd09814613e75431d682b28c022689c583e",
+      "docs_hygiene_run": "51626372752",
+      "docs_hygiene_job": "159574535110",
       "docs_hygiene_conclusion": "success",
-      "continuity_run": "51618284794",
+      "docs_hygiene_started_at_utc": "2026-12-24T16:37:22Z",
+      "docs_hygiene_updated_at_utc": "2026-12-24T16:37:39Z",
+      "docs_hygiene_url": "https://github.com/rjmjr69/Nous/actions/runs/51626372752",
+      "continuity_run": "51626379734",
+      "continuity_job": "159574561480",
       "continuity_conclusion": "success",
-      "observed_at_utc": "2026-12-24T15:51:25.001Z"
+      "continuity_started_at_utc": "2026-12-24T16:37:25Z",
+      "continuity_updated_at_utc": "2026-12-24T16:37:40Z",
+      "continuity_url": "https://github.com/rjmjr69/Nous/actions/runs/51626379734",
+      "earlier_same_head_runs": {
+        "docs": "51622516832",
+        "continuity": "51622516868"
+      },
+      "observed_at_utc": "2026-12-24T16:52:00Z"
     },
     "pr328": {
       "head": "ee1ca05f49fb51336af21a3505d07efbb6a73cf2",
@@ -1532,11 +1667,72 @@
       "unresolved": 0,
       "outdated": 8,
       "observed_at_utc": "2026-12-24T15:51:25.001Z"
+    },
+    "task_a_record_update": {
+      "branch": "docs/governance-records-773a4fd-20261224",
+      "parent_sha": "773a4fd09814613e75431d682b28c022689c583e",
+      "target_branch": "docs/nous-governance-law-20261224",
+      "files": [
+        "docs/ACTIVE_HANDOFF.md",
+        "docs/ROADMAP.md",
+        "docs/agent-state.json",
+        "docs/engineering-work-queue.json"
+      ],
+      "status": "RECORD_UPDATE_PENDING_EXACT_HEAD_DOCS_CONTINUITY_VALIDATION",
+      "next_action": "Commit and push the record-only updates, then rerun Docs Hygiene and Agent Continuity on the resulting exact SHA."
+    },
+    "task_b_pr313_evidence": {
+      "branch": "security/gemini-publisher-filetype-guard-20261224",
+      "prior_head": "ba23a08bffae040046cc3cce0e09d32d1b673934",
+      "head_sha": "defafa47c18d6aaf6de22df85cbeef13e9b6c428",
+      "commit_subject": "test(ci): execute publisher symlink and non-regular-file guards",
+      "changed_files": [
+        "ci/test_nous_autonomous_engineering_workflow.py",
+        "docs/AUTONOMOUS_ENGINEERING_WORKER.md"
+      ],
+      "local_tests": {
+        "workflow_contract_unittest": "17 tests OK",
+        "py_compile": "OK",
+        "ruby_yaml_load": "OK",
+        "docs_hygiene": "OK",
+        "check_agent_state": "PASSED",
+        "test_check_agent_state": "18 tests OK"
+      },
+      "hosted_runs": {
+        "docs_pr_rollup": {
+          "id": "51628493202",
+          "job": "159581652206",
+          "status": "success",
+          "started_at_utc": "2026-12-24T16:50:34Z",
+          "updated_at_utc": "2026-12-24T16:50:49Z"
+        },
+        "docs": {
+          "id": "51628506770",
+          "job": "159581704390",
+          "status": "success",
+          "started_at_utc": "2026-12-24T16:50:39Z",
+          "updated_at_utc": "2026-12-24T16:50:52Z"
+        },
+        "continuity": {
+          "id": "51628506761",
+          "job": "159581702933",
+          "status": "success",
+          "started_at_utc": "2026-12-24T16:50:39Z",
+          "updated_at_utc": "2026-12-24T16:50:53Z"
+        },
+        "android": {
+          "id": "51628507159",
+          "job": "159581705096",
+          "status": "in_progress",
+          "started_at_utc": "2026-12-24T16:50:39Z"
+        }
+      },
+      "security_review": "Guards verified in workflow source and executed against temporary fixtures; independent security review still pending."
     }
   },
   "review_summary": {
-    "observed_at_utc": "2026-12-24T15:51:25.001Z",
-    "scope": "Current focus PRs only; not a full 63-PR thread inventory.",
+    "observed_at_utc": "2026-12-24T16:52:00Z",
+    "scope": "Live refresh for PR #326 and PR #313; other PR approval counts remain from the 2026-12-24 15:51 UTC observation.",
     "approvals_by_pr": {
       "210": 0,
       "283": 0,
@@ -1544,16 +1740,18 @@
       "317": 0,
       "326": 0,
       "327": 0,
-      "328": 0
+      "328": 0,
+      "313": 0
     },
     "review_state_by_pr": {
       "210": "3_COMMENTED_REVIEWS_NO_APPROVAL; 23_TOTAL_0_UNRESOLVED_22_OUTDATED",
       "283": "17_COMMENTED_REVIEWS_NO_APPROVAL; 12_TOTAL_0_UNRESOLVED_8_OUTDATED",
       "310": "NO_SUBMITTED_REVIEWS",
       "317": "NO_SUBMITTED_REVIEWS",
-      "326": "NO_SUBMITTED_REVIEWS",
+      "326": "NO_SUBMITTED_REVIEWS; CODERABBIT_SKIPPED; REVIEW_REQUIRED; MERGESTATE_BLOCKED",
       "327": "COMMENTED_ONLY",
-      "328": "NO_SUBMITTED_REVIEWS"
+      "328": "NO_SUBMITTED_REVIEWS",
+      "313": "NO_SUBMITTED_REVIEWS; DRAFT_SECURITY_CHILD"
     },
     "unresolved_threads_by_pr": {
       "283": 0
@@ -1702,14 +1900,14 @@
     {
       "pr": 326,
       "branch": "docs/nous-governance-law-20261224",
-      "head_sha": "d88539bb5f6633ac687db0f7f222b48e464dd673",
+      "head_sha": "773a4fd09814613e75431d682b28c022689c583e",
       "base_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
       "status": "EXACT_HEAD_DOCS_CONTINUITY_PASSED_INDEPENDENT_APPROVAL_PENDING",
       "runs": {
-        "docs": "51622274033",
-        "continuity": "51622274151"
+        "docs": "51626372752",
+        "continuity": "51626379734"
       },
-      "next_action": "Obtain independent review and owner authorization; do not merge without both."
+      "next_action": "Fresh exact-head Docs/Continuity validation for the Task A record-only SHA; obtain independent review and owner authorization; do not merge without both."
     },
     {
       "pr": 311,
@@ -1739,12 +1937,16 @@
     {
       "pr": 313,
       "branch": "security/gemini-publisher-filetype-guard-20261224",
-      "head_sha": "ba23a08bffae040046cc3cce0e09d32d1b673934",
-      "status": "DOCS_PASSED_HOSTED_WORKFLOW_CONTRACT_TEST_AND_CONTINUITY_MISSING",
+      "head_sha": "defafa47c18d6aaf6de22df85cbeef13e9b6c428",
+      "status": "HOSTED_DOCS_CONTINUITY_PASSED_ANDROID_CI_IN_PROGRESS_DRAFT_SECURITY_CHILD_REVIEW_PENDING",
       "runs": {
-        "docs": "51554509257"
+        "docs": "51628493202",
+        "docs_manual": "51628506770",
+        "continuity": "51628506761",
+        "android": "51628507159"
       },
-      "next_action": "Run hosted workflow contract/YAML validation and Continuity on exact head; obtain independent security review."
+      "next_action": "Observe Android CI 51628507159 to completion and obtain independent security review of defafa47; keep worker disabled and do not merge or change settings.",
+      "base_sha": "bd4b8753257fb914644617264e3f02c78c9b3d4b"
     },
     {
       "pr": 316,
@@ -1802,16 +2004,18 @@
       20
     ],
     "scope": "Project NOUS only",
-    "status": "EXACT_HEAD_DOCS_CONTINUITY_PASSED_DROPBOX_SYNCED_INDEPENDENT_APPROVAL_PENDING",
+    "status": "EXACT_HEAD_DOCS_CONTINUITY_PASSED_INDEPENDENT_APPROVAL_PENDING",
     "branch": "docs/nous-governance-law-20261224",
     "base_branch": "main",
     "base_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
     "audit": "docs/agent-cycles/2026-12-24-agent-instruction-audit.md",
     "fleet_research": "docs/FREE_EXTERNAL_AGENT_FLEET_OPTIONS_2026-12-24.md",
-    "validation": "Exact head d88539bb5f6633ac687db0f7f222b48e464dd673: Docs Hygiene 51622274033 SUCCESS; Agent Continuity 51622274151 SUCCESS. Dropbox Paper synchronized and re-read at revisions 260/313/240/230. PR #326 remains open without independent approval.",
+    "validation": "Exact head 773a4fd09814613e75431d682b28c022689c583e: Docs Hygiene 51626372752 SUCCESS (job 159574535110, 16:37:22Z-16:37:39Z); Agent Continuity 51626379734 SUCCESS (job 159574561480, 16:37:25Z-16:37:40Z). Earlier same-head 51622516832/51622516868 also SUCCESS at 16:14Z. PR #326 OPEN, MERGEABLE, BLOCKED, REVIEW_REQUIRED, 0 submitted reviews, CodeRabbit SKIPPED. Dropbox Paper last verified re-read revisions: 260/313/240/230; no Dropbox mutation at 16:52Z.",
     "pr": 326,
     "next_action": "Obtain an independent human APPROVED review and owner authorization, then merge only under normal gates; do not bypass required review.",
-    "integration_safety": "Clean branch from main; no PR #210 application commits included. Original PR #325/#320 stack remains unmerged and is not a prerequisite for this clean adoption PR."
+    "integration_safety": "Clean branch from main; no PR #210 application commits included. Original PR #325/#320 stack remains unmerged and is not a prerequisite for this clean adoption PR.",
+    "pr_head_sha": "773a4fd09814613e75431d682b28c022689c583e",
+    "record_update_branch": "docs/governance-records-773a4fd-20261224"
   },
   "historical_snapshot_2026_12_16": {
     "note": "The following older status fields were superseded by the 2026-12-24 live reconciliation. Historical process and integration evidence remains preserved in the original dated records.",
@@ -2203,5 +2407,69 @@
       "note": "Snapshot workflow reads live open PR refs and Actions runs/jobs and uploads a 30-day artifact; it does not mutate main. Continuity ledger validator now checks process registry identity, status, exact SHA shape, job identifiers and next actions."
     }
   },
-  "other_workstreams_note": "Older #195/#199/#200/#201/#203/#205 workstream snapshots were preserved under historical_snapshot_2026_12_16. Refresh those PRs from the live 63-PR inventory before reassigning or closing; do not treat Dec 16 status text as current."
+  "other_workstreams_note": "Older #195/#199/#200/#201/#203/#205 workstream snapshots were preserved under historical_snapshot_2026_12_16. Refresh those PRs from the live 63-PR inventory before reassigning or closing; do not treat Dec 16 status text as current.",
+  "latest_exact_head_validation": {
+    "observed_at_utc": "2026-12-24T16:52:00Z",
+    "pr326_head": "773a4fd09814613e75431d682b28c022689c583e",
+    "pr326_state": "OPEN_MERGEABLE_BLOCKED_REVIEW_REQUIRED_NO_APPROVALS",
+    "pr326_runs": {
+      "source_head": "773a4fd09814613e75431d682b28c022689c583e",
+      "docs_hygiene_run": "51626372752",
+      "docs_hygiene_job": "159574535110",
+      "docs_hygiene_conclusion": "success",
+      "docs_hygiene_started_at_utc": "2026-12-24T16:37:22Z",
+      "docs_hygiene_updated_at_utc": "2026-12-24T16:37:39Z",
+      "docs_hygiene_url": "https://github.com/rjmjr69/Nous/actions/runs/51626372752",
+      "continuity_run": "51626379734",
+      "continuity_job": "159574561480",
+      "continuity_conclusion": "success",
+      "continuity_started_at_utc": "2026-12-24T16:37:25Z",
+      "continuity_updated_at_utc": "2026-12-24T16:37:40Z",
+      "continuity_url": "https://github.com/rjmjr69/Nous/actions/runs/51626379734",
+      "earlier_same_head_runs": {
+        "docs": "51622516832",
+        "continuity": "51622516868"
+      },
+      "observed_at_utc": "2026-12-24T16:52:00Z"
+    },
+    "pr313_head": "defafa47c18d6aaf6de22df85cbeef13e9b6c428",
+    "pr313_runs": {
+      "docs_pr_rollup": {
+        "id": "51628493202",
+        "job": "159581652206",
+        "status": "success",
+        "started_at_utc": "2026-12-24T16:50:34Z",
+        "updated_at_utc": "2026-12-24T16:50:49Z"
+      },
+      "docs": {
+        "id": "51628506770",
+        "job": "159581704390",
+        "status": "success",
+        "started_at_utc": "2026-12-24T16:50:39Z",
+        "updated_at_utc": "2026-12-24T16:50:52Z"
+      },
+      "continuity": {
+        "id": "51628506761",
+        "job": "159581702933",
+        "status": "success",
+        "started_at_utc": "2026-12-24T16:50:39Z",
+        "updated_at_utc": "2026-12-24T16:50:53Z"
+      },
+      "android": {
+        "id": "51628507159",
+        "job": "159581705096",
+        "status": "in_progress",
+        "started_at_utc": "2026-12-24T16:50:39Z"
+      }
+    }
+  },
+  "prior_last_completed": {
+    "action": "Android Full/Lite CI completed successfully on PR #317 documentation-refresh head and PR #328 isolated privacy-test child; downloaded and hash-verified APK and CycloneDX evidence artifacts.",
+    "evidence": [
+      "PR #317 Android 51615680499, Docs 51615680599 and Continuity 51615680505 passed. APK artifact 17781024725 and supply-chain evidence 17780933289 inspected; releaseSigned=false.",
+      "PR #328 Android 51615600134, Docs 51615600127 and Continuity 51615600149 passed. APK artifact 17781296600 and supply-chain evidence 17781376453 inspected; releaseSigned=false.",
+      "PR #317 still lacks exact-head process-death/no-replay run and independent review.",
+      "PR #328 is test-only; production route-aware SMS privacy remains unverified."
+    ]
+  }
 }

@@ -1,3 +1,17 @@
+# Live verification checkpoint — 2026-12-24 16:52 UTC
+
+Main `8e5f8c990de392563c1bb99f6de516f4b7915c40`; PR #326 head `773a4fd09814613e75431d682b28c022689c583e` (`OPEN`, `MERGEABLE`, `BLOCKED`, `REVIEW_REQUIRED`, 0 submitted reviews, CodeRabbit `SKIPPED`). Exact-head Docs Hygiene `51626372752` (job `159574535110`) and Agent Continuity `51626379734` (job `159574561480`) both SUCCESS at 16:37 UTC; earlier same-head runs `51622516832` and `51622516868` also succeeded at 16:14 UTC. Master Directive remains branch-only until approved integration.
+
+Task A canonical record updates are prepared on dedicated child branch `docs/governance-records-773a4fd-20261224` and require fresh exact-head Docs/Continuity validation on the resulting SHA.
+
+Task B PR #313 advanced by safe fast-forward to `defafa47c18d6aaf6de22df85cbeef13e9b6c428`: added executable Bash fixture tests for the shipped symlink/non-regular-file publisher guards (17 local workflow-contract tests OK, 18 continuity unit tests OK, YAML/py_compile/docs-hygiene/continuity local checks OK). Hosted exact-head Docs `51628493202`/`51628506770` and Continuity `51628506761` SUCCESS; Android CI `51628507159` IN_PROGRESS. PR #313 remains draft with no independent security review; worker remains disabled.
+
+Dropbox Paper was not updated at 16:52 UTC; last verified re-read revisions remain 260/313/240/230. Build378 / 1.10.324 / versionCode 378 remains the last verified integrated mainline APK pair. Build380 Full / 1.10.326 / versionCode 380 remains protected on the owner's device.
+
+Priority order: fresh exact-head validation for the Task A record SHA and independent review/authorization for #326/#210; observe #313 Android CI and obtain independent security review; finish #328 process-death/review and #329 review; synchronize dependent app branches; get #317 process-death evidence; fix #283's nine Full failures; complete route-aware SMS privacy only after router/MainActivity reconciliation. No merge, release or device acceptance is claimed.
+
+---
+
 # Live verification checkpoint — 2026-12-24 16:14 UTC
 
 Main `8e5f8c990de392563c1bb99f6de516f4b7915c40`; governance PR #326 branch head `d88539bb5f6633ac687db0f7f222b48e464dd673`. Exact-head Docs Hygiene `51622274033` and Agent Continuity `51622274151` passed. PR #326 remains open and lacks independent approval; Master Directive is not yet on main.
