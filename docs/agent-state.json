@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T01:47:49.472Z",
+  "updated_at_utc": "2026-12-24T01:48:39.991Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1913,6 +1913,20 @@
         "snapshot_add": "51485249864 SUCCESS",
         "snapshot_cleanup": "51485316311 IN_PROGRESS"
       }
+    },
+    "policy_pr314": {
+      "head_sha": "6531777546190b8b63649105e907c2ae96f9f7d6",
+      "docs_hygiene": "51485478876 SUCCESS",
+      "agent_continuity": "51485478776 SUCCESS",
+      "state": "POLICY_VALIDATED_PR_OPEN"
+    },
+    "integration_parent_sync": {
+      "pr": 210,
+      "head_sha": "b981df741be7a544c9dcabe3ad1aa1430961b79e",
+      "recorded_base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+      "current_main_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
+      "behind_by": 4,
+      "required": "Reconcile four add/delete cleanup commits before mainline integration; rerun exact-head gates."
     }
   }
 }
