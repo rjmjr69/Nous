@@ -53,7 +53,7 @@
 **Validation:** Docs hygiene `51443723199` passed; Agent Continuity `51443723182` queued; Android Full/Lite `51443723203` running.
 
 ## Parser and attachment invariants
-- HTML input is bounded to 1 MiB; output including ellipsis is bounded to `maxChars`, including the one-character edge case.
+- HTML input is bounded to 1,048,576 Kotlin UTF-16 code units (not bytes); output including ellipsis is bounded to `maxChars`, including the one-character edge case.
 - Active script/style/noscript removal occurs while segmenting CDATA in one pass; CDATA payloads remain literal.
 - Raw-text close searches cache negative results per tag during monotonic scans; repeated unpaired self-closing active tags do not rescan the same suffix.
 - Metadata recognizes `name` and `property` independently and applies the same self-closing active-tag rule.
@@ -83,7 +83,7 @@
 - Removed the unused duplicate `findTagToken` / `stripElementContents` / `HtmlSanitizationResult` path after confirming it had no callers.
 - HTML attachment extraction now consumes `htmlToReadableTextWithStatus()`, propagates parser input/output truncation into `wasTruncated`, and emits a warning even when no readable prefix remains.
 - Output ellipsis now remains within the requested parser character cap.
-- Added parser regression coverage for mixed metadata identifiers, paired/unpaired self-closing active tags, repeated-tag scan bounds, output cap, and attachment-level 1 MiB truncation (including blank retained prefix).
+- Added parser regression coverage for mixed metadata identifiers, paired/unpaired self-closing active tags, repeated-tag scan bounds, output cap, and attachment-level default input-bound truncation (including blank retained prefix).
 
 ## Commits
 
@@ -115,7 +115,7 @@ The produced APKs are debug Build378/1.10.324 outputs, not Build380 and not owne
 
 # Current HTML/CDATA parser checkpoint — 2026-12-23
 
-**Parser PR #306:** branch `androidharness-evaluation`; the AndroidHarness prototype was reviewed and rejected as final because it failed the existing 8,000-script-block performance guard twice (`51207842967`, `51209070637`). Rather than continue speculative tweaks, the branch now selectively ports the reviewed parser implementation from stale PR #199, limited to `WebSearchHelper.kt` and `WebSearchHelperTest.kt`. PR #199 has 17 resolved review threads but is 136 commits behind current main, so it is not merged wholesale. The selective port adds context-aware scanning, segment-based CDATA preservation, malformed safe-prefix handling, 1 MiB input bounds, and 18 additional tests. See [ANDROIDHARNESS_PARSER_EVALUATION_2026-12-23.md](ANDROIDHARNESS_PARSER_EVALUATION_2026-12-23.md).
+**Parser PR #306:** branch `androidharness-evaluation`; the AndroidHarness prototype was reviewed and rejected as final because it failed the existing 8,000-script-block performance guard twice (`51207842967`, `51209070637`). Rather than continue speculative tweaks, the branch now selectively ports the reviewed parser implementation from stale PR #199, limited to `WebSearchHelper.kt` and `WebSearchHelperTest.kt`. PR #199 has 17 resolved review threads but is 136 commits behind current main, so it is not merged wholesale. The selective port adds context-aware scanning, segment-based CDATA preservation, malformed safe-prefix handling, 1,048,576 UTF-16 code-unit input bounds, and 18 additional tests. See [ANDROIDHARNESS_PARSER_EVALUATION_2026-12-23.md](ANDROIDHARNESS_PARSER_EVALUATION_2026-12-23.md).
 
 **Deliberately deferred:** PR #199's DocumentExtractor archive-expansion limits and ResearchWorkspace partial-preview UI are separate work and require reconciliation against current-main versions; no unrelated lifecycle/workflow changes are ported.
 
@@ -127,7 +127,7 @@ The produced APKs are debug Build378/1.10.324 outputs, not Build380 and not owne
 
 **AndroidHarness evaluation branch:** `androidharness-evaluation`, based on main `40a2357c6f42c8086fbd89515502a6fa19c1250c`. Agent commit `bab1a72` was reviewed and not accepted as-is because the inserted helper contained literal escaped line endings/quotes and no new regression tests. The helper was corrected in `1573117`; malformed, multiple, oversized, comment-contained and marker-collision tests were added in `a5d5c1e`. The full review is in [ANDROIDHARNESS_PARSER_EVALUATION_2026-12-23.md](ANDROIDHARNESS_PARSER_EVALUATION_2026-12-23.md).
 
-**Scope:** only `WebSearchHelper.kt` and its unit tests plus documentation. Input cap 1,048,576 characters (1 MiB); O(n) forward scan; literal CDATA; safe-prefix behavior for unclosed sections; no sentinel tokens are inserted into user text. No new dependencies or changes to Build380, Jarvis, model activation, security vault, GUI, signing or release.
+**Scope:** only `WebSearchHelper.kt` and its unit tests plus documentation. Input cap 1,048,576 Kotlin UTF-16 code units (not bytes); O(n) forward scan; literal CDATA; safe-prefix behavior for unclosed sections; no sentinel tokens are inserted into user text. No new dependencies or changes to Build380, Jarvis, model activation, security vault, GUI, signing or release.
 
 **Follow-up correction:** commit `0c553a18e3f4fdd55555f50ac7c95256901831e0` removes script/style/noscript while splitting CDATA in one pass, so literal active-content tokens inside CDATA are no longer stripped (intermediate `85eeed38d` regressed style/script edge cases and failed 6 tests). Added regression tests for tokens in CDATA, unclosed raw-text in CDATA followed by legitimate content, mixed comments/CDATA/active content, literal entities, and malformed safe-prefix. The independent review's High finding is addressed in source.
 
