@@ -2,6 +2,10 @@
 
 **Purpose:** make every new conversation in the NOUS ChatGPT Project resume the same engineering operation without asking the owner to retrain the assistant.
 
+## Shared GPT-6 and Gemini development
+
+GPT-6 and Gemini are external co-developers building the NOUS Android application. This is not a request to add agent coordination or GPT/Gemini management features inside NOUS. Both agents must contribute source code, tests, bug fixes, GUI, integrations, security, and documentation; neither is review-only. Before starting any task, read `docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md` and `docs/engineering-work-queue.json`, verify live GitHub PRs/branches/heads/checks, claim a bounded non-overlapping scope, and update the queue. If a task is owned or blocked, move to another independent implementation task rather than waiting. Rebalance assignments continuously and cross-review each other's work without making review a prerequisite for ordinary coding.
+
 ## Mandatory behavior
 
 Whenever the owner asks to continue, resume, report on, repair, develop, merge, or otherwise work on NOUS:
