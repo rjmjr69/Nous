@@ -2,7 +2,7 @@
 
 **PR #325:** [docs(governance): establish NOUS master directive and enforcement](https://github.com/rjmjr69/Nous/pull/325)  
 **Branch:** `docs/nous-master-directive-20261224`  
-**Exact head:** `77b9afb6915851c1ea3e95b4c35a658dc65281bb`  
+**Latest governance implementation SHA:** `32272aa7bc3b305bb15d72d23d0af5625e329e98` (subsequent state/handoff commits are recorded in the branch history).  
 **Stacked parent:** PR #320, branch `docs/external-agent-fleet-20261223`, base PR #210. #325 targets the #320 branch and is not yet on main.
 
 ## Milestone
@@ -20,11 +20,10 @@ Meaningful milestones must be reported as concise **Milestone / Meaning / Achiev
 - `docs/agent-cycles/2026-12-24-nous-master-directive.md`
 
 ## Validation and next action
-**Status:** Implemented on branch; review and exact-head CI remain pending. No merge or mainline activation is claimed.  
-1. Inspect the complete PR diff and resolve any mergeability issue against its parent branch.
-2. Run docs hygiene and continuity checks on the exact final head.
-3. Obtain required review and integrate in parent order only after PR #320's ancestry and status are reconciled.
-4. After integration, verify the directive and all enforcement references on the default branch.
+**Status:** Implemented on branch; GitHub currently reports the PR mergeable. No exact-head workflow runs were returned for the current SHA, so docs hygiene/continuity remain unverified. No merge or mainline activation is claimed.  
+1. Obtain exact-head docs hygiene and continuity checks through the parent integration path; no runs were observed for the current stacked PR head.
+2. Obtain required review and integrate in parent order only after PR #320's ancestry and status are reconciled.
+3. After integration, verify the directive and all enforcement references on the default branch.
 
 **Safety:** Documentation/governance only. Android source, Build380, signing, secrets, repository settings and release state are untouched.
 
