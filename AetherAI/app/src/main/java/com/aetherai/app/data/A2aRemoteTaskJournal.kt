@@ -64,6 +64,8 @@ class A2aRemoteTaskJournal(
         private const val MAX_ENCRYPTED_CHARS = 150_000
         private const val MAX_SUMMARY_CHARS = 240
         private const val MAX_TTL_MILLIS = 7L * 24L * 60L * 60L * 1000L
+        // All instances sharing the app journal preferences serialize complete transactions.
+        private val PROCESS_LOCK = Any()
 
         fun create(context: Context, ownerGate: OwnerDataAccessGate): A2aRemoteTaskJournal {
             val app = context.applicationContext
@@ -75,13 +77,13 @@ class A2aRemoteTaskJournal(
         }
     }
 
-    @Synchronized
-    fun createSubmission(
+        fun createSubmission(
         cardFingerprint: String,
         endpointOrigin: String,
         safeSummary: String,
         ttlMillis: Long = MAX_TTL_MILLIS
     ): A2aRemoteTaskJournalEntry {
+        synchronized(PROCESS_LOCK) {
         requireOwner()
         val now = clock()
         require(ttlMillis in 60_000L..MAX_TTL_MILLIS)
@@ -101,24 +103,26 @@ class A2aRemoteTaskJournal(
         val retained = readStored().filter { it.expiresAtMillis > now || it.state.requiresOwnerReviewOrControl() }
         check(write(retained + entry)) { "Could not persist the remote task submission checkpoint." }
         return entry
+    
+        }
     }
 
     /** Records the remote task identity only after a successful SendMessage response. */
-    @Synchronized
-    fun recordRemoteTask(
+        fun recordRemoteTask(
         localId: String,
         remoteTaskId: String,
         contextId: String?,
         state: A2aRemoteJournalState,
         safeSummary: String
     ): A2aRemoteTaskJournalEntry {
+        synchronized(PROCESS_LOCK) {
         requireOwner()
         require(state !in setOf(A2aRemoteJournalState.SUBMITTING, A2aRemoteJournalState.UNKNOWN_OUTCOME,
             A2aRemoteJournalState.INTERRUPTED_NEEDS_REVIEW))
-        val now = clock()
         val current = readStored()
         val previous = current.firstOrNull { it.localId == localId }
             ?: throw IllegalArgumentException("Remote task journal entry was not found.")
+        val now = maxOf(clock(), previous.updatedAtMillis)
         require(previous.state == A2aRemoteJournalState.SUBMITTING ||
             previous.state == A2aRemoteJournalState.SUBMITTED ||
             previous.state == A2aRemoteJournalState.WORKING ||
@@ -138,17 +142,20 @@ class A2aRemoteTaskJournal(
             "Could not persist the remote task state."
         }
         return updated
+    
+        }
     }
 
     /** Finalizes a task receipt after a previously approved request, even if owner UI locked meanwhile. */
-    @Synchronized
-    internal fun recordRemoteTaskAfterAuthorizedOperation(
+        internal fun recordRemoteTaskAfterAuthorizedOperation(
         localId: String,
         remoteTaskId: String,
         contextId: String?,
         state: A2aRemoteJournalState,
         safeSummary: String
-    ): A2aRemoteTaskJournalEntry = recordRemoteTaskInternal(localId, remoteTaskId, contextId, state, safeSummary)
+    ): A2aRemoteTaskJournalEntry = synchronized(PROCESS_LOCK) {
+        recordRemoteTaskInternal(localId, remoteTaskId, contextId, state, safeSummary)
+    }
 
     private fun recordRemoteTaskInternal(
         localId: String,
@@ -185,16 +192,17 @@ class A2aRemoteTaskJournal(
     }
 
     /** Explicitly records a timeout/connection loss where the remote send may have succeeded. */
-    @Synchronized
-    fun markUnknownOutcome(localId: String): A2aRemoteTaskJournalEntry {
+        fun markUnknownOutcome(localId: String): A2aRemoteTaskJournalEntry {
+        synchronized(PROCESS_LOCK) {
         requireOwner()
         return markUnknownOutcomeInternal(localId)
+    
+        }
     }
 
     /** Completes bookkeeping for an already-approved request if the owner locks during network I/O. */
-    @Synchronized
-    internal fun markUnknownOutcomeAfterAuthorizedOperation(localId: String): A2aRemoteTaskJournalEntry =
-        markUnknownOutcomeInternal(localId)
+        internal fun markUnknownOutcomeAfterAuthorizedOperation(localId: String): A2aRemoteTaskJournalEntry =
+        synchronized(PROCESS_LOCK) { markUnknownOutcomeInternal(localId) }
 
     private fun markUnknownOutcomeInternal(localId: String): A2aRemoteTaskJournalEntry {
         val current = readStored()
@@ -202,7 +210,7 @@ class A2aRemoteTaskJournal(
             ?: throw IllegalArgumentException("Remote task journal entry was not found.")
         require(previous.state == A2aRemoteJournalState.SUBMITTING ||
             previous.state == A2aRemoteJournalState.UNKNOWN_OUTCOME)
-        val now = clock()
+        val now = maxOf(clock(), previous.updatedAtMillis)
         val updated = previous.copy(
             state = A2aRemoteJournalState.UNKNOWN_OUTCOME,
             safeSummary = "The remote send outcome is unknown. Check the agent before retrying.",
@@ -216,8 +224,8 @@ class A2aRemoteTaskJournal(
     }
 
     /** Called on fresh-process recovery. It never retries or resumes a remote task. */
-    @Synchronized
-    fun recoverAfterProcessDeath(): List<A2aRemoteTaskJournalEntry> {
+        fun recoverAfterProcessDeath(): List<A2aRemoteTaskJournalEntry> {
+        synchronized(PROCESS_LOCK) {
         requireOwner()
         val now = clock()
         // Expiry removes only terminal history. Unresolved tasks retain their owner control path
@@ -237,29 +245,33 @@ class A2aRemoteTaskJournal(
                 } else {
                     "The app stopped during remote work. Check the existing remote task before continuing."
                 },
-                updatedAtMillis = now,
-                expiresAtMillis = now + MAX_TTL_MILLIS
+                updatedAtMillis = maxOf(now, entry.updatedAtMillis),
+                expiresAtMillis = maxOf(now, entry.updatedAtMillis) + MAX_TTL_MILLIS
             ) else entry
         }
         if (recovered != retained) {
             check(write(recovered)) { "Could not persist remote task recovery state." }
         }
         return recovered
+    
+        }
     }
 
-    @Synchronized
-    fun list(): List<A2aRemoteTaskJournalEntry> {
+        fun list(): List<A2aRemoteTaskJournalEntry> {
+        synchronized(PROCESS_LOCK) {
         requireOwner()
         return readStored().filter { it.expiresAtMillis > clock() || it.state.requiresOwnerReviewOrControl() }
             .sortedByDescending { it.updatedAtMillis }
+    
+        }
     }
 
     /**
      * Removes only a no-ID unresolved send after the owner explicitly reviews the warning.
      * This is local journal cleanup only; it never contacts the agent or cancels remote work.
      */
-    @Synchronized
-    fun dismissUnknownOutcomeAfterOwnerReview(localId: String): Boolean {
+        fun dismissUnknownOutcomeAfterOwnerReview(localId: String): Boolean {
+        synchronized(PROCESS_LOCK) {
         requireOwner()
         require(localId.length in 1..64)
         val current = readStored()
@@ -272,13 +284,17 @@ class A2aRemoteTaskJournal(
                 )
         ) { "Only an unresolved remote send without a task ID can be dismissed after owner review." }
         return write(current.filterNot { it.localId == localId })
+    
+        }
     }
 
-    @Synchronized
-    fun delete(localId: String): Boolean {
+        fun delete(localId: String): Boolean {
+        synchronized(PROCESS_LOCK) {
         requireOwner()
         require(localId.length in 1..64)
         return write(readStored().filterNot { it.localId == localId })
+    
+        }
     }
 
     private fun requireOwner() {
@@ -297,7 +313,6 @@ class A2aRemoteTaskJournal(
         require(entry.contextId == null || entry.contextId.length in 1..256)
         require(entry.safeSummary.length <= MAX_SUMMARY_CHARS)
         require(entry.createdAtMillis > 0 && entry.updatedAtMillis >= entry.createdAtMillis)
-        require(entry.updatedAtMillis <= clock() + 60_000L)
         require(entry.expiresAtMillis > entry.updatedAtMillis &&
             entry.expiresAtMillis - entry.updatedAtMillis <= MAX_TTL_MILLIS)
     }
@@ -359,15 +374,14 @@ class A2aRemoteTaskJournal(
 /** Ensures process-death classification runs once per app process, not on every journal read. */
 class A2aRemoteTaskRecoveryGuard {
     private val completed = AtomicBoolean(false)
+    private val recoveryLock = Any()
 
-    fun recoverOnce(journal: A2aRemoteTaskJournal): List<A2aRemoteTaskJournalEntry> {
-        if (!completed.compareAndSet(false, true)) return journal.list()
-        return try {
-            journal.recoverAfterProcessDeath()
-        } catch (failure: Exception) {
-            completed.set(false)
-            throw failure
-        }
+    fun recoverOnce(journal: A2aRemoteTaskJournal): List<A2aRemoteTaskJournalEntry> = synchronized(recoveryLock) {
+        if (completed.get()) return@synchronized journal.list()
+        // Publish completion only after durable recovery succeeds. Concurrent callers wait here.
+        val recovered = journal.recoverAfterProcessDeath()
+        completed.set(true)
+        recovered
     }
 }
 
