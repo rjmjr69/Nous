@@ -6435,8 +6435,11 @@ private fun NousApp(
                             onClick = {
                                 showPhoneShortcuts = false
                                 runCatching {
-                                    context.cacheDir.listFiles { f -> f.name.startsWith("nous_capture_") || f.name.startsWith("aether_capture_") }?.forEach { it.delete() }
-                                    val file = File(context.cacheDir, "nous_capture_${System.currentTimeMillis()}.jpg")
+                                    val captureDir = File(context.cacheDir, "camera").apply {
+                                        if (!exists()) check(mkdirs()) { "Could not create camera cache directory." }
+                                    }
+                                    captureDir.listFiles { f -> f.name.startsWith("nous_capture_") || f.name.startsWith("aether_capture_") }?.forEach { it.delete() }
+                                    val file = File(captureDir, "nous_capture_${System.currentTimeMillis()}.jpg")
                                     val generatedUri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
                                     cameraUri = generatedUri
                                     cameraPrefs.edit().putString("pending_camera_uri", generatedUri.toString()).apply()
