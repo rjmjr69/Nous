@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T02:25:51Z",
+  "updated_at_utc": "2026-12-24T02:31:10Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -23,7 +23,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "40a2357c6f42c8086c9c8392bc7f5205c3eccd35",
+    "latest_observed_main_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -4107,22 +4107,23 @@
       "setup_report": "docs/EXTERNAL_CODING_AGENT_FLEET_RESEARCH_2026-12-23.md"
     },
     "parent_pr210": {
-      "head": "bf58ac5eff380c2da5412e2352d3ba150400f8b5",
-      "base_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
-      "ahead": 664,
-      "behind": 0,
+      "head": "21bc8767218881974f54a7e0cded1f83f88cdfd3",
+      "base": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
       "mergeable": true,
-      "review_threads_total": 23,
-      "review_threads_resolved": 23,
-      "review_threads_unresolved": 0,
-      "approved_reviews": 0,
-      "checks": {
-        "android": "51487721644 IN_PROGRESS",
-        "process_death": "51487721660 IN_PROGRESS",
-        "docs": "51487721657 SUCCESS",
-        "continuity": "51487721714 SUCCESS",
-        "release": "51487721641 SUCCESS"
-      }
+      "review_threads": {
+        "total": 23,
+        "resolved": 23,
+        "unresolved": 0
+      },
+      "approval": "NO_APPROVED_REVIEW",
+      "runs": {
+        "android": "51492432039 IN_PROGRESS",
+        "process_death": "51492432020 IN_PROGRESS",
+        "docs": "51492432062 SUCCESS",
+        "continuity": "51492432050 SUCCESS",
+        "release_validation": "51492431892 SUCCESS"
+      },
+      "next": "Wait for exact-head Android/process-death. Owner review/approval required before main merge."
     },
     "child_prs": {
       "310": {
@@ -4268,6 +4269,68 @@
       "app_base_url_matches_official": true,
       "device_auth_endpoints_publicly_documented": false,
       "next_action": "Capture sanitized HTTP status/error from device flow on a test build; never log codes/tokens."
+    },
+    "current_application_prs": {
+      "pr316": {
+        "head": "248ae6b92b61c06977d8526e1d54b5d292765715",
+        "android": "51492192301 IN_PROGRESS",
+        "process_death": "51492192481 IN_PROGRESS",
+        "docs": "51492192220 SUCCESS",
+        "continuity": "51492192457 SUCCESS"
+      },
+      "pr317": {
+        "head": "65ee39f4c9bb3e16374e7ca44bfecd7ff3aa4d54",
+        "android": "51492375430 IN_PROGRESS",
+        "docs": "51492375318 SUCCESS",
+        "continuity": "51492375289 SUCCESS",
+        "version": "1.10.342",
+        "build": 396
+      },
+      "pr318": {
+        "head": "6b9d564cf403e9e123ae4c6c2c48023fc29ee15d",
+        "android": "51492247136 IN_PROGRESS",
+        "process_death": "51492247084 IN_PROGRESS",
+        "docs": "51492247222 SUCCESS",
+        "continuity": "51492247363 SUCCESS"
+      },
+      "pr320": {
+        "head": "818aa793e8fb95dc2864e19b9b5fa7c802ae00e6",
+        "docs": "51491441375 SUCCESS",
+        "continuity": "51491441371 SUCCESS"
+      }
+    },
+    "code_review": {
+      "coderabbit": "Free review quota/rate limit reached; independent review comments requested but not yet returned.",
+      "copilot": "@copilot comments did not invoke a worker; no Copilot-authored commit observed.",
+      "next": "Retry automated review when free quota resets or use FreeAI MCP pilot after owner token setup."
+    },
+    "latest_build": {
+      "build395": {
+        "version": "1.10.341",
+        "code": 395,
+        "artifact": 17728389570,
+        "status": "CI_SUCCESS_DEBUG_TEST_ONLY_SUPERSEDED",
+        "release_signed": false,
+        "full_sha256": "b7e37606d2ba714af30df0718b47691717ba7674dec5ede363885683244c6f25",
+        "lite_sha256": "b8a34c2694eff8d421031fce2aa2da8b468b974e7fc9d21e602106bdb66ea833"
+      },
+      "build396": {
+        "version": "1.10.342",
+        "code": 396,
+        "pr": 317,
+        "head": "65ee39f4c9bb3e16374e7ca44bfecd7ff3aa4d54",
+        "status": "EXACT_HEAD_CI_IN_PROGRESS"
+      }
+    },
+    "owner_setup_pending": [
+      "Create GitHub Project V2 NOUS Engineering Agent Fleet",
+      "Start Gemini CLI in Cloud Shell and claim PR #306 parser task",
+      "Optionally create FreeAI API token privately and connect freeai-mcp@0.1.0 to Gemini CLI",
+      "Optionally test Copilot CLI only if Copilot Free credits exist and $0 budget/Stop usage is set"
+    ],
+    "merged_owner_fallback_tests": {
+      "pr": 321,
+      "merge_commit": "21bc8767218881974f54a7e0cded1f83f88cdfd3"
     }
   }
 }

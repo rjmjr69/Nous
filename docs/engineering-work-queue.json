@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T02:25:51Z",
+  "updated_at_utc": "2026-12-24T02:31:10Z",
   "repository": "rjmjr69/Nous",
   "purpose": "Canonical coordination ledger for external coding agents developing the NOUS Android project. GPT-6 and Gemini are co-developers; this is not an in-app NOUS feature.",
   "policy": "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
@@ -35,18 +35,13 @@
       ],
       "next_action": "Wait for parent #210 exact-head Android/process-death and independent review; Project V2 creation remains owner UI action.",
       "evidence": [
-        "PR #319 exact head a5f4b4640ccc274c01ef75f6421871d794c03066: Docs hygiene 51486368935 SUCCESS; Agent Continuity 51486368931 SUCCESS.",
-        "This ledger checkpoint will create a new documentation head; validate that new head before treating the PR as fully validated.",
-        "Added docs/EXTERNAL_CODING_AGENT_FLEET_RESEARCH_2026-12-23.md; this checkpoint follows parent c344c59701a5e7d49daf56f1d2ed7bea5a76670c and requires fresh Docs hygiene/Agent Continuity on its resulting head.",
-        "Policy/research/queue now ported onto current PR #210 branch so the updated AGENTS, handoff and agent-state do not overwrite newer integration records on main.",
-        "PR #320 created as child of #210; exact head 94b885f948ec11c960876b635980720f37bf593b; Docs run 51488330979 QUEUED; Agent Continuity 51488330896 QUEUED.",
-        "Exact-head validation on 58d11fd2abd7a801117fd1c68b5be20ef16a4db5: Docs hygiene 51488451278 SUCCESS; Agent Continuity 51488451250 SUCCESS.",
-        "PR #320 exact head 43fd94df97717dde83f85cace17cda2e6aae53b7: Docs hygiene 51488573798 SUCCESS; Agent Continuity 51488573854 SUCCESS."
+        "Docs hygiene 51491441375 SUCCESS",
+        "Agent Continuity 51491441371 SUCCESS"
       ],
       "pr": 320,
       "base_pr": 210,
       "base_sha": "bf58ac5eff380c2da5412e2352d3ba150400f8b5",
-      "head_sha": "43fd94df97717dde83f85cace17cda2e6aae53b7",
+      "head_sha": "818aa793e8fb95dc2864e19b9b5fa7c802ae00e6",
       "last_observed_head_sha": "94b885f948ec11c960876b635980720f37bf593b",
       "last_validated_head_sha": "43fd94df97717dde83f85cace17cda2e6aae53b7",
       "validation": {
@@ -61,11 +56,21 @@
       "agent": "Gemini/other existing PR owner - verify live",
       "pr": 210,
       "branch": "feature/unified-capability-catalog-20261216",
-      "status": "EXISTING_ACTIVE_PR",
+      "status": "PARENT_CI_RUNNING_AFTER_TEST_MERGE",
       "scope": [
         "Existing PR #210 changed files only"
       ],
-      "next_action": "Inspect latest head, exact checks and review state before assigning overlapping source work."
+      "next_action": "Inspect latest head, exact checks and review state before assigning overlapping source work.",
+      "head_sha": "21bc8767218881974f54a7e0cded1f83f88cdfd3",
+      "evidence": [
+        "PR #321 merged at 21bc8767218881974f54a7e0cded1f83f88cdfd3",
+        "Android CI 51492432039 IN_PROGRESS",
+        "Process-death 51492432020 IN_PROGRESS",
+        "Docs 51492432062 SUCCESS",
+        "Continuity 51492432050 SUCCESS",
+        "Release validation 51492431892 SUCCESS",
+        "All 23 review threads resolved; no APPROVED review; do not merge to main without owner approval"
+      ]
     },
     {
       "id": "app-active-283",
@@ -73,11 +78,16 @@
       "agent": "Existing PR owner - verify live",
       "pr": 283,
       "branch": "feature/jarvis-connected-agent-ui-20261221",
-      "status": "EXISTING_ACTIVE_PR_WITH_RECORDED_TEST_FAILURES",
+      "status": "ACTIVE_OTHER_AGENT_SCOPE_DO_NOT_DUPLICATE",
       "scope": [
         "Existing PR #283 changed files only until reconciled"
       ],
-      "next_action": "Reconcile with #210 parent, diagnose recorded exact-head test failures and avoid duplicating its changes."
+      "next_action": "Reconcile with #210 parent, diagnose recorded exact-head test failures and avoid duplicating its changes.",
+      "evidence": [
+        "Open PR #283 owns A2A/connected-agent UI and overlaps MainActivity/GeminiNanoProvider/agent workspace files",
+        "Base was recorded at older #210 head; reconcile after current child PRs integrate",
+        "Do not assign Gemini/GPT-6 to overlapping files without coordinating with its owner"
+      ]
     },
     {
       "id": "app-active-310",
@@ -85,11 +95,17 @@
       "agent": "Existing PR owner - verify live",
       "pr": 310,
       "branch": "fix/sms-owner-safe-dispatch-20261223",
-      "status": "EXISTING_ACTIVE_PR",
+      "status": "BUILD395_CI_SUCCESS_BUILD396_CHILD_PENDING",
       "scope": [
         "Existing PR #310 changed files only"
       ],
-      "next_action": "Verify parent synchronization and exact-head checks; do not duplicate SMS work."
+      "next_action": "Verify parent synchronization and exact-head checks; do not duplicate SMS work.",
+      "head_sha": "4a803cf1bdcb2651cacb5bb100fa7385678e6d35",
+      "evidence": [
+        "Build395 Full/Lite run 51487764147 SUCCESS; process-death 51487764193 SUCCESS; Docs 51487764230 SUCCESS",
+        "Artifact 17728389570 is DEBUG_TEST_ONLY, releaseSigned=false; superseded by Build396 child PR #317",
+        "Build396 must pass exact-head before merging #317 into #310, then rerun #310 before integration to #210"
+      ]
     },
     {
       "id": "automation-312",
@@ -97,16 +113,14 @@
       "agent": "Gemini implementation; GPT-6 contributes independent app code and hardening",
       "pr": 312,
       "branch": "automation/gemini-background-worker-20261223",
-      "status": "CI_PASSED_NOT_ENABLED_ON_MAIN_NO_GEMINI_CYCLE_OBSERVED",
+      "status": "OPEN_NOT_ENABLED_ON_MAIN_NO_GEMINI_CYCLE_OBSERVED",
       "scope": [
         "CI workflow and worker documentation"
       ],
       "next_action": "Reconcile worker with current main, obtain independent security review, confirm key and billing state, then owner-approved enablement.",
       "evidence": [
-        "PR #312 head bd4b8753257fb914644617264e3f02c78c9b3d4b: Android CI 51480869492 SUCCESS; Docs 51480869471 SUCCESS; Agent Continuity 51480869484 SUCCESS.",
-        "These are PR validation runs, not an autonomous Gemini worker execution. The worker workflow path is absent from main.",
-        "Branch is 60 commits ahead and 4 behind main; PR remains Draft.",
-        "GEMINI_API_KEY presence and Google billing state are UNVERIFIED; no secret values were accessed."
+        "PR #312 is open/unmerged; workflow is not enabled on default branch",
+        "GEMINI_API_KEY secret existence is unverified; no worker run or Gemini-authored commit observed"
       ]
     },
     {
@@ -115,7 +129,7 @@
       "agent": "GPT-6",
       "pr": 313,
       "branch": "security/gemini-publisher-filetype-guard-20261224",
-      "status": "DRAFT_PUBLISHER_GUARD_DOCS_ONLY_CI",
+      "status": "OPEN_DRAFT_PUBLISHER_FILETYPE_GUARD",
       "scope": [
         ".github/workflows/nous-autonomous-engineering.yml",
         "ci/test_nous_autonomous_engineering_workflow.py",
@@ -123,7 +137,7 @@
       ],
       "next_action": "Security-review publisher file-type guard and validate stacked branch before integrating with #312.",
       "evidence": [
-        "PR #313 head 9bc01556cd2586dabf539f3c4e333399f1efe1c5: Docs hygiene 51482934737 SUCCESS; no exact-head Android CI or independent review observed."
+        "Child of #312; symlink/non-regular changed path guard; docs hygiene passed earlier; exact-head Android validation not established"
       ]
     },
     {
@@ -134,14 +148,14 @@
       "branch": "fix/freeai-auth-attempt-generation-build395-20261224",
       "base_pr": 210,
       "base_sha": "bf58ac5eff380c2da5412e2352d3ba150400f8b5",
-      "head_sha": "3c19c34fe63a68447ed08d3a04cac05502b3e5ed",
+      "head_sha": "248ae6b92b61c06977d8526e1d54b5d292765715",
       "scope": [
         "AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt",
         "AetherAI/app/src/main/java/com/aetherai/app/data/AuthorizationAttemptGeneration.kt",
         "AetherAI/app/src/test/java/com/aetherai/app/data/AuthorizationAttemptGenerationTest.kt",
         "docs/agent-cycles/2026-12-24-freeai-attempt-generation.md"
       ],
-      "status": "IN_PROGRESS_ANDROID_AND_PROCESS_DEATH",
+      "status": "IN_PROGRESS_EXACT_HEAD_VALIDATION",
       "acceptance": [
         "Generation IDs invalidate prior attempts on replacement, cancellation and surface disposal",
         "Stale attempts cannot publish credentials or mutate UI/job state",
@@ -149,15 +163,11 @@
         "Exact-head Full/Lite CI and independent review pass"
       ],
       "evidence": [
-        "PR https://github.com/rjmjr69/Nous/pull/316",
-        "Exact source/test/doc head 798f9fb1d34950831a7cdf9d4e1c02c37df24a80",
-        "Docs hygiene 51484740268 passed; Agent Continuity 51484740208 passed; Android CI 51484740193 and process-death 51484740197 in progress.",
-        "Superseded stacked PR #315 was closed without deleting its branch; #316 is the correct integration-parent child.",
-        "Current exact-head workflow status: Android CI 51484740193 IN_PROGRESS; process-death 51484740197 IN_PROGRESS; Docs 51484740268 SUCCESS; Continuity 51484740208 SUCCESS.",
-        "Process-death run 51484740197 SUCCESS; Docs 51484740268 SUCCESS; Continuity 51484740208 SUCCESS; Android CI 51484740193 still IN_PROGRESS.",
-        "Latest check: Android CI 51484740193 IN_PROGRESS; process-death 51484740197 SUCCESS; Docs 51484740268 SUCCESS; Continuity 51484740208 SUCCESS.",
-        "Parent synchronized. New head 3c19c34fe63a68447ed08d3a04cac05502b3e5ed; Android CI 51487774437 IN_PROGRESS; process-death 51487774373 IN_PROGRESS; Docs 51487774356 SUCCESS; Continuity 51487774381 SUCCESS.",
-        "Current exact head checks: Android 51487774437 IN_PROGRESS; process-death 51487774373 IN_PROGRESS; Docs 51487774356 SUCCESS; Continuity 51487774381 SUCCESS."
+        "Android CI 51492192301 IN_PROGRESS",
+        "Process-death 51492192481 IN_PROGRESS",
+        "Docs 51492192220 SUCCESS",
+        "Continuity 51492192457 SUCCESS",
+        "Date/path corrected to local date 2026-12-23"
       ],
       "next_action": "Inspect Android Full/Lite and process-death results; repair failures and obtain independent review."
     },
@@ -175,8 +185,8 @@
       ],
       "status": "ASSIGNED_NOT_STARTED_VERIFIED",
       "evidence": [
-        "PR #306 branch androidharness-evaluation head 6be344973010ea078d5271c906612eaff288ccfb; latest 12 commits by rjmjr69; no Gemini claim/commit observed.",
-        "Exact-head Android CI 51476987569 FAILED: unresolved MAX_HTML_INPUT_CHARS in WebSearchHelper.kt:555; Docs 51476987628 and Continuity 51476987566 SUCCESS."
+        "No Gemini-authored commit observed",
+        "PR #306 assignment comment is present; current task remains parser constant and regression tests"
       ],
       "collision_boundary": [
         "Do not edit MainActivity.kt or provider authorization work in PR #316.",
@@ -197,7 +207,7 @@
       "agent": "GPT-6",
       "pr": 317,
       "branch": "fix/sms-recipient-valid-fallback-20261224",
-      "head_sha": "91b622fbe60cc2c988aa2fb42245d0de3192550b",
+      "head_sha": "65ee39f4c9bb3e16374e7ca44bfecd7ff3aa4d54",
       "base_pr": 310,
       "base_sha": "4a803cf1bdcb2651cacb5bb100fa7385678e6d35",
       "scope": [
@@ -205,7 +215,7 @@
         "AetherAI/app/src/test/java/com/aetherai/app/data/SmsActionDispatcherTest.kt",
         "docs/agent-cycles/2026-12-24-sms-recipient-fallback.md"
       ],
-      "status": "IN_PROGRESS_ANDROID_CI",
+      "status": "BUILD396_EXACT_HEAD_ANDROID_VALIDATION_RUNNING",
       "acceptance": [
         "First valid normalized candidate wins in order notification sender, inbox address, explicit target",
         "Display-name sender such as Mom does not mask valid inbox number",
@@ -213,13 +223,10 @@
         "Exact-head Android Full/Lite, process-death, Docs and Continuity pass"
       ],
       "evidence": [
-        "PR https://github.com/rjmjr69/Nous/pull/317",
-        "Owner-required defect was documented in PR #310; branch and changed files were inspected before implementation.",
-        "Current exact-head workflow status: Android CI 51485047985 IN_PROGRESS; Docs 51485047969 SUCCESS; Continuity 51485047938 SUCCESS. Process-death workflow path filter does not select this bounded SMS recipient-policy/test change.",
-        "Docs 51485047969 SUCCESS; Continuity 51485047938 SUCCESS; Android CI 51485047985 still IN_PROGRESS. Process-death workflow not selected by path filter.",
-        "Latest check: Android CI 51485047985 IN_PROGRESS; Docs 51485047969 SUCCESS; Continuity 51485047938 SUCCESS; process-death not selected by path filter.",
-        "Parent #310 synchronized. New head 91b622fbe60cc2c988aa2fb42245d0de3192550b; Docs 51487814701 SUCCESS; Continuity 51487814814 IN_PROGRESS; Android CI not yet observed on this merge-only head.",
-        "Current exact head checks: Android 51487814836 IN_PROGRESS; Docs 51487814701 SUCCESS; Continuity 51487814814 SUCCESS."
+        "Build396 versionName 1.10.342, versionCode 396",
+        "AetherAI/BUILD396_CHANGELOG.md dated 2026-12-23",
+        "CI acceptance contract updated from Build395 to Build396 after run 51492077044 failed on stale hard-coded version assertion",
+        "Android CI 51492375430 IN_PROGRESS; Docs 51492375318 SUCCESS; Continuity 51492375289 SUCCESS"
       ],
       "next_action": "Inspect exact-head workflows; resolve any failures and obtain independent review."
     },
@@ -229,7 +236,7 @@
       "agent": "GPT-6",
       "pr": 318,
       "branch": "fix/pollinations-vault-readback-20261224",
-      "head_sha": "0a94eae3815689e72ef7ab473fec9d315cd09336",
+      "head_sha": "6b9d564cf403e9e123ae4c6c2c48023fc29ee15d",
       "base_pr": 210,
       "base_sha": "bf58ac5eff380c2da5412e2352d3ba150400f8b5",
       "scope": [
@@ -237,7 +244,7 @@
         "AetherAI/app/src/test/java/com/aetherai/app/SecureKeyVaultProviderKeyMapsMatchTest.kt",
         "docs/agent-cycles/2026-12-24-pollinations-vault-readback.md"
       ],
-      "status": "IN_PROGRESS_ANDROID_AND_PROCESS_DEATH",
+      "status": "IN_PROGRESS_EXACT_HEAD_VALIDATION",
       "acceptance": [
         "Issued Quest-only key is saved through SecureKeyVault",
         "Encrypted read-back matches expected provider key before UI reports connected",
@@ -246,77 +253,13 @@
         "Exact-head Full/Lite and required workflow checks pass"
       ],
       "evidence": [
-        "PR https://github.com/rjmjr69/Nous/pull/318",
-        "Only Pollinations settings block changed in MainActivity; separate from FreeAI block in #316",
-        "Two support files accidentally created on main were deleted immediately and recreated on this branch; current main tree confirmed absent.",
-        "Current exact-head workflow status: Android CI 51485333139 IN_PROGRESS; process-death 51485333135 IN_PROGRESS; Docs 51485333134 SUCCESS; Continuity 51485333233 SUCCESS.",
-        "After adding a vault-readability preflight/merge to avoid overwriting unrelated credentials, latest exact head is b328692b6f2d2af43ebea2a6f6f175cc91180b32. New-head Android CI 51486185254 and process-death 51486185257 are pending; Docs 51486185290 and Continuity 51486185276 are queued.",
-        "Latest exact-head Docs 51486185290 SUCCESS; Continuity 51486185276 SUCCESS; Android CI 51486185254 and process-death 51486185257 still IN_PROGRESS.",
-        "Latest exact head b328692b6f2d2af43ebea2a6f6f175cc91180b32: Android CI 51486185254 IN_PROGRESS; process-death 51486185257 IN_PROGRESS; Docs 51486185290 SUCCESS; Continuity 51486185276 SUCCESS.",
-        "Parent synchronized. New head 0a94eae3815689e72ef7ab473fec9d315cd09336; Android CI 51487789314 QUEUED; process-death 51487789288 IN_PROGRESS; Docs 51487789245 SUCCESS; Continuity 51487789215 SUCCESS.",
-        "Current exact head checks: Android 51487789314 IN_PROGRESS; process-death 51487789288 IN_PROGRESS; Docs 51487789245 SUCCESS; Continuity 51487789215 SUCCESS."
+        "Android CI 51492247136 IN_PROGRESS",
+        "Process-death 51492247084 IN_PROGRESS",
+        "Docs 51492247222 SUCCESS",
+        "Continuity 51492247363 SUCCESS",
+        "Date/path corrected to local date 2026-12-23"
       ],
       "next_action": "Wait for latest exact-head Full/Lite, process-death, Docs and Continuity results; repair failures."
-    },
-    {
-      "id": "agent-fleet-research-001",
-      "objective": "Research and recommend free external coding-agent fleet, execution hosts and GitHub Projects board",
-      "agent": "GPT-6",
-      "status": "RESEARCH_COMPLETE",
-      "scope": [
-        "docs/EXTERNAL_CODING_AGENT_FLEET_RESEARCH_2026-12-23.md"
-      ],
-      "acceptance": [
-        "Official documentation reviewed",
-        "GitHub/community prior art reviewed",
-        "Free quotas and limits recorded",
-        "Gemini live activity checked against commits and runs",
-        "Project V2 setup plan documented"
-      ],
-      "evidence": [
-        "Research report committed in PR #319",
-        "Gemini PR #306 no claim/commit observed; PR #312 worker not enabled on main"
-      ],
-      "next_action": "Use documented Cloud Shell pilot to obtain a real Gemini code commit and create Project V2 from GitHub UI."
-    },
-    {
-      "id": "agent-fleet-project-001",
-      "objective": "Create NOUS Engineering Agent Fleet GitHub Project V2 board and connect repository issues/PRs",
-      "agent": "Owner + GPT-6 setup support",
-      "status": "OWNER_UI_CREATION_PENDING",
-      "scope": [
-        "GitHub Project V2 named NOUS Engineering Agent Fleet",
-        "Ready queue, agent lanes, CI/integration and roadmap views",
-        "Auto-add repository items labelled agent-ready"
-      ],
-      "acceptance": [
-        "Project V2 created and linked to rjmjr69/Nous",
-        "Agent, Status, Priority, Workstream, Branch, PR, Head SHA and Last verified fields configured",
-        "Auto-add filter is:issue,pr label:agent-ready enabled"
-      ],
-      "evidence": [
-        "Phone-friendly steps and field design in docs/EXTERNAL_CODING_AGENT_FLEET_RESEARCH_2026-12-23.md"
-      ],
-      "next_action": "Owner creates Project V2 from GitHub Projects UI; then add its URL/number to this ledger."
-    },
-    {
-      "id": "agent-gemini-cloudshell-001",
-      "objective": "Run Gemini CLI as an active NOUS application co-developer using Google-account OAuth in Cloud Shell",
-      "agent": "Gemini CLI",
-      "status": "OWNER_SETUP_PENDING",
-      "scope": [
-        "Existing parser fix assignment on PR #306 only until completion or handoff"
-      ],
-      "acceptance": [
-        "Gemini claims task in its own session",
-        "Gemini-authored commit appears on a dedicated branch",
-        "Exact-head Full/Lite CI, Docs and Continuity pass",
-        "PR/commit and run IDs recorded"
-      ],
-      "evidence": [
-        "Cloud Shell OAuth setup steps in docs/EXTERNAL_CODING_AGENT_FLEET_RESEARCH_2026-12-23.md"
-      ],
-      "next_action": "Owner opens Cloud Shell, signs into Gemini CLI and GitHub CLI, then launches bounded parser task. Do not call agent active until commit observed."
     },
     {
       "id": "agent-fleet-research-001",
@@ -388,7 +331,7 @@
         "AetherAI/app/src/test/java/com/aetherai/app/data/ProviderStartupSelectionPolicyTest.kt",
         "docs/agent-cycles/2026-12-23-owner-fallback-policy-test.md"
       ],
-      "status": "IN_PROGRESS_ANDROID_CI",
+      "status": "MERGED_INTO_PR210",
       "acceptance": [
         "Explicit owner opt-out remains false when recovery default is true",
         "Explicit owner opt-in remains true when default is false",
@@ -396,9 +339,7 @@
         "Exact-head Full/Lite CI and Docs/Continuity pass"
       ],
       "evidence": [
-        "PR #321 https://github.com/rjmjr69/Nous/pull/321",
-        "Android CI 51488897416 IN_PROGRESS; Docs 51488897394 SUCCESS; Continuity 51488897421 SUCCESS",
-        "Production OwnerFallbackPolicy implementation already present in parent #210; PR adds missing tests only."
+        "Merged in commit 21bc8767218881974f54a7e0cded1f83f88cdfd3"
       ],
       "next_action": "Inspect Android CI result and request independent review if green."
     }
@@ -683,6 +624,113 @@
       ],
       "public_documentation": "Not found in current public API quickstart/integration docs; official docs say CLI handles browser login but do not publish these endpoint details.",
       "conclusion": "Do not assume base URL is wrong; gather sanitized HTTP status/error diagnostics. Never log device_code/access_token."
+    },
+    "parent_pr210": {
+      "head": "21bc8767218881974f54a7e0cded1f83f88cdfd3",
+      "base": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
+      "mergeable": true,
+      "review_threads": {
+        "total": 23,
+        "resolved": 23,
+        "unresolved": 0
+      },
+      "approval": "NO_APPROVED_REVIEW",
+      "runs": {
+        "android": "51492432039 IN_PROGRESS",
+        "process_death": "51492432020 IN_PROGRESS",
+        "docs": "51492432062 SUCCESS",
+        "continuity": "51492432050 SUCCESS",
+        "release_validation": "51492431892 SUCCESS"
+      },
+      "next": "Wait for exact-head Android/process-death. Owner review/approval required before main merge."
+    },
+    "current_application_prs": {
+      "pr316": {
+        "head": "248ae6b92b61c06977d8526e1d54b5d292765715",
+        "android": "51492192301 IN_PROGRESS",
+        "process_death": "51492192481 IN_PROGRESS",
+        "docs": "51492192220 SUCCESS",
+        "continuity": "51492192457 SUCCESS"
+      },
+      "pr317": {
+        "head": "65ee39f4c9bb3e16374e7ca44bfecd7ff3aa4d54",
+        "android": "51492375430 IN_PROGRESS",
+        "docs": "51492375318 SUCCESS",
+        "continuity": "51492375289 SUCCESS",
+        "version": "1.10.342",
+        "build": 396
+      },
+      "pr318": {
+        "head": "6b9d564cf403e9e123ae4c6c2c48023fc29ee15d",
+        "android": "51492247136 IN_PROGRESS",
+        "process_death": "51492247084 IN_PROGRESS",
+        "docs": "51492247222 SUCCESS",
+        "continuity": "51492247363 SUCCESS"
+      },
+      "pr320": {
+        "head": "818aa793e8fb95dc2864e19b9b5fa7c802ae00e6",
+        "docs": "51491441375 SUCCESS",
+        "continuity": "51491441371 SUCCESS"
+      }
+    },
+    "code_review": {
+      "coderabbit": "Free review quota/rate limit reached; independent review comments requested but not yet returned.",
+      "copilot": "@copilot comments did not invoke a worker; no Copilot-authored commit observed.",
+      "next": "Retry automated review when free quota resets or use FreeAI MCP pilot after owner token setup."
+    },
+    "owner_setup_pending": [
+      "Create GitHub Project V2 NOUS Engineering Agent Fleet",
+      "Start Gemini CLI in Cloud Shell and claim PR #306 parser task",
+      "Optionally create FreeAI API token privately and connect freeai-mcp@0.1.0 to Gemini CLI",
+      "Optionally test Copilot CLI only if Copilot Free credits exist and $0 budget/Stop usage is set"
+    ],
+    "existing_open_workstreams": [
+      {
+        "pr": 283,
+        "scope": "A2A/connected-agent GUI; MainActivity/GeminiNanoProvider/agent workspace",
+        "status": "OTHER_AGENT_ACTIVE",
+        "rule": "Do not duplicate; sync after current integration"
+      },
+      {
+        "pr": 230,
+        "scope": "older GUI/composer redesign",
+        "status": "EXISTING_OPEN_PR",
+        "rule": "Inspect before assigning"
+      },
+      {
+        "prs": [
+          271,
+          272,
+          273
+        ],
+        "scope": "GUI route-control/build391-394 stack",
+        "status": "EXISTING_OPEN_PR_STACK",
+        "rule": "Do not duplicate GUI changes; reconcile as a single stack"
+      },
+      {
+        "pr": 280,
+        "scope": "Build395 broad integration branch",
+        "status": "EXISTING_OPEN_PR",
+        "rule": "Compare against #210 before any further work"
+      }
+    ],
+    "latest_build": {
+      "build395": {
+        "version": "1.10.341",
+        "code": 395,
+        "artifact": 17728389570,
+        "status": "CI_SUCCESS_DEBUG_TEST_ONLY_SUPERSEDED",
+        "release_signed": false,
+        "full_sha256": "b7e37606d2ba714af30df0718b47691717ba7674dec5ede363885683244c6f25",
+        "lite_sha256": "b8a34c2694eff8d421031fce2aa2da8b468b974e7fc9d21e602106bdb66ea833"
+      },
+      "build396": {
+        "version": "1.10.342",
+        "code": 396,
+        "pr": 317,
+        "head": "65ee39f4c9bb3e16374e7ca44bfecd7ff3aa4d54",
+        "status": "EXACT_HEAD_CI_IN_PROGRESS"
+      }
     }
   }
 }

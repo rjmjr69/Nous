@@ -1,3 +1,31 @@
+# Current engineering checkpoint — 2026-12-23 21:31:10 -05:00 (2026-12-24T02:31:10Z)
+
+## Integration parent
+PR #210 current head `21bc8767218881974f54a7e0cded1f83f88cdfd3`; base main `8e5f8c990de392563c1bb99f6de516f4b7915c40`; mergeable true. PR #321 owner-fallback policy tests were merged into this feature branch at `21bc876`. Exact-head Android CI `51492432039` and process-death `51492432020` are IN_PROGRESS; Docs `51492432062`, Continuity `51492432050`, release validation `51492431892` SUCCESS. All 23 review threads are resolved; no APPROVED review. Do not merge to main until owner approval.
+
+## GPT-6 application work
+- **PR #316 FreeAI auth attempt isolation:** head `248ae6b92b61c06977d8526e1d54b5d292765715`; Android `51492192301` and process-death `51492192481` IN_PROGRESS; Docs `51492192220` and Continuity `51492192457` SUCCESS. Engineering record date corrected to 2026-12-23. This fixes overlapping attempt races only; it does not prove the reported browser/device-auth page error is resolved.
+- **PR #317 SMS recipient fallback + Build396:** head `65ee39f4c9bb3e16374e7ca44bfecd7ff3aa4d54`; Build 396 / 1.10.342 / versionCode 396; changelog dated 2026-12-23; acceptance contract updated. Android CI `51492375430` IN_PROGRESS; Docs `51492375318` and Continuity `51492375289` SUCCESS. Prior head failed because the CI contract still hard-coded Build395; the current head updates that contract.
+- **PR #318 Pollinations vault persistence:** head `6b9d564cf403e9e123ae4c6c2c48023fc29ee15d`; Android `51492247136` and process-death `51492247084` IN_PROGRESS; Docs `51492247222` and Continuity `51492247363` SUCCESS. Engineering record date corrected to 2026-12-23.
+- **PR #310 SMS parent:** Build395 / 1.10.341 Full/Lite debug artifact passed run `51487764147`, process-death `51487764193`, Docs `51487764230`. Artifact `17728389570` is DEBUG_TEST_ONLY and releaseSigned=false; superseded by Build396 child #317. Merge order: #317 into #310 after exact-head checks, rerun #310 on the resulting Build396 head, then integrate #310 into #210.
+
+## Agent-fleet status
+- **Gemini:** PR #306 parser task is assigned but no Gemini-authored commit/run observed. Interactive Gemini CLI in Cloud Shell is the fastest way to activate it.
+- **Gemini background worker:** PR #312 remains open/unmerged and not enabled on main; no worker cycle observed. Secret availability is unverified.
+- **FreeAI MCP:** research-validated safe helper, not connected; owner must create a FreeAI token privately and configure Gemini CLI MCP. It can return diffs but cannot run tests or push.
+- **Copilot CLI:** optional if Copilot Free credits exist; owner must set $0 budget and Stop usage.
+- **GitHub Agentic Workflows work queue:** experimental; pilot not deployed; JSON ledger remains sole authority.
+- **Free.ai free-code CLI:** experimental/low-adoption, shell not sandboxed; defer.
+- **Project V2:** creation pending owner UI action.
+
+## Other agent-owned workstreams
+PR #283 owns A2A/connected-agent GUI changes and overlaps MainActivity/GeminiNanoProvider/agent workspace. PR #230 and #271–#273 contain older GUI/composer and route-control work; PR #280 is a broad Build395 integration branch. Do not duplicate these files/features; reconcile ownership and branch ancestry before assigning work.
+
+## Build and safety
+Build395 artifacts are historical test-only outputs. Build396 is the current candidate under validation. No device acceptance is claimed. Build380 remains untouched. No production signing, release publication, main merge, secrets or repository settings were changed.
+
+---
+
 # FreeAI MCP parallel coding helper research — 2026-12-23 21:25:51 -05:00 (2026-12-24T02:25:51Z)
 
 The official FreeAI MCP server is a promising, safer second helper for Gemini CLI: it can run up to two isolated public-repository code tasks in parallel and return diffs, but it cannot read local files, run shell/tests, push, or publish. It is MIT licensed but new (package 0.1.0, 1 GitHub star, 4 commits, no releases), so pilot only. Connect via Gemini CLI MCP with `trust:false`, a documented tool allowlist and a FreeAI API token stored only in the shell environment. Verify returned base SHA, inspect diff and let GitHub Actions run tests. Full setup is in the research report.
