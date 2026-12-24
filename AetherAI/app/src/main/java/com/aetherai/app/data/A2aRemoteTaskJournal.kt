@@ -119,7 +119,7 @@ class A2aRemoteTaskJournal(
         synchronized(PROCESS_LOCK) {
         requireOwner()
         require(state !in setOf(A2aRemoteJournalState.SUBMITTING, A2aRemoteJournalState.UNKNOWN_OUTCOME,
-            A2aRemoteJournalState.INTERRUPTED_NEEDS_REVIEW))
+            A2aRemoteJournalState.INTERRUPTED_NEEDS_REVIEW, A2aRemoteJournalState.IDENTITY_AMBIGUOUS))
         val current = readStored()
         val previous = current.firstOrNull { it.localId == localId }
             ?: throw IllegalArgumentException("Remote task journal entry was not found.")
@@ -192,7 +192,7 @@ class A2aRemoteTaskJournal(
         safeSummary: String
     ): A2aRemoteTaskJournalEntry {
         require(state !in setOf(A2aRemoteJournalState.SUBMITTING, A2aRemoteJournalState.UNKNOWN_OUTCOME,
-            A2aRemoteJournalState.INTERRUPTED_NEEDS_REVIEW))
+            A2aRemoteJournalState.INTERRUPTED_NEEDS_REVIEW, A2aRemoteJournalState.IDENTITY_AMBIGUOUS))
         val current = readStored()
         val previous = current.firstOrNull { it.localId == localId }
             ?: throw IllegalArgumentException("Remote task journal entry was not found.")
