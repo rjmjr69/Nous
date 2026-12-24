@@ -1,3 +1,9 @@
+# Documentation validation correction — 2026-12-24T01:49:41.698Z
+
+PR #314 latest branch head is `8030896bbf747d3a98ea010d025bea7909a0bce4`. Docs hygiene `51485478876` and Agent Continuity `51485478776` passed on the prior head `6531777546190b8b63649105e907c2ae96f9f7d6`, not the latest head. No exact-head workflows were observed for `8030896`; do not carry the earlier passes forward. The policy/queue JSON were parsed and inspected in this session, but exact-head CI remains pending.
+
+---
+
 # Policy and integration checkpoint — 2026-12-24T01:48:48.930Z
 
 - PR #314 shared-agent policy branch head `6531777546190b8b63649105e907c2ae96f9f7d6`: Docs hygiene `51485478876` SUCCESS; Agent Continuity `51485478776` SUCCESS. PR remains open; no merge is claimed.
