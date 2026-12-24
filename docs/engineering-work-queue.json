@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T15:43:33.082Z",
+  "updated_at_utc": "2026-12-24T15:51:25.001Z",
   "repository": "rjmjr69/Nous",
   "purpose": "Canonical coordination ledger for external coding agents developing the NOUS Android project. GPT-6 and Gemini are co-developers; this is not an in-app NOUS feature.",
   "policy": "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
@@ -126,15 +126,16 @@
       "agent": "Gemini implementation; GPT-6 contributes independent app code and hardening",
       "pr": 312,
       "branch": "automation/gemini-background-worker-20261223",
-      "status": "OPEN_NOT_ENABLED_ON_MAIN_NO_GEMINI_CYCLE_OBSERVED",
+      "status": "ANDROID_DOCS_CONTINUITY_PASSED_STALE_MAIN_4_BEHIND_DRAFT_NOT_ENABLED_SECRET_UNVERIFIED",
       "scope": [
         "CI workflow and worker documentation"
       ],
-      "next_action": "Reconcile worker with current main, obtain independent security review, confirm key and billing state, then owner-approved enablement.",
+      "next_action": "Synchronize 4 commits behind current main; do not enable until PR313 hosted security tests, independent review, owner approval and secret/billing verification.",
       "evidence": [
         "PR #312 is open/unmerged; workflow is not enabled on default branch",
         "GEMINI_API_KEY secret existence is unverified; no worker run or Gemini-authored commit observed"
-      ]
+      ],
+      "last_observed_at_utc": "2026-12-24T15:51:25.001Z"
     },
     {
       "id": "automation-313",
@@ -142,16 +143,17 @@
       "agent": "GPT-6",
       "pr": 313,
       "branch": "security/gemini-publisher-filetype-guard-20261224",
-      "status": "OPEN_DRAFT_PUBLISHER_FILETYPE_GUARD",
+      "status": "DOCS_PASSED_HOSTED_WORKFLOW_TESTS_AND_CONTINUITY_MISSING_DRAFT_SECURITY_CHILD",
       "scope": [
         ".github/workflows/nous-autonomous-engineering.yml",
         "ci/test_nous_autonomous_engineering_workflow.py",
         "docs/AUTONOMOUS_ENGINEERING_WORKER.md"
       ],
-      "next_action": "Security-review publisher file-type guard and validate stacked branch before integrating with #312.",
+      "next_action": "Run hosted workflow contract/YAML and Continuity checks on exact head; obtain independent security review before publisher enablement.",
       "evidence": [
         "Child of #312; symlink/non-regular changed path guard; docs hygiene passed earlier; exact-head Android validation not established"
-      ]
+      ],
+      "last_observed_at_utc": "2026-12-24T15:51:25.001Z"
     },
     {
       "id": "app-freeai-generation-001",
@@ -168,7 +170,7 @@
         "AetherAI/app/src/test/java/com/aetherai/app/data/AuthorizationAttemptGenerationTest.kt",
         "docs/agent-cycles/2026-12-24-freeai-attempt-generation.md"
       ],
-      "status": "ANDROID_PROCESS_DEATH_DOCS_CONTINUITY_PASSED_REVIEW_PENDING",
+      "status": "ANDROID_PROCESS_DEATH_DOCS_CONTINUITY_PASSED_STALE_PARENT_3_BEHIND_REVIEW_PENDING",
       "acceptance": [
         "Generation IDs invalidate prior attempts on replacement, cancellation and surface disposal",
         "Stale attempts cannot publish credentials or mutate UI/job state",
@@ -182,8 +184,8 @@
         "Continuity 51492192457 SUCCESS",
         "Date/path corrected to local date 2026-12-23"
       ],
-      "next_action": "Review exact-head source and obtain independent review; do not infer approval from green CI.",
-      "last_observed_at_utc": "2026-12-24T15:35:11.746Z"
+      "next_action": "Synchronize with current #210 head 21bc876, rerun exact-head gates and perform owner device acceptance.",
+      "last_observed_at_utc": "2026-12-24T15:51:25.001Z"
     },
     {
       "id": "parser-gemini-001",
@@ -265,7 +267,7 @@
         "AetherAI/app/src/test/java/com/aetherai/app/SecureKeyVaultProviderKeyMapsMatchTest.kt",
         "docs/agent-cycles/2026-12-24-pollinations-vault-readback.md"
       ],
-      "status": "ANDROID_PROCESS_DEATH_DOCS_CONTINUITY_PASSED_REVIEW_PENDING",
+      "status": "ANDROID_PROCESS_DEATH_DOCS_CONTINUITY_PASSED_STALE_PARENT_3_BEHIND_REVIEW_PENDING",
       "acceptance": [
         "Issued Quest-only key is saved through SecureKeyVault",
         "Encrypted read-back matches expected provider key before UI reports connected",
@@ -280,8 +282,8 @@
         "Continuity 51492247363 SUCCESS",
         "Date/path corrected to local date 2026-12-23"
       ],
-      "next_action": "Review exact-head vault readback behavior and obtain independent review; do not infer approval from green CI.",
-      "last_observed_at_utc": "2026-12-24T15:35:11.746Z"
+      "next_action": "Synchronize with current #210 head 21bc876, rerun exact-head gates and perform owner device acceptance.",
+      "last_observed_at_utc": "2026-12-24T15:51:25.001Z"
     },
     {
       "id": "agent-fleet-research-001",
@@ -372,7 +374,7 @@
       "branch": "docs/nous-governance-law-20261224",
       "base_branch": "main",
       "base_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
-      "status": "DOCS_CONTINUITY_PASSED_ON_PRIOR_HEAD_NEW_RECORD_COMMIT_VALIDATION_PENDING_REVIEW_PENDING",
+      "status": "DOCS_CONTINUITY_PASSED_ON_954F_NEW_RECORD_RECONCILIATION_REVALIDATION_PENDING_REVIEW_PENDING",
       "scope": [
         "AGENTS.md",
         "docs/NOUS_MASTER_DIRECTIVE.md",
@@ -397,17 +399,16 @@
         "Clean branch created from main rather than stacking on PR #210",
         "Master directive, shared policy, external agent research and queue copied/adopted; ChatGPT, AGENTS, continuity and recovery instructions updated"
       ],
-      "next_action": "Verify the new record-only commit exact-head checks, then obtain independent review/approval.",
+      "next_action": "Verify this latest record-only commit exact-head Docs/Continuity, obtain independent human approval and owner authorization.",
       "pr": 326,
-      "head_sha": "0d8289bdaa5dd87248397d4a3735d4d8ace4af40",
-      "last_observed_at_utc": "2026-12-24T15:35:11.746Z",
+      "head_sha": "954f36fef6d71bbf61277f2c24ce66048e9090db",
+      "last_observed_at_utc": "2026-12-24T15:51:25.001Z",
       "last_validation": {
-        "head_sha": "0d8289bdaa5dd87248397d4a3735d4d8ace4af40",
-        "docs_hygiene_run": "51616081495",
+        "head_sha": "954f36fef6d71bbf61277f2c24ce66048e9090db",
+        "docs_hygiene_run": "51618284769",
         "docs_hygiene": "SUCCESS",
-        "continuity_run": "51616081428",
-        "continuity": "SUCCESS",
-        "observed_at_utc": "2026-12-24T15:38:03.737Z"
+        "continuity_run": "51618284794",
+        "continuity": "SUCCESS"
       }
     },
     {
@@ -519,6 +520,32 @@
         "Independent review before merge"
       ],
       "next_action": "Wait for Android run 51615600134 and inspect results; route-aware production privacy remains separate."
+    },
+    {
+      "id": "ci-development-manager-311",
+      "pr": 311,
+      "branch": "automation/nous-development-manager-20261223",
+      "head_sha": "959d956eb5c9583b714f3f2b1a3b4a93fe62894e",
+      "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+      "status": "ANDROID_DOCS_CONTINUITY_RECOVERY_PASSED_STALE_MAIN_4_BEHIND",
+      "last_validation": {
+        "android": "51572586331",
+        "docs": "51572586441",
+        "continuity": "51572586328",
+        "recovery": "51572586358"
+      },
+      "next_action": "Synchronize with current main 8e5f8c9 (4 commits behind), rerun exact-head gates and obtain review."
+    },
+    {
+      "id": "agent-specialist-profiles-324",
+      "pr": 324,
+      "branch": "agents/specialist-role-profiles-20261224",
+      "head_sha": "5470550db7c9d39f2915b817b1a4aabed766be89",
+      "status": "DOCS_PASSED_DRAFT_PROFILES_ONLY_NOT_RUNNING_AGENTS",
+      "last_validation": {
+        "docs": "51509680331"
+      },
+      "next_action": "Do not count profile definitions as active agents; validate actual supported-workspace invocation before enabling."
     }
   ],
   "coordination": {
@@ -915,7 +942,7 @@
     "last_observed_main_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40"
   },
   "current_pr_inventory": {
-    "observed_at_utc": "2026-12-24T15:43:33.082Z",
+    "observed_at_utc": "2026-12-24T15:51:25.001Z",
     "default_branch": "main",
     "main_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
     "open_pr_count": 63,
