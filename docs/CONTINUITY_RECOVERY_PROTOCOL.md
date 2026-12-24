@@ -2,6 +2,10 @@
 
 **Purpose:** preserve engineering state across ChatGPT conversation limits, new chats, model changes, interrupted tool sessions and agent handoffs. GitHub is the authoritative source for code and operation state; this protocol and `docs/agent-state.json` are the authoritative recovery index. Dropbox is the artifact/archive layer.
 
+## Canonical authority and behavioral reliability
+
+`docs/NOUS_MASTER_DIRECTIVE.md` is the canonical Project NOUS governing document. Every recovery and resumed task must comply with it, especially Section 18 (continuous milestone reporting) and Section 20 (behavioral reliability and anti-gaming). Read `AGENTS.md`, the master directive, `docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md`, `docs/agent-state.json`, `docs/ACTIVE_HANDOFF.md` and `docs/engineering-work-queue.json` before assigning or resuming work. Use live GitHub state rather than frozen branch/run snapshots. Apply finite acceptance criteria, semantic retry accounting, bounded delegation and stop-when-complete. Reporting must never pause authorized work.
+
 ## Operating principles
 
 1. A conversation is not a durable process supervisor. A new chat may not inherit active tool execution, uncommitted workspace files or every earlier message.
