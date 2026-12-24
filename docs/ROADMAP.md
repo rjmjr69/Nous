@@ -25,7 +25,7 @@
 - PR #327 parent head `da42a16a33d955c3f74db49c6ff10e5547e24f27`: Android `51572327084` FAILED at `RemoteHistoryPrivacyPolicyTest.kt:63` (Long/String); process-death `51572326772`, Docs `51572326974`, Continuity `51572326863` passed. Child #328 contains the isolated compile repair.
 - PR #310 head `4a803cf1bdcb2651cacb5bb100fa7385678e6d35`: Android `51487764147`, process-death `51487764193`, Docs `51487764230` passed. Draft, no review. Its base SHA `bf58ac5eff380c2da5412e2352d3ba150400f8b5` is behind current #210 head `21bc8767218881974f54a7e0cded1f83f88cdfd3`.
 - PR #210 current head `21bc8767218881974f54a7e0cded1f83f88cdfd3`: Android, process-death, Docs, Continuity and release validation runs `51492432039`, `51492432020`, `51492432062`, `51492432050`, `51492431892` passed. No independent approval.
-- PR #283 head `72ab7567284d49b92abeca9f4668f6ac689d54dc`: Android `51449924217` failed; process-death, Docs, Continuity and release validation passed. 12 unresolved review threads; base is stale versus #210.
+- PR #283 head `72ab7567284d49b92abeca9f4668f6ac689d54dc`: Android `51449924217` failed; process-death, Docs, Continuity and release validation passed. 12 total review threads; 0 unresolved; 8 outdated; base is stale versus #210.
 - PR #322 has Docs-only pass `51507147742`; no exact-head Android Full/Lite run found.
 - PR #311, #312, #316, #318 and #324 retain the exact-head results detailed in the preceding checkpoint; none is merged by this update.
 
@@ -46,7 +46,7 @@
 2. Finish #317 exact-head Android CI, obtain process-death evidence, then review.
 3. Synchronize #310 with current #210 before integrating the SMS stack; rerun exact-head checks after synchronization.
 4. Fix the complete route-aware privacy behavior only after the #210/#283 MainActivity/router overlaps are resolved.
-5. Reconcile #283 with current #210 and address its Full/Lite failure plus 12 unresolved threads.
+5. Reconcile #283 with current #210 and address its Full/Lite failure plus 0 unresolved review threads; 8 outdated (12 total).
 6. Obtain independent review/approval for #326 and #210. No merge, release, signing, branch-protection changes, or Build380 replacement without required authorization.
 
 ---
@@ -70,7 +70,7 @@
 - #210 exact-head Android, process-death, Docs, Continuity and release validation all passed; independent approval is still absent.
 - #310 exact-head Android/process-death/Docs passed, but its base must be synchronized to current #210 before integration. #317 Android/Docs/Continuity passed, with no exact-head process-death run found.
 - #327 Android CI remains FAILED on Long/String mismatch at RemoteHistoryPrivacyPolicyTest.kt:63; process-death/Docs/Continuity passed. Do not describe the fix as complete.
-- #283 Android CI remains FAILED; 12 unresolved review threads and stale parent base remain. #322 has Docs pass only; no exact-head Android run found.
+- #283 Android CI remains FAILED; 12 total review threads; 0 unresolved; 8 outdated and stale parent base remain. #322 has Docs pass only; no exact-head Android run found.
 - #326 governance branch passed Docs Hygiene and Continuity on its prior head; this checkpoint changes docs and requires new exact-head validation and independent review.
 - #311/#312/#316/#318 exact-head checks passed as recorded in ACTIVE_HANDOFF.md; #313/#324/#322 currently have Docs-only evidence.
 - FreeAI and OpenHands assignments are posted but no matching agent branch/commit/child PR was observed. Do not mark either agent active.
