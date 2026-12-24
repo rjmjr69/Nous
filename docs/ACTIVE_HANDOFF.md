@@ -1,3 +1,10 @@
+# Policy and integration checkpoint — 2026-12-24T01:48:48.930Z
+
+- PR #314 shared-agent policy branch head `6531777546190b8b63649105e907c2ae96f9f7d6`: Docs hygiene `51485478876` SUCCESS; Agent Continuity `51485478776` SUCCESS. PR remains open; no merge is claimed.
+- PR #210 integration parent `b981df741be7a544c9dcabe3ad1aa1430961b79e` is now four commits behind current main `8e5f8c990de392563c1bb99f6de516f4b7915c40` because of the documented add/delete support-file correction. Reconcile before integration and rerun exact-head checks.
+
+---
+
 # Exact-head validation checkpoint — 2026-12-24T01:47:49.472Z
 
 - **PR #316:** Android CI `51484740193` IN PROGRESS; process-death `51484740197` IN PROGRESS; Docs `51484740268` SUCCESS; Continuity `51484740208` SUCCESS.
