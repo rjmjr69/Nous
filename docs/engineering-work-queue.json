@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T01:46:34.315Z",
+  "updated_at_utc": "2026-12-24T01:47:49.472Z",
   "repository": "rjmjr69/Nous",
   "purpose": "Canonical coordination ledger for external coding agents developing the NOUS Android project. GPT-6 and Gemini are co-developers; this is not an in-app NOUS feature.",
   "policy": "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
@@ -112,7 +112,7 @@
         "AetherAI/app/src/test/java/com/aetherai/app/data/AuthorizationAttemptGenerationTest.kt",
         "docs/agent-cycles/2026-12-24-freeai-attempt-generation.md"
       ],
-      "status": "IMPLEMENTED_CI_RUNNING",
+      "status": "IN_PROGRESS_EXACT_HEAD_VALIDATION",
       "acceptance": [
         "Generation IDs invalidate prior attempts on replacement, cancellation and surface disposal",
         "Stale attempts cannot publish credentials or mutate UI/job state",
@@ -123,7 +123,8 @@
         "PR https://github.com/rjmjr69/Nous/pull/316",
         "Exact source/test/doc head 798f9fb1d34950831a7cdf9d4e1c02c37df24a80",
         "Docs hygiene 51484740268 passed; Agent Continuity 51484740208 passed; Android CI 51484740193 and process-death 51484740197 in progress.",
-        "Superseded stacked PR #315 was closed without deleting its branch; #316 is the correct integration-parent child."
+        "Superseded stacked PR #315 was closed without deleting its branch; #316 is the correct integration-parent child.",
+        "Current exact-head workflow status: Android CI 51484740193 IN_PROGRESS; process-death 51484740197 IN_PROGRESS; Docs 51484740268 SUCCESS; Continuity 51484740208 SUCCESS."
       ],
       "next_action": "Inspect Android Full/Lite and process-death results; repair failures and obtain independent review."
     },
@@ -171,7 +172,7 @@
         "AetherAI/app/src/test/java/com/aetherai/app/data/SmsActionDispatcherTest.kt",
         "docs/agent-cycles/2026-12-24-sms-recipient-fallback.md"
       ],
-      "status": "IMPLEMENTED_CI_PENDING",
+      "status": "IN_PROGRESS_EXACT_HEAD_VALIDATION",
       "acceptance": [
         "First valid normalized candidate wins in order notification sender, inbox address, explicit target",
         "Display-name sender such as Mom does not mask valid inbox number",
@@ -180,7 +181,8 @@
       ],
       "evidence": [
         "PR https://github.com/rjmjr69/Nous/pull/317",
-        "Owner-required defect was documented in PR #310; branch and changed files were inspected before implementation."
+        "Owner-required defect was documented in PR #310; branch and changed files were inspected before implementation.",
+        "Current exact-head workflow status: Android CI 51485047985 IN_PROGRESS; Docs 51485047969 SUCCESS; Continuity 51485047938 SUCCESS. Process-death workflow path filter does not select this bounded SMS recipient-policy/test change."
       ],
       "next_action": "Inspect exact-head workflows; resolve any failures and obtain independent review."
     },
@@ -198,7 +200,7 @@
         "AetherAI/app/src/test/java/com/aetherai/app/SecureKeyVaultProviderKeyMapsMatchTest.kt",
         "docs/agent-cycles/2026-12-24-pollinations-vault-readback.md"
       ],
-      "status": "IMPLEMENTED_CI_PENDING",
+      "status": "IN_PROGRESS_EXACT_HEAD_VALIDATION",
       "acceptance": [
         "Issued Quest-only key is saved through SecureKeyVault",
         "Encrypted read-back matches expected provider key before UI reports connected",
@@ -209,7 +211,8 @@
       "evidence": [
         "PR https://github.com/rjmjr69/Nous/pull/318",
         "Only Pollinations settings block changed in MainActivity; separate from FreeAI block in #316",
-        "Two support files accidentally created on main were deleted immediately and recreated on this branch; current main tree confirmed absent."
+        "Two support files accidentally created on main were deleted immediately and recreated on this branch; current main tree confirmed absent.",
+        "Current exact-head workflow status: Android CI 51485333139 IN_PROGRESS; process-death 51485333135 IN_PROGRESS; Docs 51485333134 SUCCESS; Continuity 51485333233 SUCCESS."
       ],
       "next_action": "Inspect exact-head CI when available; fix failures and request independent review."
     }
@@ -218,6 +221,46 @@
     "default_branch": "main",
     "last_verified_main_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
     "verified_open_prs_as_of_utc": "2026-12-24T01:30:12Z",
-    "note": "PR inventory is large and may change immediately. Before taking any application task, query current open PRs/branches and inspect changed files. This initial ledger records known active work to prevent accidental duplication; it is not a claim that all listed heads/checks were revalidated in this commit. Main advanced from 40a2357 to 8e5f8c via two accidental support-file add commits followed by immediate delete commits; both paths are absent from the current main tree. No runtime Android source change landed on main. Incidental push workflows 51485249871, 51485249864, 51485307476 and 51485316311 were triggered and must be treated as non-release/cleanup evidence only."
+    "note": "PR inventory is large and may change immediately. Before taking any application task, query current open PRs/branches and inspect changed files. This initial ledger records known active work to prevent accidental duplication; it is not a claim that all listed heads/checks were revalidated in this commit. Main advanced from 40a2357 to 8e5f8c via two accidental support-file add commits followed by immediate delete commits; both paths are absent from the current main tree. No runtime Android source change landed on main. Incidental push workflows 51485249871, 51485249864, 51485307476 and 51485316311 were triggered and must be treated as non-release/cleanup evidence only.",
+    "incidental_main_workflows": {
+      "note": "Triggered only by accidental add/delete of two support files; both paths absent from current main tree.",
+      "runs": [
+        {
+          "id": "51485249871",
+          "name": "Android CI on temporary test-file-add commit aaca2c8",
+          "status": "IN_PROGRESS"
+        },
+        {
+          "id": "51485249864",
+          "name": "Recovery snapshot on temporary test-file-add commit",
+          "status": "SUCCESS"
+        },
+        {
+          "id": "51485307476",
+          "name": "Android CI on cleanup commit 9c26a8e",
+          "status": "PENDING"
+        },
+        {
+          "id": "51485316311",
+          "name": "Recovery snapshot on final cleanup commit 8e5f8c9",
+          "status": "IN_PROGRESS"
+        },
+        {
+          "id": "51485249874",
+          "name": "Docs hygiene on temporary add commit",
+          "status": "CANCELLED"
+        },
+        {
+          "id": "51485307434",
+          "name": "Recovery snapshot on cleanup commit",
+          "status": "CANCELLED"
+        },
+        {
+          "id": "51485307583",
+          "name": "Docs hygiene on cleanup commit",
+          "status": "CANCELLED"
+        }
+      ]
+    }
   }
 }
