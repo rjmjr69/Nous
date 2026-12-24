@@ -21,7 +21,19 @@
 - An invalid inbox address falls back to a valid explicit target.
 - If no candidate normalizes to a valid number, the result remains blank and the composer is not opened.
 
-## Validation requirements
+## Exact-head validation evidence — observed 2026-12-24T15:32:59.000Z
+
+- Source head: `65ee39f4c9bb3e16374e7ca44bfecd7ff3aa4d54`.
+- Android Full/Lite unit tests, lint and APK assembly: run `51492375430` — passed.
+- Docs Hygiene: run `51492375318` — passed.
+- Agent Continuity: run `51492375289` — passed.
+- Exact-head process-death/no-replay run: not found.
+- Exact-head release workflow validation / supply-chain evidence: not found.
+- Independent review submission: none found.
+- Debug artifact: `17731618290`; archive SHA-256 `2b6ac9f4c273dbdf5980c8613c81335020793eec24d6c41408cd38b50b76faa9`. Full APK SHA-256 `d7b550d9e670a46cac06bc2067406c12b0ec08ced2e1ffdb5b76657b8243c813`; Lite APK SHA-256 `9553cb63ddf858247f11ba23c88c72d41f67b1eeb8c8e7889ff5d6819422efd8`.
+- Artifact inspection verified archive contents and per-APK hashes. Debug package suffix and version identity are from Gradle configuration; signing certificate fingerprint and Build380 update compatibility were not verified. Do not install over Build380.
+
+## Remaining validation requirements
 
 - Exact-head Full/Lite unit tests, lint and APK assembly.
 - Process-death/no-replay validation.
