@@ -33,6 +33,10 @@ Do not add Claude Code, Codex API, or other metered providers to the free-first 
 ### Official references
 
 - GitHub Copilot agent eligibility and issue assignment: https://docs.github.com/en/copilot/how-tos/copilot-on-github/use-copilot-agents/overview
+- GitHub Copilot CLI install/authentication: https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli
+- GitHub Copilot CLI usage and AI-credit monitoring: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference
+- GitHub Copilot Free plan/AI credits: https://docs.github.com/en/copilot/get-started/plans
+- Prevent Copilot overage: https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing
 - GitHub Copilot plans and AI credits: https://docs.github.com/en/copilot/get-started/plans
 - GitHub Agentic Workflows quickstart: https://github.github.com/gh-aw/setup/quick-start/
 - GitHub Agentic Workflows CLI: https://github.github.com/gh-aw/setup/cli/
@@ -260,3 +264,34 @@ The current `docs/engineering-work-queue.json` remains the sole coordination led
 - records the result and recovers a deliberately interrupted claim without duplicate work.
 
 Only after all seven checks pass should we migrate active tasks to the native queue and mark the JSON ledger as archived. Do not operate both as authorities.
+
+
+## Second interactive coding agent: GitHub Copilot CLI
+
+Research update: 2026-12-23 21:15:38 -05:00 (2026-12-24T02:15:38Z). GitHub's current docs say Copilot CLI is available on **all Copilot plans**, including Copilot Free. Free has a limited monthly AI-credit allowance and auto model selection only; the docs do not expose a fixed Free allowance in the plan table. Copilot cloud-agent issue assignment is a separate feature and has different plan availability. Therefore, the CLI is a realistic second interactive coder to test, but do not count it as active until the account successfully authenticates and completes a real NOUS commit.
+
+Phone-friendly Cloud Shell setup (same Cloud Shell as Gemini):
+1. `npm install -g @github/copilot` (Node.js 22+).
+2. Run `copilot`, then `/login`; choose GitHub.com and complete the browser/device flow.
+3. Run `/usage` to see AI credits consumed in the session.
+4. Before doing coding work, set the GitHub AI Credits budget to **$0 USD** and enable **Stop usage when budget limit reached**. The CLI's per-session credit cap is a soft limit and is not a substitute for the billing budget.
+5. Use a separate clone or Git worktree from Gemini; assign a different Ready task, create a unique branch, and keep normal permission prompts. Do not use `/allow-all` or `/yolo`.
+6. If the account has no remaining Free credits or asks to subscribe/enable paid usage, stop and leave Copilot inactive. Do not upgrade or add a payment method for this experiment.
+
+Commands:
+```bash
+npm install -g @github/copilot
+copilot
+# inside Copilot CLI:
+# /login
+# /usage
+```
+
+Official references:
+- Install: https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli
+- CLI quickstart: https://docs.github.com/en/copilot/get-started/cli-quickstart
+- CLI command reference (`/usage`, `/limits`): https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference
+- Copilot Free plan: https://docs.github.com/en/copilot/get-started/plans
+- AI credit budgets and Stop usage: https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing
+
+This provides a second independent model provider without needing another Google API key. Do not assume the Copilot Free allowance is large enough for full Android tasks; measure one small task first.

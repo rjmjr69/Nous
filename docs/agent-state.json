@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T02:13:32Z",
+  "updated_at_utc": "2026-12-24T02:15:38Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -4204,6 +4204,15 @@
       "project_auto_add_filter": "is:issue label:work:triage",
       "authoritative_branch": "work-queue",
       "migration_rule": "Keep engineering-work-queue.json as sole current ledger until pilot is compiled, security-reviewed, runs one real Gemini task to Draft PR and exact-head Full/Lite CI, and demonstrates interrupted-claim recovery without duplicate work."
+    },
+    "copilot_cli_pilot": {
+      "status": "OWNER_SETUP_PENDING",
+      "plan": "Copilot Free if enabled",
+      "install": "npm install -g @github/copilot",
+      "auth": "/login",
+      "usage": "/usage",
+      "billing_guard": "$0 AI credits budget + Stop usage when budget limit reached",
+      "activation_criteria": "One real NOUS commit/PR and exact-head CI; do not enable paid usage."
     }
   }
 }

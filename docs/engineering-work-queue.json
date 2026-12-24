@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T02:13:32Z",
+  "updated_at_utc": "2026-12-24T02:15:38Z",
   "repository": "rjmjr69/Nous",
   "purpose": "Canonical coordination ledger for external coding agents developing the NOUS Android project. GPT-6 and Gemini are co-developers; this is not an in-app NOUS feature.",
   "policy": "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
@@ -482,7 +482,8 @@
       "conclusion": "Gemini CLI via Google OAuth/Cloud Shell is the best additional free coder; existing restricted Actions worker should be enabled after review; Copilot CLI is optional if free credits permit; mini-SWE-agent is a specialist; OpenHands later if compute exists.",
       "github_project_v2": "OWNER_UI_CREATION_PENDING",
       "note": "Connected GitHub tools do not expose Project V2 create-project mutation. Owner creates board from Projects UI; then record URL/number here.",
-      "gh_aw_queue": "Recommended pilot; not deployed. Research details in EXTERNAL_CODING_AGENT_FLEET_RESEARCH_2026-12-23.md."
+      "gh_aw_queue": "Recommended pilot; not deployed. Research details in EXTERNAL_CODING_AGENT_FLEET_RESEARCH_2026-12-23.md.",
+      "copilot_cli": "Copilot CLI is available on all Copilot plans; Free has a limited monthly AI-credit allowance. Optional second interactive coder, pending owner sign-in and $0 overage guard."
     },
     "superseded_policy_prs": [
       314,
@@ -584,6 +585,16 @@
       "authoritative_branch": "work-queue",
       "safety": "Read-only agent queue snapshot; trusted queue-control writes; safe-output Draft PR; no merge/release/secrets/settings.",
       "migration_rule": "Do not replace the current JSON ledger until compile, security review, one real Gemini PR, exact-head Full/Lite CI, interrupted-claim recovery and duplicate-prevention are verified."
+    },
+    "copilot_cli_pilot": {
+      "status": "OWNER_SETUP_PENDING",
+      "plan": "Copilot Free if active on owner's GitHub account",
+      "install": "npm install -g @github/copilot",
+      "auth": "/login",
+      "usage_command": "/usage",
+      "billing_guard": "$0 AI credits budget + Stop usage when budget limit reached",
+      "safety": "Separate clone/worktree, separate branch and task; normal permission prompts; no /allow-all or /yolo.",
+      "activation_criteria": "One real Gemini/Copilot-authored NOUS commit and exact-head CI; if no free credits, do not upgrade or enable paid usage."
     }
   }
 }

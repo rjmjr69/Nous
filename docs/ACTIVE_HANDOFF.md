@@ -1,3 +1,13 @@
+# Copilot CLI second-agent research checkpoint — 2026-12-23 21:15:38 -05:00 (2026-12-24T02:15:38Z)
+
+GitHub's current documentation confirms Copilot CLI is available on all Copilot plans, including Free, which has a limited monthly AI-credit allowance and auto model selection only. This is distinct from GitHub-hosted cloud-agent issue assignment. A second interactive coding agent can therefore be tested in the same Cloud Shell as Gemini:
+
+`npm install -g @github/copilot` → `copilot` → `/login` → `/usage`.
+
+Before any task, set GitHub AI Credits budget to $0 and enable Stop usage when budget limit reached. Use a separate clone/worktree and separate task from Gemini; retain normal tool permissions and never use `/allow-all` or `/yolo`. If no Free credits are available, stop—no subscription or paid overage. Full details and official links are in the research report.
+
+---
+
 # GitHub Agentic Workflows queue research checkpoint — 2026-12-23 21:13:32 -05:00 (2026-12-24T02:13:32Z)
 
 The research now identifies `gh aw work-queue` as the strongest candidate for multi-agent dispatch and GitHub Project V2 projection. It is experimental, so it is **not deployed**. The checked-in JSON work queue remains the sole authority until a one-pool Gemini pilot passes compile, security review, real PR, exact-head Full/Lite CI and interrupted-claim recovery. Recommended initial pool: `triage`; worker profile `gemini-code`; concurrency 1 initially, then 2; max attempts 2; 3-day deadline; worker must require assignment, receive read-only queue snapshots and be unable to submit work. Project mode mirrors task Issues into the Project V2 board; queue branch `work-queue` is authoritative and must be protected.

@@ -108,3 +108,17 @@ Pilot design:
 - protect the `work-queue` branch because it is the authoritative event log.
 
 Project mode makes the GitHub Project a view of task Issues, not the queue database. Use the Project V2 status synchronization and auto-add filter documented in the research report. After the pilot is proven, migrate all active tasks once, archive the JSON ledger as a migration snapshot, and use the queue as the sole automated-worker authority.
+
+
+## 11. Optional second interactive coder: GitHub Copilot CLI
+
+GitHub Copilot CLI is available on all Copilot plans, including Copilot Free, which has a limited monthly AI-credit allowance and auto model selection only. It is distinct from assigning the GitHub-hosted cloud agent to an issue. Use it as a second interactive coder only if the owner's account shows an active Copilot Free entitlement and included credits.
+
+- Install with `npm install -g @github/copilot` (Node.js 22+).
+- Run `copilot`, sign in with `/login`, and inspect `/usage`.
+- Use separate clones/worktrees and a separate bounded issue/branch from Gemini.
+- Keep normal permission prompts; never use `/allow-all` or `/yolo`.
+- Configure a GitHub AI Credits budget of $0 with **Stop usage when budget limit reached** before testing, so no overage is purchased. Copilot session limits are soft and do not replace the billing budget.
+- If no free entitlement or credits are available, do not subscribe or enable paid usage; leave the worker inactive.
+
+This is an optional pilot, not an assumption that the account has credits. Record the first successful Copilot-authored commit/PR and its usage before counting Copilot as active.
