@@ -295,3 +295,8 @@ Official references:
 - AI credit budgets and Stop usage: https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing
 
 This provides a second independent model provider without needing another Google API key. Do not assume the Copilot Free allowance is large enough for full Android tasks; measure one small task first.
+
+
+## Build395 artifact milestone — 2026-12-23 21:18:08 -05:00 (2026-12-24T02:18:08Z)
+
+PR #310 completed Android Full/Lite tests, lint, APK assembly, release R8/size checks, SBOM generation and process-death validation. Build 395 / version 1.10.341. Debug APKs are `DEBUG_TEST_ONLY`, releaseSigned=false, and are not production releases. Artifact `17728389570` contains Full/Lite debug APKs; supply-chain artifact `17729321380` contains a 318-component CycloneDX SBOM and OSV scan with zero findings. The build source is merge commit `445cd23c0dbb615c08fd2a3a998acae60fe1e222`, with exact parents #210 `bf58ac5...` and #310 `4a803cf...`. SHA-256 values are recorded in the canonical engineering queue. No device acceptance is claimed.

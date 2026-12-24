@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T02:15:38Z",
+  "updated_at_utc": "2026-12-24T02:18:08Z",
   "repository": "rjmjr69/Nous",
   "purpose": "Canonical coordination ledger for external coding agents developing the NOUS Android project. GPT-6 and Gemini are co-developers; this is not an in-app NOUS feature.",
   "policy": "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
@@ -496,7 +496,7 @@
     },
     "policy_last_validated_at_utc": "2026-12-24T02:07:11Z",
     "latest_pr_status": {
-      "observed_at_utc": "2026-12-24T02:10:21Z",
+      "observed_at_utc": "2026-12-24T02:18:08Z",
       "parent210": {
         "head": "bf58ac5eff380c2da5412e2352d3ba150400f8b5",
         "android": "51487721644 IN_PROGRESS",
@@ -513,9 +513,35 @@
       },
       "pr310": {
         "head": "4a803cf1bdcb2651cacb5bb100fa7385678e6d35",
-        "android": "51487764147 IN_PROGRESS",
-        "process_death": "51487764193 IN_PROGRESS",
-        "docs": "51487764230 SUCCESS"
+        "status": "CI_SUCCESS_ARTIFACT_AVAILABLE",
+        "android": "51487764147 SUCCESS",
+        "process_death": "51487764193 SUCCESS",
+        "docs": "51487764230 SUCCESS",
+        "build_number": 395,
+        "version_name": "1.10.341",
+        "source_merge_commit": "445cd23c0dbb615c08fd2a3a998acae60fe1e222",
+        "source_parents": [
+          "bf58ac5eff380c2da5412e2352d3ba150400f8b5",
+          "4a803cf1bdcb2651cacb5bb100fa7385678e6d35"
+        ],
+        "artifact_id": 17728389570,
+        "artifact_class": "DEBUG_TEST_ONLY",
+        "release_signed": false,
+        "full": {
+          "file": "NOUS-v1.10.341-full-debug.apk",
+          "size_bytes": 31504094,
+          "sha256": "b7e37606d2ba714af30df0718b47691717ba7674dec5ede363885683244c6f25"
+        },
+        "lite": {
+          "file": "NOUS-v1.10.341-lite-debug.apk",
+          "size_bytes": 10905902,
+          "sha256": "b8a34c2694eff8d421031fce2aa2da8b468b974e7fc9d21e602106bdb66ea833"
+        },
+        "supply_chain_artifact_id": 17729321380,
+        "sbom_components": 318,
+        "osv_scan": "0 known findings",
+        "next": "Independent review and parent #210 integration after its own checks/approval; do not install over Build380.",
+        "artifact_url": "https://github.com/rjmjr69/Nous/actions/runs/51487764147/artifacts/17728389570"
       },
       "pr316": {
         "head": "3c19c34fe63a68447ed08d3a04cac05502b3e5ed",

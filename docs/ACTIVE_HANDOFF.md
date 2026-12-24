@@ -1,3 +1,22 @@
+# Build395 Full/Lite validation milestone — 2026-12-23 21:18:08 -05:00 (2026-12-24T02:18:08Z)
+
+**PR #310 is the first current application branch to complete its validation cycle.**
+
+- Android Full/Lite tests, lint, debug APK assembly, release R8/size checks and CycloneDX SBOM generation: SUCCESS.
+- Process-death validation `51487764193`: SUCCESS.
+- Docs hygiene `51487764230`: SUCCESS.
+- Build run `51487764147`: SUCCESS; build 395, version `1.10.341`.
+- Source merge commit `445cd23c0dbb615c08fd2a3a998acae60fe1e222`, parents #210 head `bf58ac5eff380c2da5412e2352d3ba150400f8b5` and #310 head `4a803cf1bdcb2651cacb5bb100fa7385678e6d35`.
+- Debug Full: 31,504,094 bytes, SHA-256 `b7e37606d2ba714af30df0718b47691717ba7674dec5ede363885683244c6f25`.
+- Debug Lite: 10,905,902 bytes, SHA-256 `b8a34c2694eff8d421031fce2aa2da8b468b974e7fc9d21e602106bdb66ea833`.
+- Artifact `17728389570` is explicitly `DEBUG_TEST_ONLY`; `releaseSigned=false`. Release APKs were assembled for validation/size evidence but not included in the installable artifact. No production signing or release authorization.
+- Supply-chain artifact `17729321380` contains CycloneDX SBOM (318 components); OSV scan returned zero findings.
+- Artifact URL: https://github.com/rjmjr69/Nous/actions/runs/51487764147/artifacts/17728389570
+
+This is CI evidence, not Galaxy S23/device acceptance. Do not replace or uninstall Build380.
+
+---
+
 # Copilot CLI second-agent research checkpoint — 2026-12-23 21:15:38 -05:00 (2026-12-24T02:15:38Z)
 
 GitHub's current documentation confirms Copilot CLI is available on all Copilot plans, including Free, which has a limited monthly AI-credit allowance and auto model selection only. This is distinct from GitHub-hosted cloud-agent issue assignment. A second interactive coding agent can therefore be tested in the same Cloud Shell as Gemini:

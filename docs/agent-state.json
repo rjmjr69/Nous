@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T02:15:38Z",
+  "updated_at_utc": "2026-12-24T02:18:08Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -4128,9 +4128,21 @@
       "310": {
         "head": "4a803cf1bdcb2651cacb5bb100fa7385678e6d35",
         "base": "bf58ac5eff380c2da5412e2352d3ba150400f8b5",
-        "android": "51487764147 IN_PROGRESS",
-        "process_death": "51487764193 IN_PROGRESS",
-        "docs": "51487764230 SUCCESS"
+        "status": "CI_SUCCESS_ARTIFACT_AVAILABLE",
+        "android": "51487764147 SUCCESS",
+        "process_death": "51487764193 SUCCESS",
+        "docs": "51487764230 SUCCESS",
+        "build": 395,
+        "version": "1.10.341",
+        "source_merge_commit": "445cd23c0dbb615c08fd2a3a998acae60fe1e222",
+        "artifact_id": 17728389570,
+        "artifact_class": "DEBUG_TEST_ONLY",
+        "release_signed": false,
+        "full_sha256": "b7e37606d2ba714af30df0718b47691717ba7674dec5ede363885683244c6f25",
+        "lite_sha256": "b8a34c2694eff8d421031fce2aa2da8b468b974e7fc9d21e602106bdb66ea833",
+        "supply_chain_artifact_id": 17729321380,
+        "sbom_components": 318,
+        "osv_findings": 0
       },
       "316": {
         "head": "3c19c34fe63a68447ed08d3a04cac05502b3e5ed",
