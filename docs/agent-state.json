@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T01:13:38Z",
+  "updated_at_utc": "2026-12-24T01:14:34Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -2422,20 +2422,20 @@
   "docs_branch_checkpoint": {
     "pr": 308,
     "branch": "docs/live-checkpoint-20261223",
-    "head_sha": "7a7d43a606b96e39402801de5f4720dd516f7ea0",
+    "head_sha": "861b1644f0ae2eb4aea587e7892c1577fd86bcfb",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
-    "ahead": 42,
+    "ahead": 72,
     "behind": 0,
     "mergeable": true,
-    "docs_hygiene": "PASS_51478427308",
-    "continuity": "PASS_51478427313",
+    "docs_hygiene": "PASS_51480408477",
+    "continuity": "IN_PROGRESS_51480408437",
     "previous_head": "281c84893e6e3996bd6ab76d77e34d6bd0d66e2f",
     "previous_docs_run": "51465993467",
     "previous_continuity_run": "51465993407",
     "note": "Latest checkpoint includes worker PR #312, manager PR #311, task arbitration, permission boundaries, current integration blockers and owner-reported secret addition. No secrets or secret values are stored."
   },
   "latest_live_checkpoint": {
-    "observed_at_utc": "2026-12-24T01:13:38Z",
+    "observed_at_utc": "2026-12-24T01:14:34Z",
     "main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "latest_integrated_app_build": {
       "build": "Build378",
@@ -2452,15 +2452,18 @@
       "status": "DRAFT_UNMERGED",
       "docs_hygiene": {
         "run_id": "51479810755",
-        "status": "queued"
+        "conclusion": "success",
+        "head_sha": "da53ddb96d0375deabbb658b647ed227a7592b79"
       },
       "continuity": {
         "run_id": "51479810781",
-        "status": "pending"
+        "conclusion": "success",
+        "head_sha": "da53ddb96d0375deabbb658b647ed227a7592b79"
       },
       "android": {
         "run_id": "51479810716",
-        "status": "queued_or_in_progress"
+        "status": "in_progress",
+        "source_verification": "passed"
       },
       "owner_secret_report": "GEMINI_API_KEY added by owner; secret value not accessed; runtime presence check pending first worker run",
       "cadence": "NOUS Recovery Checkpoint 1 cron every 30 minutes; AI worker filters for successful workflow_dispatch snapshot from main",
@@ -2524,17 +2527,17 @@
     "handoff_branch": {
       "pr": 308,
       "branch": "docs/live-checkpoint-20261223",
-      "head_sha": "7a7d43a606b96e39402801de5f4720dd516f7ea0",
+      "head_sha": "861b1644f0ae2eb4aea587e7892c1577fd86bcfb",
       "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
-      "ahead": 42,
+      "ahead": 72,
       "behind": 0,
       "docs_hygiene": {
-        "run_id": "51478427308",
+        "run_id": "51480408477",
         "conclusion": "success"
       },
       "continuity": {
-        "run_id": "51478427313",
-        "conclusion": "success"
+        "run_id": "51480408437",
+        "status": "in_progress"
       }
     },
     "parser_blocker": {
