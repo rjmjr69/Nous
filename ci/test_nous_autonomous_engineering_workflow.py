@@ -62,7 +62,7 @@ class AutonomousEngineeringWorkflowTests(unittest.TestCase):
 
     def test_publisher_requires_the_exact_checked_out_base_sha(self):
         self.assertIn("recovery-snapshot/base-sha.txt", SOURCE)
-        self.assertIn("base_sha != current_base", SOURCE)
+        self.assertIn('"$base_sha" != "$current_base"', SOURCE)
         self.assertIn("git diff --cached --check", SOURCE)
 
     def test_worker_dispatches_exact_ref_validation_after_push(self):
