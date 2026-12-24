@@ -14,14 +14,14 @@ def parse_time(value: str | None) -> datetime | None:
         return None
     return datetime.fromisoformat(value.replace("Z", "+00:00"))
 
-def graphql_review_state(number: int) -> dict:
+def graphql_review_state(number: int, expected_head_sha: str) -> dict:
     if not TOKEN:
         raise RuntimeError("GITHUB_TOKEN is required for review backlog inspection")
     query = """query($owner:String!, $name:String!, $number:Int!) {
       repository(owner:$owner, name:$name) {
         pullRequest(number:$number) {
           reviewThreads(first:100) { nodes { isResolved } }
-          reviews(first:100) { nodes { state } }
+          reviews(first:100) { nodes { state commit { oid } } }
         }
       }
     }"""
@@ -44,8 +44,8 @@ def graphql_review_state(number: int) -> dict:
     return {
         "unresolved_threads": sum(1 for thread in threads if not thread["isResolved"]),
         "resolved_threads": sum(1 for thread in threads if thread["isResolved"]),
-        "approval_count": sum(1 for review in reviews if review["state"] == "APPROVED"),
-        "changes_requested_count": sum(1 for review in reviews if review["state"] == "CHANGES_REQUESTED"),
+        "approval_count": sum(1 for review in reviews if review["state"] == "APPROVED" and (review.get("commit") or {}).get("oid") == expected_head_sha),
+        "changes_requested_count": sum(1 for review in reviews if review["state"] == "CHANGES_REQUESTED" and (review.get("commit") or {}).get("oid") == expected_head_sha),
         "review_count": len(reviews),
         "thread_count_capped": len(threads) == 100,
     }
@@ -142,7 +142,7 @@ def main() -> int:
     review_map={}
     errors=[]
     for pr in snapshot.get("pull_requests",[]):
-        try: review_map[pr["number"]]=graphql_review_state(pr["number"])
+        try: review_map[pr["number"]]=graphql_review_state(pr["number"], pr.get("head_sha", ""))
         except Exception as error: errors.append({"pr":pr["number"],"error":str(error)})
     report=build_report(snapshot,review_map)
     report["review_inspection_errors"]=errors
