@@ -1,3 +1,14 @@
+# Live NOUS checkpoint — 2026-12-24 SMS per-provider-attempt privacy repair
+
+- Child branch `fix/sms-per-attempt-history-20261224` starts from PR #210 head `21bc8767218881974f54a7e0cded1f83f88cdfd3`.
+- Production routing now projects conversation history at each provider attempt: on-device `local_device`/`gemini_nano` receives the local SMS result; remote providers have assistant messages tagged `modelId=sms` removed before invocation. Both streaming and non-streaming router paths were updated.
+- Focused fake-provider regression tests capture the actual history delivered to local and remote attempts across automatic fallback.
+- Code commits: `7ef16dd7e24665ca769c4fcfc64517e03f1c2c13`; tests: `acdced35572e92ec049470454a7e03abdd722d8e`; audit record: `3e2a959df2af10dde27e7006e4154e1fdda318e9`.
+- Exact-head Android Full/Lite run 51642536973, Docs Hygiene 51642537104 and Agent Continuity 51642536897 all PASSED on final code head 7a71a022eca25a18f45d816d35dd07834ed2c83c. Debug Full/Lite APK artifact 17790669189, diagnostics 17792535619 and supply-chain evidence 17790838975 are available. Process-death/no-replay was not run because this change does not alter lifecycle, persistence or replay state; independent privacy review and parent-stack reconciliation remain pending. No owner device acceptance or release is claimed. No merge/main changes; preserve Build380.
+- PR #327's previous approach remains unmerged: its Android CI failed on a Long/String test assertion, repaired by child PR #328; CodeRabbit also identified the mixed-route local-context loss. This new router-boundary branch addresses the latter behavior on the current #210 parent.
+
+---
+
 # Live NOUS checkpoint — 2026-12-23 22:18 UTC
 
 ## Parent PR #210 — final source repair checkpoint
@@ -793,3 +804,8 @@ The prior parent validation runs `51446761418` (Android Full/Lite) and `51446761
 ## Final validation queue — 2026-12-23 22:19 UTC
 
 Source/test checkpoint `31c7113e7b55b2e6a3ebee8e12f3046f5810e0cf` is frozen for validation. It includes the dynamic Lite debug package-ID harness and iterative long-quoted credential redactor with regression coverage. This handoff-only commit is intended to trigger the final exact-head CI and process-death runs; no source changes should be made while those runs are active. Record the new run IDs and outcomes when available.
+
+
+## Final-ledger correction — 2026-12-24
+
+The first documentation-ledger update used two status values not accepted by `ci/check_agent_state.py`. Exact-head checks on documentation head `9cba1098d6096b5c2f9ac55b8e73db424b4a6ae1` therefore failed the Agent Continuity gate; Android CI stopped during source/continuity verification before Gradle tests and APK assembly. Docs Hygiene passed. This was a ledger-schema error, not an observed application test failure. Corrected `docs/agent-state.json` in commit `3a54973fe0aae74701fce151ddbe17c498c11294`; final-head Agent Continuity and Android CI must be rerun. The earlier Android Full/Lite pass on code head `7a71a022eca25a18f45d816d35dd07834ed2c83c` remains valid for that code snapshot only. Do not claim final documentation-head validation until reruns pass.

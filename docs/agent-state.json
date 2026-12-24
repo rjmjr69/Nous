@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T22:22:00Z",
+  "updated_at_utc": "2026-12-24T18:46:52Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -851,6 +851,69 @@
         "Fresh independent review and authorized approval required.",
         "Preserve Build380 and selectively integrate child branches only after validation."
       ]
+    },
+    {
+      "pr": null,
+      "branch": "fix/sms-per-attempt-history-20261224",
+      "head": "335fc136b81b14790880657007b1a4be9acc9cd9",
+      "base_sha": "21bc8767218881974f54a7e0cded1f83f88cdfd3",
+      "ahead_behind": {
+        "ahead": 4,
+        "behind": 0
+      },
+      "status": "exact_head_validation_failed_ledger_alignment_repair",
+      "scope": "Preserve local SMS command history for local_device/gemini_nano attempts; strip SMS-tagged assistant messages at every remote provider attempt, including automatic fallback; cover streaming and non-streaming router paths.",
+      "checks": [
+        {
+          "name": "Android Full/Lite code validation (pre-documentation snapshot)",
+          "status": "unverified",
+          "head_sha": "335fc136b81b14790880657007b1a4be9acc9cd9",
+          "run_id": "51642536973",
+          "artifact_id": "17790669189",
+          "note": "Passed on code SHA 7a71a022eca25a18f45d816d35dd07834ed2c83c; not the current documented branch head."
+        },
+        {
+          "name": "Process-death/no-replay",
+          "status": "not_required",
+          "head_sha": "335fc136b81b14790880657007b1a4be9acc9cd9",
+          "note": "No lifecycle, persistence, or replay state changed; not counted as a pass."
+        },
+        {
+          "name": "Docs Hygiene",
+          "status": "unverified",
+          "head_sha": "335fc136b81b14790880657007b1a4be9acc9cd9",
+          "run_id": "51645420792",
+          "note": "Passed on prior docs SHA 9cba1098d6096b5c2f9ac55b8e73db424b4a6ae1; not the current documented branch head."
+        },
+        {
+          "name": "Agent Continuity final-head validation",
+          "status": "failure",
+          "head_sha": "335fc136b81b14790880657007b1a4be9acc9cd9",
+          "run_id": "51645921897",
+          "job_id": "159639755106",
+          "note": "Failed because other_workstreams[21].checks[0].head_sha did not equal other_workstreams[21].head."
+        },
+        {
+          "name": "Android CI final-head validation",
+          "status": "failure",
+          "head_sha": "335fc136b81b14790880657007b1a4be9acc9cd9",
+          "run_id": "51645921892",
+          "job_id": "159639730082",
+          "note": "Stopped at the same continuity-ledger mismatch before Gradle tests or APK assembly; no application test failure was observed."
+        },
+        {
+          "name": "Independent privacy review",
+          "status": "pending",
+          "head_sha": "335fc136b81b14790880657007b1a4be9acc9cd9"
+        }
+      ],
+      "owner_gates": [
+        "Keep as an isolated child of PR #210; no merge to main.",
+        "Independent privacy review required before integration.",
+        "No physical-device acceptance or release claim.",
+        "Preserve Build380 and owner authorization boundaries."
+      ],
+      "next": "Align the workstream head and all exact-head check references in the ledger, rerun continuity and Android CI, then obtain independent privacy review; keep draft/unmerged pending review and owner authorization."
     }
   ],
   "dropbox": {
@@ -935,7 +998,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Parent #210 now includes dynamic process-death package detection and iterative diagnostic credential redaction with long-quoted authorization tests. Trigger exact-head Full/Lite and process-death after the ledger checkpoint. In parallel finish #283 GUI gates, #280 review and #306 parser review. Do not merge #307 or divergent branches wholesale.",
+  "next_action": "Continue selective GUI/A2A reconciliation between #283 and #210; obtain independent privacy review for #332 and preserve Build380.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -2948,6 +3011,16 @@
       "started_at": "2026-12-23T21:58:00Z",
       "last_checked_at": "2026-12-23T21:58:00Z",
       "next_action": "Poll parser Full/Lite CI and diagnostics."
+    },
+    {
+      "kind": "agent_task",
+      "id": "nous-sms-per-attempt-history-20261224",
+      "branch": "fix/sms-per-attempt-history-20261224",
+      "head_sha": "335fc136b81b14790880657007b1a4be9acc9cd9",
+      "status": "in_progress",
+      "started_at": "2026-12-24T17:48:00Z",
+      "last_checked_at": "2026-12-24T18:46:52Z",
+      "next_action": "Repair exact-head references in docs/agent-state.json, rerun continuity and Android CI, then request independent privacy review."
     }
   ],
   "deferred_workstreams": [
