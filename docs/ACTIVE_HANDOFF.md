@@ -1,3 +1,14 @@
+# Live NOUS checkpoint — 2026-12-24 SMS per-provider-attempt privacy repair
+
+- Child branch `fix/sms-per-attempt-history-20261224` starts from PR #210 head `21bc8767218881974f54a7e0cded1f83f88cdfd3`.
+- Production routing now projects conversation history at each provider attempt: on-device `local_device`/`gemini_nano` receives the local SMS result; remote providers have assistant messages tagged `modelId=sms` removed before invocation. Both streaming and non-streaming router paths were updated.
+- Focused fake-provider regression tests capture the actual history delivered to local and remote attempts across automatic fallback.
+- Code commits: `7ef16dd7e24665ca769c4fcfc64517e03f1c2c13`; tests: `acdced35572e92ec049470454a7e03abdd722d8e`; audit record: `3e2a959df2af10dde27e7006e4154e1fdda318e9`.
+- Exact-head Full/Lite, process-death, Docs Hygiene, Agent Continuity and independent review are pending. This is not device acceptance or a release. No merge/main changes; preserve Build380.
+- PR #327's previous approach remains unmerged: its Android CI failed on a Long/String test assertion, repaired by child PR #328; CodeRabbit also identified the mixed-route local-context loss. This new router-boundary branch addresses the latter behavior on the current #210 parent.
+
+---
+
 # Live NOUS checkpoint — 2026-12-23 22:18 UTC
 
 ## Parent PR #210 — final source repair checkpoint
