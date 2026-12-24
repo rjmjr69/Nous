@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T01:50:19.835Z",
+  "updated_at_utc": "2026-12-24T01:52:17.796Z",
   "repository": "rjmjr69/Nous",
   "purpose": "Canonical coordination ledger for external coding agents developing the NOUS Android project. GPT-6 and Gemini are co-developers; this is not an in-app NOUS feature.",
   "policy": "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
@@ -18,7 +18,7 @@
       "objective": "Establish shared external-agent engineering policy and canonical work queue",
       "agent": "GPT-6",
       "branch": "docs/shared-external-agent-engineering-final-20261224",
-      "status": "POLICY_REBASED_PR_PENDING",
+      "status": "POLICY_PR_OPEN_VALIDATED",
       "scope": [
         "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
         "docs/engineering-work-queue.json",
@@ -33,13 +33,13 @@
         "Both agent instruction entrypoints link to policy and ledger",
         "Handoff and state ledger record correction and live checkpoint"
       ],
-      "next_action": "Open a clean documentation PR from this branch, then validate exact-head docs and continuity checks.",
+      "next_action": "Await independent review and owner-approved integration; do not merge superseded PR #314.",
       "evidence": [
-        "PR #314 latest branch head before this checkpoint: 8030896bbf747d3a98ea010d025bea7909a0bce4.",
-        "Docs hygiene 51485478876 and Agent Continuity 51485478776 passed on earlier head 6531777546190b8b63649105e907c2ae96f9f7d6.",
-        "No workflow runs were returned for latest head 8030896bbf747d3a98ea010d025bea7909a0bce4; earlier checks do not transfer.",
-        "Clean replacement branch created from current main 8e5f8c990de392563c1bb99f6de516f4b7915c40; supersedes stale/diverged PR #314 branch."
-      ]
+        "PR #319 created from current main 8e5f8c990de392563c1bb99f6de516f4b7915c40; exact head 4d8e1e1233c43092ab9b05a498ff324905d4eb61.",
+        "Docs hygiene 51486043415 SUCCESS and Agent Continuity 51486043391 SUCCESS on the current PR #319 head.",
+        "Superseded PR #314 closed without merge; its branch retained for traceability."
+      ],
+      "pr": 319
     },
     {
       "id": "app-active-210",
@@ -198,7 +198,7 @@
       "agent": "GPT-6",
       "pr": 318,
       "branch": "fix/pollinations-vault-readback-20261224",
-      "head_sha": "9dd154e5a87b3d3dea8d36a6b955b8f1f4521fd6",
+      "head_sha": "b328692b6f2d2af43ebea2a6f6f175cc91180b32",
       "base_pr": 210,
       "base_sha": "b981df741be7a544c9dcabe3ad1aa1430961b79e",
       "scope": [
@@ -218,9 +218,10 @@
         "PR https://github.com/rjmjr69/Nous/pull/318",
         "Only Pollinations settings block changed in MainActivity; separate from FreeAI block in #316",
         "Two support files accidentally created on main were deleted immediately and recreated on this branch; current main tree confirmed absent.",
-        "Current exact-head workflow status: Android CI 51485333139 IN_PROGRESS; process-death 51485333135 IN_PROGRESS; Docs 51485333134 SUCCESS; Continuity 51485333233 SUCCESS."
+        "Current exact-head workflow status: Android CI 51485333139 IN_PROGRESS; process-death 51485333135 IN_PROGRESS; Docs 51485333134 SUCCESS; Continuity 51485333233 SUCCESS.",
+        "After adding a vault-readability preflight/merge to avoid overwriting unrelated credentials, latest exact head is b328692b6f2d2af43ebea2a6f6f175cc91180b32. New-head Android CI 51486185254 and process-death 51486185257 are pending; Docs 51486185290 and Continuity 51486185276 are queued."
       ],
-      "next_action": "Inspect exact-head CI when available; fix failures and request independent review."
+      "next_action": "Wait for latest exact-head Full/Lite, process-death, Docs and Continuity results; repair failures."
     }
   ],
   "coordination": {
@@ -278,6 +279,7 @@
     },
     "policy_branch": "docs/shared-external-agent-engineering-final-20261224",
     "superseded_policy_branch": "docs/shared-external-agent-engineering-20261224",
-    "superseded_policy_pr": 314
+    "superseded_policy_pr": 314,
+    "policy_pr": 319
   }
 }
