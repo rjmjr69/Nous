@@ -1,3 +1,28 @@
+# Live integration checkpoint — 2026-12-24T01:05:00Z UTC
+
+Main is `40a2357c6f42c8086fbd89515502a6fa19c1250c`. Build378 / 1.10.324 / code 378 remains the latest previously verified integrated app build, not built from current main. Preserve the owner's working Build380 installation. No current-main APK, production release or device acceptance is verified.
+
+## Active delivery queue
+1. **PR #210 parent** — head `b981df741be7a544c9dcabe3ad1aa1430961b79e`; exact Android `51451341973`, process-death `51451341979`, Docs `51451341967`, Continuity `51451341970`, release validation `51451341975` passed. Remains blocked on selected SMS child completion, fresh independent review, owner approval and physical-device acceptance.
+2. **PR #310 SMS child** — head `822d63012384ce1ed88b5c4440c3013b564b37a1`; Android `51456798343`, process-death `51456798333`, Docs `51456798303` passed. Build395 artifacts are DEBUG_TEST_ONLY. Fix the notification display-name vs valid phone-number fallback; add regression and static manifest/direct-SMS safety tests; bump Build396 / 1.10.342 / code 396 and update changelog/docs; rerun all exact-head gates. Do not install or merge these debug artifacts.
+3. **PR #283 GUI/A2A** — head `72ab7567284d49b92abeca9f4668f6ac689d54dc`; stale by 14 commits against its intended #210 parent; mergeable=false. Android Full tests failed 9/1,210 on this historical head; process-death, Docs, Continuity and release validation passed. Preserve unique GUI/A2A work, synchronize only after #210/#310 integration, then repair and retest on the new exact head.
+4. **PR #311 Development Manager** — head `e6b35c7b9f3e2ebbfaead9df05c94a74993829e7`; Docs `51477082926` and Continuity `51477082983` passed; Android `51477083051` in progress at last observation. Read-only; ready for review, not merged. When merged, its JSON/Markdown findings can inform worker task selection.
+5. **PR #312 Autonomous Engineering Worker** — head `0bbe69e8d5041c5c09f9012dcfb0da87baebffda`; Docs `51477628075` and Continuity `51477627885` passed; Android `51477627903` in progress after source verification passed. Draft and unmerged. Owner reports `GEMINI_API_KEY` secret added; value is not inspected. First real worker run has not yet occurred.
+
+## Autonomous execution design and task direction
+- Existing cron-job.org entry **NOUS Recovery Checkpoint 1** dispatches the read-only snapshot every 30 minutes; GitHub also runs a 15-minute snapshot schedule. The AI worker filters to successful manual/cron `workflow_dispatch` snapshots on main, so scheduled snapshots do not double-run the AI.
+- Worker task arbitration is explicitly defined in PR #312: (1) verified security/privacy/data-loss/permission/process-death defects; (2) core answering/provider authorization/routing/free fallback/truthful errors; (3) first-run model download/import/checksum/runtime activation; (4) verified regressions on otherwise unowned workstreams; (5) task execution/interoperability; (6) incomplete functional features; (7) GUI/accessibility; (8) performance and maintenance.
+- **Parallel-progress rule:** if a higher-priority workstream is already owned by an active PR/agent, skip it and immediately choose the next eligible independent task; do not wait or duplicate. Record why higher priorities were skipped. If all candidates are owned/blocked, produce a focused evidence report, not an empty PR.
+- Gemini can read/create/edit allowlisted workspace files and tests. It has no GitHub write token, shell, Git, GitHub CLI or network tools. A trusted publisher validates the base SHA and path allowlist, commits a branch, opens one draft PR and launches exact-ref CI. It cannot merge, approve, change secrets/settings, sign or release.
+- CI—not the model—runs Gradle Full/Lite tests, lint and APK assembly. The snapshot carries run/job metadata but not complete logs; a future sanitized failure-diagnostics bridge would improve automatic correction of test failures without exposing broad shell or repository privileges.
+- Gemini free-tier quotas depend on account/model/rate limits. No paid fallback is configured; keep billing disabled for free-only use.
+- The worker is not operational until PR #312 is reviewed/approved/merged and its first real run verifies secret presence, writes a cycle artifact and produces a useful evidence-backed report or draft PR. PR #311 manager reports are optional until that PR is merged.
+
+## Acceptance and safety
+No autonomous merge, release, signing, permission escalation, secrets administration or Build380 device changes. Every code contribution remains subject to exact-head CI, independent review, owner approval, integration reconciliation and owner device acceptance. Main branch protection currently has no required status checks configured; do not infer that green PR checks alone enforce these gates.
+
+---
+
 # Live integration checkpoint — 2026-12-23T22:35:09Z (UTC)
 
 Latest owner handoffs supersede the previous provisional branch order: #210 is the parent integration candidate; #280 and #306 are divergent histories to port selectively after #210; #283 must sync to current #210 before intended-base validation.
