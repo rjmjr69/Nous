@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T01:40:35.623Z",
+  "updated_at_utc": "2026-12-24T01:42:53.356Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1843,13 +1843,21 @@
     "status": "POLICY_AND_QUEUE_PR_OPEN",
     "next_action": "Validate docs/queue and live PR ownership; then allocate separate substantive application implementation scopes to GPT-6 and Gemini.",
     "active_gpt6_application_task": {
-      "pr": 315,
-      "branch": "fix/freeai-auth-attempt-generation-20261224",
-      "head_sha": "62d6ecf33a7ea7799dcfc805b4b1c2d4f20995fe",
-      "base_pr": 280,
-      "status": "IMPLEMENTED_CI_PENDING",
+      "pr": 316,
+      "branch": "fix/freeai-auth-attempt-generation-build395-20261224",
+      "head_sha": "798f9fb1d34950831a7cdf9d4e1c02c37df24a80",
+      "base_pr": 210,
+      "status": "IN_PROGRESS_CI_RUNNING",
       "scope": "FreeAI authorization attempt generation guard and regression tests",
-      "next_action": "Inspect exact-head CI, repair failures, and obtain independent review."
+      "next_action": "Inspect Full/Lite CI and process-death/Docs/Continuity results; repair if needed."
+    },
+    "active_gemini_application_task": {
+      "pr": 306,
+      "branch": "androidharness-evaluation",
+      "head_sha": "6be344973010ea078d5271c906612eaff288ccfb",
+      "status": "ASSIGNED_NOT_STARTED",
+      "scope": "Fix stale parser input-limit constant reference and add bounded result-link regression test",
+      "next_action": "Implement and validate exact head; avoid MainActivity/provider authorization files in GPT-6 PR #316."
     }
   }
 }
