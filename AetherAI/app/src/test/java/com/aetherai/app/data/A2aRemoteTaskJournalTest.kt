@@ -4,6 +4,8 @@ import android.content.Context
 import com.aetherai.app.OwnerDataAccessGate
 import com.aetherai.app.agent.AgentTaskCheckpointCipher
 import java.util.Base64
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -255,5 +257,59 @@ class A2aRemoteTaskJournalTest {
         assertTrue(runCatching { store.list() }.isFailure)
         assertTrue(runCatching { store.delete("missing") }.isFailure)
         assertEquals(original, prefs.getString("encrypted_a2a_remote_task_journal_v1", null))
+    }
+
+    @Test
+    fun separateJournalInstancesSerializeConcurrentTransactions() {
+        val app = RuntimeEnvironment.getApplication()
+        val prefs = app.getSharedPreferences("a2a_journal_cross_instance_lock", Context.MODE_PRIVATE)
+        prefs.edit().clear().commit()
+        val owner = gate()
+        val first = A2aRemoteTaskJournal(prefs, TestCipher(), owner)
+        val second = A2aRemoteTaskJournal(prefs, TestCipher(), owner)
+        val start = CountDownLatch(1)
+        val done = CountDownLatch(2)
+        val failures = java.util.Collections.synchronizedList(mutableListOf<Throwable>())
+        val workers = listOf(first, second).mapIndexed { worker, store ->
+            Thread {
+                try {
+                    start.await()
+                    repeat(10) { index ->
+                        store.createSubmission(
+                            (worker.toString() + index.toString()).padEnd(64, 'a').take(64),
+                            "https://agent.example.com",
+                            "Concurrent checkpoint"
+                        )
+                    }
+                } catch (failure: Throwable) {
+                    failures += failure
+                } finally {
+                    done.countDown()
+                }
+            }.apply { start() }
+        }
+        start.countDown()
+        assertTrue("Concurrent journal writers did not finish", done.await(10, TimeUnit.SECONDS))
+        workers.forEach { it.join(1_000) }
+        assertTrue("Concurrent journal write failed: $failures", failures.isEmpty())
+        assertEquals(20, first.list().size)
+    }
+
+    @Test
+    fun wallClockRollbackDoesNotMakePreviouslyStoredEntriesUnreadable() {
+        var now = 1_800_000_000_000L
+        val store = journal("a2a_journal_clock_rollback", gate()) { now }
+        val created = store.createSubmission(
+            "a".repeat(64),
+            "https://agent.example.com",
+            "Clock rollback task"
+        )
+        now -= 60L * 60L * 1000L
+        assertEquals(created.localId, store.list().single().localId)
+        val recovered = store.recoverAfterProcessDeath().single()
+        assertEquals(created.localId, recovered.localId)
+        assertEquals(A2aRemoteJournalState.INTERRUPTED_NEEDS_REVIEW, recovered.state)
+        assertTrue(recovered.updatedAtMillis >= created.updatedAtMillis)
+        assertEquals(created.localId, store.list().single().localId)
     }
 }
