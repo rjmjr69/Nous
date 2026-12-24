@@ -54,3 +54,10 @@ Resulting repair commit: `25898573e375b89d46c7b994feac9fc8e3e27914`.
 - CI dispatch `51629762330` (workflow 431247788, job `159585914324`) on exact repair head `25898573e375b89d46c7b994feac9fc8e3e27914`: **SUCCESS**. Full/Lite unit tests, Android Lint, debug/release R8 APK assembly, APK size budgets, CycloneDX SBOM and OSV scan (0 findings) passed. Diagnostics artifact `17785913675` JUnit XML confirms `testFullDebugUnitTest` 1211 tests / 0 failures / 0 errors and `testLiteDebugUnitTest` 1202 tests / 0 failures / 0 errors. Artifacts: source archive `17786562436`, diagnostics `17785913675`, debug APKs `17785928685`, supply-chain evidence `17786647440`, ephemeral-signed release APKs `17786647460`.
 - These CI artifacts are ephemeral-signed validation outputs, not owner-signed release APKs; no device acceptance is claimed.
 - `REPORT.md` is the agent deliverable with final evidence and remaining risks.
+
+## Follow-up hardening — FileProvider camera output (2026-12-24)
+
+- Camera captures are now created under `cacheDir/camera/`, not directly under the cache root.
+- `file_paths.xml` declares the matching `camera/` cache path.
+- The launcher still uses the existing FileProvider authority and grants; only the output directory is narrowed to an explicitly configured provider path.
+- Exact-head Android Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity validation must be rerun after this follow-up. This is not device acceptance.
