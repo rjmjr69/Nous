@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T08:14:00Z",
+  "updated_at_utc": "2026-12-24T08:16:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -4037,7 +4037,7 @@
     {
       "pr": 325,
       "branch": "docs/nous-master-directive-20261224",
-      "head_sha": "32272aa7bc3b305bb15d72d23d0af5625e329e98",
+      "head_sha": "a932773c40a0052003363638fffd5d5aa33f6d7b",
       "base_branch": "docs/external-agent-fleet-20261223",
       "base_sha": "440e13316baa42146e0cca31d5ac331a59513506",
       "status": "draft_documentation_governance_pr_validation_pending",
@@ -4347,7 +4347,7 @@
     "scope": "Project NOUS only; no automatic transfer to other projects",
     "canonical_file": "docs/NOUS_MASTER_DIRECTIVE.md",
     "branch": "docs/nous-master-directive-20261224",
-    "head_sha": "32272aa7bc3b305bb15d72d23d0af5625e329e98",
+    "head_sha": "a932773c40a0052003363638fffd5d5aa33f6d7b",
     "pr": 325,
     "parent_pr": 320,
     "changed_files": [
@@ -4356,9 +4356,10 @@
       "docs/CHATGPT_PROJECT_INSTRUCTIONS.md",
       "docs/AGENT_CONTINUITY_PROTOCOL.md",
       "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
-      "docs/agent-cycles/2026-12-24-nous-master-directive.md"
+      "docs/agent-cycles/2026-12-24-nous-master-directive.md",
+      "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md"
     ],
-    "validation": "implemented_on_branch; PR mergeable; no exact-head workflow runs observed yet",
-    "next_action": "Run docs hygiene and continuity validation for the exact PR head through the parent integration path; review the complete diff and integrate only after PR #320 parent chain and required review are satisfied."
+    "validation": "implemented_on_stacked_draft_pr; GitHub reports mergeable; no exact-head workflow runs observed",
+    "next_action": "Obtain docs hygiene and continuity validation for final exact PR head; secure review; integrate in parent order after PR #320."
   }
 }
