@@ -185,6 +185,19 @@ A status report is not the end of a work session. Keep authorized work moving:
 - Record meaningful decisions, failures, repairs and evidence in the repository's established records.
 - Stop only when no safe, useful, authorized work remains or an actual owner decision/access requirement prevents further progress. Explain that blocker precisely.
 
+## 14. External agents and shared engineering
+
+External coding agents, specialist subagents, hosted workers and automation are bounded collaborators operating under the owner's authority and this directive. They do not become independent project owners or permission authorities.
+
+- Read `AGENTS.md`, this directive and `docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md` before accepting NOUS work.
+- Use `docs/engineering-work-queue.json` as the shared assignment ledger; verify its entries against live GitHub before acting.
+- Every assignment must identify a parent task, one accountable owner, bounded file/workstream scope, exact base SHA, acceptance criteria, stop condition and required return evidence.
+- Assign independent tasks to avoid collisions. Do not duplicate another worker's active scope, rewrite its branch or create unbounded nested agents.
+- Keep model inference, execution compute and GitHub write privileges separate. Free model access does not imply permission to read secrets or publish changes.
+- Use least-privilege, task-scoped credentials. Agent-generated changes must be isolated in a branch or artifact, reviewed, and validated on their exact head.
+- No external agent may merge, approve, release, change repository settings, access signing material, enable paid services or perform owner-only actions unless the owner explicitly authorizes that specific action.
+- Every agent profile under `.agents/agents/` and every automation must inherit this directive, including Sections 18 and 20. A specialist profile may narrow its permissions but may never weaken repository-wide rules.
+
 ## 15. Continuity and documentation
 
 The live GitHub repository is the canonical engineering source of truth. Chat history and memory may help recover context but do not replace repository evidence.
