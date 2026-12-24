@@ -11,6 +11,7 @@ import org.junit.Test
 class OpenRouterAccountQuotaFallbackTest {
     private class FakeProvider(
         override val id: String,
+        private val historyObserver: ((List<ChatMessage>) -> Unit)? = null,
         private val responder: suspend (String) -> String
     ) : AiProvider {
         override val displayName: String = id
@@ -21,7 +22,10 @@ class OpenRouterAccountQuotaFallbackTest {
             apiKey: String,
             model: String,
             options: ChatOptions
-        ): String = responder(model)
+        ): String {
+            historyObserver?.invoke(history)
+            return responder(model)
+        }
     }
 
     @After fun cleanup() {
@@ -187,6 +191,91 @@ class OpenRouterAccountQuotaFallbackTest {
 
         assertTrue(failure is ProviderException)
         assertFalse(cloudInvoked)
+    }
+
+    @Test fun localSmsHistoryIsRetainedForOnDeviceAttemptAndRemovedBeforeRemoteFallback() = runBlocking {
+        val smsResult = ChatMessage(text = "private SMS body", fromUser = false, modelId = "sms")
+        val userRequest = ChatMessage(text = "Read my recent messages", fromUser = true)
+        val localReply = ChatMessage(text = "Local result summary", fromUser = false, modelId = "local_device")
+        val history = listOf(userRequest, smsResult, localReply)
+        var localAttemptHistory: List<ChatMessage> = emptyList()
+        var remoteAttemptHistory: List<ChatMessage> = emptyList()
+
+        val local = FakeProvider(
+            id = "local_device",
+            historyObserver = { localAttemptHistory = it }
+        ) {
+            throw ProviderException(
+                providerId = "local_device",
+                model = it,
+                kind = ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE,
+                message = "Local model temporarily unavailable."
+            )
+        }
+        val remote = FakeProvider(
+            id = "groq",
+            historyObserver = { remoteAttemptHistory = it }
+        ) { "remote fallback response" }
+        val router = QuotaAwareRouter(
+            providers = mapOf("local_device" to local, "groq" to remote),
+            apiKeys = mapOf("groq" to "test-key")
+        )
+
+        val result = router.executeWithMetadata(
+            routes = listOf(
+                ProviderRoute("local_device", "auto-local", isFreeTier = true),
+                ProviderRoute("groq", "llama-3.3-70b-versatile", isFreeTier = true)
+            ),
+            history = history,
+            options = ChatOptions(automaticFallback = true)
+        )
+
+        assertEquals("groq", result.providerId)
+        assertEquals(history, localAttemptHistory)
+        assertEquals(listOf(userRequest, localReply), remoteAttemptHistory)
+        assertFalse(remoteAttemptHistory.any { it.text.contains("private SMS body") })
+    }
+
+    @Test fun streamingFallbackFiltersSmsOnlyAtTheRemoteProviderBoundary() = runBlocking {
+        val smsResult = ChatMessage(text = "private SMS body", fromUser = false, modelId = "sms")
+        val userRequest = ChatMessage(text = "Summarize my last message", fromUser = true)
+        val history = listOf(userRequest, smsResult)
+        var localAttemptHistory: List<ChatMessage> = emptyList()
+        var remoteAttemptHistory: List<ChatMessage> = emptyList()
+
+        val local = FakeProvider(
+            id = "local_device",
+            historyObserver = { localAttemptHistory = it }
+        ) {
+            throw ProviderException(
+                providerId = "local_device",
+                model = it,
+                kind = ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE,
+                message = "Local model temporarily unavailable."
+            )
+        }
+        val remote = FakeProvider(
+            id = "groq",
+            historyObserver = { remoteAttemptHistory = it }
+        ) { "remote stream fallback response" }
+        val router = QuotaAwareRouter(
+            providers = mapOf("local_device" to local, "groq" to remote),
+            apiKeys = mapOf("groq" to "test-key")
+        )
+
+        val events = router.streamExecute(
+            routes = listOf(
+                ProviderRoute("local_device", "auto-local", isFreeTier = true),
+                ProviderRoute("groq", "llama-3.3-70b-versatile", isFreeTier = true)
+            ),
+            history = history,
+            options = ChatOptions(automaticFallback = true)
+        ).toList()
+
+        assertEquals("groq", events.last().providerId)
+        assertEquals(history, localAttemptHistory)
+        assertEquals(listOf(userRequest), remoteAttemptHistory)
+        assertFalse(remoteAttemptHistory.any { it.text.contains("private SMS body") })
     }
 
 }
