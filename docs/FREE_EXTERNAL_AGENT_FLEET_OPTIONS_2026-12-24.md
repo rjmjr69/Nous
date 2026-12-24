@@ -6,14 +6,16 @@
 
 ## Executive comparison
 
-| Option | What is free | What it is good for | Limits / trade-offs | Setup effort |
+| Option | What is free | Best use | Limits / trade-offs | Setup effort |
 |---|---|---|---|---|
-| Kilo CLI + Auto Free | Open-source CLI and free model tier; official docs describe automatic routing to available free models | Best first additional coding agent; interactive and CLI workflows; works on a remote Linux host | Free upstream models may rate-limit; catalog changes; Auto Free may route to providers that log prompts/use data for improvement, including NVIDIA trial endpoints. Never send secrets or private owner data. | Low |
-| Gemini CLI + Gemini Code Assist Individual | Open-source CLI and free Google-account tier; official quota page currently lists up to 1,000 model requests/user/day | Strong second independent coding agent; can work in terminal, inspect/edit/test repository | Per-minute limits and availability apply; daily quota is not an unlimited token budget. Google account OAuth required. | Low |
-| OpenCode CLI + free OpenCode models | Open-source MIT CLI; a rotating catalog of $0 models is available through OpenCode | Alternative coding agent and model diversity; local or remote host | Free roster is not permanent or guaranteed unlimited; some free offers are limited-time and provider privacy terms differ. Current docs say free models are specific to OpenCode clients. | Low |
-| GitHub Actions public runners | Standard hosted runners are free and unlimited for public repositories | Disposable worker machines for scheduled/manual agent cycles, lint/test/review, artifact creation and bounded PR automation | Ephemeral VM/container; not an always-on server; inference still needs a legitimate free model route; workflow permissions must be tightly scoped. | Low–medium |
-| Oracle Cloud Always Free VM | Up to 2 Ampere A1 OCPUs and 12 GB RAM (or micro VMs), plus eligible storage | Persistent Linux host for Kilo/Gemini/OpenCode, job orchestration and OpenHands | Signup normally requires phone + credit/debit card verification; capacity may be unavailable; no GPU; idle VMs may be reclaimed after a 7-day low-use window. | Medium (one-time account/VM setup) |
-| OpenHands Agent Canvas | Open-source self-hosted agent UI/orchestrator | Browser-based control plane, multiple backends, project workspaces and automations | Does not provide unlimited free model inference; needs a host and model/ACP backend. Agent server can read/write files, execute shell and access network; harden before remote exposure. | Medium–high |
+| Kilo CLI + Auto Free | Open-source CLI, free account and dynamic free-model routing | First additional coding agent; interactive CLI work on a remote host | Upstream models can rate-limit; roster changes; Auto Free may route prompts to providers that log/use data for improvement. Set background model free too. | Low |
+| OpenHands Cloud | Hosted single-user sandbox and GitHub integration | Browser-based coding agent from a phone; no VPS or local IDE | Daily/parallel conversation limits; bring your own free model key; free hosting does not include unlimited inference. | Low |
+| OpenCode CLI | Open-source MIT agent and free-model catalog | Second independent CLI agent and model diversity | OpenCode provider requires account login; free model roster is dynamic; verify current input/output price and provider privacy. | Low |
+| GitHub Actions public runners | Standard public-repo runners are free and unlimited | Unattended disposable worker jobs, tests, PR creation and automation | Ephemeral, no persistent daemon; model inference still needs a free route; job concurrency/permissions still apply. | Low–medium |
+| Google Cloud Shell | Free browser terminal, 5 GB persistent home and 50 hours/week | Lowest-friction interactive host for Kilo/Antigravity | 40-minute idle timeout, 12-hour session cap; not a 24/7 host. | Very low |
+| Oracle Cloud Always Free A1 | Up to 2 OCPUs / 12 GB RAM and eligible storage | Persistent Linux agent host | Phone + credit/debit card identity verification; temporary authorization hold; capacity limits; no GPU; 7-day idle reclamation policy. | Medium |
+| Google Antigravity CLI | Free personal Google plan with variable weekly quota | Additional Google-hosted agent route after quota refresh | Weekly quota is capacity-based and can be exhausted; disable AI-credit overages. | Low |
+| OpenHands Agent Canvas | Free open-source self-hosted agent control plane | Multi-agent orchestration on a host you control | Requires compute and model/ACP access; server can execute commands and access files/network, so harden it. | Medium–high |
 
 ## Option 1 — Kilo CLI with Auto Free (recommended first)
 
@@ -153,7 +155,7 @@ For Antigravity instead of Kilo, install `agy` with the official installer and u
 
 Cloud Shell is the easiest setup because it avoids a new VPS account, credit card verification and local PC installation. It is not a persistent 24/7 host.
 
-## Option 5 — Oracle Cloud Always Free VM for persistent execution
+## Option 6 — Oracle Cloud Always Free VM for persistent execution
 
 Official pages:
 - Free Tier: https://www.oracle.com/cloud/free/
@@ -199,7 +201,7 @@ Phone-friendly setup:
 
 OpenHands Cloud is a strong low-effort browser option, but its conversation limits and the provider's API limits still apply. The agent can edit repository code, so keep GitHub permissions and secrets tightly scoped.
 
-## Option 6 — OpenHands Agent Canvas as a self-hosted control surface
+## Option 8 — OpenHands Agent Canvas as a self-hosted control surface
 
 Official pages:
 - OpenHands: https://github.com/OpenHands/OpenHands
@@ -248,14 +250,14 @@ PR #324's five specialist profiles can help organize tasks once they are availab
 
 ### Phase 2 — persistent free host
 1. Owner creates Oracle Cloud Free Tier account and provisions an Always Free A1 VM.
-2. Install Git, Node, Kilo CLI and/or Gemini CLI; authenticate through device flow.
+2. Install Git, Node, Kilo CLI and/or Antigravity CLI; authenticate through device flow.
 3. Use a restricted GitHub credential. Prefer a GitHub App or fine-grained PAT scoped only to this repository with Contents read/write, Pull Requests read/write, Issues read and Actions read. Do not grant Administration, Secrets, Workflows or branch-protection permissions.
 4. Run one agent at a time initially. Increase concurrency only after isolation, no-collision and exact-head validation are proven.
 5. Monitor Oracle idle policy and preserve independent backups.
 
 ### Phase 3 — multi-agent control plane
 1. Add OpenHands Agent Canvas only if browser-based management and automation materially improve the workflow.
-2. Add separate agent profiles for Kilo, Gemini CLI and OpenCode; assign each one bounded workstreams.
+2. Add separate agent profiles for Kilo, OpenCode and Antigravity CLI; assign each one bounded workstreams.
 3. Keep the work queue canonical in GitHub; agent sessions are disposable workers, not the source of truth.
 4. Use GitHub Actions for repeatable tests and validation, not as an unbounded autonomous loop.
 
