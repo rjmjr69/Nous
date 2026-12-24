@@ -21,7 +21,7 @@ The repository uses a cloud-hosted delegated coding agent so engineering can con
 
 ## Work policy
 
-The worker runs ci/test_nous_autonomous_engineering_workflow.py before invoking Gemini. This static contract checks trigger isolation, explicit permissions, immutable action pins, credential handling, cycle bounds, and exact-ref validation dispatch.
+The worker runs ci/test_nous_autonomous_engineering_workflow.py before invoking Gemini, and the Android CI source-contract stage runs the same test on PR heads. It checks trigger isolation, explicit permissions, immutable action pins, credential handling, cycle bounds, and exact-ref validation dispatch.
 
 Each cycle reads the canonical directives, handoff, state ledger, roadmap, and latest recovery snapshot; inspects active PR heads; and selects one bounded, non-overlapping engineering task. It should prioritize core functionality, safe free/keyless provider and authorization paths, first-run model acquisition, SMS safety, then GUI/A2A. It must not duplicate a task already owned by an open PR.
 
