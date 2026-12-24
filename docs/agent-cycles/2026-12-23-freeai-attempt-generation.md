@@ -1,4 +1,4 @@
-# FreeAI authorization attempt isolation — 2026-12-24
+# FreeAI authorization attempt isolation — 2026-12-23
 
 ## Problem
 The FreeAI provider settings flow stores its connection job and UI state in Compose state. Cancellation or provider-settings disposal cancels the current job, but its coroutine's finally block previously cleared progress state unconditionally. If attempt A is cancelled and attempt B begins before A unwinds, A can clear B's UI state. A stale attempt must not publish an approval code, error banner, or credential after losing ownership.
