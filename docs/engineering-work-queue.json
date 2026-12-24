@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T01:52:39.450Z",
+  "updated_at_utc": "2026-12-24T01:53:47.532Z",
   "repository": "rjmjr69/Nous",
   "purpose": "Canonical coordination ledger for external coding agents developing the NOUS Android project. GPT-6 and Gemini are co-developers; this is not an in-app NOUS feature.",
   "policy": "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
@@ -18,7 +18,7 @@
       "objective": "Establish shared external-agent engineering policy and canonical work queue",
       "agent": "GPT-6",
       "branch": "docs/shared-external-agent-engineering-final-20261224",
-      "status": "POLICY_PR_OPEN_CURRENT_HEAD_VALIDATION_PENDING",
+      "status": "POLICY_PR_OPEN_CHECKS_PASSED_ON_PREVIOUS_HEAD",
       "scope": [
         "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
         "docs/engineering-work-queue.json",
@@ -33,11 +33,10 @@
         "Both agent instruction entrypoints link to policy and ledger",
         "Handoff and state ledger record correction and live checkpoint"
       ],
-      "next_action": "Obtain Docs hygiene and Agent Continuity for the final ledger checkpoint; independent review and owner-approved integration remain pending.",
+      "next_action": "Check Docs hygiene and Agent Continuity after this final ledger checkpoint; independent review and owner-approved integration remain pending.",
       "evidence": [
-        "PR #319 is open from a clean branch based on main head 8e5f8c990de392563c1bb99f6de516f4b7915c40.",
-        "Docs hygiene 51486043415 and Agent Continuity 51486043391 passed on earlier PR head 4d8e1e1233c43092ab9b05a498ff324905d4eb61.",
-        "Later ledger/handoff checkpoints changed the branch after those checks; do not treat earlier results as exact-head validation."
+        "PR #319 exact head a5f4b4640ccc274c01ef75f6421871d794c03066: Docs hygiene 51486368935 SUCCESS; Agent Continuity 51486368931 SUCCESS.",
+        "This ledger checkpoint will create a new documentation head; validate that new head before treating the PR as fully validated."
       ],
       "pr": 319
     },
@@ -118,7 +117,7 @@
         "AetherAI/app/src/test/java/com/aetherai/app/data/AuthorizationAttemptGenerationTest.kt",
         "docs/agent-cycles/2026-12-24-freeai-attempt-generation.md"
       ],
-      "status": "IN_PROGRESS_EXACT_HEAD_VALIDATION",
+      "status": "IN_PROGRESS_ANDROID_CI",
       "acceptance": [
         "Generation IDs invalidate prior attempts on replacement, cancellation and surface disposal",
         "Stale attempts cannot publish credentials or mutate UI/job state",
@@ -130,7 +129,8 @@
         "Exact source/test/doc head 798f9fb1d34950831a7cdf9d4e1c02c37df24a80",
         "Docs hygiene 51484740268 passed; Agent Continuity 51484740208 passed; Android CI 51484740193 and process-death 51484740197 in progress.",
         "Superseded stacked PR #315 was closed without deleting its branch; #316 is the correct integration-parent child.",
-        "Current exact-head workflow status: Android CI 51484740193 IN_PROGRESS; process-death 51484740197 IN_PROGRESS; Docs 51484740268 SUCCESS; Continuity 51484740208 SUCCESS."
+        "Current exact-head workflow status: Android CI 51484740193 IN_PROGRESS; process-death 51484740197 IN_PROGRESS; Docs 51484740268 SUCCESS; Continuity 51484740208 SUCCESS.",
+        "Process-death run 51484740197 SUCCESS; Docs 51484740268 SUCCESS; Continuity 51484740208 SUCCESS; Android CI 51484740193 still IN_PROGRESS."
       ],
       "next_action": "Inspect Android Full/Lite and process-death results; repair failures and obtain independent review."
     },
@@ -178,7 +178,7 @@
         "AetherAI/app/src/test/java/com/aetherai/app/data/SmsActionDispatcherTest.kt",
         "docs/agent-cycles/2026-12-24-sms-recipient-fallback.md"
       ],
-      "status": "IN_PROGRESS_EXACT_HEAD_VALIDATION",
+      "status": "IN_PROGRESS_ANDROID_CI",
       "acceptance": [
         "First valid normalized candidate wins in order notification sender, inbox address, explicit target",
         "Display-name sender such as Mom does not mask valid inbox number",
@@ -188,7 +188,8 @@
       "evidence": [
         "PR https://github.com/rjmjr69/Nous/pull/317",
         "Owner-required defect was documented in PR #310; branch and changed files were inspected before implementation.",
-        "Current exact-head workflow status: Android CI 51485047985 IN_PROGRESS; Docs 51485047969 SUCCESS; Continuity 51485047938 SUCCESS. Process-death workflow path filter does not select this bounded SMS recipient-policy/test change."
+        "Current exact-head workflow status: Android CI 51485047985 IN_PROGRESS; Docs 51485047969 SUCCESS; Continuity 51485047938 SUCCESS. Process-death workflow path filter does not select this bounded SMS recipient-policy/test change.",
+        "Docs 51485047969 SUCCESS; Continuity 51485047938 SUCCESS; Android CI 51485047985 still IN_PROGRESS. Process-death workflow not selected by path filter."
       ],
       "next_action": "Inspect exact-head workflows; resolve any failures and obtain independent review."
     },
@@ -206,7 +207,7 @@
         "AetherAI/app/src/test/java/com/aetherai/app/SecureKeyVaultProviderKeyMapsMatchTest.kt",
         "docs/agent-cycles/2026-12-24-pollinations-vault-readback.md"
       ],
-      "status": "IN_PROGRESS_EXACT_HEAD_VALIDATION",
+      "status": "IN_PROGRESS_ANDROID_CI_AND_PROCESS_DEATH",
       "acceptance": [
         "Issued Quest-only key is saved through SecureKeyVault",
         "Encrypted read-back matches expected provider key before UI reports connected",
@@ -219,7 +220,8 @@
         "Only Pollinations settings block changed in MainActivity; separate from FreeAI block in #316",
         "Two support files accidentally created on main were deleted immediately and recreated on this branch; current main tree confirmed absent.",
         "Current exact-head workflow status: Android CI 51485333139 IN_PROGRESS; process-death 51485333135 IN_PROGRESS; Docs 51485333134 SUCCESS; Continuity 51485333233 SUCCESS.",
-        "After adding a vault-readability preflight/merge to avoid overwriting unrelated credentials, latest exact head is b328692b6f2d2af43ebea2a6f6f175cc91180b32. New-head Android CI 51486185254 and process-death 51486185257 are pending; Docs 51486185290 and Continuity 51486185276 are queued."
+        "After adding a vault-readability preflight/merge to avoid overwriting unrelated credentials, latest exact head is b328692b6f2d2af43ebea2a6f6f175cc91180b32. New-head Android CI 51486185254 and process-death 51486185257 are pending; Docs 51486185290 and Continuity 51486185276 are queued.",
+        "Latest exact-head Docs 51486185290 SUCCESS; Continuity 51486185276 SUCCESS; Android CI 51486185254 and process-death 51486185257 still IN_PROGRESS."
       ],
       "next_action": "Wait for latest exact-head Full/Lite, process-death, Docs and Continuity results; repair failures."
     }
