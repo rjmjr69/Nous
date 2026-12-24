@@ -66,3 +66,12 @@ Resulting commit: `25898573e375b89d46c7b994feac9fc8e3e27914`, pushed only to `ag
 - Device acceptance (Galaxy S23 Full/Lite first-run download/import, owner/guest A2A) remains UNVERIFIED; no physical device or Build380 replacement was used.
 - CI debug APKs are not owner-signed release artifacts; no APK provenance or SHA-256 claim is made for this repair branch beyond the exact-head CI run result.
 - No paid services, no credentials, no Dropbox changes.
+
+
+## Live PR #331 validation checkpoint — 2026-12-24
+
+- This repair branch is now published as draft PR [#331](https://github.com/rjmjr69/Nous/pull/331), targeting PR #283 branch `feature/jarvis-connected-agent-ui-20261221` at base SHA `72ab7567284d49b92abeca9f4668f6ac689d54dc`. Current PR head at this checkpoint: `b4d10779a8c3f56e2cdda832678c884e7e0378ec` (two commits; no merge).
+- Fresh exact-head PR validation on `b4d10779...`: Android Full/Lite run `51636154335` is **IN PROGRESS**; Docs Hygiene `51636153377` is **SUCCESS** (job `159607234618`); Agent Continuity `51636153374` is **SUCCESS** (job `159607234660`). The earlier Android success `51629762330` applies only to repair commit `25898573...`, not this current PR head.
+- Review status: draft, no independent review recorded yet. Keep unmerged. PR #283 remains open and GitHub currently reports its mergeable state as false; no integration is authorized.
+- Scope limitation remains: Full's verified first-run download is a 347 MB Qwen3 0.6B INT4 `.litertlm` model, plus Import. Lite intentionally has no local model installer. A separate in-app downloadable agent-file flow is **not implemented** and must not be represented as complete.
+- Next: finish exact-head Android CI; inspect failures/logs/artifacts if any; obtain independent review; reconcile PR #283 with its parent before any integration. Preserve Build380 and do not change main or merge.
