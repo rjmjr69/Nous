@@ -37,6 +37,8 @@ Each cycle builds a candidate list from verified project needs and applies this 
 
 **Parallel-progress rule:** when the highest-priority item is already being handled by another active PR/agent, the worker immediately selects the next highest-priority eligible task in a different workstream. It does not wait for that PR, duplicate its implementation, or repeatedly investigate a known blocker. It records why higher-priority candidates were skipped. If every candidate is owned or dependency-blocked, it writes one focused evidence report identifying the blocker, exact evidence, dependency, and next task that becomes eligible. One cycle creates at most one change set and one draft PR; investigation-only cycles create no empty PR.
 
+**PR backpressure:** the worker counts open PRs whose head branch starts with `agents/gemini-cycle-`. At three or more outstanding autonomous PRs, it does not open another source PR. It uses the cycle to report which existing agent PRs need CI repair, review, owner input or integration. It never merges or closes PRs to clear the cap. Code submissions resume when the count falls below three.
+
 ### What the model can and cannot do
 
 The model has workspace file tools: it can read, create, and edit allowed source files, tests, changelogs, README content, and continuity records. It runs in a separate read-only GitHub job and has no shell, Git, GitHub CLI, network tools, or write-capable repository token. It therefore cannot run Gradle or publish directly. A separate trusted publisher job validates the proposed patch and exact base SHA, creates the branch/commit/draft PR, and launches exact-ref CI. This is an intentional separation between writing code and exercising repository privileges.
