@@ -33,3 +33,8 @@ Consolidate the owner's NOUS-specific vision and operating expectations into one
 ## Safety and scope
 
 Documentation/governance only. No Android application source, working installation, Build380, signing material, secrets, repository settings, branch protection or production release is changed. This record does not claim the directive is merged or active on main until its PR is reviewed, validated and merged.
+
+
+## Milestone reporting clarification — 2026-12-24
+
+The owner approved the complete, exact A–F milestone notification section. The canonical directive now contains it as **Section 18 — CONTINUOUS MILESTONE NOTIFICATIONS — OWNER VISIBILITY**. Repository startup, ChatGPT, continuity/recovery and external-agent instructions explicitly require compliance with that complete section. This update is documentation/governance only; no application source or Build380 artifact was changed.
