@@ -2,7 +2,7 @@
 
 **PR #325:** [docs(governance): establish NOUS master directive and enforcement](https://github.com/rjmjr69/Nous/pull/325)  
 **Branch:** `docs/nous-master-directive-20261224`  
-**Latest governance implementation SHA:** `32272aa7bc3b305bb15d72d23d0af5625e329e98` (subsequent state/handoff commits are recorded in the branch history).  
+**Latest governance implementation SHA:** `a932773c40a0052003363638fffd5d5aa33f6d7b` (subsequent state/handoff commits are recorded in the branch history).  
 **Stacked parent:** PR #320, branch `docs/external-agent-fleet-20261223`, base PR #210. #325 targets the #320 branch and is not yet on main.
 
 ## Milestone
@@ -17,6 +17,7 @@ Meaningful milestones must be reported as concise **Milestone / Meaning / Achiev
 - `docs/CHATGPT_PROJECT_INSTRUCTIONS.md`
 - `docs/AGENT_CONTINUITY_PROTOCOL.md`
 - `docs/CONTINUITY_RECOVERY_PROTOCOL.md`
+- `docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md`
 - `docs/agent-cycles/2026-12-24-nous-master-directive.md`
 
 ## Validation and next action
