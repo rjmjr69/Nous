@@ -1,3 +1,26 @@
+# Current roadmap checkpoint — 2026-12-24 16:09 UTC
+
+**Main:** `8e5f8c990de392563c1bb99f6de516f4b7915c40`. **Governance PR #326 head before this checkpoint:** `75a43949c258fe423641f21e70266ecf14bbc5fb`. Master Directive is committed on the governance branch but remains absent from main until approved integration.
+
+- PR #326 exact-head Docs Hygiene `51619242448` and Agent Continuity `51619242766` passed before this record-only update. New exact-head validation is required after this commit. No independent review/approval exists.
+- PR #329 exact-head Docs Hygiene `51620366653` and Recovery Snapshot `51620366663` passed. Draft child; no independent review.
+- PR #328 exact-head Android Full/Lite `51615600134`, Docs `51615600127`, Continuity `51615600149` passed. Process-death evidence and independent review remain outstanding; this repairs a test compile mismatch only.
+- PR #327's production SMS privacy boundary remains incomplete: history must be projected separately for each local and remote provider attempt. Do not equate the child test repair with production privacy acceptance.
+- PR #210 exact-head checks previously passed, but no APPROVED review exists. #283 still has nine Full test failures and requires parent synchronization.
+- Last integrated mainline APK remains Build378 / 1.10.324 / versionCode 378. Build380 Full / 1.10.326 / versionCode 380 remains the protected owner-installed baseline.
+- Main branch protection is enabled, but its current required-status-check list is empty; this is a governance gap, not a verified CI enforcement gate.
+
+## Ordered next work
+1. Validate this updated governance checkpoint on its exact new SHA.
+2. Obtain independent review for #326 and #210; owner authorization remains required for integration.
+3. Finish #329 review and #328 process-death/review gates.
+4. Synchronize #310, #316 and #318 to the current #210 head; rerun all affected exact-head checks.
+5. Obtain #317 process-death evidence; reconcile #283 and repair its nine failing tests.
+6. Complete route-aware SMS privacy only after router/MainActivity ownership is reconciled.
+7. Synchronize Dropbox records after the GitHub checkpoint is validated; never claim a Dropbox update without a returned revision.
+
+---
+
 # Live roadmap checkpoint — 2026-12-24 15:51 UTC
 
 **Observed at:** 2026-12-24T15:51:25.001Z. Main `8e5f8c990de392563c1bb99f6de516f4b7915c40`; 63 open PRs. The previous governance checkpoint `954f36fef6d71bbf61277f2c24ce66048e9090db` passed Docs Hygiene `51618284769` and Continuity `51618284794`; this record update requires a fresh exact-head run.
