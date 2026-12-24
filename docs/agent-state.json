@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T01:05:00Z",
+  "updated_at_utc": "2026-12-24T00:58:10Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -2422,20 +2422,20 @@
   "docs_branch_checkpoint": {
     "pr": 308,
     "branch": "docs/live-checkpoint-20261223",
-    "head_sha": "b13d7909a28e82895b0979725f81b307a56530ad",
+    "head_sha": "907445b05794c3155b53b6b990a271c314e7667c",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
-    "ahead": 33,
+    "ahead": 36,
     "behind": 0,
     "mergeable": true,
-    "docs_hygiene": "RERUN_REQUIRED_AFTER_LATEST_HANDOFF_UPDATE",
-    "continuity": "RERUN_REQUIRED_AFTER_LATEST_HANDOFF_UPDATE",
+    "docs_hygiene": "queued_run_51477907311",
+    "continuity": "pending_run_51477907314",
     "previous_head": "281c84893e6e3996bd6ab76d77e34d6bd0d66e2f",
     "previous_docs_run": "51465993467",
     "previous_continuity_run": "51465993407",
     "note": "Latest checkpoint includes worker PR #312, manager PR #311, task arbitration, permission boundaries, current integration blockers and owner-reported secret addition. No secrets or secret values are stored."
   },
   "latest_live_checkpoint": {
-    "observed_at_utc": "2026-12-24T01:05:00Z",
+    "observed_at_utc": "2026-12-24T00:58:10Z",
     "main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "latest_integrated_app_build": {
       "build": "Build378",
@@ -2507,9 +2507,18 @@
     "handoff_branch": {
       "pr": 308,
       "branch": "docs/live-checkpoint-20261223",
-      "head_sha": "b13d7909a28e82895b0979725f81b307a56530ad",
+      "head_sha": "907445b05794c3155b53b6b990a271c314e7667c",
       "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
-      "status": "docs_and_continuity_rerun_required_after_this_commit"
+      "ahead": 36,
+      "behind": 0,
+      "docs_hygiene": {
+        "run_id": "51477907311",
+        "status": "queued"
+      },
+      "continuity": {
+        "run_id": "51477907314",
+        "status": "pending"
+      }
     }
   }
 }
