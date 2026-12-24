@@ -5,7 +5,7 @@
 ## Exact-head governance validation
 - Prior governance record head `954f36fef6d71bbf61277f2c24ce66048e9090db`: Docs Hygiene `51618284769` and Agent Continuity `51618284794` both passed.
 - This record update is docs-only and requires a fresh exact-head Docs/Continuity run.
-- Dropbox Paper master handoff, control center, roadmap and build history are synchronized to the Dec 24 checkpoint (revisions 256, 309, 236, 226). Document titles/content updated; old Dropbox path names remain and have not been renamed.
+- Dropbox Paper master handoff, control center, roadmap and build history are synchronized to the Dec 24 checkpoint (revisions 257, 310, 237, 227). Document titles/content updated; old Dropbox path names remain and have not been renamed.
 - PR #326 still has no independent APPROVED review. CodeRabbit's automated check is skipped and its formal reviewer request was rejected because it is not a repository collaborator.
 
 ## Corrected current review facts
@@ -16,9 +16,9 @@
 ## Dependency and exact-head status
 - #210 head `21bc8767218881974f54a7e0cded1f83f88cdfd3`: Android, process-death, Docs, Continuity and release validation passed (`51492432039`, `51492432020`, `51492432062`, `51492432050`, `51492431892`); independent approval absent.
 - #310 head `4a803cf1bdcb2651cacb5bb100fa7385678e6d35`: Android/process-death/Docs passed (`51487764147`, `51487764193`, `51487764230`); 11 ahead / 3 behind current #210; draft, no review.
-- #317 docs-refresh head `5da973f5fe0d612db3afc6bc5e37a71fde07c123`: Docs `51615680599` and Continuity `51615680505` passed; Android `51615680499` still in progress; no process-death run found.
+- #317 docs-refresh head `5da973f5fe0d612db3afc6bc5e37a71fde07c123`: Android Full/Lite `51615680499`, Docs `51615680599`, Continuity `51615680505` all passed; no exact-head process-death run found; independent review pending.
 - #327 head `da42a16a33d955c3f74db49c6ff10e5547e24f27`: Android `51572327084` failed Long/String compilation; process-death/Docs/Continuity passed. Child #328 fixes only the test assertion.
-- #328 head `ee1ca05f49fb51336af21a3505d07efbb6a73cf2`: Docs `51615600127` and Continuity `51615600149` passed; Android `51615600134` still in progress.
+- #328 head `ee1ca05f49fb51336af21a3505d07efbb6a73cf2`: Android Full/Lite `51615600134`, Docs `51615600127`, Continuity `51615600149` all passed. Test-only compile repair; no production route fix.
 - #283 head `72ab7567284d49b92abeca9f4668f6ac689d54dc`: Android `51449924217` failed nine Full tests; process-death/Docs/Continuity/release validation passed; 0 unresolved review threads; 22 commits behind current #210.
 - #322 Docs `51507147742` passed; no exact-head Android Full/Lite or process-death run found.
 - #311 exact-head Android/Docs/Continuity/Recovery passed; branch 15 ahead / 4 behind current main.
@@ -81,8 +81,8 @@
 - Preserve historical checkpoint dates. Do not rewrite old records as if they were current.
 
 ## Next actions
-1. Finish #328 Android Full/Lite CI and inspect diagnostics; obtain independent review before considering child integration.
-2. Finish #317 exact-head Android CI, obtain process-death evidence, then review.
+1. Review #328's test-only compile repair and obtain independent review before considering child integration.
+2. Obtain process-death/no-replay evidence and independent review for #317; Android Full/Lite/Docs/Continuity have passed.
 3. Synchronize #310 with current #210 before integrating the SMS stack; rerun exact-head checks after synchronization.
 4. Fix the complete route-aware privacy behavior only after the #210/#283 MainActivity/router overlaps are resolved.
 5. Reconcile #283 with current #210 and address its Full/Lite failure plus 0 unresolved review threads; 8 outdated (12 total).
