@@ -5,7 +5,7 @@
 **Implementation branch:** `docs/nous-master-directive-20261224`, stacked PR #325 → PR #320 → PR #210.
 **Initial reviewed head:** `c9a1720ac5d5831db2227d7e9fedf66f9809be4c`.
 **Current implementation head at time of this record:** `e155e9398191338d490cf82bccc4db055a8960cf`.
-**Status:** Findings implemented in documentation; Docs Hygiene and Agent Continuity passed on exact head `3642e94bdd25b7f11e6146d8f613bf83d3cd9479`; independent review remains pending.
+**Status:** Findings implemented and passed Docs Hygiene and Agent Continuity on the original stacked PR #325 exact head `9ac7d4725b4425aaa609013f843f762633b84b9b`. The changes have now been transplanted to clean mainline branch `docs/nous-governance-law-20261224`; that branch requires its own exact-head checks and independent review before integration.
 
 ## Executive result
 
@@ -75,3 +75,14 @@ No private chain-of-thought is requested or stored. Agents report concise decisi
 3. Obtain independent review.
 4. Integrate only in dependency order after parent PR state and required gates are reconciled.
 5. Verify the merged rules on the default branch before treating them as active for new repository sessions.
+
+
+## Clean mainline adoption checkpoint — 2026-12-24
+
+The original implementation was stacked as PR #325 → PR #320 → PR #210. Live review evidence showed that PR #210 is a large application integration with unresolved SMS/privacy concerns and owner approval requirements. Rather than merge application code to activate documentation policy, the master directive and governance changes were reconstructed on a new branch created directly from `main`:
+
+- Branch: `docs/nous-governance-law-20261224`
+- Base: `main` at `8e5f8c990de392563c1bb99f6de516f4b7915c40`
+- New branch contains only governance, continuity, work-queue and research documentation changes.
+- No Android application source or release artifacts were changed.
+- New exact-head validation is required; earlier PR #325 checks do not validate the clean branch.
