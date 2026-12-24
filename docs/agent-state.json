@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T15:29:30.115Z",
+  "updated_at_utc": "2026-12-24T15:30:44.055Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1811,7 +1811,15 @@
     "notes": [
       "Historical process_registry entries dated Dec 15-16 are retained as history, not treated as active runs.",
       "No merge, release, signing, branch-protection change, secret change, or Build380 replacement was performed."
-    ]
+    ],
+    "governance_checkpoint_validation": {
+      "source_head": "760e5acc7c70f2859c5f21793509a171cc7cdc44",
+      "docs_hygiene_run": "51615090868",
+      "docs_hygiene_conclusion": "success",
+      "continuity_run": "51615091069",
+      "continuity_conclusion": "success",
+      "observed_at_utc": "2026-12-24T15:30:44.055Z"
+    }
   },
   "review_summary": {
     "inline_threads_total": 161,
@@ -1883,7 +1891,7 @@
     "date": "2026-12-24",
     "source": "Owner instruction in this continuation",
     "summary": "Continue NOUS work and ensure all project records and dated checkpoints agree across repository and Dropbox locations. Preserve the owner-tested Build380 installation. Report only material milestones and continue independent work without waiting.",
-    "exact_head_validation": "Checkpoint documentation update on governance branch; exact-head Docs Hygiene and Agent Continuity rerun pending."
+    "exact_head_validation": "Docs Hygiene 51615090868 and Agent Continuity 51615091069 passed on checkpoint source head 760e5acc7c70f2859c5f21793509a171cc7cdc44; final branch-head verification and independent approval remain separate."
   },
   "latest_observed_main_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
   "handset_compatibility_research": {
@@ -1952,15 +1960,15 @@
       20
     ],
     "scope": "Project NOUS only",
-    "status": "OPEN_PR_326_CHECKPOINT_RECORDS_UPDATED_REQUIRES_NEW_EXACT_HEAD_DOCS_CONTINUITY_AND_INDEPENDENT_REVIEW",
+    "status": "DOCS_AND_CONTINUITY_PASSED_ON_760e5acc; INDEPENDENT_REVIEW_APPROVAL_PENDING",
     "branch": "docs/nous-governance-law-20261224",
     "base_branch": "main",
     "base_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
     "audit": "docs/agent-cycles/2026-12-24-agent-instruction-audit.md",
     "fleet_research": "docs/FREE_EXTERNAL_AGENT_FLEET_OPTIONS_2026-12-24.md",
-    "validation": "Prior head 8bcf22ec59ddd43320817580280e9a11fb1e7199: Docs Hygiene 51549276901 SUCCESS; Agent Continuity 51549276849 SUCCESS. This checkpoint changes ACTIVE_HANDOFF.md, ROADMAP.md, agent-state.json and engineering-work-queue.json; rerun both gates on the final new head.",
+    "validation": "Checkpoint head 760e5acc7c70f2859c5f21793509a171cc7cdc44: Docs Hygiene 51615090868 SUCCESS; Agent Continuity 51615091069 SUCCESS. Independent review/approval remains outstanding.",
     "pr": 326,
-    "next_action": "Verify final PR #326 head, confirm Docs Hygiene and Agent Continuity on that exact SHA, obtain independent approval, then merge only under normal gates and verify all canonical references on main.",
+    "next_action": "Verify the latest PR #326 head, obtain an independent review and authorized approval, then merge only under normal gates and verify the resulting main SHA.",
     "integration_safety": "Clean branch from main; no PR #210 application commits included. Original PR #325/#320 stack remains unmerged and is not a prerequisite for this clean adoption PR."
   }
 }
