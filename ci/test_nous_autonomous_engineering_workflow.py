@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""Static safety contract for the NOUS delegated engineering workflow."""
+from pathlib import Path
+import re
+import unittest
+
+WORKFLOW = Path(__file__).resolve().parents[1] / ".github/workflows/nous-autonomous-engineering.yml"
+SOURCE = WORKFLOW.read_text(encoding="utf-8")
+
+
+class AutonomousEngineeringWorkflowTests(unittest.TestCase):
+    def test_worker_only_follows_owner_dispatched_successful_main_snapshot(self):
+        self.assertIn('workflows: ["NOUS Agent Recovery Snapshot"]', SOURCE)
+        self.assertIn("types: [completed]", SOURCE)
+        self.assertIn("github.event.workflow_run.event == 'workflow_dispatch'", SOURCE)
+        self.assertIn("github.event.workflow_run.conclusion == 'success'", SOURCE)
+        self.assertIn("github.event.workflow_run.head_branch == 'main'", SOURCE)
+        self.assertNotRegex(SOURCE, r"(?m)^\s+(schedule|push|pull_request):")
+
+    def test_permissions_are_explicit_and_narrow(self):
+        permissions = SOURCE.split("permissions:", 1)[1].split("\n\n", 1)[0]
+        self.assertIn("actions: write", permissions)
+        self.assertIn("contents: write", permissions)
+        self.assertIn("pull-requests: write", permissions)
+        self.assertNotRegex(permissions, r"(?m)^\s+(secrets|administration|deployments|checks):")
+
+    def test_external_actions_are_pinned_to_full_commit_shas(self):
+        uses = re.findall(r"(?m)^\s+uses:\s+([^\s]+)", SOURCE)
+        self.assertGreaterEqual(len(uses), 4)
+        for action in uses:
+            self.assertRegex(action, r"@[0-9a-f]{40}$", msg=f"Action is not immutably pinned: {action}")
+
+    def test_secret_is_only_passed_as_secret_and_never_echoed(self):
+        self.assertIn("gemini_api_key: ${{ secrets.GEMINI_API_KEY }}", SOURCE)
+        self.assertIn("GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}", SOURCE)
+        self.assertNotRegex(SOURCE, r"(?i)(echo|printf|printenv).*GEMINI_API_KEY")
+        self.assertNotIn("set -x", SOURCE)
+
+    def test_worker_is_bounded_and_never_auto_merges(self):
+        self.assertIn("timeout-minutes: 23", SOURCE)
+        self.assertIn("cancel-in-progress: false", SOURCE)
+        for phrase in ("Never merge", "Never force-push", "DRAFT PR", "one PR per cycle"):
+            self.assertIn(phrase, SOURCE)
+
+    def test_worker_dispatches_exact_ref_validation_after_push(self):
+        self.assertIn("workflow_dispatch", SOURCE)
+        self.assertIn("Use --ref with the new branch", SOURCE)
+        self.assertIn("record every returned run ID", SOURCE)
+
+
+if __name__ == "__main__":
+    unittest.main()
