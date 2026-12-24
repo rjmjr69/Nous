@@ -1,3 +1,36 @@
+# Live verification checkpoint — 2026-12-24 16:14 UTC
+
+**Main:** `8e5f8c990de392563c1bb99f6de516f4b7915c40`. **Governance branch:** `docs/nous-governance-law-20261224`, exact head `d88539bb5f6633ac687db0f7f222b48e464dd673`. **PR #326:** open, mergeable, non-draft; no independent review/approval. The Master Directive remains branch-only until approved integration.
+
+## Exact-head validation
+- Docs Hygiene run `51622274033` — SUCCESS on `d88539bb5f6633ac687db0f7f222b48e464dd673`.
+- Agent Continuity run `51622274151` — SUCCESS on `d88539bb5f6633ac687db0f7f222b48e464dd673`.
+- This checkpoint records those exact-head results. Any later content commit requires new exact-head validation.
+
+## Dropbox synchronization — re-read verified
+- Master handoff revision 260.
+- Control center revision 313.
+- Roadmap revision 240.
+- Build and integration history revision 230.
+- All four Paper documents were updated and re-read after mutation. Their existing path names were not renamed.
+
+## Active blockers and protected build
+- PR #210 exact-head CI/process-death/docs/continuity/release checks previously passed, but live review data contains no APPROVED review.
+- PR #283 has nine failing Full tests and is stale against #210.
+- PR #328 is a test-only compile repair; process-death evidence is missing and production route-aware SMS privacy remains incomplete.
+- PR #329 is a draft child of #311; Docs Hygiene and Recovery Snapshot passed on its exact head.
+- Build378 / 1.10.324 / versionCode 378 is the last verified integrated mainline APK pair.
+- Build380 Full / 1.10.326 / versionCode 380 is the protected owner-installed baseline. Never uninstall, overwrite or replace it.
+- Main is marked protected, but its current required-status-check list is empty.
+
+## Next
+1. Obtain independent review and owner authorization for #326 and #210; do not self-approve or bypass.
+2. Finish #328 process-death/review and #329 review.
+3. Synchronize #310/#316/#318 with #210; obtain #317 process-death evidence; reconcile #283 and fix its failures.
+4. Complete per-provider SMS history projection after router/MainActivity ownership is resolved.
+
+---
+
 # Current verified checkpoint — 2026-12-24 16:09 UTC
 
 **Observed:** 2026-12-24T16:09:00Z. **Main:** `8e5f8c990de392563c1bb99f6de516f4b7915c40`. **Governance branch:** `docs/nous-governance-law-20261224`, exact observed head before this record update `75a43949c258fe423641f21e70266ecf14bbc5fb`. **PR #326:** open, non-draft, mergeable; no submitted review or independent approval. The master directive is present on this branch, not yet on main.
