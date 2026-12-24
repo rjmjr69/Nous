@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T01:48:39.991Z",
+  "updated_at_utc": "2026-12-24T01:49:41.698Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1915,10 +1915,13 @@
       }
     },
     "policy_pr314": {
-      "head_sha": "6531777546190b8b63649105e907c2ae96f9f7d6",
-      "docs_hygiene": "51485478876 SUCCESS",
-      "agent_continuity": "51485478776 SUCCESS",
-      "state": "POLICY_VALIDATED_PR_OPEN"
+      "head_sha": "8030896bbf747d3a98ea010d025bea7909a0bce4",
+      "prior_head_sha": "6531777546190b8b63649105e907c2ae96f9f7d6",
+      "prior_head_docs_hygiene": "51485478876 SUCCESS",
+      "prior_head_agent_continuity": "51485478776 SUCCESS",
+      "current_head_docs_hygiene": "NOT OBSERVED",
+      "current_head_agent_continuity": "NOT OBSERVED",
+      "state": "POLICY_PR_OPEN_CURRENT_HEAD_VALIDATION_PENDING"
     },
     "integration_parent_sync": {
       "pr": 210,
