@@ -72,9 +72,22 @@ class AutonomousEngineeringWorkflowTests(unittest.TestCase):
         self.assertIn("actions: write", SOURCE)
 
     def test_publisher_rejects_symlinks_and_non_regular_changed_paths(self):
-        self.assertIn("git diff --name-only -z", SOURCE)
-        self.assertIn('[[ -L "$path" || ! -f "$path" ]]', SOURCE)
+        self.assertIn("git status --porcelain=v1 --untracked-files=all -z", SOURCE)
+        self.assertNotIn("git diff --name-only -z", SOURCE)
+        publisher_inventory = SOURCE.split(
+            "mapfile -d '' -t entries < <(git status --porcelain=v1 --untracked-files=all -z)", 1
+        )[1].split('if [[ ! -s "$REPORT" ]]', 1)[0]
+        guard = 'if [[ -L "$path" || ! -f "$path" ]]'
+        self.assertIn(guard, publisher_inventory)
+        self.assertLess(publisher_inventory.index(guard), publisher_inventory.index('publishable_paths+=("$path")'))
         self.assertIn("Autonomous proposal contains a non-regular file", SOURCE)
+
+    def test_untrusted_artifact_control_files_are_regular_before_read_or_patch(self):
+        self.assertIn('[[ -L agent-output || ! -d agent-output ]]', SOURCE)
+        guard = '[[ -L "$proposal_file" || ( -e "$proposal_file" && ! -f "$proposal_file" ) ]]'
+        self.assertIn(guard, SOURCE)
+        self.assertLess(SOURCE.index(guard), SOURCE.index('jq -e'))
+        self.assertLess(SOURCE.index(guard), SOURCE.index('git apply --check'))
 
     def test_publisher_requires_the_exact_checked_out_base_sha(self):
         self.assertIn("agent-output/base-sha.txt", SOURCE)
