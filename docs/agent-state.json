@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T22:22:00Z",
+  "updated_at_utc": "2026-12-24T18:00:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -851,6 +851,47 @@
         "Fresh independent review and authorized approval required.",
         "Preserve Build380 and selectively integrate child branches only after validation."
       ]
+    },
+    {
+      "pr": null,
+      "branch": "fix/sms-per-attempt-history-20261224",
+      "head": "b959a8add3ac897f7b56a329f05a2af24df1d9c3",
+      "base_sha": "21bc8767218881974f54a7e0cded1f83f88cdfd3",
+      "ahead_behind": {
+        "ahead": 4,
+        "behind": 0
+      },
+      "status": "sms_per_attempt_history_privacy_implemented_exact_head_validation_pending",
+      "scope": "Preserve local SMS command history for local_device/gemini_nano attempts; strip SMS-tagged assistant messages at every remote provider attempt, including automatic fallback; cover streaming and non-streaming router paths.",
+      "checks": [
+        {
+          "name": "Android Full/Lite",
+          "status": "pending"
+        },
+        {
+          "name": "Process-death/no-replay",
+          "status": "pending"
+        },
+        {
+          "name": "Docs Hygiene",
+          "status": "pending"
+        },
+        {
+          "name": "Agent Continuity",
+          "status": "pending"
+        },
+        {
+          "name": "Independent review",
+          "status": "pending"
+        }
+      ],
+      "owner_gates": [
+        "Keep as an isolated child of PR #210; no merge to main.",
+        "Independent privacy review required before integration.",
+        "No physical-device acceptance or release claim.",
+        "Preserve Build380 and owner authorization boundaries."
+      ],
+      "next": "Run exact-head Android Full/Lite, process-death, Docs Hygiene and Agent Continuity; inspect failures/artifacts; request independent review."
     }
   ],
   "dropbox": {
@@ -935,7 +976,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Parent #210 now includes dynamic process-death package detection and iterative diagnostic credential redaction with long-quoted authorization tests. Trigger exact-head Full/Lite and process-death after the ledger checkpoint. In parallel finish #283 GUI gates, #280 review and #306 parser review. Do not merge #307 or divergent branches wholesale.",
+  "next_action": "Validate fix/sms-per-attempt-history-20261224 on exact final head across Full/Lite, process-death, Docs Hygiene and Agent Continuity; obtain independent privacy review. Keep all branches unmerged pending owner authorization.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -2948,6 +2989,17 @@
       "started_at": "2026-12-23T21:58:00Z",
       "last_checked_at": "2026-12-23T21:58:00Z",
       "next_action": "Poll parser Full/Lite CI and diagnostics."
+    },
+    {
+      "kind": "git_branch",
+      "branch": "fix/sms-per-attempt-history-20261224",
+      "head_sha": "b959a8add3ac897f7b56a329f05a2af24df1d9c3",
+      "base_sha": "21bc8767218881974f54a7e0cded1f83f88cdfd3",
+      "pr": null,
+      "status": "implementation_committed_validation_pending",
+      "started_at": "2026-12-24T17:48:00Z",
+      "last_checked_at": "2026-12-24T18:00:00Z",
+      "next_action": "Create a draft PR against PR #210 branch and trigger exact-head validation gates."
     }
   ],
   "deferred_workstreams": [
