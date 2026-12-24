@@ -1,3 +1,22 @@
+# Live roadmap checkpoint — 2026-12-24 15:51 UTC
+
+**Observed at:** 2026-12-24T15:51:25.001Z. Main `8e5f8c990de392563c1bb99f6de516f4b7915c40`; 63 open PRs. The previous governance checkpoint `954f36fef6d71bbf61277f2c24ce66048e9090db` passed Docs Hygiene `51618284769` and Continuity `51618284794`; this record update requires a fresh exact-head run.
+
+- PR #210 is exact-head green but has no APPROVED review.
+- #310 is 11 ahead / 3 behind #210; #316 is 6 ahead / 3 behind; #318 is 7 ahead / 3 behind. Synchronize before integration.
+- #317 Android CI is in progress after its documentation refresh; Docs and Continuity passed. Process-death evidence is missing.
+- #327 Android CI failed on a Long/String test mismatch; #328 contains the isolated test correction, with Docs/Continuity passed and Android CI still in progress.
+- #283 Android CI has nine failing Full tests; it is 383 ahead / 22 behind #210. Review threads are 12 total, 0 unresolved, 8 outdated.
+- #322 has Docs pass only; no exact-head Android run found.
+- #311/#312 are 4 commits behind current main; #313 has Docs pass only and no hosted workflow contract/Continuity validation; #324 definitions are not running agents.
+- Last verified integrated APK remains Build378. Build380 remains the owner's protected installed baseline.
+- Full route-aware SMS privacy remains unverified until each provider attempt receives a separately projected history list.
+- Dropbox Paper master handoff, control center, roadmap and build history are synchronized to Dec24 (revisions 256, 309, 236, 226). Path names still retain earlier dates; rename not performed.
+
+Historical roadmap entries below remain dated history, not current status.
+
+---
+
 # Governance validation follow-up — 2026-12-24 15:38 UTC
 
 **Observed at:** 2026-12-24T15:38:03.737Z.
