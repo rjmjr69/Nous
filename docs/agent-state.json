@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T01:52:39.450Z",
+  "updated_at_utc": "2026-12-24T01:53:47.532Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1847,9 +1847,15 @@
       "branch": "fix/freeai-auth-attempt-generation-build395-20261224",
       "head_sha": "798f9fb1d34950831a7cdf9d4e1c02c37df24a80",
       "base_pr": 210,
-      "status": "IN_PROGRESS_ANDROID_CI",
+      "status": "IN_PROGRESS_ANDROID_CI_PROCESS_DEATH_PASSED",
       "scope": "FreeAI authorization attempt generation guard and regression tests",
-      "next_action": "Inspect Android CI; process-death, Docs and Continuity have passed."
+      "next_action": "Inspect Android CI; process-death, Docs and Continuity have passed.",
+      "evidence": [
+        "Android CI 51484740193 IN_PROGRESS",
+        "Process-death 51484740197 SUCCESS",
+        "Docs 51484740268 SUCCESS",
+        "Continuity 51484740208 SUCCESS"
+      ]
     },
     "active_gemini_application_task": {
       "pr": 306,
@@ -1909,11 +1915,10 @@
         "continuity": "51486185276 QUEUED"
       },
       "pr319": {
-        "prior_checked_head": "4d8e1e1233c43092ab9b05a498ff324905d4eb61",
-        "docs": "51486043415 SUCCESS",
-        "continuity": "51486043391 SUCCESS",
-        "latest_ledger_checkpoint_after_checks": true,
-        "current_head_validation": "PENDING"
+        "last_validated_head": "a5f4b4640ccc274c01ef75f6421871d794c03066",
+        "docs": "51486368935 SUCCESS",
+        "continuity": "51486368931 SUCCESS",
+        "this_checkpoint_requires_revalidation": true
       }
     },
     "policy_pr314": {
@@ -1937,10 +1942,10 @@
     "policy_pr_current": {
       "pr": 319,
       "branch": "docs/shared-external-agent-engineering-final-20261224",
-      "status": "OPEN_CURRENT_HEAD_VALIDATION_PENDING",
-      "prior_checked_head": "4d8e1e1233c43092ab9b05a498ff324905d4eb61",
-      "prior_docs_hygiene": "51486043415 SUCCESS",
-      "prior_agent_continuity": "51486043391 SUCCESS"
+      "last_validated_head": "a5f4b4640ccc274c01ef75f6421871d794c03066",
+      "docs_hygiene": "51486368935 SUCCESS",
+      "agent_continuity": "51486368931 SUCCESS",
+      "state": "CHECKS_PASSED_ON_PREVIOUS_HEAD; THIS_LEDGER_CHECKPOINT_REQUIRES_REVALIDATION"
     },
     "additional_gpt6_sms_task": {
       "pr": 317,
@@ -1949,7 +1954,13 @@
       "base_pr": 310,
       "status": "IN_PROGRESS_ANDROID_CI",
       "scope": "Select first valid SMS fallback recipient and preserve fail-closed behavior.",
-      "next_action": "Inspect Android CI; Docs and Continuity have passed."
+      "next_action": "Inspect Android CI; Docs and Continuity have passed.",
+      "evidence": [
+        "Android CI 51485047985 IN_PROGRESS",
+        "Docs 51485047969 SUCCESS",
+        "Continuity 51485047938 SUCCESS",
+        "Process-death workflow not selected by path filter"
+      ]
     },
     "additional_gpt6_pollinations_task": {
       "pr": 318,
@@ -1958,7 +1969,13 @@
       "base_pr": 210,
       "status": "IN_PROGRESS_EXACT_HEAD_VALIDATION",
       "scope": "Preflight-load, merge, persist and verify Pollinations encrypted credential read-back.",
-      "next_action": "Inspect new-head Android, process-death, Docs and Continuity runs."
+      "next_action": "Inspect new-head Android, process-death, Docs and Continuity runs.",
+      "evidence": [
+        "Android CI 51486185254 IN_PROGRESS",
+        "Process-death 51486185257 IN_PROGRESS",
+        "Docs 51486185290 SUCCESS",
+        "Continuity 51486185276 SUCCESS"
+      ]
     }
   }
 }
