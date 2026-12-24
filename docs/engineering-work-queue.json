@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T08:41:56.258Z",
+  "updated_at_utc": "2026-12-24T08:44:07.993Z",
   "repository": "rjmjr69/Nous",
   "purpose": "Canonical coordination ledger for external coding agents developing the NOUS Android project. GPT-6 and Gemini are co-developers; this is not an in-app NOUS feature.",
   "policy": "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
@@ -353,7 +353,7 @@
       "branch": "docs/nous-governance-law-20261224",
       "base_branch": "main",
       "base_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
-      "status": "IMPLEMENTED_CLEAN_BRANCH_VALIDATION_PENDING",
+      "status": "OPEN_PR_EXACT_HEAD_VALIDATION_AND_REVIEW_PENDING",
       "scope": [
         "AGENTS.md",
         "docs/NOUS_MASTER_DIRECTIVE.md",
@@ -378,7 +378,8 @@
         "Clean branch created from main rather than stacking on PR #210",
         "Master directive, shared policy, external agent research and queue copied/adopted; ChatGPT, AGENTS, continuity and recovery instructions updated"
       ],
-      "next_action": "Complete fleet research record, update active handoff, validate exact branch head and open a clean PR to main."
+      "next_action": "Verify Docs Hygiene and Agent Continuity on the live final PR #326 head, obtain independent review, then integrate into main and verify all references.",
+      "pr": 326
     },
     {
       "id": "agent-fleet-free-options-20261224",
@@ -402,16 +403,17 @@
         "No paid service or account upgrade enabled"
       ],
       "evidence": [
-        "Research record documents Kilo, Gemini CLI, OpenCode, GitHub Actions, Oracle A1 and OpenHands; includes limits and owner actions"
+        "Research record documents Kilo, Gemini CLI, OpenCode, GitHub Actions, Oracle A1 and OpenHands; includes limits and owner actions",
+        "Existing PR #311 read-only development manager, #312 Gemini background worker, #313 publisher security child and #324 five specialist profiles were checked live; none is currently verified as an active autonomous worker run."
       ],
-      "next_action": "Start Kilo CLI Auto Free pilot using device-code authentication on an approved host; if no existing host, owner provisions Oracle Always Free A1 VM."
+      "next_action": "Review and safely integrate #311/#313/#312/#324 in dependency order as appropriate; owner adds the free-tier Gemini key only after #312/#313 security gates and billing-disabled status are verified. Pilot Kilo Auto Free as a separate interactive agent."
     }
   ],
   "coordination": {
     "default_branch": "main",
     "last_verified_main_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
     "verified_open_prs_as_of_utc": "2026-12-24T02:04:22Z",
-    "note": "This queue contains historical task records that must be revalidated against live GitHub before assignment. Do not assume prior run IDs, PR states, branch heads or owners remain current. This update does not assert that every listed workstream was checked.",
+    "note": "This queue contains historical task records that must be revalidated against live GitHub before assignment. Do not assume prior run IDs, PR states, branch heads or owners remain current. This update does not assert that every listed workstream was checked. Governance law adoption is isolated in PR #326 against main; PRs #320/#325 remain stacked on #210 and are not required for #326. Existing agent infrastructure PRs #311/#312/#313/#324 are open; do not claim they are active until actual agent runs/commits are observed.",
     "incidental_main_workflows": {
       "note": "Triggered only by accidental add/delete of two support files; both paths absent from current main tree.",
       "runs": [
