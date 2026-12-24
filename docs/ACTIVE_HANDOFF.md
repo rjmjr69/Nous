@@ -1,3 +1,46 @@
+# Live checkpoint — 2026-12-24 15:35 UTC (post-repair inventory)
+
+**Observed at:** 2026-12-24T15:35:11.746Z. **Main:** `8e5f8c990de392563c1bb99f6de516f4b7915c40`. **Open PRs:** 63. **Governance branch:** `docs/nous-governance-law-20261224`.
+
+## Current protected build truth
+- Last verified integrated mainline artifact: Build378 / 1.10.324 / versionCode 378, source `b3f969c62f8faea92257b52856cb43a7dbda673f`.
+- Owner-protected installed baseline: Build380 / 1.10.326 / versionCode 380. Never uninstall, overwrite, or replace it.
+- Build396 PR #317 debug artifacts are test-only; they are not proven Build380 updates. No production signing or device acceptance is claimed.
+
+## Latest exact-head status
+- Main `8e5f8c990de392563c1bb99f6de516f4b7915c40`: Docs Hygiene `51485316269`, Continuity `51485316317`, Recovery Snapshot `51485316311` passed. Recovery artifact `17727950001` is available until `2027-01-23T01:48:20Z`.
+- PR #326 latest head `14a3064afb1d551cb2f682325ec1cd6b8ee6e1a0`: Docs Hygiene `51615345549` and Continuity `51615345538` passed. Independent review/approval is still absent.
+- PR #328 child of #327, head `ee1ca05f49fb51336af21a3505d07efbb6a73cf2`: Docs `51615600127` and Continuity `51615600149` passed; Android `51615600134` is IN_PROGRESS. It fixes only the Long/String test assertion and cleans the workstream record; it does not complete route-aware privacy.
+- PR #317 updated documentation head `5da973f5fe0d612db3afc6bc5e37a71fde07c123`: Docs `51615680599` and Continuity `51615680505` passed; Android `51615680499` is IN_PROGRESS. No process-death/no-replay run found.
+- PR #327 parent head `da42a16a33d955c3f74db49c6ff10e5547e24f27`: Android `51572327084` FAILED at `RemoteHistoryPrivacyPolicyTest.kt:63` (Long/String); process-death `51572326772`, Docs `51572326974`, Continuity `51572326863` passed. Child #328 contains the isolated compile repair.
+- PR #310 head `4a803cf1bdcb2651cacb5bb100fa7385678e6d35`: Android `51487764147`, process-death `51487764193`, Docs `51487764230` passed. Draft, no review. Its base SHA `bf58ac5eff380c2da5412e2352d3ba150400f8b5` is behind current #210 head `21bc8767218881974f54a7e0cded1f83f88cdfd3`.
+- PR #210 current head `21bc8767218881974f54a7e0cded1f83f88cdfd3`: Android, process-death, Docs, Continuity and release validation runs `51492432039`, `51492432020`, `51492432062`, `51492432050`, `51492431892` passed. No independent approval.
+- PR #283 head `72ab7567284d49b92abeca9f4668f6ac689d54dc`: Android `51449924217` failed; process-death, Docs, Continuity and release validation passed. 12 unresolved review threads; base is stale versus #210.
+- PR #322 has Docs-only pass `51507147742`; no exact-head Android Full/Lite run found.
+- PR #311, #312, #316, #318 and #324 retain the exact-head results detailed in the preceding checkpoint; none is merged by this update.
+
+## Workstream findings
+- #310 removes SEND_SMS/RECEIVE_SMS permissions and direct SmsManager sending; inbox read remains gated by READ_SMS, default-assistant role and owner session. #317 validates notification sender → inbox number → explicit target fallback.
+- The parent privacy helper currently builds one shared history list based on whether any remote route is eligible. In mixed local-plus-remote route sets, this can strip SMS context before an on-device attempt. The full privacy boundary remains UNVERIFIED until per-provider/per-attempt projection preserves SMS for local execution and removes it before every remote attempt/fallback.
+- PR #210 changes `OpenAiCompatibleProvider.kt` and the OpenRouter coordinator; PR #283 and #327 both change MainActivity. Do not edit overlapping production files until parent synchronization and ownership are reconciled.
+- FreeAI remains ASSIGNED / NOT STARTED: no branch/commit observed for `freeai/workcenter-accessibility-fix-20261224`.
+- OpenHands produced no branch/commit. The coordinator took over only the compile-test repair via child PR #328; no production route fix is claimed.
+
+## Record and integration discipline
+- GitHub's four canonical records are on the governance branch, not main. The latest #326 exact-head Docs/Continuity checks passed; independent review/approval is still required before merge.
+- Dropbox has four canonical Paper records (master handoff, control center, roadmap, build history). They are being synchronized to this same observation time after the GitHub checkpoint is finalized.
+- Preserve historical checkpoint dates. Do not rewrite old records as if they were current.
+
+## Next actions
+1. Finish #328 Android Full/Lite CI and inspect diagnostics; obtain independent review before considering child integration.
+2. Finish #317 exact-head Android CI, obtain process-death evidence, then review.
+3. Synchronize #310 with current #210 before integrating the SMS stack; rerun exact-head checks after synchronization.
+4. Fix the complete route-aware privacy behavior only after the #210/#283 MainActivity/router overlaps are resolved.
+5. Reconcile #283 with current #210 and address its Full/Lite failure plus 12 unresolved threads.
+6. Obtain independent review/approval for #326 and #210. No merge, release, signing, branch-protection changes, or Build380 replacement without required authorization.
+
+---
+
 # Validation follow-up — 2026-12-24 15:30 UTC
 
 **Checkpoint source head:** `760e5acc7c70f2859c5f21793509a171cc7cdc44`. **Observed at:** 2026-12-24T15:30:44.055Z.
