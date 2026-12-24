@@ -1,3 +1,13 @@
+# Latest NOUS status — 2026-12-24
+
+- PR #331 remains draft/open/unmerged. The documentation synchronization commits advanced its branch beyond the original CI-tested head. Current head before this checkpoint: `d8e67c31d92c08702843aa96ca1327fe55948f11`; base remains PR #283 head `72ab7567284d49b92abeca9f4668f6ac689d54dc`; compare is 5 commits ahead / 0 behind.
+- Exact-head workflows `51636154335`, `51636153377`, and `51636153374` were run on the superseded `b4d10779...` SHA. At that SHA, Docs Hygiene and Agent Continuity passed; Android CI was still in progress at last observation. **None of those runs validates the current documentation-updated head.** No push-triggered workflow is visible on `d8e67c31...`.
+- Current exact-head CI and review are pending. Do not describe PR #331 as fully validated or merge-ready. PR #283 remains open and GitHub reports its mergeable state as false.
+- Scope truth: Full first-run downloads verified Qwen3 0.6B INT4 model weights and supports Import; Lite has no local model installer; separate in-app agent-file downloading is not implemented.
+- Next: dispatch fresh Android Full/Lite, Docs Hygiene, and Agent Continuity on the final branch head; inspect all outputs; obtain independent review; reconcile PR #283 with parent #210. Keep main untouched and preserve Build380.
+
+---
+
 
 
 ## Live NOUS handoff — PR #331 validation checkpoint — 2026-12-24
