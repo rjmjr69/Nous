@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "updated_at_utc": "2026-12-24T00:00:00Z",
+  "repository": "rjmjr69/Nous",
+  "purpose": "Canonical coordination ledger for external coding agents developing the NOUS Android project. GPT-6 and Gemini are co-developers; this is not an in-app NOUS feature.",
+  "policy": "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
+  "rules": [
+    "Both GPT-6 and Gemini implement, test, commit, document, and review; neither is review-only.",
+    "Verify live GitHub state before claiming work. Do not trust stale ledger data.",
+    "One accountable owner per bounded scope; coordinate shared/tightly coupled changes explicitly.",
+    "When blocked or waiting on CI, take another independent eligible task.",
+    "Never overwrite or discard another agent's work.",
+    "Owner authorization remains required for privileged/destructive/release actions."
+  ],
+  "assignments": [
+    {
+      "id": "coord-001",
+      "objective": "Establish shared external-agent engineering policy and canonical work queue",
+      "agent": "GPT-6",
+      "branch": "docs/shared-external-agent-engineering-20261224",
+      "status": "IN_PROGRESS",
+      "scope": [
+        "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
+        "docs/engineering-work-queue.json",
+        "AGENTS.md",
+        "docs/CHATGPT_PROJECT_INSTRUCTIONS.md",
+        "docs/ACTIVE_HANDOFF.md",
+        "docs/agent-state.json"
+      ],
+      "acceptance": [
+        "Policy explicitly states GPT-6 and Gemini are co-developers of the Android app",
+        "Clarifies this is not an in-app feature",
+        "Both agent instruction entrypoints link to policy and ledger",
+        "Handoff and state ledger record correction and live checkpoint"
+      ],
+      "next_action": "Finish documentation updates, validate JSON and exact branch head, open a reviewable PR."
+    },
+    {
+      "id": "app-active-210",
+      "objective": "Build380/keyless-first core assistant and Adaptive Flow GUI integration",
+      "agent": "Gemini/other existing PR owner - verify live",
+      "pr": 210,
+      "branch": "feature/unified-capability-catalog-20261216",
+      "status": "EXISTING_ACTIVE_PR",
+      "scope": [
+        "Existing PR #210 changed files only"
+      ],
+      "next_action": "Inspect latest head, exact checks and review state before assigning overlapping source work."
+    },
+    {
+      "id": "app-active-283",
+      "objective": "Connected agents UI and Full/Lite first-run setup integration",
+      "agent": "Existing PR owner - verify live",
+      "pr": 283,
+      "branch": "feature/jarvis-connected-agent-ui-20261221",
+      "status": "EXISTING_ACTIVE_PR_WITH_RECORDED_TEST_FAILURES",
+      "scope": [
+        "Existing PR #283 changed files only until reconciled"
+      ],
+      "next_action": "Reconcile with #210 parent, diagnose recorded exact-head test failures and avoid duplicating its changes."
+    },
+    {
+      "id": "app-active-310",
+      "objective": "Permission-safe SMS owner-confirmed dispatch",
+      "agent": "Existing PR owner - verify live",
+      "pr": 310,
+      "branch": "fix/sms-owner-safe-dispatch-20261223",
+      "status": "EXISTING_ACTIVE_PR",
+      "scope": [
+        "Existing PR #310 changed files only"
+      ],
+      "next_action": "Verify parent synchronization and exact-head checks; do not duplicate SMS work."
+    },
+    {
+      "id": "automation-312",
+      "objective": "Bounded external Gemini engineering worker",
+      "agent": "Gemini implementation; GPT-6 contributes independent app code and hardening",
+      "pr": 312,
+      "branch": "automation/gemini-background-worker-20261223",
+      "status": "OPEN_DRAFT_NOT_ENABLED_ON_MAIN",
+      "scope": [
+        "CI workflow and worker documentation"
+      ],
+      "next_action": "Continue review/validation; this workflow is development infrastructure, not an Android app feature."
+    },
+    {
+      "id": "automation-313",
+      "objective": "Reject symlinks and non-regular files in trusted publisher",
+      "agent": "GPT-6",
+      "pr": 313,
+      "branch": "security/gemini-publisher-filetype-guard-20261224",
+      "status": "OPEN_DRAFT_VALIDATION_PENDING",
+      "scope": [
+        ".github/workflows/nous-autonomous-engineering.yml",
+        "ci/test_nous_autonomous_engineering_workflow.py",
+        "docs/AUTONOMOUS_ENGINEERING_WORKER.md"
+      ],
+      "next_action": "Run exact-head tests and obtain independent review; preserve as separate CI security work."
+    }
+  ],
+  "coordination": {
+    "default_branch": "main",
+    "last_verified_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+    "verified_open_prs_as_of_utc": "2026-12-24T01:30:12Z",
+    "note": "PR inventory is large and may change immediately. Before taking any application task, query current open PRs/branches and inspect changed files. This initial ledger records known active work to prevent accidental duplication; it is not a claim that all listed heads/checks were revalidated in this commit."
+  }
+}
