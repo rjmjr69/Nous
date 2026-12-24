@@ -42,6 +42,25 @@ def api_get(path: str) -> Any:
         raise RuntimeError(f"GitHub API {error.code} for {path}: {detail}") from error
 
 
+
+def fetch_pull_request_paths(repository: str, number: int) -> tuple[list[str], bool]:
+    """Return all changed paths; flag the GitHub 100-file page cap explicitly."""
+    paths: list[str] = []
+    page = 1
+    while True:
+        payload = api_get(
+            f"/repos/{repository}/pulls/{number}/files?per_page=100&page={page}"
+        )
+        if not isinstance(payload, list):
+            raise RuntimeError(f"Unexpected changed-files response for PR #{number}")
+        paths.extend(item.get("filename", "") for item in payload if item.get("filename"))
+        if len(payload) < 100:
+            return paths, False
+        if page >= 30:
+            return paths, True
+        page += 1
+
+
 def summarize_job(job: dict[str, Any]) -> dict[str, Any]:
     return {
         "id": job.get("id"),
@@ -80,7 +99,7 @@ def exclude_current_run(runs: list[dict[str, Any]], current_run_id: str | None) 
     return [run for run in runs if str(run.get("id")) != str(current_run_id)]
 
 
-def summarize_pull_request(pull: dict[str, Any], runs: list[dict[str, Any]]) -> dict[str, Any]:
+def summarize_pull_request(pull: dict[str, Any], runs: list[dict[str, Any]], changed_paths: list[str], changed_paths_capped: bool) -> dict[str, Any]:
     head = pull.get("head") or {}
     base = pull.get("base") or {}
     return {
@@ -95,6 +114,8 @@ def summarize_pull_request(pull: dict[str, Any], runs: list[dict[str, Any]]) -> 
         "mergeable": pull.get("mergeable"),
         "mergeable_state": pull.get("mergeable_state"),
         "changed_files": pull.get("changed_files"),
+        "changed_paths": changed_paths,
+        "changed_paths_capped": changed_paths_capped,
         "updated_at": pull.get("updated_at"),
         "url": pull.get("html_url"),
         "workflow_runs": runs,
@@ -114,6 +135,7 @@ def main() -> int:
         if not head_sha:
             continue
         number = pull.get("number")
+        changed_paths, changed_paths_capped = fetch_pull_request_paths(repository, number)
         runs_payload = api_get(
             f"/repos/{repository}/actions/runs?head_sha={head_sha}&per_page=100"
         )
@@ -151,7 +173,7 @@ def main() -> int:
                         "url": job.get("html_url") or run.get("html_url"),
                         "next_action": "Poll this exact job; inspect logs on failure; do not restart while active.",
                     })
-        pull_snapshots.append(summarize_pull_request(pull, run_snapshots))
+        pull_snapshots.append(summarize_pull_request(pull, run_snapshots, changed_paths, changed_paths_capped))
 
     # Mainline workflows matter too: a new conversation must recover an APK
     # build or release validation even when it is not attached to an open PR.
