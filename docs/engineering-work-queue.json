@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T15:30:44.055Z",
+  "updated_at_utc": "2026-12-24T15:35:11.746Z",
   "repository": "rjmjr69/Nous",
   "purpose": "Canonical coordination ledger for external coding agents developing the NOUS Android project. GPT-6 and Gemini are co-developers; this is not an in-app NOUS feature.",
   "policy": "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
@@ -59,11 +59,11 @@
       "agent": "Gemini/other existing PR owner - verify live",
       "pr": 210,
       "branch": "feature/unified-capability-catalog-20261216",
-      "status": "EXACT_HEAD_ALL_CHECKS_PASSED_INDEPENDENT_APPROVAL_PENDING",
+      "status": "ALL_EXACT_HEAD_CHECKS_PASSED_INDEPENDENT_APPROVAL_PENDING",
       "scope": [
         "Existing PR #210 changed files only"
       ],
-      "next_action": "Preserve this exact-head green evidence, obtain independent review/approval, and synchronize dependent branches only through reviewed integration.",
+      "next_action": "Obtain independent review/approval; synchronize dependent branches only through reviewed integration.",
       "head_sha": "21bc8767218881974f54a7e0cded1f83f88cdfd3",
       "evidence": [
         "PR #321 merged at 21bc8767218881974f54a7e0cded1f83f88cdfd3",
@@ -74,7 +74,7 @@
         "Release validation 51492431892 SUCCESS",
         "All 23 review threads resolved; no APPROVED review; do not merge to main without owner approval"
       ],
-      "last_observed_at_utc": "2026-12-24T15:29:30.115Z"
+      "last_observed_at_utc": "2026-12-24T15:35:11.746Z"
     },
     {
       "id": "app-active-283",
@@ -82,18 +82,18 @@
       "agent": "Existing PR owner - verify live",
       "pr": 283,
       "branch": "feature/jarvis-connected-agent-ui-20261221",
-      "status": "FAILED_EXACT_HEAD_ANDROID_CI_PARENT_SYNC_AND_12_REVIEW_THREADS_OPEN",
+      "status": "FAILED_EXACT_HEAD_ANDROID_CI_STALE_PARENT_12_UNRESOLVED_THREADS",
       "scope": [
         "Existing PR #283 changed files only until reconciled"
       ],
-      "next_action": "Do not broad-repair. Reconcile with current #210 head 21bc876; inspect nine Full test failures and resolve 12 inline threads before rerunning exact-head gates.",
+      "next_action": "Reconcile with #210 head 21bc876, inspect Full/Lite failures and resolve 12 review threads.",
       "evidence": [
         "Open PR #283 owns A2A/connected-agent UI and overlaps MainActivity/GeminiNanoProvider/agent workspace files",
         "Base was recorded at older #210 head; reconcile after current child PRs integrate",
         "Do not assign Gemini/GPT-6 to overlapping files without coordinating with its owner"
       ],
       "head_sha": "72ab7567284d49b92abeca9f4668f6ac689d54dc",
-      "last_observed_at_utc": "2026-12-24T15:29:30.115Z"
+      "last_observed_at_utc": "2026-12-24T15:35:11.746Z"
     },
     {
       "id": "app-active-310",
@@ -101,18 +101,18 @@
       "agent": "Existing PR owner - verify live",
       "pr": 310,
       "branch": "fix/sms-owner-safe-dispatch-20261223",
-      "status": "EXACT_HEAD_ANDROID_PROCESS_DEATH_DOCS_PASSED_PARENT_SYNC_AND_REVIEW_PENDING",
+      "status": "ANDROID_PROCESS_DEATH_DOCS_PASSED_PARENT_SYNC_AND_REVIEW_PENDING",
       "scope": [
         "Existing PR #310 changed files only"
       ],
-      "next_action": "Synchronize base with current #210 head 21bc876, preserve owner-confirmed SMS dispatch safety, then rerun exact-head Full/Lite, process-death, Docs and Continuity and obtain independent review.",
+      "next_action": "Synchronize with current #210 head 21bc876 before integration and rerun exact-head gates.",
       "head_sha": "4a803cf1bdcb2651cacb5bb100fa7385678e6d35",
       "evidence": [
         "Build395 Full/Lite run 51487764147 SUCCESS; process-death 51487764193 SUCCESS; Docs 51487764230 SUCCESS",
         "Artifact 17728389570 is DEBUG_TEST_ONLY, releaseSigned=false; superseded by Build396 child PR #317",
         "Build396 must pass exact-head before merging #317 into #310, then rerun #310 before integration to #210"
       ],
-      "last_observed_at_utc": "2026-12-24T15:29:30.115Z"
+      "last_observed_at_utc": "2026-12-24T15:35:11.746Z"
     },
     {
       "id": "automation-312",
@@ -162,7 +162,7 @@
         "AetherAI/app/src/test/java/com/aetherai/app/data/AuthorizationAttemptGenerationTest.kt",
         "docs/agent-cycles/2026-12-24-freeai-attempt-generation.md"
       ],
-      "status": "EXACT_HEAD_ANDROID_PROCESS_DEATH_DOCS_CONTINUITY_PASSED_REVIEW_PENDING",
+      "status": "ANDROID_PROCESS_DEATH_DOCS_CONTINUITY_PASSED_REVIEW_PENDING",
       "acceptance": [
         "Generation IDs invalidate prior attempts on replacement, cancellation and surface disposal",
         "Stale attempts cannot publish credentials or mutate UI/job state",
@@ -177,7 +177,7 @@
         "Date/path corrected to local date 2026-12-23"
       ],
       "next_action": "Review exact-head source and obtain independent review; do not infer approval from green CI.",
-      "last_observed_at_utc": "2026-12-24T15:29:30.115Z"
+      "last_observed_at_utc": "2026-12-24T15:35:11.746Z"
     },
     {
       "id": "parser-gemini-001",
@@ -216,7 +216,7 @@
       "agent": "GPT-6",
       "pr": 317,
       "branch": "fix/sms-recipient-valid-fallback-20261224",
-      "head_sha": "65ee39f4c9bb3e16374e7ca44bfecd7ff3aa4d54",
+      "head_sha": "5da973f5fe0d612db3afc6bc5e37a71fde07c123",
       "base_pr": 310,
       "base_sha": "4a803cf1bdcb2651cacb5bb100fa7385678e6d35",
       "scope": [
@@ -224,7 +224,7 @@
         "AetherAI/app/src/test/java/com/aetherai/app/data/SmsActionDispatcherTest.kt",
         "docs/agent-cycles/2026-12-24-sms-recipient-fallback.md"
       ],
-      "status": "EXACT_HEAD_ANDROID_DOCS_CONTINUITY_PASSED_PROCESS_DEATH_NOT_FOUND_REVIEW_PENDING",
+      "status": "ANDROID_CI_IN_PROGRESS_DOCS_CONTINUITY_PASSED_PROCESS_DEATH_MISSING_REVIEW_PENDING",
       "acceptance": [
         "First valid normalized candidate wins in order notification sender, inbox address, explicit target",
         "Display-name sender such as Mom does not mask valid inbox number",
@@ -237,8 +237,13 @@
         "CI acceptance contract updated from Build395 to Build396 after run 51492077044 failed on stale hard-coded version assertion",
         "Android CI 51492375430 IN_PROGRESS; Docs 51492375318 SUCCESS; Continuity 51492375289 SUCCESS"
       ],
-      "next_action": "Keep stacked on #310; obtain exact-head process-death validation and independent review after parent synchronization.",
-      "last_observed_at_utc": "2026-12-24T15:29:30.115Z"
+      "next_action": "Finish Android CI and obtain process-death/no-replay evidence and independent review.",
+      "last_observed_at_utc": "2026-12-24T15:35:11.746Z",
+      "last_validation": {
+        "android_run": "51615680499",
+        "docs_run": "51615680599",
+        "continuity_run": "51615680505"
+      }
     },
     {
       "id": "app-pollinations-vault-003",
@@ -254,7 +259,7 @@
         "AetherAI/app/src/test/java/com/aetherai/app/SecureKeyVaultProviderKeyMapsMatchTest.kt",
         "docs/agent-cycles/2026-12-24-pollinations-vault-readback.md"
       ],
-      "status": "EXACT_HEAD_ANDROID_PROCESS_DEATH_DOCS_CONTINUITY_PASSED_REVIEW_PENDING",
+      "status": "ANDROID_PROCESS_DEATH_DOCS_CONTINUITY_PASSED_REVIEW_PENDING",
       "acceptance": [
         "Issued Quest-only key is saved through SecureKeyVault",
         "Encrypted read-back matches expected provider key before UI reports connected",
@@ -270,7 +275,7 @@
         "Date/path corrected to local date 2026-12-23"
       ],
       "next_action": "Review exact-head vault readback behavior and obtain independent review; do not infer approval from green CI.",
-      "last_observed_at_utc": "2026-12-24T15:29:30.115Z"
+      "last_observed_at_utc": "2026-12-24T15:35:11.746Z"
     },
     {
       "id": "agent-fleet-research-001",
@@ -361,7 +366,7 @@
       "branch": "docs/nous-governance-law-20261224",
       "base_branch": "main",
       "base_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
-      "status": "DOCS_HYGIENE_AND_CONTINUITY_PASSED_ON_760e5acc_REVIEW_PENDING",
+      "status": "DOCS_CONTINUITY_PASSED_INDEPENDENT_REVIEW_APPROVAL_PENDING",
       "scope": [
         "AGENTS.md",
         "docs/NOUS_MASTER_DIRECTIVE.md",
@@ -388,15 +393,14 @@
       ],
       "next_action": "Verify the latest branch head, obtain independent review and owner-authorized approval, then merge only after all gates.",
       "pr": 326,
-      "head_sha": "8bcf22ec59ddd43320817580280e9a11fb1e7199",
-      "last_observed_at_utc": "2026-12-24T15:29:30.115Z",
+      "head_sha": "14a3064afb1d551cb2f682325ec1cd6b8ee6e1a0",
+      "last_observed_at_utc": "2026-12-24T15:35:11.746Z",
       "last_validation": {
-        "head_sha": "760e5acc7c70f2859c5f21793509a171cc7cdc44",
-        "docs_hygiene_run": "51615090868",
+        "head_sha": "14a3064afb1d551cb2f682325ec1cd6b8ee6e1a0",
+        "docs_hygiene_run": "51615345549",
         "docs_hygiene": "SUCCESS",
-        "continuity_run": "51615091069",
-        "continuity": "SUCCESS",
-        "observed_at_utc": "2026-12-24T15:30:44.055Z"
+        "continuity_run": "51615345538",
+        "continuity": "SUCCESS"
       }
     },
     {
@@ -434,7 +438,7 @@
       "parent_pr": 310,
       "branch": "openhands/remote-history-privacy-routing-20261224",
       "base_sha": "da42a16a33d955c3f74db49c6ff10e5547e24f27",
-      "status": "ASSIGNED_NOT_STARTED_NO_BRANCH_OR_COMMIT_OBSERVED",
+      "status": "NO_OPENHANDS_BRANCH_COORDINATOR_TAKING_OVER_COMPILE_FIX_CHILD_PR328",
       "assignment_comments": [
         "8037657969",
         "8037667047"
@@ -456,7 +460,8 @@
         "Do not claim production route privacy is fixed until MainActivity call-site reconciliation is separately approved and tested",
         "Create isolated child branch from exact assigned base and draft child PR targeting #327"
       ],
-      "next_action": "Wait for branch/commit evidence; meanwhile preserve #327 as FAILED because current exact-head Android run 51572327084 still fails."
+      "next_action": "Track #328 compile repair; do not claim production route privacy complete until router/MainActivity overlap is resolved.",
+      "last_observed_at_utc": "2026-12-24T15:35:11.746Z"
     },
     {
       "id": "app-freeai-workcenter-a11y-20261224",
@@ -487,6 +492,26 @@
         "Create isolated child draft PR targeting #283 and run Full/Lite plus lint on exact head"
       ],
       "next_action": "Wait for branch/commit evidence; do not report FreeAI active based on the assignment comment alone."
+    },
+    {
+      "id": "app-sms-privacy-test-compile-004",
+      "agent": "GPT-6 coordinator",
+      "pr": 328,
+      "parent_pr": 327,
+      "branch": "fix/sms-privacy-test-compile-20261224",
+      "sha": "ee1ca05f49fb51336af21a3505d07efbb6a73cf2",
+      "status": "ANDROID_CI_IN_PROGRESS_DOCS_CONTINUITY_PASSED_DRAFT_CHILD",
+      "scope": [
+        "AetherAI/app/src/test/java/com/aetherai/app/data/RemoteHistoryPrivacyPolicyTest.kt",
+        "docs/agent-cycles/2026-12-24-sms-remote-context-privacy.md"
+      ],
+      "acceptance": [
+        "Fix Long/String assertion without changing production code",
+        "Android Full/Lite CI passes",
+        "Docs Hygiene and Agent Continuity pass",
+        "Independent review before merge"
+      ],
+      "next_action": "Wait for Android run 51615600134 and inspect results; route-aware production privacy remains separate."
     }
   ],
   "coordination": {
@@ -883,16 +908,17 @@
     "last_observed_main_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40"
   },
   "current_pr_inventory": {
-    "observed_at_utc": "2026-12-24T15:30:44.055Z",
+    "observed_at_utc": "2026-12-24T15:35:11.746Z",
     "default_branch": "main",
     "main_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
-    "open_pr_count": 62,
+    "open_pr_count": 63,
     "focus_prs": [
       210,
       283,
       310,
       317,
       327,
+      328,
       322,
       326,
       311,
@@ -902,6 +928,6 @@
       318,
       324
     ],
-    "rule": "This is a focused operational subset, not a replacement for querying all 62 open PRs. Every status is tied to the exact head recorded in this checkpoint."
+    "rule": "Focused operational subset of the 63 live open PRs. Refresh all PR heads and statuses from GitHub before future assignments; do not treat this subset as the complete inventory."
   }
 }
