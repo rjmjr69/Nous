@@ -55,3 +55,19 @@ Regression tests cover concurrent writers using two journal instances over the s
 - Added a concurrent-caller test proving a second recovery call waits until the first durable recovery completes.
 - Added a fail-once decrypt test proving failed recovery does not publish completion and can be retried successfully.
 - Test commit: `e48cf15dc37978cb4a5c3cec63f63fdc1d47d150`.
+
+## Review remediation checkpoint — 2026-12-24
+
+This section supersedes earlier statements where the review identified gaps.
+
+- **Optional context metadata:** a remote task receipt's validated task ID is now retained even if the optional context ID exceeds the journal's 256-character bound. Oversized context is omitted rather than rejecting the whole receipt. Regression test: `oversizedOptionalContextDoesNotDiscardValidatedRemoteTaskIdentity`.
+- **Duplicate remote task IDs:** if one paired endpoint returns the same remote task ID for two distinct local submissions, both records are marked `IDENTITY_AMBIGUOUS`, remain visible in the encrypted journal, and lose the status/cancel controls. Coordinator lookup also requires exactly one matching row. The owner must reconcile the reused identity with the agent provider; NOUS does not guess which task the provider means. Regression test: `duplicateRemoteTaskIdsAreQuarantinedAndCannotBeSilentlySelected`.
+- **Journal error visibility:** Connected Agents keeps a separate journal-load error and clears it after a successful reload; Work Center now distinguishes an unavailable journal snapshot from a confirmed empty journal and displays an explicit warning while retaining Manage agents access.
+- **Action error handling:** status, cancel and revoke actions clear stale UI errors before starting; successful journal reloads clear the stale journal-load warning without masking a remote-operation failure.
+- **Review disposition:** an Agent Card replacement does not silently rebind existing task IDs to a new card fingerprint. The original approved card identity is required for status/cancel. If unavailable, the owner must use the provider's authenticated out-of-band console or restore the original paired card.
+
+### Exact-head verification
+
+- Source changes and regression tests are committed on `feature/jarvis-connected-agent-ui-20261221`.
+- Android Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity must pass on the final documented head before merge.
+- No device acceptance, owner signing, or release readiness is implied by CI success.
