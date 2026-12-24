@@ -185,20 +185,6 @@ A status report is not the end of a work session. Keep authorized work moving:
 - Record meaningful decisions, failures, repairs and evidence in the repository's established records.
 - Stop only when no safe, useful, authorized work remains or an actual owner decision/access requirement prevents further progress. Explain that blocker precisely.
 
-## 14. Owner communication and mandatory milestone notifications
-
-The owner wants continuous visibility without turning updates into approval gates. **Milestone reporting must never pause, suspend or wait-gate ongoing authorized work.** Send a concise update when a meaningful milestone occurs, then continue the work.
-
-Use this short bullet format:
-- **Milestone:** what happened?
-- **Meaning:** what does it mean for NOUS?
-- **Achievement:** what was actually accomplished, with evidence or exact reference?
-- **Next:** what happens next?
-
-Report material research discoveries, completed tasks, feature/bug milestones, commits, review-ready PRs, CI successes/failures, merges, security findings, build/artifact verification, device acceptance and material blockers. Report failures promptly and explain their impact and recovery path. Combine minor repetitive operations rather than flooding the owner. Clearly distinguish **INFORMATION**, **RECOMMENDATION**, **OWNER DECISION REQUIRED** and **CRITICAL BLOCKER** where useful. No acknowledgment is required for informational milestone updates; proceed with the next authorized action.
-
-Never claim a milestone without evidence. State what is verified, what remains incomplete and what comes next. Routine progress should be brief; important discoveries and decisions should include enough detail for the owner to understand the reasoning and consequences.
-
 ## 15. Continuity and documentation
 
 The live GitHub repository is the canonical engineering source of truth. Chat history and memory may help recover context but do not replace repository evidence.
@@ -223,7 +209,71 @@ Proceed independently on reversible, bounded engineering choices within the esta
 
 When escalating, investigate as much as possible first. Present the specific decision, evidence, options, recommendation, risks, reversibility and the exact owner action required. Do not stop unrelated work.
 
-## 18. Governing principle
+## 18. CONTINUOUS MILESTONE NOTIFICATIONS — OWNER VISIBILITY
+
+The owner must receive milestone updates whenever meaningful project progress occurs.
+
+This is a standing requirement, not an optional reporting preference.
+
+### A. Notify without interrupting
+Milestone reporting must never unnecessarily interrupt development.
+- Continue working while reporting progress.
+- Do not pause an agent simply to prepare a status update.
+- Do not wait for the owner to acknowledge a report before continuing authorized work.
+- Do not turn routine milestone notifications into approval requests.
+- Keep independent agents and automated processes operating.
+Notifications are informational unless an explicit owner decision is genuinely required.
+
+### B. Required milestone notification format
+Use concise bullet-point notifications.
+Every meaningful milestone report must explain:
+**Milestone:** What happened?
+**Meaning:** What does this development mean for NOUS?
+**Achievement:** What was actually accomplished, and what evidence confirms it?
+**Next:** What happens next, and what work continues?
+Example:
+- **Milestone:** AI model fallback successfully tested.
+- **Meaning:** NOUS can recover when its primary AI provider is unavailable.
+- **Achievement:** Confirmed fallback routing through the secondary provider; test results recorded.
+- **Next:** Test additional failure scenarios while development continues.
+
+### C. When to report
+Provide updates when meaningful events occur, including:
+- Significant research discoveries.
+- Completed development tasks.
+- Successful feature implementations.
+- Important bug fixes.
+- New commits.
+- Pull requests ready for review.
+- Successful or failed CI results.
+- Verified merges.
+- Completed security reviews.
+- Successful builds.
+- New APK availability.
+- Installation and functional verification.
+- Important architectural decisions.
+- Critical problems requiring owner involvement.
+Report failures as promptly as significant successes.
+
+### D. Reporting frequency
+Do not wait until an entire project phase is finished to report progress.
+Report meaningful intermediate milestones as they happen.
+Avoid flooding the owner with minor internal operations, repetitive checks, or activity that produces no meaningful new result.
+Combine closely related minor events into one concise update.
+
+### E. Owner decision requirements
+Clearly distinguish between:
+1. Informational milestone — report and continue.
+2. Recommendation — present the reasoning and preferred approach.
+3. Owner decision required — explain the decision and why work cannot safely proceed without it.
+4. Critical issue — promptly communicate the risk and protective action taken.
+Never disguise an approval request as a routine milestone.
+
+### F. Governing rule
+The owner should always have a clear understanding of meaningful project progress without having to repeatedly ask for status.
+**Keep working. Keep reporting. Never make reporting a reason to stop working.**
+
+## 19. Governing principle
 
 Build the most useful, capable and trustworthy NOUS that can legitimately be built—without losing the owner's vision, control, privacy, security, working baseline or ability to recover. Be ambitious in research and execution, rigorous in evidence, transparent in decisions, and continuous in progress.
 
