@@ -7,6 +7,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 
 /**
  * Host-authored A2A orchestration boundary. This is intentionally not a model-callable
@@ -28,18 +30,25 @@ class A2aDelegationCoordinator(
         A2aTaskProtocolPolicy.validateMessage(explicitTaskText)
 
         // Persist intent before the network call. The raw task text is deliberately omitted.
-        val pending = withContext(Dispatchers.IO) {
-            journal.createSubmission(
-                cardFingerprint = profile.cardSha256,
-                endpointOrigin = endpointOrigin(profile.selectedInterface.url),
-                safeSummary = "Owner-approved task submission. Only the explicitly approved task text was sent."
-            )
-        }
+        // Capture the committed checkpoint inside NonCancellable so cancellation at the
+        // withContext return boundary cannot orphan an untracked submission.
+        var pending: A2aRemoteTaskJournalEntry? = null
         try {
+            withContext(NonCancellable + Dispatchers.IO) {
+                pending = journal.createSubmission(
+                    cardFingerprint = profile.cardSha256,
+                    endpointOrigin = endpointOrigin(profile.selectedInterface.url),
+                    safeSummary = "Owner-approved task submission. Only the explicitly approved task text was sent."
+                )
+            }
+            val checkpoint = pending
+                ?: throw IllegalStateException("Remote task submission checkpoint was not created.")
+            currentCoroutineContext().ensureActive()
             val remote = client.sendMessage(profile, explicitTaskText, dataEgressApproved, bearerToken)
-            val recorded = withContext(Dispatchers.IO) {
+            // Once a remote receipt exists, persist it even if navigation cancels the caller.
+            val recorded = withContext(NonCancellable + Dispatchers.IO) {
                 journal.recordRemoteTaskAfterAuthorizedOperation(
-                    localId = pending.localId,
+                    localId = checkpoint.localId,
                     remoteTaskId = remote.taskId,
                     contextId = remote.contextId,
                     state = remote.toJournalState(),
@@ -49,8 +58,10 @@ class A2aDelegationCoordinator(
             return A2aDelegationReceipt(recorded, remote)
         } catch (failure: Exception) {
             // Once the request may have left the device, do not guess whether the agent accepted it.
-            withContext(NonCancellable + Dispatchers.IO) {
-                runCatching { journal.markUnknownOutcomeAfterAuthorizedOperation(pending.localId) }
+            pending?.let { checkpoint ->
+                withContext(NonCancellable + Dispatchers.IO) {
+                    runCatching { journal.markUnknownOutcomeAfterAuthorizedOperation(checkpoint.localId) }
+                }
             }
             if (failure is CancellationException) throw failure
             if (failure is IOException) throw failure
@@ -70,7 +81,7 @@ class A2aDelegationCoordinator(
         requireOwnerApproval(profile, dataEgressApproved)
         val existing = withContext(Dispatchers.IO) { findExisting(profile, remoteTaskId) }
         val remote = client.getTask(profile, remoteTaskId, dataEgressApproved, bearerToken)
-        val recorded = withContext(Dispatchers.IO) {
+        val recorded = withContext(NonCancellable + Dispatchers.IO) {
             journal.recordRemoteTaskAfterAuthorizedOperation(
                 localId = existing.localId,
                 remoteTaskId = remote.taskId,
@@ -91,7 +102,7 @@ class A2aDelegationCoordinator(
         requireOwnerApproval(profile, dataEgressApproved)
         val existing = withContext(Dispatchers.IO) { findExisting(profile, remoteTaskId) }
         val remote = client.cancelTask(profile, remoteTaskId, dataEgressApproved, bearerToken)
-        val recorded = withContext(Dispatchers.IO) {
+        val recorded = withContext(NonCancellable + Dispatchers.IO) {
             journal.recordRemoteTaskAfterAuthorizedOperation(
                 localId = existing.localId,
                 remoteTaskId = remote.taskId,
