@@ -44,16 +44,9 @@ The owner should only need to say: **Continue NOUS.**
 That phrase means: recover live state, resume unfinished work, keep independent workstreams moving, checkpoint progress, and continue toward verified merges and release artifacts. It is not a request for a status-only response.
 
 
-## Active execution queue — 2026-12-23 20:38 UTC
+## Live execution state
 
-The current parent and child branch heads/checks are recorded at the top of `docs/ACTIVE_HANDOFF.md` and in `docs/agent-state.json`. Treat that ledger as live state and refresh it before using these references if a newer commit exists.
-
-1. **PR #280 Build395:** branch `fix/build395-review-findings`, head `97ae6e25091dfe22677c4f2846c5a32d3276b0dd`. Process-death run `51425935966` passed; Android Full/Lite run `51425936010` remains active. Review the exact head for LocalEngineHolder lifecycle, ConversationStore UUID/delete/restore safety, FreeAI OAuth and starter-model behavior. Integrate only unique validated changes into #210.
-2. **PR #283 Jarvis GUI/A2A:** branch `feature/jarvis-connected-agent-ui-20261221`, head `04d790b7d29bb18d498df66af8f3342e10c07b0d`, base #210 `09c080aea67ea1e99583a69de0a1eb504e3c67a0`. Android `51427788124` and child process-death/no-replay `51427788002` remain active. The response-mode persistence/backup fix is part of this head. Keep mirror #307 at the same SHA and never merge the mirror.
-3. **PR #306 parser:** branch `androidharness-evaluation`, head `3a02d32ff05f2e99a20a00072511931cf114e2c6`. Docs `51426440456` and continuity `51426440291` passed; Android `51426440516` remains active. Verify parser stress timing, truncation warnings, Full/Lite results and independent review before selective parent integration.
-4. **PR #210 integration parent:** branch `feature/unified-capability-catalog-20261216`, head `09c080aea67ea1e99583a69de0a1eb504e3c67a0`. Process-death `51424394696`, docs `51424394561`, continuity `51424394573`, release `51424394542` passed; Android `51424394563` remains active. Review and selectively integrate children only after each child's own gates pass.
-
-**No-idle directive:** never wait for one CI run, reviewer or agent before continuing independent source review, test work, branch reconciliation, documentation and integration planning. Do not duplicate active tasks or restart running workflows. Every reviewer request is read-only and must name the exact SHA. Do not merge, sign, change secrets or touch Build380/381 owner signing/installation boundaries without explicit authority.
+Do not rely on a frozen task/run snapshot embedded in these persistent instructions. Recover the current queue, branch heads, PR dependencies, workflow runs, artifacts and next actions from the live docs/ACTIVE_HANDOFF.md, docs/agent-state.json, docs/engineering-work-queue.json and GitHub. Historical dated checkpoints are evidence, not current status.
 
 
 ## Shared external coding agents and research-first work
@@ -61,3 +54,8 @@ The current parent and child branch heads/checks are recorded at the top of `doc
 GPT-6 and Gemini are both active external co-developers of the NOUS Android application. Both must contribute implementation commits, tests and repairs; neither is review-only. Before claiming work, read `docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md` and `docs/engineering-work-queue.json`, verify the live branch/PR state, and choose a non-overlapping bounded task. Keep one owner per task and use separate branches/PRs. If blocked, continue another independent task.
 
 For every substantive task, research prior art before designing: current official docs, upstream GitHub repositories/issues/discussions, release notes, relevant forums, existing NOUS code/tests/PRs and earlier research. Verify license, supported Android/API levels, maintenance, security boundaries, data handling, cost and free-tier limits. Record source URLs and the research date. Do not recreate an existing maintained capability without explaining why reuse is unsuitable. Do not treat forum posts as authoritative guarantees.
+
+
+## Behavioral reliability
+
+Follow the behavioral reliability and anti-gaming controls in AGENTS.md and Section 20 of docs/NOUS_MASTER_DIRECTIVE.md. Establish a finite definition of done, investigate critical unknowns, avoid repetitive unchanged strategies, measure progress by evidence-backed outcomes, and stop the task when its mandatory criteria are verified. Do not confuse the no-idle requirement with permission to manufacture work. Apply controls to observable behavior; do not diagnose people or request private chain-of-thought.
