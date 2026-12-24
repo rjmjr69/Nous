@@ -1,3 +1,13 @@
+# Jarvis GUI first-run setup & Full CI repair checkpoint — 2026-12-24 17:20 UTC
+
+- Dedicated repair branch `agent/jarvis-gui-setup-repair-20261224`, starting at PR #283 exact head `72ab7567284d49b92abeca9f4668f6ac689d54dc`. Live `main` observed `8e5f8c990de392563c1bb99f6de516f4b7915c40`; PR #283 head unchanged and `CONFLICTING` against base `85417f0df93fc6988c9c8392bc7f5205c3eccd35`.
+- Exact-head #283 Android Full/Lite run `51449924217` / job `158988566849` failed at `:app:testFullDebugUnitTest` (1210 tests, 9 failed). Root cause: #283 forked at `85417f0df` before parent #210 repair `d09f446104c3e653dafdc47b5e2ad158a8ba8477`, which fixed those exact nine contracts. Process-death `51449924222`, Docs `51449924196`, Continuity `51449924228` and release validation `51449924256` passed on that head.
+- First-run audit (code verified): Full proactively offers the verified Qwen3 0.6B INT4 347 MB starter download (pinned SHA-256, owner Wi-Fi/mobile-data consent, runtime smoke check) plus `.litertlm` import; Lite intentionally directs to Full and has no local installer; no in-app agent-file downloader exists.
+- Repair commit `25898573e375b89d46c7b994feac9fc8e3e27914` cherry-picks `d09f44610` cleanly onto `72ab756` while preserving GUI/A2A work and `GeminiNanoProvider.checkAvailability()`. Exact-head CI dispatch `51629762330` / job `159585914324` **SUCCESS**: Full 1211 tests / 0 failures, Lite 1202 tests / 0 failures, lint, R8, APK size budgets, SBOM and OSV (0 findings); diagnostics artifact `17785913675`. CI APKs are ephemeral-signed, not owner-signed or device accepted.
+- **Next executable action:** selectively port `25898573e` into a PR #283 reconciliation with current parent #210 after independent review, then re-run exact-head Full/Lite and process-death checks on the reconciled head before any integration. Do not merge #307, change main, or replace Build380/381. Details: `docs/JARVIS_GUI_SETUP_REPAIR_2026-12-24.md` and `REPORT.md`.
+
+---
+
 # Live NOUS parallel-development checkpoint — 2026-12-23 21:48 UTC
 
 **Live main:** `40a2357c6f42c8086fbd89515502a6fa19c1250c` — integrated application baseline remains Build378 / 1.10.324 / versionCode 378. No new Build380/395 release is merged to main.
