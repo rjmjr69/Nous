@@ -66,6 +66,10 @@ class AutonomousEngineeringWorkflowTests(unittest.TestCase):
         self.assertIn("recovery-snapshot/base-sha.txt", SOURCE)
         self.assertIn('"$base_sha" != "$current_base"', SOURCE)
         self.assertIn("git diff --cached --check", SOURCE)
+        self.assertIn("actual_base_sha", SOURCE)
+        self.assertIn("head_sha", SOURCE)
+        self.assertIn("recovery-snapshot/changed-files.txt", SOURCE)
+        self.assertIn("actual_changed_files", SOURCE)
 
     def test_agent_consumes_optional_development_manager_report(self):
         self.assertIn("recovery-snapshot/nous-development-manager.json", SOURCE)
