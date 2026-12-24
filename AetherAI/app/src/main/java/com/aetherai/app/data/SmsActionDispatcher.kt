@@ -28,11 +28,14 @@ data class SmsActionDispatchResult(
 object SmsActionDispatcher {
     const val MAX_MESSAGE_LENGTH = 700
 
-    /** A reviewed notification sender must take precedence over an independent inbox match. */
+    /**
+     * Prefer the reviewed notification sender, but only when it is a valid phone number.
+     * Notification titles often contain display names, which must not mask a valid inbox address.
+     */
     fun fallbackRecipient(liveNotificationSender: String?, inboxAddress: String?, target: String): String =
-        liveNotificationSender?.takeIf { it.isNotBlank() }
-            ?: inboxAddress?.takeIf { it.isNotBlank() }
-            ?: target
+        listOfNotNull(liveNotificationSender, inboxAddress, target)
+            .firstOrNull { normalizePhoneNumber(it).isNotBlank() }
+            .orEmpty()
 
     fun normalizePhoneNumber(raw: String?): String {
         val value = raw.orEmpty().trim()
