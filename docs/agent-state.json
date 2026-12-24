@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T23:28:05Z",
+  "updated_at_utc": "2026-12-24T01:05:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -2379,13 +2379,27 @@
       "pr": 222,
       "status": "closed_superseded_by_pr_233",
       "branch_preserved": true
+    },
+    {
+      "pr": 311,
+      "branch": "automation/nous-development-manager-20261223",
+      "head_sha": "e6b35c7b9f3e2ebbfaead9df05c94a74993829e7",
+      "status": "ready_for_review_android_ci_in_progress",
+      "summary": "Read-only prioritized development manager; reports PR failures/reviews/active jobs and feeds worker when merged."
+    },
+    {
+      "pr": 312,
+      "branch": "automation/gemini-background-worker-20261223",
+      "head_sha": "0bbe69e8d5041c5c09f9012dcfb0da87baebffda",
+      "status": "draft_android_ci_in_progress_docs_continuity_passed",
+      "summary": "Cloud Gemini worker with explicit task arbitration, workspace-only model tools and trusted draft-PR publisher."
     }
   ],
   "owner_directive_queue": {
-    "observed_at_utc": "2026-12-23T23:20:03Z",
-    "current_owner_direction": "Expand the use of connected tools and keep progressing across independent NOUS workstreams; report verified milestones. Preserve Build380/381, exact-SHA evidence, owner-only authorization and approval boundaries. Avoid duplicate implementations and do not idle while independent work remains.",
+    "observed_at_utc": "2026-12-24T01:05:00Z",
+    "current_owner_direction": "Finish the Gemini cloud worker setup after the owner added GEMINI_API_KEY; define explicit ranked tasks and parallel-progress behavior; explain capability/security boundaries; continue NOUS and report verified milestones. Preserve Build380 and all approval/release gates.",
     "prior_next_action_queued": "Finish child PR #310 on its current exact head: inspect Android Full/Lite run 51456798343 and process-death run 51456798333; then fix the notification-display-name fallback edge case, add static SMS permission/direct-send acceptance, bump Build396/versionCode 396/versionName 1.10.342 and update the required docs. Revalidate the final exact head before returning to #210 review/approval.",
-    "reason": "Live GitHub refresh completed; PR #310 exact-head gates finished successfully and artifacts were independently inspected. Two focused SMS findings and one FreeAI concurrency finding were posted to the responsible PRs. Linear/Notion searches found no NOUS project records; GitHub remains canonical. Additional official-source AppFunctions research was committed as docs-only assessment; no app dependency or permission change."
+    "reason": "Owner explicitly confirmed the Gemini secret was added and asked for setup completion plus an explanation of task selection and permission boundaries. The worker task queue was made explicit in PR #312. Existing app integration work remains preserved and is not displaced."
   },
   "research_updates": [
     {
@@ -2408,15 +2422,94 @@
   "docs_branch_checkpoint": {
     "pr": 308,
     "branch": "docs/live-checkpoint-20261223",
-    "head_sha": "a544d10ba9afbb391512fee68875e38ac43ba1bb",
-    "latest_handoff_commit": "b7394b631ac47eb1115e1877ac860a7704fa93d2",
+    "head_sha": "b13d7909a28e82895b0979725f81b307a56530ad",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+    "ahead": 33,
+    "behind": 0,
     "mergeable": true,
-    "docs_hygiene": "UNVERIFIED_ON_LATEST_HEAD",
-    "continuity": "UNVERIFIED_ON_LATEST_HEAD",
-    "prior_head_with_both_passed": "f5ac3b64dc56f197b5b6dafecb53ab6d6e4e62f8",
-    "prior_docs_run": "51457675104",
-    "prior_continuity_run": "51457675082",
-    "note": "Latest docs-only commits added AppFunctions research and refreshed handoff/ledger. No workflow runs or combined statuses were returned for the current head. Prior checks do not transfer."
+    "docs_hygiene": "RERUN_REQUIRED_AFTER_LATEST_HANDOFF_UPDATE",
+    "continuity": "RERUN_REQUIRED_AFTER_LATEST_HANDOFF_UPDATE",
+    "previous_head": "281c84893e6e3996bd6ab76d77e34d6bd0d66e2f",
+    "previous_docs_run": "51465993467",
+    "previous_continuity_run": "51465993407",
+    "note": "Latest checkpoint includes worker PR #312, manager PR #311, task arbitration, permission boundaries, current integration blockers and owner-reported secret addition. No secrets or secret values are stored."
+  },
+  "latest_live_checkpoint": {
+    "observed_at_utc": "2026-12-24T01:05:00Z",
+    "main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+    "latest_integrated_app_build": {
+      "build": "Build378",
+      "version_name": "1.10.324",
+      "version_code": 378,
+      "source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
+      "status": "previously_verified_not_current_main"
+    },
+    "protected_owner_install": "Build380; preserve; do not uninstall or overwrite",
+    "autonomous_worker": {
+      "pr": 312,
+      "branch": "automation/gemini-background-worker-20261223",
+      "head_sha": "0bbe69e8d5041c5c09f9012dcfb0da87baebffda",
+      "status": "DRAFT_UNMERGED",
+      "docs_hygiene": {
+        "run_id": "51477628075",
+        "conclusion": "success",
+        "head_sha": "0bbe69e8d5041c5c09f9012dcfb0da87baebffda"
+      },
+      "continuity": {
+        "run_id": "51477627885",
+        "conclusion": "success",
+        "head_sha": "0bbe69e8d5041c5c09f9012dcfb0da87baebffda"
+      },
+      "android": {
+        "run_id": "51477627903",
+        "status": "in_progress_at_last_observation",
+        "source_verification": "passed"
+      },
+      "owner_secret_report": "GEMINI_API_KEY added by owner; secret value not accessed; runtime presence check pending first worker run",
+      "cadence": "NOUS Recovery Checkpoint 1 cron every 30 minutes; AI worker filters for successful workflow_dispatch snapshot from main",
+      "first_worker_run": "NOT YET VERIFIED",
+      "task_policy": "Explicit ranked task arbitration and parallel-progress rule added on PR #312; not yet merged",
+      "permission_boundary": "workspace file read/write only; no shell/Git/gh/network/GitHub token to model; trusted publisher commits and opens draft PR",
+      "known_limit": "model cannot run Gradle; recovery snapshot has run/job metadata but not full CI logs"
+    },
+    "development_manager": {
+      "pr": 311,
+      "branch": "automation/nous-development-manager-20261223",
+      "head_sha": "e6b35c7b9f3e2ebbfaead9df05c94a74993829e7",
+      "status": "READY_FOR_REVIEW_UNMERGED",
+      "docs_hygiene": {
+        "run_id": "51477082926",
+        "conclusion": "success"
+      },
+      "continuity": {
+        "run_id": "51477082983",
+        "conclusion": "success"
+      },
+      "android": {
+        "run_id": "51477083051",
+        "status": "in_progress_at_last_observation"
+      }
+    },
+    "integration": {
+      "pr210": {
+        "head_sha": "b981df741be7a544c9dcabe3ad1aa1430961b79e",
+        "status": "all_five_exact_head_checks_passed; awaiting SMS child, independent review, owner approval and device acceptance"
+      },
+      "pr310": {
+        "head_sha": "822d63012384ce1ed88b5c4440c3013b564b37a1",
+        "status": "Android/process-death/docs passed; DEBUG_TEST_ONLY Build395; verified-number fallback and Build396 work remain"
+      },
+      "pr283": {
+        "head_sha": "72ab7567284d49b92abeca9f4668f6ac689d54dc",
+        "status": "stale_against_parent; Android 9 Full test failures; preserve and synchronize after parent acceptance"
+      }
+    },
+    "handoff_branch": {
+      "pr": 308,
+      "branch": "docs/live-checkpoint-20261223",
+      "head_sha": "b13d7909a28e82895b0979725f81b307a56530ad",
+      "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+      "status": "docs_and_continuity_rerun_required_after_this_commit"
+    }
   }
 }
