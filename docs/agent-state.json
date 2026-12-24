@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T15:42:13.456Z",
+  "updated_at_utc": "2026-12-24T15:43:33.082Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1395,7 +1395,7 @@
     "note": "Current exact-main docs, continuity and recovery snapshot are green. Snapshot is read-only; no Android CI or process-death result was found on this main SHA."
   },
   "live_observation": {
-    "observed_at_utc": "2026-12-24T15:42:13.456Z",
+    "observed_at_utc": "2026-12-24T15:43:33.082Z",
     "main_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
     "open_pr_count": 63,
     "governance_branch": "docs/nous-governance-law-20261224",
@@ -1423,7 +1423,7 @@
       {
         "pr": 283,
         "head": "72ab7567284d49b92abeca9f4668f6ac689d54dc",
-        "status": "ANDROID_CI_FAILED_STALE_PARENT_12_UNRESOLVED_THREADS",
+        "status": "ANDROID_CI_FAILED_STALE_PARENT_12_TOTAL_0_UNRESOLVED_8_OUTDATED",
         "runs": {
           "android": "51449924217",
           "process_death": "51449924222",
@@ -1596,10 +1596,18 @@
         "docs": "51615680599",
         "continuity": "51615680505"
       }
+    },
+    "pr283_review_threads": {
+      "total": 12,
+      "resolved": 12,
+      "unresolved": 0,
+      "outdated": 8,
+      "observed_at_utc": "2026-12-24T15:43:33.082Z",
+      "source": "GitHub review_threads API and current PR body"
     }
   },
   "review_summary": {
-    "observed_at_utc": "2026-12-24T15:35:11.746Z",
+    "observed_at_utc": "2026-12-24T15:43:33.082Z",
     "scope": "Current focus PRs only; not a full 63-PR thread inventory.",
     "approvals_by_pr": {
       "210": 0,
@@ -1612,7 +1620,7 @@
     },
     "review_state_by_pr": {
       "210": "COMMENTED_ONLY",
-      "283": "COMMENTED_ONLY_12_UNRESOLVED_THREADS",
+      "283": "17_SUBMITTED_REVIEWS_ALL_COMMENTED_NO_APPROVAL; 12_THREADS_0_UNRESOLVED_8_OUTDATED",
       "310": "NO_SUBMITTED_REVIEWS",
       "317": "NO_SUBMITTED_REVIEWS",
       "326": "NO_SUBMITTED_REVIEWS",
@@ -1620,10 +1628,18 @@
       "328": "NO_SUBMITTED_REVIEWS"
     },
     "unresolved_threads_by_pr": {
-      "283": 12
+      "283": 0
     },
     "branch_protection_read": "403 resource not accessible by integration; owner/admin must verify settings.",
-    "interpretation": "Green CI and resolved comments are not independent approval. No APPROVED review is recorded for the listed integration candidates."
+    "interpretation": "PR #283 has 12 total threads, all 12 resolved, 8 outdated and 0 unresolved. Its Android CI still fails; review resolution is not approval.",
+    "thread_counts_by_pr": {
+      "283": {
+        "total": 12,
+        "resolved": 12,
+        "unresolved": 0,
+        "outdated": 8
+      }
+    }
   },
   "latest_owner_update": {
     "date": "2026-12-24",
@@ -1668,7 +1684,7 @@
       "branch": "feature/jarvis-connected-agent-ui-20261221",
       "head_sha": "72ab7567284d49b92abeca9f4668f6ac689d54dc",
       "base_sha": "85417f0df93fc6988c9c8392bc7f5205c3eccd35",
-      "status": "ANDROID_CI_FAILED_STALE_PARENT_12_UNRESOLVED_THREADS",
+      "status": "ANDROID_CI_FAILED_STALE_PARENT_12_TOTAL_0_UNRESOLVED_8_OUTDATED",
       "runs": {
         "android": "51449924217",
         "process_death": "51449924222",
@@ -1676,7 +1692,7 @@
         "continuity": "51449924228",
         "release_validation": "51449924256"
       },
-      "next_action": "Reconcile with #210 head 21bc876, inspect Full/Lite test failures and resolve 12 review threads."
+      "next_action": "Reconcile with current #210 head 21bc876 and address the 9 Full unit-test failures. Review threads: 12 total, 0 unresolved, 8 outdated; no thread-resolution work is currently open."
     },
     {
       "pr": 310,
