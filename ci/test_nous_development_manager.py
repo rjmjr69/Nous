@@ -51,6 +51,21 @@ class ManagerTests(unittest.TestCase):
         self.assertEqual(report["finding_counts"]["info"],0)
         self.assertEqual(report["findings"][0]["priority"],"medium")
 
+    def test_github_workflow_paths_match_their_required_checks(self):
+        release_required, release_not_applicable = manager.required_checks_for_files(
+            [".github/workflows/release.yml"]
+        )
+        self.assertIn("NOUS Agent Continuity Gate", release_required)
+        self.assertIn("Validate NOUS release workflow", release_required)
+        self.assertNotIn("NOUS Android CI — committed source", release_required)
+        self.assertNotIn("Validate NOUS release workflow", release_not_applicable)
+
+        build_required, _ = manager.required_checks_for_files(
+            [".github/workflows/build.yml"]
+        )
+        self.assertIn("NOUS Android CI — committed source", build_required)
+        self.assertIn("NOUS Agent Continuity Gate", build_required)
+
     def test_docs_only_pr_with_docs_hygiene_and_continuity_success_has_no_missing_checks(self):
         now=datetime(2026,12,23,tzinfo=timezone.utc)
         snapshot={"pull_requests":[{
