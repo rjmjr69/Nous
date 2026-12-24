@@ -71,3 +71,4 @@ Resulting repair commit: `25898573e375b89d46c7b994feac9fc8e3e27914`.
 ## Legacy setup dismissal compatibility — 2026-12-24
 
 The Full first-run setup prompt now honors both the current versioned `FULL_SETUP_PROMPT_SEEN_KEY` and the legacy `keyless_local_setup_prompt_seen` preference. This prevents an owner who dismissed the older prompt from seeing it again solely because the v3 key is absent. Exact-head Android CI is required before this compatibility repair is treated as validated.
+- The proactive AICore-unavailable preflight no longer writes either seen flag when it merely opens the setup dialog. The versioned dismissal flag is persisted only after an explicit owner dismissal/choice or successful model download. `REPORT.md` now records the legacy and versioned key behavior accurately.
