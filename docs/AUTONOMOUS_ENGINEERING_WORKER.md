@@ -2,35 +2,38 @@
 
 ## Purpose
 
-The repository uses a cloud-hosted delegated coding agent so engineering can continue while the owner's phone, ChatGPT app, or current connection is closed. The agent is a separate Gemini CLI process, not a persistent GPT-6 conversation. GPT-6 can resume from the committed handoff, PRs, Actions runs, and cycle artifacts.
+A cloud-hosted delegated engineering process keeps NOUS work moving while the owner's phone, ChatGPT app, or connection is closed. It is a separate Gemini CLI agent, not a persistent GPT-6 conversation. GPT-6 resumes from GitHub's handoff, PRs, Actions runs, and cycle artifacts.
 
 ## Trigger and cadence
 
-- cron-job.org entry NOUS Recovery Checkpoint 1 dispatches the existing NOUS Agent Recovery Snapshot workflow on main every 30 minutes.
-- That workflow also runs its own 15-minute GitHub schedule, but the autonomous worker deliberately ignores schedule and push events.
-- The worker starts only after a successful snapshot whose event is workflow_dispatch and whose source branch is main. This prevents an internal schedule, PR branch push, or the worker's own PR from recursively starting another AI cycle.
-- GitHub Actions concurrency prevents simultaneous worker cycles. Each cycle is bounded by a 23-minute job timeout.
+- cron-job.org entry NOUS Recovery Checkpoint 1 dispatches NOUS Agent Recovery Snapshot on main every 30 minutes.
+- The snapshot workflow also has a 15-minute GitHub schedule, but this worker ignores schedule and push events.
+- The worker starts only after a successful snapshot triggered by workflow_dispatch from main. PR pushes and worker-generated PRs cannot recursively start another AI cycle.
+- GitHub Actions concurrency allows one worker at a time; each job has a 23-minute timeout.
 
 ## Model and authentication
 
-- Provider: Google Gemini CLI GitHub Action, pinned to release commit f77273f4c914e4bf38440cf36a0369cb64a37489 (v0.1.22).
-- Credential: repository Actions secret GEMINI_API_KEY. The workflow checks only whether it is present; it never prints or reads the secret value into a report.
-- The key is stored in GitHub Secrets, not in this repository, logs, artifacts, or NOUS app settings.
-- Gemini API free-tier quota is subject to Google's current model, account, and rate limits. The workflow does not enable billing or create a paid fallback. If quota is exhausted, the run fails visibly and can resume on a later checkpoint.
-- The action uses the job-scoped GITHUB_TOKEN; permissions are limited to Actions write (used only to dispatch exact-ref validation workflows), contents write, and pull requests write. No secrets administration, settings, deployments, or release permissions are granted.
+- Provider: Google Gemini CLI GitHub Action pinned to release commit f77273f4c914e4bf38440cf36a0369cb64a37489 (v0.1.22).
+- Credential: repository Actions secret GEMINI_API_KEY. The workflow checks presence without displaying its value.
+- The Gemini step receives the model key but no GitHub write token. Its toolset is restricted to workspace file operations; shell, git, gh, and network tools are not granted.
+- Checkout uses persist-credentials=false. The open-PR inventory and base SHA are prepared in separate trusted steps before the model runs.
+- GitHub write credentials are available only to trusted preflight/publisher steps, not to the model. The publisher validates the exact base SHA and path allowlist, rejects deletes/renames, disables Git hooks, then creates the branch/commit/draft PR and dispatches validation workflows.
+- Job token permissions are limited to Actions write (needed for workflow_dispatch), contents write, and pull requests write. No secrets administration, settings, deployments, or release permissions are granted.
+- Gemini API free-tier quota depends on Google's account, model and rate limits. The workflow does not configure a paid fallback or billing. If the Google project has billing enabled, API usage may be billable; keep the key on a project/account with billing disabled to preserve the free-only requirement.
 
 ## Work policy
 
-The worker runs ci/test_nous_autonomous_engineering_workflow.py before invoking Gemini, and the Android CI source-contract stage runs the same test on PR heads. It checks trigger isolation, explicit permissions, immutable action pins, credential handling, cycle bounds, and exact-ref validation dispatch.
+Before model invocation, the worker reads the canonical directives, handoff, state ledger, roadmap, current recovery snapshot, and a read-only open-PR inventory. It selects one bounded task that does not duplicate an active PR. Priorities are core NOUS functionality, safe free/keyless provider routing and authorization, first-run model acquisition, SMS safety, then GUI/A2A.
 
-Each cycle reads the canonical directives, handoff, state ledger, roadmap, and latest recovery snapshot; inspects active PR heads; and selects one bounded, non-overlapping engineering task. It should prioritize core functionality, safe free/keyless provider and authorization paths, first-run model acquisition, SMS safety, then GUI/A2A. It must not duplicate a task already owned by an open PR.
+The model may edit only app source/tests, app version metadata/changelog, README, and the narrow continuity files: ACTIVE_HANDOFF, agent-state, ROADMAP, or a new docs/agent-cycles report. It cannot modify workflows, CI scripts, repository directives, security policy, signing, secrets, or the worker itself. It writes a machine-readable cycle result and a report; test results must be marked NOT RUN unless actually produced by a trusted workflow.
 
-When code work is safe, the agent creates one new branch and one draft PR against main, updates the handoff and state ledger, runs focused tests, and records exact evidence. Because GitHub does not start pull_request workflows for PRs created with the standard GITHUB_TOKEN, the worker explicitly dispatches the repository's existing validation workflows against the new branch and records their run IDs; long-running checks continue after the worker job ends. If no safe task is available, it writes a forensic report and a machine-readable cycle result. It never merges, closes, approves, signs, releases, changes secrets/settings/branch protection, force-pushes, or bypasses CI.
+The trusted publisher accepts only the path allowlist, verifies the agent's base SHA equals the checked-out main SHA, runs whitespace checks, commits one branch, opens at most one draft PR, and dispatches exact-ref validation:
+- App source/build changes: Android Full/Lite CI and process-death/no-replay.
+- Documentation/state changes: docs hygiene and agent continuity.
+- Resulting run IDs, exact SHAs, and statuses are recorded in the PR report and cycle artifact. Long-running CI continues after the 23-minute worker job ends.
 
-All agent-produced code remains subject to the existing exact-head CI, security review, independent review, owner approval, and device acceptance rules. A green Gemini run is not a release or device acceptance.
+The worker never merges, approves, closes, releases, signs, force-pushes, changes secrets/settings/branch protection, or bypasses CI. All agent changes remain subject to exact-head CI, independent review, owner approval, and device acceptance.
 
 ## Recovery
 
-Use the latest GitHub Actions run for NOUS Autonomous Engineering Worker; artifact nous-autonomous-engineering-N; draft PR opened by that cycle, if any; and updated docs/ACTIVE_HANDOFF.md and docs/agent-state.json.
-
-The recovery snapshot and manager remain read-only diagnostics; this worker is the separate bounded coding lane. To resume the human/GPT-6 engineering session, say Continue NOUS and inspect the latest live records rather than relying on a stale chat transcript.
+Use the latest NOUS Autonomous Engineering Worker run and its nous-autonomous-engineering-N artifact. Inspect the machine-readable cycle result, report, validation run IDs, any draft PR, and updated ACTIVE_HANDOFF/agent-state. Say Continue NOUS to resume the GPT-6 engineering session from live GitHub state rather than an old transcript.
