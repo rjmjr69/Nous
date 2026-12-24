@@ -1,3 +1,22 @@
+# Live integration update — 2026-12-24 15:29 UTC
+
+**Observed at:** 2026-12-24T15:29:30.115Z. **Main:** `8e5f8c990de392563c1bb99f6de516f4b7915c40`. **Open PRs:** 62. **Governance checkpoint branch:** `docs/nous-governance-law-20261224`.
+
+- Mainline release baseline remains Build378 / 1.10.324 / versionCode 378; Build380 remains the owner's protected installed baseline and is not to be overwritten or uninstalled.
+- Main Docs Hygiene, Agent Continuity and Recovery Snapshot passed on exact main SHA `8e5f8c990de392563c1bb99f6de516f4b7915c40` (runs 51485316269, 51485316317, 51485316311).
+- #210 exact-head Android, process-death, Docs, Continuity and release validation all passed; independent approval is still absent.
+- #310 exact-head Android/process-death/Docs passed, but its base must be synchronized to current #210 before integration. #317 Android/Docs/Continuity passed, with no exact-head process-death run found.
+- #327 Android CI remains FAILED on Long/String mismatch at RemoteHistoryPrivacyPolicyTest.kt:63; process-death/Docs/Continuity passed. Do not describe the fix as complete.
+- #283 Android CI remains FAILED; 12 unresolved review threads and stale parent base remain. #322 has Docs pass only; no exact-head Android run found.
+- #326 governance branch passed Docs Hygiene and Continuity on its prior head; this checkpoint changes docs and requires new exact-head validation and independent review.
+- #311/#312/#316/#318 exact-head checks passed as recorded in ACTIVE_HANDOFF.md; #313/#324/#322 currently have Docs-only evidence.
+- FreeAI and OpenHands assignments are posted but no matching agent branch/commit/child PR was observed. Do not mark either agent active.
+- Next integration sequence: current #210 parent reconciliation, then #310/#317 SMS stack; isolate #327 privacy repair and #283 GUI repair; review and approve before any merge.
+
+Historical roadmap entries below are preserved as dated records and must not be reinterpreted as current status.
+
+---
+
 # Live integration update — 2026-12-17 handset compatibility and APK tiers
 
 See [HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md](HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md) for the full device matrix, market context and packaging decision.
