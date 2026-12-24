@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T01:48:39.991Z",
+  "updated_at_utc": "2026-12-24T01:49:41.698Z",
   "repository": "rjmjr69/Nous",
   "purpose": "Canonical coordination ledger for external coding agents developing the NOUS Android project. GPT-6 and Gemini are co-developers; this is not an in-app NOUS feature.",
   "policy": "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
@@ -18,7 +18,7 @@
       "objective": "Establish shared external-agent engineering policy and canonical work queue",
       "agent": "GPT-6",
       "branch": "docs/shared-external-agent-engineering-20261224",
-      "status": "POLICY_VALIDATED_PR_OPEN",
+      "status": "POLICY_PR_OPEN_CURRENT_HEAD_VALIDATION_PENDING",
       "scope": [
         "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
         "docs/engineering-work-queue.json",
@@ -33,11 +33,11 @@
         "Both agent instruction entrypoints link to policy and ledger",
         "Handoff and state ledger record correction and live checkpoint"
       ],
-      "next_action": "Await independent review and owner-approved integration; policy/queue are already committed on the PR branch.",
+      "next_action": "Obtain exact-head Docs hygiene and Agent Continuity validation for latest documentation checkpoint; independent review and owner-approved integration remain pending.",
       "evidence": [
-        "PR #314 head 6531777546190b8b63649105e907c2ae96f9f7d6",
-        "Docs hygiene 51485478876 SUCCESS",
-        "Agent Continuity 51485478776 SUCCESS"
+        "PR #314 latest branch head before this checkpoint: 8030896bbf747d3a98ea010d025bea7909a0bce4.",
+        "Docs hygiene 51485478876 and Agent Continuity 51485478776 passed on earlier head 6531777546190b8b63649105e907c2ae96f9f7d6.",
+        "No workflow runs were returned for latest head 8030896bbf747d3a98ea010d025bea7909a0bce4; earlier checks do not transfer."
       ]
     },
     {
