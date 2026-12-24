@@ -4,7 +4,7 @@
 - Production routing now projects conversation history at each provider attempt: on-device `local_device`/`gemini_nano` receives the local SMS result; remote providers have assistant messages tagged `modelId=sms` removed before invocation. Both streaming and non-streaming router paths were updated.
 - Focused fake-provider regression tests capture the actual history delivered to local and remote attempts across automatic fallback.
 - Code commits: `7ef16dd7e24665ca769c4fcfc64517e03f1c2c13`; tests: `acdced35572e92ec049470454a7e03abdd722d8e`; audit record: `3e2a959df2af10dde27e7006e4154e1fdda318e9`.
-- Exact-head Full/Lite, process-death, Docs Hygiene, Agent Continuity and independent review are pending. This is not device acceptance or a release. No merge/main changes; preserve Build380.
+- Exact-head Android Full/Lite run 51642536973, Docs Hygiene 51642537104 and Agent Continuity 51642536897 all PASSED on final code head 7a71a022eca25a18f45d816d35dd07834ed2c83c. Debug Full/Lite APK artifact 17790669189, diagnostics 17792535619 and supply-chain evidence 17790838975 are available. Process-death/no-replay was not run because this change does not alter lifecycle, persistence or replay state; independent privacy review and parent-stack reconciliation remain pending. No owner device acceptance or release is claimed. No merge/main changes; preserve Build380.
 - PR #327's previous approach remains unmerged: its Android CI failed on a Long/String test assertion, repaired by child PR #328; CodeRabbit also identified the mixed-route local-context loss. This new router-boundary branch addresses the latter behavior on the current #210 parent.
 
 ---
