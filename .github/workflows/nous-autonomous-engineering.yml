@@ -153,8 +153,8 @@ jobs:
             status="${entry:0:2}"
             path="${entry:3}"
             case "$path" in recovery-snapshot/*) continue ;; esac
-            if [[ "$status" == *D* ]]; then
-              echo "::error::Autonomous worker may not delete files: $path"
+            if [[ "$status" == *D* || "$status" == *R* || "$status" == *C* ]]; then
+              echo "::error::Autonomous worker may not delete or rename files: $path"
               exit 1
             fi
             case "$path" in
