@@ -194,8 +194,6 @@ jobs:
           git -c core.hooksPath=/dev/null -c http.extraheader="AUTHORIZATION: basic $auth" push origin "$branch"
           unset auth
 
-          title="$(jq -r '.title // empty' "$RESULT")"
-          if [[ -z "$title" ]]; then title="NOUS autonomous engineering cycle $CYCLE_NUMBER"; fi
           if [[ ! -s "$REPORT" ]]; then
             printf '# NOUS autonomous engineering cycle %s\n\n%s\n' "$CYCLE_NUMBER" "$(jq -r '.summary // "See machine-readable cycle result."' "$RESULT")" > "$REPORT"
           fi
@@ -239,7 +237,7 @@ jobs:
             echo
             echo 'The worker dispatched exact-ref checks with the GitHub workflow token. Runs may still be queued or in progress:'
             echo
-            jq -r '.[] | "- \\(.workflowName): run \\(.databaseId), event \\(.event), SHA \\(.headSha), status \\(.status), \\(.url)"' recovery-snapshot/validation-runs.json
+            jq -r '.[] | "- \(.workflowName): run \(.databaseId), event \(.event), SHA \(.headSha), status \(.status), \(.url)"' recovery-snapshot/validation-runs.json
           } >> "$REPORT"
           gh pr edit "$pr_url" --repo "$GH_REPO" --body-file "$REPORT"
           files_json="$(jq -R -s 'split("\\n") | map(select(length > 0))' recovery-snapshot/changed-files.txt)"
