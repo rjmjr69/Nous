@@ -73,4 +73,32 @@ class ProviderStartupSelectionPolicyTest {
             ProviderCatalog.resolveStartupProvider(savedProviderId = "retired-provider", configuredKeys = emptyMap())
         )
     }
+
+    @Test
+    fun explicitOwnerFallbackOptOutIsNotOverriddenByAutomaticRecovery() {
+        assertEquals(
+            false,
+            OwnerFallbackPolicy.resolve(savedOwnerChoice = false, automaticRecoveryDefault = true)
+        )
+    }
+
+    @Test
+    fun explicitOwnerFallbackOptInRemainsEnabled() {
+        assertEquals(
+            true,
+            OwnerFallbackPolicy.resolve(savedOwnerChoice = true, automaticRecoveryDefault = false)
+        )
+    }
+
+    @Test
+    fun automaticRecoveryUsesDefaultOnlyWhenOwnerHasNoSavedChoice() {
+        assertEquals(
+            true,
+            OwnerFallbackPolicy.resolve(savedOwnerChoice = null, automaticRecoveryDefault = true)
+        )
+        assertEquals(
+            false,
+            OwnerFallbackPolicy.resolve(savedOwnerChoice = null, automaticRecoveryDefault = false)
+        )
+    }
 }
