@@ -65,7 +65,7 @@ Each process entry must include:
 
 Every recovery participant must load `docs/NOUS_MASTER_DIRECTIVE.md` as the NOUS-only governing project directive. It may be used as a structural reference for other projects, but NOUS-specific rules do not transfer automatically. Keep the directive synchronized with `AGENTS.md` and `docs/CHATGPT_PROJECT_INSTRUCTIONS.md`.
 
-During recovery and resumed work, report meaningful milestones in concise **Milestone / Meaning / Achievement / Next** bullets. Reporting must never pause authorized work or wait for owner acknowledgment; continue independent workstreams while reporting. Report material failures promptly and do not flood the owner with minor polling events.
+During recovery and resumed work, follow the complete A–F milestone notification requirements in `docs/NOUS_MASTER_DIRECTIVE.md`, Section 18. Reporting must never pause authorized work or wait for owner acknowledgment; continue independent workstreams while reporting. Report material failures promptly.
 
 ## ChatGPT Project startup
 
