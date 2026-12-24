@@ -1,4 +1,4 @@
-# Pollinations credential durability — 2026-12-24
+# Pollinations credential durability — 2026-12-23
 
 ## Problem
 The Pollinations device-authorization flow validated the issued key's Quest-only policy and then updated only the in-memory providerKeys state. It did not persist the credential through SecureKeyVault or read it back before showing a connected success state. The connection could therefore appear successful and disappear after restart.
