@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T22:20:00Z",
+  "updated_at_utc": "2026-12-20T02:48:46.223Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac",
+    "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -447,7 +447,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Verify docs hygiene, continuity and Android source verification on the new main SHA after importing timezone in ci/check_agent_state.py. Monitor PR204 Android 49699092316; its process-death test passed. Monitor PR205 process-death 49699616290; Android Full/Lite, Linux/Windows bootstrap, docs, continuity, SBOM and OSV passed. After all gates, reconcile #204/#205 with current main and obtain fresh independent review/approval. Dropbox Paper is synced to parent 4426258; refresh after main validator repair passes.",
+  "next_action": "Finish exact-head Full/Lite CI for PR #246, ADK spike PR #247 and Koog spike PR #248. Inspect dependency resolution, APK/DEX size, SBOM/license/OSV and test output. Compare both frameworks against the current NOUS runtime; do not migrate unless a measurable net benefit is proven. Reconcile PR #246 with existing SecureKeyVault, LinkedProviderAccount, AgentJobStore and task checkpoints. Fix OpenRouter PKCE identity/state/callback/quota issues in #249. Keep Jarvis authority, Free Only and Build380 unchanged; no merges without independent review and owner acceptance.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -603,14 +603,19 @@
       "Inspect prior work and regression history before every repair; verify whether fixes already exist, reached main or were regressed.",
       "Turn useful research into implementation and regression tests when justified; measure security, compatibility, APK size, battery, network and maintenance costs.",
       "Avoid concurrent edits to shared high-conflict files; stop only the affected task for genuine owner-only blockers.",
-      "After status reports, continue with the next independent task unless the owner explicitly pauses work."
+      "After status reports, continue with the next independent task unless the owner explicitly pauses work.",
+      "NOUS remains Jarvis. Research established frameworks and protocols before building replacements; evaluate candidates in isolated branches. Free-first is mandatory. A framework may be a replaceable execution substrate only and must not own or bypass NOUS owner access, provider routing, Free Only, tool approvals, verification, encrypted persistence or recovery."
     ],
     "acknowledged_in_docs": [
       "docs/AGENT_CONTINUITY_PROTOCOL.md",
-      "docs/ACTIVE_HANDOFF.md"
+      "docs/ACTIVE_HANDOFF.md",
+      "docs/RESEARCH_JARVIS_RUNTIME_FRAMEWORKS_2026-12-20.md",
+      "docs/NOUS_AGENT_EXECUTION_DESIGN.md",
+      "docs/ANDROID_AGENT_BRIDGE_RESEARCH.md",
+      "AGENTS.md"
     ]
   },
-  "next": "Continue monitoring #204 Full/Lite 49672683674 and #205 Full/Lite 49680568060 plus process-death 49680568023; inspect reports/artifacts when complete. Reconcile docs-only main commits into candidates without overwriting code, then rerun exact-head gates. Resolve Gradle 9.9.4/Kotlin 2.4.21 compatibility. Reconcile PR199 bounded ZIP/parser changes and PR203 provider attribution/UI minimally against main; obtain exact-head CI. Keep legacy PRs Draft until replacements merge. Sync Dropbox after current GitHub state.",
+  "next": "Finish exact-head Full/Lite CI for PR #246, ADK spike PR #247 and Koog spike PR #248. Inspect dependency resolution, APK/DEX size, SBOM/license/OSV and test output. Compare both frameworks against the current NOUS runtime; do not migrate unless a measurable net benefit is proven. Reconcile PR #246 with existing SecureKeyVault, LinkedProviderAccount, AgentJobStore and task checkpoints. Fix OpenRouter PKCE identity/state/callback/quota issues in #249. Keep Jarvis authority, Free Only and Build380 unchanged; no merges without independent review and owner acceptance.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -1766,13 +1771,11 @@
     "approvals_current_candidates": 0
   },
   "latest_owner_update": {
-    "date": "2026-12-17",
-    "pr": 212,
-    "branch_head": "updated_by_followup_commit",
-    "summary": "## 2026-12-17 AppFunctions privilege probe correction  Commits `0ca66165f2e3d21c8a40882e0731cabe19990adb` and `e59cea9474ba76c61533a14e022b8702a765fca4` correct the diagnostic so a held assistant role plus `EXECUTE_APP_FUNCTIONS_SYSTEM` is not falsely reported as lacking cross-app invocation privilege. Runtime availability is based on `AppFunctionManager.getInstance(appContext)` rather than AndroidX class presence alone; system privilege still does not bypass NOUS host-adapter or owner-authorization gates. Exact-head Android and process-death checks are pending; Docs and continuity passed.",
-    "exact_head_validation": "pending"
+    "date": "2026-12-20",
+    "summary": "Owner confirmed NOUS must remain Jarvis, directed deep research into existing systems/frameworks, allowed a new framework if evidence supports it, and set Free Only as top priority. Research docs updated across repository governance/design/handoff and Dropbox Paper. ADK Kotlin 2.2.0 and Koog 1.4.0 are in separate Draft compatibility spikes; Kiora and other candidates were evaluated. OpenRouter auth findings tracked in issue #249.",
+    "exact_head_validation": "Docs are committed on PR #246 branch. Exact-head Full/Lite revalidation is pending after documentation updates."
   },
-  "latest_observed_main_sha": "7620309b892801d5dce76bdd8e264dc3afe0a248",
+  "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
   "handset_compatibility_research": {
     "document": "docs/HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md",
     "decision": "Lite is the lean model-independent default; Full is optional enhanced local-inference edition with separately downloaded models; no large model bundled.",
@@ -1830,6 +1833,113 @@
       "pr": 222,
       "status": "closed_superseded_by_pr_233",
       "branch_preserved": true
+    },
+    {
+      "pr": 246,
+      "branch": "feature/persistent-external-agent-sessions",
+      "head_sha": "508d68b66a07a6bec91074b9a4e2b3a888520cd6",
+      "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+      "status": "draft_research_aligned_validation_pending",
+      "summary": "Provisional owner-scoped external-agent session metadata foundation. Reconcile with existing SecureKeyVault, LinkedProviderAccount, AgentJobStore and task checkpoints; AppAuth/OIDC + MCP/A2A standards. WebView cookie hint is non-authoritative and may be removed.",
+      "tests": [
+        "AetherAI/app/src/test/java/com/aetherai/app/agent/ExternalAgentSessionStoreTest.kt"
+      ],
+      "documentation": [
+        "docs/decisions/0001-persistent-external-agent-identity.md",
+        "docs/PERSISTENT_EXTERNAL_AGENT_IDENTITY.md",
+        "docs/RESEARCH_JARVIS_RUNTIME_FRAMEWORKS_2026-12-20.md"
+      ],
+      "gates": [
+        "Exact-head Full/Lite CI",
+        "Process-death/no-replay",
+        "Docs hygiene",
+        "Agent continuity",
+        "Independent security review",
+        "Owner device acceptance"
+      ]
+    },
+    {
+      "pr": 247,
+      "branch": "research/adk-kotlin-2.2-jarvis-spike",
+      "head_sha": "1d7f3d429bf84a047d1a428e9563e6f0dda9aced",
+      "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+      "status": "draft_exact_head_validation_in_progress",
+      "summary": "Core-only Google ADK Kotlin 2.2.0 dependency compatibility and deterministic no-model graph execution spike. No production migration or model provider integration.",
+      "tests": [
+        "AetherAI/app/src/test/java/com/aetherai/app/agent/AdkWorkflowSpikeTest.kt"
+      ],
+      "gates": [
+        "Full/Lite tests/lint/assembly",
+        "Dependency tree and APK/DEX size",
+        "SBOM/license/OSV",
+        "Free Only/model-router adapter",
+        "Secure persistence/no-replay",
+        "Device acceptance"
+      ]
+    },
+    {
+      "pr": 248,
+      "branch": "research/koog-1.4-jarvis-spike",
+      "head_sha": "76a73b6a33abd66293e163e3e80e6f4ecd67ed21",
+      "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+      "status": "draft_exact_head_validation_in_progress",
+      "summary": "JetBrains Koog 1.4.0 stable-core dependency and deterministic graph construction comparison spike. No provider add-ons or production migration.",
+      "tests": [
+        "AetherAI/app/src/test/java/com/aetherai/app/agent/KoogWorkflowSpikeTest.kt"
+      ],
+      "gates": [
+        "Full/Lite tests/lint/assembly",
+        "Android target verification",
+        "Dependency tree and APK/DEX size",
+        "SBOM/license/OSV",
+        "Maintenance/feature roadmap review"
+      ]
     }
-  ]
+  ],
+  "persistent_external_agent_identity": {
+    "pr": 246,
+    "branch": "feature/persistent-external-agent-sessions",
+    "head_sha": "508d68b66a07a6bec91074b9a4e2b3a888520cd6",
+    "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+    "status": "PROVISIONAL_REASSESSMENT_REQUIRED",
+    "security_boundary": "NOUS retains owner authority. Do not store raw provider subjects, cookies, passwords, OAuth codes, PKCE verifiers, access/refresh tokens, API keys or approval grants in the session registry. Cookie presence is never authentication. Reuse existing encrypted account/job stores where sufficient.",
+    "next": "Reconcile the registry with LinkedProviderAccount and AgentJobStore/task checkpoints; use native provider auth and A2A/MCP. Resolve OpenRouter user_id/state/callback/quota gaps under issue #249."
+  },
+  "jarvis_runtime_framework_research": {
+    "document": "docs/RESEARCH_JARVIS_RUNTIME_FRAMEWORKS_2026-12-20.md",
+    "status": "SIDE_BY_SIDE_SPIKES_ACTIVE_VALIDATION_PENDING",
+    "owner_direction": "NOUS remains Jarvis. Deeply research and test established frameworks; do not recreate the wheel or dismiss new frameworks without evidence. Free-first is mandatory.",
+    "candidates": [
+      "Google ADK Kotlin 2.2.0",
+      "JetBrains Koog 1.4.0",
+      "Kiora 0.3.0-SNAPSHOT architecture reference",
+      "LangGraph4j 1.9.14 JVM fallback benchmark",
+      "Spring AI Agent experimental server-side"
+    ],
+    "architecture": "Jarvis remains product and trusted control plane; any framework is a replaceable workflow engine only. MCP for tools/context; A2A for remote agents; AppAuth/Custom Tabs + PKCE for standard OIDC providers; preserve provider-specific OpenRouter PKCE flow.",
+    "gates": [
+      "Exact-head Full/Lite CI",
+      "Dependency resolution and Android target",
+      "APK/DEX size and performance",
+      "SBOM/license/OSV",
+      "Free Only and provider-router adapter",
+      "SecureKeyVault-backed persistence",
+      "Process-death no-replay",
+      "Independent security review",
+      "Galaxy S23 and lower-capability device validation"
+    ],
+    "next": "Complete ADK PR #247 and Koog PR #248 compatibility spikes, compare both against current NOUS runtime, then select only if net benefit is demonstrated. Keep Build380 and production engine unchanged."
+  },
+  "openrouter_identity_hardening": {
+    "issue": 249,
+    "status": "OPEN_RESEARCH_AND_REMEDIATION_PENDING",
+    "findings": [
+      "Current OpenRouter exchange drops provider user_id",
+      "Linked account is mislabeled as Google",
+      "OAuth state comparison trims and uses ordinary equality",
+      "Custom aetherai:// callback support needs provider/device verification",
+      "Free Only quota semantics for openrouter/free alias need confirmation"
+    ],
+    "next": "Fix exact constant-time state validation, preserve a privacy-preserving user_id hash, verify callback support, and preserve zero-price/BYOK/free-only controls."
+  }
 }

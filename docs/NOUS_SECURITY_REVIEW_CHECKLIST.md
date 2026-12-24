@@ -93,3 +93,31 @@ Use this checklist for every substantive NOUS change. If an item is not applicab
 - [ ] Process-death tests distinguish emulator/ADB/system-image startup failures from NOUS replay assertions. Infrastructure failures are not counted as passes or product failures.
 - [ ] Actual upstream provider/model provenance is not inferred from configured routing metadata; missing upstream fields are shown as “not reported”.
 - [ ] Every repaired review finding links to a regression test and is rechecked on the exact current PR head before the thread is resolved.
+
+
+## Additional review items — framework and external-agent integration (2026-12-20)
+
+- [ ] Framework is an execution substrate only; NOUS remains the owner/policy authority.
+- [ ] Free Only is enforced outside the framework and cannot be bypassed by model/backend selection or fallback.
+- [ ] Framework session state and remote agent task IDs are not treated as credentials or approval grants.
+- [ ] No unencrypted private conversation/tool state is stored in a framework-provided Room/SQLite store.
+- [ ] No arbitrary shell, filesystem, app-intent or unrestricted MCP tool is exposed by default.
+- [ ] OAuth uses native-app Custom Tabs + PKCE (AppAuth or equivalent); no WebView cookie/fingerprint identity.
+- [ ] MCP tokens are audience-bound and never passed through to a different resource; consent is per client/scope.
+- [ ] A2A Agent Cards, origins, task/context references and artifacts are treated as untrusted and revalidated.
+- [ ] Process-death tests prove non-idempotent actions are not replayed and approvals are not restored.
+- [ ] Full/Lite dependency, APK/DEX size, SBOM, license and vulnerability checks pass.
+
+See docs/RESEARCH_JARVIS_RUNTIME_FRAMEWORKS_2026-12-20.md.
+
+
+
+## 2026-12-20 research update — frameworks, existing auth and free-first safeguards
+
+See docs/RESEARCH_JARVIS_RUNTIME_FRAMEWORKS_2026-12-20.md. ADK Kotlin 2.2.0 and Koog 1.4.0 are being compared in isolated Draft PRs #247 and #248. Kiora is a useful Android-first architecture reference but has no stable release; LangGraph4j is JVM-only; Spring AI Agent is experimental/server-centric. No production framework is selected.
+
+NOUS already has SecureKeyVault (Tink AES-256-GCM / Android Keystore), encrypted LinkedProviderAccount storage, ProviderAccountLinker PKCE, AgentJobStore, AgentTaskCheckpointStore and MCP Kotlin client 0.16.0. Do not create a second credential vault or task-recovery authority. PR #246's new session registry is provisional pending reconciliation with those stores.
+
+OpenRouter identity/security work is tracked in issue #249: preserve returned user_id as a privacy-preserving account identity hash, correct the misleading Google badge, use exact constant-time OAuth-state comparison, verify callback URI support, preserve Free Only/BYOK/zero-price safeguards and confirm free-router quota accounting. AppAuth is for standard OIDC providers, not a blind replacement for OpenRouter's provider-specific PKCE key-minting flow.
+
+NOUS remains Jarvis. A framework is only a replaceable workflow engine; NOUS retains owner authority, provider routing, Android permissions, allowlisted tools, task-scoped approvals, encrypted persistence, verification and no-replay recovery. Free Only remains mandatory; no paid fallback or automatic credit purchase.

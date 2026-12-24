@@ -1,3 +1,127 @@
+# Latest live checkpoint — 2026-12-20 Jarvis framework and identity research
+
+**Branch head before this handoff commit:** `32d23f0a706782251576bff3615367cfa7d445e1`  
+**Main base last verified:** `40a2357c6f42c8086fbd89515502a6fa19c1250c`  
+**Product direction:** NOUS remains Jarvis. Free-first. Research/test established systems before building replacements; frameworks are subordinate and replaceable.
+
+## Research and implementation workstreams
+
+- Research record: [RESEARCH_JARVIS_RUNTIME_FRAMEWORKS_2026-12-20.md](RESEARCH_JARVIS_RUNTIME_FRAMEWORKS_2026-12-20.md). The source audit and candidate comparison are documented here and in the linked design/governance docs.
+- PR #246: [persistent external-agent identity foundation](https://github.com/rjmjr69/Nous/pull/246), Draft, head `59b73e7bb070f2aefb876489e6f3575a943aee78` before this documentation-only update. Process-death/no-replay run 50571175840 passed; docs hygiene 50571175866 passed; agent continuity 50571175839 passed; Full/Lite run 50571175842 was still in progress at last poll. No independent review.
+- PR #247: [ADK Kotlin 2.2.0 compatibility spike](https://github.com/rjmjr69/Nous/pull/247), Draft, head `1d7f3d429bf84a047d1a428e9563e6f0dda9aced`. Docs hygiene 50571634478 passed. Initial test-only import error was corrected; Full/Lite run 50571634487 was still in progress at last poll.
+- PR #248: [Koog 1.4.0 comparison spike](https://github.com/rjmjr69/Nous/pull/248), Draft, head `76a73b6a33abd66293e163e3e80e6f4ecd67ed21`. Docs hygiene 50571611357 passed; Full/Lite run 50571611355 was still in progress at last poll.
+- Issue #249: [OpenRouter PKCE identity and Free Only hardening](https://github.com/rjmjr69/Nous/issues/249).
+
+## Architecture decision
+
+Jarvis outside, replaceable workflow engine inside. NOUS retains OwnerAccessController, Free Only, provider/model routing, Android capability resolution, allowlisted tools, exact-action approvals, AgentJobStore/task checkpoints, SecureKeyVault, independent verification, audit and no-replay recovery. ADK/Koog are only candidate workflow engines; no production migration is approved.
+
+MCP Kotlin client 0.16.0 already exists in NOUS. Use MCP for tools/context and A2A for remote agents. Use AppAuth/Custom Tabs + PKCE for standard OIDC providers. Preserve OpenRouter's provider-specific PKCE flow where needed; do not blindly replace it with AppAuth. Never treat WebView cookies, model output, framework events or remote task IDs as identity/authority.
+
+## Important source-audit findings
+
+- NOUS already has Tink AES-256-GCM / Android Keystore SecureKeyVault, encrypted LinkedProviderAccount storage, ProviderAccountLinker PKCE, AgentJobStore, AgentTaskCheckpointStore and MCP Kotlin client 0.16.0. Avoid duplicate vaults or recovery authorities.
+- OpenRouter's exchange returns user_id, but current NOUS code discards it and labels the account Google. Current OAuth state validation trims and ordinarily compares values; the app callback URI is custom-scheme and not confirmed by the current provider guide. Issue #249 tracks exact state comparison, stable user identity, callback validation and Free Only safeguards.
+- Free Only currently has model-tier, zero-price provider, BYOK-disabled and paid-spend guards. Preserve them. Confirm quota semantics for the openrouter/free alias; the local reservation path currently reserves :free model IDs.
+- Kiora 0.3.0-SNAPSHOT is an architecture reference, not a production dependency. LangGraph4j is JVM-oriented; Spring AI Agent is experimental/server-centric; OpenHands is a remote coding-agent option, not an Android runtime.
+
+## Documentation updated
+
+Research and direction have been synchronized across README, AGENTS.md, ROADMAP, NOUS_PROJECT_MAP, NOUS_AGENT_EXECUTION_DESIGN, ANDROID_AGENT_BRIDGE_RESEARCH, CHATGPT_PROJECT_INSTRUCTIONS, CONTINUITY_RECOVERY_PROTOCOL, AGENT_CONTINUITY_PROTOCOL, INTEGRATION_ACCEPTANCE_POLICY, NOUS_SECURITY_REVIEW_CHECKLIST, PERSISTENT_EXTERNAL_AGENT_IDENTITY, ADR-0001, ACTIVE_HANDOFF and agent-state.json. Dropbox Paper master handoff has a new December 20 checkpoint. These changes remain on the PR #246 branch until reviewed/merged.
+
+## Next actions
+
+1. Recheck exact-head Full/Lite runs on PRs #246, #247 and #248; inspect APK/DEX sizes, dependency trees, SBOM/license/OSV.
+2. Compare ADK and Koog against the current NOUS runtime. Do not pick a framework based only on feature count.
+3. Reconcile PR #246 with the existing encrypted provider-account and job/checkpoint stores; retain only the minimum missing metadata.
+4. Address issue #249's OpenRouter identity/state/callback/quota findings with backward-compatible tests.
+5. Obtain independent security review and owner device acceptance before merging any of these Draft PRs.
+6. Preserve Build380. Do not replace the installed build or claim a new APK is ready.
+
+---
+
+# Latest checkpoint — 2026-12-20 Jarvis framework research and next action
+
+**Current branch head before this handoff commit:** `9f6c8b213f9e2509f216a1827cf136f7848a96b4`  
+**Research:** [Jarvis runtime framework research](RESEARCH_JARVIS_RUNTIME_FRAMEWORKS_2026-12-20.md) committed.  
+**Product:** NOUS remains Jarvis; free-first. Framework research is explicitly open-minded, but any framework is subordinate to the NOUS trusted control plane.
+
+## Research outcome
+
+- ADK Kotlin 2.2.0 (Apache-2.0; released 2026-12-18) is the leading Android-native workflow-engine candidate.
+- Existing NOUS dependency already includes MCP Kotlin client 0.16.0.
+- A2A Java SDK documents an Android HTTP client for remote-agent tasks.
+- AppAuth-Android + Custom Tabs + PKCE is preferred for provider OAuth/OIDC; WebView cookies are not identity.
+- LangGraph, AutoGen and OpenAI Agents SDK are useful references for checkpoint/session patterns; OpenHands is a possible remote coding agent, not the local Android Jarvis runtime.
+
+## Non-negotiable architecture
+
+Jarvis remains product, policy and trusted control plane. ADK may be evaluated only behind a replaceable adapter. NOUS continues to own OwnerAccessController, Free Only, model/provider routing, Android capability resolution, tool allowlists, exact-action approval grants, task/job stores, encrypted persistence, verification, audit and recovery. No arbitrary shell/filesystem EnvironmentToolset. ADK RoomSessionService is not assumed encrypted.
+
+## Next work
+
+Create an isolated ADK Kotlin 2.2.0 spike. Test core-only dependency compatibility against NOUS's AGP/Kotlin/KSP/JDK/minSdk/compileSdk and MCP 0.16.0. Then test deterministic workflows, one harmless existing tool through the NOUS dispatcher, a fake-model adapter to the current router, Free Only enforcement, encrypted session persistence, process-death no-replay, Full/Lite size, SBOM/OSV and physical-device behavior. Do not modify main or disturb Build380/Build391/GUI workstreams.
+
+PR #246 remains provisional and must be reconciled with AppAuth/MCP/A2A before any runtime wiring or merge. Exact-head checks and independent security review remain mandatory.
+
+---
+
+# New owner direction — Jarvis framework research and free-first policy — 2026-12-20
+
+**Product direction:** NOUS is Jarvis. Research established frameworks rather than reflexively building a new one, but never let a framework redefine Jarvis or bypass NOUS authority.
+
+**Research result:** Google ADK Kotlin 2.2.0 is the strongest current Android-native workflow-engine candidate. MCP Kotlin SDK 0.16.0 already exists in the app; A2A Java SDK offers an Android HTTP client for remote-agent delegation; AppAuth-Android provides native OAuth/OIDC + Custom Tabs + PKCE. LangGraph, AutoGen and OpenAI Agents SDK are useful references for persistence semantics, but are Python/server-centric; OpenHands is an optional remote coding agent, not the Android runtime.
+
+**Free-first:** ADK source is Apache-2.0, but its cloud model integrations are not automatically free. Keep the existing NOUS provider router and Free Only policy authoritative. Evaluate on-device LiteRT-LM only as an optional Full capability; Gemini Nano is feature/device gated; Firebase AI and other hosted routes are not assumed free. No paid fallback.
+
+**Architecture rule:** Jarvis outside, framework inside. ADK can coordinate workflows only behind a replaceable adapter. OwnerAccessController, ExecutionPolicy, AgentToolRegistry, task-scoped ApprovalGrant, AgentJobStore, SecureKeyVault, provider routing, permission checks and independent verification remain NOUS-owned. ADK Room sessions are not assumed encrypted. Do not expose arbitrary shell/filesystem EnvironmentToolset. Use MCP for tools/context, A2A for remote agents, AppAuth for provider identity. No WebView cookie or fingerprint-based authentication.
+
+**Next:** isolated ADK Kotlin 2.2.0 spike on a separate branch; validate dependency resolution, Full/Lite build impact, tool adapter, Free Only enforcement, encrypted persistence and process-death no-replay. No production migration or merge until exact-head CI, security review and owner device acceptance.
+
+Full research: [Jarvis runtime framework research (2026-12-20)](RESEARCH_JARVIS_RUNTIME_FRAMEWORKS_2026-12-20.md)
+
+---
+
+# Live checkpoint — 2026-12-20 persistent external-agent identity (PR #246)
+
+**Branch:** `feature/persistent-external-agent-sessions`  
+**Current code/docs head before this handoff update:** `f87f3ff0efebf87479739ff6b5d5999afcae05d4`  
+**PR:** [#246 — persist external agent identity and safe session continuity](https://github.com/rjmjr69/Nous/pull/246), open Draft, unmerged.  
+**Base:** `main` at `40a2357c6f42c8086fbd89515502a6fa19c1250c`.
+
+## Implemented in this candidate
+
+- `ExternalAgentSessionStore.kt`: purpose-separated SecureKeyVault AEAD storage, bounded owner-scoped records, stable installation-local owner namespace, provider issuer+subject SHA-256 account key, expiry, revocation and interruption handling. Locked/guest owner state cannot enumerate or mutate sessions. Corrupt encrypted state fails closed and is preserved.
+- `AgentWebViewSessionHints.kt`: HTTPS-only WebView cookie-presence hint and cookie flush. Only a Boolean leaves the helper; raw cookies are not persisted or logged. Custom Tabs are not inspected.
+- `ExternalAgentResumePolicy`: requires active owner, fresh matching provider identity, unexpired record and provider-side remote-session validation. Interrupted sessions require owner review; conversation restoration does not replay tools.
+- Tests: `AetherAI/app/src/test/java/com/aetherai/app/agent/ExternalAgentSessionStoreTest.kt`.
+- Architecture: `docs/decisions/0001-persistent-external-agent-identity.md` and `docs/PERSISTENT_EXTERNAL_AGENT_IDENTITY.md`.
+
+## Security boundary and limitations
+
+- Raw provider subject is used only to derive a hash; the registry stores no password, cookie, OAuth code, PKCE verifier, access/refresh token, API key or approval grant.
+- Remote conversation references are restricted to opaque identifier characters; URL-shaped bearer resume links are rejected.
+- Cookie presence is a return-to-site hint, not proof of account identity. A provider adapter must validate OIDC/current-user identity and the remote conversation before continuation.
+- This is the persistence/policy foundation only. Provider-specific identity and conversation APIs, Agent Connections UI, task-store wiring and physical-device WebView/Custom Tabs tests remain pending.
+- Do not claim cross-device human identity: the local owner namespace is installation-specific. Cross-device identity needs explicit account authentication, not device fingerprinting.
+
+## Validation checkpoint
+
+- Source/test/docs commits: `f719690d410710ecd9a94fdb5c5e0e99250710ea`, `3c8d66cb1bcaa6d689ec667a0ebc7a08eafc4f96`, `e4a0de9656bb7361dc1e1c070a69efb99414c050`, `1d68391d0b628a532afed11e8e3e99eea0ee69ad`, `a101c557cafa0f6a78460b0421a863fee7a84871`, `737593886ae71f5a8035028e5fc05ab64ba98742`, `fe84478fb9a8737cd9d41637f00d534bbdba1ebe`, `2e52a1725347590bd4aa1bf8f100af373e37f28c`, `f87f3ff0efebf87479739ff6b5d5999afcae05d4`.
+- Exact-head Android Full/Lite CI, docs hygiene and continuity have not yet been observed. Recheck PR #246 after this documentation commit; validate the final exact head.
+- No external provider has yet been wired to this registry. No real account session has been tested on the owner's handset.
+
+## Next actions
+
+1. Run exact-head Full/Lite tests, lint, APK assembly, docs hygiene and continuity on the latest PR #246 head.
+2. Review and correct any compiler/test failures; rerun after the final code change.
+3. Obtain independent security review of owner gating, identity hashing, encryption, remote reference semantics and resume policy.
+4. Implement one provider adapter only after confirming its official identity endpoint, scopes and remote conversation API; add explicit Agent Connections UI.
+5. Connect session IDs to NOUS task records without restoring approvals or replaying interrupted actions.
+6. Keep Build380 protected and do not merge PR #246 without exact-head checks, independent review and current-main reconciliation.
+
+---
+
 # Live checkpoint — 2026-12-17 handset research and APK direction
 
 **Main at research start:** `69684f4ec729465f2bf2d26651dd1b39f794cf97`.
@@ -828,3 +952,24 @@ Follow-up regression coverage: the pre-API-36 fail-closed test now sets both App
 3. Rebase/merge #232 and #233 onto the resulting main commit, rerun exact-head checks, and merge only after their gates pass.
 4. Port #223 permission-safe messaging and Bluetooth work onto the new mainline GUI; then selectively recover #221 unified capability execution.
 5. Update this handoff and agent-state after each merge. Build378 remains the release checkpoint until the above evidence is complete.
+
+
+## 2026-12-20 parallel work and framework research checkpoint
+
+This checkpoint records verified live GitHub state; re-poll exact-head workflows before relying on any in-progress status.
+
+### Framework evaluation — isolated, no migration authorized
+- PR #247 (Google ADK Kotlin 2.2.0 spike), head `1d7f3d429bf84a047d1a428e9563e6f0dda9aced`: Docs hygiene passed; exact-head Full/Lite Android CI failed (run `50571634487`). The failure must be diagnosed from the job annotations/logs before changing the spike. Do not treat the framework as compatible based on the graph-construction test alone.
+- PR #248 (JetBrains Koog 1.4.0 spike), head `76a73b6a33abd66293e163e3e80e6f4ecd67ed21`: Docs hygiene passed; exact-head Full/Lite Android CI run `50571611355` was still in progress at checkpoint.
+- PR #246 (external-agent identity/session continuity), head `3738baf77d44a193cb5770876cabde7438e6ce17`: Agent Continuity Gate and Docs hygiene passed; exact-head Full/Lite run `50572291682` and process-death/no-replay run `50572291634` were still in progress.
+- All three PRs are Draft and unmerged. No framework has been selected for production. Keep the existing NOUS runtime as the baseline and preserve its authority boundaries; do not add a second credential vault or task-recovery authority.
+
+### Parallel product work — exact-head evidence
+- PR #245 Build391 starter model download safety, head `f9fb653c94a62e27cf50f5cef1df428dcb1a66c6`: Full/Lite Android CI, process-death recovery, Agent Continuity Gate and Docs hygiene all passed. Full/Lite APK artifact `nous-source-build-full-lite-apks-run-4682` exists (artifact ID `17341582576`, ZIP size 30,852,098 bytes; artifact expiry 2027-01-19). Artifact presence is not equivalent to APK extraction, signature verification or owner-device acceptance.
+- PR #238 Build381 recovery candidate, head `bd3a0a7124626d408f6da274b3960fb39170c12b`: Full/Lite Android CI, process-death recovery, Agent Continuity Gate and Docs hygiene all passed. Full/Lite APK artifact `nous-source-build-full-lite-apks-run-4665` exists (artifact ID `17309533810`, ZIP size 30,856,973 bytes; artifact expiry 2027-01-18). This remains a candidate, not a verified replacement for the user's protected Build380 install.
+- PR #230 GUI refinement, head `d6f4447277fe909b122c049ecd0437afb94d9c1e`: Full/Lite Android CI, process-death recovery, Agent Continuity Gate and Docs hygiene all passed. This verifies its automated pipeline only; visual/device acceptance and final artifact inspection remain separate gates.
+- PR #244 starter download integration has all four listed exact-head gates passed at head `e7ec884ca8463d950c4010b65c27d4e0ef31abdd`; PR #245 is the newer safety-hardening line and must be compared before any integration.
+- PR #236 unsupported-provider fallback Full/Lite CI and Docs hygiene passed at head `61f0d0c732449f34569201a8db21e315bdbc04bf`; no process-death workflow was listed for that exact head.
+
+### Operating rule
+Continue product work and framework experiments in parallel. A candidate framework must beat the current NOUS runtime on the same deterministic workflow, failure/retry, process-death/no-replay, tool authorization, Free Only routing, MCP/A2A interoperability, context/state handling and observability tests. Measure dependency graph, APK/DEX size, startup/idle/resource impact, security/licensing and maintenance risk. Adopt only a replaceable orchestration adapter if the measured net benefit is clear; otherwise remove the spike and retain the existing runtime. Build380 remains protected pending owner acceptance of a compatible replacement.

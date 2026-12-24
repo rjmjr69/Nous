@@ -1,3 +1,13 @@
+# Current architecture direction — 2026-12-20
+
+**Jarvis remains the product.** Do not replace NOUS's mission, owner authority, Free Only policy, provider router, Android capability layer, trusted tool registry, approval model, verification, memory governance or UI with a framework's defaults.
+
+Research found Google ADK for Kotlin 2.2.0 (Apache-2.0, released 2026-12-18) as a promising Android-native workflow engine. It is a candidate for an isolated compatibility/behavior spike, not a production selection. The preferred architecture is Jarvis outside, a replaceable workflow engine inside. MCP and A2A are interoperability protocols; AppAuth/Credential Manager handle identity concerns.
+
+Read [Jarvis runtime framework research (2026-12-20)](RESEARCH_JARVIS_RUNTIME_FRAMEWORKS_2026-12-20.md) before framework-related implementation. Keep the current engine until an exact-head spike proves compatibility, free-first routing, size/performance budgets, encrypted persistence and no regressions. Do not alter Build380/Build391 or the existing GUI/provider workstreams as part of the spike.
+
+---
+
 # Live integration update — 2026-12-17 handset compatibility and APK tiers
 
 See [HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md](HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md) for the full device matrix, market context and packaging decision.
@@ -345,3 +355,14 @@ Enforced by: (test path, CI check, or setting)
 4. `source-limits` — file size and banned patterns.
 5. `docs-hygiene` — banned filename families, single-role documents, link check.
 6. `release` — tag-triggered, produces signed artifacts with checksums and attestation.
+
+
+## 2026-12-20 research update — frameworks, existing auth and free-first safeguards
+
+The full comparison and source audit are in docs/RESEARCH_JARVIS_RUNTIME_FRAMEWORKS_2026-12-20.md. The leading Android-native framework candidates are Google ADK Kotlin 2.2.0 (PR #247) and JetBrains Koog 1.4.0 (PR #248); Kiora is an architecture reference only because it has no stable release; LangGraph4j is JVM-only; Spring AI Agent is experimental/server-centric. No production framework is selected. Compare both spikes against the current NOUS runtime and choose only if they deliver a measurable net benefit.
+
+Source audit confirms NOUS already has SecureKeyVault (Tink AES-256-GCM / Android Keystore), encrypted LinkedProviderAccount storage, ProviderAccountLinker PKCE, AgentJobStore, AgentTaskCheckpointStore and MCP Kotlin client 0.16.0. Do not add a second credential vault or task-recovery authority. PR #246's session registry remains provisional until reconciled with these existing stores.
+
+OpenRouter identity/security findings are tracked in issue #249: preserve the returned user_id as a privacy-preserving account identity hash; correct the misleading Google badge; use exact constant-time OAuth-state comparison; verify the custom callback scheme; preserve existing Free Only/BYOK/zero-price safeguards; confirm free-router alias quota accounting. AppAuth is for standard OIDC providers, not a blind replacement for OpenRouter's provider-specific PKCE key-minting flow.
+
+NOUS remains Jarvis and Free Only remains mandatory. A framework is only a replaceable workflow engine; NOUS retains owner authority, provider routing, Android permissions, allowlisted tools, task-scoped approvals, encrypted persistence, verification and no-replay recovery. No paid model fallback or automatic credit purchase.

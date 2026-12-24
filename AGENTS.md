@@ -18,3 +18,20 @@ This file applies to every human and AI agent, coding agent, reviewer and automa
 14. **Never wait idle on in-flight work.** Launch long-running CI/review/artifact operations, switch to independent research, code review, tests, repairs or documentation, then revisit the operation after meaningful progress. Follow Section 11 of the continuity protocol; do not let a status report or one blocked lane end the work session.
 
 **No false progress:** use VERIFIED / IN PROGRESS / BLOCKED / UNVERIFIED / FAILED / MERGED / DEVICE ACCEPTED precisely. If you cannot prove it, mark it UNVERIFIED.
+
+
+## Jarvis runtime framework rule (2026-12-20)
+
+NOUS remains Jarvis. Before creating or replacing orchestration, agent identity, session or interoperability systems, read docs/RESEARCH_JARVIS_RUNTIME_FRAMEWORKS_2026-12-20.md. Research and test established frameworks and standards first. Google ADK Kotlin 2.2.0 is a candidate for an isolated spike, not an approved production migration. Any framework must remain behind a replaceable adapter and must not own or bypass NOUS owner access, Free Only, provider routing, Android permissions, tool allowlists, exact-action approvals, verification, recovery or memory/privacy policy. Preserve working APKs and active workstreams; do not add framework dependencies to main until exact-head Full/Lite, size, security, no-replay and device gates pass.
+
+
+
+## 2026-12-20 research update — frameworks, existing auth and free-first safeguards
+
+The full comparison and source audit are in docs/RESEARCH_JARVIS_RUNTIME_FRAMEWORKS_2026-12-20.md. The leading Android-native framework candidates are Google ADK Kotlin 2.2.0 (PR #247) and JetBrains Koog 1.4.0 (PR #248); Kiora is an architecture reference only because it has no stable release; LangGraph4j is JVM-only; Spring AI Agent is experimental/server-centric. No production framework is selected. Compare both spikes against the current NOUS runtime and choose only if they deliver a measurable net benefit.
+
+Source audit confirms NOUS already has SecureKeyVault (Tink AES-256-GCM / Android Keystore), encrypted LinkedProviderAccount storage, ProviderAccountLinker PKCE, AgentJobStore, AgentTaskCheckpointStore and MCP Kotlin client 0.16.0. Do not add a second credential vault or task-recovery authority. PR #246's session registry remains provisional until reconciled with these existing stores.
+
+OpenRouter identity/security findings are tracked in issue #249: preserve the returned user_id as a privacy-preserving account identity hash; correct the misleading Google badge; use exact constant-time OAuth-state comparison; verify the custom callback scheme; preserve existing Free Only/BYOK/zero-price safeguards; confirm free-router alias quota accounting. AppAuth is for standard OIDC providers, not a blind replacement for OpenRouter's provider-specific PKCE key-minting flow.
+
+NOUS remains Jarvis and Free Only remains mandatory. A framework is only a replaceable workflow engine; NOUS retains owner authority, provider routing, Android permissions, allowlisted tools, task-scoped approvals, encrypted persistence, verification and no-replay recovery. No paid model fallback or automatic credit purchase.
