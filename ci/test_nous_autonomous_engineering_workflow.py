@@ -71,6 +71,11 @@ class AutonomousEngineeringWorkflowTests(unittest.TestCase):
         self.assertIn("core.hooksPath=/dev/null", SOURCE)
         self.assertIn("actions: write", SOURCE)
 
+    def test_publisher_rejects_symlinks_and_non_regular_changed_paths(self):
+        self.assertIn("git diff --name-only -z", SOURCE)
+        self.assertIn('[[ -L "$path" || ! -f "$path" ]]', SOURCE)
+        self.assertIn("Autonomous proposal contains a non-regular file", SOURCE)
+
     def test_publisher_requires_the_exact_checked_out_base_sha(self):
         self.assertIn("agent-output/base-sha.txt", SOURCE)
         self.assertIn('"$base_sha" != "$current_base"', SOURCE)
