@@ -1,3 +1,15 @@
+# Current coordination correction — 2026-12-24T01:38:04.317Z
+
+**Owner clarification:** GPT-6 and Gemini are external coding agents jointly developing the NOUS Android application. The owner is not asking for a GPT/Gemini coordination feature inside the Android app. Both agents must contribute implementation, tests, fixes, commits, and documentation; neither is review-only. Use [SHARED_EXTERNAL_AGENT_ENGINEERING.md](SHARED_EXTERNAL_AGENT_ENGINEERING.md) and [engineering-work-queue.json](engineering-work-queue.json) as the operating policy and assignment ledger.
+
+**Correction audit:** The prior assistant misunderstood this distinction in conversation. A review of its repository changes found no Android app source change implementing the mistaken interpretation. PR #313 is a separate trusted-publisher CI security hardening change and remains unrelated to in-app functionality. PR #312 is external development automation, not an Android feature. No Build380 installation or signing/release state was changed.
+
+**Current coordination branch:** `docs/shared-external-agent-engineering-20261224`. Initial base main SHA: `40a2357c6f42c8086fbd89515502a6fa19c1250c`. This branch adds the shared external-agent policy, canonical queue, and instruction/handoff corrections. It is documentation-only and is not merged.
+
+**Next action:** validate the documentation and JSON, inspect current PR/branch ownership, then assign GPT-6 and Gemini separate substantive NOUS application implementation scopes and keep both moving in parallel.
+
+---
+
 # Live checkpoint — 2026-12-17 handset research and APK direction
 
 **Main at research start:** `69684f4ec729465f2bf2d26651dd1b39f794cf97`.
