@@ -1,3 +1,30 @@
+# Current verified checkpoint — 2026-12-24 16:09 UTC
+
+**Observed:** 2026-12-24T16:09:00Z. **Main:** `8e5f8c990de392563c1bb99f6de516f4b7915c40`. **Governance branch:** `docs/nous-governance-law-20261224`, exact observed head before this record update `75a43949c258fe423641f21e70266ecf14bbc5fb`. **PR #326:** open, non-draft, mergeable; no submitted review or independent approval. The master directive is present on this branch, not yet on main.
+
+## Latest exact-head evidence before this record update
+- PR #326 head `75a43949c258fe423641f21e70266ecf14bbc5fb`: Docs Hygiene `51619242448` SUCCESS; Agent Continuity `51619242766` SUCCESS. This checkpoint changes records, so both checks must pass again on the resulting exact head.
+- PR #329 head `e8fd2bd4c683e651c17b2c4a7d71da7d3ad5bfb6`: Docs Hygiene `51620366653` SUCCESS; NOUS Agent Recovery Snapshot `51620366663` SUCCESS. Draft child of #311; independent review pending.
+- PR #328 head `ee1ca05f49fb51336af21a3505d07efbb6a73cf2`: Android Full/Lite `51615600134`, Docs `51615600127`, Continuity `51615600149` passed. Exact-head process-death/no-replay evidence is not recorded. This is a test-compile repair only, not the production route-aware SMS privacy fix.
+- PR #327 remains the parent production privacy workstream. Per-provider/per-attempt history projection is still incomplete and must not be claimed as fixed.
+- PR #210 head `21bc8767218881974f54a7e0cded1f83f88cdfd3`: prior exact-head Android, process-death, Docs, Continuity and release-validation runs passed (runs `51492432039`, `51492432020`, `51492432062`, `51492432050`, `51492431892`). Live review API shows only COMMENTED reviews and no APPROVED review.
+- PR #283 head `72ab7567284d49b92abeca9f4668f6ac689d54dc`: Android Full has nine failing tests; branch is stale against #210. Review-thread state last recorded as 12 total, 0 unresolved, 8 outdated.
+- PR #326 still requires independent review and owner-authorized integration. No merge, release, signing, branch-protection change or production install is authorized by this checkpoint.
+
+## Product/build protection
+- Last verified integrated mainline APK pair: Build378 / 1.10.324 / versionCode 378, source `b3f969c62f8faea92257b52856cb43a7dbda673f`.
+- Owner-tested installed Build380 Full / 1.10.326 / versionCode 380 remains protected. Never uninstall, overwrite or replace it with branch debug artifacts.
+- Main is protected, but the live branch endpoint reports an empty required-status-check list. Do not infer that protection currently enforces CI gates.
+
+## Immediate next actions
+1. Revalidate Docs Hygiene and Agent Continuity after this record-only commit on the new exact #326 head.
+2. Obtain an independent review of #326; do not self-approve or bypass review.
+3. Keep #329 and #328 draft until their remaining review/acceptance gates are met.
+4. Resume the application queue in dependency order: #210 parent review, #310/#316/#318 synchronization, #317 process-death evidence, #283 reconciliation, then production SMS per-provider privacy.
+5. Keep Dropbox handoff/control-center/roadmap/build-history synchronization explicitly tracked; last verified Dropbox revisions are recorded in `docs/agent-state.json` at 15:54 UTC, and no later Dropbox write is claimed here.
+
+---
+
 # Live checkpoint — 2026-12-24 15:51 UTC (review and dependency reconciliation)
 
 **Observed at:** 2026-12-24T15:51:25.001Z. **Main:** `8e5f8c990de392563c1bb99f6de516f4b7915c40`. **Open PRs:** 63. **Governance branch:** `docs/nous-governance-law-20261224`.
