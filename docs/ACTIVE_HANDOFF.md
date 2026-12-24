@@ -31,7 +31,7 @@ The rules now emphasize verified outcomes rather than activity metrics, use live
 4. Reconcile/integrate in dependency order: PR #210 → PR #320 → PR #325, subject to all required gates and owner approval.
 5. Verify the resulting rules on main before claiming they are active for new repository sessions.
 
-**Validation:** Exact-head workflow validation remains pending until the final commit SHA is known and its runs are inspected. PR #325 remains a draft, open and unmerged.
+**Validation snapshot:** Docs hygiene run `51547193092` and Agent Continuity run `51547193081` both passed on exact head `3642e94bdd25b7f11e6146d8f613bf83d3cd9479`. Any subsequent branch commit requires fresh exact-head checks. PR #325 remains a draft, open and unmerged; independent review and parent-chain integration are still pending.
 
 ---
 
