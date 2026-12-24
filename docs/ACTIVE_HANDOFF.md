@@ -1,3 +1,17 @@
+# Live checkpoint — 2026-12-24 A2A journal reliability repair
+
+**Branch:** `feature/jarvis-connected-agent-ui-20261221`  
+**Current integration parent:** PR #210 `cbb20173f8920db4d3103808d3611cc1e2ebfa6b`.
+
+- Shared process-wide journal transaction lock added across instances.
+- Clock rollback no longer invalidates prior records; timestamps remain monotonic.
+- Recovery guard publishes completion only after successful durable recovery.
+- Submit checkpoint creation and submit/refresh/cancel receipt persistence are protected against caller cancellation.
+- Regression tests added for concurrent journal writers and backward clock movement.
+- Validation remains pending on final exact head. Task-action consent scope, load-error UI and restore routing rollback still need review.
+
+---
+
 # Parent synchronization checkpoint — 2026-12-24
 
 The current integration parent PR #210 is now at `cbb20173f8920db4d3103808d3611cc1e2ebfa6b`, incorporating:
