@@ -281,7 +281,13 @@ jobs:
             # Reject symlink creation/type changes before applying any patch. A
             # post-apply check alone would be too late if a later patch hunk
             # attempted to write through a symlink created earlier in the patch.
-            if grep -Eq '^(new file mode|new mode) 120000
+            if grep -Eq '^(new file mode|new mode) 120000' "$PATCH"; then
+              echo "::error::Autonomous proposal may not create or convert a path into a symlink."
+              exit 1
+            fi
+            git apply --check "$PATCH"
+            git apply "$PATCH"
+          fi
 
           # Inspect the complete porcelain inventory, including untracked files.
           # Checking only git diff --name-only misses newly added paths (including
