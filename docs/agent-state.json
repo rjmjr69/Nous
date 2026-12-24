@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T00:58:30Z",
+  "updated_at_utc": "2026-12-24T01:01:09Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -2422,20 +2422,20 @@
   "docs_branch_checkpoint": {
     "pr": 308,
     "branch": "docs/live-checkpoint-20261223",
-    "head_sha": "a765e23a0e2ccaae117ae19727da2c98c38a2f9e",
+    "head_sha": "9f6915962d1533ca4b31c63b809327445570c2d4",
     "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
-    "ahead": 38,
+    "ahead": 39,
     "behind": 0,
     "mergeable": true,
-    "docs_hygiene": "RERUN_REQUIRED_ON_LATEST_CHECKPOINT",
-    "continuity": "RERUN_REQUIRED_ON_LATEST_CHECKPOINT",
+    "docs_hygiene": "RERUN_REQUIRED_AFTER_JOB_ISOLATION_UPDATE",
+    "continuity": "RERUN_REQUIRED_AFTER_JOB_ISOLATION_UPDATE",
     "previous_head": "281c84893e6e3996bd6ab76d77e34d6bd0d66e2f",
     "previous_docs_run": "51465993467",
     "previous_continuity_run": "51465993407",
     "note": "Latest checkpoint includes worker PR #312, manager PR #311, task arbitration, permission boundaries, current integration blockers and owner-reported secret addition. No secrets or secret values are stored."
   },
   "latest_live_checkpoint": {
-    "observed_at_utc": "2026-12-24T00:58:30Z",
+    "observed_at_utc": "2026-12-24T01:01:09Z",
     "main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "latest_integrated_app_build": {
       "build": "Build378",
@@ -2448,28 +2448,28 @@
     "autonomous_worker": {
       "pr": 312,
       "branch": "automation/gemini-background-worker-20261223",
-      "head_sha": "0bbe69e8d5041c5c09f9012dcfb0da87baebffda",
+      "head_sha": "808667773faaabe16cc655508e6b83f10453a9eb",
       "status": "DRAFT_UNMERGED",
       "docs_hygiene": {
-        "run_id": "51477628075",
+        "run_id": "51478298891",
         "conclusion": "success",
-        "head_sha": "0bbe69e8d5041c5c09f9012dcfb0da87baebffda"
+        "head_sha": "808667773faaabe16cc655508e6b83f10453a9eb"
       },
       "continuity": {
-        "run_id": "51477627885",
-        "conclusion": "success",
-        "head_sha": "0bbe69e8d5041c5c09f9012dcfb0da87baebffda"
+        "run_id": "51478298784",
+        "status": "pending",
+        "head_sha": "808667773faaabe16cc655508e6b83f10453a9eb"
       },
       "android": {
-        "run_id": "51477627903",
-        "status": "in_progress_at_last_observation",
-        "source_verification": "passed"
+        "run_id": "51478298791",
+        "status": "in_progress",
+        "source_verification": "not_yet_observed"
       },
       "owner_secret_report": "GEMINI_API_KEY added by owner; secret value not accessed; runtime presence check pending first worker run",
       "cadence": "NOUS Recovery Checkpoint 1 cron every 30 minutes; AI worker filters for successful workflow_dispatch snapshot from main",
       "first_worker_run": "NOT YET VERIFIED",
       "task_policy": "Explicit ranked task arbitration and parallel-progress rule added on PR #312; not yet merged",
-      "permission_boundary": "workspace file read/write only; no shell/Git/gh/network/GitHub token to model; trusted publisher commits and opens draft PR",
+      "permission_boundary": "separate engineering-agent job has actions/contents/pull-requests read only; separate publisher job alone has actions/contents/pull-requests write; model has workspace file tools only and cannot access publisher token",
       "known_limit": "model cannot run Gradle; recovery snapshot has run/job metadata but not full CI logs"
     },
     "development_manager": {
@@ -2507,15 +2507,15 @@
     "handoff_branch": {
       "pr": 308,
       "branch": "docs/live-checkpoint-20261223",
-      "head_sha": "a765e23a0e2ccaae117ae19727da2c98c38a2f9e",
+      "head_sha": "9f6915962d1533ca4b31c63b809327445570c2d4",
       "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
-      "ahead": 38,
+      "ahead": 39,
       "behind": 0,
       "docs_hygiene": {
-        "status": "rerun_required_on_latest_checkpoint"
+        "status": "rerun_required_after_job_isolation_update"
       },
       "continuity": {
-        "status": "rerun_required_on_latest_checkpoint"
+        "status": "rerun_required_after_job_isolation_update"
       }
     }
   }
