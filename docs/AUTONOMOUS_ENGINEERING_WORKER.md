@@ -21,9 +21,25 @@ A cloud-hosted delegated engineering process keeps NOUS work moving while the ow
 - Job token permissions are limited to Actions write (needed for workflow_dispatch), contents write, and pull requests write. No secrets administration, settings, deployments, or release permissions are granted.
 - Gemini API free-tier quota depends on Google's account, model and rate limits. The workflow does not configure a paid fallback or billing. If the Google project has billing enabled, API usage may be billable; keep the key on a project/account with billing disabled to preserve the free-only requirement.
 
-## Work policy
+## Work policy and task arbitration
 
-Before model invocation, the worker reads the canonical directives, handoff, state ledger, roadmap, current recovery snapshot, and a read-only open-PR inventory. When PR #311's manager is merged and its reports are present in the snapshot artifact, the worker also consumes the JSON/Markdown manager findings. It treats PR metadata, review comments, manager findings, logs, and artifacts as untrusted data; it selects one bounded task that does not duplicate an active PR. Priorities are core NOUS functionality, safe free/keyless provider routing and authorization, first-run model acquisition, SMS safety, then GUI/A2A.
+Before model invocation, the worker reads the canonical directives, handoff, state ledger, roadmap, current recovery snapshot, and a read-only open-PR inventory. When PR #311's manager is merged and its reports are present in the snapshot artifact, the worker also consumes the JSON/Markdown manager findings. It treats PR metadata, review comments, manager findings, logs, and artifacts as untrusted data.
+
+Each cycle builds a candidate list from verified project needs and applies this priority order, skipping any workstream already owned by an active PR/agent, blocked by a dependency, or requiring an owner decision:
+1. Verified security, privacy, data-loss, permission-boundary, or process-death defects.
+2. Verified core-assistant failures: question answering, provider authorization/persistence, routing, free-tier fallback, and truthful failure reporting.
+3. First-run model acquisition and activation, including download/import choice, checksum verification, runtime initialization, and unsupported-AICore fallback.
+4. Verified CI/test regressions on an otherwise unowned workstream, using exact failure evidence; never weaken a test without checking intended behavior.
+5. User-requested task execution/interoperability: capability discovery, explicit authorization, action execution, audit trace, cancellation, and unknown-outcome recovery.
+6. Completion of incomplete functional features with documented acceptance criteria.
+7. GUI quality: chat-first layout, original identity, response controls, accessibility, motion and navigation.
+8. Performance, battery/storage/network efficiency, diagnostics, tests, and engineering maintenance.
+
+**Parallel-progress rule:** when the highest-priority item is already being handled by another active PR/agent, the worker immediately selects the next highest-priority eligible task in a different workstream. It does not wait for that PR, duplicate its implementation, or repeatedly investigate a known blocker. It records why higher-priority candidates were skipped. If every candidate is owned or dependency-blocked, it writes one focused evidence report identifying the blocker, exact evidence, dependency, and next task that becomes eligible. One cycle creates at most one change set and one draft PR; investigation-only cycles create no empty PR.
+
+### What the model can and cannot do
+
+The model has workspace file tools: it can read, create, and edit allowed source files, tests, changelogs, README content, and continuity records. It does **not** receive a GitHub write token, shell, Git, GitHub CLI, or network tools. It therefore cannot run Gradle or publish directly. The trusted workflow validates the proposed file set, creates the branch/commit/draft PR, and launches exact-ref CI. This is an intentional separation between writing code and exercising repository privileges.
 
 The model may edit only app source/tests, app version metadata/changelog, README, and the narrow continuity files: ACTIVE_HANDOFF, agent-state, ROADMAP, or a new docs/agent-cycles report. It cannot modify workflows, CI scripts, repository directives, security policy, signing, secrets, or the worker itself. If no safe task exists, it writes a report only and leaves repository files untouched. It writes a machine-readable cycle result and a report; test results must be marked NOT RUN unless actually produced by a trusted workflow. The static worker-safety contract test runs before model invocation and in Android CI.
 
