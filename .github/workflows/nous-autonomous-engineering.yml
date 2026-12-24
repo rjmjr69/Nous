@@ -6,7 +6,7 @@ on:
     types: [completed]
 
 permissions:
-  actions: read
+  actions: write
   contents: write
   pull-requests: write
 
@@ -83,9 +83,17 @@ jobs:
             repository validation. Update docs/agent-state.json and the top of docs/ACTIVE_HANDOFF.md with UTC time,
             exact base/head SHAs, changed files, test commands/results, blockers and one next action. Never store
             credentials or personal data in docs. Commit and push the branch, then open a DRAFT PR against main with
-            a clear summary, tests, risks and evidence. Never merge, close, approve, release, sign, modify secrets,
-            change branch protections, bypass CI, force-push, or weaken tests. Never claim a test passed unless it ran.
-            Do not modify this worker workflow or its permissions. Do not create more than one PR per cycle.
+            a clear summary, tests, risks and evidence. Because GITHUB_TOKEN-created PRs do not trigger pull_request
+            workflows, explicitly dispatch the repository's existing exact-ref validation workflows using gh:
+            build.yml, agent-process-death.yml, docs-hygiene.yml, agent-continuity.yml, and release-validation.yml.
+            Dispatch only workflows relevant to the changed files, at minimum build.yml for app source/build changes,
+            agent-process-death.yml for action/journal/manifest changes, and docs-hygiene.yml plus
+            agent-continuity.yml for docs/workflow/state changes. Use --ref with the new branch for every dispatch.
+            Then query gh run list for that branch and record every returned run ID, workflow name, event, head SHA,
+            and status in the PR body and cycle result. Do not wait for long-running builds; let them continue.
+            Never merge, close, approve, release, sign, modify secrets, change branch protections, bypass CI,
+            force-push, or weaken tests. Never claim a test passed unless it ran. Do not modify this worker workflow
+            or its permissions. Do not create more than one PR per cycle.
 
             If blocked or no safe code task exists, write recovery-snapshot/gemini-cycle-report.md with findings,
             exact evidence, options, and next safe action. In all cases write recovery-snapshot/gemini-cycle-result.json
