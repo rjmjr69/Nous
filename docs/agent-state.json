@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T21:45:00Z",
+  "updated_at_utc": "2026-12-24T21:35:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -728,49 +728,40 @@
     {
       "pr": 283,
       "branch": "feature/jarvis-connected-agent-ui-20261221",
-      "head": "08e4829c20c6cadb3fc5b46da81dc70e35ca9ba7",
+      "head": "91bdbc965baba75197c0c5f8ef0a4606c19960b9",
       "base_sha": "a787dcda3f553d82d45d89d251662c17b59766af",
       "ahead_behind": {
-        "ahead": 448,
+        "ahead": 450,
         "behind": 0
       },
-      "status": "exact_head_ci_running_review_findings_resolved_independent_review_pending",
+      "status": "final_exact_head_ci_running_after_work_center_runtime_availability_fix",
       "checks": [
         {
           "name": "Android Full/Lite",
-          "status": "in_progress",
-          "head_sha": "08e4829c20c6cadb3fc5b46da81dc70e35ca9ba7",
-          "run_id": "51669424651"
+          "status": "pending",
+          "head_sha": "91bdbc965baba75197c0c5f8ef0a4606c19960b9"
         },
         {
           "name": "Process-death/no-replay",
           "status": "pending",
-          "head_sha": "08e4829c20c6cadb3fc5b46da81dc70e35ca9ba7",
-          "run_id": "51669424611"
+          "head_sha": "91bdbc965baba75197c0c5f8ef0a4606c19960b9"
         },
         {
           "name": "Docs Hygiene",
           "status": "pending",
-          "head_sha": "08e4829c20c6cadb3fc5b46da81dc70e35ca9ba7",
-          "run_id": "51669424665"
+          "head_sha": "91bdbc965baba75197c0c5f8ef0a4606c19960b9"
         },
         {
           "name": "Agent Continuity",
-          "status": "success",
-          "head_sha": "08e4829c20c6cadb3fc5b46da81dc70e35ca9ba7",
-          "run_id": "51669424724"
-        },
-        {
-          "name": "Independent review",
-          "status": "unverified",
-          "head_sha": "08e4829c20c6cadb3fc5b46da81dc70e35ca9ba7"
+          "status": "pending",
+          "head_sha": "91bdbc965baba75197c0c5f8ef0a4606c19960b9"
         }
       ],
       "owner_gates": [
         "Fresh independent approved review.",
         "All four exact-head CI gates must pass."
       ],
-      "next": "Wait for final exact-head checks; review comments have been dispositioned and all 31 inline threads are resolved. Merge into #210 only after fresh independent review.",
+      "next": "Validate exact head after the Work Center null-runtime fix. On all four checks passing and review threads resolved, merge into #210 and rerun parent gates.",
       "code_head": "72ab7567284d49b92abeca9f4668f6ac689d54dc",
       "head_sha": "72ab7567284d49b92abeca9f4668f6ac689d54dc"
     },
@@ -1035,7 +1026,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Continue PR #283 exact-head validation and independent review; once green and approved, merge #283 into PR #210 and rerun the parent gates. Keep PR #306 parser work separate until its independent review and current-main synchronization are complete.",
+  "next_action": "Complete the latest PR #283 exact-head Android Full/Lite and process-death/no-replay runs after the Work Center null-runtime correction. Docs and continuity must pass on the same head. Then merge #283 into #210 using the exact head and rerun all five parent gates.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -3931,7 +3922,7 @@
     ]
   },
   "latest_owner_update": {
-    "observed_at_utc": "2026-12-24T21:40:00Z",
+    "observed_at_utc": "2026-12-24T21:35:00Z",
     "instruction": "Owner instructed to continue NOUS and merge branches. Merge authorization applies to integration work, but do not bypass exact-head CI, unresolved correctness/security findings, independent review or signing/device gates.",
     "completed_merges": [
       {
@@ -3960,7 +3951,7 @@
         "into": 306
       }
     ],
-    "next": "Complete PR #283 integration; continue parser PR #306 review and synchronization in parallel."
+    "next": "Complete the latest PR #283 exact-head Android Full/Lite and process-death/no-replay runs after the Work Center null-runtime correction. Docs and continuity must pass on the same head. Then merge #283 into #210 using the exact head and rerun all five parent gates."
   },
   "latest_observed_main_sha": "40a2357c6f42c8086c9c8392bc7f5205c3eccd35",
   "handset_compatibility_research": {
@@ -3997,11 +3988,11 @@
       "next": "Poll Android Full/Lite and reconcile fresh review."
     },
     "pr283": {
-      "head": "08e4829c20c6cadb3fc5b46da81dc70e35ca9ba7",
+      "head": "91bdbc965baba75197c0c5f8ef0a4606c19960b9",
       "parent_head": "a787dcda3f553d82d45d89d251662c17b59766af",
       "previous_child_head": "8b19e4e811626c30ebac8cc0edbed78b3b92aa9c",
-      "status": "exact_head_ci_running_after_review_remediation_independent_review_pending",
-      "next": "Wait for exact-head Android Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity. Verify duplicate-ID quarantine, oversized-context receipt preservation, Work Center retry/unavailable state, journal error clearing and legacy setup prompt behavior. Then obtain independent review and merge into PR #210 only when gates pass."
+      "status": "final_exact_head_ci_running_review_threads_resolved",
+      "next": "Validate Android Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity on the latest Work Center null-runtime fix. Merge into #210 only after all four pass."
     },
     "pr306": {
       "head": "fbf974b47d8634a999103459d5afa4add9ab28d7",
@@ -4147,8 +4138,8 @@
     {
       "pr": 283,
       "branch": "feature/jarvis-connected-agent-ui-20261221",
-      "head_sha": "08e4829c20c6cadb3fc5b46da81dc70e35ca9ba7",
-      "status": "final_exact_head_checks_running_review_findings_resolved",
+      "head_sha": "91bdbc965baba75197c0c5f8ef0a4606c19960b9",
+      "status": "final_exact_head_ci_running_after_work_center_runtime_availability_fix",
       "base_sha": "a787dcda3f553d82d45d89d251662c17b59766af"
     },
     {
@@ -4195,7 +4186,7 @@
     "parent_pr": 210,
     "parent_head": "a787dcda3f553d82d45d89d251662c17b59766af",
     "branch": "feature/jarvis-connected-agent-ui-20261221",
-    "head": "08e4829c20c6cadb3fc5b46da81dc70e35ca9ba7",
+    "head": "91bdbc965baba75197c0c5f8ef0a4606c19960b9",
     "sms_owner_safe_dispatch_merge_commit": "a787dcda3f553d82d45d89d251662c17b59766af",
     "included_parent_merges": {
       "freeai": "49f0b9e3d8559c0b9299653b095c96a2ca2cea97",
@@ -4225,7 +4216,7 @@
   "latest_a2a_journal_reliability_repair": {
     "date": "2026-12-24",
     "branch": "feature/jarvis-connected-agent-ui-20261221",
-    "head_sha": "08e4829c20c6cadb3fc5b46da81dc70e35ca9ba7",
+    "head_sha": "91bdbc965baba75197c0c5f8ef0a4606c19960b9",
     "status": "review_remediations_committed_exact_head_validation_running",
     "fixes": [
       "Preserve validated remote task ID when optional contextId exceeds 256 characters by omitting the optional context.",
@@ -4233,16 +4224,17 @@
       "Connected Agents centralizes journal reload state and clears journal errors only after a successful read without masking remote operation failures.",
       "Work Center distinguishes unavailable remote journal from confirmed empty state and exposes Retry history plus Manage agents.",
       "Honor both legacy and versioned setup-prompt dismissal flags; AICore preflight does not mark the dialog seen before owner action.",
-      "Correct F5 updater audit: size/package/version/signer checks implemented, manifest digest remains non-independent."
+      "Correct F5 updater audit: size/package/version/signer checks implemented, manifest digest remains non-independent.",
+      "Work Center treats a null/uninitialized agent runtime as unavailable history, never as a confirmed empty task journal."
     ],
     "tests": [
       "oversizedOptionalContextDoesNotDiscardValidatedRemoteTaskIdentity",
       "duplicateRemoteTaskIdsAreQuarantinedAndCannotBeSilentlySelected"
     ],
     "remaining": [
-      "final exact-head Full/Lite CI",
+      "final exact-head Android Full/Lite CI",
       "final exact-head process-death/no-replay",
-      "fresh independent review",
+      "fresh review result or independent reviewer disposition",
       "merge into PR #210 after all gates"
     ]
   },
