@@ -74,7 +74,7 @@ jobs:
           GEMINI_CLI_TRUST_WORKSPACE: "true"
         with:
           gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
-          gemini_cli_version: "latest"
+          gemini_cli_version: "0.39.1"
           prompt: |-
             You are the delegated background engineering analyst for NOUS (rjmjr69/Nous).
             This is one bounded work cycle. Read AGENTS.md, docs/CHATGPT_PROJECT_INSTRUCTIONS.md,
