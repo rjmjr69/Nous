@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T01:15:22Z",
+  "updated_at_utc": "2026-12-24T01:17:48Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -2435,7 +2435,7 @@
     "note": "Latest checkpoint includes worker PR #312, manager PR #311, task arbitration, permission boundaries, current integration blockers and owner-reported secret addition. No secrets or secret values are stored."
   },
   "latest_live_checkpoint": {
-    "observed_at_utc": "2026-12-24T01:15:22Z",
+    "observed_at_utc": "2026-12-24T01:17:48Z",
     "main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "latest_integrated_app_build": {
       "build": "Build378",
@@ -2448,20 +2448,18 @@
     "autonomous_worker": {
       "pr": 312,
       "branch": "automation/gemini-background-worker-20261223",
-      "head_sha": "da53ddb96d0375deabbb658b647ed227a7592b79",
+      "head_sha": "bd4b8753257fb914644617264e3f02c78c9b3d4b",
       "status": "DRAFT_UNMERGED",
       "docs_hygiene": {
-        "run_id": "51479810755",
-        "conclusion": "success",
-        "head_sha": "da53ddb96d0375deabbb658b647ed227a7592b79"
+        "run_id": "51480869471",
+        "status": "pending"
       },
       "continuity": {
-        "run_id": "51479810781",
-        "conclusion": "success",
-        "head_sha": "da53ddb96d0375deabbb658b647ed227a7592b79"
+        "run_id": "51480869484",
+        "conclusion": "success"
       },
       "android": {
-        "run_id": "51479810716",
+        "run_id": "51480869492",
         "status": "in_progress",
         "source_verification": "passed"
       },
@@ -2471,7 +2469,7 @@
       "task_policy": "Explicit ranked task arbitration and parallel-progress rule added on PR #312; not yet merged",
       "permission_boundary": "separate engineering-agent job has actions/contents/pull-requests read only; separate publisher job alone has actions/contents/pull-requests write; model has workspace file tools only and cannot access publisher token",
       "known_limit": "Model cannot run Gradle or inspect full CI logs; each cycle starts from main and opens a new branch, not amending an existing agent PR. Prompt prohibits claiming unseen logs. GPT-6/owner currently repairs failed worker PRs; future sanitized diagnostics plus guarded same-branch repair could close this loop.",
-      "pr_backpressure": "At three or more open agents/gemini-cycle-* PRs, do not open another source PR; publish a ranked status report instead.",
+      "pr_backpressure": "Trusted publisher counts open agents/gemini-cycle-* PRs immediately before publication and refuses a fourth source PR; the patch is retained in a report artifact.",
       "previous_android_run": {
         "run_id": "51479028072",
         "conclusion": "cancelled_after_new_exact_head_commit"
