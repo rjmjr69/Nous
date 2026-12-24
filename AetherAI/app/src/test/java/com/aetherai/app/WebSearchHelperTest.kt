@@ -130,6 +130,20 @@ class WebSearchHelperTest {
     }
 
     @Test
+    fun htmlInputLimitCountsUtf16CodeUnitsForSupplementaryCharacters() {
+        val result = WebSearchHelper.htmlToReadableTextWithStatus(
+            html = "😀".repeat(3),
+            maxChars = 20,
+            maxInputChars = 4
+        )
+
+        assertTrue(result.inputTruncated)
+        assertFalse(result.malformedInput)
+        assertFalse(result.outputTruncated)
+        assertEquals("😀😀", result.text)
+    }
+
+    @Test
     fun cdataLikeTextInsideHtmlCommentsDoesNotHideVisibleParagraphs() {
         val readable = WebSearchHelper.htmlToReadableText(
             "<!-- <![CDATA[ --><p>visible</p><!-- ]]> -->"
