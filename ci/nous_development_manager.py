@@ -73,6 +73,7 @@ def build_report(snapshot: dict, reviews: dict[int, dict], now: datetime | None 
         if pr.get("mergeable") is False or pr.get("mergeable_state") in {"dirty", "conflicting"}:
             severity = "high"; reasons.append("GitHub reports a merge conflict or non-mergeable state"); actions.append("Reconcile against current main on the PR branch; do not force-push or merge blindly.")
         if review is None:
+            if severity == "info": severity = "medium"
             reasons.append("Review-thread state unavailable"); actions.append("Retry review inspection; do not treat missing review data as zero unresolved comments.")
         else:
             if review["unresolved_threads"] > 0:
