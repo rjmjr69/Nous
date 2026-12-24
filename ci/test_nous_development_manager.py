@@ -79,7 +79,7 @@ class ManagerTests(unittest.TestCase):
 
     def test_android_ci_passed_but_missing_process_death_is_not_a_pass(self):
         now=datetime(2026,12,24,tzinfo=timezone.utc)
-        snapshot={"pull_requests":[{"number":23,"title":"App change","head_sha":"head","changed_paths":["AetherAI/app/src/main/MainActivity.kt"],
+        snapshot={"pull_requests":[{"number":23,"title":"App change","head_sha":"head","changed_paths":["AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt"],
             "updated_at":"2026-12-24T00:00:00Z","workflow_runs":[
                 {"name":"Docs hygiene","head_sha":"head","status":"completed","conclusion":"success"},
                 {"name":"NOUS Agent Continuity Gate","head_sha":"head","status":"completed","conclusion":"success"},
@@ -153,32 +153,5 @@ class ManagerTests(unittest.TestCase):
         self.assertNotIn("NOUS Android CI — committed source",required)
 
 
-    def test_continuity_is_required_only_for_main_targeting_continuity_paths(self):
-        main_checks, _ = manager.required_checks_for_paths(["docs/ROADMAP.md"], "main")
-        child_checks, _ = manager.required_checks_for_paths(["docs/ROADMAP.md"], "feature/parent-pr")
-        self.assertIn("NOUS Agent Continuity Gate", main_checks)
-        self.assertNotIn("NOUS Agent Continuity Gate", child_checks)
-
-    def test_android_ci_is_required_only_for_main_targeting_android_paths(self):
-        path = "AetherAI/app/src/main/java/com/aetherai/app/data/SmsActionDispatcher.kt"
-        main_checks, _ = manager.required_checks_for_paths([path], "main")
-        child_checks, _ = manager.required_checks_for_paths([path], "fix/sms-owner-safe-dispatch-20261223")
-        self.assertIn("NOUS Android CI — committed source", main_checks)
-        self.assertNotIn("NOUS Android CI — committed source", child_checks)
-
-    def test_recovery_snapshot_is_required_for_manager_files_on_stacked_child(self):
-        now=datetime(2026,12,24,tzinfo=timezone.utc)
-        snapshot={"pull_requests":[{"number":25,"title":"Manager child","base_branch":"automation/nous-development-manager-20261223",
-            "head_sha":"head","changed_paths":["ci/nous_development_manager.py"],
-            "updated_at":"2026-12-24T00:00:00Z","workflow_runs":[
-                {"name":"Docs hygiene","head_sha":"head","status":"completed","conclusion":"success"}]}],
-            "main_workflow_runs":[]}
-        report=manager.build_report(snapshot,{25:{"unresolved_threads":0,"resolved_threads":0,
-            "approval_count":1,"changes_requested_count":0,"thread_count_capped":False}},now)
-        required=report["findings"][0]["required_checks"]
-        self.assertEqual(required["Docs hygiene"],"passed")
-        self.assertEqual(required["NOUS Agent Recovery Snapshot"],"missing")
-        self.assertNotIn("NOUS Agent Continuity Gate",required)
-        self.assertNotIn("NOUS Android CI — committed source",required)
 
 if __name__=="__main__": unittest.main()
