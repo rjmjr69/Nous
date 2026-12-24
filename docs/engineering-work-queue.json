@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T15:35:11.746Z",
+  "updated_at_utc": "2026-12-24T15:38:03.737Z",
   "repository": "rjmjr69/Nous",
   "purpose": "Canonical coordination ledger for external coding agents developing the NOUS Android project. GPT-6 and Gemini are co-developers; this is not an in-app NOUS feature.",
   "policy": "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
@@ -366,7 +366,7 @@
       "branch": "docs/nous-governance-law-20261224",
       "base_branch": "main",
       "base_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
-      "status": "DOCS_CONTINUITY_PASSED_INDEPENDENT_REVIEW_APPROVAL_PENDING",
+      "status": "DOCS_CONTINUITY_PASSED_ON_PRIOR_HEAD_NEW_RECORD_COMMIT_VALIDATION_PENDING_REVIEW_PENDING",
       "scope": [
         "AGENTS.md",
         "docs/NOUS_MASTER_DIRECTIVE.md",
@@ -391,16 +391,17 @@
         "Clean branch created from main rather than stacking on PR #210",
         "Master directive, shared policy, external agent research and queue copied/adopted; ChatGPT, AGENTS, continuity and recovery instructions updated"
       ],
-      "next_action": "Verify the latest branch head, obtain independent review and owner-authorized approval, then merge only after all gates.",
+      "next_action": "Verify the new record-only commit exact-head checks, then obtain independent review/approval.",
       "pr": 326,
-      "head_sha": "14a3064afb1d551cb2f682325ec1cd6b8ee6e1a0",
+      "head_sha": "0d8289bdaa5dd87248397d4a3735d4d8ace4af40",
       "last_observed_at_utc": "2026-12-24T15:35:11.746Z",
       "last_validation": {
-        "head_sha": "14a3064afb1d551cb2f682325ec1cd6b8ee6e1a0",
-        "docs_hygiene_run": "51615345549",
+        "head_sha": "0d8289bdaa5dd87248397d4a3735d4d8ace4af40",
+        "docs_hygiene_run": "51616081495",
         "docs_hygiene": "SUCCESS",
-        "continuity_run": "51615345538",
-        "continuity": "SUCCESS"
+        "continuity_run": "51616081428",
+        "continuity": "SUCCESS",
+        "observed_at_utc": "2026-12-24T15:38:03.737Z"
       }
     },
     {
@@ -908,7 +909,7 @@
     "last_observed_main_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40"
   },
   "current_pr_inventory": {
-    "observed_at_utc": "2026-12-24T15:35:11.746Z",
+    "observed_at_utc": "2026-12-24T15:38:03.737Z",
     "default_branch": "main",
     "main_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
     "open_pr_count": 63,
