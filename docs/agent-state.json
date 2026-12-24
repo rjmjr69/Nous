@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T18:04:00Z",
+  "updated_at_utc": "2026-12-24T18:37:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -855,34 +855,44 @@
     {
       "pr": null,
       "branch": "fix/sms-per-attempt-history-20261224",
-      "head": "b959a8add3ac897f7b56a329f05a2af24df1d9c3",
+      "head": "7a71a022eca25a18f45d816d35dd07834ed2c83c",
       "base_sha": "21bc8767218881974f54a7e0cded1f83f88cdfd3",
       "ahead_behind": {
         "ahead": 4,
         "behind": 0
       },
-      "status": "sms_per_attempt_history_implemented_validation_pending",
+      "status": "android_full_lite_docs_continuity_passed_independent_privacy_review_pending",
       "scope": "Preserve local SMS command history for local_device/gemini_nano attempts; strip SMS-tagged assistant messages at every remote provider attempt, including automatic fallback; cover streaming and non-streaming router paths.",
       "checks": [
         {
           "name": "Android Full/Lite exact-head CI",
-          "status": "unverified"
+          "status": "success",
+          "head_sha": "7a71a022eca25a18f45d816d35dd07834ed2c83c",
+          "run_id": "51642536973",
+          "artifact_id": "17790669189"
         },
         {
           "name": "Process-death/no-replay",
-          "status": "unverified"
+          "status": "not_run_scope_not_applicable",
+          "head_sha": "7a71a022eca25a18f45d816d35dd07834ed2c83c",
+          "note": "No lifecycle, persistence, or replay state changed; not counted as a pass."
         },
         {
           "name": "Docs Hygiene",
-          "status": "unverified"
+          "status": "success",
+          "head_sha": "7a71a022eca25a18f45d816d35dd07834ed2c83c",
+          "run_id": "51642537104"
         },
         {
           "name": "Agent Continuity",
-          "status": "unverified"
+          "status": "success",
+          "head_sha": "7a71a022eca25a18f45d816d35dd07834ed2c83c",
+          "run_id": "51642536897"
         },
         {
           "name": "Independent privacy review",
-          "status": "unverified"
+          "status": "pending",
+          "head_sha": "7a71a022eca25a18f45d816d35dd07834ed2c83c"
         }
       ],
       "owner_gates": [
@@ -891,7 +901,7 @@
         "No physical-device acceptance or release claim.",
         "Preserve Build380 and owner authorization boundaries."
       ],
-      "next": "Run fresh exact-head Android Full/Lite, process-death, Docs Hygiene and Agent Continuity; fix any validator/test failures; obtain independent privacy review."
+      "next": "Obtain independent privacy review; reconcile this isolated provider-boundary fix with the current #210/#327 stack; keep draft/unmerged until review and owner authorization."
     }
   ],
   "dropbox": {
@@ -976,7 +986,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Validate fix/sms-per-attempt-history-20261224 on exact final head across Full/Lite, process-death, Docs Hygiene and Agent Continuity; obtain independent privacy review. Keep all branches unmerged pending owner authorization.",
+  "next_action": "Continue selective GUI/A2A reconciliation between #283 and #210; obtain independent privacy review for #332 and preserve Build380.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -2994,11 +3004,11 @@
       "kind": "agent_task",
       "id": "nous-sms-per-attempt-history-20261224",
       "branch": "fix/sms-per-attempt-history-20261224",
-      "head_sha": "b959a8add3ac897f7b56a329f05a2af24df1d9c3",
-      "status": "in_progress",
+      "head_sha": "7a71a022eca25a18f45d816d35dd07834ed2c83c",
+      "status": "validation_passed_review_pending",
       "started_at": "2026-12-24T17:48:00Z",
-      "last_checked_at": "2026-12-24T18:04:00Z",
-      "next_action": "Validate draft PR #332 exact head; monitor Android Full/Lite, Docs Hygiene, Agent Continuity and process-death runs."
+      "last_checked_at": "2026-12-24T18:37:00Z",
+      "next_action": "Obtain independent privacy review and reconcile parent stack; do not merge without owner approval."
     }
   ],
   "deferred_workstreams": [
