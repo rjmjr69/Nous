@@ -537,6 +537,21 @@ private suspend fun enforceOpenRouterPaidSpendBudget(
 internal fun routeSupportsImages(route: ProviderRoute, providerSupportsImages: Boolean): Boolean =
     route.supportsImages ?: providerSupportsImages
 
+/**
+ * Project conversation history at the provider-attempt boundary.
+ * Local-only SMS command results may be used by on-device models, but must never
+ * be sent to a remote provider, including after automatic fallback.
+ */
+internal fun historyForProviderAttempt(
+    history: List<ChatMessage>,
+    providerId: String
+): List<ChatMessage> {
+    if (providerId == "local_device" || providerId == "gemini_nano") return history
+    return history.filterNot { message ->
+        !message.fromUser && message.modelId.trim().equals("sms", ignoreCase = true)
+    }
+}
+
 /** Routes requests across ordered routes while enforcing free-only, multimodal, streaming, and fallback preferences. */
 class QuotaAwareRouter(
     private val providers: Map<String, AiProvider>,
@@ -628,7 +643,7 @@ class QuotaAwareRouter(
 
             try {
                 val text = provider.generateReply(
-                    history = history,
+                    history = historyForProviderAttempt(history, provider.id),
                     apiKey = key,
                     model = route.model,
                     options = perCallOptions
