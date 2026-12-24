@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T01:05:27Z",
+  "updated_at_utc": "2026-12-24T01:06:18Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -2435,7 +2435,7 @@
     "note": "Latest checkpoint includes worker PR #312, manager PR #311, task arbitration, permission boundaries, current integration blockers and owner-reported secret addition. No secrets or secret values are stored."
   },
   "latest_live_checkpoint": {
-    "observed_at_utc": "2026-12-24T01:05:27Z",
+    "observed_at_utc": "2026-12-24T01:06:18Z",
     "main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "latest_integrated_app_build": {
       "build": "Build378",
@@ -2452,18 +2452,16 @@
       "status": "DRAFT_UNMERGED",
       "docs_hygiene": {
         "run_id": "51479028106",
-        "status": "pending",
-        "head_sha": "4dbcbbf5624509e761d01ad0803803995e90f47b"
+        "conclusion": "success"
       },
       "continuity": {
         "run_id": "51479028019",
-        "status": "pending",
-        "head_sha": "4dbcbbf5624509e761d01ad0803803995e90f47b"
+        "status": "pending"
       },
       "android": {
         "run_id": "51479028072",
-        "status": "pending",
-        "head_sha": "4dbcbbf5624509e761d01ad0803803995e90f47b"
+        "status": "in_progress",
+        "source_verification": "passed"
       },
       "owner_secret_report": "GEMINI_API_KEY added by owner; secret value not accessed; runtime presence check pending first worker run",
       "cadence": "NOUS Recovery Checkpoint 1 cron every 30 minutes; AI worker filters for successful workflow_dispatch snapshot from main",
@@ -2476,20 +2474,24 @@
     "development_manager": {
       "pr": 311,
       "branch": "automation/nous-development-manager-20261223",
-      "head_sha": "e6b35c7b9f3e2ebbfaead9df05c94a74993829e7",
-      "status": "READY_FOR_REVIEW_UNMERGED",
-      "docs_hygiene": {
-        "run_id": "51477082926",
+      "head_sha": "1768d96cf9ccc719701db491b5c4e771e618c7b1",
+      "continuity": {
+        "run_id": "51478864157",
         "conclusion": "success"
       },
-      "continuity": {
-        "run_id": "51477082983",
-        "conclusion": "success"
+      "docs": {
+        "run_id": "51478864145",
+        "status": "pending"
       },
       "android": {
-        "run_id": "51477083051",
-        "status": "in_progress_at_last_observation"
-      }
+        "run_id": "51478864171",
+        "status": "in_progress"
+      },
+      "snapshot_and_manager_tests": {
+        "run_id": "51478864154",
+        "status": "in_progress"
+      },
+      "review_logic": "counts each reviewer's latest current-head review decision; reports 100-review and 100-thread page caps"
     },
     "integration": {
       "pr210": {
