@@ -82,6 +82,8 @@ class AutonomousEngineeringWorkflowTests(unittest.TestCase):
         self.assertLess(publisher_inventory.index(guard), publisher_inventory.index('publishable_paths+=("$path")'))
         self.assertIn("Autonomous proposal contains a non-regular file", SOURCE)
         symlink_mode_guard = "grep -Eq '^(new file mode|new mode) 120000"
+        self.assertIn(symlink_mode_guard, SOURCE)
+        self.assertLess(SOURCE.index(symlink_mode_guard), SOURCE.index('git apply --check'))
         self.assertIn('[[ -L agent-output || ! -d agent-output ]]', SOURCE)
         guard = '[[ -L "$proposal_file" || ( -e "$proposal_file" && ! -f "$proposal_file" ) ]]'
         self.assertIn(guard, SOURCE)
