@@ -70,6 +70,7 @@ jobs:
           python3 ci/check_agent_state.py
           python3 ci/test_check_agent_state.py
           python3 ci/test_build378_acceptance_contract.py
+          python3 ci/test_nous_autonomous_engineering_workflow.py
           python3 ci/test_apk_size_audit.py
           # Lossless WebP keeps the artwork pixel-identical while shrinking APK resources.
           python3 -m pip install --disable-pip-version-check --no-input Pillow==11.3.0
