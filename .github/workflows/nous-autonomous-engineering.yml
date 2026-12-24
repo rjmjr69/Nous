@@ -40,6 +40,9 @@ jobs:
           repository: ${{ github.repository }}
           path: recovery-snapshot
 
+      - name: Test autonomous worker safety contract
+        run: python3 ci/test_nous_autonomous_engineering_workflow.py
+
       - name: Verify the configured model credential without exposing it
         shell: bash
         env:
