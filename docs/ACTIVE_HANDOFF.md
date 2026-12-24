@@ -1,3 +1,39 @@
+# Live engineering checkpoint — 2026-12-24T01:05:00Z UTC
+
+**Owner direction:** keep NOUS progressing across independent workstreams; the owner has added the `GEMINI_API_KEY` repository secret and asked for the cloud engineering worker to be completed. Preserve the working Build380 installation, Free Only defaults, owner-only authorization and all review/release gates.
+
+## Mainline and delivery truth
+- **Main:** `40a2357c6f42c8086fbd89515502a6fa19c1250c`.
+- **Latest previously verified integrated app:** Build378 / 1.10.324 / versionCode 378. It is not built from current main. No current-main Android Full/Lite artifact is verified.
+- Build380 is the owner's protected working installation. Do not uninstall, overwrite, or change its installed state.
+- No PR below is merged by this checkpoint. Branch CI is not integration, release signing, or physical-device acceptance.
+
+## Autonomous engineering setup
+- The owner reports that repository Actions secret `GEMINI_API_KEY` has been added. The secret value has not been read or exposed. The worker has a runtime presence check that will verify configuration without printing the value.
+- Existing cron-job.org entry **NOUS Recovery Checkpoint 1** is enabled and previously passed its test. It dispatches the read-only recovery snapshot every 30 minutes. The snapshot also runs on a 15-minute GitHub schedule, but the AI worker ignores schedule/push events and starts only after a successful `workflow_dispatch` snapshot from main.
+- **PR #312** — cloud Gemini engineering worker; branch `automation/gemini-background-worker-20261223`; exact head `0bbe69e8d5041c5c09f9012dcfb0da87baebffda`; 45 commits ahead / 0 behind main at last compare. Draft and unmerged. Docs hygiene `51477628075` passed; Continuity `51477627885` passed; Android CI `51477627903` was still in progress after source verification passed. Earlier static contract assertion mismatches were corrected; the latest exact-head run passed the worker source-verification stage. No first real Gemini worker invocation has occurred because #312 is not merged.
+- **PR #312 task arbitration:** now explicitly defines a ranked queue (security/data-loss; core answering/provider auth/routing/free fallback; model download/runtime; verified regressions; task execution/interoperability; functional completion; GUI; efficiency/maintenance). If the highest-ranked workstream is owned by another active PR/agent, it must immediately select the next eligible independent workstream, record why higher priorities were skipped, and never wait idle or duplicate changes. This policy is on PR #312, not yet main.
+- **Permission boundary:** Gemini can read/create/edit approved workspace files and tests. It has no GitHub write token, shell, Git, GitHub CLI or network tools. A trusted publisher validates paths/base SHA, creates one draft PR and launches CI. It cannot merge, approve, alter secrets/settings, sign or release.
+- **Known limitation:** the model cannot run Gradle itself. Trusted CI runs Full/Lite tests/lint/build. The recovery snapshot carries run/job metadata, not full job logs, so detailed CI failure diagnosis may need the GPT-6 session or a future sanitized diagnostics bridge. Do not claim the model inspected logs unless log contents are actually supplied.
+- Free-tier Gemini quotas are account/model/rate dependent; no paid fallback is configured. Billing must remain disabled on the Google project to preserve free-only use.
+- **PR #311** — read-only development manager; branch `automation/nous-development-manager-20261223`; head `e6b35c7b9f3e2ebbfaead9df05c94a74993829e7`; Docs `51477082926` and Continuity `51477082983` passed; Android CI `51477083051` was in progress. Ready for review, unmerged, no approval. The manager report is not yet available to the worker until #311 is merged and the report is included in the snapshot artifact.
+- No worker workflow or manager PR has been merged; do not describe autonomous execution as live until #312 is merged and a real worker run verifies the secret, produces its artifact, and publishes a useful draft PR/report.
+
+## Active app integration queue
+- **PR #210 parent:** `feature/unified-capability-catalog-20261216`, head `b981df741be7a544c9dcabe3ad1aa1430961b79e`, 663 ahead / 0 behind. Android `51451341973`, process-death `51451341979`, Docs `51451341967`, Continuity `51451341970`, release validation `51451341975` all passed. Build395 source validation only; PR remains open pending child SMS completion, independent approval, owner approval and device acceptance.
+- **PR #310 selected SMS child:** `fix/sms-owner-safe-dispatch-20261223`, head `822d63012384ce1ed88b5c4440c3013b564b37a1`. Android `51456798343`, process-death `51456798333`, Docs `51456798303` passed. Build395 Full/Lite artifacts are DEBUG_TEST_ONLY. The verified-number fallback defect remains: display name (e.g. “Mom”) can mask a valid inbox phone number. Required: choose first candidate that normalizes to a valid number, add regression and SMS static-safety tests, bump Build396 / 1.10.342 / code 396, changelog and docs, then rerun exact-head gates. Do not merge #210 until this is completed and reviewed.
+- **PR #283 Jarvis GUI/A2A:** head `72ab7567284d49b92abeca9f4668f6ac689d54dc`; base is stale, 383 ahead / 14 behind its intended #210 parent; mergeable=false. Android CI `51449924217` failed 9 of 1,210 Full tests; process-death, Docs, Continuity and release validation passed. Preserve unique GUI/A2A work, synchronize only after #210/#310 sequence, and fix/retest failures on the synchronized exact head.
+- **PR #308 handoff pointer:** `docs/live-checkpoint-20261223`, current head `281c84893e6e3996bd6ab76d77e34d6bd0d66e2f`, 33 ahead / 0 behind main. Docs hygiene `51465993467` and Continuity `51465993407` passed on that exact head before this update; rerun both after this update. Draft, unmerged, no independent approval.
+
+## Next exact actions
+1. Finish PR #312 exact-head Android CI; obtain independent review; keep it draft/unmerged until approved. After merge, observe the first real worker cycle and verify secret-presence check, cycle artifact, task selection, changed-file list, exact SHAs, validation runs and any resulting draft PR.
+2. Finish PR #311 Android CI and independent review; merge only after owner approval. Its manager report then becomes available to later worker cycles.
+3. Continue PR #310 recipient normalization + Build396/static safety work; do not wait for #210. Then revalidate #210 and obtain independent review/owner approval.
+4. Preserve #283 GUI/A2A work; synchronize it to the accepted parent and repair the nine historical Full-test failures on the new exact head.
+5. Keep Build380 untouched. No new APK is installable/verified until a new mainline source SHA passes CI and artifact provenance/package/version/hash checks, followed by owner device acceptance.
+
+---
+
 # Live correction — PR #308 handoff pointer and validation — 2026-12-23T23:41:00Z UTC
 
 The prior validation note below incorrectly described the current branch head as `a544d10ba9afbb391512fee68875e38ac43ba1bb`. Live GitHub shows PR #308 branch `docs/live-checkpoint-20261223` at `b8cab4ab18e6d8cec452d53b7c6539529353da52` (base main `40a2357c6f42c8086fbd89515502a6fa19c1250c`). Exact-head Docs hygiene `51463664652` and Agent Continuity `51463664605` both passed on `b8cab4a`; the branch remains draft and unmerged, with no independent approval. This correction changes the docs branch again, so those two runs do not validate the new correction commit; rerun both gates on the resulting branch head. No app source, signing state, release, or installed Build380/381 state changed.
