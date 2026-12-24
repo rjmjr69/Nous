@@ -1,0 +1,169 @@
+# NOUS external coding-agent fleet research and setup plan
+
+**Research date (owner's local time):** 2026-12-23  
+**Observed at (UTC):** 2026-12-24T01:57:06Z  
+**Repository:** rjmjr69/Nous  
+**Purpose:** increase the number of independent contributors to the NOUS Android application while preserving free-first operation, secure repository access, balanced implementation work, and collision-free integration.
+
+## Executive recommendation
+
+Use a **GitHub Project V2 board as the visible task board**, a single checked-in engineering work queue as the canonical assignment ledger, and isolated branches/PRs as the workspaces. Start with these contributors:
+
+1. **GPT-6** — active implementation, tests, repairs, GUI, integrations, security and research.
+2. **Gemini CLI** — active implementation, tests, repairs and documentation; use Google-account OAuth for an interactive Cloud Shell session, and the existing Actions worker for unattended scheduled cycles after it is enabled.
+3. **Copilot CLI** — optional low-cost trial if the account's Copilot Free entitlement exposes usable CLI credits. Do not plan on Copilot cloud-agent issue assignment on a Free plan; GitHub currently documents cloud agent as paid-plan only.
+4. **mini-SWE-agent** — optional specialist for one narrowly reproducible bug/issue at a time. It is a small open-source harness, not a model; it still needs a model credential and a sandbox.
+5. **OpenHands Agent Canvas** — optional later control center if a desktop, dedicated VM or cloud host is available. It can connect multiple agent backends, but the open-source software does not supply free compute or free model tokens.
+
+Do not add Claude Code, Codex API, or other metered providers to the free-first baseline unless the owner explicitly chooses to pay. Do not multiply Google accounts or rotate keys to evade a quota. A separate account is not a substitute for a legitimate additional developer or an entitlement.
+
+## Research findings and fit
+
+| Candidate | Can make code changes? | Free path | NOUS fit / decision |
+|---|---|---|---|
+| Gemini CLI | Yes; terminal agent, can inspect/edit/test/commit when granted tools | Google-account Gemini Code Assist Individual currently documents up to 1,000 model requests/user/day; unpaid Gemini API key documents up to 250 requests/user/day on Flash. Per-minute/capacity limits still apply. | **Primary additional coder.** Use Google OAuth in Cloud Shell for interactive work. Use the existing restricted GitHub Actions worker for unattended work after it is enabled. |
+| GitHub Copilot cloud agent | Yes; issue assignment creates an agent session and PR; multiple sessions can run in parallel | Cloud agent is documented as available on paid Copilot plans. Copilot Free has limited AI credits/CLI/chat, but that is not the same as free cloud-agent issue assignment. | **Do not count as a free unattended worker.** Try Copilot CLI only if the account UI shows included credits and the authentication path is available. |
+| GitHub Agentic Workflows (`gh-aw`) | Yes, through configured engine and safe outputs; can run recurring or event-driven repository tasks | Open-source workflow compiler; model inference still requires an eligible Copilot entitlement or provider credential. | **Useful framework, not an extra free model.** Supports multiple engines, but the Gemini engine is now deprecated and Agy is experimental. Do not replace the current tightly restricted worker with Agy without a security review. |
+| OpenHands Agent Canvas | Yes; can use OpenHands, Gemini CLI, Codex, Claude Code, Pi, OpenCode and ACP-compatible agents | Agent Canvas is open source and self-hostable; model access and host compute are separate costs/quotas. | **Later option** if a desktop/server/VM is available. Docker sandbox is preferable; the no-sandbox mode has full host filesystem access. Not the first choice for a phone-only workflow. |
+| mini-SWE-agent | Yes; issue-driven CLI agent that can edit code and run tests | Open source/MIT; model and compute are not included. The project says it supersedes the older SWE-agent. | **Optional focused bug-fixer** when a reproducible issue and model quota are available. Do not deploy both SWE-agent and mini-SWE-agent; use mini-SWE-agent. |
+| Continue CLI | Yes; terminal and headless modes support file edits and command execution | Open-source CLI, but documented authentication is a Continue account or an API key; it does not itself provide a free model. | Useful if a suitable free model endpoint is available; not a guaranteed zero-cost agent. |
+| Aider | Yes; git-aware pair-programming CLI, model-agnostic | Open source, but requires a configured model/provider. | Not a free model or autonomous service by itself; lower priority than Gemini CLI/mini-SWE-agent. |
+| Google Jules | Historically yes | No viable new deployment path now. | **Do not onboard.** Google's October 29, 2026 notice says Jules becomes read-only after November 11 and winds down December 31, 2026. |
+
+### Official references
+
+- GitHub Copilot agent eligibility and issue assignment: https://docs.github.com/en/copilot/how-tos/copilot-on-github/use-copilot-agents/overview
+- GitHub Copilot plans and AI credits: https://docs.github.com/en/copilot/get-started/plans
+- GitHub Agentic Workflows quickstart: https://github.github.com/gh-aw/setup/quick-start/
+- GitHub Agentic Workflows CLI: https://github.github.com/gh-aw/setup/cli/
+- GitHub Agentic Workflows security architecture: https://github.github.io/gh-aw/introduction/how-they-work/
+- Gemini CLI quota/pricing: https://github.com/google-gemini/gemini-cli/blob/main/docs/resources/quota-and-pricing.md
+- Gemini CLI source: https://github.com/google-gemini/gemini-cli
+- OpenHands Agent Canvas: https://github.com/OpenHands/OpenHands
+- mini-SWE-agent: https://github.com/SWE-agent/mini-swe-agent
+- Continue CLI: https://docs.continue.dev/cli/quickstart
+- Aider: https://github.com/Aider-AI/aider
+- Jules shutdown notice: https://jules.google/docs/changelog/
+
+### Community/forum observations
+
+- A March 14, 2026 r/GeminiCLI report described quota exhaustion after roughly 245 requests, including errors, despite the published daily ceiling. This is an individual report, not a quota rule; it reinforces that published ceilings are not guaranteed throughput: https://www.reddit.com/r/GeminiCLI/comments/1rt7w8y/gemini_cli_quota_suddenly_nerfed/
+- A mini-SWE-agent discussion highlights the practical conditions that matter on real repositories: clear task definition, reproducible bug, reliable tests and a clean environment. Treat benchmark scores and anecdotes as hypotheses; NOUS acceptance must come from its own exact-head Android CI: https://www.reddit.com/r/LLMDevs/comments/1rjrtkf/has_anyone_tried_minisweagent_on_a_real_project/
+- An OpenHands Agent Canvas community discussion specifically raises the need for per-agent permissions, logs and a kill switch. That is consistent with the least-privilege design we should retain: https://www.reddit.com/r/LovingOpenSourceAI/comments/1uiut1g
+
+Official product docs govern eligibility, quota and security. Forum posts are useful for failure modes and operator experience, not for overriding official limits.
+
+## Free compute and where to run agents
+
+### Option A — Google Cloud Shell for interactive Gemini coding (recommended first trial)
+
+Google Cloud Shell currently provides a 50-hour weekly usage quota and 5 GB of persistent home-directory storage. It is browser-accessible, so the owner can use it from an Android phone. It is not an always-on production host and should not be treated as a permanent background worker.
+
+Links:
+- Open Cloud Shell: https://shell.cloud.google.com/
+- Cloud Shell quotas: https://docs.cloud.google.com/shell/docs/quotas-limits
+- Gemini CLI: https://github.com/google-gemini/gemini-cli
+- GitHub CLI: https://cli.github.com/
+
+Phone-friendly setup:
+
+1. Open https://shell.cloud.google.com/ and sign in with one Google account.
+2. Install Gemini CLI: `npm install -g @google/gemini-cli`.
+3. Run `gemini` and choose Google-account sign-in (not an API key) if the interactive login option is offered. Complete Google's browser authorization yourself.
+4. In the CLI, inspect `/stats` and confirm the active account/quota before assigning a large task. Do not assume the published maximum will be available at all times.
+5. Authenticate GitHub inside Cloud Shell with `gh auth login --web --scopes repo,workflow`. Complete the device/browser sign-in yourself; never paste the resulting token into ChatGPT or a repository file.
+6. Clone the repository, read `AGENTS.md`, `docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md`, `docs/engineering-work-queue.json`, the handoff and relevant architecture/tests. Check live PRs and branches before claiming a task.
+7. Create a dedicated branch, make one bounded implementation, run focused tests where practical, commit and push, then open a PR. Let GitHub Actions run Full/Lite CI and return its exact run IDs.
+8. Do not run the agent with blanket auto-approval or expose secrets. Keep GitHub write access scoped to the repository and use the normal PR/CI path.
+
+This is the fastest way to test whether Gemini can actively contribute before the unattended worker is enabled. Cloud Shell has a weekly quota and inactivity lifecycle; use it for active sessions, not as a substitute for the scheduled worker.
+
+### Option B — GitHub Codespaces
+
+GitHub Free personal accounts currently include 120 core-hours/month and 15 GB-month Codespaces storage. This gives a browser-based development environment and can be useful for running a terminal agent without a local computer. The Android SDK/Gradle toolchain can consume substantial disk and memory; use Codespaces for code editing and let GitHub Actions do the authoritative Full/Lite builds.
+
+- Create/resume Codespaces: https://github.com/codespaces
+- Billing/allowances: https://docs.github.com/en/billing/concepts/product-billing/github-codespaces
+
+### Option C — GitHub Actions
+
+NOUS is public. GitHub documents standard GitHub-hosted runner usage as free for public repositories. This is the preferred unattended execution host for bounded agents and CI, subject to artifact/storage/retention rules and workflow security. Do not use self-hosted runners for untrusted PR code: GitHub warns that a compromised runner can expose secrets and write-capable tokens.
+
+- Actions billing: https://docs.github.com/en/actions/concepts/billing-and-usage
+- Compromised runner risks: https://docs.github.com/en/actions/concepts/security/compromised-runners
+
+## GitHub Project V2: NOUS Engineering Agent Fleet
+
+A Project board does not itself create coding agents. It provides the shared task pool, assignment visibility and status dashboard. Agents are invoked by GitHub agent integrations or Actions workflows; each must claim a task before editing.
+
+Create one project named **NOUS Engineering Agent Fleet**, linked to `rjmjr69/Nous`.
+
+Recommended views:
+1. **Ready queue** — unclaimed tasks, grouped by priority.
+2. **Agent lanes** — grouped by Agent (GPT-6, Gemini CLI, Copilot CLI, mini-SWE-agent, OpenHands).
+3. **In progress / CI** — active branches and PRs, grouped by status.
+4. **Review / integration** — green exact-head PRs awaiting review, base synchronization or owner action.
+5. **Roadmap** — grouped by workstream/milestone.
+
+Recommended custom fields:
+- Agent (single select): GPT-6, Gemini CLI, Copilot CLI, mini-SWE-agent, OpenHands, Owner.
+- Status: Backlog, Ready, Claimed, In Progress, CI, Review, Blocked, Owner Action, Done.
+- Priority: P0, P1, P2, P3.
+- Workstream: Core Q&A, Providers/Auth, Local Models, Task Execution, GUI, Security, Performance, Build/Release, Research.
+- Branch, PR, Head SHA, Base PR, CI run IDs, Blocker, Last verified UTC.
+
+Use repository labels such as `agent`, `bug`, `security`, `android`, and a separate `agent-ready` label for eligible work. In Project settings → Workflows, enable **Auto-add to project** for `rjmjr69/Nous` with filter `is:issue,pr label:agent-ready`. The GitHub Project automatically syncs issue/PR metadata; the checked-in JSON ledger remains the canonical record of file-level collision boundaries and exact SHAs.
+
+Setup references:
+- Projects overview: https://docs.github.com/en/issues/planning-and-tracking-with-projects/learning-about-projects/about-projects
+- Projects quickstart/auto-add workflow: https://docs.github.com/en/issues/planning-and-tracking-with-projects/learning-about-projects/quickstart-for-projects
+- Projects API: https://docs.github.com/en/issues/planning-and-tracking-with-projects/automating-your-project/using-the-api-to-manage-projects
+
+**Creation limitation:** the connected GitHub API integration available to this session can manage repository files, issues and PRs, but does not expose the GitHub Projects V2 create-project GraphQL mutation. Create the Project V2 itself from GitHub's Projects UI (the steps above); do not create a fake substitute issue and call it a Project. Once the board exists, its URL/number can be added to the ledger.
+
+## How to invoke multiple agents without collisions
+
+1. Put a task in the Ready queue with a precise outcome, affected module, acceptance tests and dependencies.
+2. The coordinator checks the live ledger, PR changed-file lists, open branches and CI before assigning.
+3. Claim one owner per bounded task. Different agents may work concurrently on separate modules/files/tests.
+4. Each agent creates its own branch and PR; no agent commits directly to main.
+5. An agent blocked by CI must inspect logs, repair its own task where possible, or take another independent Ready task. It must not create duplicate PRs for an already-owned scope.
+6. GPT-6 and Gemini both make implementation commits. Cross-review is useful, but review does not replace coding or become an approval prerequisite for ordinary source edits.
+7. CI builds Full/Lite; agent-produced test results are not accepted unless run IDs match the exact head SHA.
+8. The owner retains merge/release/signing/secrets/billing/device-install decisions.
+
+The GitHub Agentic Workflows project offers an experimental Git-backed priority/FIFO dependency work queue (`gh aw work-queue`). Evaluate it later as an optional queue backend; do not run it alongside the current JSON ledger as a second source of truth until a migration plan is tested.
+
+## Current NOUS agent reality check — verified live
+
+Observation time: 2026-12-24T01:57:06Z. Repository main: `8e5f8c990de392563c1bb99f6de516f4b7915c40`.
+
+### Gemini is not currently observed doing implementation work
+
+- PR #306's parser assignment was posted on 2026-12-24 01:42 UTC, but the latest branch head remains `6be344973010ea078d5271c906612eaff288ccfb`.
+- The latest 12 commits on `androidharness-evaluation` are all authored/committed by `rjmjr69`; no Gemini-authored commit or agent claim was observed.
+- Exact-head Android CI run `51476987569` failed: `WebSearchHelper.kt:555` references undefined `MAX_HTML_INPUT_CHARS`. The log confirms Kotlin compilation failed in both variants. Docs hygiene `51476987628` and Agent Continuity `51476987566` passed, but the code is not buildable at this head.
+- Therefore, the accurate status is **ASSIGNED, NOT STARTED / NO GEMINI COMMIT OBSERVED**. Do not report Gemini as working merely because an assignment comment exists.
+
+### The unattended Gemini worker is not active on main
+
+- PR #312 (`automation/gemini-background-worker-20261223`, head `bd4b8753257fb914644617264e3f02c78c9b3d4b`) has Android CI `51480869492`, Docs `51480869471`, and Agent Continuity `51480869484` all SUCCESS.
+- Those are validation runs for the PR's workflow/source changes, not a Gemini worker execution. The main branch does not contain `.github/workflows/nous-autonomous-engineering.yml`; fetching that path from main returns 404.
+- PR #312 is still Draft, is 60 commits ahead and 4 behind main, and has no independent submitted approval recorded in the inspected review list. PR #313 adds a publisher symlink/non-regular-file guard but is also Draft; only Docs hygiene `51482934737` is observed for its head.
+- The `GEMINI_API_KEY` secret's presence and the Google project billing state cannot be verified from repository reads. Never expose the key. Verify billing is disabled before enabling an unpaid API key.
+- Consequently, no successful autonomous Gemini cycle, Gemini-produced source commit, Gemini PR, or Gemini-generated APK has been observed. The workflow must be reconciled/reviewed and enabled on main before the scheduled recovery trigger can invoke it.
+
+### Current parallel GPT-6 application contributions
+
+- PR #316 FreeAI authorization attempt-generation guard, head `798f9fb1d34950831a7cdf9d4e1c02c37df24a80`: process-death `51484740197`, Docs `51484740268`, Continuity `51484740208` SUCCESS; Android Full/Lite `51484740193` IN_PROGRESS.
+- PR #317 SMS recipient fallback, head `9e9f6ba798a89083ea1cd881903f08b56f9192bb`: Docs `51485047969`, Continuity `51485047938` SUCCESS; Android Full/Lite `51485047985` IN_PROGRESS.
+- PR #318 Pollinations encrypted-vault persistence, latest head `b328692b6f2d2af43ebea2a6f6f175cc91180b32`: Docs `51486185290`, Continuity `51486185276` SUCCESS; Android Full/Lite `51486185254` and process-death `51486185257` IN_PROGRESS.
+- PR #210 is still open, based on stale main `40a2357c6f42c8086fbd89515502a6fa19c1250c`; current main is `8e5f8c990de392563c1bb99f6de516f4b7915c40`. It is 4 commits behind main, has 23/23 unresolved review threads and no APPROVED review in the current review list. Do not integrate children based on old parent checks; synchronize and rerun exact-head checks first.
+
+## Immediate implementation order
+
+1. Keep GPT-6 coding on the three independent active PRs while CI runs; inspect exact-head results and repair failures.
+2. For Gemini, use the Cloud Shell interactive pilot above to get a real code commit on the already-assigned parser fix, or complete/review/enable the existing Actions worker. Do not claim either path is active until a Gemini-authored commit or a worker run/artifact proves it.
+3. Reconcile #312/#313 with current main and perform a security review before any owner-approved merge. Keep the worker's read-only agent job and trusted publisher separation; do not broaden model permissions for convenience.
+4. Create the Project V2 board from GitHub UI and attach existing open PRs/issues; use the JSON queue as the precise source of truth until board automation is proven.
+5. Add one extra agent only after its model entitlement/credential and compute budget are confirmed. Start with a single isolated task and verify a real PR before scaling the fleet.
