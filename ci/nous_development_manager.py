@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Turn the NOUS recovery snapshot into a read-only, prioritized project health report."""
 from __future__ import annotations
-import json, os, sys, urllib.request, urllib.error
+import fnmatch, json, os, sys, urllib.request, urllib.error
 from datetime import datetime, timezone
 
 REPOSITORY = os.environ.get("GITHUB_REPOSITORY", "rjmjr69/Nous")
@@ -73,12 +73,42 @@ def latest_head_review_decisions(reviews: list[dict], expected_head_sha: str) ->
 
 REQUIRED_CHECKS = {
     "docs": ("Docs hygiene", "NOUS Agent Continuity Gate"),
-    "android": ("NOUS Android CI — committed source", "NOUS Android agent process-death recovery test"),
+    "android": ("NOUS Android CI — committed source",),
+    "process_death": ("NOUS Android agent process-death recovery test",),
 }
 
+# Keep this list aligned with the pull_request.paths filter in
+# .github/workflows/agent-process-death.yml. That workflow only runs for PRs
+# targeting main, so stacked child PRs defer this gate to their eventual
+# main-targeting parent after the child changes are integrated.
+PROCESS_DEATH_PATHS = (
+    "aetherai/app/src/debug/**",
+    "aetherai/app/src/main/java/com/aetherai/app/agent/**",
+    "aetherai/app/src/main/java/com/aetherai/app/data/nouscapabilitygrant*.kt",
+    "aetherai/app/src/main/java/com/aetherai/app/data/nousbackgroundlifecyclecoordinator.kt",
+    "aetherai/app/src/main/java/com/aetherai/app/data/nousheartbeatworker.kt",
+    "aetherai/app/src/main/java/com/aetherai/app/data/noustriggerengine.kt",
+    "aetherai/app/src/main/java/com/aetherai/app/data/nousdeepcontrolguard.kt",
+    "aetherai/app/src/test/java/com/aetherai/app/data/nousbackgroundlifecyclepolicypersistencetest.kt",
+    "aetherai/app/src/test/java/com/aetherai/app/data/noustriggerenginedurabilitytest.kt",
+    "aetherai/app/src/test/java/com/aetherai/app/data/nouscapabilitygrantstoretest.kt",
+    "aetherai/app/src/test/java/com/aetherai/app/agent/**",
+    "aetherai/app/src/main/java/com/aetherai/app/securekeyvault.kt",
+    "aetherai/app/src/main/java/com/aetherai/app/nousapplication.kt",
+    "aetherai/app/src/main/java/com/aetherai/app/mainactivity.kt",
+    "aetherai/app/src/main/androidmanifest.xml",
+    "aetherai/app/src/debug/androidmanifest.xml",
+    "aetherai/gradlew",
+    "aetherai/gradle/wrapper/gradle-wrapper.jar",
+    "aetherai/gradle/wrapper/gradle-wrapper.properties",
+    ".github/workflows/agent-process-death.yml",
+    "scripts/test-agent-process-death.sh",
+    "scripts/run-agent-process-death-ci.sh",
+)
 
-def required_checks_for_paths(paths: list[str]) -> tuple[list[str], str]:
-    """Select required exact-head gates from the changed-file scope."""
+
+def required_checks_for_paths(paths: list[str], base_branch: str = "main") -> tuple[list[str], str]:
+    """Select exact-head gates from changed paths and the PR's actual base branch."""
     normalized = [path.lower() for path in paths]
     android_scope = any(
         path.startswith(("aetherai/app/", "aetherai/build.gradle", "aetherai/settings.gradle", "gradle/"))
@@ -88,6 +118,12 @@ def required_checks_for_paths(paths: list[str]) -> tuple[list[str], str]:
     checks = list(REQUIRED_CHECKS["docs"])
     if android_scope:
         checks.extend(REQUIRED_CHECKS["android"])
+    process_death_scope = (
+        base_branch.lower() == "main"
+        and any(fnmatch.fnmatchcase(path, pattern) for path in normalized for pattern in PROCESS_DEATH_PATHS)
+    )
+    if process_death_scope:
+        checks.extend(REQUIRED_CHECKS["process_death"])
     return list(dict.fromkeys(checks)), ("android" if android_scope else "docs")
 
 
@@ -130,7 +166,7 @@ def build_report(snapshot: dict, reviews: dict[int, dict], now: datetime | None 
         required_checks: list[str] = []
         scope = "unknown"
         if isinstance(changed_paths, list):
-            required_checks, scope = required_checks_for_paths(changed_paths)
+            required_checks, scope = required_checks_for_paths(changed_paths, pr.get("base_branch") or "main")
             check_statuses = exact_head_check_statuses(pr, required_checks)
         severity, reasons, actions = "info", [], []
         if age is not None and age >= 7:
@@ -208,7 +244,8 @@ def build_report(snapshot: dict, reviews: dict[int, dict], now: datetime | None 
         "main_sha":snapshot.get("main_sha"),"open_pr_count":len(prs),
         "finding_counts":counts,"findings":findings,
         "policy":{"read_only":True,"stale_medium_days":3,"stale_high_days":7,
-          "note":"PR updated_at is an inactivity proxy. Required gates are classified from changed paths and must have a completed successful run on the exact current PR head; missing, pending, skipped, cancelled and failed gates are not passes. Review query absence is never treated as zero."}
+          "process_death_scope":"Required only for PRs targeting main whose changed paths match the pull_request.paths filter in .github/workflows/agent-process-death.yml. Stacked PRs targeting another branch defer this gate to the eventual main-targeting parent.",
+          "note":"PR updated_at is an inactivity proxy. Required gates are classified from changed paths and base branch and must have a completed successful run on the exact current PR head; missing, pending, skipped, cancelled and failed gates are not passes. Review query absence is never treated as zero."}
     }
 
 def markdown(report: dict) -> str:
