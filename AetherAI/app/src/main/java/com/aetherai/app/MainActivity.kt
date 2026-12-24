@@ -9602,7 +9602,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     providerKeys, linkedAccounts, selectedProvider, providerModels,
                                     customEndpointUrl, upgradeServiceUrl, instructions, voiceStyle,
                                     attitudeStyle, personalityPreset, responseStyle, proactiveFollowUps,
-                                    allowAdultContent, tipsEnabled, webSearch, freeOnlyMode,
+                                    allowAdultContent, tipsEnabled, webSearch, freeOnlyMode, routingMode,
                                     automaticFallback, allowPaidApi, fallbackOrder, themeMode,
                                     textScale, accentColor
                                 )
@@ -9873,6 +9873,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         tipsEnabled = rollbackUiSnapshot.tipsEnabled
                                         webSearch = rollbackUiSnapshot.webSearch
                                         freeOnlyMode = rollbackUiSnapshot.freeOnlyMode
+                                        routingMode = rollbackUiSnapshot.routingMode
                                         automaticFallback = rollbackUiSnapshot.automaticFallback
                                         allowPaidApi = rollbackUiSnapshot.allowPaidApi
                                         fallbackOrder = rollbackUiSnapshot.fallbackOrder
