@@ -24,16 +24,22 @@ Task-action consent is keyed to local journal entry plus paired agent identity; 
 
 ---
 
-# Parent synchronization checkpoint — 2026-12-24
+# Live checkpoint — 2026-12-24 SMS generic-context minimization
 
-The current integration parent PR #210 is now at `cbb20173f8920db4d3103808d3611cc1e2ebfa6b`, incorporating:
-- PR #316 FreeAI authorization-attempt generation guard — merge commit `49f0b9e3d8559c0b9299653b095c96a2ca2cea97`.
-- PR #318 Pollinations encrypted-vault save/read-back verification — merge commit `cbb20173f8920db4d3103808d3611cc1e2ebfa6b`.
-- PR #332 SMS per-provider-attempt history privacy remains in the parent.
+**Branch:** `fix/sms-owner-safe-dispatch-20261223`  
+**Code commit:** `6765d95ac0540e4a65e03c06070dae7e2c8a3390`  
+**Parent:** PR #310, child #317 already merged at `356cf1655097ad97c65eca56fc23054db2147e8f`.
 
-This connected-agent branch preserves those parent changes in MainActivity and continuity records while retaining the A2A/UI changes and camera FileProvider hardening. Exact-head validation and review findings remain open; this checkpoint does not claim merge readiness or device acceptance.
+## Privacy correction
+- Removed automatic collection of recent SMS inbox bodies and notification message bodies from the generic device-context builder in MainActivity.
+- Generic device context still includes the existing safe device snapshot and verified reverse-geocoded address when requested.
+- This change does not alter explicit local SMS read behavior, notification RemoteInput, system composer dispatch, role/permission checks, or owner consent.
+- The shared-history filter from PR #327 was deliberately not ported. PR #332's per-provider-attempt filter remains the remote-provider history boundary, preserving local SMS context for local routes.
 
----
+## Validation
+- Code change committed to the #310 branch; exact-head Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity still required on the final reconciled head.
+- No device acceptance, production signing, release or main merge claimed.
+- Build380 remains untouched.
 
 # Live NOUS checkpoint — 2026-12-24 SMS per-provider-attempt privacy repair
 
@@ -846,20 +852,3 @@ Source/test checkpoint `31c7113e7b55b2e6a3ebee8e12f3046f5810e0cf` is frozen for 
 ## Final-ledger correction — 2026-12-24
 
 The first documentation-ledger update used two status values not accepted by `ci/check_agent_state.py`. Exact-head checks on documentation head `9cba1098d6096b5c2f9ac55b8e73db424b4a6ae1` therefore failed the Agent Continuity gate; Android CI stopped during source/continuity verification before Gradle tests and APK assembly. Docs Hygiene passed. This was a ledger-schema error, not an observed application test failure. Corrected `docs/agent-state.json` in commit `3a54973fe0aae74701fce151ddbe17c498c11294`; final-head Agent Continuity and Android CI must be rerun. The earlier Android Full/Lite pass on code head `7a71a022eca25a18f45d816d35dd07834ed2c83c` remains valid for that code snapshot only. Do not claim final documentation-head validation until reruns pass.
-
-## Parent/child integration checkpoint — 2026-12-24 19:52 UTC
-
-- PR #331 GUI/setup repair was merged into PR #283's feature branch. Its merge commit is `8b19e4e811626c30ebac8cc0edbed78b3b92aa9c`. The merge incorporated the Full/Lite contract repair that had been validated on #331's exact tested head; the #283 post-merge head still requires fresh validation.
-- PR #332 SMS per-provider-attempt privacy repair was merged into parent PR #210. Its merge commit/current parent head is `a668d5ee803b1708ec8dc29dad8286e06b8b8c4c`. The child exact-head Full/Lite, Docs Hygiene and Agent Continuity checks passed before merge.
-- Parent #210 current exact-head checks: Android Full/Lite `51650841674`, Process-death/no-replay `51650841664`, Docs Hygiene `51650841574`, Agent Continuity `51650841693`, and Release workflow validation `51650841625` — all completed successfully on `a668d5ee803b1708ec8dc29dad8286e06b8b8c4c`.
-- Reconciliation preserves the #283 GUI/A2A files while bringing forward the parent privacy/provider/process-death/documentation repairs. The overlap audit found 15 shared paths; unchanged/identical paths were retained, the parent SMS privacy test version was selected, and the child Gemini Nano `checkAvailability()` preflight was retained alongside the parent's request-time AICore error handling.
-- A2A task identity was rechecked: `GetTask` and `CancelTask` reject responses whose returned task ID differs from the requested ID. The earlier review finding is not present in the current client implementation; request a fresh independent review on the reconciled head.
-- This is branch integration only. Exact-head Full/Lite, process-death/no-replay, Docs Hygiene, Agent Continuity and release validation must pass on the resulting merge commit. Independent approval and owner device acceptance remain separate gates. Preserve Build380 and do not treat CI artifacts as owner-signed or device-accepted.
-
-
-## Selective parent reconciliation completed — 2026-12-24
-
-- Reconciled #283 GUI/A2A branch with #210 parent using a two-parent merge commit: `cadbdfe348e4567e8d77f14a8f75c37c3a0ad432` (first parent #210 `a668d5ee803b1708ec8dc29dad8286e06b8b8c4c`; second parent prior #283 `8b19e4e811626c30ebac8cc0edbed78b3b92aa9c`). The branch now contains both histories; no feature files were discarded.
-- Brought forward the parent SMS privacy router implementation/tests, diagnostic redaction and tests, provider-startup selection tests, process-death harness updates, roadmap, and current continuity documents. Preserved the #283 connected-agent/A2A UI and Full setup changes.
-- Resolved shared paths: parent provider contracts/tests were retained where identical; the child Gemini Nano `checkAvailability()` preflight was kept on top of the parent's request-time error handling; parent `OpenRouterAccountQuotaFallbackTest.kt` was selected to retain SMS privacy fallback coverage; handoff and agent-state records were refreshed.
-- Current exact-head validation on this reconciled code merge is pending. Run Android Full/Lite, process-death/no-replay, Docs Hygiene, Agent Continuity and release validation on the final pushed head. No mainline merge or device acceptance is claimed.
