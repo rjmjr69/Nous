@@ -27,6 +27,7 @@ Consolidate the owner's NOUS-specific vision and operating expectations into one
 - `docs/CHATGPT_PROJECT_INSTRUCTIONS.md`: mandatory loading on every NOUS continuation and milestone reporting.
 - `docs/AGENT_CONTINUITY_PROTOCOL.md`: required governance document in agent startup/recovery.
 - `docs/CONTINUITY_RECOVERY_PROTOCOL.md`: required directive in every recovery sequence.
+- `docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md`: mandatory loading and milestone rule for GPT-6, Gemini and other external co-developers.
 - `docs/NOUS_MASTER_DIRECTIVE.md`: canonical full directive.
 
 ## Safety and scope
