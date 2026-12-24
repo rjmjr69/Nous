@@ -60,7 +60,7 @@ class RemoteHistoryPrivacyPolicyTest {
         assertEquals(16, history.size)
         assertEquals("message-3", history.first().text)
         assertEquals("message-18", history.last().text)
-        assertTrue(history.none { it.id == "stream" })
+        assertTrue(history.none { it.id == 999L })
     }
 
     @Test
