@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression contracts for Build378 restore, updater, AppFunctions and release fixes."""
+"""Regression contracts for Build379 candidate restore, updater, AppFunctions and release fixes."""
 from pathlib import Path
 import unittest
 
@@ -56,10 +56,10 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         self.assertIn("zip -qr ../release-assets/supply-chain-evidence.zip supply-chain", workflow)
         self.assertIn("release-assets/supply-chain-evidence.zip", workflow)
 
-    def test_candidate_build_identity_remains_build378(self):
+    def test_candidate_build_identity_is_build379(self):
         gradle = source("AetherAI/app/build.gradle.kts")
-        self.assertIn("versionCode = 378", gradle)
-        self.assertIn('versionName = "1.10.324"', gradle)
+        self.assertIn("versionCode = 379", gradle)
+        self.assertIn('versionName = "1.10.325"', gradle)
 
 
 if __name__ == "__main__":

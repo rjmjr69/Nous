@@ -34,6 +34,16 @@ data class GeminiDiagnosticResult(
 }
 
 object GeminiDiagnostics {
+    private val preferredFreeTierTestModels = listOf(
+        "gemini-3.8-flash",
+        "gemini-3.5-flash-lite",
+        "gemini-3.6-flash"
+    )
+
+    internal fun selectPreferredTestModel(availableModels: List<String>): String {
+        val available = availableModels.map { it.removePrefix("models/").trim() }.toSet()
+        return preferredFreeTierTestModels.firstOrNull { it in available }.orEmpty()
+    }
     private val client = OkHttpClient.Builder()
         .connectTimeout(20, TimeUnit.SECONDS)
         .readTimeout(45, TimeUnit.SECONDS)
@@ -69,8 +79,7 @@ object GeminiDiagnostics {
             }
         }
 
-        val preferred = listOf("gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash")
-        val selected = preferred.firstOrNull { it in models }.orEmpty()
+        val selected = selectPreferredTestModel(models)
         if (selected.isBlank()) {
             return@withContext GeminiDiagnosticResult(modelsStatus, modelsStatus, models, "", 0, "", listError.ifBlank { "No supported known free-tier test model was found in the model list." }, "")
         }

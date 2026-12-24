@@ -29,6 +29,8 @@ class AgentCrashProbeLauncherActivity : Activity() {
                 require(action in setOf(
                     AgentCrashProbeService.ACTION_FIRST_DISPATCH,
                     AgentCrashProbeService.ACTION_REPLAY_AFTER_RESTART,
+                    AgentCrashProbeService.ACTION_SCHEDULER_PREPARE,
+                    AgentCrashProbeService.ACTION_SCHEDULER_VERIFY,
                     AgentCrashProbeService.ACTION_CLEANUP
                 ))
                 startService(
