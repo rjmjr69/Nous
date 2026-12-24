@@ -7514,7 +7514,8 @@ private fun NousApp(
                         mutableStateOf(emptyList<com.aetherai.app.data.A2aRemoteTaskJournalEntry>())
                     }
                     var remoteJournalUnavailable by remember { mutableStateOf(false) }
-                    LaunchedEffect(ownerUnlocked, guestMode, agentToolRuntime) {
+                    var remoteJournalRetryNonce by remember { mutableStateOf(0) }
+                    LaunchedEffect(ownerUnlocked, guestMode, agentToolRuntime, remoteJournalRetryNonce) {
                         if (ownerUnlocked && !guestMode) {
                             try {
                                 remoteJournalEntries = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -7591,7 +7592,8 @@ private fun NousApp(
                         onOpenModels = { showSettings = true },
                         onOpenApprovals = { navigateToTab("Tasks") },
                         onOpenNotes = { navigateToTab("Tasks") },
-                        onOpenAgents = { navigateToTab("Agents") }
+                        onOpenAgents = { navigateToTab("Agents") },
+                        onRetryRemoteJournal = { remoteJournalRetryNonce += 1 }
                     )
                 }
                 "Research" -> ResearchWorkspaceScreen(
