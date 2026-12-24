@@ -1,3 +1,16 @@
+# Current canonical assignments — 2026-12-24T01:52:17.796Z
+
+**Shared policy:** PR #319 (`docs/shared-external-agent-engineering-final-20261224`, head `4d8e1e1233c43092ab9b05a498ff324905d4eb61`) is the clean canonical policy branch from current main. Docs hygiene `51486043415` and Agent Continuity `51486043391` passed. PR #314 is closed/superseded and must not be merged.
+
+**GPT-6 application work:**
+- PR #316 FreeAI attempt generation: Android CI `51484740193` in progress; process-death `51484740197`, Docs `51484740268`, Continuity `51484740208` passed.
+- PR #317 SMS valid-recipient fallback: Android CI `51485047985` in progress; Docs `51485047969`, Continuity `51485047938` passed. Process-death not selected by path filter.
+- PR #318 Pollinations vault durability: latest head `b328692b6f2d2af43ebea2a6f6f175cc91180b32`; Android `51486185254` and process-death `51486185257` pending; Docs `51486185290` and Continuity `51486185276` queued.
+
+**Gemini:** PR #306 parser compile fix remains assigned at `6be344973010ea078d5271c906612eaff288ccfb`; no new Gemini commit/claim has been observed as of this checkpoint.
+
+---
+
 # Canonical shared external-agent engineering checkpoint — 2026-12-24T01:50:19.835Z
 
 **Owner's clarified direction:** GPT-6 and Gemini are external co-developers building the NOUS Android application. Both contribute source implementation, tests, bug fixes, GUI, integrations, security, documentation, and commits. Neither is review-only. This is not a request to add GPT/Gemini orchestration or agent management features inside NOUS.
