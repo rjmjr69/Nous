@@ -4360,6 +4360,19 @@
       "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md"
     ],
     "validation": "implemented_on_stacked_draft_pr; GitHub reports mergeable; no exact-head workflow runs observed",
-    "next_action": "Obtain docs hygiene and continuity validation for final exact PR head; secure review; integrate in parent order after PR #320."
+    "next_action": "Obtain docs hygiene and continuity validation for final exact PR head; secure review; integrate in parent order after PR #320.",
+    "milestone_reporting": {
+      "canonical_section": "docs/NOUS_MASTER_DIRECTIVE.md §18",
+      "status": "exact_owner_approved_A_to_F_text_added_and_enforcement_references_updated_on_draft_pr",
+      "owner_approved": true,
+      "enforcement_files": [
+        "AGENTS.md",
+        "docs/CHATGPT_PROJECT_INSTRUCTIONS.md",
+        "docs/AGENT_CONTINUITY_PROTOCOL.md",
+        "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
+        "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md"
+      ],
+      "note": "The exact A–F section is canonical. All listed agent instruction layers point to it; external tools still must load the repository instructions to receive the rule."
+    }
   }
 }
