@@ -199,6 +199,21 @@ jobs:
           if [[ ! -s "$REPORT" ]]; then
             printf '# NOUS autonomous engineering cycle %s\n\n%s\n' "$CYCLE_NUMBER" "$(jq -r '.summary // "See machine-readable cycle result."' "$RESULT")" > "$REPORT"
           fi
+          head_sha="$(git rev-parse HEAD)"
+          actual_base_sha="$(git rev-parse HEAD^)"
+          git diff-tree --no-commit-id --name-only -r HEAD > recovery-snapshot/changed-files.txt
+          {
+            echo
+            echo "## Verified publication metadata"
+            echo
+            echo "- Base SHA: $actual_base_sha"
+            echo "- Head SHA: $head_sha"
+            echo "- Changed files:"
+            sed 's/^/- /' recovery-snapshot/changed-files.txt
+          } >> "$REPORT"
+
+          title="$(jq -r '.title // empty' "$RESULT")"
+          if [[ -z "$title" ]]; then title="NOUS autonomous engineering cycle $CYCLE_NUMBER"; fi
           pr_url="$(gh pr create --repo "$GH_REPO" --base main --head "$branch" --draft --title "$title" --body-file "$REPORT")"
 
           app_changed=false
@@ -206,7 +221,7 @@ jobs:
           while IFS= read -r path; do
             case "$path" in AetherAI/app/src/*|AetherAI/app/build.gradle.kts) app_changed=true ;; esac
             case "$path" in docs/*|README.md|AetherAI/README.md|AetherAI/BUILD*_CHANGELOG.md) docs_changed=true ;; esac
-          done < <(git diff-tree --no-commit-id --name-only -r HEAD)
+          done < recovery-snapshot/changed-files.txt
 
           if [[ "$app_changed" == "true" ]]; then
             gh workflow run build.yml --repo "$GH_REPO" --ref "$branch"
@@ -224,10 +239,11 @@ jobs:
             echo
             echo 'The worker dispatched exact-ref checks with the GitHub workflow token. Runs may still be queued or in progress:'
             echo
-            jq -r '.[] | "- \(.workflowName): run \(.databaseId), event \(.event), SHA \(.headSha), status \(.status), \(.url)"' recovery-snapshot/validation-runs.json
+            jq -r '.[] | "- \\(.workflowName): run \\(.databaseId), event \\(.event), SHA \\(.headSha), status \\(.status), \\(.url)"' recovery-snapshot/validation-runs.json
           } >> "$REPORT"
           gh pr edit "$pr_url" --repo "$GH_REPO" --body-file "$REPORT"
-          jq --arg branch "$branch" --arg pr "$pr_url" --slurpfile runs recovery-snapshot/validation-runs.json '. + {publication: "draft_pr_created", branch: $branch, pr_url: $pr, validation_runs: $runs[0]}' "$RESULT" > "$RESULT.tmp"
+          files_json="$(jq -R -s 'split("\\n") | map(select(length > 0))' recovery-snapshot/changed-files.txt)"
+          jq --arg branch "$branch" --arg pr "$pr_url" --arg base "$actual_base_sha" --arg head "$head_sha" --argjson files "$files_json" --slurpfile runs recovery-snapshot/validation-runs.json '. + {publication: "draft_pr_created", branch: $branch, pr_url: $pr, base_sha: $base, head_sha: $head, actual_changed_files: $files, validation_runs: $runs[0]}' "$RESULT" > "$RESULT.tmp"
           mv "$RESULT.tmp" "$RESULT"
 
       - name: Publish cycle summary
