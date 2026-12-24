@@ -7517,8 +7517,11 @@ private fun NousApp(
                     LaunchedEffect(ownerUnlocked, guestMode, agentToolRuntime, remoteJournalRetryNonce) {
                         if (ownerUnlocked && !guestMode) {
                             try {
+                                val runtime = requireNotNull(agentToolRuntime) {
+                                    "The agent runtime is not initialized; remote task history is unavailable."
+                                }
                                 remoteJournalEntries = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                                    agentToolRuntime?.listA2aRemoteTasks() ?: emptyList()
+                                    runtime.listA2aRemoteTasks()
                                 }
                                 remoteJournalUnavailable = false
                             } catch (failure: kotlinx.coroutines.CancellationException) {
