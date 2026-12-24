@@ -16,6 +16,7 @@
 ## Required recovery sequence at the start of every NOUS continuation
 
 ### 1. Establish repository truth
+- Read `AGENTS.md` and `docs/NOUS_MASTER_DIRECTIVE.md` first. The master directive governs Project NOUS only and is mandatory for every recovery participant.
 - Read `docs/agent-state.json` and the current top section of `docs/ACTIVE_HANDOFF.md`.
 - Fetch `main` branch head from GitHub; update the ledger's observed SHA only after this direct check.
 - Read the current roadmap, engineering governance, release/build documentation and the workstream-specific design/security docs relevant to the requested task.
@@ -59,6 +60,12 @@ Each process entry must include:
 - `workflow`, `job_ids`, `status`, `conclusion`, `started_at`, `last_checked_at`.
 - `artifact_names` or artifact IDs, when available.
 - `next_action`: poll, inspect logs, download/verify, retry on new head, or close as complete.
+
+## Governing directive and milestone communication
+
+Every recovery participant must load `docs/NOUS_MASTER_DIRECTIVE.md` as the NOUS-only governing project directive. It may be used as a structural reference for other projects, but NOUS-specific rules do not transfer automatically. Keep the directive synchronized with `AGENTS.md` and `docs/CHATGPT_PROJECT_INSTRUCTIONS.md`.
+
+During recovery and resumed work, follow the complete A–F milestone notification requirements in `docs/NOUS_MASTER_DIRECTIVE.md`, Section 18. Reporting must never pause authorized work or wait for owner acknowledgment; continue independent workstreams while reporting. Report material failures promptly. Also apply Section 20's behavioral reliability and anti-gaming controls: use finite acceptance criteria, count semantically equivalent retries consistently, balance investigation against decision-sufficient evidence, avoid unbounded delegation, and stop a task when its mandatory criteria are verified.
 
 ## ChatGPT Project startup
 

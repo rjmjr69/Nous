@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T02:31:10Z",
+  "updated_at_utc": "2026-12-24T08:38:03.583Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -17,9 +17,12 @@
       "docs/ACTIVE_HANDOFF.md",
       "docs/PROJECT_CHAT_INGESTION_PROTOCOL.md",
       "docs/PROJECT_CHAT_INGESTION_REGISTER.md",
-      "docs/OPENAI_ANDROID_AGENT_ARCHITECTURE_RESEARCH_2026-12-17.md"
+      "docs/OPENAI_ANDROID_AGENT_ARCHITECTURE_RESEARCH_2026-12-17.md",
+      "docs/NOUS_MASTER_DIRECTIVE.md",
+      "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
+      "docs/engineering-work-queue.json"
     ],
-    "rule": "Read AGENTS.md, docs/AGENT_CONTINUITY_PROTOCOL.md, docs/INTEGRATION_ACCEPTANCE_POLICY.md, docs/GUI_RESEARCH_AND_DIRECTION.md, docs/agent-state.json, docs/ROADMAP.md and docs/ACTIVE_HANDOFF.md; then verify live refs and exact-head checks. Resume next_action. Do not recreate completed investigations, invent status, or call branch-only work integrated. Read the project chat ingestion protocol/register, scan accessible project Library files and current conversation attachments, read every registered pending source, and never claim complete project-chat coverage when threads are not exported or accessible.",
+    "rule": "Read AGENTS.md and docs/NOUS_MASTER_DIRECTIVE.md (including Sections 18 and 20), docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md, docs/AGENT_CONTINUITY_PROTOCOL.md, docs/CONTINUITY_RECOVERY_PROTOCOL.md, docs/INTEGRATION_ACCEPTANCE_POLICY.md, docs/GUI_RESEARCH_AND_DIRECTION.md, docs/agent-state.json, docs/ROADMAP.md, docs/ACTIVE_HANDOFF.md and docs/engineering-work-queue.json; then verify live refs and exact-head checks. Resume next_action. Do not recreate completed investigations, invent status, treat activity or commit count as progress, or call branch-only work integrated. Apply finite definitions of done, semantic retry accounting and stop-when-complete controls. Read project chat ingestion records when relevant and never claim complete project-chat coverage when threads are not exported or accessible.",
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
@@ -4033,6 +4036,15 @@
       "head_sha": "72ab7567284d49b92abeca9f4668f6ac689d54dc",
       "status": "validation_only_do_not_merge",
       "base_sha": "40a2357c6f42c8086c9c8392bc7f5205c3eccd35"
+    },
+    {
+      "pr": 325,
+      "branch": "docs/nous-master-directive-20261224",
+      "head_sha": "a932773c40a0052003363638fffd5d5aa33f6d7b",
+      "base_branch": "docs/external-agent-fleet-20261223",
+      "base_sha": "440e13316baa42146e0cca31d5ac331a59513506",
+      "status": "draft_documentation_governance_pr_validation_pending",
+      "workstream": "NOUS master directive and mandatory enforcement references"
     }
   ],
   "build395_review_remediation": {
@@ -4332,5 +4344,51 @@
       "pr": 321,
       "merge_commit": "21bc8767218881974f54a7e0cded1f83f88cdfd3"
     }
+  },
+  "master_directive_governance": {
+    "status": "implemented_on_draft_pr",
+    "scope": "Project NOUS only; no automatic transfer to other projects",
+    "canonical_file": "docs/NOUS_MASTER_DIRECTIVE.md",
+    "branch": "docs/nous-master-directive-20261224",
+    "head_sha": "a932773c40a0052003363638fffd5d5aa33f6d7b",
+    "pr": 325,
+    "parent_pr": 320,
+    "changed_files": [
+      "docs/NOUS_MASTER_DIRECTIVE.md",
+      "AGENTS.md",
+      "docs/CHATGPT_PROJECT_INSTRUCTIONS.md",
+      "docs/AGENT_CONTINUITY_PROTOCOL.md",
+      "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
+      "docs/agent-cycles/2026-12-24-nous-master-directive.md",
+      "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md"
+    ],
+    "validation": "implemented_on_stacked_draft_pr; GitHub reports mergeable; no exact-head workflow runs observed",
+    "next_action": "Obtain docs hygiene and continuity validation for final exact PR head; secure review; integrate in parent order after PR #320.",
+    "milestone_reporting": {
+      "canonical_section": "docs/NOUS_MASTER_DIRECTIVE.md §18",
+      "status": "exact_owner_approved_A_to_F_text_added_and_enforcement_references_updated_on_draft_pr",
+      "owner_approved": true,
+      "enforcement_files": [
+        "AGENTS.md",
+        "docs/CHATGPT_PROJECT_INSTRUCTIONS.md",
+        "docs/AGENT_CONTINUITY_PROTOCOL.md",
+        "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
+        "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md"
+      ],
+      "note": "The exact A–F section is canonical. All listed agent instruction layers point to it; external tools still must load the repository instructions to receive the rule."
+    }
+  },
+  "instruction_quality_audit": {
+    "audit_record": "docs/agent-cycles/2026-12-24-agent-instruction-audit.md",
+    "scope": "NOUS repository agent instructions and cross-agent engineering policy",
+    "status": "implemented_on_stacked_draft_pr; exact-head validation pending",
+    "findings": [
+      "Removed frozen branch/workflow snapshots from persistent startup instructions; live handoff, state ledger, task queue and GitHub are authoritative.",
+      "Removed commit-frequency incentive; balance useful outcomes rather than activity metrics.",
+      "Added observable behavioral safeguards for underthinking, overthinking, anti-gaming, bounded retries, delegation and task completion.",
+      "Removed duplicate mandatory startup reads in continuity sequence.",
+      "Confirmed the NOUS master directive is already in the ChatGPT startup read list and added shared policy and work queue to the state ledger required reads."
+    ],
+    "validation": "Docs Hygiene run 51547193092 and Agent Continuity run 51547193081 passed on exact SHA 3642e94bdd25b7f11e6146d8f613bf83d3cd9479; always revalidate the live final PR head after any later commit."
   }
 }

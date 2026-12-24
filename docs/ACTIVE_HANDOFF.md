@@ -1,3 +1,72 @@
+# Agent instruction and behavioral reliability audit — 2026-12-24
+
+**PR #325:** https://github.com/rjmjr69/Nous/pull/325  
+**Branch:** `docs/nous-master-directive-20261224`  
+**Audit record:** `docs/agent-cycles/2026-12-24-agent-instruction-audit.md`  
+**Scope:** Documentation/governance only; no Android source, APK, Build380 installation, signing, secrets, repository settings or release state changed.
+
+## Milestone
+
+The existing agent governance was audited for instruction conflicts, stale state, underthinking, overthinking, false progress, retry gaming, unbounded delegation and completion behavior. Corrective changes were committed on this branch.
+
+## Meaning
+
+The rules now emphasize verified outcomes rather than activity metrics, use live GitHub handoff/ledger/queue state rather than frozen branch snapshots, and explicitly balance sufficient investigation with timely implementation and stopping when the finite definition of done is proven.
+
+## Achievement
+
+- Added Section 20 to `docs/NOUS_MASTER_DIRECTIVE.md`.
+- Removed the stale 2026-12-23 execution snapshots from `AGENTS.md` and `docs/CHATGPT_PROJECT_INSTRUCTIONS.md`.
+- Removed commit-frequency incentives from the shared external-agent policy.
+- Added anti-gaming, bounded recovery, controlled delegation and stop-when-complete safeguards.
+- Removed a duplicate mandatory read from the continuity startup sequence.
+- Updated the state ledger required-read list and recorded the audit.
+- Created the full audit record with findings, risks, corrections and limitations.
+
+## Next
+
+1. Inspect exact final PR head and changed-file diff.
+2. Verify Docs Hygiene and Agent Continuity workflows on that exact SHA.
+3. Obtain independent review.
+4. Reconcile/integrate in dependency order: PR #210 → PR #320 → PR #325, subject to all required gates and owner approval.
+5. Verify the resulting rules on main before claiming they are active for new repository sessions.
+
+**Validation snapshot:** Docs hygiene run `51547193092` and Agent Continuity run `51547193081` both passed on exact head `3642e94bdd25b7f11e6146d8f613bf83d3cd9479`. Any subsequent branch commit requires fresh exact-head checks. PR #325 remains a draft, open and unmerged; independent review and parent-chain integration are still pending.
+
+---
+
+# NOUS master directive governance checkpoint — 2026-12-24 (Section 18 exact wording added)
+
+**PR #325:** [docs(governance): establish NOUS master directive and enforcement](https://github.com/rjmjr69/Nous/pull/325)  
+**Branch:** `docs/nous-master-directive-20261224`  
+**Latest governance implementation SHA:** `a932773c40a0052003363638fffd5d5aa33f6d7b` (subsequent state/handoff commits are recorded in the branch history).  
+**Stacked parent:** PR #320, branch `docs/external-agent-fleet-20261223`, base PR #210. #325 targets the #320 branch and is not yet on main.
+
+## Milestone
+The canonical `docs/NOUS_MASTER_DIRECTIVE.md` has been created. Repository agents, ChatGPT project instructions, agent continuity and cross-chat recovery now explicitly require it. The directive is scoped exclusively to Project NOUS; other projects may reuse its structure or selected principles only deliberately.
+
+## Owner communication requirement
+Mandatory milestone reporting is governed by `docs/NOUS_MASTER_DIRECTIVE.md`, Section 18 (complete A–F requirements). Reporting never pauses authorized work or waits for owner acknowledgment; material failures are reported promptly.
+
+## Files changed
+- `docs/NOUS_MASTER_DIRECTIVE.md`
+- `AGENTS.md`
+- `docs/CHATGPT_PROJECT_INSTRUCTIONS.md`
+- `docs/AGENT_CONTINUITY_PROTOCOL.md`
+- `docs/CONTINUITY_RECOVERY_PROTOCOL.md`
+- `docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md`
+- `docs/agent-cycles/2026-12-24-nous-master-directive.md`
+
+## Validation and next action
+**Status:** Implemented on branch; GitHub currently reports the PR mergeable. No exact-head workflow runs were returned for the current SHA, so docs hygiene/continuity remain unverified. No merge or mainline activation is claimed.  
+1. Obtain exact-head docs hygiene and continuity checks through the parent integration path; no runs were observed for the current stacked PR head.
+2. Obtain required review and integrate in parent order only after PR #320's ancestry and status are reconciled.
+3. After integration, verify the directive and all enforcement references on the default branch.
+
+**Safety:** Documentation/governance only. Android source, Build380, signing, secrets, repository settings and release state are untouched.
+
+---
+
 # Current engineering checkpoint — 2026-12-23 21:31:10 -05:00 (2026-12-24T02:31:10Z)
 
 ## Integration parent
