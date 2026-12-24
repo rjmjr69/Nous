@@ -5215,6 +5215,7 @@ private fun NousApp(
                 } else {
                     null
                 }
+                // Message bodies are never auto-attached to remote context. Explicit SMS reads stay local.
                 val deviceContextText = if (latestUserQuery.isNotBlank() && !guestMode) {
                     val baseCtx = DeviceCapabilities.buildDeviceContextMessage(
                         context = context,
@@ -5272,6 +5273,7 @@ private fun NousApp(
                 } else {
                     null
                 }
+                // Exclude persisted local SMS command results from every later remote provider turn.
                 val baseHistory = RemoteHistoryPrivacyPolicy.filterForRemoteModel(
                     messages.filterNot { it.id == streamMsgId }.takeLast(16)
                 )
