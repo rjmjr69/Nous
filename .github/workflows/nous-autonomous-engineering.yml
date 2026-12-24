@@ -96,9 +96,11 @@ jobs:
             You have workspace file tools only. Do not run shell commands, use git, use gh, access the network,
             or attempt to publish changes. Do not modify .github/, ci/, scripts/, Gradle wrapper/bootstrap files,
             repository secrets, security policy, project instructions, or this worker workflow. Do not change signing.
-            Make the smallest coherent source/test/doc change and update docs/agent-state.json and the top of
-            docs/ACTIVE_HANDOFF.md with UTC time, the exact SHA in recovery-snapshot/base-sha.txt, changed files, test plan (clearly marked NOT RUN),
-            blockers and one next action. Do not claim tests passed. Keep changes within AetherAI/app/src/**, AetherAI/app/build.gradle.kts,
+            Only when implementing a safe code task, make the smallest coherent source/test/doc change and update
+            docs/agent-state.json plus the top of docs/ACTIVE_HANDOFF.md with UTC time, the exact SHA in
+            recovery-snapshot/base-sha.txt, changed files, test plan (clearly marked NOT RUN), blockers and one next action.
+            If no safe non-overlapping task exists, do not change repository files or the handoff/ledger; write the forensic report only.
+            Do not claim tests passed. Keep changes within AetherAI/app/src/**, AetherAI/app/build.gradle.kts,
             AetherAI/BUILD*_CHANGELOG.md, AetherAI/README.md, docs/ACTIVE_HANDOFF.md,
             docs/agent-state.json, docs/ROADMAP.md, docs/agent-cycles/**, or README.md.
             Do not change AGENTS.md or any directive/policy document.
