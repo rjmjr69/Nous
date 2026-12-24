@@ -1,3 +1,11 @@
+# Final policy-ledger checkpoint — 2026-12-24T01:52:39.450Z
+
+PR #319 is the canonical shared-agent policy PR, based on current main `8e5f8c990de392563c1bb99f6de516f4b7915c40`. Its Docs hygiene `51486043415` and Agent Continuity `51486043391` passed on prior head `4d8e1e1233c43092ab9b05a498ff324905d4eb61`. The queue/state/handoff received a later checkpoint update after those runs; exact-head validation for the latest branch tip is pending. Do not reuse the prior passes as exact-head evidence.
+
+Current code PRs remain: #316 (FreeAI), #317 (SMS recipient fallback), #318 (Pollinations vault persistence). Gemini's #306 parser task remains assigned but no new claim/commit is observed.
+
+---
+
 # Current canonical assignments — 2026-12-24T01:52:17.796Z
 
 **Shared policy:** PR #319 (`docs/shared-external-agent-engineering-final-20261224`, head `4d8e1e1233c43092ab9b05a498ff324905d4eb61`) is the clean canonical policy branch from current main. Docs hygiene `51486043415` and Agent Continuity `51486043391` passed. PR #314 is closed/superseded and must not be merged.
