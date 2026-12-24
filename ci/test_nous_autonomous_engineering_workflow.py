@@ -98,6 +98,10 @@ class AutonomousEngineeringWorkflowTests(unittest.TestCase):
             "PARALLEL-PROGRESS RULE",
             "immediately select the next highest-priority eligible task",
             "candidates were skipped",
+            "AUTONOMOUS PR BACKPRESSURE RULE",
+            'head branch begins with "agents/gemini-cycle-"',
+            "If three or more are already open",
+            "falls below three",
         ):
             self.assertIn(phrase, SOURCE)
 
