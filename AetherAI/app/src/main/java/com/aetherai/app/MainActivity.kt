@@ -5220,28 +5220,10 @@ private fun NousApp(
                         userPrompt = if (recentLocationContextNeeded) "$latestUserQuery location" else latestUserQuery,
                         preFetchedLocation = liveSnapshot
                     )
-                    val qLower = latestUserQuery.lowercase()
-                    val wantsTexts = listOf("text", "sms", "message", "inbox", "reply to").any { qLower.contains(it) }
-                    val textCtx = if (wantsTexts) {
-                        buildString {
-                            val alerts = TextNotificationListenerService.recentAlerts(6)
-                            if (alerts.isNotEmpty()) {
-                                appendLine("Live Text Notifications:")
-                                alerts.forEach { appendLine("- ${'$'}{it.sender}: ${'$'}{it.message}") }
-                            }
-                            if (DeviceCapabilities.hasReadSmsPermission(context)) {
-                                val inbox = DeviceCapabilities.readSmsInbox(context, limit = 6)
-                                if (inbox.isNotEmpty()) {
-                                    appendLine("Device SMS Inbox:")
-                                    inbox.forEach { appendLine("- ${'$'}{it.address}: ${'$'}{it.body}") }
-                                }
-                            }
-                        }.trim().takeIf { it.isNotBlank() }
-                    } else null
+                    // SMS and notification bodies are never auto-collected into generic device context.
                     listOfNotNull(
                         baseCtx,
-                        reverseGeoPlace?.takeIf { !it.isNullOrBlank() && baseCtx != null }?.let { "Verified Reverse-Geocoded Address: $it" },
-                        textCtx
+                        reverseGeoPlace?.takeIf { !it.isNullOrBlank() && baseCtx != null }?.let { "Verified Reverse-Geocoded Address: $it" }
                     ).joinToString("\n").takeIf { it.isNotBlank() }
                 } else {
                     null
