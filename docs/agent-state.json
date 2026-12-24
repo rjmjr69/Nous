@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T21:00:00Z",
+  "updated_at_utc": "2026-12-24T21:05:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -998,7 +998,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Run exact-head Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity after all A2A journal, coordinator, workspace and restore rollback changes. Review all resulting findings. Preserve parent #316/#318/#332 and Build380; do not merge to main until independent review, owner device acceptance and artifact/signing/rollback gates are satisfied.",
+  "next_action": "Run exact-head Full/Lite and process-death/no-replay on the final synchronized A2A branch. Review any failures, then obtain fresh independent review. Keep release F1/F2/F3 unresolved, preserve parent #316/#318/#332, and protect Build380.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -4163,13 +4163,14 @@
     "journal_lock_commit": "7348d7a244b6963d0e502dea892c92cce6c56b0d",
     "tests_commit": "caff1c4468b2b1c3f97ae0b6c5336ef72f540ba3",
     "coordinator_commit": "e393cf5430aed505031ee04b8d784208f45a51c8",
-    "validation": "Pending exact-head Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity.",
+    "validation": "Pending exact-head Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity after final sync.",
     "remaining": [
       "independent review",
       "exact-head validation"
     ],
     "workspace_commit": "9399f58d48322dc31d9697025807aa3e1ef9e680",
     "restore_snapshot_commit": "fdd5f0ec940d800c3a49c323e80d5aad6b445efb",
-    "restore_ui_commit": "c46aa2f8bfdf7349d6d49e2efd2ac97b8f998567"
+    "restore_ui_commit": "c46aa2f8bfdf7349d6d49e2efd2ac97b8f998567",
+    "recovery_guard_tests_commit": "e48cf15dc37978cb4a5c3cec63f63fdc1d47d150"
   }
 }
