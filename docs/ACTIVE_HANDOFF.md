@@ -1,3 +1,9 @@
+# Live checkpoint — 2026-12-24 recovery guard regression tests
+
+Concurrent recovery callers are tested to wait for durable completion; failed recovery remains retryable. Test commit: `e48cf15dc37978cb4a5c3cec63f63fdc1d47d150`. Exact-head CI pending.
+
+---
+
 # Live checkpoint — 2026-12-24 A2A UI and restore safety follow-up
 
 Task-action consent is keyed to local journal entry plus paired agent identity; journal-load errors are no longer displayed as empty history; restore rollback now includes routingMode. Code commits: `9399f58d48322dc31d9697025807aa3e1ef9e680`, `fdd5f0ec940d800c3a49c323e80d5aad6b445efb`, `c46aa2f8bfdf7349d6d49e2efd2ac97b8f998567`. Validation pending exact-head CI.
