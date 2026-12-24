@@ -1,3 +1,33 @@
+# External coding-agent fleet and live NOUS checkpoint — 2026-12-23 20:59:01 -05:00 (2026-12-24T01:59:01Z)
+
+**Main:** `8e5f8c990de392563c1bb99f6de516f4b7915c40`.  
+**Canonical coordination PR:** #319, branch `docs/shared-external-agent-engineering-final-20261224`; this checkpoint follows parent `c344c59701a5e7d49daf56f1d2ed7bea5a76670c`. Exact-head Docs hygiene and Agent Continuity must be rechecked after this commit.  
+**Research report:** [EXTERNAL_CODING_AGENT_FLEET_RESEARCH_2026-12-23.md](EXTERNAL_CODING_AGENT_FLEET_RESEARCH_2026-12-23.md).
+
+## Gemini activity — precise correction
+
+- **Gemini has not been observed doing the assigned code work.** PR #306 remains at `6be344973010ea078d5271c906612eaff288ccfb`; latest 12 commits are by `rjmjr69`, with no Gemini claim/commit.
+- PR #306 Android CI `51476987569` FAILED on `WebSearchHelper.kt:555`: unresolved `MAX_HTML_INPUT_CHARS`. Docs `51476987628` and Continuity `51476987566` passed. The parser task remains assigned but not started.
+- PR #312's worker workflow validation passed (Android `51480869492`, Docs `51480869471`, Continuity `51480869484`), but these are PR validation runs, not Gemini executions. The worker YAML is absent from main, so no unattended worker cycle has occurred. PR #312 is Draft and 60 ahead / 4 behind main.
+- PR #313's publisher guard has Docs hygiene `51482934737` SUCCESS only; exact-head Android tests and independent review are not observed.
+- The Google API secret presence and billing state remain unverified; no secret values were read.
+
+## GPT-6 application implementation
+
+- #316 FreeAI attempt isolation: Android `51484740193` IN PROGRESS; process-death `51484740197`, Docs `51484740268`, Continuity `51484740208` SUCCESS.
+- #317 SMS valid-recipient fallback: Android `51485047985` IN PROGRESS; Docs `51485047969`, Continuity `51485047938` SUCCESS.
+- #318 Pollinations encrypted-vault persistence: head `b328692b6f2d2af43ebea2a6f6f175cc91180b32`; Android `51486185254` and process-death `51486185257` IN PROGRESS; Docs `51486185290`, Continuity `51486185276` SUCCESS.
+
+## Integration gates
+
+PR #210 is four commits behind main and has 23/23 unresolved review threads with no APPROVED review. Reconcile the four documented cleanup commits, triage the review threads and rerun exact-head validation before integrating children. No merges or release/device changes are made in this checkpoint.
+
+## Agent fleet / Project V2
+
+The recommended free-first additional coder is Gemini CLI via interactive Google OAuth in Cloud Shell (50 hours/week, 5 GB persistent home). GitHub Project V2 board design and phone steps are in the research report; project creation remains an owner UI action because the connected GitHub tools do not expose the Project V2 creation mutation.
+
+---
+
 # CI milestone checkpoint — 2026-12-24T01:53:47.532Z
 
 - **PR #316:** Process-death `51484740197` SUCCESS; Docs `51484740268` SUCCESS; Continuity `51484740208` SUCCESS; Android Full/Lite `51484740193` still IN PROGRESS.

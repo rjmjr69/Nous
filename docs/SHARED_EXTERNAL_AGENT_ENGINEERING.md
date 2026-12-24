@@ -77,3 +77,18 @@ These priorities are not a rigid serial queue. Parallelize independent fixes and
 A prior assistant response incorrectly described the shared GPT-6/Gemini engineering arrangement as a potential in-app NOUS feature. That interpretation was wrong. The owner's direction is exclusively about external AI agents collaborating to develop the NOUS Android project. Do not add runtime agent coordination, agent dashboards, GPT/Gemini orchestration, or related product features on the basis of that misunderstanding.
 
 No NOUS Android application source change was made as a result of that mistaken interpretation. PR #313 is a separate CI publisher security hardening change; it is not an in-app agent-management feature.
+
+
+## 9. Research-first, no-reinvent engineering
+
+Before introducing a library, runtime, provider, protocol, workflow, agent framework, or architectural pattern, each agent MUST perform a proportionate prior-art investigation. At minimum:
+- inspect official documentation and upstream repositories/release notes for the current supported version;
+- search existing NOUS code, tests, dependency declarations, PRs, issues, handoffs and prior research before proposing new implementation;
+- search relevant upstream GitHub issues/discussions and community forums for known defects, compatibility limits, migrations and security pitfalls;
+- verify licensing, Android/API compatibility, maintenance activity, free-tier limits, quotas, data handling, and operational cost;
+- compare at least one established alternative when the choice materially affects architecture;
+- record source links, observed date, conclusion, rejected alternatives and remaining uncertainty in a research note or PR.
+
+Official vendor documentation is authoritative for product eligibility, security guarantees, supported versions and quotas. GitHub issues, discussions and forums are valuable for practical failure reports but are not proof of correctness. Never copy an unverified forum workaround into production. Do not recreate a capability already present in NOUS or a maintained upstream library without documenting why reuse is unsuitable.
+
+Research must support implementation, not replace it. Once sufficient evidence exists, make the bounded code change, add regression tests, run exact-head CI, and record results. If waiting on CI or an external agent, select another independent implementation task.

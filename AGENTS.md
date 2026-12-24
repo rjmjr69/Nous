@@ -19,3 +19,5 @@ This file applies to every human and AI agent, coding agent, reviewer and automa
 15. **Never wait idle on in-flight work.** Launch long-running CI/review/artifact operations, switch to independent research, code review, tests, repairs or documentation, then revisit the operation after meaningful progress. Follow Section 11 of the continuity protocol; do not let a status report or one blocked lane end the work session.
 
 **No false progress:** use VERIFIED / IN PROGRESS / BLOCKED / UNVERIFIED / FAILED / MERGED / DEVICE ACCEPTED precisely. If you cannot prove it, mark it UNVERIFIED.
+
+16. **Research before reinventing:** inspect current official documentation, upstream repositories/release notes, existing NOUS source/tests/PRs, relevant GitHub issues/discussions and community forums before adding a dependency or designing a new mechanism. Verify license, maintenance, compatibility, security, quotas and free-tier limits; record source links and why reuse is or is not suitable. Forums are evidence of operator experience, not authoritative specifications.

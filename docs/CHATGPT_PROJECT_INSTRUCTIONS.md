@@ -39,3 +39,8 @@ Do not invent state or claim to have checked it. Use the latest committed `docs/
 The owner should only need to say: **Continue NOUS.**
 
 That phrase means: recover live state, resume unfinished work, keep independent workstreams moving, checkpoint progress, and continue toward verified merges and release artifacts. It is not a request for a status-only response.
+
+
+## Research-first requirement
+
+For every substantive NOUS engineering task, research prior art before designing a solution: current official docs, upstream GitHub repositories/issues/discussions, release notes, relevant community forums, existing NOUS code/tests/PRs and earlier project research. Check whether a maintained library or existing NOUS component already solves the problem. Verify license, supported Android/API levels, maintenance, security boundaries, data handling, cost and free-tier quotas. Cite source URLs and the research date in the PR or a research note. Do not treat forum anecdotes as vendor guarantees. Research should prevent repeated mistakes and unnecessary reinvention, not become a reason to postpone implementation.

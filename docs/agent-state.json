@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T01:53:47.532Z",
+  "updated_at_utc": "2026-12-24T01:59:01Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1772,7 +1772,7 @@
     "summary": "## 2026-12-17 AppFunctions privilege probe correction  Commits `0ca66165f2e3d21c8a40882e0731cabe19990adb` and `e59cea9474ba76c61533a14e022b8702a765fca4` correct the diagnostic so a held assistant role plus `EXECUTE_APP_FUNCTIONS_SYSTEM` is not falsely reported as lacking cross-app invocation privilege. Runtime availability is based on `AppFunctionManager.getInstance(appContext)` rather than AndroidX class presence alone; system privilege still does not bypass NOUS host-adapter or owner-authorization gates. Exact-head Android and process-death checks are pending; Docs and continuity passed.",
     "exact_head_validation": "pending"
   },
-  "latest_observed_main_sha": "7620309b892801d5dce76bdd8e264dc3afe0a248",
+  "latest_observed_main_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
   "handset_compatibility_research": {
     "document": "docs/HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md",
     "decision": "Lite is the lean model-independent default; Full is optional enhanced local-inference edition with separately downloaded models; no large model bundled.",
@@ -1844,18 +1844,11 @@
     "next_action": "Validate docs/queue and live PR ownership; then allocate separate substantive application implementation scopes to GPT-6 and Gemini.",
     "active_gpt6_application_task": {
       "pr": 316,
-      "branch": "fix/freeai-auth-attempt-generation-build395-20261224",
       "head_sha": "798f9fb1d34950831a7cdf9d4e1c02c37df24a80",
       "base_pr": 210,
+      "base_sha": "b981df741be7a544c9dcabe3ad1aa1430961b79e",
       "status": "IN_PROGRESS_ANDROID_CI_PROCESS_DEATH_PASSED",
-      "scope": "FreeAI authorization attempt generation guard and regression tests",
-      "next_action": "Inspect Android CI; process-death, Docs and Continuity have passed.",
-      "evidence": [
-        "Android CI 51484740193 IN_PROGRESS",
-        "Process-death 51484740197 SUCCESS",
-        "Docs 51484740268 SUCCESS",
-        "Continuity 51484740208 SUCCESS"
-      ]
+      "next_action": "Inspect Android CI and repair failures."
     },
     "active_gemini_application_task": {
       "pr": 306,
@@ -1866,13 +1859,12 @@
       "next_action": "Implement and validate exact head; avoid MainActivity/provider and SMS fallback files assigned to GPT-6."
     },
     "additional_gpt6_application_task": {
-      "pr": 318,
-      "branch": "fix/pollinations-vault-readback-20261224",
-      "head_sha": "9dd154e5a87b3d3dea8d36a6b955b8f1f4521fd6",
-      "base_pr": 210,
-      "status": "IMPLEMENTED_CI_PENDING",
-      "scope": "Persist Pollinations credential through encrypted vault and require read-back before success.",
-      "next_action": "Inspect exact-head CI and independent review."
+      "pr": 317,
+      "head_sha": "9e9f6ba798a89083ea1cd881903f08b56f9192bb",
+      "base_pr": 310,
+      "base_sha": "822d63012384ce1ed88b5c4440c3013b564b37a1",
+      "status": "IN_PROGRESS_ANDROID_CI",
+      "next_action": "Inspect Android CI and repair failures."
     },
     "repository_correction": {
       "observed_main_head": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
@@ -1894,7 +1886,7 @@
       "note": "The two create_file calls for PR #318 support files omitted the branch argument; files were deleted from main immediately and recreated on fix/pollinations-vault-readback-20261224. The resulting add/delete commits remain in main history; associated CI/snapshot runs are not release evidence."
     },
     "validation_checkpoint": {
-      "observed_at_utc": "2026-12-24T01:52:17.796Z",
+      "observed_at_utc": "2026-12-24T01:59:01Z",
       "pr316": {
         "android_ci": "51484740193 IN_PROGRESS",
         "process_death": "51484740197 SUCCESS",
@@ -1909,16 +1901,16 @@
       },
       "pr318": {
         "head": "b328692b6f2d2af43ebea2a6f6f175cc91180b32",
-        "android_ci": "51486185254 PENDING",
-        "process_death": "51486185257 PENDING",
-        "docs": "51486185290 QUEUED",
-        "continuity": "51486185276 QUEUED"
+        "android_ci": "51486185254 IN_PROGRESS",
+        "process_death": "51486185257 IN_PROGRESS",
+        "docs": "51486185290 SUCCESS",
+        "continuity": "51486185276 SUCCESS"
       },
       "pr319": {
-        "last_validated_head": "a5f4b4640ccc274c01ef75f6421871d794c03066",
+        "prior_validated_head": "a5f4b4640ccc274c01ef75f6421871d794c03066",
         "docs": "51486368935 SUCCESS",
         "continuity": "51486368931 SUCCESS",
-        "this_checkpoint_requires_revalidation": true
+        "new_research_checkpoint_requires_revalidation": true
       }
     },
     "policy_pr314": {
@@ -1931,7 +1923,9 @@
       "recorded_base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
       "current_main_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
       "behind_by": 4,
-      "required": "Reconcile four add/delete cleanup commits before mainline integration; rerun exact-head gates."
+      "unresolved_review_threads": 23,
+      "approved_reviews": 0,
+      "required": "Reconcile four cleanup commits, triage 23 unresolved review threads and rerun exact-head checks before integration."
     },
     "policy_pr314_superseded": {
       "pr": 314,
@@ -1964,18 +1958,55 @@
     },
     "additional_gpt6_pollinations_task": {
       "pr": 318,
-      "branch": "fix/pollinations-vault-readback-20261224",
       "head_sha": "b328692b6f2d2af43ebea2a6f6f175cc91180b32",
       "base_pr": 210,
-      "status": "IN_PROGRESS_EXACT_HEAD_VALIDATION",
-      "scope": "Preflight-load, merge, persist and verify Pollinations encrypted credential read-back.",
-      "next_action": "Inspect new-head Android, process-death, Docs and Continuity runs.",
-      "evidence": [
-        "Android CI 51486185254 IN_PROGRESS",
-        "Process-death 51486185257 IN_PROGRESS",
-        "Docs 51486185290 SUCCESS",
-        "Continuity 51486185276 SUCCESS"
-      ]
+      "base_sha": "b981df741be7a544c9dcabe3ad1aa1430961b79e",
+      "status": "IN_PROGRESS_ANDROID_CI_AND_PROCESS_DEATH",
+      "next_action": "Inspect Android CI and process-death exact-head runs."
+    },
+    "agent_fleet_research": {
+      "report": "docs/EXTERNAL_CODING_AGENT_FLEET_RESEARCH_2026-12-23.md",
+      "observed_local": "2026-12-23 20:59:01 -05:00",
+      "observed_utc": "2026-12-24T01:59:01Z",
+      "result": "Gemini CLI is the strongest free additional coder. Copilot cloud agent is paid-plan only. OpenHands and mini-SWE-agent are open-source harnesses but require compute/model access. Jules is winding down.",
+      "project_v2_status": "OWNER_UI_CREATION_PENDING"
+    },
+    "gemini_live_status": {
+      "parser_pr": 306,
+      "branch": "androidharness-evaluation",
+      "head_sha": "6be344973010ea078d5271c906612eaff288ccfb",
+      "status": "ASSIGNED_NOT_STARTED_NO_GEMINI_COMMIT_OBSERVED",
+      "evidence": {
+        "latest_12_commit_authors": "rjmjr69",
+        "android_ci_run": "51476987569 FAILED",
+        "compile_error": "WebSearchHelper.kt:555 unresolved reference MAX_HTML_INPUT_CHARS",
+        "docs_hygiene": "51476987628 SUCCESS",
+        "continuity": "51476987566 SUCCESS"
+      },
+      "next_action": "Use Google Cloud Shell interactive OAuth pilot to run Gemini CLI against bounded parser assignment."
+    },
+    "worker_pr312": {
+      "head_sha": "bd4b8753257fb914644617264e3f02c78c9b3d4b",
+      "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+      "ahead_of_main": 60,
+      "behind_main": 4,
+      "state": "CI_PASSED_NOT_ENABLED_ON_MAIN_NO_GEMINI_CYCLE_OBSERVED",
+      "checks": {
+        "android": "51480869492 SUCCESS",
+        "docs": "51480869471 SUCCESS",
+        "continuity": "51480869484 SUCCESS"
+      },
+      "main_workflow_path": "NOT_PRESENT",
+      "gemini_api_secret_presence": "UNVERIFIED",
+      "google_billing_state": "UNVERIFIED",
+      "next_action": "Reconcile current main, obtain independent security review, confirm billing disabled and owner-approved enablement."
+    },
+    "publisher_pr313": {
+      "head_sha": "9bc01556cd2586dabf539f3c4e333399f1efe1c5",
+      "state": "DRAFT_PUBLISHER_GUARD_DOCS_ONLY_CI",
+      "docs_hygiene": "51482934737 SUCCESS",
+      "android_ci": "NOT_OBSERVED",
+      "independent_review": "NOT_OBSERVED"
     }
   }
 }
