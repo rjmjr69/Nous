@@ -9,17 +9,16 @@ The recovery snapshot and development manager provide a durable, read-only view 
 The manager reads the changed file paths for each open pull request and selects required validation gates by scope. It then checks only workflow runs whose `head_sha` exactly matches the current pull request head.
 
 Every pull request requires:
-- **Docs hygiene**
-- **NOUS Agent Continuity Gate**
+- **Docs hygiene** (runs on every PR).
 
-Pull requests that change Android application source or Android/Gradle build configuration additionally require:
-- **NOUS Android CI — committed source** (Full/Lite tests, lint, APK assembly and committed-source checks)
+Additional gates follow the exact branch and path filters in their workflow files:
+- **NOUS Agent Continuity Gate** only for PRs targeting `main` with paths matching `.github/workflows/agent-continuity.yml` (docs, continuity state, selected repository governance and workflow files).
+- **NOUS Android CI — committed source** only for PRs targeting `main` with paths matching `.github/workflows/build.yml` (`AetherAI/**`, `ci/**`, and the build workflow).
+- **NOUS Android agent process-death recovery test** only for PRs targeting `main` with paths matching `.github/workflows/agent-process-death.yml` (agent/lifecycle/permission persistence, MainActivity/manifest, SecureKeyVault, debug harness, Gradle wrapper and process-death scripts).
+- **NOUS Agent Recovery Snapshot** for any PR base branch when changed paths match its explicit filter (`ci/nous_development_manager.py`, its tests, snapshot scripts/tests or its workflow).
 
-The process-death workflow is a narrower, path-scoped gate. Require **NOUS Android agent process-death recovery test** only when both conditions hold:
-- The PR targets `main` (the workflow's pull_request base-branch filter).
-- At least one changed path matches the `pull_request.paths` filter in `.github/workflows/agent-process-death.yml` (agent/lifecycle/permission persistence, MainActivity/manifest, SecureKeyVault, debug harness, Gradle wrapper or process-death scripts).
+Stacked PRs targeting another PR branch cannot trigger workflows whose `pull_request.branches` filter is `main`. Do not mark those child PRs as missing a main-only gate. Defer the gate to the eventual main-targeting parent after the child is integrated. Exact-head workflow runs that happen to exist on a stacked child are useful evidence, but do not change the configured required-check policy.
 
-Stacked PRs targeting another PR branch do not run this main-targeted workflow. Defer process-death validation to the eventual main-targeting parent after the child is integrated. Do not mark the child missing a workflow that cannot trigger for its base branch. The path list in the manager code must remain aligned with the workflow filter.
 
 A required gate is counted as passed only when a workflow run with the expected exact workflow name is completed with conclusion `success` and its `head_sha` equals the current PR head. Missing, queued, in-progress, waiting, skipped, cancelled, timed-out, action-required, and failed checks are not passes. The report distinguishes missing, pending, failed, and passed gates.
 
@@ -44,11 +43,12 @@ The PR `updated_at` value is only an inactivity proxy. It does not prove that no
 ## Verification coverage
 
 The manager's unit tests cover:
-- Documentation-only changes where Docs Hygiene passes but Agent Continuity is missing.
-- Android changes where Android CI is missing despite other checks passing.
-- Main-targeting lifecycle-critical Android changes where process-death validation is absent.
-- Stacked Android child PRs where the process-death workflow is not eligible because the base branch is not main.
-- Android source changes outside the process-death workflow's path filter.
+- Every PR where Docs Hygiene passes but a main-only Continuity gate is ineligible because the base branch is not main.
+- Main-targeting docs/governance paths where Continuity is required.
+- Main-targeting Android paths where Android CI is required.
+- Main-targeting lifecycle-critical paths where process-death validation is required.
+- Stacked Android child PRs where main-only gates are deferred to the parent.
+- Manager/snapshot files where Recovery Snapshot is required on any PR base.
 - Current-head review decisions, failed runs, stale PR signals, and review pagination limits.
 
 ## Safety boundary
