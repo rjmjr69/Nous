@@ -1,7 +1,7 @@
 # Free external agent fleet and compute options — 2026-12-24
 
 **Purpose:** identify legitimate, no-subscription coding agents and execution hosts that can contribute to Project NOUS without requiring the owner to operate a desktop IDE or purchase API credits.
-**Recommendation:** use a layered fleet: Kilo CLI Auto Free and Gemini CLI as independent model-backed coding agents; GitHub Actions public runners for disposable automated work; Oracle Cloud Always Free as an optional persistent host; OpenHands Agent Canvas as an optional self-hosted control surface.
+**Recommendation:** use a layered fleet: Kilo CLI Auto Free and OpenCode free models as independent coding agents; Google Antigravity CLI as an additional free-quota route; OpenHands Cloud for browser-hosted work; GitHub Actions public runners for disposable automated work; Google Cloud Shell for a low-friction interactive host; Oracle Cloud Always Free as an optional persistent host; OpenHands Agent Canvas as an optional self-hosted control surface.
 **Important:** no provider currently guarantees unlimited free model inference. Free software, free compute and free model tokens are different things. Free model rosters, quotas and terms change. Do not bypass quotas through duplicate accounts, IP rotation or other circumvention.
 
 ## Executive comparison
@@ -28,7 +28,7 @@ Official pages:
 Why it is attractive:
 - The agent CLI is free/open source.
 - Auto Free (`kilo-auto/free`) routes to currently available free models; no separate provider API key is required for that free tier.
-- The current official rate-limit documentation lists 200 Auto Free requests/hour/IP. Upstream providers can impose lower limits.
+- Kilo's current official free-model documentation does not promise a fixed request allowance; upstream models may rate-limit, and the available catalog changes.
 - CLI authentication supports a device-code flow on SSH/headless hosts.
 
 Setup on a Linux VM or workstation:
@@ -53,26 +53,28 @@ Privacy guard:
 - Use it on public repository source and sanitized task briefs only. Exclude .env files, credentials, signing keys, private owner data, private issue contents and unredacted logs.
 - Use a separate worktree/branch per task and require human review before integration.
 
-## Option 2 — Gemini CLI with the Google-account free tier
+## Option 2 — Google Antigravity CLI (free personal quota; use after reset if exhausted)
 
 Official pages:
-- Gemini CLI: https://github.com/google-gemini/gemini-cli
-- Install and docs: https://geminicli.com/
-- Quota and pricing: https://github.com/google-gemini/gemini-cli/blob/main/docs/resources/quota-and-pricing.md
-- Google Code Assist individual plan: https://developers.google.com/gemini-code-assist/docs/quotas
+- Antigravity CLI install: https://antigravity.google/docs/getting-started/?app=antigravity&tab=cli
+- Authentication: https://antigravity.google/docs/install/?tab=cli
+- Plans and quotas: https://antigravity.google/docs/plans/
+- CLI commands: https://antigravity.google/docs/cli/reference/
+- Google announcement that Gemini CLI individual free OAuth ended June 18, 2026: https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/
 
-The current official quota documentation lists up to 1,000 model requests per user per day for Google-account authentication through Gemini Code Assist for individuals. This is a request ceiling, not an unlimited token budget; per-minute throttles and service availability still apply. Do not confuse the free Google-account tier with paid Google AI Pro/Ultra or paid API billing.
+Google replaced the individual Gemini CLI OAuth path with Antigravity CLI. Personal Google accounts on the free plan receive a meaningful quota refreshed weekly; Google does not promise a fixed request count. The quota depends on available capacity and the work done by the agent. The user has already reached an Antigravity usage limit in a prior session, so this is a legitimate additional route after its quota resets—not the primary option for immediate work.
 
-Install:
+Install on Linux / Cloud Shell / Oracle VM:
 
 ```bash
-npm install -g @google/gemini-cli
-gemini
+curl -fsSL https://antigravity.google/cli/install.sh | bash
+agy --version
+agy login --no-browser
 ```
 
-Authenticate with the Google account flow shown by the CLI. On a remote/headless host, use the CLI's supported browser/device authentication path if offered by the current release; otherwise complete the first login in a browser-based Cloud Shell session. Then work only in a dedicated NOUS worktree.
+Open the printed authorization URL on the phone, sign in with a personal Google account, and paste the one-time code into the terminal. Then run `agy`, choose the free-plan model, and use `/usage` or `agy usage` to monitor quota. In `/config`, keep AI-credit overages OFF. Do not connect a Google Cloud billing project or enable purchased AI credits for this free-only project.
 
-Recommended first assignment: an isolated documentation/test task or a narrowly scoped parser fix, not a second agent editing MainActivity or another active high-conflict file.
+Important: Gemini CLI free individual Google-account OAuth requests stopped on June 18, 2026. The separate Gemini API-key free tier is still documented as up to 250 requests/user/day for Flash models only. The existing NOUS PR #312 uses this API-key route, not the retired individual OAuth route.
 
 ## Option 3 — OpenCode CLI with free OpenCode models
 
@@ -91,7 +93,7 @@ opencode --version
 opencode
 ```
 
-Use `/connect` and select the OpenCode provider/account flow offered by the current client, then `/models` and select a model explicitly marked free. Verify the selected model's current $0 pricing and data terms before sending source context. The free catalog changes, and some offers are limited-time. Do not assume a free model is unlimited or available in every region.
+Run `opencode auth login` or start `opencode` and use `/connect`; sign in to an OpenCode Console account. The OpenCode provider is absent while signed out. Then use `/models` and select a model explicitly marked free. Verify both input/output pricing and data terms before sending source context. The catalog changes, and some offers are limited-time. Do not assume a free model is unlimited or available in every region.
 
 OpenCode can also use local Ollama/LM Studio/vLLM endpoints, so the same agent can later switch to a locally hosted model if a suitable machine becomes available.
 
@@ -114,6 +116,42 @@ Recommended NOUS pattern:
 7. Use timeouts, concurrency groups, retry caps, path allowlists and artifact retention. Do not loop or poll endlessly.
 
 The public runner is free compute; it does not make model inference free by itself. Model provider quotas still apply.
+
+## Option 5 — Google Cloud Shell (easiest no-VPS host)
+
+Official pages:
+- Open Cloud Shell: https://shell.cloud.google.com/
+- How it works: https://docs.cloud.google.com/shell/docs/how-cloud-shell-works
+- Quotas and limits: https://docs.cloud.google.com/shell/docs/quotas-limits
+- Start and use it: https://docs.cloud.google.com/shell/docs/using-cloud-shell
+
+Cloud Shell is a free browser terminal for a Google Cloud account. It provides a temporary Debian-based VM, 5 GB of persistent home storage and a default weekly usage quota of 50 hours. The session VM is discarded after 40 minutes of inactivity and each session is capped at 12 hours. Non-interactive sessions are ended automatically after 40 minutes. It is therefore an excellent interactive development station, but not a 24/7 daemon.
+
+Phone-friendly setup:
+1. Open https://shell.cloud.google.com/ in the phone browser and sign in to the Google account.
+2. Tap **Activate Cloud Shell**.
+3. In the terminal, install Kilo:
+
+```bash
+npm install -g @kilocode/cli
+kilo --version
+kilo account login --device
+```
+
+4. Open the printed verification URL on the phone, enter the code, and complete the free Kilo account sign-in.
+5. Clone the public NOUS repository and start the agent:
+
+```bash
+git clone https://github.com/rjmjr69/Nous.git
+cd Nous
+kilo
+```
+
+6. Use `/models`, type `free`, and select a model labeled free. Set the small/background model to free as well. Start with a single bounded research or documentation task; do not give the agent repository secrets or merge authority.
+
+For Antigravity instead of Kilo, install `agy` with the official installer and use `agy login --no-browser`; its free quota is weekly and may already be exhausted. Cloud Shell itself is free, but the model provider's limits still apply.
+
+Cloud Shell is the easiest setup because it avoids a new VPS account, credit card verification and local PC installation. It is not a persistent 24/7 host.
 
 ## Option 5 — Oracle Cloud Always Free VM for persistent execution
 
@@ -140,6 +178,26 @@ Suggested provisioning:
 - Keep credentials in root-owned or service-user-owned secret files with mode 600; never put tokens in repo files or shell history.
 - Run Kilo/Gemini/OpenCode in isolated worktrees and keep GitHub write access scoped to a dedicated fine-grained credential or GitHub App.
 - Back up worktrees only after commits; do not treat VM storage as the sole copy.
+
+## Option 7 — OpenHands Cloud (hosted, browser-based coding agent)
+
+Official pages:
+- OpenHands Cloud: https://app.all-hands.dev/
+- Getting started: https://docs.openhands.dev/openhands/usage/cloud/openhands-cloud
+- Product overview: https://docs.openhands.dev/overview/introduction
+- Pricing / free single-user plan: https://www.openhands.dev/pricing
+- BYOK setup announcement: https://hub.openhands.dev/blog/bring-your-own-llm-is-now-available-to-all-openhands-cloud-users
+
+OpenHands Cloud is the hosted version of the open-source OpenHands agent. It provides hosted sandboxes and GitHub/GitLab/Bitbucket integration, so no VPS or local IDE is required. The free single-user BYOK tier has limits on daily and parallel conversations. It does not include unlimited free model inference: bring a legitimate free API key or use paid OpenHands provider credits (not recommended for NOUS).
+
+Phone-friendly setup:
+1. Open https://app.all-hands.dev/ and choose **Log in with GitHub**.
+2. Review the requested GitHub permissions and grant access only to the NOUS repository if the authorization screen offers repository selection.
+3. In the OpenHands settings, choose **Language Model (LLM)** and configure a supported provider.
+4. For a free model route, create a Gemini API key in Google AI Studio and confirm the project remains on the unpaid/free tier. Gemini API free-tier documentation currently lists up to 250 requests/user/day for Flash models only. Do not attach a billing account or enable paid usage.
+5. Give OpenHands one task from the NOUS work queue with bounded file scope, a separate branch/PR, and no merge permission. Review every diff and run exact-head GitHub CI.
+
+OpenHands Cloud is a strong low-effort browser option, but its conversation limits and the provider's API limits still apply. The agent can edit repository code, so keep GitHub permissions and secrets tightly scoped.
 
 ## Option 6 — OpenHands Agent Canvas as a self-hosted control surface
 
@@ -169,7 +227,7 @@ The repository already contains several agent-related PRs. These are useful buil
 
 ### Existing Gemini worker safety note
 
-PR #312's architecture is promising: Gemini receives a read-only GitHub token in a separate job; a trusted publisher job receives scoped write permissions only after checking the proposed patch, exact base SHA and path allowlist. However, the publisher path needs the symlink/non-regular-file hardening from #313. The worker uses a Gemini API key rather than Google-account OAuth, so a free-only setup requires the Google AI Studio free-tier key and a Google project with billing disabled. Never add a secret until the owner confirms the free-tier/billing state; do not assume the secret exists. The workflow is not live on main and no autonomous Gemini cycle should be claimed until an actual worker run produces a commit/PR.
+PR #312's architecture is promising: Gemini receives a read-only GitHub token in a separate job; a trusted publisher job receives scoped write permissions only after checking the proposed patch, exact base SHA and path allowlist. However, the publisher path needs the symlink/non-regular-file hardening from #313. The worker uses a Gemini API key rather than the retired individual Google-account OAuth path, so a free-only setup requires the Google AI Studio unpaid/free-tier key (currently documented at up to 250 requests/user/day for Flash models only) and a Google project with billing disabled. Never add a secret until the owner confirms the free-tier/billing state; do not assume the secret exists. The workflow is not live on main and no autonomous Gemini cycle should be claimed until an actual worker run produces a commit/PR.
 
 PR #324's five specialist profiles can help organize tasks once they are available to the chosen agent runtime. They do not provide model access, compute, or independent execution by themselves.
 
