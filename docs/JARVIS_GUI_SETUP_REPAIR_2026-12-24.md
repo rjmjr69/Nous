@@ -61,3 +61,9 @@ Resulting repair commit: `25898573e375b89d46c7b994feac9fc8e3e27914`.
 - `file_paths.xml` declares the matching `camera/` cache path.
 - The launcher still uses the existing FileProvider authority and grants; only the output directory is narrowed to an explicitly configured provider path.
 - Exact-head Android Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity validation must be rerun after this follow-up. This is not device acceptance.
+
+## Follow-up hardening — prompt dismissal and chat interruption (2026-12-24)
+
+- The proactive Gemini Nano first-run setup prompt now checks and writes the versioned `KeylessSetupPromptPolicy.FULL_SETUP_PROMPT_SEEN_KEY`, while also honoring the legacy dismissal key so existing owners are not prompted again after upgrade.
+- New Chat now calls `openChat(null)` directly. That path already serializes the switch, cancels and joins the active reply, saves the transcript, and then opens the new conversation. The previous callback called `interruptThinking()` first, which set the switching guard and caused the immediate `openChat(null)` call to return.
+- Exact-head Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity must be rerun after these changes. No device acceptance is claimed.
