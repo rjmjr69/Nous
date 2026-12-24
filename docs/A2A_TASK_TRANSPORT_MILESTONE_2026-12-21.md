@@ -41,3 +41,11 @@ Code commits:
 The journal now serializes complete public read/modify/write transactions with a process-wide lock shared across instances. Stored records no longer become unreadable solely because the wall clock moves backward; update/recovery timestamps are monotonic per entry. Recovery completion is published only after durable recovery succeeds, and concurrent callers wait for the first recovery attempt. Delegation captures checkpoint creation under NonCancellable and persists successful remote receipts under NonCancellable IO so cancellation cannot silently discard a known remote task identity. No automatic replay was added.
 
 Regression tests cover concurrent writers using two journal instances over the same SharedPreferences and an hour-scale wall-clock rollback. Exact-head Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity are pending after all follow-up changes. Additional review items (task-action consent binding, journal-load error presentation, restore routingMode rollback and independent review) remain open.
+
+## Follow-up UI/restore safety — 2026-12-24
+
+- Task-action consent is now remembered by the exact local journal entry plus paired agent card fingerprint/interface URL, not merely by a remote task ID. Switching agent or row invalidates the prior one-use consent.
+- Initial journal-load failure is now rendered as a storage/load error, not as “No remote tasks have been recorded.” The UI explicitly avoids implying that failed storage reads mean an empty journal.
+- Restore rollback snapshots now include `routingMode`; a failed restore restores it alongside `freeOnlyMode` and the other settings.
+- Code commits: A2A workspace `9399f58d48322dc31d9697025807aa3e1ef9e680`; restore snapshot `fdd5f0ec940d800c3a49c323e80d5aad6b445efb`; restore UI rollback `c46aa2f8bfdf7349d6d49e2efd2ac97b8f998567`.
+- Exact-head Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity are required after synchronization. No device acceptance is claimed.
