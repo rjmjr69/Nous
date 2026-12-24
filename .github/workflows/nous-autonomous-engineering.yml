@@ -115,7 +115,7 @@ jobs:
                   "run_shell_command(git)",
                   "run_shell_command(gh)",
                   "run_shell_command(python3)",
-                  "run_shell_command(./gradlew)"
+                  "run_shell_command(AetherAI/gradlew)"
                 ]
               }
             }
