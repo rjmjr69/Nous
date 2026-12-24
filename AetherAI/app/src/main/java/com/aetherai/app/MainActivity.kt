@@ -164,6 +164,7 @@ import com.aetherai.app.data.SmsActionRequest
 import com.aetherai.app.data.NousAdaptiveWindowLayoutPolicy
 import android.content.Context
 import android.content.SharedPreferences
+import com.aetherai.app.data.RemoteHistoryPrivacyPolicy
 import com.aetherai.app.data.PhoneCommandExecutor
 import com.aetherai.app.data.PhoneCommandOutcome
 import com.aetherai.app.data.NousTriggerEngine
@@ -5220,28 +5221,9 @@ private fun NousApp(
                         userPrompt = if (recentLocationContextNeeded) "$latestUserQuery location" else latestUserQuery,
                         preFetchedLocation = liveSnapshot
                     )
-                    val qLower = latestUserQuery.lowercase()
-                    val wantsTexts = listOf("text", "sms", "message", "inbox", "reply to").any { qLower.contains(it) }
-                    val textCtx = if (wantsTexts) {
-                        buildString {
-                            val alerts = TextNotificationListenerService.recentAlerts(6)
-                            if (alerts.isNotEmpty()) {
-                                appendLine("Live Text Notifications:")
-                                alerts.forEach { appendLine("- ${'$'}{it.sender}: ${'$'}{it.message}") }
-                            }
-                            if (DeviceCapabilities.hasReadSmsPermission(context)) {
-                                val inbox = DeviceCapabilities.readSmsInbox(context, limit = 6)
-                                if (inbox.isNotEmpty()) {
-                                    appendLine("Device SMS Inbox:")
-                                    inbox.forEach { appendLine("- ${'$'}{it.address}: ${'$'}{it.body}") }
-                                }
-                            }
-                        }.trim().takeIf { it.isNotBlank() }
-                    } else null
                     listOfNotNull(
                         baseCtx,
-                        reverseGeoPlace?.takeIf { !it.isNullOrBlank() && baseCtx != null }?.let { "Verified Reverse-Geocoded Address: $it" },
-                        textCtx
+                        reverseGeoPlace?.takeIf { !it.isNullOrBlank() && baseCtx != null }?.let { "Verified Reverse-Geocoded Address: $it" }
                     ).joinToString("\n").takeIf { it.isNotBlank() }
                 } else {
                     null
@@ -5290,7 +5272,9 @@ private fun NousApp(
                 } else {
                     null
                 }
-                val baseHistory = messages.filterNot { it.id == streamMsgId }.takeLast(16)
+                val baseHistory = RemoteHistoryPrivacyPolicy.filterForRemoteModel(
+                    messages.filterNot { it.id == streamMsgId }.takeLast(16)
+                )
                 val recentDocumentAttachments = baseHistory
                     .filter { it.fromUser }
                     .flatMap { it.images }
