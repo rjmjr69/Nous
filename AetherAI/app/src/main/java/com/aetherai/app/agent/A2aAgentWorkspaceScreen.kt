@@ -300,7 +300,7 @@ fun A2aAgentWorkspaceScreen(
                                         try {
                                             val receipt = onSubmit(agent, taskText.trim(), true)
                                             status = "Remote task ${receipt.remoteTask.taskId} · ${receipt.remoteTask.state}. Remote completion is not independently verified."
-                                            entries = withContext(Dispatchers.IO) { onListTasks() }
+                                            entries = withContext(Dispatchers.IO) { onListTasks() }.also { journalLoadFailed = false; journalLoadError = null }
                                         } catch (failure: CancellationException) {
                                             entries = withContext(NonCancellable + Dispatchers.IO) {
                                                 runCatching { onListTasks() }.getOrDefault(entries)
@@ -323,6 +323,7 @@ fun A2aAgentWorkspaceScreen(
                                 enabled = !busy,
                                 onClick = {
                                     scope.launch {
+                                        error = null
                                         busy = true
                                         try {
                                             val revoked = withContext(Dispatchers.IO) { onRevoke(agent) }
@@ -433,7 +434,7 @@ fun A2aAgentWorkspaceScreen(
                                                 busy = true
                                                 try {
                                                     onRefresh(agent, remoteId.orEmpty(), true)
-                                                    entries = withContext(Dispatchers.IO) { onListTasks() }
+                                                    entries = withContext(Dispatchers.IO) { onListTasks() }.also { journalLoadFailed = false; journalLoadError = null }
                                                     status = "Remote task status refreshed."
                                                 } catch (failure: CancellationException) {
                                                     entries = withContext(NonCancellable + Dispatchers.IO) {
@@ -456,7 +457,7 @@ fun A2aAgentWorkspaceScreen(
                                                 busy = true
                                                 try {
                                                     onCancel(agent, remoteId.orEmpty(), true)
-                                                    entries = withContext(Dispatchers.IO) { onListTasks() }
+                                                    entries = withContext(Dispatchers.IO) { onListTasks() }.also { journalLoadFailed = false; journalLoadError = null }
                                                     status = "Remote cancellation request sent."
                                                 } catch (failure: CancellationException) {
                                                     entries = withContext(NonCancellable + Dispatchers.IO) {
