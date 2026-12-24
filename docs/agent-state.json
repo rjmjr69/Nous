@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T16:52:00Z",
+  "updated_at_utc": "2026-12-24T16:55:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -223,7 +223,7 @@
     "Route-aware SMS privacy is not VERIFIED until on-device attempts retain local SMS history and remote attempts/fallback exclude it, with production-path tests.",
     "Owner/admin must verify branch protection and release/signing settings; integration cannot read/change them (403)."
   ],
-  "next_action": "Commit and push Task A record updates on docs/governance-records-773a4fd-20261224 and rerun Docs Hygiene and Agent Continuity on the exact resulting SHA; obtain independent review and owner authorization for #326 and #210; observe PR #313 Android CI 51628507159 and obtain independent security review of defafa47 before publisher enablement; keep Build380 protected and do not merge, change repository settings or enable autonomous workers.",
+  "next_action": "Validate the final Task A record SHA on draft PR #330 with Docs Hygiene and Agent Continuity; obtain independent review and owner authorization for #326 and #210; observe PR #313 Android CI 51628507159 and obtain independent security review of defafa47 before publisher enablement; keep Build380 protected and do not merge, change repository settings or enable autonomous workers.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -286,7 +286,8 @@
       "PR #326 head 773a4fd09814613e75431d682b28c022689c583e: Docs Hygiene 51626372752 SUCCESS (job 159574535110) and Agent Continuity 51626379734 SUCCESS (job 159574561480); earlier same-head 51622516832/51622516868 SUCCESS.",
       "Task A canonical record updates staged on dedicated branch docs/governance-records-773a4fd-20261224 from 773a4fd; exact resulting SHA requires fresh Docs/Continuity validation.",
       "PR #313 fast-forward push ba23a08bffae040046cc3cce0e09d32d1b673934 -> defafa47c18d6aaf6de22df85cbeef13e9b6c428; 17 local workflow-contract tests OK, 18 continuity unit tests OK, local YAML/hygiene/continuity checks OK.",
-      "PR #313 exact-head hosted runs on defafa47: Docs 51628493202/51628506770 SUCCESS, Continuity 51628506761 SUCCESS, Android CI 51628507159 IN_PROGRESS."
+      "PR #313 exact-head hosted runs on defafa47: Docs 51628493202/51628506770 SUCCESS, Continuity 51628506761 SUCCESS, Android CI 51628507159 IN_PROGRESS.",
+      "Task A record commit 5fb37b0047f1e349b0e3c7cbcc3934ab6e0057a7 (draft stacked PR #330) passed exact-head Docs Hygiene 51629004015 (job 159583366492) and Agent Continuity 51629003611 (job 159583362015)."
     ]
   },
   "mainline_validation": {
@@ -377,7 +378,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "Commit and push Task A record updates on docs/governance-records-773a4fd-20261224 and rerun Docs Hygiene and Agent Continuity on the exact resulting SHA; obtain independent review and owner authorization for #326 and #210; observe PR #313 Android CI 51628507159 and obtain independent security review of defafa47 before publisher enablement; keep Build380 protected and do not merge, change repository settings or enable autonomous workers.",
+  "next": "Validate the final Task A record SHA on draft PR #330 with Docs Hygiene and Agent Continuity; obtain independent review and owner authorization for #326 and #210; observe PR #313 Android CI 51628507159 and obtain independent security review of defafa47 before publisher enablement; keep Build380 protected and do not merge, change repository settings or enable autonomous workers.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -1427,6 +1428,36 @@
       "started_at": "2026-12-24T16:50:39Z",
       "last_checked_at": "2026-12-24T16:52:00Z",
       "next_action": "Observe exact-head Android CI 51628507159 to completion before claiming full PR #313 validation."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51629004015",
+      "branch": "docs/governance-records-773a4fd-20261224",
+      "head_sha": "5fb37b0047f1e349b0e3c7cbcc3934ab6e0057a7",
+      "workflow": "Docs hygiene",
+      "status": "success",
+      "conclusion": "success",
+      "job_ids": [
+        "159583366492"
+      ],
+      "started_at": "2026-12-24T16:53:47Z",
+      "last_checked_at": "2026-12-24T16:55:00Z",
+      "next_action": "Task A record commit 5fb37b passed exact-head Docs hygiene; rerun on final follow-up record SHA."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51629003611",
+      "branch": "docs/governance-records-773a4fd-20261224",
+      "head_sha": "5fb37b0047f1e349b0e3c7cbcc3934ab6e0057a7",
+      "workflow": "NOUS Agent Continuity Gate",
+      "status": "success",
+      "conclusion": "success",
+      "job_ids": [
+        "159583362015"
+      ],
+      "started_at": "2026-12-24T16:53:47Z",
+      "last_checked_at": "2026-12-24T16:55:00Z",
+      "next_action": "Task A record commit 5fb37b passed exact-head continuity; rerun on final follow-up record SHA."
     }
   ],
   "deferred_workstreams": [
@@ -1678,8 +1709,24 @@
         "docs/agent-state.json",
         "docs/engineering-work-queue.json"
       ],
-      "status": "RECORD_UPDATE_PENDING_EXACT_HEAD_DOCS_CONTINUITY_VALIDATION",
-      "next_action": "Commit and push the record-only updates, then rerun Docs Hygiene and Agent Continuity on the resulting exact SHA."
+      "status": "PR330_DRAFT_EXACT_HEAD_VALIDATION_PASSED_ON_5FB37B_FOLLOWUP_RECORD_UPDATE_PENDING_VALIDATION",
+      "next_action": "Rerun Docs Hygiene and Agent Continuity on the resulting follow-up record SHA; PR #330 remains draft pending independent review.",
+      "pr": 330,
+      "validated_commit": "5fb37b0047f1e349b0e3c7cbcc3934ab6e0057a7",
+      "validated_runs": {
+        "docs": {
+          "id": "51629004015",
+          "job": "159583366492",
+          "status": "success",
+          "completed_at_utc": "2026-12-24T16:54:18Z"
+        },
+        "continuity": {
+          "id": "51629003611",
+          "job": "159583362015",
+          "status": "success",
+          "completed_at_utc": "2026-12-24T16:54:01Z"
+        }
+      }
     },
     "task_b_pr313_evidence": {
       "branch": "security/gemini-publisher-filetype-guard-20261224",

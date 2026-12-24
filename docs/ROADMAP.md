@@ -2,7 +2,7 @@
 
 Main `8e5f8c990de392563c1bb99f6de516f4b7915c40`; PR #326 head `773a4fd09814613e75431d682b28c022689c583e` (`OPEN`, `MERGEABLE`, `BLOCKED`, `REVIEW_REQUIRED`, 0 submitted reviews, CodeRabbit `SKIPPED`). Exact-head Docs Hygiene `51626372752` (job `159574535110`) and Agent Continuity `51626379734` (job `159574561480`) both SUCCESS at 16:37 UTC; earlier same-head runs `51622516832` and `51622516868` also succeeded at 16:14 UTC. Master Directive remains branch-only until approved integration.
 
-Task A canonical record updates are prepared on dedicated child branch `docs/governance-records-773a4fd-20261224` and require fresh exact-head Docs/Continuity validation on the resulting SHA.
+Task A canonical record updates are on dedicated child branch `docs/governance-records-773a4fd-20261224` (draft stacked PR #330); commit `5fb37b0047f1e349b0e3c7cbcc3934ab6e0057a7` passed exact-head Docs Hygiene `51629004015` and Agent Continuity `51629003611`. This follow-up record update requires fresh exact-head Docs/Continuity validation on its resulting SHA.
 
 Task B PR #313 advanced by safe fast-forward to `defafa47c18d6aaf6de22df85cbeef13e9b6c428`: added executable Bash fixture tests for the shipped symlink/non-regular-file publisher guards (17 local workflow-contract tests OK, 18 continuity unit tests OK, YAML/py_compile/docs-hygiene/continuity local checks OK). Hosted exact-head Docs `51628493202`/`51628506770` and Continuity `51628506761` SUCCESS; Android CI `51628507159` IN_PROGRESS. PR #313 remains draft with no independent security review; worker remains disabled.
 

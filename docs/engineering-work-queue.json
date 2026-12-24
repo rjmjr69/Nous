@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T16:52:00Z",
+  "updated_at_utc": "2026-12-24T16:55:00Z",
   "repository": "rjmjr69/Nous",
   "purpose": "Canonical coordination ledger for external coding agents developing the NOUS Android project. GPT-6 and Gemini are co-developers; this is not an in-app NOUS feature.",
   "policy": "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
@@ -416,9 +416,10 @@
         "Clean branch from main 8e5f8c990de392563c1bb99f6de516f4b7915c40; PR #326 head 773a4fd09814613e75431d682b28c022689c583e.",
         "Exact-head Docs Hygiene 51626372752 SUCCESS (job 159574535110, 16:37:22Z-16:37:39Z); Agent Continuity 51626379734 SUCCESS (job 159574561480, 16:37:25Z-16:37:40Z); earlier same-head 51622516832/51622516868 SUCCESS at 16:14Z.",
         "PR #326 OPEN, MERGEABLE, BLOCKED, REVIEW_REQUIRED, 0 submitted reviews; CodeRabbit SKIPPED.",
-        "Task A canonical record updates staged on dedicated branch docs/governance-records-773a4fd-20261224 from 773a4fd; fresh exact-head Docs/Continuity validation required."
+        "Task A canonical record updates staged on dedicated branch docs/governance-records-773a4fd-20261224 from 773a4fd; fresh exact-head Docs/Continuity validation required.",
+        "Task A record commit 5fb37b0047f1e349b0e3c7cbcc3934ab6e0057a7 on draft stacked PR #330 passed exact-head Docs Hygiene 51629004015 (job 159583366492) and Agent Continuity 51629003611 (job 159583362015); follow-up record update requires a fresh exact-head run."
       ],
-      "next_action": "Rerun Docs Hygiene and Agent Continuity on the record-only Task A branch SHA; obtain independent human approval and owner authorization for #326 before any merge.",
+      "next_action": "Validate the final Task A record SHA on PR #330 with Docs Hygiene and Agent Continuity; obtain independent human approval and owner authorization for #326 before any merge.",
       "pr": 326,
       "head_sha": "773a4fd09814613e75431d682b28c022689c583e",
       "last_observed_at_utc": "2026-12-24T16:52:00Z",
@@ -1096,7 +1097,13 @@
     "task_a_record_branch": {
       "branch": "docs/governance-records-773a4fd-20261224",
       "parent_sha": "773a4fd09814613e75431d682b28c022689c583e",
-      "status": "RECORD_ONLY_PENDING_EXACT_HEAD_DOCS_CONTINUITY_VALIDATION"
+      "status": "PR330_DRAFT_5FB37B_EXACT_HEAD_PASSED_FOLLOWUP_UPDATE_PENDING_VALIDATION",
+      "validated_commit": "5fb37b0047f1e349b0e3c7cbcc3934ab6e0057a7",
+      "validated_runs": {
+        "docs": "51629004015 SUCCESS",
+        "continuity": "51629003611 SUCCESS"
+      },
+      "pr": 330
     },
     "pr313": {
       "head": "defafa47c18d6aaf6de22df85cbeef13e9b6c428",
