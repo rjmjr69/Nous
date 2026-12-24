@@ -764,7 +764,7 @@ class QuotaAwareRouter(
 
             try {
                 provider.streamReplyWithMetadata(
-                    history = history, apiKey = key, model = route.model, options = perCallOptions
+                    history = historyForProviderAttempt(history, provider.id), apiKey = key, model = route.model, options = perCallOptions
                 ).collect { chunk ->
                     val partial = chunk.text
                     chunk.metadata?.let { responseMetadata = mergeOpenRouterMetadata(responseMetadata, it) }
