@@ -30,3 +30,14 @@ Exact-head Full/Lite tests, lint, APK assembly, R8/size, SBOM/OSV, process-death
 ## Journal visibility and interface update
 
 The Signal Loom Work Center now shows active, owner-review/unknown-outcome, and completed remote-task counts read from `A2aRemoteTaskJournal`. MainActivity supplies those values only when the owner session is unlocked and guest mode is off. The Jarvis card uses the original Aether Sigil and a restrained gradient. The chat top-bar Aether Sigil uses the existing finite entrance animation; it is not an infinite idle animation and respects Android animator settings. This is a UI surface for journal visibility only: no remote task is yet dispatched from the chat tool loop.
+
+## Follow-up reliability repair — 2026-12-24
+
+Code commits:
+- Journal transaction/clock safety: `7348d7a244b6963d0e502dea892c92cce6c56b0d` plus monotonic per-entry timestamp follow-up `1fed022085b6d5c22a43215e740b891e0f53aee4`.
+- Cross-instance and clock-rollback regression tests: `caff1c4468b2b1c3f97ae0b6c5336ef72f540ba3`.
+- Cancellation-safe checkpoint/receipt persistence for submit, refresh and cancel: `e393cf5430aed505031ee04b8d784208f45a51c8`.
+
+The journal now serializes complete public read/modify/write transactions with a process-wide lock shared across instances. Stored records no longer become unreadable solely because the wall clock moves backward; update/recovery timestamps are monotonic per entry. Recovery completion is published only after durable recovery succeeds, and concurrent callers wait for the first recovery attempt. Delegation captures checkpoint creation under NonCancellable and persists successful remote receipts under NonCancellable IO so cancellation cannot silently discard a known remote task identity. No automatic replay was added.
+
+Regression tests cover concurrent writers using two journal instances over the same SharedPreferences and an hour-scale wall-clock rollback. Exact-head Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity are pending after all follow-up changes. Additional review items (task-action consent binding, journal-load error presentation, restore routingMode rollback and independent review) remain open.
