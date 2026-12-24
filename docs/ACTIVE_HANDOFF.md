@@ -1,3 +1,172 @@
+# Current engineering checkpoint — 2026-12-23 21:31:10 -05:00 (2026-12-24T02:31:10Z)
+
+## Integration parent
+PR #210 current head `21bc8767218881974f54a7e0cded1f83f88cdfd3`; base main `8e5f8c990de392563c1bb99f6de516f4b7915c40`; mergeable true. PR #321 owner-fallback policy tests were merged into this feature branch at `21bc876`. Exact-head Android CI `51492432039` and process-death `51492432020` are IN_PROGRESS; Docs `51492432062`, Continuity `51492432050`, release validation `51492431892` SUCCESS. All 23 review threads are resolved; no APPROVED review. Do not merge to main until owner approval.
+
+## GPT-6 application work
+- **PR #316 FreeAI auth attempt isolation:** head `248ae6b92b61c06977d8526e1d54b5d292765715`; Android `51492192301` and process-death `51492192481` IN_PROGRESS; Docs `51492192220` and Continuity `51492192457` SUCCESS. Engineering record date corrected to 2026-12-23. This fixes overlapping attempt races only; it does not prove the reported browser/device-auth page error is resolved.
+- **PR #317 SMS recipient fallback + Build396:** head `65ee39f4c9bb3e16374e7ca44bfecd7ff3aa4d54`; Build 396 / 1.10.342 / versionCode 396; changelog dated 2026-12-23; acceptance contract updated. Android CI `51492375430` IN_PROGRESS; Docs `51492375318` and Continuity `51492375289` SUCCESS. Prior head failed because the CI contract still hard-coded Build395; the current head updates that contract.
+- **PR #318 Pollinations vault persistence:** head `6b9d564cf403e9e123ae4c6c2c48023fc29ee15d`; Android `51492247136` and process-death `51492247084` IN_PROGRESS; Docs `51492247222` and Continuity `51492247363` SUCCESS. Engineering record date corrected to 2026-12-23.
+- **PR #310 SMS parent:** Build395 / 1.10.341 Full/Lite debug artifact passed run `51487764147`, process-death `51487764193`, Docs `51487764230`. Artifact `17728389570` is DEBUG_TEST_ONLY and releaseSigned=false; superseded by Build396 child #317. Merge order: #317 into #310 after exact-head checks, rerun #310 on the resulting Build396 head, then integrate #310 into #210.
+
+## Agent-fleet status
+- **Gemini:** PR #306 parser task is assigned but no Gemini-authored commit/run observed. Interactive Gemini CLI in Cloud Shell is the fastest way to activate it.
+- **Gemini background worker:** PR #312 remains open/unmerged and not enabled on main; no worker cycle observed. Secret availability is unverified.
+- **FreeAI MCP:** research-validated safe helper, not connected; owner must create a FreeAI token privately and configure Gemini CLI MCP. It can return diffs but cannot run tests or push.
+- **Copilot CLI:** optional if Copilot Free credits exist; owner must set $0 budget and Stop usage.
+- **GitHub Agentic Workflows work queue:** experimental; pilot not deployed; JSON ledger remains sole authority.
+- **Free.ai free-code CLI:** experimental/low-adoption, shell not sandboxed; defer.
+- **Project V2:** creation pending owner UI action.
+
+## Other agent-owned workstreams
+PR #283 owns A2A/connected-agent GUI changes and overlaps MainActivity/GeminiNanoProvider/agent workspace. PR #230 and #271–#273 contain older GUI/composer and route-control work; PR #280 is a broad Build395 integration branch. Do not duplicate these files/features; reconcile ownership and branch ancestry before assigning work.
+
+## Build and safety
+Build395 artifacts are historical test-only outputs. Build396 is the current candidate under validation. No device acceptance is claimed. Build380 remains untouched. No production signing, release publication, main merge, secrets or repository settings were changed.
+
+---
+
+# FreeAI MCP parallel coding helper research — 2026-12-23 21:25:51 -05:00 (2026-12-24T02:25:51Z)
+
+The official FreeAI MCP server is a promising, safer second helper for Gemini CLI: it can run up to two isolated public-repository code tasks in parallel and return diffs, but it cannot read local files, run shell/tests, push, or publish. It is MIT licensed but new (package 0.1.0, 1 GitHub star, 4 commits, no releases), so pilot only. Connect via Gemini CLI MCP with `trust:false`, a documented tool allowlist and a FreeAI API token stored only in the shell environment. Verify returned base SHA, inspect diff and let GitHub Actions run tests. Full setup is in the research report.
+
+The NOUS app's FreeAI API base URL matches current official docs. The device-auth endpoints are not published in the public quickstart; do not assume the base URL is wrong. Capture sanitized HTTP status/error diagnostics on the next test build; never log device codes or access tokens.
+
+---
+
+# Free.ai free-code additional-agent research — 2026-12-23 21:22:06 -05:00 (2026-12-24T02:22:06Z)
+
+A third free coding agent was researched: Free.ai's `free-code` CLI (MIT), distinct from the `freeai.com` API provider inside NOUS. It advertises 6,000 free tokens/day anonymously or 30,000/day with a confirmed free account. It supports file editing with diffs, tests, web search with citations and phone Remote Control. However, the repo is very new (alpha 0.3.5, about 3 stars/30 commits, no releases), and its shell tool runs with host OS permissions; safe mode prompts are not a sandbox.
+
+Recommended only as an isolated pilot: pin 0.3.5, set safe_mode=true, manifest=false, feedback=false, ads=false; use `free-code models --free`; never `--yes`; no GitHub credentials or secrets in the agent shell; separate clone/worktree; review every command. Privacy and security findings are in the research report. Do not count it as active until a real commit and CI are observed.
+
+---
+
+# Build395 Full/Lite validation milestone — 2026-12-23 21:18:08 -05:00 (2026-12-24T02:18:08Z)
+
+**PR #310 is the first current application branch to complete its validation cycle.**
+
+- Android Full/Lite tests, lint, debug APK assembly, release R8/size checks and CycloneDX SBOM generation: SUCCESS.
+- Process-death validation `51487764193`: SUCCESS.
+- Docs hygiene `51487764230`: SUCCESS.
+- Build run `51487764147`: SUCCESS; build 395, version `1.10.341`.
+- Source merge commit `445cd23c0dbb615c08fd2a3a998acae60fe1e222`, parents #210 head `bf58ac5eff380c2da5412e2352d3ba150400f8b5` and #310 head `4a803cf1bdcb2651cacb5bb100fa7385678e6d35`.
+- Debug Full: 31,504,094 bytes, SHA-256 `b7e37606d2ba714af30df0718b47691717ba7674dec5ede363885683244c6f25`.
+- Debug Lite: 10,905,902 bytes, SHA-256 `b8a34c2694eff8d421031fce2aa2da8b468b974e7fc9d21e602106bdb66ea833`.
+- Artifact `17728389570` is explicitly `DEBUG_TEST_ONLY`; `releaseSigned=false`. Release APKs were assembled for validation/size evidence but not included in the installable artifact. No production signing or release authorization.
+- Supply-chain artifact `17729321380` contains CycloneDX SBOM (318 components); OSV scan returned zero findings.
+- Artifact URL: https://github.com/rjmjr69/Nous/actions/runs/51487764147/artifacts/17728389570
+
+This is CI evidence, not Galaxy S23/device acceptance. Do not replace or uninstall Build380.
+
+---
+
+# Copilot CLI second-agent research checkpoint — 2026-12-23 21:15:38 -05:00 (2026-12-24T02:15:38Z)
+
+GitHub's current documentation confirms Copilot CLI is available on all Copilot plans, including Free, which has a limited monthly AI-credit allowance and auto model selection only. This is distinct from GitHub-hosted cloud-agent issue assignment. A second interactive coding agent can therefore be tested in the same Cloud Shell as Gemini:
+
+`npm install -g @github/copilot` → `copilot` → `/login` → `/usage`.
+
+Before any task, set GitHub AI Credits budget to $0 and enable Stop usage when budget limit reached. Use a separate clone/worktree and separate task from Gemini; retain normal tool permissions and never use `/allow-all` or `/yolo`. If no Free credits are available, stop—no subscription or paid overage. Full details and official links are in the research report.
+
+---
+
+# GitHub Agentic Workflows queue research checkpoint — 2026-12-23 21:13:32 -05:00 (2026-12-24T02:13:32Z)
+
+The research now identifies `gh aw work-queue` as the strongest candidate for multi-agent dispatch and GitHub Project V2 projection. It is experimental, so it is **not deployed**. The checked-in JSON work queue remains the sole authority until a one-pool Gemini pilot passes compile, security review, real PR, exact-head Full/Lite CI and interrupted-claim recovery. Recommended initial pool: `triage`; worker profile `gemini-code`; concurrency 1 initially, then 2; max attempts 2; 3-day deadline; worker must require assignment, receive read-only queue snapshots and be unable to submit work. Project mode mirrors task Issues into the Project V2 board; queue branch `work-queue` is authoritative and must be protected.
+
+Official links and Cloud Shell commands are in `docs/EXTERNAL_CODING_AGENT_FLEET_RESEARCH_2026-12-23.md`. Gemini engine is deprecated but supported and retains command-level shell allowlisting; do not migrate to experimental Agy because it cannot disable native shell/edit/web tools. Bundled threat detection can use the same Gemini engine, avoiding Copilot credentials solely for detection.
+
+---
+
+# Live NOUS checkpoint — 2026-12-23 21:10:21 -05:00 (2026-12-24T02:10:21Z)
+
+## Parent #210 and active application work
+
+- **PR #210** head `bf58ac5eff380c2da5412e2352d3ba150400f8b5`, base main `8e5f8c990de392563c1bb99f6de516f4b7915c40`, 664 ahead / 0 behind, mergeable=true. Review threads: 23 total / 23 resolved / 0 unresolved; no APPROVED review.
+  - Android Full/Lite `51487721644` IN_PROGRESS; process-death `51487721660` IN_PROGRESS.
+  - Docs `51487721657`, Continuity `51487721714`, release validation `51487721641` SUCCESS.
+- **PR #310** head `4a803cf1bdcb2651cacb5bb100fa7385678e6d35`: Android `51487764147` and process-death `51487764193` IN_PROGRESS; Docs `51487764230` SUCCESS.
+- **PR #316** FreeAI authorization attempt isolation head `3c19c34fe63a68447ed08d3a04cac05502b3e5ed`: Android `51487774437` and process-death `51487774373` IN_PROGRESS; Docs `51487774356`, Continuity `51487774381` SUCCESS.
+- **PR #317** SMS valid-recipient fallback head `91b622fbe60cc2c988aa2fb42245d0de3192550b`: Android `51487814836` IN_PROGRESS; Docs `51487814701`, Continuity `51487814814` SUCCESS.
+- **PR #318** Pollinations vault persistence head `0a94eae3815689e72ef7ab473fec9d315cd09336`: Android `51487789314`, process-death `51487789288` IN_PROGRESS; Docs `51487789245`, Continuity `51487789215` SUCCESS.
+- **PR #321** owner fallback preference tests head `19d826358b18339e81d24fb84f33f80660545cc7`: Android `51488897416` IN_PROGRESS; Docs `51488897394`, Continuity `51488897421` SUCCESS.
+
+## Agent fleet / research
+
+- Gemini parser assignment #306 remains NOT STARTED: no Gemini-authored commit observed; Android CI `51476987569` failed on unresolved `MAX_HTML_INPUT_CHARS`. Cloud Shell OAuth pilot is documented but awaits owner sign-in.
+- Gemini worker #312 validation passed but the workflow is not on main; no actual worker cycle observed. #313 publisher guard still needs exact Android validation and independent review.
+- PR #320 agent-fleet policy/research branch: head `43fd94df97717dde83f85cace17cda2e6aae53b7`; Docs `51488573798`, Continuity `51488573854` SUCCESS.
+- GitHub Project V2 creation remains owner UI action; detailed board design is in the research report.
+
+## Cleanup and safety
+
+- PR #266 is closed as superseded: its production recovery behavior is already in #210; its missing owner-fallback tests are now in #321.
+- PR #319 is closed as superseded by clean child PR #320. PR #314 also remains closed.
+- The previous 23-unresolved review count was incorrect; all 23 #210 threads are resolved.
+- No merge to main, signing/release, secrets/billing changes or device installation occurred. Preserve Build380.
+
+---
+
+# PR #320 validation milestone — 2026-12-23 21:07:11 -05:00 (2026-12-24T02:07:11Z)
+
+- PR #320 head `58d11fd2abd7a801117fd1c68b5be20ef16a4db5`, base PR #210 head `bf58ac5eff380c2da5412e2352d3ba150400f8b5`.
+- Exact-head Docs hygiene `51488451278` SUCCESS.
+- Exact-head Agent Continuity `51488451250` SUCCESS.
+- PR #320 is documentation-only and remains unmerged; independent review and owner-approved integration remain pending.
+- Parent #210 has 23/23 review threads resolved, 0 unresolved; no APPROVED review. Parent Android `51487721644` and process-death `51487721660` are still in progress at last observation; Docs `51487721657`, Continuity `51487721714`, and release validation `51487721641` passed.
+- This checkpoint updates only the work queue, agent-state and handoff. The resulting commit requires fresh exact-head Docs/Continuity validation before its status is carried forward.
+
+---
+
+# PR #320 exact-head validation checkpoint — 2026-12-23 21:07 -05:00
+
+- Branch head observed before this checkpoint: `1566ddcddaf7d70a1dd5fbbb55f7d20a1c970a24`.
+- PR #320 is a documentation-only child of PR #210 at parent `bf58ac5eff380c2da5412e2352d3ba150400f8b5`.
+- The Docs/Continuity runs `51488330979` and `51488330896` were queued on the earlier PR head `94b885f948ec11c960876b635980720f37bf593b`; they do not validate the newer branch head and must not be carried forward.
+- No exact-head check runs were observed for `1566ddc` at this checkpoint. Fresh Docs hygiene and Agent Continuity validation are required.
+- Parent #210 exact-head CI remains in progress: Android `51487721644`, process-death `51487721660`; Docs `51487721657`, Continuity `51487721714`, release validation `51487721641` passed.
+- Review-thread count for #210 is confirmed 23 total / 23 resolved / 0 unresolved; no APPROVED review.
+- This is documentation-only; no app source, main branch, secrets, release, or device state changed.
+
+---
+
+# Live NOUS checkpoint — 2026-12-23 21:04:22 -05:00 (2026-12-24T02:04:22Z)
+
+## Current parent and parallel implementation branches
+
+- **PR #210** parent head `bf58ac5eff380c2da5412e2352d3ba150400f8b5`, base main `8e5f8c990de392563c1bb99f6de516f4b7915c40`; 664 ahead / 0 behind; mergeable=true. Source tree unchanged by the mainline sync. Review threads: 23 total, 23 resolved, 0 unresolved; no APPROVED review.
+  - Android Full/Lite `51487721644` IN_PROGRESS
+  - Process-death `51487721660` IN_PROGRESS
+  - Docs `51487721657` SUCCESS
+  - Continuity `51487721714` SUCCESS
+  - Release workflow validation `51487721641` SUCCESS
+- **PR #310** SMS integration parent head `4a803cf1bdcb2651cacb5bb100fa7385678e6d35`, base #210 `bf58ac5eff380c2da5412e2352d3ba150400f8b5`; Android `51487764147` and process-death `51487764193` IN_PROGRESS; Docs `51487764230` SUCCESS.
+- **PR #316** FreeAI attempt isolation head `3c19c34fe63a68447ed08d3a04cac05502b3e5ed`, base #210; Android `51487774437` and process-death `51487774373` IN_PROGRESS; Docs `51487774356` and Continuity `51487774381` SUCCESS.
+- **PR #317** SMS recipient fallback head `91b622fbe60cc2c988aa2fb42245d0de3192550b`, base #310; Docs `51487814701` SUCCESS; Continuity `51487814814` IN_PROGRESS; Android CI not yet observed on this merge-only head.
+- **PR #318** Pollinations encrypted-vault persistence head `0a94eae3815689e72ef7ab473fec9d315cd09336`, base #210; Android `51487789314` QUEUED; process-death `51487789288` IN_PROGRESS; Docs `51487789245` and Continuity `51487789215` SUCCESS.
+
+## External coding agents
+
+- Gemini parser task on PR #306 remains ASSIGNED / NOT STARTED: branch head `6be344973010ea078d5271c906612eaff288ccfb`, no Gemini-authored commit observed; Android CI `51476987569` failed at `WebSearchHelper.kt:555` on unresolved `MAX_HTML_INPUT_CHARS`. Docs `51476987628` and Continuity `51476987566` passed.
+- Gemini worker PR #312 validation passed (Android `51480869492`, Docs `51480869471`, Continuity `51480869484`), but the worker workflow is not on main and no actual Gemini worker cycle has been observed. PR #312 remains Draft, 60 ahead / 4 behind main. PR #313 publisher guard has Docs `51482934737` SUCCESS only; Android/independent review not observed.
+- Project V2 board plan and Gemini Cloud Shell OAuth setup are in `docs/EXTERNAL_CODING_AGENT_FLEET_RESEARCH_2026-12-23.md`. Project creation remains owner UI action.
+
+## Corrections and integration boundaries
+
+- Four mainline cleanup commits added then removed two support files; current main tree is identical to the old base tree. The #210 branch now includes main as a second parent. No Android runtime source was changed on main.
+- The earlier 23-unresolved-thread count was incorrect; all 23 are resolved. No APPROVED review is present.
+- No merge to main, release signing/publication, secret change, or device install action occurred. Preserve Build380.
+
+## Next actions
+
+1. Complete exact-head #210/#310/#316/#317/#318 CI; repair any actual failures.
+2. Use Gemini CLI in Cloud Shell to make the assigned parser repair and produce a real Gemini-authored commit.
+3. Reconcile/review the Gemini worker PR #312/#313 before owner-approved enablement.
+4. Create the NOUS Engineering Agent Fleet Project V2 board from GitHub UI and connect it to the repository.
+
+---
+
 # Live NOUS checkpoint — 2026-12-23 22:18 UTC
 
 ## Parent PR #210 — final source repair checkpoint
