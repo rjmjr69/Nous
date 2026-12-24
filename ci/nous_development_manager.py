@@ -72,58 +72,83 @@ def latest_head_review_decisions(reviews: list[dict], expected_head_sha: str) ->
 
 
 REQUIRED_CHECKS = {
-    "docs": ("Docs hygiene", "NOUS Agent Continuity Gate"),
+    "docs": ("Docs hygiene",),
+    "continuity": ("NOUS Agent Continuity Gate",),
     "android": ("NOUS Android CI — committed source",),
     "process_death": ("NOUS Android agent process-death recovery test",),
+    "recovery_snapshot": ("NOUS Agent Recovery Snapshot",),
 }
 
-# Keep this list aligned with the pull_request.paths filter in
-# .github/workflows/agent-process-death.yml. That workflow only runs for PRs
-# targeting main, so stacked child PRs defer this gate to their eventual
-# main-targeting parent after the child changes are integrated.
+# Mirror the actual GitHub Actions pull_request branch/path filters. Keep these
+# lists aligned with the named workflow files; a gate that cannot trigger for a
+# PR's base branch must be deferred to its eventual main-targeting parent.
+CONTINUITY_PATHS = (
+    "AGENTS.md", "README.md", "SECURITY.md", "CONTRIBUTING.md", "docs/**",
+    "ci/check_agent_state.py", "ci/test_check_agent_state.py",
+    ".github/pull_request_template.md", ".github/CODEOWNERS",
+    ".github/ISSUE_TEMPLATE/**", ".github/dependabot.yml", ".coderabbit.yaml",
+    ".github/workflows/**", ".github/workflows/agent-continuity.yml",
+)
+ANDROID_CI_PATHS = (
+    "AetherAI/**", "ci/**", ".github/workflows/build.yml",
+)
+RECOVERY_SNAPSHOT_PATHS = (
+    ".github/workflows/agent-recovery-snapshot.yml",
+    "ci/snapshot_agent_processes.py",
+    "ci/test_snapshot_agent_processes.py",
+    "ci/nous_development_manager.py",
+    "ci/test_nous_development_manager.py",
+)
 PROCESS_DEATH_PATHS = (
-    "aetherai/app/src/debug/**",
-    "aetherai/app/src/main/java/com/aetherai/app/agent/**",
-    "aetherai/app/src/main/java/com/aetherai/app/data/nouscapabilitygrant*.kt",
-    "aetherai/app/src/main/java/com/aetherai/app/data/nousbackgroundlifecyclecoordinator.kt",
-    "aetherai/app/src/main/java/com/aetherai/app/data/nousheartbeatworker.kt",
-    "aetherai/app/src/main/java/com/aetherai/app/data/noustriggerengine.kt",
-    "aetherai/app/src/main/java/com/aetherai/app/data/nousdeepcontrolguard.kt",
-    "aetherai/app/src/test/java/com/aetherai/app/data/nousbackgroundlifecyclepolicypersistencetest.kt",
-    "aetherai/app/src/test/java/com/aetherai/app/data/noustriggerenginedurabilitytest.kt",
-    "aetherai/app/src/test/java/com/aetherai/app/data/nouscapabilitygrantstoretest.kt",
-    "aetherai/app/src/test/java/com/aetherai/app/agent/**",
-    "aetherai/app/src/main/java/com/aetherai/app/securekeyvault.kt",
-    "aetherai/app/src/main/java/com/aetherai/app/nousapplication.kt",
-    "aetherai/app/src/main/java/com/aetherai/app/mainactivity.kt",
-    "aetherai/app/src/main/androidmanifest.xml",
-    "aetherai/app/src/debug/androidmanifest.xml",
-    "aetherai/gradlew",
-    "aetherai/gradle/wrapper/gradle-wrapper.jar",
-    "aetherai/gradle/wrapper/gradle-wrapper.properties",
+    "AetherAI/app/src/debug/**",
+    "AetherAI/app/src/main/java/com/aetherai/app/agent/**",
+    "AetherAI/app/src/main/java/com/aetherai/app/data/NousCapabilityGrant*.kt",
+    "AetherAI/app/src/main/java/com/aetherai/app/data/NousBackgroundLifecycleCoordinator.kt",
+    "AetherAI/app/src/main/java/com/aetherai/app/data/NousHeartbeatWorker.kt",
+    "AetherAI/app/src/main/java/com/aetherai/app/data/NousTriggerEngine.kt",
+    "AetherAI/app/src/main/java/com/aetherai/app/data/NousDeepControlGuard.kt",
+    "AetherAI/app/src/test/java/com/aetherai/app/data/NousBackgroundLifecyclePolicyPersistenceTest.kt",
+    "AetherAI/app/src/test/java/com/aetherai/app/data/NousTriggerEngineDurabilityTest.kt",
+    "AetherAI/app/src/test/java/com/aetherai/app/data/NousCapabilityGrantStoreTest.kt",
+    "AetherAI/app/src/test/java/com/aetherai/app/agent/**",
+    "AetherAI/app/src/main/java/com/aetherai/app/SecureKeyVault.kt",
+    "AetherAI/app/src/main/java/com/aetherai/app/NousApplication.kt",
+    "AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt",
+    "AetherAI/app/src/main/AndroidManifest.xml",
+    "AetherAI/app/src/debug/AndroidManifest.xml",
+    "AetherAI/gradlew",
+    "AetherAI/gradle/wrapper/gradle-wrapper.jar",
+    "AetherAI/gradle/wrapper/gradle-wrapper.properties",
     ".github/workflows/agent-process-death.yml",
     "scripts/test-agent-process-death.sh",
     "scripts/run-agent-process-death-ci.sh",
 )
 
 
+def matches_any_path(paths: list[str], patterns: tuple[str, ...]) -> bool:
+    return any(fnmatch.fnmatchcase(path, pattern) for path in paths for pattern in patterns)
+
+
 def required_checks_for_paths(paths: list[str], base_branch: str = "main") -> tuple[list[str], str]:
-    """Select exact-head gates from changed paths and the PR's actual base branch."""
-    normalized = [path.lower() for path in paths]
-    android_scope = any(
-        path.startswith(("aetherai/app/", "aetherai/build.gradle", "aetherai/settings.gradle", "gradle/"))
-        or path in {"build.gradle.kts", "settings.gradle.kts", "gradle.properties"}
-        for path in normalized
-    )
+    """Mirror workflow triggers; defer main-only gates for stacked child PRs."""
+    targets_main = base_branch == "main"
     checks = list(REQUIRED_CHECKS["docs"])
-    if android_scope:
+
+    if targets_main and matches_any_path(paths, CONTINUITY_PATHS):
+        checks.extend(REQUIRED_CHECKS["continuity"])
+
+    android_scope = matches_any_path(paths, ANDROID_CI_PATHS)
+    if targets_main and android_scope:
         checks.extend(REQUIRED_CHECKS["android"])
-    process_death_scope = (
-        base_branch.lower() == "main"
-        and any(fnmatch.fnmatchcase(path, pattern) for path in normalized for pattern in PROCESS_DEATH_PATHS)
-    )
-    if process_death_scope:
+
+    if targets_main and matches_any_path(paths, PROCESS_DEATH_PATHS):
         checks.extend(REQUIRED_CHECKS["process_death"])
+
+    # Recovery Snapshot is explicitly configured for these changed files on
+    # every PR base branch, and runs the manager's own regression tests.
+    if matches_any_path(paths, RECOVERY_SNAPSHOT_PATHS):
+        checks.extend(REQUIRED_CHECKS["recovery_snapshot"])
+
     return list(dict.fromkeys(checks)), ("android" if android_scope else "docs")
 
 
@@ -244,7 +269,10 @@ def build_report(snapshot: dict, reviews: dict[int, dict], now: datetime | None 
         "main_sha":snapshot.get("main_sha"),"open_pr_count":len(prs),
         "finding_counts":counts,"findings":findings,
         "policy":{"read_only":True,"stale_medium_days":3,"stale_high_days":7,
-          "process_death_scope":"Required only for PRs targeting main whose changed paths match the pull_request.paths filter in .github/workflows/agent-process-death.yml. Stacked PRs targeting another branch defer this gate to the eventual main-targeting parent.",
+          "continuity_scope":"Required only for PRs targeting main whose paths match .github/workflows/agent-continuity.yml.",
+          "android_scope":"Required only for PRs targeting main whose paths match .github/workflows/build.yml.",
+          "process_death_scope":"Required only for PRs targeting main whose paths match .github/workflows/agent-process-death.yml.",
+          "recovery_snapshot_scope":"Required for any PR base branch when paths match .github/workflows/agent-recovery-snapshot.yml pull_request.paths.",
           "note":"PR updated_at is an inactivity proxy. Required gates are classified from changed paths and base branch and must have a completed successful run on the exact current PR head; missing, pending, skipped, cancelled and failed gates are not passes. Review query absence is never treated as zero."}
     }
 
