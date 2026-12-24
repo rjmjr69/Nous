@@ -155,6 +155,24 @@ For the Oracle A1 VM, use the official self-hosting guide and follow its securit
 
 OpenHands is a good phase-two addition after one CLI worker has proven stable. It is not the first setup step because it adds another service to secure and maintain.
 
+## Existing NOUS agent infrastructure already proposed in GitHub
+
+The repository already contains several agent-related PRs. These are useful building blocks, but an open PR or profile file does not mean an agent is currently running.
+
+| PR | Current verified state | What it provides | Remaining condition |
+|---|---|---|---|
+| [#311](https://github.com/rjmjr69/Nous/pull/311) | Open, non-draft, targets main; exact-head Android CI, Docs Hygiene, Agent Continuity and Recovery Snapshot checks passed at observed head `1768d96cf9ccc719701db491b5c4e771e618c7b1` | Read-only NOUS development manager and recovery snapshot automation | Independent review and merge still required; it is a monitor/triage manager, not a code-writing agent. |
+| [#312](https://github.com/rjmjr69/Nous/pull/312) | Open draft, targets main; exact-head Android CI, Docs Hygiene and Agent Continuity passed at observed head `bd4b8753257fb914644617264e3f02c78c9b3d4b` | Bounded Gemini background engineering cycle with isolated read-only model job and separate trusted publisher job | Not enabled on main; requires `GEMINI_API_KEY` Actions secret (existence unverified), security review, and safe child integration. No successful autonomous worker cycle is currently verified. |
+| [#313](https://github.com/rjmjr69/Nous/pull/313) | Open draft, child of #312; Docs Hygiene passed at observed head `9bc01556cd2586dabf539f3c4e333399f1efe1c5` | Adds publisher protection against symlink and non-regular file paths | Must be reviewed and integrated into #312 before enabling the worker. It is a security child, not an agent. |
+| [#324](https://github.com/rjmjr69/Nous/pull/324) | Open draft, targets main; Docs Hygiene passed at observed head `5470550db7c9d39f2915b817b1a4aabed766be89` | Five reusable specialist profiles: Android, AI runtime, research, security and QA | Profiles are role instructions, not running agents or inference capacity. Root `AGENTS.md` in PR #326 explicitly makes every profile inherit the master directive, Sections 18 and 20. |
+| [#326](https://github.com/rjmjr69/Nous/pull/326) | Open governance PR targeting main; exact-head validation in progress | Canonical master directive, shared policy, work queue and free-agent research | Must pass exact-head gates and independent review before merge. |
+
+### Existing Gemini worker safety note
+
+PR #312's architecture is promising: Gemini receives a read-only GitHub token in a separate job; a trusted publisher job receives scoped write permissions only after checking the proposed patch, exact base SHA and path allowlist. However, the publisher path needs the symlink/non-regular-file hardening from #313. The worker uses a Gemini API key rather than Google-account OAuth, so a free-only setup requires the Google AI Studio free-tier key and a Google project with billing disabled. Never add a secret until the owner confirms the free-tier/billing state; do not assume the secret exists. The workflow is not live on main and no autonomous Gemini cycle should be claimed until an actual worker run produces a commit/PR.
+
+PR #324's five specialist profiles can help organize tasks once they are available to the chosen agent runtime. They do not provide model access, compute, or independent execution by themselves.
+
 ## What not to mistake for unlimited compute
 
 - Google Colab Free offers no-cost notebook compute, sometimes GPU/TPU, but resources are not guaranteed or unlimited and sessions can be interrupted. Use it for experiments, not persistent autonomous workers. https://research.google.com/colaboratory/faq.html
