@@ -1,3 +1,40 @@
+# Agent instruction and behavioral reliability audit — 2026-12-24
+
+**PR #325:** https://github.com/rjmjr69/Nous/pull/325  
+**Branch:** `docs/nous-master-directive-20261224`  
+**Audit record:** `docs/agent-cycles/2026-12-24-agent-instruction-audit.md`  
+**Scope:** Documentation/governance only; no Android source, APK, Build380 installation, signing, secrets, repository settings or release state changed.
+
+## Milestone
+
+The existing agent governance was audited for instruction conflicts, stale state, underthinking, overthinking, false progress, retry gaming, unbounded delegation and completion behavior. Corrective changes were committed on this branch.
+
+## Meaning
+
+The rules now emphasize verified outcomes rather than activity metrics, use live GitHub handoff/ledger/queue state rather than frozen branch snapshots, and explicitly balance sufficient investigation with timely implementation and stopping when the finite definition of done is proven.
+
+## Achievement
+
+- Added Section 20 to `docs/NOUS_MASTER_DIRECTIVE.md`.
+- Removed the stale 2026-12-23 execution snapshots from `AGENTS.md` and `docs/CHATGPT_PROJECT_INSTRUCTIONS.md`.
+- Removed commit-frequency incentives from the shared external-agent policy.
+- Added anti-gaming, bounded recovery, controlled delegation and stop-when-complete safeguards.
+- Removed a duplicate mandatory read from the continuity startup sequence.
+- Updated the state ledger required-read list and recorded the audit.
+- Created the full audit record with findings, risks, corrections and limitations.
+
+## Next
+
+1. Inspect exact final PR head and changed-file diff.
+2. Verify Docs Hygiene and Agent Continuity workflows on that exact SHA.
+3. Obtain independent review.
+4. Reconcile/integrate in dependency order: PR #210 → PR #320 → PR #325, subject to all required gates and owner approval.
+5. Verify the resulting rules on main before claiming they are active for new repository sessions.
+
+**Validation:** Exact-head workflow validation remains pending until the final commit SHA is known and its runs are inspected. PR #325 remains a draft, open and unmerged.
+
+---
+
 # NOUS master directive governance checkpoint — 2026-12-24 (Section 18 exact wording added)
 
 **PR #325:** [docs(governance): establish NOUS master directive and enforcement](https://github.com/rjmjr69/Nous/pull/325)  
