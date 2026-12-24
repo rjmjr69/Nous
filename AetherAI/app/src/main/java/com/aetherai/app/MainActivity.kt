@@ -7513,18 +7513,26 @@ private fun NousApp(
                     var remoteJournalEntries by remember {
                         mutableStateOf(emptyList<com.aetherai.app.data.A2aRemoteTaskJournalEntry>())
                     }
+                    var remoteJournalUnavailable by remember { mutableStateOf(false) }
                     LaunchedEffect(ownerUnlocked, guestMode, agentToolRuntime) {
-                        remoteJournalEntries = if (ownerUnlocked && !guestMode) {
+                        if (ownerUnlocked && !guestMode) {
                             try {
-                                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                                    agentToolRuntime?.listA2aRemoteTasks().orEmpty()
+                                remoteJournalEntries = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                    agentToolRuntime?.listA2aRemoteTasks() ?: emptyList()
                                 }
+                                remoteJournalUnavailable = false
                             } catch (failure: kotlinx.coroutines.CancellationException) {
                                 throw failure
                             } catch (_: Exception) {
-                                emptyList()
+                                // Preserve the distinction between an unavailable snapshot and a
+                                // confirmed empty journal so unresolved remote work is not hidden.
+                                remoteJournalUnavailable = true
+                                remoteJournalEntries = emptyList()
                             }
-                        } else emptyList()
+                        } else {
+                            remoteJournalEntries = emptyList()
+                            remoteJournalUnavailable = false
+                        }
                     }
                     val latestAssistant = messages.lastOrNull { !it.fromUser }
                     val activeStatuses = setOf(
@@ -7537,6 +7545,7 @@ private fun NousApp(
                         com.aetherai.app.agent.AgentJobStatus.NEEDS_REVIEW
                     )
                     com.aetherai.app.ui.SignalLoomWorkCenter(
+                        remoteJournalUnavailable = remoteJournalUnavailable,
                         snapshot = com.aetherai.app.ui.SignalLoomWorkCenterPolicy.forOwnerSession(
                             com.aetherai.app.ui.SignalLoomWorkCenterSnapshot(
                             activeTasks = recoveredAgentJobs.count { it.status in activeStatuses },
@@ -7551,7 +7560,8 @@ private fun NousApp(
                             remoteAgentNeedsReview = remoteJournalEntries.count {
                                 it.state in setOf(
                                     com.aetherai.app.data.A2aRemoteJournalState.UNKNOWN_OUTCOME,
-                                    com.aetherai.app.data.A2aRemoteJournalState.INTERRUPTED_NEEDS_REVIEW
+                                    com.aetherai.app.data.A2aRemoteJournalState.INTERRUPTED_NEEDS_REVIEW,
+                                    com.aetherai.app.data.A2aRemoteJournalState.IDENTITY_AMBIGUOUS
                                 )
                             },
                             remoteAgentCompletedTasks = remoteJournalEntries.count {
