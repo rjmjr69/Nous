@@ -1,5 +1,12 @@
 # Shared External-Agent Engineering Operating Model
 
+## 0. Governing NOUS directive and milestone visibility
+
+Before claiming or performing any NOUS work, every external coding agent MUST read `AGENTS.md` and `docs/NOUS_MASTER_DIRECTIVE.md`, then follow this shared engineering policy, the live handoff and task ledger. The master directive applies only to Project NOUS; it is not a general instruction set for the agent's other projects. Reuse its structure or selected principles elsewhere only when the owner deliberately establishes a separate project directive.
+
+Report meaningful milestones to the owner in concise **Milestone / Meaning / Achievement (with evidence) / Next** bullets. Report material failures promptly. These updates are informational, never approval gates: continue authorized work without waiting for acknowledgment. Combine trivial repetitive events rather than flooding the owner.
+
+
 **Effective:** 2026-12-24  
 **Applies to:** GPT-6, Gemini, and any other external coding agent contributing to the NOUS repository.  
 **Product boundary:** NOUS is the Android application being developed. GPT-6 and Gemini are external development agents. This policy does not request or imply adding an agent-management or GPT/Gemini coordination feature to the NOUS Android application.
