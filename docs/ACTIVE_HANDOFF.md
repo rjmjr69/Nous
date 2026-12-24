@@ -1,3 +1,45 @@
+# Mandatory specialist execution update — 2026-12-18
+
+Owner directive: specialist-agent coordination is now mandatory under [Specialist-Agent Execution Standard](SPECIALIST_AGENT_EXECUTION_STANDARD.md). The lead agent must assign bounded work to available research/design/code/QA specialists, track IDs and status, review outputs and integrate accepted work. Current active GUI specialist task: MagicPath component `479468880574693376`, code session `mcs_60f8f6b0-09ab-4f7c-8aa3-c79ad22021ed`, completed prototype revision `484827252207529984`; it is a web prototype only, not Android production code. External research task: Firecrawl job `01a28b9f-fe4f-77ab-9cd4-03a87966793d`, awaiting final result. Network transfer of the original MagicPath baseline archive failed in this environment, so source was retrieved through the connected component-context tool and submitted as a complete single-file edit. Next: inspect the new prototype visually, retrieve research results, port accepted layout to the active Compose GUI branch, then exact-head tests.
+
+---
+
+# Live checkpoint — 2026-12-18 16:17 UTC — governance PR exact-head validation
+
+**Live main:** `40a2357c6f42c8086fbd89515502a6fa19c1250c`. **Governance PR:** [#235](https://github.com/rjmjr69/Nous/pull/235), branch `governance/production-flow-control-20261218`.
+**Candidate code/documentation head before this checkpoint update:** `64f331ae4d634652e311aa34482418979ec5ac68`. Exact-head Docs hygiene run `50335704027` PASS (job `155274818232`); Agent Continuity Gate `50335704091` PASS (job `155274818940`). The ledger/handoff-only checkpoint commit that follows these observations requires a fresh exact-head docs/continuity run; do not reuse these results for the later SHA.
+**PR #235 remains Draft** pending final exact-head checks and independent human review. No APK build is applicable because this PR changes no application/build inputs.
+
+# Live checkpoint — 2026-12-18 16:08 UTC — production flow correction
+
+**Live main SHA:** `40a2357c6f42c8086fbd89515502a6fa19c1250c`.
+**Integrated app baseline:** Build378 / 1.10.324 / versionCode 378. Main build.gradle confirms code378. Main push checks on this SHA: Agent Continuity `50198954252` PASS; Docs hygiene `50198954110` PASS; Recovery Snapshot `50198954166` PASS; process-death/no-replay `50198954207` PASS. No Android CI run was returned for this documentation checkpoint; last recorded integrated APK source remains Build378 source `b3f969c62f8faea92257b52856cb43a7dbda673f`, run `49412900410`.
+
+## Owner-confirmed working baseline
+- **Build380 Full / 1.10.326 / versionCode 380:** owner tested ordinary questions successfully. This is branch/test work, not merged mainline.
+- Reported issue: additional-files/offline-model download page bottom action buttons are jumbled.
+- Existing correction is committed on PR #210 branch `feature/unified-capability-catalog-20261216`; UI commit `451c25cc292b8ed9b49718b68b2c63684da1303a`; current PR head `14d6d424666387414b0ee97b68ca07d886ad6424`. No workflow runs were returned for this exact head. Source committed; exact-head CI and owner retest UNVERIFIED.
+- PR #210: 535 ahead / 27 behind main; merge base `6c360b88e494770e09a364e6989e048a12eaa951`; 81 files; Draft; mergeable=false. 23/23 review threads resolved/outdated; three review submissions are COMMENTED, not independent approvals.
+
+## Build387 regression — promotion blocked
+- PR #230 current head `acab360876118eb29a4bbbdb335b61256cfaaa50`, 259 ahead / 0 behind current main.
+- Exact-head Android `50325062790`, process-death `50325062579`, docs hygiene `50325063020`, continuity `50325062864`: all PASS.
+- Owner reported question/setup regressions. CI success does not override this result. Do not merge/promote until repaired and owner-retested.
+
+## Other open PRs — live inventory snapshot
+#234 `eaf3da9a615df7681999880fda18c19eb0a2c8d8` (SMS/Bluetooth port, mergeable); #232 `a6d5662485907de47f42ec9249d8714d27e6bec1` (FunctionGemma, mergeable); #223 `a5bb978ff250d0521528d6795062e215bd6ff0d4` (older SMS/Bluetooth, not mergeable); #221 `6f4dff46ddd1d8dfc3585372915f06676312736a` (capability executor bridge, not mergeable); #211 `246beb8a5cfc0a80c248eed2b43193eb25739958` (FunctionGemma POC, not mergeable); #205 `e5ae0686d15ce17bcfa68ce42af2b90dc4819631`; #204 `0e1f7061452a9126ec6a9d4eb2a335448048f88a`; #203 `f4a8af9510412269be7fd65f17b5ab15c9862a89`; #201 `7f99e3686626e800427afc4924feca4878f18e9f`; #200 `5c42af63696be24648852a03895c764683cd58c3`; #199 `56cf54c428b404ac5b585b23b1d5ef13fd751510`; #195 `c46f55e85e415367597187ac4a76dcedd5a6f5df`. These heads are a point-in-time snapshot; re-query before acting. Compare #234/#223, #232/#211 and #221/#210 before parallel integration.
+
+## Governance discrepancies and work
+- Main handoff/ledger were stale relative to live main and current PR heads.
+- Existing branch `governance/verified-integration-agent-rules-20261212` is 7 ahead / 257 behind and adds a second `docs/CONTINUITY.md`; do not merge wholesale. Relevant rules are consolidated here.
+- PR template had duplicate exact-head verification headings; corrected in this governance work.
+- Main branch-protection/ruleset settings remain UNVERIFIED; connected GitHub integration exposes no read/mutation action.
+- New governance branch: `governance/production-flow-control-20261218`, based on live main SHA above. Docs/directives/template only; no APK inputs changed.
+- **Next action:** finish the governance PR, run docs hygiene and continuity on its final exact head, obtain independent review, merge only after gates, then reconcile #210/#230 against the new main. Preserve Build380; keep Build387 blocked until accepted.
+- Dropbox mirror: PENDING; no sync claimed.
+
+---
+
 # Live checkpoint — 2026-12-17 handset research and APK direction
 
 **Main at research start:** `69684f4ec729465f2bf2d26651dd1b39f794cf97`.
@@ -828,3 +870,119 @@ Follow-up regression coverage: the pre-API-36 fail-closed test now sets both App
 3. Rebase/merge #232 and #233 onto the resulting main commit, rerun exact-head checks, and merge only after their gates pass.
 4. Port #223 permission-safe messaging and Bluetooth work onto the new mainline GUI; then selectively recover #221 unified capability execution.
 5. Update this handoff and agent-state after each merge. Build378 remains the release checkpoint until the above evidence is complete.
+
+
+## Live checkpoint — 2026-12-18 (current recovery pass)
+
+**Verified main:** `40a2357c6f42c8086fbd89515502a6fa19c1250c`. Integrated app remains Build378, version `1.10.324`, versionCode `378` (confirmed from `AetherAI/app/build.gradle.kts` on main).
+
+**Owner-tested behavior baseline:** Build380 Full, version `1.10.326`, versionCode `380`, is the owner-confirmed working ordinary-Q&A baseline. It is on PR #210, not main. The latest owner feedback says the updated download screen works better but its bottom buttons still need layout correction; do not label any later build owner-accepted without a new device report.
+
+### Current PR evidence
+
+- **PR #210 — Build380 / unified capability candidate:** head `14d6d424666387414b0ee97b68ca07d886ad6424`; 535 commits ahead / 27 behind current main; 81 changed files; GitHub reports not mergeable. The download-guide source at this head presents Download Starter, Import Existing Model, and Benefits as full-width vertically stacked actions, rather than a crowded horizontal row. However, no workflow runs were returned for this exact head (pull_request or push lookup). The current branch is too divergent and overlaps #221; do not merge wholesale. Decompose/port the minimum Build380 Q&A + download-screen correction onto a fresh current-main integration candidate, then run exact-head Full/Lite, lint, docs, continuity, and process-death gates.
+- **PR #230 — Build387 GUI / local setup:** head `acab360876118eb29a4bbbdb335b61256cfaaa50`; 259 ahead / 0 behind current main; 49 changed files. Exact-head Android Full/Lite, docs hygiene, agent continuity, and process-death workflows all completed successfully. This does not override owner device feedback that Build387 regressed ordinary questions and the first-load setup experience. Keep blocked from promotion. Source review confirms the first-run prompt is gated by persistent preference `keyless_local_setup_prompt_seen_v2`; a provider-failure path writes that preference before the dialog is presented, and the setup dialog's primary action is Import `.litertlm`, with the download flow nested in the separate guide. These are concrete recovery risks, but device preference state and the exact handset trigger remain unconfirmed. Add regression coverage for upgrade/persisted-preference and interrupted-prompt cases before changing defaults.
+- **PR #235 — production change control:** head `94cc9932401c67aa16cdfaa8754b0248a738dad3` at the time of this checkpoint; docs hygiene run `50335880567` and continuity run `50335880380` passed on that exact head. No independent human approval is recorded. Branch-protection settings have not been read or changed by this integration.
+
+### Next actions / release gates
+
+1. Preserve Build380 as the functional reference; do not take the Build387 provider/default changes as the fix for the current user-visible issue.
+2. Extract the minimal tested Build380 chat/routing and download-screen changes from #210, reconcile against live main and #221, and put them in a focused current-main PR. Avoid transplanting the entire 535-commit history.
+3. Add setup-state tests around the persistent seen flag, app upgrade, user dismissal, and interruption before dialog presentation. Ensure there is a durable way to reopen setup and that download is directly discoverable; preserve the owner-approved cloud/free route as the normal Q&A fallback.
+4. Rerun all exact-head gates after the final source commit. A prior green run on a different SHA is not evidence for the new candidate.
+5. Retrieve Full/Lite APKs only from the validated exact-head artifact; verify package identity, versionName/versionCode, sizes, SHA-256 and provenance. Owner handset acceptance remains a separate gate.
+
+
+
+## Live checkpoint — 2026-12-18 16:47 UTC — focused Build380 and onboarding recovery
+
+**Main remains:** `40a2357c6f42c8086fbd89515502a6fa19c1250c`, Build378 / `1.10.324` / code378. The owner-tested Build380 Full Q&A baseline remains branch-only on PR #210 at source checkpoint `0fd362f38b9c93e9f62a6b4fa3e0ad7e758b4133`; do not describe it as integrated.
+
+### PR #236 — focused Build380 routing behavior port
+
+- Branch: `fix/build380-unsupported-capability-fallback-20261218`
+- Head: `fd7b8434d8061ed3296c2683cb6cd34854c58752`
+- Base: current main `40a2357c6f42c8086fbd89515502a6fa19c1250c`
+- Three files / three commits; compare: 3 ahead / 0 behind.
+- Ported the narrow Build380 behavior from commits `3f175ccc78b01ec74e60d97fc59df5874594fe50`, `e802c8dc62f8b37cd9c1b13a7c21b7bb1baa9b1a`, `def462b4282be5904ed767effc65c243646dfb5f`, plus test coverage `bdfc4875b36a062e1d5cbbf1233c2130f13f8c35`.
+- `ProviderException.isFallbackEligible` now includes `UNSUPPORTED_CAPABILITY` in addition to quota/availability failures. Both unary and streaming route retry gates use it. Streaming fallback remains blocked after the first emitted chunk.
+- Added tests for unsupported Gemini Nano falling back to a free Pollinations route in unary and streaming execution.
+- Existing Automatic Fallback, Free Only, paid-provider consent, credentials and route-eligibility gates are unchanged. No startup default, provider selection, setup prompt, GUI, permission, dependency or version number changed.
+- Exact-head Android CI run `50341216452` and Docs hygiene run `50341216260` were observed in progress at checkpoint. No pass is claimed yet. Process-death/continuity exact-head evidence remains pending.
+
+### PR #237 — first-run setup recovery (stacked on #230)
+
+- Branch: `fix/build387-first-run-model-setup-20261218`
+- Head: `3a8617cf59a887f1fbd4a5650d570cac5a281d44`
+- Base branch: `feature/gui-redesign-20261217`, PR #230 head `acab360876118eb29a4bbbdb335b61256cfaaa50`
+- Three files / three commits; compare: 3 ahead / 0 behind its stack base.
+- Changed the Full first-run prompt preference to `keyless_local_setup_prompt_seen_v3`, so a v2 dismissal does not suppress the revised setup offer once after upgrade.
+- Removed the provider-failure handler's premature seen-flag write. The prompt is marked seen only after explicit owner dismissal or a setup action. The persistent Settings guide remains available.
+- Added a regression test for the refreshed prompt generation. No provider selection, routing, fallback, chat-generation or model-download behavior changed; no model is downloaded automatically.
+- No exact-head workflow run or status check was returned at checkpoint. Validation remains pending. This is a stacked fix and must be rebased onto current main after the #230 question-answering regression is resolved; do not merge it directly to main while its stack base is unmerged.
+
+### Integration decision and next gates
+
+1. Keep #210 as the owner-confirmed Build380 behavior reference; do not merge its 535-ahead / 27-behind history wholesale.
+2. Finish #236 exact-head Full/Lite, lint, APK assembly/size, process-death/no-replay, docs hygiene and continuity checks. Inspect test results and preserve exact run IDs.
+3. Keep #237 stacked on #230 until the Build387 question-answering regression is resolved. Then rebase the three-file onboarding correction onto live main, rerun exact-head gates, and verify that the setup dialog appears on a fresh install and once after upgrade while ordinary questions continue to work.
+4. PR #230 remains blocked by owner-reported Q&A/setup regression despite historical green CI. Its current source marks the setup prompt seen in the failure handler before dialog display; #237 corrects that specific state-loss path, but does not prove the device-level cause or repair Q&A.
+5. Do not produce or link an APK until the exact candidate source SHA passes all required CI and its Full/Lite artifacts are downloaded and verified for package identity, version, size, SHA-256 and provenance. Owner device acceptance remains separate.
+
+
+
+## PR #236 validation correction — 2026-12-18 16:50 UTC
+
+The first PR #236 Full unit-test run (`50341216452`) completed 878 tests and found two failures in the newly added test fixtures. Both failures were caused by using Pollinations without an API key; current main intentionally requires a Pollinations key, so the router correctly rejected that route before fallback. This was a test-fixture mistake, not evidence that the production fallback change failed.
+
+Corrected both regression tests to use a configured free-tier Gemini route (`gemini-2.5-flash`) and a test key. They still assert that an unsupported Gemini Nano route falls back in both unary and streaming paths, with streaming fallback occurring before the first emitted chunk. New exact-head Android CI run `50342360063` is in progress on head `b39b1f2c96886d2bd155da7d975be29410e74917`; Docs hygiene run `50342359971` is queued. The earlier Android failure is superseded for validation purposes but remains recorded as the reason for the fixture correction. No APK was produced from the failed run.
+
+
+
+## PR #237 expanded — verified starter download restored to first-run setup (2026-12-18 16:54 UTC)
+
+PR #237 now carries the complete first-run setup path from the owner-tested Build380 reference, not just the preference-state correction.
+
+- New head: `b8c173b4df90bc40a9e139959d1ea652df63a323`; six commits ahead / zero behind PR #230's stack base `acab360876118eb29a4bbbdb335b61256cfaaa50`; five changed files.
+- First-run setup uses the v3 prompt key, re-offering the revised setup once after upgrade. The provider-failure catch no longer marks it seen before dialog display.
+- The setup prompt's primary model-guide action now reads **Download Starter · 347 MB** and opens the guide.
+- Restored the verified Qwen3 0.6B INT4 starter downloader: fixed HTTPS Hugging Face source, exact expected size `347,251,840` bytes, pinned SHA-256 `2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139`, private model storage, 512 MB free-space reserve, partial-file cleanup, cancellation disconnect, and serialized transfers.
+- Download remains explicit: Wi-Fi/unmetered is the default; a separate confirmation explicitly permits mobile data (347 MB). No automatic download on launch.
+- Restored the Build380 guide layout correction: full-width vertically stacked Download Starter, Import Existing Model and Benefits actions, with Close in the title area. This is the narrow-screen button collision fix the owner reported.
+- Added tests for metered-network consent and serialized download transfers. Docs hygiene run `50343061626` passed on this head.
+- Android Full/Lite CI was not triggered for this stacked PR base. It must be rebased onto current main after PR #230's Q&A regression is resolved; then exact-head Full/Lite, lint, process-death, docs and continuity gates must run. No APK or device acceptance is claimed.
+
+**Important stack relationship:** PR #237 depends on PR #230's GUI/local-runtime branch. Do not merge #237 to main independently or promote Build387. First close the parent PR's Q&A regression, then rebase the focused setup/download/UI changes onto live main and validate them there.
+
+
+
+## PR #236 streaming test refinement — 2026-12-18 16:55 UTC
+
+Second exact-head Android run `50342360063` passed the unary unsupported-provider fallback test and the other 877 tests, but one new streaming assertion failed because it required the final stream event to repeat the fallback reason string. The stream contract only guarantees provider/failover metadata at the appropriate event boundary, not that the terminal event repeats the reason. Removed that brittle reason assertion; the test still asserts a non-empty stream, final provider `gemini`, and `didFailOver == true`.
+
+New PR #236 head: `61f0d0c732449f34569201a8db21e315bdbc04bf`, five commits ahead / zero behind main, three files. Exact-head Android CI `50343376984` and Docs hygiene `50343376962` are queued. The preceding run is retained as a test-refinement record; it is not a passing exact-head result. No APK artifact is claimed.
+
+
+
+# Specialist execution milestone — 2026-12-19
+
+## Completed external specialist deliverables
+- **Firecrawl research specialist — COMPLETE:** task `01a28b9f-fe4f-77ab-9cd4-03a87966793d` returned a structured evidence report on avatar realism, attention, WCAG motion/status/contrast, Compose semantics/performance and low-power animation. Lead synthesized it in [GUI_IDENTITY_RESEARCH_2026-12-19.md](GUI_IDENTITY_RESEARCH_2026-12-19.md). No paid calls were used.
+- **MagicPath GUI specialist — PROTOTYPE BUILT / REVIEW REQUIRED:** project `479465882926596096`, component `479468880574693376`, revision `484827252207529984`. It contains the chat-first dark interface and four original geometric identity directions (Prism Core, Aether Aperture, Signal Weave, Quiet Monolith). This is an editable web prototype only; it is not Kotlin/Compose and is not in any APK. Lead must inspect, select/iterate and port only accepted work.
+- **Notion custom agents:** unavailable under the connected workspace entitlement; no session was created. Do not claim Notion delegation succeeded.
+
+## Current recovery candidate facts (rechecked live 2026-12-19)
+- PR #238 Build381 candidate head `33230aed408427a42796a25dbb22d4704dc19b78`, base main, mergeable. Its stated purpose is to restore keyless Q&A and first-run recovery; it does **not** contain the Qwen3 starter downloader. Preserve Build380 as owner-confirmed fallback until successor device acceptance.
+- PR #237 head `bab7a5dbf4a4142ca48c5697fc5eddb03e769025`, stacked on PR #230 at base `acab360876118eb29a4bbbdb335b61256cfaaa50`; no check-runs exist for this exact head. It contains the verified optional Qwen3 0.6B INT4 download (347,251,840 bytes; SHA-256 `2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139`), owner-triggered download, Wi-Fi/unmetered default, explicit mobile-data consent, storage/partial-file/cancellation/serialization handling and first-run prompt repair. Do not merge or port blindly: the base is not Build381 and Full/Lite CI, lint, APK assembly, process-death/no-replay and device acceptance have not run on this head.
+- PR #230 GUI branch current head `9c9dc557ed423e9e86230dd7df9758996a3587b5`, base main, mergeable; it remains blocked by the owner-reported question/setup regression even though historical earlier-head CI passed. Recheck exact-head CI before promotion.
+- PR #243 Kilo free online model network head `8be75cd457785cb840cf11fec37e8dfa67219ac7`, stacked on PR #230. It adds a free online model catalog and provider policy; treat as a separate optional provider workstream, not a replacement for the local model download. Review privacy, endpoint/auth, routing and consent before integration.
+- PR #235 governance branch latest includes the mandatory specialist execution standard and the new GUI research note. It is still Draft; merge/mainline status and final exact-head docs/continuity validation must be checked before claiming the policy is effective on main.
+
+## Lead integration plan
+1. Keep the Build381 Q&A recovery and Build380 fallback protected.
+2. Reconcile the PR #237 downloader/prompt fix onto the chosen validated mainline candidate with a minimal, reviewed port; do not bring the entire GUI branch stack across merely to obtain the download UI.
+3. Run exact-head Full/Lite unit tests, lint, APK assembly and size checks, process-death/no-replay, docs hygiene and continuity. Inspect artifact provenance and verify APK metadata, signatures and SHA-256.
+4. Require owner-device verification of ordinary Q&A, first-run setup offer, Download Starter, Import Existing Model, mobile-data consent and narrow-screen layout before replacing Build380.
+5. Continue GUI specialist review and Compose implementation as a parallel workstream. No web prototype counts as Android production delivery.
+6. Review PR #243 separately; only integrate after free-only routing, endpoint allowlisting, credential/egress handling, privacy, abuse limits and opt-in controls pass security review.
+7. Update this handoff, machine ledger, changelog and roadmap for every code/directive change. Dropbox mirror remains unverified until an actual sync is completed.

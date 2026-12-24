@@ -35,3 +35,12 @@ Do not invent state or claim to have checked it. Use the latest committed `docs/
 The owner should only need to say: **Continue NOUS.**
 
 That phrase means: recover live state, resume unfinished work, keep independent workstreams moving, checkpoint progress, and continue toward verified merges and release artifacts. It is not a request for a status-only response.
+
+## Owner production rules — 2026-12-18
+
+The canonical policy is [docs/PRODUCTION_CHANGE_CONTROL.md](PRODUCTION_CHANGE_CONTROL.md). Preserve the user-confirmed Build380 Full (1.10.326/code380) Q&A behavior; its reported defect is the jumbled bottom actions on the download page. Build378 (1.10.324/code378) is still the last integrated mainline app baseline. Build387 has an owner-reported question/setup regression and is not accepted, regardless of green CI. Resume existing branches; search before creating; new branches start at live main and receive a focused PR in the same session. Freeze exact heads during CI, require current-main reconciliation and independent human approval, merge one coherent PR at a time, verify post-merge CI, and obtain owner device acceptance for user-visible changes. Never recreate existing systems or claim activity as progress.
+
+
+## Mandatory specialist-agent execution
+
+On every NOUS continuation, apply [the Specialist-Agent Execution Standard](SPECIALIST_AGENT_EXECUTION_STANDARD.md). Do not stop at describing possible agents: inspect available connected capabilities, assign bounded independent tasks, retain task IDs, inspect deliverables, review and integrate accepted work. Keep the Android source lane moving while design/research/CI runs. Report verified milestones and blockers honestly.

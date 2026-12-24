@@ -103,3 +103,8 @@ The machine ledger validator enforces the following for every process_registry e
 - A queued workflow that has not yet received a job ID is not an active process record. Keep it in the relevant workstream checks with status pending and its workflow run ID; add it to process_registry only after a job is assigned.
 - A cancelled run that never received a job ID must not be represented as a GitHub Actions process_registry record. Preserve its history in the workstream notes instead of inventing a job ID or start time.
 
+
+
+## Specialist-agent recovery is mandatory
+
+Recover all recorded external-agent/design/research/code sessions alongside GitHub Actions. Use [the Specialist-Agent Execution Standard](SPECIALIST_AGENT_EXECUTION_STANDARD.md): verify each task/session ID, current status, output/revision and quota/dependency state; do not restart active jobs or duplicate work. Inspect completed outputs before acceptance. Continue independent specialist lanes while any one task is blocked.
