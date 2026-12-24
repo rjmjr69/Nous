@@ -240,7 +240,7 @@ jobs:
             jq -r '.[] | "- \(.workflowName): run \(.databaseId), event \(.event), SHA \(.headSha), status \(.status), \(.url)"' recovery-snapshot/validation-runs.json
           } >> "$REPORT"
           gh pr edit "$pr_url" --repo "$GH_REPO" --body-file "$REPORT"
-          files_json="$(jq -R -s 'split("\\n") | map(select(length > 0))' recovery-snapshot/changed-files.txt)"
+          files_json="$(jq -R -s 'split("\n") | map(select(length > 0))' recovery-snapshot/changed-files.txt)"
           jq --arg branch "$branch" --arg pr "$pr_url" --arg base "$actual_base_sha" --arg head "$head_sha" --argjson files "$files_json" --slurpfile runs recovery-snapshot/validation-runs.json '. + {publication: "draft_pr_created", branch: $branch, pr_url: $pr, base_sha: $base, head_sha: $head, actual_changed_files: $files, validation_runs: $runs[0]}' "$RESULT" > "$RESULT.tmp"
           mv "$RESULT.tmp" "$RESULT"
 
