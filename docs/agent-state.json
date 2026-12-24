@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T18:46:52Z",
+  "updated_at_utc": "2026-12-24T20:43:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -998,7 +998,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Continue selective GUI/A2A reconciliation between #283 and #210; obtain independent privacy review for #332 and preserve Build380.",
+  "next_action": "Validate the reconciled SMS child #310 against current #210 head; retain #332 per-provider-attempt privacy, #317 validated recipient fallback, and removal of automatic SMS/notification bodies from generic context. Do not port #327 shared-history filtering. Run exact-head Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity; independent review and Galaxy S23 acceptance remain pending.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -4110,5 +4110,17 @@
     "artifact_class": "DEBUG_TEST_ONLY",
     "release_signed": false,
     "attestation_status": "DEFERRED_UNTIL_RELEASE"
+  },
+  "latest_sms_privacy_repair": {
+    "date": "2026-12-24",
+    "branch": "fix/sms-owner-safe-dispatch-20261223",
+    "code_commit": "6765d95ac0540e4a65e03c06070dae7e2c8a3390",
+    "parent_pr": 310,
+    "recipient_fallback_child_merged_pr": 317,
+    "recipient_fallback_merge_commit": "356cf1655097ad97c65eca56fc23054db2147e8f",
+    "change": "Removed automatic SMS/notification message-body collection from generic device context; retained #332 per-provider-attempt history privacy; deliberately excluded #327 shared-history filter.",
+    "validation": "Pending exact-head Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity after branch synchronization.",
+    "main_changed": false,
+    "build380_changed": false
   }
 }

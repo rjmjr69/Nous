@@ -147,10 +147,14 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         self.assertIn("2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139", base_changelog)
 
 
-    def test_candidate_build_identity_advances_to_build395(self):
+    def test_candidate_build_identity_advances_to_build396(self):
         gradle = source("AetherAI/app/build.gradle.kts")
-        self.assertIn("versionCode = 395", gradle)
-        self.assertIn('versionName = "1.10.341"', gradle)
+        self.assertIn("versionCode = 396", gradle)
+        self.assertIn('versionName = "1.10.342"', gradle)
+        changelog = source("AetherAI/BUILD396_CHANGELOG.md")
+        self.assertIn("**Date:** 2026-12-23", changelog)
+        self.assertIn("**Version code:** 396", changelog)
+        self.assertIn("**Version:** 1.10.342", changelog)
 
     def test_route_details_are_collapsed_animated_and_actionable(self):
         activity = source("AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt")
