@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T16:09:00Z",
+  "updated_at_utc": "2026-12-24T16:12:00Z",
   "repository": "rjmjr69/Nous",
   "purpose": "Canonical coordination ledger for external coding agents developing the NOUS Android project. GPT-6 and Gemini are co-developers; this is not an in-app NOUS feature.",
   "policy": "docs/SHARED_EXTERNAL_AGENT_ENGINEERING.md",
@@ -582,7 +582,7 @@
     "default_branch": "main",
     "last_verified_main_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
     "verified_open_prs_as_of_utc": "2026-12-24T16:09:00Z",
-    "note": "Current operational checkpoint refreshed 2026-12-24 16:09 UTC from live GitHub. The queue's older nested latest_pr_status and historical snapshots are retained as historical evidence, not current truth. Current exact heads/statuses are in current_pr_inventory and live_checkpoint. Main is 8e5f8c9; governance PR #326 is still open and requires independent approval.",
+    "note": "Current operational checkpoint refreshed 2026-12-24 16:09 UTC from live GitHub. The queue's older nested latest_pr_status and historical snapshots are retained as historical evidence, not current truth. Current exact heads/statuses are in current_pr_inventory and live_checkpoint. Main is 8e5f8c9; governance PR #326 is still open and requires independent approval. Dropbox Paper synchronization was completed and verified at revisions 259/312/239/229; see live_checkpoint.dropbox_sync.",
     "incidental_main_workflows": {
       "note": "Triggered only by accidental add/delete of two support files; both paths absent from current main tree.",
       "runs": [
@@ -1039,6 +1039,28 @@
       "process_death": "NOT_FOUND",
       "status": "TEST_ONLY_CHILD_REVIEW_PENDING"
     },
-    "sms_privacy": "Production per-provider/per-attempt history projection remains incomplete."
+    "sms_privacy": "Production per-provider/per-attempt history projection remains incomplete.",
+    "dropbox_sync": {
+      "observed_at_utc": "2026-12-24T16:09:00Z",
+      "documents": [
+        {
+          "name": "Master handoff",
+          "revision": "259"
+        },
+        {
+          "name": "Control center",
+          "revision": "312"
+        },
+        {
+          "name": "Roadmap",
+          "revision": "239"
+        },
+        {
+          "name": "Build and integration history",
+          "revision": "229"
+        }
+      ],
+      "verification": "All four documents re-read after insertion; returned revisions confirmed."
+    }
   }
 }
