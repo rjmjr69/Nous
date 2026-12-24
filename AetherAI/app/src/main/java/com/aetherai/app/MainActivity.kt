@@ -4426,10 +4426,8 @@ private fun NousApp(
         ) {
             val nanoStatus = runCatching { GeminiNanoProvider().checkAvailability() }.getOrNull()
             if (nanoStatus == com.google.mlkit.genai.common.FeatureStatus.UNAVAILABLE) {
-                prefs.edit()
-                    .putBoolean(KeylessSetupPromptPolicy.FULL_SETUP_PROMPT_SEEN_KEY, true)
-                    .putBoolean("keyless_local_setup_prompt_seen", true)
-                    .apply()
+                // Do not persist dismissal before the owner has handled the dialog.
+                // The dialog's explicit dismiss/choice path writes the versioned seen flag.
                 showLocalAiSetupPromptDialog = true
             }
         }
