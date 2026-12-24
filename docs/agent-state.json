@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T01:10:41Z",
+  "updated_at_utc": "2026-12-24T01:12:17Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -2435,7 +2435,7 @@
     "note": "Latest checkpoint includes worker PR #312, manager PR #311, task arbitration, permission boundaries, current integration blockers and owner-reported secret addition. No secrets or secret values are stored."
   },
   "latest_live_checkpoint": {
-    "observed_at_utc": "2026-12-24T01:10:41Z",
+    "observed_at_utc": "2026-12-24T01:12:17Z",
     "main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "latest_integrated_app_build": {
       "build": "Build378",
@@ -2536,6 +2536,14 @@
         "run_id": "51478427313",
         "conclusion": "success"
       }
+    },
+    "parser_blocker": {
+      "pr": 306,
+      "head_sha": "6be344973010ea078d5271c906612eaff288ccfb",
+      "failed_android_run": "51476987569",
+      "error": "Unresolved reference MAX_HTML_INPUT_CHARS in WebSearchHelper.kt; renamed constant is MAX_HTML_INPUT_UTF16_CODE_UNITS",
+      "correction_comment": "8015645194",
+      "next_action": "Replace remaining reference and rerun exact-head Android Full/Lite, Docs and Continuity"
     }
   }
 }
