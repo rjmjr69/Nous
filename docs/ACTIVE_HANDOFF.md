@@ -6,7 +6,7 @@
 
 ## Security milestone
 
-A fresh source inspection found that PR #310 still copied notification bodies and SMS inbox bodies into generic remote provider context when the user's prompt mentioned messages. It also left explicit local SMS read results in the conversation history, which could be sent to a remote provider on a later turn.
+A fresh source inspection found two privacy-relevant issues in PR #310. First, the generic device-context path unnecessarily attempted to collect recent notification and SMS inbox data when a prompt mentioned messages; however, the parent revision's escaped string interpolation produced literal placeholders rather than actual message bodies, so this path did not establish body transmission. Second, explicit local SMS read results were stored as assistant messages tagged `modelId = "sms"`; the shared conversation-history projection could then carry those actual message bodies into a later remote provider request.
 
 The privacy child removes automatic SMS context and filters local assistant messages tagged `modelId=sms` from outbound remote history. The owner's local transcript/store retains the message result. Regression tests cover local visibility and remote exclusion.
 
