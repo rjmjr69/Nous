@@ -25,9 +25,11 @@ class ManagerTests(unittest.TestCase):
 
     def test_missing_review_data_is_not_reported_as_zero(self):
         now=datetime(2026,12,23,tzinfo=timezone.utc)
-        snapshot={"pull_requests":[{"number":3,"title":"Review","updated_at":"2026-12-23T00:00:00Z","workflow_runs":[]}],"main_workflow_runs":[]}
+        snapshot={"pull_requests":[{"number":3,"title":"Review","updated_at":"2026-12-23T00:00:00Z","workflow_runs":[{"status":"completed","conclusion":"success","name":"Docs"}]}],"main_workflow_runs":[]}
         report=manager.build_report(snapshot,{},now)
         self.assertIn("Review-thread state unavailable",report["findings"][0]["reasons"])
-        self.assertEqual(report["finding_counts"]["info"],1)
+        self.assertEqual(report["finding_counts"]["medium"],1)
+        self.assertEqual(report["finding_counts"]["info"],0)
+        self.assertEqual(report["findings"][0]["priority"],"medium")
 
 if __name__=="__main__": unittest.main()
