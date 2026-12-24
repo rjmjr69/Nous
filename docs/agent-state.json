@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T22:20:00Z",
+  "updated_at_utc": "2026-12-20T17:38:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac",
+    "latest_observed_main_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -31,54 +31,53 @@
       "conclusion": "success",
       "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "Main checkpoint before this ledger correction: 84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac. PR #231 A2A Agent Card parser merged as 4826a13fee72ac86221b42ac6c851c64f49a6ac3; DNS validation scope clarified in 238b3829ecd442484d4668d15eb1a720cda45abc and documented in 7cefca9e03a797d2144b97d18b7510fdf09941b3. Build378 remains last verified integrated APK pair. Build381 PR #230 is undergoing exact-head validation."
+    "note": "Main remains the integrated baseline at 40a2357c6f42c8086fbd89515502a6fa19c1250c. Build391 is a branch-only recovery candidate at PR #245 head 9b00e0a33ca08223f02e8bc3e3b74ce0ead88a98; exact-head Full/Lite, process-death, docs and continuity checks passed on 2026-12-20. Build391 artifacts are debug/test only; no merge or device acceptance is claimed."
   },
   "active_integration_candidate": {
-    "pr": 230,
-    "url": "https://github.com/rjmjr69/Nous/pull/230",
-    "branch": "feature/gui-redesign-20261217",
-    "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
-    "code_head_before_ledger_commit": "88de50aead49e562c18f8421b2c5cea3853b7911",
+    "pr": 245,
+    "url": "https://github.com/rjmjr69/Nous/pull/245",
+    "branch": "fix/build391-model-download-safety",
+    "head_sha": "9b00e0a33ca08223f02e8bc3e3b74ce0ead88a98",
     "base": "main",
-    "base_sha": "84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac",
-    "main_is_ancestor": true,
-    "purpose": "Build381 Adaptive Flow GUI and owner-initiated Copy Chat source/tool provenance with bounded credential redaction.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "ahead_behind": {
-      "ahead": 59,
-      "behind": 0
-    },
+    "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_PASSED",
     "checks": [
       {
-        "name": "Android Full/Lite tests, lint and APK assembly",
-        "status": "in_progress",
-        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
-        "run_id": "50169318390"
+        "name": "Android Full/Lite tests, lint, R8 and APK assembly",
+        "status": "success",
+        "head_sha": "9b00e0a33ca08223f02e8bc3e3b74ce0ead88a98",
+        "run_id": "50597107569"
       },
       {
         "name": "Process-death/no-replay",
-        "status": "in_progress",
-        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
-        "run_id": "50169318494"
+        "status": "success",
+        "head_sha": "9b00e0a33ca08223f02e8bc3e3b74ce0ead88a98",
+        "run_id": "50597107645"
       },
       {
         "name": "Docs hygiene",
         "status": "success",
-        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
-        "run_id": "50169318473"
+        "head_sha": "9b00e0a33ca08223f02e8bc3e3b74ce0ead88a98",
+        "run_id": "50597107528"
       },
       {
         "name": "Agent continuity",
-        "status": "in_progress",
-        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911"
+        "status": "success",
+        "head_sha": "9b00e0a33ca08223f02e8bc3e3b74ce0ead88a98",
+        "run_id": "50597107571"
       }
     ],
     "owner_gates": [
-      "Finish exact-head Full/Lite tests, lint, APK assembly and process-death/no-replay.",
-      "Retrieve Full/Lite APKs and verify package identity, version metadata, sizes, SHA-256 and artifact provenance.",
-      "Merge only after checks pass; verify exact resulting main SHA CI and APKs.",
-      "Physical Galaxy S23 acceptance remains separate from CI."
-    ]
+      "Physical Galaxy S23 test",
+      "Stable separate development signer for repeatable test updates",
+      "Independent security/runtime review",
+      "Selective GUI reconciliation and exact-head revalidation"
+    ],
+    "code_head_before_ledger_commit": "9b00e0a33ca08223f02e8bc3e3b74ce0ead88a98",
+    "ahead_behind": {
+      "ahead": 132,
+      "behind": 0
+    }
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -447,7 +446,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Verify docs hygiene, continuity and Android source verification on the new main SHA after importing timezone in ci/check_agent_state.py. Monitor PR204 Android 49699092316; its process-death test passed. Monitor PR205 process-death 49699616290; Android Full/Lite, Linux/Windows bootstrap, docs, continuity, SBOM and OSV passed. After all gates, reconcile #204/#205 with current main and obtain fresh independent review/approval. Dropbox Paper is synced to parent 4426258; refresh after main validator repair passes.",
+  "next_action": "Keep Build380 untouched. Use the Build391 .test debug APKs only for side-by-side owner testing; note the current signer is ephemeral, so configure the dedicated NOUS_DEV_* test signing secrets before expecting later CI APKs to update that install. Validate starter download, consent, cancellation, explicit activation, local inference and chat-switch behavior on Galaxy S23. Continue independent PR #246 review remediation, ADK/Koog comparison, PR #260 free-router quota review, and selective GUI port from PR #230; no branch-only work is integrated.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -1831,5 +1830,107 @@
       "status": "closed_superseded_by_pr_233",
       "branch_preserved": true
     }
-  ]
+  ],
+  "current_milestone": {
+    "date_utc": "2026-12-20",
+    "build": "Build391",
+    "version_name": "1.10.337",
+    "version_code": 391,
+    "pr": 245,
+    "branch": "fix/build391-model-download-safety",
+    "head_sha": "9b00e0a33ca08223f02e8bc3e3b74ce0ead88a98",
+    "android_ci_run": "50597107569",
+    "process_death_run": "50597107645",
+    "docs_hygiene_run": "50597107528",
+    "continuity_run": "50597107571",
+    "full_tests": {
+      "count": 951,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "lite_tests": {
+      "count": 951,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "sbom": {
+      "format": "CycloneDX 1.6",
+      "components": 316
+    },
+    "osv_results": [],
+    "artifacts": {
+      "archive_id": "17355150713",
+      "archive_sha256": "613316f7dc387648d261eb689370583de2301c81c453d04cd9ab99ca4fb04f58",
+      "full": {
+        "bytes": 31586346,
+        "sha256": "8fe69e653357fbba17a62a40b09d0ac346d622920e3a059ab794083fc5badaec",
+        "package": "com.aetherai.app.test"
+      },
+      "lite": {
+        "bytes": 10988162,
+        "sha256": "0cc58ccbe75b89692b37f276a192a74762d7e2031344e1a8199080d117eca3a1",
+        "package": "com.aetherai.app.lite.test"
+      },
+      "signer_sha256": "32477e1088e8fcea9b345c4fd41949efc06ce13a93bb6e2a91f9344a9d5a1120",
+      "signer_type": "ephemeral Android Debug; not production signed"
+    },
+    "status": "BRANCH_CANDIDATE_CI_VERIFIED_DEVICE_ACCEPTANCE_PENDING",
+    "owner_actions": [
+      "Configure dedicated owner-controlled test signing secrets if repeatable test APK updates are needed; never reuse Build380 or production signing key.",
+      "Perform side-by-side Galaxy S23 test without uninstalling or replacing Build380."
+    ],
+    "framework_comparison": {
+      "main_run": "49412900410",
+      "adk": {
+        "pr": 247,
+        "head": "de4155a5fc19ab61da9eb28298200eeca1ca0ba6",
+        "android_run": "50592752323",
+        "full_apk_bytes": 50005126,
+        "lite_apk_bytes": 28952716,
+        "sbom_components": 338,
+        "osv_results": []
+      },
+      "koog": {
+        "pr": 248,
+        "head": "901cb605bffffd3ac8ec8bb3c2085f51ee04600a",
+        "android_run": "50597051025",
+        "full_apk_bytes": 50005126,
+        "lite_apk_bytes": 28952716,
+        "sbom_components": 444,
+        "osv_results": []
+      },
+      "main": {
+        "full_apk_bytes": 49988742,
+        "lite_apk_bytes": 28936332,
+        "sbom_components": 296
+      },
+      "decision": "No production framework selected; test-only spikes; compare real workflow adapter, persistence, no-replay, maintenance, licensing and Lite size headroom."
+    },
+    "openrouter_free_router_quota": {
+      "pr": 260,
+      "head": "0fb5bece7ac59ec89c879bb3c2085f51ee046846",
+      "android_ci_run": "50597416340",
+      "docs_hygiene_run": "50597416353",
+      "continuity_run": "50597416300",
+      "full_tests": {
+        "count": 877,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "lite_tests": {
+        "count": 877,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "full_apk_bytes": 50005126,
+      "lite_apk_bytes": 28952716,
+      "osv_results": [],
+      "artifact_diagnostics_id": "17353994669",
+      "status": "BRANCH_ONLY_CI_VERIFIED_DRAFT"
+    }
+  }
 }

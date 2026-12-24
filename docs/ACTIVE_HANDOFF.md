@@ -1,3 +1,87 @@
+# Live checkpoint — 2026-12-20 Build391 recovery and parallel workstreams
+
+**Observed main SHA:** `40a2357c6f42c8086fbd89515502a6fa19c1250c`. This is the current integrated main baseline; the newer Build391 and research changes below remain branch-only unless explicitly stated otherwise.
+
+## Build391 — latest exact-head evidence
+
+- **PR:** [#245](https://github.com/rjmjr69/Nous/pull/245), branch `fix/build391-model-download-safety`.
+- **PR head:** `9b00e0a33ca08223f02e8bc3e3b74ce0ead88a98`.
+- **CI run:** [50597107569](https://github.com/rjmjr69/Nous/actions/runs/50597107569), completed SUCCESS on the exact PR head.
+- **Process-death/no-replay:** run `50597107645`, SUCCESS.
+- **Docs hygiene:** run `50597107528`, SUCCESS.
+- **Agent continuity:** run `50597107571`, SUCCESS.
+- Full and Lite each ran **951 tests with zero failures, errors or skips**. Android lint, R8 release minification, APK assembly and size budgets passed.
+- CycloneDX 1.6 SBOM: 316 components. OSV scan returned an empty results array; this is not a guarantee of absence of all vulnerabilities.
+- Build: versionName `1.10.337`, versionCode `391`. Debug build variants apply `.test` package suffixes: Full `com.aetherai.app.test`; Lite `com.aetherai.app.lite.test`. Release application IDs are unchanged.
+- APK artifact: `17355150713`; archive SHA-256 `613316f7dc387648d261eb689370583de2301c81c453d04cd9ab99ca4fb04f58`.
+- Full debug APK: 31,586,346 bytes; SHA-256 `8fe69e653357fbba17a62a40b09d0ac346d622920e3a059ab794083fc5badaec`.
+- Lite debug APK: 10,988,162 bytes; SHA-256 `0cc58ccbe75b89692b37f276a192a74762d7e2031344e1a8199080d117eca3a1`.
+- Both debug APKs have signer certificate SHA-256 `32477e1088e8fcea9b345c4fd41949efc06ce13a93bb6e2a91f9344a9d5a1120`. This is an ephemeral Android Debug certificate, not a stable owner-controlled test signer and not a production signer.
+- CI source archive records synthetic PR merge commit `08d7654ff0e8e9e08319ef7007f99ed2afbb6c72`; GitHub compare confirms the PR head `9b00e0a...` is included (one commit ahead, zero behind). Preserve this distinction when recording provenance.
+- Physical Galaxy S23 acceptance remains outstanding. CI and process-death tests do not prove on-device local inference, download or UI behavior.
+
+## Build391 implementation
+
+The candidate includes optional verified Qwen3 0.6B INT4 starter download, owner-controlled network consent, pinned byte-count/SHA-256 checks, HTTPS Hugging Face redirect allowlisting, staging and crash recovery, serialized LiteRT-LM lifecycle, model-file access coordination, and conversation cancel/join-before-save safeguards. No model file is bundled in the APK. Download does not silently activate local inference or change provider routing.
+
+## Signing — owner action still required
+
+Issue [#256](https://github.com/rjmjr69/Nous/issues/256) remains open. CI supports a separate owner-controlled PKCS#12 development/test key through repository secrets:
+`NOUS_DEV_KEYSTORE_BASE64`, `NOUS_DEV_SIGNING_STORE_PASSWORD`, `NOUS_DEV_SIGNING_KEY_ALIAS`, and `NOUS_DEV_SIGNING_KEY_PASSWORD`.
+The owner must configure these using a dedicated development key; never use or expose the production/Build380 signing identity. Until configured, later CI runs can use a different ephemeral signer and may not update an already-installed `.test` app in place. Build380 must remain installed and untouched.
+
+## Parallel workstreams — latest observed
+
+- **PR #246, external-agent session continuity:** exact head `3189a3b1c6a2`; CI passed, but manual review found blockers: public data class exposes raw provider subject through generated methods/string form; identity validation does not prove OIDC signature/issuer/audience/nonce; provider origin allowlisting is not established; store tests do not exercise production SecureKeyVault AEAD; prior-process ACTIVE records are not reconciled to INTERRUPTED. New registry has no production call sites and risks a second owner/session identity source. Keep Draft; reconcile with existing LinkedProviderAccount, AgentJobStore and AgentTaskCheckpointStore before adoption.
+- **PR #247, Google ADK Kotlin 2.2.0:** isolated compatibility spike, test-only dependency; no production migration approved.
+- **PR #248, JetBrains Koog 1.4.0:** isolated compatibility spike; prior exact-head attempt failed the Lite APK size budget. Latest head `901cb605bfff` has successful Android CI; compare same-run baseline, dependency graph and DEX/APK size before drawing a framework conclusion. No production migration approved.
+- **PR #260, OpenRouter free-router quota:** exact head `0fb5bece7ac5`; Android CI, docs hygiene and continuity passed. Draft; review provider quota and Free Only behavior before integration.
+- **PR #230 GUI:** remains separate from Build391. Previous exact-head evidence and resolved review threads do not make it safe to merge wholesale; reconcile only focused UI/phone capability changes onto Build391 and rerun all gates.
+- **PR #254 forensic inventory:** branch-only; inventory is not permission to delete branches. Preserve unlinked branches pending reference/ownership review.
+
+## Framework measurement update — 2026-12-20
+
+Latest exact-head CI artifacts were downloaded and compared with the verified main Build378 CI artifact (run 49412900410).
+
+| Metric | Main Build378 | ADK PR #247 | Koog PR #248 |
+|---|---:|---:|---:|
+| Full debug APK | 49,988,742 B | 50,005,126 B | 50,005,126 B |
+| Lite debug APK | 28,936,332 B | 28,952,716 B | 28,952,716 B |
+| CycloneDX components | 296 | 338 | 444 |
+| Lite budget | 29,360,128 B | pass | pass |
+
+- ADK latest exact-head run: 50592752323, source head `de4155a5fc19ab61da9eb28298200eeca1ca0ba6`; artifacts 17352868074 (APK archive), 17352314793 (diagnostics), 17352554041 (supply-chain evidence). OSV returned an empty results array.
+- Koog latest exact-head run: 50597051025, source head `901cb605bffffd3ac8ec8bb3c2085f51ee04600a`; artifacts 17354194974 (APK archive), 17354931440 (diagnostics), 17354841670 (supply-chain evidence). OSV returned an empty results array.
+- Both current spikes declare their framework dependencies as testImplementation, not production implementation. Koog also applies the Kotlin serialization compiler plugin to the app module. The current APK size delta is approximately 16 KB in each edition; it is not evidence of a large runtime payload.
+- SBOM component count rises by 42 for ADK and 148 for Koog versus main. This is generated dependency inventory, not a claim that every listed component is packaged into the production APK. Inspect licenses and transitive graph before adoption.
+- An earlier Koog head failed the Lite size gate at 33,025,438 B against a 29,360,128 B budget; the later current head passed. Keep the earlier failure in history, but use only current-head evidence for current acceptance.
+- No framework is selected. The decision remains based on a real end-to-end workflow adapter, Android runtime behavior, checkpoint compatibility with existing encrypted NOUS stores, no-replay semantics, maintenance health, licensing, and measured Full/Lite size—not compile success alone.
+
+---
+
+## OpenRouter free-router quota evidence — 2026-12-20
+
+PR #260 at head `0fb5bece7ac59ec89c879bb3c2085f51ee046846` passed Android CI run `50597416340`. Downloaded diagnostics artifact `17353994669` confirms 877 Full tests and 877 Lite tests, each with zero failures/errors/skips; lint, R8, APK assembly and size budgets passed. Full debug APK measured 50,005,126 bytes; Lite measured 28,952,716 bytes. CycloneDX SBOM generation passed and OSV returned an empty results array. Docs hygiene `50597416353` and continuity `50597416300` passed. PR remains Draft; issue #249's OAuth/identity/callback/expiry requirements remain open.
+
+---
+
+## Firecrawl
+
+Current credit balance checked 2026-12-20: 42 of 1,000 plan credits; billing period ends 2027-01-04. Reserve credits for targeted extraction; use official docs, GitHub, Maven metadata and CI for routine checks.
+
+## Next actions
+
+1. Keep Build380 untouched. Obtain owner-controlled test signing secrets if repeatable Build391 test updates are required.
+2. Perform Galaxy S23 side-by-side installation and hands-on acceptance only with the isolated `.test` packages; record install result, first-run model-download prompt, consent, cancellation, activation, inference and chat-switch behavior.
+3. Close remaining Build391 independent review and validate actual model load/inference and recovery on hardware; do not equate green CI with device acceptance.
+4. Reconcile PR #246 against existing encrypted account/job/checkpoint stores; fix the review blockers and prove provider-verified identity and process-generation recovery before any production wiring.
+5. Continue ADK/Koog comparative measurements against current NOUS runtime; do not add production dependencies based on compile success alone.
+6. Reconcile GUI changes from #230 selectively onto the Build391 baseline; avoid wholesale merge of divergent MainActivity histories.
+7. Review #260's free-router quota fix and auth issue #249, including OAuth identity, exact constant-time state validation and documented callback behavior.
+8. Update this handoff and `docs/agent-state.json` with every material commit, run, artifact, blocker and owner action. A feature is integrated only after merge, exact-main CI and artifact verification; device acceptance remains separate.
+
+---
+
 # Live checkpoint — 2026-12-17 handset research and APK direction
 
 **Main at research start:** `69684f4ec729465f2bf2d26651dd1b39f794cf97`.
