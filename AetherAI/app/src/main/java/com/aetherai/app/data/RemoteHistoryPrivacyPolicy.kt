@@ -19,7 +19,7 @@ object RemoteHistoryPrivacyPolicy {
 
     fun buildRequestHistory(
         messages: List<ChatMessage>,
-        streamMessageId: String?,
+        streamMessageId: Long?,
         hasRemoteRoute: Boolean
     ): List<ChatMessage> {
         val recentHistory = messages
