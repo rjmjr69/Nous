@@ -1,3 +1,15 @@
+# PR #320 exact-head validation checkpoint — 2026-12-23 21:07 -05:00
+
+- Branch head observed before this checkpoint: `1566ddcddaf7d70a1dd5fbbb55f7d20a1c970a24`.
+- PR #320 is a documentation-only child of PR #210 at parent `bf58ac5eff380c2da5412e2352d3ba150400f8b5`.
+- The Docs/Continuity runs `51488330979` and `51488330896` were queued on the earlier PR head `94b885f948ec11c960876b635980720f37bf593b`; they do not validate the newer branch head and must not be carried forward.
+- No exact-head check runs were observed for `1566ddc` at this checkpoint. Fresh Docs hygiene and Agent Continuity validation are required.
+- Parent #210 exact-head CI remains in progress: Android `51487721644`, process-death `51487721660`; Docs `51487721657`, Continuity `51487721714`, release validation `51487721641` passed.
+- Review-thread count for #210 is confirmed 23 total / 23 resolved / 0 unresolved; no APPROVED review.
+- This is documentation-only; no app source, main branch, secrets, release, or device state changed.
+
+---
+
 # Live NOUS checkpoint — 2026-12-23 21:04:22 -05:00 (2026-12-24T02:04:22Z)
 
 ## Current parent and parallel implementation branches
