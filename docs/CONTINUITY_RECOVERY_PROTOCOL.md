@@ -17,6 +17,7 @@
 
 ### 1. Establish repository truth
 - Read `docs/agent-state.json` and the current top section of `docs/ACTIVE_HANDOFF.md`.
+- Read and follow `docs/NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md`; it is the governing Android-first, free-first product direction and supersedes earlier broad JARVIS wording.
 - Fetch `main` branch head from GitHub; update the ledger's observed SHA only after this direct check.
 - Read the current roadmap, engineering governance, release/build documentation and the workstream-specific design/security docs relevant to the requested task.
 - Check repository permissions, branch protection, open PRs, base/head branches, mergeability and review state.
