@@ -35,6 +35,7 @@ class AutonomousEngineeringWorkflowTests(unittest.TestCase):
         self.assertIn("GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}", SOURCE)
         self.assertNotRegex(SOURCE, r"(?i)(echo|printf|printenv).*(\$\{?GEMINI_API_KEY)")
         self.assertNotIn("set -x", SOURCE)
+        self.assertIn('gemini_cli_version: "0.39.1"', SOURCE)
 
     def test_worker_is_bounded_and_never_auto_merges(self):
         self.assertIn("timeout-minutes: 23", SOURCE)
