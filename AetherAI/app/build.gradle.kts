@@ -138,6 +138,11 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:5.5.1")
     implementation("io.ktor:ktor-client-okhttp:3.6.2")
     implementation("io.modelcontextprotocol:kotlin-sdk-client:0.16.0")
+    // Isolated research spike: evaluate ADK core only; do not add optional model/runtime modules yet.
+    testImplementation("com.google.adk:google-adk-kotlin-core:2.2.0")
+    // Keep ADK's test-only OpenTelemetry transitive graph on the OSV-patched line.
+    testImplementation("io.opentelemetry:opentelemetry-api:1.67.0")
+    testImplementation("io.opentelemetry:opentelemetry-context:1.67.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("androidx.work:work-runtime-ktx:2.12.0")
     implementation("androidx.datastore:datastore-core:1.3.0")
