@@ -5276,9 +5276,9 @@ private fun NousApp(
                 // Keep local-only command results available to on-device routes. If any
                 // cloud route is eligible (including fallback), remove them before the
                 // shared router history can reach a remote provider.
-                val hasRemoteRoute = modeRoutes.any {
-                    it.providerId !in setOf("local_device", "gemini_nano")
-                }
+                val hasRemoteRoute = RemoteHistoryPrivacyPolicy.hasRemoteRoute(
+                    modeRoutes.map { it.providerId }
+                )
                 val baseHistory = RemoteHistoryPrivacyPolicy.buildRequestHistory(
                     messages = messages,
                     streamMessageId = streamMsgId,
