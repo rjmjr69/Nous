@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-25T04:51:24Z",
+  "updated_at_utc": "2026-12-25T04:53:50Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -390,25 +390,25 @@
     "combined_pr166_artifacts_archived": false,
     "status": "Canonical Dropbox continuation handoff, Control Center, roadmap and current master handoff refreshed against live GitHub state on 2026-12-25; Build378 archive remains verified and Build380 remains protected.",
     "document_sync": {
-      "checked_at_utc": "2026-12-25T04:51:24Z",
+      "checked_at_utc": "2026-12-25T04:53:50Z",
       "handoff": {
         "title": "NOUS CONTINUATION HANDOFF — December 15, 2026",
-        "revision": "180",
+        "revision": "181",
         "file_id": "id:neeG4a7ngUAAAAAAAAAAXQ"
       },
       "master_handoff": {
         "title": "NOUS CURRENT MASTER HANDOFF — December 24 2026",
-        "revision": "268",
+        "revision": "269",
         "file_id": "id:neeG4a7ngUAAAAAAAAAAVw"
       },
       "control_center": {
         "title": "NOUS Project Control Center — Must-Do, Must-Read & Progress Log",
-        "revision": "321",
+        "revision": "322",
         "file_id": "id:neeG4a7ngUAAAAAAAAAAUw"
       },
       "roadmap": {
         "title": "NOUS CURRENT UNIVERSAL ASSISTANT ROADMAP — December 15, 2026",
-        "revision": "248",
+        "revision": "249",
         "file_id": "id:neeG4a7ngUAAAAAAAAAAWQ"
       },
       "build_history": {
@@ -464,7 +464,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Complete exact-head Full/Lite, process-death, Docs and Continuity on #339 head eda8b26. If all pass and fresh independent review is clean, merge #339 into #283 and rerun; then sync #283 with #210 and rerun parent gates. Keep #210 out of main until independent approval and owner Galaxy S23 acceptance.",
+  "next_action": "Finish exact-head Android Full/Lite and process-death/no-replay on #339 head d0e0e83. If all pass, obtain independent review, merge #339 into #283 and rerun; then synchronize #283 with #210 and rerun parent gates. Keep #210 out of main until independent approval and owner Galaxy S23 acceptance.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -531,9 +531,9 @@
       "PR204 process-death/no-replay 49699092336 passed; Android Full/Lite 49699092316 remains active.",
       "Main docs hygiene 49701433442 and recovery snapshot 49701433434 passed; Android CI and continuity failed because timezone was not imported in the new timestamp validator. Import corrected in this commit."
     ],
-    "latest_verified_action": "Aligned live handoff/roadmap/ledger and Dropbox Paper revision pointers at 2026-12-25T04:51:24Z",
-    "source_head": "eda8b260821a003ee9e471d842ce8789aa9f2835",
-    "validation": "Exact-head validation queued/pending on #339; previous 455a Android failure fixes are in the new head."
+    "latest_verified_action": "Corrected process registry on docs freshness branch and synchronized Dropbox revisions at 2026-12-25T04:53:50Z",
+    "source_head": "d0e0e838eb528f28a589f722eb6b6fb4704f59a7",
+    "validation": "Exact d0e0e83 Docs and Continuity passed; Android and process-death running."
   },
   "mainline_validation": {
     "merge_sha": "cb82bdb343488f97c329a5cf49917a461e891f6c",
@@ -630,7 +630,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "Complete exact-head Full/Lite, process-death, Docs and Continuity on #339 head eda8b26. If all pass and fresh independent review is clean, merge #339 into #283 and rerun; then sync #283 with #210 and rerun parent gates. Keep #210 out of main until independent approval and owner Galaxy S23 acceptance.",
+  "next": "Finish exact-head Android Full/Lite and process-death/no-replay on #339 head d0e0e83. If all pass, obtain independent review, merge #339 into #283 and rerun; then synchronize #283 with #210 and rerun parent gates. Keep #210 out of main until independent approval and owner Galaxy S23 acceptance.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -1597,14 +1597,15 @@
       "branch": "fix/a2a-ambiguous-journal-review-20261225",
       "head_sha": "455a6dd029dd844064f9872b64ef44f0f5b74c81",
       "workflow": "Docs hygiene",
-      "status": "completed",
+      "status": "success",
       "conclusion": "success",
+      "job_id": "159903295852",
       "job_ids": [
         "159903295852"
       ],
       "started_at": "2026-12-25T04:38:49Z",
-      "last_checked_at": "2026-12-25T04:40:00Z",
-      "next_action": "Docs Hygiene passed on exact #339 head 455a6dd."
+      "last_checked_at": "2026-12-25T04:53:50Z",
+      "next_action": "Historical Docs pass on superseded 455a6dd."
     },
     {
       "kind": "github_actions",
@@ -1612,14 +1613,15 @@
       "branch": "fix/a2a-ambiguous-journal-review-20261225",
       "head_sha": "455a6dd029dd844064f9872b64ef44f0f5b74c81",
       "workflow": "NOUS Agent Continuity Gate",
-      "status": "completed",
+      "status": "success",
       "conclusion": "success",
+      "job_id": "159903296162",
       "job_ids": [
         "159903296162"
       ],
       "started_at": "2026-12-25T04:38:49Z",
-      "last_checked_at": "2026-12-25T04:40:00Z",
-      "next_action": "Agent Continuity passed on exact #339 head 455a6dd."
+      "last_checked_at": "2026-12-25T04:53:50Z",
+      "next_action": "Historical Continuity pass on superseded 455a6dd."
     },
     {
       "kind": "github_actions",
@@ -1627,14 +1629,15 @@
       "branch": "fix/a2a-ambiguous-journal-review-20261225",
       "head_sha": "455a6dd029dd844064f9872b64ef44f0f5b74c81",
       "workflow": "NOUS Android CI — committed source",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "failure",
+      "conclusion": "failure",
+      "job_id": "159903299780",
       "job_ids": [
         "159903299780"
       ],
       "started_at": "2026-12-25T04:38:49Z",
-      "last_checked_at": "2026-12-25T04:43:18Z",
-      "next_action": "Android Full/Lite exact-head tests, lint and assembly still running."
+      "last_checked_at": "2026-12-25T04:53:50Z",
+      "next_action": "Historical Android failure on 455a6dd: Compose scroll assertion and two capacity tests; fixes included in later commits."
     },
     {
       "kind": "github_actions",
@@ -1642,66 +1645,143 @@
       "branch": "fix/a2a-ambiguous-journal-review-20261225",
       "head_sha": "455a6dd029dd844064f9872b64ef44f0f5b74c81",
       "workflow": "NOUS Android agent process-death recovery test",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "cancelled",
+      "conclusion": "cancelled",
+      "job_id": "159903318393",
       "job_ids": [
         "159903318393"
       ],
       "started_at": "2026-12-25T04:38:49Z",
-      "last_checked_at": "2026-12-25T04:43:18Z",
-      "next_action": "Process-death/no-replay exact-head test still running."
+      "last_checked_at": "2026-12-25T04:53:50Z",
+      "next_action": "Historical process-death run cancelled on 455a6dd."
     },
     {
       "kind": "github_actions",
-      "id": "51727337626",
+      "id": "51727342911",
+      "branch": "fix/a2a-ambiguous-journal-review-20261225",
+      "head_sha": "eda8b260821a003ee9e471d842ce8789aa9f2835",
+      "workflow": "NOUS docs hygiene",
+      "status": "success",
+      "conclusion": "success",
+      "job_id": "159907993029",
+      "job_ids": [
+        "159907993029"
+      ],
+      "started_at": "2026-12-25T04:50:41Z",
+      "last_checked_at": "2026-12-25T04:53:50Z",
+      "next_action": "Docs passed on eda8b26; later ledger correction superseded it."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51727342921",
+      "branch": "fix/a2a-ambiguous-journal-review-20261225",
+      "head_sha": "eda8b260821a003ee9e471d842ce8789aa9f2835",
       "workflow": "NOUS Agent Continuity Gate",
-      "status": "queued",
-      "conclusion": null,
-      "branch": "fix/a2a-ambiguous-journal-review-20261225",
-      "head_sha": "eda8b260821a003ee9e471d842ce8789aa9f2835",
-      "job_ids": [],
-      "started_at": "2026-12-25T04:51:24Z",
-      "last_checked_at": "2026-12-25T04:51:24Z",
-      "next_action": "Exact-head validation queued/pending on 2026-12-25 current branch head."
+      "status": "failure",
+      "conclusion": "failure",
+      "job_id": "159907993092",
+      "job_ids": [
+        "159907993092"
+      ],
+      "started_at": "2026-12-25T04:50:41Z",
+      "last_checked_at": "2026-12-25T04:53:50Z",
+      "next_action": "Continuity failure on eda8b26 due process_registry missing job IDs/invalid pending states; corrected."
     },
     {
       "kind": "github_actions",
-      "id": "51727337634",
-      "workflow": "Docs hygiene",
-      "status": "queued",
-      "conclusion": null,
+      "id": "51727342934",
       "branch": "fix/a2a-ambiguous-journal-review-20261225",
       "head_sha": "eda8b260821a003ee9e471d842ce8789aa9f2835",
-      "job_ids": [],
-      "started_at": "2026-12-25T04:51:24Z",
-      "last_checked_at": "2026-12-25T04:51:24Z",
-      "next_action": "Exact-head validation queued/pending on 2026-12-25 current branch head."
-    },
-    {
-      "kind": "github_actions",
-      "id": "51727337638",
       "workflow": "NOUS Android CI — committed source",
-      "status": "pending",
-      "conclusion": null,
-      "branch": "fix/a2a-ambiguous-journal-review-20261225",
-      "head_sha": "eda8b260821a003ee9e471d842ce8789aa9f2835",
-      "job_ids": [],
-      "started_at": "2026-12-25T04:51:24Z",
-      "last_checked_at": "2026-12-25T04:51:24Z",
-      "next_action": "Exact-head validation queued/pending on 2026-12-25 current branch head."
+      "status": "failure",
+      "conclusion": "failure",
+      "job_id": "159908036167",
+      "job_ids": [
+        "159908036167"
+      ],
+      "started_at": "2026-12-25T04:50:41Z",
+      "last_checked_at": "2026-12-25T04:53:50Z",
+      "next_action": "Android stopped at ci/check_agent_state.py on ledger schema; Gradle tests were not reached."
     },
     {
       "kind": "github_actions",
-      "id": "51727337608",
-      "workflow": "NOUS Android agent process-death recovery test",
-      "status": "pending",
-      "conclusion": null,
+      "id": "51727342937",
       "branch": "fix/a2a-ambiguous-journal-review-20261225",
       "head_sha": "eda8b260821a003ee9e471d842ce8789aa9f2835",
-      "job_ids": [],
-      "started_at": "2026-12-25T04:51:24Z",
-      "last_checked_at": "2026-12-25T04:51:24Z",
-      "next_action": "Exact-head validation queued/pending on 2026-12-25 current branch head."
+      "workflow": "NOUS Android agent process-death recovery test",
+      "status": "in_progress",
+      "conclusion": null,
+      "job_id": "159908012776",
+      "job_ids": [
+        "159908012776"
+      ],
+      "started_at": "2026-12-25T04:50:41Z",
+      "last_checked_at": "2026-12-25T04:53:50Z",
+      "next_action": "Process-death run on eda8b26 was still active at last check."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51727563654",
+      "branch": "fix/a2a-ambiguous-journal-review-20261225",
+      "head_sha": "d0e0e838eb528f28a589f722eb6b6fb4704f59a7",
+      "workflow": "Docs hygiene",
+      "status": "success",
+      "conclusion": "success",
+      "job_id": "159908701392",
+      "job_ids": [
+        "159908701392"
+      ],
+      "started_at": "2026-12-25T04:53:00Z",
+      "last_checked_at": "2026-12-25T04:53:50Z",
+      "next_action": "Docs passed on exact d0e0e83."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51727563563",
+      "branch": "fix/a2a-ambiguous-journal-review-20261225",
+      "head_sha": "d0e0e838eb528f28a589f722eb6b6fb4704f59a7",
+      "workflow": "NOUS Agent Continuity Gate",
+      "status": "success",
+      "conclusion": "success",
+      "job_id": "159908701136",
+      "job_ids": [
+        "159908701136"
+      ],
+      "started_at": "2026-12-25T04:53:00Z",
+      "last_checked_at": "2026-12-25T04:53:50Z",
+      "next_action": "Continuity passed on exact d0e0e83."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51727563611",
+      "branch": "fix/a2a-ambiguous-journal-review-20261225",
+      "head_sha": "d0e0e838eb528f28a589f722eb6b6fb4704f59a7",
+      "workflow": "NOUS Android CI — committed source",
+      "status": "in_progress",
+      "conclusion": null,
+      "job_id": "159908701260",
+      "job_ids": [
+        "159908701260"
+      ],
+      "started_at": "2026-12-25T04:53:00Z",
+      "last_checked_at": "2026-12-25T04:53:50Z",
+      "next_action": "Android Full/Lite is running on exact d0e0e83."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51727563557",
+      "branch": "fix/a2a-ambiguous-journal-review-20261225",
+      "head_sha": "d0e0e838eb528f28a589f722eb6b6fb4704f59a7",
+      "workflow": "NOUS Android agent process-death recovery test",
+      "status": "in_progress",
+      "conclusion": null,
+      "job_id": "159908726501",
+      "job_ids": [
+        "159908726501"
+      ],
+      "started_at": "2026-12-25T04:53:00Z",
+      "last_checked_at": "2026-12-25T04:53:50Z",
+      "next_action": "Process-death/no-replay is running on exact d0e0e83."
     }
   ],
   "deferred_workstreams": [
@@ -1966,10 +2046,10 @@
     {
       "pr": 339,
       "branch": "fix/a2a-ambiguous-journal-review-20261225",
-      "head_sha": "eda8b260821a003ee9e471d842ce8789aa9f2835",
-      "status": "two_legacy_sentinels_per_identity_committed_exact_head_ci_queued",
+      "head_sha": "d0e0e838eb528f28a589f722eb6b6fb4704f59a7",
+      "status": "docs_continuity_passed_android_and_process_death_running",
       "base_sha": "875d8046f440fb1d3ba4dc346060142642faf4fd",
-      "ahead": 69,
+      "ahead": 70,
       "behind": 0
     }
   ],
@@ -2009,9 +2089,9 @@
       "Merge #339 into #283, then synchronize #283 with #210 and rerun all four exact-head gates"
     ],
     "followup_branch": "fix/a2a-ambiguous-journal-review-20261225",
-    "followup_status": "two_legacy_sentinels_per_identity_committed_exact_head_ci_queued",
+    "followup_status": "docs_continuity_passed_android_full_lite_and_process_death_running",
     "followup_pr": 339,
-    "followup_head_sha": "eda8b260821a003ee9e471d842ce8789aa9f2835",
+    "followup_head_sha": "d0e0e838eb528f28a589f722eb6b6fb4704f59a7",
     "followup_fixes": [
       "Retain two IDENTITY_AMBIGUOUS legacy journal rows per quarantined identity; the previous coordinator rejects only multiple matches.",
       "Cap quarantine at 128 identities and journal at 280 rows (24 active plus 256 sentinels).",
@@ -2032,7 +2112,7 @@
       "hiddenRollbackSentinelsLeaveCapacityForTwentyFourActiveTasks"
     ],
     "followup_remaining": [
-      "Complete exact-head Full/Lite, process-death, Docs and Continuity on #339 head eda8b26.",
+      "Complete Android Full/Lite and process-death/no-replay on exact head d0e0e83.",
       "Obtain fresh independent review of the two-sentinel rollback invariant."
     ]
   }
