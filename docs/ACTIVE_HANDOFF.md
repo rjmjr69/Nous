@@ -1,24 +1,13 @@
-# Live checkpoint — 2026-12-25T07:04:08Z (UTC)
+# Live checkpoint — 2026-12-25T07:04:50Z (UTC)
 
 - Main remains `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; last verified integrated app is Build378 / 1.10.324 / versionCode 378. Build380 remains the protected owner-installed baseline.
 - PR #210 integration parent `4e17202dbfab768254c6d57c94d9acc65339fca2`: all five exact-head gates passed (Android Full/Lite 51702095219, process-death 51702095335, Docs Hygiene 51702095246, Agent Continuity 51702095270, release validation 51702095225). It is 672 ahead / 0 behind its recorded base and 672 ahead / 1 behind current main. Independent approval and Galaxy S23 owner acceptance remain separate gates.
 - PR #283 Connected Agents/Jarvis `875d8046f440fb1d3ba4dc346060142642faf4fd`: all four exact-head gates passed (51694830044, 51694830040, 51694830125, 51694830071); 454 ahead / 0 behind its recorded base. Three parent review threads remain open; child #339 contains the A2A fixes.
-- PR #339 A2A reliability child: validated code revision `edbb155fd40fb9db133ec02992ac79242e1d3f3f`, 72 ahead / 0 behind #283, passed all four gates (51728828243, 51728828169, 51728828199, 51728828187). Subsequent commits refresh only handoff/roadmap/ledger pointers; the new PR head must receive fresh exact-head validation before merge. The rollback invariant retains two `IDENTITY_AMBIGUOUS` legacy rows per quarantined identity; cap 128 identities and 280 journal rows (24 active + 256 sentinels). Owner-reviewed whole-group cleanup is exposed in runtime and workspace, without clearing quarantine.
+- PR #339 A2A reliability child: validated source revision `edbb155fd40fb9db133ec02992ac79242e1d3f3f` passed all four gates (51728828243, 51728828169, 51728828199, 51728828187). Documentation-only commits have advanced the branch to `c97cd488b010ab47e006147312802cfa1bd651f4`, 78 ahead / 0 behind #283; these new docs commits are not yet covered by the prior runs. Rerun all four gates on the final PR head before merge. The rollback invariant retains two `IDENTITY_AMBIGUOUS` legacy rows per quarantined identity; cap 128 identities and 280 journal rows (24 active + 256 sentinels). Owner-reviewed whole-group cleanup is exposed in runtime and workspace, without clearing quarantine.
 - PR #337 docs freshness gate `f317cea1408470293f4caef4921363949756aa0a`: Android Full/Lite 51727754204, Docs Hygiene 51727754211 and Agent Continuity 51727754217 passed. Validation-only mirrors #340 and #341 are closed and were not merged.
-- Next: rerun all four gates on the final #339 PR head after these documentation commits; obtain fresh independent approval; integrate #339 into #283 and rerun #283 gates; synchronize #283 with #210 and rerun parent gates. No main merge, new release, signing, APK artifact or device acceptance is claimed. Preserve Build380.
-
----# Live checkpoint — 2026-12-25T04:47:00Z (UTC)
-
-- Main: `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`. Last verified integrated app remains Build378 / 1.10.324 / versionCode 378. Build380 remains the protected owner-installed baseline.
-- PR #210 parent head `4e17202dbfab768254c6d57c94d9acc65339fca2`, 672 ahead / 1 behind main; Android Full/Lite, process-death, Docs, Continuity and release validation passed (51702095219, 51702095335, 51702095246, 51702095270, 51702095225). Independent approval and Galaxy S23 acceptance remain open.
-- PR #283 Connected Agents/Jarvis head `875d8046f440fb1d3ba4dc346060142642faf4fd`; Full/Lite, process-death, Docs and Continuity passed. Three A2A findings remain in child #339.
-- PR #339 current code/test head `dc15ee34feb1f3bede5fce7095879185c4efef70`, 58 ahead / 0 behind #283. New fixes correct the off-screen Compose assertions, update full-journal tests for the 280-row bounded capacity, and add A2A journal files to process-death workflow path filters.
-- Prior validation on superseded head `455a6dd029dd844064f9872b64ef44f0f5b74c81`: Docs Hygiene `51725885315` passed; Continuity `51725885306` passed; Android Full/Lite `51725885312` failed with 3 tests (Compose label not scrolled into view, two tests still assumed a 24-row maximum); process-death `51725885346` was cancelled. The three test failures were corrected in later commits; they are not yet validated on `dc15ee3`. No exact-head workflow runs were returned for current code/test head `dc15ee3`.
-- PR #337 docs freshness gate branch head `25ae4449f5b56310fa64553cf9e3e8225b2baacd`, 74 ahead / 0 behind main. It now checks active-block facts, live workflow head/status/conclusion and main SHA; no exact-head CI has been returned after these changes.
-- Next: obtain fresh exact-head Android Full/Lite and process-death runs on #339, fix any remaining failures, then obtain independent review. Only after that integrate #339 into #283, rerun #283, sync with #210 and rerun parent gates. No merge to main, release, signing or device acceptance is claimed; preserve Build380.
+- Next: finish exact-head validation on the current #339 branch, obtain independent approval, integrate #339 into #283 and rerun #283 gates, then synchronize #283 with #210 and rerun parent gates. No main merge, new release, signing, APK artifact or device acceptance is claimed. Preserve Build380.
 
 ---
-
 # Live checkpoint — 2026-12-25T04:38:39Z (UTC)
 
 - Main: `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`. Last verified mainline app remains Build378 / 1.10.324 / versionCode 378. Build380 remains the owner's protected working installation; no replacement install or release is claimed.
