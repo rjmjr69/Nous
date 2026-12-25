@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-25T04:43:18Z",
+  "updated_at_utc": "2026-12-25T04:44:48Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -388,22 +388,27 @@
     "latest_archived_apk_set": "Build378 exact-main APK archive from workflow 49412900410; four canonical Dropbox archive files confirmed by metadata and content_hash.",
     "build377_gui_run_2810_archived": false,
     "combined_pr166_artifacts_archived": false,
-    "status": "Dropbox Paper revisions 117/289/216/213 are synchronized to main 4426258. Refresh the Paper checkpoint after the timezone-import repair and successful continuity validation on the new main SHA; Build378 archive remains verified.",
+    "status": "Canonical Dropbox continuation handoff, Control Center, roadmap and current master handoff refreshed against live GitHub state on 2026-12-25; Build378 archive remains verified and Build380 remains protected.",
     "document_sync": {
-      "checked_at_utc": "2026-12-16T02:21:06.913Z",
+      "checked_at_utc": "2026-12-25T04:44:48Z",
       "handoff": {
         "title": "NOUS CONTINUATION HANDOFF — December 15, 2026",
-        "revision": "117",
+        "revision": "178",
         "file_id": "id:neeG4a7ngUAAAAAAAAAAXQ"
+      },
+      "master_handoff": {
+        "title": "NOUS CURRENT MASTER HANDOFF — December 24 2026",
+        "revision": "266",
+        "file_id": "id:neeG4a7ngUAAAAAAAAAAVw"
       },
       "control_center": {
         "title": "NOUS Project Control Center — Must-Do, Must-Read & Progress Log",
-        "revision": "289",
+        "revision": "319",
         "file_id": "id:neeG4a7ngUAAAAAAAAAAUw"
       },
       "roadmap": {
         "title": "NOUS CURRENT UNIVERSAL ASSISTANT ROADMAP — December 15, 2026",
-        "revision": "216",
+        "revision": "246",
         "file_id": "id:neeG4a7ngUAAAAAAAAAAWQ"
       },
       "build_history": {
@@ -411,7 +416,7 @@
         "revision": "213",
         "file_id": "id:neeG4a7ngUAAAAAAAAAAWw"
       },
-      "main_sha": "4426258fd7fae34c0ec6582d7c872f554bf93f74"
+      "main_sha": "55aec770c2639f39f17dd0978d2c1dfcb1d0f34d"
     },
     "build378_artifacts": [
       {
