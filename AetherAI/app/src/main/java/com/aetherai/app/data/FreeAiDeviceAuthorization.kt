@@ -40,6 +40,7 @@ internal object FreeAiDeviceAuthorization {
     )
 
     enum class PollDecision { PENDING, SLOW_DOWN, DENIED, EXPIRED, AUTHORIZED, FAILED }
+    enum class TokenVerificationDecision { VERIFIED, CREDENTIAL_REJECTED, RETRYABLE }
 
     private val client = OkHttpClient.Builder()
         .dns(Dns { hostname ->
@@ -109,7 +110,6 @@ internal object FreeAiDeviceAuthorization {
                     PollDecision.AUTHORIZED -> {
                         val token = json?.optString("access_token").orEmpty()
                         if (token.isBlank()) throw IOException("FreeAI authorization returned no credential.")
-                        verifyToken(token)
                         return@withContext token
                     }
                     PollDecision.FAILED -> throw IOException("FreeAI authorization failed (HTTP ${response.code}).")
@@ -119,28 +119,44 @@ internal object FreeAiDeviceAuthorization {
         throw IOException("FreeAI authorization expired. Please try again.")
     }
 
-    private fun verifyToken(token: String) {
-        val payload = JSONObject()
-            .put("model", "auto/chat:free")
-            .put("messages", org.json.JSONArray().put(JSONObject()
-                .put("role", "user").put("content", "Reply with only OK.")))
-            .put("max_tokens", 16)
-            .put("stream", false)
-        val request = Request.Builder()
-            .url(CHAT_URL)
-            .header("Authorization", "Bearer $token")
-            .header("Content-Type", "application/json")
-            .post(payload.toString().toRequestBody(jsonType))
-            .build()
-        client.newCall(request).execute().use { response ->
-            val body = readBoundedBody(response.body)
-            val answer = runCatching {
-                JSONObject(body).getJSONArray("choices").getJSONObject(0)
-                    .getJSONObject("message").optString("content")
-            }.getOrDefault("")
-            if (!response.isSuccessful || answer.isBlank()) {
-                throw IOException("FreeAI connection test did not return a valid reply (HTTP ${response.code}).")
+    /**
+     * Verify a credential only after the caller has persisted it to the encrypted vault.
+     * Network/service failures are retryable and must not erase a user-approved credential.
+     */
+    suspend fun verifyToken(token: String): TokenVerificationDecision = withContext(Dispatchers.IO) {
+        try {
+            val payload = JSONObject()
+                .put("model", "auto/chat:free")
+                .put("messages", org.json.JSONArray().put(JSONObject()
+                    .put("role", "user").put("content", "Reply with only OK.")))
+                .put("max_tokens", 16)
+                .put("stream", false)
+            val request = Request.Builder()
+                .url(CHAT_URL)
+                .header("Authorization", "Bearer $token")
+                .header("Content-Type", "application/json")
+                .post(payload.toString().toRequestBody(jsonType))
+                .build()
+            client.newCall(request).execute().use { response ->
+                parseTokenVerificationDecision(response.code, readBoundedBody(response.body))
             }
+        } catch (error: kotlinx.coroutines.CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            TokenVerificationDecision.RETRYABLE
+        }
+    }
+
+    internal fun parseTokenVerificationDecision(httpCode: Int, responseBody: String): TokenVerificationDecision {
+        if (httpCode == 401) return TokenVerificationDecision.CREDENTIAL_REJECTED
+        val answer = runCatching {
+            JSONObject(responseBody).getJSONArray("choices").getJSONObject(0)
+                .getJSONObject("message").optString("content")
+        }.getOrDefault("")
+        return if (httpCode in 200..299 && answer.isNotBlank()) {
+            TokenVerificationDecision.VERIFIED
+        } else {
+            TokenVerificationDecision.RETRYABLE
         }
     }
 
