@@ -271,8 +271,10 @@ class A2aAgentWorkspaceScreenTest {
         composeRule.onAllNodesWithText("Remove reviewed ambiguous group locally")[0].assertIsNotEnabled()
         assertEquals(null, dismissedId.get())
 
-        composeRule.onAllNodesWithText("Paired agent: https://agent.example.com")[0].assertIsDisplayed()
-        composeRule.onAllNodesWithText("Card fingerprint: ${"a".repeat(12)}…")[0].assertIsDisplayed()
+        composeRule.onAllNodesWithText("Paired agent: https://agent.example.com").assertCountEquals(2)
+        composeRule.onAllNodesWithText("Paired agent: https://agent.example.com")[1].assertIsDisplayed()
+        composeRule.onAllNodesWithText("Card fingerprint: ${"a".repeat(12)}…").assertCountEquals(2)
+        composeRule.onAllNodesWithText("Card fingerprint: ${"a".repeat(12)}…")[1].assertIsDisplayed()
         val acknowledgement = composeRule.onNodeWithContentDescription("Acknowledge ambiguous remote task group ambiguous-1")
         acknowledgement.performScrollTo()
         acknowledgement.performClick()
