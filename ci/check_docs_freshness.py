@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fail when the active NOUS checkpoint documents drift out of date or disagree."""
+"""Fail when active NOUS checkpoints are stale or disagree on live integration facts."""
 from __future__ import annotations
 
 import argparse
@@ -31,15 +31,30 @@ def _first_checkpoint_date(path: Path, pattern: re.Pattern[str]) -> tuple[date |
     return None, None, "no dated live checkpoint heading found in the first 30 lines"
 
 
+def _line_of(path: Path, token: str) -> int:
+    try:
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+            if token in line:
+                return number
+    except OSError:
+        pass
+    return 1
+
+
 def violations(docs: Path, *, today: date | None = None, max_age_days: int = 3) -> list[str]:
     """Return stale, future-dated, missing, or inconsistent active checkpoint errors."""
     today = today or datetime.now(timezone.utc).date()
     errors: list[str] = []
     dates: dict[str, tuple[date, int]] = {}
+    markdown: dict[str, str] = {}
 
     for relative, pattern in CHECKPOINTS.items():
         path = docs / Path(relative).name
         checkpoint, line, error = _first_checkpoint_date(path, pattern)
+        try:
+            markdown[relative] = path.read_text(encoding="utf-8")
+        except OSError:
+            markdown[relative] = ""
         if error or checkpoint is None or line is None:
             errors.append(f"{relative}: {error or 'missing live checkpoint date'}")
             continue
@@ -60,30 +75,67 @@ def violations(docs: Path, *, today: date | None = None, max_age_days: int = 3) 
         errors.append(f"docs/agent-state.json: cannot read valid JSON ({exc})")
         state = None
 
-    if isinstance(state, dict):
-        raw_timestamp = state.get("updated_at_utc")
-        try:
-            parsed = datetime.fromisoformat(str(raw_timestamp).replace("Z", "+00:00"))
-            if parsed.tzinfo is None or parsed.utcoffset() != timezone.utc.utcoffset(parsed):
-                raise ValueError("timestamp must include UTC offset")
-            state_date = parsed.astimezone(timezone.utc).date()
-            age = (today - state_date).days
-            if age < 0:
-                errors.append("docs/agent-state.json: updated_at_utc is in the future")
-            elif age > max_age_days:
-                errors.append(
-                    f"docs/agent-state.json: updated_at_utc is {age} days old "
-                    f"(maximum {max_age_days}); refresh the active ledger"
-                )
-            dates["docs/agent-state.json"] = (state_date, 1)
-        except (TypeError, ValueError):
-            errors.append("docs/agent-state.json: updated_at_utc must be a valid ISO-8601 UTC timestamp")
+    if not isinstance(state, dict):
+        return errors
 
-    if len(dates) == 3:
-        unique_dates = {value[0] for value in dates.values()}
-        if len(unique_dates) != 1:
-            detail = ", ".join(f"{name}={value[0].isoformat()}" for name, value in dates.items())
-            errors.append(f"active checkpoint dates disagree across handoff, roadmap and agent-state: {detail}")
+    raw_timestamp = state.get("updated_at_utc")
+    try:
+        parsed = datetime.fromisoformat(str(raw_timestamp).replace("Z", "+00:00"))
+        if parsed.tzinfo is None or parsed.utcoffset() != timezone.utc.utcoffset(parsed):
+            raise ValueError("timestamp must include UTC offset")
+        state_date = parsed.astimezone(timezone.utc).date()
+        age = (today - state_date).days
+        if age < 0:
+            errors.append("docs/agent-state.json: updated_at_utc is in the future")
+        elif age > max_age_days:
+            errors.append(
+                f"docs/agent-state.json: updated_at_utc is {age} days old "
+                f"(maximum {max_age_days}); refresh the active ledger"
+            )
+        dates["docs/agent-state.json"] = (state_date, 1)
+    except (TypeError, ValueError):
+        errors.append("docs/agent-state.json: updated_at_utc must be a valid ISO-8601 UTC timestamp")
+
+    if len(dates) == 3 and len({value[0] for value in dates.values()}) != 1:
+        detail = ", ".join(f"{name}={value[0].isoformat()}" for name, value in dates.items())
+        errors.append(f"active checkpoint dates disagree across handoff, roadmap and agent-state: {detail}")
+
+    main = state.get("main_checkpoint")
+    candidate = state.get("active_integration_candidate")
+    if not isinstance(main, dict):
+        errors.append("docs/agent-state.json: main_checkpoint object is missing")
+        main = {}
+    if not isinstance(candidate, dict):
+        errors.append("docs/agent-state.json: active_integration_candidate object is missing")
+        candidate = {}
+
+    facts = (
+        ("main SHA", str(main.get("latest_observed_main_sha", ""))),
+        ("active PR", f"PR #{candidate.get('pr', '')}"),
+        ("active PR head SHA", str(candidate.get("head_sha", ""))),
+        ("integrated build", str(main.get("latest_integrated_app_build", ""))),
+        ("version name", str(main.get("version_name", ""))),
+    )
+    for relative, content in markdown.items():
+        path = docs / Path(relative).name
+        for label, value in facts:
+            if not value.strip() or value not in content:
+                errors.append(
+                    f"{relative}:{_line_of(path, '# Live')}: active checkpoint does not match "
+                    f"agent-state {label} ({value or 'missing'})"
+                )
+
+    gradle_path = docs.parent / "AetherAI" / "app" / "build.gradle.kts"
+    try:
+        gradle = gradle_path.read_text(encoding="utf-8")
+        code_match = re.search(r"\bversionCode\s*=\s*(\d+)", gradle)
+        name_match = re.search(r'\bversionName\s*=\s*"([^"]+)"', gradle)
+        if not code_match or int(code_match.group(1)) != main.get("version_code"):
+            errors.append("AetherAI/app/build.gradle.kts: versionCode disagrees with agent-state main_checkpoint.version_code")
+        if not name_match or name_match.group(1) != main.get("version_name"):
+            errors.append("AetherAI/app/build.gradle.kts: versionName disagrees with agent-state main_checkpoint.version_name")
+    except OSError as exc:
+        errors.append(f"AetherAI/app/build.gradle.kts: cannot read app version metadata ({exc})")
 
     return errors
 
