@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-25T04:44:48Z",
+  "updated_at_utc": "2026-12-25T04:51:24Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -390,25 +390,25 @@
     "combined_pr166_artifacts_archived": false,
     "status": "Canonical Dropbox continuation handoff, Control Center, roadmap and current master handoff refreshed against live GitHub state on 2026-12-25; Build378 archive remains verified and Build380 remains protected.",
     "document_sync": {
-      "checked_at_utc": "2026-12-25T04:44:48Z",
+      "checked_at_utc": "2026-12-25T04:51:24Z",
       "handoff": {
         "title": "NOUS CONTINUATION HANDOFF — December 15, 2026",
-        "revision": "178",
+        "revision": "180",
         "file_id": "id:neeG4a7ngUAAAAAAAAAAXQ"
       },
       "master_handoff": {
         "title": "NOUS CURRENT MASTER HANDOFF — December 24 2026",
-        "revision": "266",
+        "revision": "268",
         "file_id": "id:neeG4a7ngUAAAAAAAAAAVw"
       },
       "control_center": {
         "title": "NOUS Project Control Center — Must-Do, Must-Read & Progress Log",
-        "revision": "319",
+        "revision": "321",
         "file_id": "id:neeG4a7ngUAAAAAAAAAAUw"
       },
       "roadmap": {
         "title": "NOUS CURRENT UNIVERSAL ASSISTANT ROADMAP — December 15, 2026",
-        "revision": "246",
+        "revision": "248",
         "file_id": "id:neeG4a7ngUAAAAAAAAAAWQ"
       },
       "build_history": {
@@ -464,7 +464,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Finish PR #339 exact-head Android Full/Lite and process-death/no-replay; obtain fresh independent review. If clean, merge #339 into #283, rerun all #283 gates, synchronize #283 with parent #210 at 4e17202, and rerun parent gates. Keep #210 out of main until independent approval and owner Galaxy S23 acceptance.",
+  "next_action": "Complete exact-head Full/Lite, process-death, Docs and Continuity on #339 head eda8b26. If all pass and fresh independent review is clean, merge #339 into #283 and rerun; then sync #283 with #210 and rerun parent gates. Keep #210 out of main until independent approval and owner Galaxy S23 acceptance.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -531,9 +531,9 @@
       "PR204 process-death/no-replay 49699092336 passed; Android Full/Lite 49699092316 remains active.",
       "Main docs hygiene 49701433442 and recovery snapshot 49701433434 passed; Android CI and continuity failed because timezone was not imported in the new timestamp validator. Import corrected in this commit."
     ],
-    "latest_verified_action": "Updated current active handoff/roadmap/ledger and recorded exact #339 workflow outcomes at 2026-12-25T04:43:18Z",
-    "source_head": "455a6dd029dd844064f9872b64ef44f0f5b74c81",
-    "validation": "Docs Hygiene and Agent Continuity passed; Android Full/Lite and process-death remain in progress on exact child head."
+    "latest_verified_action": "Aligned live handoff/roadmap/ledger and Dropbox Paper revision pointers at 2026-12-25T04:51:24Z",
+    "source_head": "eda8b260821a003ee9e471d842ce8789aa9f2835",
+    "validation": "Exact-head validation queued/pending on #339; previous 455a Android failure fixes are in the new head."
   },
   "mainline_validation": {
     "merge_sha": "cb82bdb343488f97c329a5cf49917a461e891f6c",
@@ -630,7 +630,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "Finish PR #339 exact-head Android Full/Lite and process-death/no-replay; obtain fresh independent review. If clean, merge #339 into #283, rerun all #283 gates, synchronize #283 with parent #210 at 4e17202, and rerun parent gates. Keep #210 out of main until independent approval and owner Galaxy S23 acceptance.",
+  "next": "Complete exact-head Full/Lite, process-death, Docs and Continuity on #339 head eda8b26. If all pass and fresh independent review is clean, merge #339 into #283 and rerun; then sync #283 with #210 and rerun parent gates. Keep #210 out of main until independent approval and owner Galaxy S23 acceptance.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -1650,6 +1650,58 @@
       "started_at": "2026-12-25T04:38:49Z",
       "last_checked_at": "2026-12-25T04:43:18Z",
       "next_action": "Process-death/no-replay exact-head test still running."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51727337626",
+      "workflow": "NOUS Agent Continuity Gate",
+      "status": "queued",
+      "conclusion": null,
+      "branch": "fix/a2a-ambiguous-journal-review-20261225",
+      "head_sha": "eda8b260821a003ee9e471d842ce8789aa9f2835",
+      "job_ids": [],
+      "started_at": "2026-12-25T04:51:24Z",
+      "last_checked_at": "2026-12-25T04:51:24Z",
+      "next_action": "Exact-head validation queued/pending on 2026-12-25 current branch head."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51727337634",
+      "workflow": "Docs hygiene",
+      "status": "queued",
+      "conclusion": null,
+      "branch": "fix/a2a-ambiguous-journal-review-20261225",
+      "head_sha": "eda8b260821a003ee9e471d842ce8789aa9f2835",
+      "job_ids": [],
+      "started_at": "2026-12-25T04:51:24Z",
+      "last_checked_at": "2026-12-25T04:51:24Z",
+      "next_action": "Exact-head validation queued/pending on 2026-12-25 current branch head."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51727337638",
+      "workflow": "NOUS Android CI — committed source",
+      "status": "pending",
+      "conclusion": null,
+      "branch": "fix/a2a-ambiguous-journal-review-20261225",
+      "head_sha": "eda8b260821a003ee9e471d842ce8789aa9f2835",
+      "job_ids": [],
+      "started_at": "2026-12-25T04:51:24Z",
+      "last_checked_at": "2026-12-25T04:51:24Z",
+      "next_action": "Exact-head validation queued/pending on 2026-12-25 current branch head."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51727337608",
+      "workflow": "NOUS Android agent process-death recovery test",
+      "status": "pending",
+      "conclusion": null,
+      "branch": "fix/a2a-ambiguous-journal-review-20261225",
+      "head_sha": "eda8b260821a003ee9e471d842ce8789aa9f2835",
+      "job_ids": [],
+      "started_at": "2026-12-25T04:51:24Z",
+      "last_checked_at": "2026-12-25T04:51:24Z",
+      "next_action": "Exact-head validation queued/pending on 2026-12-25 current branch head."
     }
   ],
   "deferred_workstreams": [
@@ -1914,10 +1966,10 @@
     {
       "pr": 339,
       "branch": "fix/a2a-ambiguous-journal-review-20261225",
-      "head_sha": "455a6dd029dd844064f9872b64ef44f0f5b74c81",
-      "status": "docs_continuity_passed_android_and_process_death_running",
+      "head_sha": "eda8b260821a003ee9e471d842ce8789aa9f2835",
+      "status": "two_legacy_sentinels_per_identity_committed_exact_head_ci_queued",
       "base_sha": "875d8046f440fb1d3ba4dc346060142642faf4fd",
-      "ahead": 53,
+      "ahead": 69,
       "behind": 0
     }
   ],
@@ -1957,24 +2009,31 @@
       "Merge #339 into #283, then synchronize #283 with #210 and rerun all four exact-head gates"
     ],
     "followup_branch": "fix/a2a-ambiguous-journal-review-20261225",
-    "followup_status": "docs_and_continuity_passed_android_full_lite_and_process_death_running",
+    "followup_status": "two_legacy_sentinels_per_identity_committed_exact_head_ci_queued",
     "followup_pr": 339,
-    "followup_head_sha": "455a6dd029dd844064f9872b64ef44f0f5b74c81",
+    "followup_head_sha": "eda8b260821a003ee9e471d842ce8789aa9f2835",
     "followup_fixes": [
+      "Retain two IDENTITY_AMBIGUOUS legacy journal rows per quarantined identity; the previous coordinator rejects only multiple matches.",
+      "Cap quarantine at 128 identities and journal at 280 rows (24 active plus 256 sentinels).",
+      "Correct Compose visibility assertions, fill 280-row capacity tests, and include A2A journal paths in process-death workflow triggers.",
       "Persist ambiguous journal rows before encrypted tombstone persistence in both receipt paths and verify tombstone writes.",
       "Verify encrypted quarantine storage before task submission egress; reject quarantined identities before refresh/cancel network calls.",
       "Retain one hidden IDENTITY_AMBIGUOUS legacy journal sentinel after cleanup for rollback safety; current app hides it using encrypted hidden-identity set.",
       "Bound journal to 280 rows and 192 KiB plaintext / 300,000 encrypted characters for 24 active tasks plus 256 hidden sentinels."
     ],
     "followup_tests": [
+      "reviewedCleanupRetainsLegacyAmbiguousSentinelForRollbackSafety asserts two ambiguous legacy rows remain",
+      "ownerReviewedAmbiguousGroupCleanupRestoresCapacityForNewSubmissions fills 280 rows and frees one slot by reducing three duplicates to two",
+      "ownerCanDismissReviewedUnknownOutcomeToRecoverFullJournalCapacity exercises 280 rows",
+      "hiddenRollbackSentinelsLeaveCapacityForTwentyFourActiveTasks asserts 48 sentinels plus 24 active rows",
       "corruptedQuarantineStoreFailsClosedBeforeNetworkCanBeStarted",
       "dismissedAmbiguousIdentityRemainsQuarantinedAfterHistoryCleanup",
       "reviewedCleanupRetainsLegacyAmbiguousSentinelForRollbackSafety",
       "hiddenRollbackSentinelsLeaveCapacityForTwentyFourActiveTasks"
     ],
     "followup_remaining": [
-      "Complete exact-head Android Full/Lite and process-death/no-replay on #339.",
-      "Obtain fresh independent review of exact #339 head before merge."
+      "Complete exact-head Full/Lite, process-death, Docs and Continuity on #339 head eda8b26.",
+      "Obtain fresh independent review of the two-sentinel rollback invariant."
     ]
   }
 }
