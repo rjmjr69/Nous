@@ -256,10 +256,33 @@ class A2aRemoteTaskJournalTest {
             store.createSubmission("f".repeat(64), "https://other.example.com", "Capacity blocked")
         }.isFailure)
 
-        assertTrue(store.dismissAmbiguousTaskGroupAfterOwnerReview(first.localId))
+        assertFalse(store.dismissAmbiguousTaskGroupAfterOwnerReview(first.localId, setOf(first.localId)))
+        assertTrue(store.dismissAmbiguousTaskGroupAfterOwnerReview(first.localId, setOf(first.localId, second.localId)))
         val recovered = store.createSubmission("f".repeat(64), "https://other.example.com", "Capacity recovered")
         assertEquals(23, store.list().size)
         assertTrue(store.list().any { it.localId == recovered.localId })
+    }
+
+
+    @Test
+    fun dismissedAmbiguousIdentityRemainsQuarantinedAfterHistoryCleanup() {
+        val store = journal("a2a_journal_identity_tombstone", gate())
+        val fingerprint = "d".repeat(64)
+        val origin = "https://agent.example.com"
+        val first = store.createSubmission(fingerprint, origin, "First task")
+        store.recordRemoteTask(first.localId, "reused-id", null, A2aRemoteJournalState.WORKING, "Working")
+        val second = store.createSubmission(fingerprint, origin, "Second task")
+        store.recordRemoteTask(second.localId, "reused-id", null, A2aRemoteJournalState.WORKING, "Working")
+
+        assertTrue(store.dismissAmbiguousTaskGroupAfterOwnerReview(first.localId, setOf(first.localId, second.localId)))
+        assertTrue(store.list().isEmpty())
+
+        val later = store.createSubmission(fingerprint, origin, "Later task")
+        val receipt = store.recordRemoteTask(
+            later.localId, "reused-id", null, A2aRemoteJournalState.WORKING, "Working"
+        )
+        assertEquals(A2aRemoteJournalState.IDENTITY_AMBIGUOUS, receipt.state)
+        assertEquals(A2aRemoteJournalState.IDENTITY_AMBIGUOUS, store.list().single().state)
     }
 
     @Test
@@ -275,7 +298,7 @@ class A2aRemoteTaskJournalTest {
         store.recordRemoteTask(unrelated.localId, "reused-id", null, A2aRemoteJournalState.WORKING, "Working")
 
         assertEquals(3, store.list().size)
-        assertTrue(store.dismissAmbiguousTaskGroupAfterOwnerReview(first.localId))
+        assertTrue(store.dismissAmbiguousTaskGroupAfterOwnerReview(first.localId, setOf(first.localId, second.localId)))
         assertEquals(listOf(unrelated.localId), store.list().map { it.localId })
         assertFalse(store.dismissAmbiguousTaskGroupAfterOwnerReview(second.localId))
         owner.ownerUnlocked = false
