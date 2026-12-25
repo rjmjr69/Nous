@@ -404,12 +404,17 @@ class A2aRemoteTaskJournal(
             }.map { it.localId }.toSet()
             // The acknowledgement is valid only for the exact membership shown to the owner.
             if (groupIds != expectedGroupLocalIds || localId !in groupIds) return false
-            // Persist the fail-closed identity tombstone before changing visible history.
+            // A completed cleanup is not repeatable, but a tombstone without a hidden marker
+            // means the previous attempt stopped partway through and must be safely completed.
             val identityKey = quarantineIdentityKey(
                 selected.remoteTaskId,
                 selected.cardFingerprint,
                 selected.endpointOrigin
             )
+            val hiddenIdentityKeys = readHiddenIdentityKeys()
+            if (identityKey in hiddenIdentityKeys) return false
+
+            // Persist the fail-closed identity tombstone before changing visible history.
             if (!writeQuarantinedIdentityKeys(readQuarantinedIdentityKeys() + identityKey)) return false
 
             // Keep two IDENTITY_AMBIGUOUS sentinel rows in the legacy journal. The previous
@@ -421,7 +426,7 @@ class A2aRemoteTaskJournal(
             check(sentinelLocalIds.size == 2) { "An ambiguous identity requires two legacy sentinel rows." }
             val rollbackSafeRows = current.filter { it.localId !in groupIds || it.localId in sentinelLocalIds }
             if (!write(rollbackSafeRows)) return false
-            return writeHiddenIdentityKeys(readHiddenIdentityKeys() + identityKey)
+            return writeHiddenIdentityKeys(hiddenIdentityKeys + identityKey)
         }
     }
 
