@@ -12,9 +12,9 @@ Every pull request requires:
 - **Docs hygiene** (runs on every PR).
 
 Additional gates follow the exact branch and path filters in their workflow files:
-- **NOUS Agent Continuity Gate** only for PRs targeting `main` with paths matching `.github/workflows/agent-continuity.yml`.
+- **NOUS Agent Continuity Gate** only for PRs targeting `main` when changed paths match that workflow's configured path filter (repository instructions, documentation, continuity checker/tests, and relevant repository configuration/workflows).
 - **NOUS Android CI — committed source** only for PRs targeting `main` with paths matching `.github/workflows/build.yml` (`AetherAI/**`, `ci/**`, and the build workflow).
-- **NOUS Android agent process-death recovery test** only for PRs targeting `main` with paths matching `.github/workflows/agent-process-death.yml`.
+- **NOUS Android agent process-death recovery test** only for PRs targeting `main` when changed paths match that workflow's explicit filter (agent/A2A lifecycle sources and tests, manifests, Gradle wrapper inputs, and the process-death scripts/workflow).
 - **NOUS Agent Recovery Snapshot** for any PR base branch when changed paths match its explicit filter (`ci/nous_development_manager.py`, its tests, snapshot scripts/tests or its workflow).
 
 Stacked PRs targeting another PR branch defer main-targeted hard gates to their eventual main-targeting parent. Some parent branches may opt into broader stacked-PR workflows, so exact-head child runs are useful additional evidence; however, the manager uses the conservative main-targeting gate set for hard-required status. The parent must still pass its own main-targeted gates after child integration.
