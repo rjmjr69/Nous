@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-25T04:47:00Z",
+  "updated_at_utc": "2026-12-25T04:50:24Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1025,7 +1025,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Run Full/Lite and process-death/no-replay on current PR #339 head dc15ee3. Fix any remaining failures, obtain fresh independent review, then merge #339 into #283 and rerun all #283 gates. Synchronize #283 with #210 and rerun parent gates. Keep #210 out of main until independent approval and owner Galaxy S23 acceptance.",
+  "next_action": "Finish exact-head Full/Lite and process-death/no-replay on #339 head 9d50863; obtain fresh independent review; then merge #339 into #283 and rerun all #283 gates. Synchronize #283 with #210 and rerun parent gates. Keep #210 out of main until independent approval and owner Galaxy S23 acceptance.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -1090,9 +1090,9 @@
       "PR #318 merge commit cbb20173f8920db4d3103808d3611cc1e2ebfa6b",
       "PR #283 head 3439e611809e5a665f81a872b25665a86823fac3; exact-head validation in progress"
     ],
-    "latest_verified_action": "Committed test fixes and updated A2A validation checkpoint at 2026-12-25T04:47:00Z",
-    "source_head": "dc15ee34feb1f3bede5fce7095879185c4efef70",
-    "validation": "Prior head 455a6dd Android failed 3 tests and process-death was cancelled; current exact-head validation not yet observed."
+    "latest_verified_action": "Updated A2A rollback pair and validation checkpoint at 2026-12-25T04:50:24Z",
+    "source_head": "9d50863c50293d3f660868af079ee7a70eeaa709",
+    "validation": "Docs Hygiene passed on unchanged docs at 49c5adf; exact-head Continuity queued, process-death and Android pending."
   },
   "mainline_validation": {
     "latest_main_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
@@ -1165,7 +1165,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Run Full/Lite and process-death/no-replay on current PR #339 head dc15ee3. Fix any remaining failures, obtain fresh independent review, then merge #339 into #283 and rerun all #283 gates. Synchronize #283 with #210 and rerun parent gates. Keep #210 out of main until independent approval and owner Galaxy S23 acceptance.",
+  "next": "Finish exact-head Full/Lite and process-death/no-replay on #339 head 9d50863; obtain fresh independent review; then merge #339 into #283 and rerun all #283 gates. Synchronize #283 with #210 and rerun parent gates. Keep #210 out of main until independent approval and owner Galaxy S23 acceptance.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -3111,6 +3111,60 @@
       "started_at": "2026-12-25T04:38:49Z",
       "last_checked_at": "2026-12-25T04:47:00Z",
       "next_action": "Process-death run cancelled on superseded head 455a6dd; workflow path filters now include A2A journal source/tests on later head dc15ee3."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51726984396",
+      "branch": "fix/a2a-ambiguous-journal-review-20261225",
+      "head_sha": "49c5adf52813a8fab390f3838ee7f4f4b49e8e89",
+      "workflow": "Docs hygiene",
+      "status": "completed",
+      "conclusion": "success",
+      "job_ids": [
+        "159906832303"
+      ],
+      "started_at": "2026-12-25T04:47:57Z",
+      "last_checked_at": "2026-12-25T04:50:24Z",
+      "next_action": "Docs Hygiene passed on 49c5adf; docs unchanged in subsequent source/test-only commits."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51727262451",
+      "branch": "fix/a2a-ambiguous-journal-review-20261225",
+      "head_sha": "9d50863c50293d3f660868af079ee7a70eeaa709",
+      "workflow": "NOUS Agent Continuity Gate",
+      "status": "queued",
+      "conclusion": null,
+      "job_ids": [],
+      "started_at": "2026-12-25T04:50:24Z",
+      "last_checked_at": "2026-12-25T04:50:24Z",
+      "next_action": "Queued on exact source/test head 9d50863."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51727262500",
+      "branch": "fix/a2a-ambiguous-journal-review-20261225",
+      "head_sha": "9d50863c50293d3f660868af079ee7a70eeaa709",
+      "workflow": "NOUS Android agent process-death recovery test",
+      "status": "pending",
+      "conclusion": null,
+      "job_ids": [],
+      "started_at": "2026-12-25T04:50:24Z",
+      "last_checked_at": "2026-12-25T04:50:24Z",
+      "next_action": "Pending on exact source/test head 9d50863."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51727262501",
+      "branch": "fix/a2a-ambiguous-journal-review-20261225",
+      "head_sha": "9d50863c50293d3f660868af079ee7a70eeaa709",
+      "workflow": "NOUS Android CI — committed source",
+      "status": "pending",
+      "conclusion": null,
+      "job_ids": [],
+      "started_at": "2026-12-25T04:50:24Z",
+      "last_checked_at": "2026-12-25T04:50:24Z",
+      "next_action": "Pending on exact source/test head 9d50863."
     }
   ],
   "deferred_workstreams": [
@@ -4221,10 +4275,10 @@
     {
       "pr": 339,
       "branch": "fix/a2a-ambiguous-journal-review-20261225",
-      "head_sha": "dc15ee34feb1f3bede5fce7095879185c4efef70",
-      "status": "test_fixes_committed_current_exact_head_validation_pending",
+      "head_sha": "9d50863c50293d3f660868af079ee7a70eeaa709",
+      "status": "two_legacy_sentinels_per_identity_committed_exact_head_ci_pending",
       "base_sha": "875d8046f440fb1d3ba4dc346060142642faf4fd",
-      "ahead": 58,
+      "ahead": 62,
       "behind": 0
     }
   ],
@@ -4304,10 +4358,15 @@
     ],
     "remaining": [],
     "followup_branch": "fix/a2a-ambiguous-journal-review-20261225",
-    "followup_status": "superseded_head_android_failed_three_tests_process_death_cancelled_test_fixes_committed_current_head_unvalidated",
+    "followup_status": "two_legacy_sentinels_per_identity_committed_exact_head_ci_pending",
     "followup_pr": 339,
-    "followup_head_sha": "dc15ee34feb1f3bede5fce7095879185c4efef70",
+    "followup_head_sha": "9d50863c50293d3f660868af079ee7a70eeaa709",
     "followup_fixes": [
+      "Retain two IDENTITY_AMBIGUOUS legacy journal rows per quarantined identity: the merge-base coordinator blocks only when multiple matching rows exist, so one sentinel would be actionable after rollback.",
+      "Cap encrypted quarantine at 128 identities; reserve 280 journal rows for 24 active tasks plus 256 legacy sentinel rows.",
+      "Correct Compose label visibility test to scroll a selected matching node into view.",
+      "Update full journal capacity tests to exercise 280 rows and three-duplicate cleanup retaining two sentinels.",
+      "Include A2aRemoteTaskJournal and A2aDelegationCoordinator source/tests in process-death workflow paths.",
       "Correct Compose assertions to scroll one matching paired-agent/fingerprint label into view before visibility assertions.",
       "Update full-journal capacity tests to use the new 280-row bound (24 active tasks plus up to 256 hidden rollback sentinels).",
       "Include A2aRemoteTaskJournal and A2aDelegationCoordinator source/tests in process-death workflow path filters.",
@@ -4326,6 +4385,11 @@
       "Correct duplicate Compose labels to select one node in the owner-reviewed ambiguous-group test."
     ],
     "followup_tests": [
+      "reviewedCleanupRetainsLegacyAmbiguousSentinelForRollbackSafety now asserts two ambiguous legacy rows remain",
+      "ownerReviewedAmbiguousGroupCleanupRestoresCapacityForNewSubmissions fills 280 rows and frees one slot by reducing three duplicates to two",
+      "ownerCanDismissReviewedUnknownOutcomeToRecoverFullJournalCapacity exercises 280 rows",
+      "hiddenRollbackSentinelsLeaveCapacityForTwentyFourActiveTasks asserts 48 sentinels plus 24 active rows",
+      "ambiguousIdentityGroupRequiresOwnerReviewAndRemovesAllMatchingLocalRows scrolls duplicate labels into view",
       "ambiguousIdentityGroupRequiresOwnerReviewAndRemovesAllMatchingLocalRows scrolls selected labels into view",
       "ownerReviewedAmbiguousGroupCleanupRestoresCapacityForNewSubmissions fills and recovers the 280-row journal",
       "ownerCanDismissReviewedUnknownOutcomeToRecoverFullJournalCapacity exercises 280 rows",
@@ -4341,9 +4405,8 @@
       "dismissedAmbiguousIdentityRemainsQuarantinedAfterHistoryCleanup asserts preflight denial across journal recreation"
     ],
     "followup_remaining": [
-      "Run Full/Lite and process-death/no-replay on current exact #339 head dc15ee3.",
-      "Resolve any remaining exact-head test/build failures.",
-      "Obtain fresh independent review of the exact final #339 head."
+      "Complete Full/Lite and process-death/no-replay on current exact source/test head 9d50863.",
+      "Obtain fresh independent review confirming the two-sentinel rollback invariant and no remaining major findings."
     ]
   },
   "latest_sms_privacy_repair": {
