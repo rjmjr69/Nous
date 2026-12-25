@@ -143,14 +143,17 @@ class A2aRemoteTaskJournal(
             // Keep both visible, but disable status/cancel until the owner reconciles out of band.
             val ambiguousSummary = "The paired agent reused a task ID. NOUS disabled remote controls because the local task identity is ambiguous; review with the agent provider."
             val ambiguous = current.map { entry ->
-                if (entry.localId == localId || entry.localId in duplicateIds) entry.copy(
-                    remoteTaskId = remoteTaskId,
-                    contextId = safeContextId,
-                    state = A2aRemoteJournalState.IDENTITY_AMBIGUOUS,
-                    safeSummary = ambiguousSummary,
-                    updatedAtMillis = now,
-                    expiresAtMillis = now + MAX_TTL_MILLIS
-                ) else entry
+                if (entry.localId == localId || entry.localId in duplicateIds) {
+                    val quarantineTime = maxOf(now, entry.updatedAtMillis)
+                    entry.copy(
+                        remoteTaskId = remoteTaskId,
+                        contextId = safeContextId,
+                        state = A2aRemoteJournalState.IDENTITY_AMBIGUOUS,
+                        safeSummary = ambiguousSummary,
+                        updatedAtMillis = quarantineTime,
+                        expiresAtMillis = quarantineTime + MAX_TTL_MILLIS
+                    )
+                } else entry
             }
             check(write(ambiguous)) { "Could not persist the ambiguous remote task identity." }
             return ambiguous.first { it.localId == localId }
@@ -214,14 +217,17 @@ class A2aRemoteTaskJournal(
         if (duplicateIds.isNotEmpty()) {
             val ambiguousSummary = "The paired agent reused a task ID. NOUS disabled remote controls because the local task identity is ambiguous; review with the agent provider."
             val ambiguous = current.map { entry ->
-                if (entry.localId == localId || entry.localId in duplicateIds) entry.copy(
-                    remoteTaskId = remoteTaskId,
-                    contextId = safeContextId,
-                    state = A2aRemoteJournalState.IDENTITY_AMBIGUOUS,
-                    safeSummary = ambiguousSummary,
-                    updatedAtMillis = now,
-                    expiresAtMillis = now + MAX_TTL_MILLIS
-                ) else entry
+                if (entry.localId == localId || entry.localId in duplicateIds) {
+                    val quarantineTime = maxOf(now, entry.updatedAtMillis)
+                    entry.copy(
+                        remoteTaskId = remoteTaskId,
+                        contextId = safeContextId,
+                        state = A2aRemoteJournalState.IDENTITY_AMBIGUOUS,
+                        safeSummary = ambiguousSummary,
+                        updatedAtMillis = quarantineTime,
+                        expiresAtMillis = quarantineTime + MAX_TTL_MILLIS
+                    )
+                } else entry
             }
             check(write(ambiguous)) { "Could not persist the ambiguous remote task identity." }
             return ambiguous.first { it.localId == localId }
@@ -343,6 +349,31 @@ class A2aRemoteTaskJournal(
         require(localId.length in 1..64)
         return write(readStored().filterNot { it.localId == localId })
     
+        }
+    }
+
+    /**
+     * Removes every local row in one owner-reviewed ambiguous identity group.
+     * This is local history cleanup only; it never contacts, cancels, or verifies remote work.
+     */
+    fun dismissAmbiguousTaskGroupAfterOwnerReview(localId: String): Boolean {
+        synchronized(PROCESS_LOCK) {
+            requireOwner()
+            require(localId.length in 1..64)
+            val current = readStored()
+            val selected = current.firstOrNull { it.localId == localId } ?: return false
+            require(
+                selected.state == A2aRemoteJournalState.IDENTITY_AMBIGUOUS &&
+                    !selected.remoteTaskId.isNullOrBlank()
+            ) { "Only an ambiguous remote task identity can be removed through group review." }
+            val groupIds = current.filter {
+                it.state == A2aRemoteJournalState.IDENTITY_AMBIGUOUS &&
+                    it.remoteTaskId == selected.remoteTaskId &&
+                    it.cardFingerprint == selected.cardFingerprint &&
+                    it.endpointOrigin == selected.endpointOrigin
+            }.map { it.localId }.toSet()
+            require(groupIds.size >= 2) { "The ambiguous task group no longer contains duplicate records." }
+            return write(current.filterNot { it.localId in groupIds })
         }
     }
 
