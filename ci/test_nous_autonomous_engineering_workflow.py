@@ -320,6 +320,7 @@ if [[ -f "$REPORT" ]]; then report_present_before=true; report_sha_before="$(sha
             self.assertNotEqual(symlink_result.returncode, 0)
             self.assertIn("added, removed or renamed a path", _output(symlink_result))
             self.assertEqual(outside.read_text(encoding="utf-8"), "must remain unchanged\n")
+            (snapshot / "gemini-cycle-result.json").unlink()
 
             added_file = run_case("printf 'rogue\\n' > recovery-snapshot/rogue.txt\n")
             self.assertNotEqual(added_file.returncode, 0)
@@ -335,6 +336,7 @@ if [[ -f "$REPORT" ]]; then report_present_before=true; report_sha_before="$(sha
             self.assertNotEqual(unexpected_agent_link.returncode, 0)
             self.assertIn("unexpected entry in agent-output", _output(unexpected_agent_link))
             self.assertEqual(outside.read_text(encoding="utf-8"), "must remain unchanged\n")
+            (proposal / "unexpected-link").unlink()
 
             root_symlink = run_case(
                 "mv recovery-snapshot trusted-recovery-snapshot\n"
