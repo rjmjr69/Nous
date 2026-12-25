@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-25T01:55:00Z",
+  "updated_at_utc": "2026-12-25T02:00:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -4232,7 +4232,9 @@
     ],
     "remaining": [],
     "followup_branch": "fix/a2a-ambiguous-journal-review-20261225",
-    "followup_status": "draft_pr_339_exact_head_ci_running_review_requested"
+    "followup_status": "source_tests_and_capacity_recovery_test_committed_exact_head_validation_pending",
+    "followup_pr": 339,
+    "followup_head_sha": "9a617f62159cb163b18b13bce6d8142b5c96d7bf"
   },
   "latest_sms_privacy_repair": {
     "date": "2026-12-24",
