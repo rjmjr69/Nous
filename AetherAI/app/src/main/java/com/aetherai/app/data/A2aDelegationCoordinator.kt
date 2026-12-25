@@ -145,14 +145,15 @@ class A2aDelegationCoordinator(
                 it.cardFingerprint == profile.cardSha256 &&
                 it.endpointOrigin == origin
         }
-        require(matches.size == 1) {
+        val selected = matches.singleOrNull()
+        require(selected != null && selected.state != A2aRemoteJournalState.IDENTITY_AMBIGUOUS) {
             if (matches.isEmpty()) {
                 "This remote task is not present in the owner-approved journal for this paired agent."
             } else {
                 "This agent reused a remote task ID. NOUS disabled remote controls; reconcile the task with the provider."
             }
         }
-        return matches.single()
+        return selected
     }
 
     private fun endpointOrigin(url: String): String {
