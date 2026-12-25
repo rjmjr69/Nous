@@ -168,8 +168,13 @@ def violations(
     if live_pr is not None:
         live_head = live_pr.get("head") if isinstance(live_pr.get("head"), dict) else {}
         live_base = live_pr.get("base") if isinstance(live_pr.get("base"), dict) else {}
-        if live_pr.get("state") != "open":
-            errors.append(f"GitHub PR #{candidate.get('pr')}: active integration candidate is not open")
+        active_or_merged = (
+            live_pr.get("state") == "open" and live_pr.get("merged") is not True
+        ) or (
+            live_pr.get("state") == "closed" and live_pr.get("merged") is True
+        )
+        if not active_or_merged:
+            errors.append(f"GitHub PR #{candidate.get('pr')}: candidate is neither open nor confirmed merged")
         if live_head.get("ref") != candidate.get("branch"):
             errors.append(f"GitHub PR #{candidate.get('pr')}: live head branch disagrees with agent-state")
         if live_head.get("sha") != candidate.get("head_sha"):
