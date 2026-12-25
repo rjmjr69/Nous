@@ -7,6 +7,8 @@
 **Main validation:** Docs hygiene `51694199415` passed on the current main SHA; Agent Continuity `51694199401` is queued, Recovery Snapshot `51694199378` and process-death `51694199472` are in progress. Do not represent these as Android Full/Lite validation.
 **Owner device:** preserve the known-working Build380 installation; no new APK or physical-device acceptance is claimed by this checkpoint.
 
+**Recent branch work:** PR #215 is merged at `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`. PR #337 docs gate head `22e8e55dd0dc858390eae86fa1da18136d42c4ee` has Docs/Continuity pass and Full/Lite queued. PR #338 parser selective-port head `95b98140603b9af051446cc0ce07e0d06924c556` has Docs/Continuity pass and Full/Lite running. PR #336 SMS role/permission test child head `0897c89a7e6edbfb966ef07847babaed8609bd6a` has Docs pass and Full/Lite running. PR #309 is closed as superseded; PR #306 must not be merged wholesale.
+
 The dated integration queue and build records below this current checkpoint are historical audit records unless explicitly superseded by a later dated checkpoint. They must not be used as current branch or build status.
 
 ---
