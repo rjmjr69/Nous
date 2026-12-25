@@ -68,6 +68,7 @@ def violations(
     today: date | None = None,
     max_age_days: int = 3,
     live_pr: dict[str, Any] | None = None,
+    require_live_base_match: bool = False,
 ) -> list[str]:
     """Return stale, future-dated, missing, or inconsistent active checkpoint errors."""
     today = today or datetime.now(timezone.utc).date()
@@ -175,6 +176,10 @@ def violations(
             errors.append(f"GitHub PR #{candidate.get('pr')}: live head SHA disagrees with agent-state")
         if live_base.get("ref") != candidate.get("base"):
             errors.append(f"GitHub PR #{candidate.get('pr')}: live base branch disagrees with agent-state")
+        if require_live_base_match and live_base.get("sha") != candidate.get("base_sha"):
+            errors.append(f"GitHub PR #{candidate.get('pr')}: live base SHA disagrees with agent-state")
+        if require_live_base_match and live_base.get("sha") != main.get("latest_observed_main_sha"):
+            errors.append(f"GitHub PR #{candidate.get('pr')}: live base SHA disagrees with latest observed main SHA")
 
     return errors
 
@@ -203,7 +208,13 @@ def main(argv: list[str] | None = None) -> int:
             print(f"docs freshness: unable to verify live GitHub PR state ({exc})", file=sys.stderr)
             return 1
 
-    errors = violations(args.docs, today=args.today, max_age_days=args.max_age_days, live_pr=live_pr)
+    errors = violations(
+        args.docs,
+        today=args.today,
+        max_age_days=args.max_age_days,
+        live_pr=live_pr,
+        require_live_base_match=os.environ.get("GITHUB_EVENT_NAME") == "pull_request",
+    )
     if errors:
         for error in errors:
             print(error, file=sys.stderr)
