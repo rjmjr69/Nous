@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-25T20:09:21Z",
+  "updated_at_utc": "2026-12-25T20:11:06Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -2256,15 +2256,63 @@
       "branch": "chore/docs-freshness-gate-20261224",
       "head_sha": "838682b390749390dfe5fa41f08db423ba6c3a9b",
       "workflow": "NOUS Android CI — committed source",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "cancelled",
+      "conclusion": "cancelled",
       "workflow_path": ".github/workflows/build.yml",
       "job_ids": [
         "160267514216"
       ],
       "started_at": "2026-12-25T19:56:06Z",
-      "last_checked_at": "2026-12-25T20:08:27Z",
-      "next_action": "Exact-head Android validation is running."
+      "last_checked_at": "2026-12-25T20:11:06Z",
+      "next_action": "Superseded by a later exact-head Android run after the documentation checkpoint advanced."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51841334694",
+      "branch": "chore/docs-freshness-gate-20261224",
+      "head_sha": "1f81af2b3ad984252778494aa96698383a6e81f1",
+      "workflow": "Docs hygiene",
+      "status": "success",
+      "conclusion": "success",
+      "workflow_path": ".github/workflows/docs-hygiene.yml",
+      "job_ids": [
+        "160272580046"
+      ],
+      "started_at": "2026-12-25T20:09:35Z",
+      "last_checked_at": "2026-12-25T20:11:06Z",
+      "next_action": "Exact-head Docs Hygiene passed on current #337 checkpoint."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51841334658",
+      "branch": "chore/docs-freshness-gate-20261224",
+      "head_sha": "1f81af2b3ad984252778494aa96698383a6e81f1",
+      "workflow": "NOUS Agent Continuity Gate",
+      "status": "success",
+      "conclusion": "success",
+      "workflow_path": ".github/workflows/agent-continuity.yml",
+      "job_ids": [
+        "160272579737"
+      ],
+      "started_at": "2026-12-25T20:09:41Z",
+      "last_checked_at": "2026-12-25T20:11:06Z",
+      "next_action": "Exact-head Agent Continuity passed on current #337 checkpoint."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51841334670",
+      "branch": "chore/docs-freshness-gate-20261224",
+      "head_sha": "1f81af2b3ad984252778494aa96698383a6e81f1",
+      "workflow": "NOUS Android CI — committed source",
+      "status": "in_progress",
+      "conclusion": null,
+      "workflow_path": ".github/workflows/build.yml",
+      "job_ids": [
+        "160272579735"
+      ],
+      "started_at": "2026-12-25T20:09:33Z",
+      "last_checked_at": "2026-12-25T20:11:06Z",
+      "next_action": "Exact-head Android validation running on current #337 checkpoint."
     }
   ],
   "deferred_workstreams": [
@@ -2662,27 +2710,27 @@
     {
       "pr": 337,
       "branch": "chore/docs-freshness-gate-20261224",
-      "head_sha": "838682b390749390dfe5fa41f08db423ba6c3a9b",
+      "head_sha": "1f81af2b3ad984252778494aa96698383a6e81f1",
       "base": "main",
       "base_sha": "55aec770c2639f39f17dd0978d2c1dfcb1d0f34d",
       "status": "INTEGRATION_CANDIDATE_ANDROID_RUNNING",
-      "ahead": 115,
+      "ahead": 119,
       "behind": 0,
       "checks": [
         {
           "name": "Docs Hygiene",
           "status": "success",
-          "run_id": "51839739442"
+          "run_id": "51841334694"
         },
         {
           "name": "Agent Continuity",
           "status": "success",
-          "run_id": "51839739462"
+          "run_id": "51841334658"
         },
         {
           "name": "Android Full/Lite",
           "status": "in_progress",
-          "run_id": "51839739448"
+          "run_id": "51841334670"
         }
       ],
       "review": "CodeRabbit findings repaired; fresh independent approval not recorded; Copilot review requested.",
