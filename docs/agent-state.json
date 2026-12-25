@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-25T01:38:00Z",
+  "updated_at_utc": "2026-12-25T01:45:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -43,7 +43,7 @@
     "base_sha": "55aec770c2639f39f17dd0978d2c1dfcb1d0f34d",
     "main_is_ancestor": false,
     "purpose": "Build380 keyless-first NOUS integration parent with unified capability catalog, keyless provider routing, privacy-safe messaging, and Build395/396 groundwork.",
-    "status": "PR338_selective_parser_port_merged_exact_head_docs_continuity_release_passed_android_and_process_death_running",
+    "status": "exact_head_full_lite_and_process_death_running",
     "ahead_behind": {
       "ahead": 672,
       "behind": 1
