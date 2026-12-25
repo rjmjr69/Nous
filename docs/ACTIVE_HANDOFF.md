@@ -1,3 +1,42 @@
+# Live checkpoint — 2026-12-25T20:11:21Z
+
+**Main:** `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`. **Last integrated app:** Build378 / `1.10.324` / versionCode `378`. Preserve installed Build380 and Build381 recovery history.
+
+## PR #210 — Build380 integration parent
+- Exact head `195ff3498b1b65ba4c30dc93c7daba90e6c57231`, 677 ahead / 0 behind; all five exact-head gates passed: Android `51838113810`, process-death `51838113781`, Docs `51838113671`, Continuity `51838113757`, Release validation `51838113775`.
+- Build396 Full/Lite debug candidate: `com.aetherai.app`, versionName `1.10.342`, versionCode `396`, DEBUG_TEST_ONLY, not production-signed. Source evidence commit `b8192b8c1cf5da12113d2c55caa4c494c48263b3` has parents main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d` and PR head `195ff3498b1b65ba4c30dc93c7daba90e6c57231`.
+- APK archive `17869428996` SHA-256 `fdb3b84c44579e7484158a6fda30e5e0f8720be1cb567dd1c1f146016373d526`; Full APK 31,504,094 bytes SHA-256 `f332889424d318d418e83b571f2ba371be3ca9d25d7064e102dd0c409804b6dc`; Lite APK 10,905,906 bytes SHA-256 `a3f70fc0fbfb9fe3e7df29d1dc116d386f99a181e81693300fd7864c3f05cdc1`. Diagnostics `17869882102`, supply-chain evidence `17869986540`, source archive `17870155531`, process-death report `17868799316`; downloaded archives and hashes verified.
+- Diagnostics: 2,373 tests, 0 failures/errors/skips; lint passed with 203 warnings and 17 hints; OSV 0 vulnerabilities; CycloneDX 318 components. Process-death host report verifies handler_count=1 and review_count=1 after restart; replay rejected.
+- Remaining gates: independent review/approval and owner Galaxy S23 acceptance. Build396 shares the app ID with Build380; do not install over the working Build380. No signing/release action.
+
+## PR #311 / #329 — Development manager
+- #311 `717fc7a06dd71e6852cdf1021b20d979b9264f3d`, 17 ahead / 0 behind; Android `51838454064`, Docs `51838454107`, Continuity `51838454164`, Recovery Snapshot `51838454119` all passed.
+- #329 `75afcab73f2195aa31fce2c7fd6e12d2a7408dd4`, 16 ahead / 0 behind #311; Docs `51839070588` and manager-test Recovery Snapshot `51839070724` passed. Review/approval remains open before child integration.
+
+## PR #312 / #313 — Gemini worker and publisher security
+- #312 `88c1aeb2129530b316926256780ccce8a162e289`, 62 ahead / 0 behind main. Docs `51840659307`, Continuity `51840659304`, worker contract `51840659343` (12/12) passed; Android `51840659481` still running. Privileged jobs correctly skipped. Draft; GEMINI_API_KEY presence/authorization is owner-controlled and unverified; no secret touched.
+- #313 `64da04fbc1a6372109fe1ab1c2969565d93f3b68`, 28 ahead / 0 behind #312. Worker/publisher security `51840683479` (19/19) and Docs Hygiene `51840683481` (45/45) passed. Reserved-output symlink/path traversal guard and control-file integrity checks are implemented. Privileged jobs skipped. Draft; independent security review remains.
+
+## PR #283 — Connected agents / FreeAI
+- Head `e8218b77dc980782f126098adcf6428d6116b8bc`, 543 ahead / 7 behind #210. Owner confirms FreeAI is actively executing the authorized UI audit and isolated fix. Preserve its ownership and base; sync only after its child branch/PR and focused tests are published.
+
+## PR #337 — Documentation freshness
+- Last verified code/checkpoint head `1f81af2b3ad984252778494aa96698383a6e81f1`, 119 ahead / 0 behind main. Docs Hygiene `51841334694` and Agent Continuity `51841334658` passed; Android `51841334670` remains in progress. This handoff/ledger refresh requires new exact-head Docs/Continuity validation.
+- Workflow-name/path binding and process-registry timestamp fixes are implemented. No independent approval is recorded; CodeRabbit's fresh review was skipped.
+
+## Governance dependencies
+- #320 remains 11 ahead / 14 behind current #210 and overlaps ACTIVE_HANDOFF/agent-state; reconcile only after parent integration.
+- #326 remains 69 ahead / 1 behind main and overlaps #337 in ACTIVE_HANDOFF/ROADMAP/agent-state; sequence after #337.
+- #280 Build395 core implementation is superseded by #210; verified Full/Lite LocalEngineHolder and provider-outcome files/tests match, while #210 has newer FreeAI authorization semantics. Preserve #280; do not merge standalone.
+
+## Next actions
+1. Finish #312 Android `51840659481` and #337 Android `51841334670`; inspect exact-head failures/artifacts.
+2. Obtain independent review/approval for #210, #311/#329, #312/#313 and #337. No open PR is confirmed approved.
+3. Preserve FreeAI's active UI work; reconcile #283 after its child handoff and rerun its four gates.
+4. Sequence #320/#326 shared documentation after #210/#337; physical Galaxy S23 acceptance remains separate. No production release or signing is authorized.
+
+---
+
 # Live checkpoint — 2026-12-25T20:08:44Z
 
 **Main:** `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`. **Last integrated application:** Build378 / `1.10.324` / versionCode `378`. The working Build380 installation remains protected; Build381 recovery history remains preserved.
