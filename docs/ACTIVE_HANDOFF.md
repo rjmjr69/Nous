@@ -1,3 +1,16 @@
+# Live checkpoint — 2026-12-25T04:50:24Z (UTC)
+
+- Main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; last verified integrated app Build378 / 1.10.324 / versionCode 378. Build380 remains the protected owner-installed baseline.
+- PR #210 parent `4e17202dbfab768254c6d57c94d9acc65339fca2`, 672 ahead / 1 behind main; five exact-head validation gates passed. Independent approval and Galaxy S23 acceptance remain outstanding.
+- PR #283 Connected Agents/Jarvis `875d8046f440fb1d3ba4dc346060142642faf4fd`; Full/Lite, process-death, Docs and Continuity passed. A2A fixes remain in child #339.
+- PR #339 source/test head `9d50863c50293d3f660868af079ee7a70eeaa709`, 62 ahead / 0 behind #283. The legacy rollback protection now retains **two** hidden `IDENTITY_AMBIGUOUS` rows per quarantined identity because the previous coordinator only rejects multiple matches. The new app hides both using an encrypted hidden-identity set. Quarantine is capped at 128 identities; journal capacity is 280 rows (24 active tasks + 256 sentinel rows), 192 KiB plaintext and 300,000 encrypted characters.
+- The 455a Android failure exposed three test issues; Compose assertions now scroll the selected label into view, full-capacity tests exercise 280 rows, and rollback tests assert the legacy pair remains. Process-death workflow path filters now include A2A journal source and tests.
+- Validation: Docs Hygiene `51726984396` passed on `49c5adf` (docs unchanged since); current source/test head `9d50863` has Continuity `51727262451` queued, process-death `51727262500` pending, and Android Full/Lite `51727262501` pending. The validation-only mirror is PR #340; do not merge it.
+- PR #337 docs freshness gate current head `25ae4449f5b56310fa64553cf9e3e8225b2baacd`; Docs and Continuity passed, Android is running on its mirror #341. The checker validates active-block facts and live workflow outcomes.
+- Next: finish #339 exact-head Full/Lite and process-death; obtain fresh independent review; then integrate #339 into #283, rerun #283, sync #283 with #210, and rerun parent gates. No main merge, new APK, signing or device acceptance is claimed. Preserve Build380.
+
+---
+
 # Live checkpoint — 2026-12-25T04:47:00Z (UTC)
 
 - Main: `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`. Last verified integrated app remains Build378 / 1.10.324 / versionCode 378. Build380 remains the protected owner-installed baseline.
