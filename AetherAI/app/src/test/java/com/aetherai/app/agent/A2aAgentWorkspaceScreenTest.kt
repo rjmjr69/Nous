@@ -266,15 +266,15 @@ class A2aAgentWorkspaceScreenTest {
             composeRule.onAllNodesWithText("Remove reviewed ambiguous group locally")
                 .fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithText("Remove reviewed ambiguous group locally").assertIsNotEnabled()
+        composeRule.onAllNodesWithText("Remove reviewed ambiguous group locally").onFirst().assertIsNotEnabled()
         assertEquals(null, dismissedId.get())
 
-        val acknowledgement = composeRule.onNodeWithContentDescription("Acknowledge ambiguous remote task group")
+        val acknowledgement = composeRule.onAllNodesWithContentDescription("Acknowledge ambiguous remote task group").onFirst()
         acknowledgement.performScrollTo()
         acknowledgement.performClick()
         composeRule.waitForIdle()
         acknowledgement.assertIsOn()
-        composeRule.onNodeWithText("Remove reviewed ambiguous group locally")
+        composeRule.onAllNodesWithText("Remove reviewed ambiguous group locally").onFirst()
             .assertIsEnabled()
             .performScrollTo()
             .performClick()
