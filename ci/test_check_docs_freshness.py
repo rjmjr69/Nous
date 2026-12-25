@@ -266,7 +266,7 @@ class DocsFreshnessTest(unittest.TestCase):
                     "head": {"ref": "feature/unified-capability-catalog-20261216", "sha": PR_SHA},
                     "base": {"ref": "main", "sha": MAIN_SHA},
                 },
-                live_workflow_runs={"123": {"head_sha": PR_SHA}},
+                live_workflow_runs={"123": {"head_sha": PR_SHA, "status": "completed", "conclusion": "success"}},
                 require_live_workflow_runs=True,
             )
             self.assertEqual(errors, [])
