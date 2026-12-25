@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-25T00:31:02Z",
+  "updated_at_utc": "2026-12-25T00:33:20Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -31,7 +31,7 @@
       "conclusion": "success",
       "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "Observed after workflow-only PR #215 merge at 55aec770c2639f39f17dd0978d2c1dfcb1d0f34d. Build378 remains last verified integrated mainline APK pair. Owner-protected Build380 installation remains separate and unchanged. Current PR inventory must be refreshed from GitHub before reuse."
+    "note": "Main is 55aec770c2639f39f17dd0978d2c1dfcb1d0f34d after PR #215. Docs/Agent Continuity/Recovery Snapshot passed; process-death validation is running. Main app baseline remains Build378/1.10.324; Build380 remains the protected owner-installed build."
   },
   "active_integration_candidate": {
     "pr": 210,
