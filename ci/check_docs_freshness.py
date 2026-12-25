@@ -9,10 +9,10 @@ import sys
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-DATE = r"(20\\d{2}-\\d{2}-\\d{2})"
+DATE = r"(20\d{2}-\d{2}-\d{2})"
 CHECKPOINTS = {
-    "docs/ACTIVE_HANDOFF.md": re.compile(rf"^# Live checkpoint\\s*[—-]\\s*{DATE}"),
-    "docs/ROADMAP.md": re.compile(rf"^# Live integration update\\s*[—-]\\s*{DATE}"),
+    "docs/ACTIVE_HANDOFF.md": re.compile(rf"^# Live checkpoint\s*[—-]\s*{DATE}"),
+    "docs/ROADMAP.md": re.compile(rf"^# Live integration update\s*[—-]\s*{DATE}"),
 }
 
 
