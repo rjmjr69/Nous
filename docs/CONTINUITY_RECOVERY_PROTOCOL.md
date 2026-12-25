@@ -103,3 +103,18 @@ The machine ledger validator enforces the following for every process_registry e
 - A queued workflow that has not yet received a job ID is not an active process record. Keep it in the relevant workstream checks with status pending and its workflow run ID; add it to process_registry only after a job is assigned.
 - A cancelled run that never received a job ID must not be represented as a GitHub Actions process_registry record. Preserve its history in the workstream notes instead of inventing a job ID or start time.
 
+
+
+## Semantic continuity and anti-false-progress controls
+
+The repository-wide [AI-Psychiatry Execution Guardrails](AI_PSYCHIATRY_EXECUTION_GUARDRAILS.md) are mandatory during recovery and handoff. Apply these additional recovery checks:
+
+- Restore the requirement/evidence matrix before assigning work or changing statuses. Preserve all mandatory rows and the prior Definition of Done.
+- Match delegated tasks by immutable task ID, parent ID, original branch/base/head SHAs, originating/receiving agents, acceptance criteria and attempt history. Missing ancestry is NOT_CONFIRMED, never zero.
+- Compare attempts by hypothesis, target failure, expected evidence and intended outcome. A renamed task, new agent, new runner or new tool does not reset equivalent attempts.
+- Compare outcome snapshots, not activity counts. Reports, commits, plans, file reads and delegation do not prove functional progress.
+- A branch/PR can be IMPLEMENTED or VERIFYING without being VERIFIED or MERGED. Require exact-head evidence; after merge verify resulting main SHA and exact-main checks.
+- For GUI and APK work, preserve Full/Lite identity and source-to-artifact provenance. Separate CI, emulator and physical-device acceptance.
+- A blocked lane must not stop independent work. Validate the blocker with condition, evidence, bounded recovery, alternatives and exact missing input/approval.
+- Update this handoff and machine ledger only when a meaningful state change occurs; preserve stale evidence as historical, never current.
+- At completion, prove every mandatory requirement. Stop after proven completion; do not use NeverStop to justify endless activity.

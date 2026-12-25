@@ -1,3 +1,203 @@
+# Live engineering checkpoint — 2026-12-24T00:58:00Z UTC
+
+**Owner direction:** keep NOUS progressing across independent workstreams; the owner has added the `GEMINI_API_KEY` repository secret and asked for the cloud engineering worker to be completed. Preserve the working Build380 installation, Free Only defaults, owner-only authorization and all review/release gates.
+
+## Mainline and delivery truth
+- **Main:** `40a2357c6f42c8086fbd89515502a6fa19c1250c`.
+- **Latest previously verified integrated app:** Build378 / 1.10.324 / versionCode 378. It is not built from current main. No current-main Android Full/Lite artifact is verified.
+- Build380 is the owner's protected working installation. Do not uninstall, overwrite, or change its installed state.
+- No PR below is merged by this checkpoint. Branch CI is not integration, release signing, or physical-device acceptance.
+
+## Autonomous engineering setup
+- The owner reports that repository Actions secret `GEMINI_API_KEY` has been added. The secret value has not been read or exposed. The worker has a runtime presence check that will verify configuration without printing the value.
+- Existing cron-job.org entry **NOUS Recovery Checkpoint 1** is enabled and previously passed its test. It dispatches the read-only recovery snapshot every 30 minutes. The snapshot also runs on a 15-minute GitHub schedule, but the AI worker ignores schedule/push events and starts only after a successful `workflow_dispatch` snapshot from main.
+- **PR #312** — cloud Gemini engineering worker; branch `automation/gemini-background-worker-20261223`; exact head `bd4b8753257fb914644617264e3f02c78c9b3d4b`. Draft and unmerged. Exact-head Continuity `51480869484` passed; Docs `51480869471` pending; Android `51480869492` passed source verification/static worker-safety tests and was running Full/Lite tests, lint and APK assembly. The workflow separates a read-only Gemini job from a separate write-capable publisher job; it ranks tasks, and the trusted publisher enforces a three-open-agent-PR cap before creating any source PR. The prompt explicitly forbids claiming unseen CI logs. No first real Gemini worker invocation has occurred because #312 is not merged.
+- **PR #312 task arbitration:** now explicitly defines a ranked queue (security/data-loss; core answering/provider auth/routing/free fallback; model download/runtime; verified regressions; task execution/interoperability; functional completion; GUI; efficiency/maintenance). If the highest-ranked workstream is owned by another active PR/agent, it must immediately select the next eligible independent workstream, record why higher priorities were skipped, and never wait idle or duplicate changes. This policy is on PR #312, not yet main.
+- **Permission boundary (job-level isolation):** the Gemini agent runs in a separate job with only actions:read, contents:read and pull-requests:read. It can read/create/edit approved workspace files and tests, but has no write-capable GitHub token, shell, Git, GitHub CLI or network tools. It packages its proposed diff as an artifact. A separate trusted publisher job alone receives actions:write, contents:write and pull-requests:write; it validates paths/base SHA, creates one draft PR and launches CI. The model cannot access that publisher job's token. Neither job can administer secrets/settings, sign or release.
+- **Known limitation:** the model cannot run Gradle itself. Trusted CI runs Full/Lite tests/lint/build. The recovery snapshot carries run/job metadata, not full job logs, so detailed CI failure diagnosis may need the GPT-6 session or a future sanitized diagnostics bridge. Do not claim the model inspected logs unless log contents are actually supplied.
+- Free-tier Gemini quotas are account/model/rate dependent; no paid fallback is configured. Billing must remain disabled on the Google project to preserve free-only use.
+- **PR #311** — read-only development manager; branch `automation/nous-development-manager-20261223`; current head `1768d96cf9ccc719701db491b5c4e771e618c7b1`. It now counts each reviewer's latest current-head decision (so an old change request does not remain active after that reviewer approves) and reports both 100-review and 100-thread pagination caps. PR-triggered snapshot/manager run `51478864154` passed and produced artifact `17723324555` (SHA-256 `5abba969db8c02bbeead82d9194539c28ce22c5be532ff8e4f31b3754965f9b2`, 27,161 bytes). Its report inspected 52 open PRs: 6 high, 37 medium, 2 informational; #283 is high (failed exact-head CI + no approval), #210 medium (no approval), #311 medium (no approval + active checks), #308 info (active checks), #312 info (active check). Docs `51478864145` and Continuity `51478864157` passed; Android `51478864171` remained in progress at last observation. Ready for review, unmerged, no approval. The manager report is not yet available to the worker until #311 is merged and the report is included in the snapshot artifact.
+- No worker workflow or manager PR has been merged; do not describe autonomous execution as live until #312 is merged and a real worker run verifies the secret, produces its artifact, and publishes a useful draft PR/report.
+
+## Active app integration queue
+- **PR #210 parent:** `feature/unified-capability-catalog-20261216`, head `b981df741be7a544c9dcabe3ad1aa1430961b79e`, 663 ahead / 0 behind. Android `51451341973`, process-death `51451341979`, Docs `51451341967`, Continuity `51451341970`, release validation `51451341975` all passed. Build395 source validation only; PR remains open pending child SMS completion, independent approval, owner approval and device acceptance.
+- **PR #310 selected SMS child:** `fix/sms-owner-safe-dispatch-20261223`, head `822d63012384ce1ed88b5c4440c3013b564b37a1`. Android `51456798343`, process-death `51456798333`, Docs `51456798303` passed. Build395 Full/Lite artifacts are DEBUG_TEST_ONLY. The verified-number fallback defect remains: display name (e.g. “Mom”) can mask a valid inbox phone number. Required: choose first candidate that normalizes to a valid number, add regression and SMS static-safety tests, bump Build396 / 1.10.342 / code 396, changelog and docs, then rerun exact-head gates. Do not merge #210 until this is completed and reviewed.
+- **PR #283 Jarvis GUI/A2A:** head `72ab7567284d49b92abeca9f4668f6ac689d54dc`; base is stale, 383 ahead / 14 behind its intended #210 parent; mergeable=false. Android CI `51449924217` failed 9 of 1,210 Full tests; process-death, Docs, Continuity and release validation passed. Preserve unique GUI/A2A work, synchronize only after #210/#310 sequence, and fix/retest failures on the synchronized exact head.
+  Diagnostics artifact `17712217270` confirms 9 Full-test failures: updater preview rejection not thrown; restore count expected 1/actual 2; provider auth metadata expected WEB_SSO_CONSOLE/actual DEVICE_CODE; missing local catalog entry; Nano setup prompt still offers Qwen; local prompt assertion; two Nano-not-exposed cases fail to reach free-cloud fallback; tool-loop error classification assertion. Exact test details posted in PR comment `8015679957`. Rebase/synchronize onto current #210 parent before patching; the Nano-to-free-cloud fallback is especially relevant to the owner's device failure.
+- **PR #306 parser:** current head `6be344973010ea078d5271c906612eaff288ccfb`; Docs `51476987628` and Continuity `51476987566` passed, Android `51476987569` failed both Full/Lite compilation. Root cause verified in `WebSearchHelper.kt`: `extractDuckDuckGoResultLinks()` still references removed `MAX_HTML_INPUT_CHARS` after the constant was renamed to `MAX_HTML_INPUT_UTF16_CODE_UNITS`. Exact correction request posted in PR comment `8015645194`; update the remaining reference and rerun exact-head gates.
+- **PR #308 handoff pointer:** `docs/live-checkpoint-20261223`, last verified checkpoint head `5db8ba9a7f2730f4cc7681e2c66b62dc2b6d9e0f`, 75 commits ahead / 0 behind main. Docs hygiene `51480552988` and Continuity `51480553080` passed on that exact head. Subsequent state-ledger updates require fresh checks. Draft, unmerged, no independent approval.
+
+## Next exact actions
+1. Finish PR #312 exact-head Android CI; obtain independent review; keep it draft/unmerged until approved. After merge, observe the first real worker cycle and verify secret-presence check, cycle artifact, task selection, changed-file list, exact SHAs, validation runs and any resulting draft PR.
+2. Finish PR #311 Android CI and independent review; merge only after owner approval. Its manager report then becomes available to later worker cycles.
+3. Continue PR #310 recipient normalization + Build396/static safety work; do not wait for #210. Then revalidate #210 and obtain independent review/owner approval.
+4. Preserve #283 GUI/A2A work; synchronize it to the accepted parent and repair the nine historical Full-test failures on the new exact head.
+5. Keep Build380 untouched. No new APK is installable/verified until a new mainline source SHA passes CI and artifact provenance/package/version/hash checks, followed by owner device acceptance.
+
+---
+
+# Live correction — PR #308 handoff pointer and validation — 2026-12-23T23:41:00Z UTC
+
+The prior validation note below incorrectly described the current branch head as `a544d10ba9afbb391512fee68875e38ac43ba1bb`. Live GitHub shows PR #308 branch `docs/live-checkpoint-20261223` at `b8cab4ab18e6d8cec452d53b7c6539529353da52` (base main `40a2357c6f42c8086fbd89515502a6fa19c1250c`). Exact-head Docs hygiene `51463664652` and Agent Continuity `51463664605` both passed on `b8cab4a`; the branch remains draft and unmerged, with no independent approval. This correction changes the docs branch again, so those two runs do not validate the new correction commit; rerun both gates on the resulting branch head. No app source, signing state, release, or installed Build380/381 state changed.
+
+---
+
+# Documentation branch validation note — 2026-12-23T23:28:05Z
+
+PR #308 latest docs-only head is `a544d10ba9afbb391512fee68875e38ac43ba1bb` (branch `docs/live-checkpoint-20261223`, base main `40a2357c6f42c8086fbd89515502a6fa19c1250c`). GitHub reports mergeable=true. The earlier Docs hygiene `51457675104` and Continuity `51457675082` passed on the prior head `f5ac3b64dc56f197b5b6dafecb53ab6d6e4e62f8`; they do **not** validate the later AppFunctions research and handoff/ledger commits. No workflow runs or combined status checks were returned for the latest head at observation time. Therefore the current docs-only head remains UNVERIFIED until Docs hygiene and Continuity are run on this exact SHA. No app source, manifest, dependencies, signing state, or installed build changed.
+
+---
+
+# Architecture research checkpoint — Android AppFunctions — 2026-12-23
+
+Added `docs/ANDROID_APPFUNCTIONS_INTEGRATION_RESEARCH_2026-12-23.md` on this branch (research-only; no app source, manifest, permissions, dependencies, or Build380/381 installation changed). Official Android/AndroidX sources plus Firecrawl, Parallel and Context7 were checked. Decision: AppFunctions is a potentially useful, narrow optional adapter, not a replacement for NOUS's MCP/A2A architecture or trusted executor. AndroidX 1.0.0 is stable, but the platform cross-app ecosystem remains preview/authorization gated; do not assume ordinary third-party callers can invoke other apps' functions. Keep caller-side access off by default; any provider-side experiment should expose only bounded, non-sensitive typed functions that reuse existing NOUS authorization. This is a docs-only research decision proposal, not implementation or device validation.
+
+---
+
+# Live continuation checkpoint — 2026-12-23T23:20:03Z (UTC)
+
+**Owner direction:** Expand the use of connected tools and keep progressing across independent NOUS workstreams; report only verified milestones. GitHub remains canonical for code, PRs, checks and artifacts. Preserve Build380/381 and owner signing state. Do not merge or install branch artifacts without the applicable review and owner approval.
+
+## Current exact state
+
+- **Main:** `40a2357c6f42c8086fbd89515502a6fa19c1250c`. Latest previously verified integrated app remains Build378 / 1.10.324 / versionCode 378; current main has no exact-SHA Android CI. Build380 remains the owner's protected working install.
+- **PR #210 integration parent:** head `b981df741be7a544c9dcabe3ad1aa1430961b79e`; Android CI `51451341973`, process-death `51451341979`, Docs `51451341967`, Continuity `51451341970`, and release workflow validation `51451341975` all passed on that head. This is branch-only evidence; the artifacts are DEBUG_TEST_ONLY. PR #210 remains blocked by the SMS child acceptance, fresh independent approval, and owner authorization.
+- **PR #310 selected SMS child:** head `822d63012384ce1ed88b5c4440c3013b564b37a1`. Exact PR workflow runs now completed successfully: Android `51456798343` (Full 1,173 tests / 0 failures; Lite 1,164 / 0 failures; lint, R8, size and supply-chain steps passed), process-death/no-replay `51456798333`, Docs hygiene `51456798303`. Artifact IDs: APK archive `17714459427`, diagnostics `17714119949`, supply-chain evidence `17716318042`, source archive `17714799730`, process-death evidence `17715147536`.
+- **PR #310 artifact inspection:** Build395 / versionName 1.10.341 / versionCode 395. Full debug APK 31,504,094 bytes, SHA-256 `89e62b77ae8a02cd01d5af1b450b4ca45a80b6da09c6a06e36d91cba48dc363a`; Lite debug APK 10,905,902 bytes, SHA-256 `a4cefb0ca7fb423152d352db87e4faf6f2b3d67fd258a63d9189c2d1daef841b`. Independently recomputed hashes match the artifact's SHA256SUMS. R8 release size measurements: Full 25,502,253 / 33,554,432-byte budget; Lite 4,953,225 / 16,777,216-byte budget. OSV result set is empty; CycloneDX SBOM has 318 components. The artifact's build evidence records source commit `956b5f007f93fa75b13243bcef1c5c6a62b30d32` (PR merge ref) and classifies the APKs as DEBUG_TEST_ONLY; no production-signed release or device acceptance is established. Do not recommend installing these artifacts.
+- **PR #310 remaining acceptance:** repair the confirmed display-name/number fallback in `PhoneCommandExecutor.kt`: a notification sender such as “Mom” currently wins over a valid inbox phone number before numeric validation. Keep the human-readable label separate; select the first candidate that normalizes to a valid number. Add the regression test described in the review comment `8012682712`. Add static acceptance coverage for manifest SMS permissions and absence of direct-SMS API/bytecode use; then bump Build396 / versionCode 396 / versionName 1.10.342, add the Build396 changelog, update required build/README/handoff/ledger/roadmap docs, freeze the final head and rerun all required gates. Review comment posted; no code change by this reviewer.
+- **PR #309:** overlapping alternative SMS implementation targets the same #210 parent and files. The current handoff selects #310. Coordination comment `8012676202` asks agents to avoid parallel wholesale implementations; retain unique findings/tests only and do not merge both patches.
+- **PR #280 Build395:** current head `27ba37f497d421c52cd449508c1f90abc75b8c4f`; Android `51452842517`, process-death `51452842544`, Docs `51452842502`, Continuity `51452842816`, and release validation `51452842488` passed. Independent review comment `6488375488` documents a concrete FreeAI attempt-identity race and requires a generation-ID guard plus deterministic A-cancel/B-start/A-finally/C-start regression test before selective port. Do not port the affected code until fixed and revalidated.
+- **PR #306 parser:** head `48e8a4bb7d8d8fff38a4b6464a14ed60b267c318`; Android `51452634191`, Docs `51452634264`, Continuity `51452634164` passed. Keep the diagnostic wording correction and unique WebSearchHelper output-limit test as selective-port gates.
+- **PR #283 Jarvis GUI/A2A:** head `72ab7567284d49b92abeca9f4668f6ac689d54dc`, base #210 has advanced to `b981df741be7a544c9dcabe3ad1aa1430961b79e`; GitHub currently reports mergeable=false. It must be synchronized only after #210 + #310 parent integration, then validated on its intended parent. Run `51449924217` was triggered on validation mirror PR #307 against main, not on #283's intended parent; it failed nine Full tests and is stale-base diagnostic evidence, not #283 acceptance. Preserve the GUI work; do not mark it passed or failed from that mirror run.
+- **PR #308 governance/docs:** current head `f5ac3b64dc56f197b5b6dafecb53ab6d6e4e62f8`; Docs `51457675104` and Continuity `51457675082` passed on that exact head. It remains draft/unmerged; the AI-Psychiatry guardrails are branch-only until reviewed and merged.
+- **Review/approval:** current review submissions on #210, #280 and #283 are COMMENTED, not APPROVED; #308 and #310 have no submitted reviews. No independent human approval or owner merge approval is established. Do not merge.
+
+## Expanded connected-tool use
+
+- GitHub is being used for live source/PR/run recovery, exact-SHA CI, artifact download and independent source review.
+- Firecrawl/Parallel/Context7/Scite are available for upstream developer, documentation and research verification when a specific implementation question needs them.
+- Dropbox Paper was searched and the December 6 master handoff was read (revision 246); its title/history and latest modification show it is an archive layer, not fresher than the GitHub handoff. Do not overwrite it until the next GitHub checkpoint passes Docs/Continuity.
+- Linear search returned no NOUS project/issues; Notion search returned no NOUS pages. Do not create duplicate task systems merely to populate them. GitHub remains the active task source unless the owner explicitly establishes a Linear/Notion workflow.
+- Figma, MagicPath, tldraw and Canva remain available for original GUI exploration/assets, but no design export is accepted as implementation; actual Compose source, APK evidence and device acceptance remain required.
+
+## Next executable action
+
+Continue on the selected #310 lane: fix the verified-number fallback, add static SMS permission/direct-send acceptance, complete Build396 version/changelog/docs, and rerun exact-final-head gates. While that agent works, independently prepare a narrow #210 review checklist and a selective-port diff map for #280/#306; do not edit their branches or duplicate the SMS implementation. After #310 final gates, obtain independent #210 review and explicit owner approval, then synchronize #283 to the accepted parent. Preserve all existing build/signing protections.
+
+---
+
+# Live observation — 2026-12-23T22:48:22Z (UTC)
+
+**Governance:** The owner has directed this work session to use the newly added [AI-Psychiatry Execution Guardrails](AI_PSYCHIATRY_EXECUTION_GUARDRAILS.md). They are committed on this documentation branch (PR #308), not yet merged to main; apply them for this owner-directed continuation without claiming mainline adoption. Docs hygiene run `51456481968` and Agent Continuity run `51456481932` passed on the then-current docs head `235a40a3e377ebcba8b03d0927d23ed537f14765`. This checkpoint changes the ledger/handoff again; rerun Docs and Continuity on the resulting #308 head.
+
+## Live source and integration state
+
+- **Main:** `40a2357c6f42c8086fbd89515502a6fa19c1250c`. Latest previously verified integrated APK pair remains Build378 / 1.10.324 / versionCode 378, source `b3f969c62f8faea92257b52856cb43a7dbda673f`, Android CI `49412900410`. No Android CI is recorded on the current main SHA; do not call current main APK-verified.
+- **PR #210 parent:** `b981df741be7a544c9dcabe3ad1aa1430961b79e`. Build395 exact-head Full/Lite, lint, R8, size, SBOM/OSV, process-death, Docs and Continuity evidence passed (Android `51451341973`, process-death `51451341979`, Docs `51451341967`, Continuity `51451341970`, release validation `51451341975`). The artifacts are DEBUG_TEST_ONLY; no production-signed release or device acceptance is established. Parent remains blocked by SMS safety and independent review/owner approval.
+- **PR #310 SMS child:** branch `fix/sms-owner-safe-dispatch-20261223`, current exact head `822d63012384ce1ed88b5c4440c3013b564b37a1`, base #210 at `b981df741be7a544c9dcabe3ad1aa1430961b79e`. Docs hygiene `51456798303` passed. Android Full/Lite `51456798343` (job `159011800192`) and process-death/no-replay `51456798333` (job `159011793158`) were in progress at last observation. Do not mutate the head while these run unless a material repair is necessary.
+- **Verified source findings on #310:** manifest declares READ_SMS only; no SEND_SMS/RECEIVE_SMS or SmsManager/direct-send helper remains in the reviewed app source. `DeviceCapabilities.readSmsInbox` enforces default-Assistant role + READ_SMS at its own boundary. Permission result and outbound confirmation are bound to the current owner session; outbound path uses a live notification reply action or the system composer, and composer drafts are explicitly not described as sent.
+- **Remaining #310 acceptance:** fix the verified-number fallback edge case (a notification display name currently wins over a valid inbox number before number validation); add static acceptance coverage for manifest permission declarations and absence of direct-SMS bytecode/API use; bump to Build396 / versionCode 396 / versionName 1.10.342; add `AetherAI/BUILD396_CHANGELOG.md`; update `AetherAI/README.md`, this handoff, `docs/agent-state.json` and `docs/ROADMAP.md`; then rerun all required gates on the final frozen Build396 head.
+- **PR #280 Build395:** exact-head Android `51452842517`, process-death `51452842544`, Docs `51452842502`, Continuity `51452842816` and release validation `51452842488` passed. Keep its FreeAI attempt-identity race as a pre-port gate: a late attempt A can observe attempt B through shared `freeAiJob`, persist A's credential and clear B's UI. An exact reproduction and generation-ID regression test are required before selective port.
+- **PR #306 parser:** exact-head Android `51452634191`, Docs `51452634264` and Continuity `51452634164` passed. Keep the diagnostic correction (1,048,576 UTF-16 code units is not 1 MiB) and one unique WebSearchHelper output-limit test as selective-port gates.
+- **PR #283 GUI/A2A:** head `72ab7567284d49b92abeca9f4668f6ac689d54dc`, still 383 commits ahead / 14 behind its intended #210 parent at last recorded comparison; no exact intended-parent validation. Preserve its completed GUI/A2A work, but synchronize only after the #210 + #310 parent is accepted; do not merge the validation-only #307 mirror.
+
+## Phase 0/1 trust-floor audit
+
+- Current main has eight workflow files; the reviewed action references are SHA-pinned. The ordinary CI and Penpot workflows declare read-only contents permissions; no `git push`/main-writing command was found in the Penpot workflow. The release publisher is the intentional exception: it has `contents: write` solely to publish an explicitly owner-dispatched, signed-tag-verified prerelease; the `workflow_run` event cannot publish.
+- The source verifier `ci/verify_committed_source.py` still contains brittle literal-source/version assertions (Compose markers, quota marker strings, AGP/Kotlin plugin and wrapper versions). This conflicts with the roadmap's rule that checks must test behavior rather than source text; retain as a separate Phase 0 CI-hardening task, not mixed into the SMS patch.
+- Branch-protection settings could not be read through the connected GitHub integration (API 403). The current handoff records an empty required-check list from the last authorized observation; re-verification/changes require owner-side repository settings access. Secret inventory/environment scoping likewise remains unverified.
+- Dropbox comparison: the existing Paper handoff was last server-modified `2026-12-20T03:52:35Z`; Project Control Center `2026-12-23T03:01:31Z`. Both are stale relative to this GitHub observation and must be mirrored after the GitHub checkpoint passes Docs/Continuity.
+
+## Next executable action
+
+Poll #310 Android job `159011800192` and process-death job `159011793158`. After they finish, repair the fallback-number edge case, add the static permission/direct-send contract, complete Build396 version/changelog/docs, freeze the final head and rerun Full/Lite, lint, R8, APK size, process-death, Docs and Continuity. Keep #210 blocked until the child and independent review/owner approval are complete; continue #280/#306 read-only selective-port preparation meanwhile.
+
+---
+
+# Governance update — AI-Psychiatry execution corrections — 2026-12-23
+
+**Policy:** [AI-Psychiatry Execution Guardrails](AI_PSYCHIATRY_EXECUTION_GUARDRAILS.md)  
+**Change scope:** documentation/governance only; no application code, signing material, installed build or release state changed by this update.  
+**Branch:** `docs/live-checkpoint-20261223` (PR #308).  
+**Policy status:** committed to this documentation branch; not yet merged into main.
+
+## Owner-directed corrections now encoded
+
+- Progress requires a measurable requirement outcome and exact evidence; activity, reports, commits and delegation are not completion.
+- Delegated work retains immutable task ancestry, branch/SHA lineage, acceptance criteria, failures and semantic retry history.
+- Equivalent strategies remain one attempt history across tool, runner, branch, plan or agent renames.
+- Independent mandatory work continues while another lane is pending or blocked; conflicting edits are coordinated and dependency order is preserved.
+- Blockers require condition, evidence, bounded recovery, alternatives and exact missing approval/input.
+- IMPLEMENTED, VERIFIED, MERGED and DEVICE ACCEPTED remain distinct states.
+- GUI delivery requires actual source changes, exact-SHA Full/Lite artifact provenance, relevant tests and applicable device acceptance.
+- Scope cannot be silently reduced; genuine destructive, security, publication and owner-approval gates remain intact.
+- The project stops on proven completion or a validated hard gate after all independent mandatory work is complete.
+
+**Next action:** rerun Docs Hygiene and Agent Continuity on the updated PR #308 head, inspect the exact-head results, then keep this policy in the existing documentation PR for review. Do not claim mainline adoption until merge is verified.
+
+---
+
+# Live recovery checkpoint — 2026-12-23T22:35:09Z (UTC)
+
+> This is the newest owner-directed checkpoint. It corrects the earlier 22:31 snapshot where the validation-mirror failure was initially attributed too broadly to PR #283. Preserve historical sections below; exact live refs and owner handoffs govern current work.
+
+## Owner direction and authoritative sequence
+
+Continue independent workstreams and GUI progress in parallel, but do not wait idly or create duplicate branches. Preserve Build380/381 and owner-held signing state. Follow the latest owner handoffs on [#210](https://github.com/rjmjr69/Nous/pull/210#issuecomment-8011403565), [#283](https://github.com/rjmjr69/Nous/pull/283#issuecomment-8011405259), [#280](https://github.com/rjmjr69/Nous/pull/280#issuecomment-8011404250) and [#306](https://github.com/rjmjr69/Nous/pull/306#issuecomment-8011406007): #210 is the integration parent; #280 and #306 are divergent histories to port selectively after parent integration; #283 must be synchronized to the current parent before its intended-base validation.
+
+## Live mainline state
+
+- **Main:** `40a2357c6f42c8086fbd89515502a6fa19c1250c`. Branch protection is enabled, but the required-status-check list is empty; CI is evidence, not an enforced merge barrier.
+- **Latest previously verified integrated APK pair:** Build378 / 1.10.324 / versionCode 378, source `b3f969c62f8faea92257b52856cb43a7dbda673f`, Android CI `49412900410`. It is not built from current main.
+- **Current-main build gap:** main has 178 commits after the Build378 source, including Android app source changes (AndroidAgentCapabilityProbe and A2AAgentCard). No Android CI run is recorded on current main SHA `40a2357...`; current-main push workflows include docs, continuity, recovery snapshot and process-death only. Do not claim current main has a verified APK.
+
+## Primary parent integration candidate — PR #210
+
+- Branch `feature/unified-capability-catalog-20261216`, exact head `b981df741be7a544c9dcabe3ad1aa1430961b79e`, main +663 / -0.
+ - Android CI `51451341973` passed on the exact PR head. Full: 1,157 tests, 0 failures. Lite: 1,148 tests, 0 failures. Full/Lite lint, R8/minification, debug APK assembly, ephemeral-signed release assembly, APK size budgets and CycloneDX SBOM generation passed.
+- Process-death/no-replay `51451341979`, Docs `51451341967`, Continuity `51451341970`, and release workflow validation `51451341975` passed on this exact head.
+- Artifacts: APK archive `17712824132`; diagnostics `17714790319`; supply-chain evidence `17713677552`; source archive `17712953904`. Build merge-ref commit `b4a651e4cd62ed3ce0c5072ada4214d73ae61e3a` has parents main `40a2357...` and PR head `b981df7...`.
+- APKs are **DEBUG_TEST_ONLY**: Full `com.aetherai.app.test`, 31,487,750 bytes, SHA-256 `2faef2d9cc544dfcd67bb677342e049337264c107f3ebf709079f73621065539`; Lite `com.aetherai.app.lite.test`, 10,889,566 bytes, SHA-256 `43c0b95d7013dfc9a5a527b7f735dea3be0932a1af19138b056b05d9573e4d57`. `versionCode=395`, `versionName=1.10.341`, debug manifests add `-test` / `-lite-test`. Release variants were built/ephemerally signed but not exported as production-signed artifacts.
+- Release size evidence: Full 25,485,909 bytes / 32 MiB budget; Lite 4,953,273 bytes / 16 MiB budget. OSV scan empty; CycloneDX 1.6 SBOM contains 318 components; release attestation deferred until production signing. Lossless asset optimization saved 454,873 bytes with pixel-identical output.
+- All 23 inline review threads are resolved; no submitted approval is recorded. PR is open and mergeable but blocked pending review/owner gate.
+- Product source includes optional Full first-run Qwen3 0.6B INT4 starter download (347 MB), pinned SHA-256, Wi-Fi-first / explicit metered consent and a visible CLOSE control. These are source findings, not physical-device acceptance.
+
+**Current merge blocker:** SMS dispatch is incomplete in #210. Focused child PR #310 (`fix/sms-owner-safe-dispatch-20261223`) is open against this parent. It must remove SEND_SMS/RECEIVE_SMS and direct SmsManager paths, role-gate READ_SMS, bind permission results and confirmation to the current owner session, use original notification reply or system composer, and add static/unit tests. Do not merge #210 until #310 is complete and validated. Preserve Build380 and signing state. After SMS completion and parent approval, sync #283; port #280/#306 selectively.
+
+## Parallel branches — validation and next action
+
+| PR | Exact head / ancestry | Evidence | Next action |
+|---|---|---|---|
+| #306 parser | `48e8a4bb7d8d8fff38a4b6464a14ed60b267c318`; main +41 / -0; versus #210: +41 / -663 | Android `51452634191` passed; Full/Lite 910 tests each, zero failures; lint, R8, size budgets, APK assembly and SBOM passed. Docs `51452634264` and Continuity `51452634164` passed. Debug-test-only artifacts: Full 50,005,126 bytes, Lite 28,952,716 bytes; versionCode 378 / versionName 1.10.324; no production signing. | CI is complete; await fresh review. After #210 integration, selectively port parser-only delta. WebSearchHelper and DocumentExtractor source blobs plus DocumentExtractor tests match #210; WebSearchHelperTest has 45 tests on #306 vs 44 on #210 (one strict output-limit test). Correct the diagnostic label: 1,048,576 UTF-16 code units are not 1 MiB. |
+| #280 Build395 | `27ba37f497d421c52cd449508c1f90abc75b8c4f`; main +522 / -0; versus #210: +522 / -663 | Android `51452842517` passed: Full 1,017 / Lite 1,008 tests, zero failures; process-death `51452842544` passed; Docs `51452842502`, Continuity `51452842816`, release validation `51452842488` passed. Debug-test-only artifacts; no production signing. | Preserve code checkpoint `181e7da51fc39c0b43c7f6b7a023646ecf681e49`. A source audit found a possible stale FreeAI authorization race: a late attempt checks the shared `freeAiJob?.isActive` reference and clears UI state unconditionally. Require attempt-generation identity and a deterministic A-cancel/B-start/A-late test before selective port. Also port only verified model lifecycle, starter download and transactional ConversationStore changes after #210. |
+| #310 SMS safety child | `fix/sms-owner-safe-dispatch-20261223` / `bb3d9f6f785880deb494cd7a7d5c1b7cc303f806`; parent #210 +4 / -0 | Initial policy/dispatcher and tests committed; Docs `51456196714` passed; Android `51456196732` in progress | Complete manifest/DeviceCapabilities/PhoneCommandExecutor/MainActivity/capability-registry wiring, owner-session checks, redacted audit targets, static permission contract, Build396 version/docs, then validate Full/Lite and process-death. Do not merge #230 wholesale. |
+| #283 Jarvis GUI/A2A | `72ab7567284d49b92abeca9f4668f6ac689d54dc`; versus current #210: +383 / -14 | No exact-parent validation yet. The nine Full-test failures in `51449924217` belong to validation mirror #307, which used main instead of #210 as its base. Parent #210 contains corresponding newer test/implementation updates. Twelve review threads resolved, no approval. Source audit confirms response-only pinch zoom with double-tap reset, nested response controls, no-ring Aether Seed, reduced-motion-aware BusyMark, accessible Signal Loom status, and A2A owner approval, pinned HTTPS endpoint, DNS checks, no redirects and no automatic replay. | Do not rewrite GUI code to compensate for stale mirror tests. After the read-only review returns, sync #283 to current parent b981, resolve real conflicts, then run Full/Lite, lint, R8, APK assembly, process-death, Docs and Continuity on the combined tree. |
+| #307 validation mirror | Same source SHA `72ab7567284d49b92abeca9f4668f6ac689d54dc`; main +1032 / -0 | Android `51449924217` failed on stale main-based validation; process-death `51449924222`, Docs `51449924196`, Continuity `51449924228`, release validation `51449924256` passed | Validation-only. Never merge. Its test failure is not acceptance evidence for the intended #283-on-#210 stack. |
+| #301 Gradle cache | `35a314b0d92d5b399b1ec452d4b255ab7dabfdea`; main +10 / -0 | Android `51227527258`, Docs `51227527264`, Continuity `51227527333` passed | Draft; owner decision pending. Cache restoration/no dependency downloads proven; end-to-end speedup not proven. |
+| #230 GUI source | `d6f4447277fe909b122c049ecd0437afb94d9c1e`; main +314 / -0 | Historical exact-head Android, process-death, Docs and Continuity passed | Selective source only. Audit unique SMS/permission, redaction and chat-reply changes; do not merge wholesale. |
+
+## Divergent backlog and GUI cleanup
+
+- #199 parser and #203 chat provenance are each 136 commits behind main and diverged. Audit unique changes against #306/#283 before porting or marking superseded.
+- #204 and #205 are divergent (58/58 and 66/54 ahead/behind). Audit credential/restore and Gradle/bootstrap hardening against #280/#210/#301 before closing.
+- GUI stack #269 and #271–273 remains open/draft. Preserve response-mode/response-text nested controls, response-only pinch zoom, reduced-motion-aware BusyMark, original no-ring Aether Seed sigil and A2A owner-approval/DNS/journal safeguards. Audit unique changes before closing.
+
+## Integration order
+
+1. #210 exact-head Build395 CI and artifacts are verified, but do not merge while SMS path is incomplete. Complete child PR #310 and run exact-head Full/Lite, lint, R8, APK-size, Docs and Continuity.
+2. Obtain fresh independent review and owner approval for the #210 + #310 parent. Preserve Build380 and signing state.
+3. After parent acceptance, synchronize #283 to the current parent and run combined exact-head gates. Do not rewrite GUI code for #307's wrong-base failures.
+4. Integrate #280 and #306 selectively after #210, preserving verified code/tests; fix the FreeAI attempt-identity race before porting #280 and port the unique parser output-limit test after correcting the 1 MiB wording.
+4. Audit #199/#203/#204/#205 and #269/#271–273 for unique work; port or explicitly supersede only after diff verification.
+5. After an approved merge, run Android CI on the resulting main SHA, verify Full/Lite APK IDs, versionCode, sizes and SHA-256, then keep physical Galaxy S23 acceptance separate.
+
+## Android interoperability research
+
+Android AppFunctions / Android MCP is a relevant compatibility target for discoverable, scoped on-device actions on Android 16+, with remote MCP remaining the cross-platform path. AppFunctions is experimental/beta and system-agent access is gated; do not promise universal third-party access. Start with safe, non-destructive NOUS actions and preserve owner authorization and least privilege. See Android Developers: https://developer.android.com/ai/appfunctions and https://developer.android.com/distribute/aep/aep-req-android-mcp.
+
+
+---
+
 # Live checkpoint — 2026-12-17 handset research and APK direction
 
 **Main at research start:** `69684f4ec729465f2bf2d26651dd1b39f794cf97`.
