@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-25T04:37:45Z",
+  "updated_at_utc": "2026-12-25T04:38:39Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1090,8 +1090,8 @@
       "PR #318 merge commit cbb20173f8920db4d3103808d3611cc1e2ebfa6b",
       "PR #283 head 3439e611809e5a665f81a872b25665a86823fac3; exact-head validation in progress"
     ],
-    "latest_verified_action": "Committed rollback-safe ambiguous sentinel and refreshed active continuity documents at 2026-12-25T04:37:45Z",
-    "source_head": "c7370fb0d400d2212a6416e149ab97629a395120",
+    "latest_verified_action": "Committed rollback-safe sentinel capacity and refreshed active continuity documents at 2026-12-25T04:38:39Z",
+    "source_head": "66ffa22103459c31524e6f00c0830d87e43658ec",
     "validation": "No exact-head workflow runs returned for this source head; older 037a8c4 runs are not current evidence."
   },
   "mainline_validation": {
@@ -4161,10 +4161,10 @@
     {
       "pr": 339,
       "branch": "fix/a2a-ambiguous-journal-review-20261225",
-      "head_sha": "c7370fb0d400d2212a6416e149ab97629a395120",
-      "status": "rollback_safe_sentinel_committed_exact_head_validation_pending",
+      "head_sha": "66ffa22103459c31524e6f00c0830d87e43658ec",
+      "status": "rollback_safe_sentinel_capacity_and_quarantine_preflight_committed_exact_head_validation_pending",
       "base_sha": "875d8046f440fb1d3ba4dc346060142642faf4fd",
-      "ahead": 45,
+      "ahead": 50,
       "behind": 0
     }
   ],
@@ -4244,10 +4244,15 @@
     ],
     "remaining": [],
     "followup_branch": "fix/a2a-ambiguous-journal-review-20261225",
-    "followup_status": "rollback_safe_sentinel_and_quarantine_preflight_committed_exact_head_validation_pending",
+    "followup_status": "rollback_safe_sentinel_capacity_and_quarantine_preflight_committed_exact_head_validation_pending",
     "followup_pr": 339,
-    "followup_head_sha": "c7370fb0d400d2212a6416e149ab97629a395120",
+    "followup_head_sha": "66ffa22103459c31524e6f00c0830d87e43658ec",
     "followup_fixes": [
+      "Persist ambiguous journal rows before encrypted tombstone persistence in both receipt paths; fail closed on tombstone persistence/read-back failure.",
+      "Verify encrypted quarantine storage is readable before any task submission egress.",
+      "Reject quarantined identities before remote refresh/cancel calls.",
+      "Retain one hidden IDENTITY_AMBIGUOUS legacy journal sentinel after cleanup so rollback versions still block the reused identity.",
+      "Increase bounded journal capacity to 280 rows (24 active tasks plus up to 256 hidden sentinels), with 192 KiB plaintext and 300,000 encrypted-character limits.",
       "Persist ambiguous journal rows before attempting encrypted tombstone persistence in both normal and already-authorized receipt paths; fail closed if tombstone persistence/read-back fails.",
       "Verify encrypted quarantine storage is readable before any new task submission is sent.",
       "Check persistent quarantine identity digest before refresh/cancel network calls.",
@@ -4259,6 +4264,10 @@
     ],
     "followup_tests": [
       "corruptedQuarantineStoreFailsClosedBeforeNetworkCanBeStarted",
+      "dismissedAmbiguousIdentityRemainsQuarantinedAfterHistoryCleanup",
+      "reviewedCleanupRetainsLegacyAmbiguousSentinelForRollbackSafety",
+      "hiddenRollbackSentinelsLeaveCapacityForTwentyFourActiveTasks",
+      "corruptedQuarantineStoreFailsClosedBeforeNetworkCanBeStarted",
       "dismissedAmbiguousIdentityRemainsQuarantinedAfterHistoryCleanup asserts preflight denial across journal recreation",
       "reviewedCleanupRetainsLegacyAmbiguousSentinelForRollbackSafety verifies old journal readers still see IDENTITY_AMBIGUOUS",
       "corruptedQuarantineStoreFailsClosedBeforeNetworkCanBeStarted",
@@ -4266,7 +4275,7 @@
     ],
     "followup_remaining": [
       "Run Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity on the final exact #339 head.",
-      "Obtain fresh independent review confirming rollback-safe sentinel semantics and no remaining major A2A findings."
+      "Obtain fresh independent review confirming no remaining major correctness/security findings."
     ]
   },
   "latest_sms_privacy_repair": {
