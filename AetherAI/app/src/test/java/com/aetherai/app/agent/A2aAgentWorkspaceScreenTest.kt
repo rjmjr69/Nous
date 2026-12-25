@@ -278,7 +278,7 @@ class A2aAgentWorkspaceScreenTest {
         acknowledgement.performClick()
         composeRule.waitForIdle()
         acknowledgement.assertIsOn()
-        composeRule.onAllNodesWithText("Remove reviewed ambiguous group locally").onFirst()
+        composeRule.onAllNodesWithText("Remove reviewed ambiguous group locally")[0]
             .assertIsEnabled()
             .performScrollTo()
             .performClick()
