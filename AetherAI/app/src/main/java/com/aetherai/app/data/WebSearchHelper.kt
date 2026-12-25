@@ -72,7 +72,8 @@ data class HtmlReadableTextResult(
 )
 
 object WebSearchHelper {
-    private const val MAX_HTML_INPUT_CHARS = 1_048_576
+    // Kotlin String.length counts UTF-16 code units; this is not a byte/MiB limit.
+    private const val MAX_HTML_INPUT_UTF16_CODE_UNITS = 1_048_576
 
 
 fun filterCitationsByDomain(citations: List<SearchCitation>, domainFilter: String): List<SearchCitation> {
@@ -487,7 +488,7 @@ $sourceLines
     fun htmlToReadableTextWithStatus(
         html: String,
         maxChars: Int = 2800,
-        maxInputChars: Int = MAX_HTML_INPUT_CHARS
+        maxInputChars: Int = MAX_HTML_INPUT_UTF16_CODE_UNITS
     ): HtmlReadableTextResult {
         val inputLimit = maxInputChars.coerceAtLeast(1)
         val safeOutputLimit = maxChars.coerceAtLeast(1)
@@ -551,7 +552,7 @@ $sourceLines
     }
 
     fun extractDuckDuckGoResultLinks(html: String, maxLinks: Int = 3): List<String> {
-        val boundedHtml = html.take(MAX_HTML_INPUT_CHARS)
+        val boundedHtml = html.take(MAX_HTML_INPUT_UTF16_CODE_UNITS)
         val linkRegex = Regex("<a[^>]+class=['\"][^'\"]*result-link[^'\"]*['\"][^>]+href=['\"](.*?)['\"]", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
         val altLinkRegex = Regex("<a[^>]+href=['\"](.*?)['\"][^>]+class=['\"][^'\"]*result-link[^'\"]*['\"]", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
         return (linkRegex.findAll(boundedHtml).map { it.groupValues[1] } +
