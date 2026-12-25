@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-25T04:50:24Z",
+  "updated_at_utc": "2026-12-25T04:52:20Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1025,7 +1025,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Finish exact-head Full/Lite and process-death/no-replay on #339 head 9d50863; obtain fresh independent review; then merge #339 into #283 and rerun all #283 gates. Synchronize #283 with #210 and rerun parent gates. Keep #210 out of main until independent approval and owner Galaxy S23 acceptance.",
+  "next_action": "Corrected process_registry records now carry valid status values and job identifiers. Rerun exact-head Continuity, Android Full/Lite and process-death on the new branch head. If green, obtain fresh independent review, merge #339 into #283, rerun #283, synchronize #283 with #210 and rerun parent gates.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -1090,9 +1090,9 @@
       "PR #318 merge commit cbb20173f8920db4d3103808d3611cc1e2ebfa6b",
       "PR #283 head 3439e611809e5a665f81a872b25665a86823fac3; exact-head validation in progress"
     ],
-    "latest_verified_action": "Updated A2A rollback pair and validation checkpoint at 2026-12-25T04:50:24Z",
-    "source_head": "9d50863c50293d3f660868af079ee7a70eeaa709",
-    "validation": "Docs Hygiene passed on unchanged docs at 49c5adf; exact-head Continuity queued, process-death and Android pending."
+    "latest_verified_action": "Corrected continuity ledger schema after exact-head CI exposed missing process_registry job IDs and invalid pending statuses at 2026-12-25T04:52:20Z",
+    "source_head": "eda8b260821a003ee9e471d842ce8789aa9f2835",
+    "validation": "Docs passed; continuity and Android failed before tests due ledger schema; process-death still running."
   },
   "mainline_validation": {
     "latest_main_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
@@ -1165,7 +1165,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Finish exact-head Full/Lite and process-death/no-replay on #339 head 9d50863; obtain fresh independent review; then merge #339 into #283 and rerun all #283 gates. Synchronize #283 with #210 and rerun parent gates. Keep #210 out of main until independent approval and owner Galaxy S23 acceptance.",
+  "next": "Corrected process_registry records now carry valid status values and job identifiers. Rerun exact-head Continuity, Android Full/Lite and process-death on the new branch head. If green, obtain fresh independent review, merge #339 into #283, rerun #283, synchronize #283 with #210 and rerun parent gates.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -3133,12 +3133,15 @@
       "branch": "fix/a2a-ambiguous-journal-review-20261225",
       "head_sha": "9d50863c50293d3f660868af079ee7a70eeaa709",
       "workflow": "NOUS Agent Continuity Gate",
-      "status": "queued",
-      "conclusion": null,
-      "job_ids": [],
-      "started_at": "2026-12-25T04:50:24Z",
-      "last_checked_at": "2026-12-25T04:50:24Z",
-      "next_action": "Queued on exact source/test head 9d50863."
+      "status": "success",
+      "conclusion": "success",
+      "job_id": "159907742261",
+      "job_ids": [
+        "159907742261"
+      ],
+      "started_at": "2026-12-25T04:50:03Z",
+      "last_checked_at": "2026-12-25T04:52:20Z",
+      "next_action": "Continuity passed on superseded source/test head 9d50863; not evidence for current eda8b26."
     },
     {
       "kind": "github_actions",
@@ -3146,12 +3149,15 @@
       "branch": "fix/a2a-ambiguous-journal-review-20261225",
       "head_sha": "9d50863c50293d3f660868af079ee7a70eeaa709",
       "workflow": "NOUS Android agent process-death recovery test",
-      "status": "pending",
-      "conclusion": null,
-      "job_ids": [],
-      "started_at": "2026-12-25T04:50:24Z",
-      "last_checked_at": "2026-12-25T04:50:24Z",
-      "next_action": "Pending on exact source/test head 9d50863."
+      "status": "cancelled",
+      "conclusion": "cancelled",
+      "job_id": "159907754377",
+      "job_ids": [
+        "159907754377"
+      ],
+      "started_at": "2026-12-25T04:50:03Z",
+      "last_checked_at": "2026-12-25T04:52:20Z",
+      "next_action": "Process-death run was cancelled on superseded head 9d50863."
     },
     {
       "kind": "github_actions",
@@ -3159,12 +3165,79 @@
       "branch": "fix/a2a-ambiguous-journal-review-20261225",
       "head_sha": "9d50863c50293d3f660868af079ee7a70eeaa709",
       "workflow": "NOUS Android CI — committed source",
-      "status": "pending",
+      "status": "cancelled",
+      "conclusion": "cancelled",
+      "job_id": "159907765523",
+      "job_ids": [
+        "159907765523"
+      ],
+      "started_at": "2026-12-25T04:50:03Z",
+      "last_checked_at": "2026-12-25T04:52:20Z",
+      "next_action": "Android run was cancelled on superseded head 9d50863."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51727342911",
+      "branch": "fix/a2a-ambiguous-journal-review-20261225",
+      "head_sha": "eda8b260821a003ee9e471d842ce8789aa9f2835",
+      "workflow": "NOUS docs hygiene",
+      "status": "success",
+      "conclusion": "success",
+      "job_id": "159907993029",
+      "job_ids": [
+        "159907993029"
+      ],
+      "started_at": "2026-12-25T04:50:41Z",
+      "last_checked_at": "2026-12-25T04:52:20Z",
+      "next_action": "Docs Hygiene passed on exact head eda8b26."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51727342921",
+      "branch": "fix/a2a-ambiguous-journal-review-20261225",
+      "head_sha": "eda8b260821a003ee9e471d842ce8789aa9f2835",
+      "workflow": "NOUS Agent Continuity Gate",
+      "status": "failure",
+      "conclusion": "failure",
+      "job_id": "159907993092",
+      "job_ids": [
+        "159907993092"
+      ],
+      "started_at": "2026-12-25T04:50:41Z",
+      "last_checked_at": "2026-12-25T04:52:20Z",
+      "next_action": "Continuity failed because the newly appended process_registry records lacked job identifiers and used invalid pending statuses; corrected ledger is committed next."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51727342934",
+      "branch": "fix/a2a-ambiguous-journal-review-20261225",
+      "head_sha": "eda8b260821a003ee9e471d842ce8789aa9f2835",
+      "workflow": "NOUS Android CI — committed source",
+      "status": "failure",
+      "conclusion": "failure",
+      "job_id": "159908036167",
+      "job_ids": [
+        "159908036167"
+      ],
+      "started_at": "2026-12-25T04:50:41Z",
+      "last_checked_at": "2026-12-25T04:52:20Z",
+      "next_action": "Android CI stopped at ci/check_agent_state.py due to the same process_registry schema errors; Gradle unit tests were not reached."
+    },
+    {
+      "kind": "github_actions",
+      "id": "51727342937",
+      "branch": "fix/a2a-ambiguous-journal-review-20261225",
+      "head_sha": "eda8b260821a003ee9e471d842ce8789aa9f2835",
+      "workflow": "NOUS Android agent process-death recovery test",
+      "status": "in_progress",
       "conclusion": null,
-      "job_ids": [],
-      "started_at": "2026-12-25T04:50:24Z",
-      "last_checked_at": "2026-12-25T04:50:24Z",
-      "next_action": "Pending on exact source/test head 9d50863."
+      "job_id": "159908012776",
+      "job_ids": [
+        "159908012776"
+      ],
+      "started_at": "2026-12-25T04:50:41Z",
+      "last_checked_at": "2026-12-25T04:52:20Z",
+      "next_action": "Process-death/no-replay test is still running on eda8b26."
     }
   ],
   "deferred_workstreams": [
@@ -4358,7 +4431,7 @@
     ],
     "remaining": [],
     "followup_branch": "fix/a2a-ambiguous-journal-review-20261225",
-    "followup_status": "two_legacy_sentinels_per_identity_committed_exact_head_ci_pending",
+    "followup_status": "docs_passed_continuity_and_android_failed_process_registry_schema_corrected_process_death_running",
     "followup_pr": 339,
     "followup_head_sha": "9d50863c50293d3f660868af079ee7a70eeaa709",
     "followup_fixes": [
@@ -4405,8 +4478,9 @@
       "dismissedAmbiguousIdentityRemainsQuarantinedAfterHistoryCleanup asserts preflight denial across journal recreation"
     ],
     "followup_remaining": [
-      "Complete Full/Lite and process-death/no-replay on current exact source/test head 9d50863.",
-      "Obtain fresh independent review confirming the two-sentinel rollback invariant and no remaining major findings."
+      "Rerun Continuity and Android Full/Lite on the corrected ledger head; the prior Android run stopped before Gradle tests because ci/check_agent_state.py rejected process_registry entries.",
+      "Complete process-death/no-replay on the final exact head.",
+      "Obtain fresh independent review of the two-sentinel rollback invariant."
     ]
   },
   "latest_sms_privacy_repair": {
