@@ -246,6 +246,58 @@ class AutonomousEngineeringWorkflowTests(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("not a regular directory", _output(result))
 
+    def test_publisher_rejects_symlinks_in_reserved_output_directories(self):
+        guard = _section(
+            "          # The proposal patch is untrusted and must not write into either",
+            "          # Inspect the complete porcelain inventory, including untracked files.",
+        )
+        preamble = r'''RESULT="agent-output/gemini-cycle-result.json"
+REPORT="agent-output/gemini-cycle-report.md"
+PATCH="agent-output/agent.patch"
+result_sha_before="$(sha256sum "$RESULT" | awk '{print $1}')"
+base_sha_file_before="$(sha256sum agent-output/base-sha.txt | awk '{print $1}')"
+patch_sha_before="$(sha256sum "$PATCH" | awk '{print $1}')"
+report_present_before=false
+report_sha_before=""
+if [[ -f "$REPORT" ]]; then report_present_before=true; report_sha_before="$(sha256sum "$REPORT" | awk '{print $1}')"; fi
+'''
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            proposal = root / "agent-output"
+            snapshot = root / "recovery-snapshot"
+            proposal.mkdir()
+            snapshot.mkdir()
+            (proposal / "gemini-cycle-result.json").write_text("result\n", encoding="utf-8")
+            (proposal / "base-sha.txt").write_text("base\n", encoding="utf-8")
+            (proposal / "agent.patch").write_text("patch\n", encoding="utf-8")
+            (proposal / "gemini-cycle-report.md").write_text("report\n", encoding="utf-8")
+
+            clean = _run_bash(preamble + guard, root)
+            self.assertEqual(clean.returncode, 0, clean.stderr)
+
+            outside = root / "outside.txt"
+            outside.write_text("must remain unchanged\n", encoding="utf-8")
+            (snapshot / "gemini-cycle-result.json").symlink_to(outside)
+            result = _run_bash(preamble + guard, root)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("may not create files or links in the trusted recovery-snapshot", _output(result))
+            self.assertEqual(outside.read_text(encoding="utf-8"), "must remain unchanged\n")
+
+            (snapshot / "gemini-cycle-result.json").unlink()
+            (proposal / "unexpected-link").symlink_to(outside)
+            result = _run_bash(preamble + guard, root)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("unexpected entry in agent-output", _output(result))
+            self.assertEqual(outside.read_text(encoding="utf-8"), "must remain unchanged\n")
+
+            (proposal / "unexpected-link").unlink()
+            snapshot.rename(root / "real-recovery-snapshot")
+            snapshot.symlink_to(root / "real-recovery-snapshot", target_is_directory=True)
+            result = _run_bash(preamble + guard, root)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("output directory is not a regular directory", _output(result))
+
     def test_publisher_patch_mode_guard_blocks_symlinks_before_apply(self):
         guard = _section(
             "            if grep -Eq '^(new file mode|new mode) 120000' \"$PATCH\"; then",
