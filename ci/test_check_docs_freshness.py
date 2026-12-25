@@ -151,6 +151,18 @@ class DocsFreshnessTest(unittest.TestCase):
             )
             self.assertTrue(any("live base SHA disagrees" in error for error in errors), errors)
 
+    def test_live_main_sha_mismatch_fails_for_pull_request_validation(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._tree(Path(temp))
+            errors = violations(
+                docs,
+                today=date(2026, 12, 24),
+                max_age_days=3,
+                live_main_sha="0" * 40,
+                require_live_main_match=True,
+            )
+            self.assertTrue(any("GitHub main branch SHA disagrees" in error for error in errors), errors)
+
     def test_build_metadata_mismatch_fails(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             docs = self._tree(Path(temp), version_code=379)
