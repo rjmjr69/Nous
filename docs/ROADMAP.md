@@ -1,3 +1,17 @@
+# Live integration update — 2026-12-25T04:53:50Z
+
+Main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; last verified integrated app Build378 / `1.10.324` / versionCode 378. Build380 remains protected.
+
+PR #210 parent `4e17202dbfab768254c6d57c94d9acc65339fca2` is 672 ahead / 1 behind main; all five exact-head gates passed. PR #283 `875d8046f440fb1d3ba4dc346060142642faf4fd` passed Full/Lite, process-death, Docs and Continuity.
+
+PR #339 head `d0e0e838eb528f28a589f722eb6b6fb4704f59a7`, 70 ahead / 0 behind #283. Rollback cleanup retains two hidden `IDENTITY_AMBIGUOUS` rows per identity; the previous coordinator rejects multiple matches. Quarantine cap 128 identities; journal capacity 280 rows (24 active + 256 sentinels). Docs `51727563654` and Continuity `51727563563` passed; Android Full/Lite `51727563611` and process-death `51727563557` are running. The previous eda8b26 Android/Continuity failures were due to process_registry schema only; job IDs and allowed statuses are now recorded.
+
+PR #337 freshness gate's prior c568fbb run exposed the same ledger schema problem. This checkpoint repairs the registry and syncs Dropbox revision pointers. Validation mirror #341 must be updated to the new branch head before final checks.
+
+Dropbox continuation handoff/master/control/roadmap are at revisions 181/269/322/249. No merge to main, release signing, new APK or device acceptance is claimed. Protect Build380.
+
+---
+
 # Live integration update — 2026-12-25T04:51:24Z
 
 Main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; last verified integrated app Build378 / `1.10.324` / versionCode 378. Build380 remains protected.
