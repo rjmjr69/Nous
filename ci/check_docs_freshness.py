@@ -20,6 +20,17 @@ CHECKPOINTS = {
     "docs/ACTIVE_HANDOFF.md": re.compile(rf"^# Live checkpoint\s*[—-]\s*{DATE}"),
     "docs/ROADMAP.md": re.compile(rf"^# Live integration update\s*[—-]\s*{DATE}"),
 }
+EXPECTED_WORKFLOW_PATHS = {
+    "Android CI": ".github/workflows/build.yml",
+    "Android Full/Lite CI": ".github/workflows/build.yml",
+    "Process-death": ".github/workflows/agent-process-death.yml",
+    "Process-death/no-replay": ".github/workflows/agent-process-death.yml",
+    "Docs Hygiene": ".github/workflows/docs-hygiene.yml",
+    "Docs hygiene": ".github/workflows/docs-hygiene.yml",
+    "Agent Continuity": ".github/workflows/agent-continuity.yml",
+    "Release validation": ".github/workflows/release-validation.yml",
+    "Release workflow validation": ".github/workflows/release-validation.yml",
+}
 
 
 def _first_checkpoint_date(path: Path, pattern: re.Pattern[str]) -> tuple[date | None, int | None, str | None]:
@@ -322,21 +333,29 @@ def violations(
                         "belongs to a different head SHA"
                     )
                     continue
+                check_name = check_item.get("name")
+                mapped_workflow_path = EXPECTED_WORKFLOW_PATHS.get(check_name)
                 expected_workflow_path = check_item.get("workflow_path")
-                if not isinstance(expected_workflow_path, str) or not expected_workflow_path:
+                if mapped_workflow_path is None:
                     errors.append(
-                        f"agent-state.json: active candidate check {index} lacks an expected workflow_path"
+                        f"agent-state.json: active candidate check {index} has unrecognized "
+                        f"check name {check_name!r}; workflow identity cannot be verified"
                     )
-                else:
-                    live_workflow_path = live_run.get("path")
-                    if isinstance(live_workflow_path, str):
-                        live_workflow_path = live_workflow_path.split("@", 1)[0]
-                    if live_workflow_path != expected_workflow_path:
-                        errors.append(
-                            f"agent-state.json: active candidate check {index} run {run_id} "
-                            f"workflow path {live_workflow_path or 'missing'} does not match "
-                            f"{expected_workflow_path}"
-                        )
+                elif expected_workflow_path != mapped_workflow_path:
+                    errors.append(
+                        f"agent-state.json: active candidate check {index} named {check_name!r} "
+                        f"requires workflow path {mapped_workflow_path}, not "
+                        f"{expected_workflow_path or 'missing'}"
+                    )
+                live_workflow_path = live_run.get("path")
+                if isinstance(live_workflow_path, str):
+                    live_workflow_path = live_workflow_path.split("@", 1)[0]
+                if mapped_workflow_path is not None and live_workflow_path != mapped_workflow_path:
+                    errors.append(
+                        f"agent-state.json: active candidate check {index} run {run_id} "
+                        f"workflow path {live_workflow_path or 'missing'} does not match "
+                        f"the expected path for check {check_name!r}: {mapped_workflow_path}"
+                    )
                 live_status = live_run.get("status")
                 live_conclusion = live_run.get("conclusion")
                 if expected_status == "success" and (
