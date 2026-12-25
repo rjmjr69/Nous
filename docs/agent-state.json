@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-25T07:05:31Z",
+  "updated_at_utc": "2026-12-25T07:06:27Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -4348,10 +4348,11 @@
     {
       "pr": 339,
       "branch": "fix/a2a-ambiguous-journal-review-20261225",
-      "head_sha": "9ce9306672b680cb89319784e9d97b89cde57b79",
+      "head_sha": "edbb155fd40fb9db133ec02992ac79242e1d3f3f",
+      "current_head_ref": "refs/heads/fix/a2a-ambiguous-journal-review-20261225",
       "status": "docs_updated_exact_head_validation_pending",
       "base_sha": "875d8046f440fb1d3ba4dc346060142642faf4fd",
-      "ahead": 81,
+      "ahead": 72,
       "behind": 0
     }
   ],
@@ -4431,12 +4432,12 @@
     ],
     "remaining": [],
     "followup_branch": "fix/a2a-ambiguous-journal-review-20261225",
-    "followup_status": "validated_source_head_passed_all_four_gates_docs_followups_need_exact_head_rerun_independent_review_pending",
+    "followup_status": "source_revision_edbb155_passed_all_four_gates_current_branch_head_revalidation_pending_independent_review_pending",
     "followup_pr": 339,
-    "followup_head_sha": "9ce9306672b680cb89319784e9d97b89cde57b79",
-    "followup_pr_head_before_ledger_commit": "9ce9306672b680cb89319784e9d97b89cde57b79",
+    "followup_pr_head_before_ledger_commit": "cd4afb4bda4d40a6e127c78beb518043a4511419",
+    "followup_current_pr_head_ref": "refs/heads/fix/a2a-ambiguous-journal-review-20261225",
     "followup_validation_source_head_sha": "edbb155fd40fb9db133ec02992ac79242e1d3f3f",
-    "followup_head_note": "The four listed passing runs validate source revision edbb155. Subsequent documentation-only commits updated handoff and roadmap; this pointer records the PR head immediately before this ledger update. All four gates must be rerun on the resulting PR head before merge.",
+    "followup_head_note": "The four listed passing runs validate source revision edbb155. Subsequent documentation-only commits updated handoff, roadmap and ledger. followup_pr_head_before_ledger_commit is a historical pre-ledger checkpoint; followup_current_pr_head_ref is the live branch pointer. Fetch the live ref before selecting the exact PR head; all four gates must pass on that exact head before merge.",
     "followup_checks": [
       {"name": "Android Full/Lite", "status": "success", "head_sha": "edbb155fd40fb9db133ec02992ac79242e1d3f3f", "run_id": "51728828243"},
       {"name": "Process-death/no-replay", "status": "success", "head_sha": "edbb155fd40fb9db133ec02992ac79242e1d3f3f", "run_id": "51728828169"},
