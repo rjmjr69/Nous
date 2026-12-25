@@ -33,7 +33,13 @@ class DocsFreshnessTest(unittest.TestCase):
                 "version_name": "1.10.324",
                 "version_code": 378,
             },
-            "active_integration_candidate": {"pr": 210, "head_sha": PR_SHA},
+            "active_integration_candidate": {
+                "pr": 210,
+                "branch": "feature/unified-capability-catalog-20261216",
+                "head_sha": PR_SHA,
+                "base": "main",
+                "base_sha": MAIN_SHA,
+            },
         }
         (docs / "agent-state.json").write_text(json.dumps(state))
         app = root / "AetherAI" / "app"
@@ -77,6 +83,30 @@ class DocsFreshnessTest(unittest.TestCase):
             docs = self._tree(Path(temp), roadmap_pr_sha="0" * 40)
             errors = violations(docs, today=date(2026, 12, 24), max_age_days=3)
             self.assertTrue(any("active PR head SHA" in error for error in errors), errors)
+
+    def test_live_pr_snapshot_must_match_candidate_branch_and_head(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._tree(Path(temp))
+            live = {
+                "state": "open",
+                "head": {"ref": "feature/unified-capability-catalog-20261216", "sha": PR_SHA},
+                "base": {"ref": "main", "sha": MAIN_SHA},
+            }
+            self.assertEqual(
+                violations(docs, today=date(2026, 12, 24), max_age_days=3, live_pr=live),
+                [],
+            )
+
+    def test_live_pr_head_mismatch_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._tree(Path(temp))
+            live = {
+                "state": "open",
+                "head": {"ref": "feature/unified-capability-catalog-20261216", "sha": "0" * 40},
+                "base": {"ref": "main", "sha": MAIN_SHA},
+            }
+            errors = violations(docs, today=date(2026, 12, 24), max_age_days=3, live_pr=live)
+            self.assertTrue(any("live head SHA disagrees" in error for error in errors), errors)
 
     def test_build_metadata_mismatch_fails(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
