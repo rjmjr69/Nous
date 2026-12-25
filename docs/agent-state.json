@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-25T04:52:20Z",
+  "updated_at_utc": "2026-12-25T07:03:09Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -47,7 +47,7 @@
     "base_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
     "main_is_ancestor": true,
     "purpose": "Current integration candidate after merging provider-authentication, SMS privacy and owner-safe dispatch child work; next integration is Connected Agents PR #283.",
-    "status": "exact_head_full_lite_and_process_death_running",
+    "status": "exact_head_all_five_gates_passed_independent_review_and_owner_acceptance_pending",
     "ahead_behind": {
       "ahead": 672,
       "behind": 1
@@ -56,13 +56,13 @@
     "checks": [
       {
         "name": "Android Full/Lite CI",
-        "status": "in_progress",
+        "status": "success",
         "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
         "run_id": "51702095219"
       },
       {
         "name": "Process-death/no-replay",
-        "status": "in_progress",
+        "status": "success",
         "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
         "run_id": "51702095335"
       },
@@ -731,7 +731,7 @@
       "head": "875d8046f440fb1d3ba4dc346060142642faf4fd",
       "base_sha": "a787dcda3f553d82d45d89d251662c17b59766af",
       "ahead_behind": {
-        "ahead": 450,
+        "ahead": 454,
         "behind": 0
       },
       "status": "exact_head_all_four_checks_passed_three_review_findings_open_followup_339",
@@ -836,10 +836,10 @@
       "head": "4e17202dbfab768254c6d57c94d9acc65339fca2",
       "base_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
       "ahead_behind": {
-        "ahead": 671,
+        "ahead": 672,
         "behind": 0
       },
-      "status": "exact_head_android_full_lite_and_process_death_running_docs_continuity_release_passed",
+      "status": "exact_head_all_five_gates_passed_independent_review_and_owner_acceptance_pending",
       "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
       "next": "Integrate the validated Connected Agents child after exact-head checks and fresh review.",
       "checks": [
@@ -4431,9 +4431,15 @@
     ],
     "remaining": [],
     "followup_branch": "fix/a2a-ambiguous-journal-review-20261225",
-    "followup_status": "docs_passed_continuity_and_android_failed_process_registry_schema_corrected_process_death_running",
+    "followup_status": "all_four_exact_head_gates_passed_independent_review_pending",
     "followup_pr": 339,
-    "followup_head_sha": "9d50863c50293d3f660868af079ee7a70eeaa709",
+    "followup_head_sha": "edbb155fd40fb9db133ec02992ac79242e1d3f3f",
+    "followup_checks": [
+      {"name": "Android Full/Lite", "status": "success", "head_sha": "edbb155fd40fb9db133ec02992ac79242e1d3f3f", "run_id": "51728828243"},
+      {"name": "Process-death/no-replay", "status": "success", "head_sha": "edbb155fd40fb9db133ec02992ac79242e1d3f3f", "run_id": "51728828169"},
+      {"name": "Docs Hygiene", "status": "success", "head_sha": "edbb155fd40fb9db133ec02992ac79242e1d3f3f", "run_id": "51728828199"},
+      {"name": "Agent Continuity", "status": "success", "head_sha": "edbb155fd40fb9db133ec02992d9acc65339fca2", "run_id": "51728828187"}
+    ],
     "followup_fixes": [
       "Retain two IDENTITY_AMBIGUOUS legacy journal rows per quarantined identity: the merge-base coordinator blocks only when multiple matching rows exist, so one sentinel would be actionable after rollback.",
       "Cap encrypted quarantine at 128 identities; reserve 280 journal rows for 24 active tasks plus 256 legacy sentinel rows.",
@@ -4478,9 +4484,8 @@
       "dismissedAmbiguousIdentityRemainsQuarantinedAfterHistoryCleanup asserts preflight denial across journal recreation"
     ],
     "followup_remaining": [
-      "Rerun Continuity and Android Full/Lite on the corrected ledger head; the prior Android run stopped before Gradle tests because ci/check_agent_state.py rejected process_registry entries.",
-      "Complete process-death/no-replay on the final exact head.",
-      "Obtain fresh independent review of the two-sentinel rollback invariant."
+      "Obtain fresh independent review of the exact PR #339 head and the two-sentinel rollback invariant.",
+      "After approval, integrate #339 into #283 and rerun all four exact-head gates on #283; then synchronize #283 with #210 and rerun all parent gates."
     ]
   },
   "latest_sms_privacy_repair": {
