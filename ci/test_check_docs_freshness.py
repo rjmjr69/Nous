@@ -351,6 +351,35 @@ class DocsFreshnessTest(unittest.TestCase):
             )
             self.assertTrue(any("workflow path" in error and "does not match" in error for error in errors), errors)
 
+    def test_check_name_cannot_be_relabelled_with_matching_workflow_path(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._tree(Path(temp))
+            state_path = docs / "agent-state.json"
+            state = json.loads(state_path.read_text(encoding="utf-8"))
+            state["active_integration_candidate"]["checks"][0]["workflow_path"] = ".github/workflows/docs-hygiene.yml"
+            state_path.write_text(json.dumps(state), encoding="utf-8")
+            errors = violations(
+                docs,
+                today=date(2026, 12, 24),
+                max_age_days=3,
+                live_pr={
+                    "state": "open",
+                    "head": {"ref": "feature/unified-capability-catalog-20261216", "sha": PR_SHA},
+                    "base": {"ref": "main", "sha": MAIN_SHA},
+                },
+                live_workflow_runs={"123": {
+                    "head_sha": PR_SHA,
+                    "status": "completed",
+                    "conclusion": "success",
+                    "path": ".github/workflows/docs-hygiene.yml",
+                }},
+                require_live_workflow_runs=True,
+            )
+            self.assertTrue(
+                any("named 'Android CI' requires workflow path" in error for error in errors),
+                errors,
+            )
+
     def test_candidate_version_bump_is_allowed_before_integration(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             docs = self._tree(Path(temp), version_code=379)
