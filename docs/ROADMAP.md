@@ -1,3 +1,15 @@
+## 2026-12-25T04:36:37Z active integration checkpoint
+
+PR #210 remains the integration parent at `4e17202dbfab768254c6d57c94d9acc65339fca2`; its five exact-head gates passed. PR #283 remains unmerged at `875d8046f440fb1d3ba4dc346060142642faf4fd`; its four exact-head gates passed but its three A2A review findings are being closed by child PR #339.
+
+PR #339 current source head is `e459eb47c4cbbbf6c746a08f9d8d272066f0d8ba` (40 ahead / 0 behind #283). Recent fixes persist ambiguous rows before encrypted tombstones, verify tombstone writes, check quarantine readability before submission, reject quarantined status/cancel before network egress, and add regression tests. Its latest exact-head CI is not yet available: previous run set on `037a8c4194c467de88b54fcba127636b4e07950c` is superseded for source validation. Older-build rollback compatibility remains an open major review issue.
+
+PR #337's documentation freshness gate is 65 ahead / 0 behind main with Docs Hygiene, Continuity and Android Full/Lite reported successful on its recorded head; independent approval is not recorded.
+
+Main remains `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; Build380 remains protected and unchanged. No #210/#283/#339 merge to main, production signing, release, or new device acceptance is claimed.
+
+---
+
 ## 2026-12-25 active integration checkpoint
 
 PR #338's selective parser source/test port is merged into parent PR #210 at `4e17202dbfab768254c6d57c94d9acc65339fca2`. Parent Docs, Continuity and release validation passed; process-death/no-replay passed; Android Full/Lite remains running.
