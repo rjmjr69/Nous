@@ -189,10 +189,10 @@ class DocsFreshnessTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             docs = self._tree(Path(temp))
             (docs / "ACTIVE_HANDOFF.md").write_text(
-                "# Live checkpoint — 2026-12-24 current checkpoint\\n"
-                "This active checkpoint intentionally omits current repository facts.\\n"
-                "---\\n"
-                f"Historical section: Main {MAIN_SHA}; PR #210 head {PR_SHA}; Build378; versionName 1.10.324.\\n"
+                "# Live checkpoint — 2026-12-24 current checkpoint\n"
+                "This active checkpoint intentionally omits current repository facts.\n"
+                "---\n"
+                f"Historical section: Main {MAIN_SHA}; PR #210 head {PR_SHA}; Build378; versionName 1.10.324.\n"
             )
             errors = violations(docs, today=date(2026, 12, 24), max_age_days=3)
             self.assertTrue(any("active checkpoint does not match agent-state main SHA" in error for error in errors), errors)
