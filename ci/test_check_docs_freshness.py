@@ -12,15 +12,37 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_docs_freshness import violations  # noqa: E402
 
+MAIN_SHA = "8e5f8c990de392563c1bb99f6de516f4b7915c40"
+PR_SHA = "a787dcda3f553d82d45d89d251662c17b59766af"
+
 
 class DocsFreshnessTest(unittest.TestCase):
     def _tree(self, root: Path, *, handoff: str = "2026-12-24", roadmap: str = "2026-12-24",
-              state: str = "2026-12-24T12:00:00Z") -> Path:
+              state_date: str = "2026-12-24T12:00:00Z", roadmap_pr_sha: str = PR_SHA,
+              version_code: int = 378) -> Path:
         docs = root / "docs"
         docs.mkdir()
-        (docs / "ACTIVE_HANDOFF.md").write_text(f"# Live checkpoint — {handoff} current status\n")
-        (docs / "ROADMAP.md").write_text(f"# Live integration update — {roadmap} current status\n")
-        (docs / "agent-state.json").write_text(json.dumps({"updated_at_utc": state}))
+        facts = (
+            f"Main {MAIN_SHA}; PR #210 head {roadmap_pr_sha}; Build378; versionName 1.10.324.\\n"
+        )
+        (docs / "ACTIVE_HANDOFF.md").write_text(f"# Live checkpoint — {handoff} current status\\n{facts}")
+        (docs / "ROADMAP.md").write_text(f"# Live integration update — {roadmap} current status\\n{facts}")
+        state = {
+            "updated_at_utc": state_date,
+            "main_checkpoint": {
+                "latest_observed_main_sha": MAIN_SHA,
+                "latest_integrated_app_build": "Build378",
+                "version_name": "1.10.324",
+                "version_code": 378,
+            },
+            "active_integration_candidate": {"pr": 210, "head_sha": PR_SHA},
+        }
+        (docs / "agent-state.json").write_text(json.dumps(state))
+        app = root / "AetherAI" / "app"
+        app.mkdir(parents=True)
+        (app / "build.gradle.kts").write_text(
+            f"versionCode = {version_code}\\nversionName = \\"1.10.324\\"\\n"
+        )
         return docs
 
     def test_current_consistent_checkpoints_pass(self) -> None:
@@ -42,7 +64,7 @@ class DocsFreshnessTest(unittest.TestCase):
 
     def test_stale_ledger_fails_even_if_markdown_is_current(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
-            docs = self._tree(Path(temp), state="2026-12-17T12:00:00Z")
+            docs = self._tree(Path(temp), state_date="2026-12-17T12:00:00Z")
             errors = violations(docs, today=date(2026, 12, 24), max_age_days=3)
             self.assertTrue(any("agent-state.json" in error and "7 days old" in error for error in errors), errors)
 
@@ -51,6 +73,18 @@ class DocsFreshnessTest(unittest.TestCase):
             docs = self._tree(Path(temp), roadmap="2026-12-25")
             errors = violations(docs, today=date(2026, 12, 24), max_age_days=3)
             self.assertTrue(any("in the future" in error for error in errors), errors)
+
+    def test_active_pr_sha_mismatch_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._tree(Path(temp), roadmap_pr_sha="0" * 40)
+            errors = violations(docs, today=date(2026, 12, 24), max_age_days=3)
+            self.assertTrue(any("active PR head SHA" in error for error in errors), errors)
+
+    def test_build_metadata_mismatch_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._tree(Path(temp), version_code=379)
+            errors = violations(docs, today=date(2026, 12, 24), max_age_days=3)
+            self.assertTrue(any("versionCode disagrees" in error for error in errors), errors)
 
 
 if __name__ == "__main__":
