@@ -1,3 +1,15 @@
+# Live checkpoint — 2026-12-25T04:51:24Z
+
+- Main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; last verified integrated app Build378 / 1.10.324 / versionCode 378. Build380 remains protected.
+- Parent PR #210 head `4e17202dbfab768254c6d57c94d9acc65339fca2`, 672 ahead / 1 behind main; five exact-head gates passed. Independent approval and Galaxy S23 acceptance remain outstanding.
+- Connected Agents PR #283 head `875d8046f440fb1d3ba4dc346060142642faf4fd`; Full/Lite, process-death, Docs and Continuity passed.
+- A2A child PR #339 current head `eda8b260821a003ee9e471d842ce8789aa9f2835`, 69 ahead / 0 behind #283. Rollback cleanup retains two hidden `IDENTITY_AMBIGUOUS` legacy rows per identity because the previous coordinator rejects only multiple matches. Quarantine cap is 128 identities; journal capacity is 280 rows (24 active + 256 sentinel rows). Exact-head runs 51727337626 Continuity (queued), 51727337634 Docs (queued), 51727337638 Android Full/Lite (pending), 51727337608 process-death (pending); validation mirror #340 must not be merged.
+- PR #337's docs checker now validates only active checkpoint facts, exact workflow head and live conclusion, requires run IDs for claimed success, and checks live main on PR/main-push events. Validation mirror #341 is the current exact-head CI route; do not merge it.
+- Dropbox continuation handoff, master handoff, Control Center and roadmap are refreshed at 2026-12-25 04:50 UTC (revisions 180, 268, 321, 248 respectively); Build History revision 213 unchanged.
+- Next: finish #339 exact-head gates and independent review; integrate #339 into #283 and rerun; sync #283 with #210 and rerun parent gates. No main merge, new APK, signing or device acceptance is claimed. Protect Build380.
+
+---
+
 # Live checkpoint — 2026-12-25T04:43:18Z
 
 - Main is `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; last verified integrated app remains Build378 / 1.10.324 / versionCode 378. Build380 remains the protected owner-installed baseline.
