@@ -1,3 +1,35 @@
+# Live checkpoint — 2026-12-25T19:52:44Z
+
+**Main:** `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`. **Last integrated app:** Build378 / `1.10.324` / versionCode `378`. Preserve the working Build380 installation and Build381 recovery history.
+
+## Build380 parent — PR #210
+- Head `195ff3498b1b65ba4c30dc93c7daba90e6c57231`; main synchronized, 677 ahead / 0 behind. Docs `51838113671`, Continuity `51838113757`, Release validation `51838113775` passed. Android `51838113810` and process-death `51838113781` remain in progress on this exact head. No independent approval or Galaxy S23 acceptance.
+
+## Connected agents — PR #283 / FreeAI
+- Head `e8218b77dc980782f126098adcf6428d6116b8bc`; 543 ahead / 7 behind the current #210 parent. Owner confirms FreeAI is actively executing its authorized UI audit and one isolated fix. Preserve its branch base and UI files; wait for the child branch/PR before synchronizing #283. Do not duplicate its work.
+
+## Development manager — PR #311 and child #329
+- #311 head `717fc7a06dd71e6852cdf1021b20d979b9264f3d`; 17 ahead / 0 behind main. Docs `51838454107`, Continuity `51838454164`, Recovery Snapshot/manager tests `51838454119` passed; Android `51838454064` remains in progress.
+- #329 head `75afcab73f2195aa31fce2c7fd6e12d2a7408dd4`; 16 ahead / 0 behind #311. Docs Hygiene `51839070588` and Recovery Snapshot/manager regression suite `51839070724` passed. It preserves A2A process-death path filters and current Gradle setup action v6.5.0. No independent approvals recorded.
+
+## Documentation freshness — PR #337
+- Head before this ledger refresh: `ea0523b35835f77342c4a1729afe35ddc96ff0f1`; Docs `51839191509` and Continuity `51839191521` passed; Android `51839191548` remains in progress. This ledger update requires fresh exact-head Docs/Continuity and Android validation.
+- Checker now binds each check name to a fixed workflow path; regression test rejects swapping both run ID and path. Process registry uses actual GitHub job start times and stable job IDs. Six historical run states have been reconciled.
+
+## Governance and fleet sequencing — PR #320 / #326
+- #320 head `440e13316baa42146e0cca31d5ac331a59513506` remains based on old #210 SHA `21bc8767218881974f54a7e0cded1f83f88cdfd3`; against current parent it is 11 ahead / 14 behind. Its changed-file set overlaps current #210 in `docs/ACTIVE_HANDOFF.md` and `docs/agent-state.json`; do not blindly sync. Reconcile after #210 integration while preserving fleet policy/research/work queue.
+- #326 head `773a4fd09814613e75431d682b28c022689c583e` is 69 ahead / 1 behind main and overlaps #337 in `docs/ACTIVE_HANDOFF.md`, `docs/ROADMAP.md`, and `docs/agent-state.json`. Sequence after #337 and reconcile those shared docs before independent validation/review.
+- Older drafts #230, #232 and #223 remain preserved but stale; #233, #221 and #339 are confirmed merged at their recorded merge SHAs; #222 is closed unmerged. No stale branch was deleted.
+
+## Next sequence
+1. Finish #210 Android and process-death exact-head gates; inspect any concrete failure and rerun affected gates.
+2. Finish #311 Android; #329 manager tests and Docs have passed. Obtain independent review/approval before main integration.
+3. Preserve FreeAI's UI scope until its child branch/PR and focused tests appear; then sync #283 to current #210 and rerun four gates.
+4. Finish #337 exact-head Android/Docs/Continuity after this ledger refresh; secure independent approval.
+5. Reconcile #320/#326 shared documentation only in the planned order. After any application merge, verify main CI, APK provenance/metadata/checksums; Galaxy S23 acceptance remains an owner action.
+
+---
+
 # Live checkpoint — 2026-12-25T19:50:59Z
 
 **Main:** `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`. **Last integrated app:** Build378 / `1.10.324` / versionCode `378`. Preserve working Build380 and Build381 recovery history.
