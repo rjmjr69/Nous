@@ -67,7 +67,7 @@ def _contains_exact_fact(label: str, value: str, content: str) -> bool:
     if label in {"main SHA", "active PR head SHA", "active PR", "integrated build"}:
         pattern = rf"(?<![A-Za-z0-9]){escaped}(?![A-Za-z0-9])"
     elif label == "version name":
-        pattern = rf"(?<![A-Za-z0-9_-]){escaped}(?![A-Za-z0-9_-]|\\.\\d)"
+        pattern = rf"(?<![A-Za-z0-9_-]){escaped}(?![A-Za-z0-9_-]|\.\d)"
     else:
         pattern = rf"(?<![A-Za-z0-9]){escaped}(?![A-Za-z0-9])"
     return re.search(pattern, content) is not None
