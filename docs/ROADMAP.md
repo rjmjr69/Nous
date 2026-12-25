@@ -1,5 +1,19 @@
 ## 2026-12-25 active integration checkpoint
 
+PR #338's selective parser source/test port is merged into parent PR #210 at `4e17202dbfab768254c6d57c94d9acc65339fca2`. Parent Docs Hygiene, Agent Continuity and release validation passed; Android Full/Lite and process-death are running.
+
+PR #283's current head `875d8046f440fb1d3ba4dc346060142642faf4fd` passed Full/Lite, process-death, Docs and Continuity. Three review findings remain open. Draft child PR #339 implements row-specific timestamp preservation, owner-reviewed whole-group cleanup and ledger head alignment. Its Docs and Continuity passed; Full/Lite and process-death are running, with fresh independent reviews requested.
+
+PR #337's docs gate now validates live workflow run IDs against exact commit SHAs in addition to active dates, PR/main SHA and build metadata. Docs Hygiene (26 + 16 tests) and Continuity passed on its current head; Full/Lite is running.
+
+PR #306 is closed as superseded after its source and test changes were confirmed present in the parent via #338. Its branch is retained for audit.
+
+Main is `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; Build380 remains protected. Do not merge #210 to main until independent approval and owner device acceptance are recorded.
+
+---
+
+## 2026-12-25 active integration checkpoint
+
 PR #338's selective parser correction is merged into parent PR #210 at `4e17202dbfab768254c6d57c94d9acc65339fca2`. Its exact-head Android Full/Lite, Docs Hygiene and Agent Continuity checks passed. Parent Android Full/Lite and process-death validation are running.
 
 PR #283's exact-head Full/Lite, process-death, Docs Hygiene and Agent Continuity checks passed on `875d8046f440fb1d3ba4dc346060142642faf4fd`, but three review findings remain open. A follow-up child branch `fix/a2a-ambiguous-journal-review-20261225` is implementing per-row timestamp preservation, owner-reviewed whole-group cleanup for ambiguous task IDs, and ledger head alignment. It must pass exact-head validation before integration.
