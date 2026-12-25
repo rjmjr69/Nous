@@ -175,6 +175,11 @@ class DocsFreshnessTest(unittest.TestCase):
                 docs,
                 today=date(2026, 12, 24),
                 max_age_days=3,
+                live_pr={
+                    "state": "open",
+                    "head": {"ref": "feature/unified-capability-catalog-20261216", "sha": PR_SHA},
+                    "base": {"ref": "main", "sha": MAIN_SHA},
+                },
                 live_workflow_runs={"123": {"head_sha": "0" * 40}},
                 require_live_workflow_runs=True,
             )
@@ -187,6 +192,11 @@ class DocsFreshnessTest(unittest.TestCase):
                 docs,
                 today=date(2026, 12, 24),
                 max_age_days=3,
+                live_pr={
+                    "state": "open",
+                    "head": {"ref": "feature/unified-capability-catalog-20261216", "sha": PR_SHA},
+                    "base": {"ref": "main", "sha": MAIN_SHA},
+                },
                 live_workflow_runs={"123": {"head_sha": PR_SHA}},
                 require_live_workflow_runs=True,
             )
