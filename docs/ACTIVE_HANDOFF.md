@@ -1,3 +1,15 @@
+# Live checkpoint — 2026-12-25T04:47:00Z (UTC)
+
+- Main: `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`. Last verified integrated app remains Build378 / 1.10.324 / versionCode 378. Build380 remains the protected owner-installed baseline.
+- PR #210 parent head `4e17202dbfab768254c6d57c94d9acc65339fca2`, 672 ahead / 1 behind main; Android Full/Lite, process-death, Docs, Continuity and release validation passed (51702095219, 51702095335, 51702095246, 51702095270, 51702095225). Independent approval and Galaxy S23 acceptance remain open.
+- PR #283 Connected Agents/Jarvis head `875d8046f440fb1d3ba4dc346060142642faf4fd`; Full/Lite, process-death, Docs and Continuity passed. Three A2A findings remain in child #339.
+- PR #339 current code/test head `dc15ee34feb1f3bede5fce7095879185c4efef70`, 58 ahead / 0 behind #283. New fixes correct the off-screen Compose assertions, update full-journal tests for the 280-row bounded capacity, and add A2A journal files to process-death workflow path filters.
+- Prior validation on superseded head `455a6dd029dd844064f9872b64ef44f0f5b74c81`: Docs Hygiene `51725885315` passed; Continuity `51725885306` passed; Android Full/Lite `51725885312` failed with 3 tests (Compose label not scrolled into view, two tests still assumed a 24-row maximum); process-death `51725885346` was cancelled. The three test failures were corrected in later commits; they are not yet validated on `dc15ee3`. No exact-head workflow runs were returned for current code/test head `dc15ee3`.
+- PR #337 docs freshness gate branch head `25ae4449f5b56310fa64553cf9e3e8225b2baacd`, 74 ahead / 0 behind main. It now checks active-block facts, live workflow head/status/conclusion and main SHA; no exact-head CI has been returned after these changes.
+- Next: obtain fresh exact-head Android Full/Lite and process-death runs on #339, fix any remaining failures, then obtain independent review. Only after that integrate #339 into #283, rerun #283, sync with #210 and rerun parent gates. No merge to main, release, signing or device acceptance is claimed; preserve Build380.
+
+---
+
 # Live checkpoint — 2026-12-25T04:38:39Z (UTC)
 
 - Main: `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`. Last verified mainline app remains Build378 / 1.10.324 / versionCode 378. Build380 remains the owner's protected working installation; no replacement install or release is claimed.
