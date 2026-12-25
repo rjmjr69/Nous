@@ -101,11 +101,11 @@ class NousAgentToolRuntime private constructor(
     }
 
     /** Removes one complete ambiguous identity group after explicit owner review; remote work is untouched. */
-    suspend fun dismissA2aAmbiguousTaskGroupAfterOwnerReview(localId: String): Boolean {
+    suspend fun dismissA2aAmbiguousTaskGroupAfterOwnerReview(localId: String, expectedGroupLocalIds: Set<String>): Boolean {
         requireA2aOwner()
         return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             requireNotNull(a2aJournal) { "A2A services are not configured." }
-                .dismissAmbiguousTaskGroupAfterOwnerReview(localId)
+                .dismissAmbiguousTaskGroupAfterOwnerReview(localId, expectedGroupLocalIds)
         }
     }
 
