@@ -1,3 +1,19 @@
+# Live integration update — 2026-12-25T04:43:18Z
+
+Main is `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; last verified integrated application is Build378 / `1.10.324` / versionCode `378`. Build380 remains the protected owner-installed baseline.
+
+PR #210 is the integration parent at `4e17202dbfab768254c6d57c94d9acc65339fca2`, 672 ahead / 1 behind main. Exact-head Android Full/Lite, process-death/no-replay, Docs Hygiene, Agent Continuity and release validation passed (51702095219, 51702095335, 51702095246, 51702095270, 51702095225). Independent approval and Galaxy S23 acceptance remain open.
+
+PR #283 Connected Agents/Jarvis at `875d8046f440fb1d3ba4dc346060142642faf4fd` passed Full/Lite, process-death, Docs and Continuity. Three A2A review findings are being addressed by child PR #339.
+
+PR #339 current branch head `455a6dd029dd844064f9872b64ef44f0f5b74c81`, 53 ahead / 0 behind #283: Docs Hygiene `51725885315` and Continuity `51725885306` passed; Android Full/Lite `51725885312` and process-death/no-replay `51725885346` remain in progress. It persists ambiguous rows before tombstones, checks quarantine before remote requests, retains a hidden legacy ambiguous sentinel for rollback safety, and supports 24 active tasks plus up to 256 hidden sentinels.
+
+PR #337 documentation freshness gate branch was 70 ahead / 0 behind main before this checkpoint update. The checker now restricts fact checks to the active checkpoint and verifies live workflow status/conclusion and exact head, plus main SHA on pull-request and main-push events. Its new exact-head CI is required before merge.
+
+Execution order: finish #339 exact-head Android/process-death and independent review; merge #339 into #283 and rerun all #283 gates; synchronize #283 with #210 and rerun parent gates; obtain fresh independent approval and owner Galaxy S23 acceptance before main integration. No merge, new APK or release is claimed. Preserve Build380.
+
+---
+
 ## 2026-12-25 active integration checkpoint
 
 The docs freshness gate validates active checkpoint dates, cross-document agreement, live main and PR #210 head, Gradle build metadata, and each recorded workflow run ID against the exact candidate SHA.
