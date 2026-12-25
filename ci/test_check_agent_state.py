@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Regression tests for the NOUS agent continuity ledger gate."""
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 
@@ -240,6 +242,21 @@ class AgentStateValidationTest(unittest.TestCase):
         state = {**VALID, "mainline_artifacts": {**VALID["mainline_artifacts"]}}
         state["mainline_artifacts"]["apk_sha256"] = {"full": "bad", "lite": None}
         self.assertTrue(any("64-character lowercase SHA-256" in error for error in validate_state(state)))
+
+
+    def test_autonomous_engineering_worker_publisher_contract(self):
+        contract = Path(__file__).with_name("test_nous_autonomous_engineering_workflow.py")
+        if not contract.is_file():
+            self.skipTest("autonomous engineering worker contract is not present on this branch")
+        result = subprocess.run(
+            [sys.executable, str(contract)],
+            cwd=Path(__file__).resolve().parents[1],
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 
 if __name__ == "__main__":
