@@ -1,3 +1,17 @@
+# Live integration update — 2026-12-25T04:51:24Z
+
+Main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; last verified integrated app Build378 / `1.10.324` / versionCode 378. Build380 remains protected.
+
+PR #210 parent `4e17202dbfab768254c6d57c94d9acc65339fca2` is 672 ahead / 1 behind main; five exact-head gates passed. PR #283 `875d8046f440fb1d3ba4dc346060142642faf4fd` passed Full/Lite, process-death, Docs and Continuity.
+
+PR #339 current head `eda8b260821a003ee9e471d842ce8789aa9f2835`, 69 ahead / 0 behind #283. Rollback cleanup retains two hidden `IDENTITY_AMBIGUOUS` rows per quarantined identity; the previous coordinator rejects multiple matches. Quarantine cap is 128 identities; journal capacity 280 rows (24 active + 256 sentinels). Exact-head Continuity 51727337626 and Docs 51727337634 are queued; Android 51727337638 and process-death 51727337608 are pending. PR #340 is validation-only.
+
+PR #337 checker improvements include active-block-only fact matching, exact workflow head and live conclusion, required run IDs for claimed success, and live-main checks on PR/main-push. Validation mirror #341 carries the exact current code head; do not merge it.
+
+Dropbox canonical handoff/master/control/roadmap are synchronized at revisions 180/268/321/248. No main merge, new APK, signing or device acceptance is claimed. Preserve Build380.
+ 
+---
+
 # Live integration update — 2026-12-25T04:43:18Z
 
 Main is `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; last verified integrated application is Build378 / `1.10.324` / versionCode `378`. Build380 remains the protected owner-installed baseline.
