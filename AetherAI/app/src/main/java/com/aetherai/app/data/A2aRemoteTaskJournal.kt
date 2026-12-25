@@ -64,9 +64,10 @@ class A2aRemoteTaskJournal(
         private const val QUARANTINE_KEY = "encrypted_a2a_quarantined_identity_keys_v1"
         private const val HIDDEN_IDENTITY_KEY = "encrypted_a2a_hidden_identity_keys_v1"
         private const val MAX_QUARANTINED_IDENTITIES = 256
-        private const val MAX_ENTRIES = 24
-        private const val MAX_PLAINTEXT_BYTES = 96 * 1024
-        private const val MAX_ENCRYPTED_CHARS = 150_000
+        // Keep room for 24 active tasks plus up to 256 rollback-safe hidden identity sentinels.
+        private const val MAX_ENTRIES = 280
+        private const val MAX_PLAINTEXT_BYTES = 192 * 1024
+        private const val MAX_ENCRYPTED_CHARS = 300_000
         private const val MAX_SUMMARY_CHARS = 240
         private const val MAX_TTL_MILLIS = 7L * 24L * 60L * 60L * 1000L
         // All instances sharing the app journal preferences serialize complete transactions.
