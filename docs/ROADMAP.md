@@ -1,3 +1,20 @@
+# Live integration update — 2026-12-25T20:11:21Z
+
+Main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; last integrated application Build378 / `1.10.324` / versionCode 378. Preserve working Build380 and Build381 recovery.
+
+- **PR #210 Build380 parent:** `195ff3498b1b65ba4c30dc93c7daba90e6c57231`, 677 ahead / 0 behind; all five exact-head gates passed. Build396 Full/Lite debug artifacts and evidence verified; 2,373 tests passed, lint 203 warnings/17 hints, OSV 0 vulnerabilities, BOM 318 components. Process-death report confirms no duplicate execution. Independent approval and Galaxy S23 acceptance remain.
+- **PR #311 Development Manager:** `717fc7a06dd71e6852cdf1021b20d979b9264f3d`, 17 ahead / 0 behind; Android, Docs, Continuity and Recovery Snapshot passed.
+- **PR #329 Manager child:** `75afcab73f2195aa31fce2c7fd6e12d2a7408dd4`, 16 ahead / 0 behind #311; Docs and manager tests passed; independent review required.
+- **PR #312 Gemini worker:** `88c1aeb2129530b316926256780ccce8a162e289`, 62 ahead / 0 behind; Docs/Continuity and 12 worker tests passed; Android `51840659481` running. Draft, secret unverified, privileged jobs skipped.
+- **PR #313 Publisher security child:** `64da04fbc1a6372109fe1ab1c2969565d93f3b68`, 28 ahead / 0 behind #312; 19 security tests and 45 Docs tests passed; reserved-output symlink guard verified. Draft, review required.
+- **PR #283 Connected Agents:** `e8218b77dc980782f126098adcf6428d6116b8bc`, 543 ahead / 7 behind #210. FreeAI actively executing owner-authorized UI audit/fix; preserve its ownership until child handoff.
+- **PR #337 Docs freshness:** `1f81af2b3ad984252778494aa96698383a6e81f1`, Docs/Continuity passed; Android `51841334670` running. This checkpoint refresh requires new exact-head Docs/Continuity validation.
+- **PR #320/#326:** shared-document overlap sequencing recorded; defer until #210/#337 integration. **PR #280:** core implementation superseded by #210; preserve history, do not merge standalone.
+
+Next: finish #312/#337 Android lanes; obtain independent reviews/approvals; preserve Build380 and require owner device acceptance without replacing it; then integrate in dependency order. No merge, production release or device acceptance is claimed.
+
+---
+
 # Live integration update — 2026-12-25T20:08:44Z
 
 Main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; last integrated app Build378 / `1.10.324` / versionCode 378. Preserve installed Build380 and Build381 recovery.
