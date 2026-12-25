@@ -259,7 +259,7 @@ class A2aRemoteTaskJournalTest {
         assertFalse(store.dismissAmbiguousTaskGroupAfterOwnerReview(first.localId, setOf(first.localId)))
         assertTrue(store.dismissAmbiguousTaskGroupAfterOwnerReview(first.localId, setOf(first.localId, second.localId)))
         val recovered = store.createSubmission("f".repeat(64), "https://other.example.com", "Capacity recovered")
-        assertEquals(23, store.list().size)
+        assertEquals(24, store.list().size)
         assertTrue(store.list().any { it.localId == recovered.localId })
     }
 
@@ -295,7 +295,33 @@ class A2aRemoteTaskJournalTest {
             later.localId, "reused-id", null, A2aRemoteJournalState.WORKING, "Working"
         )
         assertEquals(A2aRemoteJournalState.IDENTITY_AMBIGUOUS, receipt.state)
-        assertEquals(A2aRemoteJournalState.IDENTITY_AMBIGUOUS, restarted.list().single().state)
+        assertTrue(restarted.list().isEmpty())
+    }
+
+    @Test
+    fun reviewedCleanupRetainsLegacyAmbiguousSentinelForRollbackSafety() {
+        val prefs = RuntimeEnvironment.getApplication()
+            .getSharedPreferences("a2a_journal_rollback_safe_sentinel", Context.MODE_PRIVATE)
+        prefs.edit().clear().commit()
+        val store = A2aRemoteTaskJournal(prefs, TestCipher(), gate())
+        val fingerprint = "f".repeat(64)
+        val origin = "https://agent.example.com"
+        val first = store.createSubmission(fingerprint, origin, "First duplicate")
+        store.recordRemoteTask(first.localId, "reused-id", null, A2aRemoteJournalState.WORKING, "Working")
+        val second = store.createSubmission(fingerprint, origin, "Second duplicate")
+        store.recordRemoteTask(second.localId, "reused-id", null, A2aRemoteJournalState.WORKING, "Working")
+
+        assertTrue(store.dismissAmbiguousTaskGroupAfterOwnerReview(first.localId, setOf(first.localId, second.localId)))
+        assertTrue(store.list().isEmpty())
+
+        // A pre-tombstone app ignores the new preference keys but still reads this legacy row
+        // as IDENTITY_AMBIGUOUS, so it cannot turn the reused remote task ID into a singleton.
+        val legacyRows = org.json.JSONArray(
+            TestCipher().decrypt(prefs.getString("encrypted_a2a_remote_task_journal_v1", null)!!)
+        )
+        assertEquals(1, legacyRows.length())
+        assertEquals("IDENTITY_AMBIGUOUS", legacyRows.getJSONObject(0).getString("state"))
+        assertEquals("reused-id", legacyRows.getJSONObject(0).getString("remoteTaskId"))
     }
 
     @Test
