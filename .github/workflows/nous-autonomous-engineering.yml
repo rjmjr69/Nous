@@ -269,6 +269,15 @@ jobs:
             exit 1
           fi
           jq -e '.status == "implemented" or .status == "blocked"' "$RESULT" >/dev/null
+          result_sha_before="$(sha256sum "$RESULT" | awk '{print $1}')"
+          base_sha_file_before="$(sha256sum agent-output/base-sha.txt | awk '{print $1}')"
+          patch_sha_before="$(sha256sum "$PATCH" | awk '{print $1}')"
+          report_present_before=false
+          report_sha_before=""
+          if [[ -f "$REPORT" ]]; then
+            report_present_before=true
+            report_sha_before="$(sha256sum "$REPORT" | awk '{print $1}')"
+          fi
           base_sha="$(jq -r '.base_sha // empty' "$RESULT")"
           packaged_base="$(cat agent-output/base-sha.txt)"
           current_base="$(git rev-parse HEAD)"
@@ -287,6 +296,53 @@ jobs:
             fi
             git apply --check "$PATCH"
             git apply "$PATCH"
+          fi
+
+          # The proposal patch is untrusted and must not write into either
+          # trusted publisher output directory. These checks run after apply,
+          # before any cp/append operation can follow a symlink.
+          if [[ -L agent-output || ! -d agent-output ]]; then
+            echo "::error::Agent proposal directory changed into a non-regular path."
+            exit 1
+          fi
+          if [[ -L recovery-snapshot || ! -d recovery-snapshot ]]; then
+            echo "::error::Trusted recovery-snapshot output directory is not a regular directory."
+            exit 1
+          fi
+          for required_file in "$RESULT" "agent-output/base-sha.txt" "$PATCH"; do
+            if [[ -L "$required_file" || ! -f "$required_file" ]]; then
+              echo "::error::Agent patch changed a required proposal control file into a non-regular path: $required_file"
+              exit 1
+            fi
+          done
+          if [[ "$(sha256sum "$RESULT" | awk '{print $1}')" != "$result_sha_before" ||
+                "$(sha256sum agent-output/base-sha.txt | awk '{print $1}')" != "$base_sha_file_before" ||
+                "$(sha256sum "$PATCH" | awk '{print $1}')" != "$patch_sha_before" ]]; then
+            echo "::error::Agent patch modified a trusted proposal control file."
+            exit 1
+          fi
+          if [[ "$report_present_before" == "true" ]]; then
+            if [[ -L "$REPORT" || ! -f "$REPORT" ||
+                  "$(sha256sum "$REPORT" | awk '{print $1}')" != "$report_sha_before" ]]; then
+              echo "::error::Agent patch modified the trusted proposal report."
+              exit 1
+            fi
+          elif [[ -e "$REPORT" || -L "$REPORT" ]]; then
+            echo "::error::Agent patch created an unexpected publisher report file."
+            exit 1
+          fi
+          while IFS= read -r -d '' reserved_entry; do
+            case "$reserved_entry" in
+              "$RESULT"|"agent-output/base-sha.txt"|"$PATCH"|"$REPORT") ;;
+              *)
+                echo "::error::Agent patch created an unexpected entry in agent-output: $reserved_entry"
+                exit 1
+                ;;
+            esac
+          done < <(find agent-output -mindepth 1 -maxdepth 1 -print0)
+          if [[ -n "$(find recovery-snapshot -mindepth 1 -print -quit)" ]]; then
+            echo "::error::Agent patch may not create files or links in the trusted recovery-snapshot output directory."
+            exit 1
           fi
 
           # Inspect the complete porcelain inventory, including untracked files.
