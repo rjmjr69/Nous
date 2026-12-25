@@ -116,6 +116,23 @@ class ManagerTests(unittest.TestCase):
         required, _ = manager.required_checks_for_paths(["AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt"], "fix/sms-owner-safe-dispatch-20261223")
         self.assertEqual(required, ["Docs hygiene"])
 
+    def test_main_targeting_a2a_journal_paths_require_process_death(self):
+        for path in (
+            "AetherAI/app/src/main/java/com/aetherai/app/data/A2aRemoteTaskJournal.kt",
+            "AetherAI/app/src/main/java/com/aetherai/app/data/A2aDelegationCoordinator.kt",
+            "AetherAI/app/src/test/java/com/aetherai/app/data/A2aRemoteTaskJournalTest.kt",
+        ):
+            checks, scope = manager.required_checks_for_paths([path], "main")
+            self.assertEqual(scope, "android")
+            self.assertIn("NOUS Android agent process-death recovery test", checks)
+
+    def test_stacked_a2a_child_defers_process_death_to_main_parent(self):
+        checks, scope = manager.required_checks_for_paths(
+            ["AetherAI/app/src/main/java/com/aetherai/app/data/A2aRemoteTaskJournal.kt"],
+            "feature/connected-agent-parent")
+        self.assertEqual(scope, "android")
+        self.assertEqual(checks, ["Docs hygiene"])
+
     def test_main_targeting_lifecycle_path_requires_process_death(self):
         checks, scope = manager.required_checks_for_paths(
             ["AetherAI/app/src/main/java/com/aetherai/app/data/NousBackgroundLifecycleCoordinator.kt"],
