@@ -38,7 +38,7 @@ def violations(docs: Path, *, today: date | None = None, max_age_days: int = 3) 
     dates: dict[str, tuple[date, int]] = {}
 
     for relative, pattern in CHECKPOINTS.items():
-        path = docs.parent / relative.removeprefix("docs/")
+        path = docs / Path(relative).name
         checkpoint, line, error = _first_checkpoint_date(path, pattern)
         if error or checkpoint is None or line is None:
             errors.append(f"{relative}: {error or 'missing live checkpoint date'}")
