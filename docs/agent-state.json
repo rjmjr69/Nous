@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-25T19:52:30Z",
+  "updated_at_utc": "2026-12-25T19:55:33Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -58,10 +58,14 @@
       },
       {
         "name": "Process-death/no-replay",
-        "status": "in_progress",
+        "status": "success",
         "head_sha": "195ff3498b1b65ba4c30dc93c7daba90e6c57231",
         "run_id": "51838113781",
-        "workflow_path": ".github/workflows/agent-process-death.yml"
+        "workflow_path": ".github/workflows/agent-process-death.yml",
+        "artifact_id": "17868799316",
+        "artifact_name": "NOUS-Build380-process-death-host-test",
+        "artifact_sha256": "b4a71bb1c4d86242918b567dd2a1d3f70673b18cf32aa278d61fab132f053054",
+        "note": "Emulator process-death replay protection passed; report artifact downloaded and SHA-256 verified."
       },
       {
         "name": "Docs Hygiene",
@@ -1794,14 +1798,23 @@
       "branch": "feature/unified-capability-catalog-20261216",
       "head_sha": "195ff3498b1b65ba4c30dc93c7daba90e6c57231",
       "workflow": "NOUS Android agent process-death recovery test",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "success",
+      "conclusion": "success",
       "workflow_path": ".github/workflows/agent-process-death.yml",
       "started_at": "2026-12-25T19:42:09Z",
-      "last_checked_at": "2026-12-25T19:46:41Z",
-      "next_action": "Process-death/no-replay still running on synchronized #210 head.",
+      "last_checked_at": "2026-12-25T19:55:33Z",
+      "next_action": "Completed successfully on exact #210 head 195ff3498b1b65ba4c30dc93c7daba90e6c57231. Downloaded artifact 17868799316; ZIP SHA-256 verified. Host report confirms handler_count=1 and review_count=1 after process restart; replay=true is the expected blocked-replay result.",
       "job_ids": [
         "160262349107"
+      ],
+      "artifact_ids": [
+        "17868799316"
+      ],
+      "artifact_names": [
+        "NOUS-Build380-process-death-host-test"
+      ],
+      "artifact_sha256": [
+        "b4a71bb1c4d86242918b567dd2a1d3f70673b18cf32aa278d61fab132f053054"
       ]
     },
     {
