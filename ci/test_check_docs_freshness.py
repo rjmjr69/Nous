@@ -39,6 +39,9 @@ class DocsFreshnessTest(unittest.TestCase):
                 "head_sha": PR_SHA,
                 "base": "main",
                 "base_sha": MAIN_SHA,
+                "checks": [
+                    {"name": "Android CI", "status": "success", "head_sha": PR_SHA, "run_id": "123"}
+                ],
             },
         }
         (docs / "agent-state.json").write_text(json.dumps(state))
@@ -164,6 +167,30 @@ class DocsFreshnessTest(unittest.TestCase):
                 require_live_main_match=True,
             )
             self.assertTrue(any("GitHub main branch SHA disagrees" in error for error in errors), errors)
+
+    def test_live_workflow_run_must_belong_to_candidate_head(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._tree(Path(temp))
+            errors = violations(
+                docs,
+                today=date(2026, 12, 24),
+                max_age_days=3,
+                live_workflow_runs={"123": {"head_sha": "0" * 40}},
+                require_live_workflow_runs=True,
+            )
+            self.assertTrue(any("run 123 belongs to a different head SHA" in error for error in errors), errors)
+
+    def test_live_workflow_run_exact_candidate_head_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._tree(Path(temp))
+            errors = violations(
+                docs,
+                today=date(2026, 12, 24),
+                max_age_days=3,
+                live_workflow_runs={"123": {"head_sha": PR_SHA}},
+                require_live_workflow_runs=True,
+            )
+            self.assertEqual(errors, [])
 
     def test_build_label_mismatch_fails(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
