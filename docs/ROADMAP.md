@@ -1,5 +1,17 @@
 ## 2026-12-25 active integration checkpoint
 
+The documentation freshness gate now checks that every recorded workflow run ID for the active integration candidate belongs to the exact candidate head SHA, in addition to checkpoint dates, cross-document SHA agreement, live main SHA, live PR branch/head and build metadata. Regression tests cover stale run evidence.
+
+PR #338 is merged into PR #210 at `4e17202dbfab768254c6d57c94d9acc65339fca2`. Parent Docs Hygiene, Agent Continuity and release validation passed; Android Full/Lite and process-death are running. PR #283 passed all four exact-head checks but has three open review findings; follow-up PR #339 is fixing them.
+
+PR #337's earlier Docs failure correctly detected stale parent SHA data after #338 merged. The active ledger is now refreshed to the current parent head and exact workflow run IDs. Fresh validation is required on the latest gate head.
+
+Main is `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; Build380 remains protected. No mainline merge of #210 or release is claimed.
+
+---
+
+## 2026-12-25 active integration checkpoint
+
 PR #338's selective parser correction is merged into parent PR #210 at `4e17202dbfab768254c6d57c94d9acc65339fca2`. Exact-head Full/Lite, Docs Hygiene and Agent Continuity passed; parent Android Full/Lite and process-death remain in progress. The parent is 672 commits ahead / 1 behind main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`.
 
 PR #283's exact-head Full/Lite, process-death, Docs Hygiene and Agent Continuity passed on `875d8046f440fb1d3ba4dc346060142642faf4fd`, but three review findings remain open. Draft child PR #339 addresses both A2A code findings and the continuity-ledger head mismatch; exact-head validation is pending.
