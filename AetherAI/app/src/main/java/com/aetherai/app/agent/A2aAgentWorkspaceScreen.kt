@@ -433,7 +433,7 @@ fun A2aAgentWorkspaceScreen(
                                                 enabled = !busy,
                                                 onCheckedChange = { reviewedAmbiguousGroup = it },
                                                 modifier = Modifier.semantics {
-                                                    contentDescription = "Acknowledge ambiguous remote task group"
+                                                    contentDescription = "Acknowledge ambiguous remote task group ${entry.localId}"
                                                 }
                                             )
                                             Text(
