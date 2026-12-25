@@ -324,10 +324,12 @@ if [[ -f "$REPORT" ]]; then report_present_before=true; report_sha_before="$(sha
             added_file = run_case("printf 'rogue\\n' > recovery-snapshot/rogue.txt\n")
             self.assertNotEqual(added_file.returncode, 0)
             self.assertIn("added, removed or renamed a path", _output(added_file))
+            (snapshot / "rogue.txt").unlink()
 
             modified_snapshot = run_case("printf 'tampered\\n' > recovery-snapshot/base-sha.txt\n")
             self.assertNotEqual(modified_snapshot.returncode, 0)
             self.assertIn("modified a trusted recovery snapshot file", _output(modified_snapshot))
+            (snapshot / "base-sha.txt").write_text("trusted-base\\n", encoding="utf-8")
 
             unexpected_agent_link = run_case("ln -s outside.txt agent-output/unexpected-link\n")
             self.assertNotEqual(unexpected_agent_link.returncode, 0)
