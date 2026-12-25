@@ -1,3 +1,36 @@
+# Live checkpoint — 2026-12-25T19:47:22Z
+
+**Main:** `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`. **Last integrated application:** Build378 / `1.10.324` / versionCode `378`. Preserve the working Build380 installation and Build381 recovery history.
+
+## Integration parent — PR #210
+- Current head: `195ff3498b1b65ba4c30dc93c7daba90e6c57231`; main ancestor, 677 ahead / 0 behind.
+- Mainline workflow synchronization committed; current process-death workflow keeps stacked-PR triggering, Gradle setup-gradle v6.5.0 pin, persistence test path filters, and Build380 artifact label.
+- Exact-head Docs `51838113671`, Continuity `51838113757`, Release validation `51838113775` passed. Android Full/Lite `51838113810` and process-death `51838113781` remain in progress. Earlier SHA checks are historical.
+- Independent approval and Galaxy S23 acceptance remain open. No merge or release.
+
+## Connected-agent work — PR #283 / FreeAI
+- PR #283 remains at `e8218b77dc980782f126098adcf6428d6116b8bc`, now 543 ahead / 7 behind #210. The owner confirms FreeAI is actively executing the authorized Android/UI audit and isolated fix. Preserve its ownership, child-branch base and UI files; do not duplicate its work.
+- After FreeAI publishes its child branch/commit and focused test evidence, reconcile #283 with #210 `195ff3498b1b65ba4c30dc93c7daba90e6c57231`, selectively merge overlapping MainActivity/workflow/continuity changes, then rerun Android Full/Lite, process-death, Docs and Continuity on one exact head.
+- OpenHands remains assigned to the separate provider-outcome policy audit; no OpenHands-authored public commit/branch/PR has been found. Do not infer private execution state.
+
+## Development manager — PR #311 and child #329
+- PR #311 synchronized with main at `717fc7a06dd71e6852cdf1021b20d979b9264f3d`, 17 ahead / 0 behind. Docs Hygiene `51838454107` and Continuity `51838454164` passed; Android Full/Lite `51838454064` remains in progress; Recovery Snapshot `51838454119` passed.
+- PR #329 synchronized with #311 at `c539c406a7f30c028f2c2ace61df5a978ee8b32e`, 15 ahead / 0 behind. It preserves A2A-specific path filters and current Gradle action pin. Docs Hygiene `51838541335` passed. No independent approvals are recorded for either PR.
+
+## Documentation freshness — PR #337
+- Checker now maps each recognized check name to its fixed expected workflow path; it no longer trusts a ledger-supplied path when both run ID and path are swapped. A regression test covers that exact swap.
+- Corrected process_registry started_at values to actual GitHub job start times and added the synchronized #311/#329 validation runs with exact job IDs.
+- Previous exact-head Android/Docs/Continuity runs on `bfe40750620ffdf640a9e2b23314c617b8f2471e` are stale after these fixes. New exact-head CI must pass before merge. Three outdated review threads and the current inline workflow-identity thread are resolved; CodeRabbit's latest general review reported the two findings now addressed. Fresh independent approval is still not recorded.
+
+## Next sequence
+1. Finish #210 Android and process-death gates; repair only concrete failures and rerun affected exact-head checks.
+2. Finish #311 Android CI and #329 review/validation; obtain independent approval before merging either into main.
+3. Preserve FreeAI's current UI work and wait for its actual GitHub child handoff before reconciling #283.
+4. Finish #337 exact-head Android/Docs/Continuity validation and obtain independent review/approval.
+5. After an application merge, verify exact main SHA CI, APK provenance, package/version metadata, sizes and hashes. Physical Galaxy S23 acceptance remains a separate owner action.
+
+---
+
 # Live checkpoint — 2026-12-25T19:42:53Z
 
 **Current main:** `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`. **Last verified integrated app:** Build378 / `1.10.324` / versionCode `378`. Preserve the owner's working Build380 installation and all Build381 recovery history; no uninstall or replacement is authorized.
