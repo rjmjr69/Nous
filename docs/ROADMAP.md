@@ -1,3 +1,15 @@
+## 2026-12-25 active integration checkpoint
+
+PR #338's selective parser correction is merged into parent PR #210 at `4e17202dbfab768254c6d57c94d9acc65339fca2`. Exact-head Full/Lite, Docs Hygiene and Agent Continuity passed; parent Android Full/Lite and process-death remain in progress. The parent is 672 commits ahead / 1 behind main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`.
+
+PR #283's exact-head Full/Lite, process-death, Docs Hygiene and Agent Continuity passed on `875d8046f440fb1d3ba4dc346060142642faf4fd`, but three review findings remain open. Draft child PR #339 addresses both A2A code findings and the continuity-ledger head mismatch; exact-head validation is pending.
+
+PR #337's freshness gate detected the stale #210 head in its ledger after #338 merged. The current active checkpoint and workstream fields are now refreshed to #210 head `4e17202dbfab768254c6d57c94d9acc65339fca2`; rerun the gate before merging it.
+
+Build380 remains protected. Do not merge #210 to main until independent approval and owner device acceptance are recorded.
+
+---
+
 # Live integration update — 2026-12-25 verified repository checkpoint
 
 **Main:** `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`.
