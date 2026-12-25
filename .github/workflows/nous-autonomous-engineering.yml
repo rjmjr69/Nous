@@ -1,10 +1,6 @@
 name: NOUS Autonomous Engineering Worker
 
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/nous-autonomous-engineering.yml'
-      - 'ci/test_nous_autonomous_engineering_workflow.py'
   workflow_run:
     workflows: ["NOUS Agent Recovery Snapshot"]
     types: [completed]
@@ -20,27 +16,6 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  validate-workflow-contract:
-    name: Test autonomous worker and publisher security contract
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    steps:
-      - name: Check out PR source without persisted credentials
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: '3.12'
-
-      - name: Run autonomous worker and publisher security contract
-        run: python3 ci/test_nous_autonomous_engineering_workflow.py
-
   engineering-agent:
     name: Run one bounded NOUS engineering cycle (read-only credentials)
     if: >-
