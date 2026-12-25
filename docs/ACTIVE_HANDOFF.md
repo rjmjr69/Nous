@@ -1,3 +1,30 @@
+# Live checkpoint — 2026-12-25T19:50:59Z
+
+**Main:** `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`. **Last integrated app:** Build378 / `1.10.324` / versionCode `378`. Preserve working Build380 and Build381 recovery history.
+
+## Integration parent — PR #210
+- Head `195ff3498b1b65ba4c30dc93c7daba90e6c57231`; synchronized with main, 677 ahead / 0 behind. Docs `51838113671`, Continuity `51838113757`, Release validation `51838113775` passed; Android `51838113810` and process-death `51838113781` remain in progress on this exact head. No approval or device acceptance.
+
+## Connected-agent child — PR #283 / FreeAI
+- Head `e8218b77dc980782f126098adcf6428d6116b8bc`; 543 ahead / 7 behind current #210 parent. Owner confirms FreeAI is actively executing the authorized UI audit/fix. Preserve its exact base and UI file ownership; do not duplicate. Sync #283 only after FreeAI publishes its child work.
+
+## Development manager — PR #311 and child #329
+- #311 head `717fc7a06dd71e6852cdf1021b20d979b9264f3d`, 17 ahead / 0 behind main. Docs `51838454107`, Continuity `51838454164`, Recovery Snapshot `51838454119` passed; Android `51838454064` remains in progress.
+- #329 latest head `75afcab73f2195aa31fce2c7fd6e12d2a7408dd4`, 16 ahead / 0 behind #311. It preserves A2A-specific process-death paths and the Gradle v6.5.0 pin; its documentation now accurately describes workflow path filters. Docs Hygiene `51839070588` passed; Recovery Snapshot/manager tests `51839070724` are in progress.
+
+## Documentation freshness — PR #337
+- Checker binds supported check names to immutable expected workflow paths; the new regression rejects swapping both run ID and path. Process-registry job start times are now exact. Six historical stale run entries have terminal conclusions, and #311/#329 validation runs are recorded with job IDs.
+- Latest source/checkpoint head before this refresh: `2a7d696bc4ab273e14c53cb2a238b522f646bd69`; Docs Hygiene `51838859798` and Continuity `51838859758` passed. This ledger/handoff refresh requires new exact-head checks. CodeRabbit has not produced a fresh approval; its Verify billing notice and incremental-review behavior prevent treating old COMMENTED reviews as approval.
+
+## Next actions
+1. Finish #210 Android and process-death checks; repair concrete failures only, rerun affected exact-head gates.
+2. Finish #311 Android CI and #329 recovery snapshot/manager tests; get independent review before main integration.
+3. Preserve FreeAI's UI ownership until its isolated branch/PR and tests are published; then reconcile #283 with the current #210 parent and rerun four gates.
+4. Finish #337 exact-head Docs/Continuity after this checkpoint update; secure independent approval.
+5. After application merge, verify exact-main CI and APK provenance/metadata/checksums; Galaxy S23 acceptance remains an owner action.
+
+---
+
 # Live checkpoint — 2026-12-25T19:47:22Z
 
 **Main:** `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`. **Last integrated application:** Build378 / `1.10.324` / versionCode `378`. Preserve the working Build380 installation and Build381 recovery history.
