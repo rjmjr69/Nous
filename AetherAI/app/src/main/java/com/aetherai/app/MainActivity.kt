@@ -359,6 +359,7 @@ class MainActivity : ComponentActivity() {
             ownerUnlocked = !ownerLockEnabledAtStartup
             guestMode = false
         }
+        nousAgentToolRuntime?.configureA2aDelegation(ownerDataGate)
         val store = ConversationStore(filesDir, { ownerDataGate.canAccessOwnerData() }, SecureConversationCipher(this))
         if (ownerDataGate.canAccessOwnerData()) {
             runCatching { SecureKeyVault.recoverPendingSystemRestore(this, store) }.getOrNull()?.let { notice ->
@@ -2974,7 +2975,10 @@ private fun BehaviorSettingsSection(bindings: BehaviorSettingsBindings) {
                 Text("Free-Tier Only", color = OnInk, fontSize = 15.sp, fontWeight = FontWeight.Medium)
                 Text("Avoid paid models unless enabled below", color = Muted, fontSize = 13.sp)
             }
-            Switch(checked = freeOnlyMode, onCheckedChange = { freeOnlyMode = it })
+            Switch(checked = freeOnlyMode, onCheckedChange = {
+                freeOnlyMode = it
+                prefs.edit().putBoolean("free_only_mode", it).apply()
+            })
         }
 
         HorizontalDivider(color = Color(0xFF202B43))
@@ -3655,7 +3659,12 @@ private fun NousApp(
     val allowPaidApiState = remember { mutableStateOf(initialAllowPaidApi) }
     var allowPaidApi by allowPaidApiState
     var routingMode by remember {
-        mutableStateOf(if (initialFreeOnlyMode) "free_only" else "auto")
+        mutableStateOf(
+            com.aetherai.app.data.ChatScreenPolicy.initialRoutingMode(
+                ownerPrefs.getString("routing_mode", null),
+                initialFreeOnlyMode
+            )
+        )
     }
     val fallbackOrderState = remember { mutableStateOf(initialFallbackOrder) }
     var fallbackOrder by fallbackOrderState
@@ -3914,7 +3923,8 @@ private fun NousApp(
     // The versioned seen flag is written only after the owner dismisses or chooses an action.
     LaunchedEffect(LocalEngineHolder.isAvailable, importedLocalModels.isEmpty(), ownerDataGate.canAccessOwnerData(), guestMode, starterDownloadBusy) {
         if (guestMode || starterDownloadBusy || !ownerDataGate.canAccessOwnerData()) return@LaunchedEffect
-        val alreadyPrompted = prefs.getBoolean(KeylessSetupPromptPolicy.FULL_SETUP_PROMPT_SEEN_KEY, false)
+        val alreadyPrompted = prefs.getBoolean(KeylessSetupPromptPolicy.FULL_SETUP_PROMPT_SEEN_KEY, false) ||
+            prefs.getBoolean("keyless_local_setup_prompt_seen", false)
         if (!showLocalAiSetupPromptDialog && KeylessSetupPromptPolicy.shouldOfferFirstRunLocalModelSetup(
                 localRuntimeAvailable = LocalEngineHolder.isAvailable,
                 localModelAvailable = importedLocalModels.isNotEmpty(),
@@ -4328,7 +4338,7 @@ private fun NousApp(
     val tabHistory = remember { mutableStateListOf<String>() }
     var showExitConfirmDialog by remember { mutableStateOf(false) }
     fun navigateToTab(target: String) {
-        if (guestMode && target != "Chat") return
+        if (!com.aetherai.app.data.NousNavigationPolicy.canNavigateTo(target, guestMode)) return
         if (target != selectedTab) {
             if (tabHistory.lastOrNull() != selectedTab) {
                 tabHistory.add(selectedTab)
@@ -4438,6 +4448,23 @@ private fun NousApp(
         if (localModelPath.isBlank()) {
             localEngineStatus = "Chipset Ready (${hw.recommendedBackend.label}) · No local model installed (0 MB)"
         }
+
+        // First-run fallback is proactive: do not wait for the owner to send a failed chat.
+        // AICore's status is device-specific and can change after system updates.
+        if (
+            selectedProvider == "gemini_nano" &&
+            localModelPath.isBlank() &&
+            LocalDeviceProvider.listImportedModels(context).isEmpty() &&
+            !(prefs.getBoolean(KeylessSetupPromptPolicy.FULL_SETUP_PROMPT_SEEN_KEY, false) ||
+                prefs.getBoolean("keyless_local_setup_prompt_seen", false))
+        ) {
+            val nanoStatus = runCatching { GeminiNanoProvider().checkAvailability() }.getOrNull()
+            if (nanoStatus == com.google.mlkit.genai.common.FeatureStatus.UNAVAILABLE) {
+                // Do not persist dismissal before the owner has handled the dialog.
+                // The dialog's explicit dismiss/choice path writes the versioned seen flag.
+                showLocalAiSetupPromptDialog = true
+            }
+        }
     }
 
     // Automatic vault mirroring is intentionally disabled. Explicit owner export remains available.
@@ -4508,6 +4535,7 @@ private fun NousApp(
                     "system_prompt" to instructions,
                     "web_search" to webSearch,
                     "free_only_mode" to freeOnlyMode,
+                    "routing_mode" to routingMode,
                     "automatic_fallback" to automaticFallback,
                     "allow_paid_api" to allowPaidApi,
                     "theme_mode" to themeMode,
@@ -5129,12 +5157,11 @@ private fun NousApp(
                 } else {
                     filteredRoutes
                 }
-                val effectiveRoutingMode = if (guestMode) "free_only" else when (routingMode) {
-                    "free_only" -> "free_only"
-                    "speed" -> "speed"
-                    "reasoning" -> "reasoning"
-                    else -> if (freeOnlyMode) "free_only" else "auto"
-                }
+                val effectiveRoutingMode = com.aetherai.app.data.ChatScreenPolicy.effectiveRoutingMode(
+                    selectedMode = routingMode,
+                    freeOnlyMode = freeOnlyMode,
+                    isGuest = guestMode
+                )
                 val selectedModeOptions = when (effectiveRoutingMode) {
                     "free_only" -> options.copy(freeOnlyMode = true, automaticFallback = effectiveAutomaticFallback)
                     "speed" -> options.copy(
@@ -6180,7 +6207,7 @@ private fun NousApp(
                     runCatching { voiceLauncher.launch(intent) }.onFailure { error = "Speech recognition is unavailable on this device." }
                 },
                 onOpenAttachments = { docPicker.launch(arrayOf("text/*", "application/pdf", "application/json")) },
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f).widthIn(max = 820.dp).align(Alignment.CenterHorizontally)
             )
         } else {
             val lastMsgLen = messages.lastOrNull()?.text?.length ?: 0
@@ -6194,35 +6221,9 @@ private fun NousApp(
                 state = chatListState,
                 modifier = Modifier
                     .weight(1f)
+                    .widthIn(max = 820.dp)
                     .fillMaxWidth()
-                    .pointerInput(Unit) {
-                        awaitEachGesture {
-                            awaitFirstDown(requireUnconsumed = false)
-                            var gestureScale = latestResponseTextScale
-                            do {
-                                val event = awaitPointerEvent()
-                                if (event.changes.count { it.pressed } >= 2) {
-                                    val pointers = event.changes.filter { it.pressed }.take(2)
-                                    if (pointers.size == 2) {
-                                        val oldX = pointers[0].previousPosition.x - pointers[1].previousPosition.x
-                                        val oldY = pointers[0].previousPosition.y - pointers[1].previousPosition.y
-                                        val newX = pointers[0].position.x - pointers[1].position.x
-                                        val newY = pointers[0].position.y - pointers[1].position.y
-                                        val oldDistance = kotlin.math.sqrt(oldX * oldX + oldY * oldY)
-                                        val newDistance = kotlin.math.sqrt(newX * newX + newY * newY)
-                                        val zoom = if (oldDistance > 0f) newDistance / oldDistance else 1f
-                                        if (zoom.isFinite() && zoom != 1f) {
-                                            gestureScale = com.aetherai.app.data.ChatScreenPolicy.scaleResponseText(gestureScale, zoom)
-                                            updateResponseTextScale(gestureScale, persist = false)
-                                        }
-                                        event.changes.forEach { it.consume() }
-                                    }
-                                }
-                            } while (event.changes.any { it.pressed })
-                            updateResponseTextScale(gestureScale)
-                        }
-                    }
-                    .pointerInput(Unit) { detectTapGestures(onDoubleTap = { updateResponseTextScale(1f) }) }
+                    .align(Alignment.CenterHorizontally)
                     .padding(horizontal = if (chatFocusMode) 12.dp else 18.dp),
                 contentPadding = PaddingValues(vertical = if (chatFocusMode) 10.dp else 18.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -6237,7 +6238,7 @@ private fun NousApp(
                     MessageBubble(
                         message = m,
                         expandedWidth = chatFocusMode,
-                        textScale = responseTextScale,
+                        textScale = com.aetherai.app.data.ChatScreenPolicy.sharedScaleForMessage(responseTextScale, m.fromUser),
                         onCopy = { copyText(m.text) },
                         onFeedback = { positive ->
                             if (!guestMode) {
@@ -6289,7 +6290,7 @@ private fun NousApp(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        NousBusyMark()
+                        NousBusyMark(isActive = busy)
                         Text("NOUS is thinking…", color = Muted, fontSize = 13.sp, modifier = Modifier.weight(1f))
                         OutlinedButton(
                             onClick = { interruptThinking() },
@@ -6640,8 +6641,11 @@ private fun NousApp(
                             onClick = {
                                 showPhoneShortcuts = false
                                 runCatching {
-                                    context.cacheDir.listFiles { f -> f.name.startsWith("nous_capture_") || f.name.startsWith("aether_capture_") }?.forEach { it.delete() }
-                                    val file = File(context.cacheDir, "nous_capture_${System.currentTimeMillis()}.jpg")
+                                    val captureDir = File(context.cacheDir, "camera").apply {
+                                        if (!exists()) check(mkdirs()) { "Could not create camera cache directory." }
+                                    }
+                                    captureDir.listFiles { f -> f.name.startsWith("nous_capture_") || f.name.startsWith("aether_capture_") }?.forEach { it.delete() }
+                                    val file = File(captureDir, "nous_capture_${System.currentTimeMillis()}.jpg")
                                     val generatedUri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
                                     cameraUri = generatedUri
                                     cameraPrefs.edit().putString("pending_camera_uri", generatedUri.toString()).apply()
@@ -7140,7 +7144,8 @@ private fun NousApp(
             focusRequester = composerFocusRequester,
             compactMode = chatFocusMode,
             allowAttachments = !guestMode,
-            allowTools = !guestMode
+            allowTools = !guestMode,
+            modifier = Modifier.widthIn(max = 820.dp).align(Alignment.CenterHorizontally)
         )
     }
     val adaptiveWindowConfig = androidx.compose.ui.platform.LocalConfiguration.current
@@ -7261,23 +7266,49 @@ private fun NousApp(
             if (guestMode) {
                 GuestSessionTopBar(remainingSeconds = guestRemainingSeconds, onEnd = { endGuestSession() })
             } else if (selectedTab == "Chat") {
-                ChatTopBar(title=currentChatTitle, hasMessages=messages.isNotEmpty(), isExpanded=chatFocusMode,
-                    routingMode=routingMode,
-                    onSelectRoutingMode={ modeKey ->
-                        routingMode = modeKey
-                        when (modeKey) {
+                ChatTopBar(
+                    title = currentChatTitle,
+                    hasMessages = messages.isNotEmpty(),
+                    isExpanded = chatFocusMode,
+                    responseTextScale = responseTextScale,
+                    onSetResponseTextScale = { updateResponseTextScale(it) },
+                    routingMode = com.aetherai.app.data.ChatScreenPolicy.effectiveRoutingMode(
+                        selectedMode = routingMode,
+                        freeOnlyMode = freeOnlyMode
+                    ),
+                    onSelectRoutingMode = { modeKey ->
+                        routingMode = com.aetherai.app.data.ChatScreenPolicy.normalizeRoutingMode(modeKey)
+                        when (routingMode) {
                             "free_only" -> freeOnlyMode = true
                             "auto" -> freeOnlyMode = false
                         }
+                        prefs.edit()
+                            .putString("routing_mode", routingMode)
+                            .putBoolean("free_only_mode", freeOnlyMode)
+                            .apply()
                     },
-                    responseTextScale=responseTextScale,
-                    onSetResponseTextScale={ updateResponseTextScale(it) },
-                    onNewChat={ openChat(null) }, onHistory={ navigateToTab("History") }, onNavigateTab={ navigateToTab(it) }, onSettings={ showSettings=true },
-                    onCopyChat={ copyText(buildConversationClipboard(messages)) },
-                    onExport={ exportTarget=currentChatTitle to messages.toList() },
-                    onGrantGuest={ showGuestGrantDialog = true },
-                    onLock={ com.aetherai.app.data.OwnerAccessController.clearSession(context); guestSessionManager.revokeSession(); ownerDataGate.ownerUnlocked=false; ownerDataGate.guestMode=false; ownerUnlocked=false },
-                    onToggleExpand={ chatFocusMode=!chatFocusMode; if(chatFocusMode){showPhoneShortcuts=false;showSystemShortcuts=false} })
+                    onNewChat = { openChat(null) },
+                    onHistory = { navigateToTab("History") },
+                    onNavigateTab = { navigateToTab(it) },
+                    onSettings = { showSettings = true },
+                    onCopyChat = { copyText(buildConversationClipboard(messages)) },
+                    onExport = { exportTarget = currentChatTitle to messages.toList() },
+                    onGrantGuest = { showGuestGrantDialog = true },
+                    onLock = {
+                        com.aetherai.app.data.OwnerAccessController.clearSession(context)
+                        guestSessionManager.revokeSession()
+                        ownerDataGate.ownerUnlocked = false
+                        ownerDataGate.guestMode = false
+                        ownerUnlocked = false
+                    },
+                    onToggleExpand = {
+                        chatFocusMode = !chatFocusMode
+                        if (chatFocusMode) {
+                            showPhoneShortcuts = false
+                            showSystemShortcuts = false
+                        }
+                    }
+                )
             } else {
                 Header(title = selectedTab, onSettings={showSettings=true}, canExport=messages.isNotEmpty(),
                     onExport={exportTarget=currentChatTitle to messages.toList()},
@@ -7473,7 +7504,77 @@ private fun NousApp(
                     onReportError = { msg -> error = msg }
                 )
                 "Explore" -> ExploreScreen(onChoose = { navigateToTab("Chat"); draft = it }, onOpenAppFactory = { showAppFactoryDialog = true }, onOpenSkillPacks = { showSkillPackDialog = true })
+                "Agents" -> com.aetherai.app.agent.A2aAgentWorkspaceScreen(
+                    ownerUnlocked = ownerUnlocked,
+                    guestMode = guestMode,
+                    onDiscover = { cardUrl ->
+                        requireNotNull(agentToolRuntime) { "NOUS agent runtime is unavailable." }
+                            .discoverA2aAgent(cardUrl)
+                    },
+                    onIsPaired = { profile ->
+                        agentToolRuntime?.isA2aAgentPaired(profile) == true
+                    },
+                    onPair = { profile ->
+                        agentToolRuntime?.pairA2aAgent(profile, ownerConfirmed = true) == true
+                    },
+                    onRevoke = { profile ->
+                        agentToolRuntime?.revokeA2aAgent(profile) == true
+                    },
+                    onSubmit = { profile, taskText, approved ->
+                        requireNotNull(agentToolRuntime) { "NOUS agent runtime is unavailable." }
+                            .submitA2aTask(profile, taskText, approved)
+                    },
+                    onRefresh = { profile, remoteTaskId, approved ->
+                        requireNotNull(agentToolRuntime) { "NOUS agent runtime is unavailable." }
+                            .refreshA2aTask(profile, remoteTaskId, approved)
+                    },
+                    onCancel = { profile, remoteTaskId, approved ->
+                        requireNotNull(agentToolRuntime) { "NOUS agent runtime is unavailable." }
+                            .cancelA2aTask(profile, remoteTaskId, approved)
+                    },
+                    onDismissUnknownOutcome = { localId ->
+                        requireNotNull(agentToolRuntime) { "NOUS agent runtime is unavailable." }
+                            .dismissA2aUnknownOutcomeAfterOwnerReview(localId)
+                    },
+                    onDismissAmbiguousGroup = { localId, expectedGroupLocalIds ->
+                        requireNotNull(agentToolRuntime) { "NOUS agent runtime is unavailable." }
+                            .dismissA2aAmbiguousTaskGroupAfterOwnerReview(localId, expectedGroupLocalIds)
+                    },
+                    onListTasks = {
+                        if (ownerUnlocked && !guestMode) agentToolRuntime?.listA2aRemoteTasks().orEmpty()
+                        else emptyList()
+                    },
+                    initialTaskText = draft
+                )
                 "Work Center" -> {
+                    var remoteJournalEntries by remember {
+                        mutableStateOf(emptyList<com.aetherai.app.data.A2aRemoteTaskJournalEntry>())
+                    }
+                    var remoteJournalUnavailable by remember { mutableStateOf(false) }
+                    var remoteJournalRetryNonce by remember { mutableStateOf(0) }
+                    LaunchedEffect(ownerUnlocked, guestMode, agentToolRuntime, remoteJournalRetryNonce) {
+                        if (ownerUnlocked && !guestMode) {
+                            try {
+                                val runtime = requireNotNull(agentToolRuntime) {
+                                    "The agent runtime is not initialized; remote task history is unavailable."
+                                }
+                                remoteJournalEntries = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                    runtime.listA2aRemoteTasks()
+                                }
+                                remoteJournalUnavailable = false
+                            } catch (failure: kotlinx.coroutines.CancellationException) {
+                                throw failure
+                            } catch (_: Exception) {
+                                // Preserve the distinction between an unavailable snapshot and a
+                                // confirmed empty journal so unresolved remote work is not hidden.
+                                remoteJournalUnavailable = true
+                                remoteJournalEntries = emptyList()
+                            }
+                        } else {
+                            remoteJournalEntries = emptyList()
+                            remoteJournalUnavailable = false
+                        }
+                    }
                     val latestAssistant = messages.lastOrNull { !it.fromUser }
                     val activeStatuses = setOf(
                         com.aetherai.app.agent.AgentJobStatus.QUEUED,
@@ -7485,9 +7586,28 @@ private fun NousApp(
                         com.aetherai.app.agent.AgentJobStatus.NEEDS_REVIEW
                     )
                     com.aetherai.app.ui.SignalLoomWorkCenter(
+                        remoteJournalUnavailable = remoteJournalUnavailable,
                         snapshot = com.aetherai.app.ui.SignalLoomWorkCenterPolicy.forOwnerSession(
                             com.aetherai.app.ui.SignalLoomWorkCenterSnapshot(
                             activeTasks = recoveredAgentJobs.count { it.status in activeStatuses },
+                            remoteAgentActiveTasks = remoteJournalEntries.count {
+                                it.state in setOf(
+                                    com.aetherai.app.data.A2aRemoteJournalState.SUBMITTING,
+                                    com.aetherai.app.data.A2aRemoteJournalState.SUBMITTED,
+                                    com.aetherai.app.data.A2aRemoteJournalState.WORKING,
+                                    com.aetherai.app.data.A2aRemoteJournalState.INPUT_REQUIRED
+                                )
+                            },
+                            remoteAgentNeedsReview = remoteJournalEntries.count {
+                                it.state in setOf(
+                                    com.aetherai.app.data.A2aRemoteJournalState.UNKNOWN_OUTCOME,
+                                    com.aetherai.app.data.A2aRemoteJournalState.INTERRUPTED_NEEDS_REVIEW,
+                                    com.aetherai.app.data.A2aRemoteJournalState.IDENTITY_AMBIGUOUS
+                                )
+                            },
+                            remoteAgentCompletedTasks = remoteJournalEntries.count {
+                                it.state == com.aetherai.app.data.A2aRemoteJournalState.COMPLETED
+                            },
                             pendingApprovals = if (ownerUnlocked && !guestMode) pendingApprovalRequests.size else 0,
                             savedNotes = if (ownerUnlocked && !guestMode) recoveredOwnerNotes.size else 0,
                             unresolvedActionOutcomes = if (ownerUnlocked && !guestMode) recoveredActionOutcomeReviews.size else 0,
@@ -7511,7 +7631,9 @@ private fun NousApp(
                         onOpenResearch = { navigateToTab("Research") },
                         onOpenModels = { showSettings = true },
                         onOpenApprovals = { navigateToTab("Tasks") },
-                        onOpenNotes = { navigateToTab("Tasks") }
+                        onOpenNotes = { navigateToTab("Tasks") },
+                        onOpenAgents = { navigateToTab("Agents") },
+                        onRetryRemoteJournal = { remoteJournalRetryNonce += 1 }
                     )
                 }
                 "Research" -> ResearchWorkspaceScreen(
@@ -9673,7 +9795,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     providerKeys, linkedAccounts, selectedProvider, providerModels,
                                     customEndpointUrl, upgradeServiceUrl, instructions, voiceStyle,
                                     attitudeStyle, personalityPreset, responseStyle, proactiveFollowUps,
-                                    allowAdultContent, tipsEnabled, webSearch, freeOnlyMode,
+                                    allowAdultContent, tipsEnabled, webSearch, freeOnlyMode, routingMode,
                                     automaticFallback, allowPaidApi, fallbackOrder, themeMode,
                                     textScale, accentColor
                                 )
@@ -9770,6 +9892,10 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         (restored.settings["show_chat_tips"] as? Boolean)?.let { tipsEnabled = it }
                                         (restored.settings["web_search"] as? Boolean)?.let { webSearch = it }
                                         (restored.settings["free_only_mode"] as? Boolean)?.let { freeOnlyMode = it }
+                                        routingMode = com.aetherai.app.data.ChatScreenPolicy.initialRoutingMode(
+                                            restored.settings["routing_mode"]?.toString(),
+                                            freeOnlyMode
+                                        )
                                         (restored.settings["automatic_fallback"] as? Boolean)?.let { automaticFallback = it }
                                         (restored.settings["allow_paid_api"] as? Boolean)?.let { allowPaidApi = it }
                                         (restored.settings["fallback_priority_csv"] as? String)?.let { csv ->
@@ -9940,6 +10066,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         tipsEnabled = rollbackUiSnapshot.tipsEnabled
                                         webSearch = rollbackUiSnapshot.webSearch
                                         freeOnlyMode = rollbackUiSnapshot.freeOnlyMode
+                                        routingMode = rollbackUiSnapshot.routingMode
                                         automaticFallback = rollbackUiSnapshot.automaticFallback
                                         allowPaidApi = rollbackUiSnapshot.allowPaidApi
                                         fallbackOrder = rollbackUiSnapshot.fallbackOrder
@@ -10945,7 +11072,13 @@ exportTarget?.let { (chatTitle, chatMessages) ->
             title = {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     NousLogoMark(size = 24.dp)
-                    Text("Set Up On-Device Local AI?", color = OnInk, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                    Text(
+                        if (LocalEngineHolder.isAvailable) "Set Up On-Device Local AI?"
+                        else "NOUS Full Required for Offline AI",
+                        color = OnInk,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 17.sp
+                    )
                 }
             },
             text = {
@@ -10964,37 +11097,61 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                         color = Cyan,
                         fontSize = 12.sp
                     )
-                    Text(
-                        "Start with the free 347 MB Qwen3 starter model (no API key or account), or import a model you already have. After download, NOUS verifies the file and initializes the local runtime before enabling it as an automatic route. If initialization fails, NOUS leaves it inactive and explains why.",
-                        color = OnInk,
-                        fontSize = 12.sp,
-                        lineHeight = 17.sp
-                    )
-                    Button(
-                        enabled = LocalEngineHolder.isAvailable,
-                        onClick = {
-                            // Choosing download is not successful setup or dismissal. Keep the
-                            // first-run prompt eligible until activation succeeds or the owner
-                            // explicitly chooses another path.
-                            showLocalAiSetupPromptDialog = false
-                            showLocalModelGuideDialog = true
-                            showStarterDownloadConfirm = true
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Text("Download Starter Model · 347 MB", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                    }
-                    OutlinedButton(
-                        onClick = {
-                            // A picker launch/cancel is not proof that a usable model was added.
-                            showLocalAiSetupPromptDialog = false
-                            importLocalModelLauncher.launch(arrayOf("*/*"))
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Text("Import an Existing .litertlm Model", color = Cyan, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    if (LocalEngineHolder.isAvailable) {
+                        Text(
+                            "You can download the verified Qwen3 starter or import a compatible .litertlm model file. NOUS checks available storage and verifies downloaded bytes before activating a model.",
+                            color = OnInk,
+                            fontSize = 12.sp,
+                            lineHeight = 17.sp
+                        )
+                        Button(
+                            onClick = {
+                                showLocalAiSetupPromptDialog = false
+                                showLocalModelGuideDialog = true
+                                showStarterDownloadConfirm = true
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(10.dp)
+                        ) {
+                            Text("Download Starter Model · 347 MB", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                showLocalAiSetupPromptDialog = false
+                                importLocalModelLauncher.launch(arrayOf("*/*"))
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(10.dp)
+                        ) {
+                            Text("Import an Existing .litertlm Model", color = Cyan, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                    } else {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            color = Color(0xFF2B2518),
+                            shape = RoundedCornerShape(10.dp),
+                            border = BorderStroke(1.dp, Color(0xFF8A682B))
+                        ) {
+                            Text(
+                                "Model installer unavailable in Lite. Install the NOUS Full APK first; its first-run screen includes the Qwen3 download and import controls. Your online AI providers continue to work here.",
+                                modifier = Modifier.padding(12.dp),
+                                color = Color(0xFFFFD98A),
+                                fontSize = 12.sp,
+                                lineHeight = 17.sp
+                            )
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                showLocalAiSetupPromptDialog = false
+                                runCatching {
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/rjmjr69/Nous/actions")))
+                                }.onFailure { error = "Could not open the NOUS Full APK builds." }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(10.dp)
+                        ) {
+                            Text("Open NOUS Full APK builds", color = Cyan, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        }
                     }
                     TextButton(
                         onClick = {
@@ -11335,9 +11492,9 @@ private fun GuestSessionTopBar(remainingSeconds: Long, onEnd: () -> Unit) {
 }
 
 @Composable
-private fun NousBusyMark() {
+private fun NousBusyMark(isActive: Boolean) {
     val shouldAnimate = com.aetherai.app.data.BusyMarkMotionPolicy.shouldAnimate(
-        isActive = true,
+        isActive = isActive,
         systemAnimationsEnabled = ValueAnimator.areAnimatorsEnabled()
     )
     if (shouldAnimate) {
@@ -11373,129 +11530,104 @@ private fun NousBusyMark() {
 }
 
 @Composable
-private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,routingMode:String="auto",onSelectRoutingMode:(String)->Unit={},responseTextScale:Float=1f,onSetResponseTextScale:(Float)->Unit={},onNewChat:()->Unit,onHistory:()->Unit,onNavigateTab:(String)->Unit,onSettings:()->Unit,onCopyChat:()->Unit,onExport:()->Unit,onLock:()->Unit={},onGrantGuest:()->Unit={},onToggleExpand:()->Unit) {
+private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,responseTextScale:Float=1f,onSetResponseTextScale:(Float)->Unit={},routingMode:String="auto",onSelectRoutingMode:(String)->Unit={},onNewChat:()->Unit,onHistory:()->Unit,onNavigateTab:(String)->Unit,onSettings:()->Unit,onCopyChat:()->Unit,onExport:()->Unit,onLock:()->Unit={},onGrantGuest:()->Unit={},onToggleExpand:()->Unit) {
     val ui = LocalNousUi.current
     var menu by remember { mutableStateOf(false) }
-    var showRoutingOptions by remember { mutableStateOf(false) }
+    var showResponseModeOptions by remember { mutableStateOf(false) }
     var showTextSizeOptions by remember { mutableStateOf(false) }
-    fun closeMenu() {
+    fun dismissMenu() {
         menu = false
-        showRoutingOptions = false
+        showResponseModeOptions = false
         showTextSizeOptions = false
     }
+    val responseModeLabel = com.aetherai.app.data.ChatScreenPolicy.routingModeLabel(routingMode)
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .background(ui.bgColor)
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 22.dp, end = 12.dp, top = 14.dp, bottom = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
+        Row(modifier = Modifier.fillMaxWidth()) {
+        // The identity mark stands on its own: no rotating halo, enclosing ring or particles.
+        NousAetherSigil(size = 36.dp, accent = ui.accentColor, secondary = ui.primaryColor, animated = com.aetherai.app.data.BusyMarkMotionPolicy.shouldAnimateSigil(ValueAnimator.areAnimatorsEnabled()))
+        Spacer(Modifier.width(11.dp))
+        Column(Modifier.weight(1f)) {
+            Text("NOUS", color = ui.textPrimary, fontWeight = FontWeight.Bold, fontSize = 17.sp, letterSpacing = 1.0.sp)
+            Text("Your assistant", color = ui.textMuted, fontSize = 11.sp, maxLines = 1)
+        }
+        IconButton(
+            onClick = { menu = true },
+            modifier = Modifier.size(48.dp).semantics { contentDescription = "More options" }
         ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    "NOUS",
-                    color = ui.accentColor,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 10.sp,
-                    letterSpacing = 2.6.sp
-                )
-                Text(
-                    title.ifBlank { "New conversation" },
-                    color = ui.textPrimary,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 17.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-            IconButton(
-                onClick = { menu = true },
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(CircleShape)
-                    .background(ui.panelColor.copy(alpha = 0.72f))
-                    .border(1.dp, ui.borderColor.copy(alpha = 0.72f), CircleShape)
-            ) {
-                Icon(Icons.Default.MoreHoriz, contentDescription = "More conversation options", tint = ui.textPrimary)
-            }
-            DropdownMenu(
-                expanded = menu,
-                onDismissRequest = { closeMenu() }
-            ) {
-                DropdownMenuItem(text = { Text("New chat") }, leadingIcon = { Icon(Icons.Default.Add, null) }, onClick = { closeMenu(); onNewChat() })
-                DropdownMenuItem(text = { Text("Conversation history") }, leadingIcon = { Icon(Icons.Default.History, null) }, onClick = { closeMenu(); onHistory() })
-                DropdownMenuItem(text = { Text("Explore") }, leadingIcon = { Icon(Icons.Default.Explore, null) }, onClick = { closeMenu(); onNavigateTab("Explore") })
-                DropdownMenuItem(text = { Text("Phone tools") }, leadingIcon = { Icon(Icons.Default.Build, null) }, onClick = { closeMenu(); onNavigateTab("Tools") })
-                DropdownMenuItem(text = { Text(if (isExpanded) "Exit full screen" else "Full-screen chat") }, leadingIcon = { Icon(Icons.Default.Fullscreen, null) }, onClick = { closeMenu(); onToggleExpand() })
-                val currentModeLabel = when (routingMode) {
-                    "free_only" -> "Free Only"
-                    "speed" -> "Fastest"
-                    "reasoning" -> "Reasoning"
-                    else -> "Smart"
+            NousOriginalGlyph(type = NousOriginalGlyphType.MORE, tint = ui.textPrimary, size = 22.dp)
+        }
+        DropdownMenu(expanded = menu, onDismissRequest = { dismissMenu() }) {
+            DropdownMenuItem(text = { Text("New chat") }, leadingIcon = { Icon(Icons.Default.Add, null) }, onClick = { dismissMenu(); onNewChat() })
+            DropdownMenuItem(text = { Text("Conversation history") }, leadingIcon = { Icon(Icons.Default.History, null) }, onClick = { dismissMenu(); onHistory() })
+            DropdownMenuItem(text = { Text("Explore") }, leadingIcon = { Icon(Icons.Default.Explore, null) }, onClick = { dismissMenu(); onNavigateTab("Explore") })
+            DropdownMenuItem(text = { Text("Phone tools") }, leadingIcon = { Icon(Icons.Default.Build, null) }, onClick = { dismissMenu(); onNavigateTab("Tools") })
+            DropdownMenuItem(text = { Text("Connected agents") }, onClick = { dismissMenu(); onNavigateTab("Agents") })
+            DropdownMenuItem(
+                text = { Text("Response text · ${(responseTextScale * 100).toInt()}%") },
+                trailingIcon = { Icon(if (showTextSizeOptions) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = if (showTextSizeOptions) "Collapse response text controls" else "Show response text controls") },
+                onClick = {
+                    showTextSizeOptions = !showTextSizeOptions
+                    showResponseModeOptions = false
                 }
+            )
+            DropdownMenuItem(
+                text = { Text("Response mode · ${responseModeLabel}") },
+                trailingIcon = { Icon(if (showResponseModeOptions) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = if (showResponseModeOptions) "Collapse response mode controls" else "Show response mode controls") },
+                onClick = {
+                    showResponseModeOptions = !showResponseModeOptions
+                    showTextSizeOptions = false
+                }
+            )
+            if (showResponseModeOptions) {
+                listOf(
+                    "auto" to "Smart",
+                    "free_only" to "Free Only",
+                    "speed" to "Fastest",
+                    "reasoning" to "Reasoning"
+                ).forEach { (modeKey, modeLabel) ->
+                    DropdownMenuItem(
+                        modifier = Modifier.semantics {
+                            stateDescription = if (responseModeLabel == modeLabel) "Selected" else "Not selected"
+                        },
+                        text = { Text("${modeLabel}${if (responseModeLabel == modeLabel) " · selected" else ""}") },
+                        onClick = {
+                            dismissMenu()
+                            onSelectRoutingMode(modeKey)
+                        }
+                    )
+                }
+            }
+            if (showTextSizeOptions) {
                 DropdownMenuItem(
-                    text = { Text("Response mode · $currentModeLabel") },
-                    trailingIcon = { Icon(if (showRoutingOptions) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = if (showRoutingOptions) "Collapse response modes" else "Show response modes") },
-                    onClick = {
-                        showRoutingOptions = !showRoutingOptions
-                        showTextSizeOptions = false
-                    }
+                    text = { Text("    Smaller text") },
+                    enabled = responseTextScale > 0.8f,
+                    onClick = { dismissMenu(); onSetResponseTextScale(com.aetherai.app.data.ChatScreenPolicy.scaleResponseText(responseTextScale, 1f / 1.12f)) }
                 )
-                if (showRoutingOptions) {
-                    listOf(
-                        "auto" to "Smart",
-                        "free_only" to "Free Only",
-                        "speed" to "Fastest",
-                        "reasoning" to "Reasoning"
-                    ).forEach { (modeKey, modeLabel) ->
-                        DropdownMenuItem(
-                            text = { Text("    $modeLabel") },
-                            trailingIcon = {
-                                if (routingMode == modeKey) Icon(Icons.Default.Check, contentDescription = "Selected")
-                            },
-                            onClick = {
-                                menu = false
-                                showRoutingOptions = false
-                                onSelectRoutingMode(modeKey)
-                            }
-                        )
-                    }
-                }
                 DropdownMenuItem(
-                    text = { Text("Response text · ${(responseTextScale * 100).toInt()}%") },
-                    trailingIcon = { Icon(if (showTextSizeOptions) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = if (showTextSizeOptions) "Collapse text size controls" else "Show text size controls") },
-                    onClick = {
-                        showTextSizeOptions = !showTextSizeOptions
-                        showRoutingOptions = false
-                    }
+                    text = { Text("    Larger text") },
+                    enabled = responseTextScale < 2.4f,
+                    onClick = { dismissMenu(); onSetResponseTextScale(com.aetherai.app.data.ChatScreenPolicy.scaleResponseText(responseTextScale, 1.12f)) }
                 )
-                if (showTextSizeOptions) {
-                    DropdownMenuItem(
-                        text = { Text("    Smaller text") },
-                        onClick = { closeMenu(); onSetResponseTextScale(responseTextScale / 1.12f) }
-                    )
-                    DropdownMenuItem(
-                        text = { Text("    Larger text") },
-                        onClick = { closeMenu(); onSetResponseTextScale(responseTextScale * 1.12f) }
-                    )
-                    DropdownMenuItem(
-                        text = { Text("    Reset to 100%") },
-                        enabled = responseTextScale != 1f,
-                        onClick = { closeMenu(); onSetResponseTextScale(1f) }
-                    )
-                }
-                if (hasMessages) {
-                    DropdownMenuItem(text = { Text("Copy conversation + source trace") }, leadingIcon = { Icon(Icons.Default.ContentCopy, null) }, onClick = { closeMenu(); onCopyChat() })
-                    DropdownMenuItem(text = { Text("Export conversation") }, leadingIcon = { Icon(Icons.Default.FileDownload, null) }, onClick = { closeMenu(); onExport() })
-                }
-                HorizontalDivider()
-                DropdownMenuItem(text = { Text("Settings & models") }, leadingIcon = { Icon(Icons.Default.Tune, null) }, onClick = { closeMenu(); onSettings() })
-                DropdownMenuItem(text = { Text("Grant temporary guest access") }, leadingIcon = { Icon(Icons.Default.PersonAdd, null) }, onClick = { closeMenu(); onGrantGuest() })
-                DropdownMenuItem(text = { Text("Lock NOUS") }, leadingIcon = { Icon(Icons.Default.Lock, null) }, onClick = { closeMenu(); onLock() })
+                DropdownMenuItem(
+                    text = { Text("    Reset to 100%") },
+                    enabled = responseTextScale != 1f,
+                    onClick = { dismissMenu(); onSetResponseTextScale(1f) }
+                )
             }
+            DropdownMenuItem(text = { Text(if (isExpanded) "Exit full screen" else "Full-screen chat") }, leadingIcon = { Icon(Icons.Default.Fullscreen, null) }, onClick = { dismissMenu(); onToggleExpand() })
+            if (hasMessages) {
+                DropdownMenuItem(text = { Text("Copy conversation") }, leadingIcon = { Icon(Icons.Default.ContentCopy, null) }, onClick = { dismissMenu(); onCopyChat() })
+                DropdownMenuItem(text = { Text("Export conversation") }, leadingIcon = { Icon(Icons.Default.FileDownload, null) }, onClick = { dismissMenu(); onExport() })
+            }
+            HorizontalDivider()
+            DropdownMenuItem(text = { Text("Settings & models") }, leadingIcon = { Icon(Icons.Default.Tune, null) }, onClick = { dismissMenu(); onSettings() })
+            DropdownMenuItem(text = { Text("Grant temporary guest access") }, leadingIcon = { Icon(Icons.Default.PersonAdd, null) }, onClick = { dismissMenu(); onGrantGuest() })
+            DropdownMenuItem(text = { Text("Lock NOUS") }, leadingIcon = { Icon(Icons.Default.Lock, null) }, onClick = { dismissMenu(); onLock() })
+        }
         }
         Box(
             Modifier
@@ -11937,10 +12069,39 @@ private fun MessageBubble(
                         if (message.fromUser) {
                             val fs = LocalNousUi.current.fontScale; Text(message.text, color = LocalNousUi.current.textBody, fontSize = (15f * fs).sp, lineHeight = (22f * fs).sp)
                         } else {
-                            Box(Modifier.fillMaxWidth()) {
+                            var messagePinchScale by rememberSaveable(message.id) { mutableStateOf(1f) }
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .pointerInput(message.id) {
+                                        awaitEachGesture {
+                                            awaitFirstDown(requireUnconsumed = false)
+                                            do {
+                                                val event = awaitPointerEvent()
+                                                val pointers = event.changes.filter { it.pressed }.take(2)
+                                                if (pointers.size == 2) {
+                                                    val oldX = pointers[0].previousPosition.x - pointers[1].previousPosition.x
+                                                    val oldY = pointers[0].previousPosition.y - pointers[1].previousPosition.y
+                                                    val newX = pointers[0].position.x - pointers[1].position.x
+                                                    val newY = pointers[0].position.y - pointers[1].position.y
+                                                    val oldDistance = kotlin.math.sqrt(oldX * oldX + oldY * oldY)
+                                                    val newDistance = kotlin.math.sqrt(newX * newX + newY * newY)
+                                                    val zoom = if (oldDistance > 0f) newDistance / oldDistance else 1f
+                                                    if (zoom.isFinite() && zoom > 0f && zoom != 1f) {
+                                                        messagePinchScale = com.aetherai.app.data.ChatScreenPolicy.scaleResponseText(messagePinchScale, zoom)
+                                                    }
+                                                    event.changes.forEach { it.consume() }
+                                                }
+                                            } while (event.changes.any { it.pressed })
+                                        }
+                                    }
+                                    .pointerInput(message.id) {
+                                        detectTapGestures(onDoubleTap = { messagePinchScale = 1f })
+                                    }
+                            ) {
                                 RichMessageText(
                                     text = message.text,
-                                    textScale = textScale,
+                                    textScale = textScale * messagePinchScale,
                                     onCopyCode = onCopyCode,
                                     onUseCode = onUseCode,
                                     onPreviewCode = onPreviewCode,
@@ -11996,13 +12157,14 @@ private fun Composer(
     focusRequester: FocusRequester = remember { FocusRequester() },
     compactMode: Boolean = false,
     allowAttachments: Boolean = true,
-    allowTools: Boolean = true
+    allowTools: Boolean = true,
+    modifier: Modifier = Modifier
 ) {
     var actionMenuExpanded by remember { mutableStateOf(false) }
     val ui = LocalNousUi.current
     Surface(
         color = ui.panelColor.copy(alpha = 0.97f),
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(if (compactMode) 22.dp else 28.dp),
         shadowElevation = 8.dp,
         border = BorderStroke(
             1.dp,
@@ -12014,7 +12176,7 @@ private fun Composer(
                 )
             )
         ),
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = if (compactMode) 12.dp else 20.dp, vertical = if (compactMode) 7.dp else 10.dp)
     ) {
@@ -12192,7 +12354,6 @@ private fun Composer(
         }
     }
 }
-
 
 internal fun shouldShowComposerSendAction(hasText: Boolean, hasAttachments: Boolean): Boolean =
     hasText || hasAttachments

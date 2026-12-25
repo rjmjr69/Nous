@@ -73,6 +73,7 @@ class SignalLoomWorkCenterResponsiveConfigurationTest {
                             onOpenModels = {},
                             onOpenApprovals = {},
                             onOpenNotes = {},
+                            onOpenAgents = {},
                             modifier = Modifier.fillMaxSize()
                         )
                     }
@@ -126,6 +127,7 @@ class SignalLoomWorkCenterResponsiveConfigurationTest {
                             onOpenModels = {},
                             onOpenApprovals = {},
                             onOpenNotes = {},
+                            onOpenAgents = {},
                             modifier = Modifier.fillMaxSize()
                         )
                     }
@@ -179,6 +181,7 @@ class SignalLoomWorkCenterResponsiveConfigurationTest {
                         onOpenModels = {},
                         onOpenApprovals = {},
                         onOpenNotes = {},
+                            onOpenAgents = {},
                         modifier = Modifier.fillMaxSize()
                     )
                 }
@@ -210,6 +213,7 @@ class SignalLoomWorkCenterResponsiveConfigurationTest {
                         onOpenModels = {},
                         onOpenApprovals = {},
                         onOpenNotes = {},
+                            onOpenAgents = {},
                         modifier = Modifier.fillMaxSize()
                     )
                 }

@@ -19,6 +19,7 @@ data class VaultRestoreUiSnapshot(
     val tipsEnabled: Boolean,
     val webSearch: Boolean,
     val freeOnlyMode: Boolean,
+    val routingMode: String,
     val automaticFallback: Boolean,
     val allowPaidApi: Boolean,
     val fallbackOrder: List<String>,
