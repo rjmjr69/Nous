@@ -28,6 +28,8 @@ class A2aDelegationCoordinator(
     ): A2aDelegationReceipt {
         requireOwnerApproval(profile, dataEgressApproved)
         A2aTaskProtocolPolicy.validateMessage(explicitTaskText)
+        // Fail closed before network egress if the encrypted identity denylist is unreadable.
+        withContext(Dispatchers.IO) { journal.ensureQuarantineStoreReadable() }
 
         // Persist intent before the network call. The raw task text is deliberately omitted.
         // Capture the committed checkpoint inside NonCancellable so cancellation at the
@@ -140,6 +142,8 @@ class A2aDelegationCoordinator(
     ): A2aRemoteTaskJournalEntry {
         A2aTaskProtocolPolicy.requireValidTaskId(remoteTaskId)
         val origin = endpointOrigin(profile.selectedInterface.url)
+        // Check the persistent denylist before contacting the provider.
+        journal.requireIdentityNotQuarantined(remoteTaskId, profile.cardSha256, origin)
         val matches = journal.list().filter {
             it.remoteTaskId == remoteTaskId &&
                 it.cardFingerprint == profile.cardSha256 &&
