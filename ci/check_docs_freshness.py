@@ -82,6 +82,7 @@ def violations(
     live_pr: dict[str, Any] | None = None,
     live_main_sha: str | None = None,
     require_live_main_match: bool = False,
+    skip_candidate_head_match: bool = False,
 ) -> list[str]:
     """Return stale, future-dated, missing, or inconsistent active checkpoint errors."""
     today = today or datetime.now(timezone.utc).date()
@@ -194,7 +195,7 @@ def violations(
             errors.append(f"GitHub PR #{candidate.get('pr')}: candidate is neither open nor confirmed merged")
         if live_head.get("ref") != candidate.get("branch"):
             errors.append(f"GitHub PR #{candidate.get('pr')}: live head branch disagrees with agent-state")
-        if live_head.get("sha") != candidate.get("head_sha"):
+        if not skip_candidate_head_match and live_head.get("sha") != candidate.get("head_sha"):
             errors.append(f"GitHub PR #{candidate.get('pr')}: live head SHA disagrees with agent-state")
         if live_base.get("ref") != candidate.get("base"):
             errors.append(f"GitHub PR #{candidate.get('pr')}: live base branch disagrees with agent-state")
@@ -217,6 +218,7 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--max-age-days must be non-negative")
 
     live_pr = None
+    skip_candidate_head_match = False
     if os.environ.get("GITHUB_ACTIONS") == "true":
         repository = os.environ.get("GITHUB_REPOSITORY", "")
         token = os.environ.get("GITHUB_TOKEN", "")
@@ -228,6 +230,13 @@ def main(argv: list[str] | None = None) -> int:
                 raise ValueError("GITHUB_REPOSITORY, GITHUB_TOKEN and active candidate PR number are required")
             live_pr = fetch_live_pull_request(repository, number, token)
             live_main_sha = fetch_live_main_sha(repository, token)
+            event_number = None
+            event_path = os.environ.get("GITHUB_EVENT_PATH")
+            if os.environ.get("GITHUB_EVENT_NAME") == "pull_request" and event_path:
+                event_payload = json.loads(Path(event_path).read_text(encoding="utf-8"))
+                event_pull = event_payload.get("pull_request", {})
+                event_number = event_pull.get("number") if isinstance(event_pull, dict) else None
+            skip_candidate_head_match = event_number == number or live_pr.get("merged") is True
         except (OSError, json.JSONDecodeError, ValueError, urllib.error.URLError, TimeoutError) as exc:
             print(f"docs freshness: unable to verify live GitHub PR/main state ({exc})", file=sys.stderr)
             return 1
@@ -239,6 +248,7 @@ def main(argv: list[str] | None = None) -> int:
         live_pr=live_pr,
         live_main_sha=locals().get("live_main_sha"),
         require_live_main_match=os.environ.get("GITHUB_EVENT_NAME") == "pull_request",
+        skip_candidate_head_match=skip_candidate_head_match,
     )
     if errors:
         for error in errors:
