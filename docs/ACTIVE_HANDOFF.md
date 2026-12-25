@@ -1,3 +1,29 @@
+# Live checkpoint — 2026-12-25T19:55:46Z
+
+**Main:** `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`. **Last integrated application:** Build378 / `1.10.324` / versionCode `378`. Preserve the working Build380 installation and Build381 recovery history.
+
+## Build380 integration parent — PR #210
+- Exact head `195ff3498b1b65ba4c30dc93c7daba90e6c57231`; synchronized with main, 677 ahead / 0 behind.
+- Docs Hygiene `51838113671`, Agent Continuity `51838113757`, Release validation `51838113775`, and process-death/no-replay `51838113781` passed on this exact head. Android Full/Lite `51838113810` remains in progress.
+- Process-death artifact `17868799316` (`NOUS-Build380-process-death-host-test`) downloaded and verified: ZIP 619 bytes, SHA-256 `b4a71bb1c4d86242918b567dd2a1d3f70673b18cf32aa278d61fab132f053054`. Its host log confirms a fresh process was started, the consequential handler and review counts remained 1, and the replay attempt was rejected (`status=UNAVAILABLE`, `replay=true`).
+- No independent approval or Galaxy S23 acceptance yet. Android Full/Lite is the remaining #210 CI gate before review/merge readiness.
+
+## Other active streams
+- #283 / FreeAI: head `e8218b77dc980782f126098adcf6428d6116b8bc`, 543 ahead / 7 behind #210. Owner confirms FreeAI is actively executing the authorized UI audit/fix. Preserve its files/base; sync after its child branch/PR is published.
+- #311: head `717fc7a06dd71e6852cdf1021b20d979b9264f3d`, 17 ahead / 0 behind; Docs, Continuity and Recovery Snapshot passed; Android `51838454064` still running.
+- #329: head `75afcab73f2195aa31fce2c7fd6e12d2a7408dd4`, 16 ahead / 0 behind #311; Docs `51839070588` and manager-test Recovery Snapshot `51839070724` passed.
+- #337: head before this ledger update `9b5882d687f8e61563b4826e70847a737f50783d`; Docs `51839383817` and Continuity `51839383897` passed; Android `51839383829` remains in progress. This checkpoint update requires new exact-head Docs/Continuity validation.
+- #320 remains 11 ahead / 14 behind current #210 with overlap in ACTIVE_HANDOFF and agent-state; #326 remains 69 ahead / 1 behind main and shares ACTIVE_HANDOFF/ROADMAP/agent-state with #337. Reconcile only in the documented sequence.
+
+## Next exact actions
+1. Finish #210 Android Full/Lite run `51838113810`; inspect reports/artifacts and record exact provenance.
+2. Finish #311 Android run `51838454064`; #329 manager tests and Docs are already passed, but independent review/approval remains.
+3. Preserve FreeAI's UI ownership; after its child handoff, sync #283 with current #210 and rerun its four gates.
+4. Finish #337 Android/Docs/Continuity on the latest checkpoint head and obtain independent review/approval.
+5. No merge until all applicable exact-head gates and required review pass; device acceptance remains separate.
+
+---
+
 # Live checkpoint — 2026-12-25T19:52:44Z
 
 **Main:** `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`. **Last integrated app:** Build378 / `1.10.324` / versionCode `378`. Preserve the working Build380 installation and Build381 recovery history.
