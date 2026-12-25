@@ -35,5 +35,11 @@ jobs:
       - name: Test the hygiene checker
         run: python3 ci/test_check_docs_hygiene.py
 
+      - name: Test the freshness checker
+        run: python3 ci/test_check_docs_freshness.py
+
+      - name: Check active checkpoint freshness and agreement
+        run: python3 ci/check_docs_freshness.py --docs docs --max-age-days 3
+
       - name: Check docs tree
         run: python3 ci/check_docs_hygiene.py docs
