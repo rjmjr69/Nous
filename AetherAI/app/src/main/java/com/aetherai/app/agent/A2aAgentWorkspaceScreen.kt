@@ -429,6 +429,16 @@ fun A2aAgentWorkspaceScreen(
                                     var reviewedAmbiguousGroup by remember(entry.localId, ambiguousGroupLocalIds) { mutableStateOf(false) }
                                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                         Text(
+                                            "Paired agent: ${entry.endpointOrigin}",
+                                            color = colors.onSurfaceVariant,
+                                            style = MaterialTheme.typography.bodySmall
+                                        )
+                                        Text(
+                                            "Card fingerprint: ${entry.cardFingerprint.take(12)}…",
+                                            color = colors.onSurfaceVariant,
+                                            style = MaterialTheme.typography.bodySmall
+                                        )
+                                        Text(
                                             "After checking this duplicate ID with the agent provider, you may remove the reviewed group from visible NOUS history. NOUS retains an encrypted quarantine for this remote identity and continues to block status and cancellation. This does not cancel or verify remote work.",
                                             color = colors.error,
                                             style = MaterialTheme.typography.bodySmall
