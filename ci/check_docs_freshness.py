@@ -45,8 +45,7 @@ def _line_of(path: Path, token: str) -> int:
     return 1
 
 
-def fetch_live_pull_request(repository: str, number: int, token: str) -> dict[str, Any]:
-    url = f"https://api.github.com/repos/{repository}/pulls/{number}"
+def _github_json(url: str, token: str) -> dict[str, Any]:
     request = urllib.request.Request(
         url,
         headers={
@@ -58,8 +57,21 @@ def fetch_live_pull_request(repository: str, number: int, token: str) -> dict[st
     with urllib.request.urlopen(request, timeout=15) as response:
         payload = json.loads(response.read().decode("utf-8"))
     if not isinstance(payload, dict):
-        raise ValueError("GitHub returned a non-object pull request response")
+        raise ValueError("GitHub returned a non-object API response")
     return payload
+
+
+def fetch_live_pull_request(repository: str, number: int, token: str) -> dict[str, Any]:
+    return _github_json(f"https://api.github.com/repos/{repository}/pulls/{number}", token)
+
+
+def fetch_live_main_sha(repository: str, token: str) -> str:
+    payload = _github_json(f"https://api.github.com/repos/{repository}/git/ref/heads/main", token)
+    target = payload.get("object") if isinstance(payload.get("object"), dict) else {}
+    sha = target.get("sha")
+    if not isinstance(sha, str) or len(sha) != 40:
+        raise ValueError("GitHub returned an invalid main branch SHA")
+    return sha
 
 
 def violations(
@@ -68,7 +80,8 @@ def violations(
     today: date | None = None,
     max_age_days: int = 3,
     live_pr: dict[str, Any] | None = None,
-    require_live_base_match: bool = False,
+    live_main_sha: str | None = None,
+    require_live_main_match: bool = False,
 ) -> list[str]:
     """Return stale, future-dated, missing, or inconsistent active checkpoint errors."""
     today = today or datetime.now(timezone.utc).date()
@@ -181,10 +194,11 @@ def violations(
             errors.append(f"GitHub PR #{candidate.get('pr')}: live head SHA disagrees with agent-state")
         if live_base.get("ref") != candidate.get("base"):
             errors.append(f"GitHub PR #{candidate.get('pr')}: live base branch disagrees with agent-state")
-        if require_live_base_match and live_base.get("sha") != candidate.get("base_sha"):
-            errors.append(f"GitHub PR #{candidate.get('pr')}: live base SHA disagrees with agent-state")
-        if require_live_base_match and live_base.get("sha") != main.get("latest_observed_main_sha"):
-            errors.append(f"GitHub PR #{candidate.get('pr')}: live base SHA disagrees with latest observed main SHA")
+    if require_live_main_match and live_main_sha != main.get("latest_observed_main_sha"):
+        errors.append(
+            "GitHub main branch SHA disagrees with agent-state "
+            f"({live_main_sha or 'unavailable'} != {main.get('latest_observed_main_sha')})"
+        )
 
     return errors
 
@@ -209,8 +223,9 @@ def main(argv: list[str] | None = None) -> int:
             if not repository or not token or type(number) is not int:
                 raise ValueError("GITHUB_REPOSITORY, GITHUB_TOKEN and active candidate PR number are required")
             live_pr = fetch_live_pull_request(repository, number, token)
+            live_main_sha = fetch_live_main_sha(repository, token)
         except (OSError, json.JSONDecodeError, ValueError, urllib.error.URLError, TimeoutError) as exc:
-            print(f"docs freshness: unable to verify live GitHub PR state ({exc})", file=sys.stderr)
+            print(f"docs freshness: unable to verify live GitHub PR/main state ({exc})", file=sys.stderr)
             return 1
 
     errors = violations(
@@ -218,7 +233,8 @@ def main(argv: list[str] | None = None) -> int:
         today=args.today,
         max_age_days=args.max_age_days,
         live_pr=live_pr,
-        require_live_base_match=os.environ.get("GITHUB_EVENT_NAME") == "pull_request",
+        live_main_sha=locals().get("live_main_sha"),
+        require_live_main_match=os.environ.get("GITHUB_EVENT_NAME") == "pull_request",
     )
     if errors:
         for error in errors:
