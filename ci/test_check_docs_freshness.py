@@ -25,7 +25,7 @@ class DocsFreshnessTest(unittest.TestCase):
               version_code: int = 378) -> Path:
         docs = root / "docs"
         docs.mkdir()
-        facts = f"Main {MAIN_SHA}; PR #210 head {roadmap_pr_sha}; Build378; versionName `1.10.324`;\n"
+        facts = f"Main {MAIN_SHA}; PR #210 head {roadmap_pr_sha}; Build378; versionName 1.10.324.\n"
         (docs / "ACTIVE_HANDOFF.md").write_text(f"# Live checkpoint — {handoff} current status\n{facts}")
         (docs / "ROADMAP.md").write_text(f"# Live integration update — {roadmap} current status\n{facts}")
         state = {
@@ -301,6 +301,24 @@ class DocsFreshnessTest(unittest.TestCase):
             state_path.write_text(json.dumps(state))
             errors = violations(docs, today=date(2026, 12, 24), max_age_days=3)
             self.assertTrue(any("latest_integrated_app_build disagrees" in error for error in errors), errors)
+
+    def test_build_label_requires_token_boundary(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._tree(Path(temp))
+            for name in ("ACTIVE_HANDOFF.md", "ROADMAP.md"):
+                path = docs / name
+                path.write_text(path.read_text(encoding="utf-8").replace("Build378", "Build3780"), encoding="utf-8")
+            errors = violations(docs, today=date(2026, 12, 24), max_age_days=3)
+            self.assertTrue(any("integrated build (Build378)" in error for error in errors), errors)
+
+    def test_version_name_requires_complete_numeric_token(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._tree(Path(temp))
+            for name in ("ACTIVE_HANDOFF.md", "ROADMAP.md"):
+                path = docs / name
+                path.write_text(path.read_text(encoding="utf-8").replace("versionName 1.10.324.", "versionName 1.10.324.5"), encoding="utf-8")
+            errors = violations(docs, today=date(2026, 12, 24), max_age_days=3)
+            self.assertTrue(any("version name (1.10.324)" in error for error in errors), errors)
 
     def test_active_pr_number_requires_token_boundary(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
