@@ -1,3 +1,16 @@
+# Live checkpoint — 2026-12-25T04:37:45Z (UTC)
+
+- Main: `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`. Last verified mainline app remains Build378 / 1.10.324 / versionCode 378. Build380 remains the owner's protected working installation; no replacement install or release is claimed.
+- PR #210 integration parent: `4e17202dbfab768254c6d57c94d9acc65339fca2`, 672 ahead / 1 behind main. Exact-head Android Full/Lite, process-death/no-replay, Docs Hygiene, Agent Continuity and release validation passed (51702095219, 51702095335, 51702095246, 51702095270, 51702095225). Fresh independent approval and Galaxy S23 acceptance remain outstanding.
+- PR #283 Connected Agents/Jarvis: `875d8046f440fb1d3ba4dc346060142642faf4fd`; Full/Lite, process-death, Docs and Continuity passed (51694830044, 51694830040, 51694830125, 51694830071). Three review findings are delegated to child PR #339.
+- PR #339 child branch current head: `c7370fb0d400d2212a6416e149ab97629a395120`, 45 ahead / 0 behind #283. Commits `01b26f5801b4f1700ca41d75299508ad2cdc4f0e` and `f6077dc4f30cdae9fe723c52ec1ead6a518cef19` persist ambiguous rows before tombstones, verify tombstone writes, preflight quarantine readability before submit egress, and reject quarantined identities before refresh/cancel network calls. Commit `997e2666426187194e9066197f226a3a0d644d14` retains one hidden `IDENTITY_AMBIGUOUS` sentinel row in the legacy journal after owner cleanup; the current app hides it with an encrypted hidden-identity set, while the previous app version still sees the ambiguous sentinel and cannot treat the identity as a safe singleton. Regression test `reviewedCleanupRetainsLegacyAmbiguousSentinelForRollbackSafety` verifies the legacy row remains.
+- Compose test selectors were corrected in `037a8c4194c467de88b54fcba127636b4e07950c`; quarantine preflight/corruption tests and rollback-sentinel tests are committed.
+- Validation caveat: runs 51725389794 (Docs success), 51725389783 (Continuity success), 51725389790 (process-death cancelled), and 51725389792 (Android still running at last check) ran on older head `037a8c4194c467de88b54fcba127636b4e07950c`. They do not validate the later source changes. No exact-head workflow run was returned for current head `c7370fb0d400d2212a6416e149ab97629a395120`.
+- Next: run Full/Lite, process-death/no-replay, Docs and Continuity on current #339 head; obtain fresh independent review to confirm rollback sentinel semantics and other A2A fixes; then merge #339 into #283, rerun #283 gates, synchronize #283 with #210, and rerun parent gates. No merge to main before independent approval and owner Galaxy S23 acceptance.
+- PR #337 documentation freshness gate branch is 65 ahead / 0 behind main; its recorded Docs Hygiene, Continuity and Android Full/Lite checks passed. No independent approval is recorded.
+
+---
+
 # Live checkpoint — 2026-12-25T04:36:37Z (UTC)
 
 - Main: `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`. Last verified mainline app remains Build378 / 1.10.324 / versionCode 378. Build380 remains the owner's protected working installation; no replacement install or release is claimed.
