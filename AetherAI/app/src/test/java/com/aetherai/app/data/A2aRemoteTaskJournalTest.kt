@@ -238,7 +238,7 @@ class A2aRemoteTaskJournalTest {
     @Test
     fun ownerReviewedAmbiguousGroupCleanupRestoresCapacityForNewSubmissions() {
         val store = journal("a2a_journal_reviewed_ambiguous_capacity", gate())
-        repeat(278) { index ->
+        repeat(277) { index ->
             store.createSubmission(
                 index.toString().padStart(64, '0'),
                 "https://agent.example.com",
@@ -250,6 +250,8 @@ class A2aRemoteTaskJournalTest {
         store.recordRemoteTask(first.localId, "reused-id", null, A2aRemoteJournalState.WORKING, "Working")
         val second = store.createSubmission(fingerprint, "https://agent.example.com", "Second duplicate")
         store.recordRemoteTask(second.localId, "reused-id", null, A2aRemoteJournalState.WORKING, "Working")
+        val third = store.createSubmission(fingerprint, "https://agent.example.com", "Third duplicate")
+        store.recordRemoteTask(third.localId, "reused-id", null, A2aRemoteJournalState.WORKING, "Working")
 
         assertEquals(280, store.list().size)
         assertTrue(runCatching {
@@ -257,9 +259,9 @@ class A2aRemoteTaskJournalTest {
         }.isFailure)
 
         assertFalse(store.dismissAmbiguousTaskGroupAfterOwnerReview(first.localId, setOf(first.localId)))
-        assertTrue(store.dismissAmbiguousTaskGroupAfterOwnerReview(first.localId, setOf(first.localId, second.localId)))
+        assertTrue(store.dismissAmbiguousTaskGroupAfterOwnerReview(first.localId, setOf(first.localId, second.localId, third.localId)))
         val recovered = store.createSubmission("f".repeat(64), "https://other.example.com", "Capacity recovered")
-        assertEquals(279, store.list().size)
+        assertEquals(278, store.list().size)
         assertTrue(store.list().any { it.localId == recovered.localId })
     }
 
@@ -319,9 +321,11 @@ class A2aRemoteTaskJournalTest {
         val legacyRows = org.json.JSONArray(
             TestCipher().decrypt(prefs.getString("encrypted_a2a_remote_task_journal_v1", null)!!)
         )
-        assertEquals(1, legacyRows.length())
-        assertEquals("IDENTITY_AMBIGUOUS", legacyRows.getJSONObject(0).getString("state"))
-        assertEquals("reused-id", legacyRows.getJSONObject(0).getString("remoteTaskId"))
+        assertEquals(2, legacyRows.length())
+        assertTrue((0 until legacyRows.length()).all {
+            legacyRows.getJSONObject(it).getString("state") == "IDENTITY_AMBIGUOUS" &&
+                legacyRows.getJSONObject(it).getString("remoteTaskId") == "reused-id"
+        })
     }
 
     @Test
@@ -354,7 +358,7 @@ class A2aRemoteTaskJournalTest {
         val legacyRows = org.json.JSONArray(
             TestCipher().decrypt(prefs.getString("encrypted_a2a_remote_task_journal_v1", null)!!)
         )
-        assertEquals(48, legacyRows.length())
+        assertEquals(72, legacyRows.length())
     }
 
     @Test
