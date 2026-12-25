@@ -327,6 +327,47 @@ class A2aTaskClientTest {
     }
 
     @Test
+    fun coordinatorRejectsRemoteControlsForSingleRowRetainedByIdentityQuarantine() = runBlocking {
+        val profile = profile()
+        val store = pairingStore(profile, "a2a_tombstone_pairing")
+        val prefs = RuntimeEnvironment.getApplication()
+            .getSharedPreferences("a2a_tombstone_journal", Context.MODE_PRIVATE)
+        prefs.edit().clear().commit()
+        val cipher = object : AgentTaskCheckpointCipher {
+            override fun encrypt(plaintext: String): String =
+                Base64.getEncoder().encodeToString(plaintext.toByteArray(Charsets.UTF_8))
+            override fun decrypt(ciphertext: String): String =
+                Base64.getDecoder().decode(ciphertext).toString(Charsets.UTF_8)
+        }
+        val journal = A2aRemoteTaskJournal(prefs, cipher, gate)
+        val origin = "https://agent.example.com:${server.port}"
+        val first = journal.createSubmission(profile.cardSha256, origin, "First task")
+        journal.recordRemoteTask(first.localId, "reused-task-id", null, A2aRemoteJournalState.WORKING, "Working")
+        val second = journal.createSubmission(profile.cardSha256, origin, "Second task")
+        journal.recordRemoteTask(second.localId, "reused-task-id", null, A2aRemoteJournalState.WORKING, "Working")
+        assertTrue(journal.dismissAmbiguousTaskGroupAfterOwnerReview(
+            first.localId, setOf(first.localId, second.localId)
+        ))
+
+        val later = journal.createSubmission(profile.cardSha256, origin, "Later task")
+        val receipt = journal.recordRemoteTask(
+            later.localId, "reused-task-id", null, A2aRemoteJournalState.WORKING, "Working"
+        )
+        assertEquals(A2aRemoteJournalState.IDENTITY_AMBIGUOUS, receipt.state)
+
+        val coordinator = A2aDelegationCoordinator(
+            gate, store, journal, A2aTaskClient(gate, store, client)
+        )
+        assertTrue(runCatching {
+            coordinator.refresh(profile, "reused-task-id", dataEgressApproved = true)
+        }.isFailure)
+        assertTrue(runCatching {
+            coordinator.cancel(profile, "reused-task-id", dataEgressApproved = true)
+        }.isFailure)
+        assertEquals("An identity-quarantined task must never reach the remote agent.", 0, server.requestCount)
+    }
+
+    @Test
     fun secureClientRejectsPrivateIpLiteralBeforeAnyConnectionAttempt() {
         val secure = A2aTaskClient.secureClient()
         val request = Request.Builder()

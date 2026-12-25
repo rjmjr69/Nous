@@ -8,6 +8,7 @@ import com.aetherai.app.SecureKeyVault
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.URI
+import java.security.MessageDigest
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -60,9 +61,13 @@ class A2aRemoteTaskJournal(
 ) {
     companion object {
         private const val KEY = "encrypted_a2a_remote_task_journal_v1"
-        private const val MAX_ENTRIES = 24
-        private const val MAX_PLAINTEXT_BYTES = 96 * 1024
-        private const val MAX_ENCRYPTED_CHARS = 150_000
+        private const val QUARANTINE_KEY = "encrypted_a2a_quarantined_identity_keys_v1"
+        private const val HIDDEN_IDENTITY_KEY = "encrypted_a2a_hidden_identity_keys_v1"
+        private const val MAX_QUARANTINED_IDENTITIES = 128
+        // Keep room for 24 active tasks plus up to 256 rollback-safe hidden identity sentinels.
+        private const val MAX_ENTRIES = 280
+        private const val MAX_PLAINTEXT_BYTES = 192 * 1024
+        private const val MAX_ENCRYPTED_CHARS = 300_000
         private const val MAX_SUMMARY_CHARS = 240
         private const val MAX_TTL_MILLIS = 7L * 24L * 60L * 60L * 1000L
         // All instances sharing the app journal preferences serialize complete transactions.
@@ -138,21 +143,32 @@ class A2aRemoteTaskJournal(
                 it.cardFingerprint == previous.cardFingerprint &&
                 it.endpointOrigin == previous.endpointOrigin
         }.map { it.localId }.toSet()
-        if (duplicateIds.isNotEmpty()) {
-            // A provider must not cause two local rows to share one remote control identity.
-            // Keep both visible, but disable status/cancel until the owner reconciles out of band.
+        val identityKey = quarantineIdentityKey(remoteTaskId, previous.cardFingerprint, previous.endpointOrigin)
+        val quarantinedIdentities = readQuarantinedIdentityKeys()
+        val identityWasPreviouslyQuarantined = identityKey in quarantinedIdentities
+        if (duplicateIds.isNotEmpty() || identityWasPreviouslyQuarantined) {
+            // Keep a durable encrypted denylist independently of visible history. Clearing rows
+            // must never make a previously ambiguous remote control identity safe again.
             val ambiguousSummary = "The paired agent reused a task ID. NOUS disabled remote controls because the local task identity is ambiguous; review with the agent provider."
             val ambiguous = current.map { entry ->
-                if (entry.localId == localId || entry.localId in duplicateIds) entry.copy(
-                    remoteTaskId = remoteTaskId,
-                    contextId = safeContextId,
-                    state = A2aRemoteJournalState.IDENTITY_AMBIGUOUS,
-                    safeSummary = ambiguousSummary,
-                    updatedAtMillis = now,
-                    expiresAtMillis = now + MAX_TTL_MILLIS
-                ) else entry
+                if (entry.localId == localId || entry.localId in duplicateIds) {
+                    val quarantineTime = maxOf(now, entry.updatedAtMillis)
+                    entry.copy(
+                        remoteTaskId = remoteTaskId,
+                        contextId = safeContextId,
+                        state = A2aRemoteJournalState.IDENTITY_AMBIGUOUS,
+                        safeSummary = ambiguousSummary,
+                        updatedAtMillis = quarantineTime,
+                        expiresAtMillis = quarantineTime + MAX_TTL_MILLIS
+                    )
+                } else entry
             }
             check(write(ambiguous)) { "Could not persist the ambiguous remote task identity." }
+            if (duplicateIds.isNotEmpty()) {
+                check(writeQuarantinedIdentityKeys(quarantinedIdentities + identityKey)) {
+                    "Could not persist the encrypted remote identity quarantine."
+                }
+            }
             return ambiguous.first { it.localId == localId }
         }
         val updated = previous.copy(
@@ -211,19 +227,30 @@ class A2aRemoteTaskJournal(
                 it.cardFingerprint == previous.cardFingerprint &&
                 it.endpointOrigin == previous.endpointOrigin
         }.map { it.localId }.toSet()
-        if (duplicateIds.isNotEmpty()) {
+        val identityKey = quarantineIdentityKey(remoteTaskId, previous.cardFingerprint, previous.endpointOrigin)
+        val quarantinedIdentities = readQuarantinedIdentityKeys()
+        val identityWasPreviouslyQuarantined = identityKey in quarantinedIdentities
+        if (duplicateIds.isNotEmpty() || identityWasPreviouslyQuarantined) {
             val ambiguousSummary = "The paired agent reused a task ID. NOUS disabled remote controls because the local task identity is ambiguous; review with the agent provider."
             val ambiguous = current.map { entry ->
-                if (entry.localId == localId || entry.localId in duplicateIds) entry.copy(
-                    remoteTaskId = remoteTaskId,
-                    contextId = safeContextId,
-                    state = A2aRemoteJournalState.IDENTITY_AMBIGUOUS,
-                    safeSummary = ambiguousSummary,
-                    updatedAtMillis = now,
-                    expiresAtMillis = now + MAX_TTL_MILLIS
-                ) else entry
+                if (entry.localId == localId || entry.localId in duplicateIds) {
+                    val quarantineTime = maxOf(now, entry.updatedAtMillis)
+                    entry.copy(
+                        remoteTaskId = remoteTaskId,
+                        contextId = safeContextId,
+                        state = A2aRemoteJournalState.IDENTITY_AMBIGUOUS,
+                        safeSummary = ambiguousSummary,
+                        updatedAtMillis = quarantineTime,
+                        expiresAtMillis = quarantineTime + MAX_TTL_MILLIS
+                    )
+                } else entry
             }
             check(write(ambiguous)) { "Could not persist the ambiguous remote task identity." }
+            if (duplicateIds.isNotEmpty()) {
+                check(writeQuarantinedIdentityKeys(quarantinedIdentities + identityKey)) {
+                    "Could not persist the encrypted remote identity quarantine."
+                }
+            }
             return ambiguous.first { it.localId == localId }
         }
         val updated = previous.copy(
@@ -309,8 +336,13 @@ class A2aRemoteTaskJournal(
         fun list(): List<A2aRemoteTaskJournalEntry> {
         synchronized(PROCESS_LOCK) {
         requireOwner()
-        return readStored().filter { it.expiresAtMillis > clock() || it.state.requiresOwnerReviewOrControl() }
-            .sortedByDescending { it.updatedAtMillis }
+        val hiddenIdentities = readHiddenIdentityKeys()
+        return readStored().filter { entry ->
+            val hidden = entry.remoteTaskId?.let {
+                quarantineIdentityKey(it, entry.cardFingerprint, entry.endpointOrigin) in hiddenIdentities
+            } == true
+            !hidden && (entry.expiresAtMillis > clock() || entry.state.requiresOwnerReviewOrControl())
+        }.sortedByDescending { it.updatedAtMillis }
     
         }
     }
@@ -344,6 +376,128 @@ class A2aRemoteTaskJournal(
         return write(readStored().filterNot { it.localId == localId })
     
         }
+    }
+
+    /**
+     * Removes every local row in one owner-reviewed ambiguous identity group.
+     * This is local history cleanup only; it never contacts, cancels, or verifies remote work.
+     */
+    fun dismissAmbiguousTaskGroupAfterOwnerReview(
+        localId: String,
+        expectedGroupLocalIds: Set<String>
+    ): Boolean {
+        synchronized(PROCESS_LOCK) {
+            requireOwner()
+            require(localId.length in 1..64)
+            require(expectedGroupLocalIds.isNotEmpty() && expectedGroupLocalIds.size <= MAX_ENTRIES)
+            val current = readStored()
+            val selected = current.firstOrNull { it.localId == localId } ?: return false
+            require(
+                selected.state == A2aRemoteJournalState.IDENTITY_AMBIGUOUS &&
+                    !selected.remoteTaskId.isNullOrBlank()
+            ) { "Only an ambiguous remote task identity can be removed through group review." }
+            val groupIds = current.filter {
+                it.state == A2aRemoteJournalState.IDENTITY_AMBIGUOUS &&
+                    it.remoteTaskId == selected.remoteTaskId &&
+                    it.cardFingerprint == selected.cardFingerprint &&
+                    it.endpointOrigin == selected.endpointOrigin
+            }.map { it.localId }.toSet()
+            // The acknowledgement is valid only for the exact membership shown to the owner.
+            if (groupIds != expectedGroupLocalIds || localId !in groupIds) return false
+            // A completed cleanup is not repeatable, but a tombstone without a hidden marker
+            // means the previous attempt stopped partway through and must be safely completed.
+            val identityKey = quarantineIdentityKey(
+                selected.remoteTaskId,
+                selected.cardFingerprint,
+                selected.endpointOrigin
+            )
+            val hiddenIdentityKeys = readHiddenIdentityKeys()
+            if (identityKey in hiddenIdentityKeys) return false
+
+            // Persist the fail-closed identity tombstone before changing visible history.
+            if (!writeQuarantinedIdentityKeys(readQuarantinedIdentityKeys() + identityKey)) return false
+
+            // Keep two IDENTITY_AMBIGUOUS sentinel rows in the legacy journal. The previous
+            // coordinator blocks a task only when more than one matching row exists; a single
+            // sentinel would become actionable after rollback. The current app hides both rows
+            // using the separately encrypted hidden set.
+            val secondSentinelId = groupIds.first { it != selected.localId }
+            val sentinelLocalIds = setOf(selected.localId, secondSentinelId)
+            check(sentinelLocalIds.size == 2) { "An ambiguous identity requires two legacy sentinel rows." }
+            val rollbackSafeRows = current.filter { it.localId !in groupIds || it.localId in sentinelLocalIds }
+            if (!write(rollbackSafeRows)) return false
+            return writeHiddenIdentityKeys(hiddenIdentityKeys + identityKey)
+        }
+    }
+
+    /** Verifies encrypted quarantine storage before any network request can depend on it. */
+    fun ensureQuarantineStoreReadable() {
+        synchronized(PROCESS_LOCK) {
+            requireOwner()
+            readQuarantinedIdentityKeys()
+        }
+    }
+
+    /** Rejects remote status/cancel for an identity that remains quarantined after local cleanup. */
+    fun requireIdentityNotQuarantined(
+        remoteTaskId: String,
+        cardFingerprint: String,
+        endpointOrigin: String
+    ) {
+        synchronized(PROCESS_LOCK) {
+            requireOwner()
+            val identityKey = quarantineIdentityKey(remoteTaskId, cardFingerprint, endpointOrigin)
+            check(identityKey !in readQuarantinedIdentityKeys()) {
+                "This remote task identity remains quarantined; NOUS will not contact the agent."
+            }
+        }
+    }
+
+    private fun readHiddenIdentityKeys(): Set<String> {
+        val encrypted = preferences.getString(HIDDEN_IDENTITY_KEY, null).orEmpty()
+        if (encrypted.isBlank()) return emptySet()
+        require(encrypted.length <= MAX_ENCRYPTED_CHARS) { "Hidden remote identity set exceeds its encrypted size limit." }
+        val plaintext = cipher.decrypt(encrypted)
+        val array = JSONArray(plaintext)
+        require(array.length() <= MAX_QUARANTINED_IDENTITIES)
+        return (0 until array.length()).map { index ->
+            array.getString(index).also { require(it.matches(Regex("[a-f0-9]{64}"))) }
+        }.toSet()
+    }
+
+    private fun writeHiddenIdentityKeys(keys: Set<String>): Boolean {
+        if (keys.size > MAX_QUARANTINED_IDENTITIES) return false
+        if (keys.any { !it.matches(Regex("[a-f0-9]{64}")) }) return false
+        val encrypted = cipher.encrypt(JSONArray(keys.sorted()).toString())
+        if (encrypted.length > MAX_ENCRYPTED_CHARS) return false
+        if (!preferences.edit().putString(HIDDEN_IDENTITY_KEY, encrypted).commit()) return false
+        return runCatching { readHiddenIdentityKeys() == keys }.getOrDefault(false)
+    }
+
+    private fun quarantineIdentityKey(remoteTaskId: String, cardFingerprint: String, endpointOrigin: String): String {
+        val input = "$cardFingerprint\n$endpointOrigin\n$remoteTaskId".toByteArray(Charsets.UTF_8)
+        return MessageDigest.getInstance("SHA-256").digest(input).joinToString("") { "%02x".format(it) }
+    }
+
+    private fun readQuarantinedIdentityKeys(): Set<String> {
+        val encrypted = preferences.getString(QUARANTINE_KEY, null).orEmpty()
+        if (encrypted.isBlank()) return emptySet()
+        require(encrypted.length <= MAX_ENCRYPTED_CHARS) { "Remote identity quarantine exceeds its encrypted size limit." }
+        val plaintext = cipher.decrypt(encrypted)
+        val array = JSONArray(plaintext)
+        require(array.length() <= MAX_QUARANTINED_IDENTITIES)
+        return (0 until array.length()).map { index ->
+            array.getString(index).also { require(it.matches(Regex("[a-f0-9]{64}"))) }
+        }.toSet()
+    }
+
+    private fun writeQuarantinedIdentityKeys(keys: Set<String>): Boolean {
+        if (keys.size > MAX_QUARANTINED_IDENTITIES) return false
+        if (keys.any { !it.matches(Regex("[a-f0-9]{64}")) }) return false
+        val encrypted = cipher.encrypt(JSONArray(keys.sorted()).toString())
+        if (encrypted.length > MAX_ENCRYPTED_CHARS) return false
+        if (!preferences.edit().putString(QUARANTINE_KEY, encrypted).commit()) return false
+        return runCatching { readQuarantinedIdentityKeys() == keys }.getOrDefault(false)
     }
 
     private fun requireOwner() {

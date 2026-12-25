@@ -223,4 +223,71 @@ class A2aAgentWorkspaceScreenTest {
         composeRule.onNodeWithText("No remote tasks have been recorded.").assertIsDisplayed()
     }
 
+    @Test
+    fun ambiguousIdentityGroupRequiresOwnerReviewAndRemovesAllMatchingLocalRows() {
+        val dismissedId = AtomicReference<String?>(null)
+        val dismissedGroupIds = AtomicReference<Set<String>?>(null)
+        val now = 1_800_000_000_000L
+        val first = A2aRemoteTaskJournalEntry(
+            localId = "ambiguous-1",
+            remoteTaskId = "reused-task-id",
+            cardFingerprint = "a".repeat(64),
+            endpointOrigin = "https://agent.example.com",
+            contextId = null,
+            state = com.aetherai.app.data.A2aRemoteJournalState.IDENTITY_AMBIGUOUS,
+            safeSummary = "The paired agent reused a task ID.",
+            createdAtMillis = now,
+            updatedAtMillis = now,
+            expiresAtMillis = now + 7L * 24L * 60L * 60L * 1000L
+        )
+        val second = first.copy(localId = "ambiguous-2")
+        composeRule.setContent {
+            MaterialTheme {
+                A2aAgentWorkspaceScreen(
+                    ownerUnlocked = true,
+                    guestMode = false,
+                    onDiscover = { error("Not called by ambiguous dismissal test") },
+                    onIsPaired = { false },
+                    onPair = { false },
+                    onRevoke = { true },
+                    onSubmit = { _, _, _ -> error("Not called by ambiguous dismissal test") },
+                    onRefresh = { _, _, _ -> error("Not called by ambiguous dismissal test") },
+                    onCancel = { _, _, _ -> error("Ambiguous tasks must never be remotely controlled") },
+                    onDismissUnknownOutcome = { false },
+                    onDismissAmbiguousGroup = { localId, groupIds ->
+                        dismissedId.set(localId)
+                        dismissedGroupIds.set(groupIds)
+                        true
+                    },
+                    onListTasks = { listOf(first, second) }
+                )
+            }
+        }
+
+        composeRule.waitUntil(5_000) {
+            composeRule.onAllNodesWithText("Remove reviewed ambiguous group locally")
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onAllNodesWithText("Remove reviewed ambiguous group locally")[0].assertIsNotEnabled()
+        assertEquals(null, dismissedId.get())
+
+        composeRule.onAllNodesWithText("Paired agent: https://agent.example.com")[0].performScrollTo().assertIsDisplayed()
+        composeRule.onAllNodesWithText("Card fingerprint: ${"a".repeat(12)}…")[0].performScrollTo().assertIsDisplayed()
+        val acknowledgement = composeRule.onNodeWithContentDescription("Acknowledge ambiguous remote task group ambiguous-1")
+        acknowledgement.performScrollTo()
+        acknowledgement.performClick()
+        composeRule.waitForIdle()
+        acknowledgement.assertIsOn()
+        composeRule.onAllNodesWithText("Remove reviewed ambiguous group locally")[0]
+            .assertIsEnabled()
+            .performScrollTo()
+            .performClick()
+        composeRule.waitUntil(5_000) { dismissedId.get() != null }
+        composeRule.runOnIdle {
+            assertEquals("ambiguous-1", dismissedId.get())
+            assertEquals(setOf("ambiguous-1", "ambiguous-2"), dismissedGroupIds.get())
+        }
+        composeRule.onNodeWithText("No remote tasks have been recorded.").assertIsDisplayed()
+    }
+
 }

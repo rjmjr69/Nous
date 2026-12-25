@@ -1,3 +1,93 @@
+# Live integration update — 2026-12-25T07:04:50Z
+
+Main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; Build378 / `1.10.324` / versionCode 378 remains the last verified integrated app. Build380 remains protected.
+
+PR #210 parent `4e17202dbfab768254c6d57c94d9acc65339fca2`: Android Full/Lite 51702095219, process-death 51702095335, Docs Hygiene 51702095246, Agent Continuity 51702095270 and release validation 51702095225 all passed on the exact head. It is 672 ahead / 0 behind its recorded base and 672 ahead / 1 behind current main. Independent approval and Galaxy S23 owner acceptance remain outstanding.
+
+PR #283 Connected Agents/Jarvis `875d8046f440fb1d3ba4dc346060142642faf4fd`: all four exact-head checks passed; 454 ahead / 0 behind its recorded base. Three parent review threads remain open; child #339 carries the A2A fixes.
+
+PR #339 A2A reliability child: validated source revision `edbb155fd40fb9db133ec02992ac79242e1d3f3f` passed all four gates (51728828243, 51728828169, 51728828199, 51728828187). The branch has since advanced through documentation-only commits; resolve its current SHA from the live PR #339 branch ref. Rerun Android Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity on that final PR head before merge. The branch retains two rollback-safe `IDENTITY_AMBIGUOUS` sentinels per quarantined identity; cap 128 identities and 280 journal rows (24 active + 256 sentinels). Owner-reviewed whole-group cleanup is exposed through runtime and workspace and leaves the quarantine tombstone intact.
+
+PR #337 docs freshness gate `f317cea1408470293f4caef4921363949756aa0a`: Android Full/Lite 51727754204, Docs Hygiene 51727754211 and Agent Continuity 51727754217 passed. Validation-only mirrors #340 and #341 are closed; neither was merged.
+
+Next: validate the final #339 head, obtain independent approval, integrate #339 into #283 and rerun #283, synchronize #283 with #210 and rerun all parent gates. No main merge, release signing, new APK or device acceptance is claimed. Preserve Build380.
+
+## 2026-12-25T04:38:39Z active integration checkpoint
+
+PR #210 remains the integration parent at `4e17202dbfab768254c6d57c94d9acc65339fca2`; its five exact-head gates passed. PR #283 remains unmerged at `875d8046f440fb1d3ba4dc346060142642faf4fd`; its four exact-head gates passed but the A2A review fixes must be integrated and revalidated.
+
+PR #339 current head is `66ffa22103459c31524e6f00c0830d87e43658ec` (50 ahead / 0 behind #283). It persists ambiguous rows before encrypted tombstones, checks quarantine storage before submission, rejects tombstoned status/cancel before network egress, and retains one hidden `IDENTITY_AMBIGUOUS` legacy sentinel after owner cleanup. The current app hides the sentinel with an encrypted hidden-identity set; older app versions still see the legacy ambiguous row. Bounded storage supports 24 active tasks plus up to 256 sentinels. Regression coverage includes restart quarantine, rollback sentinel compatibility, corrupt quarantine storage and active-task capacity. No exact-head CI has been returned for this revision; earlier runs on `037a8c4` are superseded for these source changes. Fresh independent review is required.
+
+PR #337's documentation freshness gate is 65 ahead / 0 behind main with Docs Hygiene, Continuity and Android Full/Lite reported successful on its recorded head; independent approval is not recorded.
+
+Main remains `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; Build380 remains protected and unchanged. No #210/#283/#339 merge to main, production signing, release or new device acceptance is claimed.
+
+---
+
+## 2026-12-25T04:37:45Z active integration checkpoint
+
+PR #210 remains the integration parent at `4e17202dbfab768254c6d57c94d9acc65339fca2`; its five exact-head gates passed. PR #283 remains unmerged at `875d8046f440fb1d3ba4dc346060142642faf4fd`; its four exact-head gates passed but the A2A review fixes must be integrated and revalidated.
+
+PR #339 current head is `c7370fb0d400d2212a6416e149ab97629a395120` (45 ahead / 0 behind #283). It now persists ambiguous rows before encrypted tombstones, checks quarantine storage before submission, rejects tombstoned status/cancel before network egress, and retains one hidden `IDENTITY_AMBIGUOUS` legacy journal sentinel after owner cleanup. The new rollback regression proves the previous app's journal format still contains an ambiguous row. Current exact-head CI has not yet been returned; prior runs on `037a8c4` are superseded for these source changes. Fresh independent review is required.
+
+PR #337's documentation freshness gate is 65 ahead / 0 behind main with Docs Hygiene, Continuity and Android Full/Lite reported successful on its recorded head; independent approval is not recorded.
+
+Main remains `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; Build380 remains protected and unchanged. No #210/#283/#339 merge to main, production signing, release or new device acceptance is claimed.
+
+---
+
+## 2026-12-25T04:36:37Z active integration checkpoint
+
+PR #210 remains the integration parent at `4e17202dbfab768254c6d57c94d9acc65339fca2`; its five exact-head gates passed. PR #283 remains unmerged at `875d8046f440fb1d3ba4dc346060142642faf4fd`; its four exact-head gates passed but its three A2A review findings are being closed by child PR #339.
+
+PR #339 current source head is `e459eb47c4cbbbf6c746a08f9d8d272066f0d8ba` (40 ahead / 0 behind #283). Recent fixes persist ambiguous rows before encrypted tombstones, verify tombstone writes, check quarantine readability before submission, reject quarantined status/cancel before network egress, and add regression tests. Its latest exact-head CI is not yet available: previous run set on `037a8c4194c467de88b54fcba127636b4e07950c` is superseded for source validation. Older-build rollback compatibility remains an open major review issue.
+
+PR #337's documentation freshness gate is 65 ahead / 0 behind main with Docs Hygiene, Continuity and Android Full/Lite reported successful on its recorded head; independent approval is not recorded.
+
+Main remains `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; Build380 remains protected and unchanged. No #210/#283/#339 merge to main, production signing, release, or new device acceptance is claimed.
+
+---
+
+## 2026-12-25 active integration checkpoint
+
+PR #338's selective parser source/test port is merged into parent PR #210 at `4e17202dbfab768254c6d57c94d9acc65339fca2`. Parent Docs, Continuity and release validation passed; process-death/no-replay passed; Android Full/Lite remains running.
+
+PR #283 passed all four exact-head checks on `875d8046f440fb1d3ba4dc346060142642faf4fd`, but three review findings remain open. Draft PR #339 at `9a617f62159cb163b18b13bce6d8142b5c96d7bf` addresses per-row timestamp rollback, owner-reviewed whole-group cleanup and ledger alignment. A capacity regression test now verifies that cleanup restores the 24-entry journal capacity without affecting unrelated agents. Fresh exact-head CI is pending after that test addition.
+
+PR #337's documentation gate verifies active checkpoint dates, live PR/main SHAs, build metadata and workflow-run IDs against the active candidate SHA. Docs Hygiene (26 + 16 tests) and Continuity passed; Full/Lite is running.
+
+PR #306 is closed as superseded after its source/test changes were confirmed present in the parent through #338. Branch retained for audit.
+
+Main is `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; Build380 remains protected. Do not merge #210 to main until independent approval and owner device acceptance are recorded.
+
+---
+
+## 2026-12-25 active integration checkpoint
+
+PR #338's selective parser source/test port is merged into parent PR #210 at `4e17202dbfab768254c6d57c94d9acc65339fca2`. Parent Docs Hygiene, Agent Continuity and release validation passed; Android Full/Lite and process-death are running.
+
+PR #283's current head `875d8046f440fb1d3ba4dc346060142642faf4fd` passed Full/Lite, process-death, Docs and Continuity. Three review findings remain open. Draft child PR #339 implements row-specific timestamp preservation, owner-reviewed whole-group cleanup and ledger head alignment. Its Docs and Continuity passed; Full/Lite and process-death are running, with fresh independent reviews requested.
+
+PR #337's docs gate now validates live workflow run IDs against exact commit SHAs in addition to active dates, PR/main SHA and build metadata. Docs Hygiene (26 + 16 tests) and Continuity passed on its current head; Full/Lite is running.
+
+PR #306 is closed as superseded after its source and test changes were confirmed present in the parent via #338. Its branch is retained for audit.
+
+Main is `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; Build380 remains protected. Do not merge #210 to main until independent approval and owner device acceptance are recorded.
+
+---
+
+## 2026-12-25 active integration checkpoint
+
+PR #338's selective parser correction is merged into parent PR #210 at `4e17202dbfab768254c6d57c94d9acc65339fca2`. Its exact-head Android Full/Lite, Docs Hygiene and Agent Continuity checks passed. Parent Android Full/Lite and process-death validation are running.
+
+PR #283's exact-head Full/Lite, process-death, Docs Hygiene and Agent Continuity checks passed on `875d8046f440fb1d3ba4dc346060142642faf4fd`, but three review findings remain open. A follow-up child branch `fix/a2a-ambiguous-journal-review-20261225` is implementing per-row timestamp preservation, owner-reviewed whole-group cleanup for ambiguous task IDs, and ledger head alignment. It must pass exact-head validation before integration.
+
+PR #337's freshness gate correctly detected that the ledger's PR #210 head was stale after #338 merged. The gate's Docs Hygiene failure is currently a documentation checkpoint mismatch, not an Android source failure. Update the active parent SHA and rerun before merging the gate.
+
+Main is `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; the parent is 672 ahead / 1 behind. Build380 remains protected and unchanged. Do not merge #210 to main until independent approval and owner device acceptance are recorded.
+
+---
+
 ## 2026-12-23 parent reliability/security integration
 
 Parent PR #210 now contains the Build395 iterative diagnostic credential redactor and long-quoted credential regression tests, plus the dynamic Lite debug package-ID process-death harness and bounded result-file reads. These are source changes on `31c7113e7b55b2e6a3ebee8e12f3046f5810e0cf`; fresh exact-head Full/Lite and process-death validation is required.

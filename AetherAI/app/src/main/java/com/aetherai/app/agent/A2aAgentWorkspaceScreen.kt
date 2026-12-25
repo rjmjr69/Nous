@@ -64,6 +64,7 @@ fun A2aAgentWorkspaceScreen(
     onCancel: suspend (A2aAgentCardPolicy.AgentCardProfile, String, Boolean) -> A2aDelegationReceipt,
     onDismissUnknownOutcome: suspend (String) -> Boolean,
     onListTasks: () -> List<A2aRemoteTaskJournalEntry>,
+    onDismissAmbiguousGroup: suspend (String, Set<String>) -> Boolean = { _, _ -> false },
     initialTaskText: String = "",
     modifier: Modifier = Modifier
 ) {
@@ -417,6 +418,76 @@ fun A2aAgentWorkspaceScreen(
                                         color = colors.error,
                                         style = MaterialTheme.typography.bodySmall
                                     )
+                                }
+                                val ambiguousGroupLocalIds = entries.filter {
+                                    it.state == A2aRemoteJournalState.IDENTITY_AMBIGUOUS &&
+                                        it.remoteTaskId == entry.remoteTaskId &&
+                                        it.cardFingerprint == entry.cardFingerprint &&
+                                        it.endpointOrigin == entry.endpointOrigin
+                                }.map { it.localId }.toSet()
+                                if (entry.state == A2aRemoteJournalState.IDENTITY_AMBIGUOUS) {
+                                    var reviewedAmbiguousGroup by remember(entry.localId, ambiguousGroupLocalIds) { mutableStateOf(false) }
+                                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        Text(
+                                            "Paired agent: ${entry.endpointOrigin}",
+                                            color = colors.onSurfaceVariant,
+                                            style = MaterialTheme.typography.bodySmall
+                                        )
+                                        Text(
+                                            "Card fingerprint: ${entry.cardFingerprint.take(12)}…",
+                                            color = colors.onSurfaceVariant,
+                                            style = MaterialTheme.typography.bodySmall
+                                        )
+                                        Text(
+                                            "After checking this duplicate ID with the agent provider, you may remove the reviewed group from visible NOUS history. NOUS retains an encrypted quarantine for this remote identity and continues to block status and cancellation. This does not cancel or verify remote work.",
+                                            color = colors.error,
+                                            style = MaterialTheme.typography.bodySmall
+                                        )
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Checkbox(
+                                                checked = reviewedAmbiguousGroup,
+                                                enabled = !busy,
+                                                onCheckedChange = { reviewedAmbiguousGroup = it },
+                                                modifier = Modifier.semantics {
+                                                    contentDescription = "Acknowledge ambiguous remote task group ${entry.localId}"
+                                                }
+                                            )
+                                            Text(
+                                                "I reviewed this exact duplicate-ID group and understand removal affects visible history only.",
+                                                color = colors.onSurfaceVariant,
+                                                style = MaterialTheme.typography.bodySmall
+                                            )
+                                        }
+                                        OutlinedButton(
+                                            enabled = reviewedAmbiguousGroup && !busy,
+                                            onClick = {
+                                                reviewedAmbiguousGroup = false
+                                                scope.launch {
+                                                    busy = true
+                                                    error = null
+                                                    try {
+                                                        val removed = onDismissAmbiguousGroup(entry.localId, ambiguousGroupLocalIds)
+                                                        if (removed) {
+                                                            entries = entries.filterNot { it.localId in ambiguousGroupLocalIds }
+                                                            status = "Reviewed group removed from visible history. Its encrypted identity quarantine remains; no remote task was canceled or verified."
+                                                        } else {
+                                                            error = "The reviewed ambiguous task group could not be removed."
+                                                        }
+                                                    } catch (failure: CancellationException) {
+                                                        throw failure
+                                                    } catch (failure: Exception) {
+                                                        error = failure.message ?: "The reviewed ambiguous task group could not be removed."
+                                                    } finally {
+                                                        reviewedAmbiguousGroup = false
+                                                        busy = false
+                                                    }
+                                                }
+                                            },
+                                            modifier = Modifier.fillMaxWidth()
+                                        ) {
+                                            Text("Remove reviewed ambiguous group locally")
+                                        }
+                                    }
                                 }
                                 if (matchingAgent && paired && !remoteId.isNullOrBlank() &&
                                     entry.state !in setOf(A2aRemoteJournalState.COMPLETED, A2aRemoteJournalState.CANCELED, A2aRemoteJournalState.FAILED, A2aRemoteJournalState.IDENTITY_AMBIGUOUS)
