@@ -11,6 +11,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from check_docs_hygiene import violations  # noqa: E402
 
+# Docs Hygiene is the always-on PR gate, including stacked PRs whose own
+# workflow files are not yet present on the default branch. When the
+# autonomous worker contract suite is in this checkout, include it here so
+# its publisher security tests run before that workflow can be merged.
+if Path(__file__).with_name("test_nous_autonomous_engineering_workflow.py").is_file():
+    from test_nous_autonomous_engineering_workflow import (  # noqa: E402,F401
+        AutonomousEngineeringWorkflowTests,
+    )
+
 
 class DocsHygieneTest(unittest.TestCase):
     def _docs_with_entry_points(self, temp: str) -> Path:
