@@ -272,13 +272,20 @@ class AutonomousEngineeringWorkflowTests(unittest.TestCase):
             self.assertIn("not a regular directory", _output(result))
 
     def test_publisher_rejects_symlinks_in_reserved_output_directories(self):
-        guard = _section(
-            "          # The proposal patch is untrusted and must not write into either",
+        capture = _section(
+            "          # Capture the trusted recovery snapshot inventory before applying the proposal patch.",
+            "          result_sha_before=",
+        )
+        post_guard = _section(
+            "          # The proposal patch is untrusted. Verify that the trusted snapshot",
             "          # Inspect the complete porcelain inventory, including untracked files.",
         )
         preamble = r'''RESULT="agent-output/gemini-cycle-result.json"
 REPORT="agent-output/gemini-cycle-report.md"
 PATCH="agent-output/agent.patch"
+RUNNER_TEMP="$PWD/runner-temp"
+GITHUB_RUN_ID=123
+mkdir -p "$RUNNER_TEMP"
 result_sha_before="$(sha256sum "$RESULT" | awk '{print $1}')"
 base_sha_file_before="$(sha256sum agent-output/base-sha.txt | awk '{print $1}')"
 patch_sha_before="$(sha256sum "$PATCH" | awk '{print $1}')"
@@ -297,31 +304,42 @@ if [[ -f "$REPORT" ]]; then report_present_before=true; report_sha_before="$(sha
             (proposal / "base-sha.txt").write_text("base\n", encoding="utf-8")
             (proposal / "agent.patch").write_text("patch\n", encoding="utf-8")
             (proposal / "gemini-cycle-report.md").write_text("report\n", encoding="utf-8")
-
-            clean = _run_bash(preamble + guard, root)
-            self.assertEqual(clean.returncode, 0, clean.stderr)
-
+            (snapshot / "agent-recovery-snapshot.json").write_text('{"status":"ok"}\n', encoding="utf-8")
+            (snapshot / "base-sha.txt").write_text("trusted-base\n", encoding="utf-8")
+            (snapshot / "open-prs.json").write_text("[]\n", encoding="utf-8")
             outside = root / "outside.txt"
             outside.write_text("must remain unchanged\n", encoding="utf-8")
-            (snapshot / "gemini-cycle-result.json").symlink_to(outside)
-            result = _run_bash(preamble + guard, root)
-            self.assertNotEqual(result.returncode, 0)
-            self.assertIn("may not create files or links in the trusted recovery-snapshot", _output(result))
+
+            def run_case(mutation=""):
+                return _run_bash(preamble + capture + mutation + post_guard, root)
+
+            clean = run_case()
+            self.assertEqual(clean.returncode, 0, clean.stderr)
+
+            symlink_result = run_case("ln -s outside.txt recovery-snapshot/gemini-cycle-result.json\n")
+            self.assertNotEqual(symlink_result.returncode, 0)
+            self.assertIn("added, removed or renamed a path", _output(symlink_result))
             self.assertEqual(outside.read_text(encoding="utf-8"), "must remain unchanged\n")
 
-            (snapshot / "gemini-cycle-result.json").unlink()
-            (proposal / "unexpected-link").symlink_to(outside)
-            result = _run_bash(preamble + guard, root)
-            self.assertNotEqual(result.returncode, 0)
-            self.assertIn("unexpected entry in agent-output", _output(result))
+            added_file = run_case("printf 'rogue\\n' > recovery-snapshot/rogue.txt\n")
+            self.assertNotEqual(added_file.returncode, 0)
+            self.assertIn("added, removed or renamed a path", _output(added_file))
+
+            modified_snapshot = run_case("printf 'tampered\\n' > recovery-snapshot/base-sha.txt\n")
+            self.assertNotEqual(modified_snapshot.returncode, 0)
+            self.assertIn("modified a trusted recovery snapshot file", _output(modified_snapshot))
+
+            unexpected_agent_link = run_case("ln -s outside.txt agent-output/unexpected-link\n")
+            self.assertNotEqual(unexpected_agent_link.returncode, 0)
+            self.assertIn("unexpected entry in agent-output", _output(unexpected_agent_link))
             self.assertEqual(outside.read_text(encoding="utf-8"), "must remain unchanged\n")
 
-            (proposal / "unexpected-link").unlink()
-            snapshot.rename(root / "real-recovery-snapshot")
-            snapshot.symlink_to(root / "real-recovery-snapshot", target_is_directory=True)
-            result = _run_bash(preamble + guard, root)
-            self.assertNotEqual(result.returncode, 0)
-            self.assertIn("output directory is not a regular directory", _output(result))
+            root_symlink = run_case(
+                "mv recovery-snapshot trusted-recovery-snapshot\n"
+                "ln -s trusted-recovery-snapshot recovery-snapshot\n"
+            )
+            self.assertNotEqual(root_symlink.returncode, 0)
+            self.assertIn("output directory is not a regular directory", _output(root_symlink))
 
     def test_publisher_patch_mode_guard_blocks_symlinks_before_apply(self):
         guard = _section(
