@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-25T00:34:27Z",
+  "updated_at_utc": "2026-12-25T01:38:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -31,60 +31,61 @@
       "conclusion": "success",
       "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "Main is 55aec770c2639f39f17dd0978d2c1dfcb1d0f34d after PR #215. Docs/Agent Continuity/Recovery Snapshot passed; process-death validation is running. Main app baseline remains Build378/1.10.324; Build380 remains the protected owner-installed build."
+    "note": "Main is 55aec770c2639f39f17dd0978d2c1dfcb1d0f34d after PR #215. App baseline remains Build378 / 1.10.324 / versionCode 378. Build380 remains the protected owner-installed working build."
   },
   "active_integration_candidate": {
     "pr": 210,
     "url": "https://github.com/rjmjr69/Nous/pull/210",
     "branch": "feature/unified-capability-catalog-20261216",
-    "head_sha": "a787dcda3f553d82d45d89d251662c17b59766af",
-    "code_head_before_ledger_commit": "a787dcda3f553d82d45d89d251662c17b59766af",
+    "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
+    "code_head_before_ledger_commit": "4e17202dbfab768254c6d57c94d9acc65339fca2",
     "base": "main",
     "base_sha": "55aec770c2639f39f17dd0978d2c1dfcb1d0f34d",
-    "main_is_ancestor": true,
+    "main_is_ancestor": false,
     "purpose": "Build380 keyless-first NOUS integration parent with unified capability catalog, keyless provider routing, privacy-safe messaging, and Build395/396 groundwork.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_PASSED",
+    "status": "PR338_selective_parser_port_merged_exact_head_docs_continuity_release_passed_android_and_process_death_running",
     "ahead_behind": {
-      "ahead": 671,
+      "ahead": 672,
       "behind": 1
     },
     "checks": [
       {
         "name": "Android Full/Lite CI",
-        "status": "success",
-        "head_sha": "a787dcda3f553d82d45d89d251662c17b59766af",
-        "run_id": "51665528458"
+        "status": "in_progress",
+        "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
+        "run_id": "51702095219"
       },
       {
         "name": "Process-death/no-replay",
-        "status": "success",
-        "head_sha": "a787dcda3f553d82d45d89d251662c17b59766af",
-        "run_id": "51665528428"
+        "status": "in_progress",
+        "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
+        "run_id": "51702095335"
       },
       {
-        "name": "Docs hygiene",
+        "name": "Docs Hygiene",
         "status": "success",
-        "head_sha": "a787dcda3f553d82d45d89d251662c17b59766af",
-        "run_id": "51665528370"
+        "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
+        "run_id": "51702095246"
       },
       {
-        "name": "Agent continuity",
+        "name": "Agent Continuity",
         "status": "success",
-        "head_sha": "a787dcda3f553d82d45d89d251662c17b59766af",
-        "run_id": "51665528368"
+        "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
+        "run_id": "51702095270"
       },
       {
         "name": "Release workflow validation",
         "status": "success",
-        "head_sha": "a787dcda3f553d82d45d89d251662c17b59766af",
-        "run_id": "51665528426"
+        "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
+        "run_id": "51702095225"
       }
     ],
     "owner_gates": [
       "Obtain fresh independent approval after review findings are closed.",
       "Complete owner Galaxy S23 Full/Lite acceptance; preserve installed Build380.",
       "Verify exact resulting main SHA CI and APK provenance/checksums after mainline merge."
-    ]
+    ],
+    "next": "Complete parent Android and process-death checks. Integrate #283 only after all review findings are fixed and its exact-head checks rerun. Synchronize the one-commit main divergence and obtain independent approval plus owner device acceptance before mainline merge."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -1778,7 +1779,7 @@
     "summary": "## 2026-12-17 AppFunctions privilege probe correction  Commits `0ca66165f2e3d21c8a40882e0731cabe19990adb` and `e59cea9474ba76c61533a14e022b8702a765fca4` correct the diagnostic so a held assistant role plus `EXECUTE_APP_FUNCTIONS_SYSTEM` is not falsely reported as lacking cross-app invocation privilege. Runtime availability is based on `AppFunctionManager.getInstance(appContext)` rather than AndroidX class presence alone; system privilege still does not bypass NOUS host-adapter or owner-authorization gates. Exact-head Android and process-death checks are pending; Docs and continuity passed.",
     "exact_head_validation": "pending"
   },
-  "latest_observed_main_sha": "7620309b892801d5dce76bdd8e264dc3afe0a248",
+  "latest_observed_main_sha": "55aec770c2639f39f17dd0978d2c1dfcb1d0f34d",
   "handset_compatibility_research": {
     "document": "docs/HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md",
     "decision": "Lite is the lean model-independent default; Full is optional enhanced local-inference edition with separately downloaded models; no large model bundled.",
