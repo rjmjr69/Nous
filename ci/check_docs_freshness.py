@@ -1,0 +1,263 @@
+#!/usr/bin/env python3
+"""Fail when active NOUS checkpoints are stale or disagree with live GitHub facts."""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.request
+from datetime import date, datetime, timezone
+from pathlib import Path
+from typing import Any
+
+DATE = r"(20\d{2}-\d{2}-\d{2})"
+CHECKPOINTS = {
+    "docs/ACTIVE_HANDOFF.md": re.compile(rf"^# Live checkpoint\s*[—-]\s*{DATE}"),
+    "docs/ROADMAP.md": re.compile(rf"^# Live integration update\s*[—-]\s*{DATE}"),
+}
+
+
+def _first_checkpoint_date(path: Path, pattern: re.Pattern[str]) -> tuple[date | None, int | None, str | None]:
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except OSError as exc:
+        return None, None, str(exc)
+    for number, line in enumerate(lines[:30], start=1):
+        match = pattern.match(line)
+        if match:
+            try:
+                return date.fromisoformat(match.group(1)), number, None
+            except ValueError:
+                return None, number, "checkpoint heading contains an invalid ISO date"
+    return None, None, "no dated live checkpoint heading found in the first 30 lines"
+
+
+def _line_of(path: Path, token: str) -> int:
+    try:
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+            if token in line:
+                return number
+    except OSError:
+        pass
+    return 1
+
+
+def _github_json(url: str, token: str) -> dict[str, Any]:
+    request = urllib.request.Request(
+        url,
+        headers={
+            "Accept": "application/vnd.github+json",
+            "Authorization": f"Bearer {token}",
+            "X-GitHub-Api-Version": "2022-11-28",
+        },
+    )
+    with urllib.request.urlopen(request, timeout=15) as response:
+        payload = json.loads(response.read().decode("utf-8"))
+    if not isinstance(payload, dict):
+        raise ValueError("GitHub returned a non-object API response")
+    return payload
+
+
+def fetch_live_pull_request(repository: str, number: int, token: str) -> dict[str, Any]:
+    return _github_json(f"https://api.github.com/repos/{repository}/pulls/{number}", token)
+
+
+def fetch_live_main_sha(repository: str, token: str) -> str:
+    payload = _github_json(f"https://api.github.com/repos/{repository}/git/ref/heads/main", token)
+    target = payload.get("object") if isinstance(payload.get("object"), dict) else {}
+    sha = target.get("sha")
+    if not isinstance(sha, str) or len(sha) != 40:
+        raise ValueError("GitHub returned an invalid main branch SHA")
+    return sha
+
+
+def violations(
+    docs: Path,
+    *,
+    today: date | None = None,
+    max_age_days: int = 3,
+    live_pr: dict[str, Any] | None = None,
+    live_main_sha: str | None = None,
+    require_live_main_match: bool = False,
+    skip_candidate_head_match: bool = False,
+) -> list[str]:
+    """Return stale, future-dated, missing, or inconsistent active checkpoint errors."""
+    today = today or datetime.now(timezone.utc).date()
+    errors: list[str] = []
+    dates: dict[str, tuple[date, int]] = {}
+    markdown: dict[str, str] = {}
+
+    for relative, pattern in CHECKPOINTS.items():
+        path = docs / Path(relative).name
+        checkpoint, line, error = _first_checkpoint_date(path, pattern)
+        try:
+            markdown[relative] = path.read_text(encoding="utf-8")
+        except OSError:
+            markdown[relative] = ""
+        if error or checkpoint is None or line is None:
+            errors.append(f"{relative}: {error or 'missing live checkpoint date'}")
+            continue
+        dates[relative] = (checkpoint, line)
+        age = (today - checkpoint).days
+        if age < 0:
+            errors.append(f"{relative}:{line}: live checkpoint date {checkpoint.isoformat()} is in the future")
+        elif age > max_age_days:
+            errors.append(
+                f"{relative}:{line}: live checkpoint is {age} days old "
+                f"(maximum {max_age_days}); refresh the active checkpoint"
+            )
+
+    state_path = docs / "agent-state.json"
+    try:
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        errors.append(f"docs/agent-state.json: cannot read valid JSON ({exc})")
+        state = None
+
+    if not isinstance(state, dict):
+        return errors
+
+    raw_timestamp = state.get("updated_at_utc")
+    try:
+        parsed = datetime.fromisoformat(str(raw_timestamp).replace("Z", "+00:00"))
+        if parsed.tzinfo is None or parsed.utcoffset() != timezone.utc.utcoffset(parsed):
+            raise ValueError("timestamp must include UTC offset")
+        state_date = parsed.astimezone(timezone.utc).date()
+        age = (today - state_date).days
+        if age < 0:
+            errors.append("docs/agent-state.json: updated_at_utc is in the future")
+        elif age > max_age_days:
+            errors.append(
+                f"docs/agent-state.json: updated_at_utc is {age} days old "
+                f"(maximum {max_age_days}); refresh the active ledger"
+            )
+        dates["docs/agent-state.json"] = (state_date, 1)
+    except (TypeError, ValueError):
+        errors.append("docs/agent-state.json: updated_at_utc must be a valid ISO-8601 UTC timestamp")
+
+    if len(dates) == 3 and len({value[0] for value in dates.values()}) != 1:
+        detail = ", ".join(f"{name}={value[0].isoformat()}" for name, value in dates.items())
+        errors.append(f"active checkpoint dates disagree across handoff, roadmap and agent-state: {detail}")
+
+    main = state.get("main_checkpoint")
+    candidate = state.get("active_integration_candidate")
+    if not isinstance(main, dict):
+        errors.append("docs/agent-state.json: main_checkpoint object is missing")
+        main = {}
+    if not isinstance(candidate, dict):
+        errors.append("docs/agent-state.json: active_integration_candidate object is missing")
+        candidate = {}
+
+    facts = (
+        ("main SHA", str(main.get("latest_observed_main_sha", ""))),
+        ("active PR", f"PR #{candidate.get('pr', '')}"),
+        ("active PR head SHA", str(candidate.get("head_sha", ""))),
+        ("integrated build", str(main.get("latest_integrated_app_build", ""))),
+        ("version name", str(main.get("version_name", ""))),
+    )
+    for relative, content in markdown.items():
+        path = docs / Path(relative).name
+        for label, value in facts:
+            if not value.strip() or value not in content:
+                errors.append(
+                    f"{relative}:{_line_of(path, '# Live')}: active checkpoint does not match "
+                    f"agent-state {label} ({value or 'missing'})"
+                )
+
+    gradle_path = docs.parent / "AetherAI" / "app" / "build.gradle.kts"
+    build_match = re.search(r"(\d+)", str(main.get("latest_integrated_app_build", "")))
+    if not build_match or int(build_match.group(1)) != main.get("version_code"):
+        errors.append("docs/agent-state.json: latest_integrated_app_build disagrees with version_code")
+
+    try:
+        gradle = gradle_path.read_text(encoding="utf-8")
+        code_match = re.search(r"\bversionCode\s*=\s*(\d+)", gradle)
+        name_match = re.search(r'\bversionName\s*=\s*"([^"]+)"', gradle)
+        if not code_match or int(code_match.group(1)) != main.get("version_code"):
+            errors.append("AetherAI/app/build.gradle.kts: versionCode disagrees with agent-state main_checkpoint.version_code")
+        if not name_match or name_match.group(1) != main.get("version_name"):
+            errors.append("AetherAI/app/build.gradle.kts: versionName disagrees with agent-state main_checkpoint.version_name")
+    except OSError as exc:
+        errors.append(f"AetherAI/app/build.gradle.kts: cannot read app version metadata ({exc})")
+
+    if live_pr is not None:
+        live_head = live_pr.get("head") if isinstance(live_pr.get("head"), dict) else {}
+        live_base = live_pr.get("base") if isinstance(live_pr.get("base"), dict) else {}
+        active_or_merged = (
+            live_pr.get("state") == "open" and live_pr.get("merged") is not True
+        ) or (
+            live_pr.get("state") == "closed" and live_pr.get("merged") is True
+        )
+        if not active_or_merged:
+            errors.append(f"GitHub PR #{candidate.get('pr')}: candidate is neither open nor confirmed merged")
+        if live_head.get("ref") != candidate.get("branch"):
+            errors.append(f"GitHub PR #{candidate.get('pr')}: live head branch disagrees with agent-state")
+        if not skip_candidate_head_match and live_head.get("sha") != candidate.get("head_sha"):
+            errors.append(f"GitHub PR #{candidate.get('pr')}: live head SHA disagrees with agent-state")
+        if live_base.get("ref") != candidate.get("base"):
+            errors.append(f"GitHub PR #{candidate.get('pr')}: live base branch disagrees with agent-state")
+    if require_live_main_match and live_main_sha != main.get("latest_observed_main_sha"):
+        errors.append(
+            "GitHub main branch SHA disagrees with agent-state "
+            f"({live_main_sha or 'unavailable'} != {main.get('latest_observed_main_sha')})"
+        )
+
+    return errors
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--docs", type=Path, default=Path("docs"))
+    parser.add_argument("--today", type=date.fromisoformat, help="UTC date override for deterministic tests")
+    parser.add_argument("--max-age-days", type=int, default=3)
+    args = parser.parse_args(argv)
+    if args.max_age_days < 0:
+        parser.error("--max-age-days must be non-negative")
+
+    live_pr = None
+    skip_candidate_head_match = False
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        repository = os.environ.get("GITHUB_REPOSITORY", "")
+        token = os.environ.get("GITHUB_TOKEN", "")
+        try:
+            state = json.loads((args.docs / "agent-state.json").read_text(encoding="utf-8"))
+            candidate = state.get("active_integration_candidate", {})
+            number = candidate.get("pr") if isinstance(candidate, dict) else None
+            if not repository or not token or type(number) is not int:
+                raise ValueError("GITHUB_REPOSITORY, GITHUB_TOKEN and active candidate PR number are required")
+            live_pr = fetch_live_pull_request(repository, number, token)
+            live_main_sha = fetch_live_main_sha(repository, token)
+            event_number = None
+            event_path = os.environ.get("GITHUB_EVENT_PATH")
+            if os.environ.get("GITHUB_EVENT_NAME") == "pull_request" and event_path:
+                event_payload = json.loads(Path(event_path).read_text(encoding="utf-8"))
+                event_pull = event_payload.get("pull_request", {})
+                event_number = event_pull.get("number") if isinstance(event_pull, dict) else None
+            skip_candidate_head_match = event_number == number or live_pr.get("merged") is True
+        except (OSError, json.JSONDecodeError, ValueError, urllib.error.URLError, TimeoutError) as exc:
+            print(f"docs freshness: unable to verify live GitHub PR/main state ({exc})", file=sys.stderr)
+            return 1
+
+    errors = violations(
+        args.docs,
+        today=args.today,
+        max_age_days=args.max_age_days,
+        live_pr=live_pr,
+        live_main_sha=locals().get("live_main_sha"),
+        require_live_main_match=os.environ.get("GITHUB_EVENT_NAME") == "pull_request",
+        skip_candidate_head_match=skip_candidate_head_match,
+    )
+    if errors:
+        for error in errors:
+            print(error, file=sys.stderr)
+        print(f"docs freshness: {len(errors)} violation(s)", file=sys.stderr)
+        return 1
+    print("docs freshness: OK")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

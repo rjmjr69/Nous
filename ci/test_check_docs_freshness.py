@@ -1,0 +1,186 @@
+#!/usr/bin/env python3
+"""Unit tests for the active documentation freshness/consistency gate."""
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+import unittest
+from datetime import date
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from check_docs_freshness import violations  # noqa: E402
+
+MAIN_SHA = "8e5f8c990de392563c1bb99f6de516f4b7915c40"
+PR_SHA = "a787dcda3f553d82d45d89d251662c17b59766af"
+
+
+class DocsFreshnessTest(unittest.TestCase):
+    def _tree(self, root: Path, *, handoff: str = "2026-12-24", roadmap: str = "2026-12-24",
+              state_date: str = "2026-12-24T12:00:00Z", roadmap_pr_sha: str = PR_SHA,
+              version_code: int = 378) -> Path:
+        docs = root / "docs"
+        docs.mkdir()
+        facts = f"Main {MAIN_SHA}; PR #210 head {roadmap_pr_sha}; Build378; versionName 1.10.324.\n"
+        (docs / "ACTIVE_HANDOFF.md").write_text(f"# Live checkpoint — {handoff} current status\n{facts}")
+        (docs / "ROADMAP.md").write_text(f"# Live integration update — {roadmap} current status\n{facts}")
+        state = {
+            "updated_at_utc": state_date,
+            "main_checkpoint": {
+                "latest_observed_main_sha": MAIN_SHA,
+                "latest_integrated_app_build": "Build378",
+                "version_name": "1.10.324",
+                "version_code": 378,
+            },
+            "active_integration_candidate": {
+                "pr": 210,
+                "branch": "feature/unified-capability-catalog-20261216",
+                "head_sha": PR_SHA,
+                "base": "main",
+                "base_sha": MAIN_SHA,
+            },
+        }
+        (docs / "agent-state.json").write_text(json.dumps(state))
+        app = root / "AetherAI" / "app"
+        app.mkdir(parents=True)
+        (app / "build.gradle.kts").write_text(
+            f"versionCode = {version_code}\nversionName = \"1.10.324\"\n"
+        )
+        return docs
+
+    def test_current_consistent_checkpoints_pass(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._tree(Path(temp))
+            self.assertEqual(violations(docs, today=date(2026, 12, 24), max_age_days=3), [])
+
+    def test_stale_handoff_reports_exact_file_and_line(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._tree(Path(temp), handoff="2026-12-17")
+            errors = violations(docs, today=date(2026, 12, 24), max_age_days=3)
+            self.assertTrue(any("docs/ACTIVE_HANDOFF.md:1" in error and "7 days old" in error for error in errors), errors)
+
+    def test_checkpoint_date_disagreement_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._tree(Path(temp), roadmap="2026-12-23")
+            errors = violations(docs, today=date(2026, 12, 24), max_age_days=3)
+            self.assertTrue(any("dates disagree" in error for error in errors), errors)
+
+    def test_stale_ledger_fails_even_if_markdown_is_current(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._tree(Path(temp), state_date="2026-12-17T12:00:00Z")
+            errors = violations(docs, today=date(2026, 12, 24), max_age_days=3)
+            self.assertTrue(any("agent-state.json" in error and "7 days old" in error for error in errors), errors)
+
+    def test_future_checkpoint_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._tree(Path(temp), roadmap="2026-12-25")
+            errors = violations(docs, today=date(2026, 12, 24), max_age_days=3)
+            self.assertTrue(any("in the future" in error for error in errors), errors)
+
+    def test_active_pr_sha_mismatch_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._tree(Path(temp), roadmap_pr_sha="0" * 40)
+            errors = violations(docs, today=date(2026, 12, 24), max_age_days=3)
+            self.assertTrue(any("active PR head SHA" in error for error in errors), errors)
+
+    def test_live_pr_snapshot_must_match_candidate_branch_and_head(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._tree(Path(temp))
+            live = {
+                "state": "open",
+                "head": {"ref": "feature/unified-capability-catalog-20261216", "sha": PR_SHA},
+                "base": {"ref": "main", "sha": MAIN_SHA},
+            }
+            self.assertEqual(
+                violations(docs, today=date(2026, 12, 24), max_age_days=3, live_pr=live),
+                [],
+            )
+
+    def test_self_candidate_pr_skips_self_referential_head_sha_check(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._tree(Path(temp))
+            live = {
+                "state": "open",
+                "head": {"ref": "feature/unified-capability-catalog-20261216", "sha": "0" * 40},
+                "base": {"ref": "main", "sha": MAIN_SHA},
+            }
+            self.assertEqual(
+                violations(
+                    docs,
+                    today=date(2026, 12, 24),
+                    max_age_days=3,
+                    live_pr=live,
+                    skip_candidate_head_match=True,
+                ),
+                [],
+            )
+
+    def test_live_pr_head_mismatch_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._tree(Path(temp))
+            live = {
+                "state": "open",
+                "head": {"ref": "feature/unified-capability-catalog-20261216", "sha": "0" * 40},
+                "base": {"ref": "main", "sha": MAIN_SHA},
+            }
+            errors = violations(docs, today=date(2026, 12, 24), max_age_days=3, live_pr=live)
+            self.assertTrue(any("live head SHA disagrees" in error for error in errors), errors)
+
+    def test_confirmed_merged_candidate_is_valid_after_mainline_merge(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._tree(Path(temp))
+            live = {
+                "state": "closed",
+                "merged": True,
+                "head": {"ref": "feature/unified-capability-catalog-20261216", "sha": PR_SHA},
+                "base": {"ref": "main", "sha": MAIN_SHA},
+            }
+            self.assertEqual(
+                violations(docs, today=date(2026, 12, 24), max_age_days=3, live_pr=live),
+                [],
+            )
+
+    def test_closed_unmerged_candidate_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._tree(Path(temp))
+            live = {
+                "state": "closed",
+                "merged": False,
+                "head": {"ref": "feature/unified-capability-catalog-20261216", "sha": PR_SHA},
+                "base": {"ref": "main", "sha": MAIN_SHA},
+            }
+            errors = violations(docs, today=date(2026, 12, 24), max_age_days=3, live_pr=live)
+            self.assertTrue(any("neither open nor confirmed merged" in error for error in errors), errors)
+
+    def test_live_main_sha_mismatch_fails_for_pull_request_validation(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._tree(Path(temp))
+            errors = violations(
+                docs,
+                today=date(2026, 12, 24),
+                max_age_days=3,
+                live_main_sha="0" * 40,
+                require_live_main_match=True,
+            )
+            self.assertTrue(any("GitHub main branch SHA disagrees" in error for error in errors), errors)
+
+    def test_build_label_mismatch_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._tree(Path(temp))
+            state_path = docs / "agent-state.json"
+            state = json.loads(state_path.read_text(encoding="utf-8"))
+            state["main_checkpoint"]["latest_integrated_app_build"] = "Build379"
+            state_path.write_text(json.dumps(state))
+            errors = violations(docs, today=date(2026, 12, 24), max_age_days=3)
+            self.assertTrue(any("latest_integrated_app_build disagrees" in error for error in errors), errors)
+
+    def test_build_metadata_mismatch_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._tree(Path(temp), version_code=379)
+            errors = violations(docs, today=date(2026, 12, 24), max_age_days=3)
+            self.assertTrue(any("versionCode disagrees" in error for error in errors), errors)
+
+
+if __name__ == "__main__":
+    unittest.main()

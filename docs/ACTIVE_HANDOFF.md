@@ -1,15 +1,35 @@
-# Live checkpoint — 2026-12-17 handset research and APK direction
+# Live checkpoint — 2026-12-25 NOUS integration and documentation freshness
 
-**Main at research start:** `69684f4ec729465f2bf2d26651dd1b39f794cf97`.
-**Handset research:** [HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md](HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md).
-**Owner device:** Galaxy S23 is the reference Android handset. Google's current ML Kit direct Gemini Nano/agent matrix does not list S23; Samsung Galaxy AI feature availability is not proof of third-party AICore model access. Treat S23 as a strong Android/local-runtime candidate, but direct AICore agent availability as unconfirmed; probe actual firmware/runtime.
-**Packaging decision:** Lite remains the default, lean, model-independent app. Full is the optional local-inference/power-user edition. Do not bundle large foundation models in either APK; Full may offer explicit, separately downloaded models after device/runtime/memory/storage checks. Lite must still answer via supported keyless/free routes when local models are absent.
-**Market finding:** public sources do not provide a reliable universal count of globally active third-party on-device GenAI-capable phones. Google's ML Kit matrix names dozens of model families across multiple Nano generations, but includes tablets/Chromebooks and conditional rollout; do not translate it into a global installed-base percentage. Omdia/IDC 2026 market forecasts and Counterpoint spec research reinforce the need to support broad midrange/budget Android through Lite.
-**CI / PR state:** PR #204 Android Full/Lite job 154660559528 remains in progress on head 0e1f7061452a9126ec6a9d4eb2a335448048f88a; docs hygiene, continuity and process-death checks passed on that head. Do not merge until Android job completes, current-main reconciliation is verified, and required independent review/approval is satisfied. #210, #211, #221, #222, #223 have historical exact-head passing checks but conflict with newer main; rebase/port and rerun exact-head gates. Current main after this checkpoint's research commit will trigger fresh documentation/recovery validation.
-**Test build:** owner is testing the verified Build378 Full/Lite debug APKs. Physical device installation/acceptance is pending owner feedback; do not call it passed.
-**Next actions:** (1) finish #204 exact-head Android CI and inspect its results; (2) reconcile #210 keyless router/catalog, #221 trusted executor, #223 permission-safe SMS/Bluetooth and #222 emulator reliability against main without overwriting useful work; (3) continue #211 local FunctionGemma as optional Full-only research, not a blocker; (4) keep #199 parser and #203 chat/provenance plus dependency updates moving after conflict resolution; (5) produce a new mainline Full/Lite artifact only after merges and exact-main CI, then verify APK metadata, sizes and hashes.
+**Verified main:** `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`.
+**Main app baseline:** Build378 / versionName `1.10.324` / versionCode `378` (verified in `AetherAI/app/build.gradle.kts`). The latest successful Android CI recorded in the ledger is run `49412900410` for app source `b3f969c62f8faea92257b52856cb43a7dbda673f`; current main has fresh Docs hygiene, Agent Continuity and Recovery Snapshot runs `51485316269`, `51485316317`, and `51485316311`. No exact-main Android build on `8e5f8c9` is claimed.
+**Build380 protection:** preserve the owner's working Build380 installation. Do not uninstall it, overwrite it, or infer device acceptance from CI.
+
+## Current integration queue
+
+- **PR #210 — integration parent:** `feature/unified-capability-catalog-20261216`, exact head `a787dcda3f553d82d45d89d251662c17b59766af`, base main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`, 671 ahead / 1 behind (main advanced by workflow-only PR #215; synchronize or validate the combined merge before mainline integration), GitHub mergeable=true. Exact-head Full/Lite `51665528458`, process-death `51665528428`, Docs `51665528370`, Agent Continuity `51665528368`, and release validation `51665528426` all report success. Three recorded CodeRabbit reviews are COMMENTED, not approvals; 23 review threads remain recorded. Mainline merge is not yet cleared.
+- **PR #283 — Connected Agents/Jarvis GUI child:** current head `875d8046f440fb1d3ba4dc346060142642faf4fd` against #210, 454 ahead / 0 behind. This head includes merged test child #336. Full/Lite `51694830044`, process-death `51694830040`, Docs `51694830125`, and Agent Continuity `51694830071` are running. Previous head `d4a5662d846fb4b11b1fa881cc8c5e3a8eec1367` passed all four; review threads are 31 total / 0 unresolved / 20 outdated. No fresh APPROVED review or owner device acceptance is recorded.
+- **PR #306 — parser evaluation:** current head `c5caeb35ecf12f287260f0fd9c3f0b3b160d085b`. Full/Lite `51671153268`, Docs `51671153282`, and Agent Continuity `51671153221` report success. This branch contains divergent history; parent review directs a selective port of the remaining narrow parser/test/wording delta into #210 after #283, not a wholesale merge.
+- **PR #309 — SMS composer-only child:** head `2952b6c0dbd2900955a90473689f92a846a0efbb`, base #210. Full/Lite `51455141074`, process-death `51455141251`, and Docs `51455141034` report success, but GitHub currently reports mergeable=false. Resolve the branch conflict and revalidate before integration.
+- **PR #215 — merged to main:** pinned Gradle setup action updated to v6.5.0; merge commit `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`. Main Docs `51694199415`, Agent Continuity `51694199401`, and Recovery Snapshot `51694199378` passed; process-death `51694199472` is still running.
+- **PR #337 — docs freshness gate:** this branch adds the freshness/date-agreement, live main SHA, live PR #210 branch/head, build-label/version and Gradle metadata checks. The latest checkpoint refresh changed the PR head, so its fresh exact-head Docs/Continuity/Full-Lite run set must complete before merge; prior-head results are historical only.
+- **PR #338 — selective parser port:** head `95b98140603b9af051446cc0ce07e0d06924c556`; Docs `51693434936` and Agent Continuity `51693434931` passed; Full/Lite `51693434995` is running. This is the narrow port from #306; do not merge #306 wholesale.
+- **PR #336 — SMS role/permission acceptance tests:** merged into #283 at `875d8046f440fb1d3ba4dc346060142642faf4fd`; its two tests verify that inbox access requires both default-assistant role and read permission, and that permission is requested only after role selection.
+- **PR #309 — closed as superseded:** its divergent branch contained weaker recipient/audit behavior than the already integrated #310/#316 parent implementation. No branch deletion was performed.
+
+- **Already merged child work:** #310, #316, #318 and #332 are merged into #210; #331 is merged into #283; #322 is merged into #306. These are branch integrations, not mainline release acceptance.
+
+## Next actions
+
+1. Merge #337 to main only after its exact-head Full/Lite run passes; its Docs and Agent Continuity checks already pass.
+2. Merge #336 into #283 after its exact-head Full/Lite run passes, then rerun #283's Full/Lite, process-death, Docs and Continuity gates.
+3. Merge #283 into #210 after the refreshed exact-head checks pass; all 31 prior review threads are resolved (0 unresolved).
+4. Merge #338 into #210 after its exact-head Full/Lite run passes; then run the final combined parent gates.
+5. Refresh #210's active handoff/roadmap/ledger against the then-current main SHA and exact parent head. Account for the one workflow-only main commit from #215.
+6. Keep #210 open until fresh independent APPROVED review, owner approval and Galaxy S23 Full/Lite acceptance are recorded. Preserve installed Build380.
 
 ---
+## Historical checkpoints
+
 
 # Live checkpoint — 2026-12-17 20:50 UTC
 

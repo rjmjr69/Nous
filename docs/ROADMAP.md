@@ -1,14 +1,18 @@
-# Live integration update — 2026-12-17 handset compatibility and APK tiers
+# Live integration update — 2026-12-25 verified repository checkpoint
 
-See [HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md](HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md) for the full device matrix, market context and packaging decision.
+**Main:** `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`.
+**Main app baseline:** Build378 / `1.10.324` / versionCode `378`. The current main branch's Gradle configuration is the evidence for the version; the latest successful Android CI recorded in the ledger is still tied to app source `b3f969c62f8faea92257b52856cb43a7dbda673f`, not asserted to be an exact build of the current documentation-only main SHA.
+**Current integration parent:** PR #210, head `a787dcda3f553d82d45d89d251662c17b59766af`, 671 ahead / 1 behind (main advanced by workflow-only PR #215; synchronize or validate the combined merge before mainline integration) main. Five exact-head workflows passed (Full/Lite `51665528458`; process-death `51665528428`; Docs `51665528370`; Agent Continuity `51665528368`; release validation `51665528426`). Fresh independent approval and owner device acceptance remain outstanding.
+**Children:** #283 is CI-green at `d4a5662d846fb4b11b1fa881cc8c5e3a8eec1367` but has open major review blockers; #306 is CI-green at `c5caeb35ecf12f287260f0fd9c3f0b3b160d085b` and must be selectively ported rather than merged wholesale; #309 is CI-green at `2952b6c0dbd2900955a90473689f92a846a0efbb` but GitHub reports mergeable=false. #310/#316/#318/#332 are merged into #210; #331 is merged into #283; #322 is merged into #306.
+**Main validation:** Docs hygiene `51694199415` passed on the current main SHA; Agent Continuity `51694199401` is queued, Recovery Snapshot `51694199378` and process-death `51694199472` are in progress. Do not represent these as Android Full/Lite validation.
+**Owner device:** preserve the known-working Build380 installation; no new APK or physical-device acceptance is claimed by this checkpoint.
 
-- **Packaging:** Lite is the default universal baseline; Full is an optional enhanced edition. No large model is bundled in either APK. Full may provide separately downloaded, owner-approved local models; both flavors must retain a useful model-independent path.
-- **Galaxy S23:** Google's published ML Kit direct Gemini Nano custom-generation/agent matrix does not list the S23. Galaxy AI marketing features and the Snapdragon 8 Gen 2 Hexagon NPU are not proof of AICore/Gemini Nano API access. Treat S23 as strong Android hardware that may support smaller local models through another runtime, but verify by runtime probe and benchmark.
-- **Market sizing:** there is no trustworthy universal public count of active handsets that support third-party local foundation models. Google's list names dozens of models across Nano 2/3/4 generations but includes tablets/Chromebooks and conditional rollouts. Avoid extrapolating model count to installed-base share.
-- **Validation:** add S23, one official Nano 4 phone, Pixel 9/Nano 3, a recent upper-midrange phone and a 4–6 GB budget phone to the physical-device matrix. Measure latency, RAM, storage, battery, thermals, offline behavior and crash recovery.
-- **Current integration queue:** #204 Full/Lite CI is still running (job 154660559528) on exact head 0e1f7061452a9126ec6a9d4eb2a335448048f88a; #210/#211/#221/#222/#223 historical exact-head checks passed but branches conflict with current main and must be reconciled and revalidated. Do not merge on historical evidence alone.
+**Recent branch work:** PR #215 is merged at `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`. PR #337 contains the docs freshness gate; its latest checkpoint refresh triggered a new exact-head Docs/Continuity/Full-Lite run set, so prior-head results are not current. PR #338 parser selective-port head `95b98140603b9af051446cc0ce07e0d06924c556` has Docs/Continuity pass and Full/Lite running. PR #336 SMS role/permission test child is merged into #283 at `875d8046f440fb1d3ba4dc346060142642faf4fd`; #283's new exact-head gates are running. PR #309 is closed as superseded; PR #306 must not be merged wholesale.
+
+The dated integration queue and build records below this current checkpoint are historical audit records unless explicitly superseded by a later dated checkpoint. They must not be used as current branch or build status.
 
 ---
+
 
 # NOUS Roadmap v2 — Build System That Cannot Drift
 
@@ -17,7 +21,7 @@ See [HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md](HANDSET_COMPATIBILITY_AN
 **Owner:** repository owner
 **Rule of this document:** a rule that has no enforcement mechanism is deleted, not written down.
 
-## Live integration order — 2026-12-16 (verified current checkpoint)
+## Historical integration order — 2026-12-16 (retained for audit; superseded by the live checkpoint above)
 
 **Verified release baseline:** Build378 / 1.10.324 / versionCode 378 / app source b3f969c62f8faea92257b52856cb43a7dbda673f. Full/Lite APK hashes and sizes are recorded in agent-state.json. No Build379 mainline artifact or physical ARM64 acceptance is verified.
 
