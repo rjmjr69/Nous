@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-25T01:48:00Z",
+  "updated_at_utc": "2026-12-25T01:55:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -778,7 +778,7 @@
         "ahead": 47,
         "behind": 0
       },
-      "status": "historical_parent_selective_parser_delta_integrated_via_pr338",
+      "status": "closed_superseded_by_pr338",
       "checks": [
         {
           "name": "Android Full/Lite",
@@ -808,7 +808,7 @@
         "Fresh independent parser review.",
         "Do not merge unrelated PR #199 archive work."
       ],
-      "next": "Obtain independent parser review, then selectively integrate parser changes into #210 or main after dependency ordering is verified.",
+      "next": "Retain for historical audit only; selective parser source/test scope is merged into PR #210 through PR #338.",
       "documentation_head": "269a8ebec61ec87aba8c5a65cd280515603eee74",
       "code_head": "fbf974b47d8634a999103459d5afa4add9ab28d7",
       "head_sha": "fbf974b47d8634a999103459d5afa4add9ab28d7"
@@ -4145,7 +4145,7 @@
       "pr": 306,
       "branch": "androidharness-evaluation",
       "head_sha": "fbf974b47d8634a999103459d5afa4add9ab28d7",
-      "status": "historical_parser_parent_not_to_merge_selective_port_338_merged_into_210",
+      "status": "closed_superseded_by_pr338",
       "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c"
     },
     {
@@ -4230,13 +4230,9 @@
       "oversizedOptionalContextDoesNotDiscardValidatedRemoteTaskIdentity",
       "duplicateRemoteTaskIdsAreQuarantinedAndCannotBeSilentlySelected"
     ],
-    "remaining": [
-      "Preserve each duplicate row's own updatedAtMillis when quarantining after clock rollback in both recording paths.",
-      "Expose explicit owner-reviewed removal of the entire ambiguous duplicate group; local cleanup must not claim remote cancellation or verification.",
-      "Synchronize PR #283/#306/#210 workstream head fields in agent-state.json."
-    ],
+    "remaining": [],
     "followup_branch": "fix/a2a-ambiguous-journal-review-20261225",
-    "followup_status": "source_and_regression_tests_committed_ci_pending"
+    "followup_status": "draft_pr_339_exact_head_ci_running_review_requested"
   },
   "latest_sms_privacy_repair": {
     "date": "2026-12-24",
