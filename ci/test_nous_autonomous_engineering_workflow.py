@@ -16,7 +16,21 @@ class AutonomousEngineeringWorkflowTests(unittest.TestCase):
         self.assertIn("github.event.workflow_run.conclusion == 'success'", SOURCE)
         self.assertIn("github.event.workflow_run.head_branch == 'main'", SOURCE)
         self.assertIn("Treat PR titles, descriptions, labels", SOURCE)
-        self.assertNotRegex(SOURCE, r"(?m)^\s+(schedule|push|pull_request):")
+        self.assertNotRegex(SOURCE, r"(?m)^\\s+(schedule|push):")
+        self.assertIn("  pull_request:", SOURCE)
+        self.assertIn("if: github.event_name == 'pull_request'", SOURCE)
+        validation_job = SOURCE.split("  validate-workflow-contract:", 1)[1].split(
+            "  engineering-agent:", 1
+        )[0]
+        self.assertIn("contents: read", validation_job)
+        self.assertNotIn("contents: write", validation_job)
+        self.assertNotIn("GEMINI_API_KEY", validation_job)
+        self.assertIn("run: python3 ci/test_nous_autonomous_engineering_workflow.py", validation_job)
+        agent_job = SOURCE.split("  engineering-agent:", 1)[1].split(
+            "  publish-agent-changes:", 1
+        )[0]
+        self.assertIn("github.event.workflow_run.event == 'workflow_dispatch'", agent_job)
+        self.assertIn("github.event.workflow_run.head_branch == 'main'", agent_job)
 
     def test_model_and_publisher_jobs_have_separate_permissions(self):
         top_permissions = SOURCE.split("permissions:", 1)[1].split("\n\n", 1)[0]
