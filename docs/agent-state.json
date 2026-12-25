@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-25T07:05:04Z",
+  "updated_at_utc": "2026-12-25T07:05:31Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -47,7 +47,7 @@
     "base_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
     "main_is_ancestor": true,
     "purpose": "Current integration candidate after merging provider-authentication, SMS privacy and owner-safe dispatch child work; next integration is Connected Agents PR #283.",
-    "status": "exact_head_all_five_gates_passed_independent_review_and_owner_acceptance_pending",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_PASSED",
     "ahead_behind": {
       "ahead": 672,
       "behind": 1
@@ -4348,10 +4348,10 @@
     {
       "pr": 339,
       "branch": "fix/a2a-ambiguous-journal-review-20261225",
-      "head_sha": "f98d1edcbdc38009323d57341706dd309ba0375b",
+      "head_sha": "9ce9306672b680cb89319784e9d97b89cde57b79",
       "status": "docs_updated_exact_head_validation_pending",
       "base_sha": "875d8046f440fb1d3ba4dc346060142642faf4fd",
-      "ahead": 80,
+      "ahead": 81,
       "behind": 0
     }
   ],
@@ -4433,8 +4433,8 @@
     "followup_branch": "fix/a2a-ambiguous-journal-review-20261225",
     "followup_status": "validated_source_head_passed_all_four_gates_docs_followups_need_exact_head_rerun_independent_review_pending",
     "followup_pr": 339,
-    "followup_head_sha": "f98d1edcbdc38009323d57341706dd309ba0375b",
-    "followup_pr_head_before_ledger_commit": "f98d1edcbdc38009323d57341706dd309ba0375b",
+    "followup_head_sha": "9ce9306672b680cb89319784e9d97b89cde57b79",
+    "followup_pr_head_before_ledger_commit": "9ce9306672b680cb89319784e9d97b89cde57b79",
     "followup_validation_source_head_sha": "edbb155fd40fb9db133ec02992ac79242e1d3f3f",
     "followup_head_note": "The four listed passing runs validate source revision edbb155. Subsequent documentation-only commits updated handoff and roadmap; this pointer records the PR head immediately before this ledger update. All four gates must be rerun on the resulting PR head before merge.",
     "followup_checks": [
