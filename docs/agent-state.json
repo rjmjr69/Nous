@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-25T00:29:54Z",
+  "updated_at_utc": "2026-12-25T00:31:02Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -46,7 +46,7 @@
     "status": "INTEGRATION_CANDIDATE_CHECKS_PASSED",
     "ahead_behind": {
       "ahead": 671,
-      "behind": 0
+      "behind": 1
     },
     "checks": [
       {
