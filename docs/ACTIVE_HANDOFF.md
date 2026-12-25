@@ -1,15 +1,28 @@
-# Live checkpoint — 2026-12-17 handset research and APK direction
+# Live checkpoint — 2026-12-24 NOUS integration and documentation freshness
 
-**Main at research start:** `69684f4ec729465f2bf2d26651dd1b39f794cf97`.
-**Handset research:** [HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md](HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md).
-**Owner device:** Galaxy S23 is the reference Android handset. Google's current ML Kit direct Gemini Nano/agent matrix does not list S23; Samsung Galaxy AI feature availability is not proof of third-party AICore model access. Treat S23 as a strong Android/local-runtime candidate, but direct AICore agent availability as unconfirmed; probe actual firmware/runtime.
-**Packaging decision:** Lite remains the default, lean, model-independent app. Full is the optional local-inference/power-user edition. Do not bundle large foundation models in either APK; Full may offer explicit, separately downloaded models after device/runtime/memory/storage checks. Lite must still answer via supported keyless/free routes when local models are absent.
-**Market finding:** public sources do not provide a reliable universal count of globally active third-party on-device GenAI-capable phones. Google's ML Kit matrix names dozens of model families across multiple Nano generations, but includes tablets/Chromebooks and conditional rollout; do not translate it into a global installed-base percentage. Omdia/IDC 2026 market forecasts and Counterpoint spec research reinforce the need to support broad midrange/budget Android through Lite.
-**CI / PR state:** PR #204 Android Full/Lite job 154660559528 remains in progress on head 0e1f7061452a9126ec6a9d4eb2a335448048f88a; docs hygiene, continuity and process-death checks passed on that head. Do not merge until Android job completes, current-main reconciliation is verified, and required independent review/approval is satisfied. #210, #211, #221, #222, #223 have historical exact-head passing checks but conflict with newer main; rebase/port and rerun exact-head gates. Current main after this checkpoint's research commit will trigger fresh documentation/recovery validation.
-**Test build:** owner is testing the verified Build378 Full/Lite debug APKs. Physical device installation/acceptance is pending owner feedback; do not call it passed.
-**Next actions:** (1) finish #204 exact-head Android CI and inspect its results; (2) reconcile #210 keyless router/catalog, #221 trusted executor, #223 permission-safe SMS/Bluetooth and #222 emulator reliability against main without overwriting useful work; (3) continue #211 local FunctionGemma as optional Full-only research, not a blocker; (4) keep #199 parser and #203 chat/provenance plus dependency updates moving after conflict resolution; (5) produce a new mainline Full/Lite artifact only after merges and exact-main CI, then verify APK metadata, sizes and hashes.
+**Verified main:** `8e5f8c990de392563c1bb99f6de516f4b7915c40`.
+**Main app baseline:** Build378 / versionName `1.10.324` / versionCode `378` (verified in `AetherAI/app/build.gradle.kts`). The latest successful Android CI recorded in the ledger is run `49412900410` for app source `b3f969c62f8faea92257b52856cb43a7dbda673f`; current main has fresh Docs hygiene, Agent Continuity and Recovery Snapshot runs `51485316269`, `51485316317`, and `51485316311`. No exact-main Android build on `8e5f8c9` is claimed.
+**Build380 protection:** preserve the owner's working Build380 installation. Do not uninstall it, overwrite it, or infer device acceptance from CI.
+
+## Current integration queue
+
+- **PR #210 — integration parent:** `feature/unified-capability-catalog-20261216`, exact head `a787dcda3f553d82d45d89d251662c17b59766af`, base main `8e5f8c990de392563c1bb99f6de516f4b7915c40`, 671 ahead / 0 behind, GitHub mergeable=true. Exact-head Full/Lite `51665528458`, process-death `51665528428`, Docs `51665528370`, Agent Continuity `51665528368`, and release validation `51665528426` all report success. Three recorded CodeRabbit reviews are COMMENTED, not approvals; 23 review threads remain recorded. Mainline merge is not yet cleared.
+- **PR #283 — Connected Agents/Jarvis GUI child:** current head `d4a5662d846fb4b11b1fa881cc8c5e3a8eec1367` against #210. Exact-head Full/Lite `51670689198`, process-death `51670689232`, Docs `51670689236`, and Agent Continuity `51670689189` all report success. Fresh review still identifies major A2A reliability/data-integrity and UI/documentation findings; the PR body records these as open review blockers. Do not merge until a fresh independent review confirms closure.
+- **PR #306 — parser evaluation:** current head `c5caeb35ecf12f287260f0fd9c3f0b3b160d085b`. Full/Lite `51671153268`, Docs `51671153282`, and Agent Continuity `51671153221` report success. This branch contains divergent history; parent review directs a selective port of the remaining narrow parser/test/wording delta into #210 after #283, not a wholesale merge.
+- **PR #309 — SMS composer-only child:** head `2952b6c0dbd2900955a90473689f92a846a0efbb`, base #210. Full/Lite `51455141074`, process-death `51455141251`, and Docs `51455141034` report success, but GitHub currently reports mergeable=false. Resolve the branch conflict and revalidate before integration.
+- **Already merged child work:** #310, #316, #318 and #332 are merged into #210; #331 is merged into #283; #322 is merged into #306. These are branch integrations, not mainline release acceptance.
+
+## Next actions
+
+1. Clear and independently re-review #283's remaining A2A integrity, cancellation, consent and UI findings; rerun exact-head gates after any change.
+2. Resolve #309's merge conflict against #210, inspect the resulting diff, then rerun its exact-head gates.
+3. After #283 is integrated, port only the remaining parser delta from #306 into #210 and validate the combined parent.
+4. Re-run all required checks and obtain independent approval plus owner device acceptance before merging #210 to main. Preserve Build380.
+5. Add and validate the automated documentation freshness/consistency gate; it must distinguish active checkpoints from retained historical records.
 
 ---
+## Historical checkpoints
+
 
 # Live checkpoint — 2026-12-17 20:50 UTC
 
