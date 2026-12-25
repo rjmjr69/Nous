@@ -1,13 +1,13 @@
-# Live checkpoint — 2026-12-25T04:53:50Z
+# Live checkpoint — 2026-12-25T08:38:53Z
 
-- Main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; last verified integrated app Build378 / 1.10.324 / versionCode 378. Build380 remains protected.
-- Parent PR #210 head `4e17202dbfab768254c6d57c94d9acc65339fca2`, 672 ahead / 1 behind main; five exact-head gates passed. Independent approval and Galaxy S23 acceptance remain outstanding.
-- Connected Agents PR #283 head `875d8046f440fb1d3ba4dc346060142642faf4fd`; Full/Lite, process-death, Docs and Continuity passed.
-- A2A child PR #339 head `d0e0e838eb528f28a589f722eb6b6fb4704f59a7`, 70 ahead / 0 behind #283. It retains two hidden `IDENTITY_AMBIGUOUS` legacy rows per quarantined identity; the previous coordinator rejects multiple matches. Quarantine cap 128 identities; journal capacity 280 rows (24 active + 256 sentinels). Exact-head Docs `51727563654` and Continuity `51727563563` passed; Android Full/Lite `51727563611` and process-death `51727563557` are running. The earlier eda8b26 CI failures were ledger-schema errors (missing process-registry job IDs/invalid pending states), not Gradle test failures; the ledger is corrected in the current branch.
-- PR #337 docs freshness gate branch's previous head c568fbb had Docs pass but Continuity/Android fail for the same ledger-schema issue. This checkpoint repairs those records and updates Dropbox revision pointers. Validation mirror #341 must be updated to the new branch head before its final exact-head run.
-- Dropbox canonical continuation handoff/master/control/roadmap revisions are now 181/269/322/249; Build History remains revision 213.
-- Next: finish #339 Full/Lite and process-death; obtain independent review; integrate #339 into #283 and rerun; synchronize #283 with #210 and rerun parent gates. No main merge, new APK, signing or device acceptance is claimed. Preserve Build380.
-
+- Main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; last verified integrated app Build378 / versionName `1.10.324` / versionCode 378. Build380 remains the protected owner-installed working build.
+- Parent integration PR #210 current head `6dfe122e5b989ff5956677a970061f59acfe7bdc`, 675 ahead / 1 behind main. Five exact-head gates passed: Android Full/Lite `51746955321`, process-death `51746955258`, Docs Hygiene `51746955257`, Agent Continuity `51746955372`, and release validation `51746955296`. Fresh independent approval and Galaxy S23 owner acceptance remain outstanding; do not merge to main yet.
+- Connected Agents PR #283 current head `e8218b77dc980782f126098adcf6428d6116b8bc`; four exact-head gates passed: Android Full/Lite `51748265858`, process-death `51748266064`, Docs Hygiene `51748265976`, and Agent Continuity `51748265898`. It is 543 commits ahead / 4 behind current #210 and must be synchronized with #210 before rerunning all four gates.
+- A2A reliability PR #339 was merged into #283 on 2026-12-25 at 07:28:06Z; merge commit `4725d04ba17bc821112580552c00bdf11487123d`. The two-hidden-sentinel rollback invariant, owner-reviewed cleanup, encrypted quarantine tombstones, and fail-closed remote-control checks are now in the #283 branch. This is a stacked-branch merge, not a main merge.
+- Documentation freshness PR #337 now includes test-fixture repairs in commit `df75c49aca46c10ba45fca1abbda41f29f40e602` and live ledger synchronization in `533e0e580dc922b1c12c38d7f70f1de9eadf47fe`. New exact-head CI is pending; prior head `fa78d12` Docs Hygiene failed six unit tests because fixtures did not match the checker’s required source-SHA/workflow-path metadata and version token boundary. The branch still needs fresh exact-head validation and independent approval.
+- Additional candidates: PR #280 Build395 review repairs passed Android Full/Lite, process-death, Docs and Continuity on head `27ba37f`, but is 5 commits behind main and lacks approval. PR #311 development manager passed Android, Docs, Continuity and Recovery Snapshot on head `959d956`, but is 5 behind main and lacks approval; child PR #329 has Docs and Recovery Snapshot passing on `3cad56f`.
+- No main feature merge, new APK, signing, or Galaxy S23 acceptance is claimed. Preserve the installed Build380; Build378 remains the last verified integrated release baseline.
+- Next: finish PR #337 current-head validation; synchronize #283 to #210 and rerun exact-head gates; request independent review; complete owner-device acceptance before main integration.
 ---
 
 # Live checkpoint — 2026-12-25T04:51:24Z
