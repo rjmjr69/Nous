@@ -10,15 +10,22 @@
 - **PR #283 — Connected Agents/Jarvis GUI child:** current head `d4a5662d846fb4b11b1fa881cc8c5e3a8eec1367` against #210. Exact-head Full/Lite `51670689198`, process-death `51670689232`, Docs `51670689236`, and Agent Continuity `51670689189` all report success. Fresh review still identifies major A2A reliability/data-integrity and UI/documentation findings; the PR body records these as open review blockers. Do not merge until a fresh independent review confirms closure.
 - **PR #306 — parser evaluation:** current head `c5caeb35ecf12f287260f0fd9c3f0b3b160d085b`. Full/Lite `51671153268`, Docs `51671153282`, and Agent Continuity `51671153221` report success. This branch contains divergent history; parent review directs a selective port of the remaining narrow parser/test/wording delta into #210 after #283, not a wholesale merge.
 - **PR #309 — SMS composer-only child:** head `2952b6c0dbd2900955a90473689f92a846a0efbb`, base #210. Full/Lite `51455141074`, process-death `51455141251`, and Docs `51455141034` report success, but GitHub currently reports mergeable=false. Resolve the branch conflict and revalidate before integration.
+- **PR #215 — merged to main:** pinned Gradle setup action updated to v6.5.0; merge commit `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`. Main Docs `51694199415`, Agent Continuity `51694199401`, and Recovery Snapshot `51694199378` passed; process-death `51694199472` is still running.
+- **PR #337 — docs freshness gate:** head `22e8e55dd0dc858390eae86fa1da18136d42c4ee`; Docs `51694585282` and Agent Continuity `51694585293` passed; Full/Lite `51694585284` is queued. The gate checks freshness/date agreement, live main SHA, live PR #210 branch/head, build label/version code/name and Gradle metadata.
+- **PR #338 — selective parser port:** head `95b98140603b9af051446cc0ce07e0d06924c556`; Docs `51693434936` and Agent Continuity `51693434931` passed; Full/Lite `51693434995` is running. This is the narrow port from #306; do not merge #306 wholesale.
+- **PR #336 — SMS role/permission acceptance tests:** head `0897c89a7e6edbfb966ef07847babaed8609bd6a`, child of #283; Docs `51691883643` passed; Full/Lite `51691883695` is running.
+- **PR #309 — closed as superseded:** its divergent branch contained weaker recipient/audit behavior than the already integrated #310/#316 parent implementation. No branch deletion was performed.
+
 - **Already merged child work:** #310, #316, #318 and #332 are merged into #210; #331 is merged into #283; #322 is merged into #306. These are branch integrations, not mainline release acceptance.
 
 ## Next actions
 
-1. Clear and independently re-review #283's remaining A2A integrity, cancellation, consent and UI findings; rerun exact-head gates after any change.
-2. Resolve #309's merge conflict against #210, inspect the resulting diff, then rerun its exact-head gates.
-3. After #283 is integrated, port only the remaining parser delta from #306 into #210 and validate the combined parent.
-4. Re-run all required checks and obtain independent approval plus owner device acceptance before merging #210 to main. Preserve Build380.
-5. Add and validate the automated documentation freshness/consistency gate; it must distinguish active checkpoints from retained historical records.
+1. Merge #337 to main only after its exact-head Full/Lite run passes; its Docs and Agent Continuity checks already pass.
+2. Merge #336 into #283 after its exact-head Full/Lite run passes, then rerun #283's Full/Lite, process-death, Docs and Continuity gates.
+3. Merge #283 into #210 after the refreshed exact-head checks pass; all 31 prior review threads are resolved (0 unresolved).
+4. Merge #338 into #210 after its exact-head Full/Lite run passes; then run the final combined parent gates.
+5. Refresh #210's active handoff/roadmap/ledger against the then-current main SHA and exact parent head. Account for the one workflow-only main commit from #215.
+6. Keep #210 open until fresh independent APPROVED review, owner approval and Galaxy S23 Full/Lite acceptance are recorded. Preserve installed Build380.
 
 ---
 ## Historical checkpoints
