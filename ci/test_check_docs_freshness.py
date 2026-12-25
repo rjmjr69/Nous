@@ -286,6 +286,37 @@ class DocsFreshnessTest(unittest.TestCase):
             errors = violations(docs, today=date(2026, 12, 24), max_age_days=3)
             self.assertTrue(any("latest_integrated_app_build disagrees" in error for error in errors), errors)
 
+    def test_active_pr_number_requires_token_boundary(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._tree(Path(temp))
+            for name in ("ACTIVE_HANDOFF.md", "ROADMAP.md"):
+                path = docs / name
+                path.write_text(path.read_text(encoding="utf-8").replace("PR #210 head", "PR #2100 head"), encoding="utf-8")
+            errors = violations(docs, today=date(2026, 12, 24), max_age_days=3)
+            self.assertTrue(any("active PR (PR #210)" in error for error in errors), errors)
+
+    def test_live_workflow_run_wrong_path_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._tree(Path(temp))
+            errors = violations(
+                docs,
+                today=date(2026, 12, 24),
+                max_age_days=3,
+                live_pr={
+                    "state": "open",
+                    "head": {"ref": "feature/unified-capability-catalog-20261216", "sha": PR_SHA},
+                    "base": {"ref": "main", "sha": MAIN_SHA},
+                },
+                live_workflow_runs={"123": {
+                    "head_sha": PR_SHA,
+                    "status": "completed",
+                    "conclusion": "success",
+                    "path": ".github/workflows/docs-hygiene.yml",
+                }},
+                require_live_workflow_runs=True,
+            )
+            self.assertTrue(any("workflow path" in error and "does not match" in error for error in errors), errors)
+
     def test_candidate_version_bump_is_allowed_before_integration(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             docs = self._tree(Path(temp), version_code=379)
