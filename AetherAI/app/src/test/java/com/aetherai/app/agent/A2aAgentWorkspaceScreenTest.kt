@@ -170,6 +170,7 @@ class A2aAgentWorkspaceScreenTest {
     @Test
     fun unknownOutcomeRequiresOwnerAcknowledgementBeforeLocalDismissal() {
         val dismissedId = AtomicReference<String?>(null)
+        val dismissedGroupIds = AtomicReference<Set<String>?>(null)
         val now = 1_800_000_000_000L
         val unknown = A2aRemoteTaskJournalEntry(
             localId = "unknown-1",
@@ -253,8 +254,9 @@ class A2aAgentWorkspaceScreenTest {
                     onRefresh = { _, _, _ -> error("Not called by ambiguous dismissal test") },
                     onCancel = { _, _, _ -> error("Ambiguous tasks must never be remotely controlled") },
                     onDismissUnknownOutcome = { false },
-                    onDismissAmbiguousGroup = { localId ->
+                    onDismissAmbiguousGroup = { localId, groupIds ->
                         dismissedId.set(localId)
+                        dismissedGroupIds.set(groupIds)
                         true
                     },
                     onListTasks = { listOf(first, second) }
@@ -269,7 +271,7 @@ class A2aAgentWorkspaceScreenTest {
         composeRule.onAllNodesWithText("Remove reviewed ambiguous group locally").onFirst().assertIsNotEnabled()
         assertEquals(null, dismissedId.get())
 
-        val acknowledgement = composeRule.onAllNodesWithContentDescription("Acknowledge ambiguous remote task group").onFirst()
+        val acknowledgement = composeRule.onNodeWithContentDescription("Acknowledge ambiguous remote task group ambiguous-1")
         acknowledgement.performScrollTo()
         acknowledgement.performClick()
         composeRule.waitForIdle()
@@ -279,7 +281,10 @@ class A2aAgentWorkspaceScreenTest {
             .performScrollTo()
             .performClick()
         composeRule.waitUntil(5_000) { dismissedId.get() != null }
-        composeRule.runOnIdle { assertEquals("ambiguous-1", dismissedId.get()) }
+        composeRule.runOnIdle {
+            assertEquals("ambiguous-1", dismissedId.get())
+            assertEquals(setOf("ambiguous-1", "ambiguous-2"), dismissedGroupIds.get())
+        }
         composeRule.onNodeWithText("No remote tasks have been recorded.").assertIsDisplayed()
     }
 
