@@ -1,3 +1,16 @@
+# Live checkpoint — 2026-12-25 01:55 UTC
+
+- Main is `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; mainline app baseline is Build378 / 1.10.324 / code 378. Build380 remains protected and unchanged.
+- Parent PR #210 head `4e17202dbfab768254c6d57c94d9acc65339fca2`; PR #338 selective parser port is merged. Docs, Continuity and release validation passed; Android Full/Lite and process-death are running.
+- Connected Agents PR #283 head `875d8046f440fb1d3ba4dc346060142642faf4fd` passed all four exact-head gates. Three review findings remain open.
+- Draft follow-up PR #339 branch `fix/a2a-ambiguous-journal-review-20261225` contains both A2A code fixes, regression tests and aligned ledger head fields. Docs and Continuity passed on head `6d7673961b13f902f9e1dba57d21f4aa7516769d`; Android Full/Lite and process-death are running. Fresh Copilot and CodeRabbit reviews requested on that exact head.
+- PR #337 documentation gate head `8d89bccf407cd96350efae7ef896e62b060ad661`: Docs Hygiene (26 hygiene tests, 16 freshness tests and live SHA/run-ID checks) and Agent Continuity passed; Android Full/Lite is running.
+- PR #306 is closed as superseded by #338. Its source/test changes are present in the #210 integration parent; no branch was deleted.
+
+No mainline merge of #210, production signing, release or new device acceptance is claimed.
+
+---
+
 # Live checkpoint — 2026-12-25 01:35 UTC
 
 - **Main:** `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d` after PR #215. Last verified mainline app baseline remains Build378 / 1.10.324 / versionCode 378. Build380 remains protected as the owner-installed working build.
