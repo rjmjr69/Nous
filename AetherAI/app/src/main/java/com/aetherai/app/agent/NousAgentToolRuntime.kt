@@ -100,6 +100,15 @@ class NousAgentToolRuntime private constructor(
         }
     }
 
+    /** Removes one complete ambiguous identity group after explicit owner review; remote work is untouched. */
+    suspend fun dismissA2aAmbiguousTaskGroupAfterOwnerReview(localId: String): Boolean {
+        requireA2aOwner()
+        return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            requireNotNull(a2aJournal) { "A2A services are not configured." }
+                .dismissAmbiguousTaskGroupAfterOwnerReview(localId)
+        }
+    }
+
     /** Process-scoped recovery: classify interrupted work once after owner access, never replay. */
     private fun recoverA2aRemoteTasksOnce() {
         a2aRecoveryGuard.recoverOnce(
