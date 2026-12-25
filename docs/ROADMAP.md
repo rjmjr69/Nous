@@ -1,3 +1,19 @@
+# Live integration update — 2026-12-25T04:47:00Z
+
+Main remains `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; Build378 / `1.10.324` / versionCode 378 is the last verified integrated app. Build380 remains protected.
+
+PR #210 parent `4e17202dbfab768254c6d57c94d9acc65339fca2` is 672 ahead / 1 behind main; all five exact-head gates passed. Independent approval and Galaxy S23 acceptance remain open.
+
+PR #283 `875d8046f440fb1d3ba4dc346060142642faf4fd` passed Full/Lite, process-death, Docs and Continuity. Three A2A review findings are addressed in child #339, pending exact-head validation and independent review.
+
+PR #339 current code/test head `dc15ee34feb1f3bede5fce7095879185c4efef70` is 58 ahead / 0 behind #283. The prior exact-head run set on `455a6dd` had Docs and Continuity pass, Android fail with three test assertions, and process-death cancelled. The Compose visibility assertion now scrolls the selected node into view; journal capacity tests now exercise the 280-row limit; A2A journal code/tests are included in process-death path filters. No exact-head run has yet been returned for `dc15ee3`.
+
+PR #337 docs freshness gate branch head `25ae4449f5b56310fa64553cf9e3e8225b2baacd` is 74 ahead / 0 behind main. Its checker now verifies only active-block facts, exact workflow SHA and live outcome, run IDs for claimed success, and live main on PR/push. Exact-head CI and independent review remain pending.
+
+Next: validate #339 exact head, obtain fresh independent review, integrate #339 into #283 and rerun, synchronize #283 with #210 and rerun all parent gates. No main merge, new APK, release signing or device acceptance is claimed. Protect Build380.
+ 
+---
+
 ## 2026-12-25T04:38:39Z active integration checkpoint
 
 PR #210 remains the integration parent at `4e17202dbfab768254c6d57c94d9acc65339fca2`; its five exact-head gates passed. PR #283 remains unmerged at `875d8046f440fb1d3ba4dc346060142642faf4fd`; its four exact-head gates passed but the A2A review fixes must be integrated and revalidated.
