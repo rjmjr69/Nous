@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-25T07:31:33Z",
+  "updated_at_utc": "2026-12-25T07:32:26Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1025,7 +1025,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Complete Android Full/Lite and process-death on PR #283 merge head 4725d; then synchronize #283 with #210 head 6dfe122 and rerun all four parent gates. Complete PR #210 Android/process-death checks, rerun all five gates after parent synchronization, and obtain independent approval plus Galaxy S23 owner acceptance before any main merge.",
+  "next_action": "Complete Android Full/Lite and process-death/no-replay on PR #283 code merge head 4725d; Docs Hygiene and Agent Continuity passed on docs head 916d. Then synchronize #283 with #210 head 6dfe122 and rerun all four parent gates; finish #210 Full/Lite/process-death, then obtain independent approval and Galaxy S23 acceptance before main integration.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -3382,6 +3382,38 @@
       "started_at": "2026-12-25T07:24:00Z",
       "next_action": "Exact-head parent release workflow validation completed successfully on 6dfe122.",
       "last_checked_at": "2026-12-25T07:31:33Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "51747976033",
+      "branch": "feature/jarvis-connected-agent-ui-20261221",
+      "head_sha": "916d0a6203ca934b23c46f866833c74c561aaf4c",
+      "pr": 283,
+      "workflow": "Docs hygiene",
+      "job_ids": [
+        "159974031636"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-25T07:31:52Z",
+      "next_action": "Exact-head parent Docs Hygiene passed on docs head 916d.",
+      "last_checked_at": "2026-12-25T07:32:26Z"
+    },
+    {
+      "kind": "github_actions",
+      "id": "51747975908",
+      "branch": "feature/jarvis-connected-agent-ui-20261221",
+      "head_sha": "916d0a6203ca934b23c46f866833c74c561aaf4c",
+      "pr": 283,
+      "workflow": "NOUS Agent Continuity Gate",
+      "job_ids": [
+        "159974031413"
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-25T07:31:52Z",
+      "next_action": "Exact-head parent Agent Continuity passed on docs head 916d.",
+      "last_checked_at": "2026-12-25T07:32:26Z"
     }
   ],
   "deferred_workstreams": [
@@ -4475,8 +4507,8 @@
     {
       "pr": 283,
       "branch": "feature/jarvis-connected-agent-ui-20261221",
-      "head_sha": "4725d04ba17bc821112580552c00bdf11487123d",
-      "status": "child_339_merged_parent_docs_continuity_passed_android_process_death_running",
+      "head_sha": "916d0a6203ca934b23c46f866833c74c561aaf4c",
+      "status": "child_339_merged_docs_continuity_passed_android_process_death_running_on_4725d",
       "base_sha": "a787dcda3f553d82d45d89d251662c17b59766af"
     },
     {
@@ -4533,7 +4565,7 @@
     "parent_pr": 210,
     "parent_head": "6dfe122e5b989ff5956677a970061f59acfe7bdc",
     "branch": "feature/jarvis-connected-agent-ui-20261221",
-    "head": "4725d04ba17bc821112580552c00bdf11487123d",
+    "head": "916d0a6203ca934b23c46f866833c74c561aaf4c",
     "sms_owner_safe_dispatch_merge_commit": "a787dcda3f553d82d45d89d251662c17b59766af",
     "included_parent_merges": {
       "freeai": "49f0b9e3d8559c0b9299653b095c96a2ca2cea97",
@@ -4558,14 +4590,15 @@
       "5b6b605b513a25458520d40e72b5a44270824f08",
       "3a34907909a751818ecfee240ab2a582ab800150"
     ],
-    "validation": "Child PR #339 merged into PR #283 after all four exact-head gates passed on 64c6319. Parent #283 Docs Hygiene and Agent Continuity passed on merge head 4725d; Android Full/Lite and process-death/no-replay are running. Parent is 540 ahead / 4 behind current #210.",
+    "validation": "Child #339 merged into #283 at 4725d04ba17bc821112580552c00bdf11487123d; all four child gates passed. Parent Android Full/Lite 51747498545 and process-death 51747498433 are running on code merge head 4725d04ba17bc821112580552c00bdf11487123d; parent Docs Hygiene 51747976033 and Agent Continuity 51747975908 passed on docs-synchronized head 916d0a6203ca934b23c46f866833c74c561aaf4c. Parent is 540 ahead / 4 behind current #210.",
     "a2a_child_merge_commit": "4725d04ba17bc821112580552c00bdf11487123d",
-    "next": "Complete #283 Android Full/Lite and process-death on 4725d. Then synchronize #283 with #210 head 6dfe122 and rerun all four parent gates. Complete #210 Android/process-death and rerun all five gates after synchronization with current main. Independent approval and Galaxy S23 owner acceptance remain required before main."
+    "next": "Complete parent Android Full/Lite and process-death on 4725d. Then synchronize #283 with #210 head 6dfe122 and rerun all four parent gates.",
+    "code_head_before_ledger_commit": "4725d04ba17bc821112580552c00bdf11487123d"
   },
   "latest_a2a_journal_reliability_repair": {
     "date": "2026-12-25",
     "branch": "feature/jarvis-connected-agent-ui-20261221",
-    "head_sha": "4725d04ba17bc821112580552c00bdf11487123d",
+    "head_sha": "916d0a6203ca934b23c46f866833c74c561aaf4c",
     "status": "child_339_merged_parent_validation_running",
     "fixes": [
       "Preserve validated remote task ID when optional contextId exceeds 256 characters by omitting the optional context.",
@@ -4658,12 +4691,14 @@
       "dismissedAmbiguousIdentityRemainsQuarantinedAfterHistoryCleanup asserts preflight denial across journal recreation"
     ],
     "followup_remaining": [
-      "Complete Android Full/Lite and process-death/no-replay on parent merge head 4725d04ba17bc821112580552c00bdf11487123d; Docs Hygiene and Agent Continuity already passed.",
+      "Complete Android Full/Lite and process-death/no-replay on parent code merge head 4725d04ba17bc821112580552c00bdf11487123d; Docs Hygiene and Agent Continuity passed on docs head 916d0a6203ca934b23c46f866833c74c561aaf4c.",
       "Synchronize PR #283 with current PR #210 head 6dfe122e5b989ff5956677a970061f59acfe7bdc (currently 4 commits behind) and rerun all four exact-head gates.",
       "After #283 passes, integrate it into #210 and rerun all five parent gates; obtain independent approved review and Galaxy S23 owner acceptance before main integration."
     ],
     "followup_head_sha": "64c6319faf8690699d897a82462d0bd8c37af91a",
-    "followup_merged_into_parent_commit": "4725d04ba17bc821112580552c00bdf11487123d"
+    "followup_merged_into_parent_commit": "4725d04ba17bc821112580552c00bdf11487123d",
+    "parent_validation_head_before_ledger_commit": "4725d04ba17bc821112580552c00bdf11487123d",
+    "parent_docs_head": "916d0a6203ca934b23c46f866833c74c561aaf4c"
   },
   "latest_sms_privacy_repair": {
     "date": "2026-12-24",

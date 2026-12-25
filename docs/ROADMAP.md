@@ -1,14 +1,14 @@
-# Live integration update — 2026-12-25T07:31:33Z
+# Live integration update — 2026-12-25T07:32:26Z
 
 Main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; Build378 / `1.10.324` / versionCode 378 remains the last verified integrated app. Build380 remains protected.
 
-PR #339 is merged into PR #283 at `4725d04ba17bc821112580552c00bdf11487123d`. Child head `64c6319faf8690699d897a82462d0bd8c37af91a` passed Android Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity. Build396 / 1.10.342 debug Full/Lite artifacts were generated for test only; `releaseSigned=false`.
+PR #339 is merged into PR #283 at `4725d04ba17bc821112580552c00bdf11487123d`. Child head `64c6319faf8690699d897a82462d0bd8c37af91a` passed Android Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity. Build396 / 1.10.342 debug Full/Lite artifacts are test-only; `releaseSigned=false`.
 
-PR #283 current head `4725d04ba17bc821112580552c00bdf11487123d`, 540 ahead / 4 behind #210. Parent Docs Hygiene 51747498522 and Agent Continuity 51747498468 passed; Android Full/Lite 51747498545 and process-death/no-replay 51747498433 are running. Synchronize with #210 only after these gates finish, then rerun all four parent gates.
+PR #283's current docs-synchronized head is `916d0a6203ca934b23c46f866833c74c561aaf4c`, with A2A code merge source `4725d04ba17bc821112580552c00bdf11487123d`; it is 540 ahead / 4 behind PR #210. On `4725d04ba17bc821112580552c00bdf11487123d`, Android Full/Lite 51747498545 and process-death/no-replay 51747498433 are running. On `916d0a6203ca934b23c46f866833c74c561aaf4c`, Docs Hygiene 51747976033 and Agent Continuity 51747975908 passed. Synchronize with #210 only after parent Android/process-death gates finish, then rerun all four parent gates.
 
-PR #210 current head `6dfe122e5b989ff5956677a970061f59acfe7bdc`, 675 ahead / 1 behind main. Docs Hygiene 51746955257, Continuity 51746955372 and release validation 51746955296 passed; Android Full/Lite 51746955321 and process-death 51746955258 are running. FreeAI token persistence-before-verification is fixed; transient verification errors no longer discard the approved credential.
+PR #210 current head `6dfe122e5b989ff5956677a970061f59acfe7bdc`, 675 ahead / 1 behind main. Docs Hygiene 51746955257, Continuity 51746955372 and release validation 51746955296 passed; Android Full/Lite 51746955321 and process-death 51746955258 are running. FreeAI token persistence-before-verification is fixed; transient service failures no longer discard the approved credential.
 
-PR #337 current head `48ef3b1087eae94bb2d7fdebe0f0e3576a2ea821`: Docs Hygiene and Continuity passed, Android Full/Lite running. PR #326 master directive has Docs and Continuity passed, 69 ahead / 1 behind main. Both require independent review/approval before main integration.
+PR #337 current head `48ef3b1087eae94bb2d7fdebe0f0e3576a2ea821`: Docs Hygiene and Continuity passed, Android Full/Lite running. PR #326 master directive has Docs and Continuity passed, 69 ahead / 1 behind main. Both still need independent approval before main integration.
 
 PR #280 remains a selective-port reference only; #311 waits on child #329; #320 is dirty against #210; #239 is dirty; dependency PRs #216/#218/#220 need current-main refresh.
 
