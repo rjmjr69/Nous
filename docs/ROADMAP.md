@@ -1,5 +1,19 @@
 ## 2026-12-25 active integration checkpoint
 
+PR #338's selective parser source/test port is merged into parent PR #210 at `4e17202dbfab768254c6d57c94d9acc65339fca2`. Parent Docs, Continuity and release validation passed; process-death/no-replay passed; Android Full/Lite remains running.
+
+PR #283 passed all four exact-head checks on `875d8046f440fb1d3ba4dc346060142642faf4fd`, but three review findings remain open. Draft PR #339 at `9a617f62159cb163b18b13bce6d8142b5c96d7bf` addresses per-row timestamp rollback, owner-reviewed whole-group cleanup and ledger alignment. A capacity regression test now verifies that cleanup restores the 24-entry journal capacity without affecting unrelated agents. Fresh exact-head CI is pending after that test addition.
+
+PR #337's documentation gate verifies active checkpoint dates, live PR/main SHAs, build metadata and workflow-run IDs against the active candidate SHA. Docs Hygiene (26 + 16 tests) and Continuity passed; Full/Lite is running.
+
+PR #306 is closed as superseded after its source/test changes were confirmed present in the parent through #338. Branch retained for audit.
+
+Main is `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; Build380 remains protected. Do not merge #210 to main until independent approval and owner device acceptance are recorded.
+
+---
+
+## 2026-12-25 active integration checkpoint
+
 PR #338's selective parser source/test port is merged into parent PR #210 at `4e17202dbfab768254c6d57c94d9acc65339fca2`. Parent Docs Hygiene, Agent Continuity and release validation passed; Android Full/Lite and process-death are running.
 
 PR #283's current head `875d8046f440fb1d3ba4dc346060142642faf4fd` passed Full/Lite, process-death, Docs and Continuity. Three review findings remain open. Draft child PR #339 implements row-specific timestamp preservation, owner-reviewed whole-group cleanup and ledger head alignment. Its Docs and Continuity passed; Full/Lite and process-death are running, with fresh independent reviews requested.
