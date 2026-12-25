@@ -192,6 +192,72 @@ class A2aRemoteTaskJournalTest {
     }
 
     @Test
+    fun duplicateQuarantinePreservesEachRowsTimestampAfterClockRollback() {
+        var now = 1_000_000L
+        val store = journal("a2a_journal_duplicate_clock_rollback", gate()) { now }
+        val first = store.createSubmission("a".repeat(64), "https://agent.example.com", "First task")
+        now = 2_000_000L
+        store.recordRemoteTask(
+            first.localId, "reused-id", null, A2aRemoteJournalState.WORKING, "First task working"
+        )
+        now = 1_500_000L
+        val second = store.createSubmission("a".repeat(64), "https://agent.example.com", "Second task")
+        store.recordRemoteTask(
+            second.localId, "reused-id", null, A2aRemoteJournalState.WORKING, "Second task working"
+        )
+
+        val rows = store.list().associateBy { it.localId }
+        assertEquals(A2aRemoteJournalState.IDENTITY_AMBIGUOUS, rows.getValue(first.localId).state)
+        assertEquals(2_000_000L, rows.getValue(first.localId).updatedAtMillis)
+        assertEquals(1_500_000L, rows.getValue(second.localId).updatedAtMillis)
+        assertTrue(rows.values.all { it.expiresAtMillis > it.updatedAtMillis })
+    }
+
+    @Test
+    fun authorizedDuplicateQuarantinePreservesEachRowsTimestampAfterClockRollback() {
+        var now = 1_000_000L
+        val store = journal("a2a_journal_authorized_duplicate_clock_rollback", gate()) { now }
+        val first = store.createSubmission("b".repeat(64), "https://agent.example.com", "First task")
+        now = 2_000_000L
+        store.recordRemoteTaskAfterAuthorizedOperation(
+            first.localId, "reused-id", null, A2aRemoteJournalState.WORKING, "First task working"
+        )
+        now = 1_500_000L
+        val second = store.createSubmission("b".repeat(64), "https://agent.example.com", "Second task")
+        store.recordRemoteTaskAfterAuthorizedOperation(
+            second.localId, "reused-id", null, A2aRemoteJournalState.WORKING, "Second task working"
+        )
+
+        val rows = store.list().associateBy { it.localId }
+        assertEquals(A2aRemoteJournalState.IDENTITY_AMBIGUOUS, rows.getValue(first.localId).state)
+        assertEquals(2_000_000L, rows.getValue(first.localId).updatedAtMillis)
+        assertEquals(1_500_000L, rows.getValue(second.localId).updatedAtMillis)
+        assertTrue(rows.values.all { it.expiresAtMillis > it.updatedAtMillis })
+    }
+
+    @Test
+    fun ownerCanDismissCompleteAmbiguousIdentityGroupWithoutAffectingOtherAgents() {
+        val owner = gate()
+        val store = journal("a2a_journal_reviewed_ambiguous_group", owner)
+        val fingerprint = "c".repeat(64)
+        val first = store.createSubmission(fingerprint, "https://agent.example.com", "First duplicate")
+        store.recordRemoteTask(first.localId, "reused-id", null, A2aRemoteJournalState.WORKING, "Working")
+        val second = store.createSubmission(fingerprint, "https://agent.example.com", "Second duplicate")
+        store.recordRemoteTask(second.localId, "reused-id", null, A2aRemoteJournalState.WORKING, "Working")
+        val unrelated = store.createSubmission("d".repeat(64), "https://other.example.com", "Other agent")
+        store.recordRemoteTask(unrelated.localId, "reused-id", null, A2aRemoteJournalState.WORKING, "Working")
+
+        assertEquals(3, store.list().size)
+        assertTrue(store.dismissAmbiguousTaskGroupAfterOwnerReview(first.localId))
+        assertEquals(listOf(unrelated.localId), store.list().map { it.localId })
+        assertFalse(store.dismissAmbiguousTaskGroupAfterOwnerReview(second.localId))
+        owner.ownerUnlocked = false
+        assertTrue(runCatching {
+            store.dismissAmbiguousTaskGroupAfterOwnerReview(unrelated.localId)
+        }.isFailure)
+    }
+
+    @Test
     fun expiredEntriesArePrunedBeforeJournalCapacityCheck() {
         var now = 1_800_000_000_000L
         val store = journal("a2a_journal_expiry_capacity", gate()) { now }
