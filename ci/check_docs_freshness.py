@@ -74,6 +74,10 @@ def fetch_live_main_sha(repository: str, token: str) -> str:
     return sha
 
 
+def fetch_live_workflow_run(repository: str, run_id: str, token: str) -> dict[str, Any]:
+    return _github_json(f"https://api.github.com/repos/{repository}/actions/runs/{run_id}", token)
+
+
 def violations(
     docs: Path,
     *,
@@ -81,7 +85,9 @@ def violations(
     max_age_days: int = 3,
     live_pr: dict[str, Any] | None = None,
     live_main_sha: str | None = None,
+    live_workflow_runs: dict[str, dict[str, Any]] | None = None,
     require_live_main_match: bool = False,
+    require_live_workflow_runs: bool = False,
     skip_candidate_head_match: bool = False,
 ) -> list[str]:
     """Return stale, future-dated, missing, or inconsistent active checkpoint errors."""
@@ -199,6 +205,23 @@ def violations(
             errors.append(f"GitHub PR #{candidate.get('pr')}: live head SHA disagrees with agent-state")
         if live_base.get("ref") != candidate.get("base"):
             errors.append(f"GitHub PR #{candidate.get('pr')}: live base branch disagrees with agent-state")
+        if require_live_workflow_runs:
+            for index, check_item in enumerate(candidate.get("checks", [])):
+                if not isinstance(check_item, dict) or check_item.get("status") in {"unverified", "not_required"}:
+                    continue
+                run_id = check_item.get("run_id")
+                if run_id is None:
+                    continue
+                live_run = (live_workflow_runs or {}).get(str(run_id))
+                if live_run is None:
+                    errors.append(
+                        f"agent-state.json: active candidate check {index} run {run_id} could not be verified"
+                    )
+                elif live_run.get("head_sha") != candidate.get("head_sha"):
+                    errors.append(
+                        f"agent-state.json: active candidate check {index} run {run_id} "
+                        "belongs to a different head SHA"
+                    )
     if require_live_main_match and live_main_sha != main.get("latest_observed_main_sha"):
         errors.append(
             "GitHub main branch SHA disagrees with agent-state "
@@ -218,6 +241,7 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--max-age-days must be non-negative")
 
     live_pr = None
+    live_workflow_runs: dict[str, dict[str, Any]] = {}
     skip_candidate_head_match = False
     if os.environ.get("GITHUB_ACTIONS") == "true":
         repository = os.environ.get("GITHUB_REPOSITORY", "")
@@ -230,6 +254,10 @@ def main(argv: list[str] | None = None) -> int:
                 raise ValueError("GITHUB_REPOSITORY, GITHUB_TOKEN and active candidate PR number are required")
             live_pr = fetch_live_pull_request(repository, number, token)
             live_main_sha = fetch_live_main_sha(repository, token)
+            for check_item in candidate.get("checks", []):
+                if isinstance(check_item, dict) and check_item.get("run_id") is not None:
+                    run_id = str(check_item["run_id"])
+                    live_workflow_runs[run_id] = fetch_live_workflow_run(repository, run_id, token)
             event_number = None
             event_path = os.environ.get("GITHUB_EVENT_PATH")
             if os.environ.get("GITHUB_EVENT_NAME") == "pull_request" and event_path:
@@ -247,7 +275,9 @@ def main(argv: list[str] | None = None) -> int:
         max_age_days=args.max_age_days,
         live_pr=live_pr,
         live_main_sha=locals().get("live_main_sha"),
+        live_workflow_runs=live_workflow_runs,
         require_live_main_match=os.environ.get("GITHUB_EVENT_NAME") == "pull_request",
+        require_live_workflow_runs=os.environ.get("GITHUB_ACTIONS") == "true",
         skip_candidate_head_match=skip_candidate_head_match,
     )
     if errors:
