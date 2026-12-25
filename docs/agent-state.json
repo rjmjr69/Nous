@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-25T02:00:00Z",
+  "updated_at_utc": "2026-12-25T04:36:37Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1025,7 +1025,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Complete the latest PR #283 exact-head Android Full/Lite and process-death/no-replay runs after the Work Center null-runtime correction. Docs and continuity must pass on the same head. Then merge #283 into #210 using the exact head and rerun all five parent gates.",
+  "next_action": "Resolve rollback-compatible persistent quarantine semantics on PR #339. Then run all four required exact-head gates and fresh independent review; only after #339 is clean should it merge into #283. Rerun #283 gates, synchronize #283 with #210, rerun parent gates, and retain Build380 plus Galaxy S23 owner acceptance as separate gates.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -1089,7 +1089,10 @@
       "PR #316 merge commit 49f0b9e3d8559c0b9299653b095c96a2ca2cea97",
       "PR #318 merge commit cbb20173f8920db4d3103808d3611cc1e2ebfa6b",
       "PR #283 head 3439e611809e5a665f81a872b25665a86823fac3; exact-head validation in progress"
-    ]
+    ],
+    "latest_verified_action": "Committed PR #339 Compose selector correction and quarantine persistence/preflight fixes; refreshed ACTIVE_HANDOFF, ROADMAP and agent-state at 2026-12-25T04:36:37Z",
+    "source_head": "e459eb47c4cbbbf6c746a08f9d8d272066f0d8ba",
+    "validation": "No exact-head workflow runs were returned for this source head. Runs on 037a8c4 are historical/superseded for this code."
   },
   "mainline_validation": {
     "latest_main_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
@@ -1162,7 +1165,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Keep #210 as integration parent. Finish exact-head CI/process-death after ledger repair. Reconcile #283's 36-commit divergence carefully; do not wholesale merge. #280 is green but requires independent review and selective integration. Preserve Build380/381.",
+  "next": "Resolve rollback-compatible persistent quarantine semantics on PR #339. Then run all four required exact-head gates and fresh independent review; only after #339 is clean should it merge into #283. Rerun #283 gates, synchronize #283 with #210, rerun parent gates, and retain Build380 plus Galaxy S23 owner acceptance as separate gates.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -4154,6 +4157,15 @@
       "head_sha": "72ab7567284d49b92abeca9f4668f6ac689d54dc",
       "status": "validation_only_do_not_merge",
       "base_sha": "40a2357c6f42c8086c9c8392bc7f5205c3eccd35"
+    },
+    {
+      "pr": 339,
+      "branch": "fix/a2a-ambiguous-journal-review-20261225",
+      "head_sha": "e459eb47c4cbbbf6c746a08f9d8d272066f0d8ba",
+      "status": "code_and_regression_fixes_committed_exact_head_validation_pending",
+      "base_sha": "875d8046f440fb1d3ba4dc346060142642faf4fd",
+      "ahead": 40,
+      "behind": 0
     }
   ],
   "build395_review_remediation": {
@@ -4213,7 +4225,7 @@
     "validation": "PR #283 exact-head Full/Lite, process-death, Docs and Agent Continuity all passed on 875d8046. Three current review findings remain open: duplicate quarantine must preserve each row timestamp during clock rollback; ambiguous groups need explicit owner-reviewed local cleanup; workstream head fields must agree. Fix child branch fix/a2a-ambiguous-journal-review-20261225 is in progress; rerun exact-head gates after merge."
   },
   "latest_a2a_journal_reliability_repair": {
-    "date": "2026-12-24",
+    "date": "2026-12-25",
     "branch": "feature/jarvis-connected-agent-ui-20261221",
     "head_sha": "875d8046f440fb1d3ba4dc346060142642faf4fd",
     "status": "review_remediations_committed_exact_head_validation_running",
@@ -4232,9 +4244,24 @@
     ],
     "remaining": [],
     "followup_branch": "fix/a2a-ambiguous-journal-review-20261225",
-    "followup_status": "source_tests_and_capacity_recovery_test_committed_exact_head_validation_pending",
+    "followup_status": "source_and_regression_fixes_committed_exact_head_validation_pending",
     "followup_pr": 339,
-    "followup_head_sha": "9a617f62159cb163b18b13bce6d8142b5c96d7bf"
+    "followup_head_sha": "e459eb47c4cbbbf6c746a08f9d8d272066f0d8ba",
+    "followup_fixes": [
+      "Persist ambiguous journal rows before attempting encrypted tombstone persistence in both normal and already-authorized receipt paths; fail closed if tombstone write/read-back fails.",
+      "Verify encrypted quarantine storage is readable before any new task submission is sent.",
+      "Check the persistent quarantine identity digest before refresh/cancel network calls.",
+      "Correct duplicate Compose labels to select one node in the owner-reviewed ambiguous-group test."
+    ],
+    "followup_tests": [
+      "corruptedQuarantineStoreFailsClosedBeforeNetworkCanBeStarted",
+      "dismissedAmbiguousIdentityRemainsQuarantinedAfterHistoryCleanup asserts preflight denial across journal recreation"
+    ],
+    "followup_remaining": [
+      "Resolve rollback compatibility: older app versions must not be able to ignore a newer tombstone and reactivate an ambiguous remote identity.",
+      "Run Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity on the final exact #339 head.",
+      "Obtain fresh independent review with no remaining major correctness/security findings."
+    ]
   },
   "latest_sms_privacy_repair": {
     "date": "2026-12-24",
