@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-25T04:36:37Z",
+  "updated_at_utc": "2026-12-25T04:37:45Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -1025,7 +1025,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Resolve rollback-compatible persistent quarantine semantics on PR #339. Then run all four required exact-head gates and fresh independent review; only after #339 is clean should it merge into #283. Rerun #283 gates, synchronize #283 with #210, rerun parent gates, and retain Build380 plus Galaxy S23 owner acceptance as separate gates.",
+  "next_action": "Run all four exact-head gates on current PR #339 head and obtain fresh independent review. If clean, merge #339 into #283, rerun #283 gates, synchronize #283 with #210, and rerun all parent gates. Keep Build380 and Galaxy S23 acceptance separate.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -1090,9 +1090,9 @@
       "PR #318 merge commit cbb20173f8920db4d3103808d3611cc1e2ebfa6b",
       "PR #283 head 3439e611809e5a665f81a872b25665a86823fac3; exact-head validation in progress"
     ],
-    "latest_verified_action": "Committed PR #339 Compose selector correction and quarantine persistence/preflight fixes; refreshed ACTIVE_HANDOFF, ROADMAP and agent-state at 2026-12-25T04:36:37Z",
-    "source_head": "e459eb47c4cbbbf6c746a08f9d8d272066f0d8ba",
-    "validation": "No exact-head workflow runs were returned for this source head. Runs on 037a8c4 are historical/superseded for this code."
+    "latest_verified_action": "Committed rollback-safe ambiguous sentinel and refreshed active continuity documents at 2026-12-25T04:37:45Z",
+    "source_head": "c7370fb0d400d2212a6416e149ab97629a395120",
+    "validation": "No exact-head workflow runs returned for this source head; older 037a8c4 runs are not current evidence."
   },
   "mainline_validation": {
     "latest_main_sha": "d0370f8b77f3202cee0d4a4c0e71b3b1c6e892ed",
@@ -1165,7 +1165,7 @@
     }
   ],
   "owner_operating_directive": "Continue the existing routing repair and port the existing GUI candidate minimally; keep parallel work moving, preserve all workstreams, do not bypass reviews, and never label branch-only artifacts as integrated releases.",
-  "next": "Resolve rollback-compatible persistent quarantine semantics on PR #339. Then run all four required exact-head gates and fresh independent review; only after #339 is clean should it merge into #283. Rerun #283 gates, synchronize #283 with #210, rerun parent gates, and retain Build380 plus Galaxy S23 owner acceptance as separate gates.",
+  "next": "Run all four exact-head gates on current PR #339 head and obtain fresh independent review. If clean, merge #339 into #283, rerun #283 gates, synchronize #283 with #210, and rerun all parent gates. Keep Build380 and Galaxy S23 acceptance separate.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -4161,10 +4161,10 @@
     {
       "pr": 339,
       "branch": "fix/a2a-ambiguous-journal-review-20261225",
-      "head_sha": "e459eb47c4cbbbf6c746a08f9d8d272066f0d8ba",
-      "status": "code_and_regression_fixes_committed_exact_head_validation_pending",
+      "head_sha": "c7370fb0d400d2212a6416e149ab97629a395120",
+      "status": "rollback_safe_sentinel_committed_exact_head_validation_pending",
       "base_sha": "875d8046f440fb1d3ba4dc346060142642faf4fd",
-      "ahead": 40,
+      "ahead": 45,
       "behind": 0
     }
   ],
@@ -4244,10 +4244,14 @@
     ],
     "remaining": [],
     "followup_branch": "fix/a2a-ambiguous-journal-review-20261225",
-    "followup_status": "source_and_regression_fixes_committed_exact_head_validation_pending",
+    "followup_status": "rollback_safe_sentinel_and_quarantine_preflight_committed_exact_head_validation_pending",
     "followup_pr": 339,
-    "followup_head_sha": "e459eb47c4cbbbf6c746a08f9d8d272066f0d8ba",
+    "followup_head_sha": "c7370fb0d400d2212a6416e149ab97629a395120",
     "followup_fixes": [
+      "Persist ambiguous journal rows before attempting encrypted tombstone persistence in both normal and already-authorized receipt paths; fail closed if tombstone persistence/read-back fails.",
+      "Verify encrypted quarantine storage is readable before any new task submission is sent.",
+      "Check persistent quarantine identity digest before refresh/cancel network calls.",
+      "Retain one IDENTITY_AMBIGUOUS sentinel row in the legacy journal after owner cleanup; hide it only in the new app via a separate encrypted hidden-identity set so older app versions still fail closed.",
       "Persist ambiguous journal rows before attempting encrypted tombstone persistence in both normal and already-authorized receipt paths; fail closed if tombstone write/read-back fails.",
       "Verify encrypted quarantine storage is readable before any new task submission is sent.",
       "Check the persistent quarantine identity digest before refresh/cancel network calls.",
@@ -4255,12 +4259,14 @@
     ],
     "followup_tests": [
       "corruptedQuarantineStoreFailsClosedBeforeNetworkCanBeStarted",
+      "dismissedAmbiguousIdentityRemainsQuarantinedAfterHistoryCleanup asserts preflight denial across journal recreation",
+      "reviewedCleanupRetainsLegacyAmbiguousSentinelForRollbackSafety verifies old journal readers still see IDENTITY_AMBIGUOUS",
+      "corruptedQuarantineStoreFailsClosedBeforeNetworkCanBeStarted",
       "dismissedAmbiguousIdentityRemainsQuarantinedAfterHistoryCleanup asserts preflight denial across journal recreation"
     ],
     "followup_remaining": [
-      "Resolve rollback compatibility: older app versions must not be able to ignore a newer tombstone and reactivate an ambiguous remote identity.",
       "Run Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity on the final exact #339 head.",
-      "Obtain fresh independent review with no remaining major correctness/security findings."
+      "Obtain fresh independent review confirming rollback-safe sentinel semantics and no remaining major A2A findings."
     ]
   },
   "latest_sms_privacy_repair": {
