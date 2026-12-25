@@ -35,7 +35,17 @@ object NousSecurityHardening {
         if (cleanModel.isBlank()) return ModelBillingTier.UNKNOWN
         val spec = ProviderCatalog.byId(providerId)
         if (!spec.id.equals(providerId.trim(), ignoreCase = true)) return ModelBillingTier.UNKNOWN
-        if (spec.id == "openrouter") return OpenRouterModelCatalog.tierFor(cleanModel)
+        // Local inference never incurs provider/API billing; legacy model IDs remain Free Only eligible.
+        if (spec.id == "local_device" || spec.id == "gemini_nano") return ModelBillingTier.FREE
+        if (spec.id == "openrouter") {
+            if (cleanModel == "openrouter/free") return ModelBillingTier.FREE
+            return OpenRouterModelCatalog.tierFor(cleanModel)
+        }
+        if (spec.id == "freeai") {
+            return if (cleanModel in setOf("auto/chat:free", "auto/coding:free", "auto/reasoning:free")) {
+                ModelBillingTier.FREE
+            } else ModelBillingTier.UNKNOWN
+        }
         // These API providers have account-level billing modes or usage balances.
         // Static model presets cannot prove that this exact API key is on a free plan.
         // Fail closed until an account-level free-tier verification is implemented.
@@ -67,7 +77,16 @@ object NousSecurityHardening {
     fun resolveSafeConversationFile(conversationsDir: File, id: String): File? {
         if (!isValidConversationId(id)) return null
         val dirCanonical = runCatching { conversationsDir.canonicalPath }.getOrNull() ?: return null
-        val target = File(conversationsDir, "${id.trim()}.json")
+        val canonicalId = id.trim().lowercase()
+        val canonicalTarget = File(conversationsDir, "${canonicalId}.json")
+        // Read/delete legacy uppercase UUID filenames as the same logical identity.
+        // Prefer the canonical lowercase path if both variants exist.
+        val target = if (canonicalTarget.exists()) canonicalTarget else {
+            conversationsDir.listFiles()?.firstOrNull { candidate ->
+                candidate.isFile && candidate.extension.equals("json", ignoreCase = true) &&
+                    candidate.nameWithoutExtension.equals(canonicalId, ignoreCase = true)
+            } ?: canonicalTarget
+        }
         val targetCanonical = runCatching { target.canonicalPath }.getOrNull() ?: return null
         val prefix = if (dirCanonical.endsWith(File.separator)) dirCanonical else dirCanonical + File.separator
         return if (targetCanonical.startsWith(prefix)) target else null
@@ -93,7 +112,7 @@ object NousSecurityHardening {
 
     fun isRoutePermittedUnderLocalOnly(providerId: String, endpointUrl: String, localOnlyMode: Boolean): Boolean {
         if (!localOnlyMode) return true
-        if (providerId.equals("local_device", ignoreCase = true)) return true
+        if (providerId.equals("local_device", ignoreCase = true) || providerId.equals("gemini_nano", ignoreCase = true)) return true
         if (providerId.equals("custom", ignoreCase = true) && isLocalLoopbackHost(endpointUrl)) return true
         return false
     }

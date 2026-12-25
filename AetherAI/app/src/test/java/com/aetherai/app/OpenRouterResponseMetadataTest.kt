@@ -3,6 +3,7 @@ package com.aetherai.app
 import com.aetherai.app.data.applyOpenRouterResponseMetadataHeader
 import com.aetherai.app.data.mergeOpenRouterMetadata
 import com.aetherai.app.data.parseOpenRouterResponseMetadata
+import com.aetherai.app.data.supportsProviderResponseMetadata
 import org.json.JSONObject
 import okhttp3.Request
 import org.junit.Assert.assertEquals
@@ -27,6 +28,29 @@ class OpenRouterResponseMetadataTest {
         assertEquals(18L, metadata.completionTokens)
         assertEquals(60L, metadata.totalTokens)
         assertEquals("0", metadata.costCredits)
+    }
+
+    @Test fun freeAiAutoRouteCapturesActualServedModelProviderAndUsage() {
+        val response = JSONObject("""{
+            "id":"freeai-request-42",
+            "model":"vendor/served-free-model",
+            "provider":"Serving Provider",
+            "usage":{"prompt_tokens":11,"completion_tokens":7,"total_tokens":18}
+        }""")
+        val metadata = parseOpenRouterResponseMetadata(response, "auto/chat:free")
+        assertTrue(supportsProviderResponseMetadata("freeai"))
+        assertTrue(supportsProviderResponseMetadata("openrouter"))
+        assertEquals("vendor/served-free-model", metadata.actualModel)
+        assertEquals("Serving Provider", metadata.actualProvider)
+        assertEquals("freeai-request-42", metadata.requestId)
+        assertEquals(11L, metadata.promptTokens)
+        assertEquals(7L, metadata.completionTokens)
+        assertEquals(18L, metadata.totalTokens)
+    }
+
+    @Test fun responseMetadataRemainsDisabledForUnrecognizedCompatibleProviders() {
+        assertTrue(!supportsProviderResponseMetadata("groq"))
+        assertTrue(!supportsProviderResponseMetadata("gemini"))
     }
 
     @Test fun streamingMetadataCanArriveAcrossDifferentSseChunks() {

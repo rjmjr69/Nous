@@ -32,11 +32,17 @@ class ProviderAccountLinkerTest {
                     assertTrue(meta.apiKeysPortalUrl.startsWith("https://"))
                     assertTrue(meta.ssoSummary.contains("Quest-only"))
                 }
+                "freeai" -> {
+                    assertEquals(ProviderAuthSupportMode.DEVICE_CODE, meta.supportMode)
+                    assertTrue(meta.consoleLoginUrl.startsWith("https://"))
+                    assertTrue(meta.apiKeysPortalUrl.isBlank())
+                    assertTrue(meta.ssoSummary.contains("device authorization"))
+                }
                 "openrouter" -> {
                     assertEquals(ProviderAuthSupportMode.DIRECT_OAUTH_PKCE, meta.supportMode)
                     assertTrue(meta.apiKeysPortalUrl.startsWith("https://"))
                 }
-                "local_device" -> {
+                "local_device", "gemini_nano" -> {
                     assertEquals(ProviderAuthSupportMode.KEYLESS_FREE, meta.supportMode)
                     assertTrue(meta.apiKeysPortalUrl.isBlank())
                 }

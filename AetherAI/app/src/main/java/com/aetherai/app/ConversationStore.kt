@@ -8,6 +8,7 @@ import java.io.File
 import java.io.FileOutputStream
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import java.util.Locale
 import java.util.UUID
 
 interface ConversationCipher {
@@ -24,22 +25,59 @@ class SecureConversationCipher(context: Context) : ConversationCipher {
 class ConversationStoreReadException(message: String, cause: Throwable) : IllegalStateException(message, cause)
 data class ConversationInfo(val id: String, val title: String, val updatedAt: Long)
 
+/** Pure guard used by chat navigation to avoid abandoning an unsaved active transcript. */
+internal object ConversationSwitchPolicy {
+    fun shouldAbortAfterSave(saveSucceeded: Boolean, storeError: String?): Boolean =
+        !saveSucceeded || storeError != null
+}
+
 /** Device-bound encrypted chat files. Portable backup uses the passphrase-encrypted System Backup. */
 class ConversationStore(
     root: File,
     private val canAccessOwnerData: () -> Boolean,
-    private val cipher: ConversationCipher
+    private val cipher: ConversationCipher,
+    private val deleteFile: (File) -> Boolean = { file -> file.delete() }
 ) {
     private val dir = File(root, "conversations").apply { mkdirs() }
     private val indexFile = File(dir, "index.json")
     @Volatile var lastReadError: String? = null
         private set
 
-    fun newId(): String = UUID.randomUUID().toString()
+    // IDs are writable only after allocation or while already indexed. A deleted ID
+    // remains tombstoned for this store's lifetime so queued stale saves cannot revive it.
+    private val allocatedIds = mutableSetOf<String>()
+    private val deletedIds = mutableSetOf<String>()
+
+    @Synchronized
+    fun newId(preferredId: String? = null): String {
+        val normalizedPreferred = preferredId?.trim()?.lowercase(Locale.ROOT)
+        val preferred = normalizedPreferred?.takeIf { candidate ->
+            canAccessOwnerData() &&
+                com.aetherai.app.data.NousSecurityHardening.isValidConversationId(candidate) &&
+                allocatedIds.none { it.equals(candidate, ignoreCase = true) } &&
+                deletedIds.none { it.equals(candidate, ignoreCase = true) } &&
+                readIndexStrict().none { it.id == candidate } &&
+                com.aetherai.app.data.NousSecurityHardening.resolveSafeConversationFile(dir, candidate)?.exists() != true
+        }
+        val id = preferred ?: run {
+            var generated: String
+            do { generated = UUID.randomUUID().toString() } while (
+                generated in allocatedIds || generated in deletedIds
+            )
+            generated
+        }
+        allocatedIds.add(id)
+        return id
+    }
+
+    private fun normalizeId(rawId: String): String? {
+        val candidate = rawId.trim().lowercase(Locale.ROOT)
+        return candidate.takeIf { com.aetherai.app.data.NousSecurityHardening.isValidConversationId(it) }
+    }
 
     private fun purposeFor(id: String): String {
-        require(com.aetherai.app.data.NousSecurityHardening.isValidConversationId(id)) { "Invalid conversation identifier." }
-        return "conversation_file_" + id.lowercase()
+        val canonicalId = normalizeId(id) ?: throw IllegalArgumentException("Invalid conversation identifier.")
+        return "conversation_file_" + canonicalId
     }
 
     private fun writeAtomically(target: File, content: String) {
@@ -97,12 +135,17 @@ class ConversationStore(
     private fun parseIndex(raw: String): List<ConversationInfo> {
         val array = JSONArray(raw)
         require(array.length() <= MAX_CONVERSATIONS) { "Conversation index exceeds its record limit." }
-        return (0 until array.length()).map { i ->
+        val normalized = (0 until array.length()).map { i ->
             val item = array.optJSONObject(i) ?: throw IllegalArgumentException("Invalid conversation index record.")
-            val id = item.optString("id")
-            require(com.aetherai.app.data.NousSecurityHardening.isValidConversationId(id)) { "Invalid conversation identifier." }
+            val id = normalizeId(item.optString("id"))
+                ?: throw IllegalArgumentException("Invalid conversation identifier.")
             ConversationInfo(id, item.optString("title", "New chat").take(60), item.optLong("updatedAt"))
-        }.sortedByDescending { it.updatedAt }
+        }
+        // Legacy indexes may contain UUID case variants. Treat them as one identity
+        // and retain the newest record instead of exposing duplicate conversations.
+        return normalized.groupBy { it.id }.values
+            .map { records -> records.maxBy { it.updatedAt } }
+            .sortedByDescending { it.updatedAt }
     }
 
     private fun readIndexStrict(): List<ConversationInfo> {
@@ -132,11 +175,12 @@ class ConversationStore(
 
     private fun writeIndex(items: List<ConversationInfo>) = writeEncrypted(indexFile, encodeIndex(items), INDEX_PURPOSE, MAX_INDEX_BYTES)
 
+    @Synchronized
     fun list(): List<ConversationInfo> {
         if (!canAccessOwnerData()) return emptyList()
         lastReadError = null
         return try {
-            val result = readIndexStrict()
+            val result = readIndexStrict().filterNot { it.id in deletedIds }
             if (canAccessOwnerData()) result else emptyList()
         } catch (e: Throwable) {
             lastReadError = e.message ?: "Conversation history is unavailable."
@@ -159,13 +203,16 @@ class ConversationStore(
     }
 
     private fun loadStrict(id: String): List<ChatMessage> {
-        if (!canAccessOwnerData()) return emptyList()
-        val file = com.aetherai.app.data.NousSecurityHardening.resolveSafeConversationFile(dir, id) ?: return emptyList()
+        val canonicalId = normalizeId(id) ?: return emptyList()
+        if (!canAccessOwnerData() || canonicalId in deletedIds) return emptyList()
+        if (canonicalId !in allocatedIds && readIndexStrict().none { it.id == canonicalId }) return emptyList()
+        val file = com.aetherai.app.data.NousSecurityHardening.resolveSafeConversationFile(dir, canonicalId) ?: return emptyList()
         if (!file.exists()) return emptyList()
-        val raw = readValidated(file, purposeFor(id)) { JSONArray(it) }
+        val raw = readValidated(file, purposeFor(canonicalId)) { JSONArray(it) }
         return if (canAccessOwnerData()) loadMessages(raw) else emptyList()
     }
 
+    @Synchronized
     fun load(id: String): List<ChatMessage> {
         if (!canAccessOwnerData()) return emptyList()
         lastReadError = null
@@ -178,41 +225,101 @@ class ConversationStore(
     @Synchronized
     fun save(id: String, messages: List<ChatMessage>) {
         if (!canAccessOwnerData() || messages.isEmpty()) return
+        val canonicalId = normalizeId(id) ?: return
         lastReadError = null
+        if (canonicalId in deletedIds) return
         val items = readIndexStrict().toMutableList()
         if (!canAccessOwnerData()) return
-        val file = com.aetherai.app.data.NousSecurityHardening.resolveSafeConversationFile(dir, id) ?: return
-        val json = serializeMessages(messages)
+        val at = items.indexOfFirst { it.id == canonicalId }
+        // A missing ID is new only if this store issued it through newId().
+        if (at < 0 && canonicalId !in allocatedIds) return
+        val file = com.aetherai.app.data.NousSecurityHardening.resolveSafeConversationFile(dir, canonicalId) ?: return
+        val fullJson = serializeMessages(messages)
+        val json = if (fullJson.toByteArray(Charsets.UTF_8).size > MAX_CONVERSATION_BYTES) {
+            // Optional provenance must never make the readable transcript unsavable.
+            // Drop only the bounded source/tool summaries when the combined record is too large.
+            val transcriptPreserving = serializeMessages(messages.map { message ->
+                message.copy(
+                    sourceContextSummary = "",
+                    toolExecutionTrace = "",
+                    toolProposalTrace = ""
+                )
+            })
+            require(transcriptPreserving.toByteArray(Charsets.UTF_8).size <= MAX_CONVERSATION_BYTES) {
+                "Conversation transcript exceeds its encrypted storage limit; previous data was preserved."
+            }
+            transcriptPreserving
+        } else {
+            fullJson
+        }
         if (file.exists()) {
-            val existing = readValidated(file, purposeFor(id)) { JSONArray(it) }
+            val existing = readValidated(file, purposeFor(canonicalId)) { JSONArray(it) }
             if (existing == json) return
         }
         if (!canAccessOwnerData()) return
-        writeEncrypted(file, json, purposeFor(id), MAX_CONVERSATION_BYTES)
-        val at = items.indexOfFirst { it.id == id }
-        val info = ConversationInfo(id, if (at >= 0) items[at].title else titleFrom(messages), System.currentTimeMillis())
+        writeEncrypted(file, json, purposeFor(canonicalId), MAX_CONVERSATION_BYTES)
+        val info = ConversationInfo(canonicalId, if (at >= 0) items[at].title else titleFrom(messages), System.currentTimeMillis())
         if (at >= 0) items[at] = info else items.add(info)
-        if (canAccessOwnerData()) writeIndex(items)
+        if (canAccessOwnerData()) {
+            writeIndex(items)
+            allocatedIds.remove(canonicalId)
+        }
     }
 
     @Synchronized
     fun rename(id: String, title: String) {
-        if (!canAccessOwnerData() || !com.aetherai.app.data.NousSecurityHardening.isValidConversationId(id)) return
+        val canonicalId = normalizeId(id) ?: return
+        if (!canAccessOwnerData() || canonicalId in deletedIds) return
         val clean = title.trim().ifBlank { return }.take(60)
-        val updated = readIndexStrict().map { if (it.id == id) it.copy(title = clean) else it }
+        val updated = readIndexStrict().map { if (it.id == canonicalId) it.copy(title = clean) else it }
         if (canAccessOwnerData()) writeIndex(updated)
     }
 
     @Synchronized
-    fun delete(id: String) {
-        if (!canAccessOwnerData() || !com.aetherai.app.data.NousSecurityHardening.isValidConversationId(id)) return
-        val file = com.aetherai.app.data.NousSecurityHardening.resolveSafeConversationFile(dir, id) ?: return
-        val updated = readIndexStrict().filterNot { it.id == id }
-        if (!canAccessOwnerData()) return
-        writeIndex(updated)
-        file.delete()
+    fun delete(id: String): Boolean {
+        val canonicalId = normalizeId(id) ?: return false
+        if (!canAccessOwnerData()) return false
+        val file = com.aetherai.app.data.NousSecurityHardening.resolveSafeConversationFile(dir, canonicalId) ?: return false
+        val existing = readIndexStrict()
+        val updated = existing.filterNot { it.id == canonicalId }
+        if (!canAccessOwnerData()) return false
+        if (existing.none { it.id == canonicalId } && !file.exists()) return false
+
+        // Serialize against save(), then tombstone before changing durable state so a
+        // queued stale snapshot cannot recreate this ID after a successful deletion.
+        deletedIds.add(canonicalId)
+        allocatedIds.remove(canonicalId)
+        try {
+            writeIndex(updated)
+        } catch (error: Exception) {
+            // The durable index was not changed. Restore normal access because deletion
+            // did not commit; the caller must keep the active transcript visible.
+            deletedIds.remove(canonicalId)
+            throw error
+        }
+
+        if (file.exists()) {
+            val deleteFailure = runCatching { deleteFile(file) }.exceptionOrNull()
+            val deleted = deleteFailure == null && !file.exists()
+            if (!deleted) {
+                // Roll back the index when the transcript still exists. If rollback itself
+                // fails, keep the in-memory tombstone so this process cannot expose/save it.
+                val rollbackSucceeded = runCatching { writeIndex(existing) }.isSuccess
+                if (rollbackSucceeded) deletedIds.remove(canonicalId)
+                throw IllegalStateException(
+                    if (rollbackSucceeded) {
+                        "Conversation transcript could not be deleted; the original conversation was restored."
+                    } else {
+                        "Conversation transcript could not be deleted and its index rollback failed; it remains hidden in this session."
+                    },
+                    deleteFailure
+                )
+            }
+        }
+        return true
     }
 
+    @Synchronized
     fun search(query: String): List<ConversationInfo> {
         if (!canAccessOwnerData()) return emptyList()
         val q = query.trim().lowercase()

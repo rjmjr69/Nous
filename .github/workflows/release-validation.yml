@@ -2,7 +2,7 @@ name: Validate NOUS release workflow
 
 on:
   pull_request:
-    branches: [main]
+    branches: ['**']
     paths:
       - '.github/workflows/release.yml'
       - '.github/workflows/release-validation.yml'

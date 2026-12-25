@@ -64,6 +64,7 @@ object NousEndpointDnsPolicy {
             if (a == 100 && b in 64..127) return false // shared address space (100.64/10)
             if (a == 192 && b == 0 && c == 0) return false // IETF protocol assignments
             if (a == 192 && b == 0 && c == 2) return false // documentation
+            if (a == 192 && b == 88 && c == 99) return false // deprecated 6to4 relay anycast
             if (a == 198 && b in 18..19) return false // benchmarking
             if (a == 198 && b == 51 && c == 100) return false // documentation
             if (a == 203 && b == 0 && c == 113) return false // documentation

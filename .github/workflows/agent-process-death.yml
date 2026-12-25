@@ -28,8 +28,10 @@ on:
       - 'scripts/test-agent-process-death.sh'
       - 'scripts/run-agent-process-death-ci.sh'
   pull_request:
+    # Validate stacked PRs as well as direct-to-main PRs. A feature branch may
+    # itself be the base of a dependent PR; agent no-replay guarantees still apply.
     branches:
-      - main
+      - '**'
     paths:
       - 'AetherAI/app/src/debug/**'
       - 'AetherAI/app/src/main/java/com/aetherai/app/agent/**'
@@ -38,6 +40,10 @@ on:
       - 'AetherAI/app/src/main/java/com/aetherai/app/data/NousHeartbeatWorker.kt'
       - 'AetherAI/app/src/main/java/com/aetherai/app/data/NousTriggerEngine.kt'
       - 'AetherAI/app/src/main/java/com/aetherai/app/data/NousDeepControlGuard.kt'
+      - 'AetherAI/app/src/test/java/com/aetherai/app/data/NousBackgroundLifecyclePolicyPersistenceTest.kt'
+      - 'AetherAI/app/src/test/java/com/aetherai/app/data/NousTriggerEngineDurabilityTest.kt'
+      - 'AetherAI/app/src/test/java/com/aetherai/app/data/NousCapabilityGrantStoreTest.kt'
+      - 'AetherAI/app/src/test/java/com/aetherai/app/agent/**'
       - 'AetherAI/app/src/main/java/com/aetherai/app/SecureKeyVault.kt'
       - 'AetherAI/app/src/main/java/com/aetherai/app/NousApplication.kt'
       - 'AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt'
@@ -108,7 +114,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: NOUS-Build378-process-death-host-test
+          name: NOUS-Build380-process-death-host-test
           path: |
             AetherAI/app/build/reports/agent-process-death-host.log
           if-no-files-found: warn

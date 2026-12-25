@@ -42,6 +42,33 @@ class OpenRouterFreeQuotaManagerTest {
         assertTrue(OpenRouterFreeQuotaManager.acquire("nous/model:paid", "test-key", 1_001L).allowed)
     }
 
+    @Test fun freeModelsRouterAliasSharesDailyAndTwentyPerMinuteQuotaWithFreeVariants() {
+        assertTrue(OpenRouterFreeQuotaManager.isFreeModelId("openrouter/free"))
+        assertTrue(OpenRouterFreeQuotaManager.isFreeModelId(" OpenRouter/Free "))
+        assertTrue(OpenRouterFreeQuotaManager.isFreeModelId("nous/model:free"))
+        assertFalse(OpenRouterFreeQuotaManager.isFreeModelId("nous/model"))
+        assertFalse(OpenRouterFreeQuotaManager.isFreeModelId("openrouter/free:paid"))
+
+        OpenRouterFreeQuotaManager.storeSnapshotForTest(
+            prefs,
+            OpenRouterFreeQuotaSnapshot(50, 50, 0, 1_000L, "1970-01-01")
+        )
+        assertFalse(OpenRouterFreeQuotaManager.acquire("openrouter/free", "test-key", 1_001L).allowed)
+
+        OpenRouterFreeQuotaManager.clearForTest(prefs)
+        OpenRouterFreeQuotaManager.storeSnapshotForTest(
+            prefs,
+            OpenRouterFreeQuotaSnapshot(0, 50, 50, 1_000L, "1970-01-01")
+        )
+        repeat(20) { index ->
+            val model = if (index % 2 == 0) "openrouter/free" else "nous/model:free"
+            assertTrue(OpenRouterFreeQuotaManager.acquire(model, "test-key", 1_001L + index).allowed)
+        }
+        val blocked = OpenRouterFreeQuotaManager.acquire("openrouter/free", "test-key", 1_030L)
+        assertFalse(blocked.allowed)
+        assertTrue(blocked.reason.contains("20-per-minute"))
+    }
+
     @Test fun staleQuotaSnapshotFailsClosed() {
         OpenRouterFreeQuotaManager.storeSnapshotForTest(prefs, OpenRouterFreeQuotaSnapshot(1, 50, 49, 1_000L, "1970-01-01"))
         val decision = OpenRouterFreeQuotaManager.acquire(

@@ -583,4 +583,120 @@ class OpenRouterChatToolLoopCoordinatorTest {
         assertEquals(0, result.toolCallsExecuted)
     }
 
+    @Test
+    fun staleAssistantProtocolMarkerWithoutToolCallsDoesNotBlockOrdinaryQuestion() = runBlocking {
+        var selectedRoutes: List<ProviderRoute>? = null
+        var selectedHistory: List<ChatMessage>? = null
+        val history = listOf(
+            ChatMessage(text = "Earlier interrupted request", fromUser = true),
+            ChatMessage(text = "", fromUser = false, protocolRole = "assistant"),
+            ChatMessage(text = "What is the capital of France?", fromUser = true)
+        )
+        val coordinator = OpenRouterChatToolLoopCoordinator(
+            stream = { routes, sentHistory, _ ->
+                selectedRoutes = routes
+                selectedHistory = sentHistory
+                flow {
+                    emit(StreamRouteEvent(
+                        providerId = "gemini",
+                        providerName = "Gemini",
+                        modelId = "models/gemini-flash",
+                        didFailOver = false,
+                        accumulatedText = "Paris.",
+                        isDone = true
+                    ))
+                }
+            },
+            currentOwnerSessionId = { "" },
+            isGuestSession = { false },
+            executeToolCall = { _, _, _ -> error("A stale protocol marker must never execute a tool.") }
+        )
+
+        val result = coordinator.execute(
+            initialHistory = history,
+            modeRoutes = ordinaryRoutes,
+            toolCapableRoutes = emptyList(),
+            initialOptions = ChatOptions()
+        )
+
+        assertEquals(ordinaryRoutes, selectedRoutes)
+        assertTrue(selectedHistory.orEmpty().none { it.protocolRole.isNotBlank() || it.toolCalls.isNotEmpty() })
+        assertEquals("Paris.", result.lastEvent?.accumulatedText)
+        assertEquals(null, result.stopReason)
+        assertEquals(0, result.toolCallsExecuted)
+    }
+
+    @Test
+    fun emptyOrdinaryRouteListReportsProviderEligibilityNotToolTranscriptFailure() = runBlocking {
+        var providerInvoked = false
+        val coordinator = OpenRouterChatToolLoopCoordinator(
+            stream = { _, _, _ ->
+                providerInvoked = true
+                flow { error("No provider route should be invoked.") }
+            },
+            currentOwnerSessionId = { "" },
+            isGuestSession = { false },
+            executeToolCall = { _, _, _ -> error("No tool should execute.") }
+        )
+
+        val result = coordinator.execute(
+            initialHistory = listOf(ChatMessage(text = "Hello", fromUser = true)),
+            modeRoutes = emptyList(),
+            toolCapableRoutes = emptyList(),
+            initialOptions = ChatOptions()
+        )
+
+        assertFalse(providerInvoked)
+        assertTrue(result.stopReason.orEmpty().contains("No provider route is eligible"))
+        assertFalse(result.stopReason.orEmpty().contains("tool transcript"))
+        assertFalse(result.stopReason.orEmpty().contains("paid routes remain blocked"))
+    }
+
+    @Test
+    fun orphanedToolCallIdWithoutProtocolRoleIsRemovedBeforeNewQuestion() = runBlocking {
+        var selectedHistory: List<ChatMessage>? = null
+        var selectedRoutes: List<ProviderRoute>? = null
+        val history = listOf(
+            ChatMessage(
+                text = """{"status":"SUCCEEDED"}""",
+                fromUser = false,
+                toolCallId = "orphaned_call",
+                toolName = "nous.web_search"
+            ),
+            ChatMessage(text = "What is two plus two?", fromUser = true)
+        )
+        val coordinator = OpenRouterChatToolLoopCoordinator(
+            stream = { routes, sentHistory, _ ->
+                selectedRoutes = routes
+                selectedHistory = sentHistory
+                flow {
+                    emit(StreamRouteEvent(
+                        providerId = "gemini",
+                        providerName = "Gemini",
+                        modelId = "models/gemini-flash",
+                        didFailOver = false,
+                        accumulatedText = "Four.",
+                        isDone = true
+                    ))
+                }
+            },
+            currentOwnerSessionId = { "" },
+            isGuestSession = { false },
+            executeToolCall = { _, _, _ -> error("An orphaned tool result must never execute.") }
+        )
+
+        val result = coordinator.execute(
+            initialHistory = history,
+            modeRoutes = ordinaryRoutes,
+            toolCapableRoutes = emptyList(),
+            initialOptions = ChatOptions()
+        )
+
+        assertEquals(ordinaryRoutes, selectedRoutes)
+        assertTrue(selectedHistory.orEmpty().none { it.toolCallId.isNotBlank() || it.protocolRole.isNotBlank() })
+        assertEquals("Four.", result.lastEvent?.accumulatedText)
+        assertEquals(null, result.stopReason)
+        assertEquals(0, result.toolCallsExecuted)
+    }
+
 }

@@ -11,8 +11,9 @@ on:
       - 'ci/**'
       - '.github/workflows/build.yml'
   pull_request:
+    # Run Full/Lite validation on direct and stacked PRs, not only the main integration parent.
     branches:
-      - main
+      - '**'
     paths:
       - 'AetherAI/**'
       - 'ci/**'
@@ -52,6 +53,27 @@ jobs:
           test -s AetherAI/gradle/wrapper/gradle-wrapper.properties
           grep -q '^distributionSha256Sum=' AetherAI/gradle/wrapper/gradle-wrapper.properties
           echo "Build will use the repository-pinned Gradle distribution and checksum."
+
+      - name: Create ephemeral CI-only release signing key
+        run: |
+          set -euo pipefail
+          keystore="$RUNNER_TEMP/nous-ci-release-validation.jks"
+          password="$(openssl rand -hex 24)"
+          echo "::add-mask::$password"
+          keytool -genkeypair -noprompt \
+            -keystore "$keystore" \
+            -storetype JKS \
+            -storepass "$password" \
+            -keypass "$password" \
+            -alias nous-ci-validation \
+            -dname "CN=NOUS CI Validation, OU=CI, O=NOUS, L=CI, ST=CI, C=US" \
+            -keyalg RSA -keysize 2048 -validity 2
+          {
+            echo "AETHER_KEYSTORE_PATH=$keystore"
+            echo "AETHER_STORE_PASSWORD=$password"
+            echo "AETHER_KEY_ALIAS=nous-ci-validation"
+            echo "AETHER_KEY_PASSWORD=$password"
+          } >> "$GITHUB_ENV"
 
       - name: Verify committed Android source tree
         run: |
@@ -104,6 +126,8 @@ jobs:
             minifyLiteReleaseWithR8 \
             assembleFullDebug \
             assembleLiteDebug \
+            assembleFullRelease \
+            assembleLiteRelease \
             cyclonedxBom \
             --no-daemon --max-workers=2 --console=plain --stacktrace \
             2>&1 | tee ../diagnostics/gradle-build.log
@@ -114,7 +138,7 @@ jobs:
             echo "Build failed with exit code $result" | tee ../diagnostics/build-result.txt
             exit "$result"
           fi
-          echo "Full/Lite tests, lint, R8 release minification, APK assembly, APK size budgets and CycloneDX SBOM generation passed." | tee ../diagnostics/build-result.txt
+          echo "Full/Lite tests, debug and ephemeral-signed release assembly, release R8, debug/release APK size budgets and CycloneDX SBOM generation passed." | tee ../diagnostics/build-result.txt
 
       - name: Record APK metadata
         if: success()
@@ -128,9 +152,19 @@ jobs:
           test "$(find "$apk_dir" -type f -name '*.apk' | wc -l)" -ge 2
           lite_apk="$(find "$apk_dir/lite/debug" -maxdepth 1 -type f -name '*.apk' -print -quit)"
           full_apk="$(find "$apk_dir/full/debug" -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          lite_release_apk="$(find "$apk_dir/lite/release" -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          full_release_apk="$(find "$apk_dir/full/release" -maxdepth 1 -type f -name '*.apk' -print -quit)"
           test -n "$lite_apk" && test -n "$full_apk"
-          python3 ci/analyze_apk_size.py --apk "$lite_apk" --max-bytes 29360128 --output diagnostics/lite-apk-size.json
-          python3 ci/analyze_apk_size.py --apk "$full_apk" --max-bytes 57671680 --output diagnostics/full-apk-size.json
+          test -n "$lite_release_apk" && test -n "$full_release_apk"
+          # Lite debug retains unshrunk GenAI client wrappers; keep a bounded 32 MiB test-build budget.
+          python3 ci/analyze_apk_size.py --apk "$lite_apk" --max-bytes 33554432 --output diagnostics/lite-debug-apk-size.json
+          python3 ci/analyze_apk_size.py --apk "$full_apk" --max-bytes 57671680 --output diagnostics/full-debug-apk-size.json
+          # Release variants are signed only with the ephemeral CI key above. They are
+          # measured for R8/size evidence and are never uploaded as owner-installable APKs.
+          # Optimized Lite release remains tightly capped at 16 MiB.
+          python3 ci/analyze_apk_size.py --apk "$lite_release_apk" --max-bytes 16777216 --output diagnostics/lite-release-apk-size.json
+          # Optimized Full release remains capped at 32 MiB.
+          python3 ci/analyze_apk_size.py --apk "$full_release_apk" --max-bytes 33554432 --output diagnostics/full-release-apk-size.json
 
       - name: Create committed source archive and manifest
         if: success()
