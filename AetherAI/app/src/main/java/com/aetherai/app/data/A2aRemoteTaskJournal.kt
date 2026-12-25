@@ -147,7 +147,6 @@ class A2aRemoteTaskJournal(
         if (duplicateIds.isNotEmpty() || identityWasPreviouslyQuarantined) {
             // Keep a durable encrypted denylist independently of visible history. Clearing rows
             // must never make a previously ambiguous remote control identity safe again.
-            if (duplicateIds.isNotEmpty()) writeQuarantinedIdentityKeys(quarantinedIdentities + identityKey)
             val ambiguousSummary = "The paired agent reused a task ID. NOUS disabled remote controls because the local task identity is ambiguous; review with the agent provider."
             val ambiguous = current.map { entry ->
                 if (entry.localId == localId || entry.localId in duplicateIds) {
@@ -163,6 +162,7 @@ class A2aRemoteTaskJournal(
                 } else entry
             }
             check(write(ambiguous)) { "Could not persist the ambiguous remote task identity." }
+            if (duplicateIds.isNotEmpty()) writeQuarantinedIdentityKeys(quarantinedIdentities + identityKey)
             return ambiguous.first { it.localId == localId }
         }
         val updated = previous.copy(
