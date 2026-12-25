@@ -1,33 +1,19 @@
-# Live checkpoint — 2026-12-25 NOUS integration and documentation freshness
+# Live checkpoint — 2026-12-25 01:38 UTC
 
-**Verified main:** `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`.
-**Main app baseline:** Build378 / versionName `1.10.324` / versionCode `378` (verified in `AetherAI/app/build.gradle.kts`). The latest successful Android CI recorded in the ledger is run `49412900410` for app source `b3f969c62f8faea92257b52856cb43a7dbda673f`; current main has fresh Docs hygiene, Agent Continuity and Recovery Snapshot runs `51485316269`, `51485316317`, and `51485316311`. No exact-main Android build on `8e5f8c9` is claimed.
-**Build380 protection:** preserve the owner's working Build380 installation. Do not uninstall it, overwrite it, or infer device acceptance from CI.
+**Main:** `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`. Last verified mainline app baseline is Build378 / 1.10.324 / versionCode 378. Build380 remains the protected owner-installed working build.
 
-## Current integration queue
+**PR #210 integration parent:** head `4e17202dbfab768254c6d57c94d9acc65339fca2`; 672 ahead / 1 behind main. PR #338 selective parser port is merged here. Docs Hygiene, Agent Continuity and release validation passed; Android Full/Lite and process-death are running.
 
-- **PR #210 — integration parent:** `feature/unified-capability-catalog-20261216`, exact head `a787dcda3f553d82d45d89d251662c17b59766af`, base main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`, 671 ahead / 1 behind (main advanced by workflow-only PR #215; synchronize or validate the combined merge before mainline integration), GitHub mergeable=true. Exact-head Full/Lite `51665528458`, process-death `51665528428`, Docs `51665528370`, Agent Continuity `51665528368`, and release validation `51665528426` all report success. Three recorded CodeRabbit reviews are COMMENTED, not approvals; 23 review threads remain recorded. Mainline merge is not yet cleared.
-- **PR #283 — Connected Agents/Jarvis GUI child:** current head `875d8046f440fb1d3ba4dc346060142642faf4fd` against #210, 454 ahead / 0 behind. This head includes merged test child #336. Full/Lite `51694830044`, process-death `51694830040`, Docs `51694830125`, and Agent Continuity `51694830071` are running. Previous head `d4a5662d846fb4b11b1fa881cc8c5e3a8eec1367` passed all four; review threads are 31 total / 0 unresolved / 20 outdated. No fresh APPROVED review or owner device acceptance is recorded.
-- **PR #306 — parser evaluation:** current head `c5caeb35ecf12f287260f0fd9c3f0b3b160d085b`. Full/Lite `51671153268`, Docs `51671153282`, and Agent Continuity `51671153221` report success. This branch contains divergent history; parent review directs a selective port of the remaining narrow parser/test/wording delta into #210 after #283, not a wholesale merge.
-- **PR #309 — SMS composer-only child:** head `2952b6c0dbd2900955a90473689f92a846a0efbb`, base #210. Full/Lite `51455141074`, process-death `51455141251`, and Docs `51455141034` report success, but GitHub currently reports mergeable=false. Resolve the branch conflict and revalidate before integration.
-- **PR #215 — merged to main:** pinned Gradle setup action updated to v6.5.0; merge commit `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`. Main Docs `51694199415`, Agent Continuity `51694199401`, and Recovery Snapshot `51694199378` passed; process-death `51694199472` is still running.
-- **PR #337 — docs freshness gate:** this branch adds the freshness/date-agreement, live main SHA, live PR #210 branch/head, build-label/version and Gradle metadata checks. The latest checkpoint refresh changed the PR head, so its fresh exact-head Docs/Continuity/Full-Lite run set must complete before merge; prior-head results are historical only.
-- **PR #338 — selective parser port:** head `95b98140603b9af051446cc0ce07e0d06924c556`; Docs `51693434936` and Agent Continuity `51693434931` passed; Full/Lite `51693434995` is running. This is the narrow port from #306; do not merge #306 wholesale.
-- **PR #336 — SMS role/permission acceptance tests:** merged into #283 at `875d8046f440fb1d3ba4dc346060142642faf4fd`; its two tests verify that inbox access requires both default-assistant role and read permission, and that permission is requested only after role selection.
-- **PR #309 — closed as superseded:** its divergent branch contained weaker recipient/audit behavior than the already integrated #310/#316 parent implementation. No branch deletion was performed.
+**PR #283 Connected Agents/Jarvis GUI:** head `875d8046f440fb1d3ba4dc346060142642faf4fd`; all four exact-head checks passed. Three review findings remain open. Draft child PR #339 addresses row timestamp preservation, owner-reviewed ambiguous-group cleanup, and ledger head consistency. It must pass exact-head checks before integration.
 
-- **Already merged child work:** #310, #316, #318 and #332 are merged into #210; #331 is merged into #283; #322 is merged into #306. These are branch integrations, not mainline release acceptance.
+**PR #337 Documentation Freshness Gate:** its prior Docs Hygiene run correctly failed because the active ledger still named #210's pre-parser head `a787dcda3f553d82d45d89d251662c17b59766af` after #338 merged. The live parent is now `4e17202dbfab768254c6d57c94d9acc65339fca2`; this checkpoint refresh corrects the source-of-truth fields. Rerun Docs Hygiene on this updated head.
 
-## Next actions
+**PR #338:** merged into #210 at `4e17202dbfab768254c6d57c94d9acc65339fca2`. Its Full/Lite, Docs and Continuity exact-head checks passed.
 
-1. Merge #337 to main only after its exact-head Full/Lite run passes; its Docs and Agent Continuity checks already pass.
-2. Merge #336 into #283 after its exact-head Full/Lite run passes, then rerun #283's Full/Lite, process-death, Docs and Continuity gates.
-3. Merge #283 into #210 after the refreshed exact-head checks pass; all 31 prior review threads are resolved (0 unresolved).
-4. Merge #338 into #210 after its exact-head Full/Lite run passes; then run the final combined parent gates.
-5. Refresh #210's active handoff/roadmap/ledger against the then-current main SHA and exact parent head. Account for the one workflow-only main commit from #215.
-6. Keep #210 open until fresh independent APPROVED review, owner approval and Galaxy S23 Full/Lite acceptance are recorded. Preserve installed Build380.
+No mainline merge of #210, production signing, release, or new device acceptance is claimed. Build380 is unchanged.
 
 ---
+
 ## Historical checkpoints
 
 
