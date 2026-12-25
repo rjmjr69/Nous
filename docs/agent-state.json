@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T22:20:00Z",
+  "updated_at_utc": "2026-12-25T00:17:40Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac",
+    "latest_observed_main_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -34,50 +34,56 @@
     "note": "Main checkpoint before this ledger correction: 84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac. PR #231 A2A Agent Card parser merged as 4826a13fee72ac86221b42ac6c851c64f49a6ac3; DNS validation scope clarified in 238b3829ecd442484d4668d15eb1a720cda45abc and documented in 7cefca9e03a797d2144b97d18b7510fdf09941b3. Build378 remains last verified integrated APK pair. Build381 PR #230 is undergoing exact-head validation."
   },
   "active_integration_candidate": {
-    "pr": 230,
-    "url": "https://github.com/rjmjr69/Nous/pull/230",
-    "branch": "feature/gui-redesign-20261217",
-    "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
-    "code_head_before_ledger_commit": "88de50aead49e562c18f8421b2c5cea3853b7911",
+    "pr": 210,
+    "url": "https://github.com/rjmjr69/Nous/pull/210",
+    "branch": "feature/unified-capability-catalog-20261216",
+    "head_sha": "a787dcda3f553d82d45d89d251662c17b59766af",
+    "code_head_before_ledger_commit": "a787dcda3f553d82d45d89d251662c17b59766af",
     "base": "main",
-    "base_sha": "84aef5e5d900d4addd0bdfdb986c7ebbf988c9ac",
+    "base_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
     "main_is_ancestor": true,
-    "purpose": "Build381 Adaptive Flow GUI and owner-initiated Copy Chat source/tool provenance with bounded credential redaction.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
+    "purpose": "Build380 keyless-first NOUS integration parent with unified capability catalog, keyless provider routing, privacy-safe messaging, and Build395/396 groundwork.",
+    "status": "EXACT_HEAD_CI_GREEN_AWAITING_INDEPENDENT_APPROVAL_AND_OWNER_DEVICE_ACCEPTANCE",
     "ahead_behind": {
-      "ahead": 59,
+      "ahead": 671,
       "behind": 0
     },
     "checks": [
       {
-        "name": "Android Full/Lite tests, lint and APK assembly",
-        "status": "in_progress",
-        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
-        "run_id": "50169318390"
+        "name": "Android Full/Lite CI",
+        "status": "success",
+        "head_sha": "a787dcda3f553d82d45d89d251662c17b59766af",
+        "run_id": "51665528458"
       },
       {
         "name": "Process-death/no-replay",
-        "status": "in_progress",
-        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
-        "run_id": "50169318494"
+        "status": "success",
+        "head_sha": "a787dcda3f553d82d45d89d251662c17b59766af",
+        "run_id": "51665528428"
       },
       {
         "name": "Docs hygiene",
         "status": "success",
-        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911",
-        "run_id": "50169318473"
+        "head_sha": "a787dcda3f553d82d45d89d251662c17b59766af",
+        "run_id": "51665528370"
       },
       {
         "name": "Agent continuity",
-        "status": "in_progress",
-        "head_sha": "88de50aead49e562c18f8421b2c5cea3853b7911"
+        "status": "success",
+        "head_sha": "a787dcda3f553d82d45d89d251662c17b59766af",
+        "run_id": "51665528368"
+      },
+      {
+        "name": "Release workflow validation",
+        "status": "success",
+        "head_sha": "a787dcda3f553d82d45d89d251662c17b59766af",
+        "run_id": "51665528426"
       }
     ],
     "owner_gates": [
-      "Finish exact-head Full/Lite tests, lint, APK assembly and process-death/no-replay.",
-      "Retrieve Full/Lite APKs and verify package identity, version metadata, sizes, SHA-256 and artifact provenance.",
-      "Merge only after checks pass; verify exact resulting main SHA CI and APKs.",
-      "Physical Galaxy S23 acceptance remains separate from CI."
+      "Obtain fresh independent approval after review findings are closed.",
+      "Complete owner Galaxy S23 Full/Lite acceptance; preserve installed Build380.",
+      "Verify exact resulting main SHA CI and APK provenance/checksums after mainline merge."
     ]
   },
   "component_branch_evidence": {
