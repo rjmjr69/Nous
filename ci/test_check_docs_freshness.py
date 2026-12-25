@@ -18,8 +18,8 @@ class DocsFreshnessTest(unittest.TestCase):
               state: str = "2026-12-24T12:00:00Z") -> Path:
         docs = root / "docs"
         docs.mkdir()
-        (docs / "ACTIVE_HANDOFF.md").write_text(f"# Live checkpoint — {handoff} current status\\n")
-        (docs / "ROADMAP.md").write_text(f"# Live integration update — {roadmap} current status\\n")
+        (docs / "ACTIVE_HANDOFF.md").write_text(f"# Live checkpoint — {handoff} current status\n")
+        (docs / "ROADMAP.md").write_text(f"# Live integration update — {roadmap} current status\n")
         (docs / "agent-state.json").write_text(json.dumps({"updated_at_utc": state}))
         return docs
 
