@@ -43,7 +43,7 @@
     "base_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
     "main_is_ancestor": true,
     "purpose": "Build380 keyless-first NOUS integration parent with unified capability catalog, keyless provider routing, privacy-safe messaging, and Build395/396 groundwork.",
-    "status": "EXACT_HEAD_CI_GREEN_AWAITING_INDEPENDENT_APPROVAL_AND_OWNER_DEVICE_ACCEPTANCE",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_PASSED",
     "ahead_behind": {
       "ahead": 671,
       "behind": 0
