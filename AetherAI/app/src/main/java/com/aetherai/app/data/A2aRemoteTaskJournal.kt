@@ -162,7 +162,11 @@ class A2aRemoteTaskJournal(
                 } else entry
             }
             check(write(ambiguous)) { "Could not persist the ambiguous remote task identity." }
-            if (duplicateIds.isNotEmpty()) writeQuarantinedIdentityKeys(quarantinedIdentities + identityKey)
+            if (duplicateIds.isNotEmpty()) {
+                check(writeQuarantinedIdentityKeys(quarantinedIdentities + identityKey)) {
+                    "Could not persist the encrypted remote identity quarantine."
+                }
+            }
             return ambiguous.first { it.localId == localId }
         }
         val updated = previous.copy(
@@ -225,7 +229,6 @@ class A2aRemoteTaskJournal(
         val quarantinedIdentities = readQuarantinedIdentityKeys()
         val identityWasPreviouslyQuarantined = identityKey in quarantinedIdentities
         if (duplicateIds.isNotEmpty() || identityWasPreviouslyQuarantined) {
-            if (duplicateIds.isNotEmpty()) writeQuarantinedIdentityKeys(quarantinedIdentities + identityKey)
             val ambiguousSummary = "The paired agent reused a task ID. NOUS disabled remote controls because the local task identity is ambiguous; review with the agent provider."
             val ambiguous = current.map { entry ->
                 if (entry.localId == localId || entry.localId in duplicateIds) {
@@ -241,6 +244,11 @@ class A2aRemoteTaskJournal(
                 } else entry
             }
             check(write(ambiguous)) { "Could not persist the ambiguous remote task identity." }
+            if (duplicateIds.isNotEmpty()) {
+                check(writeQuarantinedIdentityKeys(quarantinedIdentities + identityKey)) {
+                    "Could not persist the encrypted remote identity quarantine."
+                }
+            }
             return ambiguous.first { it.localId == localId }
         }
         val updated = previous.copy(
@@ -397,6 +405,29 @@ class A2aRemoteTaskJournal(
             )
             if (!writeQuarantinedIdentityKeys(readQuarantinedIdentityKeys() + identityKey)) return false
             return write(current.filterNot { it.localId in groupIds })
+        }
+    }
+
+    /** Verifies encrypted quarantine storage before any network request can depend on it. */
+    fun ensureQuarantineStoreReadable() {
+        synchronized(PROCESS_LOCK) {
+            requireOwner()
+            readQuarantinedIdentityKeys()
+        }
+    }
+
+    /** Rejects remote status/cancel for an identity that remains quarantined after local cleanup. */
+    fun requireIdentityNotQuarantined(
+        remoteTaskId: String,
+        cardFingerprint: String,
+        endpointOrigin: String
+    ) {
+        synchronized(PROCESS_LOCK) {
+            requireOwner()
+            val identityKey = quarantineIdentityKey(remoteTaskId, cardFingerprint, endpointOrigin)
+            check(identityKey !in readQuarantinedIdentityKeys()) {
+                "This remote task identity remains quarantined; NOUS will not contact the agent."
+            }
         }
     }
 
