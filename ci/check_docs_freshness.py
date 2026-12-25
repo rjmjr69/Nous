@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
-"""Fail when active NOUS checkpoints are stale or disagree on live integration facts."""
+"""Fail when active NOUS checkpoints are stale or disagree with live GitHub facts."""
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
+import urllib.error
+import urllib.request
 from datetime import date, datetime, timezone
 from pathlib import Path
+from typing import Any
 
 DATE = r"(20\d{2}-\d{2}-\d{2})"
 CHECKPOINTS = {
@@ -41,7 +45,30 @@ def _line_of(path: Path, token: str) -> int:
     return 1
 
 
-def violations(docs: Path, *, today: date | None = None, max_age_days: int = 3) -> list[str]:
+def fetch_live_pull_request(repository: str, number: int, token: str) -> dict[str, Any]:
+    url = f"https://api.github.com/repos/{repository}/pulls/{number}"
+    request = urllib.request.Request(
+        url,
+        headers={
+            "Accept": "application/vnd.github+json",
+            "Authorization": f"Bearer {token}",
+            "X-GitHub-Api-Version": "2022-11-28",
+        },
+    )
+    with urllib.request.urlopen(request, timeout=15) as response:
+        payload = json.loads(response.read().decode("utf-8"))
+    if not isinstance(payload, dict):
+        raise ValueError("GitHub returned a non-object pull request response")
+    return payload
+
+
+def violations(
+    docs: Path,
+    *,
+    today: date | None = None,
+    max_age_days: int = 3,
+    live_pr: dict[str, Any] | None = None,
+) -> list[str]:
     """Return stale, future-dated, missing, or inconsistent active checkpoint errors."""
     today = today or datetime.now(timezone.utc).date()
     errors: list[str] = []
@@ -137,6 +164,22 @@ def violations(docs: Path, *, today: date | None = None, max_age_days: int = 3) 
     except OSError as exc:
         errors.append(f"AetherAI/app/build.gradle.kts: cannot read app version metadata ({exc})")
 
+    if live_pr is not None:
+        live_head = live_pr.get("head") if isinstance(live_pr.get("head"), dict) else {}
+        live_base = live_pr.get("base") if isinstance(live_pr.get("base"), dict) else {}
+        if live_pr.get("state") != "open":
+            errors.append(f"GitHub PR #{candidate.get('pr')}: active integration candidate is not open")
+        if live_head.get("ref") != candidate.get("branch"):
+            errors.append(f"GitHub PR #{candidate.get('pr')}: live head branch disagrees with agent-state")
+        if live_head.get("sha") != candidate.get("head_sha"):
+            errors.append(f"GitHub PR #{candidate.get('pr')}: live head SHA disagrees with agent-state")
+        if live_base.get("ref") != candidate.get("base"):
+            errors.append(f"GitHub PR #{candidate.get('pr')}: live base branch disagrees with agent-state")
+        if live_base.get("sha") != candidate.get("base_sha"):
+            errors.append(f"GitHub PR #{candidate.get('pr')}: live base SHA disagrees with agent-state")
+        if live_base.get("sha") != main.get("latest_observed_main_sha"):
+            errors.append(f"GitHub PR #{candidate.get('pr')}: live base SHA disagrees with latest observed main SHA")
+
     return errors
 
 
@@ -148,7 +191,23 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.max_age_days < 0:
         parser.error("--max-age-days must be non-negative")
-    errors = violations(args.docs, today=args.today, max_age_days=args.max_age_days)
+
+    live_pr = None
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        repository = os.environ.get("GITHUB_REPOSITORY", "")
+        token = os.environ.get("GITHUB_TOKEN", "")
+        try:
+            state = json.loads((args.docs / "agent-state.json").read_text(encoding="utf-8"))
+            candidate = state.get("active_integration_candidate", {})
+            number = candidate.get("pr") if isinstance(candidate, dict) else None
+            if not repository or not token or type(number) is not int:
+                raise ValueError("GITHUB_REPOSITORY, GITHUB_TOKEN and active candidate PR number are required")
+            live_pr = fetch_live_pull_request(repository, number, token)
+        except (OSError, json.JSONDecodeError, ValueError, urllib.error.URLError, TimeoutError) as exc:
+            print(f"docs freshness: unable to verify live GitHub PR state ({exc})", file=sys.stderr)
+            return 1
+
+    errors = violations(args.docs, today=args.today, max_age_days=args.max_age_days, live_pr=live_pr)
     if errors:
         for error in errors:
             print(error, file=sys.stderr)
