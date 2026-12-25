@@ -64,7 +64,7 @@ fun A2aAgentWorkspaceScreen(
     onCancel: suspend (A2aAgentCardPolicy.AgentCardProfile, String, Boolean) -> A2aDelegationReceipt,
     onDismissUnknownOutcome: suspend (String) -> Boolean,
     onListTasks: () -> List<A2aRemoteTaskJournalEntry>,
-    onDismissAmbiguousGroup: suspend (String) -> Boolean = { false },
+    onDismissAmbiguousGroup: suspend (String, Set<String>) -> Boolean = { _, _ -> false },
     initialTaskText: String = "",
     modifier: Modifier = Modifier
 ) {
@@ -419,8 +419,14 @@ fun A2aAgentWorkspaceScreen(
                                         style = MaterialTheme.typography.bodySmall
                                     )
                                 }
+                                val ambiguousGroupLocalIds = entries.filter {
+                                    it.state == A2aRemoteJournalState.IDENTITY_AMBIGUOUS &&
+                                        it.remoteTaskId == entry.remoteTaskId &&
+                                        it.cardFingerprint == entry.cardFingerprint &&
+                                        it.endpointOrigin == entry.endpointOrigin
+                                }.map { it.localId }.toSet()
                                 if (entry.state == A2aRemoteJournalState.IDENTITY_AMBIGUOUS) {
-                                    var reviewedAmbiguousGroup by remember(entry.localId) { mutableStateOf(false) }
+                                    var reviewedAmbiguousGroup by remember(entry.localId, ambiguousGroupLocalIds) { mutableStateOf(false) }
                                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                         Text(
                                             "After checking this duplicate ID with the agent provider, you may remove the entire ambiguous group from NOUS history. This does not cancel or verify remote work.",
@@ -450,14 +456,9 @@ fun A2aAgentWorkspaceScreen(
                                                     busy = true
                                                     error = null
                                                     try {
-                                                        val removed = onDismissAmbiguousGroup(entry.localId)
+                                                        val removed = onDismissAmbiguousGroup(entry.localId, ambiguousGroupLocalIds)
                                                         if (removed) {
-                                                            entries = entries.filterNot {
-                                                                it.state == A2aRemoteJournalState.IDENTITY_AMBIGUOUS &&
-                                                                    it.remoteTaskId == entry.remoteTaskId &&
-                                                                    it.cardFingerprint == entry.cardFingerprint &&
-                                                                    it.endpointOrigin == entry.endpointOrigin
-                                                            }
+                                                            entries = entries.filterNot { it.localId in ambiguousGroupLocalIds }
                                                             status = "Reviewed ambiguous task group removed from local history. No remote task was canceled or verified."
                                                         } else {
                                                             error = "The reviewed ambiguous task group could not be removed."
