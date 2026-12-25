@@ -116,6 +116,18 @@ class ManagerTests(unittest.TestCase):
         required, _ = manager.required_checks_for_paths(["AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt"], "fix/sms-owner-safe-dispatch-20261223")
         self.assertEqual(required, ["Docs hygiene"])
 
+    def test_process_death_policy_matches_pull_request_workflow_paths(self):
+        workflow_path = Path(__file__).resolve().parents[1] / ".github/workflows/agent-process-death.yml"
+        workflow = workflow_path.read_text(encoding="utf-8")
+        pull_request_block = workflow.split("  pull_request:", 1)[1].split("  workflow_dispatch:", 1)[0]
+        paths_block = pull_request_block.split("    paths:", 1)[1]
+        pull_request_paths = {
+            line.strip()[3:-1]
+            for line in paths_block.splitlines()
+            if line.strip().startswith("- '") and line.strip().endswith("'")
+        }
+        self.assertEqual(set(manager.PROCESS_DEATH_PATHS), pull_request_paths)
+
     def test_main_targeting_a2a_journal_paths_require_process_death(self):
         for path in (
             "AetherAI/app/src/main/java/com/aetherai/app/data/A2aRemoteTaskJournal.kt",
