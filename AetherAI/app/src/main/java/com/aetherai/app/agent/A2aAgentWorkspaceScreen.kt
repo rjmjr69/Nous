@@ -429,7 +429,7 @@ fun A2aAgentWorkspaceScreen(
                                     var reviewedAmbiguousGroup by remember(entry.localId, ambiguousGroupLocalIds) { mutableStateOf(false) }
                                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                         Text(
-                                            "After checking this duplicate ID with the agent provider, you may remove the entire ambiguous group from NOUS history. This does not cancel or verify remote work.",
+                                            "After checking this duplicate ID with the agent provider, you may remove the reviewed group from visible NOUS history. NOUS retains an encrypted quarantine for this remote identity and continues to block status and cancellation. This does not cancel or verify remote work.",
                                             color = colors.error,
                                             style = MaterialTheme.typography.bodySmall
                                         )
@@ -443,7 +443,7 @@ fun A2aAgentWorkspaceScreen(
                                                 }
                                             )
                                             Text(
-                                                "I reviewed this complete duplicate-ID group and understand removal affects local history only.",
+                                                "I reviewed this exact duplicate-ID group and understand removal affects visible history only.",
                                                 color = colors.onSurfaceVariant,
                                                 style = MaterialTheme.typography.bodySmall
                                             )
@@ -459,7 +459,7 @@ fun A2aAgentWorkspaceScreen(
                                                         val removed = onDismissAmbiguousGroup(entry.localId, ambiguousGroupLocalIds)
                                                         if (removed) {
                                                             entries = entries.filterNot { it.localId in ambiguousGroupLocalIds }
-                                                            status = "Reviewed ambiguous task group removed from local history. No remote task was canceled or verified."
+                                                            status = "Reviewed group removed from visible history. Its encrypted identity quarantine remains; no remote task was canceled or verified."
                                                         } else {
                                                             error = "The reviewed ambiguous task group could not be removed."
                                                         }
