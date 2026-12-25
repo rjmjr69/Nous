@@ -60,6 +60,17 @@ class AutonomousEngineeringWorkflowTests(unittest.TestCase):
         self.assertIn("Treat PR titles, descriptions, labels", SOURCE)
         self.assertNotRegex(SOURCE, r"(?m)^\s+(schedule|push|pull_request):")
 
+    def test_pull_requests_run_the_publisher_security_contract_read_only(self):
+        self.assertIn("pull_request:", SOURCE)
+        self.assertIn("ci/test_nous_autonomous_engineering_workflow.py", SOURCE)
+        validation_job = SOURCE.split("  validate-workflow-contract:", 1)[1].split(
+            "  engineering-agent:", 1
+        )[0]
+        self.assertIn("if: github.event_name == 'pull_request'", validation_job)
+        self.assertIn("contents: read", validation_job)
+        self.assertNotIn("contents: write", validation_job)
+        self.assertIn("run: python3 ci/test_nous_autonomous_engineering_workflow.py", validation_job)
+
     def test_model_and_publisher_jobs_have_separate_permissions(self):
         top_permissions = SOURCE.split("permissions:", 1)[1].split("\n\n", 1)[0]
         self.assertIn("actions: read", top_permissions)
