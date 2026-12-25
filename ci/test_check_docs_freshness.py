@@ -146,6 +146,16 @@ class DocsFreshnessTest(unittest.TestCase):
             )
             self.assertTrue(any("GitHub main branch SHA disagrees" in error for error in errors), errors)
 
+    def test_build_label_mismatch_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._tree(Path(temp))
+            state_path = docs / "agent-state.json"
+            state = json.loads(state_path.read_text(encoding="utf-8"))
+            state["main_checkpoint"]["latest_integrated_app_build"] = "Build379"
+            state_path.write_text(json.dumps(state))
+            errors = violations(docs, today=date(2026, 12, 24), max_age_days=3)
+            self.assertTrue(any("latest_integrated_app_build disagrees" in error for error in errors), errors)
+
     def test_build_metadata_mismatch_fails(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             docs = self._tree(Path(temp), version_code=379)
