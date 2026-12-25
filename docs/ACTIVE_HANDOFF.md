@@ -1,16 +1,12 @@
-# Live checkpoint — 2026-12-25 01:38 UTC
+# Live checkpoint — 2026-12-25 01:52 UTC
 
-**Main:** `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`. Last verified mainline app baseline is Build378 / 1.10.324 / versionCode 378. Build380 remains the protected owner-installed working build.
+- Main is `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; mainline app baseline is Build378 / 1.10.324 / code 378. Build380 remains protected.
+- Parent PR #210 head is `4e17202dbfab768254c6d57c94d9acc65339fca2`, 672 ahead / 1 behind main. PR #338's selective parser port is merged. Parent Docs, Continuity and release validation passed; Android Full/Lite and process-death are running.
+- Connected Agents PR #283 head `875d8046f440fb1d3ba4dc346060142642faf4fd` passed all four exact-head checks. Three review findings remain open; draft PR #339 addresses them.
+- PR #337 now also verifies that each recorded active-candidate workflow run ID actually belongs to the candidate's exact head SHA. Regression tests cover stale run evidence. This extends the gate beyond checking that a ledger SHA merely matches itself.
+- The previous Docs Hygiene failure on PR #337 was caused by the stale #210 head after #338 merged. The active checkpoint and exact run IDs are now refreshed; this latest change needs fresh exact-head validation.
 
-**PR #210 integration parent:** head `4e17202dbfab768254c6d57c94d9acc65339fca2`; 672 ahead / 1 behind main. PR #338 selective parser port is merged here. Docs Hygiene, Agent Continuity and release validation passed; Android Full/Lite and process-death are running.
-
-**PR #283 Connected Agents/Jarvis GUI:** head `875d8046f440fb1d3ba4dc346060142642faf4fd`; all four exact-head checks passed. Three review findings remain open. Draft child PR #339 addresses row timestamp preservation, owner-reviewed ambiguous-group cleanup, and ledger head consistency. It must pass exact-head checks before integration.
-
-**PR #337 Documentation Freshness Gate:** its prior Docs Hygiene run correctly failed because the active ledger still named #210's pre-parser head `a787dcda3f553d82d45d89d251662c17b59766af` after #338 merged. The live parent is now `4e17202dbfab768254c6d57c94d9acc65339fca2`; this checkpoint refresh corrects the source-of-truth fields. Rerun Docs Hygiene on this updated head.
-
-**PR #338:** merged into #210 at `4e17202dbfab768254c6d57c94d9acc65339fca2`. Its Full/Lite, Docs and Continuity exact-head checks passed.
-
-No mainline merge of #210, production signing, release, or new device acceptance is claimed. Build380 is unchanged.
+No merge of #210 to main, release signing, or new device acceptance is claimed.
 
 ---
 
