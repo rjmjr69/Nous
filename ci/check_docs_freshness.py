@@ -335,7 +335,9 @@ def main(argv: list[str] | None = None) -> int:
         live_pr=live_pr,
         live_main_sha=locals().get("live_main_sha"),
         live_workflow_runs=live_workflow_runs,
-        require_live_main_match=os.environ.get("GITHUB_EVENT_NAME") in {"pull_request", "push"},
+        # A main push cannot embed its resulting SHA in the commit that triggered it.
+        # Compare main against the ledger on PR validation; a later PR refreshes the ledger.
+        require_live_main_match=os.environ.get("GITHUB_EVENT_NAME") == "pull_request",
         require_live_workflow_runs=os.environ.get("GITHUB_ACTIONS") == "true",
         skip_candidate_head_match=skip_candidate_head_match,
     )
