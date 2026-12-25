@@ -24,6 +24,12 @@ class SecureConversationCipher(context: Context) : ConversationCipher {
 class ConversationStoreReadException(message: String, cause: Throwable) : IllegalStateException(message, cause)
 data class ConversationInfo(val id: String, val title: String, val updatedAt: Long)
 
+/** Pure guard used by chat navigation to avoid abandoning an unsaved active transcript. */
+internal object ConversationSwitchPolicy {
+    fun shouldAbortAfterSave(saveSucceeded: Boolean, storeError: String?): Boolean =
+        !saveSucceeded || storeError != null
+}
+
 /** Device-bound encrypted chat files. Portable backup uses the passphrase-encrypted System Backup. */
 class ConversationStore(
     root: File,
@@ -182,7 +188,24 @@ class ConversationStore(
         val items = readIndexStrict().toMutableList()
         if (!canAccessOwnerData()) return
         val file = com.aetherai.app.data.NousSecurityHardening.resolveSafeConversationFile(dir, id) ?: return
-        val json = serializeMessages(messages)
+        val fullJson = serializeMessages(messages)
+        val json = if (fullJson.toByteArray(Charsets.UTF_8).size > MAX_CONVERSATION_BYTES) {
+            // Optional provenance must never make the readable transcript unsavable.
+            // Drop only the bounded source/tool summaries when the combined record is too large.
+            val transcriptPreserving = serializeMessages(messages.map { message ->
+                message.copy(
+                    sourceContextSummary = "",
+                    toolExecutionTrace = "",
+                    toolProposalTrace = ""
+                )
+            })
+            require(transcriptPreserving.toByteArray(Charsets.UTF_8).size <= MAX_CONVERSATION_BYTES) {
+                "Conversation transcript exceeds its encrypted storage limit; previous data was preserved."
+            }
+            transcriptPreserving
+        } else {
+            fullJson
+        }
         if (file.exists()) {
             val existing = readValidated(file, purposeFor(id)) { JSONArray(it) }
             if (existing == json) return

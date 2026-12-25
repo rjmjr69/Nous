@@ -117,6 +117,14 @@ class ProviderException(
         get() = kind == ProviderFailureKind.QUOTA_OR_RATE_LIMIT ||
             kind == ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE ||
             kind == ProviderFailureKind.MISSING_OR_INVALID_KEY
+
+    /**
+     * Whether the router may try another owner-authorized eligible route.
+     * Unsupported device capabilities (for example Gemini Nano unavailable on this device)
+     * are safe failover reasons; this does not authorize a paid route or bypass user settings.
+     */
+    val isAutomaticFallbackEligible: Boolean
+        get() = isQuotaOrAvailabilityIssue || kind == ProviderFailureKind.UNSUPPORTED_CAPABILITY
 }
 
 /** Common contract for text-capable AI providers with token streaming support. */

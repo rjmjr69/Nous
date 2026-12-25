@@ -312,6 +312,95 @@ class RouterAndExportTest {
     }
 
     @Test
+    fun unsupportedGeminiNanoFallsBackToConfiguredFreeProvider() = runBlocking {
+        val nano = FakeProvider("gemini_nano", "Android On-Device AI") {
+            throw ProviderException(
+                "gemini_nano", it, ProviderFailureKind.UNSUPPORTED_CAPABILITY,
+                "Android AICore Gemini Nano is not supported on this device."
+            )
+        }
+        val groq = FakeProvider("groq", "Groq") { "Groq fallback answer" }
+        val router = QuotaAwareRouter(
+            providers = mapOf("gemini_nano" to nano, "groq" to groq),
+            apiKeys = mapOf("groq" to "owner-configured-free-provider-key")
+        )
+        val result = router.executeWithMetadata(
+            routes = listOf(
+                ProviderRoute("gemini_nano", "gemini-nano-system", isFreeTier = true),
+                ProviderRoute("groq", "llama-3.3-70b-versatile", isFreeTier = true)
+            ),
+            history = listOf(ChatMessage(text = "Answer a normal question.", fromUser = true)),
+            options = ChatOptions(freeOnlyMode = true, automaticFallback = true, allowPaidApi = false)
+        )
+        assertEquals("Groq fallback answer", result.text)
+        assertEquals("groq", result.providerId)
+        assertTrue(result.didFailOver)
+    }
+
+    @Test
+    fun unsupportedGeminiNanoFallsBackInStreamingBeforeAnyOutput() = runBlocking {
+        val nano = FakeProvider("gemini_nano", "Android On-Device AI") {
+            throw ProviderException(
+                "gemini_nano", it, ProviderFailureKind.UNSUPPORTED_CAPABILITY,
+                "Android AICore Gemini Nano is not supported on this device."
+            )
+        }
+        val groq = FakeProvider(
+            id = "groq",
+            displayName = "Groq",
+            streamChunks = listOf("Free ", "provider ", "answer")
+        ) { "Free provider answer" }
+        val router = QuotaAwareRouter(
+            providers = mapOf("gemini_nano" to nano, "groq" to groq),
+            apiKeys = mapOf("groq" to "owner-configured-free-provider-key")
+        )
+        val events = router.streamExecute(
+            routes = listOf(
+                ProviderRoute("gemini_nano", "gemini-nano-system", isFreeTier = true),
+                ProviderRoute("groq", "llama-3.3-70b-versatile", isFreeTier = true)
+            ),
+            history = listOf(ChatMessage(text = "Answer a normal question.", fromUser = true)),
+            options = ChatOptions(freeOnlyMode = true, automaticFallback = true, allowPaidApi = false)
+        ).toList()
+        val final = events.last()
+        assertEquals("groq", final.providerId)
+        assertEquals("Free provider answer", final.accumulatedText)
+        assertTrue(final.didFailOver)
+        assertTrue(final.routeExecutionTrace.contains("UNSUPPORTED_CAPABILITY"))
+    }
+
+    @Test
+    fun unsupportedCapabilityDoesNotBypassDisabledAutomaticFallback() = runBlocking {
+        var fallbackCalls = 0
+        val nano = FakeProvider("gemini_nano", "Android On-Device AI") {
+            throw ProviderException(
+                "gemini_nano", it, ProviderFailureKind.UNSUPPORTED_CAPABILITY,
+                "Android AICore Gemini Nano is not supported on this device."
+            )
+        }
+        val groq = FakeProvider("groq", "Groq") {
+            fallbackCalls += 1
+            "Must not execute"
+        }
+        val router = QuotaAwareRouter(
+            providers = mapOf("gemini_nano" to nano, "groq" to groq),
+            apiKeys = mapOf("groq" to "owner-configured-free-provider-key")
+        )
+        val failure = runCatching {
+            router.execute(
+                routes = listOf(
+                    ProviderRoute("gemini_nano", "gemini-nano-system", isFreeTier = true),
+                    ProviderRoute("groq", "llama-3.3-70b-versatile", isFreeTier = true)
+                ),
+                history = listOf(ChatMessage(text = "Answer a normal question.", fromUser = true)),
+                options = ChatOptions(freeOnlyMode = true, automaticFallback = false, allowPaidApi = false)
+            )
+        }.exceptionOrNull()
+        assertTrue(failure is ProviderException)
+        assertEquals(0, fallbackCalls)
+    }
+
+    @Test
     fun exportsConversationInMarkdownAndJson() {
         val msgs = listOf(
             ChatMessage(id = 1L, text = "Hi NOUS", fromUser = true, timestamp = 1700000000000L),

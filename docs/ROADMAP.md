@@ -1,3 +1,68 @@
+# Official product direction — Android-first JARVIS
+
+The governing mission is [NOUS Android JARVIS Mission Directive](NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md). It supersedes earlier broad JARVIS wording and sets the practical target: an Android-native personal intelligence and task-execution system that is free-first, local/resource-aware, owner-controlled and honest about platform limits.
+
+**Non-negotiable priorities:** preserve reliable Q&A and Build380 as the known-good fallback; use Android/local deterministic capabilities before AI; use free/open-source and eligible free AI resources; never make paid calls without explicit owner approval; minimize battery, RAM, thermal load, storage, bandwidth and APK size; respect Android permissions/background limits; verify every consequential task result.
+
+**Execution order:** (1) reliable assistant and Full/Lite packaging; (2) permission-aware Android task execution and verification; (3) local intelligence and efficient free-provider routing; (4) low-power awareness; (5) carefully selected free integrations; (6) advanced coordinated assistance within owner-approved boundaries.
+
+Development-time free AI assistance is documented in [FREE_AI_DEVELOPMENT_ASSISTANCE.md](FREE_AI_DEVELOPMENT_ASSISTANCE.md): use eligible free models as sanitized, read-only research and review specialists, never as autonomous repository authorities.\n\nThe cinematic JARVIS concept is inspiration, not a requirement to build cloud-heavy, multi-device or fictional capabilities. Android-first implementation governs scope. See the directive for architecture, safety, acceptance and resource rules.
+
+---
+
+# Live integration checkpoint — Build387 (2026-12-18)
+
+- Build386 failed Kotlin compilation because MainActivity.kt contained two appended duplicate UI/helper fragments.
+- Build387 restores the clean Build385 chat/setup implementation and applies the six focused SMS/owner-confirmation hunks from PR #223. Exact-head Kotlin compilation must prove the repair.
+- Build387 identity: `1.10.333`, code `387`; Build384's R8/resource-shrunk Full/Lite debug packaging and unchanged size budgets are retained.
+- Build386 permission-safety files remain: least-privilege manifest, Assistant-role + READ_SMS policy, no direct SmsManager send, owner-session-bound notification reply/Messages draft, Bluetooth CONNECT guard, tests.
+- Require exact-head Android Full/Lite CI, APK size checks, process-death/no-replay, docs hygiene and continuity before merge or APK delivery.
+- Build384 artifacts do not include Build385/386/387 changes. Galaxy S23 acceptance remains pending.
+
+See [BUILD387_CHANGELOG.md](../AetherAI/BUILD387_CHANGELOG.md) and [ACTIVE_HANDOFF.md](ACTIVE_HANDOFF.md).
+
+---
+# Build386 parallel permission-safety workstream — 2026-12-18
+
+- Prepared branch `feature/build386-permission-safety-20261218` from Build385's chat-recovery candidate. Current code head before ledger update: `7184fad2e67d09e4fb061a7daecf505961f87fe0`. It is not promoted to PR #230 yet.
+- Build386 / `1.10.332` / versionCode `386` inherits Build385's unsupported-capability provider failover and Full/Lite first-run setup corrections.
+- Ported the focused permission-safety slice from PR #223: remove unused SMS/audio/alarm permissions; require NOUS default Assistant role plus explicit READ_SMS permission for inbox access; remove direct SmsManager sending; require editable owner-confirmed messaging bound to the active owner session; use notification reply or an unsent Messages draft; gate Android 12+ Bluetooth state on BLUETOOTH_CONNECT.
+- Added SMS access/dispatcher tests, a source-level manifest/flow contract, and emulator workflow path filters. Exact-head Build386 tests, lint, size audit, artifact upload, process-death, docs hygiene and continuity are pending.
+- PR #230 Build384 process-death/no-replay passed on the minified Lite debug APK; docs hygiene and continuity passed. Its Full/Lite Android CI and APK size gate remain in progress.
+- After Build384 resolves, promote Build386 to PR #230 and rerun all exact-head checks. Only then proceed to merge and retrieve verified APKs. Do not merge PR #223 or #234 wholesale.
+
+---
+
+# Build385 parallel chat-recovery workstream — 2026-12-18
+
+- Prepared branch `feature/build385-chat-routing-setup-20261218` from PR #230's Build384 candidate code; current code head before ledger update `360821bdd2da15492e5d6d7853895e497ee92ad9`. It is not promoted to PR #230 yet.
+- Build385 / `1.10.331` / versionCode `385` fixes a concrete failover defect: `UNSUPPORTED_CAPABILITY` from Gemini Nano now permits trying the next eligible owner-authorized route in both buffered and streaming paths. Free-only and paid authorization gates remain in force; fallback-disabled and partial-stream behavior are covered by tests.
+- Build385 restores reliable Full first-run local-model setup persistence and adds a distinct Lite first-run provider setup offer when no configured provider/account or valid custom endpoint exists. The Lite offer is gated by the installed `.lite` package identity and does not initiate downloads, connections, model requests or paid use.
+- PR #230 Build384 process-death/no-replay passed on the minified Lite debug APK; docs hygiene and continuity passed. Android Full/Lite tests, lint, APK assembly and size validation remain in progress.
+- After Build384 gates resolve, fast-forward PR #230 to Build385 and rerun all exact-head checks. Retrieve and verify Full/Lite APKs only after upload and metadata validation.
+- Permission-safety (#223/#234), capability execution/catalog (#221/#210), FunctionGemma (#232) and dependency PRs remain separate controlled integration streams; do not merge stale snapshots wholesale.
+
+---
+
+# Build385 parallel chat-recovery workstream — 2026-12-18
+
+- Prepared branch `feature/build385-chat-routing-setup-20261218` from PR #230's Build384 candidate code. It is not promoted to PR #230 yet; Build384 CI remains in progress.
+- Build385 / `1.10.331` / versionCode `385` fixes a concrete failover defect: `UNSUPPORTED_CAPABILITY` from Gemini Nano now permits trying the next eligible owner-authorized route in both buffered and streaming paths. Paid routes remain blocked in Free Only; fallback-disabled and partial-stream behavior remain protected by tests.
+- Build385 restores reliable first-run setup: Full persists the local-model prompt flag only after owner action; Lite offers a separate provider setup explanation when no configured provider/account or valid custom endpoint exists. No automatic downloads, account connections, model requests or paid use.
+- After Build384 gates complete, promote Build385 onto PR #230 and rerun Full/Lite tests, lint, R8/minified debug APK size checks, process-death/no-replay, docs hygiene and continuity. Verify uploaded APKs before delivery.
+- Permission-safety (#223/#234), capability execution/catalog (#221/#210), FunctionGemma (#232) and dependency PRs remain separate controlled integration streams; do not merge stale snapshots wholesale.
+
+---
+
+# Live integration update — 2026-12-18 Build384 APK-size remediation
+
+- Build383 exact-head source commit `ab1b49e6368265a39442b105761698f652793e3e`: Full/Lite tests, lint, Release R8, APK assembly and SBOM passed. The Lite debug APK failed the 28 MiB size budget at 31,203,195 bytes (1,843,067 bytes over); DEX dominates the measured size.
+- Build384 advances to version `1.10.330` / versionCode `384` and enables R8 plus resource shrinking on debuggable Full/Lite APKs. The process-death workflow now watches the Gradle build file. Exact-head validation is pending; do not assume size compliance or distribute an APK before artifact verification.
+- Mainline remains Build378 / `1.10.324` / versionCode `378`. PR #230 is still the candidate; do not merge on Build383 evidence because its APK metadata gate failed.
+- Keep #223/#234 permission safety, #210/#221 capability work, #232 FunctionGemma, and dependency PRs as separate controlled integration streams. Reconcile and rerun exact-head checks rather than merging stale snapshots.
+
+---
+
 # Live integration update — 2026-12-17 handset compatibility and APK tiers
 
 See [HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md](HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md) for the full device matrix, market context and packaging decision.

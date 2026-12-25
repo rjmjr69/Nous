@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Regression contracts for Build378 restore, updater, AppFunctions and release fixes."""
+"""Regression contracts for restore, updater, AppFunctions and release fixes."""
+# Build389 GUI refinement: verify compact composer behavior and minified Full/Lite packaging.
 from pathlib import Path
 import unittest
 
@@ -10,7 +11,7 @@ def source(path: str) -> str:
     return (ROOT / path).read_text(encoding="utf-8")
 
 
-class Build378AcceptanceContractTest(unittest.TestCase):
+class BuildAcceptanceContractTest(unittest.TestCase):
     def test_authenticated_restore_authority_is_separate_from_unreadable_replacement(self):
         vault = source("AetherAI/app/src/main/java/com/aetherai/app/SecureKeyVault.kt")
         activity = source("AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt")
@@ -56,10 +57,31 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         self.assertIn("zip -qr ../release-assets/supply-chain-evidence.zip supply-chain", workflow)
         self.assertIn("release-assets/supply-chain-evidence.zip", workflow)
 
-    def test_candidate_build_identity_remains_build378(self):
+    def test_candidate_build_identity_is_build388(self):
         gradle = source("AetherAI/app/build.gradle.kts")
-        self.assertIn("versionCode = 378", gradle)
-        self.assertIn('versionName = "1.10.324"', gradle)
+        self.assertIn("versionCode = 389", gradle)
+        self.assertIn('versionName = "1.10.335"', gradle)
+
+    def test_sms_access_is_least_privilege_and_never_uses_smsmanager(self):
+        manifest = source("AetherAI/app/src/main/AndroidManifest.xml")
+        capabilities = source("AetherAI/app/src/main/java/com/aetherai/app/data/DeviceCapabilities.kt")
+        executor = source("AetherAI/app/src/main/java/com/aetherai/app/data/PhoneCommandExecutor.kt")
+        dispatcher = source("AetherAI/app/src/main/java/com/aetherai/app/data/SmsActionDispatcher.kt")
+        activity = source("AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt")
+        self.assertIn('android:name="android.permission.READ_SMS"', manifest)
+        for permission in ("RECEIVE_SMS", "SEND_SMS", "RECORD_AUDIO", "com.android.alarm.permission.SET_ALARM"):
+            self.assertNotIn(permission, manifest)
+        self.assertIn('android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30"', manifest)
+        self.assertIn('android:name="android.permission.BLUETOOTH_CONNECT"', manifest)
+        self.assertIn("SmsAccessPolicy.canReadInbox", capabilities)
+        self.assertIn("NousAssistantRoleStatus.SELECTED", capabilities)
+        self.assertIn("BluetoothStatusAccessPolicy.canReadAdapterState", capabilities)
+        self.assertNotIn("android.telephony.SmsManager", capabilities + executor + dispatcher)
+        self.assertNotIn("SmsManager.getDefault", capabilities + executor + dispatcher)
+        self.assertIn("SmsActionDispatcher.normalizePhoneNumber", executor)
+        self.assertIn("SmsActionDispatcher.dispatch", activity)
+        self.assertIn("pendingSmsOwnerSessionId", activity)
+        self.assertIn("OwnerAccessController.currentOwnerSessionId", activity)
 
 
 if __name__ == "__main__":

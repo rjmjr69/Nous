@@ -1,3 +1,177 @@
+# Current NOUS checkpoint — 2026-12-18
+
+**Governing mission:** Android-first and free-first. [NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md](NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md) supersedes the earlier broad JARVIS scope. Prefer Android/platform capabilities and deterministic local code, then optional local models, open-source components and eligible free AI resources. Paid services, billing setup, paid fallbacks and subscriptions require explicit owner approval. Battery, RAM, thermals, storage, bandwidth, APK size, Android permissions and background limits are first-class constraints.
+
+**Development-time AI assistance:** [FREE_AI_DEVELOPMENT_ASSISTANCE.md](FREE_AI_DEVELOPMENT_ASSISTANCE.md) documents OpenRouter free variants, Groq Free, eligible Gemini Free Tier and GitHub Copilot Free as optional advisory research/review sources. It excludes credit-funded/payment-method-dependent services from the default stack. Use sanitized review packets only; no external model gets secrets, repository write access or merge authority. This is a documented workflow, not evidence that any provider account is connected to this agent.
+
+**Active candidate:** [PR #230](https://github.com/rjmjr69/Nous/pull/230), Draft, branch `feature/gui-redesign-20261217`. Code/documentation head before this handoff checkpoint: `3d9dac3066c2062abeb1c12c4d3a249f7fbbc6c6`; base `5a9aebe42ba0887e8b9835565b41ee45b9c7fadc`. GitHub currently reports mergeable=false; compare indicates the branch is substantially ahead and not behind main. Treat this as blocked pending mergeability/base reconciliation, exact-head validation and independent security review. Do not merge.
+
+**Build389 — version 1.10.335 / versionCode 389:** Added conversation-bound asynchronous reply updates. Stream text, progress, tool outcomes and post-coordinator results are now discarded if the active conversation no longer matches the conversation that initiated the request. Added `ConversationReplyUpdatePolicyTest` for same conversation, switched conversation and blank-ID cases. No provider routing, permissions, storage schema, or free/paid policy changed. Relevant commits: MainActivity guard `445ee7669ebf47ebb94b93e80279c7f0b62a3f58`; policy helper `b6d49d500d8ce3015741fecf3d790df9b6652971`; test `a514bc1bdf4ea32a70cd1aef62726c513f23edc1`; version bump `0ad4b45e28db1e00d473dfa840d26a738ac8f267`; CI identity tests `c0d48cd051129fd232bb303cc0469aaea690f4a6` and `4315cfd9ebca7be1701cf718d5cc8cd08e500a38`; changelog `ca3baa0cbfafd148412a95d8b6b188110a967545`; GUI plan `3d9dac3066c2062abeb1c12c4d3a249f7fbbc6c6`.
+
+**Validation:** no new workflow runs were returned for the latest code head at the last query. The prior PR #230 Android CI and continuity failures were due to ledger validation errors; the ledger has since been repaired. Exact-head Android Full/Lite, lint, R8, size, process-death/no-replay, docs hygiene and continuity remain **UNVERIFIED** for Build389. No Build389 APK, checksum, signature or device acceptance is claimed. The older PR #205 process-death run failed during emulator/ADB startup and graphics initialization; that is infrastructure evidence, not an app regression.
+
+**Protected baseline:** Build380 Full / `1.10.326` / versionCode 380 remains the owner-tested known-good Q&A fallback. Build378 remains the last verified integrated mainline APK baseline. Do not replace Build380 until a newer candidate preserves ordinary Q&A and setup, passes exact-head gates, has verified Full/Lite APK provenance, metadata, signatures and SHA-256, and is accepted on the owner's Android device.
+
+**Next actions:** (1) run exact-head Build389 validation; (2) inspect PR #230 mergeability and reconcile the large accumulated branch against current main without discarding unique work; (3) complete independent review of redaction, conversation durability, source provenance and tool-outcome handling; (4) continue Android-first GUI and task execution work; (5) reconcile Build381/Build387 workstreams separately and keep all decisions in the ledger.
+
+---
+
+# Current NOUS checkpoint — 2026-12-18
+
+**Owner mission:** The governing product direction is Android-first and free-first. Read [NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md](NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md); it replaces the earlier broad, cloud-heavy JARVIS concept. NOUS should use Android/platform capabilities and deterministic local code first, then optional local models, open-source software and eligible free AI resources. Paid services, billing setup, paid fallbacks and subscriptions require explicit owner approval. Battery, RAM, thermals, storage, bandwidth, APK size, Android permissions and background limits are first-class constraints.
+
+**Development-time model assistance:** [FREE_AI_DEVELOPMENT_ASSISTANCE.md](FREE_AI_DEVELOPMENT_ASSISTANCE.md) now documents optional OpenRouter free variants, Groq Free, eligible Gemini Free Tier and GitHub Copilot Free as advisory research/review sources. The policy excludes credit-funded/payment-method-dependent resources from the default stack, prohibits sending secrets/private owner data, and grants no external model repository write or merge authority. This is a documented workflow; it does not establish that any external provider account is connected to this agent.
+
+**Active candidate:** [PR #230](https://github.com/rjmjr69/Nous/pull/230), Draft, branch `feature/gui-redesign-20261217`. At the last live query its head was `b8b1a4626935562e50b0bb4c526730dd25f5347e`, base `5a9aebe42ba0887e8b9835565b41ee45b9c7fadc`, and GitHub reported `mergeable: false`. The branch has a large accumulated history/diff; reconcile the exact base and review findings before considering merge. Do not merge while any validation or security issue is open.
+
+**Latest validation observed on the prior head `5be7b30eb0e0bcfdde8e8c9c01199875856b05ef`:**
+- Android CI run [50407262650](https://github.com/rjmjr69/Nous/actions/runs/50407262650), job `155526452156`: **FAILED** at the committed source-tree continuity validation step; this does not establish a Gradle compilation or unit-test failure.
+- Agent continuity run [50407262553](https://github.com/rjmjr69/Nous/actions/runs/50407262553), job `155524574569`: **FAILED** because the ledger omitted the GUI research pointer, used invalid candidate/check statuses, and had four incomplete process records.
+- Process-death/no-replay run [50407262676](https://github.com/rjmjr69/Nous/actions/runs/50407262676), job `155524523935`: **IN PROGRESS** at last poll; it predates the ledger repair.
+- Docs hygiene run [50407262739](https://github.com/rjmjr69/Nous/actions/runs/50407262739), job `155524537838`: **PASSED** on the prior head only.
+
+**Remediation:** agent-state ledger was repaired to match the repository validator, malformed records created by the prior checkpoint were removed, and the free AI assistance policy was added. These changes moved the branch head, so every previous check is stale. The latest head must receive fresh exact-head continuity, docs hygiene, Android Full/Lite and process-death validation. No Build388 APK is claimed.
+
+**Protected baseline:** Build380 Full / `1.10.326` / versionCode 380 is the owner-tested known-good Q&A fallback. Do not replace it until a newer candidate preserves ordinary Q&A and setup, passes exact-head gates, has verified Full/Lite APK provenance, metadata, signatures and SHA-256, and is accepted on the owner's Android device. Build378 remains the last verified integrated mainline APK baseline in the current ledger; Build380 is a protected owner-tested fallback, not a mainline release.
+
+**Next actions:** (1) verify the repaired ledger and fresh workflows on the current PR head; (2) inspect and resolve CodeRabbit's credential-redaction, transcript durability, conversation provenance and tool-outcome findings against source; (3) continue Android-first GUI and task-execution work without destabilizing Q&A; (4) reconcile PR #238 Build381 and PR #237 model setup separately; (5) keep all accepted changes documented and exact-SHA verified.
+
+---
+
+# Live checkpoint — Android JARVIS mission adopted (2026-12-18)
+
+## Final mission checkpoint refresh — 2026-12-18 23:06 UTC
+
+- PR #230 remains **Draft** and currently reports **mergeable: true**. Compare against live `main` reports 287 commits ahead and 0 behind at this observation; do not interpret this as approval or release readiness.
+- Current PR head before this handoff commit: `c0217cb21a773ce3a80e47b063e6c63987b861c2`. The synchronized state ledger is included in that commit.
+- The exact-head workflow lookup for this documentation-only tip returned no runs at the time of observation. The previous Build388 Android run and process-death/docs/continuity passes are on pre-directive head `ca6d11b...` and remain historical only.
+- Next agent must check whether docs/continuity workflows were triggered after this commit. If not, use the repository's supported validation workflow or safely correct path triggers; do not claim validation. Android source validation remains necessary for Build388.
+- PR #230 body now records the official mission adoption and documentation commits. Build380 remains the protected owner-tested fallback.
+
+---
+
+
+## Documentation adoption checkpoint — 2026-12-18 23:00 UTC
+
+The official mission directive and governance synchronization are committed on this branch:
+- Mission directive: `aa6cd4df85fd778cb3552fd8963a6a9e175721ba`
+- Repository agent instructions: `9d2e6058389ab5145f6761ca3a02572855831ae1`
+- ChatGPT continuity instructions: `43bfa602eee61dea8e744e30c79242c30ebb4062`
+- Roadmap: `a0e46c8977d797e20866d00841c458d601f079ca`
+- Handoff checkpoint: `117535f255772683229f0c51e58018fe93015686`
+- Agent state: `13cb2761e3f143e09750172aaabb7c34beb1f9bc`
+- State/head synchronization: `7cd36fc2392eac7825769fcacef1832a84c37e03`
+
+**Latest observed branch head before this handoff refresh:** `7cd36fc2392eac7825769fcacef1832a84c37e03`. The PR's live mergeability currently reports false; investigate the current base/merge conflict before any merge attempt. The earlier Build388 Android run and three passing gates are on pre-directive SHA `ca6d11b...`; they are historical and do not validate this documentation-updated head. A fresh workflow lookup immediately after the latest commit had not yet returned runs. Re-query Actions for the exact current PR head and record new run/job IDs. No Build388 APK is claimed.
+
+The agent-state ledger now names the mission document as mandatory and records Build380 as the protected owner-tested Q&A fallback. Keep this checkpoint current as exact-head validation progresses.
+
+---
+
+
+**Owner decision:** The official NOUS mission is now Android-first and free-first. The governing document is [NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md](NOUS_ANDROID_JARVIS_MISSION_DIRECTIVE.md). It replaces the earlier broad JARVIS directive. Product scope is practical Android capabilities, local-first resource routing, free/open-source components and eligible free AI resources. Paid services require explicit owner approval; no mandatory cloud or subscription. Android permission and background limits, battery, RAM, storage, bandwidth and APK size are product constraints.
+
+**Active implementation PR:** [#230](https://github.com/rjmjr69/Nous/pull/230), branch `feature/gui-redesign-20261217`, Build388 / version `1.10.334` / versionCode `388`, pre-documentation head `ca6d11bccc619c97dcbd2a124837f7f0b4ec4c49`. Draft; do not merge before exact-head validation, independent review, current-main reconciliation and owner acceptance.
+
+**Build388 checks on that pre-documentation head:**
+- Android Full/Lite CI run [50405467784](https://github.com/rjmjr69/Nous/actions/runs/50405467784), job `155518399202`: **IN PROGRESS** at last live observation; no artifact available then.
+- Process-death/no-replay run [50405467686](https://github.com/rjmjr69/Nous/actions/runs/50405467686), job `155518410816`: **PASSED**.
+- Docs hygiene run [50405467682](https://github.com/rjmjr69/Nous/actions/runs/50405467682), job `155518413613`: **PASSED** on pre-directive docs.
+- Continuity run [50405467705](https://github.com/rjmjr69/Nous/actions/runs/50405467705), job `155518425371`: **PASSED** on pre-directive state.
+- This mission documentation adds commits and therefore requires fresh exact-head docs/continuity checks and may trigger a new Android workflow. Earlier checks do not validate the new head. No Build388 APK, signature compatibility, SHA-256 or device acceptance is claimed here.
+
+**Free AI development assistance:** Added [FREE_AI_DEVELOPMENT_ASSISTANCE.md](FREE_AI_DEVELOPMENT_ASSISTANCE.md), documenting OpenRouter free variants, Groq Free, eligible Gemini Free Tier and GitHub Copilot Free as optional research/review resources. It excludes payment-method-dependent or credit-funded services from the default stack and requires sanitized review packets, exact-SHA validation and no external write/merge authority. This is a documented workflow proposal, not proof that any provider account is connected or currently usable for this agent.\n\n**Protected baseline:** Build380 / `1.10.326` / versionCode 380 remains the owner-tested known-good Q&A fallback. Do not replace it until a newer candidate preserves Q&A and setup behavior, passes exact-head gates, has verified APK provenance/signing/metadata, and is accepted on the owner's Android device.
+
+**Other recovery candidates:** PR #238 Build381 remains Draft and not release-ready; its Lite debug size gate previously exceeded budget. PR #237 is stacked on #230 and its model setup/download changes are not independently validated. Do not merge or promote either based on parent-branch checks.
+
+**Next actions:** (1) inspect fresh exact-head Build388 workflows after this documentation checkpoint; (2) continue independent Android-first capability architecture and GUI work without destabilizing Q&A; (3) resolve Build381 Lite size and Build387 setup recovery with exact-head evidence; (4) retain the free-first, no-paid-without-consent, local/resource-aware mission across all workstreams; (5) update the ledger and handoff at each material milestone.
+
+---
+
+# Live checkpoint — Build387 source repair and permission integration (2026-12-18)
+
+**PR:** [#230](https://github.com/rjmjr69/Nous/pull/230)  
+**Branch:** `feature/gui-redesign-20261217`  
+**Build386 Android CI:** [50259356430](https://github.com/rjmjr69/Nous/actions/runs/50259356430) — Kotlin compile failure.  
+**Build386 process-death:** [50259356467](https://github.com/rjmjr69/Nous/actions/runs/50259356467) — compile failure.  
+**Build384 parent:** [all four core gates passed](https://github.com/rjmjr69/Nous/actions/runs/50254987344) on SHA `225de2a2fbc90a8958a6c3a394f3b9cf947af34d`; those artifacts do not include Build385/386 changes.
+
+## Build387 repair
+
+- Restored the clean Build385 chat/setup MainActivity and applied PR #223's six focused SMS/owner-confirmation hunks. This replaced the 30,312-line malformed Build386 file with a 12,831-line source.
+- Build387 identity: `1.10.333`, versionCode `387`.
+- Other Build386 files retain least-privilege manifest, Assistant-role + READ_SMS policy, no direct SmsManager send, owner-session-bound notification reply/Messages draft, Bluetooth CONNECT guard, dispatcher and tests.
+- Build384 R8/resource-shrunk debug Full/Lite APK packaging and size budgets are retained.
+
+## Validation status
+
+- Build387 exact-head Full/Lite CI, process-death/no-replay, docs hygiene and continuity are pending.
+- No Build387 APK is available yet. Do not distribute Build384 artifacts as though they include Build385/386 work.
+- Galaxy S23 owner acceptance remains pending.
+
+## Parallel streams
+
+- PR #223 remains the source of the focused permission-safety implementation; its stale branch is not merged wholesale.
+- PR #232 FunctionGemma remains experimental and disabled by default.
+- PRs #210/#221 and dependency updates require current-main reconciliation and exact-head validation.
+
+---
+# Parallel Build386 workstream — 2026-12-18
+
+**Branch:** `feature/build386-permission-safety-20261218`, based on Build385 chat-recovery branch `feature/build385-chat-routing-setup-20261218` at `caff1c24f9a3643c6b0b21508a977bb8247c6ccd`. Current Build386 code head before this handoff update: `7184fad2e67d09e4fb061a7daecf505961f87fe0`. It is prepared but not yet promoted to PR #230.
+
+**Inherited Build385:** buffered and streaming provider routing now fail over after `UNSUPPORTED_CAPABILITY` only when the next route is eligible and owner fallback is enabled; Free Only still blocks paid routes. Full first-run local-model setup only marks the prompt seen after an owner action. Lite gets a distinct first-run provider-setup offer when no provider/account or valid custom endpoint is configured.
+
+**Build386 permission safety:** ported the focused safety changes from PR #223 without merging its stale branch snapshot. Removed unused `RECEIVE_SMS`, `SEND_SMS`, `RECORD_AUDIO`, and `SET_ALARM` manifest permissions. `READ_SMS` is gated on NOUS being the default Android Assistant plus explicit runtime permission. Direct `SmsManager` sending is removed; SMS actions require an editable owner confirmation bound to the active owner-session ID, then use the original notification reply action or open Messages with a draft that the owner must send. Bluetooth adapter reads are gated by `BLUETOOTH_CONNECT` on Android 12+. Added policy/dispatcher tests and a source-contract guard.
+
+**Version:** `1.10.332`, versionCode `386`. See [BUILD386_CHANGELOG.md](../AetherAI/BUILD386_CHANGELOG.md).
+
+**Promotion gate:** PR #230 Build384 process-death/no-replay passed on the minified Lite debug APK; docs hygiene and continuity passed. Full/Lite tests, lint, APK assembly and size validation remain in progress. Do not promote Build386 until the Build384 main job resolves; then fast-forward PR #230 to this branch and rerun all exact-head gates. No release APK is verified yet. Galaxy S23 acceptance remains owner-device work.
+
+---
+
+# Parallel Build385 workstream — 2026-12-18
+
+**Branch:** `feature/build385-chat-routing-setup-20261218`, based on PR #230 Build384 candidate code. Current Build385 code head before this ledger update: `360821bdd2da15492e5d6d7853895e497ee92ad9`. This is a prepared parallel candidate; it has not replaced PR #230 and has not been built or device-tested.
+
+**Chat routing:** The router previously allowed failover for quota, availability and missing-key failures, but not `UNSUPPORTED_CAPABILITY`. That made unsupported Android Gemini Nano terminal even when a configured free route existed. Build385 adds `isAutomaticFallbackEligible` and uses it in buffered and streaming routes. Free-only/paid authorization, fallback preferences, and no-switch-after-partial-output behavior remain enforced. Three regression tests cover buffered fallback, streaming fallback, and fallback-disabled behavior.
+
+**First-run setup:** Full no longer persists the local-model prompt's seen flag before the dialog renders; the flag is committed on owner dismissal/action. Lite now gets a separate first-run provider-setup offer if no owner-configured provider/account or valid custom endpoint exists. The Lite dialog is gated by the installed `.lite` package identity and explains the local-runtime boundary without automatically downloading, connecting, requesting, or charging.
+
+**Version:** `1.10.331`, versionCode `385`. See [BUILD385_CHANGELOG.md](../AetherAI/BUILD385_CHANGELOG.md).
+
+**Promotion gate:** PR #230 Build384 process-death/no-replay passed on exact PR head `225de2a2fbc90a8958a6c3a394f3b9cf947af34d` using the minified Lite debug APK. Docs hygiene and continuity also passed. Full/Lite tests, lint, APK assembly and size validation remain in progress. After the Build384 main build resolves, fast-forward PR #230 to this Build385 head and rerun all exact-head gates. No release APK is verified yet; Galaxy S23 acceptance remains owner-device work.
+
+---
+
+# Parallel Build385 workstream — 2026-12-18
+
+**Branch:** `feature/build385-chat-routing-setup-20261218`, based on PR #230 Build384 candidate code head `225de2a2fbc90a8958a6c3a394f3b9cf947af34d`. Current Build385 code head before this handoff update: `0a89133321adf795c3479f1f8f489619e322a09c`. This is a prepared parallel candidate; it has not replaced PR #230 and has not been built or device-tested.
+
+**Chat failure fix:** The router previously allowed failover for quota, availability and missing-key failures, but not `UNSUPPORTED_CAPABILITY`. That makes unsupported Android Gemini Nano terminal even when a configured free route exists. Build385 adds `isAutomaticFallbackEligible` and uses it in buffered and streaming routes. Free-only/paid authorization and owner fallback settings remain enforced. Three regression tests cover buffered fallback, streaming fallback, and fallback-disabled behavior.
+
+**First-run setup fix:** Full no longer persists the local-model prompt's seen flag before the dialog renders; the flag is committed on owner dismissal/action. Lite now gets a separate first-run provider-setup offer if no owner-configured provider/account or valid custom endpoint exists. The dialog explains Lite's runtime boundary and keyless Gemini Nano availability without automatically downloading, connecting, requesting, or charging.
+
+**Version:** `1.10.331`, versionCode `385`. See [BUILD385_CHANGELOG.md](../AetherAI/BUILD385_CHANGELOG.md).
+
+**Promotion gate:** Let PR #230 Build384 complete its current Full/Lite size, lint, test and process-death runs first. Then fast-forward the PR #230 branch to this Build385 head and rerun all exact-head gates. Do not distribute Build384 or Build385 until APK artifacts are uploaded and independently verified. Galaxy S23 acceptance remains owner-device work.
+
+---
+
+# Live checkpoint — 2026-12-18 Build384 APK-size remediation
+
+**Current candidate:** PR #230, branch `feature/gui-redesign-20261217`. Build383 exact head `ab1b49e6368265a39442b105761698f652793e3e`; Build384 packaging changes are now committed on this branch. Mainline remains Build378 / versionCode 378 at `40a2357c6f42c8086fbd89515502a6fa19c1250c`.
+
+**Build383 exact-head result:** Android Full/Lite unit tests, Android lint, Release R8 minification, APK assembly and CycloneDX SBOM generation passed. The workflow failed only at the APK metadata size gate: Lite debug APK `31,203,195` bytes versus `29,360,128` bytes (over by `1,843,067` bytes). DEX was approximately `29.0 MB`; assets were approximately `52 KB`. Diagnostics artifact `17206547431` was downloaded and inspected. No Full/Lite APK upload occurred.
+
+**Build384 changes:** version `1.10.330`, versionCode `384`; enable R8 minification and resource shrinking for debuggable Full/Lite APKs, preserving debug signing and debuggability; include `AetherAI/app/build.gradle.kts` in process-death workflow path filters. See [BUILD384_CHANGELOG.md](../AetherAI/BUILD384_CHANGELOG.md). This is a measured packaging correction, not a claim that the resulting APKs now fit the budget.
+
+**Validation:** Build384 exact-head Full/Lite tests, lint, minified debug APK size gates, metadata, artifact upload, process-death/no-replay, docs hygiene and continuity are pending. No Build384 APK is available until the workflow succeeds and the APKs are downloaded and checked. Galaxy S23 installation, first-run prompt, AICore availability and live question answering remain owner-device tests.
+
+**Branch integration:** #223 permission-safety and #234 combined permission work are not to be merged wholesale; #221 capability execution and #210 catalog remain stale/diverged and require selective porting after Build384 stabilizes. #232 FunctionGemma remains experimental and disabled by default. Dependency candidates #216, #218 and #220 are mergeable; #217 is not currently mergeable. No PR merge is authorized by this checkpoint.
+
+---
+
 # Live checkpoint — 2026-12-17 handset research and APK direction
 
 **Main at research start:** `69684f4ec729465f2bf2d26651dd1b39f794cf97`.
@@ -828,3 +1002,164 @@ Follow-up regression coverage: the pre-API-36 fail-closed test now sets both App
 3. Rebase/merge #232 and #233 onto the resulting main commit, rerun exact-head checks, and merge only after their gates pass.
 4. Port #223 permission-safe messaging and Bluetooth work onto the new mainline GUI; then selectively recover #221 unified capability execution.
 5. Update this handoff and agent-state after each merge. Build378 remains the release checkpoint until the above evidence is complete.
+
+
+---
+
+# Live checkpoint — 2026-12-18 00:55 UTC — Build381 forensic repair
+
+**Main remains:** `5a9aebe42ba0887e8b9835565b41ee45b9c7fadc` (Build378 / 1.10.324 / code 378 remains the last integrated mainline app build).
+
+**PR #230:** `feature/gui-redesign-20261217`, source head `c104c18cb61da0aa19af3cbe14ef4fe93af072aa`, based directly on the current main SHA above. All eight inline review threads are resolved. Exact-head pull-request checks passed:
+- Android Full/Lite source verification, 889 tests per flavor, lint, R8, APK assembly, size budgets and CycloneDX SBOM: run `50192955902`, success.
+- Process-death/no-replay: run `50192955832`, success.
+- Docs hygiene: run `50192955829`, success.
+- Agent continuity: run `50192955833`, success.
+
+**Verified Build381 test artifacts:** CI builds the PR merge commit `b71e24a15476869b8ec46557fbc39160b36b1fad`, whose parents are main `5a9aebe...` and PR head `c104c18...`. Build evidence confirms this merge tree contains the exact PR head. Artifact run 4435 / run ID `50192955902`:
+- Full debug APK: 50,037,894 bytes; SHA-256 `c3bf383a8579fa7da3d279edeb682bea78c6b91b00ca0c9bc3d7cfcecde786ae`.
+- Lite debug APK: 29,001,872 bytes; SHA-256 `0689677a1d6cc7bdccfccac43611869a53c62cd6391d9a4678d2f10a92f29c2e`.
+- Evidence class: DEBUG_TEST_ONLY; not production-signed. The artifact contains the two APKs and the diagnostics/source/supply-chain artifacts are retained in Actions.
+- Full and Lite each passed 889 unit tests with zero failures, errors or skips. Coordinator suite: 18 tests each; redactor suite: 8 tests each.
+- APKs have been downloaded and ZIP entries, sizes, hashes, version 1.10.327 / versionCode 381 and source provenance verified. Physical Galaxy S23 installation, live provider-answer test, visual screenshots and accessibility acceptance remain pending owner/device validation.
+
+**Repair changes in the Build381 source tree:** actionable empty-provider-route diagnostics; incremental settled tool outcome trace; status-only failed/declined/duplicate private-note trace; safe source-context manifest; explicit trace truncation and over-limit URL omission; escaped quoted credential redaction. These improvements are in a branch candidate, not main. The route message correction does not itself create a provider credential or guarantee a provider route; if no configured provider/local model is eligible, NOUS must explain the missing setup and must not silently enable paid services.
+
+**Other branches:** #232 FunctionGemma remains an experimental Full-only POC, disconnected from default chat, with no in-app model downloader. #233 ADB readiness recovery has exact-head process-death/docs/continuity passes and is a CI-only integration candidate. #234 permission safety has exact-head Android/process-death/docs/continuity passes but has diverged from #230 (51 commits ahead / 24 behind when compared directly); reconcile by merge/rebase/port and rerun exact-head CI before integration.
+
+**Owner gates:** no main merge or release claim for #230 yet. Obtain owner Galaxy S23 installation and ordinary-question/provider routing acceptance; verify source trace, copy diagnostics and GUI behavior on device; complete current-main integration/review; then merge and rerun all gates on resulting main SHA and build a mainline APK pair. Keep model downloader blocked until a NOUS-tool-schema model, immutable upstream revision, independently verified SHA-256, owner-visible license consent and safe staged download flow are ready.
+
+
+---
+
+# Live checkpoint — 2026-12-18 01:35 UTC — restore keyless-first foundation
+
+**Main:** still Build378 / `1.10.324` at `5a9aebe42ba0887e8b9835565b41ee45b9c7fadc`. No new app build has been merged to main.
+
+**PR #230:** current branch `feature/gui-redesign-20261217`. Latest prior exact-head Android run `50199841515` / build run 4461 failed one Full-flavor unit test: `freeOnlyBuildsCredentialedFreeModelAlternatesForPaidSelection` expected Groq preset models to be free, while the security policy intentionally classifies Groq as UNKNOWN absent verified account-level billing metadata. The test has been corrected in commit `a25cb2bdf830a006e406aec04ef72a64f64ea3b4` to assert fail-closed behavior. Changelog correction is commit `674ffb892ec631445515faa3c0ac77f2e7081ca0`. Await exact-head CI after these commits; the previous run produced no APK.
+
+**Keyless-first regression confirmed by source comparison:** Build380 branch / PR #210 contains `GeminiNanoProvider`, `ProviderCatalog.resolveStartupProvider`, default `gemini_nano` selection, `KeylessSetupPromptPolicy.shouldOfferLocalModelSetup` in the request failure path, and the local-model setup prompt. Build381 PR #230 retains the setup dialog UI and its state but has removed the Gemini Nano provider/catalog/startup path and does not invoke the recovery policy in its chat failure handler. Therefore the dialog is present but unreachable from normal first-use provider failure. This is a real regression, not merely a missing visual prompt.
+
+**Next implementation task:** selectively port the Gemini Nano/keyless-first provider and startup/recovery path from #210 onto #230 without replacing the Build381 GUI, current routing diagnostics, Free Only safeguards, or newer documentation. Inspect and port the required `AiProvider.kt`, `GeminiNanoProvider.kt`, `ProviderCatalog.kt`, `DeviceCapabilities.kt`, `MainActivity.kt`, Full runtime holder/build dependencies and focused tests. Then add first-launch/unsupported-device tests, run Full/Lite exact-head CI and process-death, and only then produce a new APK. Do not merge #210 wholesale: it is divergent and currently reports mergeable=false.
+
+**Verified CI on prior #230 head `9110d7120c77ec6e55a4f0bc25cf107a02f61f2d`: process-death run `50199841625` passed; docs hygiene `50199841514` passed; continuity `50199841549` passed; Android Full/Lite `50199841515` failed one test and skipped APK packaging. No live-device question-answer test has been performed.
+
+
+## 2026-12-18 01:44 UTC — Build382 keyless-first implementation landed on PR230 branch
+
+The targeted restoration is now committed to `feature/gui-redesign-20261217` (PR #230), without merging PR #210 wholesale:
+
+- Added `GeminiNanoProvider.kt` from the Build380 implementation and restored the ML Kit GenAI Prompt dependency.
+- Restored the `gemini_nano` provider catalog entry and `resolveStartupProvider` policy. Fresh installs default to the Android-managed keyless route; missing cloud credentials no longer silently select another cloud provider; a saved local-device route falls back to Gemini Nano when the Lite runtime is absent.
+- Reconnected the normal chat exception handler to `KeylessSetupPromptPolicy` so unsupported Gemini Nano or a missing imported local model can open the setup offer.
+- Added a one-time Full first-run setup offer when no imported local model exists. It only presents choices; it does not launch the picker, download a model, or write model files automatically. Lite does not offer the unavailable LiteRT-LM import flow.
+- Added startup-selection and setup-prompt policy tests, including Full/Lite and one-time/dismissal cases.
+- Bumped the candidate to Build382 / `1.10.328` / versionCode 382. See `AetherAI/BUILD382_CHANGELOG.md`.
+- Corrected the Free Only Groq test to match the fail-closed billing policy; no account-level billing entitlement is inferred from a configured key or static preset.
+
+The exact code candidate before the current ledger/doc sync is `84a94daa1400844528186288d22d59074ff64c6d`. It is now synced with main `40a2357c6f42c8086fbd89515502a6fa19c1250c` (main is an ancestor; zero commits behind). The docs/ledger commits after that code SHA are documentation-only. Latest CI must still validate the final PR merge ref; earlier workflow attempts were cancelled by newer commits, and the continuity gate exposed invalid evidence-state strings in the ledger, now corrected. No Build382 APK has yet passed CI or been produced.
+
+**Next:** allow the latest exact-head workflows to finish; inspect compile/test failures (especially ML Kit GenAI API and startup tests), fix them, then verify the produced Full/Lite APK metadata and hashes. Do not claim live handset QA; owner must still install and test ordinary questions and the first-run prompt.
+
+
+### 2026-12-18 follow-up — complete Gemini Nano request path
+
+- The Gemini Nano request policy and its tests were also absent from PR230 and are now restored from the Build380 source: `GeminiNanoRequestPolicy.kt` and `GeminiNanoRequestPolicyTest.kt`.
+- This bounds retained history and owner instructions, sends native USER/MODEL turns with a separate system instruction, drops tool-protocol transcripts, and caps output tokens. It does not replay tool results or allow this provider to execute tools.
+- These source additions are committed through `ee5a86db3b7ce383dc56d44b68b0ce58b49f0ac8`; Build382 changelog updated. Exact-head Android CI must validate the ML Kit GenAI API and these tests.
+
+
+# Build383 checkpoint — 2026-12-18 07:25 UTC
+
+- PR #230 branch: `feature/gui-redesign-20261217`; candidate head after metadata fix: `4f5fd5763166d68a472ab5ef8c5ddf023101fefc`.
+- Build382 / `1.10.328` Android workflow `50245287493` failed at `ProviderAccountLinkerTest.allBuiltInProvidersHaveAuthMetadata`: 914/915 Full tests passed. Root cause: the restored `gemini_nano` provider was in `ProviderCatalog` but absent from `ProviderAccountLinker.catalog`; the metadata fallback therefore mislabeled it as custom API-key-only.
+- Fixed by adding explicit `gemini_nano` `KEYLESS_FREE` metadata with no console/key URL and a regression assertion. Incremented candidate to **Build383 / 1.10.329 / versionCode 383**. See `AetherAI/BUILD383_CHANGELOG.md`.
+- Process-death/no-replay run `50245287400` passed on the preceding Build382 head. It does not validate Build383; rerun is required.
+- No Build383 APK exists yet. Do not distribute Build381/382 artifacts as fixed. Require exact-head Full/Lite tests, lint, APK assembly, process-death/no-replay, docs hygiene and continuity, then verify artifact provenance/package IDs/metadata/size/SHA-256.
+- Galaxy S23 AICore/Gemini Nano availability and actual ordinary-question answering remain owner-device acceptance gates. Android-managed availability is conditional and must produce an actionable setup/error state when unavailable.
+
+
+# Build383 acceptance-contract follow-up — 2026-12-18
+
+- Build383 exact candidate source is `1.10.329` / versionCode 383.
+- The first Build383 CI attempt (`50247815414`, source head `ec461b8fd1dc962888e15a940c848eb0a7830a60`) passed source-tree verification, chat Compose contract, Gradle bootstrap, continuity validation, agent-state unit tests and other acceptance tests, but stopped before Gradle because `ci/test_build378_acceptance_contract.py` still asserted Build382 / 1.10.328.
+- Corrected the stale assertion to Build383 / 1.10.329 in commit `1f78ba76c82bff320daf94c0b0353d1443b055d3`. This is a CI contract update, not an app-code change.
+- Build383 process-death run `50247815401` was still running at the last check on the preceding ledger head; its result does not substitute for the latest exact-head run.
+- Build383 still has no verified APK. Re-run all gates on the final exact head; only then inspect/download artifacts and verify package IDs, version metadata, signature class, sizes and SHA-256.
+
+
+## 2026-12-18 continuation checkpoint — conversation handoff reliability
+
+- Exact PR #230 code head before this checkpoint: `51c2d673f0cda635bc1e5d39012eb3edee1d5266`; Build387 / 1.10.333 / versionCode 387 remains branch-only.
+- Added a focused MainActivity repair: `openChat()` now captures save/load failures before ConversationStore read operations reset `lastReadError`, and no longer clears a failed save/load warning after switching conversations. This prevents a failed conversation handoff from being presented as success.
+- Source commit: `1a9bab958540a52d4a4f46cf40cd98f2b9d3633d` (followed by this documentation checkpoint).
+- Exact-head Android CI on the preceding code head was still running Full/Lite unit tests, lint and APK assembly; process-death/no-replay, docs hygiene and continuity had passed. No artifact had yet been uploaded at the last check.
+- Independent review findings still requiring disposition: durable conversation-size budgeting and safe switch behavior; bind reply/source evidence to the originating conversation; retain completed tool outcomes across cancellation/provider failure; record failed/skipped tool outcomes; preserve references for non-web context; and verify inventory intent matching. Treat older review comments as leads, not proof that the current head still has every issue.
+- Next actions: finish the new exact-head CI, inspect current-head code against the review leads, continue independent FunctionGemma and permission-safety branch review, then update this ledger and agent-state before any merge decision.
+
+
+## 2026-12-18 continuation — storage, first-run and SMS safety
+
+- Ported the Build382 transcript-preservation policy into the current Build387 candidate: when optional provenance would exceed the encrypted conversation budget, only source/tool summaries are dropped; the readable transcript is retained. Added a large-transcript regression test.
+- Fixed the delayed READ_SMS permission callback to revalidate the same owner session that initiated the request, preserve the requested search filter, and discard pending permission context afterward.
+- Fixed SMS fallback recipient selection so a live notification sender that the owner reviewed takes precedence over an independent inbox search result. Added focused unit tests.
+- Versioned Full/Lite first-run prompt preference keys to trigger the current setup offer once on upgrade from older builds. This addresses the case where an earlier release's persisted "seen" flag suppressed the newer first-run flow.
+- Source commits include: `0018581053fe65d90d58809e604ac9d006885a61` (conversation budget), `3a5b8abf8d39a87fa2e9bbcf19da0754af0aa6c4` (storage test), `10a79b19d878be7f7ae3dbd12c6c5d4fdfa78d3f` through `b485ea0143f372a12b70127f17dcb2bc1c697c7e` (SMS permission context), `01c899f5bd54e62ef31c7adb9d03c1e4c38e59b7` (recipient regression tests), and `aaa6a8cf4dbf07f947a6ca053622fbc68ca1224a` (versioned first-run keys).
+- PR #234 is not a duplicate of #230: direct comparison shows 56 commits and unique deltas on its side, including storage-budget and additional SMS safeguards. Do not close or merge wholesale; port only reviewed, needed hunks and keep its unique work tracked.
+- PR #232 remains optional Full-only FunctionGemma POC, not part of default chat. Its exact-head CI passed, but model/license/device validation remains outstanding.
+- New exact-head CI must validate all source changes before integration. Latest candidate SHA is expected to move after this ledger update; refresh the live PR and workflow records before continuing.
+
+
+## 2026-12-18 continuation — conversation-bound replies
+
+- Moved reply-job state ahead of the conversation-switch handler so switching chats can cancel the in-flight reply before replacing the message list.
+- Captured the originating conversation ID for each request. Cancellation/error recovery and final busy/job cleanup now apply only while that same conversation is active; an older request cannot overwrite the new chat's paused/error/busy state.
+- Source commit: `2a13b030e0cb6a102270f72b57469e6e743e83ad`.
+- Exact-head CI is required for this MainActivity change. No source branch changes are considered release-ready until the latest PR #230 checks finish and the Full/Lite artifacts are verified.
+
+
+---
+
+# Live checkpoint — 2026-12-18 failed-save navigation guard
+
+**PR:** [#230](https://github.com/rjmjr69/Nous/pull/230)  
+**Branch:** `feature/gui-redesign-20261217`  
+**Source repair:** `74f5ffda692571474efb2758cdb6a8c1ae39dd48`  
+**Changelog:** `AetherAI/BUILD387_CHANGELOG.md` updated in `bd39a9dbf2f70b01640296cfc15da4e18e12876d`.
+
+The conversation-switch save path now aborts the switch when `store.save` fails or exposes a store error. It leaves the current conversation ID and in-memory transcript untouched and surfaces the failure, so the owner can retry rather than lose unsaved in-memory messages by navigating away. This supplements the earlier error-preservation and reply-cancellation fixes; it does not claim to repair every persistence failure mode.
+
+**Validation:** the latest PR #230 exact-head Full/Lite Android job and process-death/no-replay job were running before this follow-up. The new code and documentation commits invalidate those older runs for this source change. New exact-head validation is required. No APK from this new source commit is verified. Galaxy S23 acceptance remains pending.
+
+**Parallel branches:** PR #234's exact-head Full/Lite, process-death, docs and continuity runs passed on its prior head, but it overlaps PR #230 across MainActivity, ConversationStore, permission policy, workflow and emulator scripts; its 15 inline review threads remain open. Do not merge it independently. PR #232's exact-head Full/Lite, process-death, docs and continuity runs passed on its prior head; it is 17 commits ahead of main and has no inline review threads, but remains optional Full-only FunctionGemma work and is not a blocker for the working-chat release. Obtain independent review and reconcile shared workflow changes before integration.
+
+**Next exact action:** wait for the new PR #230 exact-head gates, inspect any failures and review findings, then continue independent work on PR #234 unique permission UX and PR #232 FunctionGemma without merging overlapping snapshots or blocking the chat/setup release.
+
+
+## Follow-up — regression coverage for failed-save navigation
+
+- Extracted the navigation decision into `ConversationSwitchPolicy` so it can be tested without Compose UI instrumentation.
+- Added `conversationSwitchAbortsWhenActiveSaveFails` coverage for a thrown save failure, a store-reported error after a nominal save return, and a successful save.
+- MainActivity now calls the tested policy before loading or selecting the destination conversation.
+- Source commits: `6a19e515f740279ba9e463cde8cb5b89054f7c6f`, `9c70a8479e99e24da9822a01c667face0421980e`, `919be3cdf61c423429c070f3fafeffebe2c6eb79`. Changelog records the test in `2d88b644631b22c0bfb7ab4c47b1e70045bb2f43`.
+- Exact-head CI must include these commits. The earlier run on `d9ecc82` is not evidence for these later source changes.
+
+---
+
+## 2026-12-18 — Build388 GUI continuation
+
+**PR:** [#230](https://github.com/rjmjr69/Nous/pull/230)  
+**Branch:** `feature/gui-redesign-20261217`  
+**Application identity:** `1.10.334` / versionCode `388`  
+**Composer source:** `63291a84ce9465b0d40aafb83a495b4b88df1ae4`  
+**Composer policy/test:** `fbbac391ea1318d3487786f427048a3f5871a795`, `2ace06a2827a29c30d0d0d25e07f248d6cf42f44`  
+**Changelog:** `8c2ece0046f8b0ff7c1bf959ce051f7687ec934c`  
+**GUI delivery plan:** `c6e158e8fcad716c1cf5750e6cd533a35b6266f9`
+
+The composer now presents one state-aware trailing primary action: Voice when the draft is empty, Send when text or attachments exist, and Stop while a response is active. Voice remains accessible from the attachments/tools menu while drafting. The menu keeps Photos, Files, Voice and Tools together. Added TalkBack names and unit tests for empty, text-only, attachment-only and combined composer states. No dependencies, permissions or routing policy changed.
+
+Build388 is a continuation of the existing GUI branch, not a mainline release. Build387's earlier green checks do not validate these newer commits. **Exact-head Full/Lite tests, lint, R8, APK size, process-death/no-replay, docs hygiene and continuity must run on the new Build388 head.** No Build388 APK, screenshot acceptance or device acceptance is claimed.
+
+**Next action:** complete exact-head CI; then continue the welcome/assistant presentation (without choosing an assistant face), message rhythm/typography and motion, adaptive workspace navigation, and before/after screenshot review. Keep the primary chat surface quiet and retain all secondary actions contextually.
+
+- Follow-up guest-mode edge case: the attachments/tools menu remains available while the composer is enabled, so guest restrictions on Photos, Files and Tools do not accidentally remove Voice input. Added tests for guest menu visibility and the disabled/no-actions state. Source commit `3499ed0a3c9ae85a4dfaa048c1142c8ab2115286`; tests `942ff650d9aa46191d989d3bb2ffbaf28abfa369`. This follow-up also requires exact-head CI.
