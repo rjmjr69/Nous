@@ -1,4 +1,4 @@
-# Live checkpoint — 2026-12-24 NOUS integration and documentation freshness
+# Live checkpoint — 2026-12-25 NOUS integration and documentation freshness
 
 **Verified main:** `8e5f8c990de392563c1bb99f6de516f4b7915c40`.
 **Main app baseline:** Build378 / versionName `1.10.324` / versionCode `378` (verified in `AetherAI/app/build.gradle.kts`). The latest successful Android CI recorded in the ledger is run `49412900410` for app source `b3f969c62f8faea92257b52856cb43a7dbda673f`; current main has fresh Docs hygiene, Agent Continuity and Recovery Snapshot runs `51485316269`, `51485316317`, and `51485316311`. No exact-main Android build on `8e5f8c9` is claimed.
