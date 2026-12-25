@@ -238,7 +238,7 @@ class A2aRemoteTaskJournalTest {
     @Test
     fun ownerReviewedAmbiguousGroupCleanupRestoresCapacityForNewSubmissions() {
         val store = journal("a2a_journal_reviewed_ambiguous_capacity", gate())
-        repeat(22) { index ->
+        repeat(278) { index ->
             store.createSubmission(
                 index.toString().padStart(64, '0'),
                 "https://agent.example.com",
@@ -251,7 +251,7 @@ class A2aRemoteTaskJournalTest {
         val second = store.createSubmission(fingerprint, "https://agent.example.com", "Second duplicate")
         store.recordRemoteTask(second.localId, "reused-id", null, A2aRemoteJournalState.WORKING, "Working")
 
-        assertEquals(24, store.list().size)
+        assertEquals(280, store.list().size)
         assertTrue(runCatching {
             store.createSubmission("f".repeat(64), "https://other.example.com", "Capacity blocked")
         }.isFailure)
@@ -259,7 +259,7 @@ class A2aRemoteTaskJournalTest {
         assertFalse(store.dismissAmbiguousTaskGroupAfterOwnerReview(first.localId, setOf(first.localId)))
         assertTrue(store.dismissAmbiguousTaskGroupAfterOwnerReview(first.localId, setOf(first.localId, second.localId)))
         val recovered = store.createSubmission("f".repeat(64), "https://other.example.com", "Capacity recovered")
-        assertEquals(24, store.list().size)
+        assertEquals(279, store.list().size)
         assertTrue(store.list().any { it.localId == recovered.localId })
     }
 
@@ -383,7 +383,7 @@ class A2aRemoteTaskJournalTest {
     fun expiredEntriesArePrunedBeforeJournalCapacityCheck() {
         var now = 1_800_000_000_000L
         val store = journal("a2a_journal_expiry_capacity", gate()) { now }
-        repeat(24) { index ->
+        repeat(280) { index ->
             val pending = store.createSubmission(
                 (index.toString().padStart(64, 'a')).takeLast(64),
                 "https://agent.example.com",
@@ -421,7 +421,7 @@ class A2aRemoteTaskJournalTest {
             )
             entries += store.markUnknownOutcome(pending.localId)
         }
-        assertEquals(24, store.list().size)
+        assertEquals(280, store.list().size)
         assertTrue(runCatching {
             store.createSubmission("f".repeat(64), "https://agent.example.com", "Blocked until review")
         }.isFailure)
@@ -430,7 +430,7 @@ class A2aRemoteTaskJournalTest {
         assertTrue(store.dismissUnknownOutcomeAfterOwnerReview(reviewed.localId))
         val fresh = store.createSubmission("f".repeat(64), "https://agent.example.com", "Fresh approved task")
 
-        assertEquals(24, store.list().size)
+        assertEquals(280, store.list().size)
         assertFalse(store.list().any { it.localId == reviewed.localId })
         assertTrue(store.list().any { it.localId == fresh.localId })
     }
