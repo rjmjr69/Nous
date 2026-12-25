@@ -1,3 +1,14 @@
+# Live checkpoint — 2026-12-25T04:43:18Z
+
+- Main is `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; last verified integrated app remains Build378 / 1.10.324 / versionCode 378. Build380 remains the protected owner-installed baseline.
+- Parent PR #210 head `4e17202dbfab768254c6d57c94d9acc65339fca2` is 672 ahead / 1 behind main. Exact-head Android Full/Lite `51702095219`, process-death/no-replay `51702095335`, Docs `51702095246`, Continuity `51702095270`, and release validation `51702095225` passed. Fresh independent approval and Galaxy S23 acceptance remain outstanding.
+- Connected Agents PR #283 head `875d8046f440fb1d3ba4dc346060142642faf4fd` passed Full/Lite, process-death, Docs and Continuity. Three A2A review findings are being addressed by child PR #339.
+- Draft PR #339 current branch head `455a6dd029dd844064f9872b64ef44f0f5b74c81` is 53 ahead / 0 behind #283. Docs Hygiene `51725885315` and Agent Continuity `51725885306` passed; Android Full/Lite `51725885312` and process-death/no-replay `51725885346` are still running. Its source changes persist ambiguous rows before encrypted tombstones, preflight quarantine before remote egress, retain one hidden legacy `IDENTITY_AMBIGUOUS` sentinel for rollback safety, and reserve bounded capacity for 24 active tasks plus up to 256 sentinels.
+- PR #337 documentation freshness gate branch is 70 ahead / 0 behind main before this checkpoint update. Its checker now validates facts only in the active checkpoint, verifies each recorded workflow run's exact head and live outcome, requires run IDs for claimed success, and checks live main on PR and main-push events. Fresh exact-head CI is required after these checker changes.
+- No merge to main, new APK, release signing or device acceptance is claimed. Next: finish #339 exact-head checks and independent review; integrate #339 into #283 and rerun; synchronize #283 with #210 and rerun; then obtain independent approval and owner Galaxy S23 acceptance before main integration. Protect Build380.
+
+---
+
 # Live checkpoint — 2026-12-25 03:50 UTC
 
 - Main is `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; mainline app baseline remains Build378 / 1.10.324 / code 378. Build380 remains protected and unchanged.
