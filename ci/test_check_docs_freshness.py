@@ -2,14 +2,17 @@
 """Unit tests for the active documentation freshness/consistency gate."""
 from __future__ import annotations
 
+import base64
 import json
 import sys
 import tempfile
 import unittest
 from datetime import date
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check_docs_freshness as freshness  # noqa: E402
 from check_docs_freshness import should_require_live_main_match, violations  # noqa: E402
 
 MAIN_SHA = "8e5f8c990de392563c1bb99f6de516f4b7915c40"
@@ -160,6 +163,19 @@ class DocsFreshnessTest(unittest.TestCase):
             }
             errors = violations(docs, today=date(2026, 12, 24), max_age_days=3, live_pr=live)
             self.assertTrue(any("neither open nor confirmed merged" in error for error in errors), errors)
+
+    def test_integrated_gradle_metadata_fetch_uses_exact_source_sha(self) -> None:
+        gradle = 'versionCode = 378\nversionName = "1.10.324"\n'
+        encoded = base64.b64encode(gradle.encode("utf-8")).decode("ascii")
+        url = f"https://api.github.com/repos/rjmjr69/Nous/contents/AetherAI/app/build.gradle.kts?ref={MAIN_SHA}"
+        with patch.object(freshness, "_github_json", return_value={"encoding": "base64", "content": encoded}) as fetch:
+            self.assertEqual(freshness.fetch_integrated_gradle_text("rjmjr69/Nous", MAIN_SHA, "token"), gradle)
+            fetch.assert_called_once_with(url, "token")
+
+    def test_integrated_gradle_metadata_rejects_unexpected_encoding(self) -> None:
+        with patch.object(freshness, "_github_json", return_value={"encoding": "utf-8", "content": "versionCode = 378"}):
+            with self.assertRaisesRegex(ValueError, "did not return base64"):
+                freshness.fetch_integrated_gradle_text("rjmjr69/Nous", MAIN_SHA, "token")
 
     def test_live_main_sha_mismatch_fails_for_pull_request_validation(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
