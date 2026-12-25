@@ -62,6 +62,7 @@ class A2aRemoteTaskJournal(
     companion object {
         private const val KEY = "encrypted_a2a_remote_task_journal_v1"
         private const val QUARANTINE_KEY = "encrypted_a2a_quarantined_identity_keys_v1"
+        private const val HIDDEN_IDENTITY_KEY = "encrypted_a2a_hidden_identity_keys_v1"
         private const val MAX_QUARANTINED_IDENTITIES = 256
         private const val MAX_ENTRIES = 24
         private const val MAX_PLAINTEXT_BYTES = 96 * 1024
@@ -334,8 +335,13 @@ class A2aRemoteTaskJournal(
         fun list(): List<A2aRemoteTaskJournalEntry> {
         synchronized(PROCESS_LOCK) {
         requireOwner()
-        return readStored().filter { it.expiresAtMillis > clock() || it.state.requiresOwnerReviewOrControl() }
-            .sortedByDescending { it.updatedAtMillis }
+        val hiddenIdentities = readHiddenIdentityKeys()
+        return readStored().filter { entry ->
+            val hidden = entry.remoteTaskId?.let {
+                quarantineIdentityKey(it, entry.cardFingerprint, entry.endpointOrigin) in hiddenIdentities
+            } == true
+            !hidden && (entry.expiresAtMillis > clock() || entry.state.requiresOwnerReviewOrControl())
+        }.sortedByDescending { it.updatedAtMillis }
     
         }
     }
@@ -397,14 +403,21 @@ class A2aRemoteTaskJournal(
             }.map { it.localId }.toSet()
             // The acknowledgement is valid only for the exact membership shown to the owner.
             if (groupIds != expectedGroupLocalIds || localId !in groupIds) return false
-            // Persist the fail-closed identity tombstone before deleting any visible history.
+            // Persist the fail-closed identity tombstone before changing visible history.
             val identityKey = quarantineIdentityKey(
                 selected.remoteTaskId,
                 selected.cardFingerprint,
                 selected.endpointOrigin
             )
             if (!writeQuarantinedIdentityKeys(readQuarantinedIdentityKeys() + identityKey)) return false
-            return write(current.filterNot { it.localId in groupIds })
+
+            // Keep one IDENTITY_AMBIGUOUS sentinel row in the legacy journal. Older app versions
+            // do not understand the separate tombstone preference, but they do understand this
+            // row state and will continue to block remote controls after an app rollback.
+            // The current app hides that sentinel using the separately encrypted hidden set.
+            val rollbackSafeRows = current.filter { it.localId !in groupIds || it.localId == selected.localId }
+            if (!write(rollbackSafeRows)) return false
+            return writeHiddenIdentityKeys(readHiddenIdentityKeys() + identityKey)
         }
     }
 
@@ -429,6 +442,27 @@ class A2aRemoteTaskJournal(
                 "This remote task identity remains quarantined; NOUS will not contact the agent."
             }
         }
+    }
+
+    private fun readHiddenIdentityKeys(): Set<String> {
+        val encrypted = preferences.getString(HIDDEN_IDENTITY_KEY, null).orEmpty()
+        if (encrypted.isBlank()) return emptySet()
+        require(encrypted.length <= MAX_ENCRYPTED_CHARS) { "Hidden remote identity set exceeds its encrypted size limit." }
+        val plaintext = cipher.decrypt(encrypted)
+        val array = JSONArray(plaintext)
+        require(array.length() <= MAX_QUARANTINED_IDENTITIES)
+        return (0 until array.length()).map { index ->
+            array.getString(index).also { require(it.matches(Regex("[a-f0-9]{64}"))) }
+        }.toSet()
+    }
+
+    private fun writeHiddenIdentityKeys(keys: Set<String>): Boolean {
+        if (keys.size > MAX_QUARANTINED_IDENTITIES) return false
+        if (keys.any { !it.matches(Regex("[a-f0-9]{64}")) }) return false
+        val encrypted = cipher.encrypt(JSONArray(keys.sorted()).toString())
+        if (encrypted.length > MAX_ENCRYPTED_CHARS) return false
+        if (!preferences.edit().putString(HIDDEN_IDENTITY_KEY, encrypted).commit()) return false
+        return runCatching { readHiddenIdentityKeys() == keys }.getOrDefault(false)
     }
 
     private fun quarantineIdentityKey(remoteTaskId: String, cardFingerprint: String, endpointOrigin: String): String {
