@@ -280,9 +280,16 @@ class A2aRemoteTaskJournalTest {
 
         assertTrue(store.dismissAmbiguousTaskGroupAfterOwnerReview(first.localId, setOf(first.localId, second.localId)))
         assertTrue(store.list().isEmpty())
+        assertTrue(runCatching {
+            store.requireIdentityNotQuarantined("reused-id", fingerprint, origin)
+        }.isFailure)
 
         // Recreate the journal over the same preferences to prove the denylist survives process restart.
         val restarted = A2aRemoteTaskJournal(prefs, TestCipher(), owner)
+        assertTrue(runCatching { restarted.ensureQuarantineStoreReadable() }.isSuccess)
+        assertTrue(runCatching {
+            restarted.requireIdentityNotQuarantined("reused-id", fingerprint, origin)
+        }.isFailure)
         val later = restarted.createSubmission(fingerprint, origin, "Later task")
         val receipt = restarted.recordRemoteTask(
             later.localId, "reused-id", null, A2aRemoteJournalState.WORKING, "Working"
@@ -434,6 +441,17 @@ class A2aRemoteTaskJournalTest {
         assertTrue(runCatching {
             store.createSubmission("f".repeat(64), "https://agent.example.com/private/path", "Safe summary")
         }.isFailure)
+    }
+
+    @Test
+    fun corruptedQuarantineStoreFailsClosedBeforeNetworkCanBeStarted() {
+        val prefs = RuntimeEnvironment.getApplication()
+            .getSharedPreferences("a2a_journal_corrupt_quarantine", Context.MODE_PRIVATE)
+        prefs.edit().clear().commit()
+        val store = A2aRemoteTaskJournal(prefs, TestCipher(), gate())
+        store.ensureQuarantineStoreReadable()
+        prefs.edit().putString("encrypted_a2a_quarantined_identity_keys_v1", "not-base64").commit()
+        assertTrue(runCatching { store.ensureQuarantineStoreReadable() }.isFailure)
     }
 
     @Test
