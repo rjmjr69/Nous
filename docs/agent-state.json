@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-25T08:38:53Z",
+  "updated_at_utc": "2026-12-25T08:39:30Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -43,7 +43,7 @@
     "base_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
     "main_is_ancestor": false,
     "purpose": "Build380 keyless-first NOUS integration parent with unified capability catalog, keyless provider routing, privacy-safe messaging, and Build395/396 groundwork.",
-    "status": "EXACT_HEAD_GATES_PASSED_AWAITING_SYNC_REVIEW_AND_OWNER_ACCEPTANCE",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_PASSED",
     "ahead_behind": {
       "ahead": 675,
       "behind": 1
