@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-24T21:35:00Z",
+  "updated_at_utc": "2026-12-25T01:35:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -23,7 +23,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
+    "latest_observed_main_sha": "55aec770c2639f39f17dd0978d2c1dfcb1d0f34d",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -35,22 +35,22 @@
       "artifact_id": "16956102362",
       "note": "Exact-main push CI passed source verification, Full/Lite unit tests, lint, R8 release minification, APK assembly, size checks, SBOM and OSV on d0370f8. Application identity remains Build378 / 1.10.324 / versionCode 378 / app source b3f969c62f8faea92257b52856cb43a7dbda673f."
     },
-    "note": "Main remains Build378 / 1.10.324 at the observed base SHA 8e5f8c990de392563c1bb99f6de516f4b7915c40. PR #210 contains the current integration candidate and is not merged. Build380 remains the protected owner-tested baseline; no owner-signed replacement or Galaxy S23 acceptance is claimed."
+    "note": "Main is 55aec770c2639f39f17dd0978d2c1dfcb1d0f34d after PR #215. Mainline app baseline remains Build378 / 1.10.324 / versionCode 378. Build380 remains the protected owner-installed build; no release or replacement install is claimed."
   },
   "active_integration_candidate": {
     "pr": 210,
     "url": "https://github.com/rjmjr69/Nous/pull/210",
     "branch": "feature/unified-capability-catalog-20261216",
-    "head_sha": "a787dcda3f553d82d45d89d251662c17b59766af",
-    "code_head_before_ledger_commit": "a787dcda3f553d82d45d89d251662c17b59766af",
+    "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
+    "code_head_before_ledger_commit": "4e17202dbfab768254c6d57c94d9acc65339fca2",
     "base": "main",
     "base_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
     "main_is_ancestor": true,
     "purpose": "Current integration candidate after merging provider-authentication, SMS privacy and owner-safe dispatch child work; next integration is Connected Agents PR #283.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_PASSED",
+    "status": "parser_selective_port_338_merged_exact_head_full_lite_docs_continuity_passed_parent_android_and_process_death_running",
     "ahead_behind": {
-      "ahead": 671,
-      "behind": 0
+      "ahead": 672,
+      "behind": 1
     },
     "changed_files": 147,
     "checks": [
@@ -96,7 +96,7 @@
       "Verify artifact provenance, checksums and signing continuity before release.",
       "Preserve Build380; do not overwrite the installed owner-tested baseline."
     ],
-    "next": "Finish PR #283 exact-head Full/Lite and process-death validation, close all review findings, obtain fresh independent review, then merge #283 into this parent branch and rerun all parent gates.",
+    "next": "Finish parent exact-head Android and process-death gates. Integrate the connected-agent child only after its unresolved review findings are fixed and exact-head checks rerun; then synchronize the one-commit main divergence and obtain independent review/owner acceptance.",
     "artifact_evidence": {
       "workflow_run_id": "50108339412",
       "workflow_run_number": 4228,
@@ -728,13 +728,13 @@
     {
       "pr": 283,
       "branch": "feature/jarvis-connected-agent-ui-20261221",
-      "head": "91bdbc965baba75197c0c5f8ef0a4606c19960b9",
+      "head": "875d8046f440fb1d3ba4dc346060142642faf4fd",
       "base_sha": "a787dcda3f553d82d45d89d251662c17b59766af",
       "ahead_behind": {
         "ahead": 450,
         "behind": 0
       },
-      "status": "final_exact_head_ci_running_after_work_center_runtime_availability_fix",
+      "status": "exact_head_gates_passed_three_open_review_threads_followup_child_in_progress",
       "checks": [
         {
           "name": "Android Full/Lite",
@@ -762,8 +762,8 @@
         "All four exact-head CI gates must pass."
       ],
       "next": "Validate exact head after the Work Center null-runtime fix. On all four checks passing and review threads resolved, merge into #210 and rerun parent gates.",
-      "code_head": "72ab7567284d49b92abeca9f4668f6ac689d54dc",
-      "head_sha": "72ab7567284d49b92abeca9f4668f6ac689d54dc"
+      "code_head": "875d8046f440fb1d3ba4dc346060142642faf4fd",
+      "head_sha": "875d8046f440fb1d3ba4dc346060142642faf4fd"
     },
     {
       "pr": 306,
@@ -774,7 +774,7 @@
         "ahead": 47,
         "behind": 0
       },
-      "status": "parser_full_lite_docs_continuity_passed_independent_review_pending",
+      "status": "historical_parent_selective_parser_delta_integrated_via_pr338",
       "checks": [
         {
           "name": "Android Full/Lite",
@@ -806,8 +806,8 @@
       ],
       "next": "Obtain independent parser review, then selectively integrate parser changes into #210 or main after dependency ordering is verified.",
       "documentation_head": "269a8ebec61ec87aba8c5a65cd280515603eee74",
-      "code_head": "2eb875ff1dd2c64c54dc685b03ab7e4968aad6f9",
-      "head_sha": "2eb875ff1dd2c64c54dc685b03ab7e4968aad6f9"
+      "code_head": "fbf974b47d8634a999103459d5afa4add9ab28d7",
+      "head_sha": "fbf974b47d8634a999103459d5afa4add9ab28d7"
     },
     {
       "pr": 307,
@@ -829,14 +829,14 @@
     {
       "pr": 210,
       "branch": "feature/unified-capability-catalog-20261216",
-      "head": "a787dcda3f553d82d45d89d251662c17b59766af",
+      "head": "4e17202dbfab768254c6d57c94d9acc65339fca2",
       "base_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
       "ahead_behind": {
         "ahead": 671,
         "behind": 0
       },
       "status": "parent_integration_candidate_checks_passed_independent_review_pending",
-      "head_sha": "46afabaed0ec565bbb8db906cb33570f81ee0f8d",
+      "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
       "next": "Integrate the validated Connected Agents child after exact-head checks and fresh review.",
       "checks": [
         {
@@ -3953,7 +3953,7 @@
     ],
     "next": "Complete the latest PR #283 exact-head Android Full/Lite and process-death/no-replay runs after the Work Center null-runtime correction. Docs and continuity must pass on the same head. Then merge #283 into #210 using the exact head and rerun all five parent gates."
   },
-  "latest_observed_main_sha": "40a2357c6f42c8086c9c8392bc7f5205c3eccd35",
+  "latest_observed_main_sha": "55aec770c2639f39f17dd0978d2c1dfcb1d0f34d",
   "handset_compatibility_research": {
     "document": "docs/HANDSET_COMPATIBILITY_AND_APK_TIERS_2026-12-17.md",
     "decision": "Lite is the lean model-independent default; Full is optional enhanced local-inference edition with separately downloaded models; no large model bundled.",
@@ -4124,8 +4124,8 @@
     {
       "pr": 210,
       "branch": "feature/unified-capability-catalog-20261216",
-      "head_sha": "a787dcda3f553d82d45d89d251662c17b59766af",
-      "status": "parent_checks_passed_review_pending",
+      "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
+      "status": "parser_selective_child_338_merged_parent_exact_head_validation_running",
       "base_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40"
     },
     {
@@ -4138,15 +4138,15 @@
     {
       "pr": 283,
       "branch": "feature/jarvis-connected-agent-ui-20261221",
-      "head_sha": "91bdbc965baba75197c0c5f8ef0a4606c19960b9",
-      "status": "final_exact_head_ci_running_after_work_center_runtime_availability_fix",
+      "head_sha": "875d8046f440fb1d3ba4dc346060142642faf4fd",
+      "status": "exact_head_full_lite_process_death_docs_continuity_passed_three_review_findings_open_fix_child_in_progress",
       "base_sha": "a787dcda3f553d82d45d89d251662c17b59766af"
     },
     {
       "pr": 306,
       "branch": "androidharness-evaluation",
       "head_sha": "fbf974b47d8634a999103459d5afa4add9ab28d7",
-      "status": "parser_full_lite_docs_continuity_passed_review_pending",
+      "status": "historical_parser_parent_not_to_merge_selective_port_338_merged_into_210",
       "base_sha": "40a2357c6f42c8086fbd89515502a6fa19c1250c"
     },
     {
@@ -4184,9 +4184,9 @@
   "latest_connected_agent_parent_sync": {
     "date": "2026-12-24",
     "parent_pr": 210,
-    "parent_head": "a787dcda3f553d82d45d89d251662c17b59766af",
+    "parent_head": "4e17202dbfab768254c6d57c94d9acc65339fca2",
     "branch": "feature/jarvis-connected-agent-ui-20261221",
-    "head": "91bdbc965baba75197c0c5f8ef0a4606c19960b9",
+    "head": "875d8046f440fb1d3ba4dc346060142642faf4fd",
     "sms_owner_safe_dispatch_merge_commit": "a787dcda3f553d82d45d89d251662c17b59766af",
     "included_parent_merges": {
       "freeai": "49f0b9e3d8559c0b9299653b095c96a2ca2cea97",
@@ -4211,12 +4211,12 @@
       "5b6b605b513a25458520d40e72b5a44270824f08",
       "3a34907909a751818ecfee240ab2a582ab800150"
     ],
-    "validation": "Final post-ledger exact-head validation pending; prior head 4677978421c0bc830884d2ede0bbe584d1c2b675 passed Android Full/Lite, process-death/no-replay, Docs Hygiene and Agent Continuity."
+    "validation": "PR #283 exact-head Full/Lite, process-death, Docs and Agent Continuity all passed on 875d8046. Three current review findings remain open: duplicate quarantine must preserve each row timestamp during clock rollback; ambiguous groups need explicit owner-reviewed local cleanup; workstream head fields must agree. Fix child branch fix/a2a-ambiguous-journal-review-20261225 is in progress; rerun exact-head gates after merge."
   },
   "latest_a2a_journal_reliability_repair": {
     "date": "2026-12-24",
     "branch": "feature/jarvis-connected-agent-ui-20261221",
-    "head_sha": "91bdbc965baba75197c0c5f8ef0a4606c19960b9",
+    "head_sha": "875d8046f440fb1d3ba4dc346060142642faf4fd",
     "status": "review_remediations_committed_exact_head_validation_running",
     "fixes": [
       "Preserve validated remote task ID when optional contextId exceeds 256 characters by omitting the optional context.",
@@ -4232,11 +4232,12 @@
       "duplicateRemoteTaskIdsAreQuarantinedAndCannotBeSilentlySelected"
     ],
     "remaining": [
-      "final exact-head Android Full/Lite CI",
-      "final exact-head process-death/no-replay",
-      "fresh review result or independent reviewer disposition",
-      "merge into PR #210 after all gates"
-    ]
+      "Preserve each duplicate row's own updatedAtMillis when quarantining after clock rollback in both recording paths.",
+      "Expose explicit owner-reviewed removal of the entire ambiguous duplicate group; local cleanup must not claim remote cancellation or verification.",
+      "Synchronize PR #283/#306/#210 workstream head fields in agent-state.json."
+    ],
+    "followup_branch": "fix/a2a-ambiguous-journal-review-20261225",
+    "followup_status": "source_and_regression_tests_committed_ci_pending"
   },
   "latest_sms_privacy_repair": {
     "date": "2026-12-24",
