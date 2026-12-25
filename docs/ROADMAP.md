@@ -1,3 +1,15 @@
+## 2026-12-25T04:38:39Z active integration checkpoint
+
+PR #210 remains the integration parent at `4e17202dbfab768254c6d57c94d9acc65339fca2`; its five exact-head gates passed. PR #283 remains unmerged at `875d8046f440fb1d3ba4dc346060142642faf4fd`; its four exact-head gates passed but the A2A review fixes must be integrated and revalidated.
+
+PR #339 current head is `66ffa22103459c31524e6f00c0830d87e43658ec` (50 ahead / 0 behind #283). It persists ambiguous rows before encrypted tombstones, checks quarantine storage before submission, rejects tombstoned status/cancel before network egress, and retains one hidden `IDENTITY_AMBIGUOUS` legacy sentinel after owner cleanup. The current app hides the sentinel with an encrypted hidden-identity set; older app versions still see the legacy ambiguous row. Bounded storage supports 24 active tasks plus up to 256 sentinels. Regression coverage includes restart quarantine, rollback sentinel compatibility, corrupt quarantine storage and active-task capacity. No exact-head CI has been returned for this revision; earlier runs on `037a8c4` are superseded for these source changes. Fresh independent review is required.
+
+PR #337's documentation freshness gate is 65 ahead / 0 behind main with Docs Hygiene, Continuity and Android Full/Lite reported successful on its recorded head; independent approval is not recorded.
+
+Main remains `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; Build380 remains protected and unchanged. No #210/#283/#339 merge to main, production signing, release or new device acceptance is claimed.
+
+---
+
 ## 2026-12-25T04:37:45Z active integration checkpoint
 
 PR #210 remains the integration parent at `4e17202dbfab768254c6d57c94d9acc65339fca2`; its five exact-head gates passed. PR #283 remains unmerged at `875d8046f440fb1d3ba4dc346060142642faf4fd`; its four exact-head gates passed but the A2A review fixes must be integrated and revalidated.
