@@ -300,10 +300,10 @@ class A2aRemoteTaskJournalTest {
         assertEquals(3, store.list().size)
         assertTrue(store.dismissAmbiguousTaskGroupAfterOwnerReview(first.localId, setOf(first.localId, second.localId)))
         assertEquals(listOf(unrelated.localId), store.list().map { it.localId })
-        assertFalse(store.dismissAmbiguousTaskGroupAfterOwnerReview(second.localId))
+        assertFalse(store.dismissAmbiguousTaskGroupAfterOwnerReview(second.localId, setOf(first.localId, second.localId)))
         owner.ownerUnlocked = false
         assertTrue(runCatching {
-            store.dismissAmbiguousTaskGroupAfterOwnerReview(unrelated.localId)
+            store.dismissAmbiguousTaskGroupAfterOwnerReview(unrelated.localId, setOf(unrelated.localId))
         }.isFailure)
     }
 
