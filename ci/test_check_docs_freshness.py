@@ -286,11 +286,17 @@ class DocsFreshnessTest(unittest.TestCase):
             errors = violations(docs, today=date(2026, 12, 24), max_age_days=3)
             self.assertTrue(any("latest_integrated_app_build disagrees" in error for error in errors), errors)
 
-    def test_build_metadata_mismatch_fails(self) -> None:
+    def test_candidate_version_bump_is_allowed_before_integration(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             docs = self._tree(Path(temp), version_code=379)
             errors = violations(docs, today=date(2026, 12, 24), max_age_days=3)
-            self.assertTrue(any("versionCode disagrees" in error for error in errors), errors)
+            self.assertEqual(errors, [])
+
+    def test_candidate_version_lower_than_integrated_baseline_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._tree(Path(temp), version_code=377)
+            errors = violations(docs, today=date(2026, 12, 24), max_age_days=3)
+            self.assertTrue(any("candidate versionCode is lower than the integrated baseline" in error for error in errors), errors)
 
 
 if __name__ == "__main__":
