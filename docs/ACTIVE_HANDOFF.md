@@ -1,3 +1,15 @@
+# Live checkpoint — 2026-12-25T04:53:50Z
+
+- Main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; last verified integrated app Build378 / 1.10.324 / versionCode 378. Build380 remains protected.
+- Parent PR #210 head `4e17202dbfab768254c6d57c94d9acc65339fca2`, 672 ahead / 1 behind main; five exact-head gates passed. Independent approval and Galaxy S23 acceptance remain outstanding.
+- Connected Agents PR #283 head `875d8046f440fb1d3ba4dc346060142642faf4fd`; Full/Lite, process-death, Docs and Continuity passed.
+- A2A child PR #339 head `d0e0e838eb528f28a589f722eb6b6fb4704f59a7`, 70 ahead / 0 behind #283. It retains two hidden `IDENTITY_AMBIGUOUS` legacy rows per quarantined identity; the previous coordinator rejects multiple matches. Quarantine cap 128 identities; journal capacity 280 rows (24 active + 256 sentinels). Exact-head Docs `51727563654` and Continuity `51727563563` passed; Android Full/Lite `51727563611` and process-death `51727563557` are running. The earlier eda8b26 CI failures were ledger-schema errors (missing process-registry job IDs/invalid pending states), not Gradle test failures; the ledger is corrected in the current branch.
+- PR #337 docs freshness gate branch's previous head c568fbb had Docs pass but Continuity/Android fail for the same ledger-schema issue. This checkpoint repairs those records and updates Dropbox revision pointers. Validation mirror #341 must be updated to the new branch head before its final exact-head run.
+- Dropbox canonical continuation handoff/master/control/roadmap revisions are now 181/269/322/249; Build History remains revision 213.
+- Next: finish #339 Full/Lite and process-death; obtain independent review; integrate #339 into #283 and rerun; synchronize #283 with #210 and rerun parent gates. No main merge, new APK, signing or device acceptance is claimed. Preserve Build380.
+
+---
+
 # Live checkpoint — 2026-12-25T04:51:24Z
 
 - Main `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; last verified integrated app Build378 / 1.10.324 / versionCode 378. Build380 remains protected.
