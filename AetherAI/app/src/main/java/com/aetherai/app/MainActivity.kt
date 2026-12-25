@@ -1854,14 +1854,48 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                                 if (!freeAiAttemptGeneration.isCurrent(attemptId)) {
                                     throw kotlinx.coroutines.CancellationException("FreeAI authorization attempt was superseded.")
                                 }
-                                val updatedKeys = providerKeys + ("freeai" to issuedToken)
+                                val existingVaultKeys = SecureKeyVault.loadProviderKeys(context, prefs)
+                                val updatedKeys = existingVaultKeys + ("freeai" to issuedToken)
                                 SecureKeyVault.saveProviderKeys(context, prefs, updatedKeys)
+                                val persistedKeys = SecureKeyVault.loadProviderKeys(context, prefs)
+                                if (!SecureKeyVault.providerKeyMapsMatch(updatedKeys, persistedKeys)) {
+                                    throw IllegalStateException("FreeAI credential could not be verified in encrypted storage.")
+                                }
                                 if (!freeAiAttemptGeneration.isCurrent(attemptId)) {
                                     throw kotlinx.coroutines.CancellationException("FreeAI authorization attempt was superseded.")
                                 }
-                                providerKeys = updatedKeys
-                                oauthStatusBanner = "FreeAI connected and test reply verified. Credential saved in NOUS secure storage."
-                                android.widget.Toast.makeText(context, "FreeAI connected", android.widget.Toast.LENGTH_SHORT).show()
+                                providerKeys = persistedKeys
+
+                                when (com.aetherai.app.data.FreeAiDeviceAuthorization.verifyToken(issuedToken)) {
+                                    com.aetherai.app.data.FreeAiDeviceAuthorization.TokenVerificationDecision.VERIFIED -> {
+                                        if (freeAiAttemptGeneration.isCurrent(attemptId)) {
+                                            oauthStatusBanner = "FreeAI connected. Credential saved securely and test reply verified."
+                                            android.widget.Toast.makeText(context, "FreeAI connected", android.widget.Toast.LENGTH_SHORT).show()
+                                        }
+                                    }
+                                    com.aetherai.app.data.FreeAiDeviceAuthorization.TokenVerificationDecision.CREDENTIAL_REJECTED -> {
+                                        val latestVaultKeys = SecureKeyVault.loadProviderKeys(context, prefs)
+                                        if (latestVaultKeys["freeai"] == issuedToken) {
+                                            val withoutRejectedCredential = latestVaultKeys - "freeai"
+                                            SecureKeyVault.saveProviderKeys(context, prefs, withoutRejectedCredential)
+                                            val restoredKeys = SecureKeyVault.loadProviderKeys(context, prefs)
+                                            if (!SecureKeyVault.providerKeyMapsMatch(withoutRejectedCredential, restoredKeys)) {
+                                                throw IllegalStateException("Rejected FreeAI credential cleanup could not be verified in encrypted storage.")
+                                            }
+                                            if (freeAiAttemptGeneration.isCurrent(attemptId)) {
+                                                providerKeys = restoredKeys
+                                            }
+                                        }
+                                        if (freeAiAttemptGeneration.isCurrent(attemptId)) {
+                                            oauthStatusBanner = "FreeAI rejected the approved credential. Please reconnect; the rejected credential was not retained."
+                                        }
+                                    }
+                                    com.aetherai.app.data.FreeAiDeviceAuthorization.TokenVerificationDecision.RETRYABLE -> {
+                                        if (freeAiAttemptGeneration.isCurrent(attemptId)) {
+                                            oauthStatusBanner = "FreeAI authorization was saved securely, but its connection test is temporarily unavailable. The credential is retained; retry verification later."
+                                        }
+                                    }
+                                }
                             } catch (e: kotlinx.coroutines.CancellationException) {
                                 throw e
                             } catch (e: Exception) {
