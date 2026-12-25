@@ -413,7 +413,7 @@ class A2aRemoteTaskJournalTest {
     fun ownerCanDismissReviewedUnknownOutcomeToRecoverFullJournalCapacity() {
         val store = journal("a2a_journal_reviewed_unknown_capacity", gate())
         val entries = mutableListOf<A2aRemoteTaskJournalEntry>()
-        repeat(24) { index ->
+        repeat(280) { index ->
             val pending = store.createSubmission(
                 "a".repeat(63) + (index % 10),
                 "https://agent.example.com",
