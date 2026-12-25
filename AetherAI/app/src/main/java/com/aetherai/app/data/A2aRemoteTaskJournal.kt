@@ -416,11 +416,8 @@ class A2aRemoteTaskJournal(
             // coordinator blocks a task only when more than one matching row exists; a single
             // sentinel would become actionable after rollback. The current app hides both rows
             // using the separately encrypted hidden set.
-            val sentinelLocalIds = current
-                .filter { it.localId in groupIds }
-                .take(2)
-                .map { it.localId }
-                .toSet()
+            val secondSentinelId = groupIds.first { it != selected.localId }
+            val sentinelLocalIds = setOf(selected.localId, secondSentinelId)
             check(sentinelLocalIds.size == 2) { "An ambiguous identity requires two legacy sentinel rows." }
             val rollbackSafeRows = current.filter { it.localId !in groupIds || it.localId in sentinelLocalIds }
             if (!write(rollbackSafeRows)) return false
