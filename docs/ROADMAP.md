@@ -1,3 +1,15 @@
+## 2026-12-25 active integration checkpoint
+
+PR #338's selective parser correction is merged into parent PR #210 at `4e17202dbfab768254c6d57c94d9acc65339fca2`. Its exact-head Android Full/Lite, Docs Hygiene and Agent Continuity checks passed. Parent Android Full/Lite and process-death validation are running.
+
+PR #283's exact-head Full/Lite, process-death, Docs Hygiene and Agent Continuity checks passed on `875d8046f440fb1d3ba4dc346060142642faf4fd`, but three review findings remain open. A follow-up child branch `fix/a2a-ambiguous-journal-review-20261225` is implementing per-row timestamp preservation, owner-reviewed whole-group cleanup for ambiguous task IDs, and ledger head alignment. It must pass exact-head validation before integration.
+
+PR #337's freshness gate correctly detected that the ledger's PR #210 head was stale after #338 merged. The gate's Docs Hygiene failure is currently a documentation checkpoint mismatch, not an Android source failure. Update the active parent SHA and rerun before merging the gate.
+
+Main is `55aec770c2639f39f17dd0978d2c1dfcb1d0f34d`; the parent is 672 ahead / 1 behind. Build380 remains protected and unchanged. Do not merge #210 to main until independent approval and owner device acceptance are recorded.
+
+---
+
 ## 2026-12-23 parent reliability/security integration
 
 Parent PR #210 now contains the Build395 iterative diagnostic credential redactor and long-quoted credential regression tests, plus the dynamic Lite debug package-ID process-death harness and bounded result-file reads. These are source changes on `31c7113e7b55b2e6a3ebee8e12f3046f5810e0cf`; fresh exact-head Full/Lite and process-death validation is required.
