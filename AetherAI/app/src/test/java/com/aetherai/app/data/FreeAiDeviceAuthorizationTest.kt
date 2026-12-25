@@ -91,6 +91,31 @@ class FreeAiDeviceAuthorizationTest {
     }
 
     @Test
+    fun tokenVerificationSeparatesInvalidCredentialsFromRetryableServiceFailures() {
+        val validReply = """{"choices":[{"message":{"content":"OK"}}]}"""
+        assertEquals(
+            FreeAiDeviceAuthorization.TokenVerificationDecision.VERIFIED,
+            FreeAiDeviceAuthorization.parseTokenVerificationDecision(200, validReply)
+        )
+        assertEquals(
+            FreeAiDeviceAuthorization.TokenVerificationDecision.CREDENTIAL_REJECTED,
+            FreeAiDeviceAuthorization.parseTokenVerificationDecision(401, "")
+        )
+        assertEquals(
+            FreeAiDeviceAuthorization.TokenVerificationDecision.RETRYABLE,
+            FreeAiDeviceAuthorization.parseTokenVerificationDecision(403, """{"error":"forbidden"}""")
+        )
+        assertEquals(
+            FreeAiDeviceAuthorization.TokenVerificationDecision.RETRYABLE,
+            FreeAiDeviceAuthorization.parseTokenVerificationDecision(503, """{"error":"temporarily unavailable"}""")
+        )
+        assertEquals(
+            FreeAiDeviceAuthorization.TokenVerificationDecision.RETRYABLE,
+            FreeAiDeviceAuthorization.parseTokenVerificationDecision(200, """{"choices":[]}""")
+        )
+    }
+
+    @Test
     fun onlySuccessfulTokenResponseIsAccepted() {
         assertEquals(
             FreeAiDeviceAuthorization.PollDecision.AUTHORIZED,
