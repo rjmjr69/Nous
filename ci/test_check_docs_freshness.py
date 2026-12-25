@@ -22,7 +22,7 @@ class DocsFreshnessTest(unittest.TestCase):
               version_code: int = 378) -> Path:
         docs = root / "docs"
         docs.mkdir()
-        facts = f"Main {MAIN_SHA}; PR #210 head {roadmap_pr_sha}; Build378; versionName 1.10.324.\n"
+        facts = f"Main {MAIN_SHA}; PR #210 head {roadmap_pr_sha}; Build378; versionName `1.10.324`;\n"
         (docs / "ACTIVE_HANDOFF.md").write_text(f"# Live checkpoint — {handoff} current status\n{facts}")
         (docs / "ROADMAP.md").write_text(f"# Live integration update — {roadmap} current status\n{facts}")
         state = {
@@ -32,6 +32,7 @@ class DocsFreshnessTest(unittest.TestCase):
                 "latest_integrated_app_build": "Build378",
                 "version_name": "1.10.324",
                 "version_code": 378,
+                "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
             },
             "active_integration_candidate": {
                 "pr": 210,
@@ -40,7 +41,7 @@ class DocsFreshnessTest(unittest.TestCase):
                 "base": "main",
                 "base_sha": MAIN_SHA,
                 "checks": [
-                    {"name": "Android CI", "status": "success", "head_sha": PR_SHA, "run_id": "123"}
+                    {"name": "Android CI", "status": "success", "head_sha": PR_SHA, "run_id": "123", "workflow_path": ".github/workflows/build.yml"}
                 ],
             },
         }
@@ -270,7 +271,7 @@ class DocsFreshnessTest(unittest.TestCase):
                     "head": {"ref": "feature/unified-capability-catalog-20261216", "sha": PR_SHA},
                     "base": {"ref": "main", "sha": MAIN_SHA},
                 },
-                live_workflow_runs={"123": {"head_sha": PR_SHA, "status": "completed", "conclusion": "success"}},
+                live_workflow_runs={"123": {"head_sha": PR_SHA, "status": "completed", "conclusion": "success", "path": ".github/workflows/build.yml"}},
                 require_live_workflow_runs=True,
             )
             self.assertEqual(errors, [])
