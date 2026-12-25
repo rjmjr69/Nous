@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-25T01:35:00Z",
+  "updated_at_utc": "2026-12-25T01:42:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -47,7 +47,7 @@
     "base_sha": "8e5f8c990de392563c1bb99f6de516f4b7915c40",
     "main_is_ancestor": true,
     "purpose": "Current integration candidate after merging provider-authentication, SMS privacy and owner-safe dispatch child work; next integration is Connected Agents PR #283.",
-    "status": "parser_selective_port_338_merged_exact_head_full_lite_docs_continuity_passed_parent_android_and_process_death_running",
+    "status": "exact_head_full_lite_and_process_death_running",
     "ahead_behind": {
       "ahead": 672,
       "behind": 1
@@ -57,37 +57,37 @@
       {
         "name": "Android Full/Lite CI",
         "status": "success",
-        "head_sha": "a787dcda3f553d82d45d89d251662c17b59766af",
+        "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
         "run_id": "51665528458"
       },
       {
         "name": "Process-death/no-replay",
         "status": "success",
-        "head_sha": "a787dcda3f553d82d45d89d251662c17b59766af",
+        "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
         "run_id": "51665528428"
       },
       {
         "name": "Docs Hygiene",
         "status": "success",
-        "head_sha": "a787dcda3f553d82d45d89d251662c17b59766af",
+        "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
         "run_id": "51665528370"
       },
       {
         "name": "Agent Continuity",
         "status": "success",
-        "head_sha": "a787dcda3f553d82d45d89d251662c17b59766af",
+        "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
         "run_id": "51665528368"
       },
       {
         "name": "Release workflow validation",
         "status": "success",
-        "head_sha": "a787dcda3f553d82d45d89d251662c17b59766af",
+        "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
         "run_id": "51665528426"
       },
       {
         "name": "Fresh independent review",
         "status": "unverified",
-        "head_sha": "a787dcda3f553d82d45d89d251662c17b59766af"
+        "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2"
       }
     ],
     "owner_gates": [
@@ -739,22 +739,22 @@
         {
           "name": "Android Full/Lite",
           "status": "pending",
-          "head_sha": "91bdbc965baba75197c0c5f8ef0a4606c19960b9"
+          "head_sha": "875d8046f440fb1d3ba4dc346060142642faf4fd"
         },
         {
           "name": "Process-death/no-replay",
           "status": "pending",
-          "head_sha": "91bdbc965baba75197c0c5f8ef0a4606c19960b9"
+          "head_sha": "875d8046f440fb1d3ba4dc346060142642faf4fd"
         },
         {
           "name": "Docs Hygiene",
           "status": "pending",
-          "head_sha": "91bdbc965baba75197c0c5f8ef0a4606c19960b9"
+          "head_sha": "875d8046f440fb1d3ba4dc346060142642faf4fd"
         },
         {
           "name": "Agent Continuity",
           "status": "pending",
-          "head_sha": "91bdbc965baba75197c0c5f8ef0a4606c19960b9"
+          "head_sha": "875d8046f440fb1d3ba4dc346060142642faf4fd"
         }
       ],
       "owner_gates": [
@@ -842,31 +842,31 @@
         {
           "name": "Android Full/Lite",
           "status": "success",
-          "head_sha": "a787dcda3f553d82d45d89d251662c17b59766af",
+          "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
           "run_id": "51665528458"
         },
         {
           "name": "Process-death/no-replay",
           "status": "success",
-          "head_sha": "a787dcda3f553d82d45d89d251662c17b59766af",
+          "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
           "run_id": "51665528428"
         },
         {
           "name": "Docs Hygiene",
           "status": "success",
-          "head_sha": "a787dcda3f553d82d45d89d251662c17b59766af",
+          "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
           "run_id": "51665528370"
         },
         {
           "name": "Agent Continuity",
           "status": "success",
-          "head_sha": "a787dcda3f553d82d45d89d251662c17b59766af",
+          "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
           "run_id": "51665528368"
         },
         {
           "name": "Release validation",
           "status": "success",
-          "head_sha": "a787dcda3f553d82d45d89d251662c17b59766af",
+          "head_sha": "4e17202dbfab768254c6d57c94d9acc65339fca2",
           "run_id": "51665528426"
         },
         {
