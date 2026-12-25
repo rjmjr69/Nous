@@ -22,11 +22,9 @@ class DocsFreshnessTest(unittest.TestCase):
               version_code: int = 378) -> Path:
         docs = root / "docs"
         docs.mkdir()
-        facts = (
-            f"Main {MAIN_SHA}; PR #210 head {roadmap_pr_sha}; Build378; versionName 1.10.324.\\n"
-        )
-        (docs / "ACTIVE_HANDOFF.md").write_text(f"# Live checkpoint — {handoff} current status\\n{facts}")
-        (docs / "ROADMAP.md").write_text(f"# Live integration update — {roadmap} current status\\n{facts}")
+        facts = f"Main {MAIN_SHA}; PR #210 head {roadmap_pr_sha}; Build378; versionName 1.10.324.\n"
+        (docs / "ACTIVE_HANDOFF.md").write_text(f"# Live checkpoint — {handoff} current status\n{facts}")
+        (docs / "ROADMAP.md").write_text(f"# Live integration update — {roadmap} current status\n{facts}")
         state = {
             "updated_at_utc": state_date,
             "main_checkpoint": {
@@ -41,7 +39,7 @@ class DocsFreshnessTest(unittest.TestCase):
         app = root / "AetherAI" / "app"
         app.mkdir(parents=True)
         (app / "build.gradle.kts").write_text(
-            f"versionCode = {version_code}\\nversionName = \\"1.10.324\\"\\n"
+            f"versionCode = {version_code}\nversionName = \"1.10.324\"\n"
         )
         return docs
 
